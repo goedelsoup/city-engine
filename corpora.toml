@@ -1,11 +1,18 @@
 # The corpora this engine reads. Each is a yidam-derived knowledge repository beside this one,
 # owning one question. The engine consumes what a corpus publishes (an engine pack and its
-# conformance fixtures, see docs/corpus-contract.md) and never edits a corpus.
+# conformance fixtures, see docs/corpus-contract.md) and never edits a corpus. A corpus without
+# a pack entry publishes nothing the engine reads yet.
 
 [corpus.traffic-design]
 path     = "../traffic-design"
 question = "How will a given traffic design behave?"
 status   = "bootstrapped"
+# No capability publishes a pack yet. Until one does, the engine reads a hand-written interim
+# pack covering the traffic slice only (IDM ring, Weidmann, bottleneck flow), pinned to the
+# commit below. `cargo run -p pack --bin check-spans` holds its spans to that corpus.
+pack        = "packs/traffic-design.interim.json"
+pack_kind   = "interim, hand-written"
+pack_commit = "ee06a8d377bb11ce44e1f439df4dc2138ab98c39"
 
 [corpus.land-use-activity]
 path     = "../land-use-activity"
