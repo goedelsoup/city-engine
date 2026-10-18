@@ -1,0 +1,10 @@
+[package]
+name = "sim-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Engine-agnostic, deterministic simulation core. No renderer, no corpus I/O."
+
+[dependencies]
