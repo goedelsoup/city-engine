@@ -1,0 +1,103 @@
+//! The loader against the committed packs, and against packs broken on purpose.
+
+use pack::defaults::{corpora_names, load_choices};
+use pack::{inference_uses, load_str, LoadError, Tier};
+use serde_json::{json, Value};
+
+fn root() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn interim() -> Value {
+    let text = std::fs::read_to_string(root().join("packs/traffic-design.interim.json")).unwrap();
+    serde_json::from_str(&text).unwrap()
+}
+
+fn load(v: &Value) -> Result<pack::Pack, LoadError> {
+    load_str(&v.to_string())
+}
+
+#[test]
+fn every_committed_pack_loads() {
+    for path in pack::pack_paths(&root()).unwrap() {
+        if let Err(e) = pack::load(&path) {
+            panic!("{}: {e}", path.display());
+        }
+    }
+}
+
+#[test]
+fn an_open_tier_is_refused_by_name() {
+    let mut v = interim();
+    v["models"][0]["parameter_sets"][0]["parameters"][0]["tier"] = json!("open");
+    match load(&v) {
+        Err(LoadError::OpenClaim(at)) => assert_eq!(at[0].0, "/models/0/parameter_sets/0/parameters/0/tier"),
+        other => panic!("expected OpenClaim, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_span_carrying_open_is_refused() {
+    let mut v = interim();
+    v["effects"][0]["source"]["span"] = json!("whether crowding slows walking is unsettled. [open]");
+    assert!(matches!(load(&v), Err(LoadError::OpenClaim(_))));
+}
+
+#[test]
+fn a_value_without_a_source_fails_the_schema() {
+    let mut v = interim();
+    v["models"][0]["parameter_sets"][0]["parameters"][0].as_object_mut().unwrap().remove("source");
+    assert!(matches!(load(&v), Err(LoadError::Schema(_))));
+}
+
+#[test]
+fn a_fixture_naming_a_missing_parameter_set_is_inconsistent() {
+    let mut v = interim();
+    v["fixtures"][0]["parameter_sets"] = json!(["no-such-set"]);
+    assert!(matches!(load(&v), Err(LoadError::Invalid(_))));
+}
+
+#[test]
+fn inference_values_are_surfaced() {
+    let p = load(&interim()).unwrap();
+    let uses = inference_uses(&p);
+    assert!(uses.iter().any(|u| u.location.ends_with("#sugiyama-ring-refit/time_headway")));
+    assert!(!uses.iter().any(|u| u.location.contains("#table-i/")), "Table I is verified");
+    assert!(p.models.iter().flat_map(|m| &m.parameter_sets).flat_map(|s| &s.parameters).all(|x| x.tier != Tier::Inference
+        || uses.iter().any(|u| u.location.ends_with(&format!("/{}", x.name)))));
+}
+
+#[test]
+fn committed_choice_files_load() {
+    let corpora = corpora_names(&root().join("corpora.toml")).unwrap();
+    let known: Vec<&str> = corpora.iter().map(String::as_str).collect();
+    for f in ["gameplay-defaults.toml", "conformance/harness.toml"] {
+        if let Err(e) = load_choices(&root().join(f), &known) {
+            panic!("{e}");
+        }
+    }
+}
+
+#[test]
+fn a_default_claiming_to_be_a_corpus_claim_is_refused() {
+    let dir = std::env::temp_dir().join(format!("city-engine-defaults-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("d.toml");
+    std::fs::write(
+        &path,
+        r#"[[entry]]
+id = "x"
+not_a_corpus_claim = false
+value = 1
+corpus = "traffic-design"
+gap_kind = "open"
+gap = "g"
+rationale = "r"
+used_by = "u"
+"#,
+    )
+    .unwrap();
+    let err = load_choices(&path, &["traffic-design"]).unwrap_err();
+    assert!(err.contains("not_a_corpus_claim must be true"), "{err}");
+    assert!(err.contains("must name the open_node"), "{err}");
+}
