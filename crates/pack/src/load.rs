@@ -1,0 +1,232 @@
+//! Loading a pack: refuse `[open]`, check the schema, then check what the schema cannot say.
+
+use std::fmt;
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::model::{Fixture, Pack, Parameter, Source};
+use crate::tier::Tier;
+
+/// The schema the engine holds every corpus to.
+pub const SCHEMA: &str = include_str!("../../../schema/engine-pack.schema.json");
+
+#[derive(Debug)]
+pub enum LoadError {
+    Io(std::io::Error),
+    Json(serde_json::Error),
+    /// A pack exported an `[open]` claim. Each entry is a JSON pointer and what was found there.
+    OpenClaim(Vec<(String, String)>),
+    Schema(Vec<String>),
+    Invalid(Vec<String>),
+}
+
+impl fmt::Display for LoadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            LoadError::Io(e) => write!(f, "cannot read pack: {e}"),
+            LoadError::Json(e) => write!(f, "pack is not JSON: {e}"),
+            LoadError::OpenClaim(at) => {
+                writeln!(f, "pack exports [open] claims, which the engine never uses:")?;
+                for (path, what) in at {
+                    writeln!(f, "  {path}: {what}")?;
+                }
+                Ok(())
+            }
+            LoadError::Schema(errs) => {
+                writeln!(f, "pack does not satisfy schema/engine-pack.schema.json:")?;
+                for e in errs {
+                    writeln!(f, "  {e}")?;
+                }
+                Ok(())
+            }
+            LoadError::Invalid(errs) => {
+                writeln!(f, "pack is inconsistent:")?;
+                for e in errs {
+                    writeln!(f, "  {e}")?;
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
+impl std::error::Error for LoadError {}
+
+/// One value the engine uses at `[inference]` tier, for debug and tuning tools to show.
+#[derive(Debug, Clone)]
+pub struct InferenceUse<'a> {
+    /// Where in the pack, e.g. `model/intelligent-driver-model.yml#sugiyama-ring-refit/v0`.
+    pub location: String,
+    pub value: Option<f64>,
+    pub unit: &'a str,
+    pub source: &'a Source,
+}
+
+pub fn load(path: &Path) -> Result<Pack, LoadError> {
+    let text = std::fs::read_to_string(path).map_err(LoadError::Io)?;
+    load_str(&text)
+}
+
+pub fn load_str(text: &str) -> Result<Pack, LoadError> {
+    let raw: Value = serde_json::from_str(text).map_err(LoadError::Json)?;
+
+    // [open] is refused by name before anything else, so the error says what it is rather
+    // than surfacing as one schema violation among many.
+    let mut open = Vec::new();
+    find_open(&raw, String::new(), &mut open);
+    if !open.is_empty() {
+        return Err(LoadError::OpenClaim(open));
+    }
+
+    let schema: Value = serde_json::from_str(SCHEMA).expect("embedded schema is JSON");
+    let compiled = jsonschema::JSONSchema::compile(&schema).expect("embedded schema compiles");
+    if let Err(errors) = compiled.validate(&raw) {
+        return Err(LoadError::Schema(
+            errors.map(|e| format!("{}: {}", e.instance_path, e)).collect(),
+        ));
+    }
+
+    let pack: Pack = serde_json::from_value(raw).map_err(LoadError::Json)?;
+    let problems = consistency(&pack);
+    if problems.is_empty() {
+        Ok(pack)
+    } else {
+        Err(LoadError::Invalid(problems))
+    }
+}
+
+fn find_open(v: &Value, path: String, out: &mut Vec<(String, String)>) {
+    match v {
+        Value::Object(map) => {
+            for (k, child) in map {
+                let here = format!("{path}/{k}");
+                match (k.as_str(), child) {
+                    ("tier", Value::String(s)) if s == "open" => {
+                        out.push((here.clone(), "tier \"open\"".into()))
+                    }
+                    ("span" | "tier_span", Value::String(s)) if s.contains("[open]") => {
+                        out.push((here.clone(), "a span carrying the [open] tag".into()))
+                    }
+                    _ => {}
+                }
+                find_open(child, here, out);
+            }
+        }
+        Value::Array(items) => {
+            for (i, child) in items.iter().enumerate() {
+                find_open(child, format!("{path}/{i}"), out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn consistency(pack: &Pack) -> Vec<String> {
+    let mut problems = Vec::new();
+    let mut check_param = |at: &str, p: &Parameter| {
+        if let (Some(v), Some(r)) = (p.value, &p.valid_range) {
+            if v < r.min || v > r.max {
+                problems.push(format!("{at}/{}: value {v} lies outside its own valid range [{}, {}]", p.name, r.min, r.max));
+            }
+        }
+    };
+    for m in &pack.models {
+        for s in &m.parameter_sets {
+            for p in &s.parameters {
+                check_param(&format!("{}#{}", m.node, s.id), p);
+            }
+        }
+    }
+    for s in &pack.scenarios {
+        for p in &s.parameters {
+            check_param(&format!("scenario {}", s.id), p);
+        }
+    }
+    for f in &pack.fixtures {
+        problems.extend(fixture_refs(pack, f));
+    }
+    let mut ids: Vec<&str> = pack.fixtures.iter().map(|f| f.id.as_str()).collect();
+    ids.sort_unstable();
+    for w in ids.windows(2) {
+        if w[0] == w[1] {
+            problems.push(format!("fixture id {} appears twice", w[0]));
+        }
+    }
+    problems
+}
+
+fn fixture_refs(pack: &Pack, f: &Fixture) -> Vec<String> {
+    let mut problems = Vec::new();
+    match pack.models.iter().find(|m| m.node == f.model) {
+        None => problems.push(format!("fixture {}: model {} is not in the pack", f.id, f.model)),
+        Some(m) => {
+            for s in &f.parameter_sets {
+                if m.parameter_set(s).is_none() {
+                    problems.push(format!("fixture {}: {} has no parameter set {s}", f.id, f.model));
+                }
+            }
+        }
+    }
+    if !pack.scenarios.iter().any(|s| s.id == f.scenario) {
+        problems.push(format!("fixture {}: scenario {} is not in the pack", f.id, f.scenario));
+    }
+    if f.target.band.is_none() && f.target.value.is_none() {
+        problems.push(format!("fixture {}: target has neither a value nor a band", f.id));
+    }
+    problems
+}
+
+/// Every value in the pack held at `[inference]`, for debug and tuning tools to surface.
+pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
+    let mut out = Vec::new();
+    for m in &pack.models {
+        for s in &m.parameter_sets {
+            for p in &s.parameters {
+                push_param(&mut out, format!("{}#{}/{}", m.node, s.id, p.name), p);
+            }
+        }
+    }
+    for s in &pack.scenarios {
+        for p in &s.parameters {
+            push_param(&mut out, format!("scenario/{}/{}", s.id, p.name), p);
+        }
+    }
+    for e in &pack.effects {
+        if e.tier == Tier::Inference {
+            out.push(InferenceUse {
+                location: format!("effect/{}", e.id),
+                value: e.magnitude.as_ref().map(|m| m.value),
+                unit: e.magnitude.as_ref().map_or("", |m| m.unit.symbol()),
+                source: &e.source,
+            });
+        }
+    }
+    for f in &pack.fixtures {
+        if f.target.tier == Tier::Inference {
+            out.push(InferenceUse {
+                location: format!("fixture/{}/target", f.id),
+                value: f.target.value,
+                unit: f.target.unit.symbol(),
+                source: &f.target.source,
+            });
+        }
+    }
+    out
+}
+
+fn push_param<'a>(out: &mut Vec<InferenceUse<'a>>, location: String, p: &'a Parameter) {
+    if p.tier == Tier::Inference {
+        out.push(InferenceUse { location: location.clone(), value: p.value, unit: p.unit.symbol(), source: &p.source });
+    }
+    if let Some(r) = &p.valid_range {
+        if r.tier == Tier::Inference {
+            out.push(InferenceUse {
+                location: format!("{location}/valid_range"),
+                value: None,
+                unit: p.unit.symbol(),
+                source: &r.source,
+            });
+        }
+    }
+}

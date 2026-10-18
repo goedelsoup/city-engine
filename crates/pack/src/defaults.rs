@@ -1,0 +1,129 @@
+//! Engine choices: values the engine supplies itself because a corpus does not. They live in
+//! `gameplay-defaults.toml` (what the game runs on) and `conformance/harness.toml` (how the
+//! harness judges a fixture where the corpus states no tolerance or definition). Both use one
+//! entry shape, and the loader refuses an entry that does not say it is not a corpus claim and
+//! which gap it fills.
+
+use std::path::Path;
+
+use serde::Deserialize;
+
+use crate::units::Unit;
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChoicesFile {
+    #[serde(default, rename = "entry")]
+    pub entries: Vec<Choice>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GapKind {
+    /// The corpus holds the claim as `[open]`, so it is not exported.
+    Open,
+    /// The corpus says nothing on it: no node, model or stated figure exists.
+    Absent,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Choice {
+    pub id: String,
+    /// Must be literally `true`. It is there so nobody reading the file can mistake the entry.
+    pub not_a_corpus_claim: bool,
+    pub value: toml::Value,
+    #[serde(default)]
+    pub unit: Option<Unit>,
+    /// For a tolerance: `absolute` or `relative`.
+    #[serde(default)]
+    pub kind: Option<String>,
+    /// The corpus whose gap this fills, as corpora.toml names it.
+    pub corpus: String,
+    pub gap_kind: GapKind,
+    /// The `[open]` node, when `gap_kind = "open"`.
+    #[serde(default)]
+    pub open_node: Option<String>,
+    /// What the corpus does not supply, in a sentence.
+    pub gap: String,
+    /// Why this value, in a sentence.
+    pub rationale: String,
+    /// The code that reads it, or fixtures it applies to.
+    #[serde(default)]
+    pub used_by: Option<String>,
+    #[serde(default)]
+    pub fixtures: Vec<String>,
+}
+
+pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file: ChoicesFile = toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut problems = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for c in &file.entries {
+        if !seen.insert(c.id.as_str()) {
+            problems.push(format!("{}: entry id appears twice", c.id));
+        }
+        if !c.not_a_corpus_claim {
+            problems.push(format!("{}: not_a_corpus_claim must be true; a corpus claim belongs in a pack", c.id));
+        }
+        if c.gap.trim().is_empty() || c.rationale.trim().is_empty() {
+            problems.push(format!("{}: gap and rationale must both be stated", c.id));
+        }
+        if !known_corpora.contains(&c.corpus.as_str()) {
+            problems.push(format!("{}: corpus {} is not in corpora.toml", c.id, c.corpus));
+        }
+        if c.gap_kind == GapKind::Open && c.open_node.is_none() {
+            problems.push(format!("{}: gap_kind = \"open\" must name the open_node", c.id));
+        }
+        if c.used_by.is_none() && c.fixtures.is_empty() {
+            problems.push(format!("{}: say what reads it (used_by) or which fixtures it applies to", c.id));
+        }
+    }
+    if problems.is_empty() {
+        Ok(file)
+    } else {
+        Err(format!("{}:\n  {}", path.display(), problems.join("\n  ")))
+    }
+}
+
+impl ChoicesFile {
+    pub fn get(&self, id: &str) -> Option<&Choice> {
+        self.entries.iter().find(|c| c.id == id)
+    }
+
+    /// The entry that applies to a fixture, if any.
+    pub fn for_fixture(&self, fixture: &str) -> Option<&Choice> {
+        self.entries.iter().find(|c| c.fixtures.iter().any(|f| f == fixture))
+    }
+}
+
+impl Choice {
+    pub fn as_f64(&self) -> Option<f64> {
+        match &self.value {
+            toml::Value::Float(f) => Some(*f),
+            toml::Value::Integer(i) => Some(*i as f64),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(&self) -> Option<&str> {
+        self.value.as_str()
+    }
+}
+
+/// The corpus names corpora.toml lists.
+pub fn corpora_names(corpora_toml: &Path) -> Result<Vec<String>, String> {
+    let text = std::fs::read_to_string(corpora_toml).map_err(|e| format!("{}: {e}", corpora_toml.display()))?;
+    corpora(&text).map(|c| c.into_iter().map(|(n, _)| n).collect())
+}
+
+/// Each corpus in corpora.toml with its path, relative to the file.
+pub fn corpora(text: &str) -> Result<Vec<(String, String)>, String> {
+    let v: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
+    let table = v.get("corpus").and_then(|c| c.as_table()).ok_or("corpora.toml has no [corpus.*] tables")?;
+    Ok(table
+        .iter()
+        .map(|(name, t)| (name.clone(), t.get("path").and_then(|p| p.as_str()).unwrap_or_default().to_owned()))
+        .collect())
+}

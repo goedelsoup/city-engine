@@ -1,0 +1,251 @@
+//! Serde types mirroring `schema/engine-pack.schema.json`. The schema is checked first, so these
+//! types only have to read what the schema has already admitted.
+
+use serde::{Deserialize, Serialize};
+
+use crate::tier::Tier;
+use crate::units::Unit;
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pack {
+    pub pack_format: u32,
+    pub corpus: String,
+    pub corpus_commit: String,
+    pub produced_by: ProducedBy,
+    #[serde(default)]
+    pub vocabulary: Vec<VocabularyEntry>,
+    pub models: Vec<Model>,
+    pub effects: Vec<Effect>,
+    pub scenarios: Vec<Scenario>,
+    pub fixtures: Vec<Fixture>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProducedBy {
+    pub kind: ProducerKind,
+    pub name: String,
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ProducerKind {
+    Capability,
+    InterimHandWritten,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct VocabularyEntry {
+    pub class: String,
+    pub label: String,
+    #[serde(default)]
+    pub engine_object: Option<String>,
+}
+
+/// Where a value comes from: a corpus node and a verbatim span of it.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Source {
+    pub node: String,
+    pub span: String,
+    #[serde(default)]
+    pub tier_span: Option<String>,
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Fidelity {
+    Macro,
+    Meso,
+    Micro,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Model {
+    pub node: String,
+    pub label: String,
+    pub fidelity: Vec<Fidelity>,
+    pub formulation: Source,
+    pub parameter_sets: Vec<ParameterSet>,
+}
+
+impl Model {
+    pub fn parameter_set(&self, id: &str) -> Option<&ParameterSet> {
+        self.parameter_sets.iter().find(|s| s.id == id)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ParameterSet {
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub context: Option<String>,
+    pub parameters: Vec<Parameter>,
+}
+
+impl ParameterSet {
+    pub fn get(&self, name: &str) -> Option<&Parameter> {
+        self.parameters.iter().find(|p| p.name == name)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Parameter {
+    pub name: String,
+    #[serde(default)]
+    pub symbol: Option<String>,
+    #[serde(default)]
+    pub value: Option<f64>,
+    #[serde(default)]
+    pub distribution: Option<Distribution>,
+    pub unit: Unit,
+    #[serde(default)]
+    pub valid_range: Option<ValidRange>,
+    pub tier: Tier,
+    pub source: Source,
+}
+
+impl Parameter {
+    /// The point value in SI units, if the parameter has one.
+    pub fn si(&self) -> Option<f64> {
+        self.value.map(|v| self.unit.to_si(v))
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Distribution {
+    pub kind: DistributionKind,
+    #[serde(default)]
+    pub min: Option<f64>,
+    #[serde(default)]
+    pub max: Option<f64>,
+    #[serde(default)]
+    pub mean: Option<f64>,
+    #[serde(default)]
+    pub sd: Option<f64>,
+    #[serde(default)]
+    pub samples: Option<Vec<f64>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DistributionKind {
+    Uniform,
+    Normal,
+    Lognormal,
+    Empirical,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValidRange {
+    pub min: f64,
+    pub max: f64,
+    pub tier: Tier,
+    pub source: Source,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Effect {
+    pub id: String,
+    pub cause: String,
+    pub mechanism: String,
+    pub measure: String,
+    pub sign: EffectSign,
+    #[serde(default)]
+    pub magnitude: Option<Magnitude>,
+    pub tier: Tier,
+    pub source: Source,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EffectSign {
+    Increase,
+    Decrease,
+    None,
+    Mixed,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Magnitude {
+    pub value: f64,
+    pub unit: Unit,
+    #[serde(default)]
+    pub relative: bool,
+    pub basis: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    pub id: String,
+    pub kind: String,
+    pub parameters: Vec<Parameter>,
+}
+
+impl Scenario {
+    pub fn get(&self, name: &str) -> Option<&Parameter> {
+        self.parameters.iter().find(|p| p.name == name)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum FixtureKind {
+    Empirical,
+    ReferenceImplementation,
+    Derivation,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fixture {
+    pub id: String,
+    pub finding: String,
+    pub kind: FixtureKind,
+    pub model: String,
+    pub parameter_sets: Vec<String>,
+    pub scenario: String,
+    pub measure: String,
+    pub target: Target,
+    #[serde(default)]
+    pub tolerance: Option<Tolerance>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Target {
+    #[serde(default)]
+    pub value: Option<f64>,
+    #[serde(default)]
+    pub stated: Option<String>,
+    #[serde(default)]
+    pub band: Option<[f64; 2]>,
+    pub unit: Unit,
+    pub tier: Tier,
+    pub source: Source,
+    #[serde(default)]
+    pub band_source: Option<Source>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Tolerance {
+    StatedPrecision,
+    Absolute { value: f64, source: Source },
+    Relative { value: f64, source: Source },
+}
