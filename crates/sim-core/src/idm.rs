@@ -99,13 +99,22 @@ struct Sample {
 }
 
 /// Cars on a single-lane ring, starting at the model's uniform equilibrium, integrated with a
-/// ballistic update (a car that would reverse stops within the step instead).
+/// ballistic update (a car that would reverse stops within the step instead). Each car's
+/// starting displacement is a uniform draw in ±perturbation from SplitMix64 seeded with `seed`.
 pub fn run_ring(p: &IdmParams, c: &RingConfig) -> RingResult {
+    let mut rng = SplitMix64::new(c.seed);
+    let offsets: Vec<f64> = (0..c.cars).map(|_| rng.uniform(-c.perturbation, c.perturbation)).collect();
+    run_ring_from(p, c, &offsets)
+}
+
+/// As `run_ring`, with each car's starting displacement given; `c.seed` and `c.perturbation`
+/// are not read. For replaying another implementation's draws.
+pub fn run_ring_from(p: &IdmParams, c: &RingConfig, offsets: &[f64]) -> RingResult {
     let n = c.cars;
+    assert_eq!(offsets.len(), n, "one offset per car");
     let spacing = c.ring_length / n as f64;
     let v_eq = p.equilibrium_speed(spacing - p.length);
-    let mut rng = SplitMix64::new(c.seed);
-    let mut x: Vec<f64> = (0..n).map(|i| i as f64 * spacing + rng.uniform(-c.perturbation, c.perturbation)).collect();
+    let mut x: Vec<f64> = (0..n).map(|i| i as f64 * spacing + offsets[i]).collect();
     let mut v = vec![v_eq; n];
     let mut acc = vec![0.0; n];
 
