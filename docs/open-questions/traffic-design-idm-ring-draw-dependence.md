@@ -3,6 +3,13 @@
 **For:** traffic-design, `finding/idm-ring-table-i-simulation.yml` (at `ee06a8d`)
 **Status:** draft. Nothing has been written to traffic-design.
 
+**Taken up upstream (`c7bacb1`):** the rewritten ring finding now reports both end states.
+The generated pack's fixtures take the seed-1 figures (waves −12.3 and −12.8 km/h, ±0.1),
+note which end state that draw lands in, and note that `sugiyama-22-stopped-cars` under
+Table I passes or fails by draw. The engine's seed-1 draw still differs from Python's, so
+the reference wave and min-speed fixtures still fail, as the baseline records. The text below
+is kept as it was drafted, against `ee06a8d`.
+
 ## Proposed sentence
 
 > On a 1200 s run, the Table I ring settles into one of two states, depending on the draw of

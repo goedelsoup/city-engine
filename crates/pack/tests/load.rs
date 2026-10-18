@@ -8,8 +8,9 @@ fn root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn interim() -> Value {
-    let text = std::fs::read_to_string(root().join("packs/traffic-design.interim.json")).unwrap();
+/// traffic-design's generated pack, copied from its engine-pack capability.
+fn traffic_design() -> Value {
+    let text = std::fs::read_to_string(root().join("packs/traffic-design.json")).unwrap();
     serde_json::from_str(&text).unwrap()
 }
 
@@ -27,8 +28,20 @@ fn every_committed_pack_loads() {
 }
 
 #[test]
+fn corpora_toml_pins_each_pack_at_its_corpus_commit() {
+    let text = std::fs::read_to_string(root().join("corpora.toml")).unwrap();
+    let table: toml::Table = toml::from_str(&text).unwrap();
+    for (name, c) in table["corpus"].as_table().unwrap() {
+        let Some(path) = c.get("pack").and_then(|p| p.as_str()) else { continue };
+        let pack = pack::load(&root().join(path)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(pack.corpus, *name);
+        assert_eq!(c["pack_commit"].as_str(), Some(pack.corpus_commit.as_str()), "{name}: pack_commit");
+    }
+}
+
+#[test]
 fn an_open_tier_is_refused_by_name() {
-    let mut v = interim();
+    let mut v = traffic_design();
     v["models"][0]["parameter_sets"][0]["parameters"][0]["tier"] = json!("open");
     match load(&v) {
         Err(LoadError::OpenClaim(at)) => assert_eq!(at[0].0, "/models/0/parameter_sets/0/parameters/0/tier"),
@@ -38,28 +51,28 @@ fn an_open_tier_is_refused_by_name() {
 
 #[test]
 fn a_span_carrying_open_is_refused() {
-    let mut v = interim();
+    let mut v = traffic_design();
     v["effects"][0]["source"]["span"] = json!("whether crowding slows walking is unsettled. [open]");
     assert!(matches!(load(&v), Err(LoadError::OpenClaim(_))));
 }
 
 #[test]
 fn a_value_without_a_source_fails_the_schema() {
-    let mut v = interim();
+    let mut v = traffic_design();
     v["models"][0]["parameter_sets"][0]["parameters"][0].as_object_mut().unwrap().remove("source");
     assert!(matches!(load(&v), Err(LoadError::Schema(_))));
 }
 
 #[test]
 fn a_fixture_naming_a_missing_parameter_set_is_inconsistent() {
-    let mut v = interim();
+    let mut v = traffic_design();
     v["fixtures"][0]["parameter_sets"] = json!(["no-such-set"]);
     assert!(matches!(load(&v), Err(LoadError::Invalid(_))));
 }
 
 #[test]
 fn inference_values_are_surfaced() {
-    let p = load(&interim()).unwrap();
+    let p = load(&traffic_design()).unwrap();
     let uses = inference_uses(&p);
     assert!(uses.iter().any(|u| u.location.ends_with("#sugiyama-ring-refit/time_headway")));
     assert!(!uses.iter().any(|u| u.location.contains("#table-i/")), "Table I is verified");

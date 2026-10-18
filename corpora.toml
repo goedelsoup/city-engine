@@ -7,12 +7,12 @@
 path     = "../traffic-design"
 question = "How will a given traffic design behave?"
 status   = "bootstrapped"
-# No capability publishes a pack yet. Until one does, the engine reads a hand-written interim
-# pack covering the traffic slice only (IDM ring, Weidmann, bottleneck flow), pinned to the
-# commit below. `cargo run -p pack --bin check-spans` holds its spans to that corpus.
-pack        = "packs/traffic-design.interim.json"
-pack_kind   = "interim, hand-written"
-pack_commit = "ee06a8d377bb11ce44e1f439df4dc2138ab98c39"
+# The pack is traffic-design's own, written by its engine-pack capability to
+# ../traffic-design/.yidam/computed/engine-pack.json and pinned here as a copy. To refresh:
+# re-copy that file to the path below, then set pack_commit to its corpus_commit.
+pack        = "packs/traffic-design.json"
+pack_kind   = "generated, capability engine-pack"
+pack_commit = "c7bacb1d3068e54bd346eaeaa71d94059425d567"
 
 [corpus.land-use-activity]
 path     = "../land-use-activity"
