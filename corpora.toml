@@ -1,0 +1,33 @@
+# The corpora this engine reads. Each is a yidam-derived knowledge repository beside this one,
+# owning one question. The engine consumes what a corpus publishes (an engine pack and its
+# conformance fixtures, see docs/corpus-contract.md) and never edits a corpus.
+
+[corpus.traffic-design]
+path     = "../traffic-design"
+question = "How will a given traffic design behave?"
+status   = "bootstrapped"
+
+[corpus.land-use-activity]
+path     = "../land-use-activity"
+question = "What activity does a given urban form produce, where and when?"
+status   = "awaiting bootstrap"
+
+[corpus.travel-demand]
+path     = "../travel-demand"
+question = "Who travels, when, by what mode and by which route?"
+status   = "awaiting bootstrap"
+
+[corpus.urban-land-markets]
+path     = "../urban-land-markets"
+question = "How do rents, land values and locations respond to accessibility, amenity and policy?"
+status   = "awaiting bootstrap"
+
+[corpus.civic-infrastructure]
+path     = "../civic-infrastructure"
+question = "What does infrastructure cost to build and run, how does it perform, and how does it fail?"
+status   = "awaiting bootstrap"
+
+[corpus.urban-environment-health]
+path     = "../urban-environment-health"
+question = "What do a city's form and flows do to air, noise, heat and health?"
+status   = "awaiting bootstrap"

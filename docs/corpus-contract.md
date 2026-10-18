@@ -1,0 +1,38 @@
+# The corpus contract
+
+What the engine expects from a corpus, and what it promises in return.
+
+## What a corpus publishes
+
+1. **An engine pack**: a versioned file a corpus capability writes to `.yidam/computed/`,
+   holding
+   - models, each with structured parameters (name, value or distribution, unit, claim tag,
+     source);
+   - effect tables: design element or condition → mechanism → measure, with sign, magnitude
+     and claim tag;
+   - the vocabulary of the classes the engine maps game objects onto.
+   Every entry names the corpus node and verbatim span it rests on, so `yidam derive check`
+   can hold the pack to the corpus.
+2. **Conformance fixtures**: findings the engine's implementations must reproduce, with
+   tolerance and the finding's tier.
+
+## Evidence tiers
+
+| Tier | In the engine |
+|---|---|
+| `[verified]` | used as is |
+| `[inference]` | used, and surfaced as such in debug and tuning tools |
+| `[open]` | not exported; the engine supplies a labelled gameplay default |
+
+## Fidelity levels
+
+Models are mapped to the level the engine runs them at: macro (citywide, analytical), meso
+(network loading), micro (agents, for what the player is looking at). A corpus model may serve
+more than one level; the pack says which.
+
+## What the engine promises
+
+- It never edits a corpus.
+- A failed fixture is reported to its corpus as an open question about the model or the
+  finding.
+- Gameplay defaults are kept here, labelled, and never presented as corpus claims.
