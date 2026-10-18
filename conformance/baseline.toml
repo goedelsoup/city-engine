@@ -1,0 +1,31 @@
+# Conformance baseline: each fixture × parameter set and its last accepted outcome.
+# Written by `cargo run -p conformance -- --bless`. A FAIL here is a recorded result, not a
+# target; the harness fails when any outcome differs from this file.
+
+[outcome]
+"sugiyama-22-wave-speed@table-i" = "fail"
+"sugiyama-22-wave-speed@sugiyama-ring-refit" = "pass"
+"sugiyama-23-wave-speed@table-i" = "fail"
+"sugiyama-23-wave-speed@sugiyama-ring-refit" = "pass"
+"sugiyama-22-cruise-speed@table-i" = "fail"
+"sugiyama-22-cruise-speed@sugiyama-ring-refit" = "pass"
+"sugiyama-22-stopped-cars@table-i" = "fail"
+"sugiyama-22-stopped-cars@sugiyama-ring-refit" = "pass"
+"sugiyama-22-fastest-car@table-i" = "fail"
+"sugiyama-22-fastest-car@sugiyama-ring-refit" = "pass"
+"idm-ring-22-wave-speed@table-i" = "fail"
+"idm-ring-23-wave-speed@table-i" = "fail"
+"idm-ring-22-equilibrium-speed@table-i" = "pass"
+"idm-ring-22-min-speed@table-i" = "fail"
+"idm-ring-22-mean-speed@table-i" = "pass"
+"idm-ring-22-speed-sd@table-i" = "pass"
+"weidmann-peak-specific-flow@weidmann-1993" = "pass"
+"weidmann-density-at-peak@weidmann-1993" = "pass"
+"weidmann-speed-at-peak@weidmann-1993" = "pass"
+"weidmann-speed-at-1-5@weidmann-1993" = "pass"
+"seyfried-n60-specific-flow-0-8@weidmann-1993" = "fail"
+"seyfried-n60-specific-flow-0-9@weidmann-1993" = "fail"
+"seyfried-n60-specific-flow-1-0@weidmann-1993" = "fail"
+"seyfried-n60-specific-flow-1-1@weidmann-1993" = "fail"
+"seyfried-n60-specific-flow-1-2@weidmann-1993" = "fail"
+"seyfried-flow-width-slope@weidmann-1993" = "fail"

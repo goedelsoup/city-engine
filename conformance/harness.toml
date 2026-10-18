@@ -1,0 +1,46 @@
+# Harness rules. NONE OF THESE IS A CORPUS CLAIM.
+#
+# How the conformance harness runs or judges a fixture where the corpus states no tolerance
+# or definition. A rule here can change a verdict, so each one gives its gap and its
+# rationale, and the report names the rule beside every verdict it touched. Same entry shape
+# and loader as gameplay-defaults.toml.
+
+[[entry]]
+id = "ring-sample-interval"
+not_a_corpus_claim = true
+value = 0.5
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "finding/idm-ring-table-i-simulation states the step, duration and window of the ring runs, but not how often figures were sampled."
+rationale = "0.5 s is the interval traffic-design's idm-ring calculator samples at, so the reference-implementation fixtures compare like with like."
+used_by = "conformance::run, scenario idm-ring"
+
+[[entry]]
+id = "stopped-threshold"
+not_a_corpus_claim = true
+value = 1.0
+unit = "km/h"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "Sugiyama's finding says 'stopped or nearly stopped', and the IDM node's band says 'three to eight cars stopped'. Neither node defines stopped."
+rationale = "1 km/h is the threshold traffic-design's idm-ring calculator applied when it set that band."
+used_by = "conformance::run, measure stopped_max"
+
+[[entry]]
+id = "seyfried-flow-tolerance"
+not_a_corpus_claim = true
+value = 0.10
+kind = "relative"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "finding/bottleneck-specific-flow-experiments states the laboratory flows, but no tolerance for setting a model against them. It warns that they 'cannot simply be used for design recommendations'."
+rationale = "±10% is roughly the spread of the N = 60 flows across widths (1.61–1.97). It is a judgement: a macro capacity within it is close enough for a city-builder's link capacity. The verdict is reported with the actual gap, so it can be re-read under any other tolerance."
+fixtures = [
+  "seyfried-n60-specific-flow-0-8",
+  "seyfried-n60-specific-flow-0-9",
+  "seyfried-n60-specific-flow-1-0",
+  "seyfried-n60-specific-flow-1-1",
+  "seyfried-n60-specific-flow-1-2",
+  "seyfried-flow-width-slope",
+]
