@@ -1,0 +1,23 @@
+# Draft open questions for corpora
+
+Each file here is a **draft** `[open]` question for a corpus, written when a conformance
+fixture failed or turned up something its corpus does not settle. This repo never writes to a
+corpus. These drafts are for the maintainer to carry over, rewrite in the corpus's own voice,
+or drop.
+
+The evidence in them is engine output, which is evidence about the engine. It is never
+evidence about cities. A draft can show that a corpus figure depends on an unstated choice,
+or that two of a corpus's claims disagree once they are run. It cannot show what a real
+street or crowd does.
+
+traffic-design has no question class. It tags open claims inline (`… is [open].`), so each
+draft proposes a sentence for a named node and sets out the engine evidence behind it.
+
+| Draft | Node it would go in | Fixtures behind it |
+|---|---|---|
+| [traffic-design-idm-ring-draw-dependence.md](traffic-design-idm-ring-draw-dependence.md) | `finding/idm-ring-table-i-simulation.yml` | `idm-ring-22-wave-speed`, `idm-ring-23-wave-speed`, `idm-ring-22-min-speed`, `sugiyama-22-stopped-cars@table-i` |
+| [traffic-design-idm-urban-calibration.md](traffic-design-idm-urban-calibration.md) | `model/intelligent-driver-model.yml` | the four `sugiyama-*@table-i` failures; the refit's passes |
+| [traffic-design-macro-bottleneck-capacity.md](traffic-design-macro-bottleneck-capacity.md) | `model/weidmann-speed-density-function.yml` or `mechanism/egress-width-bottleneck.yml` | the six `seyfried-*` failures |
+
+All numbers come from `cargo run --release -p conformance` (see `conformance/report.md`) and
+from the `ring-seeds` example, against traffic-design at `ee06a8d`.
