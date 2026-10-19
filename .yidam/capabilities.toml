@@ -1,0 +1,22 @@
+# What may run in this repository. An entry without a `run` is declared and not built, and
+# `yidam run` refuses it by name until one is written. Approved at bootstrap in
+# .yidam/decisions/proposals.yml.
+
+# ── calculators ───────────────────────────────────────────────────────────────
+
+# The engine's state as the corpus-binding nodes describe it: each corpus's pin, its pack's
+# counts (parameters, models, fixtures, scenarios), and conformance outcomes per corpus (pass,
+# fail, not runnable), read from what the harness already wrote. It never runs cargo: the
+# harness keeps writing baseline.toml and report.md, and this only reads them. Evidence about
+# the engine, never about cities. Returns .yidam/computed/engine-state.yml.
+[capability.engine-state]
+kind   = "calculator"
+reads  = [
+  "corpora.toml",
+  "packs/**",
+  "conformance/baseline.toml",
+  "conformance/harness.toml",
+  "gameplay-defaults.toml",
+]
+writes = [".yidam/computed/**"]
+verb   = "compute"
