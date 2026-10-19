@@ -50,20 +50,19 @@ slice of traffic:
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
 | traffic-design | 16 | — | 23 | 79 | 21 | 1 |
-| land-use-activity | 7 | — | 17 | 304 | 5, not runnable yet | 6 |
-| urban-environment-health | 2 | 3 | 6 | 26 | 1, not runnable yet | 4 |
-| civic-infrastructure | 2 | — | 2 | 13 | — | 2 |
-| travel-demand | 2 | — | 2 | 3 | — | 4 |
+| land-use-activity | 7 | — | 17 | 354 | 5, not runnable yet | 6 |
+| urban-environment-health | 2 | 3 | 6 | 27 | 1, not runnable yet | 4 |
+| civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
+| travel-demand | 2 | — | 2 | 3 | — | 6 |
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
 per vehicle-km, and pavement albedo. Each corpus lists what it left out, and why, in
-`.yidam/computed/engine-pack-omissions.yml`. The schema has since taken 1/in, 1/ft, 1/yr, K,
-persons/veh, ln, index, count and thousands, and an `observed-range` kind for a range a source
-reports with no distribution, which is held as bounds and never sampled. The pinned packs
-predate these. Still not in the schema: trip rates per 1000 sq ft, and choice coefficients
-per dollar or minute, which need a decision on price year. Some values are held `[open]`,
-such as the 16 CNOSSOS coefficients, whose cited source states no unit.
+`.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
+is carried as `observed-range`: bounds only, never sampled. Still not in the schema: trip
+rates per 1000 sq ft, and choice coefficients per dollar or minute, which need a decision on
+price year. Some values are held `[open]`, such as AASHTO's layer coefficients and the 16
+CNOSSOS coefficients, whose units the cited sources leave unsettled.
 
 **Conformance: 12 of 32 outcomes pass; 6 are not runnable**
 ([`conformance/report.md`](conformance/report.md)). The not-runnable fixtures need scenario
