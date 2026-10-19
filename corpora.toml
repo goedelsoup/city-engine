@@ -12,7 +12,7 @@ status   = "bootstrapped"
 # re-copy that file to the path below, then set pack_commit to its corpus_commit.
 pack        = "packs/traffic-design.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "c7bacb1d3068e54bd346eaeaa71d94059425d567"
+pack_commit = "693b06044b8eaea008f41237d9113dd33f7e9612"
 
 [corpus.land-use-activity]
 path     = "../land-use-activity"
