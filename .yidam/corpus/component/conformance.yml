@@ -8,7 +8,12 @@ description: |
   Its binding module turns a scenario of a known kind, and the parameter set it names, into
   sim-core's inputs; the idm and smart-growth bindings are binding::idm and
   binding::smart_growth_pm. [verified] Source: crates/conformance/src/binding.rs.
+  It runs all eight kinds in [scenario kinds](../../catalog/ce-scenario-kinds.md), computing
+  each measure in crates/conformance/src/run.rs from what sim-core returns. [verified]
   It depends on pack and sim-core. [verified] Source: crates/conformance/Cargo.toml.
+  It also holds the engine-state binary, which reads the baseline and the packs with the same
+  loaders and never runs a fixture. [verified] Source: [engine-state](../../catalog/ce-engine-state.md),
+  crates/conformance/src/bin/engine-state.rs.
 properties:
   crate: conformance
   source_path: crates/conformance
@@ -17,11 +22,39 @@ links:
     relationship: depends-on
     claim_tag: verified
     source: ce-engine-pack-schema
+  - target: sim-core.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
   - target: ../scenario-kind/idm-ring.yml
     relationship: implements
     claim_tag: verified
     source: ce-scenario-kinds
   - target: ../scenario-kind/smart-growth-site.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/speed-density-curve.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/speed-density-point.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/level-bottleneck.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/level-bottleneck-widths.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/infill-site.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/active-travel-volume.yml
     relationship: implements
     claim_tag: verified
     source: ce-scenario-kinds
