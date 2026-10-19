@@ -9,9 +9,18 @@
 # fail, not runnable), read from what the harness already wrote. It never runs cargo: the
 # harness keeps writing baseline.toml and report.md, and this only reads them. Evidence about
 # the engine, never about cities. Returns .yidam/computed/engine-state.yml.
+#
+# Built from the engine's own crates, so it counts a pack with the loader the harness uses. It
+# reads the crates for that reason: a change to the loader makes this step stale. The schema is
+# read because the loader embeds it. The scratch tree builds the workspace cold on each run.
 [capability.engine-state]
 kind   = "calculator"
+run    = ["cargo", "run", "-q", "--release", "--locked", "-p", "conformance", "--bin", "engine-state"]
 reads  = [
+  "Cargo.toml",
+  "Cargo.lock",
+  "crates/**",
+  "schema/**",
   "corpora.toml",
   "packs/**",
   "conformance/baseline.toml",
