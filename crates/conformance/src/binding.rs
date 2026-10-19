@@ -41,8 +41,8 @@ pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
 }
 
 /// Handy et al.'s PM-peak adjustment at a site: the intercept, and for each scenario value
-/// its coefficient `b_<name>_pm`. The smart-growth factor is `sgf`, with coefficient
-/// `b_sgf_pm`; at the calibration mean (SGF = 0) its term is zero and the coefficient is not
+/// its coefficient `b_<name>_pm`. The smart-growth factor is `sgf`, with coefficient `b1_pm`
+/// (Handy's b₁); at the calibration mean (SGF = 0) its term is zero and the coefficient is not
 /// needed. A land use the model has no coefficient for is its reference category and is left
 /// out of the scenario, not given as 1.
 pub fn smart_growth_pm(set: &ParameterSet, site: &[(&str, f64)]) -> Result<(f64, Vec<(f64, f64)>), String> {
@@ -51,7 +51,8 @@ pub fn smart_growth_pm(set: &ParameterSet, site: &[(&str, f64)]) -> Result<(f64,
         if x == 0.0 {
             continue;
         }
-        terms.push((si(set, &format!("b_{name}_pm"))?, x));
+        let coefficient = if name == "sgf" { "b1_pm".to_owned() } else { format!("b_{name}_pm") };
+        terms.push((si(set, &coefficient)?, x));
     }
     Ok((si(set, "b0_pm")?, terms))
 }

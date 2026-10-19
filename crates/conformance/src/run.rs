@@ -233,7 +233,7 @@ mod tests {
         assert!(near(measure(&p, "handy-re-estimated-office-at-mean-sgf").unwrap(), 0.44));
         assert!(near(measure(&p, "nchrp-758-dc-office-near-rail").unwrap(), 0.46));
         // The SGF coefficient is not in the pack yet (its unit, ln ratio per unit SGF, was not).
-        assert!(measure(&p, "handy-los-angeles-office").unwrap_err().contains("b_sgf_pm"));
+        assert!(measure(&p, "handy-los-angeles-office").unwrap_err().contains("b1_pm"));
     }
 
     #[test]

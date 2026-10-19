@@ -75,7 +75,7 @@ pub enum Unit {
     /// A count in thousands.
     #[serde(rename = "thousands")]
     Thousands,
-    /// A log ratio per unit of an index, as a coefficient on Handy's smart-growth factor.
+    /// A log ratio per unit of an index, as Handy's coefficient b₁ on the smart-growth factor.
     #[serde(rename = "ln/index")]
     LogRatioPerIndex,
 }
