@@ -8,10 +8,17 @@ description: |
   The alternative was to sample a stated range uniformly. That would invent a distribution the
   source never gave, and the engine would then present an artefact of its own as a corpus
   value. [inference]
+  It governs the distribution-kinds term because it is the reason observed-range is a kind of
+  its own, and the reason DistributionKind::can_sample is false for it alone. [verified]
+  Source: crates/pack/src/model.rs.
 properties:
   status: decided
   decided_at: 1dcd837
 links:
+  - target: ../contract-term/distribution-kinds.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
   - target: ../component/pack.yml
     relationship: constrains
     claim_tag: verified
