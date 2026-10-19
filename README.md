@@ -93,7 +93,11 @@ cargo run --release -p conformance           # run fixtures; writes conformance/
 cargo run --release -p conformance -- --bless   # accept changed outcomes
 cargo run -p pack --bin check-spans          # fail if any cited span is no longer verbatim
 cargo run -p pack --bin pack-inspect -- --inference   # list [inference] values in use
+cargo run -p conformance --bin engine-state  # each pin, pack counts and outcomes per corpus
 ```
+
+`engine-state` reads the baseline rather than running fixtures. `yidam run engine-state`
+commits its output to `.yidam/computed/engine-state.yml` for the engine corpus.
 
 A fixture whose scenario kind or model the engine has not built yet, or whose scenario or
 parameter set lacks an input the kind reads, is recorded as `not-runnable`, with the reason,

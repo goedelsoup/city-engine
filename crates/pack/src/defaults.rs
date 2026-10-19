@@ -118,6 +118,26 @@ pub fn corpora_names(corpora_toml: &Path) -> Result<Vec<String>, String> {
     corpora(&text).map(|c| c.into_iter().map(|(n, _)| n).collect())
 }
 
+/// A corpus's pinned pack, as corpora.toml records it. Both fields are absent for a corpus
+/// that publishes nothing the engine reads yet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pin {
+    pub corpus: String,
+    pub pack: Option<String>,
+    pub pack_commit: Option<String>,
+}
+
+/// Each corpus in corpora.toml with the pack it is pinned at, sorted by name.
+pub fn pins(text: &str) -> Result<Vec<Pin>, String> {
+    let v: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
+    let table = v.get("corpus").and_then(|c| c.as_table()).ok_or("corpora.toml has no [corpus.*] tables")?;
+    let field = |t: &toml::Value, k: &str| t.get(k).and_then(|p| p.as_str()).map(str::to_owned);
+    Ok(table
+        .iter()
+        .map(|(name, t)| Pin { corpus: name.clone(), pack: field(t, "pack"), pack_commit: field(t, "pack_commit") })
+        .collect())
+}
+
 /// Each corpus in corpora.toml with its path, relative to the file.
 pub fn corpora(text: &str) -> Result<Vec<(String, String)>, String> {
     let v: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
