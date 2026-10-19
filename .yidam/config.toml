@@ -93,6 +93,15 @@
 # merge, which lists no paths at all. Absent means this repository has one register and the
 # corpus vocabulary governs every commit.
 # paths = ["web/**", "crates/**", "package.json"]
+#
+# city-engine keeps two registers. The engine's code, schema, packs, conformance outputs and
+# its prose about them are the artifact register and keep ordinary descriptive messages;
+# .yidam/ is the corpus register and uses the corpus verbs. No commit mixes the two.
+paths = [
+  "crates/**", "schema/**", "packs/**", "conformance/**",
+  "Cargo.toml", "Cargo.lock", "corpora.toml", "gameplay-defaults.toml",
+  "docs/**", "README.md", ".gitignore",
+]
 
 [derive]
 # Globs naming the arguments this repository derives from its corpus — memos, dossiers,

@@ -1,0 +1,25 @@
+id: registers
+summary: Two commit registers — the engine's code keeps ordinary messages, .yidam/ uses the corpus verbs, and no commit mixes them
+context: |
+  The engine's brief asks for small commits with ordinary descriptive messages, and the 50
+  commits before the overlay all have them. yidam's commit vocabulary is closed, and
+  `lint --commits` reports every one of those 50 as off-vocabulary when one register governs
+  the whole repository. The engine corpus, proposed in docs/proposals/engine-corpus.md, needs
+  the corpus verbs for its own history to be readable by `yidam log --epistemic` and the
+  kuten readings.
+decision: |
+  `[object] paths` in .yidam/config.toml names the engine's artifact register: crates/**,
+  schema/**, packs/**, conformance/**, Cargo.toml, Cargo.lock, corpora.toml,
+  gameplay-defaults.toml, docs/**, README.md and .gitignore. A commit touching only these
+  keeps an ordinary message. A commit under .yidam/ uses a corpus verb. No commit touches
+  both: an engine change that alters the design is a code commit followed by an `establish:`
+  or `revise:` that cites it.
+  README.md is in the artifact register although its REGEN blocks are the corpus's, because
+  engine commits keep it truthful as they go; a `regen:` that touches only README.md is then
+  not checked against the vocabulary, which costs nothing, since `regen --check` holds those
+  blocks to the corpus anyway.
+rationale: |
+  Chosen by the repository's elector over rewriting the engine's commit style into corpus
+  verbs, which would spend the vocabulary's meaning on changes that add no understanding.
+  With the paths declared, `lint --commits` over the 50 pre-overlay commits reports none of
+  them; without them, it reported all of them.
