@@ -1,0 +1,23 @@
+class: design-decision
+label: A corpus's parameter names are read as the corpus gives them
+description: |
+  The binding layer asks a pack for a parameter by the name the corpus uses, not by a pattern
+  the engine prefers. Handy's smart-growth-factor coefficient is read as b1_pm, as
+  land-use-activity names it after Handy, not as b_sgf_pm, the b_<name>_pm pattern the dummies
+  follow. [verified] Source: commit 17a0e4d (2026-10-19), whose message reads "the binding
+  asked for b_sgf_pm, a name no corpus uses", and
+  [scenario kinds](../../catalog/ce-scenario-kinds.md), "smart-growth-site".
+  The alternative, asking the corpus to rename its parameter to fit the engine, would be a
+  write-back of an engine convention into a corpus. [inference]
+  It supersedes nothing recorded as a node: the b_sgf_pm name stood only in docs and the binding
+  between 6a039d1 and 17a0e4d. [verified] Source: those commits.
+properties:
+  status: decided
+  decided_at: 17a0e4d
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -1,0 +1,24 @@
+class: design-decision
+label: A bottleneck's macro capacity comes from the one exported speed–density model
+description: |
+  The macro tier takes a level bottleneck's capacity to be the peak specific flow of the
+  speed–density relation times its width. Weidmann's is the only relation traffic-design
+  exports, so the capacity is 1.225 P/(m·s) per metre at every width. [verified] Source:
+  [the draft question](../../catalog/oq-macro-bottleneck-capacity.md), and
+  crates/sim-core/src/pedestrian.rs, bottleneck_capacity, from a5988df (2026-10-18).
+  That reading is the engine's modelling choice, the usual fundamental-diagram reading, and not
+  a corpus claim. [verified] Source: the draft question.
+  The engine keeps 1.225 until traffic-design settles which specific flow a capacity should
+  use, rather than adopt a laboratory or handbook figure the corpus does not endorse for it; a
+  different figure for gameplay would go in gameplay-defaults.toml, labelled. [verified] Source:
+  the same.
+properties:
+  status: decided
+  decided_at: a5988df
+links:
+  - target: ../component/sim-core-pedestrian.yml
+    relationship: constrains
+    claim_tag: verified
+    source: oq-macro-bottleneck-capacity
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

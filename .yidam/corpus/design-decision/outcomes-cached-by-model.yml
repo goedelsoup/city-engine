@@ -1,0 +1,23 @@
+class: design-decision
+label: Run results are cached by model, scenario and parameter set
+description: |
+  The harness runs each (model, scenario, parameter set) once and judges every fixture that
+  shares it against the one result. The key includes the model node. [verified] Source:
+  crates/conformance/src/main.rs, run_pack; decided in commit afafffa (2026-10-19).
+  The key was scenario and set alone until then. Both Handy models share a scenario and a set
+  id, so the re-estimated model's fixture was judged on the original model's result; the commit
+  message records the defect and the fix. [verified] Source: commit afafffa.
+  Caching by fixture instead would have run each scenario once per fixture for no change in
+  outcome; the cache stays, with the model in its key. [inference]
+  The handy-re-estimated-office-at-mean-sgf outcome depends on it. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md).
+properties:
+  status: decided
+  decided_at: afafffa
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

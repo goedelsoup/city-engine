@@ -1,0 +1,28 @@
+class: design-decision
+label: Packs are pinned as unedited copies, one corpus per commit
+description: |
+  A corpus's pack is copied unedited from what its engine-pack capability wrote, and
+  corpora.toml records the corpus commit it was generated at; to refresh, the file is re-copied
+  and pack_commit set to its corpus_commit. [verified] Source:
+  [corpora.toml](../../catalog/ce-corpora.md), the comment on each corpus.
+  A test holds every pack_commit to its pack's corpus_commit. [verified] Source:
+  crates/pack/tests/load.rs, corpora_toml_pins_each_pack_at_its_corpus_commit, added in
+  7b3a435 (2026-10-18), when the hand-written interim traffic-design pack was retired.
+  Every one of the 22 commits that changed packs/ up to 37b24f5 changed one corpus's pack.
+  [verified] Source: git log -- packs.
+  Editing a copy would make the engine read a value no corpus commit holds, which the span
+  check could not trace; one corpus per commit keeps each re-pin's conformance change
+  attributable to one corpus. [inference]
+  Two wrong pins still landed and were corrected (6cb07c7, 1d0b5ea); the first records that "the
+  guard that should have caught the difference skipped the tests but not the commit".
+  [verified] Source: those commits.
+properties:
+  status: decided
+  decided_at: 7b3a435
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-corpora
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
