@@ -1,0 +1,17 @@
+class: scenario-kind
+label: speed-density-point
+description: |
+  Weidmann's pedestrian speed at one density. It reads density (1/m²) from the scenario and
+  gives speed. It runs on traffic-design's model/weidmann-speed-density-function.yml.
+  [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md), "Traffic (traffic-design)".
+  Its one fixture, weidmann-speed-at-1-5, passes on the weidmann-1993 set. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 37b24f5.
+properties:
+  kind: speed-density-point
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

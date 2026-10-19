@@ -1,0 +1,21 @@
+class: scenario-kind
+label: level-bottleneck
+description: |
+  The macro capacity of a level pedestrian bottleneck of one width. It reads width (m) from the
+  scenario and gives bottleneck_specific_flow. It runs on traffic-design's Weidmann model.
+  [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md), "Traffic (traffic-design)".
+  The engine takes that capacity to be Weidmann's peak specific flow times the width, which is
+  its own modelling choice and not a corpus claim; so the measure is 1.225 P/(m·s) at every
+  width. [verified] Source: [the draft question](../../catalog/oq-macro-bottleneck-capacity.md)
+  and crates/sim-core/src/pedestrian.rs, bottleneck_capacity.
+  Its five fixtures, Seyfried's N = 60 flows at 0.8–1.2 m, all fail, by 23.9–37.8%.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at 37b24f5.
+properties:
+  kind: level-bottleneck
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

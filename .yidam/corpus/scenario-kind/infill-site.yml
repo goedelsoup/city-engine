@@ -1,0 +1,24 @@
+class: scenario-kind
+label: infill-site
+description: |
+  An infill site's vehicle trips as a ratio to ITE's rate, under NCHRP 758's person-trip
+  conversion. It reads ite_land_use, near_rail, and the baseline occ_base, transit_base and
+  walkbike_base from the scenario; each baseline falls back to the parameter set's value when
+  the scenario leaves it out and the set gives a point value. From the set it reads
+  occ_, transit_ and walkbike_infill_<code>_<rail|bus>_<set>. Its measure is
+  ratio_to_ite_vehicle_trips. It runs on land-use-activity's
+  model/nchrp-758-person-trip-conversion-adjustment.yml. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md),
+  "infill-site".
+  A distribution in the set is not drawn from, so occ_base must come from the scenario while the
+  set gives it as a range. [verified] Source: the same.
+  Its one fixture, nchrp-758-dc-office-near-rail, is not runnable for that reason. [verified]
+  Source: [the conformance report](../../catalog/ce-conformance-report.md) at 37b24f5.
+properties:
+  kind: infill-site
+links:
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of
