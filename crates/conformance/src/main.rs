@@ -6,6 +6,9 @@
 //! failure does not block work but a change in either direction is seen. `--bless` rewrites
 //! the baseline after a change has been read and accepted.
 //!
+//! A fixture whose scenario kind or model the engine has not built is recorded as not
+//! runnable, with the reason, and held in the baseline like any other outcome.
+//!
 //! Output is evidence about the engine, never about cities, and is never written to a corpus.
 
 mod binding;
@@ -28,16 +31,45 @@ struct Outcome {
     measure: String,
     unit: &'static str,
     target: String,
-    engine: f64,
+    engine: Option<f64>,
     gap: Option<(f64, f64)>,
     basis: String,
-    pass: bool,
+    verdict: Verdict,
     notes: Vec<String>,
+}
+
+#[derive(PartialEq)]
+enum Verdict {
+    Pass,
+    Fail,
+    NotRunnable,
+}
+
+impl Verdict {
+    fn word(&self) -> &'static str {
+        match self {
+            Verdict::Pass => "pass",
+            Verdict::Fail => "fail",
+            Verdict::NotRunnable => "not-runnable",
+        }
+    }
 }
 
 impl Outcome {
     fn key(&self) -> String {
         format!("{}@{}", self.fixture, self.set)
+    }
+
+    fn engine(&self) -> String {
+        self.engine.map_or("—".to_owned(), fmt_engine)
+    }
+}
+
+fn target_text(f: &pack::Fixture) -> String {
+    match (f.target.band, f.target.value) {
+        (Some([lo, hi]), _) => format!("{lo} to {hi}"),
+        (None, Some(v)) => format!("{v}"),
+        (None, None) => "—".to_owned(),
     }
 }
 
@@ -93,18 +125,37 @@ fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
     for f in &pack.fixtures {
         let model = pack.models.iter().find(|m| m.node == f.model).ok_or("fixture names a missing model")?;
         let scenario = pack.scenarios.iter().find(|s| s.id == f.scenario).ok_or("fixture names a missing scenario")?;
-        let iv = judge::interval(f, rules)?;
+        let blocked = run::not_runnable(model, scenario);
+        let iv = if blocked.is_none() { Some(judge::interval(f, rules)?) } else { None };
         for set_id in &f.parameter_sets {
             let set = model.parameter_set(set_id).ok_or("fixture names a missing parameter set")?;
+            let skip = |why: String| Outcome {
+                fixture: f.id.clone(),
+                set: set_id.clone(),
+                kind: f.kind,
+                finding: f.finding.clone(),
+                measure: f.measure.clone(),
+                unit: f.target.unit.symbol(),
+                target: target_text(f),
+                engine: None,
+                gap: None,
+                basis: "—".to_owned(),
+                verdict: Verdict::NotRunnable,
+                notes: vec![why],
+            };
+            let Some(iv) = &iv else {
+                out.push(skip(blocked.clone().unwrap_or_default()));
+                continue;
+            };
             let key = (scenario.id.clone(), set_id.clone());
             if !cache.contains_key(&key) {
                 cache.insert(key.clone(), run::run(model, set, scenario, rules)?);
             }
             let r = &cache[&key];
-            let si = *r
-                .measures
-                .get(f.measure.as_str())
-                .ok_or_else(|| format!("{}: scenario kind {} gives no {}", f.id, scenario.kind, f.measure))?;
+            let Some(&si) = r.measures.get(f.measure.as_str()) else {
+                out.push(skip(format!("kind `{}` gives no measure `{}` yet", scenario.kind, f.measure)));
+                continue;
+            };
             let engine = f.target.unit.from_si(si);
 
             let mut notes = Vec::new();
@@ -122,11 +173,6 @@ fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
             if !r.rules.is_empty() {
                 notes.push(format!("run rules: {}", r.rules.join(", ")));
             }
-            let target = match (f.target.band, f.target.value) {
-                (Some([lo, hi]), _) => format!("{lo} to {hi}"),
-                (None, Some(v)) => format!("{v}"),
-                (None, None) => unreachable!("judge::interval rejects this"),
-            };
             out.push(Outcome {
                 fixture: f.id.clone(),
                 set: set_id.clone(),
@@ -134,11 +180,11 @@ fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
                 finding: f.finding.clone(),
                 measure: f.measure.clone(),
                 unit: f.target.unit.symbol(),
-                target,
-                engine,
+                target: target_text(f),
+                engine: Some(engine),
                 gap: f.target.value.map(|v| (engine - v, if v != 0.0 { (engine - v) / v.abs() } else { f64::NAN })),
                 basis,
-                pass: iv.holds(engine),
+                verdict: if iv.holds(engine) { Verdict::Pass } else { Verdict::Fail },
                 notes,
             });
         }
@@ -147,16 +193,23 @@ fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
 }
 
 fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFile, outcomes: &[Outcome]) -> Result<(), String> {
-    let passed = outcomes.iter().filter(|o| o.pass).count();
+    let passed = outcomes.iter().filter(|o| o.verdict == Verdict::Pass).count();
+    let blocked: Vec<&Outcome> = outcomes.iter().filter(|o| o.verdict == Verdict::NotRunnable).collect();
     let _ = writeln!(report, "\n## `{rel}`\n");
+    let tally = if outcomes.is_empty() {
+        "**No fixtures.**".to_owned()
+    } else if blocked.is_empty() {
+        format!("**{passed} of {} outcomes pass.**", outcomes.len())
+    } else {
+        format!("**{passed} of {} outcomes pass; {} not runnable.**", outcomes.len(), blocked.len())
+    };
     let _ = writeln!(
         report,
-        "Corpus `{}` at `{}`, produced by {} (`{:?}`). **{passed} of {} outcomes pass.**\n",
+        "Corpus `{}` at `{}`, produced by {} (`{:?}`). {tally}\n",
         pack.corpus,
         &pack.corpus_commit[..12],
         pack.produced_by.name,
         pack.produced_by.kind,
-        outcomes.len()
     );
     if pack.models.iter().any(|m| m.node == binding::IDM_NODE) {
         let (id, _) = binding::game_micro_idm(pack, defaults)?;
@@ -168,14 +221,14 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         (FixtureKind::Derivation, "Derivation: the engine against figures the corpus derived from the model"),
     ];
     for (kind, title) in kinds {
-        let rows: Vec<&Outcome> = outcomes.iter().filter(|o| o.kind == kind).collect();
+        let rows: Vec<&Outcome> = outcomes.iter().filter(|o| o.kind == kind && o.verdict != Verdict::NotRunnable).collect();
         if rows.is_empty() {
             continue;
         }
         let _ = writeln!(report, "### {title}\n");
         let _ = writeln!(report, "| Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |");
         let _ = writeln!(report, "|---|---|---|---|---|---|---|---|---|");
-        for o in rows {
+        for o in &rows {
             let gap = o.gap.map_or("—".to_owned(), |(a, r)| format!("{a:+.3} ({:+.1}%)", 100.0 * r));
             let _ = writeln!(
                 report,
@@ -185,14 +238,33 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                 o.measure,
                 o.target,
                 o.unit,
-                fmt_engine(o.engine),
+                o.engine(),
                 o.basis,
-                if o.pass { "pass" } else { "FAIL" },
+                if o.verdict == Verdict::Pass { "pass" } else { "FAIL" },
                 o.notes.join("; ")
             );
         }
-        let findings: BTreeMap<&str, ()> = outcomes.iter().filter(|o| o.kind == kind).map(|o| (o.finding.as_str(), ())).collect();
+        let findings: BTreeMap<&str, ()> = rows.iter().map(|o| (o.finding.as_str(), ())).collect();
         let _ = writeln!(report, "\nFrom: {}\n", findings.keys().map(|f| format!("`{f}`")).collect::<Vec<_>>().join(", "));
+    }
+    if !blocked.is_empty() {
+        let _ = writeln!(report, "### Not runnable: the engine has not built what these need\n");
+        let _ = writeln!(report, "| Fixture | Set | Kind | Measure | Target | Why |");
+        let _ = writeln!(report, "|---|---|---|---|---|---|");
+        for o in &blocked {
+            let _ = writeln!(
+                report,
+                "| `{}` | `{}` | {:?} | {} | {} {} | {} |",
+                o.fixture,
+                o.set,
+                o.kind,
+                o.measure,
+                o.target,
+                o.unit,
+                o.notes.join("; ")
+            );
+        }
+        let _ = writeln!(report);
     }
     Ok(())
 }
@@ -212,7 +284,7 @@ const BASELINE_HEADER: &str = "# Conformance baseline: each fixture × parameter
 fn write_baseline(path: &Path, outcomes: &[Outcome]) -> Result<(), String> {
     let mut s = String::from(BASELINE_HEADER);
     for o in outcomes {
-        let _ = writeln!(s, "\"{}\" = \"{}\"", o.key(), if o.pass { "pass" } else { "fail" });
+        let _ = writeln!(s, "\"{}\" = \"{}\"", o.key(), o.verdict.word());
     }
     std::fs::write(path, s).map_err(|e| e.to_string())
 }
@@ -224,10 +296,10 @@ fn ratchet(path: &Path, outcomes: &[Outcome]) -> Result<ExitCode, String> {
 
     let mut changed = Vec::new();
     for o in outcomes {
-        let now = if o.pass { "pass" } else { "fail" };
+        let now = o.verdict.word();
         match base.get(&o.key()).and_then(|v| v.as_str()) {
             Some(was) if was == now => {}
-            Some(was) => changed.push(format!("{}: {was} → {now} (engine {})", o.key(), fmt_engine(o.engine))),
+            Some(was) => changed.push(format!("{}: {was} → {now} (engine {})", o.key(), o.engine())),
             None => changed.push(format!("{}: new, {now}", o.key())),
         }
     }
@@ -237,19 +309,17 @@ fn ratchet(path: &Path, outcomes: &[Outcome]) -> Result<ExitCode, String> {
         }
     }
 
-    let passed = outcomes.iter().filter(|o| o.pass).count();
+    let passed = outcomes.iter().filter(|o| o.verdict == Verdict::Pass).count();
+    let blocked = outcomes.iter().filter(|o| o.verdict == Verdict::NotRunnable).count();
     for o in outcomes {
-        println!(
-            "{:4}  {:42} {:20} engine {:>9} {} target {}",
-            if o.pass { "pass" } else { "FAIL" },
-            o.key(),
-            o.measure,
-            fmt_engine(o.engine),
-            o.unit,
-            o.target
-        );
+        let word = match o.verdict {
+            Verdict::Pass => "pass",
+            Verdict::Fail => "FAIL",
+            Verdict::NotRunnable => "n/r",
+        };
+        println!("{word:4}  {:42} {:20} engine {:>9} {} target {}", o.key(), o.measure, o.engine(), o.unit, o.target);
     }
-    println!("{passed} of {} outcomes pass; report in conformance/report.md", outcomes.len());
+    println!("{passed} of {} outcomes pass, {blocked} not runnable; report in conformance/report.md", outcomes.len());
     if changed.is_empty() {
         println!("all outcomes match conformance/baseline.toml");
         Ok(ExitCode::SUCCESS)

@@ -29,6 +29,25 @@ fn rule(rules: &ChoicesFile, id: &'static str) -> Result<f64, String> {
     Ok(c.unit.map_or(v, |u| u.to_si(v)))
 }
 
+/// The scenario kinds the harness can run, and the model node each runs on.
+const KINDS: &[(&str, &str)] = &[
+    ("idm-ring", binding::IDM_NODE),
+    ("speed-density-curve", binding::WEIDMANN_NODE),
+    ("speed-density-point", binding::WEIDMANN_NODE),
+    ("level-bottleneck", binding::WEIDMANN_NODE),
+    ("level-bottleneck-widths", binding::WEIDMANN_NODE),
+];
+
+/// Why the engine cannot run this scenario on this model yet, if it cannot. A pack may name
+/// kinds and models the engine has not built; those fixtures are recorded, not run.
+pub fn not_runnable(model: &Model, s: &Scenario) -> Option<String> {
+    match KINDS.iter().find(|(k, _)| *k == s.kind) {
+        None => Some(format!("no scenario kind `{}` in the engine", s.kind)),
+        Some((_, node)) if *node != model.node => Some(format!("kind `{}` runs only on {node}", s.kind)),
+        Some(_) => None,
+    }
+}
+
 pub fn run(model: &Model, set: &ParameterSet, s: &Scenario, rules: &ChoicesFile) -> Result<Run, String> {
     let mut m = Measures::new();
     let mut used = Vec::new();

@@ -68,6 +68,9 @@ cargo run -p pack --bin check-spans          # fail if any cited span is no long
 cargo run -p pack --bin pack-inspect -- --inference   # list [inference] values in use
 ```
 
+A fixture whose scenario kind or model the engine has not built yet is recorded as
+`not-runnable`, with the reason, and held in the baseline like a pass or a fail.
+
 `check-spans` reads each corpus through its own pinned CLI (`<corpus>/.yidam/bin/yidam`).
 
 ## Layout
