@@ -9,7 +9,8 @@ description: |
   finding prints to the stated digit, so the engine runs the same model and the figures belong
   to one draw. [verified] Source: the same, the ring-seeds example.
   The engine keeps its generator rather than switching to Python's, since matching would pass
-  the fixtures without removing the dependence. [verified] Source: the same.
+  the fixtures without removing the dependence. [verified] Source: the same. That choice is
+  recorded as the seeded-runs-use-splitmix64 decision, which is what explains this divergence.
   traffic-design took the question up at c7bacb1; whether its figures will be restated over
   many draws is [open].
 properties:
@@ -22,6 +23,10 @@ links:
     source: oq-idm-ring-draw-dependence
   - target: ../corpus-binding/traffic-design.yml
     relationship: concerns
+    claim_tag: verified
+    source: oq-idm-ring-draw-dependence
+  - target: ../design-decision/seeded-runs-use-splitmix64.yml
+    relationship: settled-by
     claim_tag: verified
     source: oq-idm-ring-draw-dependence
   - target: ../divergence.ont.yml
