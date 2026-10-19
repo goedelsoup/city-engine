@@ -34,4 +34,4 @@
 "seyfried-n60-specific-flow-1-1@weidmann-1993" = "fail"
 "seyfried-n60-specific-flow-1-2@weidmann-1993" = "fail"
 "seyfried-flow-width-slope@weidmann-1993" = "fail"
-"who-heat-walking-cap-volume@kahlmeier-2017" = "not-runnable"
+"who-heat-walking-cap-volume@kahlmeier-2017" = "pass"
