@@ -65,4 +65,11 @@ pack_commit = "aacf306fda1a8b03579bbb29de133e8e054489ef"
 [corpus.urban-environment-health]
 path     = "../urban-environment-health"
 question = "What do a city's form and flows do to air, noise, heat and health?"
-status   = "awaiting bootstrap"
+status   = "bootstrapped"
+# The pack is urban-environment-health's own, written by its engine-pack capability to
+# ../urban-environment-health/.yidam/computed/engine-pack.json and pinned here as a copy. To
+# refresh: re-copy that file from the corpus's main to the path below, then set pack_commit to
+# its corpus_commit.
+pack        = "packs/urban-environment-health.json"
+pack_kind   = "generated, capability engine-pack"
+pack_commit = "2fcd5970d8116e05b0cf6de8fa8be3d58c1e8d69"
