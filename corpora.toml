@@ -24,7 +24,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/land-use-activity.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "dc153ef69c052a5ef35d01d95236221e98d91a12"
+pack_commit = "65a9d070d1c465eaf1b5df998038186390910575"
 
 [corpus.travel-demand]
 path     = "../travel-demand"
