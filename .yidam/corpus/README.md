@@ -18,7 +18,22 @@ Fields per node: filename, title, kind (concept/relation/artifact/question/hypot
                  outgoing link count, incoming link count, line count, last commit date.
 Sorted by: kind, then alphabetically.
 -->
-_Run `yidam corpus-index` to populate._
+| Instance | Class | Label | Links out | Claims | Edges | Lines |
+|---|---|---|---|---|---|---|
+| [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 29 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 24 |
+| [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 2v / 0i / 1o | 2v / 0i / 0o | 26 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 27 |
+| [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
+| [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
+| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 3 | 3v / 0i / 1o | 2v / 0i / 0o | 28 |
+| [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No IDM calibration for urban streets | 3 | 1v / 1i / 1o | 2v / 0i / 0o | 25 |
+| [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
+| [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Sugiyama ring refit | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 25 |
+| [idm-ring.yml](scenario-kind/idm-ring.yml) | scenario-kind | idm-ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
+| [smart-growth-site.yml](scenario-kind/smart-growth-site.yml) | scenario-kind | smart-growth-site | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 <!-- /REGEN -->
 
 ## Semantic index status
@@ -30,5 +45,5 @@ Holds: a pointer, and deliberately. The index is a build artifact in no commit, 
        and gated by `yidam regen --check`. Run `yidam index-status` or `yidam doctor` for
        this machine's answer (#895).
 -->
-_Run `yidam regen` to populate._
+_The vector index is a build artifact and is in no commit — whether one exists, and how stale it is, is a fact about a working tree rather than about this revision. Run `yidam index-status` for this machine's answer, or `yidam doctor` for it alongside the rest._
 <!-- /REGEN -->
