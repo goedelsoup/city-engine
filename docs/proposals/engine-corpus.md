@@ -1,6 +1,24 @@
 # Proposal: a corpus in this repo that tracks the engine's own design and work
 
-**Status:** proposed, not run. Nothing below has been executed against this repo.
+**Status:** steps 1 and 2 of [Order](#order) done. A dry run in a throwaway clone passed the
+gate, and the same commits were fast-forwarded here (`a077983` overlay to `5a89b61`). Steps 3–5
+are not started. The run differed from this text in six ways:
+- `README.md` and `.gitignore` were merged rather than restored: the engine's README keeps its
+  text, with a section on the corpus appended; `.gitignore` keeps `target/` under yidam's rules.
+- `drafted-as` became a `source_path` property, and `engine-choice` gained `stands-in-for`
+  corpus-binding.
+- Genesis seeded 14 nodes, not about 40; the rest is the `seed-engine-corpus` phase.
+- The divergence state that is not yet explained is `unexplained`, not `open`, which lint reads
+  as an evidence tag.
+- `[object] paths` uses `docs/**` and adds `README.md` and `.gitignore`, because engine commits
+  keep the README truthful as they go
+  ([.yidam/decisions/registers.yml](../../.yidam/decisions/registers.yml)).
+- The dry-run checks answered:
+  - a repo-relative `kind: file` location is accepted;
+  - no out-of-repo location was needed;
+  - `lint --commits` honours `[object] paths`, and flags a mixed commit as a warning only;
+  - a corpus cannot declare its own REGEN generator, so the README's pack table stays
+    hand-written, with `engine-state` as the check against it.
 **Builds on:** [yidam-overlay.md](yidam-overlay.md). This uses the same overlay at the same pin
 (yidam `960ceae`, cli 0.19.0), with one change. There, city-engine declared no ontology of its
 own (option (a)). Here it declares one, about the engine and not about cities, and keeps the
