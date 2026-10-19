@@ -110,7 +110,7 @@ and held in the baseline like a pass or a fail.
 | Path | What |
 |---|---|
 | `corpora.toml` | the corpora, and the pack read from each |
-| `docs/corpus-contract.md`, `docs/decisions.md` | the contract; the architecture decisions |
+| `docs/corpus-contract.md`, `docs/decisions.md` | the contract; a pointer to the design decisions, which live in `.yidam/corpus/design-decision/` |
 | `docs/scenario-kinds.md` | the scenario kinds the harness runs, and what each reads |
 | `schema/` | the engine-pack JSON Schema |
 | `packs/` | engine packs, copied from each corpus and pinned |
