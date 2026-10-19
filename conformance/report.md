@@ -11,17 +11,24 @@ Corpus `civic-infrastructure` at `2e22669647a6`, produced by civic-infrastructur
 
 ## `packs/land-use-activity.json`
 
-Corpus `land-use-activity` at `ef75e8dccfa6`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **0 of 5 outcomes pass; 5 not runnable.**
+Corpus `land-use-activity` at `b0993b62edd5`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **4 of 5 outcomes pass; 1 not runnable.**
+
+### Derivation: the engine against figures the corpus derived from the model
+
+| Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |
+|---|---|---|---|---|---|---|---|---|
+| `handy-residential-at-mean-sgf` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.61  | 0.612 | +0.002 (+0.3%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
+| `handy-office-at-mean-sgf` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.36  | 0.361 | +0.001 (+0.2%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
+| `handy-los-angeles-office` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.28  | 0.276 | -0.004 (-1.4%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** |  |
+| `handy-re-estimated-office-at-mean-sgf` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.44  | 0.440 | +0.000 (+0.1%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
+
+From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart-growth-adjustment.yml`
 
 ### Not runnable: what the engine or the scenario lacks
 
 | Fixture | Set | Kind | Measure | Target | Why |
 |---|---|---|---|---|---|
-| `handy-residential-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.61  | scenario smart-growth-residential-site-at-mean-sgf has no value for sgf |
-| `handy-office-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.36  | scenario smart-growth-office-site-at-mean-sgf has no value for sgf |
-| `handy-los-angeles-office` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.28  | scenario los-angeles-office-site has no value for sgf |
-| `handy-re-estimated-office-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.44  | scenario smart-growth-office-site-at-mean-sgf has no value for sgf |
-| `nchrp-758-dc-office-near-rail` | `table-5-1` | Derivation | ratio_to_ite_vehicle_trips | 0.46  | scenario dc-office-near-rail-no-baseline-data has no value for ite_land_use |
+| `nchrp-758-dc-office-near-rail` | `table-5-1` | Derivation | ratio_to_ite_vehicle_trips | 0.46  | scenario dc-office-near-rail-no-baseline-data has no occ_base, and table-5-1/occ_base is a distribution; the harness needs a value |
 
 
 ## `packs/traffic-design.json`

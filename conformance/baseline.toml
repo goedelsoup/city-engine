@@ -3,10 +3,10 @@
 # target; the harness fails when any outcome differs from this file.
 
 [outcome]
-"handy-residential-at-mean-sgf@caltrans-2013" = "not-runnable"
-"handy-office-at-mean-sgf@caltrans-2013" = "not-runnable"
-"handy-los-angeles-office@caltrans-2013" = "not-runnable"
-"handy-re-estimated-office-at-mean-sgf@caltrans-2013" = "not-runnable"
+"handy-residential-at-mean-sgf@caltrans-2013" = "pass"
+"handy-office-at-mean-sgf@caltrans-2013" = "pass"
+"handy-los-angeles-office@caltrans-2013" = "pass"
+"handy-re-estimated-office-at-mean-sgf@caltrans-2013" = "pass"
 "nchrp-758-dc-office-near-rail@table-5-1" = "not-runnable"
 "sugiyama-22-wave-speed@table-i" = "fail"
 "sugiyama-22-wave-speed@sugiyama-ring-refit" = "pass"
