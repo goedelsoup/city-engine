@@ -1,0 +1,30 @@
+id: proposals
+summary: four implied edges and the engine-state calculator approved; no connectors, domains or source packs
+context: |
+  Implied edges proposed:
+    corpus-binding →[read-by]→ component — without it corpus-binding authors no instance edge
+    design-decision →[governs]→ contract-term — decisions about the pack contract, not code
+    divergence →[settled-by]→ design-decision — a resolved divergence names the choice
+  Connectors proposed: none. Every source is in this repository (its docs, schema and pinned
+  packs); the shipped source packs (archive, scholarly) do not apply.
+  Calculators proposed: engine-state — reads corpora.toml, packs/**, conformance/baseline.toml,
+  conformance/harness.toml and gameplay-defaults.toml; writes .yidam/computed/engine-state.yml
+  with each pin, each pack's counts and conformance outcomes per corpus. No prelude domain.
+decision: |
+  All three implied edges approved and declared in the class files.
+  engine-state approved, declared unbuilt at genesis and built in its own step after the
+  overlay (implement:, then compute:).
+  No connectors, no prelude domains, no source packs.
+  A fourth edge, component →[enforces]→ contract-term, was proposed during seeding and
+  approved: a leaf crate such as pack depends on no other crate and implements no scenario
+  kind, so without it pack had no outgoing edge to another instance. It stands beside
+  contract-term →[defined-in]→ component: one says where a term lives in code, the other that
+  the component refuses a pack breaking it.
+prelude_domains: []
+prelude_sources: []
+rationale: |
+  The engine-state calculator makes the README's pack table and conformance line checkable
+  against the repository rather than against memory. It is pure Python over committed files
+  and does not run cargo, because yidam runs capabilities in a scratch checkout where a cargo
+  build would recompile the workspace on every run. It draws on no prelude domain: counting
+  is all it does.

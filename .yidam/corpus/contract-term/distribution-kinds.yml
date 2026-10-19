@@ -1,0 +1,19 @@
+class: contract-term
+label: Distribution kinds
+description: |
+  The kinds of distribution a pack may give for a value: uniform, normal, lognormal,
+  empirical and observed-range. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), $defs/distribution.
+  observed-range is "a range the source reports as observed, with no distribution stated. It
+  gives bounds only, and is never sampled as if uniform." [verified] Source: the same.
+  The loader enforces that with DistributionKind::can_sample, false only for observed-range.
+  [verified] Source: crates/pack/src/model.rs.
+properties:
+  schema_pointer: /$defs/distribution
+links:
+  - target: ../component/pack.yml
+    relationship: defined-in
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term.ont.yml
+    relationship: instance-of

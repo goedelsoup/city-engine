@@ -1,0 +1,15 @@
+class: scenario-kind
+label: Scenario Kind
+description: |
+  A kind of conformance fixture the harness can run: the inputs it reads from a pack and the
+  measures it reports, as documented in docs/scenario-kinds.md.
+properties:
+  - name: kind
+    type: string
+    required: true
+    description: The kind's name as packs and the harness spell it, e.g. idm-ring.
+edges:
+  - relationship: binds
+    target: corpus-binding
+    direction: out
+    description: A corpus whose pack supplies fixtures of this kind.

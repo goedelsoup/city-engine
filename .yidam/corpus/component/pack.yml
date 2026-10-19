@@ -1,0 +1,24 @@
+class: component
+label: pack — the engine-pack loader
+description: |
+  The crate that reads a corpus's engine pack into the engine. It validates the pack against
+  the schema, converts every value to SI, refuses an [open] claim, and lists every
+  [inference] value for debug tools; it also loads gameplay-defaults.toml and
+  conformance/harness.toml. [verified] Source: [README](../../../README.md) at c17823f, and
+  [the schema](../../catalog/ce-engine-pack-schema.md).
+  It depends on no other crate in the workspace (serde, toml and jsonschema only). [verified]
+  Source: crates/pack/Cargo.toml.
+properties:
+  crate: pack
+  source_path: crates/pack
+links:
+  - target: ../contract-term/units.yml
+    relationship: enforces
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/distribution-kinds.yml
+    relationship: enforces
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../component.ont.yml
+    relationship: instance-of

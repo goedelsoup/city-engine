@@ -1,0 +1,28 @@
+class: component
+label: Component
+description: |
+  A crate or module of the engine — the unit that holds code, and the thing a design decision
+  or engine choice constrains and a scenario kind is implemented by.
+properties:
+  - name: crate
+    type: string
+    required: true
+    values: [pack, sim-core, conformance]
+    description: The workspace crate the component belongs to.
+  - name: source_path
+    type: string
+    required: true
+    description: Repository-relative path of the crate or module, e.g. crates/pack or crates/pack/src/units.rs.
+edges:
+  - relationship: depends-on
+    target: component
+    direction: out
+    description: Another component this one calls or reads types from.
+  - relationship: implements
+    target: scenario-kind
+    direction: out
+    description: A scenario kind whose run or measure this component provides.
+  - relationship: enforces
+    target: contract-term
+    direction: out
+    description: A term of the pack contract this component checks packs against.

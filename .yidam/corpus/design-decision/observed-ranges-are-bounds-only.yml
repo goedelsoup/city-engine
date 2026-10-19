@@ -1,0 +1,20 @@
+class: design-decision
+label: Observed ranges are bounds only, never sampled
+description: |
+  When a source reports a range with no distribution, the pack carries it as observed-range and
+  the engine treats it as bounds only: it never draws from it as if it were uniform.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), $defs/distribution;
+  decided in commit 1dcd837 (2026-10-19).
+  The alternative was to sample a stated range uniformly. That would invent a distribution the
+  source never gave, and the engine would then present an artefact of its own as a corpus
+  value. [inference]
+properties:
+  status: decided
+  decided_at: 1dcd837
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

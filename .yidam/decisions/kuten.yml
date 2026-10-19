@@ -1,0 +1,12 @@
+id: kuten
+summary: adopts the inquiry kuten at revision 2
+kuten: inquiry
+revision: 2
+decision: |
+  This corpus adopts the inquiry kuten: "the corpus grows through sustained inquiry —
+  questions opened, and settled".
+rationale: |
+  It was the only profile shipped at this pin, and the user confirmed it. They were told that
+  its phases band (12–27% of commits settling a phase) will likely read low here, because
+  ordinary engine-code commits in the object register dominate the log, and that such a
+  divergence is a question for a person, not a defect.

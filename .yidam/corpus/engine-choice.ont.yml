@@ -1,0 +1,25 @@
+class: engine-choice
+label: Engine Choice
+description: |
+  A value or rule the engine picks for itself because no corpus supplies it: a gameplay
+  default standing in for a corpus value left open or never stated, or a harness rule where a fixture
+  states no tolerance or definition. Labelled as the engine's, never as a corpus claim.
+properties:
+  - name: choice_kind
+    type: string
+    required: true
+    values: [gameplay-default, harness-rule]
+    description: Which file holds it and what it is for.
+  - name: key
+    type: string
+    required: true
+    description: Its key in gameplay-defaults.toml or conformance/harness.toml.
+edges:
+  - relationship: constrains
+    target: component
+    direction: out
+    description: The component that reads the value.
+  - relationship: stands-in-for
+    target: corpus-binding
+    direction: out
+    description: The corpus whose open or missing value a gameplay default replaces.

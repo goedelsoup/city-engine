@@ -1,0 +1,26 @@
+class: corpus-binding
+label: land-use-activity binding
+description: |
+  The engine reads land-use-activity's pack pinned at b0993b62edd5. [verified] Source:
+  [corpora.toml](../../catalog/ce-corpora.md).
+  Against it, 4 of 5 conformance outcomes pass and 1 is not runnable: Handy's four
+  smart-growth figures pass, and NCHRP 758's D.C. office near rail cannot run because the
+  scenario gives no occ_base and the parameter set holds occ_base only as a distribution.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  c17823f, and [the pack](../../catalog/pack-land-use-activity.md).
+  Whether that occ_base, a recommended 1.02–1.05, would be better exported as an
+  observed-range than as uniform is a question for the corpus, not yet drafted. [open]
+properties:
+  corpus: land-use-activity
+  pack_commit: b0993b62edd5e60ac821a17212487c2dc2c7f7f2
+links:
+  - target: ../component/pack.yml
+    relationship: read-by
+    claim_tag: verified
+    source: pack-land-use-activity
+  - target: ../component/conformance.yml
+    relationship: read-by
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../corpus-binding.ont.yml
+    relationship: instance-of

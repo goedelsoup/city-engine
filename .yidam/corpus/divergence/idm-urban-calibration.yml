@@ -1,0 +1,25 @@
+class: divergence
+label: No IDM calibration for urban streets
+description: |
+  On Sugiyama's 230 m ring, the pack's Table I set fails all five Sugiyama fixtures (wave
+  speeds, cruise speed, stopped cars, fastest car) and the ring-refit set passes all five.
+  [verified] Source: [the draft question](../../catalog/oq-idm-urban-calibration.md).
+  The Table I failures confirm what traffic-design's own finding reports, so they are not new;
+  the gap is that neither set is a calibration for urban streets at 30–50 km/h with signals and
+  turning traffic, which the engine's micro tier needs. [inference]
+  Which parameters describe urban car-following is [open]; the engine meanwhile runs the ring
+  refit as a gameplay default.
+properties:
+  status: unexplained
+  source_path: docs/open-questions/traffic-design-idm-urban-calibration.md
+links:
+  - target: ../scenario-kind/idm-ring.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: oq-idm-urban-calibration
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: concerns
+    claim_tag: verified
+    source: oq-idm-urban-calibration
+  - target: ../divergence.ont.yml
+    relationship: instance-of

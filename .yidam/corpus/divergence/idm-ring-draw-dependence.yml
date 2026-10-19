@@ -1,0 +1,28 @@
+class: divergence
+label: IDM ring reference figures depend on the perturbation draw
+description: |
+  Three reference-implementation fixtures fail on the idm-ring kind: the 22- and 23-car wave
+  speeds (engine −13.86 and −14.37 km/h against −12.7 and −13.0) and the 22-car min speed (1.40
+  against 2.1). [verified] Source: [the draft question](../../catalog/oq-idm-ring-draw-dependence.md).
+  The engine's "seed 1" is a SplitMix64 draw and the corpus calculator's is Python's Mersenne
+  Twister. Replaying the calculator's exact offsets, the engine matches every figure the
+  finding prints to the stated digit, so the engine runs the same model and the figures belong
+  to one draw. [verified] Source: the same, the ring-seeds example.
+  The engine keeps its generator rather than switching to Python's, since matching would pass
+  the fixtures without removing the dependence. [verified] Source: the same.
+  traffic-design took the question up at c7bacb1; whether its figures will be restated over
+  many draws is [open].
+properties:
+  status: explained
+  source_path: docs/open-questions/traffic-design-idm-ring-draw-dependence.md
+links:
+  - target: ../scenario-kind/idm-ring.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: oq-idm-ring-draw-dependence
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: concerns
+    claim_tag: verified
+    source: oq-idm-ring-draw-dependence
+  - target: ../divergence.ont.yml
+    relationship: instance-of

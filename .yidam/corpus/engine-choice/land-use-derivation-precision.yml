@@ -1,0 +1,21 @@
+class: engine-choice
+label: Land-use derivation precision
+description: |
+  A harness rule, not a corpus claim: Handy's and NCHRP 758's derivation fixtures are judged to
+  ±0 plus half the last stated digit, so 0.61 is held to ±0.005. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap in the fixtures, which state each ratio to two places but give no tolerance.
+  [verified] Source: the same.
+  A derivation is arithmetic on the model's own parameters, so the only slack is the rounding
+  of the stated figure. [inference] The rule touches all five land-use-activity fixtures.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: land-use-derivation-precision
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

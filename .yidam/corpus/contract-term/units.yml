@@ -1,0 +1,22 @@
+class: contract-term
+label: Units
+description: |
+  The closed list of units a pack may state a value in, each with its conversion to SI, or
+  the rule that it is held as stated (dB, degC, ln, index, ln/index). A unit not on the list is
+  a pack error, not a silent pass-through. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), $defs/unit.
+  The loader mirrors the list as the Unit enum in crates/pack/src/units.rs, whose module
+  comment reads "An unlisted unit is a pack error." [verified]
+  The list was widened on 2026-10-19 (commit 1dcd837) with 1/in, 1/ft, 1/yr, K, persons/veh,
+  ln, index, count and thousands. Trip rates per 1000 sq ft and currency units stay out
+  pending a decision on price year. [verified] Source: the commit message, and the
+  [README](../../../README.md).
+properties:
+  schema_pointer: /$defs/unit
+links:
+  - target: ../component/pack.yml
+    relationship: defined-in
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term.ont.yml
+    relationship: instance-of

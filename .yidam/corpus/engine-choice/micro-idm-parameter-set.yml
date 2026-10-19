@@ -1,0 +1,25 @@
+class: engine-choice
+label: "Micro IDM parameter set: the Sugiyama ring refit"
+description: |
+  A gameplay default, not a corpus claim: the micro tier's IDM runs on the sugiyama-ring-refit
+  parameter set. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
+  It stands in for a calibration traffic-design does not hold: the corpus exports the freeway
+  set (Table I) and one set refitted to Sugiyama's ring, and nothing for urban streets
+  (gap_kind absent). [verified] Source: the same.
+  The ring refit was chosen because it describes slow, short-headway following, nearer city
+  streets than a freeway, and Table I fails Sugiyama's ring. [inference]
+  It is read by conformance::binding::game_micro_idm; no game loop reads it yet. [verified]
+properties:
+  choice_kind: gameplay-default
+  key: micro-idm-parameter-set
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

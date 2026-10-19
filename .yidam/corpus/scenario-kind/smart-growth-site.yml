@@ -1,0 +1,20 @@
+class: scenario-kind
+label: smart-growth-site
+description: |
+  A development site's PM-peak vehicle trips, as a ratio to ITE's rate, under Handy's
+  smart-growth adjustment. It reads sgf (required even at 0, so an empty site never runs) and
+  one 0/1 parameter per land-use or setting dummy; from the parameter set it reads b0_pm, each
+  b_<dummy>_pm, and b1_pm when sgf is not 0. Its measure is ratio_to_ite_vehicle_trips =
+  exp(b0 + b1·SGF + Σ b·dummy). [verified] Source:
+  [scenario kinds](../../catalog/ce-scenario-kinds.md), "smart-growth-site".
+  The SGF coefficient is read as the corpus names it, b1_pm, not by the b_<name>_pm pattern
+  the dummies follow. [verified] Source: crates/conformance/src/binding.rs, commit 17a0e4d.
+properties:
+  kind: smart-growth-site
+links:
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

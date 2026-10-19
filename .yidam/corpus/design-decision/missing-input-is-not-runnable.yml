@@ -1,0 +1,20 @@
+class: design-decision
+label: A missing input is not-runnable, never a guess
+description: |
+  A fixture whose scenario kind or model the engine has not built, or whose scenario or
+  parameter set lacks an input the kind reads, is recorded as not-runnable, with the reason,
+  and held in the baseline like a pass or a fail. [verified] Source:
+  [scenario kinds](../../catalog/ce-scenario-kinds.md) and the [README](../../../README.md);
+  decided in commit b568375 (2026-10-19).
+  The alternatives were to abort the whole run, which hid every other pack's outcomes, or to
+  run on a guessed input, which would make the outcome a claim about the guess. [inference]
+properties:
+  status: decided
+  decided_at: b568375
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

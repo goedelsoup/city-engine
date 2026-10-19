@@ -1,0 +1,29 @@
+class: component
+label: conformance — the conformance harness
+description: |
+  The crate that runs every fixture in every pinned pack against sim-core and judges the
+  outcome against the fixture's target, writing conformance/report.md and failing when an
+  outcome differs from conformance/baseline.toml. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at c17823f.
+  Its binding module turns a scenario of a known kind, and the parameter set it names, into
+  sim-core's inputs; the idm and smart-growth bindings are binding::idm and
+  binding::smart_growth_pm. [verified] Source: crates/conformance/src/binding.rs.
+  It depends on pack and sim-core. [verified] Source: crates/conformance/Cargo.toml.
+properties:
+  crate: conformance
+  source_path: crates/conformance
+links:
+  - target: pack.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../scenario-kind/idm-ring.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/smart-growth-site.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../component.ont.yml
+    relationship: instance-of

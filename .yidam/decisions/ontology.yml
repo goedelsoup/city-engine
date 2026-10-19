@@ -1,0 +1,43 @@
+id: ontology
+summary: city-engine's own design and work — 7 classes, no foundational alignment, single elector
+corpus_depth: 14
+governance: single-elector
+electors: [goedelsoup]
+context: |
+  city-engine is a Rust simulation engine that reads six sibling yidam corpora through their
+  engine packs and judges itself against their conformance fixtures. This corpus is about the
+  engine, not about cities: what it is built to do, why it is built this way, and how well it
+  reproduces what the corpora claim. The sketch came from docs/proposals/engine-corpus.md.
+  Two edges changed in dialogue: divergence →[drafted-as]→ a docs file was dropped, since a
+  file is not a node, and recorded as the divergence's source_path instead; and
+  engine-choice →[stands-in-for]→ corpus-binding was added, to say which corpus's [open]
+  value a gameplay default replaces. Alignment options were explained with component (a
+  continuant, or a UFO kind), corpus-binding (a UFO relator between engine and corpus) and
+  divergence (grounded in conformance runs, occurrents).
+decision: |
+  Classes: component, design-decision, contract-term, scenario-kind, corpus-binding,
+  divergence, engine-choice.
+  Edges:
+    component →[depends-on]→ component
+    component →[implements]→ scenario-kind
+    design-decision →[constrains]→ component
+    design-decision →[supersedes]→ design-decision
+    contract-term →[defined-in]→ component
+    scenario-kind →[binds]→ corpus-binding
+    divergence →[observed-in]→ scenario-kind
+    divergence →[concerns]→ corpus-binding
+    engine-choice →[constrains]→ component
+    engine-choice →[stands-in-for]→ corpus-binding
+  Foundational ontology: none.
+  Governance: single-elector. The maintainer is goedelsoup, with agents acting on their
+  behalf.
+  Corpus depth: 14 at genesis (2 per class). The remaining ~26 nodes the proposal lists are
+  seeded later in a seed-engine-corpus phase.
+rationale: |
+  Every class is about the engine and none is a domain noun, so this corpus never restates a
+  city claim; a node needing a domain value links the pinned pack that holds it. No work-item
+  class: open work is a "? " question node, work in flight is a phase, done is a settled merge
+  or close:. No alignment, because neither BFO's continuant/occurrent axis nor UFO's
+  rigidity/relator axis carries analytic weight for software artifacts and choices; it can be
+  adopted later by a decide:. Simulation output appears here only as evidence about the
+  engine and is never exported to any corpus.

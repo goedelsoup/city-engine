@@ -1,0 +1,20 @@
+class: corpus-binding
+label: Corpus Binding
+description: |
+  The engine's binding to one sibling corpus at a pin: which pack commit it reads, what that
+  pack made runnable, and how the engine fares against its fixtures. A claim about the
+  engine's reading of the corpus, never about what the corpus claims.
+properties:
+  - name: corpus
+    type: string
+    required: true
+    description: The corpus's name as corpora.toml spells it.
+  - name: pack_commit
+    type: string
+    required: true
+    description: The corpus commit the pinned pack was generated at, as corpora.toml records it.
+edges:
+  - relationship: read-by
+    target: component
+    direction: out
+    description: The component that loads or runs this corpus's pack.

@@ -1,0 +1,15 @@
+class: contract-term
+label: Contract Term
+description: |
+  A family in the engine-pack schema — units, distribution kinds, source terms, tolerance
+  kinds and the like — that every corpus's pack is held to and the loader enforces.
+properties:
+  - name: schema_pointer
+    type: string
+    required: true
+    description: JSON pointer into schema/engine-pack.schema.json where the family is defined.
+edges:
+  - relationship: defined-in
+    target: component
+    direction: out
+    description: The component that parses or enforces the term.

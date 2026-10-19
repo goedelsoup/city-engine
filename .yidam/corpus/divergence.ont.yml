@@ -1,0 +1,27 @@
+class: divergence
+label: Divergence
+description: |
+  A pattern of conformance outcomes where the engine fails a corpus figure. Evidence about the
+  engine, carried to the corpus only as a draft open question, never as a finding.
+properties:
+  - name: status
+    type: string
+    required: true
+    values: [unexplained, explained, resolved]
+    description: "Unexplained until a cause is known; explained when one is but the fixture still fails; resolved when it passes."
+  - name: source_path
+    type: string
+    description: The draft open question for the corpus, under docs/open-questions/.
+edges:
+  - relationship: observed-in
+    target: scenario-kind
+    direction: out
+    description: The scenario kind whose outcomes show the divergence.
+  - relationship: concerns
+    target: corpus-binding
+    direction: out
+    description: The corpus whose figure the engine misses.
+  - relationship: settled-by
+    target: design-decision
+    direction: out
+    description: The decision that resolved or explained the divergence.

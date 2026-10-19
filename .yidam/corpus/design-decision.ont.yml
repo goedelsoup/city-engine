@@ -1,0 +1,27 @@
+class: design-decision
+label: Design Decision
+description: |
+  A choice the engine made between named alternatives, with its reason — the "why" behind a
+  component's shape that the code alone does not state.
+properties:
+  - name: status
+    type: string
+    required: true
+    values: [decided, superseded]
+    description: Whether the decision stands or a later one replaced it.
+  - name: decided_at
+    type: string
+    description: The engine commit, or docs/decisions.md entry, where the choice was made.
+edges:
+  - relationship: constrains
+    target: component
+    direction: out
+    description: A component whose shape the decision fixes.
+  - relationship: supersedes
+    target: design-decision
+    direction: out
+    description: An earlier decision this one replaces.
+  - relationship: governs
+    target: contract-term
+    direction: out
+    description: A term of the pack contract whose meaning the decision fixes.
