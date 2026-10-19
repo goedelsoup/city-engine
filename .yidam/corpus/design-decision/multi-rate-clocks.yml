@@ -1,0 +1,23 @@
+class: design-decision
+label: Multi-rate clocks, sized for a city of about 250k
+description: |
+  Micro runs at a fixed 0.05 s step, the step traffic-design's idm-ring calculator uses; meso
+  every 1 s; macro assignment every 5 game-minutes. All three are decoupled from the render
+  rate. Game speed sets how many simulation steps run per frame, and above some speed the lens
+  drops to meso. [verified] Source: [the decisions record](../../catalog/ce-decisions.md), §4, decided in commit f189d15 (2026-10-18).
+  The sizing targets are about 250k residents, about 20k links, and a lens of up to about 3k
+  vehicles and 5k pedestrians in real time. [verified] Source: the same. Nothing yet runs at
+  city scale, so whether the engine meets them is [open].
+  sim-core is fixed-step and headless, as the decision requires; the step is a parameter of
+  each run rather than a constant in the crate. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), and RingConfig in crates/sim-core/src/idm.rs.
+properties:
+  status: decided
+  decided_at: f189d15
+links:
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

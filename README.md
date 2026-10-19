@@ -110,7 +110,7 @@ and held in the baseline like a pass or a fail.
 | Path | What |
 |---|---|
 | `corpora.toml` | the corpora, and the pack read from each |
-| `docs/corpus-contract.md`, `docs/decisions.md` | the contract; the architecture decisions |
+| `docs/corpus-contract.md`, `docs/decisions.md` | the contract; a pointer to the design decisions, which live in `.yidam/corpus/design-decision/` |
 | `docs/scenario-kinds.md` | the scenario kinds the harness runs, and what each reads |
 | `schema/` | the engine-pack JSON Schema |
 | `packs/` | engine packs, copied from each corpus and pinned |
@@ -150,7 +150,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**14 nodes** · 3 open · 10 sources · claims 33v / 6i / 3o · edges 23v / 0i / 0o · genesis 2026-10-18
+**48 nodes** · 9 open · 18 sources · claims 131v / 21i / 10o · edges 81v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

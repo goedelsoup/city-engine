@@ -1,0 +1,22 @@
+class: corpus-binding
+label: urban-land-markets binding
+description: |
+  The engine reads urban-land-markets' pack pinned at ea0ecdb47f0c, and the pin matches the
+  pack's own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md) and
+  [engine-state](../../catalog/ce-engine-state.md) at 5ab7442.
+  The pack holds 1 model (Ciccone and Hall's density production), 1 parameter set and 4
+  effects, and no scenarios or fixtures, so no conformance outcome bears on this binding yet.
+  [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) and engine-state.
+  The loader reads and validates it on every test run; no sim-core model and no scenario kind
+  uses its values yet. [verified] Source: crates/pack/tests/load.rs and
+  [scenario kinds](../../catalog/ce-scenario-kinds.md), which name no urban-land-markets kind.
+properties:
+  corpus: urban-land-markets
+  pack_commit: ea0ecdb47f0ca28cd83b3b48b4b5985b6a78edf2
+links:
+  - target: ../component/pack.yml
+    relationship: read-by
+    claim_tag: verified
+    source: pack-urban-land-markets
+  - target: ../corpus-binding.ont.yml
+    relationship: instance-of

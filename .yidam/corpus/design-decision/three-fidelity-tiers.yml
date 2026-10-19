@@ -1,0 +1,37 @@
+class: design-decision
+label: Three fidelity tiers, with micro simulation inside a lens
+description: |
+  The engine runs three tiers. Macro is citywide (BPR link cost, HCM node capacity, Webster
+  cycle length), with assignment every 5 game-minutes. Meso is citywide link and queue loading
+  at a 1 s step, a cell transmission model kept as a gameplay default because no corpus holds a
+  meso model. Micro runs only inside the lens, a cordon around the camera (IDM, MOBIL, social
+  force, Weidmann), at 0.05 s. [verified] Source: [the decisions record](../../catalog/ce-decisions.md), §2, decided in commit f189d15
+  (2026-10-18).
+  Macro assignment gives link demands that meso loads, so queues spill back citywide. At the
+  cordon, meso flow q becomes spawn headways and meso density k sets a spawn speed equal to the
+  micro model's equilibrium at spacing 1/k; an agent leaving the lens is removed and its link's
+  meso count rises by one. Vehicles and pedestrians are conserved across the cordon; only speeds
+  are matched, not identities or routes. [verified] Source: the same.
+  When a corpus fills the meso gap, its model replaces the default and the default is deleted
+  from gameplay-defaults.toml. [verified] Source: the same.
+  Of the three, sim-core so far holds the cordon handover, the micro IDM, and Weidmann for the
+  macro and meso pedestrian tiers; no assignment, meso loader or MOBIL exists yet. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md).
+properties:
+  status: decided
+  decided_at: f189d15
+links:
+  - target: ../component/sim-core-handover.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../component/sim-core-idm.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../component/sim-core-pedestrian.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

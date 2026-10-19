@@ -1,0 +1,19 @@
+class: scenario-kind
+label: level-bottleneck-widths
+description: |
+  How a level pedestrian bottleneck's flow scales with width, across a range of widths. It
+  reads width_min and width_max (m) from the scenario and gives bottleneck_flow_per_width. It
+  runs on traffic-design's Weidmann model. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md),
+  "Traffic (traffic-design)".
+  Its one fixture, seyfried-flow-width-slope, fails: 1.225 against 1.9, a gap of 35.5%.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at 37b24f5, and
+  [the draft question](../../catalog/oq-macro-bottleneck-capacity.md).
+properties:
+  kind: level-bottleneck-widths
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

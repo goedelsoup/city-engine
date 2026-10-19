@@ -1,0 +1,22 @@
+class: design-decision
+label: A lane graph with continuous positions
+description: |
+  The street network is a directed graph: junctions are nodes, links are edges, and each link
+  holds lanes. A vehicle's position along a lane is a continuous number of metres, because IDM
+  and MOBIL act on real gaps. Pedestrian spaces are continuous 2-D polygons, for social force
+  and bottlenecks, with an optional floor-field grid for routing. A tile grid is used only for
+  land-use and zoning layers, never for movement. [verified] Source: [the decisions record](../../catalog/ce-decisions.md), §3, decided in
+  commit f189d15 (2026-10-18).
+  No lane graph is built yet. The one movement model that runs, the IDM ring, already holds
+  each car's position and gap as continuous metres. [verified] Source:
+  crates/sim-core/src/idm.rs.
+properties:
+  status: decided
+  decided_at: f189d15
+links:
+  - target: ../component/sim-core-idm.yml
+    relationship: constrains
+    claim_tag: inference
+    source: ce-decisions
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

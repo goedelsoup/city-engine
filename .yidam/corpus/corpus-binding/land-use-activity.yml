@@ -8,8 +8,9 @@ description: |
   scenario gives no occ_base and the parameter set holds occ_base only as a distribution.
   [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
   c17823f, and [the pack](../../catalog/pack-land-use-activity.md).
-  Whether that occ_base, a recommended 1.02–1.05, would be better exported as an
-  observed-range than as uniform is a question for the corpus, not yet drafted. [open]
+  Where that occ_base should come from is held as a question node,
+  [nchrp-758-occ-base](../divergence/nchrp-758-occ-base.yml); it is not yet drafted for the
+  corpus, and [open].
 properties:
   corpus: land-use-activity
   pack_commit: b0993b62edd5e60ac821a17212487c2dc2c7f7f2

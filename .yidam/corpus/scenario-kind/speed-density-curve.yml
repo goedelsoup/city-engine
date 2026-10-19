@@ -1,0 +1,19 @@
+class: scenario-kind
+label: speed-density-curve
+description: |
+  Weidmann's pedestrian speed–density relation, read for its peak. It reads no scenario
+  parameters, and gives peak_specific_flow, density_at_peak and speed_at_peak. It runs on
+  traffic-design's model/weidmann-speed-density-function.yml. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md),
+  "Traffic (traffic-design)".
+  Its three fixtures (weidmann-peak-specific-flow, weidmann-density-at-peak,
+  weidmann-speed-at-peak) all pass on the weidmann-1993 set. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  37b24f5.
+properties:
+  kind: speed-density-curve
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

@@ -1,0 +1,36 @@
+class: divergence
+label: Seyfried's bottleneck flows sit above the engine's macro capacity
+description: |
+  All six Seyfried N = 60 fixtures fail: the five level-bottleneck flows at 0.8–1.2 m (1.61–1.97
+  P/(m·s)) and the flow-per-width slope (1.9), against the engine's 1.225 at every width. The
+  gaps run from −23.9% to −37.8%, so no tolerance under 24% would change a verdict. [verified]
+  Source: [the draft question](../../catalog/oq-macro-bottleneck-capacity.md), and
+  [the conformance report](../../catalog/ce-conformance-report.md) at 37b24f5.
+  The engine's Weidmann figures themselves pass: peak 1.225 at 1.75 P/m² and 0.70 m/s, and 0.81
+  m/s at 1.5 P/m². The miss is in using that peak as a bottleneck's capacity, which is the
+  engine's choice. [verified] Source: the same.
+  This is a claim about the engine's macro capacity, not about the flows: the engine sits 24–38%
+  below Seyfried's figures. Which specific flow a capacity for everyday crowds should use is a
+  question for traffic-design, drafted but not sent, and [open].
+properties:
+  status: explained
+  source_path: docs/open-questions/traffic-design-macro-bottleneck-capacity.md
+links:
+  - target: ../scenario-kind/level-bottleneck.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: oq-macro-bottleneck-capacity
+  - target: ../scenario-kind/level-bottleneck-widths.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: oq-macro-bottleneck-capacity
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: concerns
+    claim_tag: verified
+    source: oq-macro-bottleneck-capacity
+  - target: ../design-decision/bottleneck-capacity-from-exported-model.yml
+    relationship: settled-by
+    claim_tag: verified
+    source: oq-macro-bottleneck-capacity
+  - target: ../divergence.ont.yml
+    relationship: instance-of

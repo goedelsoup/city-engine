@@ -20,20 +20,54 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 29 |
-| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 24 |
+| [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 12 | 6v / 0i / 0o | 11v / 0i / 0o | 68 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
+| [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
+| [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
+| [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
+| [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 2o | 1v / 0i / 0o | 23 |
+| [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 2v / 0i / 1o | 2v / 0i / 0o | 26 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 25 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 2v / 0i / 1o | 2v / 0i / 0o | 27 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 27 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 1o | 2v / 0i / 0o | 30 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
+| [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
+| [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 2 | 2v / 0i / 0o | 0v / 1i / 0o | 22 |
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
+| [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 2 | 3v / 0i / 1o | 1v / 0i / 0o | 23 |
 | [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
-| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 3 | 3v / 0i / 1o | 2v / 0i / 0o | 28 |
+| [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
+| [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
+| [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
+| [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 27 |
+| [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
+| [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 1o | 2v / 0i / 0o | 26 |
+| [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
+| [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
+| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 4 | 3v / 0i / 1o | 3v / 0i / 0o | 33 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No IDM calibration for urban streets | 3 | 1v / 1i / 1o | 2v / 0i / 0o | 25 |
+| [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 2v / 0i / 1o | 4v / 0i / 0o | 36 |
+| [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | ? Where the NCHRP 758 D.C. office scenario's occ_base should come from | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 36 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
+| [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Sugiyama ring refit | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 25 |
+| [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
+| [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
+| [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
+| [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
+| [active-travel-volume.yml](scenario-kind/active-travel-volume.yml) | scenario-kind | active-travel-volume | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [idm-ring.yml](scenario-kind/idm-ring.yml) | scenario-kind | idm-ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
+| [infill-site.yml](scenario-kind/infill-site.yml) | scenario-kind | infill-site | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
+| [level-bottleneck-widths.yml](scenario-kind/level-bottleneck-widths.yml) | scenario-kind | level-bottleneck-widths | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
+| [level-bottleneck.yml](scenario-kind/level-bottleneck.yml) | scenario-kind | level-bottleneck | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 21 |
 | [smart-growth-site.yml](scenario-kind/smart-growth-site.yml) | scenario-kind | smart-growth-site | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
+| [speed-density-curve.yml](scenario-kind/speed-density-curve.yml) | scenario-kind | speed-density-curve | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
+| [speed-density-point.yml](scenario-kind/speed-density-point.yml) | scenario-kind | speed-density-point | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 17 |
 <!-- /REGEN -->
 
 ## Semantic index status

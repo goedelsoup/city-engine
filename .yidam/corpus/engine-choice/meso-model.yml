@@ -1,0 +1,23 @@
+class: engine-choice
+label: "Meso model: a cell transmission model"
+description: |
+  A gameplay default, not a corpus claim: the meso tier's network loading is to be a cell
+  transmission model. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
+  It stands in for a model no corpus holds: no corpus has a meso (network-loading) model, so
+  the tier has no corpus model to run (gap_kind absent). [verified] Source: the same. It is
+  filed against traffic-design as the corpus nearest the gap. [verified]
+  A cell transmission model propagates queues between links with few parameters, and can take
+  its speed–density relation from corpus models that serve meso, Weidmann for pedestrians.
+  [inference] Source: the entry's rationale.
+  Nothing reads it yet: the meso tier is decided but not built. [verified] Source: the entry's
+  used_by, and [sim-core](../../catalog/ce-sim-core.md), which has no meso loader.
+properties:
+  choice_kind: gameplay-default
+  key: meso-model
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

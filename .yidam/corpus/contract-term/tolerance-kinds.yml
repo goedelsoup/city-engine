@@ -1,0 +1,20 @@
+class: contract-term
+label: Tolerance kinds
+description: |
+  How far the engine's figure may sit from a fixture's target. stated-precision allows half a
+  unit in the last digit of target.stated; absolute and relative carry a value and a source, and
+  the harness also allows half the last stated digit beside them, because the stated figure is
+  itself rounded. A stated band overrides the tolerance. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md),
+  $defs/tolerance.
+  A fixture that gives no tolerance takes one from conformance/harness.toml, and the report
+  names that rule beside the verdict. [verified] Source: crates/conformance/src/judge.rs, and
+  [harness rules](../../catalog/ce-harness-rules.md).
+properties:
+  schema_pointer: /$defs/tolerance
+links:
+  - target: ../component/pack.yml
+    relationship: defined-in
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term.ont.yml
+    relationship: instance-of

@@ -1,0 +1,20 @@
+class: component
+label: sim-core::idm — Intelligent Driver Model and ring
+description: |
+  The micro tier's car-following model, and a single-lane ring to run it on. Cars start at the
+  model's uniform equilibrium, each displaced by a uniform draw in ±perturbation from SplitMix64
+  seeded with the scenario's seed, and are integrated with a ballistic update. [verified]
+  Source: crates/sim-core/src/idm.rs, run_ring, and [sim-core](../../catalog/ce-sim-core.md).
+  run_ring_from takes each car's displacement instead of drawing it, so another
+  implementation's draws can be replayed exactly; the ring-seeds example uses it. [verified]
+  Source: the same, added in commit ec952f1.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/idm.rs
+links:
+  - target: ../scenario-kind/idm-ring.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../component.ont.yml
+    relationship: instance-of

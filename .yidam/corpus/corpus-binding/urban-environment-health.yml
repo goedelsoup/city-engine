@@ -1,0 +1,30 @@
+class: corpus-binding
+label: urban-environment-health binding
+description: |
+  The engine reads urban-environment-health's pack pinned at cd5c33801873, and the pin matches
+  the pack's own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md)
+  and [engine-state](../../catalog/ce-engine-state.md) at 5ab7442.
+  The pack holds 2 models (WHO AirQ+ and WHO HEAT), 3 source terms (pavement albedo, CNOSSOS
+  rolling noise, non-exhaust PM2.5), 6 parameter sets, 4 effects, and one fixture,
+  who-heat-walking-cap-volume. [verified] Source:
+  [the pack](../../catalog/pack-urban-environment-health.md).
+  Against it, 1 of 1 conformance outcome passes: WHO HEAT's capped walking benefit, run as the
+  active-travel-volume kind. [verified] Source: engine-state, and
+  [the conformance report](../../catalog/ce-conformance-report.md).
+  The source terms are loaded and held to the same span, tier and [open] checks as models, but
+  no scenario kind runs them yet. [verified] Source: commit 097b804, and
+  [scenario kinds](../../catalog/ce-scenario-kinds.md).
+properties:
+  corpus: urban-environment-health
+  pack_commit: cd5c338018730eb819b8b4848569fe34c79ac336
+links:
+  - target: ../component/pack.yml
+    relationship: read-by
+    claim_tag: verified
+    source: pack-urban-environment-health
+  - target: ../component/conformance.yml
+    relationship: read-by
+    claim_tag: verified
+    source: ce-engine-state
+  - target: ../corpus-binding.ont.yml
+    relationship: instance-of

@@ -1,0 +1,23 @@
+class: design-decision
+label: Seeded runs draw from SplitMix64, not from a corpus calculator's generator
+description: |
+  sim-core draws its random starting displacements from SplitMix64, a small seeded generator
+  with no dependency, so runs reproduce on every platform. [verified] Source:
+  crates/sim-core/src/rng.rs and idm.rs, from a5988df (2026-10-18).
+  When three Table I reference figures failed because traffic-design's calculator draws from
+  Python's Mersenne Twister, the engine kept SplitMix64 and added run_ring_from to replay another
+  implementation's draws, rather than adopting Python's generator. [verified] Source:
+  [the draft question](../../catalog/oq-idm-ring-draw-dependence.md), and commit ec952f1.
+  Matching Python's generator would pass those fixtures without removing their dependence on one
+  draw; replay shows the model agrees, and the remaining gap is about the figures, not the
+  engine. [inference]
+properties:
+  status: decided
+  decided_at: a5988df
+links:
+  - target: ../component/sim-core-idm.yml
+    relationship: constrains
+    claim_tag: verified
+    source: oq-idm-ring-draw-dependence
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

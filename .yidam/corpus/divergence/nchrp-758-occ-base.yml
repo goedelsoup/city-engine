@@ -1,0 +1,36 @@
+class: divergence
+label: "? Where the NCHRP 758 D.C. office scenario's occ_base should come from"
+description: |
+  The one not-runnable outcome: nchrp-758-dc-office-near-rail on the table-5-1 set, whose
+  stated figure is 0.46. Its scenario, dc-office-near-rail-no-baseline-data, gives ite_land_use
+  and near_rail but no occ_base, and the set gives occ_base only as a distribution, uniform
+  1.02–1.05 persons/veh. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
+  at 37b24f5, and [the pack](../../catalog/pack-land-use-activity.md).
+  infill-site never draws from a distribution in a set, so it needs a value from the scenario.
+  [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md), "infill-site".
+  The pack's near_rail parameter quotes the model node: "For office near rail in D.C., at
+  occupancy 1.03, that". [verified] Source: the pack. So the corpus's prose names the occupancy
+  the figure rests on, while its scenario does not carry it as a parameter. [inference]
+  The engine does not supply 1.03 itself, because an outcome run on an input the engine chose
+  would be a claim about that choice, not a check of the corpus's figure. That is the
+  missing-input decision, and it is why this is not-runnable rather than a fail. [verified]
+  Whether land-use-activity should give occ_base in the scenario, or export the 1.02–1.05 range
+  as an observed-range rather than uniform, is a question for the corpus, not yet drafted under
+  docs/open-questions/, and [open].
+properties:
+  status: explained
+links:
+  - target: ../scenario-kind/infill-site.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: concerns
+    claim_tag: verified
+    source: pack-land-use-activity
+  - target: ../design-decision/missing-input-is-not-runnable.yml
+    relationship: settled-by
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../divergence.ont.yml
+    relationship: instance-of

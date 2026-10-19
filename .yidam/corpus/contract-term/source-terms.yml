@@ -1,0 +1,23 @@
+class: contract-term
+label: Source terms
+description: |
+  Emission and forcing terms: what a unit of activity puts into the environment, such as sound
+  power per vehicle, PM per vehicle-km, or reflected shortwave per m² of surface. Each names
+  its node, what it emits, the unit of activity it is per, optionally the corpus whose output
+  supplies that activity, its formulation's source, and at least one parameter set. The
+  section is optional. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), $defs/sourceTerm and
+  properties/source_terms.
+  They are shaped like models without a fidelity, and held to the same span, tier and [open]
+  checks. [verified] Source: commit 097b804, which added them.
+  input_from is left out where the corpus holds that link [open], so the term never names a
+  supplying corpus the corpus itself has not settled. [verified] Source: the schema's
+  description of input_from.
+properties:
+  schema_pointer: /$defs/sourceTerm
+links:
+  - target: ../component/pack.yml
+    relationship: defined-in
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term.ont.yml
+    relationship: instance-of

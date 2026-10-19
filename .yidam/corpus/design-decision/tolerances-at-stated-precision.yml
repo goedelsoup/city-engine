@@ -1,0 +1,27 @@
+class: design-decision
+label: A stated figure is never held tighter than its last digit
+description: |
+  A fixture's target is judged within half a unit of its last stated digit, on top of any
+  absolute or relative tolerance, because the stated figure is itself rounded: 7.8 cannot be
+  held to better than ±0.05. A fixture may also name stated-precision alone as its tolerance.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), $defs/tolerance,
+  in place since b725fe3; and crates/conformance/src/judge.rs, from 452c7d8 (2026-10-18).
+  The alternative was to compare the engine's full-precision figure with the rounded one
+  exactly, which would fail a correct model on rounding. [inference]
+  The derivation harness rules (land-use and WHO HEAT) apply the same principle where a fixture
+  gives no tolerance: ±0 plus half the last digit. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md), added in afafffa.
+properties:
+  status: decided
+  decided_at: 452c7d8
+links:
+  - target: ../contract-term/tolerance-kinds.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

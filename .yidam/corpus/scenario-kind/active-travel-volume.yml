@@ -1,0 +1,19 @@
+class: scenario-kind
+label: active-travel-volume
+description: |
+  WHO HEAT's all-cause mortality benefit of walking. It reads walking_volume (min/week) from
+  the scenario, and rr_walking, reference_volume_walking and benefit_cap_walking from the set.
+  Its measure is risk_reduction = min((1 − RR) × volume / reference, cap). It runs on
+  urban-environment-health's model/who-heat.yml. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md),
+  "active-travel-volume".
+  Its one fixture, who-heat-walking-cap-volume, passes on the kahlmeier-2017 set. [verified]
+  Source: [the conformance report](../../catalog/ce-conformance-report.md) at 37b24f5.
+properties:
+  kind: active-travel-volume
+links:
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of
