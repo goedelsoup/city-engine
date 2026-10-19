@@ -62,3 +62,8 @@ From: `model/weidmann-speed-density-function.yml`
 
 Corpus `travel-demand` at `cc0a4a6d88b9`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
 
+
+## `packs/urban-land-markets.json`
+
+Corpus `urban-land-markets` at `740b53bcdcdf`, produced by urban-land-markets/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
+

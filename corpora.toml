@@ -34,7 +34,14 @@ pack_commit = "cc0a4a6d88b9b13ee0c20a6f8def6563d604266d"
 [corpus.urban-land-markets]
 path     = "../urban-land-markets"
 question = "How do rents, land values and locations respond to accessibility, amenity and policy?"
-status   = "awaiting bootstrap"
+status   = "bootstrapped"
+# The pack is urban-land-markets' own, written by its engine-pack capability to
+# ../urban-land-markets/.yidam/computed/engine-pack.json and pinned here as a copy. To refresh:
+# re-copy that file from the corpus's main to the path below, then set pack_commit to its
+# corpus_commit.
+pack        = "packs/urban-land-markets.json"
+pack_kind   = "generated, capability engine-pack"
+pack_commit = "740b53bcdcdf56299ecf02e49e252a57d616ebdd"
 
 [corpus.civic-infrastructure]
 path     = "../civic-infrastructure"
