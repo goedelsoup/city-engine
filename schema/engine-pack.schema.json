@@ -121,7 +121,7 @@
       ]
     },
     "unit": {
-      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1); K is a temperature difference or an absolute temperature as the source has it; ln is a natural-log ratio and index an index the source defines, both held as stated; count is a plain count and thousands a count in thousands (×1000).",
+      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1); K is a temperature difference or an absolute temperature as the source has it; ln is a natural-log ratio, index an index the source defines, and ln/index a log ratio per unit of such an index, all held as stated; count is a plain count and thousands a count in thousands (×1000).",
       "enum": [
         "1",
         "m",
@@ -153,7 +153,8 @@
         "ln",
         "index",
         "count",
-        "thousands"
+        "thousands",
+        "ln/index"
       ]
     },
     "source": {

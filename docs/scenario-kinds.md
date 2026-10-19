@@ -32,8 +32,8 @@ Runs on `model/handy-2013-smart-growth-adjustment.yml` and
   `university_1mi`, …. Leave out a use the model has no coefficient for: that use is its
   reference category, and giving it as 1 is an error.
 
-From the parameter set it reads `b0_pm`, each `b_<dummy>_pm`, and `b_sgf_pm` when `sgf` is not
-0.
+From the parameter set it reads `b0_pm`, each `b_<dummy>_pm`, and `b_sgf_pm` (`ln/index`) when
+`sgf` is not 0.
 
 **Measure:** `ratio_to_ite_vehicle_trips` = exp(b0 + b_sgf·SGF + Σ b·dummy).
 
