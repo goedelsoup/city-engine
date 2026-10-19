@@ -1,0 +1,27 @@
+class: design-decision
+label: A Rust simulation core, with Bevy as a thin front end
+description: |
+  sim-core is a Rust library with no engine dependency: deterministic, fixed-step and
+  headless, so the conformance harness drives it with no renderer. A Bevy front end only reads
+  simulation state and sends player commands in; no model code lives in it. [verified] Source:
+  [the decisions record](../../catalog/ce-decisions.md), §1, decided in commit f189d15 (2026-10-18).
+  The record's reasons are one fast language for the hot loops, seeded and reproducible runs
+  for the fixtures, cargo test as the gate, and the same toolchain as the yidam CLI.
+  [inference] Reusing corpus code was explicitly not a reason: traffic-design's capabilities
+  are Python, and the engine reimplements its models from the pack's parameters and never
+  imports corpus code. [verified] Source: the same.
+  Accepted costs are Bevy's pre-1.0 churn, no visual editor, and hand-written UI and tooling.
+  It is to be revisited if front-end iteration becomes the bottleneck; because sim-core has no
+  engine dependency, Godot through gdext stays possible. [inference] Source: the same.
+  As built, sim-core has no dependencies at all, and no Bevy front end exists yet. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), and the workspace's three crates.
+properties:
+  status: decided
+  decided_at: f189d15
+links:
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
