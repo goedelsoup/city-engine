@@ -26,12 +26,35 @@ pub enum Unit {
     Vehicles,
     #[serde(rename = "persons")]
     Persons,
+    #[serde(rename = "%")]
+    Percent,
+    #[serde(rename = "ft")]
+    Foot,
+    #[serde(rename = "mi")]
+    Mile,
+    #[serde(rename = "d")]
+    Day,
+    /// The Julian year, 365.25 d.
+    #[serde(rename = "yr")]
+    Year,
+    /// Held as °C, not kelvin: no model the engine runs needs absolute temperature, and an
+    /// offset conversion would turn a temperature difference into a wrong figure.
+    #[serde(rename = "degC")]
+    DegreeCelsius,
+    #[serde(rename = "ug/m^3")]
+    MicrogramPerCubicMetre,
 }
 
 impl Unit {
     fn factor(self) -> f64 {
         match self {
             Unit::KilometrePerHour => 1.0 / 3.6,
+            Unit::Percent => 0.01,
+            Unit::Foot => 0.3048,
+            Unit::Mile => 1609.344,
+            Unit::Day => 86_400.0,
+            Unit::Year => 365.25 * 86_400.0,
+            Unit::MicrogramPerCubicMetre => 1e-9,
             _ => 1.0,
         }
     }
@@ -57,6 +80,40 @@ impl Unit {
             Unit::PerSecond => "1/s",
             Unit::Vehicles => "veh",
             Unit::Persons => "persons",
+            Unit::Percent => "%",
+            Unit::Foot => "ft",
+            Unit::Mile => "mi",
+            Unit::Day => "d",
+            Unit::Year => "yr",
+            Unit::DegreeCelsius => "°C",
+            Unit::MicrogramPerCubicMetre => "µg/m³",
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conversions_round_trip_and_hit_si() {
+        let close = |a: f64, b: f64| (a - b).abs() <= 1e-12 * b.abs().max(1.0);
+        assert!(close(Unit::Percent.to_si(30.0), 0.3));
+        assert!(close(Unit::Foot.to_si(1.0), 0.3048));
+        assert!(close(Unit::Mile.to_si(1.0), 1609.344));
+        assert!(close(Unit::Year.to_si(1.0), 31_557_600.0));
+        assert!(close(Unit::MicrogramPerCubicMetre.to_si(10.0), 1e-8));
+        assert!(close(Unit::DegreeCelsius.to_si(25.0), 25.0));
+        for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre] {
+            assert!(close(u.from_si(u.to_si(7.25)), 7.25));
+        }
+    }
+
+    #[test]
+    fn every_schema_unit_deserializes() {
+        let schema: serde_json::Value = serde_json::from_str(crate::load::SCHEMA).unwrap();
+        for u in schema["$defs"]["unit"]["enum"].as_array().unwrap() {
+            serde_json::from_value::<Unit>(u.clone()).unwrap_or_else(|e| panic!("{u}: {e}"));
         }
     }
 }
