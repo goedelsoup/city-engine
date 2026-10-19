@@ -1,0 +1,20 @@
+class: engine-choice
+label: Ring sample interval
+description: |
+  A harness rule, not a corpus claim: idm-ring runs are sampled every 0.5 s. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap in traffic-design's ring finding, which states the step, duration and window
+  of its runs but not how often figures were sampled. [verified] Source: the same.
+  0.5 s is the interval traffic-design's idm-ring calculator samples at, so the
+  reference-implementation fixtures compare like with like. [inference] It is read by
+  conformance::run for the idm-ring kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: ring-sample-interval
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

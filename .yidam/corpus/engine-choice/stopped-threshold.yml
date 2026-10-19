@@ -1,0 +1,19 @@
+class: engine-choice
+label: Stopped threshold
+description: |
+  A harness rule, not a corpus claim: a car counts as stopped below 1 km/h. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: Sugiyama's finding says "stopped or nearly stopped", and the IDM node's band
+  says "three to eight cars stopped", but neither defines stopped. [verified] Source: the same.
+  1 km/h is the threshold traffic-design's idm-ring calculator applied when it set that band.
+  [inference] It is read by conformance::run for the stopped_max measure. [verified]
+properties:
+  choice_kind: harness-rule
+  key: stopped-threshold
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

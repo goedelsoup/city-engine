@@ -1,0 +1,22 @@
+class: engine-choice
+label: Seyfried flow tolerance
+description: |
+  A harness rule, not a corpus claim: the six Seyfried bottleneck fixtures are judged to ±10%,
+  relative. [verified] Source: [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the bottleneck finding states the laboratory flows but no tolerance for
+  setting a model against them, and warns that they "cannot simply be used for design
+  recommendations". [verified] Source: the same.
+  ±10% is roughly the spread of the N = 60 flows across widths, a judgement that a macro
+  capacity within it is close enough for a city-builder's link capacity. [inference]
+  It decides no verdict: the smallest gap is 24%, so every fixture fails under any tolerance
+  below that. [verified] Source: [the draft question](../../catalog/oq-macro-bottleneck-capacity.md).
+properties:
+  choice_kind: harness-rule
+  key: seyfried-flow-tolerance
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
