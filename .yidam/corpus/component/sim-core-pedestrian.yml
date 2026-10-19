@@ -1,0 +1,31 @@
+class: component
+label: sim-core::pedestrian — speed–density and bottleneck capacity
+description: |
+  Weidmann's pedestrian speed–density relation, its specific flow and peak, and the macro
+  capacity of a level bottleneck derived from it. It serves the macro and meso tiers.
+  [verified] Source: crates/sim-core/src/pedestrian.rs, and [sim-core](../../catalog/ce-sim-core.md).
+  bottleneck_capacity is the relation's peak specific flow times the width, so the capacity
+  per metre is the same at every width. [verified] Source: the same, and its test that
+  capacity at 2 m is twice that at 1 m.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/pedestrian.rs
+links:
+  - target: ../scenario-kind/speed-density-curve.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/speed-density-point.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/level-bottleneck.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/level-bottleneck-widths.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../component.ont.yml
+    relationship: instance-of

@@ -1,0 +1,19 @@
+class: component
+label: sim-core::handover — the meso-to-micro cordon
+description: |
+  The handover at the lens cordon. A boundary link's meso flow q becomes spawn headways, and
+  its meso density k sets the spawn speed: the IDM's own equilibrium speed at spacing 1/k, so a
+  spawned car joins steady traffic instead of a shock. Vehicles are conserved; identities are
+  not. [verified] Source: crates/sim-core/src/handover.rs, and [sim-core](../../catalog/ce-sim-core.md).
+  Nothing outside its own tests calls it yet, because the meso tier is not built. [verified]
+  Source: the same; no crate imports sim_core::handover.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/handover.rs
+links:
+  - target: sim-core-idm.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component.ont.yml
+    relationship: instance-of
