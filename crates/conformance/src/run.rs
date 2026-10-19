@@ -221,17 +221,15 @@ mod tests {
                 ("smart-growth-residential-site-at-mean-sgf", vec![("sgf", 0.0, "index")]),
                 ("smart-growth-office-site-at-mean-sgf", vec![("sgf", 0.0, "index"), ("office", 1.0, "1")]),
                 ("los-angeles-office-site", vec![("sgf", 1.723, "index"), ("office", 1.0, "1")]),
-                (
-                    "dc-office-near-rail-no-baseline-data",
-                    vec![("ite_land_use", 710.0, "1"), ("near_rail", 1.0, "1"), ("occ_base", 1.03, "persons/veh")],
-                ),
             ],
         );
         let near = |x: f64, t: f64| (x - t).abs() <= 0.005;
         assert!(near(measure(&p, "handy-residential-at-mean-sgf").unwrap(), 0.61));
         assert!(near(measure(&p, "handy-office-at-mean-sgf").unwrap(), 0.36));
         assert!(near(measure(&p, "handy-re-estimated-office-at-mean-sgf").unwrap(), 0.44));
-        assert!(near(measure(&p, "nchrp-758-dc-office-near-rail").unwrap(), 0.46));
+        // The D.C. infill scenarios carry their own occ_base, one at each end of 1.02–1.05.
+        assert!(near(measure(&p, "nchrp-758-dc-office-near-rail-occ-base-low").unwrap(), 0.45));
+        assert!(near(measure(&p, "nchrp-758-dc-office-near-rail-occ-base-high").unwrap(), 0.47));
         assert!(near(measure(&p, "handy-los-angeles-office").unwrap(), 0.28));
     }
 

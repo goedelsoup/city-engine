@@ -59,7 +59,8 @@ fixtures = [
   "handy-office-at-mean-sgf",
   "handy-los-angeles-office",
   "handy-re-estimated-office-at-mean-sgf",
-  "nchrp-758-dc-office-near-rail",
+  "nchrp-758-dc-office-near-rail-occ-base-low",
+  "nchrp-758-dc-office-near-rail-occ-base-high",
 ]
 
 [[entry]]

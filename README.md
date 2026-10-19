@@ -53,7 +53,7 @@ slice of traffic:
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
 | traffic-design | 16 | — | 23 | 79 | 21 | 1 |
-| land-use-activity | 7 | — | 17 | 357 | 5 | 6 |
+| land-use-activity | 7 | — | 17 | 357 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 27 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
 | travel-demand | 2 | — | 2 | 3 | — | 6 |
@@ -67,12 +67,12 @@ rates per 1000 sq ft, and choice coefficients per dollar or minute, which need a
 price year. Some values are held `[open]`, such as AASHTO's layer coefficients and the 16
 CNOSSOS coefficients, whose units the cited sources leave unsettled.
 
-**Conformance: 17 of 32 outcomes pass; 1 is not runnable**
+**Conformance: 19 of 33 outcomes pass; none is not runnable**
 ([`conformance/report.md`](conformance/report.md)). Handy's four smart-growth figures pass,
 the Los Angeles office among them, and so does WHO HEAT's walking cap. NCHRP 758's D.C.
-office is not runnable: the report gives its baseline occupancy only as a recommended
-1.02–1.05, and the engine does not pick a value inside a range. The 26
-traffic-design outcomes:
+office near rail passes at each end of the report's baseline occupancy, 1.02 and 1.05
+(0.45 and 0.47 of ITE); land-use-activity gives both ends as scenarios, since the report
+names no value inside the range. The 26 traffic-design outcomes:
 
 | Outcome | Fixtures |
 |---|---|

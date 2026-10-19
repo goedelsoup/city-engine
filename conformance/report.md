@@ -11,7 +11,7 @@ Corpus `civic-infrastructure` at `2e22669647a6`, produced by civic-infrastructur
 
 ## `packs/land-use-activity.json`
 
-Corpus `land-use-activity` at `b0993b62edd5`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **4 of 5 outcomes pass; 1 not runnable.**
+Corpus `land-use-activity` at `54799133e91b`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **6 of 6 outcomes pass.**
 
 ### Derivation: the engine against figures the corpus derived from the model
 
@@ -21,14 +21,10 @@ Corpus `land-use-activity` at `b0993b62edd5`, produced by land-use-activity/.yid
 | `handy-office-at-mean-sgf` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.36  | 0.361 | +0.001 (+0.2%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
 | `handy-los-angeles-office` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.28  | 0.276 | -0.004 (-1.4%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** |  |
 | `handy-re-estimated-office-at-mean-sgf` | `caltrans-2013` | ratio_to_ite_vehicle_trips | 0.44  | 0.440 | +0.000 (+0.1%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
+| `nchrp-758-dc-office-near-rail-occ-base-low` | `table-5-1` | ratio_to_ite_vehicle_trips | 0.45  | 0.452 | +0.002 (+0.5%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
+| `nchrp-758-dc-office-near-rail-occ-base-high` | `table-5-1` | ratio_to_ite_vehicle_trips | 0.47  | 0.466 | -0.004 (-0.9%) | ±0.005 (absolute 0, harness rule); rule `land-use-derivation-precision` | **pass** | ◆ target |
 
-From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart-growth-adjustment.yml`
-
-### Not runnable: what the engine or the scenario lacks
-
-| Fixture | Set | Kind | Measure | Target | Why |
-|---|---|---|---|---|---|
-| `nchrp-758-dc-office-near-rail` | `table-5-1` | Derivation | ratio_to_ite_vehicle_trips | 0.46  | scenario dc-office-near-rail-no-baseline-data has no occ_base, and table-5-1/occ_base is a distribution; the harness needs a value |
+From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart-growth-adjustment.yml`, `model/nchrp-758-person-trip-conversion-adjustment.yml`
 
 
 ## `packs/traffic-design.json`
