@@ -44,3 +44,31 @@ fixtures = [
   "seyfried-n60-specific-flow-1-2",
   "seyfried-flow-width-slope",
 ]
+
+[[entry]]
+id = "land-use-derivation-precision"
+not_a_corpus_claim = true
+value = 0.0
+kind = "absolute"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "The Handy and NCHRP 758 derivation fixtures state each ratio to two places but give no tolerance."
+rationale = "A derivation is arithmetic on the model's own parameters, so the only slack is the rounding of the stated figure: ±0 plus half its last digit (0.61 → ±0.005)."
+fixtures = [
+  "handy-residential-at-mean-sgf",
+  "handy-office-at-mean-sgf",
+  "handy-los-angeles-office",
+  "handy-re-estimated-office-at-mean-sgf",
+  "nchrp-758-dc-office-near-rail",
+]
+
+[[entry]]
+id = "who-heat-derivation-precision"
+not_a_corpus_claim = true
+value = 0.0
+kind = "absolute"
+corpus = "urban-environment-health"
+gap_kind = "absent"
+gap = "The WHO HEAT cap-volume fixture states 30% but gives no tolerance."
+rationale = "A derivation is arithmetic on the model's own parameters, so the only slack is the rounding of the stated figure: ±0 plus half its last digit (30% → ±0.5 points)."
+fixtures = ["who-heat-walking-cap-volume"]

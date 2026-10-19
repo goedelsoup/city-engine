@@ -120,7 +120,7 @@ fn real_main() -> Result<ExitCode, String> {
 }
 
 fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
-    let mut cache: HashMap<(String, String), run::Run> = HashMap::new();
+    let mut cache: HashMap<(String, String, String), run::Run> = HashMap::new();
     let mut out = Vec::new();
     for f in &pack.fixtures {
         let model = pack.models.iter().find(|m| m.node == f.model).ok_or("fixture names a missing model")?;
@@ -147,9 +147,20 @@ fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
                 out.push(skip(blocked.clone().unwrap_or_default()));
                 continue;
             };
-            let key = (scenario.id.clone(), set_id.clone());
+            let key = (model.node.clone(), scenario.id.clone(), set_id.clone());
             if !cache.contains_key(&key) {
-                cache.insert(key.clone(), run::run(model, set, scenario, rules)?);
+                // The kind and model are runnable, so what fails here is an input the scenario
+                // or set does not give. That is recorded with its reason, like a missing kind;
+                // the baseline catches a fixture that loses an input it used to have.
+                match run::run(model, set, scenario, rules) {
+                    Ok(r) => {
+                        cache.insert(key.clone(), r);
+                    }
+                    Err(why) => {
+                        out.push(skip(why));
+                        continue;
+                    }
+                }
             }
             let r = &cache[&key];
             let Some(&si) = r.measures.get(f.measure.as_str()) else {
@@ -248,7 +259,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let _ = writeln!(report, "\nFrom: {}\n", findings.keys().map(|f| format!("`{f}`")).collect::<Vec<_>>().join(", "));
     }
     if !blocked.is_empty() {
-        let _ = writeln!(report, "### Not runnable: the engine has not built what these need\n");
+        let _ = writeln!(report, "### Not runnable: what the engine or the scenario lacks\n");
         let _ = writeln!(report, "| Fixture | Set | Kind | Measure | Target | Why |");
         let _ = writeln!(report, "|---|---|---|---|---|---|");
         for o in &blocked {

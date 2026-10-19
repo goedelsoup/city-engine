@@ -3,13 +3,18 @@
 
 use pack::defaults::ChoicesFile;
 use pack::{Pack, ParameterSet, Tier};
+use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::pedestrian::WeidmannParams;
 
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const WEIDMANN_NODE: &str = "model/weidmann-speed-density-function.yml";
+pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
+pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjustment.yml";
+pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
+pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 
-fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
+pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
     p.si().ok_or_else(|| format!("{}/{name} is a distribution; the harness needs a value", set.id))
 }
@@ -32,6 +37,30 @@ pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
         free_speed: si(set, "free_speed")?,
         gamma: si(set, "shape_constant")?,
         jam_density: si(set, "jam_density")?,
+    })
+}
+
+/// Handy et al.'s PM-peak adjustment at a site: the intercept, and for each scenario value
+/// its coefficient `b_<name>_pm`. The smart-growth factor is `sgf`, with coefficient
+/// `b_sgf_pm`; at the calibration mean (SGF = 0) its term is zero and the coefficient is not
+/// needed. A land use the model has no coefficient for is its reference category and is left
+/// out of the scenario, not given as 1.
+pub fn smart_growth_pm(set: &ParameterSet, site: &[(&str, f64)]) -> Result<(f64, Vec<(f64, f64)>), String> {
+    let mut terms = Vec::new();
+    for &(name, x) in site {
+        if x == 0.0 {
+            continue;
+        }
+        terms.push((si(set, &format!("b_{name}_pm"))?, x));
+    }
+    Ok((si(set, "b0_pm")?, terms))
+}
+
+pub fn active_travel_walking(set: &ParameterSet) -> Result<ActiveTravelBenefit, String> {
+    Ok(ActiveTravelBenefit {
+        relative_risk: si(set, "rr_walking")?,
+        reference_volume: si(set, "reference_volume_walking")?,
+        cap: si(set, "benefit_cap_walking")?,
     })
 }
 

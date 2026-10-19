@@ -13,15 +13,15 @@ Corpus `civic-infrastructure` at `1a45f705a7dc`, produced by civic-infrastructur
 
 Corpus `land-use-activity` at `ef75e8dccfa6`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **0 of 5 outcomes pass; 5 not runnable.**
 
-### Not runnable: the engine has not built what these need
+### Not runnable: what the engine or the scenario lacks
 
 | Fixture | Set | Kind | Measure | Target | Why |
 |---|---|---|---|---|---|
-| `handy-residential-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.61  | no scenario kind `smart-growth-site` in the engine |
-| `handy-office-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.36  | no scenario kind `smart-growth-site` in the engine |
-| `handy-los-angeles-office` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.28  | no scenario kind `smart-growth-site` in the engine |
-| `handy-re-estimated-office-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.44  | no scenario kind `smart-growth-site` in the engine |
-| `nchrp-758-dc-office-near-rail` | `table-5-1` | Derivation | ratio_to_ite_vehicle_trips | 0.46  | no scenario kind `infill-site` in the engine |
+| `handy-residential-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.61  | scenario smart-growth-residential-site-at-mean-sgf has no value for sgf |
+| `handy-office-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.36  | scenario smart-growth-office-site-at-mean-sgf has no value for sgf |
+| `handy-los-angeles-office` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.28  | scenario los-angeles-office-site has no value for sgf |
+| `handy-re-estimated-office-at-mean-sgf` | `caltrans-2013` | Derivation | ratio_to_ite_vehicle_trips | 0.44  | scenario smart-growth-office-site-at-mean-sgf has no value for sgf |
+| `nchrp-758-dc-office-near-rail` | `table-5-1` | Derivation | ratio_to_ite_vehicle_trips | 0.46  | scenario dc-office-near-rail-no-baseline-data has no value for ite_land_use |
 
 
 ## `packs/traffic-design.json`
@@ -87,11 +87,11 @@ Corpus `travel-demand` at `b21e6d3a6ec1`, produced by travel-demand/.yidam/capab
 
 Corpus `urban-environment-health` at `663e505a593e`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **0 of 1 outcomes pass; 1 not runnable.**
 
-### Not runnable: the engine has not built what these need
+### Not runnable: what the engine or the scenario lacks
 
 | Fixture | Set | Kind | Measure | Target | Why |
 |---|---|---|---|---|---|
-| `who-heat-walking-cap-volume` | `kahlmeier-2017` | Derivation | risk_reduction | 0.3  | no scenario kind `active-travel-volume` in the engine |
+| `who-heat-walking-cap-volume` | `kahlmeier-2017` | Derivation | risk_reduction | 0.3  | scenario who-heat-walking-460-min-per-week has no value for walking_volume |
 
 
 ## `packs/urban-land-markets.json`
