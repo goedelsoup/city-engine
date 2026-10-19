@@ -1,0 +1,25 @@
+class: corpus-binding
+label: travel-demand binding
+description: |
+  The engine reads travel-demand's pack pinned at b21e6d3a6ec1, and the pin matches the pack's
+  own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md) and
+  [engine-state](../../catalog/ce-engine-state.md) at 5ab7442.
+  The pack holds 2 models (Koppelman and Bhat's nested logit, McFadden's car–bus logit), 2
+  parameter sets and 6 effects, and no scenarios or fixtures, so no conformance outcome bears on
+  this binding yet. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and
+  engine-state.
+  The loader reads and validates it on every test run; no sim-core model and no scenario kind
+  uses its values yet. [verified] Source: crates/pack/tests/load.rs and
+  [scenario kinds](../../catalog/ce-scenario-kinds.md), which name no travel-demand kind.
+  Mode choice is what the macro tier's demand step will need from it, once that tier is built.
+  [inference]
+properties:
+  corpus: travel-demand
+  pack_commit: b21e6d3a6ec1acd785204f81ef268d2cf2ebaa3c
+links:
+  - target: ../component/pack.yml
+    relationship: read-by
+    claim_tag: verified
+    source: pack-travel-demand
+  - target: ../corpus-binding.ont.yml
+    relationship: instance-of
