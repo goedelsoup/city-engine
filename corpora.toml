@@ -22,7 +22,14 @@ status   = "awaiting bootstrap"
 [corpus.travel-demand]
 path     = "../travel-demand"
 question = "Who travels, when, by what mode and by which route?"
-status   = "awaiting bootstrap"
+status   = "bootstrapped"
+# The pack is travel-demand's own, written by its engine-pack capability to
+# ../travel-demand/.yidam/computed/engine-pack.json and pinned here as a copy. To refresh:
+# re-copy that file from the corpus's main to the path below, then set pack_commit to its
+# corpus_commit.
+pack        = "packs/travel-demand.json"
+pack_kind   = "generated, capability engine-pack"
+pack_commit = "cc0a4a6d88b9b13ee0c20a6f8def6563d604266d"
 
 [corpus.urban-land-markets]
 path     = "../urban-land-markets"
