@@ -1,0 +1,9 @@
+format_version: 1
+phase: seed-engine-corpus
+type: Investigation
+input:
+  commit: 37b24f55927955d8dc9bb4bcc1574dd8fe01c248
+  manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
+  config_sha256: 4652403dd8040084cc182160d27a8fcf1873533244d8dcf429bbfbb9013e13a0
+  kuten: inquiry
+  kuten_revision: 2
