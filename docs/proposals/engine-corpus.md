@@ -1,8 +1,9 @@
 # Proposal: a corpus in this repo that tracks the engine's own design and work
 
-**Status:** steps 1 and 2 of [Order](#order) done. A dry run in a throwaway clone passed the
-gate, and the same commits were fast-forwarded here (`a077983` overlay to `5a89b61`). Steps 3–5
-are not started. The run differed from this text in six ways:
+**Status:** steps 1–3 of [Order](#order) done. A dry run in a throwaway clone passed the gate,
+and the same commits were fast-forwarded here (`a077983` overlay to `5a89b61`). `engine-state`
+was implemented in `5ab7442` and first run in `414fc8a`. Steps 4 and 5 are not started. The run
+differed from this text in seven ways:
 - `README.md` and `.gitignore` were merged rather than restored: the engine's README keeps its
   text, with a section on the corpus appended; `.gitignore` keeps `target/` under yidam's rules.
 - `drafted-as` became a `source_path` property, and `engine-choice` gained `stands-in-for`
@@ -19,6 +20,10 @@ are not started. The run differed from this text in six ways:
   - `lint --commits` honours `[object] paths`, and flags a mixed commit as a warning only;
   - a corpus cannot declare its own REGEN generator, so the README's pack table stays
     hand-written, with `engine-state` as the check against it.
+- `engine-state` is Rust, a binary in the `conformance` crate, not Python. A Python calculator
+  would have been a second parser of packs and the baseline beside the engine's own, which the
+  prelude warns against ("a second parser is a second answer"). The cargo build in `yidam run`'s
+  scratch tree took 10.6 s in the trial, not the rebuild cost feared below.
 **Builds on:** [yidam-overlay.md](yidam-overlay.md). This uses the same overlay at the same pin
 (yidam `960ceae`, cli 0.19.0), with one change. There, city-engine declared no ontology of its
 own (option (a)). Here it declares one, about the engine and not about cities, and keeps the
@@ -93,7 +98,8 @@ make. "Seyfried's flows are high" is not.
 
 ## Capabilities
 
-- **`engine-state`**, a calculator in Python with no cargo.
+- **`engine-state`**, a calculator. (Planned in Python with no cargo; built in Rust, see
+  Status.)
   - Reads `corpora.toml`, `packs/**`, `conformance/baseline.toml`,
     `conformance/harness.toml` and `gameplay-defaults.toml`.
   - Writes `.yidam/computed/engine-state.yml`: each pin, each pack's counts, and outcome
