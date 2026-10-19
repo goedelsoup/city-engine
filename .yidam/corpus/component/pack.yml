@@ -20,5 +20,9 @@ links:
     relationship: enforces
     claim_tag: verified
     source: ce-engine-pack-schema
+  - target: ../contract-term/source-terms.yml
+    relationship: enforces
+    claim_tag: verified
+    source: ce-engine-pack-schema
   - target: ../component.ont.yml
     relationship: instance-of

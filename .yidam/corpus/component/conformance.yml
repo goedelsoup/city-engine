@@ -10,6 +10,8 @@ description: |
   binding::smart_growth_pm. [verified] Source: crates/conformance/src/binding.rs.
   It runs all eight kinds in [scenario kinds](../../catalog/ce-scenario-kinds.md), computing
   each measure in crates/conformance/src/run.rs from what sim-core returns. [verified]
+  Its judge module turns each fixture's tolerance kind into an acceptance interval, taking a
+  harness rule where the fixture gives none. [verified] Source: crates/conformance/src/judge.rs.
   It depends on pack and sim-core. [verified] Source: crates/conformance/Cargo.toml.
   It also holds the engine-state binary, which reads the baseline and the packs with the same
   loaders and never runs a fixture. [verified] Source: [engine-state](../../catalog/ce-engine-state.md),
@@ -58,5 +60,9 @@ links:
     relationship: implements
     claim_tag: verified
     source: ce-scenario-kinds
+  - target: ../contract-term/tolerance-kinds.yml
+    relationship: enforces
+    claim_tag: verified
+    source: ce-harness-rules
   - target: ../component.ont.yml
     relationship: instance-of
