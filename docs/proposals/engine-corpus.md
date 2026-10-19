@@ -1,9 +1,10 @@
 # Proposal: a corpus in this repo that tracks the engine's own design and work
 
-**Status:** steps 1–3 of [Order](#order) done. A dry run in a throwaway clone passed the gate,
+**Status:** steps 1–4 of [Order](#order) done. A dry run in a throwaway clone passed the gate,
 and the same commits were fast-forwarded here (`a077983` overlay to `5a89b61`). `engine-state`
-was implemented in `5ab7442` and first run in `414fc8a`. Steps 4 and 5 are not started. The run
-differed from this text in seven ways:
+was implemented in `5ab7442` and first run in `414fc8a`. The `seed-engine-corpus` phase took
+the corpus from 14 nodes to 48 on `phase/seed-engine-corpus`; step 5 is not started. The run
+differed from this text in eight ways:
 - `README.md` and `.gitignore` were merged rather than restored: the engine's README keeps its
   text, with a section on the corpus appended; `.gitignore` keeps `target/` under yidam's rules.
 - `drafted-as` became a `source_path` property, and `engine-choice` gained `stands-in-for`
@@ -24,6 +25,17 @@ differed from this text in seven ways:
   would have been a second parser of packs and the baseline beside the engine's own, which the
   prelude warns against ("a second parser is a second answer"). The cargo build in `yidam run`'s
   scratch tree took 10.6 s in the trial, not the rebuild cost feared below.
+- Seeding came to 48 nodes in all, against about 40 planned:
+  - 13 design decisions: the 4 from `docs/decisions.md`, the 2 seeded at genesis, and 7 more
+    from commit history. Two not in the list below came out of the divergences: SplitMix64 is
+    kept, and bottleneck capacity comes from the one exported model. Each settles a
+    divergence.
+  - 6 components, not 7: the three crates plus sim-core's idm, pedestrian and handover modules.
+  - 4 divergences: the three drafts, plus the `occ_base` question as a divergence whose label
+    starts with `? `. It has no draft under `docs/open-questions/` yet, so lint warns that it
+    lacks `source_path`.
+  - `docs/decisions.md` keeps its section numbers in the pointer, because code comments cite
+    `§2`.
 **Builds on:** [yidam-overlay.md](yidam-overlay.md). This uses the same overlay at the same pin
 (yidam `960ceae`, cli 0.19.0), with one change. There, city-engine declared no ontology of its
 own (option (a)). Here it declares one, about the engine and not about cities, and keeps the
