@@ -153,3 +153,18 @@ fn a_source_term_needs_what_it_emits_and_per_what() {
     v["source_terms"][0].as_object_mut().unwrap().remove("activity_unit");
     assert!(matches!(load(&v), Err(LoadError::Schema(_))));
 }
+
+#[test]
+fn an_observed_range_gives_bounds_and_is_not_sampled() {
+    let mut v = traffic_design();
+    let p = &mut v["models"][0]["parameter_sets"][0]["parameters"][0];
+    p.as_object_mut().unwrap().remove("value");
+    p["distribution"] = json!({"kind": "observed-range", "min": 1.0, "max": 2.0});
+    let pack = load(&v).unwrap();
+    let d = pack.models[0].parameter_sets[0].parameters[0].distribution.as_ref().unwrap();
+    assert_eq!((d.min, d.max), (Some(1.0), Some(2.0)));
+    assert!(!d.kind.can_sample());
+
+    v["models"][0]["parameter_sets"][0]["parameters"][0]["distribution"] = json!({"kind": "observed-range", "min": 1.0});
+    assert!(matches!(load(&v), Err(LoadError::Schema(_))));
+}

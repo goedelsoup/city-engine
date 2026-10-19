@@ -36,7 +36,13 @@ fn main() -> ExitCode {
                     println!("  [{}] {}", s.id, s.label);
                     for q in &s.parameters {
                         let mark = if q.tier == pack::Tier::Inference { "  ◆ inference" } else { "" };
-                        let v = q.value.map_or("(distribution)".into(), |v| format!("{v}"));
+                        let v = match (&q.value, &q.distribution) {
+                            (Some(v), _) => format!("{v}"),
+                            (None, Some(d)) if d.kind == pack::model::DistributionKind::ObservedRange => {
+                                format!("{}–{}", d.min.unwrap_or(f64::NAN), d.max.unwrap_or(f64::NAN))
+                            }
+                            _ => "(distribution)".into(),
+                        };
                         println!("    {:<26} {:>8} {:<6} {}{mark}", q.name, v, q.unit.symbol(), q.tier);
                     }
                 }

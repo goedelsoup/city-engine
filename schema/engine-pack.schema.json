@@ -121,7 +121,7 @@
       ]
     },
     "unit": {
-      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1).",
+      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1); K is a temperature difference or an absolute temperature as the source has it; ln is a natural-log ratio and index an index the source defines, both held as stated; count is a plain count and thousands a count in thousands (×1000).",
       "enum": [
         "1",
         "m",
@@ -144,7 +144,16 @@
         "dB",
         "dB/degC",
         "g/(veh*km)",
-        "min/week"
+        "min/week",
+        "1/in",
+        "1/ft",
+        "1/yr",
+        "K",
+        "persons/veh",
+        "ln",
+        "index",
+        "count",
+        "thousands"
       ]
     },
     "source": {
@@ -185,8 +194,10 @@
             "uniform",
             "normal",
             "lognormal",
-            "empirical"
-          ]
+            "empirical",
+            "observed-range"
+          ],
+          "description": "observed-range is a range the source reports as observed, with no distribution stated. It gives bounds only, and is never sampled as if uniform."
         },
         "min": {
           "type": "number"
@@ -214,7 +225,10 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "uniform"
+                "enum": [
+                  "uniform",
+                  "observed-range"
+                ]
               }
             }
           },

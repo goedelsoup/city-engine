@@ -172,6 +172,17 @@ pub enum DistributionKind {
     Normal,
     Lognormal,
     Empirical,
+    /// A range the source reports as observed, with no distribution stated: bounds only.
+    #[serde(rename = "observed-range")]
+    ObservedRange,
+}
+
+impl DistributionKind {
+    /// Whether a value may be drawn from it. An observed range states no distribution, so
+    /// drawing from it would invent one.
+    pub fn can_sample(self) -> bool {
+        self != DistributionKind::ObservedRange
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

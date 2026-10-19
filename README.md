@@ -58,11 +58,12 @@ slice of traffic:
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
 per vehicle-km, and pavement albedo. Each corpus lists what it left out, and why, in
-`.yidam/computed/engine-pack-omissions.yml`. Most of what remains out is in units the schema
-lacks, among them ln ratios, trip rates per 1000 sq ft, choice coefficients per dollar or
-minute, 1/in, 1/yr and K. Some is held `[open]`, such as the 16 CNOSSOS coefficients, whose
-cited source states no unit. Ranges a source reports as observed, with no distribution
-stated, are also left out; the schema has no kind for them.
+`.yidam/computed/engine-pack-omissions.yml`. The schema has since taken 1/in, 1/ft, 1/yr, K,
+persons/veh, ln, index, count and thousands, and an `observed-range` kind for a range a source
+reports with no distribution, which is held as bounds and never sampled. The pinned packs
+predate these. Still not in the schema: trip rates per 1000 sq ft, and choice coefficients
+per dollar or minute, which need a decision on price year. Some values are held `[open]`,
+such as the 16 CNOSSOS coefficients, whose cited source states no unit.
 
 **Conformance: 12 of 32 outcomes pass; 6 are not runnable**
 ([`conformance/report.md`](conformance/report.md)). The not-runnable fixtures need scenario

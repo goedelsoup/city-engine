@@ -54,6 +54,27 @@ pub enum Unit {
     /// Time spent per week, as a share of the week.
     #[serde(rename = "min/week")]
     MinutePerWeek,
+    #[serde(rename = "1/in")]
+    PerInch,
+    #[serde(rename = "1/ft")]
+    PerFoot,
+    #[serde(rename = "1/yr")]
+    PerYear,
+    #[serde(rename = "K")]
+    Kelvin,
+    #[serde(rename = "persons/veh")]
+    PersonsPerVehicle,
+    /// A natural-log ratio, held as stated: like dB, it has no SI factor.
+    #[serde(rename = "ln")]
+    LogRatio,
+    /// An index its source defines, held as stated.
+    #[serde(rename = "index")]
+    Index,
+    #[serde(rename = "count")]
+    Count,
+    /// A count in thousands.
+    #[serde(rename = "thousands")]
+    Thousands,
 }
 
 impl Unit {
@@ -68,6 +89,10 @@ impl Unit {
             Unit::MicrogramPerCubicMetre => 1e-9,
             Unit::GramPerVehicleKilometre => 1e-6,
             Unit::MinutePerWeek => 60.0 / (7.0 * 86_400.0),
+            Unit::PerInch => 1.0 / 0.0254,
+            Unit::PerFoot => 1.0 / 0.3048,
+            Unit::PerYear => 1.0 / (365.25 * 86_400.0),
+            Unit::Thousands => 1000.0,
             _ => 1.0,
         }
     }
@@ -104,6 +129,15 @@ impl Unit {
             Unit::DecibelPerDegreeCelsius => "dB/°C",
             Unit::GramPerVehicleKilometre => "g/(veh·km)",
             Unit::MinutePerWeek => "min/week",
+            Unit::PerInch => "1/in",
+            Unit::PerFoot => "1/ft",
+            Unit::PerYear => "1/yr",
+            Unit::Kelvin => "K",
+            Unit::PersonsPerVehicle => "persons/veh",
+            Unit::LogRatio => "ln",
+            Unit::Index => "index",
+            Unit::Count => "count",
+            Unit::Thousands => "thousands",
         }
     }
 }
@@ -124,7 +158,12 @@ mod tests {
         assert!(close(Unit::Decibel.to_si(94.5), 94.5));
         assert!(close(Unit::GramPerVehicleKilometre.to_si(10.0), 1e-5));
         assert!(close(Unit::MinutePerWeek.to_si(10_080.0), 1.0));
-        for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre] {
+        assert!(close(Unit::PerInch.to_si(0.0254), 1.0));
+        assert!(close(Unit::PerFoot.to_si(0.3048), 1.0));
+        assert!(close(Unit::PerYear.to_si(31_557_600.0), 1.0));
+        assert!(close(Unit::Thousands.to_si(4.5), 4500.0));
+        assert!(close(Unit::LogRatio.to_si(-0.12), -0.12));
+        for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre, Unit::PerInch, Unit::PerYear] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }
     }
