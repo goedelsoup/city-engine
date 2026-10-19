@@ -17,7 +17,14 @@ pack_commit = "c7bacb1d3068e54bd346eaeaa71d94059425d567"
 [corpus.land-use-activity]
 path     = "../land-use-activity"
 question = "What activity does a given urban form produce, where and when?"
-status   = "awaiting bootstrap"
+status   = "bootstrapped"
+# The pack is land-use-activity's own, written by its engine-pack capability to
+# ../land-use-activity/.yidam/computed/engine-pack.json and pinned here as a copy. To refresh:
+# re-copy that file from the corpus's main to the path below, then set pack_commit to its
+# corpus_commit.
+pack        = "packs/land-use-activity.json"
+pack_kind   = "generated, capability engine-pack"
+pack_commit = "bb30f368820cb27a06f109969b3eea2fb7b1393d"
 
 [corpus.travel-demand]
 path     = "../travel-demand"
