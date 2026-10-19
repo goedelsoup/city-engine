@@ -114,3 +114,42 @@ used_by = "u"
     assert!(err.contains("not_a_corpus_claim must be true"), "{err}");
     assert!(err.contains("must name the open_node"), "{err}");
 }
+
+/// A source term built from the IDM model's own sources, so every span is one the pack
+/// already holds; only the shape is under test.
+fn with_source_term(mut v: Value) -> Value {
+    let m = v["models"][0].clone();
+    let mut set = m["parameter_sets"][0].clone();
+    set["parameters"][0]["tier"] = json!("inference");
+    v["source_terms"] = json!([{
+        "node": m["node"],
+        "label": "a test term",
+        "emitted_quantity": "sound power",
+        "activity_unit": "vehicle",
+        "formulation": m["formulation"],
+        "parameter_sets": [set],
+    }]);
+    v
+}
+
+#[test]
+fn a_source_term_loads_and_is_cited_and_surfaced() {
+    let v = with_source_term(traffic_design());
+    let pack = load(&v).unwrap();
+    assert_eq!(pack.source_terms.len(), 1);
+    let node = pack.source_terms[0].node.clone();
+    let cited = pack::spans::cited(&pack);
+    assert!(cited.iter().any(|c| c.location == format!("{node} formulation") && c.tier.is_none()));
+    let n_models = pack.models.len();
+    assert_eq!(pack.parameterised().count(), n_models + 1);
+    let set = &pack.source_terms[0].parameter_sets[0];
+    let loc = format!("{node}#{}/{}", set.id, set.parameters[0].name);
+    assert!(inference_uses(&pack).iter().any(|u| u.location == loc), "{loc}");
+}
+
+#[test]
+fn a_source_term_needs_what_it_emits_and_per_what() {
+    let mut v = with_source_term(traffic_design());
+    v["source_terms"][0].as_object_mut().unwrap().remove("activity_unit");
+    assert!(matches!(load(&v), Err(LoadError::Schema(_))));
+}

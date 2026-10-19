@@ -67,6 +67,13 @@
         "$ref": "#/$defs/model"
       }
     },
+    "source_terms": {
+      "type": "array",
+      "description": "Emission and forcing terms: what a unit of activity puts into the environment (sound power per vehicle, PM per vehicle-km, reflected shortwave per m² of surface). Optional; a corpus without source terms leaves it out.",
+      "items": {
+        "$ref": "#/$defs/sourceTerm"
+      }
+    },
     "effects": {
       "type": "array",
       "description": "Effect table: design element or condition -> mechanism -> measure.",
@@ -114,7 +121,7 @@
       ]
     },
     "unit": {
-      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin.",
+      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1).",
       "enum": [
         "1",
         "m",
@@ -133,7 +140,11 @@
         "d",
         "yr",
         "degC",
-        "ug/m^3"
+        "ug/m^3",
+        "dB",
+        "dB/degC",
+        "g/(veh*km)",
+        "min/week"
       ]
     },
     "source": {
@@ -316,6 +327,49 @@
         },
         "source": {
           "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "sourceTerm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "label",
+        "emitted_quantity",
+        "activity_unit",
+        "formulation",
+        "parameter_sets"
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The source-term node. The engine binds its implementation by this path."
+        },
+        "label": {
+          "type": "string"
+        },
+        "emitted_quantity": {
+          "type": "string",
+          "description": "What the term emits, as the corpus names it (e.g. rolling noise sound power, PM2.5 non-exhaust)."
+        },
+        "activity_unit": {
+          "type": "string",
+          "description": "The unit of activity the term is per, as the corpus names it (e.g. vehicle, vehicle-km, m² of surface)."
+        },
+        "input_from": {
+          "type": "string",
+          "description": "The corpus whose output supplies the activity. Left out where the corpus holds it [open]."
+        },
+        "formulation": {
+          "$ref": "#/$defs/source"
+        },
+        "parameter_sets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/parameterSet"
+          }
         }
       }
     },

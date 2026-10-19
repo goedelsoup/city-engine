@@ -131,10 +131,10 @@ fn consistency(pack: &Pack) -> Vec<String> {
             }
         }
     };
-    for m in &pack.models {
-        for s in &m.parameter_sets {
+    for (node, sets) in pack.parameterised() {
+        for s in sets {
             for p in &s.parameters {
-                check_param(&format!("{}#{}", m.node, s.id), p);
+                check_param(&format!("{node}#{}", s.id), p);
             }
         }
     }
@@ -180,10 +180,10 @@ fn fixture_refs(pack: &Pack, f: &Fixture) -> Vec<String> {
 /// Every value in the pack held at `[inference]`, for debug and tuning tools to surface.
 pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
     let mut out = Vec::new();
-    for m in &pack.models {
-        for s in &m.parameter_sets {
+    for (node, sets) in pack.parameterised() {
+        for s in sets {
             for p in &s.parameters {
-                push_param(&mut out, format!("{}#{}/{}", m.node, s.id, p.name), p);
+                push_param(&mut out, format!("{node}#{}/{}", s.id, p.name), p);
             }
         }
     }

@@ -8,6 +8,9 @@ What the engine expects from a corpus, and what it promises in return.
    holding
    - models, each with structured parameters (name, value or distribution, unit, claim tag,
      source);
+   - source terms, where the corpus has them: what a unit of activity emits into the
+     environment (sound power per vehicle, PM per vehicle-km), with structured parameters as
+     for models but no fidelity level;
    - effect tables: design element or condition → mechanism → measure, with sign, magnitude
      and claim tag;
    - the vocabulary of the classes the engine maps game objects onto.

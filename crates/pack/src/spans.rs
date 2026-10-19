@@ -69,6 +69,14 @@ pub fn cited(pack: &Pack) -> Vec<Cited<'_>> {
             }
         }
     }
+    for t in &pack.source_terms {
+        out.push(Cited { location: format!("{} formulation", t.node), source: &t.formulation, tier: None });
+        for s in &t.parameter_sets {
+            for p in &s.parameters {
+                push_param(&mut out, format!("{}#{}/{}", t.node, s.id, p.name), p);
+            }
+        }
+    }
     for s in &pack.scenarios {
         for p in &s.parameters {
             push_param(&mut out, format!("scenario/{}/{}", s.id, p.name), p);
@@ -103,8 +111,8 @@ fn push_param<'a>(out: &mut Vec<Cited<'a>>, location: String, p: &'a crate::mode
 /// Every node the pack names, spans or not.
 pub fn named_nodes(pack: &Pack) -> BTreeSet<String> {
     let mut nodes: BTreeSet<String> = cited(pack).iter().map(|c| c.source.node.clone()).collect();
-    for m in &pack.models {
-        nodes.insert(m.node.clone());
+    for (node, _) in pack.parameterised() {
+        nodes.insert(node.to_owned());
     }
     for e in &pack.effects {
         nodes.extend([e.cause.clone(), e.mechanism.clone(), e.measure.clone()]);

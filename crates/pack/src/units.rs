@@ -43,6 +43,17 @@ pub enum Unit {
     DegreeCelsius,
     #[serde(rename = "ug/m^3")]
     MicrogramPerCubicMetre,
+    /// Held as dB: a level is logarithmic and has no SI factor.
+    #[serde(rename = "dB")]
+    Decibel,
+    #[serde(rename = "dB/degC")]
+    DecibelPerDegreeCelsius,
+    /// An emission per vehicle per distance; SI kg/m per vehicle.
+    #[serde(rename = "g/(veh*km)")]
+    GramPerVehicleKilometre,
+    /// Time spent per week, as a share of the week.
+    #[serde(rename = "min/week")]
+    MinutePerWeek,
 }
 
 impl Unit {
@@ -55,6 +66,8 @@ impl Unit {
             Unit::Day => 86_400.0,
             Unit::Year => 365.25 * 86_400.0,
             Unit::MicrogramPerCubicMetre => 1e-9,
+            Unit::GramPerVehicleKilometre => 1e-6,
+            Unit::MinutePerWeek => 60.0 / (7.0 * 86_400.0),
             _ => 1.0,
         }
     }
@@ -87,6 +100,10 @@ impl Unit {
             Unit::Year => "yr",
             Unit::DegreeCelsius => "°C",
             Unit::MicrogramPerCubicMetre => "µg/m³",
+            Unit::Decibel => "dB",
+            Unit::DecibelPerDegreeCelsius => "dB/°C",
+            Unit::GramPerVehicleKilometre => "g/(veh·km)",
+            Unit::MinutePerWeek => "min/week",
         }
     }
 }
@@ -104,6 +121,9 @@ mod tests {
         assert!(close(Unit::Year.to_si(1.0), 31_557_600.0));
         assert!(close(Unit::MicrogramPerCubicMetre.to_si(10.0), 1e-8));
         assert!(close(Unit::DegreeCelsius.to_si(25.0), 25.0));
+        assert!(close(Unit::Decibel.to_si(94.5), 94.5));
+        assert!(close(Unit::GramPerVehicleKilometre.to_si(10.0), 1e-5));
+        assert!(close(Unit::MinutePerWeek.to_si(10_080.0), 1.0));
         for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }

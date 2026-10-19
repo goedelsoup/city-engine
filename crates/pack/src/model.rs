@@ -16,6 +16,8 @@ pub struct Pack {
     #[serde(default)]
     pub vocabulary: Vec<VocabularyEntry>,
     pub models: Vec<Model>,
+    #[serde(default)]
+    pub source_terms: Vec<SourceTerm>,
     pub effects: Vec<Effect>,
     pub scenarios: Vec<Scenario>,
     pub fixtures: Vec<Fixture>,
@@ -76,10 +78,35 @@ pub struct Model {
     pub parameter_sets: Vec<ParameterSet>,
 }
 
+impl Pack {
+    /// Every node that carries parameter sets, models first, then source terms.
+    pub fn parameterised(&self) -> impl Iterator<Item = (&str, &[ParameterSet])> {
+        let models = self.models.iter().map(|m| (m.node.as_str(), m.parameter_sets.as_slice()));
+        let terms = self.source_terms.iter().map(|t| (t.node.as_str(), t.parameter_sets.as_slice()));
+        models.chain(terms)
+    }
+}
+
 impl Model {
     pub fn parameter_set(&self, id: &str) -> Option<&ParameterSet> {
         self.parameter_sets.iter().find(|s| s.id == id)
     }
+}
+
+/// What a unit of activity emits into the environment. Like a model, it is bound by node and
+/// carries parameter sets; unlike one, it has no fidelity, since the engine applies it to
+/// whatever activity a tier produces.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceTerm {
+    pub node: String,
+    pub label: String,
+    pub emitted_quantity: String,
+    pub activity_unit: String,
+    #[serde(default)]
+    pub input_from: Option<String>,
+    pub formulation: Source,
+    pub parameter_sets: Vec<ParameterSet>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

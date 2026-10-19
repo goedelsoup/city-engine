@@ -23,9 +23,16 @@ fn main() -> ExitCode {
         };
         println!("# {} ({:?}, {})", p.corpus, p.produced_by.kind, &p.corpus_commit[..12]);
         if !only_inference {
-            for m in &p.models {
-                println!("\n{} — {:?}", m.node, m.fidelity);
-                for s in &m.parameter_sets {
+            let headed = p
+                .models
+                .iter()
+                .map(|m| (format!("{} — {:?}", m.node, m.fidelity), &m.parameter_sets))
+                .chain(p.source_terms.iter().map(|t| {
+                    (format!("{} — source term: {} per {}", t.node, t.emitted_quantity, t.activity_unit), &t.parameter_sets)
+                }));
+            for (head, sets) in headed {
+                println!("\n{head}");
+                for s in sets {
                     println!("  [{}] {}", s.id, s.label);
                     for q in &s.parameters {
                         let mark = if q.tier == pack::Tier::Inference { "  ◆ inference" } else { "" };
