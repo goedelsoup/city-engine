@@ -54,7 +54,7 @@ slice of traffic:
 |---|---|---|---|---|---|---|
 | traffic-design | 16 | — | 23 | 79 | 21 | 1 |
 | land-use-activity | 7 | — | 17 | 354 | 5, not runnable yet | 6 |
-| urban-environment-health | 2 | 3 | 6 | 27 | 1, not runnable yet | 4 |
+| urban-environment-health | 2 | 3 | 6 | 27 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
 | travel-demand | 2 | — | 2 | 3 | — | 6 |
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
@@ -67,12 +67,13 @@ rates per 1000 sq ft, and choice coefficients per dollar or minute, which need a
 price year. Some values are held `[open]`, such as AASHTO's layer coefficients and the 16
 CNOSSOS coefficients, whose units the cited sources leave unsettled.
 
-**Conformance: 12 of 32 outcomes pass; 6 are not runnable**
-([`conformance/report.md`](conformance/report.md)). The engine runs the kinds the six
-not-runnable fixtures name: `smart-growth-site` and `infill-site` (land-use-activity), and
-`active-travel-volume` (urban-environment-health). Their scenarios carry no inputs yet, so
-each is recorded with the input it lacks. Filled in as the fixtures' notes describe, five
-reproduce their figures in tests; the sixth also needs Handy's SGF coefficient. The 26
+**Conformance: 13 of 32 outcomes pass; 5 are not runnable**
+([`conformance/report.md`](conformance/report.md)). WHO HEAT's walking cap passes: at 460
+min/week the risk reduction reaches its 30% cap. The five land-use-activity fixtures name
+`smart-growth-site` and `infill-site`, which the engine runs, but their scenarios carry no
+inputs yet, so each is recorded with the input it lacks. Filled in as the fixtures' notes
+describe, they reproduce their figures in tests; the Los Angeles office also needs Handy's SGF
+coefficient `b1_pm`, and the D.C. office a stated `occ_base`. The 26
 traffic-design outcomes:
 
 | Outcome | Fixtures |
