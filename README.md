@@ -47,18 +47,22 @@ slice of traffic:
   [`corpora.toml`](corpora.toml) records. Each value records its node, a verbatim span and
   its tier.
 
-| Pack | Models | Parameter sets | Parameter values | Fixtures | Effects |
-|---|---|---|---|---|---|
-| traffic-design | 16 | 23 | 79 | 21 | 1 |
-| land-use-activity | 6 | 15 | 163 | 5, not runnable yet | 6 |
-| urban-environment-health | 2 | 2 | 4 | 1, not runnable yet | 4 |
-| civic-infrastructure | 2 | 2 | 11 | — | 2 |
-| travel-demand | 2 | 2 | 3 | — | 2 |
-| urban-land-markets | 1 | 1 | 2 | — | 4 |
+| Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
+|---|---|---|---|---|---|---|
+| traffic-design | 16 | — | 23 | 79 | 21 | 1 |
+| land-use-activity | 7 | — | 17 | 304 | 5, not runnable yet | 6 |
+| urban-environment-health | 2 | 3 | 6 | 26 | 1, not runnable yet | 4 |
+| civic-infrastructure | 2 | — | 2 | 13 | — | 2 |
+| travel-demand | 2 | — | 2 | 3 | — | 4 |
+| urban-land-markets | 1 | — | 1 | 2 | — | 4 |
 
-The siblings' packs are thin because most of their values were left out for units the schema
-did not yet carry, and the schema has since been widened. Each corpus lists what it left out,
-and why, in `.yidam/computed/engine-pack-omissions.yml`.
+Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
+per vehicle-km, and pavement albedo. Each corpus lists what it left out, and why, in
+`.yidam/computed/engine-pack-omissions.yml`. Most of what remains out is in units the schema
+lacks, among them ln ratios, trip rates per 1000 sq ft, choice coefficients per dollar or
+minute, 1/in, 1/yr and K. Some is held `[open]`, such as the 16 CNOSSOS coefficients, whose
+cited source states no unit. Ranges a source reports as observed, with no distribution
+stated, are also left out; the schema has no kind for them.
 
 **Conformance: 12 of 32 outcomes pass; 6 are not runnable**
 ([`conformance/report.md`](conformance/report.md)). The not-runnable fixtures need scenario
