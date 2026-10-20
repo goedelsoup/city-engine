@@ -202,8 +202,9 @@ impl Lens {
                     self.pending[link.0] += 1.0;
                     continue;
                 };
-                // No faster than it could stop from at b before the lane's end.
-                let v = spawn_speed(&p, k).min((2.0 * p.b * (length - s)).sqrt());
+                // No faster than it could stop from at b before the lane's end, nor than it
+                // could still decide to stop at a line that is not green.
+                let v = spawn_speed(&p, k).min((2.0 * p.b * (length - s)).sqrt()).min(self.micro.stoppable_speed(path[0], length - s));
                 self.micro.place(path[0], s, v, Route::Path(path));
             }
         }
@@ -493,5 +494,28 @@ mod tests {
         assert!(lens.micro().log().min_gap > 0.0);
         assert!(lens.exited() > 100.0);
         assert!(links.iter().all(|&l| lens.is_inside(l) == lens.meso().is_held(l)));
+    }
+
+    #[test]
+    fn a_vehicle_brought_in_just_after_its_line_turns_red_stops_at_it() {
+        let (mut lens, links) = road(3, 2, 1.5);
+        // Green for the first half of each minute, then red.
+        for lane in lens.micro.graph().link(links[1]).lanes.clone() {
+            let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0 };
+            lens.micro.add_stop_line(line);
+            lens.meso.add_stop_line(line);
+        }
+        // The lens comes in just after each red begins, when meso's last cell is still moving,
+        // and leaves before the next green.
+        for cycle in 0..20 {
+            let t = 60.0 * cycle as f64;
+            run(&mut lens, t + 30.0 + 0.25 * cycle as f64);
+            lens.set_inside(&only(3, &[1]));
+            run(&mut lens, t + 59.0);
+            lens.set_inside(&only(3, &[]));
+        }
+        let log = lens.micro().log();
+        assert!(log.inserted > 20, "{} brought in", log.inserted);
+        assert!(!log.crossings.iter().any(|c| c.on_red), "someone crossed on red");
     }
 }

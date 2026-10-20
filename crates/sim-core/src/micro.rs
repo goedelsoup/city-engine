@@ -357,6 +357,20 @@ impl MicroSim {
         self.mobil = Some(rule);
     }
 
+    /// The fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop
+    /// at its line by the run's `StopDecision`, if that line is not green now; unbounded
+    /// otherwise. A vehicle placed faster would go through on red.
+    pub fn stoppable_speed(&self, lane: LaneId, dist: f64) -> f64 {
+        match self.stop_lines[lane.0] {
+            Some(line) if !line.is_green(self.time()) => {
+                let (d, a) = (self.stop.reaction, self.stop.deceleration);
+                // The root of v·δ + v²/(2a) = dist, a hair under so the decision holds.
+                (a * (-d + (d * d + 2.0 * dist.max(0.0) / a).sqrt()) * (1.0 - 1e-9)).max(0.0)
+            }
+            _ => f64::INFINITY,
+        }
+    }
+
     pub fn add_stop_line(&mut self, line: StopLine) {
         assert!(line.cycle > 0.0, "a signal cycle needs a positive length");
         let green = (line.green_end - line.green_start).rem_euclid(line.cycle);
