@@ -549,8 +549,12 @@ mod tests {
         // either tier against a city. A left-turn lane is a lane group of its own on meso, so a
         // left turn held for its arrow holds back nobody until its lane is full, as on micro, and
         // meso uses the amber as micro's vehicles do, by the same stop decision. Meso still runs
-        // about 4.5% slower, within the 5% the tiers agreed to; why it is slower at all is not
-        // settled.
+        // about 4.5% slower, within the 5% the tiers agreed to, but not for a slower model: the
+        // lens draws routes only through turns its vehicles' lanes lead to, and a block's
+        // left-turn lane is reached only from the block before it on the same street, so a
+        // vehicle that has just turned onto a block never turns left at its end, and micro takes
+        // fewer of the short left arrows than meso's shares send. On the shares micro's vehicles
+        // took, meso is the faster.
         let mut g = game_before(8.0, 0.0);
         assert_eq!(g.demand(), 1.0);
         g.set_speed(10.0);

@@ -125,3 +125,16 @@ the_two_tiers_carry_the_starter_city_in_about_the_same_time holds meso to betwee
 times micro's time: meso "uses the amber as micro's vehicles do, by the same stop decision. Meso
 still runs about 4.5% slower, within the 5% the tiers agreed to; why it is slower at all is not
 settled." Its run gives micro 95.1 s and meso 99.4 s. 16 tests in all.
+Re-read at f650f37 for the city's lane wiring and the tiers' agreement test. In
+`StarterCity::build`, lane i of a link feeds lane i of the next on its street, and its innermost
+through lane also feeds the next link's left-turn lane; a left-turn lane feeds the innermost
+through lane of the street to the left, and a kerb lane the kerb lane of the street to the
+right. So a link's left-turn lane is reached only from the link before it on the same street,
+and with two through lanes a vehicle on a kerb lane, as after a right turn, reaches no
+left-turn lane further on. The test the_two_tiers_carry_the_starter_city_in_about_the_same_time
+keeps its bound, 1 to 1.05, and now says meso runs slower "not for a slower model: the lens
+draws routes only through turns its vehicles' lanes lead to, and a block's left-turn lane is
+reached only from the block before it on the same street, so a vehicle that has just turned onto
+a block never turns left at its end, and micro takes fewer of the short left arrows than meso's
+shares send. On the shares micro's vehicles took, meso is the faster." At 43cd25a, 9721d23 and
+530f240 the crate gains two probes, examples link-probe and turns-probe.
