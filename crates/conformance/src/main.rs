@@ -242,6 +242,16 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             fd.jam() * 1000.0
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::BPR_NODE) {
+        let (id, bpr) = binding::game_assignment(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game macro tier routes trips to user equilibrium, each movement costing BPR on set `{id}` (a {}, b {}) at \
+             its lanes' meso capacity for its green (gameplay defaults `macro-assignment` and `macro-movement-capacity`, \
+             not corpus claims; a and b are the pack's).\n",
+            bpr.a, bpr.b
+        );
+    }
     if pack.models.iter().any(|m| m.node == binding::MOBIL_NODE) {
         let (id, mobil) = binding::game_mobil(pack, defaults)?;
         let _ = writeln!(

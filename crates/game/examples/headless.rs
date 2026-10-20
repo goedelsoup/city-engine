@@ -18,12 +18,23 @@ fn main() -> Result<(), String> {
         [s, m] => [s, m],
         _ => return Err("usage: headless [speed minutes]".into()),
     };
-    let mut game = game::Game::load(&pack::repo_root()?)?;
+    let root = pack::repo_root()?;
+    let mut game = game::Game::load(&root)?;
     game.set_speed(speed);
     let d = game.defaults();
     println!(
         "IDM set {}; stop decision set {}; MOBIL set {}, p {} (picks and p gameplay defaults); speed {speed}",
         d.idm.0, d.stop.0, d.mobil.0, d.mobil.1.politeness
+    );
+    let (a, _) = game.assignment();
+    let arcs = sim_core::assign::arcs(game.lens().meso());
+    let busiest = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
+    println!(
+        "assignment (user equilibrium on BPR set {}, gameplay default; again every {} s): relative gap {:.1e} after {} iterations; busiest movement at v/c {busiest:.2}",
+        game::MacroDefaults::load(&root)?.bpr.0,
+        game::ASSIGNMENT_INTERVAL,
+        a.relative_gap,
+        a.iterations
     );
     let started = Instant::now();
     let (mut frames, mut steps, mut dropped, mut minute) = (0usize, 0usize, 0.0, 1.0);

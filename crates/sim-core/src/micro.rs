@@ -131,6 +131,11 @@ impl StopLine {
     pub fn is_red(&self, t: f64) -> bool {
         !self.is_green(t) && !self.is_amber(t)
     }
+
+    /// The share of the cycle the line is green; amber is not counted.
+    pub fn green_share(&self) -> f64 {
+        (self.green_end - self.green_start).rem_euclid(self.cycle) / self.cycle
+    }
 }
 
 /// Feeds vehicles onto the upstream end of `lane`, one every `headway` seconds from `start`.
@@ -350,6 +355,20 @@ impl MicroSim {
         assert!(rule.b_safe > 0.0, "MOBIL needs a positive safe braking limit");
         assert!((0.0..=1.0).contains(&rule.politeness), "MOBIL's politeness lies in 0 to 1");
         self.mobil = Some(rule);
+    }
+
+    /// The fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop
+    /// at its line by the run's `StopDecision`, if that line is not green now; unbounded
+    /// otherwise. A vehicle placed faster would go through on red.
+    pub fn stoppable_speed(&self, lane: LaneId, dist: f64) -> f64 {
+        match self.stop_lines[lane.0] {
+            Some(line) if !line.is_green(self.time()) => {
+                let (d, a) = (self.stop.reaction, self.stop.deceleration);
+                // The root of v·δ + v²/(2a) = dist, a hair under so the decision holds.
+                (a * (-d + (d * d + 2.0 * dist.max(0.0) / a).sqrt()) * (1.0 - 1e-9)).max(0.0)
+            }
+            _ => f64::INFINITY,
+        }
     }
 
     pub fn add_stop_line(&mut self, line: StopLine) {

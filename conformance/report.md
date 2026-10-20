@@ -35,6 +35,8 @@ Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at
 
 Game meso tier is a cell transmission model on that set's uniform equilibrium: 1928 vehicles an hour a lane at 41.3 a km, jam at 125.3 a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`, not corpus claims; the curve is derived from the pack's values).
 
+Game macro tier routes trips to user equilibrium, each movement costing BPR on set `barka-2021` (a 0.15, b 4) at its lanes' meso capacity for its green (gameplay defaults `macro-assignment` and `macro-movement-capacity`, not corpus claims; a and b are the pack's).
+
 Game micro tier changes lane by MOBIL's symmetric rules on set `kesting-treiber-helbing-2007` (b_safe 4 m/s², Δa_th 0.1 m/s²) with politeness p 0.5 (gameplay defaults `micro-lane-change-rules` and `micro-lane-change-politeness`, not corpus claims; b_safe and Δa_th are the pack's).
 
 ### Empirical: the model against observation

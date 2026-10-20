@@ -3,12 +3,14 @@
 
 use pack::defaults::ChoicesFile;
 use pack::{Pack, ParameterSet, Tier};
+use sim_core::assign::Bpr;
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::FlowDensity;
 use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
 
+pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
@@ -51,6 +53,11 @@ pub fn ghm_set<'a>(pack: &'a Pack, id: &str) -> Result<&'a ParameterSet, String>
 /// not supply. The set's Δa_bias belongs to the asymmetric rules and is not read.
 pub fn mobil(set: &ParameterSet, politeness: f64) -> Result<Mobil, String> {
     Ok(Mobil { politeness, b_safe: si(set, "b_safe")?, threshold: si(set, "delta_a_th")? })
+}
+
+/// The BPR volume-delay function's a and b.
+pub fn bpr(set: &ParameterSet) -> Result<Bpr, String> {
+    Ok(Bpr { a: si(set, "a")?, b: si(set, "b")? })
 }
 
 pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
@@ -138,4 +145,22 @@ pub fn game_meso_flow_density(pack: &Pack, defaults: &ChoicesFile) -> Result<(St
     }
     let (set, p) = game_micro_idm(pack, defaults)?;
     Ok((set, FlowDensity::from_idm(&p)))
+}
+
+/// How the game's macro tier routes trips: to user equilibrium, as the gameplay default
+/// `macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
+/// green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the
+/// pack's one BPR set.
+pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Bpr), String> {
+    for (id, runs) in [("macro-assignment", "user-equilibrium"), ("macro-movement-capacity", "meso-curve-for-its-green")] {
+        let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if choice != runs {
+            return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
+        }
+    }
+    let model = pack.models.iter().find(|m| m.node == BPR_NODE).ok_or("pack has no BPR model")?;
+    let [set] = &model.parameter_sets[..] else {
+        return Err(format!("BPR has {} parameter sets; a gameplay default must pick one", model.parameter_sets.len()));
+    };
+    Ok((set.id.clone(), bpr(set)?))
 }

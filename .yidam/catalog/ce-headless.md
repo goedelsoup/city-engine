@@ -45,3 +45,14 @@ into that lane, which went uncounted because a car standing at a red on a left-t
 the same lane was nearer the junction. At speed 2,000 it printed "the lens is empty", no
 vehicle on micro, and 1,524.5 entered and 1,314.5 left by minute 10, as meso alone does in the
 meso example; it ran 30 frames and dropped 400 game seconds.
+At a27490d the example first prints "assignment (user equilibrium on BPR set barka-2021,
+gameplay default; again every 300 s): relative gap 8.2e-5 after 2 iterations; busiest movement
+at v/c 0.62". At speed 10 over ten minutes, 1,524.5 entered and 1,299.0 left, none waited at
+the edge, 289 crossings came on amber and none on red, 212 lane changes, and the smallest gap
+was 2.98 m. There were 278 left turns, 7 on amber and none on red; the latest crossing on amber
+came 4.50 s into its amber. At the conflict points, 3,558 arrivals followed the crossing
+stream, with a least post-encroachment time of 2.55 s and a median of 22.35 s; 159 were under
+SSAM's 5.0 s screen. Turning shares now come from the equilibrium rather than the streams'
+paths, so these differ from a4f910c's: twice the left turns and more than twice the lane
+changes. At speed 2,000, 1,524.5 entered and 1,277.5 left by minute 10, against 1,314.5 at
+a4f910c, with no vehicle on micro.

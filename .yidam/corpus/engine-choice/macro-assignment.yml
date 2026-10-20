@@ -1,0 +1,38 @@
+class: engine-choice
+label: "Macro assignment: deterministic user equilibrium"
+description: |
+  A gameplay default, not a corpus claim: the game's macro tier routes its trips to user
+  equilibrium, Wardrop's first principle, solved by Frank–Wolfe. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262, and
+  [the binding crate](../../catalog/ce-binding.md), game_assignment.
+  Its gap is absent. travel-demand holds route choice, and stochastic user equilibrium as the
+  assignment that loads it, but as an inference, and its pack exports no assignment model and
+  no dispersion for a logit route split; traffic-design holds the BPR function that closes the
+  loop, and nothing on how trips choose among routes. [verified] Source: the same, and
+  [travel-demand's pack](../../catalog/pack-travel-demand.md), whose two models are mode
+  choice logits.
+  The rationale is that user equilibrium needs nothing the packs do not export, and is the
+  limit of stochastic user equilibrium as perception errors vanish, so no dispersion has to be
+  invented. [inference] Source: the entry's rationale. The BPR a and b it prices with are the
+  pack's barka-2021 set, 0.15 and 4, [verified] in traffic-design. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md), regenerated at 969a262.
+  Deterministic equilibrium puts every trip between a pair on routes of equal cost, so
+  routes that cost a little more carry nothing; a stochastic assignment would spread some
+  trips onto them. On a grid with many near-equal routes that is a visible difference in which
+  streets carry traffic. [inference] When travel-demand exports an assignment with a
+  dispersion, it replaces this default. [inference] Source:
+  [three fidelity tiers](../design-decision/three-fidelity-tiers.yml).
+properties:
+  choice_kind: gameplay-default
+  key: macro-assignment
+links:
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

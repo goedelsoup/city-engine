@@ -8,6 +8,7 @@
 //! red. Plan positions are drawn with y up.
 
 use serde::Deserialize;
+use sim_core::assign::Trips;
 use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
@@ -310,6 +311,17 @@ impl StarterCity {
             sim.add_conflict(a, b);
         }
         sim
+    }
+
+    /// The city's demand as trips: each stream from the link it enters on to the link it
+    /// leaves from, at one vehicle a headway.
+    pub fn trips(&self) -> Vec<Trips> {
+        let plan = self.plan();
+        let link = |l: LaneId| plan.graph.lane(l).link;
+        plan.streams
+            .iter()
+            .map(|(path, headway, _)| Trips { origin: link(path[0]), destination: link(*path.last().unwrap()), rate: 1.0 / headway })
+            .collect()
     }
 
     /// The city in `build`'s meso simulation, on the same graph and lines. Each stream feeds

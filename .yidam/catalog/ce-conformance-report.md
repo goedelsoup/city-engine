@@ -16,3 +16,7 @@ Regenerated at 6fabd52, with the same 20 of 32 outcomes, it also states: "Game m
 cell transmission model on that set's uniform equilibrium: 1928 vehicles an hour a lane at
 41.3 a km, jam at 125.3 a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`,
 not corpus claims; the curve is derived from the pack's values)."
+Regenerated at 969a262, with the same 20 of 32 outcomes, it also states: "Game macro tier
+routes trips to user equilibrium, each movement costing BPR on set `barka-2021` (a 0.15, b 4)
+at its lanes' meso capacity for its green (gameplay defaults `macro-assignment` and
+`macro-movement-capacity`, not corpus claims; a and b are the pack's)."

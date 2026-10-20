@@ -1,0 +1,23 @@
+class: design-decision
+label: The assignment stops at a relative gap of 1e-4, an engine setting
+description: |
+  The game's assignment stops once its relative gap is below 1e-4, or after 200 iterations.
+  ASSIGNMENT_CONVERGENCE is "an engine setting, trading how near equilibrium the routes are
+  against the time it takes, not a model value or a gameplay default". [verified] Source:
+  [the game crate](../../catalog/ce-game.md), crates/game/src/lib.rs, at 12ce4c9, and the test
+  the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge.
+  On the starter city it reaches a gap of 8.2e-5 after 2 iterations. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md). Frank–Wolfe's gap closes slowly near
+  equilibrium, so at about 20k links the iteration cap, not the gap, may be what stops it, and
+  the cap then sets the assignment's frame cost. [inference] Whether it fits the frame budget at
+  city scale is [open], as the sizing in [the multi-rate clocks](multi-rate-clocks.yml) is.
+properties:
+  status: decided
+  decided_at: "12ce4c9"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -16,6 +16,9 @@ description: |
   From 50afdd1 lens runs micro inside a cordon and meso beyond it, with handover carrying
   vehicles across, and has a node of its own (see [sim-core::lens](sim-core-lens.yml)); there
   are eleven modules. [verified] Source: the same, read again at a4f910c.
+  From c6e6c78 assign routes trips to user equilibrium under BPR for the macro tier, and has a
+  node of its own (see [sim-core::assign](sim-core-assign.yml)); there are twelve modules.
+  [verified] Source: the same, read again at a27490d.
   Through trips it gives Handy's log-linear smart-growth ratio and NCHRP 758's person-trip
   conversion, and through health WHO HEAT's capped walking benefit; the harness runs these as
   the smart-growth-site, infill-site and active-travel-volume kinds. [verified] Source:

@@ -1,0 +1,45 @@
+class: component
+label: sim-core::assign — trips routed to user equilibrium under BPR
+description: |
+  The macro tier's assignment. Trips between links are routed over the network so that no
+  trip could arrive sooner by another route, at the costs the routes' own flows give. The
+  network is a set of arcs, each a way through one link and out by one movement, or out of the
+  network, and an arc costs its free-flow time slowed by the BPR volume-delay function in its
+  travel-time form, t = t₀·(1 + a·(v/c)ᵇ). Routes are found by Frank–Wolfe, stepping toward
+  the cheapest routes as far as lowers Beckmann's objective most, until the relative gap
+  closes; ties between equally cheap paths break toward the lowest link, so every run gives the
+  same flows. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/assign.rs, at a27490d, and the tests
+  two_equal_routes_share_the_trips_equally and
+  heavy_traffic_spreads_until_the_routes_used_cost_the_same.
+  It knows nothing of where trips or the BPR values come from; which assignment to run is the
+  caller's. [verified] Source: the same. The game runs it to user equilibrium on the pack's BPR
+  a and b (see [the assignment](../engine-choice/macro-assignment.yml)). [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md), game_assignment.
+  arcs builds the network from meso's: one arc for each movement out of each link, carrying
+  its lanes' capacity on meso's curve times the share of the cycle its line is green, and one
+  out of the network for each link with no movement out; free-flow time is the link's length
+  at the curve's free speed, IDM's v0 (see
+  [the movement capacity](../engine-choice/macro-movement-capacity.yml)). [verified] Source:
+  the same, and the test a_meso_movement_carries_its_lanes_capacity_for_its_green.
+  What meso takes from an assignment is each link's turning shares; routes belong to the trips,
+  not to the vehicles meso loads (see
+  [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified]
+  Source: the same.
+  It prices a movement's own delay and nothing of the delay one movement's queue lays on
+  another's, which meso does run; so macro and meso can disagree once a left-turn queue spills
+  into the through lanes. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/assign.rs
+links:
+  - target: sim-core-meso.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-network.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component.ont.yml
+    relationship: instance-of

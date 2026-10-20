@@ -1,0 +1,36 @@
+class: engine-choice
+label: "Macro movement capacity: the meso curve's, for the movement's green"
+description: |
+  A gameplay default, not a corpus claim: the macro tier prices each movement out of a link on
+  its own, at the capacity of the lanes that serve it on the meso curve, times the share of the
+  cycle its line is green, with no line counting as always green. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262, and
+  [sim-core](../../catalog/ce-sim-core.md), assign::arcs and StopLine::green_share.
+  Its gap is absent. The BPR function divides volume by capacity, and traffic-design exports no
+  capacity for a street, a lane or a signalized movement; the decisions record names HCM node
+  capacity for the macro tier, and no corpus exports it. [verified] Source: the same, and
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c.
+  The rationale is that the macro and meso tiers then agree on what a movement can carry, and a
+  turn pocket on a short arrow is not priced as the through lanes are. [inference] Source: the
+  entry's rationale. That BPR applies to a movement rather than a link, and that capacity
+  scales with green, are the engine's assumptions, not corpus findings. [inference]
+  The meso curve's capacity is 1928 vehicles an hour a lane (see
+  [the meso curve](meso-vehicle-flow-density.yml)), so a movement's capacity inherits that
+  curve's distance from the Lankershim discharge headways. [inference] On the starter city the
+  busiest movement runs at v/c 0.62 at equilibrium. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md). That is the engine checking itself, not
+  evidence about a city. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-movement-capacity
+links:
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

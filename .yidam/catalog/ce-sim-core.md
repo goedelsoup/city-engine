@@ -81,3 +81,29 @@ a_vehicle_standing_at_a_red_on_another_lane_in_does_not_hide_one_arriving, which
 the change, 55 in all. light_traffic_takes_about_as_long_with_the_lens_as_without holds a
 three-link road at a 10 s headway, the middle link in the lens, to no faster than meso alone
 and under 3 s slower; it ran 32.2 s against meso's 29.7 s.
+At a27490d the crate declares a twelfth module, assign, and lib.rs says "`assign`, `trips` and
+`health` serve macro". assign.rs routes "trips between links, routed over the network so that
+no trip could arrive sooner by another route, at the costs the routes' own flows give". Its
+network is "a set of arcs, each a way through one link and out by one movement, or out of the
+network", each costing "its free-flow time slowed by the BPR volume-delay function at its flow
+over its capacity", in "its travel-time form: t = t₀·(1 + a·(v/c)ᵇ)". Routes are found "by
+Frank–Wolfe: all trips on their cheapest routes, then a step toward the cheapest routes at the
+new costs, as long a step as lowers Beckmann's objective most, until the relative gap closes",
+and "which assignment to run is the caller's; this module knows nothing of where trips or the
+BPR values come from". What meso takes from it "is each link's turning shares, and routes
+belong to the trips that produced them, not to the vehicles meso loads". assign::arcs gives
+"one for each movement out of each link, with the capacity of its lanes on meso's curve for
+the share of the cycle its line is green, and one out of the network for each link with no
+movement out. Free-flow time is the link's length at the curve's free speed", and the curve's
+free speed is "the car-following model's desired speed". StopLine::green_share is "the share
+of the cycle the line is green; amber is not counted". MicroSim::stoppable_speed is "the
+fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop at its
+line by the run's `StopDecision`, if that line is not green now", and when the lens brings a
+link in it places each vehicle no faster than that, where at a4f910c it capped only at
+stopping from b before the lane's end; a vehicle placed a few metres short of a red line at
+that speed was past its stopping distance and went through. Nine new tests pass, among them
+two_equal_routes_share_the_trips_equally,
+heavy_traffic_spreads_until_the_routes_used_cost_the_same,
+a_meso_movement_carries_its_lanes_capacity_for_its_green and
+a_vehicle_brought_in_just_after_its_line_turns_red_stops_at_it, which fails without the cap,
+64 in all.

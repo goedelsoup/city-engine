@@ -18,7 +18,14 @@ description: |
   runs every twentieth micro step, 1 s; above game speed 20 the lens empties and the city
   runs on meso alone (see
   [the lens's top speed](lens-max-speed-is-an-engine-setting.yml)). The micro clock still
-  ticks while the lens is empty, stepping meso. No macro clock exists. [verified] Source: the same, MESO_STEP in crates/game/src/lib.rs.
+  ticks while the lens is empty, stepping meso. [verified] Source: the same, MESO_STEP in
+  crates/game/src/lib.rs. From 12ce4c9 the loop holds the macro clock too: it assigns the
+  city's trips before the first frame and again each time 300 game-seconds have passed, on the
+  micro clock's time (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)).
+  [verified] Source: the same, ASSIGNMENT_INTERVAL, and the test
+  the_assignment_runs_every_five_game_minutes. An assignment runs inside one frame, so at
+  city scale it is a spike in that frame's cost rather than a share of every frame's.
+  [inference]
 properties:
   status: decided
   decided_at: f189d15

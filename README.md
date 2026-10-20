@@ -61,7 +61,12 @@ slice of traffic:
   sees a meso leader beyond the cordon, so queues spill back across it. The lens can move,
   turning micro vehicles into cell counts and back, and conserves vehicles throughout, though
   not their identities or routes. Each crossing waits up to about a meso step on the other
-  tier's clock. Run one signalized approach with
+  tier's clock, and a vehicle brought in is never faster than it could stop from at a line
+  that is not green. `assign` routes trips to user equilibrium by Frank–Wolfe, each meso
+  movement costing the pack's BPR function at its lanes' capacity on the meso curve for the
+  share of the cycle it is green; the assignment and the capacity are gameplay defaults,
+  since travel-demand holds route choice only as an inference and no corpus exports a
+  movement's capacity. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes.
@@ -71,7 +76,10 @@ slice of traffic:
   micro steps, scaled by game speed and capped per frame. The loop runs the lens, with micro
   on the links whose ends are both in the camera's view and meso everywhere, on the game's
   micro and meso defaults. Above game speed 20, the speed the frame budget is sized for, the
-  lens empties and the whole city runs on meso. There is no macro tier yet. The city is
+  lens empties and the whole city runs on meso. Every 5 game-minutes the macro tier assigns
+  the city's trips, one a stream from its first link to its last, and sets meso's turning
+  shares from the result, which the lens draws its routes from too. The city's demand is
+  fixed, so each assignment repeats the first. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
@@ -205,7 +213,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**87 nodes** · 8 open · 34 sources · claims 346v / 92i / 9o · edges 155v / 1i / 0o · genesis 2026-10-18
+**91 nodes** · 9 open · 34 sources · claims 370v / 103i / 10o · edges 164v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

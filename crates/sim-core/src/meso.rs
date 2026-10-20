@@ -35,6 +35,8 @@ pub struct FlowDensity {
     capacity: f64,
     /// The fastest a wave travels either way, m/s.
     wave: f64,
+    /// The speed on an empty road, m/s.
+    free_speed: f64,
     /// Flow at `jam·i/(n−1)`, vehicles per second.
     flows: Vec<f64>,
 }
@@ -61,7 +63,7 @@ impl FlowDensity {
         let peak = (0..n).max_by(|&a, &b| flows[a].total_cmp(&flows[b])).unwrap();
         let step = jam / (n - 1) as f64;
         let wave = flows.windows(2).map(|w| ((w[1] - w[0]) / step).abs()).fold(0.0, f64::max);
-        FlowDensity { jam, critical: peak as f64 * step, capacity: flows[peak], wave, flows }
+        FlowDensity { jam, critical: peak as f64 * step, capacity: flows[peak], wave, free_speed: p.v0, flows }
     }
 
     pub fn jam(&self) -> f64 {
@@ -74,6 +76,11 @@ impl FlowDensity {
 
     pub fn capacity(&self) -> f64 {
         self.capacity
+    }
+
+    /// The speed on an empty road, m/s: the car-following model's desired speed.
+    pub fn free_speed(&self) -> f64 {
+        self.free_speed
     }
 
     /// The fastest a disturbance travels, upstream or down, m/s.
