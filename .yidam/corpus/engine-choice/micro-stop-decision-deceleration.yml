@@ -1,22 +1,18 @@
 class: engine-choice
-label: "Micro stop decision deceleration: 3.05 m/s²"
+label: "Micro stop decision deceleration: 3.05 m/s² (retired)"
 description: |
-  A gameplay default, not a corpus claim: when a stop line stops being green, a micro vehicle
-  that can still stop at 3.05 m/s² stops, and one that cannot goes through. [verified] Source:
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from d85c9a3.
-  Its gap is absent from the pack: traffic-design exports no deceleration at which a driver
-  decides to stop at a signal change. Its yellow-change-interval node uses a = 3.05 m/s² "as
-  common inputs" to the yellow formula, tagged as an inference there, to time the interval rather than to
-  describe drivers, and the pack does not carry it. [verified] Source:
-  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d9594356, and the
-  node design-parameter/yellow-change-interval.yml at that commit, cited by path because the
-  pack carries none of its prose.
-  The engine's figure matches that input, but it is taken as a gameplay value. The micro set's
-  own b would not serve: at 1.086 m/s² on the Lankershim fit it sends through every vehicle
-  within about 184 m of the line. [inference]
-  It is read by conformance::binding::game_stop_decision_deceleration, named in the
-  conformance report, and passed to sim_core::micro::MicroSim by the arterial example; no game
-  loop reads it yet. [verified] Source: the entry's used_by.
+  Retired at e125516. It was a gameplay default, not a corpus claim: when a stop line stopped
+  being green, a micro vehicle that could still stop at 3.05 m/s² stopped, and one that could
+  not went through. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  which no longer hold it, and commit e125516.
+  Its gap was absent from the pack at d9594356: traffic-design exported no deceleration at which
+  a driver decides to stop at a signal change, and the 3.05 m/s² its yellow-change-interval node
+  uses times the interval rather than describing drivers. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md).
+  traffic-design exported the Gazis–Herman–Maradudin model with NCHRP 731's set at d247ce8c, so
+  the value now comes from the pack, and what is left to the engine is the choice to decide by
+  that model, recorded on micro-stop-decision-set. [verified] Source: the same, pinned at
+  d247ce8c.
 properties:
   choice_kind: gameplay-default
   key: micro-stop-decision-deceleration
