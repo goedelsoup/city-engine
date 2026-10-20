@@ -7,7 +7,7 @@ location:
     value: crates/game/src/lib.rs
 ---
 
-Read at commit c3b13c3, with crates/game/src/clock.rs and crates/game/src/city.rs. lib.rs says
+Read at commit c3b13c3, and again at 86ba7d0, with crates/game/src/clock.rs and crates/game/src/city.rs. lib.rs says
 a front end calls Game::frame "once a frame with the real time the frame took, reads the
 simulation through Game::sim, and sends commands in", and that the loop "runs the micro tier
 only, over the whole city: meso and macro do not exist yet, so there is no lens". MICRO_STEP
@@ -23,3 +23,9 @@ speed_scales_game_time_and_zero_pauses, time_beyond_the_frame_budget_is_dropped_
 the_starter_city_fills_and_drains and the_frame_rate_does_not_change_the_city, which runs two
 minutes at 30 and at 60 frames a second and requires the same vehicles at the same positions
 and speeds.
+At 86ba7d0 city.rs gives each stop line the city's amber and names every crossing of an
+east–west lane's path with a north–south lane's inside a junction as a conflict point,
+"opposing lanes pass side by side". Two tests join: the_starter_city_amber_leaves_no_dilemma_zone,
+which holds the city's amber at or above dilemma_free_amber at the IDM set's v0 and vehicle
+length, and the_starter_city_fills_and_drains now requires no crossing on red, some on amber,
+and a least post-encroachment time no shorter than the all-red.

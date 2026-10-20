@@ -11,10 +11,14 @@ description: |
   binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
   streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
   signalized two-way streets fed at a fixed headway. [verified] Source: the same.
-  Its headless example runs the starter city for ten game minutes: it fills to 240 vehicles
-  and holds there, no vehicle waits at the edge, and the smallest gap stays above 2.9 m.
-  [verified] Source: [the headless runs](../../catalog/ce-headless.md). That is evidence that
-  the loop runs, not about any city. [inference]
+  Each signal has an amber long enough to leave no dilemma zone at v0, and every crossing of an
+  east–west lane's path with a north–south lane's is a conflict point. Vehicles only go
+  straight on. [verified] Source: the same, re-read at 86ba7d0.
+  Its headless example runs the starter city for ten game minutes: it fills to 252 vehicles
+  and holds there, no vehicle waits at the edge or crosses on red, the smallest gap stays above
+  2.9 m, and the least post-encroachment time is 2.70 s. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md). That is evidence that the loop runs, not
+  about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
 properties:
   crate: game

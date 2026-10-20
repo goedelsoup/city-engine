@@ -44,8 +44,10 @@ slice of traffic:
   meso → micro cordon handover, two site trip adjustments (Handy's smart-growth model, NCHRP
   758's person-trip conversion) and WHO HEAT's walking benefit. It also holds the first
   network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles cross
-  junctions on zero-length connectors, and stop or go at fixed-time stop lines by
-  Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. Where a run allows
+  junctions on zero-length connectors, and stop or go at fixed-time stop lines, once the
+  green ends, by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. A
+  line may have an amber after its green. Where two lanes' paths cross in a junction, the log
+  records the post-encroachment time between the streams; nothing steers by it. Where a run allows
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
   politeness p a gameplay default.
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it. Run
@@ -58,8 +60,9 @@ slice of traffic:
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
   micro steps, scaled by game speed and capped per frame. The loop runs the micro tier over
   the whole city on the game's micro defaults, with no lens, meso or macro yet. The city is
-  [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets. Its values
-  are level content, not model values. Drive it with
+  [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
+  amber long enough to leave no dilemma zone. Its values are level content, not model values.
+  Vehicles only go straight on: turns wait for a gap-acceptance model. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -185,7 +188,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**77 nodes** · 4 open · 29 sources · claims 270v / 69i / 4o · edges 132v / 1i / 0o · genesis 2026-10-18
+**79 nodes** · 6 open · 31 sources · claims 286v / 74i / 7o · edges 135v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

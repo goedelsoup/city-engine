@@ -6,10 +6,13 @@ description: |
   stands in for a gap in a corpus". So they are not entries in gameplay-defaults.toml, which
   holds values that stand in for a corpus gap. [verified] Source:
   [the starter city](../../catalog/ce-starter-city.md) at c3b13c3.
-  Its all-red is 4 s. The engine has no amber, so a driver too near the line to stop crosses
-  after the red begins, up to about δ + v0/(2a), 3.7 s on the game's IDM and stop decision
-  sets; at 3 s a crossing came 3.35 s into red, and at 4 s the latest came 3.30 s in, inside
-  the all-red. [verified] Source: the same, and [the headless runs](../../catalog/ce-headless.md).
+  Its signal timing is level content too. Until 86ba7d0 the engine had no amber, and the
+  all-red of 4 s was sized to drivers crossing after the red began, by a comment that put
+  δ + v0/(2a) at 3.7 s with a v0 of 16.5 m/s; the game's IDM set has a v0 of 19.99 m/s, which
+  gives 4.3 s. The latest crossing came 3.30 s into red, so the error did not show. [verified]
+  Source: the same, and [the headless runs](../../catalog/ce-headless.md). From 86ba7d0 the
+  city has a 5 s amber and a 1 s all-red (see
+  [the dilemma-free amber](starter-city-amber-is-dilemma-free.yml)). [verified] Source: the same.
   A layout is a level designer's choice, not a gap in what the corpora know, so labelling it a
   gameplay default would say a corpus could fill it. [inference] The all-red is sized to the
   engine's own drivers, so it is evidence about the engine and not a timing for any street.

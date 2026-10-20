@@ -1,0 +1,42 @@
+class: design-decision
+label: Conflict points are named by the network's builder and measured by post-encroachment time
+description: |
+  sim-core does not find where paths cross: the builder of a network names each pair of lanes
+  whose paths cross inside a junction, as a signal engineer's conflict matrix would. A vehicle
+  is on the point from when its front crosses its lane's end until its rear does; junctions
+  have no length, so that is when its front is one vehicle length into the next lane. For each
+  arrival at a point after the crossing stream used it, the log records the post-encroachment
+  time, to the step, and 0 if the other stream's vehicle is still on it. Nothing steers by
+  it. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs,
+  from 2657591.
+  The measure is traffic-design's post-encroachment time, "the time between when the first
+  vehicle last occupied a position and the time when the second vehicle subsequently arrived
+  to the same position. A value of zero indicates a collision." [verified] Source:
+  [post-encroachment time](../../catalog/td-post-encroachment-time.md). Which PET marks a
+  serious conflict is [open] there, so the engine judges no threshold and only counts against
+  SSAM's 5.0 s screen. [verified] Source: the same, and [the headless runs](../../catalog/ce-headless.md).
+  The builder names them because a junction's plan position is kept only for drawing, and
+  measuring geometry from it would break that. [inference] Since junctions have no width, the
+  measured times are between points, not across a real junction's area, and come out longer
+  than a junction with width would give by the time to cross it. [inference]
+  In the starter city every east–west lane crosses every north–south lane at each junction,
+  and opposing lanes do not conflict, because vehicles go only straight on. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 86ba7d0. The least PET there was 2.70 s, with
+  a 5 s amber and a 1 s all-red; with no signals, two crossing streams in sim-core's test met
+  on the point. [verified] Source: the same, and the tests
+  crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point and
+  signals_with_an_all_red_hold_the_post_encroachment_time_above_it.
+properties:
+  status: decided
+  decided_at: "2657591"
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

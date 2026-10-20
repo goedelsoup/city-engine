@@ -16,13 +16,16 @@ edge = 200.0
 lanes = 2
 
 [signals]
-# Every junction runs the same fixed-time plan: east–west green, all red, north–south green,
-# all red, then round again. The engine has no amber, so the all-red also covers the drivers
-# too near the line to stop when the green ends. On the game's micro defaults those cross up to
-# about delta + v0/(2a) = 1.0 + 16.5/6.14, or 3.7 s, after it ends, so the all-red is 4 s.
+# Every junction runs the same fixed-time plan: east–west green, amber, all red, north–south
+# green, amber, all red, then round again. A driver too near the line to stop when the amber
+# comes on goes through. The shortest amber that leaves no such driver on the junction at red
+# is Gazis, Herman and Maradudin's delta + v/(2a) + L/v. On the game's micro defaults, at the
+# fastest any vehicle drives, v0, that is 1.0 + 19.99/6.14 + 5/19.99, or 4.5 s, so the amber
+# is 5 s; the game's tests hold it to that. The all-red is a margin after it.
 cycle = 60.0
-east_west_green = 26.0
-all_red = 4.0
+east_west_green = 24.0
+amber = 5.0
+all_red = 1.0
 
 [demand]
 # Seconds between vehicles entering on each lane at the city's edge.

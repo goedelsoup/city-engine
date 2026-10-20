@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 7a7cba11522ca814c172fee34129a3bf454533a96e6662383ace2477443ac0f8
+input_state: 4029258377da9a82f0098b5e53ec596bbb7a5966c72400ca4c8e1d57cac557e6
 input:
-  commit: ffb7a7218d2fcccb30e9e307c74c27e8afc2d649
+  commit: 82c7f0e98273780d4b9eaf026b932f176ff508ab
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -45,13 +45,13 @@ input:
   - path: crates/conformance/Cargo.toml
     sha256: ef22b38df9988e30e87569c7b24de53b77a0e9557003e1b1514efae214db359a
   - path: crates/conformance/examples/arterial.rs
-    sha256: 945d4d0d9565db5ae471bbcac8862e945ca39d1bc90fb81c3761102feffbf0c4
+    sha256: 6d20998a9ecd7b9dca367f5cb3b4cb0dec180929caa3d63ec2efddabd7cf5fdc
   - path: crates/conformance/examples/discharge-causes.rs
-    sha256: 92d06d3b4499e64d31faff46c7984968b034ba9af8d985c726da56599714174f
+    sha256: 1d0f4eca2af30ecc354aa7ce930dc0fae654e7cf8803ad937fb6560d80c2266f
   - path: crates/conformance/examples/ring-seeds.rs
     sha256: b8e030a6e69335218ae05c8b72a890afc7b4647c97b86fb0314ef4dc53df53f1
   - path: crates/conformance/examples/two-lane.rs
-    sha256: 6f81d17f01a922707f3739278b8fb31b36ef3b55c9dcba62f5ebbbd648666907
+    sha256: de66b5c46e1603deda0489401404a9536143c0a5942b90bcc84f05c1b78e6bf4
   - path: crates/conformance/src/bin/engine-state.rs
     sha256: 15c90d488dc6f67ef37d74434b9b790aaf088795365a169a731fa14f1eb63a32
   - path: crates/conformance/src/judge.rs
@@ -59,17 +59,17 @@ input:
   - path: crates/conformance/src/main.rs
     sha256: 7e38871b238b34442007ea9ccab611ca8967efddfa9e4dfb7cef82acd72f04ac
   - path: crates/conformance/src/run.rs
-    sha256: 898a97517be069248859a7531ca26e69c924a00f86b307cdea0bb11967af4ba2
+    sha256: 9c675980bdb7c41fafe7d329d6434b6650416f6e3c33496522c6932064f68e1d
   - path: crates/game/Cargo.toml
     sha256: e8ddca88aed2ad9dcf89ad5a7f32cd96f330eab5ddbd179116479aa9011d60f3
   - path: crates/game/examples/headless.rs
-    sha256: f592854222ad11b2b27c8422a45a1cc768eba6e0d5c06b890a22c6d7b4e6a5a4
+    sha256: f23cebe0b87f13daf011d918f20f0400b1593aa18148ce92f9ad2d108ab7df63
   - path: crates/game/src/city.rs
-    sha256: 36c7ff84a426b3cae88db45a8938c7ef887b1e468423637574f051bcc2a11761
+    sha256: 090b8e49cbf7223d606e4d57bda4761128b293c534d205adecabc6fbb1f26676
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: b2844a39580521d0b89ffbc75291501288511213fab01f27e453c39794100fdc
+    sha256: 85e2ec1b338d198d315e315bcc8aeb9f9a31e806d077526fd6c6a92d9c2cc31f
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -97,7 +97,7 @@ input:
   - path: crates/sim-core/Cargo.toml
     sha256: 22cfa1436bcecb07bee301b129ad6f16058e3d3556749b2852cb4ea99253844c
   - path: crates/sim-core/src/discharge.rs
-    sha256: f0eea25bbed8e6192a4ceb994e2b8ad06bc063d5c0cef47412d69f6cd1c13561
+    sha256: e8a1c5e7ef706d139a06051879089f5bb795765111af250dcd95ee542b8f58b0
   - path: crates/sim-core/src/handover.rs
     sha256: 9a79994b56a36808af5fd6d9c184c08f66bc474aadf3d250fad768308f097496
   - path: crates/sim-core/src/health.rs
@@ -107,7 +107,7 @@ input:
   - path: crates/sim-core/src/lib.rs
     sha256: 0f18bd386e98b21fde4c01b2233bc5cc25a3da034e02f4d536b3f5d7c2269dab
   - path: crates/sim-core/src/micro.rs
-    sha256: e28041051fd927420391d91f1a27066cfa400f50bbe2bd7a56df24ad19b79866
+    sha256: ca7998d74a227bc8d69fa11dc539db41c6c6218da93300fe7ae0076728f93e6c
   - path: crates/sim-core/src/network.rs
     sha256: 775a49d8ebbfa83f2aa4fbdb73db8875e17a155739fe3553e4df6076e05f0424
   - path: crates/sim-core/src/pedestrian.rs
@@ -136,4 +136,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: ddbbae5e9ce85ab9b7227e9d0dfaa723240282ce950b620894a84a538f13c85e
+  sha256: aaa5254381b822dcf0435d04c20d6b093d26dda99bda8561df75f0ec77975878

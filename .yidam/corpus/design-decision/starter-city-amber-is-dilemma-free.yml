@@ -1,0 +1,32 @@
+class: design-decision
+label: The starter city's amber leaves no dilemma zone for the engine's drivers
+description: |
+  The starter city's amber is 5 s: Gazis, Herman and Maradudin's dilemma-free amber,
+  δ + v/(2a) + (w + L)/v, at the game's v0 of 19.99 m/s, δ 1.00 s, a 3.07 m/s², a 5 m
+  vehicle and a junction of no width, is 4.5 s, rounded up. A test holds the city's amber at
+  or above that bound. [verified] Source: [the starter city](../../catalog/ce-starter-city.md)
+  and [the game crate](../../catalog/ce-game.md) at 86ba7d0. The formula is GHM's eq. 9 as
+  traffic-design exports it. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md).
+  v0 is used because the IDM never drives faster than v0, so no vehicle meets an amber at a
+  speed the bound does not cover. [inference] With it, no vehicle crossed on red in ten game
+  minutes, and the latest crossing on amber came 4.40 s in. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md).
+  It is longer than streets use. traffic-design reads four jurisdictions as agreeing on about
+  3 s at an urban 50 km/h approach, and its US range is 3 to 6 s. [verified] Source:
+  [the yellow change interval](../../catalog/td-yellow-change-interval.md). The engine's 5 s
+  follows from a v0 of 72 km/h, which the pack's own note calls "a setting the data never
+  test, not a desired speed", and from the engine having no speed limit. [inference] So the
+  amber is sized to the engine's drivers, not to any street, and is not offered as a timing.
+  [inference] What amber the game should use once streets have speed limits is [open].
+  Using GHM's bound to choose a level's timing is the engine's choice. traffic-design holds
+  whether drivers' choices follow GHM's x_0 and x_c as [open]. [verified] Source: the same pack.
+properties:
+  status: decided
+  decided_at: "86ba7d0"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-starter-city
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
