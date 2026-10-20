@@ -27,6 +27,7 @@ Sorted by: type, then slug.
 | [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 7 | 0 |
 | [ce-harness-rules.md](ce-harness-rules.md) | document | How the conformance harness runs or judges a fixture where the corpus states no tolerance or definition. | yes | — | 18 | 0 |
 | [ce-headless.md](ce-headless.md) | report | The game crate's headless example driving the starter city at 60 frames a second. | yes | — | 10 | 0 |
+| [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 0 | 0 |
 | [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 22 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 23 | 0 |
