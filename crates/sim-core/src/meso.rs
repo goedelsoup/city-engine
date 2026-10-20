@@ -371,10 +371,14 @@ impl MesoSim {
         l.cells.iter().map(|c| c.iter().sum::<f64>() / (l.cell_length * l.lanes)).collect()
     }
 
-    /// Vehicles waiting off the network for room on their source's link, and handed back
-    /// vehicles waiting to enter.
+    /// Vehicles waiting off the network for room on their source's link.
     pub fn waiting(&self) -> f64 {
-        self.sources.iter().map(|s| s.1).sum::<f64>() + self.links.iter().map(|l| l.inbound).sum::<f64>()
+        self.sources.iter().map(|s| s.1).sum()
+    }
+
+    /// Vehicles handed back onto any link and waiting to enter it.
+    pub fn handed_back(&self) -> f64 {
+        self.links.iter().map(|l| l.inbound).sum()
     }
 
     pub fn step(&mut self) {
@@ -772,12 +776,12 @@ mod tests {
         let (g, links) = road(2, 200.0, 1);
         let mut s = sim(g, &links);
         s.hand_in(links[1], 30.0);
-        assert_eq!(s.waiting(), 30.0);
+        assert_eq!(s.handed_back(), 30.0);
         s.run_until(30.0);
         // A first cell takes at most capacity a step.
         assert!(s.log().handed_in <= 30.0 * s.flow_density().capacity() + 1e-9);
         s.run_until(300.0);
-        assert!(s.waiting() < 1e-9);
+        assert!(s.handed_back() < 1e-9);
         assert!((s.log().exited - 30.0).abs() < 1e-6, "{:?}", s.log());
         assert!(balance(&s).abs() < 1e-9);
     }
