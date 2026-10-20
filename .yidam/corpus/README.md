@@ -50,9 +50,9 @@ Sorted by: kind, then alphabetically.
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
-| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 4 | 3v / 0i / 1o | 3v / 0i / 0o | 33 |
-| [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No IDM calibration for urban streets | 3 | 1v / 1i / 1o | 2v / 0i / 0o | 25 |
-| [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 2v / 0i / 1o | 4v / 0i / 0o | 36 |
+| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 4 | 7v / 1i / 1o | 3v / 0i / 0o | 47 |
+| [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 4v / 2i / 1o | 2v / 0i / 0o | 36 |
+| [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 5v / 1i / 1o | 4v / 0i / 0o | 47 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 23 |
