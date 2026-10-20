@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 4860ff2f12ce497458ccd50a38e8e581a7c730711e05d8eadf6b40905a5d6dd8
+input_state: 7a7cba11522ca814c172fee34129a3bf454533a96e6662383ace2477443ac0f8
 input:
-  commit: 759d7a1673323c52f5e989e50dcf20a60fc2845f
+  commit: ffb7a7218d2fcccb30e9e307c74c27e8afc2d649
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -29,31 +29,47 @@ input:
   - gameplay-defaults.toml
   files:
   - path: Cargo.lock
-    sha256: 3dfbd9bdf32334df2e6ee8bc5a3f0f42b6e7c53e19b1442af5131f308bfdd676
+    sha256: e8592eb141175d7bee5518d69438e961e4435b46ff307fd279b98037447e89ac
   - path: Cargo.toml
-    sha256: 890e4b9b7a3147b05cc1329b024763a6bd698db93a9901af9566e59b57b3d2de
+    sha256: b1889e01f78dcb2c4974d30ad4cf4dfb6e2cfbcf2da761609aee252881774589
   - path: conformance/baseline.toml
     sha256: 01d300f057773f52fdc71f274eb22959f2b40772d245db67f823e4b5aaf6f53d
   - path: conformance/harness.toml
     sha256: 9459c836497bb836429f1a110048c7cc53593d6cc68dfcade21987101047c77a
   - path: corpora.toml
     sha256: 7782eff69d56587fd8bbdd50378bae7a6ecc9e09206e61257ec41d7fb3f102ea
+  - path: crates/binding/Cargo.toml
+    sha256: b3d98999b99b9997cea1286dd1a680f9e43b11cad93b8ae1aba89aa1dce7eb6a
+  - path: crates/binding/src/lib.rs
+    sha256: 135e3fcc4d066523d3618b2bf4b9a93894a288be803234b15c34391723375452
   - path: crates/conformance/Cargo.toml
-    sha256: 788de2274886aed311427452aa10bec41315e45266761a120a0eba741fe11c7e
+    sha256: ef22b38df9988e30e87569c7b24de53b77a0e9557003e1b1514efae214db359a
   - path: crates/conformance/examples/arterial.rs
-    sha256: 57245e1277b191765d04f63066c01972757f3dcb7899896ae6d6e3e516eb260c
+    sha256: 945d4d0d9565db5ae471bbcac8862e945ca39d1bc90fb81c3761102feffbf0c4
+  - path: crates/conformance/examples/discharge-causes.rs
+    sha256: 92d06d3b4499e64d31faff46c7984968b034ba9af8d985c726da56599714174f
   - path: crates/conformance/examples/ring-seeds.rs
     sha256: b8e030a6e69335218ae05c8b72a890afc7b4647c97b86fb0314ef4dc53df53f1
+  - path: crates/conformance/examples/two-lane.rs
+    sha256: 6f81d17f01a922707f3739278b8fb31b36ef3b55c9dcba62f5ebbbd648666907
   - path: crates/conformance/src/bin/engine-state.rs
     sha256: 15c90d488dc6f67ef37d74434b9b790aaf088795365a169a731fa14f1eb63a32
-  - path: crates/conformance/src/binding.rs
-    sha256: 6acce346712891cf75e43917f0a8b4dff00dc8036d6b73e376b009ae42d96f42
   - path: crates/conformance/src/judge.rs
     sha256: 821436186074456eb8d71c2325bd7e2c938c1225f07b7702c654533d5f8dc7b5
   - path: crates/conformance/src/main.rs
-    sha256: 4506a328fdf515ee4874ff556459e8a0001b6bc899d8f54f2e904f5f6ee476bf
+    sha256: 7e38871b238b34442007ea9ccab611ca8967efddfa9e4dfb7cef82acd72f04ac
   - path: crates/conformance/src/run.rs
-    sha256: 0bd07f4170b51f8cf115cea83cc038ad2dab936b599d5c7f95e462d3df158faa
+    sha256: 898a97517be069248859a7531ca26e69c924a00f86b307cdea0bb11967af4ba2
+  - path: crates/game/Cargo.toml
+    sha256: e8ddca88aed2ad9dcf89ad5a7f32cd96f330eab5ddbd179116479aa9011d60f3
+  - path: crates/game/examples/headless.rs
+    sha256: f592854222ad11b2b27c8422a45a1cc768eba6e0d5c06b890a22c6d7b4e6a5a4
+  - path: crates/game/src/city.rs
+    sha256: 36c7ff84a426b3cae88db45a8938c7ef887b1e468423637574f051bcc2a11761
+  - path: crates/game/src/clock.rs
+    sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
+  - path: crates/game/src/lib.rs
+    sha256: b2844a39580521d0b89ffbc75291501288511213fab01f27e453c39794100fdc
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -81,7 +97,7 @@ input:
   - path: crates/sim-core/Cargo.toml
     sha256: 22cfa1436bcecb07bee301b129ad6f16058e3d3556749b2852cb4ea99253844c
   - path: crates/sim-core/src/discharge.rs
-    sha256: 79ea0d9a2f22afe498218c04455251aaf27c06d0ed32c4f2a63dcfed1529c2f2
+    sha256: f0eea25bbed8e6192a4ceb994e2b8ad06bc063d5c0cef47412d69f6cd1c13561
   - path: crates/sim-core/src/handover.rs
     sha256: 9a79994b56a36808af5fd6d9c184c08f66bc474aadf3d250fad768308f097496
   - path: crates/sim-core/src/health.rs
@@ -91,7 +107,7 @@ input:
   - path: crates/sim-core/src/lib.rs
     sha256: 0f18bd386e98b21fde4c01b2233bc5cc25a3da034e02f4d536b3f5d7c2269dab
   - path: crates/sim-core/src/micro.rs
-    sha256: 183ac5cb2a4d32ec47676a10118fda89d665bafac9b43be0954fc04d7e59ef03
+    sha256: e28041051fd927420391d91f1a27066cfa400f50bbe2bd7a56df24ad19b79866
   - path: crates/sim-core/src/network.rs
     sha256: 775a49d8ebbfa83f2aa4fbdb73db8875e17a155739fe3553e4df6076e05f0424
   - path: crates/sim-core/src/pedestrian.rs
@@ -101,7 +117,7 @@ input:
   - path: crates/sim-core/src/trips.rs
     sha256: 1e38d0905b98013b4f6723b7394683cb565fb58e9fa84e80ccd314b95b5c3081
   - path: gameplay-defaults.toml
-    sha256: 799a81fbfee9d41e91eed609fdbc7f56bf434f8a74395fe3f880020219e05551
+    sha256: 002b603e54b6fd44dae69e04b824f0dbee52eba6f79bfa15e992ac21c54ff46d
   - path: packs/civic-infrastructure.json
     sha256: 068a4a84ed504d254da9b82c745e95a54ed377ef9d41c746e8ee5b902a2aeab1
   - path: packs/land-use-activity.json
@@ -120,4 +136,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: c0b9f448531485693fc605d413817cd292e1541df3c5b8f264eeffe78edc4c59
+  sha256: ddbbae5e9ce85ab9b7227e9d0dfaa723240282ce950b620894a84a538f13c85e
