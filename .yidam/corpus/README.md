@@ -22,6 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 12 | 6v / 0i / 0o | 11v / 0i / 0o | 68 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
+| [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 34 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 36 |
@@ -40,6 +41,7 @@ Sorted by: kind, then alphabetically.
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
+| [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 4v / 0i / 0o | 2v / 1i / 0o | 34 |
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 2 | 3v / 0i / 1o | 1v / 0i / 0o | 23 |
@@ -58,14 +60,24 @@ Sorted by: kind, then alphabetically.
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 2 | 1v / 2i / 0o | 1v / 0i / 0o | 23 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
+| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 33 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 6v / 2i / 1o | 4v / 0i / 0o | 55 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 33 |
+| [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 3 | 4v / 1i / 1o | 2v / 0i / 0o | 34 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
+| [signal-discharge-approach-length.yml](engine-choice/signal-discharge-approach-length.yml) | engine-choice | Signal discharge approach length: 400 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [signal-discharge-arrival-headway.yml](engine-choice/signal-discharge-arrival-headway.yml) | engine-choice | Signal discharge arrival headway: 2.5 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [signal-discharge-cycle.yml](engine-choice/signal-discharge-cycle.yml) | engine-choice | Signal discharge cycle: 60 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [signal-discharge-duration.yml](engine-choice/signal-discharge-duration.yml) | engine-choice | Signal discharge duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [signal-discharge-exit-length.yml](engine-choice/signal-discharge-exit-length.yml) | engine-choice | Signal discharge exit length: 300 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [signal-discharge-green.yml](engine-choice/signal-discharge-green.yml) | engine-choice | Signal discharge green: 30 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [signal-discharge-stop-decision-set.yml](engine-choice/signal-discharge-stop-decision-set.yml) | engine-choice | Signal discharge stop decision set: nchrp-731-first-to-stop | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
+| [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [active-travel-volume.yml](scenario-kind/active-travel-volume.yml) | scenario-kind | active-travel-volume | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
@@ -73,6 +85,7 @@ Sorted by: kind, then alphabetically.
 | [infill-site.yml](scenario-kind/infill-site.yml) | scenario-kind | infill-site | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [level-bottleneck-widths.yml](scenario-kind/level-bottleneck-widths.yml) | scenario-kind | level-bottleneck-widths | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [level-bottleneck.yml](scenario-kind/level-bottleneck.yml) | scenario-kind | level-bottleneck | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 21 |
+| [signal-queue-discharge.yml](scenario-kind/signal-queue-discharge.yml) | scenario-kind | signal-queue-discharge | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 26 |
 | [smart-growth-site.yml](scenario-kind/smart-growth-site.yml) | scenario-kind | smart-growth-site | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [speed-density-curve.yml](scenario-kind/speed-density-curve.yml) | scenario-kind | speed-density-curve | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [speed-density-point.yml](scenario-kind/speed-density-point.yml) | scenario-kind | speed-density-point | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 17 |
