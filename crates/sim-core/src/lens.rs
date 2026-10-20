@@ -1,0 +1,497 @@
+//! The lens (docs/decisions.md §2): micro inside a cordon, meso everywhere else, on one lane
+//! graph.
+//!
+//! Meso loads the whole city and holds the links inside the lens; micro drives those links and
+//! treats every other lane as outside. Each meso step, a held link is offered room for what
+//! micro could take at its upstream end, and what meso sends into it waits at the cordon until
+//! micro has room at a lane's start; a vehicle spawns at the micro model's equilibrium speed for
+//! the density it came from (`handover::spawn_speed`), no faster than the gap ahead allows. A
+//! micro vehicle whose front crosses into a lane outside the lens is handed back onto that
+//! lane's link, and micro vehicles approaching the cordon see, beyond it, a leader at the
+//! spacing and equilibrium speed of the meso density there, so queues spill back across it.
+//! Vehicles are conserved; identities and routes are not. Each crossing waits on the other
+//! tier's clock, for up to about a meso step.
+//!
+//! A spawned vehicle's route is drawn link by link from meso's turning shares until it leaves
+//! the lens, over only those movements its lanes can reach, since micro vehicles do not change
+//! lane to follow a route. When the lens moves, a link leaving it gives its micro vehicles to
+//! meso's cells by position, and a link entering it turns its cells' counts into micro vehicles
+//! spread through those cells; what does not fit waits at the link's start.
+
+use crate::handover::spawn_speed;
+use crate::meso::MesoSim;
+use crate::micro::{MicroSim, Route};
+use crate::network::{LaneId, LinkId};
+use crate::rng::SplitMix64;
+
+pub struct Lens {
+    micro: MicroSim,
+    meso: MesoSim,
+    inside: Vec<bool>,
+    /// Vehicles meso has sent into each held link that micro has not yet spawned.
+    pending: Vec<f64>,
+    /// The density, per metre per lane, the vehicles pending on each link came from.
+    from_density: Vec<f64>,
+    /// Micro steps to a meso step.
+    ratio: u64,
+    steps: u64,
+    rng: SplitMix64,
+    vehicle_seconds: f64,
+}
+
+impl Lens {
+    /// Joins `micro` and `meso`, built on the same graph and not yet run, with nothing inside
+    /// the lens. The meso step must be a whole number of micro steps; `seed` draws routes.
+    pub fn new(mut micro: MicroSim, meso: MesoSim, seed: u64) -> Self {
+        let (g, h) = (micro.graph(), meso.graph());
+        assert!(g.link_count() == h.link_count() && g.lane_count() == h.lane_count(), "the tiers run on one graph");
+        assert!(micro.time() == 0.0 && meso.time() == 0.0, "the tiers start together");
+        let ratio = meso.dt() / micro.dt();
+        assert!((ratio - ratio.round()).abs() < 1e-9 && ratio >= 1.0, "a meso step is a whole number of micro steps");
+        assert!(micro.vehicles().is_empty(), "the lens starts empty");
+        for l in 0..g.lane_count() {
+            micro.set_outside(LaneId(l), true);
+        }
+        let links = meso.graph().link_count();
+        Lens {
+            micro,
+            meso,
+            inside: vec![false; links],
+            pending: vec![0.0; links],
+            from_density: vec![0.0; links],
+            ratio: ratio.round() as u64,
+            steps: 0,
+            rng: SplitMix64::new(seed),
+            vehicle_seconds: 0.0,
+        }
+    }
+
+    pub fn micro(&self) -> &MicroSim {
+        &self.micro
+    }
+
+    pub fn meso(&self) -> &MesoSim {
+        &self.meso
+    }
+
+    pub fn time(&self) -> f64 {
+        self.micro.time()
+    }
+
+    pub fn is_inside(&self, link: LinkId) -> bool {
+        self.inside[link.0]
+    }
+
+    /// Vehicles waiting at the cordon to spawn in micro.
+    pub fn pending(&self) -> f64 {
+        self.pending.iter().sum()
+    }
+
+    /// Vehicles that have entered the city from its sources.
+    pub fn entered(&self) -> f64 {
+        self.meso.log().entered
+    }
+
+    /// Vehicles that have left the city, on either tier.
+    pub fn exited(&self) -> f64 {
+        self.meso.log().exited + self.micro.log().exited as f64
+    }
+
+    /// Vehicles in the city: on either tier, or between them.
+    pub fn in_city(&self) -> f64 {
+        self.micro.vehicles().len() as f64 + self.meso.vehicles() + self.meso.handed_back() + self.meso.uncollected() + self.pending()
+    }
+
+    /// Vehicles due from the city's sources that have not found room to enter.
+    pub fn waiting(&self) -> f64 {
+        self.meso.waiting()
+    }
+
+    /// Vehicles in the city, summed over every micro step, times the step: s.
+    pub fn vehicle_seconds(&self) -> f64 {
+        self.vehicle_seconds
+    }
+
+    /// Moves the lens to the links for which `inside` is true.
+    pub fn set_inside(&mut self, inside: &[bool]) {
+        assert_eq!(inside.len(), self.inside.len(), "one flag a link");
+        let lanes_of = |lens: &Self, l: usize| lens.micro.graph().link(LinkId(l)).lanes.clone();
+        for (l, &now) in inside.iter().enumerate() {
+            if self.inside[l] && !now {
+                let lanes = lanes_of(self, l);
+                let gone = self.micro.take_off(|lane| lanes.contains(&lane));
+                let (n, _) = self.meso.take_arrivals(LinkId(l));
+                let mut at: Vec<(f64, f64)> = gone.iter().map(|v| (v.s, 1.0)).collect();
+                let pending = self.pending[l] + n;
+                self.pending[l] = 0.0;
+                // Up to half a vehicle owed is owed by the vehicle that spawned on it, the one
+                // nearest the start; failing that, by the next to be handed back.
+                let mut owed = 0.0;
+                if pending >= 0.0 {
+                    at.push((0.0, pending));
+                } else if let Some(first) = at.iter_mut().min_by(|a, b| a.0.total_cmp(&b.0)) {
+                    first.1 += pending;
+                } else {
+                    owed = pending;
+                }
+                self.meso.release(LinkId(l), &at);
+                if owed < 0.0 {
+                    self.meso.hand_in(LinkId(l), owed);
+                }
+                for lane in lanes {
+                    self.micro.set_outside(lane, true);
+                }
+            }
+        }
+        let entering: Vec<usize> = (0..inside.len()).filter(|&l| !self.inside[l] && inside[l]).collect();
+        self.inside = inside.to_vec();
+        let mut counts = Vec::new();
+        for &l in &entering {
+            counts.push(self.meso.hold(LinkId(l)));
+            for lane in lanes_of(self, l) {
+                self.micro.set_outside(lane, false);
+            }
+        }
+        // Paths that ended at the old cordon carry on where the lens has grown.
+        let ends: Vec<(u64, LaneId)> = self
+            .micro
+            .vehicles()
+            .iter()
+            .filter_map(|v| match v.route() {
+                Route::Path(p) => Some((v.id, *p.last().unwrap())),
+                Route::Follow => None,
+            })
+            .collect();
+        for (id, last) in ends {
+            let link = self.micro.graph().lane(last).link;
+            if self.inside[link.0] && !self.meso.movements(link).is_empty() {
+                if let Some(path) = self.route(link, &[last], |_, _| 0) {
+                    self.micro.extend_route(id, &path[1..]);
+                }
+            }
+        }
+        for (&l, counts) in entering.iter().zip(counts) {
+            self.populate(LinkId(l), &counts);
+        }
+        self.set_boundaries();
+    }
+
+    /// Turns the counts in each of a link's cells into micro vehicles spread through the cell,
+    /// from downstream; fractions carry upstream, and what does not fit waits at its start.
+    fn populate(&mut self, link: LinkId, counts: &[f64]) {
+        let (cell, lanes) = (self.meso.cell_length(link), self.micro.graph().link(link).lanes.clone());
+        let jam = self.meso.flow_density().jam();
+        let p = *self.micro.idm();
+        let length = self.micro.graph().link(link).length;
+        let mut carry = 0.0;
+        for c in (0..counts.len()).rev() {
+            let x = carry + counts[c];
+            let n = x.floor().max(0.0);
+            carry = x - n;
+            let k = (counts[c] / (cell * lanes.len() as f64)).min(jam);
+            for i in 0..n as usize {
+                // Clear of the lane's start, so no follower behind it on another lane sees a
+                // gap of less than s0.
+                let s = (cell * (c as f64 + (i as f64 + 0.5) / n)).max(p.length + p.s0);
+                let fits = |lens: &Self, lane: LaneId| lens.micro.fits(lane, s);
+                let free: Vec<LaneId> = lanes.iter().copied().filter(|&l| fits(self, l)).collect();
+                let Some(path) = self.route(link, &free, |lens, ls| {
+                    // The lane with fewest vehicles on it.
+                    (0..ls.len()).min_by_key(|&j| lens.micro.vehicles().iter().filter(|v| v.lane == ls[j]).count()).unwrap()
+                }) else {
+                    self.pending[link.0] += 1.0;
+                    continue;
+                };
+                // No faster than it could stop from at b before the lane's end.
+                let v = spawn_speed(&p, k).min((2.0 * p.b * (length - s)).sqrt());
+                self.micro.place(path[0], s, v, Route::Path(path));
+            }
+        }
+        self.pending[link.0] += carry;
+        self.from_density[link.0] = 0.0;
+    }
+
+    /// A route from `link`, starting on one of the lanes `from`: links drawn by meso's turning
+    /// shares over the movements those lanes can reach, until a link outside the lens or one
+    /// with no way on, then lanes chosen back from its end. `pick` chooses among the start lanes
+    /// that can follow it, by index. `None` if `from` is empty.
+    fn route(&mut self, link: LinkId, from: &[LaneId], pick: impl Fn(&Self, &[LaneId]) -> usize) -> Option<Vec<LaneId>> {
+        if from.is_empty() {
+            return None;
+        }
+        let g = self.micro.graph();
+        let (mut links, mut reach) = (vec![link], vec![from.to_vec()]);
+        loop {
+            let cur = *links.last().unwrap();
+            if (links.len() > 1 && !self.inside[cur.0]) || links.len() > g.link_count() {
+                break;
+            }
+            let turns = self.meso.turns(cur);
+            let r = reach.last().unwrap();
+            let options: Vec<(f64, LinkId, Vec<LaneId>)> = self
+                .meso
+                .movements(cur)
+                .iter()
+                .enumerate()
+                .filter_map(|(m, mv)| {
+                    let mut next: Vec<LaneId> =
+                        r.iter().flat_map(|&l| g.successors(l)).copied().filter(|&n| g.lane(n).link == mv.to).collect();
+                    next.sort();
+                    next.dedup();
+                    (!next.is_empty()).then(|| (turns.get(m).copied().unwrap_or(0.0), mv.to, next))
+                })
+                .collect();
+            if options.is_empty() {
+                break;
+            }
+            let total: f64 = options.iter().map(|o| o.0).sum();
+            let mut x = self.rng.uniform(0.0, 1.0) * if total > 0.0 { total } else { options.len() as f64 };
+            let mut chosen = options.len() - 1;
+            for (j, o) in options.iter().enumerate() {
+                let w = if total > 0.0 { o.0 } else { 1.0 };
+                if x < w {
+                    chosen = j;
+                    break;
+                }
+                x -= w;
+            }
+            let (_, to, next) = options.into_iter().nth(chosen).unwrap();
+            links.push(to);
+            reach.push(next);
+        }
+        // Back from the end, the lanes on each link that lead on to the next link's.
+        let mut valid = vec![Vec::new(); reach.len()];
+        valid[reach.len() - 1] = reach[reach.len() - 1].clone();
+        for j in (0..reach.len() - 1).rev() {
+            valid[j] = reach[j].iter().copied().filter(|&l| g.successors(l).iter().any(|n| valid[j + 1].contains(n))).collect();
+        }
+        let start = valid[0].clone();
+        let mut path = vec![start[pick(self, &start)]];
+        let g = self.micro.graph();
+        for v in &valid[1..] {
+            let prev = *path.last().unwrap();
+            path.push(*v.iter().find(|&&l| g.successors(prev).contains(&l)).unwrap());
+        }
+        Some(path)
+    }
+
+    /// Sets what micro vehicles see beyond each lane outside the lens: a leader at the spacing
+    /// and equilibrium speed of the meso density in its link's first cell, counting vehicles
+    /// handed back and waiting to enter it; open road where that is empty. The leader stands
+    /// a standstill gap nearer than that spacing puts it, so that at jam a follower stops that
+    /// gap short of the line rather than on it, where any creep would hand it into a full link.
+    fn set_boundaries(&mut self) {
+        let fd = self.meso.flow_density().clone();
+        let at_rest = self.micro.vehicle_length() + self.micro.idm().s0;
+        for l in 0..self.inside.len() {
+            if self.inside[l] {
+                continue;
+            }
+            let link = LinkId(l);
+            let lanes = self.micro.graph().link(link).lanes.clone();
+            let waiting = self.meso.inbound(link).max(0.0) / (self.meso.cell_length(link) * lanes.len() as f64);
+            let k = (self.meso.densities(link)[0] + waiting).min(fd.jam());
+            let leader = (k > 1e-9).then(|| ((1.0 / k - at_rest).max(0.0), fd.flow(k) / k));
+            for lane in lanes {
+                self.micro.set_boundary(lane, leader);
+            }
+        }
+    }
+
+    /// Advances one micro step, and a meso step first when one falls due.
+    pub fn step(&mut self) {
+        if self.steps.is_multiple_of(self.ratio) {
+            self.step_meso();
+        }
+        self.spawn();
+        self.micro.step();
+        for h in self.micro.take_handoffs() {
+            let link = self.micro.graph().lane(h.lane).link;
+            self.meso.hand_in(link, 1.0);
+        }
+        self.steps += 1;
+        self.vehicle_seconds += self.in_city() * self.micro.dt();
+    }
+
+    /// Offers each held link room for what micro could take at its start in a meso step, less
+    /// the vehicles already due to spawn there; runs meso; collects what it sent into the lens.
+    fn step_meso(&mut self) {
+        let fd = self.meso.flow_density().clone();
+        let dt = self.meso.dt();
+        for l in 0..self.inside.len() {
+            if !self.inside[l] {
+                continue;
+            }
+            let link = LinkId(l);
+            let reach = self.meso.cell_length(link);
+            let lanes = self.micro.graph().link(link).lanes.clone();
+            let near = self.micro.vehicles().iter().filter(|v| lanes.contains(&v.lane) && v.s < reach).count();
+            let k = near as f64 / (reach * lanes.len() as f64);
+            // A vehicle spawns once half of it is pending, so only those count against room.
+            let room = lanes.len() as f64 * fd.supply(k) * dt - self.pending[l].round().max(0.0);
+            self.meso.set_room(link, room);
+        }
+        self.meso.step();
+        for l in 0..self.inside.len() {
+            if !self.inside[l] {
+                continue;
+            }
+            let (n, k) = self.meso.take_arrivals(LinkId(l));
+            if n > 0.0 {
+                let before = self.pending[l].max(0.0);
+                self.from_density[l] = (before * self.from_density[l] + n * k) / (before + n);
+                self.pending[l] += n;
+            }
+        }
+        self.set_boundaries();
+    }
+
+    /// Spawns at most one vehicle per held link once at least half a vehicle is pending, on the
+    /// start lane with the most room that its route can use, if micro has room there. Spawning
+    /// at a half rather than a whole puts a vehicle in micro when the middle of its meso count
+    /// has arrived, not its end, which would hold every vehicle half a headway at the cordon;
+    /// so up to half a vehicle may be owed.
+    fn spawn(&mut self) {
+        let p = *self.micro.idm();
+        for l in 0..self.inside.len() {
+            if !self.inside[l] || self.pending[l] < 0.5 {
+                continue;
+            }
+            let link = LinkId(l);
+            let lanes = self.micro.graph().link(link).lanes.clone();
+            // The rear of the last vehicle on each lane, from the lane's start.
+            let rear = |lens: &Self, lane: LaneId| {
+                lens.micro.vehicles().iter().filter(|v| v.lane == lane).map(|v| v.s - p.length).fold(f64::INFINITY, f64::min)
+            };
+            if lanes.iter().all(|&lane| rear(self, lane) <= p.s0) {
+                continue;
+            }
+            let Some(path) = self
+                .route(link, &lanes, |lens, ls| (0..ls.len()).max_by(|&a, &b| rear(lens, ls[a]).total_cmp(&rear(lens, ls[b]))).unwrap())
+            else {
+                continue;
+            };
+            let v = spawn_speed(&p, self.from_density[l]);
+            if self.micro.insert(path[0], Route::Path(path), v).is_some() {
+                self.pending[l] -= 1.0;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::idm::IdmParams;
+    use crate::meso::{FlowDensity, Source};
+    use crate::micro::{StopDecision, StopLine};
+    use crate::network::LaneGraph;
+
+    const P: IdmParams = IdmParams { v0: 19.99, t: 1.114, a: 3.814, b: 1.086, delta: 4.0, s0: 2.983, s1: 0.0, length: 5.0 };
+
+    /// A straight road of `n` links of 200 m and `lanes` lanes, as a lens with nothing inside,
+    /// fed at `headway` onto its first link; and its links.
+    fn road(n: usize, lanes: usize, headway: f64) -> (Lens, Vec<LinkId>) {
+        let mut g = LaneGraph::new();
+        let js: Vec<_> = (0..=n).map(|i| g.add_junction([i as f64 * 200.0, 0.0])).collect();
+        let links: Vec<LinkId> = js.windows(2).map(|w| g.add_link(w[0], w[1], 200.0, lanes)).collect();
+        for w in links.windows(2) {
+            let (a, b) = (g.link(w[0]).lanes.clone(), g.link(w[1]).lanes.clone());
+            for (x, y) in a.into_iter().zip(b) {
+                g.connect(x, y);
+            }
+        }
+        let micro = MicroSim::new(g.clone(), P, 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let mut meso = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        for w in links.windows(2) {
+            meso.set_turns(w[0], &[(w[1], 1.0)]);
+        }
+        meso.add_source(Source { link: links[0], headway, start: 0.0 });
+        (Lens::new(micro, meso, 1), links)
+    }
+
+    fn only(n: usize, inside: &[usize]) -> Vec<bool> {
+        (0..n).map(|l| inside.contains(&l)).collect()
+    }
+
+    fn conserved(lens: &Lens) {
+        let gap = lens.entered() - lens.exited() - lens.in_city();
+        assert!(gap.abs() < 1e-6, "entered {:.3}, exited {:.3}, in the city {:.3}", lens.entered(), lens.exited(), lens.in_city());
+    }
+
+    fn run(lens: &mut Lens, t: f64) {
+        while lens.time() + 1e-9 < t {
+            lens.step();
+            conserved(lens);
+        }
+    }
+
+    #[test]
+    fn traffic_crosses_the_lens_and_is_conserved() {
+        let (mut lens, links) = road(3, 1, 4.0);
+        lens.set_inside(&only(3, &[1]));
+        run(&mut lens, 600.0);
+        let micro = lens.micro().log();
+        // About three are inside at a time.
+        assert!(micro.inserted > 130 && micro.handed_off + 4 >= micro.inserted, "{micro:?}");
+        assert!(micro.min_gap > 0.0 && micro.exited == 0);
+        // What meso fed in left at the far end.
+        assert!(lens.exited() > 130.0, "{:.1} exited", lens.exited());
+        assert!(lens.meso().link_vehicles(links[1]) == 0.0);
+    }
+
+    #[test]
+    fn light_traffic_takes_about_as_long_with_the_lens_as_without() {
+        let time_in = |inside: &[usize]| {
+            let (mut lens, _) = road(3, 1, 10.0);
+            lens.set_inside(&only(3, inside));
+            run(&mut lens, 900.0);
+            lens.vehicle_seconds() / lens.entered()
+        };
+        let (meso, lensed) = (time_in(&[]), time_in(&[1]));
+        // 600 m at v0 is 30 s.
+        assert!((meso / 30.0 - 1.0).abs() < 0.1, "meso {meso:.1} s");
+        // Each crossing of the cordon waits on the other tier's clock: a vehicle handed back
+        // waits for the next meso step, and one meso sends in waits to be whole enough to
+        // spawn. That costs up to about a meso step a crossing, and a trip through the lens
+        // crosses twice; the slack is the engine's discretisation, not a model value.
+        assert!(lensed >= meso && lensed - meso < 3.0, "meso {meso:.1} s, with the lens {lensed:.1} s");
+    }
+
+    #[test]
+    fn a_queue_beyond_the_lens_spills_back_through_it() {
+        let (mut lens, links) = road(4, 1, 2.0);
+        // The third link's end is red throughout, so it fills, then the lens behind it.
+        let lane = lens.meso.graph().link(links[2]).lanes[0];
+        lens.meso.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        lens.set_inside(&only(4, &[1]));
+        run(&mut lens, 900.0);
+        // Nothing leaves; the lens is full and standing, and the queue reaches the first link.
+        assert_eq!(lens.exited(), 0.0);
+        let micro = lens.micro();
+        let jam = 200.0 / (P.length + P.s0);
+        assert!(micro.vehicles().len() as f64 > 0.8 * jam, "{} in the lens", micro.vehicles().len());
+        assert!(micro.vehicles().iter().all(|v| v.v < 0.5));
+        // None was handed into the full link beyond.
+        assert!(lens.meso().handed_back() < 1.0, "{:.1} handed back", lens.meso().handed_back());
+        assert!(micro.log().min_gap > 0.0, "min gap {}", micro.log().min_gap);
+        assert!(lens.meso().densities(links[0]).last().unwrap() > &lens.meso().flow_density().critical());
+    }
+
+    #[test]
+    fn moving_the_lens_keeps_every_vehicle() {
+        let (mut lens, links) = road(4, 2, 2.5);
+        run(&mut lens, 120.0);
+        let mut picks = [vec![1, 2], vec![2, 3], vec![], vec![0, 1, 2, 3], vec![3]].into_iter().cycle();
+        for _ in 0..12 {
+            let before = lens.in_city();
+            lens.set_inside(&only(4, &picks.next().unwrap()));
+            assert!((lens.in_city() - before).abs() < 1e-6, "{before:.3} before, {:.3} after", lens.in_city());
+            let t = lens.time() + 40.0;
+            run(&mut lens, t);
+        }
+        assert!(lens.micro().log().min_gap > 0.0);
+        assert!(lens.exited() > 100.0);
+        assert!(links.iter().all(|&l| lens.is_inside(l) == lens.meso().is_held(l)));
+    }
+}

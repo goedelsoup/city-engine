@@ -30,3 +30,18 @@ points, 3,679 arrivals followed the crossing stream, with a least post-encroachm
 2.60 s and a median of 20.30 s; 214 were under SSAM's 5.0 s screen. It dropped no game time.
 Before ad4546d, the same city's smallest gap fell to −4.60 m: two vehicles overlapped after a
 lane change into a lane another was about to enter across the junction.
+At a4f910c the example drives the lens with the whole city in view and prints "the lens holds
+the whole city at speed 10 (top speed 20)". Vehicles now enter on meso's steady flow and are
+counted fractionally: 109.2 in the city after minute 1, all but the fraction on micro, and
+185.5–233.5 from minute 2; 1,524.5 entered and 1,322.0 left by minute 10, none waited at the
+edge, 368 crossings came on amber and none on red, 89 lane changes, and the smallest gap was
+2.98 m. There were 143 left turns, 4 on amber and none on red. The latest crossing on amber came
+4.45 s into its amber. At the conflict points, 3,108 arrivals followed the crossing stream, with
+a least post-encroachment time of 2.60 s and a median of 21.50 s; 148 were under SSAM's 5.0 s
+screen. Routes are drawn from meso's turning shares, not the streams' fixed paths, so these
+differ from the micro-only runs. At a8daa56, before a4f910c, the same run's smallest gap fell to
+1.12 m in minute 8: a car came off a junction and changed lane in front of one about to cross
+into that lane, which went uncounted because a car standing at a red on a left-turn lane into
+the same lane was nearer the junction. At speed 2,000 it printed "the lens is empty", no
+vehicle on micro, and 1,524.5 entered and 1,314.5 left by minute 10, as meso alone does in the
+meso example; it ran 30 frames and dropped 400 game seconds.

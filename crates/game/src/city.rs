@@ -291,12 +291,20 @@ impl StarterCity {
     /// on its path, and its conflict points.
     pub fn build(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
         let plan = self.plan();
+        let mut sim = self.build_streets(build);
+        for (path, headway, start) in plan.streams {
+            sim.add_source(Source { lane: path[0], headway, start, route: Route::Path(path) });
+        }
+        sim
+    }
+
+    /// The city's streets in `build`'s micro simulation, with its lines and conflict points
+    /// and no sources: for the lens, where vehicles come in from meso.
+    pub fn build_streets(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
+        let plan = self.plan();
         let mut sim = build(plan.graph);
         for line in plan.lines {
             sim.add_stop_line(line);
-        }
-        for (path, headway, start) in plan.streams {
-            sim.add_source(Source { lane: path[0], headway, start, route: Route::Path(path) });
         }
         for (a, b) in plan.conflicts {
             sim.add_conflict(a, b);

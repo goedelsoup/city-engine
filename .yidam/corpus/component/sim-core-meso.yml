@@ -28,8 +28,11 @@ description: |
   that a saturated line serves its lanes' capacity for its share of the green to 2%.
   [verified] Source: the same; eleven tests, 43 in the crate. These test the scheme against
   itself, not against any street. [inference]
-  The handover does not call it yet: there is no lens. [verified] Source: the same; nothing in
-  meso.rs refers to sim_core::handover.
+  From 50afdd1 a link may be held, because another tier drives it: a held link takes in what
+  its caller says it has room for and keeps it for the caller to collect, and hold and release
+  move a link's vehicles out of its cells and back by position. The lens holds the links
+  inside it (see [the lens](sim-core-lens.yml)). [verified] Source: the same, read again at
+  a4f910c.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs

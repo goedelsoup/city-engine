@@ -63,6 +63,18 @@ description: |
   ad4546d. 540 is the kerb lane's 1,440 veh/h less the 900 it
   serves, so at p 0.5 every change now moves a vehicle the lanes needed moved. [inference]
   That is evidence about the engine's lane changes, not about any street's. [inference]
+  From 50afdd1 a lane may be outside: the run does not drive it, a vehicle whose front crosses
+  into one leaves and is handed off, and a vehicle looking into one sees what its caller says
+  is there. The lens marks every lane outside it so (see [the lens](sim-core-lens.yml)).
+  From 85b4c3a insert refuses a place in front of a vehicle on a lane leading in that would
+  be within s0 of it or could not brake to its speed at b in time. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at a4f910c, and the tests
+  a_vehicle_crossing_into_an_outside_lane_is_handed_off and
+  insert_leaves_room_for_a_vehicle_coming_off_the_lane_behind.
+  From a4f910c a changer with no follower in the new lane counts the vehicles about to cross
+  into it from every lane at the junction behind (see
+  [the follower across the junction](../design-decision/mobil-follower-across-the-junction.yml)).
+  [verified] Source: the same.
   A ring built as a lane graph, one 230 m lane connected to itself, reproduces the idm ring's
   run on the same displacements: mean speed to 1e-6 and the same peak count of stopped cars.
   [verified] Source: the test a_ring_built_as_a_lane_graph_runs_as_the_ring_does, in the same

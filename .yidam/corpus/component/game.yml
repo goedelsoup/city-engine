@@ -2,11 +2,20 @@ class: component
 label: game — the headless game loop
 description: |
   The crate that runs the city a player sees. A front end calls Game::frame once a frame with
-  the real time the frame took, reads the simulation through Game::sim, and sends commands in.
+  the real time the frame took, reads the simulation through Game::lens, and sends commands in,
+  among them where the camera looks.
   A clock turns real time, scaled by game speed, into whole micro steps of 0.05 s, at most 400
   a frame. [verified] Source: [the game crate](../../catalog/ce-game.md) at c3b13c3.
-  Its loop runs the micro tier only, over the whole city; there is no lens and no cordon
-  handover yet. [verified] Source: the same. From db5ef7e meso_city loads the same city on the
+  To a8daa56 its loop ran the micro tier only, over the whole city. [verified] Source: the
+  same. From a8daa56 it runs the lens: meso over the whole city, micro on the links whose ends
+  are both in the camera's view, a box in the plan's metres, with vehicles handed over at the
+  cordon, and meso stepped every twentieth micro step. Above game speed 20 the lens empties
+  and the whole city runs on meso (see
+  [the lens's top speed](../design-decision/lens-max-speed-is-an-engine-setting.yml)).
+  Game::new starts with the whole city in view. [verified] Source: the same, re-read at
+  a4f910c, and the tests a_lens_on_the_middle_of_the_city_keeps_every_vehicle,
+  moving_the_camera_keeps_every_vehicle and
+  above_its_speed_the_lens_drops_to_meso_and_comes_back. From db5ef7e meso_city loads the same city on the
   meso tier at a 1 s step, beside the loop rather than in it, with each stream a steady source
   and turning shares from the streams' rates. [verified] Source: the same, re-read at db5ef7e.
   Over ten minutes from empty the two tiers carry the city in 75.4 s a vehicle on micro and
@@ -26,8 +35,12 @@ description: |
   Its headless example runs the starter city for ten game minutes: it holds between 212 and
   238 vehicles, no vehicle waits at the edge or crosses on red, 155 turn left, the smallest
   gap stays at 2.98 m, and the least post-encroachment time is 2.60 s. [verified] Source:
-  [the headless runs](../../catalog/ce-headless.md). That is evidence that the loop runs, not
-  about any city. [inference]
+  [the headless runs](../../catalog/ce-headless.md). From a4f910c it runs on the lens with the
+  whole city in view: vehicles enter on meso's flow and take routes from its turning shares,
+  1,524.5 enter and 1,322.0 leave by minute 10, 143 turn left, none crosses on red, the
+  smallest gap stays at 2.98 m and the least post-encroachment time is 2.60 s; at speed 2,000
+  the lens is empty and 1,314.5 leave. [verified] Source: the same. That is evidence that the
+  loop runs, not about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
 properties:
   crate: game
@@ -42,6 +55,10 @@ links:
     claim_tag: verified
     source: ce-game
   - target: sim-core-meso.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: sim-core-lens.yml
     relationship: depends-on
     claim_tag: verified
     source: ce-game

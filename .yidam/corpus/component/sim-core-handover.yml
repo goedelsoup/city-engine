@@ -5,9 +5,11 @@ description: |
   its meso density k sets the spawn speed: the IDM's own equilibrium speed at spacing 1/k, so a
   spawned car joins steady traffic instead of a shock. Vehicles are conserved; identities are
   not. [verified] Source: crates/sim-core/src/handover.rs, and [sim-core](../../catalog/ce-sim-core.md).
-  Nothing outside its own tests calls it yet. The meso tier is built from 3879b3e, but there
-  is no lens to put a cordon round. [verified] Source: the same; no crate imports
-  sim_core::handover.
+  From 50afdd1 the lens calls it, but only spawn_speed: it spawns the vehicles meso sends
+  rather than headways from q (see
+  [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml) and
+  [the lens](sim-core-lens.yml)). [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+  at a4f910c, crates/sim-core/src/lens.rs.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/handover.rs

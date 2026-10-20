@@ -1,12 +1,12 @@
 //! The headless game loop. A front end calls [`Game::frame`] once a frame with the real time
-//! the frame took, reads the simulation through [`Game::sim`], and sends commands in; no model
-//! code lives here or in the front end (decision §1).
+//! the frame took, reads the simulation through [`Game::lens`], and sends commands in, among
+//! them where the camera looks; no model code lives here or in the front end (decision §1).
 //!
-//! The loop runs the micro tier only, over the whole city: there is no lens yet, so nothing
-//! hands over at a cordon (decision §2). [`meso_city`] loads the same city on the meso tier,
-//! beside the loop rather than in it; macro does not exist yet. How vehicles drive comes from
-//! the packs and gameplay-defaults.toml through the binding crate; where the streets go comes
-//! from starter-city.toml.
+//! The loop runs the lens (decision §2): meso over the whole city, and micro on the links in
+//! view, with vehicles handed over at the cordon between them. Above [`LENS_MAX_SPEED`] the lens
+//! empties and the whole city runs on meso, and it comes back when the game slows (decision §4).
+//! Macro does not exist yet. How vehicles drive comes from the packs and gameplay-defaults.toml
+//! through the binding crate; where the streets go comes from starter-city.toml.
 
 pub mod city;
 pub mod clock;
@@ -16,8 +16,10 @@ use std::path::Path;
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
 use sim_core::idm::IdmParams;
+use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
+use sim_core::network::{JunctionId, LaneGraph, LinkId};
 
 pub use city::StarterCity;
 pub use clock::{Clock, Tick};
@@ -31,6 +33,14 @@ pub const MESO_STEP: f64 = 1.0;
 /// The most micro steps one frame runs: 20 game seconds, so speed 20 at 60 frames a second
 /// keeps up with room to spare and a stalled frame cannot freeze the game for long.
 pub const MAX_STEPS_PER_FRAME: usize = 400;
+
+/// The fastest game speed at which the lens runs micro. Above it the whole city runs on meso.
+/// It is the speed the frame budget is sized for, an engine setting, not a model value or a
+/// gameplay default: what it trades is frame time, not how traffic behaves.
+pub const LENS_MAX_SPEED: f64 = 20.0;
+
+/// Seeds the lens's draws of routes for vehicles entering it.
+const LENS_SEED: u64 = 1;
 
 /// The micro defaults the game drives with, each with the id of the set it came from.
 #[derive(Debug, Clone)]
@@ -78,8 +88,7 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     Ok((td, defaults))
 }
 
-/// The city on the meso tier. The game loop does not run it yet: until the lens joins the two
-/// tiers, it is a second way to load the same city, at [`MESO_STEP`].
+/// The city on the meso tier, at [`MESO_STEP`].
 pub fn meso_city(city: &StarterCity, defaults: &MesoDefaults) -> MesoSim {
     city.build_meso(|g| MesoSim::new(g, defaults.flow_density.1.clone(), MESO_STEP))
 }
@@ -92,47 +101,111 @@ pub struct Frame {
     pub time: f64,
 }
 
+/// What the camera sees, in the plan's metres: a box from `min` to `max`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct View {
+    pub min: [f64; 2],
+    pub max: [f64; 2],
+}
+
+impl View {
+    /// The smallest view that takes in all of `graph`.
+    pub fn all(graph: &LaneGraph) -> Self {
+        let mut v = View { min: [f64::INFINITY; 2], max: [f64::NEG_INFINITY; 2] };
+        for j in 0..graph.junction_count() {
+            let p = graph.junction(JunctionId(j)).position;
+            for (a, x) in p.into_iter().enumerate() {
+                v.min[a] = v.min[a].min(x);
+                v.max[a] = v.max[a].max(x);
+            }
+        }
+        v
+    }
+
+    fn holds(&self, p: [f64; 2]) -> bool {
+        (0..2).all(|a| self.min[a] <= p[a] && p[a] <= self.max[a])
+    }
+
+    /// For each link of `graph`, whether both its ends are in view: the links inside the lens.
+    pub fn links(&self, graph: &LaneGraph) -> Vec<bool> {
+        (0..graph.link_count())
+            .map(|l| {
+                let link = graph.link(LinkId(l));
+                self.holds(graph.junction(link.from).position) && self.holds(graph.junction(link.to).position)
+            })
+            .collect()
+    }
+}
+
 pub struct Game {
-    sim: MicroSim,
+    lens: Lens,
     clock: Clock,
+    view: View,
     defaults: MicroDefaults,
     city: StarterCity,
 }
 
 impl Game {
-    /// The starter city under `root`, on the game's micro defaults.
+    /// The starter city under `root`, on the game's micro and meso defaults.
     pub fn load(root: &Path) -> Result<Self, String> {
         let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| format!("starter-city.toml: {e}"))?;
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
-        Ok(Game::new(&city, MicroDefaults::load(root)?))
+        Ok(Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?))
     }
 
-    pub fn new(city: &StarterCity, defaults: MicroDefaults) -> Self {
-        let mut sim = city.build(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
-        sim.set_lane_changes(defaults.mobil.1);
-        Game { sim, clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME), defaults, city: city.clone() }
+    /// `city` on the lens, with the whole city in view, at speed 1.
+    pub fn new(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults) -> Self {
+        let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
+        micro.set_lane_changes(defaults.mobil.1);
+        let view = View::all(micro.graph());
+        let lens = Lens::new(micro, meso_city(city, meso), LENS_SEED);
+        let mut game = Game { lens, clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME), view, defaults, city: city.clone() };
+        game.place_lens();
+        game
     }
 
     /// Advances the city by the game time a frame of `real_dt` seconds owes.
     pub fn frame(&mut self, real_dt: f64) -> Frame {
         let tick = self.clock.tick(real_dt);
         for _ in 0..tick.steps {
-            self.sim.step();
+            self.lens.step();
         }
-        Frame { tick, time: self.sim.time() }
+        Frame { tick, time: self.lens.time() }
     }
 
-    /// Game seconds per real second; 0 pauses.
+    /// Game seconds per real second; 0 pauses. Above [`LENS_MAX_SPEED`] the lens empties.
     pub fn set_speed(&mut self, speed: f64) {
         self.clock.set_speed(speed);
+        self.place_lens();
     }
 
     pub fn speed(&self) -> f64 {
         self.clock.speed()
     }
 
-    pub fn sim(&self) -> &MicroSim {
-        &self.sim
+    /// Points the camera at `view`; the lens follows it.
+    pub fn set_view(&mut self, view: View) {
+        self.view = view;
+        self.place_lens();
+    }
+
+    pub fn view(&self) -> View {
+        self.view
+    }
+
+    /// The links in view, or none above the lens's speed.
+    fn place_lens(&mut self) {
+        let mut inside = self.view.links(self.lens.micro().graph());
+        if self.speed() > LENS_MAX_SPEED {
+            inside.fill(false);
+        }
+        if inside.iter().enumerate().any(|(l, &now)| now != self.lens.is_inside(LinkId(l))) {
+            self.lens.set_inside(&inside);
+        }
+    }
+
+    pub fn lens(&self) -> &Lens {
+        &self.lens
     }
 
     pub fn defaults(&self) -> &MicroDefaults {
@@ -152,22 +225,96 @@ mod tests {
         Game::load(&pack::repo_root().unwrap()).unwrap()
     }
 
+    fn conserved(g: &Game) {
+        let l = g.lens();
+        let gap = l.entered() - l.exited() - l.in_city();
+        assert!(gap.abs() < 1e-6, "entered {:.3}, left {:.3}, in the city {:.3}", l.entered(), l.exited(), l.in_city());
+    }
+
+    /// Runs `g` at 60 frames a second until game time `t`, checking that it keeps every vehicle.
+    fn run(g: &mut Game, t: f64) {
+        while g.lens().time() + 1e-9 < t {
+            g.frame(1.0 / 60.0);
+            conserved(g);
+        }
+    }
+
     #[test]
     fn the_starter_city_fills_and_drains() {
+        // The whole city is in view, so every vehicle drives on micro once it is in.
         let mut g = game();
-        g.set_speed(20.0);
-        while g.sim().time() < 300.0 {
-            g.frame(1.0 / 60.0);
-        }
-        let log = g.sim().log();
-        assert!(log.exited > 100, "{} left", log.exited);
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 300.0);
+        let (lens, micro) = (g.lens(), g.lens().micro());
+        let log = micro.log();
+        assert!(lens.exited() > 100.0, "{:.1} left", lens.exited());
+        assert!(lens.meso().vehicles() < 1e-9, "{:.2} on meso links", lens.meso().vehicles());
         assert!(log.min_gap > 0.0, "min gap {}", log.min_gap);
         assert!(!log.crossings.iter().any(|c| c.on_red), "a vehicle crossed on red");
         assert!(log.crossings.iter().any(|c| c.on_amber), "no vehicle went on amber");
-        let lefts = log.crossings.iter().filter(|c| g.sim().graph().lane(c.lane).index == g.city().grid.lanes).count();
+        let lefts = log.crossings.iter().filter(|c| micro.graph().lane(c.lane).index == g.city().grid.lanes).count();
         assert!(lefts > 10, "{lefts} left turns");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    /// A view of the middle of the city: the junctions one block either side of its centre.
+    fn middle(g: &Game) -> View {
+        let all = View::all(g.lens().micro().graph());
+        let c = [(all.min[0] + all.max[0]) / 2.0, (all.min[1] + all.max[1]) / 2.0];
+        let r = g.city().grid.block + 1.0;
+        View { min: [c[0] - r, c[1] - r], max: [c[0] + r, c[1] + r] }
+    }
+
+    #[test]
+    fn a_lens_on_the_middle_of_the_city_keeps_every_vehicle() {
+        let mut g = game();
+        g.set_view(middle(&g));
+        let inside = (0..g.city().grid.columns * g.city().grid.rows).count();
+        let held = (0..g.lens().micro().graph().link_count()).filter(|&l| g.lens().is_inside(LinkId(l))).count();
+        // The streets between the nine junctions, both ways: twelve blocks.
+        assert_eq!((inside, held), (9, 24));
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 300.0);
+        let micro = g.lens().micro().log();
+        assert!(micro.inserted > 50 && micro.handed_off > 50, "{micro:?}");
+        assert!(g.lens().exited() > 100.0, "{:.1} left", g.lens().exited());
+        assert!(micro.min_gap > 0.0 && !micro.crossings.iter().any(|c| c.on_red));
+    }
+
+    #[test]
+    fn moving_the_camera_keeps_every_vehicle() {
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        let (all, mid) = (View::all(g.lens().micro().graph()), middle(&g));
+        let corner = View { min: all.min, max: [mid.min[0] + 1.0, mid.min[1] + 1.0] };
+        for (n, view) in [mid, corner, all, mid, corner].into_iter().enumerate() {
+            g.set_view(view);
+            conserved(&g);
+            run(&mut g, 60.0 * (n + 1) as f64);
+        }
+        assert!(g.lens().micro().log().min_gap > 0.0);
+        assert!(g.lens().exited() > 100.0);
+    }
+
+    #[test]
+    fn above_its_speed_the_lens_drops_to_meso_and_comes_back() {
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 120.0);
+        let links = g.lens().micro().graph().link_count();
+        let held = |g: &Game| (0..links).filter(|&l| g.lens().is_inside(LinkId(l))).count();
+        assert_eq!(held(&g), links);
+        g.set_speed(2.0 * LENS_MAX_SPEED);
+        assert_eq!(held(&g), 0);
+        assert!(g.lens().micro().vehicles().is_empty());
+        run(&mut g, 240.0);
+        assert!(g.lens().micro().vehicles().is_empty());
+        g.set_speed(LENS_MAX_SPEED);
+        assert_eq!(held(&g), links);
+        assert!(!g.lens().micro().vehicles().is_empty());
+        run(&mut g, 300.0);
+        assert!(g.lens().micro().log().min_gap > 0.0);
     }
 
     fn meso() -> MesoSim {
@@ -239,8 +386,8 @@ mod tests {
             for _ in 0..(120.0 * fps) as usize {
                 g.frame(1.0 / fps);
             }
-            let v: Vec<(u64, f64, f64)> = g.sim().vehicles().iter().map(|v| (v.id, v.s, v.v)).collect();
-            (g.sim().time(), v)
+            let v: Vec<(u64, f64, f64)> = g.lens().micro().vehicles().iter().map(|v| (v.id, v.s, v.v)).collect();
+            (g.lens().time(), v)
         };
         let (a, b) = (run(30.0), run(60.0));
         assert!((a.0 - 120.0).abs() < 1e-6, "game time {}", a.0);

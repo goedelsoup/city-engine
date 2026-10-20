@@ -1,0 +1,23 @@
+class: design-decision
+label: The lens empties above game speed 20, an engine setting
+description: |
+  Above LENS_MAX_SPEED, 20, the lens empties and the whole city runs on meso; it comes back
+  when the game slows. LENS_MAX_SPEED is "the speed the frame budget is sized for, an engine
+  setting, not a model value or a gameplay default: what it trades is frame time, not how
+  traffic behaves". [verified] Source: [the game crate](../../catalog/ce-game.md),
+  crates/game/src/lib.rs, at a4f910c, and the test
+  above_its_speed_the_lens_drops_to_meso_and_comes_back.
+  This settles "above some speed" in [the multi-rate clocks](multi-rate-clocks.yml) at the
+  speed [the game clock](game-clock-drops-time-past-the-frame-budget.yml)'s 400-step budget was
+  sized for. [inference] At speed 2,000 the headless run holds no vehicle on micro and the city
+  drains as meso alone drains it. [verified] Source: [the headless runs](../../catalog/ce-headless.md).
+properties:
+  status: decided
+  decided_at: "a8daa56"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

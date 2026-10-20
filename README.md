@@ -55,25 +55,32 @@ slice of traffic:
   `meso` loads the same lane graph as a cell transmission model, counting vehicles by cell
   rather than following them. Its flow–density curve is the uniform equilibrium of the
   micro IDM set, a gameplay default, since no corpus exports a vehicle flow–density relation
-  for meso. Run
-  one signalized approach with
+  for meso. `lens` joins the two: meso runs the whole graph and holds the links inside a
+  cordon, which micro drives. Vehicles meso sends in spawn at the cordon at the equilibrium
+  speed of the density they came from, vehicles leaving are handed back to meso, and micro
+  sees a meso leader beyond the cordon, so queues spill back across it. The lens can move,
+  turning micro vehicles into cell counts and back, and conserves vehicles throughout, though
+  not their identities or routes. Each crossing waits up to about a meso step on the other
+  tier's clock. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
-  micro steps, scaled by game speed and capped per frame. The loop runs the micro tier over
-  the whole city on the game's micro defaults, with no lens or macro yet. The city is
+  micro steps, scaled by game speed and capped per frame. The loop runs the lens, with micro
+  on the links whose ends are both in the camera's view and meso everywhere, on the game's
+  micro and meso defaults. Above game speed 20, the speed the frame budget is sized for, the
+  lens empties and the whole city runs on meso. There is no macro tier yet. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
   only on green, so no driver judges a gap; permissive turns wait for a gap-acceptance model.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Drive it with
-  `cargo run --release -p game --example headless -- [speed minutes]`. `game::meso_city`
-  loads the same city on the meso tier, beside the loop, from the same streams; `--example
-  meso -- [minutes]` runs both tiers from empty, side by side.
+  `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
+  view. `game::meso_city` loads the city on the meso tier from the same streams; `--example
+  meso -- [minutes]` runs micro alone and meso alone from empty, side by side.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -198,7 +205,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**84 nodes** · 8 open · 34 sources · claims 329v / 90i / 9o · edges 147v / 1i / 0o · genesis 2026-10-18
+**87 nodes** · 8 open · 34 sources · claims 346v / 92i / 9o · edges 155v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
