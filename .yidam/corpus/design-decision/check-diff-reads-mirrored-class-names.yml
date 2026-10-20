@@ -1,0 +1,38 @@
+class: design-decision
+label: check-diff asks about engine types against the corpora's class names, mirrored and merged
+description: |
+  `yidam check-diff` compares the type names a range adds under crates/ with the names the
+  ontology declares. To make it ask whether the engine names something no corpus models, the
+  corpora's class names are mirrored into this corpus: mirror-ontologies reads each corpus's
+  `.ont.yml` files at its pinned pack_commit with `git show`, keeps names only, merges a class
+  several corpora declare into one file at the top of `.yidam/corpus/`, and marks each with a
+  header naming its corpora and commits. [verified] Source:
+  [mirror-ontologies](../../catalog/ce-mirror-ontologies.md) at c386f89.
+  The 65 mirrored classes leave graph-check and lint with no errors: classes with no instances
+  are accepted. [verified] Source: graph-check and lint at af06fc0.
+  Three other layouts were tried in a throwaway clone at 1f975a6, with yidam 960ceae, and
+  failed. [verified] A mirror under `.yidam/corpus/mirrored/<corpus>/`, as
+  [the overlay proposal](../../catalog/ce-yidam-overlay.md) first planned, is not read:
+  check-diff still reported `Mechanism`, which traffic-design declares. Files prefixed by corpus
+  (`traffic-design--model.ont.yml`) are read, but yidam names a class by its file stem, and lint
+  refuses each such stem as `name-not-a-slug`. `check-diff --root` at a separate mirror
+  directory reads crates/ relative to that root and finds no types at all.
+  The other alternative, an engine ontology of domain classes of its own, would ask whether the
+  engine names something its own ontology lacks, which is a different question from whether a
+  corpus models it. [inference]
+  In the same clone, with the mirror in place, `Mechanism` matched and only `Junction` was
+  reported, and listing crates/pack and crates/conformance as excluded in
+  `.yidam/authorship.yml` silenced a loader type. [verified]
+  Merging loses which corpus declares which property or edge, and the mirror falls behind on
+  each re-pin until it is re-run; `--check` reports that. Neither matters to check-diff, which
+  matches by name alone and never gates. [inference]
+properties:
+  status: decided
+  decided_at: c386f89
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-mirror-ontologies
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
