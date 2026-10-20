@@ -222,10 +222,10 @@ Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 27 steps 
 | corpus (graph gate) | REGEN blocks are current | `yidam regen --check` |  |
 | detect layers | check | _a 4-line script_ |  |
 | watch (it runs, and it can see) | The ledger says the watch runs and sees | _a 53-line script_ | only when `.github/watch/heartbeats.tsv` exists |
-| crates (domain computer) | cargo fmt --all -- --check | `cargo fmt --all -- --check` | only when `crates/Cargo.toml` exists; in `crates/` |
-| crates (domain computer) | cargo clippy --all-targets -- -D warnings | `cargo clippy --all-targets -- -D warnings` | only when `crates/Cargo.toml` exists; in `crates/` |
-| crates (domain computer) | cargo test --workspace | `cargo test --workspace` | only when `crates/Cargo.toml` exists; in `crates/` |
-| crates (domain computer) | cargo doc --no-deps --workspace | `cargo doc --no-deps --workspace` | only when `crates/Cargo.toml` exists; in `crates/` |
+| crates (domain computer) | cargo fmt --all -- --check | `cargo fmt --all -- --check` | only when `Cargo.toml` exists |
+| crates (domain computer) | cargo clippy --workspace --all-targets -- -D warnings | `cargo clippy --workspace --all-targets -- -D warnings` | only when `Cargo.toml` exists |
+| crates (domain computer) | cargo test --workspace | `cargo test --workspace` | only when `Cargo.toml` exists |
+| crates (domain computer) | cargo doc --no-deps --workspace | `cargo doc --no-deps --workspace` | only when `Cargo.toml` exists |
 | packages | uv sync --all-extras | `uv sync --all-extras` | only when `packages/pyproject.toml` exists; in `packages/` |
 | packages | uv run pytest | `uv run pytest` | only when `packages/pyproject.toml` exists; in `packages/` |
 | web | npm ci | `npm ci` | only when `web/package.json` exists; in `web/` |
