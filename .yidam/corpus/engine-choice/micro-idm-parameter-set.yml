@@ -16,9 +16,9 @@ description: |
   The Lankershim fit was chosen as the only exported set fitted to following on a signalized
   city street, where the micro tier runs, accepting that a, b and v0 are loosely pinned by the
   data. [inference]
-  It is read by conformance::binding::game_micro_idm, named in the conformance report, and run
-  on the lane graph by the arterial example from d85c9a3; no game loop reads it yet.
-  [verified] Source: the entry's used_by.
+  It is read by binding::game_micro_idm, named in the conformance report, run on the lane
+  graph by the arterial example from d85c9a3, and driven by the game loop over the starter
+  city from f343626. [verified] Source: the entry's used_by, re-read at c3b13c3.
 properties:
   choice_kind: gameplay-default
   key: micro-idm-parameter-set
@@ -33,6 +33,10 @@ links:
     source: ce-gameplay-defaults
   - target: ../corpus-binding/traffic-design.yml
     relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: ../engine-choice.ont.yml

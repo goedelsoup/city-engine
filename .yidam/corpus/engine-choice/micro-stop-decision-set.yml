@@ -15,9 +15,9 @@ description: |
   The values are the pack's; using the model as each micro vehicle's choice rule is the
   engine's. [inference] It replaced micro-stop-decision-deceleration, a 3.05 m/s² value with
   no reaction distance. [verified] Source: commit e125516.
-  It is read by conformance::binding::game_stop_decision, named in the conformance report,
-  and passed to sim_core::micro::MicroSim by the arterial example; no game loop reads it yet.
-  [verified] Source: the entry's used_by.
+  It is read by binding::game_stop_decision, named in the conformance report, passed to
+  sim_core::micro::MicroSim by the arterial example, and driven by the game loop over the
+  starter city from f343626. [verified] Source: the entry's used_by, re-read at c3b13c3.
 properties:
   choice_kind: gameplay-default
   key: micro-stop-decision-set
@@ -28,6 +28,10 @@ links:
     source: ce-gameplay-defaults
   - target: ../corpus-binding/traffic-design.yml
     relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: ../engine-choice.ont.yml

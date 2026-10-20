@@ -10,9 +10,11 @@ description: |
   The lane graph is built in sim-core::network, from 38533e2, and the micro tier runs IDM
   vehicles on it with continuous positions and gaps. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/network.rs and micro.rs
-  (2026-10-20). MOBIL is not built: no corpus pack exports it, so vehicles keep to their lane.
-  [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) at
-  d9594356, and [single-file lanes](single-file-lanes.yml). Pedestrian polygons and the
+  (2026-10-20). MOBIL was not built while no corpus pack exported it, and vehicles kept to
+  their lane. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md)
+  at d9594356, and [single-file lanes](single-file-lanes.yml). It is built from a4e66ec, on
+  the set the pack now exports, and changes lanes on the same continuous gaps. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md). Pedestrian polygons and the
   floor-field grid are not built either. [verified] Source: the same crate.
 properties:
   status: decided

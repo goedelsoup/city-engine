@@ -1,7 +1,7 @@
 ---
 name: city-engine binding crate
 description: The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on.
-type: code
+type: document
 location:
   - kind: file
     value: crates/binding/src/lib.rs

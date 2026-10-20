@@ -11,6 +11,11 @@ description: |
   sim-core is fixed-step and headless, as the decision requires; the step is a parameter of
   each run rather than a constant in the crate. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md), and RingConfig in crates/sim-core/src/idm.rs.
+  The game loop holds the micro clock from f343626: game speed scales real frame time into
+  whole 0.05 s steps, at most 400 a frame, and time past that is dropped (see
+  [the game clock](game-clock-drops-time-past-the-frame-budget.yml)). [verified] Source:
+  [the game crate](../../catalog/ce-game.md). No meso or macro clock exists, and the lens does
+  not drop to meso at high speed, because there is no meso. [verified] Source: the same.
 properties:
   status: decided
   decided_at: f189d15
@@ -19,5 +24,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-decisions
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of

@@ -1,0 +1,26 @@
+class: design-decision
+label: The starter city is level content, not a gameplay default
+description: |
+  The starter city's grid, signal plan and demand live in starter-city.toml, which says its
+  values "lay out a map. They are not model values and not corpus claims, and nothing here
+  stands in for a gap in a corpus". So they are not entries in gameplay-defaults.toml, which
+  holds values that stand in for a corpus gap. [verified] Source:
+  [the starter city](../../catalog/ce-starter-city.md) at c3b13c3.
+  Its all-red is 4 s. The engine has no amber, so a driver too near the line to stop crosses
+  after the red begins, up to about δ + v0/(2a), 3.7 s on the game's IDM and stop decision
+  sets; at 3 s a crossing came 3.35 s into red, and at 4 s the latest came 3.30 s in, inside
+  the all-red. [verified] Source: the same, and [the headless runs](../../catalog/ce-headless.md).
+  A layout is a level designer's choice, not a gap in what the corpora know, so labelling it a
+  gameplay default would say a corpus could fill it. [inference] The all-red is sized to the
+  engine's own drivers, so it is evidence about the engine and not a timing for any street.
+  [inference]
+properties:
+  status: decided
+  decided_at: "c3b13c3"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-starter-city
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

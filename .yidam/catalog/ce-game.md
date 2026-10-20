@@ -1,7 +1,7 @@
 ---
 name: city-engine game crate
 description: The headless game loop — a clock over sim-core's fixed micro steps, and the starter city it runs.
-type: code
+type: document
 location:
   - kind: file
     value: crates/game/src/lib.rs
