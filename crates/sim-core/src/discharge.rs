@@ -1,0 +1,249 @@
+//! Queue discharge at a stop line, measured from trajectories as a field count of queue
+//! discharge measures it: find each queue's head, take the leading run of cars that stood
+//! behind it and moved off in turn, and time them rear to rear over the line.
+//!
+//! An observer watches one approach lane and the lane past its line, which meet with no
+//! connector length between them. It reads every vehicle after each step and judges the queues
+//! once the run is over. It knows nothing of signals: a queue begins wherever a head stands at
+//! the line, through a red or a blocked junction alike.
+
+use std::collections::HashMap;
+
+use crate::micro::MicroSim;
+use crate::network::LaneId;
+
+/// What makes a queue and which of its cars count.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DischargeRules {
+    /// Position in the queue, from 1 at the head, whose headway is the first counted.
+    pub first_position: usize,
+    /// A queue counts only with at least this many cars in its run.
+    pub min_cars: usize,
+    /// A head stands at least this long, s ...
+    pub head_standing_time: f64,
+    /// ... with its front within this distance of the line, m.
+    pub head_distance: f64,
+    /// A car counts only if it moved off within this time of the car ahead, s.
+    pub move_off_within: f64,
+    /// A car that stands within this time of its rear crossing the line is dropped, with every
+    /// car behind it, s.
+    pub held_past_line_window: f64,
+    /// A car stands below this speed, m/s.
+    pub standing_speed: f64,
+}
+
+#[derive(Debug, Clone, Default)]
+struct Track {
+    /// Start of its current standing spell, while it stands.
+    standing_since: Option<f64>,
+    /// Whether it has stood on the approach.
+    stood: bool,
+    /// Whether it has stood at the line long enough, and near enough, to head a queue.
+    head_ready: bool,
+    /// The last time it moved off from standing on the approach.
+    moved_off: Option<f64>,
+    /// Its rear's distance past the line at the last observation, m.
+    rear: Option<(f64, f64)>,
+    /// When its rear crossed the line.
+    rear_crossed: Option<f64>,
+    /// Whether it stood within the window after crossing.
+    held_past_line: bool,
+}
+
+#[derive(Debug, Clone)]
+struct Queue {
+    /// The head, then the cars behind it on the approach when it moved off, in order, each
+    /// with whether it had stood there by then.
+    cars: Vec<(u64, bool)>,
+}
+
+pub struct DischargeObserver {
+    rules: DischargeRules,
+    approach: LaneId,
+    exit: LaneId,
+    /// Length of the approach, so of the distance from its upstream end to the line, m.
+    line: f64,
+    length: f64,
+    tracks: HashMap<u64, Track>,
+    queues: Vec<Queue>,
+}
+
+impl DischargeObserver {
+    /// Watches `approach`, whose line is at its downstream end, and `exit`, the lane past it.
+    pub fn new(sim: &MicroSim, approach: LaneId, exit: LaneId, rules: DischargeRules) -> Self {
+        assert!(sim.graph().successors(approach).contains(&exit), "the exit lane leaves the approach's line");
+        assert!(rules.first_position >= 2, "a headway needs a car ahead");
+        Self {
+            rules,
+            approach,
+            exit,
+            line: sim.graph().lane_length(approach),
+            length: sim.vehicle_length(),
+            tracks: HashMap::new(),
+            queues: Vec::new(),
+        }
+    }
+
+    /// Reads every vehicle on the two lanes; call it after each step.
+    pub fn observe(&mut self, sim: &MicroSim) {
+        let t = sim.time();
+        let r = self.rules;
+        let mut on_approach: Vec<(f64, u64)> = Vec::new();
+        let mut heads_off = Vec::new();
+        for veh in sim.vehicles() {
+            let rear = if veh.lane == self.approach {
+                veh.s - self.line - self.length
+            } else if veh.lane == self.exit {
+                veh.s - self.length
+            } else {
+                continue;
+            };
+            let tr = self.tracks.entry(veh.id).or_default();
+            let standing = veh.v < r.standing_speed;
+            if veh.lane == self.approach {
+                on_approach.push((veh.s, veh.id));
+                match (standing, tr.standing_since) {
+                    (true, None) => tr.standing_since = Some(t),
+                    (true, Some(since)) => {
+                        if t - since >= r.head_standing_time - 1e-9 && self.line - veh.s <= r.head_distance {
+                            tr.head_ready = true;
+                        }
+                    }
+                    (false, Some(_)) => {
+                        tr.standing_since = None;
+                        tr.moved_off = Some(t);
+                        if std::mem::take(&mut tr.head_ready) {
+                            heads_off.push(veh.id);
+                        }
+                    }
+                    (false, None) => {}
+                }
+                tr.stood |= standing;
+            }
+            if let (Some((t0, x0)), None) = (tr.rear, tr.rear_crossed) {
+                if x0 < 0.0 && rear >= 0.0 {
+                    tr.rear_crossed = Some(t0 + (t - t0) * (0.0 - x0) / (rear - x0));
+                }
+            }
+            if let Some(tc) = tr.rear_crossed {
+                if standing && t - tc <= r.held_past_line_window {
+                    tr.held_past_line = true;
+                }
+            }
+            tr.rear = Some((t, rear));
+        }
+        on_approach.sort_by(|a, b| b.0.total_cmp(&a.0));
+        for head in heads_off {
+            let behind = on_approach.iter().skip_while(|(_, id)| *id != head);
+            let cars = behind.map(|&(_, id)| (id, id == head || self.tracks[&id].stood)).collect();
+            self.queues.push(Queue { cars });
+        }
+    }
+
+    /// The counted headways of each queue that has a run long enough, s: from
+    /// `first_position` on, each car's rear crossing minus the car ahead's.
+    pub fn headways(&self) -> Vec<Vec<f64>> {
+        let r = self.rules;
+        let mut out = Vec::new();
+        for q in &self.queues {
+            let mut run: Vec<f64> = Vec::new();
+            let mut ahead_off = None;
+            for &(id, stood) in &q.cars {
+                let tr = &self.tracks[&id];
+                let (Some(off), Some(crossed)) = (tr.moved_off, tr.rear_crossed) else { break };
+                if !stood || tr.held_past_line {
+                    break;
+                }
+                if let Some(prev) = ahead_off {
+                    if off - prev > r.move_off_within {
+                        break;
+                    }
+                }
+                ahead_off = Some(off);
+                run.push(crossed);
+            }
+            if run.len() >= r.min_cars.max(r.first_position) {
+                out.push(run.windows(2).skip(r.first_position - 2).map(|w| w[1] - w[0]).collect());
+            }
+        }
+        out
+    }
+
+    /// The mean of every counted headway, pooled over queues, and how many there were.
+    pub fn mean_headway(&self) -> Option<(f64, usize)> {
+        let all: Vec<f64> = self.headways().into_iter().flatten().collect();
+        (!all.is_empty()).then(|| (all.iter().sum::<f64>() / all.len() as f64, all.len()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::idm::IdmParams;
+    use crate::micro::{Route, Source, StopDecision, StopLine};
+    use crate::network::LaneGraph;
+
+    fn rules() -> DischargeRules {
+        DischargeRules {
+            first_position: 4,
+            min_cars: 4,
+            head_standing_time: 3.0,
+            head_distance: 10.0,
+            move_off_within: 5.0,
+            held_past_line_window: 10.0,
+            standing_speed: 0.5,
+        }
+    }
+
+    /// A 400 m approach, its line green for the first 30 s of each 60 s, and a 300 m exit,
+    /// fed every `headway` seconds, watched for an hour.
+    fn watch(headway: f64) -> DischargeObserver {
+        watch_with_exit(headway, 300.0, false)
+    }
+
+    fn watch_with_exit(headway: f64, exit_length: f64, exit_blocked: bool) -> DischargeObserver {
+        let p = IdmParams { v0: 19.99, t: 1.114, a: 3.814, b: 1.086, delta: 4.0, s0: 2.983, s1: 0.0, length: 5.0 };
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([400.0 + exit_length, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 1), g.add_link(b, c, exit_length, 1));
+        let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
+        g.connect(inl, out);
+        let mut sim = MicroSim::new(g, p, 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_stop_line(StopLine { lane: inl, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0 });
+        if exit_blocked {
+            sim.add_stop_line(StopLine { lane: out, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0 });
+        }
+        sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
+        let mut obs = DischargeObserver::new(&sim, inl, out, rules());
+        while sim.time() < 3600.0 {
+            sim.step();
+            obs.observe(&sim);
+        }
+        obs
+    }
+
+    #[test]
+    fn an_oversaturated_approach_discharges_a_counted_queue_every_green() {
+        let obs = watch(2.5);
+        let queues = obs.headways();
+        // A queue stands at every red's end but the first, which follows an empty green.
+        assert!(queues.len() >= 58, "{} queues", queues.len());
+        let (mean, n) = obs.mean_headway().unwrap();
+        assert!(n > 500 && mean > 1.0 && mean < 3.0, "{mean} s over {n}");
+        assert!(queues.iter().flatten().all(|&h| h > 0.0));
+    }
+
+    #[test]
+    fn cars_that_never_queue_four_deep_give_no_headway() {
+        // One car a minute: each stops at most alone at the line.
+        assert_eq!(watch(60.0).mean_headway(), None);
+    }
+
+    #[test]
+    fn a_car_held_up_past_the_line_is_dropped_with_the_cars_behind_it() {
+        // The exit is 40 m to a line that never turns green, so the head of every queue that
+        // gets across stands just past the line, and nothing behind it counts.
+        assert!(watch(2.5).mean_headway().is_some());
+        assert_eq!(watch_with_exit(2.5, 40.0, true).mean_headway(), None);
+    }
+}

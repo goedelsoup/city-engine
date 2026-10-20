@@ -152,7 +152,7 @@ fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {
                 // The kind and model are runnable, so what fails here is an input the scenario
                 // or set does not give. That is recorded with its reason, like a missing kind;
                 // the baseline catches a fixture that loses an input it used to have.
-                match run::run(model, set, scenario, rules) {
+                match run::run(pack, model, set, scenario, rules) {
                     Ok(r) => {
                         cache.insert(key.clone(), r);
                     }

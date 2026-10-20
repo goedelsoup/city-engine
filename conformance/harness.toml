@@ -73,3 +73,95 @@ gap_kind = "absent"
 gap = "The WHO HEAT cap-volume fixture states 30% but gives no tolerance."
 rationale = "A derivation is arithmetic on the model's own parameters, so the only slack is the rounding of the stated figure: ±0 plus half its last digit (30% → ±0.5 points)."
 fixtures = ["who-heat-walking-cap-volume"]
+
+# The signal-queue-discharge runner. traffic-design's scenario carries how the Lankershim
+# finding counted a queue; the finding has no signal phases and no demand, so the street the
+# queues form on is the harness's.
+
+[[entry]]
+id = "signal-discharge-cycle"
+not_a_corpus_claim = true
+value = 60.0
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "finding/lankershim-queue-discharge has no signal phases in its data, and the scenario has no green onset: its measure runs from the head's moving off."
+rationale = "A fixed cycle only has to give each queue a red to form in and a green long enough for a run past the fourth car. 60 s with 30 s green does, and is the arterial example's timing, so the two figures compare."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-green"
+not_a_corpus_claim = true
+value = 30.0
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "As for signal-discharge-cycle: the finding has no signal phases."
+rationale = "Half the cycle: the whole standing queue, 18 cars on the Lankershim set, discharges in it, so every counted run reaches well past the fourth position."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-arrival-headway"
+not_a_corpus_claim = true
+value = 2.5
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The finding describes its traffic as primarily congested and states no arrival rate."
+rationale = "1,440 cars an hour onto a lane that serves about 1,080 at this timing, so a queue stands at every red's end, as on a congested street. The measure counts only queued cars, so how far past capacity the demand is does not enter it."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-approach-length"
+not_a_corpus_claim = true
+value = 400.0
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The finding states no approach length; the measure needs only that queues form on the approach."
+rationale = "Long enough to hold the queue a red builds at this demand, about 18 cars or 150 m, with room for arrivals to slow to it."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-exit-length"
+not_a_corpus_claim = true
+value = 300.0
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The scenario says the downstream road is not conditioned on, beyond dropping a car held up past the line; it states no downstream road."
+rationale = "An empty exit long enough that no counted car is held up on it, so the drop rule is in force but never fires. A blocked exit is a different street, not a stricter reading of this one."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-duration"
+not_a_corpus_claim = true
+value = 3600.0
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The finding pools 106 queues over one morning; the scenario states no run length."
+rationale = "An hour gives 59 counted queues and 873 headways on the Lankershim set, against the finding's 106 and 318, so the engine's mean is settled well inside the width of the corpus's band."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-time-step"
+not_a_corpus_claim = true
+value = 0.05
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The scenario states no time step for the micro run."
+rationale = "The step of the ring scenarios' Table I runs, and of the arterial example. Rear crossings are interpolated within it."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "signal-discharge-stop-decision-set"
+not_a_corpus_claim = true
+value = "nchrp-731-first-to-stop"
+corpus = "traffic-design"
+gap_kind = "open"
+open_node = "model/gazis-herman-maradudin-dilemma-zone.yml"
+gap = "The run needs a rule for which cars stop when the line stops being green. traffic-design exports Gazis–Herman–Maradudin with NCHRP 731's set, but holds whether drivers' choices follow its x_c as [open]."
+rationale = "The same rule the game's micro tier runs (gameplay default micro-stop-decision-set), with the pack's values. It decides only which cars join the back of the next queue, not how a queue discharges."
+used_by = "conformance::run, scenario kind signal-queue-discharge"

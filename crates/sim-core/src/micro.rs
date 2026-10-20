@@ -185,6 +185,16 @@ impl MicroSim {
         &self.vehicles
     }
 
+    /// The step length, s.
+    pub fn dt(&self) -> f64 {
+        self.dt
+    }
+
+    /// The length every vehicle has, m.
+    pub fn vehicle_length(&self) -> f64 {
+        self.p.length
+    }
+
     pub fn log(&self) -> &Log {
         &self.log
     }

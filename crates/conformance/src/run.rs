@@ -3,8 +3,11 @@
 use std::collections::BTreeMap;
 
 use pack::defaults::ChoicesFile;
-use pack::{Model, ParameterSet, Scenario};
+use pack::{Model, Pack, ParameterSet, Scenario};
+use sim_core::discharge::{DischargeObserver, DischargeRules};
 use sim_core::idm::{run_ring, RingConfig};
+use sim_core::micro::{MicroSim, Route, Source, StopLine};
+use sim_core::network::LaneGraph;
 use sim_core::pedestrian::bottleneck_capacity;
 use sim_core::trips::{log_linear_ratio, person_trip_conversion_ratio, ModeShares};
 
@@ -31,6 +34,11 @@ fn site_or_set(s: &Scenario, set: &ParameterSet, name: &str) -> Result<f64, Stri
     }
 }
 
+fn rule_str<'a>(rules: &'a ChoicesFile, id: &'static str) -> Result<&'a str, String> {
+    let c = rules.get(id).ok_or_else(|| format!("conformance/harness.toml has no {id}"))?;
+    c.as_str().ok_or_else(|| format!("harness rule {id} is not a name"))
+}
+
 fn rule(rules: &ChoicesFile, id: &'static str) -> Result<f64, String> {
     let c = rules.get(id).ok_or_else(|| format!("conformance/harness.toml has no {id}"))?;
     let v = c.as_f64().ok_or_else(|| format!("harness rule {id} is not a number"))?;
@@ -41,6 +49,7 @@ fn rule(rules: &ChoicesFile, id: &'static str) -> Result<f64, String> {
 /// reads from its scenario is in docs/scenario-kinds.md.
 const KINDS: &[(&str, &[&str])] = &[
     ("idm-ring", &[binding::IDM_NODE]),
+    ("signal-queue-discharge", &[binding::IDM_NODE]),
     ("speed-density-curve", &[binding::WEIDMANN_NODE]),
     ("speed-density-point", &[binding::WEIDMANN_NODE]),
     ("level-bottleneck", &[binding::WEIDMANN_NODE]),
@@ -60,7 +69,7 @@ pub fn not_runnable(model: &Model, s: &Scenario) -> Option<String> {
     }
 }
 
-pub fn run(model: &Model, set: &ParameterSet, s: &Scenario, rules: &ChoicesFile) -> Result<Run, String> {
+pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: &ChoicesFile) -> Result<Run, String> {
     let mut m = Measures::new();
     let mut used = Vec::new();
     match s.kind.as_str() {
@@ -86,6 +95,61 @@ pub fn run(model: &Model, set: &ParameterSet, s: &Scenario, rules: &ChoicesFile)
             m.insert("max_speed", r.max_speed);
             m.insert("stopped_max", r.stopped_max as f64);
             m.insert("wave_speed", r.wave_speed);
+        }
+        "signal-queue-discharge" => {
+            expect(model, binding::IDM_NODE, s)?;
+            const RULES: [&str; 8] = [
+                "signal-discharge-cycle",
+                "signal-discharge-green",
+                "signal-discharge-arrival-headway",
+                "signal-discharge-approach-length",
+                "signal-discharge-exit-length",
+                "signal-discharge-duration",
+                "signal-discharge-time-step",
+                "signal-discharge-stop-decision-set",
+            ];
+            used.extend(RULES);
+            let measured = DischargeRules {
+                first_position: param(s, "first_position")? as usize,
+                min_cars: param(s, "min_through_cars")? as usize,
+                head_standing_time: param(s, "head_standing_time")?,
+                head_distance: param(s, "head_distance")?,
+                move_off_within: param(s, "move_off_within")?,
+                held_past_line_window: param(s, "held_past_line_window")?,
+                standing_speed: param(s, "standing_speed")?,
+            };
+            let stop = binding::stop_decision(binding::ghm_set(pack, rule_str(rules, "signal-discharge-stop-decision-set")?)?)?;
+            let (approach_length, exit_length) =
+                (rule(rules, "signal-discharge-approach-length")?, rule(rules, "signal-discharge-exit-length")?);
+            // One through lane: an approach whose line is green at the start of each cycle,
+            // then an exit with nothing on it but the discharging cars.
+            let mut g = LaneGraph::new();
+            let (a, b, c) =
+                (g.add_junction([0.0, 0.0]), g.add_junction([approach_length, 0.0]), g.add_junction([approach_length + exit_length, 0.0]));
+            let (approach, exit) = (g.add_link(a, b, approach_length, 1), g.add_link(b, c, exit_length, 1));
+            let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
+            g.connect(inl, out);
+            let mut sim = MicroSim::new(g, binding::idm(set)?, rule(rules, "signal-discharge-time-step")?, stop);
+            let cycle = rule(rules, "signal-discharge-cycle")?;
+            sim.add_stop_line(StopLine {
+                lane: inl,
+                cycle,
+                offset: 0.0,
+                green_start: 0.0,
+                green_end: rule(rules, "signal-discharge-green")?,
+            });
+            let headway = rule(rules, "signal-discharge-arrival-headway")?;
+            sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
+            let mut obs = DischargeObserver::new(&sim, inl, out, measured);
+            let duration = rule(rules, "signal-discharge-duration")?;
+            while sim.time() + 0.5 * sim.dt() < duration {
+                sim.step();
+                obs.observe(&sim);
+            }
+            let (mean, n) = obs.mean_headway().ok_or_else(|| format!("scenario {}: no queue had a run long enough to count", s.id))?;
+            m.insert("mean_discharge_headway", mean);
+            m.insert("discharge_headways", n as f64);
+            m.insert("discharge_queues", obs.headways().len() as f64);
         }
         "speed-density-curve" => {
             expect(model, binding::WEIDMANN_NODE, s)?;
@@ -210,7 +274,7 @@ mod tests {
         let names = pack::defaults::corpora_names(&root.join("corpora.toml")).unwrap();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let rules = pack::defaults::load_choices(&root.join("conformance/harness.toml"), &names).unwrap();
-        Ok(run(model, set, s, &rules)?.measures[f.measure.as_str()])
+        Ok(run(p, model, set, s, &rules)?.measures[f.measure.as_str()])
     }
 
     #[test]
