@@ -39,7 +39,14 @@ description: |
   land-use-activity's start-time shares, a macro and meso model in its pack (see
   [the demand profile](../engine-choice/macro-demand-profile.yml)). [verified] Source:
   [the game crate](../../catalog/ce-game.md), re-read at 9b0c004, and
-  [land-use-activity's pack](../../catalog/pack-land-use-activity.md). No pedestrian lens exists
+  [land-use-activity's pack](../../catalog/pack-land-use-activity.md). From 2813fda the trips
+  macro assigns are the city's gates' trips spread by a gravity model with no deterrence, a
+  gameplay default standing in for travel-demand (see
+  [the trip distribution](../engine-choice/macro-trip-distribution.yml)), so macro now
+  decides which way vehicles turn; the tiers then disagree by about 14%, meso the slower
+  (see [counting by movement](meso-counts-vehicles-by-movement.yml)). [verified] Source:
+  [the game crate](../../catalog/ce-game.md), re-read at 2813fda, and
+  [the meso example](../../catalog/ce-meso-example.md). No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

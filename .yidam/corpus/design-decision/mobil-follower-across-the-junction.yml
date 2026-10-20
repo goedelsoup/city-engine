@@ -14,8 +14,8 @@ description: |
   to enter, a metre in front of it. In the starter city with turns, vehicles then
   overlapped and the smallest gap fell to −4.60 m; with the change it stays at 2.98 m.
   [verified] Source: [the headless runs](../../catalog/ce-headless.md). Turning streams
-  unbalance the lanes on the links out to the edge, the only links where a vehicle's path
-  lets it change, so changes began there. [verified] Source: the same.
+  unbalanced the lanes on the links out to the edge, the only links where a vehicle's path
+  then let it change, so changes began there. [verified] Source: the same.
   Junctions have no length (see [zero-length connectors](zero-length-connectors.yml)), so a
   vehicle crossing one is behind the changer by the distance to its line plus the changer's
   distance into the new lane. [inference] MOBIL's source ran on a road without junctions, so
