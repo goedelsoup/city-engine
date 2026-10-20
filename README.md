@@ -181,7 +181,7 @@ _No vault configured. Artifacts are kept in the local cache and go nowhere else.
 ```
 mise run yidam-build      # install the pinned yidam CLI into .yidam/bin
 mise run regen            # refresh every REGEN block; commit the result as `regen:`
-mise run ci               # the corpus gate
+mise run ci               # the corpus gate, then cargo fmt, clippy, test and doc
 mise run due              # what is owed a look; never a gate
 ```
 
@@ -189,7 +189,7 @@ To replace or refuse an inherited task, define it in [`mise.overrides.toml`](mis
 not in `mise.toml`. The yidam release this corpus was vendored from is recorded in
 [`.yidam.toml`](.yidam.toml); `mise run yidam-vendor-update` moves to a newer one.
 
-The corpus gate is the table below, generated from the workflow. There is no remote, so the
+The gate is the table below, generated from the workflow. There is no remote, so the
 workflow itself never runs; `mise run ci` is how it is held.
 
 <!-- REGEN: yidam gates
