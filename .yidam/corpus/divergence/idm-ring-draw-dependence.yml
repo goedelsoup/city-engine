@@ -2,8 +2,11 @@ class: divergence
 label: IDM ring reference figures depend on the perturbation draw
 description: |
   Three reference-implementation fixtures fail on the idm-ring kind: the 22- and 23-car wave
-  speeds (engine −13.86 and −14.37 km/h against −12.7 and −13.0) and the 22-car min speed (1.40
-  against 2.1). [verified] Source: [the draft question](../../catalog/oq-idm-ring-draw-dependence.md).
+  speeds (engine −13.86 and −14.37 km/h against −12.3 and −12.8 at the pin) and the 22-car min
+  speed (1.40 against 2.1). [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at 9e5390c. The draft question recorded the
+  same failures against the figures traffic-design printed at ee06a8d, −12.7 and −13.0.
+  [verified] Source: [the draft question](../../catalog/oq-idm-ring-draw-dependence.md).
   The engine's "seed 1" is a SplitMix64 draw and the corpus calculator's is Python's Mersenne
   Twister. Replaying the calculator's exact offsets, the engine matches every figure the
   finding prints to the stated digit, so the engine runs the same model and the figures belong
@@ -11,8 +14,19 @@ description: |
   The engine keeps its generator rather than switching to Python's, since matching would pass
   the fixtures without removing the dependence. [verified] Source: the same. That choice is
   recorded as the seeded-runs-use-splitmix64 decision, which is what explains this divergence.
-  traffic-design took the question up at c7bacb1; whether its figures will be restated over
-  many draws is [open].
+  traffic-design restated the finding over 50 draws before the pin. At the pinned commit,
+  7e9369449cd9, its finding/idm-ring-table-i-simulation.yml says the 22-car ring settles in
+  one of two states, one jam with eight cars stopped and a wave at 13.6 km/h (26 draws) or two
+  jams with none stopped and a wave at 12.3 km/h (24), and that "the jams are slower: 12–14
+  km/h" in every draw; its seed 1 is a two-jam draw. [verified] Source: [traffic-design's
+  pack](../../catalog/pack-traffic-design.md), pinned at that commit; the node path is given
+  here because the pack carries none of this prose. The pack's fixtures still take seed 1's
+  figures as targets, with ±0.1 km/h from the finding's step-size sensitivity. [verified]
+  Source: the pack. The engine's seed 1 stops no car, as the corpus's two-jam draws do, and
+  its wave of 13.86 km/h lies in the corpus's 12–14 km/h across draws. [verified] Source: the
+  conformance report. So the failures measure the draw against a tolerance that does not
+  cover it, not a different model. [inference] Whether the fixtures should carry the
+  across-draw spread is [open].
 properties:
   status: explained
   source_path: docs/open-questions/traffic-design-idm-ring-draw-dependence.md
@@ -24,7 +38,7 @@ links:
   - target: ../corpus-binding/traffic-design.yml
     relationship: concerns
     claim_tag: verified
-    source: oq-idm-ring-draw-dependence
+    source: pack-traffic-design
   - target: ../design-decision/seeded-runs-use-splitmix64.yml
     relationship: settled-by
     claim_tag: verified
