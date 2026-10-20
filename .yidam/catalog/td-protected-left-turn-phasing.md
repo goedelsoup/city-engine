@@ -1,0 +1,21 @@
+---
+name: traffic-design control scheme on protected left-turn phasing
+description: traffic-design's node on giving the turn across oncoming traffic its own arrow, read in the sibling corpus at the engine's pin.
+type: document
+location:
+  - kind: file
+    value: ../traffic-design/.yidam/corpus/control-scheme/protected-left-turn-phasing.yml
+---
+
+Read at traffic-design d247ce8c, the engine's pin, with `git show` and nothing written. It
+describes "a signal phase in which drivers turning across the opposing traffic have a green
+arrow while opposing traffic and the crossing pedestrians they would meet are held. In
+right-hand traffic this is the left turn." It records, inferred, that "Under protected-only
+phasing, that arrow is the only time the turn may be made", and that "Taking the turn out of
+the permissive period removes the gap choice against oncoming traffic and the conflict with
+pedestrians crossing on the same green". It records verified crash modification factors for
+adding protection (0.942 for vehicle–vehicle injury crashes) and holds whether protected-only
+phasing reduces pedestrian crashes as [open]. Its maneuver node,
+maneuver/far-side-turn-across-oncoming.yml, says a permissive turn's choice "is a gap
+acceptance", and the pack exports no vehicle gap-acceptance model. This corpus cites the node
+for what protected phasing takes out of the driver's task; no crash factor from it is adopted.

@@ -20,3 +20,13 @@ At c3b13c3, with no amber and a 4 s all-red, it printed 240 vehicles from minute
 crossings on red and a latest crossing 3.30 s into red; with a 3 s all-red before that, 3.35 s.
 Wall-clock speed varies by machine, about 4,600–5,700 game seconds a real second on the one it
 was run on. Its output is evidence about the engine, never about cities.
+At 7780604, with protected left turns and right turns, a 90 s cycle and a 12 s through headway,
+it printed 154 vehicles in the city after minute 1 and between 212 and 238 from minute 2;
+1,585 entered and 1,352 left by minute 10, none waited at the edge, 402 crossings came on amber
+and none on red, and the smallest gap was 2.98 m. There were 155 left turns, 3 on amber and none
+on red, and 54 lane changes, all on links out to the edge, the only ones where a path lets a
+vehicle change. The latest crossing on amber came 4.45 s into its phase's amber. At the conflict
+points, 3,679 arrivals followed the crossing stream, with a least post-encroachment time of
+2.60 s and a median of 20.30 s; 214 were under SSAM's 5.0 s screen. It dropped no game time.
+Before ad4546d, the same city's smallest gap fell to −4.60 m: two vehicles overlapped after a
+lane change into a lane another was about to enter across the junction.
