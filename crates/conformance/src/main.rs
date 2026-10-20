@@ -241,13 +241,23 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             fd.critical() * 1000.0,
             fd.jam() * 1000.0
         );
+        let (stop_id, stop) = binding::game_meso_amber(pack, defaults)?;
+        let v = fd.capacity() / fd.critical();
+        let _ = writeln!(
+            report,
+            "Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach \
+             it, δ + v/(2a) on set `{stop_id}`: {:.2} s for a queue leaving at the curve's {:.1} m/s at capacity \
+             (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).\n",
+            stop.reaction + v / (2.0 * stop.deceleration),
+            v
+        );
     }
     if pack.models.iter().any(|m| m.node == binding::BPR_NODE) {
         let (id, bpr) = binding::game_assignment(pack, defaults)?;
         let _ = writeln!(
             report,
             "Game macro tier routes trips to user equilibrium, each movement costing BPR on set `{id}` (a {}, b {}) at \
-             its lanes' meso capacity for its green (gameplay defaults `macro-assignment` and `macro-movement-capacity`, \
+             its lanes' meso capacity for the time its line is open (gameplay defaults `macro-assignment` and `macro-movement-capacity`, \
              not corpus claims; a and b are the pack's).\n",
             bpr.a, bpr.b
         );
