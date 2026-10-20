@@ -32,7 +32,10 @@ description: |
   7294455. From 6492e4f meso uses the amber as micro does, by micro's stop decision (see
   [the meso amber](../engine-choice/meso-amber.yml)); it is 95.0 s on the lens and 99.4 s on
   meso, and the test holds meso to between 1 and 1.05 times the lens. [verified] Source: the
-  same, re-read at 6492e4f.
+  same, re-read at 6492e4f. On the turning shares the lens's vehicles took, which on interior
+  blocks send about half as many left as meso's, meso takes 86.6 s against the lens's 95.0 s.
+  [verified] Source: the same, re-read at 530f240, and [the game crate](../../catalog/ce-game.md),
+  re-read at f650f37.
   From 12ce4c9 the loop runs the macro tier: every 300 game-seconds it routes the city's
   trips, until 2813fda one a stream from the link it enters on to the link it leaves from, to user
   equilibrium under BPR, and sets meso's turning shares out of each link from the result; the

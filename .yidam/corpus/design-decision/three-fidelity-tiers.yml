@@ -48,8 +48,13 @@ description: |
   amber meso then counted as red (see [counting by movement](meso-counts-vehicles-by-movement.yml)),
   and from 6492e4f, with meso using the amber as micro does, by about 4.5%.
   [verified] Source: [the game crate](../../catalog/ce-game.md), re-read at 2813fda, 7294455
-  and 6492e4f, and [the meso example](../../catalog/ce-meso-example.md). Why meso is slower at
-  all is not settled. [open] No pedestrian lens exists
+  and 6492e4f, and [the meso example](../../catalog/ce-meso-example.md). The 4.5% is not a
+  slower meso: the tiers are not given the same turns, since the lens draws a route only through
+  turns its lanes lead to and a vehicle that has turned onto a block cannot reach that block's
+  left-turn lane, and on the turning shares micro's vehicles took meso carries the city in
+  86.6 s against the lens's 95.0 s. [verified] Source: the same, re-read at 530f240, and
+  [counting by movement](meso-counts-vehicles-by-movement.yml). So the agreement within 5% is
+  two differences in opposite directions, not one small one. [inference] No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided
