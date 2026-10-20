@@ -4,6 +4,12 @@
 //!
 //! When trips start (macro and meso): a day's trips spread over its hours by the share that
 //! start in each.
+//!
+//! Where trips go (macro): an origin's trips spread over destinations in proportion to what
+//! each attracts.
+
+use crate::assign::Trips;
+use crate::network::LinkId;
 
 /// A log-linear adjustment, as in Handy et al.'s smart-growth models: the ratio is
 /// exp(b₀ + Σ bᵢ·xᵢ), each term a coefficient and its value at the site.
@@ -72,6 +78,20 @@ pub fn hour_of_day(seconds: f64) -> usize {
     (seconds / 3600.0).floor().rem_euclid(24.0) as usize
 }
 
+/// Each origin's trips, `(link, vehicles a second)`, spread over the destinations `allowed`
+/// from it in proportion to each destination's attraction: a singly constrained gravity model
+/// with no deterrence, so a near destination draws no more than a far one. An origin with
+/// nowhere allowed to go, or whose destinations attract nothing, sends nothing.
+pub fn distribute(origins: &[(LinkId, f64)], destinations: &[(LinkId, f64)], allowed: impl Fn(LinkId, LinkId) -> bool) -> Vec<Trips> {
+    let mut trips = Vec::new();
+    for &(origin, rate) in origins {
+        let to: Vec<(LinkId, f64)> = destinations.iter().copied().filter(|&(d, a)| a > 0.0 && allowed(origin, d)).collect();
+        let total: f64 = to.iter().map(|d| d.1).sum();
+        trips.extend(to.into_iter().map(|(destination, a)| Trips { origin, destination, rate: rate * a / total }));
+    }
+    trips
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -111,5 +131,19 @@ mod tests {
         let base = ModeShares { occupancy: 1.03, transit: 0.0, walk_bike: 0.0 };
         let infill = ModeShares { occupancy: 1.17, transit: 0.356, walk_bike: 0.125 };
         assert!((person_trip_conversion_ratio(base, infill) - 0.4569).abs() < 5e-4);
+    }
+
+    #[test]
+    fn an_origin_s_trips_go_where_they_are_drawn_and_all_of_them_go() {
+        let (o, d) = ([(LinkId(0), 0.3), (LinkId(1), 0.1)], [(LinkId(2), 1.0), (LinkId(3), 3.0), (LinkId(0), 2.0)]);
+        // Nobody goes back out where they came in.
+        let trips = distribute(&o, &d, |a, b| a != b);
+        let rate = |a: usize, b: usize| trips.iter().find(|t| t.origin == LinkId(a) && t.destination == LinkId(b)).map_or(0.0, |t| t.rate);
+        assert!((rate(0, 2) - 0.075).abs() < 1e-12 && (rate(0, 3) - 0.225).abs() < 1e-12);
+        assert_eq!(rate(0, 0), 0.0);
+        assert!((rate(1, 0) - 0.1 / 3.0).abs() < 1e-12);
+        let sent = |a: usize| trips.iter().filter(|t| t.origin == LinkId(a)).map(|t| t.rate).sum::<f64>();
+        assert!((sent(0) - 0.3).abs() < 1e-12 && (sent(1) - 0.1).abs() < 1e-12);
+        assert!(distribute(&o, &d, |_, _| false).is_empty());
     }
 }
