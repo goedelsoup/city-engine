@@ -1,6 +1,6 @@
 ---
 name: city-engine game crate
-description: The headless game loop — a clock over sim-core's fixed micro steps, and the starter city it runs.
+description: The headless game loop — a clock over sim-core's fixed micro steps, the lens it steps from a8daa56, and the starter city it runs.
 type: document
 location:
   - kind: file
@@ -51,3 +51,20 @@ the_starter_city_fills_and_drains_on_the_meso_tier and
 the_two_tiers_carry_the_starter_city_in_about_the_same_time pass, the second holding time in
 the city, vehicle-seconds over vehicles entered, within 5% between tiers over ten minutes, 9
 tests in all.
+At a4f910c lib.rs says a front end "reads the simulation through Game::lens, and sends commands
+in, among them where the camera looks", and that "the loop runs the lens (decision §2): meso
+over the whole city, and micro on the links in view, with vehicles handed over at the cordon
+between them. Above LENS_MAX_SPEED the lens empties and the whole city runs on meso, and it
+comes back when the game slows (decision §4)". LENS_MAX_SPEED is 20.0, "the speed the frame
+budget is sized for, an engine setting, not a model value or a gameplay default: what it
+trades is frame time, not how traffic behaves". A View is a box in the plan's metres, and the
+links inside the lens are those "whose ends are both in view"; Game::new starts with the whole
+city in view. The lens is seeded with LENS_SEED, 1, for its route draws. city.rs gains
+build_streets, the city's "lines and conflict points and no sources: for the lens, where
+vehicles come in from meso". Game::sim is gone. The game's micro clock still runs while the
+lens is empty, stepping meso every twentieth step. Three new tests pass:
+a_lens_on_the_middle_of_the_city_keeps_every_vehicle, on the 24 links among the nine
+junctions; moving_the_camera_keeps_every_vehicle; and
+above_its_speed_the_lens_drops_to_meso_and_comes_back. the_starter_city_fills_and_drains now
+runs on the lens with the whole city in view and requires meso's cells to hold no vehicle, and every test that runs the loop checks after each frame that vehicles entered equal
+vehicles left plus those in the city; 12 tests in all.

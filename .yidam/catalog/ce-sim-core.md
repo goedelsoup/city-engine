@@ -45,3 +45,39 @@ tests pass, among them vehicles_are_conserved,
 a_red_line_queues_back_to_jam_and_holds_the_source,
 a_saturated_line_serves_capacity_for_its_share_of_green and
 a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell, 43 in all.
+At a4f910c the crate declares an eleventh module, lens, and lib.rs says "`lens` runs micro
+inside a cordon and meso beyond it, with `handover` carrying vehicles across". micro.rs says
+"a lane may be outside: the run does not drive it. A vehicle whose front crosses into an
+outside lane leaves the run and is handed off, and a vehicle looking into one sees what its
+caller says is there, a leader at a gap and speed or open road". meso.rs says "a link may be
+held: the run does not load it, because another tier drives it. A held link takes in what its
+caller says it has room for, and what it takes is kept for the caller to collect rather than
+put in cells; vehicles the caller hands back onto a link that is not held wait to enter its
+first cell as a source's do"; MesoSim::hold returns "the vehicles that were in each of its
+cells", and release loads them again by position. lens.rs says "meso loads the whole city and
+holds the links inside the lens; micro drives those links and treats every other lane as
+outside", that a vehicle meso sends in "spawns at the micro model's equilibrium speed for the
+density it came from (`handover::spawn_speed`), no faster than the gap ahead allows", that
+micro vehicles approaching the cordon "see, beyond it, a leader at the spacing and equilibrium
+speed of the meso density there, so queues spill back across it", and that "vehicles are
+conserved; identities and routes are not. Each crossing waits on the other tier's clock, for up
+to about a meso step." A spawned vehicle's route "is drawn link by link from meso's turning
+shares until it leaves the lens, over only those movements its lanes can reach"; when the lens
+moves, "a link leaving it gives its micro vehicles to meso's cells by position, and a link
+entering it turns its cells' counts into micro vehicles spread through those cells". The
+boundary leader "stands a standstill gap nearer than that spacing puts it, so that at jam a
+follower stops that gap short of the line rather than on it, where any creep would hand it into
+a full link". MicroSim::insert no longer puts a vehicle "in front of a vehicle on a lane
+leading into `lane` that would then be within s0 of it, or could not brake to its speed at b
+in time", and a lane change with no follower in the new lane "counts as its followers the
+vehicles about to cross into that lane from each lane at the junction behind", where at
+ad4546d it counted only the nearest. Twelve new tests pass, among them
+a_vehicle_crossing_into_an_outside_lane_is_handed_off,
+a_held_link_takes_only_its_room_and_keeps_what_it_takes_for_collection,
+holding_and_releasing_a_link_keeps_its_vehicles, traffic_crosses_the_lens_and_is_conserved,
+a_queue_beyond_the_lens_spills_back_through_it, moving_the_lens_keeps_every_vehicle,
+insert_leaves_room_for_a_vehicle_coming_off_the_lane_behind and
+a_vehicle_standing_at_a_red_on_another_lane_in_does_not_hide_one_arriving, which fails without
+the change, 55 in all. light_traffic_takes_about_as_long_with_the_lens_as_without holds a
+three-link road at a 10 s headway, the middle link in the lens, to no faster than meso alone
+and under 3 s slower; it ran 32.2 s against meso's 29.7 s.
