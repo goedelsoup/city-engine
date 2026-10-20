@@ -33,6 +33,9 @@ pub struct Vehicle {
     leg: usize,
     /// The lane whose red stop line this vehicle has decided to stop at.
     stopping_for: Option<LaneId>,
+    /// When, standing, it saw what held it start to move: its leader moving off, or its line
+    /// turning green.
+    free_since: Option<f64>,
 }
 
 /// How a vehicle judges, when a line is not green, whether it can stop for it: it can if the
@@ -141,6 +144,9 @@ pub struct MicroSim {
     dt: f64,
     /// How a vehicle meeting a line that is no longer green judges whether it can stop.
     stop: StopDecision,
+    /// How long a standing vehicle waits, once what held it moves, before it moves off, s; and
+    /// the speed below which a vehicle stands, m/s.
+    start_delay: (f64, f64),
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -163,6 +169,7 @@ impl MicroSim {
             p,
             dt,
             stop,
+            start_delay: (0.0, 0.0),
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -204,6 +211,16 @@ impl MicroSim {
         self.feeds.iter().map(|f| f.waiting).sum()
     }
 
+    /// Makes every vehicle standing below `standing_speed` wait `delay` seconds after what
+    /// held it moves, its leader reaching that speed or its line turning green, before it
+    /// accelerates itself. None by default: IDM alone has no reaction time. A vehicle closing
+    /// on a standstill creeps, which is why standing needs a speed.
+    pub fn set_start_delay(&mut self, delay: f64, standing_speed: f64) {
+        assert!(delay >= 0.0, "a start delay is at least 0");
+        assert!(standing_speed > 0.0, "standing needs a positive speed");
+        self.start_delay = (delay, standing_speed);
+    }
+
     pub fn add_stop_line(&mut self, line: StopLine) {
         assert!(line.cycle > 0.0, "a signal cycle needs a positive length");
         self.stop_lines[line.lane.0] = Some(line);
@@ -222,7 +239,7 @@ impl MicroSim {
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
-        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None });
+        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, free_since: None });
         self.log.inserted += 1;
         id
     }
@@ -343,6 +360,7 @@ impl MicroSim {
         let mut acc = vec![0.0; n];
         let mut latches = vec![None; n];
         let mut releases = vec![false; n];
+        let mut freed = vec![false; n];
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
                 let veh = &self.vehicles[i];
@@ -356,6 +374,7 @@ impl MicroSim {
                 }
                 latches[i] = a.latch;
                 releases[i] = a.release;
+                freed[i] = a.v_lead >= self.start_delay.1 && a.line_behind_leader.is_none();
             }
         }
 
@@ -366,6 +385,12 @@ impl MicroSim {
             }
             if let Some(l) = latches[i] {
                 veh.stopping_for = Some(l);
+            }
+            let (delay, standing) = self.start_delay;
+            if veh.v >= standing || !freed[i] {
+                veh.free_since = None;
+            } else if t - *veh.free_since.get_or_insert(t) < delay - 1e-9 {
+                acc[i] = acc[i].min(0.0);
             }
             let nv = veh.v + acc[i] * dt;
             if nv < 0.0 {
@@ -570,6 +595,22 @@ mod tests {
         sim.run_until(120.0);
         assert_eq!(sim.log().exited, 1);
         assert!(!sim.log().crossings[0].on_red);
+    }
+
+    #[test]
+    fn a_start_delay_holds_a_standing_vehicle_after_the_green() {
+        // Red from 0 to 30 s; the one vehicle stands at the line by then.
+        let moved_off = |delay| {
+            let (mut sim, _) = junction_from(60.0, 30.0, 60.0, 1e9);
+            sim.set_start_delay(delay, 0.5);
+            sim.run_until(30.0);
+            while sim.vehicles()[0].v < 0.5 {
+                sim.step();
+            }
+            sim.time() - 30.0
+        };
+        let (none, held) = (moved_off(0.0), moved_off(1.5));
+        assert!((held - none - 1.5).abs() < 0.1, "{none:.2} s against {held:.2} s");
     }
 
     /// One vehicle at 20 m/s, 75 m short of a line that turns red at 1 s.
