@@ -32,18 +32,25 @@ description: |
   the amber as micro's vehicles do, by the same stop decision, a gameplay default (see
   [the meso amber](../engine-choice/meso-amber.yml)), and carries the city in 99.4 s against
   the lens's 95.0 s, about 4.5% slower. [verified] Source: the same, re-read at 6492e4f. What
-  is left is not meso's model but what the two tiers are given to carry: the lens draws each
-  route only through turns its lanes lead to, a block's left-turn lane is reached only from the
-  block before it on the same street, and so no vehicle that has turned onto a block turns left
-  at its end; on the interior blocks micro's vehicles turned left at about half meso's share,
+  was left then was not meso's model but what the two tiers were given to carry: the lens drew
+  each route only through turns its lanes led to, a block's left-turn lane is reached only from
+  the block before it on the same street, and so no vehicle that had turned onto a block turned
+  left at its end; on the interior blocks micro's vehicles turned left at about half meso's share,
   0.094 against 0.215 on one. [verified] Source: the same, re-read at 530f240 with the probes
   link-probe and turns-probe, [the game crate](../../catalog/ce-game.md), re-read at f650f37,
   and [sim-core](../../catalog/ce-sim-core.md), Lens::route. Meso, holding every vehicle on the
   link to its shares, sends more vehicles to the 8 s left arrows, and that is where its extra
   vehicles stand: in the cell before the line, on the left turn. [inference] Run on the shares
   micro's vehicles took, meso carries the city in 86.6 s against the lens's 95.0 s, so on the
-  same turns meso is the faster. [verified] Source: the same. Why it is faster by that much is
-  not settled. [open]
+  same turns meso is the faster. [verified] Source: the same. From dd80827 the lens draws
+  routes by meso's shares over every movement and its vehicles change lane to reach their turns
+  (see [the lane change for a route](../engine-choice/micro-lane-change-for-route.yml)); at link 33 micro's
+  vehicles turn left at 0.215, meso's share, and meso carries the city in 99.4 s against the
+  lens's 101.1 s, over 30 minutes 109.5 s against 113.2 s. [verified] Source: the meso example,
+  re-run at 1712b00. The 86.6 s against 95.0 s has closed to about 2 to 3%; the lens's lane
+  changes, 2,396 in 30 minutes, are one cost meso's cells do not pay, and the left turns still
+  queued at a run's end are another. [inference] Why meso is still the faster is not settled.
+  [open]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and

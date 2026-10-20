@@ -35,7 +35,10 @@ description: |
   same, re-read at 6492e4f. On the turning shares the lens's vehicles took, which on interior
   blocks send about half as many left as meso's, meso takes 86.6 s against the lens's 95.0 s.
   [verified] Source: the same, re-read at 530f240, and [the game crate](../../catalog/ce-game.md),
-  re-read at f650f37.
+  re-read at f650f37. From e27e3f5 the lens's vehicles change lane to reach turns drawn by
+  meso's shares (see [the lane change for a route](../engine-choice/micro-lane-change-for-route.yml)); it is
+  101.1 s on the lens and 99.4 s on meso, and the test holds meso to between 0.95 and 1 times
+  the lens. [verified] Source: the same, re-read at e27e3f5 and 1712b00.
   From 12ce4c9 the loop runs the macro tier: every 300 game-seconds it routes the city's
   trips, until 2813fda one a stream from the link it enters on to the link it leaves from, to user
   equilibrium under BPR, and sets meso's turning shares out of each link from the result; the
@@ -87,7 +90,10 @@ description: |
   holds 249.3 vehicles five minutes later. [verified] Source: the same. From 2813fda, with trips
   from the gates, 567.4 enter and 463.0 leave by minute 10, 190 turn left, none crosses on red,
   the smallest gap stays at 2.98 m and the least post-encroachment time is 2.65 s. [verified]
-  Source: the same. That is evidence that the
+  Source: the same. From 1712b00, with vehicles changing lane for their turns, 457 leave, 305
+  turn left, lane changes are 332 against 113 at 6492e4f, none crosses on red, the smallest gap
+  stays at 2.98 m and the least post-encroachment time is 2.55 s. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md). That is evidence that the
   loop runs, not about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
 properties:

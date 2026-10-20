@@ -36,13 +36,25 @@ description: |
   divergence, not as a model the corpus supplies. [inference]
   A run may also let vehicles change lane by MOBIL. After each step's accelerations, a vehicle
   weighs the lanes beside it on the same link: it changes if its new follower would brake no
-  harder than b_safe, its route can go on from the new lane, and its own gain plus p times
+  harder than b_safe, the new lane leaves its route no farther off course, and its own gain plus p times
   its old and new followers' gains beats Δa_th. It is off unless a run sets it.
   [verified] Source: the same, from a4e66ec, and the tests
   vehicles_leave_a_blocked_lane_for_the_free_one_beside_it,
   without_mobil_a_blocked_lane_holds_its_vehicles,
   a_change_is_refused_where_the_route_cannot_go_on_from_the_new_lane and
   a_change_that_would_brake_the_new_follower_past_b_safe_is_refused.
+  From 757709f a route's next lane need only be reached from some lane of the link before, and
+  a run may let a vehicle change lane for its route, a gameplay default (see
+  [the lane change for a route](../engine-choice/micro-lane-change-for-route.yml)). A vehicle on a lane
+  that does not connect to its route's next lane is off course; it moves toward the nearest
+  lane that does whenever its new follower, and the vehicle about to cross in behind it, would
+  brake no harder than b_safe and it would itself brake no harder than b_safe, whatever its
+  gain. One that reaches its lane's end off course misses its turn: it goes on where its lane
+  leads first, the miss is logged, and a run may take the misses to route it again. It is off
+  unless a run sets it, and needs MOBIL set. [verified] Source: the same, from 757709f,
+  MicroSim::set_route_lane_changes and MicroSim::take_misses, and the tests
+  a_vehicle_changes_lane_to_take_the_turn_its_route_asks_for and
+  a_vehicle_that_does_not_change_lane_misses_its_turn_and_goes_on_where_its_lane_leads.
   A follower's acceleration after a change counts the stop line it is braking for, as its
   acceleration before does; safety asks only what the changer's arrival costs it. [verified]
   Source: the same, from 24a1ac7, and the test

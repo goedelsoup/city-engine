@@ -16,7 +16,10 @@ description: |
   straight-on demand gave no reason to change lane. [verified] Source: the entry's used_by,
   re-read at c3b13c3, and [the headless runs](../../catalog/ce-headless.md). With turns, from
   7780604, vehicles change lane on the links out to the edge, 54 times in ten game minutes;
-  elsewhere a vehicle's path holds it to its lane. [verified] Source: the headless runs.
+  elsewhere a vehicle's path then held it to its lane. [verified] Source: the headless runs.
+  From cfc82c9 a vehicle also changes lane to reach the turn its route asks for, by its own
+  default (see [the lane change for a route](micro-lane-change-for-route.yml)), and at 1712b00 the game
+  makes 332 lane changes in ten game minutes. [verified] Source: the same.
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
