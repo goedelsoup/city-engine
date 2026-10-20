@@ -45,7 +45,9 @@ slice of traffic:
   758's person-trip conversion) and WHO HEAT's walking benefit. It also holds the first
   network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles keep to
   their lane, cross junctions on zero-length connectors, and stop or go at fixed-time stop
-  lines. Run one signalized approach with
+  lines by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set.
+  `discharge` measures queue discharge at a line, as the Lankershim finding counts it. Run
+  one signalized approach with
   `cargo run --release -p conformance --example arterial`. There is no city or game loop yet.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -71,7 +73,7 @@ rates per 1000 sq ft, and choice coefficients per dollar or minute, which need a
 price year. Some values are held `[open]`, such as AASHTO's layer coefficients and the 16
 CNOSSOS coefficients, whose units the cited sources leave unsettled.
 
-**Conformance: 20 of 32 outcomes pass; one is not runnable**
+**Conformance: 20 of 32 outcomes pass**
 ([`conformance/report.md`](conformance/report.md)). Handy's four smart-growth figures pass,
 the Los Angeles office among them, and so does WHO HEAT's walking cap. NCHRP 758's D.C.
 office near rail passes at each end of the report's baseline occupancy, 1.02 and 1.05
@@ -83,7 +85,7 @@ names no value inside the range. The 25 traffic-design outcomes:
 | Pass | The Sugiyama ring refit passes all of Sugiyama's bands. Table I's settled-ring figures pass: both waves, the mean speed and the equilibrium speed. Weidmann's derived figures pass. |
 | Fails, and the corpus says it should | IDM Table I fails Sugiyama's ring. |
 | Fails, and the corpus says it should | Seyfried's bottleneck flows are 24–38% above the macro capacity Weidmann's peak gives. traffic-design reads the gap as one between arrival conditions, a purposeful laboratory crowd against a placid one. |
-| Not runnable | Lankershim's queue discharge headway against the Lankershim set: the engine has no `signal-queue-discharge` scenario kind yet. |
+| Fails, cause not yet found | Lankershim's queue discharge headway against the Lankershim set: the engine's queues discharge at 1.72 s a car, 18% under the measured 2.09 s and outside its 2.01–2.19 s band, on the street the set was fitted to. The engine's zero-length junction and its lack of a reaction delay are candidate causes; neither has been tested. |
 
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
@@ -170,7 +172,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**56 nodes** · 2 open · 20 sources · claims 181v / 39i / 2o · edges 94v / 1i / 0o · genesis 2026-10-18
+**69 nodes** · 3 open · 20 sources · claims 224v / 51i / 3o · edges 111v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

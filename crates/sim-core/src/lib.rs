@@ -3,9 +3,10 @@
 //! the binding from pack values to these parameters lives with the caller.
 //!
 //! Fidelity tiers (docs/decisions.md): `idm` and `micro` serve micro, on the lane graph in
-//! `network`; `pedestrian` serves macro and meso;
+//! `network`, and `discharge` measures queues at its stop lines; `pedestrian` serves macro and meso;
 //! `handover` carries agents across the lens cordon; `trips` and `health` serve macro.
 
+pub mod discharge;
 pub mod handover;
 pub mod health;
 pub mod idm;

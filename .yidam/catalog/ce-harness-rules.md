@@ -7,7 +7,9 @@ location:
     value: conformance/harness.toml
 ---
 
-Read at commit c17823f. It holds five rules: ring-sample-interval, stopped-threshold,
-seyfried-flow-tolerance, land-use-derivation-precision and who-heat-derivation-precision. Each
-names its gap, its rationale and the corpus it answers to, and the report names the rule beside
-every verdict it touched.
+Read at commit b5254a0. It holds thirteen rules: ring-sample-interval, stopped-threshold,
+seyfried-flow-tolerance, land-use-derivation-precision, who-heat-derivation-precision, and
+eight for the signal-queue-discharge runner: signal-discharge-cycle, -green,
+-arrival-headway, -approach-length, -exit-length, -duration, -time-step and
+-stop-decision-set. Each names its gap, its rationale and the corpus it answers to, and the
+report names the rule beside every verdict it touched.

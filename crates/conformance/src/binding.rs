@@ -5,9 +5,11 @@ use pack::defaults::ChoicesFile;
 use pack::{Pack, ParameterSet, Tier};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
+use sim_core::micro::StopDecision;
 use sim_core::pedestrian::WeidmannParams;
 
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
+pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const WEIDMANN_NODE: &str = "model/weidmann-speed-density-function.yml";
 pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
 pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjustment.yml";
@@ -30,6 +32,17 @@ pub fn idm(set: &ParameterSet) -> Result<IdmParams, String> {
         s1: si(set, "jam_distance_sqrt_term")?,
         length: si(set, "vehicle_length")?,
     })
+}
+
+/// Gazis, Herman and Maradudin's δ and a, as a micro stop decision.
+pub fn stop_decision(set: &ParameterSet) -> Result<StopDecision, String> {
+    Ok(StopDecision { reaction: si(set, "perception_reaction_time")?, deceleration: si(set, "deceleration")? })
+}
+
+/// A GHM parameter set from the pack, by id.
+pub fn ghm_set<'a>(pack: &'a Pack, id: &str) -> Result<&'a ParameterSet, String> {
+    let model = pack.models.iter().find(|m| m.node == GHM_NODE).ok_or("pack has no Gazis–Herman–Maradudin model")?;
+    model.parameter_set(id).ok_or_else(|| format!("Gazis–Herman–Maradudin has no parameter set {id}"))
 }
 
 pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
@@ -76,13 +89,12 @@ pub fn game_micro_idm(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Id
     Ok((id.to_owned(), idm(set)?))
 }
 
-/// The deceleration at which a micro vehicle decides to stop when a line stops being green. It
-/// is a gameplay default (`micro-stop-decision-deceleration`), not a corpus claim.
-pub fn game_stop_decision_deceleration(defaults: &ChoicesFile) -> Result<f64, String> {
-    let id = "micro-stop-decision-deceleration";
+/// How a micro vehicle decides to stop when a line stops being green: the GHM set named by the
+/// gameplay default `micro-stop-decision-set`. The pick, and using the model as a driver's
+/// choice rule at all, are the engine's; the values come from the pack.
+pub fn game_stop_decision(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StopDecision), String> {
+    let id = "micro-stop-decision-set";
     let choice = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if choice.unit != Some(pack::units::Unit::MetrePerSecondSquared) {
-        return Err(format!("{id} must be in m/s^2"));
-    }
-    choice.as_f64().filter(|a| *a > 0.0).ok_or_else(|| format!("{id} must be a positive number"))
+    let set = choice.as_str().ok_or_else(|| format!("{id} must name a parameter set"))?;
+    Ok((set.to_owned(), stop_decision(ghm_set(pack, set)?)?))
 }

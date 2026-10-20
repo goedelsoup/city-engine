@@ -1,13 +1,18 @@
 class: design-decision
 label: Each vehicle decides once to stop or go when a line stops being green
 description: |
-  When a stop line stops being green, every vehicle approaching it that can still stop at the decision deceleration decides to stop, and holds to that until the line is
-  green again; one that cannot goes through. A vehicle that has decided to stop brakes for
+  When a stop line stops being green, every vehicle approaching it that can still stop short
+  of it decides to stop, and holds to that until the line is green again; one that cannot
+  goes through. A vehicle that has decided to stop brakes for
   whichever of its leader and the line asks more. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from c366fdf, with
-  the leader rule from 5cfd56f (2026-10-20). The decision deceleration is the gameplay default
-  micro-stop-decision-deceleration, 3.05 m/s². [verified] Source:
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
+  the leader rule from 5cfd56f (2026-10-20). Since e125516 a vehicle can stop if the line is at least
+  Gazis, Herman and Maradudin's x_c = v·δ + v²/(2a) away, on the set the gameplay default
+  micro-stop-decision-set names, NCHRP 731's δ 1.00 s and a 3.07 m/s²; until then it was
+  v²/(2a) at a 3.05 m/s² default. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and crates/sim-core/src/micro.rs.
+  The decision counts the reaction distance, but a vehicle that decides to stop brakes by the
+  IDM at once. [verified] Source: the same file.
   This is the kinematic, Type I, dilemma zone that traffic-design describes in
   mechanism/yellow-interval-dilemma-zone.yml at d9594356: a vehicle goes when stopping would
   need more than a tolerable deceleration. [inference] The node is cited by path because the
@@ -22,8 +27,9 @@ description: |
   [verified] Source: that test in micro.rs, run on an uncommitted draft before c366fdf.
   There is no amber, so the decision falls at the start of red, and a vehicle that goes
   crosses on red. In the arterial example (cycle 60 s, green 30 s, a vehicle every 2.5 s, for
-  an hour) 60 vehicles crossed on red, the latest 1.80 s after the change. [verified] Source:
-  cargo run --release -p conformance --example arterial, at d85c9a3. That is engine output,
+  an hour) 60 vehicles crossed on red, the latest 1.80 s after the change, both before and
+  after the move to x_c. [verified] Source: cargo run --release -p conformance --example
+  arterial, at d85c9a3 and at e125516. That is engine output,
   evidence about the engine and not about drivers. [verified]
   The decision fixes which vehicles stop, not how hard: the IDM's braking is bounded by
   neither b nor the decision deceleration, and the same run's hardest braking was

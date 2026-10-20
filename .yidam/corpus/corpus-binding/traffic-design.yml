@@ -3,13 +3,14 @@ label: traffic-design binding
 description: |
   The engine reads traffic-design's pack pinned at d247ce8c0216. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
-  Against it, 13 of 25 conformance outcomes pass and one is not runnable. [verified] Source:
-  [the conformance report](../../catalog/ce-conformance-report.md) at d97ac83. This is a claim
+  Against it, 13 of 25 conformance outcomes pass and none is not runnable. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at b5254a0. This is a claim
   about the engine's reproduction of the corpus, not about traffic.
-  The failures fall into two patterns, and the corpus expects both: Table I fails Sugiyama's
+  The failures fall into three patterns. The corpus expects two: Table I fails Sugiyama's
   ring, and Seyfried's bottleneck flows sit 24–38% above the macro capacity Weidmann's peak
-  gives. The one not runnable is Lankershim's queue discharge headway, whose scenario kind the
-  harness does not run yet. [verified] Source: the same, and the [README](../../../README.md).
+  gives. The third it does not: the Lankershim set discharges queues at 1.718 s a car against
+  the street's 2.01–2.19 s. [verified] Source: the same, and the [README](../../../README.md).
+  Its cause is unexplained and recorded as a divergence. [inference]
 properties:
   corpus: traffic-design
   pack_commit: d247ce8c0216591332a13dfb89111f0a3fb61130

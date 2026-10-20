@@ -18,6 +18,33 @@ rather than run on a guess. All measures are in SI; ratios and shares are fracti
 | `level-bottleneck` | Weidmann | `width` (m) | `bottleneck_specific_flow` |
 | `level-bottleneck-widths` | Weidmann | `width_min`, `width_max` (m) | `bottleneck_flow_per_width` |
 
+### `signal-queue-discharge`
+
+Runs on `model/intelligent-driver-model.yml`, on the micro tier: one through lane, its line
+green at the start of each fixed cycle, an empty exit past it, and cars fed at a steady
+headway. The scenario says how a queue is counted; the street the queues form on is the
+harness's, from the `signal-discharge-*` rules in `conformance/harness.toml`, since a
+discharge finding need not record its signal phases. Which cars stop when the line turns is
+decided by Gazis–Herman–Maradudin's x_c on the GHM set the rule
+`signal-discharge-stop-decision-set` names.
+
+Scenario parameters, all required:
+- **`standing_speed`** (m/s): a car stands below it;
+- **`head_standing_time`** (s) and **`head_distance`** (m): a queue's head is a car that stood
+  at least this long with its front within this distance of the line; the queue begins when
+  it moves off;
+- **`move_off_within`** (s): a car behind the head is in the queue's run while it stood on the
+  approach before the head moved off and moved off within this time of the car ahead;
+- **`held_past_line_window`** (s): a car that stands within this time of its rear crossing
+  the line is dropped from the run, with every car behind it;
+- **`min_through_cars`** (veh): a run shorter than this is not counted;
+- **`first_position`** (1): the first position, from 1 at the head, whose headway counts.
+
+Headways are timed rear to rear at the line, interpolated within a step.
+
+**Measures:** `mean_discharge_headway` (s), every counted headway pooled over queues;
+`discharge_headways` and `discharge_queues`, how many of each were counted.
+
 ## Land use and activity (land-use-activity)
 
 ### `smart-growth-site`

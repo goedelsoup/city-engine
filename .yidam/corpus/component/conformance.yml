@@ -4,12 +4,14 @@ description: |
   The crate that runs every fixture in every pinned pack against sim-core and judges the
   outcome against the fixture's target, writing conformance/report.md and failing when an
   outcome differs from conformance/baseline.toml. [verified] Source:
-  [the conformance report](../../catalog/ce-conformance-report.md) at c17823f.
+  [the conformance report](../../catalog/ce-conformance-report.md) at b5254a0.
   Its binding module turns a scenario of a known kind, and the parameter set it names, into
   sim-core's inputs; the idm and smart-growth bindings are binding::idm and
   binding::smart_growth_pm. [verified] Source: crates/conformance/src/binding.rs.
-  It runs all eight kinds in [scenario kinds](../../catalog/ce-scenario-kinds.md), computing
+  It runs all nine kinds in [scenario kinds](../../catalog/ce-scenario-kinds.md), computing
   each measure in crates/conformance/src/run.rs from what sim-core returns. [verified]
+  Since b5254a0 a run is given the whole pack, so signal-queue-discharge can read a GHM set
+  beside the fixture's IDM set. [verified] Source: the same file.
   Its judge module turns each fixture's tolerance kind into an acceptance interval, taking a
   harness rule where the fixture gives none. [verified] Source: crates/conformance/src/judge.rs.
   It depends on pack and sim-core. [verified] Source: crates/conformance/Cargo.toml.
@@ -57,6 +59,10 @@ links:
     claim_tag: verified
     source: ce-scenario-kinds
   - target: ../scenario-kind/active-travel-volume.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind/signal-queue-discharge.yml
     relationship: implements
     claim_tag: verified
     source: ce-scenario-kinds

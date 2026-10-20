@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge duration: 3600 s"
+description: |
+  A harness rule, not a corpus claim: each run lasts an hour. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the finding pools 106 queues from one morning and states no run length. [verified] Source: the same.
+  An hour gives 59 counted queues and 873 headways on the Lankershim set, so the engine's mean is settled well inside the width of the corpus's band. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-duration
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

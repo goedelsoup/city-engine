@@ -1,0 +1,33 @@
+class: divergence
+label: The engine's queues discharge faster than Lankershim's
+description: |
+  On the lankershim-2005-pooled-fit IDM set, the engine's queues discharge at 1.718 s a car,
+  from the fourth position on, against traffic-design's 2.09 s and its band of 2.01–2.19 s:
+  17.8% under the target, outside the band. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at b5254a0. The figure is
+  engine output, evidence about the engine and not about the street. [verified]
+  The fixture tests the set against the street, morning and half-hour it was fitted to,
+  which the pack's note on the fixture says. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c.
+  So the gap is not a set used out of its context. [inference]
+  The cause is not known. Candidates on the engine's side: its junction has no length, so a
+  car's rear clears the line one length after its front; its vehicles start with no reaction
+  delay; and the set's a of 3.814 m/s² is one the IDM node calls loosely pinned. A first
+  look is steady following: at the set's T of 1.114 s and s0 of 2.983 m, with 5 m cars, a car
+  following its leader at v passes the line about T + (s0 + l)/v after it, so 2.09 s would mean
+  about 8 m/s at the line and the engine's 1.718 s about 13 m/s. That ignores acceleration, so
+  it only says where to look: how fast the engine's cars cross. [inference] None of these has
+  been tested.
+properties:
+  status: unexplained
+links:
+  - target: ../scenario-kind/signal-queue-discharge.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: concerns
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../divergence.ont.yml
+    relationship: instance-of

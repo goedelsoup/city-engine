@@ -29,9 +29,9 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `d247ce8c0216`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 25 outcomes pass; 1 not runnable.**
+Corpus `traffic-design` at `d247ce8c0216`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 25 outcomes pass.**
 
-Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal at 3.05 m/s² (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-deceleration`, not corpus claims).
+Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal by Gazis–Herman–Maradudin's x_c on set `nchrp-731-first-to-stop` (δ 1 s, a 3.07 m/s²) (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-set`, not corpus claims; the values are the pack's).
 
 ### Empirical: the model against observation
 
@@ -53,8 +53,9 @@ Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at
 | `seyfried-n60-specific-flow-1-1` | `weidmann-1993` | bottleneck_specific_flow | 1.93 1/(m·s) | 1.225 | -0.705 (-36.5%) | ±0.198 (relative 0.1, harness rule); rule `seyfried-flow-tolerance` | **FAIL** |  |
 | `seyfried-n60-specific-flow-1-2` | `weidmann-1993` | bottleneck_specific_flow | 1.97 1/(m·s) | 1.225 | -0.745 (-37.8%) | ±0.202 (relative 0.1, harness rule); rule `seyfried-flow-tolerance` | **FAIL** |  |
 | `seyfried-flow-width-slope` | `weidmann-1993` | bottleneck_flow_per_width | 1.9 1/(m·s) | 1.225 | -0.675 (-35.5%) | ±0.240 (relative 0.1, harness rule); rule `seyfried-flow-tolerance` | **FAIL** |  |
+| `lankershim-discharge-headway` | `lankershim-2005-pooled-fit` | mean_discharge_headway | 2.01 to 2.19 s | 1.718 | -0.372 (-17.8%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-cycle, signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set |
 
-From: `finding/bottleneck-specific-flow-experiments.yml`, `finding/sugiyama-2008-jam-without-bottleneck.yml`
+From: `finding/bottleneck-specific-flow-experiments.yml`, `finding/lankershim-queue-discharge.yml`, `finding/sugiyama-2008-jam-without-bottleneck.yml`
 
 ### Reference implementation: the engine against the corpus's own calculator
 
@@ -77,12 +78,6 @@ From: `finding/idm-ring-table-i-simulation.yml`
 | `weidmann-speed-at-1-5` | `weidmann-1993` | speed | 0.81 m/s | 0.807 | -0.003 (-0.4%) | ±0.005 (stated precision) | **pass** | ◆ target |
 
 From: `model/weidmann-speed-density-function.yml`
-
-### Not runnable: what the engine or the scenario lacks
-
-| Fixture | Set | Kind | Measure | Target | Why |
-|---|---|---|---|---|---|
-| `lankershim-discharge-headway` | `lankershim-2005-pooled-fit` | Empirical | mean_discharge_headway | 2.01 to 2.19 s | no scenario kind `signal-queue-discharge` in the engine |
 
 
 ## `packs/travel-demand.json`

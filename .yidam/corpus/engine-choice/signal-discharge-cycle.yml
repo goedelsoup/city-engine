@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge cycle: 60 s"
+description: |
+  A harness rule, not a corpus claim: each signal-queue-discharge run's line has a 60 s cycle. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: traffic-design's Lankershim finding has no signal phases in its data, and its scenario has no green onset. [verified] Source: the same.
+  It only has to give each queue a red to form in and a green long enough for a run past the fourth car, and it is the arterial example's timing, so the two figures compare. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-cycle
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

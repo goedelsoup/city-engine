@@ -1,0 +1,26 @@
+class: scenario-kind
+label: signal-queue-discharge
+description: |
+  IDM cars queueing at a fixed-time line on one through lane, with the queues counted as a
+  queue-discharge finding counts them. It reads standing_speed, head_standing_time,
+  head_distance, move_off_within, held_past_line_window, min_through_cars and first_position
+  from the scenario, and gives mean_discharge_headway, pooled over every counted headway, with
+  discharge_headways and discharge_queues. It runs on traffic-design's
+  model/intelligent-driver-model.yml. [verified] Source:
+  [scenario kinds](../../catalog/ce-scenario-kinds.md), "signal-queue-discharge".
+  The street the queues form on is not in the scenario: eight harness rules give its cycle,
+  green, arrival headway, approach and exit lengths, duration, time step, and the GHM set that
+  decides which cars stop when the line turns. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  Its one fixture, lankershim-discharge-headway, fails on the lankershim-2005-pooled-fit set.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  b5254a0.
+properties:
+  kind: signal-queue-discharge
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

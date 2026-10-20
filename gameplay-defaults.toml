@@ -22,15 +22,15 @@ rationale = "The Lankershim fit is the only exported set fitted to following on 
 used_by = "conformance::binding::game_micro_idm, named in conformance/report.md and used by the arterial example. No game loop reads it yet."
 
 [[entry]]
-id = "micro-stop-decision-deceleration"
+id = "micro-stop-decision-set"
 not_a_corpus_claim = true
-value = 3.05
-unit = "m/s^2"
+value = "nchrp-731-first-to-stop"
 corpus = "traffic-design"
-gap_kind = "absent"
-gap = "The pack exports no deceleration at which a driver decides to stop when a signal stops being green. traffic-design's yellow-change-interval node uses a = 3.05 m/s² as a common input to the yellow-interval formula, at [inference], to time the interval rather than to describe drivers, and the pack does not carry it."
-rationale = "When a line stops being green, a micro vehicle that can still stop at this deceleration stops and one that cannot goes through: the kinematic (Type I) dilemma zone. The micro set's own comfortable braking, b = 1.086 m/s² on the Lankershim fit, would send through every car within about 180 m of the line at 20 m/s. 3.05 matches the input the corpus uses for yellow timing, but it is taken as a gameplay value, not read from the corpus."
-used_by = "conformance::binding::game_stop_decision_deceleration, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. No game loop reads it yet."
+gap_kind = "open"
+open_node = "model/gazis-herman-maradudin-dilemma-zone.yml"
+gap = "traffic-design exports the Gazis–Herman–Maradudin model with one set, NCHRP 731's means for drivers who stopped (δ 1.00 s, a 3.07 m/s²), and labels it macro. Its context says the set describes how a driver who stops brakes, not where drivers choose between stopping and going, and the model node holds whether drivers' choices follow x_c, with these values or any others, as [open]."
+rationale = "When a line stops being green, a micro vehicle stops if the line is at least x_c = v·δ + v²/(2a) away on this set, and otherwise goes through. Using the model as each micro vehicle's choice rule is the engine's assumption, not a corpus finding; the values come from the pack. It replaced a 3.05 m/s² deceleration default with no reaction distance, which the pack did not then cover."
+used_by = "conformance::binding::game_stop_decision, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. No game loop reads it yet."
 
 [[entry]]
 id = "meso-model"
