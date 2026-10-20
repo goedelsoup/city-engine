@@ -5,11 +5,12 @@ use pack::defaults::ChoicesFile;
 use pack::{Pack, ParameterSet, Tier};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
-use sim_core::micro::StopDecision;
+use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
 
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
+pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
 pub const WEIDMANN_NODE: &str = "model/weidmann-speed-density-function.yml";
 pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
 pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjustment.yml";
@@ -43,6 +44,12 @@ pub fn stop_decision(set: &ParameterSet) -> Result<StopDecision, String> {
 pub fn ghm_set<'a>(pack: &'a Pack, id: &str) -> Result<&'a ParameterSet, String> {
     let model = pack.models.iter().find(|m| m.node == GHM_NODE).ok_or("pack has no Gazis–Herman–Maradudin model")?;
     model.parameter_set(id).ok_or_else(|| format!("Gazis–Herman–Maradudin has no parameter set {id}"))
+}
+
+/// MOBIL's symmetric rules on a pack set's b_safe and Δa_th, with a politeness the pack does
+/// not supply. The set's Δa_bias belongs to the asymmetric rules and is not read.
+pub fn mobil(set: &ParameterSet, politeness: f64) -> Result<Mobil, String> {
+    Ok(Mobil { politeness, b_safe: si(set, "b_safe")?, threshold: si(set, "delta_a_th")? })
 }
 
 pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
@@ -97,4 +104,24 @@ pub fn game_stop_decision(pack: &Pack, defaults: &ChoicesFile) -> Result<(String
     let choice = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     let set = choice.as_str().ok_or_else(|| format!("{id} must name a parameter set"))?;
     Ok((set.to_owned(), stop_decision(ghm_set(pack, set)?)?))
+}
+
+/// How a micro vehicle changes lane: MOBIL on the pack's one MOBIL set, under the rules named by
+/// the gameplay default `micro-lane-change-rules` with the politeness named by
+/// `micro-lane-change-politeness`. Both are the engine's; b_safe and Δa_th come from the pack.
+pub fn game_mobil(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Mobil), String> {
+    let model = pack.models.iter().find(|m| m.node == MOBIL_NODE).ok_or("pack has no MOBIL model")?;
+    let [set] = &model.parameter_sets[..] else {
+        return Err(format!("MOBIL has {} parameter sets; a gameplay default must pick one", model.parameter_sets.len()));
+    };
+    let rules =
+        defaults.get("micro-lane-change-rules").and_then(|c| c.as_str()).ok_or("gameplay-defaults.toml has no micro-lane-change-rules")?;
+    if rules != "symmetric" {
+        return Err(format!("micro-lane-change-rules is {rules}; sim-core runs only MOBIL's symmetric rules"));
+    }
+    let p = defaults
+        .get("micro-lane-change-politeness")
+        .and_then(|c| c.as_f64())
+        .ok_or("gameplay-defaults.toml has no micro-lane-change-politeness")?;
+    Ok((set.id.clone(), mobil(set, p)?))
 }

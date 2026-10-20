@@ -33,6 +33,27 @@ rationale = "When a line stops being green, a micro vehicle stops if the line is
 used_by = "conformance::binding::game_stop_decision, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. No game loop reads it yet."
 
 [[entry]]
+id = "micro-lane-change-rules"
+not_a_corpus_claim = true
+value = "symmetric"
+corpus = "traffic-design"
+gap_kind = "selection"
+gap = "traffic-design exports MOBIL's formulation, which states two sets of rules, symmetric (Eq. 3) and asymmetric keep-right (Eq. 6 and 7), and names neither for the engine's use. The asymmetric rules need a v_crit below which traffic counts as congested, which the formulation gives only as an example and the pack does not export."
+rationale = "Symmetric rules need only what the pack exports, b_safe and Δa_th, and assume no keep-right law; the engine's cities do not yet say which side drivers pass on. The exported Δa_bias belongs to the asymmetric rules and goes unused. Choosing the rules is a gameplay decision, not a corpus finding."
+used_by = "conformance::binding::game_mobil, named in conformance/report.md and used by the two-lane example. No game loop reads it yet."
+
+[[entry]]
+id = "micro-lane-change-politeness"
+not_a_corpus_claim = true
+value = 0.5
+corpus = "traffic-design"
+gap_kind = "open"
+open_node = "model/mobil-lane-changing.yml"
+gap = "traffic-design exports MOBIL's b_safe, Δa_th and Δa_bias but not the politeness factor p. Its sources ran p from 0 to 1, and the model node holds whether real drivers' politeness is near 0, near 1, or spread across that range as [open]."
+rationale = "The middle of the range the sources swept, since nothing exported favours either end. A driver weighs the braking a change forces on others at half its own gain. It is a gameplay value, not a claim about drivers."
+used_by = "conformance::binding::game_mobil, named in conformance/report.md and used by the two-lane example. No game loop reads it yet."
+
+[[entry]]
 id = "meso-model"
 not_a_corpus_claim = true
 value = "cell-transmission"

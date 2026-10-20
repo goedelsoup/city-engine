@@ -33,6 +33,8 @@ Corpus `traffic-design` at `d247ce8c0216`, produced by traffic-design/.yidam/cap
 
 Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal by Gazis–Herman–Maradudin's x_c on set `nchrp-731-first-to-stop` (δ 1 s, a 3.07 m/s²) (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-set`, not corpus claims; the values are the pack's).
 
+Game micro tier changes lane by MOBIL's symmetric rules on set `kesting-treiber-helbing-2007` (b_safe 4 m/s², Δa_th 0.1 m/s²) with politeness p 0.5 (gameplay defaults `micro-lane-change-rules` and `micro-lane-change-politeness`, not corpus claims; b_safe and Δa_th are the pack's).
+
 ### Empirical: the model against observation
 
 | Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |
