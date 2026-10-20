@@ -11,7 +11,6 @@
 //!
 //! Output is evidence about the engine, never about cities, and is never written to a corpus.
 
-mod binding;
 mod judge;
 mod run;
 

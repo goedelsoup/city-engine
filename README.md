@@ -53,6 +53,8 @@ slice of traffic:
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. There is no city or game loop yet.
+- `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
+  runs on. It is the only crate that knows both sides.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,

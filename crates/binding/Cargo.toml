@@ -1,0 +1,12 @@
+[package]
+name = "binding"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Turns pack values and gameplay defaults into the SI parameters sim-core runs on."
+
+[dependencies]
+pack = { path = "../pack" }
+sim-core = { path = "../sim-core" }

@@ -11,8 +11,6 @@ use sim_core::network::LaneGraph;
 use sim_core::pedestrian::bottleneck_capacity;
 use sim_core::trips::{log_linear_ratio, person_trip_conversion_ratio, ModeShares};
 
-use crate::binding;
-
 pub type Measures = BTreeMap<&'static str, f64>;
 
 /// The harness rules a run read, by id, so the report can name them beside the verdict.

@@ -10,10 +10,6 @@
 //! hour. It prints what the engine did. Output is evidence about the engine, never about
 //! cities.
 
-#[path = "../src/binding.rs"]
-#[allow(dead_code)]
-mod binding;
-
 use pack::defaults::{corpora_names, load_choices};
 use sim_core::micro::{MicroSim, Mobil, Route, Source, StopLine};
 use sim_core::network::LaneGraph;
