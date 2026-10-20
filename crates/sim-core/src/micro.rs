@@ -7,7 +7,10 @@
 //! insert. Positions are front bumpers, in metres from the upstream end of the lane.
 //!
 //! Within a lane vehicles go single file. Where a run sets MOBIL, a vehicle may move to a lane
-//! beside it on the same link; otherwise a link's lanes do not interact.
+//! beside it on the same link; otherwise a link's lanes do not interact. A route may ask for a
+//! lane change, naming a next lane that the vehicle's lane does not connect to; where the run
+//! lets vehicles change lane for their route, one off course moves toward it, and one that
+//! reaches its lane's end off course misses its turn.
 //!
 //! Where two lanes' paths cross inside a junction, the network's builder names them as a
 //! conflict point, and the log records the post-encroachment time between the streams that
@@ -26,6 +29,11 @@ use crate::network::{LaneGraph, LaneId};
 #[derive(Debug, Clone, PartialEq)]
 pub enum Route {
     /// These lanes in order, the first being the lane it is on; it leaves at the last one's end.
+    /// Each lane need only be one that some lane of the one before's link connects to
+    /// ([`LaneGraph::is_route`]): a vehicle whose lane does not connect to its next one is off
+    /// course, and must change lane on the way. One that reaches its lane's end off course
+    /// misses: it goes on to the lane's first successor, as the graph's builder connected them,
+    /// its path ends there, and the run records a [`Miss`].
     Path(Vec<LaneId>),
     /// At each lane end, the lane's only successor; it leaves where there is none or several.
     Follow,
@@ -190,6 +198,16 @@ pub struct Handoff {
     pub v: f64,
 }
 
+/// A vehicle that reached the end of its lane off course, and went on to `lane` instead of its
+/// route's next lane. Its path now ends at `lane`; a caller may extend it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Miss {
+    /// End of the step in which its front crossed into the lane, s.
+    pub t: f64,
+    pub vehicle: u64,
+    pub lane: LaneId,
+}
+
 /// What a run has done so far.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Log {
@@ -205,6 +223,10 @@ pub struct Log {
     pub max_braking: f64,
     /// Lane changes made.
     pub lane_changes: usize,
+    /// Of those, changes made toward a lane a vehicle's route goes on from.
+    pub route_changes: usize,
+    /// Vehicles that missed their route's next lane.
+    pub missed: usize,
     /// Every arrival at a conflict point by the other stream, in order.
     pub conflicts: Vec<Conflict>,
 }
@@ -251,6 +273,8 @@ pub struct MicroSim {
     start_delay: (f64, f64),
     /// The lane-change rule, if vehicles change lane.
     mobil: Option<Mobil>,
+    /// Whether a vehicle off course changes lane toward its route by MOBIL's safety criteria.
+    for_route: bool,
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -265,6 +289,7 @@ pub struct MicroSim {
     /// rear is a gap past the lane's start, at a speed; or open road.
     outside: Vec<Option<Option<(f64, f64)>>>,
     handoffs: Vec<Handoff>,
+    misses: Vec<Miss>,
     next_id: u64,
     log: Log,
 }
@@ -290,6 +315,7 @@ impl MicroSim {
             stop,
             start_delay: (0.0, 0.0),
             mobil: None,
+            for_route: false,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -299,6 +325,7 @@ impl MicroSim {
             feeds: Vec::new(),
             outside,
             handoffs: Vec::new(),
+            misses: Vec::new(),
             next_id: 0,
             log: Log { min_gap: f64::INFINITY, ..Log::default() },
         }
@@ -355,6 +382,14 @@ impl MicroSim {
         assert!(rule.b_safe > 0.0, "MOBIL needs a positive safe braking limit");
         assert!((0.0..=1.0).contains(&rule.politeness), "MOBIL's politeness lies in 0 to 1");
         self.mobil = Some(rule);
+    }
+
+    /// Lets a vehicle off course change lane toward a lane its route goes on from whenever
+    /// MOBIL's safety criterion allows, whatever the incentive, provided it would itself brake
+    /// no harder than b_safe in the new lane. Off by default; it needs lane changes set.
+    pub fn set_route_lane_changes(&mut self) {
+        assert!(self.mobil.is_some(), "changing lane for a route needs a lane-change rule");
+        self.for_route = true;
     }
 
     /// The fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop
@@ -417,6 +452,11 @@ impl MicroSim {
     /// The vehicles handed off into outside lanes since the last call.
     pub fn take_handoffs(&mut self) -> Vec<Handoff> {
         std::mem::take(&mut self.handoffs)
+    }
+
+    /// The vehicles that missed their route's next lane since the last call.
+    pub fn take_misses(&mut self) -> Vec<Miss> {
+        std::mem::take(&mut self.misses)
     }
 
     /// Takes off the run every vehicle on a lane for which `on` holds, and returns them.
@@ -485,21 +525,35 @@ impl MicroSim {
         let Route::Path(path) = &self.vehicles[i].route else { panic!("vehicle {id} follows no path") };
         let mut longer = path.clone();
         longer.extend_from_slice(lanes);
-        assert!(self.graph.is_path(&longer), "the lanes do not carry on from vehicle {id}'s path");
+        assert!(self.graph.is_route(&longer), "the lanes do not carry on from vehicle {id}'s path");
         self.vehicles[i].route = Route::Path(longer);
     }
 
     fn check_route(&self, lane: LaneId, route: &Route) {
         if let Route::Path(path) = route {
             assert_eq!(path.first(), Some(&lane), "a path starts on the vehicle's lane");
-            assert!(self.graph.is_path(path), "each lane of a path connects to the next");
+            assert!(self.graph.is_route(path), "each lane of a path leads to the next");
         }
     }
 
-    /// The lane after `lane`, which is `k` lanes on from the vehicle's current one.
+    /// The lane after `lane`, which is `k` lanes on from the vehicle's current one. From the
+    /// vehicle's own lane that is where it goes if it stays in it: its next lane, or the lane it
+    /// misses to. Further on, it is the route's lane, as the vehicle will have changed lane to
+    /// follow it; past a miss, the first successor.
     fn next_lane(&self, route: &Route, leg: usize, lane: LaneId, k: usize) -> Option<LaneId> {
         match route {
-            Route::Path(path) => path.get(leg + k + 1).copied(),
+            Route::Path(path) => {
+                let off = if k == 0 {
+                    path.get(leg + 1).is_some_and(|n| !self.graph.successors(lane).contains(n))
+                } else {
+                    path.get(leg + k) != Some(&lane)
+                };
+                if off {
+                    self.graph.successors(lane).first().copied()
+                } else {
+                    path.get(leg + k + 1).copied()
+                }
+            }
             Route::Follow => match self.graph.successors(lane) {
                 [only] => Some(*only),
                 _ => None,
@@ -679,7 +733,21 @@ impl MicroSim {
                 if self.ends[lane.0].is_some() {
                     arrivals.push((lane, veh.id));
                 }
-                match self.next_lane(&veh.route, veh.leg, lane, 0) {
+                let nxt = self.next_lane(&veh.route, veh.leg, lane, 0);
+                let missed = match (&veh.route, nxt) {
+                    (Route::Path(path), Some(nxt)) => path.get(veh.leg + 1) != Some(&nxt),
+                    _ => false,
+                };
+                if missed {
+                    let veh = &mut self.vehicles[i];
+                    let nxt = nxt.unwrap();
+                    veh.route = Route::Path(vec![lane, nxt]);
+                    veh.leg = 0;
+                    self.misses.push(Miss { t: t_end, vehicle: veh.id, lane: nxt });
+                    self.log.missed += 1;
+                }
+                let veh = &self.vehicles[i];
+                match nxt {
                     Some(nxt) if self.outside[nxt.0].is_some() => {
                         self.handoffs.push(Handoff { t: t_end, vehicle: veh.id, lane: nxt, v: veh.v });
                         handed[i] = true;
@@ -755,12 +823,19 @@ impl MicroSim {
         [index.checked_sub(1), Some(index + 1)].into_iter().flatten().filter_map(|k| lanes.get(k).copied())
     }
 
-    /// Whether a vehicle on leg `leg` of `route` can carry on from `target` in place of its lane.
-    fn route_continues(&self, route: &Route, leg: usize, target: LaneId) -> bool {
-        match route {
-            Route::Path(path) => path.get(leg + 1).is_none_or(|next| self.graph.successors(target).contains(next)),
-            Route::Follow => true,
-        }
+    /// How many lanes across `lane` is from the nearest lane of its link that connects to the
+    /// next lane of a vehicle on leg `leg` of `route`: 0 if `lane` does, or nothing follows.
+    fn off_course(&self, route: &Route, leg: usize, lane: LaneId) -> usize {
+        let Route::Path(path) = route else { return 0 };
+        let Some(next) = path.get(leg + 1) else { return 0 };
+        let index = self.graph.lane(lane).index;
+        let lanes = &self.graph.link_of(lane).lanes;
+        lanes
+            .iter()
+            .filter(|&&l| self.graph.successors(l).contains(next))
+            .map(|&l| self.graph.lane(l).index.abs_diff(index))
+            .min()
+            .unwrap_or(0)
     }
 
     /// On each lane before `lane`, the vehicle nearest its end if its route goes on into
@@ -783,6 +858,11 @@ impl MicroSim {
     /// junction behind, if any. A vehicle that moves to a lane whose line is not
     /// green stops for it, however near it is, so the braking that takes counts against the
     /// change: a change is never a way through a red.
+    ///
+    /// No vehicle moves farther off course. Where the run lets vehicles change lane for their
+    /// route, one off course moves a lane nearer its course whenever the safety criterion holds
+    /// and it would itself brake no harder than b_safe there, whatever the incentive; that
+    /// change comes before any other it might make.
     fn change_lanes(
         &mut self,
         rule: Mobil,
@@ -810,10 +890,13 @@ impl MicroSim {
             // follower and leader.
             type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
+            let off = self.off_course(&veh.route, veh.leg, veh.lane);
             for target in self.beside(veh.lane) {
-                if !self.route_continues(&veh.route, veh.leg, target) {
+                let off_target = self.off_course(&veh.route, veh.leg, target);
+                if off_target > off {
                     continue;
                 }
+                let urged = self.for_route && off_target < off;
                 let into = &lanes[target.0];
                 let k = into.partition_point(|&i| self.vehicles[i].s < veh.s);
                 let (new_follower, new_leader) = (k.checked_sub(1).map(|k| into[k]), into.get(k).copied());
@@ -839,6 +922,9 @@ impl MicroSim {
                 let mut a_c_new = idm(veh.v, ahead.gap, ahead.v_lead);
                 if let Some(d) = ahead.line_behind_leader {
                     a_c_new = a_c_new.min(idm(veh.v, d, 0.0));
+                }
+                if urged && a_c_new < -rule.b_safe {
+                    continue;
                 }
                 let (mut gain_n, mut gain_o) = (0.0, 0.0);
                 if let Some(j) = new_follower {
@@ -878,11 +964,12 @@ impl MicroSim {
                     gain_o = a_o_new - acc[j];
                 }
                 let incentive = a_c_new - acc[c] + rule.politeness * (gain_n + gain_o) - rule.threshold;
-                if incentive > 0.0 && best.as_ref().is_none_or(|b| incentive > b.0) {
-                    best = Some((incentive, target, ahead, near));
+                let score = if urged { f64::INFINITY } else { incentive };
+                if (urged || incentive > 0.0) && best.as_ref().is_none_or(|b| score > b.0) {
+                    best = Some((score, target, ahead, near));
                 }
             }
-            let Some((_, target, ahead, new)) = best else { continue };
+            let Some((score, target, ahead, new)) = best else { continue };
             if [old_follower, old_leader].iter().flatten().any(|&j| touched[j]) {
                 continue;
             }
@@ -901,9 +988,9 @@ impl MicroSim {
             lanes[from.0].retain(|&i| i != c);
             let k = lanes[target.0].partition_point(|&i| self.vehicles[i].s < self.vehicles[c].s);
             lanes[target.0].insert(k, c);
-            moves.push((c, target));
+            moves.push((c, target, score == f64::INFINITY));
         }
-        for (c, target) in moves {
+        for (c, target, urged) in moves {
             let stopping = self.stop_lines[target.0].is_some_and(|l| !l.is_green(t));
             let veh = &mut self.vehicles[c];
             veh.stopping_for = stopping.then_some(target);
@@ -912,6 +999,7 @@ impl MicroSim {
                 path[veh.leg] = target;
             }
             self.log.lane_changes += 1;
+            self.log.route_changes += usize::from(urged);
         }
     }
 
@@ -1209,6 +1297,48 @@ mod tests {
         sim.set_lane_changes(mobil(0.5));
         sim.run_until(300.0);
         assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    /// A 400 m two-lane approach whose kerb lane feeds one exit and whose outer lane another,
+    /// with vehicles fed onto the kerb lane on routes to the outer lane's exit.
+    fn fork() -> (MicroSim, LaneId, LaneId) {
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]));
+        let (c, d) = (g.add_junction([700.0, 0.0]), g.add_junction([400.0, 300.0]));
+        let approach = g.add_link(a, b, 400.0, 2);
+        let (ahead, left) = (g.add_link(b, c, 300.0, 1), g.add_link(b, d, 300.0, 1));
+        let (kerb, outer) = (g.link(approach).lanes[0], g.link(approach).lanes[1]);
+        let (straight, turn) = (g.link(ahead).lanes[0], g.link(left).lanes[0]);
+        g.connect(kerb, straight);
+        g.connect(outer, turn);
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Path(vec![kerb, turn]) });
+        sim.set_lane_changes(mobil(0.5));
+        (sim, straight, turn)
+    }
+
+    #[test]
+    fn a_vehicle_changes_lane_to_take_the_turn_its_route_asks_for() {
+        let (mut sim, _, _) = fork();
+        sim.set_route_lane_changes();
+        sim.run_until(300.0);
+        let log = sim.log();
+        assert!(log.exited > 50, "{} exited", log.exited);
+        assert_eq!(log.missed, 0);
+        assert!(log.route_changes >= log.exited && log.route_changes == log.lane_changes, "{log:?}");
+    }
+
+    #[test]
+    fn a_vehicle_that_does_not_change_lane_misses_its_turn_and_goes_on_where_its_lane_leads() {
+        // Only MOBIL's incentive moves a vehicle across, when it would gain by it.
+        let (mut sim, straight, _) = fork();
+        sim.run_until(300.0);
+        let log = sim.log().clone();
+        assert!(log.exited > 50, "{} exited", log.exited);
+        assert_eq!(log.route_changes, 0);
+        assert!(log.missed > 10 && log.missed + log.lane_changes <= log.inserted, "{log:?}");
+        let misses = sim.take_misses();
+        assert!(misses.len() == log.missed && misses.iter().all(|m| m.lane == straight));
     }
 
     #[test]

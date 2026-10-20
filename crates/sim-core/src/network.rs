@@ -128,6 +128,17 @@ impl LaneGraph {
     pub fn is_path(&self, path: &[LaneId]) -> bool {
         path.iter().all(|l| l.0 < self.lanes.len()) && path.windows(2).all(|w| self.successors(w[0]).contains(&w[1]))
     }
+
+    /// Whether some lane of `from`'s link connects to `to`: a vehicle on `from` reaches `to`
+    /// if it changes lane on the way.
+    pub fn leads_to(&self, from: LaneId, to: LaneId) -> bool {
+        self.link_of(from).lanes.iter().any(|&l| self.successors(l).contains(&to))
+    }
+
+    /// Whether each lane in `path` leads to the next, by [`LaneGraph::leads_to`].
+    pub fn is_route(&self, path: &[LaneId]) -> bool {
+        path.iter().all(|l| l.0 < self.lanes.len()) && path.windows(2).all(|w| self.leads_to(w[0], w[1]))
+    }
 }
 
 #[cfg(test)]
@@ -148,6 +159,19 @@ mod tests {
         assert!(g.is_path(&[in1, out]));
         assert!(!g.is_path(&[out, in0]));
         assert_eq!(g.lane_length(out), 100.0);
+    }
+
+    #[test]
+    fn a_route_may_ask_for_a_lane_change_a_path_may_not() {
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([100.0, 0.0]), g.add_junction([200.0, 0.0]));
+        let ab = g.add_link(a, b, 100.0, 2);
+        let bc = g.add_link(b, c, 100.0, 1);
+        let (in0, in1, out) = (g.link(ab).lanes[0], g.link(ab).lanes[1], g.link(bc).lanes[0]);
+        g.connect(in1, out);
+        assert!(g.leads_to(in0, out) && g.is_route(&[in0, out]));
+        assert!(!g.is_path(&[in0, out]));
+        assert!(!g.is_route(&[out, in0]));
     }
 
     #[test]
