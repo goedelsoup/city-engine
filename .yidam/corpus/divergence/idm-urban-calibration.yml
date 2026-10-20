@@ -19,9 +19,17 @@ description: |
   The pack exports two IDM sets, table-i and sugiyama-ring-refit, and no urban set. [verified]
   Source: the pack. The engine reads only the pack, so the cause of the gap is now export, not
   missing evidence, and the micro tier keeps the ring refit as a gameplay default.
-  [inference] Whether traffic-design will export an urban set is [open].
+  [inference]
+  traffic-design exported one at d9594356: lankershim-2005-pooled-fit, T 1.114 s, s0 2.983 m,
+  a 3.814 m/s², b 1.086 m/s² and v0 19.99 m/s, each [verified] with a range across the fit's
+  two starts. Its context calls it "Not a general urban set", one street's morning peak, with
+  a, b and v0 not pinned down by the data. The urban ranges stay unexported. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at that
+  commit. The pack now holds what the engine asked for, so the divergence is resolved; which
+  set the micro tier runs on is the engine's choice, recorded on micro-idm-parameter-set.
+  [inference]
 properties:
-  status: explained
+  status: resolved
   source_path: docs/open-questions/traffic-design-idm-urban-calibration.md
 links:
   - target: ../scenario-kind/idm-ring.yml
