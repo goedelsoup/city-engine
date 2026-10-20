@@ -27,14 +27,14 @@ Sorted by: kind, then alphabetically.
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
-| [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 2o | 1v / 0i / 0o | 23 |
+| [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 25 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 28 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 27 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
-| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 1o | 2v / 0i / 0o | 30 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 30 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
@@ -47,7 +47,7 @@ Sorted by: kind, then alphabetically.
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 27 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
-| [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 1o | 2v / 0i / 0o | 26 |
+| [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 4 | 3v / 0i / 1o | 3v / 0i / 0o | 33 |
