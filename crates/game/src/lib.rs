@@ -2,18 +2,21 @@
 //! the frame took, reads the simulation through [`Game::sim`], and sends commands in; no model
 //! code lives here or in the front end (decision §1).
 //!
-//! The loop runs the micro tier only, over the whole city: meso and macro do not exist yet, so
-//! there is no lens and nothing hands over at a cordon (decision §2). How vehicles drive comes
-//! from the packs and gameplay-defaults.toml through the binding crate; where the streets go
-//! comes from starter-city.toml.
+//! The loop runs the micro tier only, over the whole city: there is no lens yet, so nothing
+//! hands over at a cordon (decision §2). [`meso_city`] loads the same city on the meso tier,
+//! beside the loop rather than in it; macro does not exist yet. How vehicles drive comes from
+//! the packs and gameplay-defaults.toml through the binding crate; where the streets go comes
+//! from starter-city.toml.
 
 pub mod city;
 pub mod clock;
 
 use std::path::Path;
 
-use pack::defaults::{corpora_names, load_choices};
+use pack::defaults::{corpora_names, load_choices, ChoicesFile};
+use pack::Pack;
 use sim_core::idm::IdmParams;
+use sim_core::meso::{FlowDensity, MesoSim};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 
 pub use city::StarterCity;
@@ -21,6 +24,9 @@ pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
 pub const MICRO_STEP: f64 = 0.05;
+
+/// The meso tier's step, s (decision §4).
+pub const MESO_STEP: f64 = 1.0;
 
 /// The most micro steps one frame runs: 20 game seconds, so speed 20 at 60 frames a second
 /// keeps up with room to spare and a stalled frame cannot freeze the game for long.
@@ -38,16 +44,44 @@ impl MicroDefaults {
     /// Reads the game's micro picks from gameplay-defaults.toml and their values from
     /// traffic-design's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
-        let corpora = corpora_names(&root.join("corpora.toml"))?;
-        let known: Vec<&str> = corpora.iter().map(String::as_str).collect();
-        let defaults = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
-        let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
+        let (td, defaults) = traffic_design(root)?;
         Ok(MicroDefaults {
             idm: binding::game_micro_idm(&td, &defaults)?,
             stop: binding::game_stop_decision(&td, &defaults)?,
             mobil: binding::game_mobil(&td, &defaults)?,
         })
     }
+}
+
+/// The meso flow–density curve the game loads links with, with the id of the IDM set it is
+/// the equilibrium of.
+#[derive(Debug, Clone)]
+pub struct MesoDefaults {
+    pub flow_density: (String, FlowDensity),
+}
+
+impl MesoDefaults {
+    /// Reads the game's meso pick from gameplay-defaults.toml and the IDM values it is built
+    /// from from traffic-design's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        Ok(MesoDefaults { flow_density: binding::game_meso_flow_density(&td, &defaults)? })
+    }
+}
+
+/// traffic-design's pack and the gameplay defaults, under `root`.
+fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
+    let corpora = corpora_names(&root.join("corpora.toml"))?;
+    let known: Vec<&str> = corpora.iter().map(String::as_str).collect();
+    let defaults = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
+    let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
+    Ok((td, defaults))
+}
+
+/// The city on the meso tier. The game loop does not run it yet: until the lens joins the two
+/// tiers, it is a second way to load the same city, at [`MESO_STEP`].
+pub fn meso_city(city: &StarterCity, defaults: &MesoDefaults) -> MesoSim {
+    city.build_meso(|g| MesoSim::new(g, defaults.flow_density.1.clone(), MESO_STEP))
 }
 
 /// What one frame did.
@@ -134,6 +168,43 @@ mod tests {
         assert!(lefts > 10, "{lefts} left turns");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    fn meso() -> MesoSim {
+        let root = pack::repo_root().unwrap();
+        meso_city(game().city(), &MesoDefaults::load(&root).unwrap())
+    }
+
+    #[test]
+    fn the_starter_city_fills_and_drains_on_the_meso_tier() {
+        let mut m = meso();
+        m.run_until(300.0);
+        let log = m.log();
+        assert!(log.exited > 100.0, "{:.1} left", log.exited);
+        assert!(m.waiting() < 1e-9, "{:.2} waiting at the edge", m.waiting());
+        assert!((log.entered - log.exited - m.vehicles()).abs() < 1e-6, "{log:?}, {:.3} in the city", m.vehicles());
+        assert!(log.peak_occupancy <= 1.0 + 1e-12);
+    }
+
+    #[test]
+    fn the_two_tiers_carry_the_starter_city_in_about_the_same_time() {
+        // Time in the city is vehicle-seconds over vehicles entered, by Little's law, over ten
+        // minutes from empty. The tiers agree to 5%: a check of the engine on itself, not of
+        // either tier against a city.
+        let g = game();
+        let d = g.defaults();
+        let mut micro = g.city().build(|graph| MicroSim::new(graph, d.idm.1, MICRO_STEP, d.stop.1));
+        micro.set_lane_changes(d.mobil.1);
+        let mut vehicle_seconds = 0.0;
+        while micro.time() + 1e-9 < 600.0 {
+            micro.step();
+            vehicle_seconds += micro.vehicles().len() as f64 * MICRO_STEP;
+        }
+        let micro = vehicle_seconds / micro.log().inserted as f64;
+        let mut m = meso();
+        m.run_until(600.0);
+        let meso = m.log().vehicle_seconds / m.log().entered;
+        assert!((meso / micro - 1.0).abs() < 0.05, "micro {micro:.1} s, meso {meso:.1} s");
     }
 
     #[test]

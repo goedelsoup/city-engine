@@ -8,6 +8,7 @@
 //! red. Plan positions are drawn with y up.
 
 use serde::Deserialize;
+use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
 
@@ -75,6 +76,15 @@ struct Street {
     links: Vec<LinkId>,
 }
 
+/// The city laid out, before any tier runs on it.
+struct Plan {
+    graph: LaneGraph,
+    lines: Vec<StopLine>,
+    /// Each stream's path from the edge, its headway and its start.
+    streams: Vec<(Vec<LaneId>, f64, f64)>,
+    conflicts: Vec<(LaneId, LaneId)>,
+}
+
 /// The unit step a link takes across the plan, from its start to its end.
 fn heading(g: &LaneGraph, link: LinkId) -> [i32; 2] {
     let (a, b) = (g.junction(g.link(link).from).position, g.junction(g.link(link).to).position);
@@ -118,7 +128,7 @@ impl StarterCity {
         }
     }
 
-    /// Lays the city out on a lane graph and puts it in `build`'s simulation.
+    /// Lays the city out on a lane graph.
     ///
     /// Through lanes run straight on through every junction. On each link into a junction, a
     /// left-turn lane lies outside them, entered from the inner through lane at the junction
@@ -135,7 +145,7 @@ impl StarterCity {
     /// Inside a junction, the paths from two approach lanes cross or merge unless they come
     /// from the same approach or go on the same phase, and each such pair is a conflict point.
     /// Opposing through lanes pass side by side, and so do opposing left turns.
-    pub fn build(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
+    fn plan(&self) -> Plan {
         let Grid { columns, rows, block, edge, lanes } = self.grid;
         let mut g = LaneGraph::new();
         let width = 2.0 * edge + (columns - 1) as f64 * block;
@@ -250,32 +260,89 @@ impl StarterCity {
             }
         }
 
-        let mut sim = build(g);
-        for line in lines {
-            sim.add_stop_line(line);
-        }
         // The turning streams start spread evenly over one turn headway, so they do not all
         // come at once.
-        let streams = sources.iter().filter(|s| s.1.is_some()).count() as f64;
+        let count = sources.iter().filter(|s| s.1.is_some()).count() as f64;
         let mut n = 0.0;
-        for (path, turn) in sources {
-            let (headway, start) = match turn {
+        let streams = sources
+            .into_iter()
+            .map(|(path, turn)| match turn {
                 Some(h) => {
                     n += 1.0;
-                    (h, h * (n - 1.0) / streams)
+                    (path, h, h * (n - 1.0) / count)
                 }
-                None => (through, 0.0),
-            };
-            sim.add_source(Source { lane: path[0], headway, start, route: Route::Path(path) });
-        }
+                None => (path, through, 0.0),
+            })
+            .collect();
+        let mut conflicts = Vec::new();
         for lanes in into {
             for (n, &(a, la, pa)) in lanes.iter().enumerate() {
                 for &(b, lb, pb) in &lanes[n + 1..] {
                     if la != lb && pa != pb {
-                        sim.add_conflict(a, b);
+                        conflicts.push((a, b));
                     }
                 }
             }
+        }
+        Plan { graph: g, lines, streams, conflicts }
+    }
+
+    /// The city in `build`'s micro simulation: its lines, each stream as a source of vehicles
+    /// on its path, and its conflict points.
+    pub fn build(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
+        let plan = self.plan();
+        let mut sim = build(plan.graph);
+        for line in plan.lines {
+            sim.add_stop_line(line);
+        }
+        for (path, headway, start) in plan.streams {
+            sim.add_source(Source { lane: path[0], headway, start, route: Route::Path(path) });
+        }
+        for (a, b) in plan.conflicts {
+            sim.add_conflict(a, b);
+        }
+        sim
+    }
+
+    /// The city in `build`'s meso simulation, on the same graph and lines. Each stream feeds
+    /// its first link as a steady flow, and each link's turning shares are the streams' flows
+    /// through it, so the meso city carries the micro city's demand. Conflict points belong to
+    /// the micro tier and are not used.
+    pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim) -> MesoSim {
+        let plan = self.plan();
+        let links: Vec<Vec<LinkId>> = plan
+            .streams
+            .iter()
+            .map(|(path, ..)| {
+                let mut links: Vec<LinkId> = path.iter().map(|&l| plan.graph.lane(l).link).collect();
+                links.dedup();
+                links
+            })
+            .collect();
+        let mut sim = build(plan.graph);
+        for line in plan.lines {
+            sim.add_stop_line(line);
+        }
+        let mut flows: Vec<Vec<(LinkId, f64)>> = vec![Vec::new(); sim.graph().link_count()];
+        for (route, &(_, headway, start)) in links.iter().zip(&plan.streams) {
+            sim.add_source(meso::Source { link: route[0], headway, start });
+            for w in route.windows(2) {
+                match flows[w[0].0].iter_mut().find(|f| f.0 == w[1]) {
+                    Some(f) => f.1 += 1.0 / headway,
+                    None => flows[w[0].0].push((w[1], 1.0 / headway)),
+                }
+            }
+        }
+        for (link, mut shares) in flows.into_iter().enumerate() {
+            if shares.is_empty() {
+                continue;
+            }
+            for m in sim.movements(LinkId(link)).to_vec() {
+                if !shares.iter().any(|s| s.0 == m.to) {
+                    shares.push((m.to, 0.0));
+                }
+            }
+            sim.set_turns(LinkId(link), &shares);
         }
         sim
     }
