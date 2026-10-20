@@ -10,3 +10,9 @@ location:
 Read at commit d97ac83, pinned at traffic-design d247ce8c0216. It holds 18 models, 26 parameter
 sets, 92 parameter values, 13 scenarios, 20 fixtures and 1 effect. The values in it are traffic-design's
 claims; this corpus cites the pack only for what the engine reads from it.
+Re-read at the same pin for how much of an amber drivers use. It exports Webster's optimum cycle
+length, "C = (1.5 L + 5) / (1.0 − Y), where C is the optimum cycle length (s), L the lost time
+per", with parameters only for the constant 5 and the lost-time coefficient 1.5, so lost time is
+an input it gives no value for. It exports no extension of effective green and no share of the
+amber used. Its one Gazis–Herman–Maradudin set, nchrp-731-first-to-stop, gives δ 1.0 s and a
+3.07 m/s², which the micro stop decision already reads.
