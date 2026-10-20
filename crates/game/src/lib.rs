@@ -64,6 +64,8 @@ pub struct MicroDefaults {
     pub idm: (String, IdmParams),
     pub stop: (String, StopDecision),
     pub mobil: (String, Mobil),
+    /// How a vehicle changes lane to reach its route's turn.
+    pub for_route: String,
 }
 
 impl MicroDefaults {
@@ -75,6 +77,7 @@ impl MicroDefaults {
             idm: binding::game_micro_idm(&td, &defaults)?,
             stop: binding::game_stop_decision(&td, &defaults)?,
             mobil: binding::game_mobil(&td, &defaults)?,
+            for_route: binding::game_route_lane_changes(&defaults)?,
         })
     }
 }
@@ -244,6 +247,7 @@ impl Game {
     pub fn new(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults) -> Self {
         let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
         micro.set_lane_changes(defaults.mobil.1);
+        micro.set_route_lane_changes();
         let view = View::all(micro.graph());
         let lens = Lens::new(micro, meso_city(city, meso, macro_), LENS_SEED);
         let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
@@ -548,13 +552,12 @@ mod tests {
         // vehicle drives on micro, against meso alone. A check of the engine on itself, not of
         // either tier against a city. A left-turn lane is a lane group of its own on meso, so a
         // left turn held for its arrow holds back nobody until its lane is full, as on micro, and
-        // meso uses the amber as micro's vehicles do, by the same stop decision. Meso still runs
-        // about 4.5% slower, within the 5% the tiers agreed to, but not for a slower model: the
-        // lens draws routes only through turns its vehicles' lanes lead to, and a block's
-        // left-turn lane is reached only from the block before it on the same street, so a
-        // vehicle that has just turned onto a block never turns left at its end, and micro takes
-        // fewer of the short left arrows than meso's shares send. On the shares micro's vehicles
-        // took, meso is the faster.
+        // meso uses the amber as micro's vehicles do, by the same stop decision. The lens draws
+        // routes by meso's turning shares, and a micro vehicle changes lane toward the turn its
+        // route takes, so the tiers carry the same turns, and meso now runs about 2% faster,
+        // within the 5% the tiers agreed to. Before micro's vehicles changed lane for their
+        // routes, a vehicle that had just turned onto a block never reached its left-turn lane,
+        // and meso ran 4.5% slower for carrying more of the short left arrows.
         let mut g = game_before(8.0, 0.0);
         assert_eq!(g.demand(), 1.0);
         g.set_speed(10.0);
@@ -568,7 +571,7 @@ mod tests {
         let mut m = meso();
         m.run_until(600.0);
         let meso = m.log().vehicle_seconds / m.log().entered;
-        assert!((1.0..1.05).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
+        assert!((0.95..1.0).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
     }
 
     #[test]

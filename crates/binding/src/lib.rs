@@ -146,6 +146,18 @@ pub fn game_mobil(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Mobil)
     Ok((set.id.clone(), mobil(set, p)?))
 }
 
+/// Whether a micro vehicle changes lane to reach the turn its route takes: by MOBIL's safety
+/// criterion alone, as the gameplay default `micro-lane-change-for-route` names. The rule is the
+/// engine's; no corpus holds one, and MOBIL puts route-driven changes outside it.
+pub fn game_route_lane_changes(defaults: &ChoicesFile) -> Result<String, String> {
+    let (id, runs) = ("micro-lane-change-for-route", "mobil-safety");
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != runs {
+        return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
+    }
+    Ok(choice.to_owned())
+}
+
 /// The flow–density curve the game's meso tier loads links with. That it is the uniform
 /// equilibrium of the micro IDM set is the gameplay default `meso-vehicle-flow-density`, not a
 /// corpus claim; the IDM values come from the pack, through `micro-idm-parameter-set`.

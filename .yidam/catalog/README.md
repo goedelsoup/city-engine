@@ -16,21 +16,21 @@ Sorted by: type, then slug.
 -->
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
-| [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 9 | 0 |
-| [ce-conformance-report.md](ce-conformance-report.md) | report | The conformance harness's latest report: every fixture's outcome against the pinned packs, with gaps, tolerances and the harness rules used. | yes | — | 25 | 0 |
+| [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 10 | 0 |
+| [ce-conformance-report.md](ce-conformance-report.md) | report | The conformance harness's latest report: every fixture's outcome against the pinned packs, with gaps, tolerances and the harness rules used. | yes | — | 26 | 0 |
 | [ce-corpora.md](ce-corpora.md) | document | The six corpora city-engine reads, and the commit each pinned pack was generated at. | yes | — | 7 | 0 |
 | [ce-decisions.md](ce-decisions.md) | document | The engine's four founding decisions (stack, fidelity tiers, space, time and scale), as first written in docs/decisions.md. | yes | — | 4 | 0 |
 | [ce-discharge-causes.md](ce-discharge-causes.md) | report | An example that reruns the signal-queue-discharge scenario on the Lankershim set with one input varied at a time, and prints what each run discharged. | yes | — | 1 | 0 |
 | [ce-engine-pack-schema.md](ce-engine-pack-schema.md) | document | The JSON Schema every corpus's engine pack is held to: units, distributions, parameters, source terms, models, effects, fixtures and scenarios. | yes | — | 9 | 0 |
 | [ce-engine-state.md](ce-engine-state.md) | dataset | The engine-state capability's output — each corpus's pin, its pack's counts and its conformance outcomes, as the engine's own loaders read them. | yes | — | 5 | 0 |
 | [ce-game.md](ce-game.md) | document | The headless game loop — a clock over sim-core's fixed micro steps, the lens it steps from a8daa56, the assignment it runs every five game-minutes from 12ce4c9, and the starter city it runs. | yes | — | 16 | 0 |
-| [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 14 | 0 |
+| [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 15 | 0 |
 | [ce-harness-rules.md](ce-harness-rules.md) | document | How the conformance harness runs or judges a fixture where the corpus states no tolerance or definition. | yes | — | 18 | 0 |
 | [ce-headless.md](ce-headless.md) | report | The game crate's headless example driving the starter city at 60 frames a second. | yes | — | 15 | 0 |
-| [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 7 | 0 |
+| [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 8 | 0 |
 | [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 22 | 0 |
-| [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 31 | 0 |
+| [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 32 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 5 | 0 |
 | [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes, and at p 0 and 1 as probes. | yes | — | 3 | 0 |
 | [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |
@@ -50,7 +50,7 @@ Sorted by: type, then slug.
 | [td-intelligent-driver-model.md](td-intelligent-driver-model.md) | document | traffic-design's node on the IDM, read in the sibling corpus at the engine's pin for what it holds on v0 and on a reaction time for drivers moving off in a queue. | yes | — | 1 | 0 |
 | [td-lankershim-queue-discharge.md](td-lankershim-queue-discharge.md) | document | traffic-design's finding on queue discharge on Lankershim Boulevard in 2005, read in the sibling corpus at the engine's pin. | yes | — | 1 | 0 |
 | [td-lankershim-queue-start-wave.md](td-lankershim-queue-start-wave.md) | document | traffic-design's finding on how fast the start of motion ran back through Lankershim queues, and on what the pooled IDM fit does with a released queue, read in the sibling corpus at the engine's pin. | yes | — | 1 | 0 |
-| [td-mobil-lane-changing.md](td-mobil-lane-changing.md) | document | traffic-design's node on Kesting, Treiber and Helbing's MOBIL, read in the sibling corpus at the engine's pin for what it holds on lane changes made to follow a route. | yes | — | 1 | 0 |
+| [td-mobil-lane-changing.md](td-mobil-lane-changing.md) | document | traffic-design's node on Kesting, Treiber and Helbing's MOBIL, read in the sibling corpus at the engine's pin for what it holds on lane changes made to follow a route. | yes | — | 2 | 0 |
 | [td-post-encroachment-time.md](td-post-encroachment-time.md) | document | traffic-design's node defining post-encroachment time and what is known of its thresholds, read in the sibling corpus at the engine's pin. | yes | — | 1 | 0 |
 | [td-protected-left-turn-phasing.md](td-protected-left-turn-phasing.md) | document | traffic-design's node on giving the turn across oncoming traffic its own arrow, read in the sibling corpus at the engine's pin. | yes | — | 1 | 0 |
 | [td-yellow-change-interval.md](td-yellow-change-interval.md) | document | traffic-design's node on how long the yellow lasts, by formula and by jurisdiction, read in the sibling corpus at the engine's pin. | yes | — | 2 | 0 |

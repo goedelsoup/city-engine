@@ -29,21 +29,27 @@ description: |
   a_vehicle_brought_in_just_after_its_line_turns_red_stops_at_it, which fails without the cap.
   The assignment's turning shares exposed it in the game, where the smallest gap fell to
   −2.56 m when the lens came back. [verified] Source: [the game crate](../../catalog/ce-game.md).
-  A route is drawn only through turns the lanes it has reached lead to: on each link the lens
-  shares meso's turning shares among the movements those lanes connect to, and MOBIL moves a
-  vehicle only to a lane its path goes on from, so no vehicle changes lane for a turn.
-  [verified] Source: [sim-core](../../catalog/ce-sim-core.md), re-read at da23d99, Lens::route
-  and MicroSim::route_continues. Where the network gives a turn only to some of the lanes that
-  reach a link, then, the lens's vehicles take that turn less often than meso's shares say: in
-  the starter city no vehicle that turned onto a block turned left at its end, and on interior
-  blocks the lens's vehicles turned left at about half meso's share. [verified] Source: the same,
-  and [the meso example](../../catalog/ce-meso-example.md), re-read at 530f240. A route whose
-  start lane has no room is dropped and another drawn the next step, which may draw fewer of the
-  routes that need a crowded lane; vehicles in from a gate, free to start on any lane, still
-  turned left at link 33 at 0.148 against meso's 0.215. [inference] Whether the lens should
-  carry meso's shares, by a lane change toward a turn, is not decided. [open] traffic-design's
-  MOBIL node puts route-driven lane changes outside MOBIL. [verified] Source:
+  Until dd80827 a route was drawn only through turns the lanes it had reached led to, and no
+  vehicle changed lane for a turn, so where the network gave a turn only to some of the lanes
+  reaching a link the lens's vehicles took it less often than meso's shares said: in the
+  starter city no vehicle that turned onto a block turned left at its end, and on interior
+  blocks they turned left at about half meso's share. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), re-read at da23d99, and
+  [the meso example](../../catalog/ce-meso-example.md), re-read at 530f240.
+  From dd80827 a route is drawn link by link from meso's turning shares over every movement of
+  the link, through any of its lanes, and a vehicle reaches its turn by changing lane toward it,
+  a gameplay default (see [the lane change for a route](../engine-choice/micro-lane-change-for-route.yml)),
+  since traffic-design's MOBIL node puts route-driven lane changes outside MOBIL. A vehicle that
+  misses its turn goes on where its lane leads and, if it is still inside the lens, is drawn a
+  new route from there. A vehicle spawns only on a lane with room at its start. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), re-read at dd80827, Lens::route,
+  Lens::spawn and Lens::step, and
   [traffic-design's MOBIL node](../../catalog/td-mobil-lane-changing.md).
+  Over 30 game minutes of the starter city from its busiest hour, the turns micro's vehicles
+  took differ from meso's shares by 0.036, against 0.094 before, and at link 33 both turn left
+  at 0.215. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-run at
+  1712b00. Most of what is left is left turns still queued when the run ends: of the 559 turns
+  drawn and not yet taken, 191 are left. [inference]
   How it spawns is a choice of the engine's (see
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:

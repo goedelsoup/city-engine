@@ -58,3 +58,14 @@ meso on its own shares 99.4 s, on micro's 86.6 s" and "30 min: micro 106.2 s; me
 shares 109.5 s, on micro's 94.7 s"; with one through lane, "10 min: micro 100.0 s; meso on its
 own shares 103.7 s, on micro's 90.1 s". Its output is evidence about the engine, never about
 cities.
+Re-run at 1712b00, the lens's vehicles changing lane for their routes. turns-probe: "lane
+changes 714, for routes 399, missed turns 2; micro's turns differ from meso's by 0.057" and "10
+min: micro 101.1 s; meso on its own shares 99.4 s, on micro's 96.6 s"; over 30 minutes "lane
+changes 2396, for routes 1321, missed turns 13; micro's turns differ from meso's by 0.036" and
+"30 min: micro 113.2 s; meso on its own shares 109.5 s, on micro's 105.5 s". The same measure on
+the code before, at 4f284b9, gives 0.097 over 10 minutes and 0.094 over 30. Over 30 minutes,
+left, straight and right turns taken were 2003, 6378 and 2158, against 2180, 6174 and 2184 by
+meso's final shares of what micro turned, and 2194, 6628 and 2276 drawn. At link 33 link-probe
+gives micro's left share as 0.215 against meso's 0.215 and 0.210 drawn, and of the routes drawn
+onto it from links 1 and 5, 31 go on left; mean vehicles in the city over minutes 10 to 40,
+micro 243.2, meso 229.1. Its output is evidence about the engine, never about cities.

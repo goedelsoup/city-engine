@@ -43,6 +43,8 @@ Game macro tier routes trips to user equilibrium, each movement costing BPR on s
 
 Game micro tier changes lane by MOBIL's symmetric rules on set `kesting-treiber-helbing-2007` (b_safe 4 m/s², Δa_th 0.1 m/s²) with politeness p 0.5 (gameplay defaults `micro-lane-change-rules` and `micro-lane-change-politeness`, not corpus claims; b_safe and Δa_th are the pack's).
 
+Game micro tier moves a vehicle whose lane does not lead to its route's turn a lane nearer it whenever MOBIL's safety criterion holds and it would itself brake no harder than b_safe 4 m/s², whatever the incentive; one still off course at its lane's end misses the turn and goes on where its lane leads (gameplay default `micro-lane-change-for-route`, not a corpus claim; b_safe is the pack's).
+
 ### Empirical: the model against observation
 
 | Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |

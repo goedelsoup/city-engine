@@ -33,3 +33,8 @@ open into its amber for as long as micro's vehicles too near to stop take to rea
 on set `nchrp-731-first-to-stop`: 3.11 s for a queue leaving at the curve's 13.0 m/s at capacity
 (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's)." The macro line
 prices a movement "at its lanes' meso capacity for the time its line is open".
+Regenerated at cfc82c9, with the same 20 of 32 outcomes, it adds: "Game micro tier moves a
+vehicle whose lane does not lead to its route's turn a lane nearer it whenever MOBIL's safety
+criterion holds and it would itself brake no harder than b_safe 4 m/s², whatever the incentive;
+one still off course at its lane's end misses the turn and goes on where its lane leads
+(gameplay default `micro-lane-change-for-route`, not a corpus claim; b_safe is the pack's)."
