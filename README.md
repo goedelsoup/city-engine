@@ -52,9 +52,15 @@ slice of traffic:
   one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
-  and without lane changes, and at p 0 and 1 as probes. There is no city or game loop yet.
+  and without lane changes, and at p 0 and 1 as probes.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
+- `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
+  micro steps, scaled by game speed and capped per frame. The loop runs the micro tier over
+  the whole city on the game's micro defaults, with no lens, meso or macro yet. The city is
+  [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets. Its values
+  are level content, not model values. Drive it with
+  `cargo run --release -p game --example headless -- [speed minutes]`.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
