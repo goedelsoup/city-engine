@@ -19,6 +19,12 @@ description: |
   stops for it if the line is at least x_c = v·δ + v²/(2a) away, from the run's StopDecision,
   and otherwise goes. [verified] Source: the same, from e125516, and the test
   the_reaction_distance_counts_in_the_stop_decision.
+  A run may set a start delay: a vehicle standing below a given speed then waits that long
+  after its leader reaches that speed, or its line turns green, before it accelerates. It is
+  off unless a run sets it, and no conformance run or gameplay default sets it. [verified]
+  Source: the same, from 6724ec3, and the test
+  a_start_delay_holds_a_standing_vehicle_after_the_green. It exists to probe the discharge
+  divergence, not as a model the corpus supplies. [inference]
   A ring built as a lane graph, one 230 m lane connected to itself, reproduces the idm ring's
   run on the same displacements: mean speed to 1e-6 and the same peak count of stopped cars.
   [verified] Source: the test a_ring_built_as_a_lane_graph_runs_as_the_ring_does, in the same
