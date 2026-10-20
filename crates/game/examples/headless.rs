@@ -26,6 +26,12 @@ fn main() -> Result<(), String> {
         "IDM set {}; stop decision set {}; MOBIL set {}, p {} (picks and p gameplay defaults); speed {speed}",
         d.idm.0, d.stop.0, d.mobil.0, d.mobil.1.politeness
     );
+    let profile = game::MacroDefaults::load(&root)?.demand.0;
+    println!(
+        "the game starts at {}; demand follows start-time shares {profile} (pick a gameplay default), at {:.2} of the busiest hour's",
+        clock(game.time_of_day()),
+        game.demand()
+    );
     let (a, _) = game.assignment();
     let arcs = sim_core::assign::arcs(game.lens().meso());
     let busiest = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
@@ -51,7 +57,9 @@ fn main() -> Result<(), String> {
         if f.time + 1e-6 >= minute * 60.0 {
             let (lens, log) = (game.lens(), game.lens().micro().log());
             println!(
-                "minute {minute:>3}: {:>6.1} vehicles in the city, {:>4} on micro; entered {:>7.1}, left {:>7.1}, waiting at the edge {:>5.1}; on amber {:>4}, on red {:>4}; lane changes {:>4}; smallest gap {:.2} m",
+                "minute {minute:>3}, {} at demand {:.2}: {:>6.1} vehicles in the city, {:>4} on micro; entered {:>7.1}, left {:>7.1}, waiting at the edge {:>5.1}; on amber {:>4}, on red {:>4}; lane changes {:>4}; smallest gap {:.2} m",
+                clock(game.time_of_day()),
+                game.demand(),
                 lens.in_city(),
                 lens.micro().vehicles().len(),
                 lens.entered(),
@@ -96,4 +104,10 @@ fn main() -> Result<(), String> {
         game.lens().time() / wall
     );
     Ok(())
+}
+
+/// Seconds past midnight as the hour and minute of the day.
+fn clock(t: f64) -> String {
+    let m = (t / 60.0).floor() as i64;
+    format!("{:02}:{:02}", m.div_euclid(60).rem_euclid(24), m.rem_euclid(60))
 }

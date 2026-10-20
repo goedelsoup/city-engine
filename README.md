@@ -42,7 +42,8 @@ slice of traffic:
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
   meso → micro cordon handover, two site trip adjustments (Handy's smart-growth model, NCHRP
-  758's person-trip conversion) and WHO HEAT's walking benefit. It also holds the first
+  758's person-trip conversion), NTS's start-time distribution as a 24-hour profile of the
+day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles cross
   junctions on zero-length connectors, and stop or go at fixed-time stop lines, once the
   green ends, by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. A
@@ -60,7 +61,7 @@ slice of traffic:
   speed of the density they came from, vehicles leaving are handed back to meso, and micro
   sees a meso leader beyond the cordon, so queues spill back across it. The lens can move,
   turning micro vehicles into cell counts and back, and conserves vehicles throughout, though
-  not their identities or routes. Each crossing waits up to about a meso step on the other
+  not their identities or routes. Meso's sources all scale by one demand factor. Each crossing waits up to about a meso step on the other
   tier's clock, and a vehicle brought in is never faster than it could stop from at a line
   that is not green. `assign` routes trips to user equilibrium by Frank–Wolfe, each meso
   movement costing the pack's BPR function at its lanes' capacity on the meso curve for the
@@ -78,8 +79,11 @@ slice of traffic:
   micro and meso defaults. Above game speed 20, the speed the frame budget is sized for, the
   lens empties and the whole city runs on meso. Every 5 game-minutes the macro tier assigns
   the city's trips, one a stream from its first link to its last, and sets meso's turning
-  shares from the result, which the lens draws its routes from too. The city's demand is
-  fixed, so each assignment repeats the first. The city is
+  shares from the result, which the lens draws its routes from too. The city's demand follows
+  the time of day: the level's headways are its busiest hour's, and each game hour the
+  streams and the trips run at that hour's share of the day's trips against the busiest
+  hour's, on land-use-activity's NTS all-purposes shares (the pick a gameplay default), and
+  macro assigns again as the hour turns. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
