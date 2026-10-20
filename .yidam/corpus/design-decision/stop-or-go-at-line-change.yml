@@ -1,0 +1,42 @@
+class: design-decision
+label: Each vehicle decides once to stop or go when a line stops being green
+description: |
+  When a stop line stops being green, every vehicle approaching it that can still stop at the decision deceleration decides to stop, and holds to that until the line is
+  green again; one that cannot goes through. A vehicle that has decided to stop brakes for
+  whichever of its leader and the line asks more. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from c366fdf, with
+  the leader rule from 5cfd56f (2026-10-20). The decision deceleration is the gameplay default
+  micro-stop-decision-deceleration, 3.05 m/s². [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
+  This is the kinematic, Type I, dilemma zone that traffic-design describes in
+  mechanism/yellow-interval-dilemma-zone.yml at d9594356: a vehicle goes when stopping would
+  need more than a tolerable deceleration. [inference] The node is cited by path because the
+  pack carries none of its prose. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md). The decision
+  is latched because the IDM alone, re-asked every step, would let a vehicle that has begun to
+  brake find it can no longer stop comfortably and drive on. [inference]
+  Two earlier forms were rejected. Deciding at the Lankershim set's b of 1.086 m/s² would send
+  through every vehicle within v²/2b, about 184 m at its v0 of 19.99 m/s. [inference] Deciding
+  only for the front vehicle let a follower first meet the line when its leader went through
+  at red; the test junction's red-running test failed with a vehicle 4.40 s into red.
+  [verified] Source: that test in micro.rs, run on an uncommitted draft before c366fdf.
+  There is no amber, so the decision falls at the start of red, and a vehicle that goes
+  crosses on red. In the arterial example (cycle 60 s, green 30 s, a vehicle every 2.5 s, for
+  an hour) 60 vehicles crossed on red, the latest 1.80 s after the change. [verified] Source:
+  cargo run --release -p conformance --example arterial, at d85c9a3. That is engine output,
+  evidence about the engine and not about drivers. [verified]
+  The decision fixes which vehicles stop, not how hard: the IDM's braking is bounded by
+  neither b nor the decision deceleration, and the same run's hardest braking was
+  10.37 m/s². [verified] Source: the same. Before the leader rule, on an uncommitted draft, it
+  was over 20 m/s². [verified] Source: commit 5cfd56f's message. The pack exports no bounded variant of the
+  IDM, so the bound is left to a later decision. [inference]
+properties:
+  status: decided
+  decided_at: c366fdf
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
