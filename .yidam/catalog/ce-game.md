@@ -138,3 +138,10 @@ reached only from the block before it on the same street, so a vehicle that has 
 a block never turns left at its end, and micro takes fewer of the short left arrows than meso's
 shares send. On the shares micro's vehicles took, meso is the faster." At 43cd25a, 9721d23 and
 530f240 the crate gains two probes, examples link-probe and turns-probe.
+At e27e3f5 `MicroDefaults` gains `for_route`, read through binding::game_route_lane_changes,
+and `Game::new` sets route lane changes on the starter city's micro tier. The test
+the_two_tiers_carry_the_starter_city_in_about_the_same_time now bounds meso over micro to 0.95
+to 1, and says "the tiers carry the same turns, and meso now runs about 2% faster, within the 5%
+the tiers agreed to"; it failed on 1 to 1.05 with "micro 101.2 s, meso 99.4 s". At 1712b00
+turns-probe counts lane changes and missed turns, and turns taken by direction against meso's
+shares and against the turns drawn.

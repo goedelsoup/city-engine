@@ -169,3 +169,17 @@ those; MOBIL in micro moves a vehicle only to a lane from which its drawn path g
 (`route_continues`), so no vehicle changes lane to reach a turn its lane does not lead to.
 `Lens::spawn` draws a route and, if micro has no room on the route's start lane, drops it; the
 next step draws again.
+Re-read at 757709f and dd80827 for lane changes made to follow a route. `Route::Path` may now
+name a next lane its lane does not connect to, so long as some lane of its link does
+(`LaneGraph::is_route`): the vehicle is "off course, and must change lane on the way. One that
+reaches its lane's end off course misses: it goes on to the lane's first successor, as the
+graph's builder connected them, its path ends there, and the run records a [`Miss`]." No
+vehicle moves farther off course; `MicroSim::set_route_lane_changes` makes "one off course
+[move] a lane nearer its course whenever the safety criterion holds and it would itself brake no
+harder than b_safe there, whatever the incentive". The log counts `route_changes` and `missed`.
+`Lens::route` now draws links "by meso's turning shares over the movements out of each", then
+lanes "those that lead on to the next link's without a lane change where there are any";
+`Lens::spawn` offers it only start lanes with room, so a full start lane no longer drops a
+drawn route; and `Lens::step` draws a new route from where a vehicle that missed its turn went.
+Tests a_vehicle_changes_lane_to_take_the_turn_its_route_asks_for and
+a_vehicle_that_does_not_change_lane_misses_its_turn_and_goes_on_where_its_lane_leads hold both.
