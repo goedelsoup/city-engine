@@ -100,7 +100,7 @@
 paths = [
   "crates/**", "schema/**", "packs/**", "conformance/**",
   "Cargo.toml", "Cargo.lock", "corpora.toml", "gameplay-defaults.toml",
-  "docs/**", "README.md", ".gitignore",
+  "docs/**", "README.md", ".gitignore", "rustfmt.toml",
 ]
 
 [derive]

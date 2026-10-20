@@ -10,7 +10,7 @@ context: |
 decision: |
   `[object] paths` in .yidam/config.toml names the engine's artifact register: crates/**,
   schema/**, packs/**, conformance/**, Cargo.toml, Cargo.lock, corpora.toml,
-  gameplay-defaults.toml, docs/**, README.md and .gitignore. A commit touching only these
+  gameplay-defaults.toml, docs/**, README.md, .gitignore and rustfmt.toml. A commit touching only these
   keeps an ordinary message. A commit under .yidam/ uses a corpus verb. No commit touches
   both: an engine change that alters the design is a code commit followed by an `establish:`
   or `revise:` that cites it.
@@ -18,6 +18,9 @@ decision: |
   engine commits keep it truthful as they go; a `regen:` that touches only README.md is then
   not checked against the vocabulary, which costs nothing, since `regen --check` holds those
   blocks to the corpus anyway.
+  rustfmt.toml joined the list when `mise run ci` first ran the Rust checks: it sets the
+  engine code's line width, so a change to it reformats crates/** and belongs in the same
+  commit as that reformatting.
 rationale: |
   Chosen by the repository's elector over rewriting the engine's commit style into corpus
   verbs, which would spend the vocabulary's meaning on changes that add no understanding.
