@@ -14,6 +14,11 @@
 //! while its stop line is green, so a held movement does not hold the others until its vehicles
 //! fill the cell. A link that several movements and sources feed shares what its first cell
 //! can take in proportion to what each offers.
+//!
+//! A link may be held: the run does not load it, because another tier drives it. A held link
+//! takes in what its caller says it has room for, and what it takes is kept for the caller to
+//! collect rather than put in cells; vehicles the caller hands back onto a link that is not
+//! held wait to enter its first cell as a source's do.
 
 use crate::idm::IdmParams;
 use crate::micro::StopLine;
@@ -124,10 +129,14 @@ pub struct Source {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Log {
-    /// Vehicles that have entered the network.
+    /// Vehicles that have entered the network from its sources.
     pub entered: f64,
     /// Vehicles that have left it, off a link with no way on.
     pub exited: f64,
+    /// Vehicles taken into held links.
+    pub handed_out: f64,
+    /// Vehicles handed back that have entered a first cell.
+    pub handed_in: f64,
     /// Vehicles on the network, summed over every step, times the step: s.
     pub vehicle_seconds: f64,
     /// The highest density any cell has held, as a share of jam density.
@@ -143,6 +152,14 @@ struct LinkState {
     turns: Vec<f64>,
     /// Vehicles in each cell, by movement; one class when the link has no way on.
     cells: Vec<Vec<f64>>,
+    held: bool,
+    /// Vehicles a held link can take this step.
+    room: f64,
+    /// Vehicles a held link has taken since they were last collected, and those vehicles
+    /// times the density of the cells or sources they came from.
+    arrived: (f64, f64),
+    /// Vehicles handed back onto the link, waiting to enter its first cell.
+    inbound: f64,
 }
 
 pub struct MesoSim {
@@ -182,6 +199,10 @@ impl MesoSim {
                     movements,
                     turns: Vec::new(),
                     cells: vec![vec![0.0; classes]; n],
+                    held: false,
+                    room: 0.0,
+                    arrived: (0.0, 0.0),
+                    inbound: 0.0,
                 }
             })
             .collect();
@@ -243,6 +264,92 @@ impl MesoSim {
             .collect();
     }
 
+    /// The share of vehicles entering `link` bound for each of its movements, in the order of
+    /// [`MesoSim::movements`]; empty until set.
+    pub fn turns(&self, link: LinkId) -> &[f64] {
+        &self.links[link.0].turns
+    }
+
+    /// The length of each of `link`'s cells, m.
+    pub fn cell_length(&self, link: LinkId) -> f64 {
+        self.links[link.0].cell_length
+    }
+
+    pub fn is_held(&self, link: LinkId) -> bool {
+        self.links[link.0].held
+    }
+
+    /// Holds `link`: the run stops loading it. Returns the vehicles that were in each of its
+    /// cells, from upstream; any waiting to enter it count in its first cell.
+    pub fn hold(&mut self, link: LinkId) -> Vec<f64> {
+        let l = &mut self.links[link.0];
+        assert!(!l.held, "link {} is already held", link.0);
+        let mut out: Vec<f64> = l.cells.iter().map(|c| c.iter().sum()).collect();
+        // Vehicles waiting to enter come onto the link to leave it again.
+        out[0] += l.inbound;
+        self.log.handed_in += l.inbound;
+        self.log.handed_out += out.iter().sum::<f64>();
+        for c in &mut l.cells {
+            c.fill(0.0);
+        }
+        (l.held, l.room, l.inbound) = (true, 0.0, 0.0);
+        out
+    }
+
+    /// Loads `link` again, with `vehicles` as (metres from its start, vehicles) put in the
+    /// cells they lie in and split by its turning shares. Panics if vehicles it took are not yet
+    /// collected.
+    pub fn release(&mut self, link: LinkId, vehicles: &[(f64, f64)]) {
+        let l = &mut self.links[link.0];
+        assert!(l.held, "link {} is not held", link.0);
+        assert!(l.arrived.0 == 0.0, "link {} has vehicles to collect", link.0);
+        assert!(l.movements.is_empty() || !l.turns.is_empty(), "link {} has no turning shares", link.0);
+        let n = l.cells.len();
+        for &(s, count) in vehicles {
+            let c = ((s / l.cell_length).floor().max(0.0) as usize).min(n - 1);
+            if l.movements.is_empty() {
+                l.cells[c][0] += count;
+            } else {
+                for (k, &share) in l.turns.iter().enumerate() {
+                    l.cells[c][k] += count * share;
+                }
+            }
+            self.log.handed_in += count;
+        }
+        (l.held, l.room) = (false, 0.0);
+    }
+
+    /// How many vehicles the held `link` can take in the next step.
+    pub fn set_room(&mut self, link: LinkId, room: f64) {
+        let l = &mut self.links[link.0];
+        assert!(l.held, "link {} is not held", link.0);
+        l.room = room.max(0.0);
+    }
+
+    /// The vehicles the held `link` has taken since the last call, and the mean density they
+    /// came from, vehicles per metre per lane; sources count as empty road.
+    pub fn take_arrivals(&mut self, link: LinkId) -> (f64, f64) {
+        let (n, nk) = std::mem::take(&mut self.links[link.0].arrived);
+        (n, if n > 0.0 { nk / n } else { 0.0 })
+    }
+
+    /// Hands `n` vehicles back onto `link`, which is not held, to enter its first cell.
+    pub fn hand_in(&mut self, link: LinkId, n: f64) {
+        let l = &mut self.links[link.0];
+        assert!(!l.held, "link {} is held", link.0);
+        l.inbound += n;
+    }
+
+    /// Vehicles handed back onto `link` and waiting to enter it.
+    pub fn inbound(&self, link: LinkId) -> f64 {
+        self.links[link.0].inbound
+    }
+
+    /// Vehicles collected, from held links, by no one yet.
+    pub fn uncollected(&self) -> f64 {
+        self.links.iter().map(|l| l.arrived.0).sum()
+    }
+
     pub fn add_source(&mut self, source: Source) {
         assert!(source.headway > 0.0, "a source needs a positive headway");
         self.sources.push((source, 0.0));
@@ -264,9 +371,10 @@ impl MesoSim {
         l.cells.iter().map(|c| c.iter().sum::<f64>() / (l.cell_length * l.lanes)).collect()
     }
 
-    /// Vehicles waiting off the network for room on their source's link.
+    /// Vehicles waiting off the network for room on their source's link, and handed back
+    /// vehicles waiting to enter.
     pub fn waiting(&self) -> f64 {
-        self.sources.iter().map(|s| s.1).sum()
+        self.sources.iter().map(|s| s.1).sum::<f64>() + self.links.iter().map(|l| l.inbound).sum::<f64>()
     }
 
     pub fn step(&mut self) {
@@ -281,6 +389,11 @@ impl MesoSim {
             .iter()
             .map(|l| {
                 let room = fd.jam * l.cell_length * l.lanes;
+                if l.held {
+                    let mut room = vec![0.0; l.cells.len()];
+                    room[0] = l.room;
+                    return room;
+                }
                 l.cells.iter().map(|c| (l.lanes * fd.supply(cell(l, c)) * dt).min(room - c.iter().sum::<f64>()).max(0.0)).collect()
             })
             .collect();
@@ -299,11 +412,12 @@ impl MesoSim {
             if total <= 0.0 {
                 continue;
             }
+            let k = cell(l, last);
             for (m, mv) in l.movements.iter().enumerate() {
                 let open = mv.signal.map_or(1.0, |s| green_within(&s, t, dt) / dt);
                 let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
                 if offer > 0.0 {
-                    offers[mv.to.0].push((Some((i, m)), offer));
+                    offers[mv.to.0].push((From::Link(i, m, k), offer));
                 }
             }
         }
@@ -311,7 +425,12 @@ impl MesoSim {
             let (a, b) = ((t - s.start).max(0.0), (t + dt - s.start).max(0.0));
             *waiting += (b - a) / s.headway;
             if *waiting > 0.0 {
-                offers[s.link.0].push((None, *waiting));
+                offers[s.link.0].push((From::Sources, *waiting));
+            }
+        }
+        for (j, l) in self.links.iter().enumerate() {
+            if l.inbound > 0.0 {
+                offers[j].push((From::Inbound, l.inbound));
             }
         }
         // Each link's first cell takes what it can, shared in proportion to the offers.
@@ -324,16 +443,30 @@ impl MesoSim {
             for &(from, offer) in offers {
                 let flow = offer * scale;
                 arriving[j] += flow;
-                match from {
-                    Some((i, m)) => sent[i][m] += flow,
-                    None => from_sources[j] += flow,
+                let k = match from {
+                    From::Link(i, m, k) => {
+                        sent[i][m] += flow;
+                        k
+                    }
+                    From::Sources => {
+                        from_sources[j] += flow;
+                        0.0
+                    }
+                    From::Inbound => {
+                        self.links[j].inbound -= flow;
+                        self.log.handed_in += flow;
+                        0.0
+                    }
+                };
+                if self.links[j].held {
+                    self.links[j].arrived.1 += flow * k;
                 }
             }
         }
         // A link's sources share what it took from them in proportion to what each offered.
         for (s, waiting) in &mut self.sources {
             let j = s.link.0;
-            let asked: f64 = offers[j].iter().filter(|o| o.0.is_none()).map(|o| o.1).sum();
+            let asked: f64 = offers[j].iter().filter(|o| o.0 == From::Sources).map(|o| o.1).sum();
             if asked > 0.0 {
                 let flow = from_sources[j] * *waiting / asked;
                 *waiting -= flow;
@@ -369,7 +502,10 @@ impl MesoSim {
                 }
             }
             if arriving[i] > 0.0 {
-                if l.movements.is_empty() {
+                if l.held {
+                    l.arrived.0 += arriving[i];
+                    self.log.handed_out += arriving[i];
+                } else if l.movements.is_empty() {
                     l.cells[0][0] += arriving[i];
                 } else {
                     assert!(!l.turns.is_empty(), "vehicles enter link {i}, which has no turning shares");
@@ -407,9 +543,17 @@ impl MesoSim {
     }
 }
 
-/// Flow offered into a link's first cell, in vehicles: from a link by one of its movements,
-/// or from a source when there is none.
-type Offer = (Option<(usize, usize)>, f64);
+/// Where flow offered into a link's first cell comes from: a link, by one of its movements,
+/// with its last cell's density; the link's sources; or vehicles handed back onto it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum From {
+    Link(usize, usize, f64),
+    Sources,
+    Inbound,
+}
+
+/// Flow offered into a link's first cell, in vehicles.
+type Offer = (From, f64);
 
 /// Seconds of `[t, t + dt]` during which `line` is green; `dt` is at most one cycle.
 fn green_within(line: &StopLine, t: f64, dt: f64) -> f64 {
@@ -592,6 +736,69 @@ mod tests {
         let late = s.log().exited + s.link_vehicles(on);
         s.run_until(3700.0);
         assert!(s.log().exited + s.link_vehicles(on) - late < 1.0);
+    }
+
+    /// Vehicles the log says are on the network, which must be what its cells hold.
+    fn balance(s: &MesoSim) -> f64 {
+        let l = s.log();
+        l.entered + l.handed_in - l.exited - l.handed_out - s.vehicles()
+    }
+
+    #[test]
+    fn a_held_link_takes_only_its_room_and_keeps_what_it_takes_for_collection() {
+        let (g, links) = road(3, 200.0, 1);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 2.0, start: 0.0 });
+        assert!(s.hold(links[1]).iter().all(|&n| n == 0.0));
+        let mut collected = 0.0;
+        for _ in 0..300 {
+            s.set_room(links[1], 0.2);
+            s.step();
+            let (n, k) = s.take_arrivals(links[1]);
+            assert!(n <= 0.2 + 1e-12 && k >= 0.0 && k <= s.flow_density().jam());
+            collected += n;
+        }
+        // Held links pass nothing on themselves, so the link after stays empty.
+        assert_eq!(s.link_vehicles(links[2]), 0.0);
+        assert!((collected - s.log().handed_out).abs() < 1e-9);
+        assert!(collected > 0.19 * 299.0, "{collected:.1} collected");
+        // A room below the inflow queues the rest back up the link before.
+        assert!(s.densities(links[0]).last().unwrap() > &s.flow_density().critical());
+        assert!(balance(&s).abs() < 1e-9, "{:?}", s.log());
+    }
+
+    #[test]
+    fn vehicles_handed_back_enter_as_room_allows_and_are_conserved() {
+        let (g, links) = road(2, 200.0, 1);
+        let mut s = sim(g, &links);
+        s.hand_in(links[1], 30.0);
+        assert_eq!(s.waiting(), 30.0);
+        s.run_until(30.0);
+        // A first cell takes at most capacity a step.
+        assert!(s.log().handed_in <= 30.0 * s.flow_density().capacity() + 1e-9);
+        s.run_until(300.0);
+        assert!(s.waiting() < 1e-9);
+        assert!((s.log().exited - 30.0).abs() < 1e-6, "{:?}", s.log());
+        assert!(balance(&s).abs() < 1e-9);
+    }
+
+    #[test]
+    fn holding_and_releasing_a_link_keeps_its_vehicles() {
+        let (g, links) = road(3, 200.0, 1);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 3.0, start: 0.0 });
+        s.run_until(60.0);
+        let before = s.link_vehicles(links[1]);
+        let held = s.hold(links[1]);
+        assert!((held.iter().sum::<f64>() - before).abs() < 1e-9 && before > 0.0);
+        assert_eq!(s.link_vehicles(links[1]), 0.0);
+        let cell = s.cell_length(links[1]);
+        let back: Vec<(f64, f64)> = held.iter().enumerate().map(|(c, &n)| ((c as f64 + 0.5) * cell, n)).collect();
+        s.release(links[1], &back);
+        assert!((s.link_vehicles(links[1]) - before).abs() < 1e-9);
+        assert_eq!(s.densities(links[1]).len(), held.len());
+        s.run_until(600.0);
+        assert!(balance(&s).abs() < 1e-9);
     }
 
     #[test]
