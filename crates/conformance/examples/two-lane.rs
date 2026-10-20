@@ -43,6 +43,11 @@ fn main() -> Result<(), String> {
     for rule in [None, Some(mobil)] {
         run(rule, p, stop, cycle, green, kerb_headway, outer_headway);
     }
+    // The ends of the range MOBIL's sources swept, as probes: the engine does not adopt them.
+    println!("probes, not adopted: p at the ends of the swept range");
+    for politeness in [0.0, 1.0] {
+        run(Some(Mobil { politeness, ..mobil }), p, stop, cycle, green, kerb_headway, outer_headway);
+    }
     Ok(())
 }
 
@@ -87,8 +92,8 @@ fn run(
     let log = sim.log();
     let served = |lane| log.crossings.iter().filter(|c| c.lane == lane && c.t >= 600.0).count() as f64 * 3600.0 / 3000.0;
     println!(
-        "{:<15} served after 600 s: kerb {:.0}, outer {:.0} veh/h; waiting to enter at 3600 s {}; lane changes {} ({} vehicles changed more than once); crossed on red {}; smallest gap {:.2} m",
-        if rule.is_some() { "lane changes" } else { "no lane changes" },
+        "{:<20} served after 600 s: kerb {:.0}, outer {:.0} veh/h; waiting to enter at 3600 s {}; lane changes {} ({} vehicles changed more than once); crossed on red {}; smallest gap {:.2} m",
+        rule.map_or("no lane changes".into(), |r| format!("lane changes, p {}", r.politeness)),
         served(ins[0]),
         served(ins[1]),
         sim.waiting(),
