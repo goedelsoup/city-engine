@@ -176,6 +176,8 @@ pub struct MesoSim {
     time: f64,
     links: Vec<LinkState>,
     sources: Vec<(Source, f64)>,
+    /// What every source's rate is multiplied by.
+    demand: f64,
     log: Log,
 }
 
@@ -213,7 +215,7 @@ impl MesoSim {
                 }
             })
             .collect();
-        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), log: Log::default() }
+        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), demand: 1.0, log: Log::default() }
     }
 
     pub fn graph(&self) -> &LaneGraph {
@@ -362,6 +364,17 @@ impl MesoSim {
         self.sources.push((source, 0.0));
     }
 
+    /// Multiplies every source's rate, one vehicle a headway, by `factor` from now on; 1 by
+    /// default. Zero stops them.
+    pub fn set_demand(&mut self, factor: f64) {
+        assert!(factor >= 0.0, "demand is at least 0");
+        self.demand = factor;
+    }
+
+    pub fn demand(&self) -> f64 {
+        self.demand
+    }
+
     /// Vehicles on the network.
     pub fn vehicles(&self) -> f64 {
         self.links.iter().flat_map(|l| &l.cells).flatten().sum()
@@ -434,7 +447,7 @@ impl MesoSim {
         }
         for (s, waiting) in &mut self.sources {
             let (a, b) = ((t - s.start).max(0.0), (t + dt - s.start).max(0.0));
-            *waiting += (b - a) / s.headway;
+            *waiting += (b - a) * self.demand / s.headway;
             if *waiting > 0.0 {
                 offers[s.link.0].push((From::Sources, *waiting));
             }
@@ -671,6 +684,20 @@ mod tests {
         let on = s.vehicles();
         assert!((s.log().entered - s.log().exited - on).abs() < 1e-9, "{:?}, {on} on", s.log());
         assert!((s.log().entered + s.waiting() - 200.0).abs() < 1e-9, "{} entered, {} waiting", s.log().entered, s.waiting());
+    }
+
+    #[test]
+    fn demand_scales_what_sources_send_from_when_it_is_set() {
+        let (g, links) = road(3, 200.0, 2);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 6.0, start: 0.0 });
+        s.run_until(300.0);
+        s.set_demand(0.5);
+        s.run_until(600.0);
+        s.set_demand(0.0);
+        s.run_until(900.0);
+        // 50 in the first five minutes, 25 in the next, none after.
+        assert!((s.log().entered + s.waiting() - 75.0).abs() < 1e-9, "{} entered, {} waiting", s.log().entered, s.waiting());
     }
 
     #[test]

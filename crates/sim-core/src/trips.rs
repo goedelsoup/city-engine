@@ -1,6 +1,9 @@
 //! Site trip generation adjustments (macro tier): how far a site's vehicle trips sit from the
 //! ITE estimate for its land use, given its setting. Each gives a ratio of like counts, adjusted
 //! over ITE vehicle trips, so it applies to whatever ITE estimate the caller holds.
+//!
+//! When trips start (macro and meso): a day's trips spread over its hours by the share that
+//! start in each.
 
 /// A log-linear adjustment, as in Handy et al.'s smart-growth models: the ratio is
 /// exp(b₀ + Σ bᵢ·xᵢ), each term a coefficient and its value at the site.
@@ -33,9 +36,69 @@ pub fn person_trip_conversion_ratio(baseline: ModeShares, infill: ModeShares) ->
     infill.vehicles_per_person() / baseline.vehicles_per_person()
 }
 
+/// The share of a day's trips that start in each hour, from midnight, as a fraction:
+/// Trips(h) = DailyTrips × s(h), the NTS start-time distribution's s(p, h) / 100. Shares are as
+/// published, so they may sum to a little more or less than 1.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StartTimeProfile {
+    shares: [f64; 24],
+}
+
+impl StartTimeProfile {
+    pub fn new(shares: [f64; 24]) -> Self {
+        assert!(shares.iter().all(|&s| s >= 0.0), "a share is at least 0");
+        assert!(shares.iter().any(|&s| s > 0.0), "some trips start in some hour");
+        StartTimeProfile { shares }
+    }
+
+    /// The share starting in `hour` of the day.
+    pub fn share(&self, hour: usize) -> f64 {
+        self.shares[hour % 24]
+    }
+
+    /// Trips starting in `hour` of a day of `daily` trips.
+    pub fn trips(&self, daily: f64, hour: usize) -> f64 {
+        daily * self.share(hour)
+    }
+
+    /// Trips starting in `hour` as a share of those starting in the busiest hour.
+    pub fn of_peak(&self, hour: usize) -> f64 {
+        self.share(hour) / self.shares.iter().copied().fold(0.0, f64::max)
+    }
+}
+
+/// The hour of the day, from 0, at `seconds` past midnight.
+pub fn hour_of_day(seconds: f64) -> usize {
+    (seconds / 3600.0).floor().rem_euclid(24.0) as usize
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn morning_peak() -> StartTimeProfile {
+        let mut shares = [0.01; 24];
+        shares[8] = 0.1;
+        shares[17] = 0.08;
+        StartTimeProfile::new(shares)
+    }
+
+    #[test]
+    fn an_hour_s_trips_are_its_share_of_the_day_s() {
+        let p = morning_peak();
+        assert!((p.trips(2000.0, 8) - 200.0).abs() < 1e-9);
+        assert!((p.trips(2000.0, 3) - 20.0).abs() < 1e-9);
+        assert_eq!(p.of_peak(8), 1.0);
+        assert!((p.of_peak(17) - 0.8).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hours_count_from_midnight_and_wrap_at_a_day() {
+        assert_eq!(hour_of_day(0.0), 0);
+        assert_eq!(hour_of_day(8.5 * 3600.0), 8);
+        assert_eq!(hour_of_day(25.0 * 3600.0), 1);
+        assert_eq!(morning_peak().share(32), 0.1);
+    }
 
     #[test]
     fn handy_at_mean_sgf_reduces_to_the_intercept_and_use_terms() {
