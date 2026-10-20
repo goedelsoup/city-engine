@@ -1,19 +1,20 @@
 class: corpus-binding
 label: land-use-activity binding
 description: |
-  The engine reads land-use-activity's pack pinned at b0993b62edd5. [verified] Source:
+  The engine reads land-use-activity's pack pinned at 54799133e91b. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
-  Against it, 4 of 5 conformance outcomes pass and 1 is not runnable: Handy's four
-  smart-growth figures pass, and NCHRP 758's D.C. office near rail cannot run because the
-  scenario gives no occ_base and the parameter set holds occ_base only as a distribution.
-  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
-  c17823f, and [the pack](../../catalog/pack-land-use-activity.md).
-  Where that occ_base should come from is held as a question node,
-  [nchrp-758-occ-base](../divergence/nchrp-758-occ-base.yml); it is not yet drafted for the
-  corpus, and [open].
+  Against it, all 6 conformance outcomes pass: Handy's four smart-growth figures, and NCHRP
+  758's D.C. office near rail at each end of the report's baseline occupancy, 0.45 at 1.02
+  and 0.47 at 1.05. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
+  at 9e5390c, and [the pack](../../catalog/pack-land-use-activity.md).
+  At the earlier pin, b0993b62edd5, the D.C. office was one fixture stating 0.46 and was not
+  runnable, because its scenario gave no occ_base. The corpus withdrew that fixture itself,
+  as resting on an occupancy the report does not choose, so the
+  [occ_base divergence](../divergence/nchrp-758-occ-base.yml) is resolved. [verified]
+  Source: the pack.
 properties:
   corpus: land-use-activity
-  pack_commit: b0993b62edd5e60ac821a17212487c2dc2c7f7f2
+  pack_commit: 54799133e91b75d11a122fb580dac5c32be45574
 links:
   - target: ../component/pack.yml
     relationship: read-by
