@@ -36,3 +36,6 @@ At 2813fda turn_headway and the turning streams are gone. The headway's comment 
 street meets the city's edge at a gate at either end. Seconds between vehicles entering on each
 through lane of a gate, in the day's busiest hour", and "where they go once in is the game's
 trip distribution, not the level's". headway stays 12.0 and starts_at 7.0.
+The city's lane graph, re-read at 2813fda in city.rs, puts a left-turn lane on each link into a
+junction, "entered from the inner through lane at the junction before, or from the city's edge",
+by `g.connect(into[lanes - 1], pocket)` beside the through connection of the same lane.
