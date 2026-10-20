@@ -31,6 +31,13 @@ description: |
   after the move to x_c. [verified] Source: cargo run --release -p conformance --example
   arterial, at d85c9a3 and at e125516. That is engine output,
   evidence about the engine and not about drivers. [verified]
+  From 2657591 a line may have an amber, and the decision falls at the amber's start instead;
+  a vehicle that goes then crosses on amber, lawfully, if the amber is long enough. With the
+  starter city's 5 s amber none crossed on red, the latest 4.40 s into the amber. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) at 2657591, and
+  [the headless runs](../../catalog/ce-headless.md). Every conformance run and the arterial
+  example keep an amber of 0, so the paragraph above still holds for them. [verified] Source:
+  the same.
   The decision fixes which vehicles stop, not how hard: the IDM's braking is bounded by
   neither b nor the decision deceleration, and the same run's hardest braking was
   10.37 m/s². [verified] Source: the same. Before the leader rule, on an uncommitted draft, it

@@ -15,10 +15,19 @@ description: |
   lookahead follows from the parameter set rather than being a separate setting. [inference]
   On the Lankershim set it is about 1.23 km. [inference]
   A stop line is fixed-time: a cycle, an offset, and a green window that may wrap the cycle's
-  end. There is no amber; a line is green or not. A vehicle meeting a line that is not green
-  stops for it if the line is at least x_c = v·δ + v²/(2a) away, from the run's StopDecision,
-  and otherwise goes. [verified] Source: the same, from e125516, and the test
-  the_reaction_distance_counts_in_the_stop_decision.
+  end. A vehicle meeting a line that is not green stops for it if the line is at least
+  x_c = v·δ + v²/(2a) away, from the run's StopDecision, and otherwise goes. [verified]
+  Source: the same, from e125516, and the test the_reaction_distance_counts_in_the_stop_decision.
+  From 2657591 a line may have an amber after its green, and each crossing records whether the
+  line was amber or red; the decision is the same on both, but going through on amber is
+  lawful. StopDecision gives GHM's dilemma-free amber, δ + v/(2a) + (w + L)/v. Every
+  conformance run and example sets an amber of 0, so it runs as before. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 2657591, and the test
+  an_amber_as_long_as_gazis_herman_and_maradudin_ask_leaves_no_one_crossing_on_red.
+  Where a builder names two lanes whose paths cross in a junction, the log records the
+  post-encroachment time between their streams at each switch; nothing steers by it (see
+  [conflict points](../design-decision/conflict-points-named-by-the-builder.yml)). [verified]
+  Source: the same.
   A run may set a start delay: a vehicle standing below a given speed then waits that long
   after its leader reaches that speed, or its line turns green, before it accelerates. It is
   off unless a run sets it, and no conformance run or gameplay default sets it. [verified]
