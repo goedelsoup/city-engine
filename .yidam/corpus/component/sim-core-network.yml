@@ -1,0 +1,21 @@
+class: component
+label: sim-core::network — the lane graph
+description: |
+  The street network as a directed graph. Junctions are nodes and links are edges, each link
+  holding one or more lanes, numbered from the kerb. A position along a lane is continuous
+  metres from its upstream end, and every lane of a link has the link's length. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/network.rs, from
+  38533e2 (2026-10-20).
+  A connector joins an incoming lane to an outgoing one across the junction where the first
+  ends, and the graph refuses a connector between lanes that do not meet. A junction's plan
+  position is kept only for drawing; nothing measures distance with it. [verified] Source:
+  the same.
+  The graph holds topology and lengths only. It has no turn geometry, conflict areas or
+  signals; signals are held by the micro tier that runs on it. [verified] Source: the same,
+  and crates/sim-core/src/micro.rs.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/network.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of
