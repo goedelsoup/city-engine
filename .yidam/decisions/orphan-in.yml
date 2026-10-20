@@ -1,0 +1,25 @@
+id: orphan-in
+summary: orphan-in on design decisions and corpus bindings is expected and left standing, not answered with inverse edges
+context: |
+  `yidam lint` reports orphan-in, an INFO, on every node nothing links to. At 2d7686e it
+  named 14: eleven design decisions and three corpus bindings. Every one of the decisions
+  has its outgoing constrains edge to a component, and the ontology gives a decision no
+  inbound edge but supersedes, from a later decision, and settled-by, from a divergence it
+  explains. A corpus binding is reached by scenario-kind binds, divergence concerns and
+  engine-choice stands-in-for. The three unreached bindings, civic-infrastructure,
+  travel-demand and urban-land-markets, are the corpora whose packs hold no fixtures, so no
+  scenario kind runs against them, and none has a divergence or a gameplay default.
+decision: |
+  The orphan-in findings on these two classes stay. No inverse edge (component →[shaped-by]→
+  design-decision, or the like) is added to clear them. A decision gains an inbound edge when
+  a later decision supersedes it or a divergence is settled by it; a binding gains one when a
+  scenario kind binds it, a divergence concerns it, or a gameplay default stands in for one
+  of its values.
+  orphan-in on any other class, or on a binding whose corpus has fixtures, is still a gap.
+rationale: |
+  Chosen by the repository's elector over adding inverse edges. The edge from a decision to
+  the component it constrains already says what an inverse would; stating it twice gives two
+  places to drift apart and no new answer. `yidam neighbors` already shows a component's
+  inbound constrains edges. The finding is an INFO, and `[lint] escalate_after` is unset, so
+  it never gates. For the three bindings, orphan-in is true: nothing in the engine yet
+  depends on those corpora beyond loading their packs.
