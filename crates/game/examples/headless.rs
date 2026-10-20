@@ -47,17 +47,18 @@ fn main() -> Result<(), String> {
         }
     }
     let wall = started.elapsed().as_secs_f64();
-    // How far into amber each crossing on amber came, from its street's direction: east–west
-    // lanes run along x, so their ends share a y.
+    // How far into amber each crossing on amber came, from the end of its lane's phase.
     let (sim, city) = (game.sim(), game.city());
     let s = &city.signals;
-    let into_amber = |c: &sim_core::micro::Crossing| {
-        let link = sim.graph().link_of(c.lane);
-        let (a, b) = (sim.graph().junction(link.from).position, sim.graph().junction(link.to).position);
-        let end = if a[1] == b[1] { s.east_west_green } else { s.cycle - s.amber - s.all_red };
-        (c.t - end).rem_euclid(s.cycle)
-    };
+    let into_amber = |c: &sim_core::micro::Crossing| (c.t - s.green(city.phase_of(sim.graph(), c.lane)).1).rem_euclid(s.cycle);
     let log = sim.log();
+    let lefts = log.crossings.iter().filter(|c| sim.graph().lane(c.lane).index == city.grid.lanes);
+    println!(
+        "left turns: {}, {} on amber, {} on red",
+        lefts.clone().count(),
+        lefts.clone().filter(|c| c.on_amber).count(),
+        lefts.filter(|c| c.on_red).count()
+    );
     let latest = log.crossings.iter().filter(|c| c.on_amber).map(into_amber).fold(0.0, f64::max);
     println!("latest crossing on amber: {latest:.2} s into a {} s amber", s.amber);
     let mut pets: Vec<f64> = log.conflicts.iter().map(|c| c.pet).collect();
