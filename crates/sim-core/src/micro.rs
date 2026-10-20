@@ -8,6 +8,11 @@
 //!
 //! Within a lane vehicles go single file. Where a run sets MOBIL, a vehicle may move to a lane
 //! beside it on the same link; otherwise a link's lanes do not interact.
+//!
+//! Where two lanes' paths cross inside a junction, the network's builder names them as a
+//! conflict point, and the log records the post-encroachment time between the streams that
+//! use it. Nothing steers by a conflict point: vehicles keep apart there only as far as the
+//! signals keep them apart.
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
@@ -34,6 +39,8 @@ pub struct Vehicle {
     leg: usize,
     /// The lane whose red stop line this vehicle has decided to stop at.
     stopping_for: Option<LaneId>,
+    /// The lane whose end its front last crossed.
+    from: Option<LaneId>,
     /// When, standing, it saw what held it start to move: its leader moving off, or its line
     /// turning green.
     free_since: Option<f64>,
@@ -56,6 +63,15 @@ impl StopDecision {
     pub fn stopping_distance(&self, v: f64) -> f64 {
         v * self.reaction + v * v / (2.0 * self.deceleration)
     }
+
+    /// The shortest amber that leaves no dilemma zone at speed `v`, s: Gazis, Herman and
+    /// Maradudin's τ ≥ δ + v/(2a) + (w + L)/v, where `clear` is w + L, the distance past the
+    /// line a vehicle covers before its rear is clear of the junction. A vehicle at `v` that
+    /// cannot stop then clears within the amber.
+    pub fn dilemma_free_amber(&self, v: f64, clear: f64) -> f64 {
+        assert!(v > 0.0, "an approach speed is positive");
+        self.reaction + v / (2.0 * self.deceleration) + clear / v
+    }
 }
 
 /// Kesting, Treiber and Helbing's MOBIL under its symmetric rules (their Eq. 2 and 3): a
@@ -74,8 +90,9 @@ pub struct Mobil {
 
 /// A fixed-time signal at the downstream end of one lane. Within each cycle, which starts at
 /// `offset`, the line is green from `green_start` to `green_end` seconds; a window may wrap
-/// past the cycle's end. There is no amber phase: once the line is not green, a vehicle
-/// stops for it if the run's `StopDecision` says it can, and otherwise goes through.
+/// past the cycle's end. Amber follows for `amber` seconds, then red. Once the line is not
+/// green, amber or red, a vehicle stops for it if the run's `StopDecision` says it can, and
+/// otherwise goes through; going through on amber is lawful, on red it is not.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StopLine {
     pub lane: LaneId,
@@ -83,6 +100,7 @@ pub struct StopLine {
     pub offset: f64,
     pub green_start: f64,
     pub green_end: f64,
+    pub amber: f64,
 }
 
 impl StopLine {
@@ -93,6 +111,14 @@ impl StopLine {
         } else {
             u >= self.green_start || u < self.green_end
         }
+    }
+
+    pub fn is_amber(&self, t: f64) -> bool {
+        (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber && !self.is_green(t)
+    }
+
+    pub fn is_red(&self, t: f64) -> bool {
+        !self.is_green(t) && !self.is_amber(t)
     }
 }
 
@@ -115,8 +141,25 @@ pub struct Crossing {
     pub lane: LaneId,
     /// Speed at the end of that step, m/s.
     pub v: f64,
+    /// Whether the line was amber at the start of that step.
+    pub on_amber: bool,
     /// Whether the line was red at the start of that step.
     pub on_red: bool,
+}
+
+/// One stream arriving at a conflict point after the other used it: the post-encroachment time
+/// between the last vehicle of one and the first of the other.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Conflict {
+    /// End of the step in which the second vehicle's front reached the point, s.
+    pub t: f64,
+    /// The lanes whose ends the first and the second vehicle crossed.
+    pub lanes: (LaneId, LaneId),
+    pub first: u64,
+    pub second: u64,
+    /// From the last step end at which the first vehicle was still on the point to the step
+    /// end at which the second reached it, s, to the step; 0 if the first was still on it.
+    pub pet: f64,
 }
 
 /// What a run has done so far.
@@ -131,6 +174,17 @@ pub struct Log {
     pub max_braking: f64,
     /// Lane changes made.
     pub lane_changes: usize,
+    /// Every arrival at a conflict point by the other stream, in order.
+    pub conflicts: Vec<Conflict>,
+}
+
+/// The end of a lane that is part of a conflict point.
+#[derive(Debug, Clone, Default)]
+struct End {
+    /// The lanes whose paths cross this one's.
+    crosses: Vec<LaneId>,
+    /// The last vehicle seen on the point from this lane, and the step end it was last seen.
+    last: Option<(u64, f64)>,
 }
 
 #[derive(Debug, Clone)]
@@ -172,6 +226,7 @@ pub struct MicroSim {
     lookahead: f64,
     vehicles: Vec<Vehicle>,
     stop_lines: Vec<Option<StopLine>>,
+    ends: Vec<Option<End>>,
     feeds: Vec<Feed>,
     next_id: u64,
     log: Log,
@@ -183,6 +238,7 @@ impl MicroSim {
         assert!(stop.deceleration > 0.0, "a stop decision needs a positive deceleration");
         assert!(stop.reaction >= 0.0, "a stop decision needs a reaction time of at least 0");
         let stop_lines = vec![None; graph.lane_count()];
+        let ends = vec![None; graph.lane_count()];
         Self {
             graph,
             p,
@@ -194,6 +250,7 @@ impl MicroSim {
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
             stop_lines,
+            ends,
             feeds: Vec::new(),
             next_id: 0,
             log: Log { min_gap: f64::INFINITY, ..Log::default() },
@@ -250,7 +307,23 @@ impl MicroSim {
 
     pub fn add_stop_line(&mut self, line: StopLine) {
         assert!(line.cycle > 0.0, "a signal cycle needs a positive length");
+        let green = (line.green_end - line.green_start).rem_euclid(line.cycle);
+        assert!(line.amber >= 0.0 && green + line.amber <= line.cycle, "an amber is at least 0 and fits in the cycle with the green");
         self.stop_lines[line.lane.0] = Some(line);
+    }
+
+    /// Names the point where the paths from the ends of lanes `a` and `b` cross, inside the
+    /// junction both end at. A vehicle is on it from when its front crosses its lane's end
+    /// until its rear does.
+    pub fn add_conflict(&mut self, a: LaneId, b: LaneId) {
+        assert!(a != b, "a lane does not cross itself");
+        assert!(self.graph.link_of(a).to == self.graph.link_of(b).to, "a conflict point lies in one junction");
+        for (x, y) in [(a, b), (b, a)] {
+            let end = self.ends[x.0].get_or_insert_with(End::default);
+            if !end.crosses.contains(&y) {
+                end.crosses.push(y);
+            }
+        }
     }
 
     pub fn add_source(&mut self, source: Source) {
@@ -266,7 +339,7 @@ impl MicroSim {
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
-        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, free_since: None });
+        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, from: None, free_since: None });
         self.log.inserted += 1;
         id
     }
@@ -437,6 +510,7 @@ impl MicroSim {
         self.steps += 1;
         let t_end = self.time();
         let mut gone = vec![false; n];
+        let mut arrivals = Vec::new();
         for (i, g) in gone.iter_mut().enumerate() {
             loop {
                 let (lane, s) = (self.vehicles[i].lane, self.vehicles[i].s);
@@ -446,8 +520,11 @@ impl MicroSim {
                 }
                 let veh = &self.vehicles[i];
                 if let Some(line) = self.stop_lines[lane.0] {
-                    let on_red = !line.is_green(t);
-                    self.log.crossings.push(Crossing { t: t_end, vehicle: veh.id, lane, v: veh.v, on_red });
+                    let (on_amber, on_red) = (line.is_amber(t), line.is_red(t));
+                    self.log.crossings.push(Crossing { t: t_end, vehicle: veh.id, lane, v: veh.v, on_amber, on_red });
+                }
+                if self.ends[lane.0].is_some() {
+                    arrivals.push((lane, veh.id));
                 }
                 match self.next_lane(&veh.route, veh.leg, lane, 0) {
                     Some(nxt) => {
@@ -455,6 +532,7 @@ impl MicroSim {
                         veh.s -= len;
                         veh.lane = nxt;
                         veh.leg += 1;
+                        veh.from = Some(lane);
                         if veh.stopping_for == Some(lane) {
                             veh.stopping_for = None;
                         }
@@ -472,8 +550,41 @@ impl MicroSim {
             !gone[k - 1]
         });
         self.log.exited += gone.iter().filter(|&&g| g).count();
+        self.watch_conflicts(t_end, &arrivals);
 
         self.feed(t_end);
+    }
+
+    /// Logs each arrival at a conflict point that follows the crossing stream's use of it,
+    /// then notes who is on each point at `t`.
+    fn watch_conflicts(&mut self, t: f64, arrivals: &[(LaneId, u64)]) {
+        let mut on = Vec::new();
+        for veh in &self.vehicles {
+            if let Some(from) = veh.from.filter(|f| self.ends[f.0].is_some()) {
+                // Junctions have no length, so the rear is still on the point until the front
+                // is a vehicle length into the next lane.
+                if veh.s < self.p.length {
+                    on.push((from, veh.id));
+                }
+            }
+        }
+        for &(lane, second) in arrivals {
+            let end = self.ends[lane.0].as_ref().unwrap();
+            let own = end.last.map_or(f64::NEG_INFINITY, |l| l.1);
+            for &other in &end.crosses {
+                let conflict = if let Some(&(_, first)) = on.iter().find(|o| o.0 == other) {
+                    Some((first, 0.0))
+                } else {
+                    self.ends[other.0].as_ref().unwrap().last.filter(|l| l.1 > own).map(|(first, seen)| (first, t - seen))
+                };
+                if let Some((first, pet)) = conflict {
+                    self.log.conflicts.push(Conflict { t, lanes: (other, lane), first, second, pet });
+                }
+            }
+        }
+        for (lane, id) in on {
+            self.ends[lane.0].as_mut().unwrap().last = Some((id, t));
+        }
     }
 
     /// The lanes beside `lane` on its link.
@@ -723,7 +834,7 @@ mod tests {
         g.connect(inl, out);
         // NCHRP 731's means, as traffic-design exports them; here only a test input.
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end });
+        sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end, amber: 0.0 });
         sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
         (sim, inl)
     }
@@ -784,7 +895,7 @@ mod tests {
         let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
         g.connect(inl, out);
         let mut sim = MicroSim::new(g, lankershim(), 0.05, stop);
-        sim.add_stop_line(StopLine { lane: inl, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 1.0 });
+        sim.add_stop_line(StopLine { lane: inl, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 1.0, amber: 0.0 });
         sim.place(inl, 400.0 - 75.0 - 20.0, 20.0, Route::Path(vec![inl, out]));
         sim.run_until(30.0);
         sim.log().exited == 0
@@ -817,7 +928,7 @@ mod tests {
             g.connect(outer, out);
         }
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0 });
+        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
         (sim, kerb, outer, out)
     }
 
@@ -866,7 +977,7 @@ mod tests {
         }
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
         for &lane in &ins {
-            sim.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0 });
+            sim.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0 });
         }
         sim.add_source(Source { lane: ins[0], headway: 2.5, start: 0.0, route: Route::Follow });
         sim.add_source(Source { lane: ins[1], headway: 10.0, start: 0.0, route: Route::Follow });
@@ -905,9 +1016,83 @@ mod tests {
 
     #[test]
     fn a_stop_line_window_may_wrap_past_the_end_of_its_cycle() {
-        let l = StopLine { lane: LaneId(0), cycle: 60.0, offset: 10.0, green_start: 50.0, green_end: 20.0 };
+        let l = StopLine { lane: LaneId(0), cycle: 60.0, offset: 10.0, green_start: 50.0, green_end: 20.0, amber: 4.0 };
         assert!(l.is_green(5.0)); // 55 s into the cycle
         assert!(l.is_green(25.0)); // 15 s
-        assert!(!l.is_green(40.0)); // 30 s
+        assert!(l.is_amber(32.0)); // 22 s
+        assert!(l.is_red(40.0)); // 30 s
+        let l = StopLine { green_start: 10.0, green_end: 58.0, ..l };
+        assert!(l.is_amber(9.0)); // 59 s
+        assert!(l.is_amber(11.0)); // 1 s
+        assert!(l.is_red(13.0)); // 3 s
+    }
+
+    #[test]
+    fn an_amber_as_long_as_gazis_herman_and_maradudin_ask_leaves_no_one_crossing_on_red() {
+        let stop = StopDecision { reaction: 1.0, deceleration: 3.07 };
+        let p = lankershim();
+        let amber = stop.dilemma_free_amber(p.v0, p.length);
+        // δ + v/(2a) + L/v at v0, the fastest any vehicle drives.
+        assert!((amber - (1.0 + 19.99 / 6.14 + 5.0 / 19.99)).abs() < 1e-9);
+        let (mut sim, inl) = junction(60.0, 30.0, 2.5);
+        sim.add_stop_line(StopLine { lane: inl, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber });
+        sim.run_until(900.0);
+        let log = sim.log();
+        assert!(log.crossings.iter().any(|c| c.on_amber), "no one went on amber");
+        assert!(!log.crossings.iter().any(|c| c.on_red), "someone crossed on red");
+    }
+
+    /// Two single-lane streets crossing at b: one from the west, one from the south, each fed
+    /// every `headway` seconds, the south `lag` seconds behind, with the point where their
+    /// paths cross named.
+    fn crossing_streets(headway: f64, lag: f64) -> (MicroSim, LaneId, LaneId) {
+        let mut g = LaneGraph::new();
+        let b = g.add_junction([400.0, 400.0]);
+        let (w, e) = (g.add_junction([0.0, 400.0]), g.add_junction([700.0, 400.0]));
+        let (s, n) = (g.add_junction([400.0, 0.0]), g.add_junction([400.0, 700.0]));
+        let lane = |g: &mut LaneGraph, a, b, len| {
+            let l = g.add_link(a, b, len, 1);
+            g.link(l).lanes[0]
+        };
+        let (west, east) = (lane(&mut g, w, b, 400.0), lane(&mut g, b, e, 300.0));
+        let (south, north) = (lane(&mut g, s, b, 400.0), lane(&mut g, b, n, 300.0));
+        g.connect(west, east);
+        g.connect(south, north);
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_source(Source { lane: west, headway, start: 0.0, route: Route::Follow });
+        sim.add_source(Source { lane: south, headway, start: lag, route: Route::Follow });
+        sim.add_conflict(west, south);
+        (sim, west, south)
+    }
+
+    #[test]
+    fn crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point() {
+        let (mut sim, _, _) = crossing_streets(2.0, 0.0);
+        sim.run_until(300.0);
+        let log = sim.log();
+        assert!(!log.conflicts.is_empty());
+        assert!(log.conflicts.iter().any(|c| c.pet == 0.0), "no vehicle met another on the point");
+    }
+
+    #[test]
+    fn signals_with_an_all_red_hold_the_post_encroachment_time_above_it() {
+        let (mut sim, west, south) = crossing_streets(4.0, 1.0);
+        let stop = StopDecision { reaction: 1.0, deceleration: 3.07 };
+        let amber = stop.dilemma_free_amber(lankershim().v0, lankershim().length).ceil();
+        let all_red = 2.0;
+        let green = 30.0 - amber - all_red;
+        sim.add_stop_line(StopLine { lane: west, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber });
+        sim.add_stop_line(StopLine { lane: south, cycle: 60.0, offset: 30.0, green_start: 0.0, green_end: green, amber });
+        sim.run_until(900.0);
+        let log = sim.log();
+        // About one switch each way per cycle, so about 30 in 900 s.
+        assert!(log.conflicts.len() >= 25, "{} conflicts", log.conflicts.len());
+        let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
+        assert!(least >= all_red, "least PET {least:.2} s against an all-red of {all_red} s");
+        let (w, s) = (
+            log.conflicts.iter().filter(|c| c.lanes == (south, west)).count(),
+            log.conflicts.iter().filter(|c| c.lanes == (west, south)).count(),
+        );
+        assert!(w > 0 && s > 0, "{w} arrivals from the west after the south, {s} the other way");
     }
 }
