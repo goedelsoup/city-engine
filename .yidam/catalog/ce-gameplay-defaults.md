@@ -25,3 +25,18 @@ spawn speed, which is that equilibrium, joins them without a jump", and that "ta
 a car-following fit at all is the engine's assumption, not a corpus finding". At db5ef7e
 meso-model's used_by names sim_core::meso::MesoSim and game::meso_city, which "loads the
 starter city on it, beside the game loop".
+At 969a262 it holds eight entries. macro-assignment, value user-equilibrium, gap_kind absent,
+stands in for a gap in travel-demand: "travel-demand holds route choice, and stochastic user
+equilibrium as the assignment that loads it, but as an inference, and its pack exports no
+assignment model and no dispersion for a logit route split. traffic-design holds the BPR
+volume-delay function that closes the loop, and nothing on how trips choose among routes." Its
+rationale says user equilibrium "is the limit of stochastic user equilibrium as perception
+errors vanish, so it needs no dispersion the engine would have to invent". macro-movement-capacity,
+value meso-curve-for-its-green, gap_kind absent, stands in for a gap in traffic-design: "The
+BPR function divides volume by capacity, and traffic-design exports no capacity for a street, a
+lane or a signalized movement; the decisions record names HCM node capacity for the macro tier,
+and no corpus exports it." Its rationale says "the macro and meso tiers then agree on what a
+movement can carry", and that "that BPR applies to a movement rather than a link, and that
+capacity scales with green, are the engine's assumptions, not corpus findings". meso-model's
+used_by now says game::meso_city loads the starter city on it "as the game loop's meso tier,
+under the lens".

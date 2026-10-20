@@ -18,3 +18,9 @@ At 6fabd52 it adds game_meso_flow_density, which reads meso-vehicle-flow-density
 is micro-idm-equilibrium, returns FlowDensity::from_idm on the set game_micro_idm reads; its
 comment says that "is the gameplay default `meso-vehicle-flow-density`, not a corpus claim; the
 IDM values come from the pack".
+At 969a262 it adds bpr, "the BPR volume-delay function's a and b", and game_assignment, "how the
+game's macro tier routes trips: to user equilibrium, as the gameplay default
+`macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
+green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the pack's
+one BPR set." It requires exactly one BPR set in the pack, and BPR_NODE names
+model/bpr-volume-delay-function.yml.

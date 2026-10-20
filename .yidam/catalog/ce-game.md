@@ -1,6 +1,6 @@
 ---
 name: city-engine game crate
-description: The headless game loop — a clock over sim-core's fixed micro steps, the lens it steps from a8daa56, and the starter city it runs.
+description: The headless game loop — a clock over sim-core's fixed micro steps, the lens it steps from a8daa56, the assignment it runs every five game-minutes from 12ce4c9, and the starter city it runs.
 type: document
 location:
   - kind: file
@@ -68,3 +68,20 @@ junctions; moving_the_camera_keeps_every_vehicle; and
 above_its_speed_the_lens_drops_to_meso_and_comes_back. the_starter_city_fills_and_drains now
 runs on the lens with the whole city in view and requires meso's cells to hold no vehicle, and every test that runs the loop checks after each frame that vehicles entered equal
 vehicles left plus those in the city; 12 tests in all.
+At 12ce4c9 lib.rs says "every [`ASSIGNMENT_INTERVAL`] of game time, macro routes the city's
+trips to user equilibrium and sets meso's turning shares from the result (decision §2), and
+the lens draws the routes of vehicles entering it from those shares". ASSIGNMENT_INTERVAL is
+300.0, "game seconds between macro assignments (decision §4)", and ASSIGNMENT_CONVERGENCE stops
+at a relative gap of 1e-4 or 200 iterations, "an engine setting, trading how near equilibrium
+the routes are against the time it takes, not a model value or a gameplay default".
+MacroDefaults::load "reads the game's macro picks from gameplay-defaults.toml and BPR's a and b"
+from the pack; Game::new takes it and assigns the city's trips before the first frame. city.rs
+gains StarterCity::trips, "the city's demand as trips: each stream from the link it enters on
+to the link it leaves from, at one vehicle a headway". Two new tests pass:
+the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge, which requires the gap
+under 1e-4, every trip leaving by an arc out of the network and the busiest movement under
+v/c 1; and the_assignment_runs_every_five_game_minutes. Before 9857cf6 two tests failed once
+the assignment set the shares, moving_the_camera_keeps_every_vehicle and
+above_its_speed_the_lens_drops_to_meso_and_comes_back, the second with a smallest gap of
+−2.56 m at 360.65 s: when the lens came back, vehicles it put in short of red lines went
+through on red and cut in. 14 tests in all.
