@@ -1,17 +1,21 @@
 class: engine-choice
-label: "Micro IDM parameter set: the Sugiyama ring refit"
+label: "Micro IDM parameter set: the Lankershim pooled fit"
 description: |
-  A gameplay default, not a corpus claim: the micro tier's IDM runs on the sugiyama-ring-refit
-  parameter set. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
-  It was chosen when traffic-design exported the freeway set (Table I) and one set refitted to
-  Sugiyama's ring, and nothing for urban streets (gap_kind absent). [verified] Source: the same.
-  Since d9594356 the pack also exports lankershim-2005-pooled-fit, fitted to one signalized
-  Los Angeles arterial and labelled "Not a general urban set". [verified] Source:
-  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at that commit.
-  Whether the micro tier moves to it is not yet decided; the default stands until it is.
-  [verified]
-  The ring refit was chosen because it describes slow, short-headway following, nearer city
-  streets than a freeway, and Table I fails Sugiyama's ring. [inference]
+  A gameplay default, not a corpus claim: the micro tier's IDM runs on the
+  lankershim-2005-pooled-fit parameter set. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), from f4b30b0.
+  It is a selection (gap_kind selection): traffic-design exports three IDM sets, Table I for
+  freeways, a refit to Sugiyama's ring, and a pooled fit to one Los Angeles arterial, and names
+  none as the set for city streets; its context for the Lankershim fit says "Not a general
+  urban set". [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md),
+  pinned at d9594356. The values come from the pack; only the pick is the engine's. [verified]
+  Source: the gameplay defaults.
+  Until f4b30b0 the default was sugiyama-ring-refit, with gap_kind absent, chosen while the
+  pack held no urban fit because it describes slow, short-headway following, nearer city
+  streets than a freeway. [verified] Source: the same, at e23e1ef.
+  The Lankershim fit was chosen as the only exported set fitted to following on a signalized
+  city street, where the micro tier runs, accepting that a, b and v0 are loosely pinned by the
+  data. [inference]
   It is read by conformance::binding::game_micro_idm; no game loop reads it yet. [verified]
 properties:
   choice_kind: gameplay-default
