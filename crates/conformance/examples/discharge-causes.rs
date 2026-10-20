@@ -90,9 +90,17 @@ fn released_queue(p: IdmParams, n: usize, dt: f64, delay: f64, standing: f64, fi
     while crossed[n - 1].is_none() {
         let acc: Vec<f64> = (0..n)
             .map(|i| {
-                let a = if i == 0 { p.acceleration(v[0], f64::INFINITY, v[0]) } else { p.acceleration(v[i], (x[i - 1] - x[i] - p.length).max(1e-3), v[i - 1]) };
+                let a = if i == 0 {
+                    p.acceleration(v[0], f64::INFINITY, v[0])
+                } else {
+                    p.acceleration(v[i], (x[i - 1] - x[i] - p.length).max(1e-3), v[i - 1])
+                };
                 let held = i > 0 && v[i] < standing && off[i - 1].is_none_or(|o| t - o < delay - 1e-9);
-                if held { a.min(0.0) } else { a }
+                if held {
+                    a.min(0.0)
+                } else {
+                    a
+                }
             })
             .collect();
         t += dt;
@@ -189,7 +197,10 @@ fn main() -> Result<(), String> {
     let released = IdmParams { length: 4.42, ..p };
     for delay in [0.0, 0.8, 1.0, 1.2] {
         let (wave, off, headway) = released_queue(released, 15, 0.01, delay, rules.standing_speed, rules.first_position);
-        println!("start delay {delay:<4} s          wave {wave:.1} km/h | median move-off {off:.2} s | {headway:.3} s from position {}", rules.first_position);
+        println!(
+            "start delay {delay:<4} s          wave {wave:.1} km/h | median move-off {off:.2} s | {headway:.3} s from position {}",
+            rules.first_position
+        );
     }
     Ok(())
 }
