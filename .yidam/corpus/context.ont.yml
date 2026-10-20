@@ -1,7 +1,7 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
 #   land-use-activity at 5479913 (.yidam/corpus/context.ont.yml)
-#   traffic-design at 7e93694 (.yidam/corpus/context.ont.yml)
+#   traffic-design at d959435 (.yidam/corpus/context.ont.yml)
 #   travel-demand at b21e6d3 (.yidam/corpus/context.ont.yml)
 #   urban-environment-health at cd5c338 (.yidam/corpus/context.ont.yml)
 class: context
