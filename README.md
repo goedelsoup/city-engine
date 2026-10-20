@@ -145,7 +145,9 @@ engine or to any corpus. The plan is in
 
 Its git history is part of the graph: files under [`.yidam/corpus/`](.yidam/corpus/) are
 nodes, [`.yidam/catalog/`](.yidam/catalog/) holds the sources they cite,
-[`.yidam/decisions/`](.yidam/decisions/) the choices that shaped it, and
+[`.yidam/decisions/`](.yidam/decisions/) the choices that shaped it (among them
+[the ontology](.yidam/decisions/ontology.yml), and [why `yidam lint`'s orphan-in findings on
+design decisions and corpus bindings are left standing](.yidam/decisions/orphan-in.yml)), and
 [`.yidam/.vendor/prelude/`](.yidam/.vendor/prelude/) the model it runs on (read-only; start
 with its [GLOSSARY.md](.yidam/.vendor/prelude/GLOSSARY.md)). Commits under `.yidam/` use
 yidam's closed verb vocabulary; engine code keeps ordinary messages (see
