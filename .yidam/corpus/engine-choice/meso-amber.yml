@@ -26,6 +26,12 @@ description: |
   lens; with it about 4.5%. [verified] Source: [the meso example](../../catalog/ce-meso-example.md),
   re-read at 7294455 and 6492e4f. That is the engine checking itself, not evidence about a
   city. [inference]
+  The capacity speed is the speed of a queue that has reached it. On an 8 s green micro's queue
+  crosses at 5.0, 8.6, 10.8 and 12.3 m/s in the green and 13.1 m/s on the amber, and the next
+  vehicle, still accelerating, stops: 5 a cycle against meso's 5.75. On greens of 10 s or more
+  micro lets out as many as meso or more. [verified] Source: [the green probe](../../catalog/ce-green-probe.md), read at 07342af. So
+  on a short green this default gives meso more of the amber than micro's vehicles reach.
+  [inference]
   That every driver within x_c goes and every one beyond it stops is the engine's assumption,
   for meso as for micro. traffic-design holds instead that drivers at one distance choose
   differently, stopping more often the farther they are, through a Type II dilemma zone of

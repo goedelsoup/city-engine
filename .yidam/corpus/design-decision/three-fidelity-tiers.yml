@@ -60,8 +60,14 @@ description: |
   the same turns, 0.036 apart over 30 game minutes against 0.094; meso carries the city in
   99.4 s against the lens's 101.1 s, about 2% faster, and over 30 minutes in 109.5 s against
   113.2 s, about 3%. [verified] Source: [the game crate](../../catalog/ce-game.md), re-read at
-  e27e3f5, and [the meso example](../../catalog/ce-meso-example.md), re-run at 1712b00. Why
-  meso is faster on the same turns is not settled. [open] No pedestrian lens exists
+  e27e3f5, and [the meso example](../../catalog/ce-meso-example.md), re-run at 1712b00. Meso is
+  faster because its cells move a vehicle out of a queue at the curve's speed at once while
+  micro's vehicles accelerate, about 2 to 3 s a stop, and on the 8 s left arrows that lets
+  micro out fewer vehicles a cycle (see [counting by movement](meso-counts-vehicles-by-movement.yml)).
+  [inference] With micro's acceleration raised by half the tiers agree, 99.0 s against 99.4 s
+  over 10 minutes and 109.9 s against 109.5 s over 30. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md), re-run at b41cc4e, and [the green probe](../../catalog/ce-green-probe.md). Whether
+  meso should charge that loss is not decided. [open] No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

@@ -27,6 +27,12 @@ description: |
   in 75.7 s a vehicle against micro's 75.4 s. [verified] Source:
   [the meso example](../../catalog/ce-meso-example.md). That agreement is the engine checking
   itself, not evidence about a city. [inference]
+  The curve is an equilibrium, so the cells hold no acceleration: a vehicle leaving a queue
+  moves at the curve's speed at once. On one signalized lane micro takes 0.8 to 2.7 s longer a
+  vehicle than meso, and with no line the same 20.1 s. [verified] Source:
+  [the green probe](../../catalog/ce-green-probe.md), read at 07342af. That time is micro's vehicles accelerating from each stop,
+  and it is most of why meso carries the starter city about 2 to 3% faster (see
+  [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-vehicle-flow-density
