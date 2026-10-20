@@ -51,7 +51,10 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   records the post-encroachment time between the streams; nothing steers by it. Where a run allows
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
   politeness p a gameplay default. A lane change counts a vehicle about to cross into the
-  new lane as its follower there.
+  new lane as its follower there. A route may ask for a lane change to reach a turn; a vehicle
+  off course moves toward it whenever MOBIL's safety criterion allows, a gameplay default, since
+  MOBIL puts route-driven changes outside it, and one that reaches its lane's end off course
+  misses the turn and goes on where its lane leads.
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it.
   `meso` loads the same lane graph as a cell transmission model, counting vehicles by cell
   rather than following them. Its flow–density curve is the uniform equilibrium of the
@@ -100,12 +103,12 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   busiest hour's trips routed; `--example meso -- [minutes]` runs the lens with the whole
   city in view and meso alone from empty at the busiest hour, side by side. Meso gives a
   left-turn lane its own cells, as a lane group, so a left turn held for its arrow holds back
-  nobody until its lane is full, and it uses the amber as micro's drivers do. Meso runs about
-  5% slower, but not because of its model. The lens draws routes only through turns a vehicle's
-  lane leads to, and a block's left-turn lane is reached only from the block before it, so the
-  lens's vehicles take fewer left arrows than meso's turning shares send. On the shares the
-  lens's vehicles took, meso is about 9% faster. `--example link-probe` breaks the two tiers
-  down link by link, and `--example turns-probe` runs meso on the lens's turns.
+  nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
+  routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
+  tiers carry the same turns; meso then runs about 2% faster over ten minutes, and about 3%
+  over thirty. `--example link-probe` breaks the two tiers down link by link, and
+  `--example turns-probe` counts the lens's lane changes and missed turns and runs meso on the
+  lens's turns.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
