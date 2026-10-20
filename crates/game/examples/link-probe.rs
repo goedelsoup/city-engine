@@ -2,7 +2,7 @@
 //! busiest hour, and prints each link's mean vehicles over minutes 10 to 40 on both, most
 //! different first. Links named in WATCH (comma-separated ids) are broken down: vehicles by
 //! meso cell, micro's by lane, meso's by movement, and each movement's share of the vehicles
-//! leaving the link, as micro's vehicles took it, as their routes were drawn when they spawned,
+//! leaving the link, with micro's hourly flow, as micro's vehicles took it, as their routes were drawn when they spawned,
 //! and as meso's turning shares give it; and the routes drawn onto it, by the link they came
 //! from and the link they go on to. LANES, if set, replaces the city's through lanes.
 //!
@@ -132,8 +132,9 @@ fn main() -> Result<(), String> {
         let turns = meso.turns(LinkId(l)).to_vec();
         for (i, m) in meso.movements(LinkId(l)).iter().enumerate() {
             print!(
-                "  share micro {:.3} meso {:.3} | ",
+                "  share micro {:.3} ({:.0} per hour) meso {:.3} | ",
                 moves.get(&(l, m.to.0)).copied().unwrap_or(0.0) / out,
+                moves.get(&(l, m.to.0)).copied().unwrap_or(0.0) * 3600.0 / span,
                 turns.get(i).copied().unwrap_or(0.0)
             );
             let dout: f64 = drawn.iter().filter(|(k, _)| k.0 == l).map(|(_, v)| v).sum();
