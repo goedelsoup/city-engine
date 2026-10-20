@@ -42,9 +42,30 @@ description: |
   not pinned, which leaves room for both a lower a and a lower v0. [verified] Source: the pack.
   The engine has not moved two inputs together. With two free inputs and three figures it
   could match all three, and that would be a fit, not an explanation. [inference]
-  The cause is not known. Which of the set's loose values the street's queues disagree with
-  is traffic-design's to say; [the draft question](../../catalog/oq-discharge-shape.md) asks it.
-  [inference]
+  **What traffic-design already holds.** Its own calculator, releasing fifteen standing cars
+  on the set, gets a start wave of 30.4 km/h and 1.66 s, and it infers that a set fitted to
+  following discharges a signal queue about a fifth too fast, because the street's drivers,
+  moving off a median 1.05 s apart, waited about 0.2–0.4 s per car longer than the model.
+  [verified] Source: [the start-wave finding](../../catalog/td-lankershim-queue-start-wave.md),
+  read at the pin. Its IDM node gives v0 to the street's speed limit, and the Lankershim data
+  state none. [verified] Source: [the IDM node](../../catalog/td-intelligent-driver-model.md),
+  read at the pin. So the corpus expects this fixture to fail on this set. [inference]
+  **The late start tried.** Released as the calculator released it, the engine's queue runs
+  the start back at 30.4 km/h and discharges at 1.663 s, its cars moving off a median 0.89 s
+  apart. A 0.8 s start delay makes them move off 1.05 s apart, as the street's did, and the
+  wave 25.4 km/h, but the mean only 1.694 s. On the fixture's own run the same delay moves the
+  mean from 1.718 s to 1.744 s, with cars crossing at 13.6 m/s. [verified] Source:
+  [the discharge-causes runs](../../catalog/ce-discharge-causes.md) at 83d1648. So the engine
+  agrees with traffic-design's calculator, and starting as late as the street's drivers
+  closes under a tenth of the gap. In this model the late start explains the wave, not the
+  discharge rate; what is left goes with the crossing speed, which v0 sets. [inference] The
+  engine's 0.89 s is the standing spacing over the wave, 7.40 m at 30.4 km/h, which the
+  calculator's 0.7–0.84 s is not. [inference]
+  The cause is not known. Which of the set's loose values the street's queues disagree with,
+  and whether the start-wave finding's account of it holds, is traffic-design's to say;
+  [the draft question](../../catalog/oq-discharge-shape.md) asks both. [inference] The engine
+  adds neither a start delay nor another v0 as a gameplay default to close the gap. [verified]
+  Source: the same.
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-shape.md
