@@ -4,7 +4,17 @@
 never writes to a corpus.
 **Read against:** traffic-design at `d9594356` (the engine's pin) and at `12d9a3bc` (main on
 2026-10-20). The engine pack exports the same models, sets, scenarios and fixtures at both.
-**Status:** unsent.
+**Status:** answered. traffic-design decided all three (its
+`decisions/engine-pack-signal-questions.yml`) and exported the result at `d247ce8c`, which
+the engine now pins:
+1. The pack exports the Gazis–Herman–Maradudin model with the set `nchrp-731-first-to-stop`,
+   means only (δ 1.00 s, a 3.07 m/s²). The set says how a driver who stops brakes, not where
+   drivers choose. Whether drivers' choices follow the model is open. The omissions list now
+   covers every model; its gap was a generator bug.
+2. MOBIL is exported with b_safe, Δa_th and Δa_bias. p is left out as open.
+3. The fixture `lankershim-discharge-headway` (2.09 s, band 2.01–2.19) runs on the scenario
+   `lankershim-queue-discharge`, which carries the finding's queue rules. Webster's lost time
+   and saturation flow are declined: the corpus holds them as site inputs, not values.
 
 ---
 

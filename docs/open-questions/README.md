@@ -15,7 +15,7 @@ draft proposes a sentence for a named node and sets out the engine evidence behi
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
-| [traffic-design-signal-requests.md](traffic-design-signal-requests.md) | the pack: the Gazis–Herman–Maradudin model with NCHRP 731's set, MOBIL, a Lankershim queue-discharge fixture | none; engine evidence from the `arterial` example; unsent |
+| [traffic-design-signal-requests.md](traffic-design-signal-requests.md) | the pack: the Gazis–Herman–Maradudin model with NCHRP 731's set, MOBIL, a Lankershim queue-discharge fixture | none; engine evidence from the `arterial` example; answered at `d247ce8c` |
 | [traffic-design-pack-requests.md](traffic-design-pack-requests.md) | the pack: an urban IDM set, the ring fixtures, the Seyfried fixtures | all of the below, read at `7e9369449cd9`; supersedes the three drafts below; answered at `d9594356` |
 | [traffic-design-idm-ring-draw-dependence.md](traffic-design-idm-ring-draw-dependence.md) | `finding/idm-ring-table-i-simulation.yml` | `idm-ring-22-wave-speed`, `idm-ring-23-wave-speed`, `idm-ring-22-min-speed`, `sugiyama-22-stopped-cars@table-i` |
 | [traffic-design-idm-urban-calibration.md](traffic-design-idm-urban-calibration.md) | `model/intelligent-driver-model.yml` | the four `sugiyama-*@table-i` failures; the refit's passes |

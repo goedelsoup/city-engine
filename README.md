@@ -56,7 +56,7 @@ slice of traffic:
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 16 | — | 24 | 87 | 19 | 1 |
+| traffic-design | 18 | — | 26 | 92 | 20 | 1 |
 | land-use-activity | 7 | — | 17 | 357 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 27 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
@@ -71,22 +71,24 @@ rates per 1000 sq ft, and choice coefficients per dollar or minute, which need a
 price year. Some values are held `[open]`, such as AASHTO's layer coefficients and the 16
 CNOSSOS coefficients, whose units the cited sources leave unsettled.
 
-**Conformance: 20 of 31 outcomes pass; none is not runnable**
+**Conformance: 20 of 32 outcomes pass; one is not runnable**
 ([`conformance/report.md`](conformance/report.md)). Handy's four smart-growth figures pass,
 the Los Angeles office among them, and so does WHO HEAT's walking cap. NCHRP 758's D.C.
 office near rail passes at each end of the report's baseline occupancy, 1.02 and 1.05
 (0.45 and 0.47 of ITE); land-use-activity gives both ends as scenarios, since the report
-names no value inside the range. The 24 traffic-design outcomes:
+names no value inside the range. The 25 traffic-design outcomes:
 
 | Outcome | Fixtures |
 |---|---|
 | Pass | The Sugiyama ring refit passes all of Sugiyama's bands. Table I's settled-ring figures pass: both waves, the mean speed and the equilibrium speed. Weidmann's derived figures pass. |
 | Fails, and the corpus says it should | IDM Table I fails Sugiyama's ring. |
 | Fails, and the corpus says it should | Seyfried's bottleneck flows are 24–38% above the macro capacity Weidmann's peak gives. traffic-design reads the gap as one between arrival conditions, a purposeful laboratory crowd against a placid one. |
+| Not runnable | Lankershim's queue discharge headway against the Lankershim set: the engine has no `signal-queue-discharge` scenario kind yet. |
 
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
-all of them by `d9594356`, the pin.
+all of them by `d9594356`. A second draft, from the first signalized street, was answered at
+`d247ce8c`, the pin.
 
 ## Commands
 

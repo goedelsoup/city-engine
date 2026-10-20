@@ -29,7 +29,7 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `d9594356cd7f`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 24 outcomes pass.**
+Corpus `traffic-design` at `d247ce8c0216`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 25 outcomes pass; 1 not runnable.**
 
 Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal at 3.05 m/s² (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-deceleration`, not corpus claims).
 
@@ -77,6 +77,12 @@ From: `finding/idm-ring-table-i-simulation.yml`
 | `weidmann-speed-at-1-5` | `weidmann-1993` | speed | 0.81 m/s | 0.807 | -0.003 (-0.4%) | ±0.005 (stated precision) | **pass** | ◆ target |
 
 From: `model/weidmann-speed-density-function.yml`
+
+### Not runnable: what the engine or the scenario lacks
+
+| Fixture | Set | Kind | Measure | Target | Why |
+|---|---|---|---|---|---|
+| `lankershim-discharge-headway` | `lankershim-2005-pooled-fit` | Empirical | mean_discharge_headway | 2.01 to 2.19 s | no scenario kind `signal-queue-discharge` in the engine |
 
 
 ## `packs/travel-demand.json`
