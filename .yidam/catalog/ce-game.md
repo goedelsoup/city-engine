@@ -145,3 +145,9 @@ to 1, and says "the tiers carry the same turns, and meso now runs about 2% faste
 the tiers agreed to"; it failed on 1 to 1.05 with "micro 101.2 s, meso 99.4 s". At 1712b00
 turns-probe counts lane changes and missed turns, and turns taken by direction against meso's
 shares and against the turns drawn.
+At 7b72157 turns-probe counts each direction once; 1712b00 had committed its direction loop
+twice, doubling the counts it printed, though the counts recorded at 1712b00 came from a run
+before the copy. At 895065b link-probe prints each movement's hourly flow on micro beside its
+share. At b41cc4e turns-probe takes LEFT, a left arrow in seconds for the city, and ACCEL, a
+multiple of micro's IDM acceleration a that leaves meso's curve as it is. At 07342af the crate
+gains a probe, example green-probe, of one signalized lane on micro and meso.

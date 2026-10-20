@@ -69,3 +69,17 @@ meso's final shares of what micro turned, and 2194, 6628 and 2276 drawn. At link
 gives micro's left share as 0.215 against meso's 0.215 and 0.210 drawn, and of the routes drawn
 onto it from links 1 and 5, 31 go on left; mean vehicles in the city over minutes 10 to 40,
 micro 243.2, meso 229.1. Its output is evidence about the engine, never about cities.
+Re-run at 895065b and b41cc4e, the lens-meso-gap probes. link-probe with WATCH, over minutes 10
+to 40: micro's surplus of 14.1 vehicles over meso is 9.5 on the 11 links in from the gates, 3.5
+on the 23 interior links and 1.1 on the 6 exit links; across the 34 approaches, 8.6 of it is in
+left-only lanes and 4.4 in the others. On link 28, in from a gate, micro's left lane holds 7.47
+vehicles against 2.15 in meso's left movement, at a left flow of 174 per hour; on links 26, 6
+and 33, 3.90, 3.57 and 2.35 against 2.62, 2.60 and 1.98. turns-probe with LEFT and ACCEL, micro
+against meso on its own shares: over 10 minutes LEFT=8 101.1 s and 99.4 s, LEFT=10 103.0 s and
+101.1 s, LEFT=12 106.7 s and 103.6 s; ACCEL=1.5 99.0 s, ACCEL=2 98.5 s, ACCEL=3 97.6 s, meso
+99.4 s in each. Over 30 minutes LEFT=10 "lane changes 2458, for routes 1395, missed turns 7;
+micro's turns differ from meso's by 0.035", micro 113.4 s, meso 111.5 s; ACCEL=1.5 "lane
+changes 2499, for routes 1348, missed turns 16; ... by 0.032", micro 109.9 s, meso 109.5 s, on
+micro's shares 106.2 s; ACCEL=1.5 with LEFT=10 "lane changes 2548, for routes 1383, missed
+turns 20; ... by 0.034", micro 111.5 s, meso 111.5 s, on micro's shares 107.6 s. Its output is
+evidence about the engine, never about cities.
