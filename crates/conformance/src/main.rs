@@ -252,6 +252,17 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             bpr.a, bpr.b
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::START_TIME_NODE) {
+        let (id, profile) = binding::game_demand_profile(pack, defaults)?;
+        let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+        let _ = writeln!(
+            report,
+            "Game demand follows the start-time distribution's `{id}` shares hour by hour, busiest from {peak:02}:00 with \
+             {:.1}% of the day's trips (gameplay default `macro-demand-profile`, not a corpus claim; the shares are the \
+             pack's).\n",
+            profile.share(peak) * 100.0
+        );
+    }
     if pack.models.iter().any(|m| m.node == binding::MOBIL_NODE) {
         let (id, mobil) = binding::game_mobil(pack, defaults)?;
         let _ = writeln!(

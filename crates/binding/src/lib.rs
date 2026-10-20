@@ -9,6 +9,7 @@ use sim_core::idm::IdmParams;
 use sim_core::meso::FlowDensity;
 use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
+use sim_core::trips::StartTimeProfile;
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
@@ -19,6 +20,7 @@ pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
 pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjustment.yml";
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
+pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
@@ -58,6 +60,16 @@ pub fn mobil(set: &ParameterSet, politeness: f64) -> Result<Mobil, String> {
 /// The BPR volume-delay function's a and b.
 pub fn bpr(set: &ParameterSet) -> Result<Bpr, String> {
     Ok(Bpr { a: si(set, "a")?, b: si(set, "b")? })
+}
+
+/// The share of trips for `purpose` starting in each hour of the day, `s_<purpose>_h00` to
+/// `s_<purpose>_h23`. A set without all 24 hours for the purpose is refused.
+pub fn start_time_profile(set: &ParameterSet, purpose: &str) -> Result<StartTimeProfile, String> {
+    let mut shares = [0.0; 24];
+    for (h, s) in shares.iter_mut().enumerate() {
+        *s = si(set, &format!("s_{purpose}_h{h:02}"))?;
+    }
+    Ok(StartTimeProfile::new(shares))
 }
 
 pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
@@ -163,4 +175,16 @@ pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, B
         return Err(format!("BPR has {} parameter sets; a gameplay default must pick one", model.parameter_sets.len()));
     };
     Ok((set.id.clone(), bpr(set)?))
+}
+
+/// When the game's trips start: the start-time distribution's set and purpose that the
+/// gameplay default `macro-demand-profile` names, as `<set>/<purpose>`. The pick is the
+/// engine's; the shares come from land-use-activity's pack.
+pub fn game_demand_profile(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StartTimeProfile), String> {
+    let id = "macro-demand-profile";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let (set, purpose) = choice.split_once('/').ok_or_else(|| format!("{id} must be <set>/<purpose>"))?;
+    let model = pack.models.iter().find(|m| m.node == START_TIME_NODE).ok_or("pack has no start-time distribution")?;
+    let ps = model.parameter_set(set).ok_or_else(|| format!("the start-time distribution has no parameter set {set}"))?;
+    Ok((choice.to_owned(), start_time_profile(ps, purpose)?))
 }
