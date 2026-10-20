@@ -1,10 +1,10 @@
 # Proposal: a corpus in this repo that tracks the engine's own design and work
 
-**Status:** steps 1–4 of [Order](#order) done. A dry run in a throwaway clone passed the gate,
+**Status:** steps 1–5 of [Order](#order) done. A dry run in a throwaway clone passed the gate,
 and the same commits were fast-forwarded here (`a077983` overlay to `5a89b61`). `engine-state`
 was implemented in `5ab7442` and first run in `414fc8a`. The `seed-engine-corpus` phase took
-the corpus from 14 nodes to 48 on `phase/seed-engine-corpus`; step 5 is not started. The run
-differed from this text in eight ways:
+the corpus from 14 nodes to 48 on `phase/seed-engine-corpus`. Step 5 is the
+`mirror-corpus-ontologies` phase. The run differed from this text in nine ways:
 - `README.md` and `.gitignore` were merged rather than restored: the engine's README keeps its
   text, with a section on the corpus appended; `.gitignore` keeps `target/` under yidam's rules.
 - `drafted-as` became a `source_path` property, and `engine-choice` gained `stands-in-for`
@@ -36,6 +36,11 @@ differed from this text in eight ways:
     re-pin at `5479913` (`9e5390c`) let it close as resolved.
   - `docs/decisions.md` keeps its section numbers in the pointer, because code comments cite
     `§2`.
+- The mirror is not under `mirrored/<corpus>/`. `check-diff` reads only the top of
+  `.yidam/corpus/`, and yidam names a class by its file stem, so `mirror-ontologies` (a binary
+  in the `pack` crate) writes one file per class name there, names only, merged across corpora,
+  each with a header naming its sources. `check-mirror` is its `--check` mode. Why the other
+  layouts failed is the design decision `check-diff-reads-mirrored-class-names`.
 **Builds on:** [yidam-overlay.md](yidam-overlay.md). This uses the same overlay at the same pin
 (yidam `960ceae`, cli 0.19.0), with one change. There, city-engine declared no ontology of its
 own (option (a)). Here it declares one, about the engine and not about cities, and keeps the
