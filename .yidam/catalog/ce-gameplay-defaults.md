@@ -40,3 +40,12 @@ movement can carry", and that "that BPR applies to a movement rather than a link
 capacity scales with green, are the engine's assumptions, not corpus findings". meso-model's
 used_by now says game::meso_city loads the starter city on it "as the game loop's meso tier,
 under the lens".
+At 906fdf8 it adds macro-demand-profile, value dft-nts-2025/all_purposes, gap_kind selection,
+standing in for a gap in land-use-activity: it "exports the NTS weekday start-time distribution
+with two sets, DfT's NTS 2025 for England, hour by hour from midnight for each of five purposes
+and all purposes together, and FHWA's NHTS 2022 for the United States, five bins of three hours
+from 06:00 to 22:00 for all purposes, and names neither for the engine's use." Its rationale
+says "the game's clock runs through the day, and only the NTS set gives a share for every hour
+of it", and that "one country's weekday shape applies to the player's city, and that every
+stream follows the same shape, are the engine's assumptions, not corpus findings; the shares
+are the pack's".

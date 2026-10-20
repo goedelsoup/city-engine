@@ -107,3 +107,14 @@ heavy_traffic_spreads_until_the_routes_used_cost_the_same,
 a_meso_movement_carries_its_lanes_capacity_for_its_green and
 a_vehicle_brought_in_just_after_its_line_turns_red_stops_at_it, which fails without the cap,
 64 in all.
+At 986a44c the crate comment adds "when trips start (macro and meso): a day's trips spread over
+its hours by the share that start in each". trips::StartTimeProfile is "the share of a day's
+trips that start in each hour, from midnight, as a fraction: Trips(h) = DailyTrips × s(h), the
+NTS start-time distribution's s(p, h) / 100. Shares are as published, so they may sum to a
+little more or less than 1." Its of_peak gives the "trips starting in `hour` as a share of those
+starting in the busiest hour", and hour_of_day "the hour of the day, from 0, at `seconds` past
+midnight". MesoSim::set_demand "multiplies every source's rate, one vehicle a headway, by
+`factor` from now on; 1 by default. Zero stops them." At 9b0c004 Lens::set_demand passes it
+through. Three new tests pass, an_hour_s_trips_are_its_share_of_the_day_s,
+hours_count_from_midnight_and_wrap_at_a_day and
+demand_scales_what_sources_send_from_when_it_is_set; 67 in all.

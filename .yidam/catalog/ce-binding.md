@@ -24,3 +24,9 @@ game's macro tier routes trips: to user equilibrium, as the gameplay default
 green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the pack's
 one BPR set." It requires exactly one BPR set in the pack, and BPR_NODE names
 model/bpr-volume-delay-function.yml.
+At 906fdf8 it adds start_time_profile, "the share of trips for `purpose` starting in each hour
+of the day, `s_<purpose>_h00` to `s_<purpose>_h23`. A set without all 24 hours for the purpose
+is refused", and game_demand_profile, "when the game's trips start: the start-time
+distribution's set and purpose that the gameplay default `macro-demand-profile` names, as
+`<set>/<purpose>`. The pick is the engine's; the shares come from land-use-activity's pack."
+START_TIME_NODE names model/nts-2025-weekday-start-time-distribution.yml.
