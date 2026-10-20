@@ -1,14 +1,14 @@
-//! Loads the starter city on both tiers, micro and meso, from empty, and prints them side by
-//! side each game minute.
+//! Loads the starter city on both tiers from empty at its busiest hour, the game's lens with
+//! the whole city in view, so every vehicle drives on micro, and meso alone, and prints them
+//! side by side each game minute.
 //!
 //!     cargo run --release -p game --example meso -- [minutes]
 //!
-//! Micro counts vehicles; meso counts them as flow, so its counts are fractional. Time in the
-//! city is vehicle-seconds over the vehicles that entered (Little's law), which is fair once
-//! the city has filled. Output is evidence about the engine, never about cities.
+//! Vehicles enter both on meso's flow from the city's gates, so the counts are fractional.
+//! Time in the city is vehicle-seconds over the vehicles that entered (Little's law), which is
+//! fair once the city has filled. Output is evidence about the engine, never about cities.
 
-use game::{meso_city, MesoDefaults, MicroDefaults, StarterCity, MICRO_STEP};
-use sim_core::micro::MicroSim;
+use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 
 fn main() -> Result<(), String> {
     let minutes: f64 = match std::env::args().nth(1) {
@@ -17,8 +17,11 @@ fn main() -> Result<(), String> {
     };
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
-    let city = StarterCity::parse(&text)?;
-    let (micro_d, meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
+    let mut city = StarterCity::parse(&text)?;
+    let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let profile = &macro_d.demand.1;
+    let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+    city.demand.starts_at = peak as f64;
     let fd = &meso_d.flow_density.1;
     println!(
         "meso curve: the equilibrium of IDM set {} (gameplay default): {:.0} vehicles an hour a lane at {:.1} a km, jam at {:.1} a km",
@@ -27,34 +30,36 @@ fn main() -> Result<(), String> {
         fd.critical() * 1000.0,
         fd.jam() * 1000.0
     );
-    let mut micro = city.build(|g| MicroSim::new(g, micro_d.idm.1, MICRO_STEP, micro_d.stop.1));
-    micro.set_lane_changes(micro_d.mobil.1);
-    let mut meso = meso_city(&city, &meso_d);
+    println!("both from {peak:02}:00, the busiest hour of start-time shares {} (gameplay default)", macro_d.demand.0);
+    let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
+    game.set_speed(game::LENS_MAX_SPEED);
+    let mut meso = meso_city(&city, &meso_d, &macro_d);
     let mut micro_vs = 0.0;
     println!("minute | in the city, micro meso | entered, micro meso | left, micro meso | waiting, micro meso");
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
-        while micro.time() + 1e-9 < t {
-            micro.step();
-            micro_vs += micro.vehicles().len() as f64 * MICRO_STEP;
+        while game.lens().time() + 1e-9 < t {
+            let before = game.lens().time();
+            game.frame(1.0 / 60.0);
+            micro_vs += game.lens().in_city() * (game.lens().time() - before);
         }
         meso.run_until(t);
-        let (a, b) = (micro.log(), meso.log());
+        let (lens, log) = (game.lens(), meso.log());
         println!(
-            "{minute:>6} | {:>16} {:>6.1} | {:>14} {:>6.1} | {:>11} {:>6.1} | {:>14} {:>6.1}",
-            micro.vehicles().len(),
+            "{minute:>6} | {:>16.1} {:>6.1} | {:>14.1} {:>6.1} | {:>11.1} {:>6.1} | {:>14.1} {:>6.1}",
+            lens.in_city(),
             meso.vehicles(),
-            a.inserted,
-            b.entered,
-            a.exited,
-            b.exited,
-            micro.waiting(),
+            lens.entered(),
+            log.entered,
+            lens.exited(),
+            log.exited,
+            lens.waiting(),
             meso.waiting()
         );
     }
     println!(
         "time in the city: micro {:.1} s, meso {:.1} s a vehicle; meso's densest cell {:.0}% of jam",
-        micro_vs / micro.log().inserted as f64,
+        micro_vs / game.lens().entered(),
         meso.log().vehicle_seconds / meso.log().entered,
         100.0 * meso.log().peak_occupancy
     );

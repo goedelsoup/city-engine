@@ -252,6 +252,15 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             bpr.a, bpr.b
         );
     }
+    if pack.corpus == "travel-demand" {
+        let id = binding::game_trip_distribution(defaults)?;
+        let _ = writeln!(
+            report,
+            "Game trips go from each edge gate of the city to every other gate's exit in proportion to what that gate sends \
+             in, a gravity model with no deterrence, `{id}` (gameplay default `macro-trip-distribution`, not a corpus claim; \
+             this corpus exports no trip distribution).\n"
+        );
+    }
     if pack.models.iter().any(|m| m.node == binding::START_TIME_NODE) {
         let (id, profile) = binding::game_demand_profile(pack, defaults)?;
         let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();

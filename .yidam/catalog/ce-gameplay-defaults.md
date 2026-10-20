@@ -49,3 +49,11 @@ says "the game's clock runs through the day, and only the NTS set gives a share 
 of it", and that "one country's weekday shape applies to the player's city, and that every
 stream follows the same shape, are the engine's assumptions, not corpus findings; the shares
 are the pack's".
+At a332d8a it adds macro-trip-distribution, value gravity-without-deterrence, gap_kind absent,
+standing in for a gap in travel-demand: it "holds destination choice as a choice travellers
+make, and how it shifts when a road is taken out of service, but its pack exports no trip
+distribution model and no deterrence function; no other corpus exports one." Its rationale says
+"each of the city's edge gates sends its trips to every other gate's exit in proportion to what
+that gate sends in, so the city's edges stay balanced and nothing the packs do not export is
+needed. With no deterrence a near gate draws no more than a far one, and no trip leaves where it
+came in. Both are the engine's assumptions, not corpus findings."

@@ -21,9 +21,14 @@ description: |
   Over ten minutes from empty the two tiers carry the city in 75.4 s a vehicle on micro and
   75.7 s on meso, and a test holds them within 5%. [verified] Source:
   [the meso example](../../catalog/ce-meso-example.md). That is the engine checking itself.
-  [inference]
+  [inference] From 2813fda meso_city sources the city's gates and routes its busiest hour's
+  trips, and the comparison runs the lens with the whole city in view against meso alone from
+  08:00: 96.5 s on the lens and 110.3 s on meso, and the test holds meso to between 1 and 1.2
+  times the lens, no longer to 5% (see
+  [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified]
+  Source: the same, and [the game crate](../../catalog/ce-game.md), re-read at 2813fda.
   From 12ce4c9 the loop runs the macro tier: every 300 game-seconds it routes the city's
-  trips, one a stream from the link it enters on to the link it leaves from, to user
+  trips, until 2813fda one a stream from the link it enters on to the link it leaves from, to user
   equilibrium under BPR, and sets meso's turning shares out of each link from the result; the
   lens draws the routes of vehicles it brings in from those shares (see
   [sim-core::assign](sim-core-assign.yml) and
@@ -40,6 +45,12 @@ description: |
   same, re-read at 9b0c004, and the test
   demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns. Within an hour the
   assignments still repeat; the five-minute clock matters once the streets change. [inference]
+  From 2813fda the trips are no longer the level's streams. Vehicles enter at gates, one where
+  each street meets the city's edge, and each gate's trips go to the other gates' exits by a
+  gameplay default (see [the trip distribution](../engine-choice/macro-trip-distribution.yml)),
+  so which way they turn is the assignment's. [verified] Source:
+  [the game crate](../../catalog/ce-game.md), re-read at 2813fda, and
+  [the starter city](../../catalog/ce-starter-city.md).
   How vehicles drive comes from traffic-design's pack and gameplay-defaults.toml, read through
   binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
   streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
@@ -64,7 +75,10 @@ description: |
   the same. From b2b0b16 the run starts at 07:00 at 0.47 of that demand: 628.0 leave by minute
   10, 81 turn left, none crosses on red, the smallest gap stays at 2.98 m and the least
   post-encroachment time is 2.60 s; run on, the demand steps to 1.00 at 08:00 and the city
-  holds 249.3 vehicles five minutes later. [verified] Source: the same. That is evidence that the
+  holds 249.3 vehicles five minutes later. [verified] Source: the same. From 2813fda, with trips
+  from the gates, 567.4 enter and 463.0 leave by minute 10, 190 turn left, none crosses on red,
+  the smallest gap stays at 2.98 m and the least post-encroachment time is 2.65 s. [verified]
+  Source: the same. That is evidence that the
   loop runs, not about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
 properties:

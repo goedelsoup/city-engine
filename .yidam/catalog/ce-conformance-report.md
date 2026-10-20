@@ -24,3 +24,7 @@ Regenerated at 906fdf8, with the same 20 of 32 outcomes, it also states: "Game d
 the start-time distribution's `dft-nts-2025/all_purposes` shares hour by hour, busiest from
 08:00 with 12.9% of the day's trips (gameplay default `macro-demand-profile`, not a corpus
 claim; the shares are the pack's)."
+Regenerated at a332d8a, with the same 20 of 32 outcomes, it also states: "Game trips go from
+each edge gate of the city to every other gate's exit in proportion to what that gate sends in,
+a gravity model with no deterrence, `gravity-without-deterrence` (gameplay default
+`macro-trip-distribution`, not a corpus claim; this corpus exports no trip distribution)."

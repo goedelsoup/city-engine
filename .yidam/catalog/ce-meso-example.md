@@ -16,3 +16,13 @@ at their start, so its entries run about 60 ahead of meso's steady flow througho
 tier had a vehicle waiting at the edge. It closed with "time in the city: micro 75.4 s, meso
 75.7 s a vehicle; meso's densest cell 100% of jam". Run for five minutes, the same figure was
 68.4 s and 67.5 s. Its output is evidence about the engine, never about cities.
+At 2813fda the example runs the game's lens with the whole city in view against meso alone,
+both from 08:00, "the busiest hour of start-time shares dft-nts-2025/all_purposes (gameplay
+default)", with the trips the trip distribution gives. Both entered 1,200 by minute 10, a steady
+flow on both. Vehicles in the city from minute 3 ran 196–231 on the lens and 213.0–272.9 on
+meso; by minute 10 the lens had let out 970, meso 927.1. Neither had a vehicle waiting at the
+edge. It closed with "time in the city: micro 96.5 s, meso 110.3 s a vehicle; meso's densest
+cell 100% of jam". Meso held more on every approach, not on one jammed link. With meso's offer
+from a cell taken as each movement's own vehicles, up to its lanes' capacity, rather than the
+cell's demand shared among its movements, meso fell to 103.6 s; that change was a probe, run and
+reverted, and is not the engine's.

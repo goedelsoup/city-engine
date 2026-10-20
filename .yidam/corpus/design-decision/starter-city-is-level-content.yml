@@ -25,6 +25,11 @@ description: |
   [the demand profile](../engine-choice/macro-demand-profile.yml)). [verified] Source: the
   same, re-read at 9b0c004. The level sets how busy its streets get at their busiest and when
   play begins; the shape of the day is a corpus's, picked by the engine. [inference]
+  From 2813fda its turning streams are gone: the level sets a headway at each gate where a
+  street meets its edge, and where vehicles go once in is the game's trip distribution, a
+  gameplay default (see [the trip distribution](../engine-choice/macro-trip-distribution.yml)).
+  [verified] Source: the same, re-read at 2813fda. Which way a city's trips turn depends on
+  where they are going, which is a model's question, not a layout's. [inference]
 properties:
   status: decided
   decided_at: "c3b13c3"

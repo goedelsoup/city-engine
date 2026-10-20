@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Macro trip distribution: a gravity model with no deterrence between the city's gates"
+description: |
+  A gameplay default, not a corpus claim: each of the city's edge gates sends its trips to
+  every other gate's exit in proportion to what that gate sends in, a singly constrained
+  gravity model with no deterrence, and no trip leaves where it came in. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from a332d8a, and
+  [the binding crate](../../catalog/ce-binding.md), game_trip_distribution, which refuses any
+  value sim-core does not run.
+  Its gap is an absence: travel-demand holds destination choice as a choice travellers make,
+  and how it shifts when a road is taken out of service, but its pack exports no trip
+  distribution model and no deterrence function, and no other corpus exports one. [verified]
+  Source: the same, and [travel-demand's pack](../../catalog/pack-travel-demand.md), whose two
+  models are mode choice.
+  The rationale is that the city's edges stay balanced and nothing the packs do not export is
+  needed. [verified] Source: the entry's rationale. sim-core's distribute runs it, and the game
+  gives each gate's exit the attraction of its own gate's rate. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 21abdbf, and
+  [the game crate](../../catalog/ce-game.md) at 2813fda, city_trips.
+  It replaces the level's turning streams, so which way vehicles turn is now the assignment's:
+  about two vehicles in five turn, and the headless run's left turns in ten minutes rise from
+  81 to 190. [verified] Source: the same, and [the headless runs](../../catalog/ce-headless.md).
+  That a near gate draws no more than a far one, and that a city of through-traffic gates
+  stands for one with homes and work inside it, are the engine's assumptions, not corpus
+  findings. [inference] When the city has land uses whose trips the land-use pack generates,
+  or a corpus exports a deterrence function, this default narrows or gives way. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-trip-distribution
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

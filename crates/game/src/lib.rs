@@ -8,8 +8,10 @@
 //! Every [`ASSIGNMENT_INTERVAL`] of game time, macro routes the city's trips to user
 //! equilibrium and sets meso's turning shares from the result (decision §2), and the lens draws
 //! the routes of vehicles entering it from those shares. The city's demand follows the time of
-//! day: each game hour its streams run at that hour's share of the day's trips against the
-//! busiest hour's, and macro assigns again as the hour turns. How vehicles drive and choose routes
+//! day: each game hour its gates send at that hour's share of the day's trips against the
+//! busiest hour's, and macro assigns again as the hour turns. Each gate's trips go to the
+//! other gates' exits by the game's trip distribution, so which way vehicles turn is the
+//! assignment's. How vehicles drive and choose routes
 //! comes from the packs and gameplay-defaults.toml through the binding crate; where the streets
 //! go and the trips the city makes come from starter-city.toml.
 
@@ -26,7 +28,7 @@ use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
-use sim_core::trips::{hour_of_day, StartTimeProfile};
+use sim_core::trips::{distribute, hour_of_day, StartTimeProfile};
 
 pub use city::StarterCity;
 pub use clock::{Clock, Tick};
@@ -100,6 +102,8 @@ pub struct MacroDefaults {
     pub bpr: (String, Bpr),
     /// When the city's trips start, with the set and purpose it came from.
     pub demand: (String, StartTimeProfile),
+    /// Where the city's trips go: the distribution [`city_trips`] runs.
+    pub distribution: String,
 }
 
 impl MacroDefaults {
@@ -108,7 +112,11 @@ impl MacroDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
-        Ok(MacroDefaults { bpr: binding::game_assignment(&td, &defaults)?, demand: binding::game_demand_profile(&lua, &defaults)? })
+        Ok(MacroDefaults {
+            bpr: binding::game_assignment(&td, &defaults)?,
+            demand: binding::game_demand_profile(&lua, &defaults)?,
+            distribution: binding::game_trip_distribution(&defaults)?,
+        })
     }
 }
 
@@ -121,9 +129,37 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     Ok((td, defaults))
 }
 
-/// The city on the meso tier, at [`MESO_STEP`].
-pub fn meso_city(city: &StarterCity, defaults: &MesoDefaults) -> MesoSim {
-    city.build_meso(|g| MesoSim::new(g, defaults.flow_density.1.clone(), MESO_STEP))
+/// The city's trips in its busiest hour: each gate's vehicles spread over the other gates'
+/// exits, each exit drawing as many as its own gate sends in, by the gameplay default
+/// `macro-trip-distribution`. No trip leaves where it came in.
+pub fn city_trips(city: &StarterCity) -> Vec<Trips> {
+    let gates = city.gates();
+    let origins: Vec<(LinkId, f64)> = gates.iter().map(|g| (g.entry, g.rate)).collect();
+    let destinations: Vec<(LinkId, f64)> = gates.iter().map(|g| (g.exit, g.rate)).collect();
+    distribute(&origins, &destinations, |o, d| !gates.iter().any(|g| g.entry == o && g.exit == d))
+}
+
+/// Each link's turning shares, `(movement's link, share)`, as an assignment gives them.
+pub type Turns = Vec<(LinkId, Vec<(LinkId, f64)>)>;
+
+/// Routes `trips` on `meso`'s movements to user equilibrium under `bpr`, with the turning
+/// shares out of each link it gives. A link no trip passes through has none.
+pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
+    let arcs = assign::arcs(meso);
+    let links = meso.graph().link_count();
+    let a = assign::assign(links, &arcs, trips, bpr, ASSIGNMENT_CONVERGENCE);
+    let turns = (0..links).filter_map(|l| a.turns(&arcs, LinkId(l)).map(|t| (LinkId(l), t))).collect();
+    (a, turns)
+}
+
+/// The city on the meso tier, at [`MESO_STEP`], with its busiest hour's trips routed.
+pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults) -> MesoSim {
+    let mut sim = city.build_meso(|g| MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP));
+    let (_, turns) = route(&sim, &city_trips(city), macro_.bpr.1);
+    for (link, shares) in turns {
+        sim.set_turns(link, &shares);
+    }
+    sim
 }
 
 /// What one frame did.
@@ -200,12 +236,12 @@ impl Game {
         let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
         micro.set_lane_changes(defaults.mobil.1);
         let view = View::all(micro.graph());
-        let lens = Lens::new(micro, meso_city(city, meso), LENS_SEED);
+        let lens = Lens::new(micro, meso_city(city, meso, macro_), LENS_SEED);
         let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
         let mut game = Game {
             lens,
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
-            trips: city.trips(),
+            trips: city_trips(city),
             profile: macro_.demand.1.clone(),
             hour: hour_of_day(city.demand.starts_at * 3600.0),
             bpr: macro_.bpr.1,
@@ -245,15 +281,11 @@ impl Game {
     /// and sets each link's turning shares to the flows out of it. A link no trip passes through
     /// keeps its shares.
     fn assign(&mut self) {
-        let meso = self.lens.meso();
-        let arcs = assign::arcs(meso);
         let f = self.demand();
         let trips: Vec<Trips> = self.trips.iter().map(|t| Trips { rate: t.rate * f, ..*t }).collect();
-        let a = assign::assign(meso.graph().link_count(), &arcs, &trips, self.bpr, ASSIGNMENT_CONVERGENCE);
-        for l in 0..meso.graph().link_count() {
-            if let Some(shares) = a.turns(&arcs, LinkId(l)) {
-                self.lens.set_turns(LinkId(l), &shares);
-            }
+        let (a, turns) = route(self.lens.meso(), &trips, self.bpr);
+        for (link, shares) in turns {
+            self.lens.set_turns(link, &shares);
         }
         self.assignment = a;
         self.assigned_at = self.lens.time();
@@ -406,7 +438,7 @@ mod tests {
         assert!(a.relative_gap < ASSIGNMENT_CONVERGENCE.relative_gap, "gap {} after {}", a.relative_gap, a.iterations);
         let arcs = assign::arcs(g.lens().meso());
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
-        let demand: f64 = g.city().trips().iter().map(|t| t.rate * g.demand()).sum();
+        let demand: f64 = city_trips(g.city()).iter().map(|t| t.rate * g.demand()).sum();
         assert!((out - demand).abs() < 1e-9, "{out} leaving against {demand} entering");
         let worst = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
         // The level's demand fits its capacity: no movement is asked to carry more than it can.
@@ -437,7 +469,7 @@ mod tests {
         assert!((g.assignment().1 - 120.0).abs() < 1e-6, "assigned at {}", g.assignment().1);
         let out: f64 =
             assign::arcs(g.lens().meso()).iter().zip(&g.assignment().0.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
-        let busiest: f64 = g.city().trips().iter().map(|t| t.rate).sum();
+        let busiest: f64 = city_trips(g.city()).iter().map(|t| t.rate).sum();
         assert!((out - busiest).abs() < 1e-9, "{out} leaving against {busiest} at the busiest hour");
     }
 
@@ -486,7 +518,7 @@ mod tests {
 
     fn meso() -> MesoSim {
         let root = pack::repo_root().unwrap();
-        meso_city(game().city(), &MesoDefaults::load(&root).unwrap())
+        meso_city(game().city(), &MesoDefaults::load(&root).unwrap(), &MacroDefaults::load(&root).unwrap())
     }
 
     #[test]
@@ -503,22 +535,28 @@ mod tests {
     #[test]
     fn the_two_tiers_carry_the_starter_city_in_about_the_same_time() {
         // Time in the city is vehicle-seconds over vehicles entered, by Little's law, over ten
-        // minutes from empty. The tiers agree to 5%: a check of the engine on itself, not of
-        // either tier against a city.
-        let g = game();
-        let d = g.defaults();
-        let mut micro = g.city().build(|graph| MicroSim::new(graph, d.idm.1, MICRO_STEP, d.stop.1));
-        micro.set_lane_changes(d.mobil.1);
+        // minutes from empty at the busiest hour: the lens with the whole city in view, so every
+        // vehicle drives on micro, against meso alone. A check of the engine on itself, not of
+        // either tier against a city. Meso runs slower, and by more than the 5% the tiers
+        // agreed to when few vehicles turned: it shares a cell's demand among its movements, so
+        // a left turn held for its arrow holds back the through vehicles beside it, where on
+        // micro the left-turn lane runs the whole block and blocks nothing. With the trip
+        // distribution about two vehicles in five turn, and meso takes about 14% longer; this
+        // bounds that gap until meso gives a left-turn lane its own cells.
+        let mut g = game_before(8.0, 0.0);
+        assert_eq!(g.demand(), 1.0);
+        g.set_speed(10.0);
         let mut vehicle_seconds = 0.0;
-        while micro.time() + 1e-9 < 600.0 {
-            micro.step();
-            vehicle_seconds += micro.vehicles().len() as f64 * MICRO_STEP;
+        while g.lens().time() + 1e-9 < 600.0 {
+            let before = g.lens().time();
+            g.frame(1.0 / 60.0);
+            vehicle_seconds += g.lens().in_city() * (g.lens().time() - before);
         }
-        let micro = vehicle_seconds / micro.log().inserted as f64;
+        let micro = vehicle_seconds / g.lens().entered();
         let mut m = meso();
         m.run_until(600.0);
         let meso = m.log().vehicle_seconds / m.log().entered;
-        assert!((meso / micro - 1.0).abs() < 0.05, "micro {micro:.1} s, meso {meso:.1} s");
+        assert!((1.0..1.2).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
     }
 
     #[test]

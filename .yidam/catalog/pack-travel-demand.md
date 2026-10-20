@@ -11,3 +11,6 @@ Read at commit 37b24f5, pinned at travel-demand b21e6d3a6ec1. It holds 2 models 
 Bhat's Bay Area work nested logit, McFadden's car–bus logit), 2 parameter sets, 6 effects and no
 fixtures or scenarios. The values in it are travel-demand's claims; this corpus cites the pack
 only for what the engine reads from it.
+Re-read at the same pin for a trip distribution: its two models are
+model/koppelman-bhat-2006-bay-area-work-nested-logit.yml and model/mcfadden-1974-car-bus-logit.yml,
+both mode choice, and it exports no trip distribution model and no deterrence function.

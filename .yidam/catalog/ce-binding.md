@@ -30,3 +30,7 @@ is refused", and game_demand_profile, "when the game's trips start: the start-ti
 distribution's set and purpose that the gameplay default `macro-demand-profile` names, as
 `<set>/<purpose>`. The pick is the engine's; the shares come from land-use-activity's pack."
 START_TIME_NODE names model/nts-2025-weekday-start-time-distribution.yml.
+At a332d8a it adds game_trip_distribution, "where the game's trips go: from each of the city's
+edge gates to every other gate's exit, in proportion to what that gate sends in, as the gameplay
+default `macro-trip-distribution` names. It is the engine's; no corpus exports a trip
+distribution." It refuses any value but gravity-without-deterrence, the only one sim-core runs.

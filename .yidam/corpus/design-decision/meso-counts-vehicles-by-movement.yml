@@ -9,15 +9,25 @@ description: |
   At a junction each movement sends its own share of the link's last-cell demand, capped by
   its lanes' capacity for the green seconds in the step, and a receiving first cell shares its
   supply among the movements and sources that feed it in proportion to what each offers. So a
-  movement held on red does not hold the others: the node is not first-in first-out. Its
-  vehicles block the rest only by filling the cell. [verified] Source: the same, and the test
-  a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell.
+  movement held on red does not hold the others: the node is not first-in first-out.
+  [verified] Source: the same, and the test
+  a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell. But a held movement's
+  vehicles hold the others back by more than filling the cell: each movement offers its share
+  of the cell's whole demand, so once the cell is denser than critical the held movement's
+  share goes unused. [verified] Source: the same, the offer `d * last[m] / total`. In the
+  starter city, with about two vehicles in five turning, meso carries the city in 110.3 s a
+  vehicle against the lens's 96.5 s, more on every approach; with each movement offering its
+  own vehicles up to its lanes' capacity, a probe run and reverted, meso fell to 103.6 s.
+  [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-read at 2813fda.
+  On micro the left-turn lane runs the whole block, so a left turn held for its arrow holds
+  back no through vehicle; meso's cells span all of a link's lanes and cannot keep that apart.
+  [inference] Half the gap is the shared demand; the rest is not yet explained. [open]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and
   a_link_shorter_than_a_cell_is_refused.
-  The starter city's turning shares come from its own streams: a link's share for a movement is
-  the rate of the streams that take it there. [verified] Source:
+  Until 2813fda the starter city's turning shares came from its own streams: a link's share for
+  a movement was the rate of the streams that take it there. [verified] Source:
   [the game crate](../../catalog/ce-game.md), StarterCity::build_meso, from db5ef7e.
   Splitting by movement keeps left-turn queues apart from through traffic without a lane-level
   model, which a protected-only left arrow needs. [inference] Dropping routes is what the
@@ -25,7 +35,8 @@ description: |
   [three fidelity tiers](three-fidelity-tiers.yml). From 12ce4c9 the game's shares come from
   macro instead: each link's share for a movement is the flow the assignment puts through it
   over the link's flow (see [sim-core::assign](../component/sim-core-assign.yml)); a link the
-  assignment sends nothing through keeps the streams' shares. [verified] Source:
+  assignment sends nothing through keeps the streams' shares, and from 2813fda, with no
+  streams, none. [verified] Source:
   [the game crate](../../catalog/ce-game.md), re-read at 12ce4c9, and
   [sim-core](../../catalog/ce-sim-core.md), Assignment::turns.
 properties:

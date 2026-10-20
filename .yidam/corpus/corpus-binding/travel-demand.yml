@@ -15,7 +15,11 @@ description: |
   [inference] The macro tier's route choice stands in for it with a gameplay default, user
   equilibrium, since its pack exports no assignment (see
   [the assignment](../engine-choice/macro-assignment.yml)). [verified] Source:
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262.
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262. Where the
+  game's trips go stands in for it with another, a gravity model with no deterrence between
+  the city's gates, since its pack exports no trip distribution either (see
+  [the trip distribution](../engine-choice/macro-trip-distribution.yml)). [verified] Source:
+  the same, from a332d8a, and [the pack](../../catalog/pack-travel-demand.md).
 properties:
   corpus: travel-demand
   pack_commit: b21e6d3a6ec1acd785204f81ef268d2cf2ebaa3c

@@ -8,9 +8,8 @@
 //! red. Plan positions are drawn with y up.
 
 use serde::Deserialize;
-use sim_core::assign::Trips;
 use sim_core::meso::{self, MesoSim};
-use sim_core::micro::{MicroSim, Route, Source, StopLine};
+use sim_core::micro::{MicroSim, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
 
 #[derive(Debug, Clone, Deserialize)]
@@ -45,9 +44,9 @@ pub struct Signals {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demand {
-    /// In the day's busiest hour; other hours scale by the game's demand profile.
+    /// Seconds between vehicles on each lane of a gate, in the day's busiest hour; other hours
+    /// scale by the game's demand profile.
     pub headway: f64,
-    pub turn_headway: f64,
     /// The hour of the day the game starts, from midnight.
     pub starts_at: f64,
 }
@@ -75,6 +74,15 @@ impl Signals {
     }
 }
 
+/// Where one street meets the city's edge: the link vehicles enter on and the link they leave
+/// by, and how many vehicles a second it sends in in the day's busiest hour.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Gate {
+    pub entry: LinkId,
+    pub exit: LinkId,
+    pub rate: f64,
+}
+
 /// One direction of one street, from the city's edge to the opposite edge.
 struct Street {
     links: Vec<LinkId>,
@@ -84,8 +92,7 @@ struct Street {
 struct Plan {
     graph: LaneGraph,
     lines: Vec<StopLine>,
-    /// Each stream's path from the edge, its headway and its start.
-    streams: Vec<(Vec<LaneId>, f64, f64)>,
+    gates: Vec<Gate>,
     conflicts: Vec<(LaneId, LaneId)>,
 }
 
@@ -113,8 +120,8 @@ impl StarterCity {
         if g.columns == 0 || g.rows == 0 || g.lanes == 0 || g.block <= 0.0 || g.edge <= 0.0 {
             return Err("grid: every count and length must be positive".into());
         }
-        if city.demand.headway <= 0.0 || city.demand.turn_headway <= 0.0 {
-            return Err("demand: headways must be positive".into());
+        if city.demand.headway <= 0.0 {
+            return Err("demand: the headway must be positive".into());
         }
         if !(0.0..24.0).contains(&city.demand.starts_at) {
             return Err("demand: the game starts at an hour from 0 to 24".into());
@@ -144,10 +151,8 @@ impl StarterCity {
     /// to the kerb lane of the street to the right. Every lane into a junction has its phase's
     /// signal.
     ///
-    /// Each through lane is fed at the city's edge at the demand headway, every vehicle going
-    /// straight across. Each street direction also feeds, for each junction it crosses, one
-    /// stream turning left there and one turning right, at the turn headway, the streams'
-    /// starts spread over it; a turned vehicle goes straight on to the edge.
+    /// Each street meets the city's edge at a gate at either end, where vehicles enter on
+    /// every through lane at the demand headway and leave by the other direction's lanes.
     ///
     /// Inside a junction, the paths from two approach lanes cross or merge unless they come
     /// from the same approach or go on the same phase, and each such pair is a conflict point.
@@ -245,42 +250,11 @@ impl StarterCity {
             }
         }
 
-        // The lanes of street `s` on lane `i`, from its `k`th link to the edge.
-        let onward = |g: &LaneGraph, s: usize, k: usize, i: usize| -> Vec<LaneId> {
-            streets[s].links[k..].iter().map(|&l| g.link(l).lanes[i]).collect()
-        };
-        let mut sources = Vec::new();
-        let (through, turning) = (self.demand.headway, self.demand.turn_headway);
-        for (s, street) in streets.iter().enumerate() {
-            for i in 0..lanes {
-                sources.push((onward(&g, s, 0, i), None));
-            }
-            for (k, &link) in street.links[..street.links.len() - 1].iter().enumerate() {
-                let ((ls, lk), (rs, rk)) = turns(&g, link);
-                let mut left: Vec<LaneId> = street.links[..k].iter().map(|&l| g.link(l).lanes[lanes - 1]).collect();
-                left.push(g.link(link).lanes[lanes]);
-                left.extend(onward(&g, ls, lk, lanes - 1));
-                let mut right = onward(&g, s, 0, 0)[..=k].to_vec();
-                right.extend(onward(&g, rs, rk, 0));
-                sources.push((left, Some(turning)));
-                sources.push((right, Some(turning)));
-            }
-        }
-
-        // The turning streams start spread evenly over one turn headway, so they do not all
-        // come at once.
-        let count = sources.iter().filter(|s| s.1.is_some()).count() as f64;
-        let mut n = 0.0;
-        let streams = sources
-            .into_iter()
-            .map(|(path, turn)| match turn {
-                Some(h) => {
-                    n += 1.0;
-                    (path, h, h * (n - 1.0) / count)
-                }
-                None => (path, through, 0.0),
-            })
-            .collect();
+        // Streets come in pairs, one each way along a chain of junctions, so a street's
+        // first link starts where its pair's last link ends.
+        let rate = lanes as f64 / self.demand.headway;
+        let gates =
+            (0..streets.len()).map(|s| Gate { entry: streets[s].links[0], exit: *streets[s ^ 1].links.last().unwrap(), rate }).collect();
         let mut conflicts = Vec::new();
         for lanes in into {
             for (n, &(a, la, pa)) in lanes.iter().enumerate() {
@@ -291,22 +265,11 @@ impl StarterCity {
                 }
             }
         }
-        Plan { graph: g, lines, streams, conflicts }
-    }
-
-    /// The city in `build`'s micro simulation: its lines, each stream as a source of vehicles
-    /// on its path, and its conflict points.
-    pub fn build(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
-        let plan = self.plan();
-        let mut sim = self.build_streets(build);
-        for (path, headway, start) in plan.streams {
-            sim.add_source(Source { lane: path[0], headway, start, route: Route::Path(path) });
-        }
-        sim
+        Plan { graph: g, lines, gates, conflicts }
     }
 
     /// The city's streets in `build`'s micro simulation, with its lines and conflict points
-    /// and no sources: for the lens, where vehicles come in from meso.
+    /// and no sources: vehicles come in from meso, through the lens.
     pub fn build_streets(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
         let plan = self.plan();
         let mut sim = build(plan.graph);
@@ -319,56 +282,22 @@ impl StarterCity {
         sim
     }
 
-    /// The city's demand in its busiest hour as trips: each stream from the link it enters on
-    /// to the link it leaves from, at one vehicle a headway.
-    pub fn trips(&self) -> Vec<Trips> {
-        let plan = self.plan();
-        let link = |l: LaneId| plan.graph.lane(l).link;
-        plan.streams
-            .iter()
-            .map(|(path, headway, _)| Trips { origin: link(path[0]), destination: link(*path.last().unwrap()), rate: 1.0 / headway })
-            .collect()
+    /// The city's gates, in the day's busiest hour.
+    pub fn gates(&self) -> Vec<Gate> {
+        self.plan().gates
     }
 
-    /// The city in `build`'s meso simulation, on the same graph and lines. Each stream feeds
-    /// its first link as a steady flow, and each link's turning shares are the streams' flows
-    /// through it, so the meso city carries the micro city's demand. Conflict points belong to
-    /// the micro tier and are not used.
+    /// The city in `build`'s meso simulation, on the same graph and lines, each gate feeding
+    /// its entry link as a steady flow. Turning shares are left to whoever routes the city's
+    /// trips. Conflict points belong to the micro tier and are not used.
     pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim) -> MesoSim {
         let plan = self.plan();
-        let links: Vec<Vec<LinkId>> = plan
-            .streams
-            .iter()
-            .map(|(path, ..)| {
-                let mut links: Vec<LinkId> = path.iter().map(|&l| plan.graph.lane(l).link).collect();
-                links.dedup();
-                links
-            })
-            .collect();
         let mut sim = build(plan.graph);
         for line in plan.lines {
             sim.add_stop_line(line);
         }
-        let mut flows: Vec<Vec<(LinkId, f64)>> = vec![Vec::new(); sim.graph().link_count()];
-        for (route, &(_, headway, start)) in links.iter().zip(&plan.streams) {
-            sim.add_source(meso::Source { link: route[0], headway, start });
-            for w in route.windows(2) {
-                match flows[w[0].0].iter_mut().find(|f| f.0 == w[1]) {
-                    Some(f) => f.1 += 1.0 / headway,
-                    None => flows[w[0].0].push((w[1], 1.0 / headway)),
-                }
-            }
-        }
-        for (link, mut shares) in flows.into_iter().enumerate() {
-            if shares.is_empty() {
-                continue;
-            }
-            for m in sim.movements(LinkId(link)).to_vec() {
-                if !shares.iter().any(|s| s.0 == m.to) {
-                    shares.push((m.to, 0.0));
-                }
-            }
-            sim.set_turns(LinkId(link), &shares);
+        for gate in plan.gates {
+            sim.add_source(meso::Source { link: gate.entry, headway: 1.0 / gate.rate, start: 0.0 });
         }
         sim
     }

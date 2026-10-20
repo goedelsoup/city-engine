@@ -28,6 +28,10 @@ description: |
   by NTS's s(h) as a fraction, for macro and meso; the game runs its demand by it. [verified]
   Source: [sim-core](../../catalog/ce-sim-core.md), read again at 986a44c, and
   [the demand profile](../engine-choice/macro-demand-profile.yml).
+  From 21abdbf trips also distributes: each origin's trips spread over the destinations allowed
+  from it in proportion to what each attracts, with no deterrence; the game's trip distribution
+  runs on it. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), read again at
+  21abdbf, and [the trip distribution](../engine-choice/macro-trip-distribution.yml).
 properties:
   crate: sim-core
   source_path: crates/sim-core
