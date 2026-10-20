@@ -71,7 +71,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   since travel-demand holds route choice only as an inference and no corpus exports a
   movement's capacity. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
-  the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
+  the discharge run one input at a time and releases traffic-design's fifteen-car queue; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
@@ -138,13 +138,13 @@ names no value inside the range. The 25 traffic-design outcomes:
 | Pass | The Sugiyama ring refit passes all of Sugiyama's bands. Table I's settled-ring figures pass: both waves, the mean speed and the equilibrium speed. Weidmann's derived figures pass. |
 | Fails, and the corpus says it should | IDM Table I fails Sugiyama's ring. |
 | Fails, and the corpus says it should | Seyfried's bottleneck flows are 24–38% above the macro capacity Weidmann's peak gives. traffic-design reads the gap as one between arrival conditions, a purposeful laboratory crowd against a placid one. |
-| Fails, cause not yet found | Lankershim's queue discharge headway against the Lankershim set: the engine's queues discharge at 1.72 s a car, 18% under the measured 2.09 s and outside its 2.01–2.19 s band, on the street the set was fitted to. Varying one input at a time rules out the time step, the exit and a signal past the line. Lowering a, lowering v0, or adding a start delay each moves the mean. Each matches a different part of the finding (the start-up shape, the crossing speed, the mean), and none matches all three. |
+| Fails, cause not yet found | Lankershim's queue discharge headway against the Lankershim set: the engine's queues discharge at 1.72 s a car, 18% under the measured 2.09 s and outside its 2.01–2.19 s band, on the street the set was fitted to. Varying one input at a time rules out the time step, the exit and a signal past the line. Lowering a, lowering v0, or adding a start delay each moves the mean. Each matches a different part of the finding (the start-up shape, the crossing speed, the mean), and none matches all three. traffic-design's own calculator gets 1.66 s on the set, and the engine reproduces it. A start delay that makes cars move off as late as the street's closes under a tenth of the gap, so the late start traffic-design infers does not account for it in this model. |
 
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
 `d247ce8c`, the pin. Two more are drafts not yet carried over: what the discharge fixture
-should measure, and a fixture for MOBIL, which nothing in the pack runs yet.
+should measure, and whether the late start traffic-design infers accounts for its gap, and a fixture for MOBIL, which nothing in the pack runs yet.
 
 ## Commands
 
