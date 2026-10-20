@@ -94,6 +94,16 @@ rationale = "Each movement out of a link is priced on its own: the capacity of t
 used_by = "sim_core::assign::arcs, through binding::game_assignment, named in conformance/report.md. The game loop's assignment prices its arcs with it."
 
 [[entry]]
+id = "macro-trip-distribution"
+not_a_corpus_claim = true
+value = "gravity-without-deterrence"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "travel-demand holds destination choice as a choice travellers make, and how it shifts when a road is taken out of service, but its pack exports no trip distribution model and no deterrence function; no other corpus exports one."
+rationale = "Each of the city's edge gates sends its trips to every other gate's exit in proportion to what that gate sends in, so the city's edges stay balanced and nothing the packs do not export is needed. With no deterrence a near gate draws no more than a far one, and no trip leaves where it came in. Both are the engine's assumptions, not corpus findings."
+used_by = "binding::game_trip_distribution, named in conformance/report.md, and sim_core::trips::distribute. The game loop reads it through game::MacroDefaults::load and assigns the trips it gives."
+
+[[entry]]
 id = "macro-demand-profile"
 not_a_corpus_claim = true
 value = "dft-nts-2025/all_purposes"

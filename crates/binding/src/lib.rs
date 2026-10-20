@@ -177,6 +177,18 @@ pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, B
     Ok((set.id.clone(), bpr(set)?))
 }
 
+/// Where the game's trips go: from each of the city's edge gates to every other gate's exit, in
+/// proportion to what that gate sends in, as the gameplay default `macro-trip-distribution`
+/// names. It is the engine's; no corpus exports a trip distribution.
+pub fn game_trip_distribution(defaults: &ChoicesFile) -> Result<String, String> {
+    let (id, runs) = ("macro-trip-distribution", "gravity-without-deterrence");
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != runs {
+        return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
+    }
+    Ok(choice.to_owned())
+}
+
 /// When the game's trips start: the start-time distribution's set and purpose that the
 /// gameplay default `macro-demand-profile` names, as `<set>/<purpose>`. The pick is the
 /// engine's; the shares come from land-use-activity's pack.
