@@ -13,7 +13,7 @@ description: |
   so a vehicle clears it the instant its front reaches the next lane. [inference]
 properties:
   status: decided
-  decided_at: 38533e2
+  decided_at: "38533e2"
 links:
   - target: ../component/sim-core-network.yml
     relationship: constrains
