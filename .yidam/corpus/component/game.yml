@@ -105,10 +105,6 @@ links:
     relationship: depends-on
     claim_tag: verified
     source: ce-game
-  - target: ../engine-choice/macro-trip-distribution.yml
-    relationship: depends-on
-    claim_tag: verified
-    source: ce-game
   - target: pack.yml
     relationship: depends-on
     claim_tag: verified
