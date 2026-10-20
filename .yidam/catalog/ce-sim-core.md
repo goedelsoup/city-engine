@@ -155,3 +155,7 @@ vehicles_too_near_to_stop_use_the_amber_as_micro_s_do and
 a_saturated_line_with_a_stop_decision_serves_capacity_for_its_open_share, which holds a saturated
 line's served flow to capacity times open_share to 2%; green_within_a_step_counts_the_green_seconds
 becomes open_within_a_step_counts_the_green_seconds_and_the_amber_used. 72 tests in all.
+Re-read at 748cf9e: `DischargeObserver::move_off_intervals` gives how long after the car ahead
+each counted car passed the standing speed, and the test
+an_oversaturated_approach_discharges_a_counted_queue_every_green holds one interval to every
+counted car behind a head, each above zero and within the move-off window.
