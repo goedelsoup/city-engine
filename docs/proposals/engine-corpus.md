@@ -32,8 +32,8 @@ differed from this text in eight ways:
     divergence.
   - 6 components, not 7: the three crates plus sim-core's idm, pedestrian and handover modules.
   - 4 divergences: the three drafts, plus the `occ_base` question as a divergence whose label
-    starts with `? `. It has no draft under `docs/open-questions/` yet, so lint warns that it
-    lacks `source_path`.
+    started with `? `. It was never drafted: land-use-activity settled it itself, and the
+    re-pin at `5479913` (`9e5390c`) let it close as resolved.
   - `docs/decisions.md` keeps its section numbers in the pointer, because code comments cite
     `§2`.
 **Builds on:** [yidam-overlay.md](yidam-overlay.md). This uses the same overlay at the same pin
