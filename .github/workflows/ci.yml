@@ -11,7 +11,7 @@
 #   corpus    — always. The graph gate works from the genesis commit onward,
 #               before a single crate exists. This is the job that matters on
 #               day one and it is the one a derived repo most often lacks.
-#   crates    — only once crates/Cargo.toml exists.
+#   crates    — only once Cargo.toml exists.
 #   packages  — only once packages/pyproject.toml exists.
 #   web       — only once web/package.json exists.
 #
@@ -553,7 +553,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: check
         run: |
-          test -f crates/Cargo.toml     && echo "crates=true"   >> "$GITHUB_OUTPUT" || echo "crates=false"   >> "$GITHUB_OUTPUT"
+          test -f Cargo.toml            && echo "crates=true"   >> "$GITHUB_OUTPUT" || echo "crates=false"   >> "$GITHUB_OUTPUT"
           test -f packages/pyproject.toml && echo "packages=true" >> "$GITHUB_OUTPUT" || echo "packages=false" >> "$GITHUB_OUTPUT"
           test -f web/package.json      && echo "web=true"      >> "$GITHUB_OUTPUT" || echo "web=false"      >> "$GITHUB_OUTPUT"
           test -f .github/watch/heartbeats.tsv && echo "watch=true" >> "$GITHUB_OUTPUT" || echo "watch=false" >> "$GITHUB_OUTPUT"
@@ -653,19 +653,14 @@ jobs:
     needs: detect
     if: needs.detect.outputs.crates == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: crates
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: crates
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       # Doc links from a calculator to the corpus node that says what it is for
       # are load-bearing, and they break silently.

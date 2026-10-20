@@ -93,8 +93,11 @@ rust = { version = "1.88.0", components = "rustfmt,clippy" }
 postinstall = "mise run tonpa-install"
 
 # ── domain computer (crates/) ─────────────────────────────────────────────
-# These no-op until crates/Cargo.toml exists — the same condition
-# .github/workflows/ci.yml's `detect` job gates its crates jobs on. They said so
+# These no-op until Cargo.toml exists — the same condition
+# .github/workflows/ci.yml's `detect` job gates its crates jobs on. city-engine's
+# workspace manifest is the root Cargo.toml, with members under crates/; the
+# template looked for crates/Cargo.toml, so until this was changed every one of
+# these skipped and `mise run ci` ran the corpus gate alone. They said so
 # in this comment for a while before they did it: `cargo --manifest-path` on a
 # file that does not exist is a usage error, so on a freshly bootstrapped
 # repository every one of them failed, and `mise run ci` — the local gate the
@@ -103,29 +106,29 @@ postinstall = "mise run tonpa-install"
 [tasks.build]
 description = "Build the domain computer (crates/ workspace). No-op until crates/ exists."
 run = """
-if [ ! -f crates/Cargo.toml ]; then echo "no crates/Cargo.toml yet — skipping"; exit 0; fi
-cargo build --workspace --manifest-path crates/Cargo.toml
+if [ ! -f Cargo.toml ]; then echo "no Cargo.toml yet — skipping"; exit 0; fi
+cargo build --workspace
 """
 
 [tasks.test]
 description = "Run domain computer tests. No-op until crates/ exists."
 run = """
-if [ ! -f crates/Cargo.toml ]; then echo "no crates/Cargo.toml yet — skipping"; exit 0; fi
-cargo test --workspace --manifest-path crates/Cargo.toml
+if [ ! -f Cargo.toml ]; then echo "no Cargo.toml yet — skipping"; exit 0; fi
+cargo test --workspace
 """
 
 [tasks.lint]
 description = "Clippy across the domain computer. No-op until crates/ exists."
 run = """
-if [ ! -f crates/Cargo.toml ]; then echo "no crates/Cargo.toml yet — skipping"; exit 0; fi
-cargo clippy --workspace --all-targets --manifest-path crates/Cargo.toml -- -D warnings
+if [ ! -f Cargo.toml ]; then echo "no Cargo.toml yet — skipping"; exit 0; fi
+cargo clippy --workspace --all-targets -- -D warnings
 """
 
 [tasks.fmt]
 description = "Format domain computer Rust code. No-op until crates/ exists."
 run = """
-if [ ! -f crates/Cargo.toml ]; then echo "no crates/Cargo.toml yet — skipping"; exit 0; fi
-cargo fmt --all --manifest-path crates/Cargo.toml
+if [ ! -f Cargo.toml ]; then echo "no Cargo.toml yet — skipping"; exit 0; fi
+cargo fmt --all
 """
 
 # ── ci ────────────────────────────────────────────────────────────────────
@@ -153,13 +156,14 @@ set -eu
 mise run graph-check
 mise run graph-lint-gate
 mise run regen-check
-if [ ! -f crates/Cargo.toml ]; then
+if [ ! -f Cargo.toml ]; then
   echo
-  echo "no crates/Cargo.toml yet — the domain computer does not exist."
+  echo "no Cargo.toml yet — the domain computer does not exist."
   echo "corpus gate only, which is the whole gate on day one."
   exit 0
 fi
-cargo fmt --all --manifest-path crates/Cargo.toml -- --check
-cargo clippy --workspace --all-targets --manifest-path crates/Cargo.toml -- -D warnings
-cargo test --workspace --manifest-path crates/Cargo.toml
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace
 """
