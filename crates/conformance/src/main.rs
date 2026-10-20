@@ -291,6 +291,15 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              claims; b_safe and Δa_th are the pack's).\n",
             mobil.b_safe, mobil.threshold, mobil.politeness
         );
+        binding::game_route_lane_changes(defaults)?;
+        let _ = writeln!(
+            report,
+            "Game micro tier moves a vehicle whose lane does not lead to its route's turn a lane nearer it whenever MOBIL's \
+             safety criterion holds and it would itself brake no harder than b_safe {} m/s², whatever the incentive; one \
+             still off course at its lane's end misses the turn and goes on where its lane leads (gameplay default \
+             `micro-lane-change-for-route`, not a corpus claim; b_safe is the pack's).\n",
+            mobil.b_safe
+        );
     }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),
