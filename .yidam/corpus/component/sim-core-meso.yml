@@ -21,7 +21,13 @@ description: |
   [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). Signals are
   the micro tier's own StopLines, and a movement passes flow only for the green seconds in a
   step; amber counts as red. [verified] Source: the same, and the test
-  green_within_a_step_counts_the_green_seconds. Sources feed a link's first cell as a steady
+  green_within_a_step_counts_the_green_seconds. From 5306a4d, given a stop decision, a movement
+  also passes flow for as much of the amber as vehicles too near the line to stop take to
+  reach it, δ + v/(2a) at its vehicles' speed in the last cell; without one amber still counts
+  as red. The game gives it micro's (see [the meso amber](../engine-choice/meso-amber.yml)).
+  [verified] Source: the same, re-read at 5306a4d, and the tests
+  open_within_a_step_counts_the_green_seconds_and_the_amber_used and
+  a_saturated_line_with_a_stop_decision_serves_capacity_for_its_open_share. Sources feed a link's first cell as a steady
   flow, and what it cannot take waits off the network. [verified] Source: the same.
   Its tests hold that vehicles are conserved, that light traffic crosses at nearly free speed,
   that a red line queues back to jam density without exceeding it and holds its source, and

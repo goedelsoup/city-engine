@@ -45,9 +45,11 @@ description: |
   [the trip distribution](../engine-choice/macro-trip-distribution.yml)), so macro now
   decides which way vehicles turn; the tiers then disagreed by about 14%, meso the slower, and
   from 7294455, with a turning lane its own lane group on meso, by about 7%, most of it the
-  amber meso counts as red (see [counting by movement](meso-counts-vehicles-by-movement.yml)).
-  [verified] Source: [the game crate](../../catalog/ce-game.md), re-read at 2813fda and
-  7294455, and [the meso example](../../catalog/ce-meso-example.md). No pedestrian lens exists
+  amber meso then counted as red (see [counting by movement](meso-counts-vehicles-by-movement.yml)),
+  and from 6492e4f, with meso using the amber as micro does, by about 4.5%.
+  [verified] Source: [the game crate](../../catalog/ce-game.md), re-read at 2813fda, 7294455
+  and 6492e4f, and [the meso example](../../catalog/ce-meso-example.md). Why meso is slower at
+  all is not settled. [open] No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

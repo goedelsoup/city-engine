@@ -25,12 +25,14 @@ description: |
   [sim-core](../../catalog/ce-sim-core.md), re-read at ebccf0a, and the test
   a_held_movement_in_lanes_of_its_own_holds_back_none_of_the_others_until_they_fill. With lane
   groups meso carries the starter city in 103.0 s against the lens's 96.5 s. [verified]
-  Source: [the meso example](../../catalog/ce-meso-example.md), re-read at 7294455. Most of what
-  is left is the amber, which meso counts as red where micro's drivers too near the line to
-  stop go through: with every amber let through, a probe run and reverted, meso took 99.1 s,
-  and with half of each 100.6 s. [verified] Source: the same. How much of the amber meso
-  should treat as green is unsettled, since no pack exports how far drivers use it, and none is
-  assumed. [open]
+  Source: [the meso example](../../catalog/ce-meso-example.md), re-read at 7294455. Then most
+  of what was left was the amber, which meso counted as red where micro's drivers too near the
+  line to stop go through: with every amber let through, a probe run and reverted, meso took
+  99.1 s, and with half of each 100.6 s. [verified] Source: the same. From 6492e4f meso uses
+  the amber as micro's vehicles do, by the same stop decision, a gameplay default (see
+  [the meso amber](../engine-choice/meso-amber.yml)), and carries the city in 99.4 s against
+  the lens's 95.0 s, about 4.5% slower. [verified] Source: the same, re-read at 6492e4f. Why
+  meso is slower at all is not settled. [open]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and

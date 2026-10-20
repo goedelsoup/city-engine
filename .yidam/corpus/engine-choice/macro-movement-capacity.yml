@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Macro movement capacity: the meso curve's, for the movement's green"
+label: "Macro movement capacity: the meso curve's, for the time the movement's line is open"
 description: |
   A gameplay default, not a corpus claim: the macro tier prices each movement out of a link on
   its own, at the capacity of the lanes that serve it on the meso curve, times the share of the
@@ -14,10 +14,17 @@ description: |
   turn pocket on a short arrow is not priced as the through lanes are. [inference] Source: the
   entry's rationale. That BPR applies to a movement rather than a link, and that capacity
   scales with green, are the engine's assumptions, not corpus findings. [inference]
+  From 3b7adb5 its value is meso-curve-while-open, where it was meso-curve-for-its-green: a
+  movement is priced for the share of the cycle its line is open to meso, its green and the
+  amber vehicles leaving at the curve's speed at capacity use (see
+  [the meso amber](meso-amber.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), re-read at 3b7adb5, and
+  [sim-core](../../catalog/ce-sim-core.md), MesoSim::open_share, from 5306a4d.
   The meso curve's capacity is 1928 vehicles an hour a lane (see
   [the meso curve](meso-vehicle-flow-density.yml)), so a movement's capacity inherits that
   curve's distance from the Lankershim discharge headways. [inference] On the starter city the
-  busiest movement runs at v/c 0.62 at equilibrium. [verified] Source:
+  busiest movement ran at v/c 0.62 at equilibrium, and from 6492e4f at 0.39 at 07:00's
+  demand. [verified] Source:
   [the headless runs](../../catalog/ce-headless.md). That is the engine checking itself, not
   evidence about a city. [inference]
 properties:
