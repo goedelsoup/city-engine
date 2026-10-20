@@ -1,0 +1,608 @@
+//! The meso tier (docs/decisions.md §2): a cell transmission model on the lane graph, loading
+//! links and queues at a fixed step.
+//!
+//! Each link is cut into cells at least as long as the fastest wave travels in one step, so no
+//! vehicle crosses a cell in a step. Each step a cell sends what its density can demand and the
+//! next cell can take; flow and density are related by one flow–density curve per lane,
+//! tabulated from a car-following model's uniform equilibrium. Vehicles are counted, not
+//! followed: a cell holds a number of vehicles, split by the movement each will take out of the
+//! link, and a vehicle entering a link is assigned a movement by the link's turning fractions.
+//! Routes are not kept past a junction.
+//!
+//! Within a link vehicles keep their order. At a junction each movement draws on the last
+//! cell's demand in proportion to the vehicles bound for it, up to its own lanes' capacity
+//! while its stop line is green, so a held movement does not hold the others until its vehicles
+//! fill the cell. A link that several movements and sources feed shares what its first cell
+//! can take in proportion to what each offers.
+
+use crate::idm::IdmParams;
+use crate::micro::StopLine;
+use crate::network::{LaneGraph, LinkId};
+
+/// Equilibrium flow against density on one lane, tabulated.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FlowDensity {
+    /// Jam density, vehicles per metre.
+    jam: f64,
+    /// Density at capacity, vehicles per metre.
+    critical: f64,
+    /// Capacity, vehicles per second.
+    capacity: f64,
+    /// The fastest a wave travels either way, m/s.
+    wave: f64,
+    /// Flow at `jam·i/(n−1)`, vehicles per second.
+    flows: Vec<f64>,
+}
+
+impl FlowDensity {
+    const SAMPLES: usize = 2001;
+
+    /// IDM's uniform equilibrium: at density k each car keeps spacing 1/k and drives at the
+    /// equilibrium speed for its gap, 1/k less its length. Jam density is one car per length
+    /// plus jam distance.
+    pub fn from_idm(p: &IdmParams) -> Self {
+        let jam = 1.0 / (p.length + p.s0);
+        let n = Self::SAMPLES;
+        let flows: Vec<f64> = (0..n)
+            .map(|i| {
+                let k = jam * i as f64 / (n - 1) as f64;
+                if i == 0 || i == n - 1 {
+                    0.0
+                } else {
+                    k * p.equilibrium_speed(1.0 / k - p.length)
+                }
+            })
+            .collect();
+        let peak = (0..n).max_by(|&a, &b| flows[a].total_cmp(&flows[b])).unwrap();
+        let step = jam / (n - 1) as f64;
+        let wave = flows.windows(2).map(|w| ((w[1] - w[0]) / step).abs()).fold(0.0, f64::max);
+        FlowDensity { jam, critical: peak as f64 * step, capacity: flows[peak], wave, flows }
+    }
+
+    pub fn jam(&self) -> f64 {
+        self.jam
+    }
+
+    pub fn critical(&self) -> f64 {
+        self.critical
+    }
+
+    pub fn capacity(&self) -> f64 {
+        self.capacity
+    }
+
+    /// The fastest a disturbance travels, upstream or down, m/s.
+    pub fn wave(&self) -> f64 {
+        self.wave
+    }
+
+    /// Equilibrium flow at density `k`, vehicles per second.
+    pub fn flow(&self, k: f64) -> f64 {
+        let x = (k / self.jam).clamp(0.0, 1.0) * (self.flows.len() - 1) as f64;
+        let i = (x as usize).min(self.flows.len() - 2);
+        self.flows[i] + (x - i as f64) * (self.flows[i + 1] - self.flows[i])
+    }
+
+    /// What a cell at density `k` can send: its flow while uncongested, capacity once past it.
+    pub fn demand(&self, k: f64) -> f64 {
+        if k <= self.critical {
+            self.flow(k)
+        } else {
+            self.capacity
+        }
+    }
+
+    /// What a cell at density `k` can take: capacity while uncongested, its flow once past it.
+    pub fn supply(&self, k: f64) -> f64 {
+        if k >= self.critical {
+            self.flow(k)
+        } else {
+            self.capacity
+        }
+    }
+}
+
+/// A way out of a link into the next, across their junction.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Movement {
+    pub to: LinkId,
+    /// Lanes of the link that connect to `to`; the movement's capacity is theirs. A lane that
+    /// serves two movements counts toward each.
+    pub lanes: usize,
+    /// The line its lanes stop at; none means it is never held.
+    pub signal: Option<StopLine>,
+}
+
+/// Feeds a link from off the network at one vehicle every `headway` seconds from `start`, as a
+/// steady flow. What its first cell cannot take waits.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Source {
+    pub link: LinkId,
+    pub headway: f64,
+    pub start: f64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Log {
+    /// Vehicles that have entered the network.
+    pub entered: f64,
+    /// Vehicles that have left it, off a link with no way on.
+    pub exited: f64,
+    /// Vehicles on the network, summed over every step, times the step: s.
+    pub vehicle_seconds: f64,
+    /// The highest density any cell has held, as a share of jam density.
+    pub peak_occupancy: f64,
+}
+
+#[derive(Debug, Clone)]
+struct LinkState {
+    lanes: f64,
+    cell_length: f64,
+    movements: Vec<Movement>,
+    /// Share of entering vehicles bound for each movement; empty until set.
+    turns: Vec<f64>,
+    /// Vehicles in each cell, by movement; one class when the link has no way on.
+    cells: Vec<Vec<f64>>,
+}
+
+pub struct MesoSim {
+    graph: LaneGraph,
+    fd: FlowDensity,
+    dt: f64,
+    time: f64,
+    links: Vec<LinkState>,
+    sources: Vec<(Source, f64)>,
+    log: Log,
+}
+
+impl MesoSim {
+    /// Every link is cut into whole cells no shorter than `fd.wave()·dt`. Panics if a link is
+    /// shorter than one cell, since a vehicle could then cross it in a step.
+    pub fn new(graph: LaneGraph, fd: FlowDensity, dt: f64) -> Self {
+        let reach = fd.wave() * dt;
+        let links = (0..graph.link_count())
+            .map(|i| {
+                let link = graph.link(LinkId(i));
+                let n = (link.length / reach).floor() as usize;
+                assert!(n > 0, "link {i} is {} m, shorter than one {reach:.1} m cell", link.length);
+                let mut movements: Vec<Movement> = Vec::new();
+                for &lane in &link.lanes {
+                    for &next in graph.successors(lane) {
+                        let to = graph.lane(next).link;
+                        match movements.iter_mut().find(|m| m.to == to) {
+                            Some(m) => m.lanes += 1,
+                            None => movements.push(Movement { to, lanes: 1, signal: None }),
+                        }
+                    }
+                }
+                let classes = movements.len().max(1);
+                LinkState {
+                    lanes: link.lanes.len() as f64,
+                    cell_length: link.length / n as f64,
+                    movements,
+                    turns: Vec::new(),
+                    cells: vec![vec![0.0; classes]; n],
+                }
+            })
+            .collect();
+        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), log: Log::default() }
+    }
+
+    pub fn graph(&self) -> &LaneGraph {
+        &self.graph
+    }
+
+    pub fn time(&self) -> f64 {
+        self.time
+    }
+
+    pub fn dt(&self) -> f64 {
+        self.dt
+    }
+
+    pub fn flow_density(&self) -> &FlowDensity {
+        &self.fd
+    }
+
+    pub fn log(&self) -> &Log {
+        &self.log
+    }
+
+    pub fn movements(&self, link: LinkId) -> &[Movement] {
+        &self.links[link.0].movements
+    }
+
+    /// Holds every movement out of the line's lane to its signal. The lanes of one movement
+    /// must share a line; panics if they do not.
+    pub fn add_stop_line(&mut self, line: StopLine) {
+        let link = self.graph.lane(line.lane).link;
+        let outs: Vec<LinkId> = self.graph.successors(line.lane).iter().map(|&l| self.graph.lane(l).link).collect();
+        for m in &mut self.links[link.0].movements {
+            if outs.contains(&m.to) {
+                if let Some(held) = m.signal {
+                    let same = StopLine { lane: line.lane, ..held } == line;
+                    assert!(same, "the lanes from link {} to link {} stop at different lines", link.0, m.to.0);
+                }
+                m.signal = Some(line);
+            }
+        }
+    }
+
+    /// The share of vehicles entering `link` bound for each link out of it. Every movement out
+    /// of the link must be given, and the shares are scaled to sum to one.
+    pub fn set_turns(&mut self, link: LinkId, shares: &[(LinkId, f64)]) {
+        let state = &mut self.links[link.0];
+        let total: f64 = shares.iter().map(|s| s.1).sum();
+        assert!(total > 0.0, "link {} needs a positive share", link.0);
+        state.turns = state
+            .movements
+            .iter()
+            .map(|m| {
+                shares.iter().find(|s| s.0 == m.to).unwrap_or_else(|| panic!("no share from link {} to link {}", link.0, m.to.0)).1 / total
+            })
+            .collect();
+    }
+
+    pub fn add_source(&mut self, source: Source) {
+        assert!(source.headway > 0.0, "a source needs a positive headway");
+        self.sources.push((source, 0.0));
+    }
+
+    /// Vehicles on the network.
+    pub fn vehicles(&self) -> f64 {
+        self.links.iter().flat_map(|l| &l.cells).flatten().sum()
+    }
+
+    /// Vehicles on `link`.
+    pub fn link_vehicles(&self, link: LinkId) -> f64 {
+        self.links[link.0].cells.iter().flatten().sum()
+    }
+
+    /// Density of each cell of `link`, from upstream, in vehicles per metre per lane.
+    pub fn densities(&self, link: LinkId) -> Vec<f64> {
+        let l = &self.links[link.0];
+        l.cells.iter().map(|c| c.iter().sum::<f64>() / (l.cell_length * l.lanes)).collect()
+    }
+
+    /// Vehicles waiting off the network for room on their source's link.
+    pub fn waiting(&self) -> f64 {
+        self.sources.iter().map(|s| s.1).sum()
+    }
+
+    pub fn step(&mut self) {
+        let (t, dt) = (self.time, self.dt);
+        let fd = &self.fd;
+        let cell = |l: &LinkState, c: &[f64]| c.iter().sum::<f64>() / (l.cell_length * l.lanes);
+        // What each cell can send and take this step, in vehicles.
+        let demand: Vec<Vec<f64>> =
+            self.links.iter().map(|l| l.cells.iter().map(|c| l.lanes * fd.demand(cell(l, c)) * dt).collect()).collect();
+        let supply: Vec<Vec<f64>> = self
+            .links
+            .iter()
+            .map(|l| {
+                let room = fd.jam * l.cell_length * l.lanes;
+                l.cells.iter().map(|c| (l.lanes * fd.supply(cell(l, c)) * dt).min(room - c.iter().sum::<f64>()).max(0.0)).collect()
+            })
+            .collect();
+
+        // Offers into each link's first cell.
+        let mut offers: Vec<Vec<Offer>> = vec![Vec::new(); self.links.len()];
+        let mut leaving = vec![0.0; self.links.len()];
+        for (i, l) in self.links.iter().enumerate() {
+            let last = l.cells.last().unwrap();
+            let total: f64 = last.iter().sum();
+            let d = *demand[i].last().unwrap();
+            if l.movements.is_empty() {
+                leaving[i] = d;
+                continue;
+            }
+            if total <= 0.0 {
+                continue;
+            }
+            for (m, mv) in l.movements.iter().enumerate() {
+                let open = mv.signal.map_or(1.0, |s| green_within(&s, t, dt) / dt);
+                let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
+                if offer > 0.0 {
+                    offers[mv.to.0].push((Some((i, m)), offer));
+                }
+            }
+        }
+        for (s, waiting) in &mut self.sources {
+            let (a, b) = ((t - s.start).max(0.0), (t + dt - s.start).max(0.0));
+            *waiting += (b - a) / s.headway;
+            if *waiting > 0.0 {
+                offers[s.link.0].push((None, *waiting));
+            }
+        }
+        // Each link's first cell takes what it can, shared in proportion to the offers.
+        let mut arriving = vec![0.0; self.links.len()];
+        let mut sent: Vec<Vec<f64>> = self.links.iter().map(|l| vec![0.0; l.movements.len()]).collect();
+        let mut from_sources = vec![0.0; self.links.len()];
+        for (j, offers) in offers.iter().enumerate() {
+            let asked: f64 = offers.iter().map(|o| o.1).sum();
+            let scale = if asked > supply[j][0] { supply[j][0] / asked } else { 1.0 };
+            for &(from, offer) in offers {
+                let flow = offer * scale;
+                arriving[j] += flow;
+                match from {
+                    Some((i, m)) => sent[i][m] += flow,
+                    None => from_sources[j] += flow,
+                }
+            }
+        }
+        // A link's sources share what it took from them in proportion to what each offered.
+        for (s, waiting) in &mut self.sources {
+            let j = s.link.0;
+            let asked: f64 = offers[j].iter().filter(|o| o.0.is_none()).map(|o| o.1).sum();
+            if asked > 0.0 {
+                let flow = from_sources[j] * *waiting / asked;
+                *waiting -= flow;
+                self.log.entered += flow;
+            }
+        }
+
+        for (i, l) in self.links.iter_mut().enumerate() {
+            let n = l.cells.len();
+            // Flows between this link's cells, by movement, from the state before the step.
+            let moves: Vec<Vec<f64>> = (0..n.saturating_sub(1))
+                .map(|c| {
+                    let total: f64 = l.cells[c].iter().sum();
+                    let y = demand[i][c].min(supply[i][c + 1]);
+                    l.cells[c].iter().map(|&v| if total > 0.0 { y * v / total } else { 0.0 }).collect()
+                })
+                .collect();
+            for (c, y) in moves.iter().enumerate() {
+                for (k, &v) in y.iter().enumerate() {
+                    l.cells[c][k] -= v;
+                    l.cells[c + 1][k] += v;
+                }
+            }
+            let last = l.cells.last_mut().unwrap();
+            if l.movements.is_empty() {
+                let total: f64 = last.iter().sum();
+                let gone = leaving[i].min(total);
+                last[0] -= gone;
+                self.log.exited += gone;
+            } else {
+                for (k, &v) in sent[i].iter().enumerate() {
+                    last[k] -= v;
+                }
+            }
+            if arriving[i] > 0.0 {
+                if l.movements.is_empty() {
+                    l.cells[0][0] += arriving[i];
+                } else {
+                    assert!(!l.turns.is_empty(), "vehicles enter link {i}, which has no turning shares");
+                    for (k, &share) in l.turns.iter().enumerate() {
+                        l.cells[0][k] += arriving[i] * share;
+                    }
+                }
+            }
+            // No cell sends more than it holds, since none is shorter than a wave's reach in a
+            // step; this only takes back rounding.
+            for c in &mut l.cells {
+                for v in c.iter_mut() {
+                    if *v < 0.0 {
+                        *v = 0.0;
+                    }
+                }
+            }
+        }
+
+        self.time += dt;
+        let on = self.vehicles();
+        self.log.vehicle_seconds += on * dt;
+        for l in &self.links {
+            for c in &l.cells {
+                let k = c.iter().sum::<f64>() / (l.cell_length * l.lanes);
+                self.log.peak_occupancy = self.log.peak_occupancy.max(k / self.fd.jam);
+            }
+        }
+    }
+
+    pub fn run_until(&mut self, t: f64) {
+        while self.time + 1e-9 < t {
+            self.step();
+        }
+    }
+}
+
+/// Flow offered into a link's first cell, in vehicles: from a link by one of its movements,
+/// or from a source when there is none.
+type Offer = (Option<(usize, usize)>, f64);
+
+/// Seconds of `[t, t + dt]` during which `line` is green; `dt` is at most one cycle.
+fn green_within(line: &StopLine, t: f64, dt: f64) -> f64 {
+    let c = line.cycle;
+    let u = (t - line.offset).rem_euclid(c);
+    let greens: &[(f64, f64)] = &if line.green_start <= line.green_end {
+        [(line.green_start, line.green_end), (0.0, 0.0)]
+    } else {
+        [(line.green_start, c), (0.0, line.green_end)]
+    };
+    let window = [(u, (u + dt).min(c)), (0.0, (u + dt - c).max(0.0))];
+    let mut green = 0.0;
+    for &(a, b) in &window {
+        for &(g0, g1) in greens {
+            green += (b.min(g1) - a.max(g0)).max(0.0);
+        }
+    }
+    green
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const P: IdmParams = IdmParams { v0: 19.99, t: 1.114, a: 3.814, b: 1.086, delta: 4.0, s0: 2.983, s1: 0.0, length: 5.0 };
+
+    /// A straight road of `n` links of `length` m and `lanes` lanes, one after the other.
+    fn road(n: usize, length: f64, lanes: usize) -> (LaneGraph, Vec<LinkId>) {
+        let mut g = LaneGraph::new();
+        let js: Vec<_> = (0..=n).map(|i| g.add_junction([i as f64 * length, 0.0])).collect();
+        let links: Vec<LinkId> = js.windows(2).map(|w| g.add_link(w[0], w[1], length, lanes)).collect();
+        for w in links.windows(2) {
+            let (a, b) = (g.link(w[0]).lanes.clone(), g.link(w[1]).lanes.clone());
+            for (x, y) in a.into_iter().zip(b) {
+                g.connect(x, y);
+            }
+        }
+        (g, links)
+    }
+
+    fn sim(g: LaneGraph, links: &[LinkId]) -> MesoSim {
+        let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        for w in links.windows(2) {
+            s.set_turns(w[0], &[(w[1], 1.0)]);
+        }
+        s
+    }
+
+    /// A two-lane link whose kerb lane goes on and whose outer lane turns off, each onto a link
+    /// of one lane: the sim, and the links in, on and off.
+    fn fork() -> (MesoSim, LinkId, LinkId, LinkId) {
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([200.0, 0.0]));
+        let (c, d) = (g.add_junction([400.0, 0.0]), g.add_junction([200.0, 200.0]));
+        let (into, on, off) = (g.add_link(a, b, 200.0, 2), g.add_link(b, c, 200.0, 1), g.add_link(b, d, 200.0, 1));
+        g.connect(g.link(into).lanes[0], g.link(on).lanes[0]);
+        g.connect(g.link(into).lanes[1], g.link(off).lanes[0]);
+        (MesoSim::new(g, FlowDensity::from_idm(&P), 1.0), into, on, off)
+    }
+
+    #[test]
+    fn the_curve_is_zero_at_both_ends_and_peaks_between() {
+        let fd = FlowDensity::from_idm(&P);
+        assert_eq!(fd.flow(0.0), 0.0);
+        assert_eq!(fd.flow(fd.jam()), 0.0);
+        assert!(fd.critical() > 0.0 && fd.critical() < fd.jam());
+        assert!((fd.flow(fd.critical()) - fd.capacity()).abs() < 1e-12);
+        // No wave outruns a free-flowing car, and a light road flows at nearly v0.
+        assert!(fd.wave() <= P.v0 + 1e-6, "wave {}", fd.wave());
+        let k = 0.001;
+        assert!(fd.flow(k) / k > 0.95 * P.v0);
+    }
+
+    #[test]
+    fn demand_rises_to_capacity_and_supply_falls_from_it() {
+        let fd = FlowDensity::from_idm(&P);
+        let (lo, hi) = (0.5 * fd.critical(), 0.5 * (fd.critical() + fd.jam()));
+        assert_eq!(fd.demand(hi), fd.capacity());
+        assert_eq!(fd.supply(lo), fd.capacity());
+        assert!(fd.demand(lo) < fd.capacity() && fd.supply(hi) < fd.capacity());
+    }
+
+    #[test]
+    fn a_cell_is_no_shorter_than_a_wave_travels_in_a_step() {
+        let (g, links) = road(1, 200.0, 2);
+        let s = sim(g, &links);
+        let cells = s.densities(links[0]).len();
+        assert_eq!(cells, (200.0 / s.flow_density().wave()).floor() as usize);
+    }
+
+    #[test]
+    #[should_panic(expected = "shorter than one")]
+    fn a_link_shorter_than_a_cell_is_refused() {
+        let (g, links) = road(1, 10.0, 1);
+        sim(g, &links);
+    }
+
+    #[test]
+    fn vehicles_are_conserved() {
+        let (g, links) = road(3, 200.0, 2);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 1.5, start: 0.0 });
+        s.run_until(300.0);
+        let on = s.vehicles();
+        assert!((s.log().entered - s.log().exited - on).abs() < 1e-9, "{:?}, {on} on", s.log());
+        assert!((s.log().entered + s.waiting() - 200.0).abs() < 1e-9, "{} entered, {} waiting", s.log().entered, s.waiting());
+    }
+
+    #[test]
+    fn light_traffic_crosses_at_nearly_free_speed() {
+        let (g, links) = road(3, 200.0, 1);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 30.0, start: 0.0 });
+        s.run_until(3600.0);
+        // Little's law: mean time on the road is vehicle-seconds over vehicles through it.
+        let time = s.log().vehicle_seconds / s.log().entered;
+        let free = 600.0 / P.v0;
+        // The scheme's numerical diffusion lets a few arrive early, so the bound is two-sided.
+        assert!((time / free - 1.0).abs() < 0.1, "{time:.1} s against {free:.1} s free");
+    }
+
+    #[test]
+    fn a_red_line_queues_back_to_jam_and_holds_the_source() {
+        let (g, links) = road(2, 200.0, 1);
+        let lane = g.link(links[0]).lanes[0];
+        let mut s = sim(g, &links);
+        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        s.add_source(Source { link: links[0], headway: 2.0, start: 0.0 });
+        s.run_until(600.0);
+        let jam = s.flow_density().jam();
+        assert!(s.densities(links[0]).iter().all(|&k| k > 0.99 * jam), "{:?}", s.densities(links[0]));
+        assert_eq!(s.link_vehicles(links[1]), 0.0);
+        assert!(s.log().peak_occupancy <= 1.0 + 1e-12);
+        assert!(s.waiting() > 0.0);
+    }
+
+    #[test]
+    fn a_saturated_line_serves_capacity_for_its_share_of_green() {
+        let (g, links) = road(2, 200.0, 2);
+        let lane = |i| g.link(links[0]).lanes[i];
+        let (a, b) = (lane(0), lane(1));
+        let mut s = sim(g, &links);
+        for lane in [a, b] {
+            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0 });
+        }
+        s.add_source(Source { link: links[0], headway: 0.5, start: 0.0 });
+        s.run_until(600.0);
+        let before = s.log().exited + s.link_vehicles(links[1]);
+        s.run_until(1200.0);
+        let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
+        let expect = 2.0 * s.flow_density().capacity() * 27.0 / 60.0;
+        assert!((served - expect).abs() < 0.02 * expect, "{served:.4} veh/s against {expect:.4}");
+    }
+
+    #[test]
+    fn a_diverge_splits_by_its_turning_shares() {
+        let (mut s, into, on, off) = fork();
+        s.set_turns(into, &[(on, 3.0), (off, 1.0)]);
+        s.add_source(Source { link: into, headway: 4.0, start: 0.0 });
+        s.run_until(1200.0);
+        let (x, y) = (s.link_vehicles(on), s.link_vehicles(off));
+        assert!(x > 0.0 && y > 0.0);
+        // Both links are light and equally long, so what is on each splits as the shares do.
+        assert!((x / y - 3.0).abs() < 0.05, "{x:.3} on, {y:.3} off");
+    }
+
+    #[test]
+    fn a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell() {
+        let (mut s, into, on, off) = fork();
+        let l1 = s.graph().link(into).lanes[1];
+        s.add_stop_line(StopLine { lane: l1, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        s.set_turns(into, &[(on, 9.0), (off, 1.0)]);
+        s.add_source(Source { link: into, headway: 4.0, start: 0.0 });
+        s.run_until(120.0);
+        assert_eq!(s.link_vehicles(off), 0.0);
+        let early = s.log().exited + s.link_vehicles(on);
+        assert!(early > 15.0, "{early:.1} went on in two minutes");
+        // In time the held vehicles fill the link, and nothing goes on.
+        s.run_until(3600.0);
+        let late = s.log().exited + s.link_vehicles(on);
+        s.run_until(3700.0);
+        assert!(s.log().exited + s.link_vehicles(on) - late < 1.0);
+    }
+
+    #[test]
+    fn green_within_a_step_counts_the_green_seconds() {
+        let line = StopLine { lane: crate::network::LaneId(0), cycle: 60.0, offset: 0.0, green_start: 10.0, green_end: 20.0, amber: 3.0 };
+        assert_eq!(green_within(&line, 9.5, 1.0), 0.5);
+        assert_eq!(green_within(&line, 12.0, 1.0), 1.0);
+        assert_eq!(green_within(&line, 19.75, 1.0), 0.25);
+        assert_eq!(green_within(&line, 30.0, 1.0), 0.0);
+        let wraps = StopLine { green_start: 55.0, green_end: 5.0, ..line };
+        assert_eq!(green_within(&wraps, 59.5, 1.0), 1.0);
+        assert_eq!(green_within(&wraps, 4.5, 1.0), 0.5);
+    }
+}
