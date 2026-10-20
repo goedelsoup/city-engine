@@ -85,3 +85,9 @@ speed 10 over ten minutes, 567.4 entered and 458.0 left, none waited at the edge
 came on amber and none on red, 113 lane changes, the smallest gap 2.98 m; 211 left turns, 7 on
 amber, none on red; latest crossing on amber 4.40 s into the 5 s amber; least
 post-encroachment time 2.65 s, 25 under SSAM's 5.0 s screen.
+At 1712b00 the lens's vehicles change lane to reach their turns, by the gameplay default
+micro-lane-change-for-route. The assignment reports a relative gap of 5.9e-5 after 3 iterations
+and the busiest movement at v/c 0.39. At speed 10 over ten minutes, 567.4 entered and 457.0
+left, none waited at the edge, 53 crossings came on amber and none on red, 332 lane changes, the
+smallest gap 2.98 m; 305 left turns, 9 on amber, none on red; latest crossing on amber 4.50 s
+into the 5 s amber; least post-encroachment time 2.55 s, 36 under SSAM's 5.0 s screen.
