@@ -72,3 +72,10 @@ waited at the edge, 52 crossings came on amber and none on red, 103 lane changes
 gap 2.98 m; 190 left turns, 2 on amber, none on red; least post-encroachment time 2.65 s, 34
 under SSAM's 5.0 s screen. With no turning streams, fewer enter than at b2b0b16 and more than
 twice as many turn left.
+At 7294455 a movement counts each lane once, so macro's arcs for a through movement into a
+block carry 2 lanes' capacity where they carried 3. The assignment reports a relative gap of
+5.3e-5 after 6 iterations and the busiest movement at v/c 0.49. At speed 10 over ten minutes,
+567.4 entered and 478.0 left, none waited at the edge, 52 crossings came on amber and none on
+red, 115 lane changes, the smallest gap 2.98 m; 187 left turns, 4 on amber, none on red; latest
+crossing on amber 4.45 s into the 5 s amber; least post-encroachment time 2.60 s, 21 under
+SSAM's 5.0 s screen.

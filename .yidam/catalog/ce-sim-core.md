@@ -130,3 +130,16 @@ link and every successor of each, and for a successor on a link it already has a
 `Some(m) => m.lanes += 1`. So a lane with two successors on the same next link counts twice
 toward that movement, though Movement's comment says its lanes are the "lanes of the link that
 connect to `to`".
+At ebccf0a meso keeps a density for each lane group: "A link's lanes fall into lane groups:
+lanes that serve a movement in common are one group, so a turning lane that serves only its
+own movement is a group of its own." Each group's demand and supply come from its own vehicles
+over its own lanes, and a link takes in vehicles "split by its turning shares among its
+groups, so it takes no more than its fullest group has room for its share of". MesoSim::new now
+counts each lane once toward a movement: a movement's lanes are the "lanes of the link that
+connect to `to`, each once however many of `to`'s lanes it connects to". Two new tests pass:
+a_lane_that_feeds_two_lanes_of_the_next_link_counts_once, where a lane feeding two lanes of the
+next link gives its movement 2 lanes, not 3; and
+a_held_movement_in_lanes_of_its_own_holds_back_none_of_the_others_until_they_fill, where with
+a fork's off lane held the on movement takes in exactly what it takes free over 40 s, and over
+120 s, once the held lane has filled to the link's entrance, at least 10 fewer. Both fail on
+the meso at 235ffc2. 70 tests in all.
