@@ -1,0 +1,343 @@
+//! Macro assignment (docs/decisions.md §2): trips between links, routed over the network so
+//! that no trip could arrive sooner by another route, at the costs the routes' own flows give.
+//!
+//! The network is a set of arcs, each a way through one link and out by one movement, or out of
+//! the network. An arc costs its free-flow time slowed by the BPR volume-delay function at its
+//! flow over its capacity. Routes are found by Frank–Wolfe: all trips on their cheapest routes,
+//! then a step toward the cheapest routes at the new costs, as long a step as lowers Beckmann's
+//! objective most, until the relative gap closes. Which assignment to run is the caller's; this
+//! module knows nothing of where trips or the BPR values come from.
+//!
+//! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
+//! an assignment is each link's turning shares, and routes belong to the trips that produced
+//! them, not to the vehicles meso loads.
+
+use crate::meso::MesoSim;
+use crate::network::LinkId;
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+/// The BPR volume-delay function in its travel-time form: t = t₀·(1 + a·(v/c)ᵇ).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Bpr {
+    pub a: f64,
+    pub b: f64,
+}
+
+impl Bpr {
+    /// Travel time at flow `v` over capacity `c`, from free-flow time `t0`.
+    pub fn time(&self, t0: f64, v: f64, c: f64) -> f64 {
+        t0 * (1.0 + self.a * (v / c).powf(self.b))
+    }
+
+    /// The time integrated over flow from 0 to `v`: one arc's part of Beckmann's objective.
+    fn integral(&self, t0: f64, v: f64, c: f64) -> f64 {
+        t0 * (v + self.a * c / (self.b + 1.0) * (v / c).powf(self.b + 1.0))
+    }
+}
+
+/// A way through `link` and on into `to`, or out of the network where `to` is none.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Arc {
+    pub link: LinkId,
+    pub to: Option<LinkId>,
+    /// Seconds to cross the link with the road to itself.
+    pub free_time: f64,
+    /// Vehicles a second.
+    pub capacity: f64,
+}
+
+/// Trips entering the network on `origin` and leaving it from `destination`, vehicles a second.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Trips {
+    pub origin: LinkId,
+    pub destination: LinkId,
+    pub rate: f64,
+}
+
+/// When to stop: once the relative gap is below `relative_gap`, or after `max_iterations`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Convergence {
+    pub max_iterations: usize,
+    pub relative_gap: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Assignment {
+    /// Vehicles a second on each arc, in the order of the arcs assigned.
+    pub flows: Vec<f64>,
+    /// How much cheaper all trips would be on the cheapest routes at the final costs, as a
+    /// share of what they cost on the routes assigned. Zero at equilibrium.
+    pub relative_gap: f64,
+    pub iterations: usize,
+}
+
+impl Assignment {
+    /// The share of the flow through `link` bound for each link out of it, or none if no
+    /// flow passes through it or it leaves the network.
+    pub fn turns(&self, arcs: &[Arc], link: LinkId) -> Option<Vec<(LinkId, f64)>> {
+        let out: Vec<(LinkId, f64)> =
+            arcs.iter().zip(&self.flows).filter(|(a, _)| a.link == link).filter_map(|(a, &f)| a.to.map(|to| (to, f))).collect();
+        let total: f64 = out.iter().map(|o| o.1).sum();
+        (total > 0.0).then(|| out.into_iter().map(|(to, f)| (to, f / total)).collect())
+    }
+}
+
+/// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
+/// its lanes on meso's curve for the share of the cycle its line is green, and one out of the
+/// network for each link with no movement out. Free-flow time is the link's length at the
+/// curve's free speed.
+pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
+    let g = meso.graph();
+    let fd = meso.flow_density();
+    let mut arcs = Vec::new();
+    for l in 0..g.link_count() {
+        let link = LinkId(l);
+        let free_time = g.link(link).length / fd.free_speed();
+        let movements = meso.movements(link);
+        if movements.is_empty() {
+            arcs.push(Arc { link, to: None, free_time, capacity: g.link(link).lanes.len() as f64 * fd.capacity() });
+        }
+        for m in movements {
+            let green = m.signal.map_or(1.0, |s| s.green_share());
+            assert!(green > 0.0, "the movement from link {l} to link {} is never green", m.to.0);
+            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * green });
+        }
+    }
+    arcs
+}
+
+/// Routes `trips` over `arcs` on a network of `links` links to user equilibrium under `bpr`.
+/// Panics if a destination has no arc out of the network or cannot be reached.
+pub fn assign(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence) -> Assignment {
+    for a in arcs {
+        assert!(a.capacity > 0.0 && a.free_time > 0.0, "link {} has an arc without capacity or length", a.link.0);
+    }
+    let cost = |x: &[f64]| -> Vec<f64> { arcs.iter().zip(x).map(|(a, &v)| bpr.time(a.free_time, v, a.capacity)).collect() };
+    let mut x = all_or_nothing(links, arcs, trips, &cost(&vec![0.0; arcs.len()]));
+    let mut relative_gap = f64::INFINITY;
+    let mut iterations = 0;
+    while iterations < until.max_iterations {
+        let c = cost(&x);
+        let y = all_or_nothing(links, arcs, trips, &c);
+        let now: f64 = x.iter().zip(&c).map(|(v, t)| v * t).sum();
+        let best: f64 = y.iter().zip(&c).map(|(v, t)| v * t).sum();
+        relative_gap = if now > 0.0 { (now - best) / now } else { 0.0 };
+        if relative_gap < until.relative_gap {
+            break;
+        }
+        let lambda = line_search(arcs, bpr, &x, &y);
+        for (v, w) in x.iter_mut().zip(&y) {
+            *v += lambda * (w - *v);
+        }
+        iterations += 1;
+    }
+    Assignment { flows: x, relative_gap, iterations }
+}
+
+/// Beckmann's objective: the sum over arcs of each arc's time integrated over its flow.
+pub fn objective(arcs: &[Arc], bpr: Bpr, flows: &[f64]) -> f64 {
+    arcs.iter().zip(flows).map(|(a, &v)| bpr.integral(a.free_time, v, a.capacity)).sum()
+}
+
+/// The step from `x` toward `y` that lowers the objective most, by bisection on its slope.
+fn line_search(arcs: &[Arc], bpr: Bpr, x: &[f64], y: &[f64]) -> f64 {
+    let slope = |l: f64| -> f64 {
+        arcs.iter().zip(x.iter().zip(y)).map(|(a, (&v, &w))| (w - v) * bpr.time(a.free_time, v + l * (w - v), a.capacity)).sum()
+    };
+    if slope(1.0) <= 0.0 {
+        return 1.0;
+    }
+    let (mut lo, mut hi) = (0.0, 1.0);
+    for _ in 0..60 {
+        let mid = 0.5 * (lo + hi);
+        if slope(mid) > 0.0 {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+#[derive(PartialEq)]
+struct Reached(f64, usize);
+
+impl Eq for Reached {}
+
+impl Ord for Reached {
+    /// Cheapest first, then lowest link, so that ties break the same way every run.
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.0.total_cmp(&self.0).then(other.1.cmp(&self.1))
+    }
+}
+
+impl PartialOrd for Reached {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+/// Every trip on its cheapest route at arc costs `cost`.
+fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<f64> {
+    let mut out: Vec<Vec<usize>> = vec![Vec::new(); links];
+    let mut exit: Vec<Option<usize>> = vec![None; links];
+    for (i, a) in arcs.iter().enumerate() {
+        match a.to {
+            Some(_) => out[a.link.0].push(i),
+            None => exit[a.link.0] = Some(i),
+        }
+    }
+    let mut flows = vec![0.0; arcs.len()];
+    let mut origins: Vec<LinkId> = trips.iter().map(|t| t.origin).collect();
+    origins.sort();
+    origins.dedup();
+    for origin in origins {
+        // The cheapest cost to enter each link from `origin`, and the arc that does it.
+        let mut dist = vec![f64::INFINITY; links];
+        let mut via: Vec<Option<usize>> = vec![None; links];
+        let mut heap = BinaryHeap::new();
+        dist[origin.0] = 0.0;
+        heap.push(Reached(0.0, origin.0));
+        while let Some(Reached(d, l)) = heap.pop() {
+            if d > dist[l] {
+                continue;
+            }
+            for &i in &out[l] {
+                let n = arcs[i].to.unwrap().0;
+                if d + cost[i] < dist[n] {
+                    dist[n] = d + cost[i];
+                    via[n] = Some(i);
+                    heap.push(Reached(dist[n], n));
+                }
+            }
+        }
+        for t in trips.iter().filter(|t| t.origin == origin) {
+            let d = t.destination.0;
+            let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
+            assert!(dist[d].is_finite(), "link {d} cannot be reached from link {}", origin.0);
+            flows[e] += t.rate;
+            let mut l = d;
+            while let Some(i) = via[l] {
+                flows[i] += t.rate;
+                l = arcs[i].link.0;
+            }
+        }
+    }
+    flows
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const BPR: Bpr = Bpr { a: 0.15, b: 4.0 };
+    const UNTIL: Convergence = Convergence { max_iterations: 500, relative_gap: 1e-6 };
+
+    fn arc(link: usize, to: Option<usize>, free_time: f64, capacity: f64) -> Arc {
+        Arc { link: LinkId(link), to: to.map(LinkId), free_time, capacity }
+    }
+
+    /// From link 0 to link 3 by link 1 or by link 2, whose arcs on to 3 take `t1` and `t2`
+    /// seconds free and carry `c1` and `c2` vehicles a second.
+    fn two_routes(t1: f64, c1: f64, t2: f64, c2: f64) -> Vec<Arc> {
+        vec![
+            arc(0, Some(1), 10.0, 10.0),
+            arc(0, Some(2), 10.0, 10.0),
+            arc(1, Some(3), t1, c1),
+            arc(2, Some(3), t2, c2),
+            arc(3, None, 10.0, 10.0),
+        ]
+    }
+
+    fn trips(rate: f64) -> Vec<Trips> {
+        vec![Trips { origin: LinkId(0), destination: LinkId(3), rate }]
+    }
+
+    #[test]
+    fn the_bpr_time_at_capacity_is_its_free_time_and_a_more() {
+        assert!((BPR.time(20.0, 0.5, 0.5) - 23.0).abs() < 1e-12);
+        assert_eq!(BPR.time(20.0, 0.0, 0.5), 20.0);
+    }
+
+    #[test]
+    fn two_equal_routes_share_the_trips_equally() {
+        let arcs = two_routes(30.0, 0.5, 30.0, 0.5);
+        let a = assign(4, &arcs, &trips(0.8), BPR, UNTIL);
+        assert!((a.flows[2] - 0.4).abs() < 1e-3 && (a.flows[3] - 0.4).abs() < 1e-3, "{:?}", a.flows);
+        assert!(a.relative_gap < 1e-6);
+    }
+
+    #[test]
+    fn light_traffic_takes_only_the_quicker_route() {
+        let arcs = two_routes(30.0, 0.5, 60.0, 0.5);
+        let a = assign(4, &arcs, &trips(0.05), BPR, UNTIL);
+        assert_eq!(a.flows[3], 0.0);
+        assert!((a.flows[2] - 0.05).abs() < 1e-12);
+    }
+
+    #[test]
+    fn heavy_traffic_spreads_until_the_routes_used_cost_the_same() {
+        let arcs = two_routes(30.0, 0.5, 40.0, 0.5);
+        let a = assign(4, &arcs, &trips(1.2), BPR, UNTIL);
+        let (t1, t2) = (BPR.time(30.0, a.flows[2], 0.5), BPR.time(40.0, a.flows[3], 0.5));
+        assert!(a.flows[3] > 0.1, "{:?}", a.flows);
+        assert!((t1 - t2).abs() < 0.01 * t1, "{t1:.3} s against {t2:.3} s");
+        assert!((a.flows[2] + a.flows[3] - 1.2).abs() < 1e-9);
+        assert!((a.flows[4] - 1.2).abs() < 1e-12);
+    }
+
+    #[test]
+    fn equilibrium_lowers_the_objective_below_all_or_nothing() {
+        let arcs = two_routes(30.0, 0.5, 40.0, 0.5);
+        let cost: Vec<f64> = arcs.iter().map(|a| a.free_time).collect();
+        let aon = all_or_nothing(4, &arcs, &trips(1.2), &cost);
+        let a = assign(4, &arcs, &trips(1.2), BPR, UNTIL);
+        assert!(objective(&arcs, BPR, &a.flows) < objective(&arcs, BPR, &aon));
+    }
+
+    #[test]
+    fn turns_are_the_flows_out_of_a_link_as_shares() {
+        let arcs = two_routes(30.0, 0.5, 30.0, 0.5);
+        let a = assign(4, &arcs, &trips(0.8), BPR, UNTIL);
+        let turns = a.turns(&arcs, LinkId(0)).unwrap();
+        assert_eq!(turns.len(), 2);
+        assert!(turns.iter().all(|t| (t.1 - 0.5).abs() < 1e-3), "{turns:?}");
+        assert_eq!(a.turns(&arcs, LinkId(3)), None);
+    }
+
+    #[test]
+    fn a_meso_movement_carries_its_lanes_capacity_for_its_green() {
+        use crate::idm::IdmParams;
+        use crate::meso::FlowDensity;
+        use crate::micro::StopLine;
+        use crate::network::LaneGraph;
+        let p = IdmParams { v0: 20.0, t: 1.0, a: 1.0, b: 1.5, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 };
+        let mut g = LaneGraph::new();
+        let j: Vec<_> = (0..3).map(|i| g.add_junction([i as f64 * 200.0, 0.0])).collect();
+        let (a, b) = (g.add_link(j[0], j[1], 200.0, 2), g.add_link(j[1], j[2], 200.0, 2));
+        for i in 0..2 {
+            g.connect(g.link(a).lanes[i], g.link(b).lanes[i]);
+        }
+        let lanes = g.link(a).lanes.clone();
+        let fd = FlowDensity::from_idm(&p);
+        let mut meso = MesoSim::new(g, fd.clone(), 1.0);
+        for lane in lanes {
+            meso.add_stop_line(StopLine { lane, cycle: 90.0, offset: 0.0, green_start: 60.0, green_end: 0.0, amber: 3.0 });
+        }
+        let arcs = arcs(&meso);
+        assert_eq!(arcs.len(), 2);
+        assert_eq!((arcs[0].link, arcs[0].to), (a, Some(b)));
+        assert!((arcs[0].capacity - 2.0 * fd.capacity() / 3.0).abs() < 1e-12);
+        assert_eq!((arcs[1].link, arcs[1].to), (b, None));
+        assert!((arcs[1].capacity - 2.0 * fd.capacity()).abs() < 1e-12);
+        assert!((arcs[1].free_time - 10.0).abs() < 1e-12);
+    }
+
+    #[test]
+    #[should_panic(expected = "no way out of the network")]
+    fn a_destination_needs_a_way_out() {
+        let arcs = vec![arc(0, Some(1), 10.0, 1.0), arc(1, Some(2), 10.0, 1.0), arc(2, None, 10.0, 1.0)];
+        assign(3, &arcs, &[Trips { origin: LinkId(0), destination: LinkId(1), rate: 0.1 }], BPR, UNTIL);
+    }
+}

@@ -131,6 +131,11 @@ impl StopLine {
     pub fn is_red(&self, t: f64) -> bool {
         !self.is_green(t) && !self.is_amber(t)
     }
+
+    /// The share of the cycle the line is green; amber is not counted.
+    pub fn green_share(&self) -> f64 {
+        (self.green_end - self.green_start).rem_euclid(self.cycle) / self.cycle
+    }
 }
 
 /// Feeds vehicles onto the upstream end of `lane`, one every `headway` seconds from `start`.

@@ -5,9 +5,10 @@
 //! Fidelity tiers (docs/decisions.md): `idm` and `micro` serve micro, on the lane graph in
 //! `network`, and `discharge` measures queues at its stop lines; `meso` loads the same graph as
 //! a cell transmission model; `lens` runs micro inside a cordon and meso beyond it, with
-//! `handover` carrying vehicles across; `pedestrian` serves macro and meso; `trips` and
-//! `health` serve macro.
+//! `handover` carrying vehicles across; `pedestrian` serves macro and meso; `assign`, `trips`
+//! and `health` serve macro.
 
+pub mod assign;
 pub mod discharge;
 pub mod handover;
 pub mod health;
