@@ -84,6 +84,8 @@ pub struct RingResult {
     pub max_speed: f64,
     pub stopped_max: usize,
     pub wave_speed: f64,
+    /// The Fourier mode the wave was fitted to; k evenly spaced jams put their weight in mode k.
+    pub jams: usize,
     /// First sample with any car below half the equilibrium speed.
     pub onset: Option<f64>,
 }
@@ -94,9 +96,13 @@ struct Sample {
     sd: f64,
     min: f64,
     max: f64,
-    phase: f64,
+    /// Modes 1..=MODES of speed around the ring, as (re, im).
+    modes: [(f64, f64); MODES],
     stopped: usize,
 }
+
+/// Fourier modes of speed tracked for the wave.
+const MODES: usize = 3;
 
 /// Cars on a single-lane ring, starting at the model's uniform equilibrium, integrated with a
 /// ballistic update (a car that would reverse stops within the step instead). Each car's
@@ -141,12 +147,14 @@ pub fn run_ring_from(p: &IdmParams, c: &RingConfig, offsets: &[f64]) -> RingResu
         if k % every == 0 {
             let mean = v.iter().sum::<f64>() / n as f64;
             let sd = (v.iter().map(|u| (u - mean).powi(2)).sum::<f64>() / n as f64).sqrt();
-            // First Fourier mode of speed around the ring; its phase tracks the wave.
-            let (mut re, mut im) = (0.0, 0.0);
-            for i in 0..n {
-                let th = -2.0 * std::f64::consts::PI * x[i] / c.ring_length;
-                re += v[i] * th.cos();
-                im += v[i] * th.sin();
+            // Low Fourier modes of speed around the ring; the dominant one's phase tracks the wave.
+            let mut modes = [(0.0, 0.0); MODES];
+            for (m, mode) in modes.iter_mut().enumerate() {
+                for i in 0..n {
+                    let th = -2.0 * std::f64::consts::PI * (m + 1) as f64 * x[i] / c.ring_length;
+                    mode.0 += v[i] * th.cos();
+                    mode.1 += v[i] * th.sin();
+                }
             }
             samples.push(Sample {
                 t: k as f64 * c.dt,
@@ -154,7 +162,7 @@ pub fn run_ring_from(p: &IdmParams, c: &RingConfig, offsets: &[f64]) -> RingResu
                 sd,
                 min: v.iter().cloned().fold(f64::INFINITY, f64::min),
                 max: v.iter().cloned().fold(f64::NEG_INFINITY, f64::max),
-                phase: im.atan2(re),
+                modes,
                 stopped: v.iter().filter(|&&u| u < c.stopped_below).count(),
             });
         }
@@ -163,6 +171,7 @@ pub fn run_ring_from(p: &IdmParams, c: &RingConfig, offsets: &[f64]) -> RingResu
     let onset = samples.iter().find(|s| s.min < 0.5 * v_eq).map(|s| s.t);
     let tail: Vec<&Sample> = samples.iter().filter(|s| s.t > c.duration - c.window).collect();
     let m = tail.len() as f64;
+    let (wave_speed, jams) = wave_speed(&tail, c.ring_length);
     RingResult {
         equilibrium_speed: v_eq,
         mean_speed: tail.iter().map(|s| s.mean).sum::<f64>() / m,
@@ -170,17 +179,25 @@ pub fn run_ring_from(p: &IdmParams, c: &RingConfig, offsets: &[f64]) -> RingResu
         min_speed: tail.iter().map(|s| s.min).fold(f64::INFINITY, f64::min),
         max_speed: tail.iter().map(|s| s.max).fold(f64::NEG_INFINITY, f64::max),
         stopped_max: tail.iter().map(|s| s.stopped).max().unwrap_or(0),
-        wave_speed: wave_speed(&tail, c.ring_length),
+        wave_speed,
+        jams,
         onset,
     }
 }
 
-/// Least-squares slope of the unwrapped first-mode phase, as a ground-frame speed.
-fn wave_speed(tail: &[&Sample], ring_length: f64) -> f64 {
+/// Ground-frame speed of the jam pattern, and the number of jams. The pattern is the mode with
+/// the largest mean amplitude over the window; the speed is the least-squares slope of its
+/// unwrapped phase, divided by the mode number. Fitting the first mode alone reads noise once
+/// two evenly spaced jams have moved the weight into mode 2.
+fn wave_speed(tail: &[&Sample], ring_length: f64) -> (f64, usize) {
     use std::f64::consts::PI;
-    let mut phase = vec![tail[0].phase];
+    let amp = |m: usize| tail.iter().map(|s| s.modes[m].0.hypot(s.modes[m].1)).sum::<f64>();
+    let m = (0..MODES).max_by(|&a, &b| amp(a).total_cmp(&amp(b))).unwrap();
+    let k = (m + 1) as f64;
+    let arg = |s: &Sample| s.modes[m].1.atan2(s.modes[m].0);
+    let mut phase = vec![arg(tail[0])];
     for w in tail.windows(2) {
-        let step = (w[1].phase - w[0].phase + PI).rem_euclid(2.0 * PI) - PI;
+        let step = (arg(w[1]) - arg(w[0]) + PI).rem_euclid(2.0 * PI) - PI;
         phase.push(phase.last().unwrap() + step);
     }
     let n = tail.len() as f64;
@@ -191,7 +208,7 @@ fn wave_speed(tail: &[&Sample], ring_length: f64) -> f64 {
         num += (s.t - mt) * (p - mp);
         den += (s.t - mt).powi(2);
     }
-    -(num / den) * ring_length / (2.0 * PI)
+    (-(num / den) * ring_length / (2.0 * PI * k), m + 1)
 }
 
 #[cfg(test)]
@@ -219,5 +236,32 @@ mod tests {
     #[test]
     fn no_gap_beyond_jam_distance_means_standstill() {
         assert_eq!(table_i().equilibrium_speed(1.5), 0.0);
+    }
+
+    #[test]
+    fn wave_is_read_from_the_dominant_mode_divided_by_its_number() {
+        use std::f64::consts::PI;
+        // Two jams moving at −3.5 m/s put their weight in mode 2; a weaker first-mode residue
+        // moves at +40 m/s and must not be read.
+        let (l, c, residue) = (230.0, -3.5, 40.0);
+        let samples: Vec<Sample> = (0..600)
+            .map(|i| {
+                let t = i as f64 * 0.5;
+                let (p1, p2) = (-2.0 * PI * residue * t / l, -2.0 * PI * 2.0 * c * t / l);
+                Sample {
+                    t,
+                    mean: 0.0,
+                    sd: 0.0,
+                    min: 0.0,
+                    max: 0.0,
+                    modes: [(p1.cos(), p1.sin()), (10.0 * p2.cos(), 10.0 * p2.sin()), (0.0, 0.0)],
+                    stopped: 0,
+                }
+            })
+            .collect();
+        let tail: Vec<&Sample> = samples.iter().collect();
+        let (speed, jams) = wave_speed(&tail, l);
+        assert_eq!(jams, 2);
+        assert!((speed - c).abs() < 1e-9, "speed = {speed}");
     }
 }

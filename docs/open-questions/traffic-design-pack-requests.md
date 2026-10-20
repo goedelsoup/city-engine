@@ -5,6 +5,17 @@ never writes to a corpus.
 **Read against:** traffic-design at `7e9369449cd9` (the engine's pin) and at `3e09bdfa`
 (main on 2026-10-20). The engine pack's content is the same at both; only `corpus_commit`
 moved.
+**Status:** answered. traffic-design decided all three (its `decisions/` at `add4fe0f`) and
+exported the result at `d9594356`, which the engine now pins:
+1. The pack exports `lankershim-2005-pooled-fit`, one arterial's fit, labelled as not a
+   general urban set. The urban ranges stay unexported.
+2. The wave and mean-speed fixtures take bands that hold in every draw, on new 7200 s
+   scenarios. The min-speed and speed-spread fixtures are dropped, as they depend on the end
+   state. The engine's wave estimator now follows the dominant Fourier mode, as traffic-design's
+   calculator does, and both waves pass.
+3. The Seyfried fixtures stay paired with `weidmann-1993`, each with a note that the gap is one
+   of arrival conditions. No specific flow is exported for each condition.
+
 **Replaces:** the three earlier drafts in this folder, which read traffic-design at `ee06a8d`.
 traffic-design took up all three questions itself before the pin, so they are out of date.
 

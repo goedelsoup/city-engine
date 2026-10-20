@@ -29,7 +29,7 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `7e9369449cd9`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **12 of 26 outcomes pass.**
+Corpus `traffic-design` at `d9594356cd7f`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 24 outcomes pass.**
 
 Game micro tier runs IDM set `sugiyama-ring-refit` (gameplay default `micro-idm-parameter-set`, not a corpus claim).
 
@@ -37,9 +37,9 @@ Game micro tier runs IDM set `sugiyama-ring-refit` (gameplay default `micro-idm-
 
 | Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |
 |---|---|---|---|---|---|---|---|---|
-| `sugiyama-22-wave-speed` | `table-i` | wave_speed | -23 to -17 km/h | -13.864 | +6.136 (+30.7%) | band stated in model/intelligent-driver-model.yml | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
+| `sugiyama-22-wave-speed` | `table-i` | wave_speed | -23 to -17 km/h | -12.280 | +7.720 (+38.6%) | band stated in model/intelligent-driver-model.yml | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
 | `sugiyama-22-wave-speed` | `sugiyama-ring-refit` | wave_speed | -23 to -17 km/h | -22.447 | -2.447 (-12.2%) | band stated in model/intelligent-driver-model.yml | **pass** | ◆ inputs: v0, time_headway, max_acceleration, comfortable_deceleration, jam_distance; run rules: ring-sample-interval, stopped-threshold |
-| `sugiyama-23-wave-speed` | `table-i` | wave_speed | -23 to -17 km/h | -14.367 | +5.633 (+28.2%) | band stated in model/intelligent-driver-model.yml | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
+| `sugiyama-23-wave-speed` | `table-i` | wave_speed | -23 to -17 km/h | -12.829 | +7.171 (+35.9%) | band stated in model/intelligent-driver-model.yml | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
 | `sugiyama-23-wave-speed` | `sugiyama-ring-refit` | wave_speed | -23 to -17 km/h | -22.447 | -2.447 (-12.2%) | band stated in model/intelligent-driver-model.yml | **pass** | ◆ inputs: v0, time_headway, max_acceleration, comfortable_deceleration, jam_distance; run rules: ring-sample-interval, stopped-threshold |
 | `sugiyama-22-cruise-speed` | `table-i` | equilibrium_speed | 25 to 35 km/h | 7.773 | -22.227 (-74.1%) | band stated in model/intelligent-driver-model.yml | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
 | `sugiyama-22-cruise-speed` | `sugiyama-ring-refit` | equilibrium_speed | 25 to 35 km/h | 25.585 | -4.415 (-14.7%) | band stated in model/intelligent-driver-model.yml | **pass** | ◆ inputs: v0, time_headway, max_acceleration, comfortable_deceleration, jam_distance; run rules: ring-sample-interval, stopped-threshold |
@@ -60,12 +60,10 @@ From: `finding/bottleneck-specific-flow-experiments.yml`, `finding/sugiyama-2008
 
 | Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |
 |---|---|---|---|---|---|---|---|---|
-| `idm-ring-22-wave-speed` | `table-i` | wave_speed | -12.3 km/h | -13.864 | -1.564 (-12.7%) | ±0.150 (absolute 0.1, finding/idm-ring-table-i-simulation.yml, + stated precision) | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
-| `idm-ring-23-wave-speed` | `table-i` | wave_speed | -12.8 km/h | -14.367 | -1.567 (-12.2%) | ±0.150 (absolute 0.1, finding/idm-ring-table-i-simulation.yml, + stated precision) | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
+| `idm-ring-22-wave-speed` | `table-i` | wave_speed | -14 to -12 km/h | -12.261 | — | band stated in finding/idm-ring-table-i-simulation.yml | **pass** | ◆ target; run rules: ring-sample-interval, stopped-threshold |
+| `idm-ring-23-wave-speed` | `table-i` | wave_speed | -14 to -12 km/h | -12.828 | — | band stated in finding/idm-ring-table-i-simulation.yml | **pass** | ◆ target; run rules: ring-sample-interval, stopped-threshold |
 | `idm-ring-22-equilibrium-speed` | `table-i` | equilibrium_speed | 7.8 km/h | 7.773 | -0.027 (-0.4%) | ±0.05 (stated precision) | **pass** | ◆ target; run rules: ring-sample-interval, stopped-threshold |
-| `idm-ring-22-min-speed` | `table-i` | min_speed | 2.1 km/h | 1.403 | -0.697 (-33.2%) | ±0.150 (absolute 0.1, finding/idm-ring-table-i-simulation.yml, + stated precision) | **FAIL** | run rules: ring-sample-interval, stopped-threshold |
-| `idm-ring-22-mean-speed` | `table-i` | mean_speed | 7.1 km/h | 7.081 | -0.019 (-0.3%) | ±0.150 (absolute 0.1, finding/idm-ring-table-i-simulation.yml, + stated precision) | **pass** | run rules: ring-sample-interval, stopped-threshold |
-| `idm-ring-22-speed-sd` | `table-i` | speed_sd | 3.7 km/h | 3.827 | +0.127 (+3.4%) | ±0.150 (absolute 0.1, finding/idm-ring-table-i-simulation.yml, + stated precision) | **pass** | run rules: ring-sample-interval, stopped-threshold |
+| `idm-ring-22-mean-speed` | `table-i` | mean_speed | 6.95 to 7.15 km/h | 7.061 | — | band stated in finding/idm-ring-table-i-simulation.yml | **pass** | run rules: ring-sample-interval, stopped-threshold |
 
 From: `finding/idm-ring-table-i-simulation.yml`
 
