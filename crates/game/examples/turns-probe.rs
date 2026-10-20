@@ -95,25 +95,6 @@ fn main() -> Result<(), String> {
             kinds[kind].1 += n * turns[m];
             kinds[kind].2 += drawn.get(&(l, *t)).copied().unwrap_or(0.0);
         }
-        let dir = |k: usize| {
-            let lk = gm.link(LinkId(k));
-            let (a, b) = (gm.junction(lk.from).position, gm.junction(lk.to).position);
-            [b[0] - a[0], b[1] - a[1]]
-        };
-        for (m, t) in tos.iter().enumerate() {
-            let (u, w) = (dir(l), dir(*t));
-            let cross = u[0] * w[1] - u[1] * w[0];
-            let kind = if cross.abs() < 1e-6 {
-                1
-            } else if cross > 0.0 {
-                0
-            } else {
-                2
-            };
-            kinds[kind].0 += moves.get(&(l, *t)).copied().unwrap_or(0.0);
-            kinds[kind].1 += n * turns[m];
-            kinds[kind].2 += drawn.get(&(l, *t)).copied().unwrap_or(0.0);
-        }
         if std::env::var("DETAIL").is_ok() && 0.5 * d * n > 8.0 {
             let ms: Vec<String> = tos
                 .iter()
