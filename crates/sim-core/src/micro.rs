@@ -744,9 +744,9 @@ impl MicroSim {
         }
     }
 
-    /// The vehicle nearest the end of a lane before `lane` whose route goes on into `lane`, and
-    /// the distance from its front to that end.
-    fn entering(&self, lanes: &[Vec<usize>], lane: LaneId) -> Option<(usize, f64)> {
+    /// On each lane before `lane`, the vehicle nearest its end if its route goes on into
+    /// `lane`, with the distance from its front to that end.
+    fn entering(&self, lanes: &[Vec<usize>], lane: LaneId) -> Vec<(usize, f64)> {
         self.predecessors[lane.0]
             .iter()
             .filter_map(|&p| {
@@ -754,14 +754,14 @@ impl MicroSim {
                 let f = &self.vehicles[j];
                 (self.next_lane(&f.route, f.leg, p, 0) == Some(lane)).then(|| (j, self.graph.lane_length(p) - f.s))
             })
-            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .collect()
     }
 
     /// One pass of MOBIL over every vehicle, from the start-of-step state. A vehicle changes at
     /// most once a step, and a vehicle whose leader or follower, old or new, has already moved
     /// in or out this step waits for the next. A vehicle with no follower in the new lane
-    /// counts as its follower the vehicle about to cross into that lane from the junction
-    /// behind, if any. A vehicle that moves to a lane whose line is not
+    /// counts as its followers the vehicles about to cross into that lane from each lane at the
+    /// junction behind, if any. A vehicle that moves to a lane whose line is not
     /// green stops for it, however near it is, so the braking that takes counts against the
     /// change: a change is never a way through a red.
     fn change_lanes(
@@ -789,7 +789,7 @@ impl MicroSim {
             let (old_follower, old_leader) = (pos.checked_sub(1).map(|k| from[k]), from.get(pos + 1).copied());
             // The best change so far: its incentive, the lane, what is ahead there, and the new
             // follower and leader.
-            type Candidate = (f64, LaneId, Ahead, [Option<usize>; 3]);
+            type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
             for target in self.beside(veh.lane) {
                 if !self.route_continues(&veh.route, veh.leg, target) {
@@ -798,19 +798,20 @@ impl MicroSim {
                 let into = &lanes[target.0];
                 let k = into.partition_point(|&i| self.vehicles[i].s < veh.s);
                 let (new_follower, new_leader) = (k.checked_sub(1).map(|k| into[k]), into.get(k).copied());
-                // A follower across the junction, and the gap it would have to this vehicle.
-                let across = if new_follower.is_none() {
-                    self.entering(&lanes, target).map(|(j, dist)| (j, dist + veh.s - self.p.length))
+                // Followers across the junction, and the gap each would have to this vehicle.
+                let across: Vec<(usize, f64)> = if new_follower.is_none() {
+                    self.entering(&lanes, target).into_iter().map(|(j, dist)| (j, dist + veh.s - self.p.length)).collect()
                 } else {
-                    None
+                    Vec::new()
                 };
-                if [new_follower, new_leader, across.map(|a| a.0)].iter().flatten().any(|&j| touched[j]) {
+                let near: Vec<usize> = [new_follower, new_leader].into_iter().flatten().chain(across.iter().map(|a| a.0)).collect();
+                if near.iter().any(|&j| touched[j]) {
                     continue;
                 }
                 // Room: neither neighbour may overlap it.
                 if new_leader.is_some_and(|j| self.vehicles[j].s - veh.s - self.p.length <= 0.0)
                     || new_follower.is_some_and(|j| veh.s - self.vehicles[j].s - self.p.length <= 0.0)
-                    || across.is_some_and(|(_, gap)| gap <= 0.0)
+                    || across.iter().any(|&(_, gap)| gap <= 0.0)
                 {
                     continue;
                 }
@@ -836,15 +837,17 @@ impl MicroSim {
                     }
                     gain_n = a_n_new - acc[j];
                 }
-                if let Some((j, gap)) = across {
+                let mut unsafe_across = false;
+                for &(j, gap) in &across {
                     // One that stops at its own line before the junction is not held by this one.
                     let f = &self.vehicles[j];
                     let stops = latches[j].is_some() || f.stopping_for == Some(f.lane);
                     let a_n_new = if stops { acc[j] } else { idm(f.v, gap, veh.v).min(acc[j]) };
-                    if a_n_new < -rule.b_safe {
-                        continue;
-                    }
-                    gain_n = a_n_new - acc[j];
+                    unsafe_across |= a_n_new < -rule.b_safe;
+                    gain_n += a_n_new - acc[j];
+                }
+                if unsafe_across {
+                    continue;
                 }
                 if let Some(j) = old_follower {
                     let f = &self.vehicles[j];
@@ -857,14 +860,14 @@ impl MicroSim {
                 }
                 let incentive = a_c_new - acc[c] + rule.politeness * (gain_n + gain_o) - rule.threshold;
                 if incentive > 0.0 && best.as_ref().is_none_or(|b| incentive > b.0) {
-                    best = Some((incentive, target, ahead, [new_follower, new_leader, across.map(|a| a.0)]));
+                    best = Some((incentive, target, ahead, near));
                 }
             }
             let Some((_, target, ahead, new)) = best else { continue };
             if [old_follower, old_leader].iter().flatten().any(|&j| touched[j]) {
                 continue;
             }
-            for j in [Some(c), old_follower, old_leader].into_iter().chain(new).flatten() {
+            for j in [Some(c), old_follower, old_leader].into_iter().flatten().chain(new) {
                 touched[j] = true;
             }
             let mut a = idm(self.vehicles[c].v, ahead.gap, ahead.v_lead);
@@ -1264,6 +1267,31 @@ mod tests {
         };
         assert_eq!(changes_with_arrival_at(4.5), 0);
         assert_eq!(changes_with_arrival_at(100.0), 1);
+    }
+
+    #[test]
+    fn a_vehicle_standing_at_a_red_on_another_lane_in_does_not_hide_one_arriving() {
+        // As above, with the third car 4.5 m short, and a side road into the outer exit lane
+        // whose car stands at its red line, nearer the junction than the third. The change
+        // would still put the second car in front of the third: refused.
+        let mut g = LaneGraph::new();
+        let (a, b, c, d) =
+            (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]), g.add_junction([400.0, -200.0]));
+        let (approach, exit, side) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2), g.add_link(d, b, 200.0, 1));
+        let (ins, outs, side) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone(), g.link(side).lanes[0]);
+        for (&i, &o) in ins.iter().zip(&outs) {
+            g.connect(i, o);
+        }
+        g.connect(side, outs[1]);
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_stop_line(StopLine { lane: side, cycle: 60.0, offset: 0.0, green_start: 30.0, green_end: 60.0, amber: 0.0 });
+        sim.place(outs[0], 12.0, 0.0, Route::Path(vec![outs[0]]));
+        sim.place(outs[0], 1.0, 0.0, Route::Path(vec![outs[0]]));
+        sim.place(ins[1], 400.0 - 4.5, 15.0, Route::Path(vec![ins[1], outs[1]]));
+        sim.place(side, 200.0 - 4.2, 0.0, Route::Path(vec![side, outs[1]]));
+        sim.set_lane_changes(mobil(0.0));
+        sim.step();
+        assert_eq!(sim.log().lane_changes, 0);
     }
 
     #[test]
