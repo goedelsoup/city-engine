@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: e4763590526417c034b015fa1af0a655cd7ae6195a0d0da7966bd966e59a8e20
+input_state: 5845482a4287cc60a637b42897e1014a5e26ea5dc3bd5758ffeb8952248a8946
 input:
-  commit: ca726f8ec0d49e3fe65b727f29ed5cac07814c56
+  commit: 4711223b9b229d94c10468dbdb349addda7f31e5
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -61,7 +61,7 @@ input:
   - path: crates/pack/src/bin/pack-inspect.rs
     sha256: d2c953f776a56591781becc4df263969a357c7cc4a13c6ef3e1207edbaf93183
   - path: crates/pack/src/defaults.rs
-    sha256: fac95ab7b08153bf6263d769b5b061e30beca8d9f80db07d70557df3d856c586
+    sha256: edfbc9e56b063386b02928373573fa7c180f60d463d3094db2f1960681ddd7f1
   - path: crates/pack/src/lib.rs
     sha256: 22137e2694da0de83bae0d0600e09e3bb27da340dd864ab1d1557e67c84ca1ce
   - path: crates/pack/src/load.rs
@@ -93,7 +93,7 @@ input:
   - path: crates/sim-core/src/trips.rs
     sha256: 1e38d0905b98013b4f6723b7394683cb565fb58e9fa84e80ccd314b95b5c3081
   - path: gameplay-defaults.toml
-    sha256: 77162f47f196ffdeb552236c8f7b2286e7b616ceea8579ff408a4fb905e1e4f7
+    sha256: befc7aff710a3ee9815c6ae3d3afa5cbffcc4b856b621a693b1fd404a5ba5bcf
   - path: packs/civic-infrastructure.json
     sha256: 068a4a84ed504d254da9b82c745e95a54ed377ef9d41c746e8ee5b902a2aeab1
   - path: packs/land-use-activity.json
@@ -112,4 +112,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 02ade4c9c853606f049d803a62fcab017be4c35d2048664655a343c25075476c
+  sha256: 05fa971bbf8be364e6f8f397f6011653ca0a1e7f796c7160559595ac97a002ed
