@@ -38,3 +38,23 @@ from minute 3 ran 188–223 on the lens and 201.6–233.2 on meso; by minute 10 
 978, meso 966.8. It closed with "time in the city: micro 95.0 s, meso 99.4 s a vehicle; meso's
 densest cell 100% of jam". Micro's figure moved from 96.5 s because the assignment, pricing the
 amber, routes the trips differently.
+Re-read at 530f240 with the probes beside it, for why meso is slower. Over 30 and 60 minutes
+the meso example gives micro 106.2 s against meso 109.5 s, and 108.4 s against 112.1 s, a steady
+gap of about 3.4%. Probes run and removed showed meso no slower where only its model is at
+work: a free link takes meso exactly its length over v0; at one signal it is as fast as micro
+or faster; and a queue released onto a 120 m block crosses it in 8.31 s on meso against micro's
+8.55 s with 30 queued. The example link-probe, over minutes 10 to 40, gives "mean vehicles in
+the city, minutes 10-40: micro 222.9, meso 229.1"; meso holds 1.0 to 1.8 more on each interior
+120 m block, all in the cell before the line, and on link 33 its left turn holds 1.98 vehicles
+against 0.94 in micro's left lane. There micro's vehicles turned left at 0.094 of those
+leaving the link, and their routes as drawn at 0.104, against meso's share of 0.215; on links
+34 and 14, 0.124 and 0.153 against 0.217 and 0.226. Of the routes drawn onto link 33, the 100
+that turned onto it, from links 1 and 5, went on through or right and none left; the 236 that
+came straight along the street from link 32, a link in from a gate, went left 35 times, 0.148.
+On the links in from the gates micro's left shares were 0.324 and 0.313 against meso's 0.277
+and 0.279. With one through lane (LANES=1) micro's left share at link 33 was 0.137 against 0.239.
+The example turns-probe runs meso on the shares micro's vehicles took: "10 min: micro 95.0 s;
+meso on its own shares 99.4 s, on micro's 86.6 s" and "30 min: micro 106.2 s; meso on its own
+shares 109.5 s, on micro's 94.7 s"; with one through lane, "10 min: micro 100.0 s; meso on its
+own shares 103.7 s, on micro's 90.1 s". Its output is evidence about the engine, never about
+cities.

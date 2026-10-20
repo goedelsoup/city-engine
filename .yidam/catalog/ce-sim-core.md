@@ -159,3 +159,13 @@ Re-read at 748cf9e: `DischargeObserver::move_off_intervals` gives how long after
 each counted car passed the standing speed, and the test
 an_oversaturated_approach_discharges_a_counted_queue_every_green holds one interval to every
 counted car behind a head, each above zero and within the move-off window.
+Re-read at da23d99: `MesoSim::movement_vehicles` gives a link's vehicles bound for each of its
+movements, in the order of `movements`, and
+a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell holds them to sum to the
+link's vehicles and the held movement's to more than nine tenths of a link it has filled.
+Re-read at the same commit for how the lens draws a route: `Lens::route` offers, on each link,
+only the movements the lanes reached so far connect to, and shares meso's turning shares among
+those; MOBIL in micro moves a vehicle only to a lane from which its drawn path goes on
+(`route_continues`), so no vehicle changes lane to reach a turn its lane does not lead to.
+`Lens::spawn` draws a route and, if micro has no room on the route's start lane, drops it; the
+next step draws again.
