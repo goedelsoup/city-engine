@@ -13,6 +13,11 @@
 //! conflict point, and the log records the post-encroachment time between the streams that
 //! use it. Nothing steers by a conflict point: vehicles keep apart there only as far as the
 //! signals keep them apart.
+//!
+//! A lane may be outside: the run does not drive it. A vehicle whose front crosses into an
+//! outside lane leaves the run and is handed off, and a vehicle looking into one sees what its
+//! caller says is there, a leader at a gap and speed or open road. This is how a lens runs
+//! micro inside a cordon and something else beyond it.
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
@@ -162,12 +167,27 @@ pub struct Conflict {
     pub pet: f64,
 }
 
+/// A vehicle leaving the run into an outside lane.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Handoff {
+    /// End of the step in which its front crossed into the lane, s.
+    pub t: f64,
+    pub vehicle: u64,
+    /// The outside lane it entered.
+    pub lane: LaneId,
+    /// Speed at the end of that step, m/s.
+    pub v: f64,
+}
+
 /// What a run has done so far.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Log {
     pub crossings: Vec<Crossing>,
     pub inserted: usize,
+    /// Vehicles that left at the end of their route.
     pub exited: usize,
+    /// Vehicles that left into an outside lane, or were taken off by the caller.
+    pub handed_off: usize,
     /// Smallest bumper-to-bumper gap between two vehicles at the start of any step, m.
     pub min_gap: f64,
     /// Largest deceleration any vehicle applied, m/s².
@@ -230,6 +250,10 @@ pub struct MicroSim {
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
+    /// Lanes the run does not drive, and what a vehicle looking into each sees: a leader whose
+    /// rear is a gap past the lane's start, at a speed; or open road.
+    outside: Vec<Option<Option<(f64, f64)>>>,
+    handoffs: Vec<Handoff>,
     next_id: u64,
     log: Log,
 }
@@ -241,6 +265,7 @@ impl MicroSim {
         assert!(stop.reaction >= 0.0, "a stop decision needs a reaction time of at least 0");
         let stop_lines = vec![None; graph.lane_count()];
         let ends = vec![None; graph.lane_count()];
+        let outside = vec![None; graph.lane_count()];
         let mut predecessors = vec![Vec::new(); graph.lane_count()];
         for l in 0..graph.lane_count() {
             for &next in graph.successors(LaneId(l)) {
@@ -261,6 +286,8 @@ impl MicroSim {
             ends,
             predecessors,
             feeds: Vec::new(),
+            outside,
+            handoffs: Vec::new(),
             next_id: 0,
             log: Log { min_gap: f64::INFINITY, ..Log::default() },
         }
@@ -335,6 +362,65 @@ impl MicroSim {
         }
     }
 
+    /// Makes `lane` outside the run, or inside it again. Panics if a vehicle is on a lane
+    /// being put outside; take vehicles off with [`MicroSim::take_off`] first.
+    pub fn set_outside(&mut self, lane: LaneId, outside: bool) {
+        if outside {
+            assert!(!self.vehicles.iter().any(|v| v.lane == lane), "vehicles are on lane {}", lane.0);
+            self.outside[lane.0].get_or_insert(None);
+        } else {
+            self.outside[lane.0] = None;
+        }
+    }
+
+    pub fn is_outside(&self, lane: LaneId) -> bool {
+        self.outside[lane.0].is_some()
+    }
+
+    /// What a vehicle looking into the outside lane `lane` sees: a leader whose rear is `gap`
+    /// metres past the lane's start, at speed `v`; `None` is open road.
+    pub fn set_boundary(&mut self, lane: LaneId, leader: Option<(f64, f64)>) {
+        let slot = self.outside[lane.0].as_mut().unwrap_or_else(|| panic!("lane {} is not outside", lane.0));
+        *slot = leader;
+    }
+
+    /// The vehicles handed off into outside lanes since the last call.
+    pub fn take_handoffs(&mut self) -> Vec<Handoff> {
+        std::mem::take(&mut self.handoffs)
+    }
+
+    /// Takes off the run every vehicle on a lane for which `on` holds, and returns them.
+    pub fn take_off(&mut self, on: impl Fn(LaneId) -> bool) -> Vec<Vehicle> {
+        let (gone, kept) = std::mem::take(&mut self.vehicles).into_iter().partition(|v| on(v.lane));
+        self.vehicles = kept;
+        let gone: Vec<Vehicle> = gone;
+        self.log.handed_off += gone.len();
+        gone
+    }
+
+    /// Whether a vehicle placed with its front at `s` on `lane` would keep at least s0 from
+    /// the vehicles in front of and behind it on that lane.
+    pub fn fits(&self, lane: LaneId, s: f64) -> bool {
+        let room = self.p.length + self.p.s0;
+        self.vehicles.iter().filter(|v| v.lane == lane).all(|v| (v.s - s).abs() >= room)
+    }
+
+    /// Puts a vehicle on the upstream end of `lane` if the gap ahead exceeds s0, and returns
+    /// its id, or `None` if there is no room. It enters at the equilibrium speed for that gap,
+    /// no faster than it could still brake from at b to the speed of whatever is ahead, nor
+    /// than `v_max`.
+    pub fn insert(&mut self, lane: LaneId, route: Route, v_max: f64) -> Option<u64> {
+        self.check_route(lane, &route);
+        let lanes = self.by_lane();
+        let a = self.ahead(&lanes, lane, 0.0, 0.0, &route, 0, None, lanes[lane.0].first().copied());
+        if a.gap <= self.p.s0 {
+            return None;
+        }
+        let brake = a.v_lead + (2.0 * self.p.b * (a.gap - self.p.s0)).sqrt();
+        let v = self.p.equilibrium_speed(a.gap).min(brake).min(v_max);
+        Some(self.place(lane, 0.0, v, route))
+    }
+
     pub fn add_source(&mut self, source: Source) {
         assert!(source.headway > 0.0, "a source needs a positive headway");
         self.check_route(source.lane, &source.route);
@@ -345,6 +431,7 @@ impl MicroSim {
     /// does not start on `lane` or is not a path through the graph.
     pub fn place(&mut self, lane: LaneId, s: f64, v: f64, route: Route) -> u64 {
         self.check_route(lane, &route);
+        assert!(!self.is_outside(lane), "lane {} is outside the run", lane.0);
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
@@ -427,6 +514,13 @@ impl MicroSim {
             let Some(nxt) = self.next_lane(route, leg, cur, k) else {
                 return out;
             };
+            if let Some(boundary) = self.outside[nxt.0] {
+                if let Some((gap, v)) = boundary {
+                    out.gap = dist + gap;
+                    out.v_lead = v;
+                }
+                return out;
+            }
             if let Some(&j) = lanes[nxt.0].first() {
                 let lead = &self.vehicles[j];
                 out.gap = dist + lead.s - self.p.length;
@@ -519,6 +613,7 @@ impl MicroSim {
         self.steps += 1;
         let t_end = self.time();
         let mut gone = vec![false; n];
+        let mut handed = vec![false; n];
         let mut arrivals = Vec::new();
         for (i, g) in gone.iter_mut().enumerate() {
             loop {
@@ -536,6 +631,12 @@ impl MicroSim {
                     arrivals.push((lane, veh.id));
                 }
                 match self.next_lane(&veh.route, veh.leg, lane, 0) {
+                    Some(nxt) if self.outside[nxt.0].is_some() => {
+                        self.handoffs.push(Handoff { t: t_end, vehicle: veh.id, lane: nxt, v: veh.v });
+                        handed[i] = true;
+                        *g = true;
+                        break;
+                    }
                     Some(nxt) => {
                         let veh = &mut self.vehicles[i];
                         veh.s -= len;
@@ -558,7 +659,9 @@ impl MicroSim {
             k += 1;
             !gone[k - 1]
         });
-        self.log.exited += gone.iter().filter(|&&g| g).count();
+        let handed = handed.iter().filter(|&&h| h).count();
+        self.log.exited += gone.iter().filter(|&&g| g).count() - handed;
+        self.log.handed_off += handed;
         self.watch_conflicts(t_end, &arrivals);
 
         self.feed(t_end);
@@ -767,9 +870,7 @@ impl MicroSim {
         }
     }
 
-    /// Inserts at most one waiting vehicle per source, at the upstream end of its lane, if the
-    /// gap ahead exceeds s0. It enters at the equilibrium speed for that gap, no faster than it
-    /// could still brake from at b to the speed of whatever is ahead.
+    /// Inserts at most one waiting vehicle per source, by [`MicroSim::insert`].
     fn feed(&mut self, t: f64) {
         for f in 0..self.feeds.len() {
             let feed = &mut self.feeds[f];
@@ -781,15 +882,9 @@ impl MicroSim {
                 continue;
             }
             let (lane, route) = (feed.source.lane, feed.source.route.clone());
-            let lanes = self.by_lane();
-            let a = self.ahead(&lanes, lane, 0.0, 0.0, &route, 0, None, lanes[lane.0].first().copied());
-            if a.gap <= self.p.s0 {
-                continue;
+            if self.insert(lane, route, f64::INFINITY).is_some() {
+                self.feeds[f].waiting -= 1;
             }
-            let brake = a.v_lead + (2.0 * self.p.b * (a.gap - self.p.s0)).sqrt();
-            let v = self.p.equilibrium_speed(a.gap).min(brake);
-            self.feeds[f].waiting -= 1;
-            self.place(lane, 0.0, v, route);
         }
     }
 }
@@ -894,6 +989,54 @@ mod tests {
             assert!(into_red < 4.0, "vehicle {} crossed {into_red:.2} s into red", c.vehicle);
         }
         assert_eq!(log.inserted, log.exited + sim.vehicles().len());
+    }
+
+    #[test]
+    fn a_vehicle_crossing_into_an_outside_lane_is_handed_off() {
+        // Green throughout; the exit is outside the run.
+        let (mut sim, inl) = junction_from(60.0, 0.0, 60.0, 4.0);
+        let out = sim.graph().successors(inl)[0];
+        sim.set_outside(out, true);
+        sim.run_until(300.0);
+        let handed = sim.take_handoffs();
+        let log = sim.log();
+        assert_eq!(log.exited, 0);
+        assert!(handed.len() > 50, "{} handed off", handed.len());
+        assert_eq!(log.handed_off, handed.len());
+        assert_eq!(log.inserted, log.handed_off + sim.vehicles().len());
+        assert!(handed.iter().all(|h| h.lane == out && h.v > 0.0));
+        assert!(sim.take_handoffs().is_empty());
+    }
+
+    #[test]
+    fn a_boundary_leader_at_rest_holds_vehicles_short_of_the_outside_lane() {
+        let (mut sim, inl) = junction_from(60.0, 0.0, 60.0, 4.0);
+        let out = sim.graph().successors(inl)[0];
+        sim.set_outside(out, true);
+        sim.set_boundary(out, Some((0.0, 0.0)));
+        sim.run_until(300.0);
+        assert!(sim.take_handoffs().is_empty());
+        let len = sim.graph().lane_length(inl);
+        let front = sim.vehicles().iter().map(|v| v.s).fold(0.0, f64::max);
+        assert!(front < len && front > len - lankershim().s0 - 0.5, "front {front:.2} m of {len} m");
+        assert!(sim.log().min_gap > 0.0);
+        // Open road beyond lets them go.
+        sim.set_boundary(out, None);
+        sim.run_until(400.0);
+        assert!(!sim.take_handoffs().is_empty());
+    }
+
+    #[test]
+    fn take_off_removes_vehicles_and_counts_them_handed_off() {
+        let (mut sim, inl) = junction_from(60.0, 30.0, 60.0, 4.0);
+        sim.run_until(60.0);
+        let (n, total) = (sim.vehicles().iter().filter(|v| v.lane == inl).count(), sim.vehicles().len());
+        assert!(n > 0 && n < total, "{n} of {total} on the approach");
+        let gone = sim.take_off(|l| l == inl);
+        assert_eq!(gone.len(), n);
+        assert_eq!(sim.vehicles().len(), total - n);
+        sim.set_outside(inl, true);
+        assert_eq!(sim.log().handed_off, n);
     }
 
     #[test]
