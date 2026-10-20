@@ -1,10 +1,12 @@
 # Gameplay defaults. NONE OF THESE IS A CORPUS CLAIM.
 #
-# Each entry is a value the engine runs on because a corpus does not supply one: either the
+# Each entry is a value the engine runs on because a corpus does not supply one. Either the
 # corpus holds the claim as [open] and so does not export it (gap_kind = "open", naming the
-# node), or the corpus says nothing on it (gap_kind = "absent"). They are gameplay
-# assumptions, kept here, and never written back to a corpus. When a corpus fills a gap, its
-# entry is deleted and the pack value used instead.
+# node); or the corpus says nothing on it (gap_kind = "absent"); or the corpus exports several
+# candidates and names none for the engine's use (gap_kind = "selection"), so the entry picks
+# one and the values come from the pack. They are gameplay assumptions, kept here, and never
+# written back to a corpus. When a corpus fills a gap, its entry is deleted and the pack value
+# used instead.
 #
 # The loader (crates/pack/src/defaults.rs) refuses an entry without not_a_corpus_claim = true,
 # a stated gap and rationale, a corpus from corpora.toml, and what reads it.
@@ -12,11 +14,11 @@
 [[entry]]
 id = "micro-idm-parameter-set"
 not_a_corpus_claim = true
-value = "sugiyama-ring-refit"
+value = "lankershim-2005-pooled-fit"
 corpus = "traffic-design"
-gap_kind = "absent"
-gap = "traffic-design holds no IDM calibration for urban streets. It exports the freeway set (Table I) and one set refitted to Sugiyama's 230 m ring."
-rationale = "The ring refit describes slow, short-headway following, nearer to city streets than a freeway is, and Table I fails Sugiyama's ring (conformance/report.md). Choosing between the two is a gameplay decision, not a corpus finding."
+gap_kind = "selection"
+gap = "traffic-design exports three IDM sets (Table I, for freeways; a refit to Sugiyama's 230 m ring; and a pooled fit to one Los Angeles arterial, Lankershim) and names none as the set for city streets. Its context for the Lankershim fit says it is not a general urban set."
+rationale = "The Lankershim fit is the only exported set fitted to following on a signalized city street, which is where the micro tier runs. It replaced the ring refit, the default while the pack held no urban fit. That a, b and v0 are loosely pinned by the data is accepted. Choosing among the sets is a gameplay decision, not a corpus finding."
 used_by = "conformance::binding::game_micro_idm. No game loop reads it yet."
 
 [[entry]]

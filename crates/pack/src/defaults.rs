@@ -24,6 +24,9 @@ pub enum GapKind {
     Open,
     /// The corpus says nothing on it: no node, model or stated figure exists.
     Absent,
+    /// The corpus exports several candidates and names none for this use, so the engine picks
+    /// one. The values still come from the pack; only the pick is the engine's.
+    Selection,
 }
 
 #[derive(Debug, Clone, Deserialize)]

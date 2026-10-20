@@ -19,7 +19,8 @@ urban land markets ◀───────────────────�
   parameters, and mechanism effect tables, each value carrying its evidence tier.
 - **Conformance tests** come from corpus findings: the engine must reproduce, within stated
   tolerance, the empirical results its models are validated against.
-- **Gameplay defaults** fill only the gaps where a corpus is `[open]` or silent. They live in
+- **Gameplay defaults** fill only the gaps where a corpus is `[open]` or silent, or picks
+  among candidates a corpus exports without naming one for the engine's use. They live in
   [`gameplay-defaults.toml`](gameplay-defaults.toml), each labelled not a corpus claim with
   the gap it fills, and are never written back to a corpus.
 - **Divergences** — the engine failing a fixture — go back to the corpus as an open question,

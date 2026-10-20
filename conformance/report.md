@@ -31,7 +31,7 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 Corpus `traffic-design` at `d9594356cd7f`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 24 outcomes pass.**
 
-Game micro tier runs IDM set `sugiyama-ring-refit` (gameplay default `micro-idm-parameter-set`, not a corpus claim).
+Game micro tier runs IDM set `lankershim-2005-pooled-fit` (gameplay default `micro-idm-parameter-set`, not a corpus claim).
 
 ### Empirical: the model against observation
 
