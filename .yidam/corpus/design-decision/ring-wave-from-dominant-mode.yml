@@ -1,0 +1,30 @@
+class: design-decision
+label: The ring's wave speed is read from its dominant Fourier mode, divided by the mode number
+description: |
+  sim-core fits the ring's wave speed to the phase of the Fourier mode of speed around the ring,
+  of modes 1 to 3, with the largest mean amplitude over the window, and divides it by the mode
+  number, which RingResult reports as jams. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/idm.rs, from 49de02c
+  (2026-10-20).
+  It replaced a fit to the first mode alone. In a state with two evenly spaced jams the first
+  mode decays to a residue, and the 23-car Table I ring on its 7200 s settled scenario read
+  +422.8 km/h; with the dominant mode it reads −12.83 km/h, and the 22-car ring −12.26.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  49de02c.
+  traffic-design's idm-ring calculator made the same change before exporting its settled
+  scenarios at d9594356, in its decisions/idm-ring-draws.yml; the engine follows it so that
+  both read the same pattern, not because the corpus requires an estimator. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at that commit; the
+  decision path is given here because the pack carries none of its prose.
+  k evenly spaced jams put their weight in mode k, so a fixed mode measures a pattern the ring
+  may no longer hold. [inference]
+properties:
+  status: decided
+  decided_at: 49de02c
+links:
+  - target: ../component/sim-core-idm.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
