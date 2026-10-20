@@ -11,12 +11,15 @@ description: |
   binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
   streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
   signalized two-way streets fed at a fixed headway. [verified] Source: the same.
-  Each signal has an amber long enough to leave no dilemma zone at v0, and every crossing of an
-  east–west lane's path with a north–south lane's is a conflict point. Vehicles only go
-  straight on. [verified] Source: the same, re-read at 86ba7d0.
-  Its headless example runs the starter city for ten game minutes: it fills to 252 vehicles
-  and holds there, no vehicle waits at the edge or crosses on red, the smallest gap stays above
-  2.9 m, and the least post-encroachment time is 2.70 s. [verified] Source:
+  Each signal has an amber long enough to leave no dilemma zone at v0. [verified] Source: the
+  same, re-read at 86ba7d0. From 7780604 vehicles drive paths that go straight on or turn
+  once: left turns from their own lane on a protected-only arrow, right turns from the kerb
+  lane on green, in a four-phase plan, with conflict points between approach lanes that share
+  neither approach nor phase. [verified] Source: the same, re-read at 7780604, and
+  [the protected turns](../design-decision/starter-city-left-turns-protected-only.yml).
+  Its headless example runs the starter city for ten game minutes: it holds between 212 and
+  238 vehicles, no vehicle waits at the edge or crosses on red, 155 turn left, the smallest
+  gap stays at 2.98 m, and the least post-encroachment time is 2.60 s. [verified] Source:
   [the headless runs](../../catalog/ce-headless.md). That is evidence that the loop runs, not
   about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.

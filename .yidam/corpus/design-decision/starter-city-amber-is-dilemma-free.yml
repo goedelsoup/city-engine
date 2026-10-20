@@ -9,7 +9,8 @@ description: |
   traffic-design exports it. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md).
   v0 is used because the IDM never drives faster than v0, so no vehicle meets an amber at a
   speed the bound does not cover. [inference] With it, no vehicle crossed on red in ten game
-  minutes, and the latest crossing on amber came 4.40 s in. [verified] Source:
+  minutes, and the latest crossing on amber came 4.40 s in; with turns and four phases from
+  7780604, 4.45 s, still with none on red. [verified] Source:
   [the headless runs](../../catalog/ce-headless.md).
   It is longer than streets use. traffic-design reads four jurisdictions as agreeing on about
   3 s at an urban 50 km/h approach, and its US range is 3 to 6 s. [verified] Source:

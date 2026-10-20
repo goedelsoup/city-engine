@@ -11,6 +11,14 @@ description: |
   no turning conflicts, and the pack exports no turning-speed or conflict model that a
   connector length would feed. [inference] The cost is that a junction takes no time to cross,
   so a vehicle clears it the instant its front reaches the next lane. [inference]
+  From 7780604 the starter city's vehicles turn across these connectors too, and so take a
+  turn at whatever speed they reach the line. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 7780604. traffic-design's fastest-path
+  speed–radius relation would give a turning speed from a path radius, but the pack exports
+  it for macro only, and only its exponents, not its coefficients; the node itself reports
+  advice against using horizontal-curve equations for right turns. [verified] Source:
+  [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md). So nothing the
+  engine can use sets a turning speed, and what speed micro turns should take is [open].
 properties:
   status: decided
   decided_at: "38533e2"
@@ -19,5 +27,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of

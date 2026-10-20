@@ -1,0 +1,44 @@
+class: design-decision
+label: The starter city's left turns are protected-only, and right turns go only on green
+description: |
+  In the starter city every approach has a left-turn lane, and left turns go only on their own
+  arrow while oncoming traffic is held. Right turns go from the kerb lane with their street's
+  through green, and not on red. Each junction runs four phases, east–west arrows, east–west
+  through, north–south arrows and north–south through, each followed by the city's amber and
+  all-red. [verified] Source: [the game crate](../../catalog/ce-game.md) and
+  [the starter city](../../catalog/ce-starter-city.md) at 7780604.
+  traffic-design describes protected-only phasing as the arrow being "the only time the turn
+  may be made", and taking the turn out of the permissive period as removing "the gap choice
+  against oncoming traffic". [verified] Source:
+  [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md). A permissive
+  turn's choice "is a gap acceptance", and the pack exports no vehicle gap-acceptance model.
+  [verified] Source: the same. So protected-only turns are the turns the engine can run from
+  what the corpus exports, with no gameplay default standing in for a driver's gap choice.
+  [inference] Right turn on red would need the same choice against the cross street, so it is
+  not allowed. [inference]
+  The plan's lengths are level content, as the rest of the city is (see
+  [the starter city as level content](starter-city-is-level-content.yml)). The cycle grew
+  from 60 s to 90 s, with 8 s arrows, and the through headway from 6 s to 12 s, so that the
+  extra phases' change intervals leave the city under capacity. [verified] Source: the same.
+  In ten game minutes it made 155 left turns, none on red, held between 212 and 238
+  vehicles, and kept every gap at 2.98 m or more. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md). That is evidence that turns run in the
+  engine, not about any junction's phasing. [inference]
+  traffic-design records that adding protection lowered vehicle–vehicle injury crashes, and
+  holds its effect on pedestrians as [open]. [verified] Source: the same phasing node. The
+  engine has no pedestrians in the city and adopts neither finding; the choice is made for
+  what the engine can run, not for safety. [inference] Permissive turns wait for a
+  gap-acceptance model. [inference]
+  Turns are taken at the vehicle's own speed: junctions have no length (see
+  [zero-length connectors](zero-length-connectors.yml)), and nothing sets a turning speed.
+  [verified] Source: the game crate at 7780604.
+properties:
+  status: decided
+  decided_at: "7780604"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

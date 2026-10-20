@@ -1,0 +1,35 @@
+class: design-decision
+label: A lane change counts a vehicle about to cross into the new lane as its follower
+description: |
+  When a vehicle weighs a change and has no follower behind it in the new lane, the engine
+  takes as its follower the vehicle nearest the end of a lane before the junction whose route
+  goes on into the new lane. Room and b_safe are judged on the gap across the junction, and
+  that vehicle's gain counts toward politeness. A vehicle that is stopping at its own line
+  before the junction is not held by the change, as with
+  [the follower's stop line](mobil-follower-gain-counts-its-stop-line.yml). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from ad4546d, and
+  the test a_change_is_refused_in_front_of_a_vehicle_about_to_cross_into_the_new_lane, which
+  fails without it.
+  Before it, a vehicle just past a junction could change into a lane that another was about
+  to enter, a metre in front of it. In the starter city with turns, vehicles then
+  overlapped and the smallest gap fell to −4.60 m; with the change it stays at 2.98 m.
+  [verified] Source: [the headless runs](../../catalog/ce-headless.md). Turning streams
+  unbalance the lanes on the links out to the edge, the only links where a vehicle's path
+  lets it change, so changes began there. [verified] Source: the same.
+  Junctions have no length (see [zero-length connectors](zero-length-connectors.yml)), so a
+  vehicle crossing one is behind the changer by the distance to its line plus the changer's
+  distance into the new lane. [inference] MOBIL's source ran on a road without junctions, so
+  it says nothing on this. The choice is the engine's, made so that MOBIL's new follower is
+  the vehicle that would in fact follow. [inference]
+  In the two-lane example, only the p 1 probe changed: it made 956 changes instead of 1,306,
+  serving the same flows. [verified] Source: [the two-lane runs](../../catalog/ce-two-lane.md).
+properties:
+  status: decided
+  decided_at: "ad4546d"
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
