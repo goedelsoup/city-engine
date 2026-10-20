@@ -27,6 +27,7 @@ Sorted by: type, then slug.
 | [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 22 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 18 | 0 |
+| [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes. | yes | — | 0 | 0 |
 | [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |
 | [oq-discharge-shape.md](oq-discharge-shape.md) | document | The engine's draft open question for traffic-design on what the Lankershim queue-discharge fixture should hold the engine to. | yes | — | 1 | 0 |
 | [oq-idm-ring-draw-dependence.md](oq-idm-ring-draw-dependence.md) | document | The engine's draft open question for traffic-design on whether the Table I ring's outcome depends on the perturbation draw. | yes | — | 2 | 0 |
