@@ -84,9 +84,9 @@ impl Assignment {
 }
 
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
-/// its lanes on meso's curve for the share of the cycle its line is green, and one out of the
-/// network for each link with no movement out. Free-flow time is the link's length at the
-/// curve's free speed.
+/// its lanes on meso's curve for the share of the cycle its line is open (see
+/// [`MesoSim::open_share`]), and one out of the network for each link with no movement out.
+/// Free-flow time is the link's length at the curve's free speed.
 pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
     let g = meso.graph();
     let fd = meso.flow_density();
@@ -99,9 +99,9 @@ pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
             arcs.push(Arc { link, to: None, free_time, capacity: g.link(link).lanes.len() as f64 * fd.capacity() });
         }
         for m in movements {
-            let green = m.signal.map_or(1.0, |s| s.green_share());
-            assert!(green > 0.0, "the movement from link {l} to link {} is never green", m.to.0);
-            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * green });
+            let open = meso.open_share(m);
+            assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
+            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open });
         }
     }
     arcs

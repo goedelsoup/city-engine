@@ -14,11 +14,16 @@
 //! its own density in every cell, and cells pass flow group by group, so vehicles queued in one
 //! group do not slow another. Within a group vehicles keep their order. At a junction each
 //! movement draws on its group's last-cell demand in proportion to the vehicles bound for it,
-//! up to its own lanes' capacity while its stop line is green, so a held movement holds the
+//! up to its own lanes' capacity while its stop line is open, so a held movement holds the
 //! others in its group back by its share of that demand, and those in other groups not at all.
 //! A link takes in vehicles split by its turning shares among its groups, so it takes no more
 //! than its fullest group has room for its share of. A link that several movements and sources
 //! feed shares what its first cell can take in proportion to what each offers.
+//!
+//! A stop line is open while it is green and, if the run has a stop decision, for as much of
+//! the amber as the vehicles too near the line to stop take to reach it: δ + v/(2a), at the
+//! speed v of the movement's group in its last cell. Without a stop decision amber counts as
+//! red.
 //!
 //! A link may be held: the run does not load it, because another tier drives it. A held link
 //! takes in what its caller says it has room for, and what it takes is kept for the caller to
@@ -26,7 +31,7 @@
 //! held wait to enter its first cell as a source's do.
 
 use crate::idm::IdmParams;
-use crate::micro::StopLine;
+use crate::micro::{StopDecision, StopLine};
 use crate::network::{LaneGraph, LinkId};
 
 /// Equilibrium flow against density on one lane, tabulated.
@@ -193,6 +198,9 @@ pub struct MesoSim {
     sources: Vec<(Source, f64)>,
     /// What every source's rate is multiplied by.
     demand: f64,
+    /// How vehicles judge whether they can stop at a line that is no longer green; none, and
+    /// amber counts as red.
+    stop: Option<StopDecision>,
     log: Log,
 }
 
@@ -238,7 +246,7 @@ impl MesoSim {
                 }
             })
             .collect();
-        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), demand: 1.0, log: Log::default() }
+        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), demand: 1.0, stop: None, log: Log::default() }
     }
 
     pub fn graph(&self) -> &LaneGraph {
@@ -263,6 +271,25 @@ impl MesoSim {
 
     pub fn movements(&self, link: LinkId) -> &[Movement] {
         &self.links[link.0].movements
+    }
+
+    /// Lets vehicles too near a line to stop when it turns amber go through, judged by `stop`
+    /// as a micro vehicle judges it.
+    pub fn set_stop_decision(&mut self, stop: StopDecision) {
+        self.stop = Some(stop);
+    }
+
+    /// Seconds of `line`'s amber that vehicles arriving at speed `v` go through: those within
+    /// the stopping distance δ·v + v²/(2a) when it comes on, who reach the line within
+    /// δ + v/(2a). None without a stop decision.
+    pub fn amber_used(&self, line: &StopLine, v: f64) -> f64 {
+        self.stop.map_or(0.0, |s| (s.reaction + v / (2.0 * s.deceleration)).min(line.amber))
+    }
+
+    /// The share of the cycle a movement passes flow when its vehicles arrive at the curve's
+    /// speed at capacity: its green and the amber it uses at that speed; 1 if it has no line.
+    pub fn open_share(&self, movement: &Movement) -> f64 {
+        movement.signal.map_or(1.0, |s| s.green_share() + self.amber_used(&s, self.fd.capacity() / self.fd.critical()) / s.cycle)
     }
 
     /// Holds every movement out of the line's lane to its signal. The lanes of one movement
@@ -499,9 +526,11 @@ impl MesoSim {
                     continue;
                 }
                 let d = *demand[i][g].last().unwrap();
+                let kg = total / (l.cell_length * group.lanes);
+                let v = if kg > 0.0 { fd.flow(kg) / kg } else { fd.free_speed() };
                 for &m in &group.classes {
                     let mv = &l.movements[m];
-                    let open = mv.signal.map_or(1.0, |s| green_within(&s, t, dt) / dt);
+                    let open = mv.signal.map_or(1.0, |s| open_within(&s, self.amber_used(&s, v), t, dt) / dt);
                     let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
                     if offer > 0.0 {
                         offers[mv.to.0].push((From::Link(i, m, k), offer));
@@ -690,14 +719,16 @@ enum From {
 /// Flow offered into a link's first cell, in vehicles.
 type Offer = (From, f64);
 
-/// Seconds of `[t, t + dt]` during which `line` is green; `dt` is at most one cycle.
-fn green_within(line: &StopLine, t: f64, dt: f64) -> f64 {
+/// Seconds of `[t, t + dt]` during which `line` is green or in the first `amber` seconds of its
+/// amber; `dt` is at most one cycle.
+fn open_within(line: &StopLine, amber: f64, t: f64, dt: f64) -> f64 {
     let c = line.cycle;
     let u = (t - line.offset).rem_euclid(c);
+    let end = line.green_end + amber;
     let greens: &[(f64, f64)] = &if line.green_start <= line.green_end {
-        [(line.green_start, line.green_end), (0.0, 0.0)]
+        [(line.green_start, end.min(c)), (0.0, (end - c).max(0.0))]
     } else {
-        [(line.green_start, c), (0.0, line.green_end)]
+        [(line.green_start, c), (0.0, end)]
     };
     let window = [(u, (u + dt).min(c)), (0.0, (u + dt - c).max(0.0))];
     let mut green = 0.0;
@@ -858,6 +889,26 @@ mod tests {
     }
 
     #[test]
+    fn a_saturated_line_with_a_stop_decision_serves_capacity_for_its_open_share() {
+        // A queue leaves at the curve's speed at capacity, so it uses the amber that speed gives,
+        // and serves what macro prices the movement at.
+        let (g, links) = road(2, 200.0, 1);
+        let lane = g.link(links[0]).lanes[0];
+        let mut s = sim(g, &links);
+        s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
+        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0 });
+        s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
+        s.run_until(600.0);
+        let before = s.log().exited + s.link_vehicles(links[1]);
+        s.run_until(1200.0);
+        let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
+        let share = s.open_share(&s.movements(links[0])[0]);
+        assert!(share > 25.0 / 60.0 && share < 30.0 / 60.0, "open {share:.4} of the cycle");
+        let expect = s.flow_density().capacity() * share;
+        assert!((served - expect).abs() < 0.02 * expect, "{served:.4} veh/s against {expect:.4}");
+    }
+
+    #[test]
     fn a_diverge_splits_by_its_turning_shares() {
         let (mut s, into, on, off) = fork();
         s.set_turns(into, &[(on, 3.0), (off, 1.0)]);
@@ -996,14 +1047,34 @@ mod tests {
     }
 
     #[test]
-    fn green_within_a_step_counts_the_green_seconds() {
+    fn open_within_a_step_counts_the_green_seconds_and_the_amber_used() {
         let line = StopLine { lane: crate::network::LaneId(0), cycle: 60.0, offset: 0.0, green_start: 10.0, green_end: 20.0, amber: 3.0 };
-        assert_eq!(green_within(&line, 9.5, 1.0), 0.5);
-        assert_eq!(green_within(&line, 12.0, 1.0), 1.0);
-        assert_eq!(green_within(&line, 19.75, 1.0), 0.25);
-        assert_eq!(green_within(&line, 30.0, 1.0), 0.0);
+        assert_eq!(open_within(&line, 0.0, 9.5, 1.0), 0.5);
+        assert_eq!(open_within(&line, 0.0, 12.0, 1.0), 1.0);
+        assert_eq!(open_within(&line, 0.0, 19.75, 1.0), 0.25);
+        assert_eq!(open_within(&line, 0.0, 30.0, 1.0), 0.0);
+        assert_eq!(open_within(&line, 2.0, 19.75, 1.0), 1.0);
+        assert_eq!(open_within(&line, 2.0, 21.5, 1.0), 0.5);
         let wraps = StopLine { green_start: 55.0, green_end: 5.0, ..line };
-        assert_eq!(green_within(&wraps, 59.5, 1.0), 1.0);
-        assert_eq!(green_within(&wraps, 4.5, 1.0), 0.5);
+        assert_eq!(open_within(&wraps, 0.0, 59.5, 1.0), 1.0);
+        assert_eq!(open_within(&wraps, 0.0, 4.5, 1.0), 0.5);
+        assert_eq!(open_within(&wraps, 1.5, 4.5, 1.0), 1.0);
+        let ends_at_the_cycle = StopLine { green_start: 50.0, green_end: 59.0, ..line };
+        assert_eq!(open_within(&ends_at_the_cycle, 2.0, 0.0, 1.0), 1.0);
+        assert_eq!(open_within(&ends_at_the_cycle, 2.0, 1.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn vehicles_too_near_to_stop_use_the_amber_as_micro_s_do() {
+        let (g, links) = road(2, 200.0, 1);
+        let lane = g.link(links[0]).lanes[0];
+        let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0 };
+        assert_eq!(s.amber_used(&line, 20.0), 0.0);
+        s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
+        // δ + v/(2a): 1 s at a standstill, 3 s at 12.28 m/s and above, the whole amber.
+        assert_eq!(s.amber_used(&line, 0.0), 1.0);
+        assert!((s.amber_used(&line, 6.14) - 2.0).abs() < 1e-12);
+        assert_eq!(s.amber_used(&line, 20.0), 3.0);
     }
 }
