@@ -1,18 +1,18 @@
 class: corpus-binding
 label: traffic-design binding
 description: |
-  The engine reads traffic-design's pack pinned at d9594356cd7f. [verified] Source:
+  The engine reads traffic-design's pack pinned at d247ce8c0216. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
-  Against it, 13 of 24 conformance outcomes pass. [verified] Source:
-  [the conformance report](../../catalog/ce-conformance-report.md) at 49de02c. This is a claim
+  Against it, 13 of 25 conformance outcomes pass and one is not runnable. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at d97ac83. This is a claim
   about the engine's reproduction of the corpus, not about traffic.
   The failures fall into two patterns, and the corpus expects both: Table I fails Sugiyama's
   ring, and Seyfried's bottleneck flows sit 24–38% above the macro capacity Weidmann's peak
-  gives. The Table I settled-ring figures, which once failed on the perturbation draw, all
-  pass. [verified] Source: the same, and the [README](../../../README.md).
+  gives. The one not runnable is Lankershim's queue discharge headway, whose scenario kind the
+  harness does not run yet. [verified] Source: the same, and the [README](../../../README.md).
 properties:
   corpus: traffic-design
-  pack_commit: d9594356cd7fd896e5158e2e98e444754ed4a5da
+  pack_commit: d247ce8c0216591332a13dfb89111f0a3fb61130
 links:
   - target: ../component/pack.yml
     relationship: read-by
