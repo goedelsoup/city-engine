@@ -7,6 +7,7 @@ location:
     value: gameplay-defaults.toml
 ---
 
-Read at commit c17823f. It holds two entries, micro-idm-parameter-set and meso-model, both
-standing in for gaps in traffic-design. The loader (crates/pack/src/defaults.rs) refuses an
+Read at commit d85c9a3. It holds three entries, micro-idm-parameter-set,
+micro-stop-decision-deceleration and meso-model, all standing in for gaps in traffic-design.
+Each names its gap kind: open, absent, or selection among exported candidates. The loader (crates/pack/src/defaults.rs) refuses an
 entry without `not_a_corpus_claim = true`, a stated gap and a rationale.
