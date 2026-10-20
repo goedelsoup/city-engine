@@ -41,3 +41,13 @@ approach lanes are a conflict point "unless they come from the same approach or 
 phase"; "opposing through lanes pass side by side, and so do opposing left turns". The new test
 no_two_phases_are_green_at_once_and_each_has_its_change_interval_after_it passes, and
 the_starter_city_fills_and_drains now requires more than 10 left turns, 7 tests in all.
+At db5ef7e lib.rs says "meso_city loads the same city on the meso tier, beside the loop
+rather than in it; macro does not exist yet", at MESO_STEP, 1.0 s, on MesoDefaults read through
+binding. city.rs lays the city out once as a plan of graph, lines, streams and conflict points;
+build_meso feeds "each stream ... its first link as a steady flow, and each link's turning
+shares are the streams' flows through it, so the meso city carries the micro city's demand",
+and "conflict points belong to the micro tier and are not used". The new tests
+the_starter_city_fills_and_drains_on_the_meso_tier and
+the_two_tiers_carry_the_starter_city_in_about_the_same_time pass, the second holding time in
+the city, vehicle-seconds over vehicles entered, within 5% between tiers over ten minutes, 9
+tests in all.

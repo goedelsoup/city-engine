@@ -30,3 +30,18 @@ the changer in the new lane takes as its follower "the vehicle nearest the end o
 junction; one "that stops at its own line before the junction is not held by this one". The
 test a_change_is_refused_in_front_of_a_vehicle_about_to_cross_into_the_new_lane, which fails
 without the change, passes, 32 in all.
+At 3879b3e the crate declares a tenth module, meso, and lib.rs says "`meso` loads the same
+graph as a cell transmission model". meso.rs says each link "is cut into cells at least as long
+as the fastest wave travels in one step, so no vehicle crosses a cell in a step", that "flow
+and density are related by one flow–density curve per lane, tabulated from a car-following
+model's uniform equilibrium", and that "vehicles are counted, not followed: a cell holds a
+number of vehicles, split by the movement each will take out of the link, and a vehicle
+entering a link is assigned a movement by the link's turning fractions. Routes are not kept
+past a junction." At a junction "each movement draws on the last cell's demand in proportion
+to the vehicles bound for it, up to its own lanes' capacity while its stop line is green, so a
+held movement does not hold the others until its vehicles fill the cell". MesoSim::new panics
+on a link "shorter than one" cell; add_stop_line takes the micro tier's StopLine. Eleven new
+tests pass, among them vehicles_are_conserved,
+a_red_line_queues_back_to_jam_and_holds_the_source,
+a_saturated_line_serves_capacity_for_its_share_of_green and
+a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell, 43 in all.
