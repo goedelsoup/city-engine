@@ -61,7 +61,7 @@ corpus = "traffic-design"
 gap_kind = "absent"
 gap = "No corpus holds a meso (network-loading) model, so the meso tier has no corpus model to run."
 rationale = "A cell transmission model propagates queues between links with few parameters, and it can take its speed-density relation from the corpus models that serve meso (Weidmann for pedestrians)."
-used_by = "sim_core::meso::MesoSim, the meso tier, named in conformance/report.md. game::meso_city loads the starter city on it, beside the game loop, and the meso example runs that against the micro tier."
+used_by = "sim_core::meso::MesoSim, the meso tier, named in conformance/report.md. game::meso_city loads the starter city on it as the game loop's meso tier, under the lens, and the meso example runs that against the micro tier."
 
 [[entry]]
 id = "meso-vehicle-flow-density"
@@ -72,3 +72,23 @@ gap_kind = "absent"
 gap = "A cell transmission model needs a flow–density relation for vehicles. traffic-design exports none for meso: the one vehicle model it tags meso is the BPR volume-delay function, which gives speed against volume over capacity and says nothing of density, and it exports no capacity, jam density or wave speed for a street."
 rationale = "The meso curve is the uniform equilibrium of the IDM set the micro tier drives with, the set micro-idm-parameter-set names, so the two tiers share one steady state and the cordon handover's spawn speed, which is that equilibrium, joins them without a jump. Its capacity and jam density follow from the pack's values; taking them from a car-following fit at all is the engine's assumption, not a corpus finding."
 used_by = "binding::game_meso_flow_density, named in conformance/report.md, and read by game::MesoDefaults::load for game::meso_city."
+
+[[entry]]
+id = "macro-assignment"
+not_a_corpus_claim = true
+value = "user-equilibrium"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "travel-demand holds route choice, and stochastic user equilibrium as the assignment that loads it, but as an inference, and its pack exports no assignment model and no dispersion for a logit route split. traffic-design holds the BPR volume-delay function that closes the loop, and nothing on how trips choose among routes."
+rationale = "Deterministic user equilibrium, Wardrop's first principle, needs nothing the packs do not export: trips take routes no other route would beat at the costs the routes' own flows give. It is the limit of stochastic user equilibrium as perception errors vanish, so it needs no dispersion the engine would have to invent. It is solved by Frank–Wolfe, whose stopping gap is an engine setting. Using it for the game's demand is the engine's assumption, not a corpus finding."
+used_by = "binding::game_assignment, named in conformance/report.md, and sim_core::assign::assign. The game loop reads it through game::MacroDefaults::load and sets meso's turning shares from it."
+
+[[entry]]
+id = "macro-movement-capacity"
+not_a_corpus_claim = true
+value = "meso-curve-for-its-green"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The BPR function divides volume by capacity, and traffic-design exports no capacity for a street, a lane or a signalized movement; the decisions record names HCM node capacity for the macro tier, and no corpus exports it."
+rationale = "Each movement out of a link is priced on its own: the capacity of the lanes that serve it on the meso curve, times the share of the cycle its line is green, with no line counting as always green. The macro and meso tiers then agree on what a movement can carry, and a turn pocket on a short arrow is not priced as the through lanes are. That BPR applies to a movement rather than a link, and that capacity scales with green, are the engine's assumptions, not corpus findings."
+used_by = "sim_core::assign::arcs, through binding::game_assignment, named in conformance/report.md. The game loop's assignment prices its arcs with it."
