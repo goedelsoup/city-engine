@@ -1,0 +1,36 @@
+class: design-decision
+label: The meso tier counts vehicles by the movement each will take, not by route
+description: |
+  A meso cell holds counts, not vehicles, and each count is split by the movement out of the
+  link the vehicles will take: through, left or right at the junction ahead. A vehicle is
+  assigned its movement as it enters a link, by that link's turning shares, and keeps it to the
+  junction; past the junction it is assigned again. Routes are not kept. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/meso.rs, from 3879b3e.
+  At a junction each movement sends its own share of the link's last-cell demand, capped by
+  its lanes' capacity for the green seconds in the step, and a receiving first cell shares its
+  supply among the movements and sources that feed it in proportion to what each offers. So a
+  movement held on red does not hold the others: the node is not first-in first-out. Its
+  vehicles block the rest only by filling the cell. [verified] Source: the same, and the test
+  a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell.
+  Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
+  scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
+  the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and
+  a_link_shorter_than_a_cell_is_refused.
+  The starter city's turning shares come from its own streams: a link's share for a movement is
+  the rate of the streams that take it there. [verified] Source:
+  [the game crate](../../catalog/ce-game.md), StarterCity::build_meso, from db5ef7e.
+  Splitting by movement keeps left-turn queues apart from through traffic without a lane-level
+  model, which a protected-only left arrow needs. [inference] Dropping routes is what the
+  cordon handover already accepts, conserving vehicles and not identities; macro assignment,
+  when it exists, is to give the shares. [inference] Source:
+  [three fidelity tiers](three-fidelity-tiers.yml).
+properties:
+  status: decided
+  decided_at: 3879b3e
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

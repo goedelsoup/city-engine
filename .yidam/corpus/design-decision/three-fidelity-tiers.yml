@@ -15,12 +15,14 @@ description: |
   When a corpus fills the meso gap, its model replaces the default and the default is deleted
   from gameplay-defaults.toml. [verified] Source: the same.
   Of the three, sim-core so far holds the cordon handover, the micro IDM and MOBIL, and
-  Weidmann for the macro and meso pedestrian tiers; no assignment or meso loader exists yet.
+  Weidmann for the macro and meso pedestrian tiers, and from 3879b3e a meso loader for
+  vehicles (see [sim-core::meso](../component/sim-core-meso.yml)); no assignment exists yet.
   [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
   So the game loop, from f343626, runs micro over the whole starter city, with no lens and no
   handover; that holds only while the city is small. [verified] Source:
-  [the game crate](../../catalog/ce-game.md). The loop is to move to a lens once meso exists.
-  [inference]
+  [the game crate](../../catalog/ce-game.md). From db5ef7e the game also loads the city on
+  the meso tier, beside the loop rather than in it, and nothing calls the handover yet.
+  [verified] Source: the same. The lens is what remains. [inference]
 properties:
   status: decided
   decided_at: f189d15
@@ -34,6 +36,10 @@ links:
     claim_tag: verified
     source: ce-decisions
   - target: ../component/sim-core-pedestrian.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../component/sim-core-meso.yml
     relationship: constrains
     claim_tag: verified
     source: ce-decisions

@@ -14,3 +14,7 @@ idm, stop_decision, mobil, weidmann, smart_growth_pm and active_travel_walking, 
 parameter set into sim-core's inputs, and game_micro_idm, game_stop_decision and game_mobil,
 which read the game's micro picks from gameplay-defaults.toml and their values from the pack.
 conformance and its examples use it as a crate; game uses it too, from f343626.
+At 6fabd52 it adds game_meso_flow_density, which reads meso-vehicle-flow-density and, when it
+is micro-idm-equilibrium, returns FlowDensity::from_idm on the set game_micro_idm reads; its
+comment says that "is the gameplay default `meso-vehicle-flow-density`, not a corpus claim; the
+IDM values come from the pack".

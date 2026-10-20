@@ -5,6 +5,7 @@ use pack::defaults::ChoicesFile;
 use pack::{Pack, ParameterSet, Tier};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
+use sim_core::meso::FlowDensity;
 use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
 
@@ -124,4 +125,17 @@ pub fn game_mobil(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Mobil)
         .and_then(|c| c.as_f64())
         .ok_or("gameplay-defaults.toml has no micro-lane-change-politeness")?;
     Ok((set.id.clone(), mobil(set, p)?))
+}
+
+/// The flow–density curve the game's meso tier loads links with. That it is the uniform
+/// equilibrium of the micro IDM set is the gameplay default `meso-vehicle-flow-density`, not a
+/// corpus claim; the IDM values come from the pack, through `micro-idm-parameter-set`.
+pub fn game_meso_flow_density(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, FlowDensity), String> {
+    let id = "meso-vehicle-flow-density";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != "micro-idm-equilibrium" {
+        return Err(format!("{id} is {choice}; sim-core builds a meso curve only from the micro IDM equilibrium"));
+    }
+    let (set, p) = game_micro_idm(pack, defaults)?;
+    Ok((set, FlowDensity::from_idm(&p)))
 }

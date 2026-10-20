@@ -14,8 +14,10 @@ description: |
   The game loop holds the micro clock from f343626: game speed scales real frame time into
   whole 0.05 s steps, at most 400 a frame, and time past that is dropped (see
   [the game clock](game-clock-drops-time-past-the-frame-budget.yml)). [verified] Source:
-  [the game crate](../../catalog/ce-game.md). No meso or macro clock exists, and the lens does
-  not drop to meso at high speed, because there is no meso. [verified] Source: the same.
+  [the game crate](../../catalog/ce-game.md). From db5ef7e the game has a meso step, 1 s, at
+  which it loads the city on the meso tier, but the loop does not run it, so there is no meso
+  clock in the loop and the lens does not drop to meso at high speed: there is no lens.
+  No macro clock exists. [verified] Source: the same, MESO_STEP in crates/game/src/lib.rs.
 properties:
   status: decided
   decided_at: f189d15

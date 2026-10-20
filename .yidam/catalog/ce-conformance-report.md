@@ -12,3 +12,7 @@ and none was not runnable. It names the gameplay defaults the game micro tier ru
 set, the stop decision set, and MOBIL's rules and politeness. It reports per pack: traffic-design 13 of 25 pass; land-use-activity
 6 of 6 pass; urban-environment-health 1 of 1 passes; the other three packs hold no fixtures.
 Its outcomes are evidence about the engine, never about cities.
+Regenerated at 6fabd52, with the same 20 of 32 outcomes, it also states: "Game meso tier is a
+cell transmission model on that set's uniform equilibrium: 1928 vehicles an hour a lane at
+41.3 a km, jam at 125.3 a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`,
+not corpus claims; the curve is derived from the pack's values)."

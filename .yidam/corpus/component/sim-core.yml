@@ -10,6 +10,9 @@ description: |
   and health (macro), with rng as a seeded generator. idm, micro, network, discharge,
   pedestrian and handover have nodes of their own. [verified] Source: the same, read again at
   814d79c, where micro and network were added, and at b5254a0, where discharge was.
+  From 3879b3e meso loads the same lane graph as a cell transmission model for vehicles, and
+  has a node of its own (see [sim-core::meso](sim-core-meso.yml)); there are ten modules.
+  [verified] Source: the same, read again at 3879b3e.
   Through trips it gives Handy's log-linear smart-growth ratio and NCHRP 758's person-trip
   conversion, and through health WHO HEAT's capped walking benefit; the harness runs these as
   the smart-growth-site, infill-site and active-travel-volume kinds. [verified] Source:
