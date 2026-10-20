@@ -1,0 +1,28 @@
+class: design-decision
+label: MOBIL's follower gain counts the stop line the follower brakes for
+description: |
+  In the engine, a vehicle brakes for whichever of its leader and the stop line it has decided
+  to stop at asks more. MOBIL scores a lane change by the accelerations of the changer and of
+  its old and new followers. The engine computes each of them the way it computes them in a
+  step, so the new follower's counts its stop line as well as the changer. Safety, ã_n ≥
+  −b_safe, is still judged on the changer alone, so a follower already braking hard for its
+  own line does not veto a change it is not hurt by. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from 24a1ac7.
+  Without this, a follower braking for a red was scored by the IDM toward the changer alone,
+  and a changer still moving looked like a gain. At each red a vehicle changed lane on every
+  step for about a second. [verified] Source: the test
+  a_vehicle_stopping_for_a_red_does_not_change_back_and_forth, and
+  [the two-lane runs](../../catalog/ce-two-lane.md), 1,744 changes before the fix and 540
+  after. MOBIL's source simulated a road without signals, so it says nothing on this; the
+  choice is the engine's, made so that MOBIL's accelerations are the ones the engine runs.
+  [inference]
+properties:
+  status: decided
+  decided_at: "24a1ac7"
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

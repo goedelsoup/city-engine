@@ -13,6 +13,9 @@ description: |
   drivers. [inference]
   It is read by conformance::binding::game_mobil, named in the conformance report, and used by
   the two-lane example; no game loop reads it yet. [verified] Source: the entry's used_by.
+  No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
+  draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
+  source's on-ramp run. [verified]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-politeness

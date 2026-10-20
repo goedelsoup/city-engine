@@ -34,12 +34,19 @@ description: |
   without_mobil_a_blocked_lane_holds_its_vehicles,
   a_change_is_refused_where_the_route_cannot_go_on_from_the_new_lane and
   a_change_that_would_brake_the_new_follower_past_b_safe_is_refused.
+  A follower's acceleration after a change counts the stop line it is braking for, as its
+  acceleration before does; safety asks only what the changer's arrival costs it. [verified]
+  Source: the same, from 24a1ac7, and the test
+  a_vehicle_stopping_for_a_red_does_not_change_back_and_forth.
   On a two-lane approach fed 1,080 veh/h in the kerb lane and 360 in the other, lane changes
-  bring the two to 900 each and clear a queue of 337 that otherwise builds in the kerb lane,
-  with 1,744 changes over the run, 60 vehicles changing more than once, and the same 2.98 m
-  minimum gap with or without them. [verified] Source:
-  [the two-lane runs](../../catalog/ce-two-lane.md) at aa08241. That is evidence about the
-  engine's lane changes, not about any street's. [inference]
+  at p 0.5 bring the two to 900 each and clear a queue of 337 that otherwise builds in the
+  kerb lane, with 540 changes over the hour and no vehicle changing twice. As probes, p 0
+  gives the same 540, and p 1 gives 1,306, again with none changing twice. The minimum gap is
+  2.98 m in every run. [verified] Source: [the two-lane runs](../../catalog/ce-two-lane.md) at
+  39c45bf. Before the fix, the p 0.5 run made 1,744 changes, with 60 vehicles changing more
+  than once. [verified] Source: the same. 540 is the kerb lane's 1,440 veh/h less the 900 it
+  serves, so at p 0.5 every change now moves a vehicle the lanes needed moved. [inference]
+  That is evidence about the engine's lane changes, not about any street's. [inference]
   A ring built as a lane graph, one 230 m lane connected to itself, reproduces the idm ring's
   run on the same displacements: mean speed to 1e-6 and the same peak count of stopped cars.
   [verified] Source: the test a_ring_built_as_a_lane_graph_runs_as_the_ring_does, in the same
