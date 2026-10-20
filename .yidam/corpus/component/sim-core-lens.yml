@@ -21,6 +21,14 @@ description: |
   same, and the tests a_queue_beyond_the_lens_spills_back_through_it and
   light_traffic_takes_about_as_long_with_the_lens_as_without. That is about 2.5 s for one
   crossing in and one out, a cost of the coupling and not of either tier. [inference]
+  A vehicle it brings in when a link enters the lens goes no faster than it could still
+  decide to stop at its lane's line, if that line is not green, by the run's stop decision;
+  before 9857cf6 it was capped only at stopping from b before the lane's end, and a vehicle
+  placed a few metres short of a red line was past its stopping distance and went through.
+  [verified] Source: the same, MicroSim::stoppable_speed, and the test
+  a_vehicle_brought_in_just_after_its_line_turns_red_stops_at_it, which fails without the cap.
+  The assignment's turning shares exposed it in the game, where the smallest gap fell to
+  −2.56 m when the lens came back. [verified] Source: [the game crate](../../catalog/ce-game.md).
   How it spawns is a choice of the engine's (see
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:

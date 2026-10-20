@@ -16,8 +16,9 @@ description: |
   from gameplay-defaults.toml. [verified] Source: the same.
   Of the three, sim-core so far holds the cordon handover, the micro IDM and MOBIL, and
   Weidmann for the macro and meso pedestrian tiers, and from 3879b3e a meso loader for
-  vehicles (see [sim-core::meso](../component/sim-core-meso.yml)); no assignment exists yet.
-  [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
+  vehicles (see [sim-core::meso](../component/sim-core-meso.yml)), and from c6e6c78 an
+  assignment to user equilibrium under BPR (see [sim-core::assign](../component/sim-core-assign.yml)).
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md), re-read at a27490d.
   So the game loop, from f343626, runs micro over the whole starter city, with no lens and no
   handover; that holds only while the city is small. [verified] Source:
   [the game crate](../../catalog/ce-game.md). From db5ef7e the game also loads the city on
@@ -26,8 +27,15 @@ description: |
   city (see [sim-core::lens](../component/sim-core-lens.yml)). It spawns the vehicles meso
   sends rather than headways from q, and routes are drawn from meso's turning shares (see
   [what meso sends](lens-spawns-what-meso-sends.yml)). [verified] Source: the same, re-read at
-  a4f910c. No pedestrian lens and no macro assignment exist yet. [verified] Source:
-  [sim-core](../../catalog/ce-sim-core.md).
+  a4f910c. From 12ce4c9 macro assigns the city's trips every 5 game-minutes and gives meso
+  its turning shares rather than link demands, since meso counts vehicles by movement (see
+  [counting by movement](meso-counts-vehicles-by-movement.yml)). [verified] Source: the same,
+  re-read at 12ce4c9. Of macro's three models only BPR is in it: it prices movements at the
+  meso curve's capacity for their green, not HCM node capacity, which no corpus exports (see
+  [the movement capacity](../engine-choice/macro-movement-capacity.yml)), and cycle lengths
+  stay the level's, not Webster's. [verified] Source: the same, and
+  [the conformance report](../../catalog/ce-conformance-report.md). No pedestrian lens exists
+  yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided
   decided_at: f189d15
@@ -53,6 +61,10 @@ links:
     claim_tag: verified
     source: ce-game
   - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
+  - target: ../component/sim-core-assign.yml
     relationship: constrains
     claim_tag: verified
     source: ce-decisions

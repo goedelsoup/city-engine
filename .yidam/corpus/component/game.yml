@@ -22,6 +22,16 @@ description: |
   75.7 s on meso, and a test holds them within 5%. [verified] Source:
   [the meso example](../../catalog/ce-meso-example.md). That is the engine checking itself.
   [inference]
+  From 12ce4c9 the loop runs the macro tier: every 300 game-seconds it routes the city's
+  trips, one a stream from the link it enters on to the link it leaves from, to user
+  equilibrium under BPR, and sets meso's turning shares out of each link from the result; the
+  lens draws the routes of vehicles it brings in from those shares (see
+  [sim-core::assign](sim-core-assign.yml) and
+  [its stopping gap](../design-decision/assignment-convergence-is-an-engine-setting.yml)).
+  [verified] Source: the same, re-read at 12ce4c9, and the tests
+  the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge and
+  the_assignment_runs_every_five_game_minutes. The city's demand is fixed, so each assignment
+  after the first repeats it; the clock matters once demand or the streets change. [inference]
   How vehicles drive comes from traffic-design's pack and gameplay-defaults.toml, read through
   binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
   streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
@@ -39,7 +49,11 @@ description: |
   whole city in view: vehicles enter on meso's flow and take routes from its turning shares,
   1,524.5 enter and 1,322.0 leave by minute 10, 143 turn left, none crosses on red, the
   smallest gap stays at 2.98 m and the least post-encroachment time is 2.60 s; at speed 2,000
-  the lens is empty and 1,314.5 leave. [verified] Source: the same. That is evidence that the
+  the lens is empty and 1,314.5 leave. [verified] Source: the same. From a27490d, with turning
+  shares from the assignment rather than the streams' paths, 1,299.0 leave by minute 10, 278
+  turn left, 212 change lane, none crosses on red, the smallest gap stays at 2.98 m and the
+  least post-encroachment time is 2.55 s; at speed 2,000, 1,277.5 leave. [verified] Source:
+  the same. That is evidence that the
   loop runs, not about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
 properties:
@@ -59,6 +73,10 @@ links:
     claim_tag: verified
     source: ce-game
   - target: sim-core-lens.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: sim-core-assign.yml
     relationship: depends-on
     claim_tag: verified
     source: ce-game

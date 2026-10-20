@@ -21,9 +21,13 @@ description: |
   [the game crate](../../catalog/ce-game.md), StarterCity::build_meso, from db5ef7e.
   Splitting by movement keeps left-turn queues apart from through traffic without a lane-level
   model, which a protected-only left arrow needs. [inference] Dropping routes is what the
-  cordon handover already accepts, conserving vehicles and not identities; macro assignment,
-  when it exists, is to give the shares. [inference] Source:
-  [three fidelity tiers](three-fidelity-tiers.yml).
+  cordon handover already accepts, conserving vehicles and not identities. [inference] Source:
+  [three fidelity tiers](three-fidelity-tiers.yml). From 12ce4c9 the game's shares come from
+  macro instead: each link's share for a movement is the flow the assignment puts through it
+  over the link's flow (see [sim-core::assign](../component/sim-core-assign.yml)); a link the
+  assignment sends nothing through keeps the streams' shares. [verified] Source:
+  [the game crate](../../catalog/ce-game.md), re-read at 12ce4c9, and
+  [sim-core](../../catalog/ce-sim-core.md), Assignment::turns.
 properties:
   status: decided
   decided_at: 3879b3e
