@@ -128,6 +128,20 @@ mod tests {
         let log = g.sim().log();
         assert!(log.exited > 100, "{} left", log.exited);
         assert!(log.min_gap > 0.0, "min gap {}", log.min_gap);
+        assert!(!log.crossings.iter().any(|c| c.on_red), "a vehicle crossed on red");
+        assert!(log.crossings.iter().any(|c| c.on_amber), "no vehicle went on amber");
+        let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
+        assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    #[test]
+    fn the_starter_city_amber_leaves_no_dilemma_zone() {
+        // At v0 no vehicle drives faster, and in the engine a junction has no width, so its
+        // rear clears one vehicle length past the line.
+        let g = game();
+        let (p, stop) = (g.defaults().idm.1, g.defaults().stop.1);
+        let need = stop.dilemma_free_amber(p.v0, p.length);
+        assert!(g.city().signals.amber >= need, "amber {} s against {need:.2} s", g.city().signals.amber);
     }
 
     #[test]

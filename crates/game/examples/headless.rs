@@ -33,11 +33,12 @@ fn main() -> Result<(), String> {
         if f.time + 1e-6 >= minute * 60.0 {
             let (sim, log) = (game.sim(), game.sim().log());
             println!(
-                "minute {minute:>3}: {:>4} vehicles in the city; entered {:>5}, left {:>5}, waiting at the edge {:>4}; crossed on red {:>4}; lane changes {:>4}; smallest gap {:.2} m",
+                "minute {minute:>3}: {:>4} vehicles in the city; entered {:>5}, left {:>5}, waiting at the edge {:>4}; on amber {:>4}, on red {:>4}; lane changes {:>4}; smallest gap {:.2} m",
                 sim.vehicles().len(),
                 log.inserted,
                 log.exited,
                 sim.waiting(),
+                log.crossings.iter().filter(|c| c.on_amber).count(),
                 log.crossings.iter().filter(|c| c.on_red).count(),
                 log.lane_changes,
                 log.min_gap
@@ -46,17 +47,30 @@ fn main() -> Result<(), String> {
         }
     }
     let wall = started.elapsed().as_secs_f64();
-    // How far into red each crossing on red came, from its street's direction: east–west lanes
-    // run along x, so their ends share a y.
+    // How far into amber each crossing on amber came, from its street's direction: east–west
+    // lanes run along x, so their ends share a y.
     let (sim, city) = (game.sim(), game.city());
-    let into_red = |c: &sim_core::micro::Crossing| {
+    let s = &city.signals;
+    let into_amber = |c: &sim_core::micro::Crossing| {
         let link = sim.graph().link_of(c.lane);
         let (a, b) = (sim.graph().junction(link.from).position, sim.graph().junction(link.to).position);
-        let end = if a[1] == b[1] { city.signals.east_west_green } else { city.signals.cycle - city.signals.all_red };
-        (c.t - end).rem_euclid(city.signals.cycle)
+        let end = if a[1] == b[1] { s.east_west_green } else { s.cycle - s.amber - s.all_red };
+        (c.t - end).rem_euclid(s.cycle)
     };
-    let latest = sim.log().crossings.iter().filter(|c| c.on_red).map(into_red).fold(0.0, f64::max);
-    println!("latest crossing on red: {latest:.2} s into red, against an all-red of {} s", city.signals.all_red);
+    let log = sim.log();
+    let latest = log.crossings.iter().filter(|c| c.on_amber).map(into_amber).fold(0.0, f64::max);
+    println!("latest crossing on amber: {latest:.2} s into a {} s amber", s.amber);
+    let mut pets: Vec<f64> = log.conflicts.iter().map(|c| c.pet).collect();
+    pets.sort_by(f64::total_cmp);
+    // 5.0 s is the screen FHWA's SSAM applies; traffic-design holds which PET marks a serious
+    // conflict as open, so this counts against the screen and judges nothing.
+    println!(
+        "conflict points: {} arrivals after the crossing stream; post-encroachment time least {:.2} s, median {:.2} s; {} under SSAM's 5.0 s screen",
+        pets.len(),
+        pets.first().copied().unwrap_or(f64::NAN),
+        pets.get(pets.len() / 2).copied().unwrap_or(f64::NAN),
+        pets.iter().filter(|&&p| p < 5.0).count()
+    );
     println!(
         "{frames} frames, {steps} steps, {dropped:.2} game s dropped; {wall:.2} s on this machine, {:.0} game s per real s",
         game.sim().time() / wall

@@ -28,6 +28,7 @@ pub struct Grid {
 pub struct Signals {
     pub cycle: f64,
     pub east_west_green: f64,
+    pub amber: f64,
     pub all_red: f64,
 }
 
@@ -47,7 +48,10 @@ impl StarterCity {
     pub fn parse(text: &str) -> Result<Self, String> {
         let city: StarterCity = toml::from_str(text).map_err(|e| e.to_string())?;
         let s = &city.signals;
-        if s.east_west_green <= 0.0 || 2.0 * s.all_red + s.east_west_green >= s.cycle {
+        if s.amber < 0.0 || s.all_red < 0.0 {
+            return Err("signals: amber and all-red are at least 0".into());
+        }
+        if s.east_west_green <= 0.0 || 2.0 * (s.amber + s.all_red) + s.east_west_green >= s.cycle {
             return Err(format!("signals: a {} s cycle leaves no north–south green", s.cycle));
         }
         let g = &city.grid;
@@ -62,7 +66,9 @@ impl StarterCity {
 
     /// Lays the city out on a lane graph and puts it in `build`'s simulation: each lane runs
     /// straight on through every junction, each lane into a junction has its direction's
-    /// signal, and each lane leaving the city's edge is fed at the demand headway.
+    /// signal, and each lane leaving the city's edge is fed at the demand headway. Inside a
+    /// junction, every east–west lane's path crosses every north–south lane's, and each
+    /// crossing is a conflict point; opposing lanes pass side by side.
     pub fn build(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
         let Grid { columns, rows, block, edge, lanes } = self.grid;
         let mut g = LaneGraph::new();
@@ -105,16 +111,25 @@ impl StarterCity {
             }
         }
 
-        let Signals { cycle, east_west_green, all_red } = self.signals;
+        let Signals { cycle, east_west_green, amber, all_red } = self.signals;
+        let change = amber + all_red;
         let mut lines = Vec::new();
         let mut sources = Vec::new();
+        // The lanes into each junction, east–west and north–south.
+        let mut into = vec![(Vec::new(), Vec::new()); g.junction_count()];
         for street in &streets {
             let (green_start, green_end) =
-                if street.east_west { (0.0, east_west_green) } else { (east_west_green + all_red, cycle - all_red) };
+                if street.east_west { (0.0, east_west_green) } else { (east_west_green + change, cycle - change) };
             // Every link but the last ends at a junction inside the grid.
             for &link in &street.links[..street.links.len() - 1] {
+                let (ew, ns) = &mut into[g.link(link).to.0];
                 for &lane in &g.link(link).lanes {
-                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end });
+                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end, amber });
+                    if street.east_west {
+                        ew.push(lane)
+                    } else {
+                        ns.push(lane)
+                    }
                 }
             }
             for &lane in &g.link(street.links[0]).lanes {
@@ -127,6 +142,13 @@ impl StarterCity {
         }
         for source in sources {
             sim.add_source(source);
+        }
+        for (ew, ns) in into {
+            for &a in &ew {
+                for &b in &ns {
+                    sim.add_conflict(a, b);
+                }
+            }
         }
         sim
     }
