@@ -57,3 +57,14 @@ distribution model and no deterrence function; no other corpus exports one." Its
 that gate sends in, so the city's edges stay balanced and nothing the packs do not export is
 needed. With no deterrence a near gate draws no more than a far one, and no trip leaves where it
 came in. Both are the engine's assumptions, not corpus findings."
+At 3b7adb5 it adds entry meso-amber, value micro-stop-decision, corpus traffic-design, gap
+absent: "traffic-design exports no lost time and no extension of effective green, and its
+yellow change interval node gives the interval's length, not how much of it drivers use." Its
+rationale says vehicles "within x_c = v·δ + v²/(2a) of the line when it turns amber go through
+and reach it within δ + v/(2a), so a movement stays open that long into the amber, no longer
+than the amber", and "That every driver within x_c goes and every driver beyond it stops is the
+engine's assumption, as it is for micro; traffic-design holds that drivers at one distance
+choose differently, the Type II dilemma zone." macro-movement-capacity's value becomes
+meso-curve-while-open, its rationale pricing a movement for "the share of the cycle its line is
+open to meso, its green and the amber meso-amber lets a queue leaving at the curve's speed at
+capacity use".

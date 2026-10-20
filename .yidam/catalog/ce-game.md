@@ -119,3 +119,9 @@ on meso, so a left turn held for its arrow holds back nobody until its lane is f
 micro. What is left, about 7%, is mostly the amber: meso counts it as red, where on micro a
 driver too near the line to stop goes through. How much of the amber drivers use is open, and
 none is assumed." 16 tests in all.
+At 6492e4f MesoDefaults gains amber, "the stop decision by which meso uses the amber", loaded
+through binding::game_meso_amber, and meso_city sets it on the meso tier before routing.
+the_two_tiers_carry_the_starter_city_in_about_the_same_time holds meso to between 1 and 1.05
+times micro's time: meso "uses the amber as micro's vehicles do, by the same stop decision. Meso
+still runs about 4.5% slower, within the 5% the tiers agreed to; why it is slower at all is not
+settled." Its run gives micro 95.1 s and meso 99.4 s. 16 tests in all.

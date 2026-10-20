@@ -79,3 +79,9 @@ block carry 2 lanes' capacity where they carried 3. The assignment reports a rel
 red, 115 lane changes, the smallest gap 2.98 m; 187 left turns, 4 on amber, none on red; latest
 crossing on amber 4.45 s into the 5 s amber; least post-encroachment time 2.60 s, 21 under
 SSAM's 5.0 s screen.
+At 6492e4f macro prices each movement for its green and the amber meso uses. The assignment
+reports a relative gap of 5.9e-5 after 3 iterations and the busiest movement at v/c 0.39. At
+speed 10 over ten minutes, 567.4 entered and 458.0 left, none waited at the edge, 50 crossings
+came on amber and none on red, 113 lane changes, the smallest gap 2.98 m; 211 left turns, 7 on
+amber, none on red; latest crossing on amber 4.40 s into the 5 s amber; least
+post-encroachment time 2.65 s, 25 under SSAM's 5.0 s screen.

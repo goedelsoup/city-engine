@@ -143,3 +143,15 @@ a_held_movement_in_lanes_of_its_own_holds_back_none_of_the_others_until_they_fil
 a fork's off lane held the on movement takes in exactly what it takes free over 40 s, and over
 120 s, once the held lane has filled to the link's entrance, at least 10 fewer. Both fail on
 the meso at 235ffc2. 70 tests in all.
+At 5306a4d meso can be given a stop decision: "A stop line is open while it is green and, if
+the run has a stop decision, for as much of the amber as the vehicles too near the line to stop
+take to reach it: δ + v/(2a), at the speed v of the movement's group in its last cell. Without
+a stop decision amber counts as red." MesoSim gains set_stop_decision, amber_used, "Seconds of
+`line`'s amber that vehicles arriving at speed `v` go through", capped at the amber, and
+open_share, "the share of the cycle a movement passes flow when its vehicles arrive at the
+curve's speed at capacity". assign::arcs prices a movement "for the share of the cycle its line
+is open (see [`MesoSim::open_share`])" where it priced its green share. Two new tests pass,
+vehicles_too_near_to_stop_use_the_amber_as_micro_s_do and
+a_saturated_line_with_a_stop_decision_serves_capacity_for_its_open_share, which holds a saturated
+line's served flow to capacity times open_share to 2%; green_within_a_step_counts_the_green_seconds
+becomes open_within_a_step_counts_the_green_seconds_and_the_amber_used. 72 tests in all.
