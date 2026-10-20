@@ -9,6 +9,7 @@
 pub mod handover;
 pub mod health;
 pub mod idm;
+pub mod micro;
 pub mod network;
 pub mod pedestrian;
 pub mod rng;
