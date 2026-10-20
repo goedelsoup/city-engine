@@ -419,7 +419,8 @@ impl MicroSim {
     /// Puts a vehicle on the upstream end of `lane` if the gap ahead exceeds s0, and returns
     /// its id, or `None` if there is no room. It enters at the equilibrium speed for that gap,
     /// no faster than it could still brake from at b to the speed of whatever is ahead, nor
-    /// than `v_max`.
+    /// than `v_max`. Nor does it enter in front of a vehicle on a lane leading into `lane`
+    /// that would then be within s0 of it, or could not brake to its speed at b in time.
     pub fn insert(&mut self, lane: LaneId, route: Route, v_max: f64) -> Option<u64> {
         self.check_route(lane, &route);
         let lanes = self.by_lane();
@@ -429,6 +430,13 @@ impl MicroSim {
         }
         let brake = a.v_lead + (2.0 * self.p.b * (a.gap - self.p.s0)).sqrt();
         let v = self.p.equilibrium_speed(a.gap).min(brake).min(v_max);
+        let crowds = |f: &Vehicle| {
+            let gap = self.graph.lane_length(f.lane) - f.s - self.p.length;
+            self.graph.successors(f.lane).contains(&lane) && (gap <= self.p.s0 || f.v > v + (2.0 * self.p.b * (gap - self.p.s0)).sqrt())
+        };
+        if self.vehicles.iter().any(crowds) {
+            return None;
+        }
         Some(self.place(lane, 0.0, v, route))
     }
 
@@ -1046,6 +1054,18 @@ mod tests {
         sim.set_boundary(out, None);
         sim.run_until(400.0);
         assert!(!sim.take_handoffs().is_empty());
+    }
+
+    #[test]
+    fn insert_leaves_room_for_a_vehicle_coming_off_the_lane_behind() {
+        let (mut sim, inl) = junction_from(60.0, 0.0, 60.0, 1e9);
+        sim.take_off(|_| true);
+        let out = sim.graph().successors(inl)[0];
+        let len = sim.graph().lane_length(inl);
+        sim.place(inl, len - 6.0, 10.0, Route::Path(vec![inl, out]));
+        assert!(sim.insert(out, Route::Path(vec![out]), 10.0).is_none());
+        sim.run_until(10.0);
+        assert!(sim.insert(out, Route::Path(vec![out]), 10.0).is_some());
     }
 
     #[test]

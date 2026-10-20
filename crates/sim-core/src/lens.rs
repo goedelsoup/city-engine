@@ -190,7 +190,9 @@ impl Lens {
             carry = x - n;
             let k = (counts[c] / (cell * lanes.len() as f64)).min(jam);
             for i in 0..n as usize {
-                let s = cell * (c as f64 + (i as f64 + 0.5) / n);
+                // Clear of the lane's start, so no follower behind it on another lane sees a
+                // gap of less than s0.
+                let s = (cell * (c as f64 + (i as f64 + 0.5) / n)).max(p.length + p.s0);
                 let fits = |lens: &Self, lane: LaneId| lens.micro.fits(lane, s);
                 let free: Vec<LaneId> = lanes.iter().copied().filter(|&l| fits(self, l)).collect();
                 let Some(path) = self.route(link, &free, |lens, ls| {
