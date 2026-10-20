@@ -1,7 +1,7 @@
 # Draft [open]: which IDM parameters describe car-following on urban streets?
 
 **For:** traffic-design, `model/intelligent-driver-model.yml` (at `ee06a8d`)
-**Status:** draft. Nothing has been written to traffic-design.
+**Status:** superseded. traffic-design took this up itself before the engine's pin, `7e9369449cd9`; what remains is in [traffic-design-pack-requests.md](traffic-design-pack-requests.md). Nothing has been written to traffic-design.
 
 ## Proposed sentence
 

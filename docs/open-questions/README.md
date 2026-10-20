@@ -15,9 +15,11 @@ draft proposes a sentence for a named node and sets out the engine evidence behi
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [traffic-design-pack-requests.md](traffic-design-pack-requests.md) | the pack: an urban IDM set, the ring fixtures, the Seyfried fixtures | all of the below, read at `7e9369449cd9`; supersedes the three drafts below |
 | [traffic-design-idm-ring-draw-dependence.md](traffic-design-idm-ring-draw-dependence.md) | `finding/idm-ring-table-i-simulation.yml` | `idm-ring-22-wave-speed`, `idm-ring-23-wave-speed`, `idm-ring-22-min-speed`, `sugiyama-22-stopped-cars@table-i` |
 | [traffic-design-idm-urban-calibration.md](traffic-design-idm-urban-calibration.md) | `model/intelligent-driver-model.yml` | the four `sugiyama-*@table-i` failures; the refit's passes |
 | [traffic-design-macro-bottleneck-capacity.md](traffic-design-macro-bottleneck-capacity.md) | `model/weidmann-speed-density-function.yml` or `mechanism/egress-width-bottleneck.yml` | the six `seyfried-*` failures |
 
 All numbers come from `cargo run --release -p conformance` (see `conformance/report.md`) and
-from the `ring-seeds` example, against traffic-design at `ee06a8d`.
+from the `ring-seeds` example, against traffic-design at `ee06a8d`, except in
+traffic-design-pack-requests.md, which reads it at the pin.

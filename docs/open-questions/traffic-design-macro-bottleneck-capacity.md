@@ -2,7 +2,7 @@
 
 **For:** traffic-design, `model/weidmann-speed-density-function.yml` and
 `mechanism/egress-width-bottleneck.yml` (at `ee06a8d`)
-**Status:** draft. Nothing has been written to traffic-design.
+**Status:** superseded. traffic-design took this up itself before the engine's pin, `7e9369449cd9`; what remains is in [traffic-design-pack-requests.md](traffic-design-pack-requests.md). Nothing has been written to traffic-design.
 
 ## Proposed sentence
 

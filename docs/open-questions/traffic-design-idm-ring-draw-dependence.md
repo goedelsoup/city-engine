@@ -1,7 +1,7 @@
 # Draft [open]: does the Table I ring's outcome depend on the perturbation draw?
 
 **For:** traffic-design, `finding/idm-ring-table-i-simulation.yml` (at `ee06a8d`)
-**Status:** draft. Nothing has been written to traffic-design.
+**Status:** superseded. traffic-design took this up itself before the engine's pin, `7e9369449cd9`; what remains is in [traffic-design-pack-requests.md](traffic-design-pack-requests.md). Nothing has been written to traffic-design.
 
 **Taken up upstream (`c7bacb1`):** the rewritten ring finding now reports both end states.
 The generated pack's fixtures take the seed-1 figures (waves −12.3 and −12.8 km/h, ±0.1),
