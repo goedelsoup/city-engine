@@ -24,3 +24,9 @@ conformance, takes an amber of 0. The tests
 an_amber_as_long_as_gazis_herman_and_maradudin_ask_leaves_no_one_crossing_on_red,
 crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point and
 signals_with_an_all_red_hold_the_post_encroachment_time_above_it pass, 31 in all.
+At ad4546d MicroSim keeps each lane's predecessors, and a lane change with no follower behind
+the changer in the new lane takes as its follower "the vehicle nearest the end of a lane before
+`lane` whose route goes on into `lane`", judging room and b_safe on the gap across the
+junction; one "that stops at its own line before the junction is not held by this one". The
+test a_change_is_refused_in_front_of_a_vehicle_about_to_cross_into_the_new_lane, which fails
+without the change, passes, 32 in all.

@@ -16,7 +16,9 @@ description: |
   A layout is a level designer's choice, not a gap in what the corpora know, so labelling it a
   gameplay default would say a corpus could fill it. [inference] The all-red is sized to the
   engine's own drivers, so it is evidence about the engine and not a timing for any street.
-  [inference]
+  [inference] From 7780604 its turn lanes, its four-phase plan with 8 s left arrows in a 90 s
+  cycle, and its turning streams are level content in the same file. [verified] Source: the
+  same, re-read at 7780604.
 properties:
   status: decided
   decided_at: "c3b13c3"

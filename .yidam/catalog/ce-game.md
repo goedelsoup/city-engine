@@ -29,3 +29,15 @@ east–west lane's path with a north–south lane's inside a junction as a confl
 which holds the city's amber at or above dilemma_free_amber at the IDM set's v0 and vehicle
 length, and the_starter_city_fills_and_drains now requires no crossing on red, some on amber,
 and a least post-encroachment time no shorter than the all-red.
+At 7780604 city.rs says the city "drives on the right, so the turn across oncoming traffic is
+the left", that every approach "has a left-turn lane outside its through lanes, and left turns
+go only on their own arrow while oncoming traffic is held: protected-only phasing, so no driver
+judges a gap", and that right turns go "from the kerb lane on the through green, and never on
+red". Signals::green gives four phases, east–west left, east–west, north–south left,
+north–south, each followed by amber and all-red. Every vehicle drives a Route::Path: each
+through lane is fed at the demand headway, and each street direction feeds a left and a right
+stream for each junction it crosses at the turn headway, their starts spread over it. Two
+approach lanes are a conflict point "unless they come from the same approach or go on the same
+phase"; "opposing through lanes pass side by side, and so do opposing left turns". The new test
+no_two_phases_are_green_at_once_and_each_has_its_change_interval_after_it passes, and
+the_starter_city_fills_and_drains now requires more than 10 left turns, 7 tests in all.

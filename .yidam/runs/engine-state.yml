@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 4029258377da9a82f0098b5e53ec596bbb7a5966c72400ca4c8e1d57cac557e6
+input_state: 06150a5e786ad1f260f5e98c4f4aadf74553b8b9639474321a24e983b536ded5
 input:
-  commit: 82c7f0e98273780d4b9eaf026b932f176ff508ab
+  commit: ec5aedd52c8964e4ccaab5b5bd6706aa37f3c5cc
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -63,13 +63,13 @@ input:
   - path: crates/game/Cargo.toml
     sha256: e8ddca88aed2ad9dcf89ad5a7f32cd96f330eab5ddbd179116479aa9011d60f3
   - path: crates/game/examples/headless.rs
-    sha256: f23cebe0b87f13daf011d918f20f0400b1593aa18148ce92f9ad2d108ab7df63
+    sha256: bf8651d6baf5bccea508b9d5d721325861509a32d1182dbe66278b3bfc747cb1
   - path: crates/game/src/city.rs
-    sha256: 090b8e49cbf7223d606e4d57bda4761128b293c534d205adecabc6fbb1f26676
+    sha256: ca9515ad49d51802d9ab1696af1be100c126930134701d7e19bdb89286ae1243
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 85e2ec1b338d198d315e315bcc8aeb9f9a31e806d077526fd6c6a92d9c2cc31f
+    sha256: 5615312df3b322b9fc48f6dd3e389c216d7222f0e72d45a3a764cba97419f06b
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -107,7 +107,7 @@ input:
   - path: crates/sim-core/src/lib.rs
     sha256: 0f18bd386e98b21fde4c01b2233bc5cc25a3da034e02f4d536b3f5d7c2269dab
   - path: crates/sim-core/src/micro.rs
-    sha256: ca7998d74a227bc8d69fa11dc539db41c6c6218da93300fe7ae0076728f93e6c
+    sha256: 9d22ea74f6d149d937dcf29892fc3a02f2f7599e5c68001325780da961494cea
   - path: crates/sim-core/src/network.rs
     sha256: 775a49d8ebbfa83f2aa4fbdb73db8875e17a155739fe3553e4df6076e05f0424
   - path: crates/sim-core/src/pedestrian.rs
@@ -136,4 +136,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: aaa5254381b822dcf0435d04c20d6b093d26dda99bda8561df75f0ec77975878
+  sha256: ac52a9cd9766f1cbcdab22b846957f29c53f6ddf16d79d703697c9209d1c758a

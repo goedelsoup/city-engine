@@ -130,8 +130,24 @@ mod tests {
         assert!(log.min_gap > 0.0, "min gap {}", log.min_gap);
         assert!(!log.crossings.iter().any(|c| c.on_red), "a vehicle crossed on red");
         assert!(log.crossings.iter().any(|c| c.on_amber), "no vehicle went on amber");
+        let lefts = log.crossings.iter().filter(|c| g.sim().graph().lane(c.lane).index == g.city().grid.lanes).count();
+        assert!(lefts > 10, "{lefts} left turns");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    #[test]
+    fn no_two_phases_are_green_at_once_and_each_has_its_change_interval_after_it() {
+        use city::Phase::*;
+        let g = game();
+        let s = &g.city().signals;
+        let phases = [EastWestLeft, EastWest, NorthSouthLeft, NorthSouth];
+        for (n, &p) in phases.iter().enumerate() {
+            let (_, end) = s.green(p);
+            let (next, _) = s.green(phases[(n + 1) % 4]);
+            let gap = (next - end).rem_euclid(s.cycle);
+            assert!((gap - s.amber - s.all_red).abs() < 1e-9, "{p:?} ends {gap} s before the next phase");
+        }
     }
 
     #[test]

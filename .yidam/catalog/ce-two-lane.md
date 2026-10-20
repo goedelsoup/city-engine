@@ -17,3 +17,7 @@ same as p 0.5, 540 changes; p 1 gave 840 and 960 veh/h and 1,306 changes, again 
 changing more than once, and 121 crossing on red. The smallest gap was 2.98 m in every run.
 Read at aa08241, before the fix, the p 0.5 run had made 1,744 changes, with 60 cars changing
 more than once. Its output is evidence about the engine, never about cities.
+Re-run at ad4546d, after a lane change began to count a vehicle about to cross into the new
+lane as its follower: every line printed the same except p 1's, which made 956 changes instead
+of 1,306, with the same 840 and 960 veh/h served, none waiting, no car changing more than once,
+121 crossing on red and a smallest gap of 2.98 m. The p 0 and p 0.5 runs still made 540.

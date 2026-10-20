@@ -47,13 +47,20 @@ description: |
   acceleration before does; safety asks only what the changer's arrival costs it. [verified]
   Source: the same, from 24a1ac7, and the test
   a_vehicle_stopping_for_a_red_does_not_change_back_and_forth.
+  With no follower behind it in the new lane, a changer counts as its follower the vehicle
+  about to cross into that lane from the junction behind, unless it is stopping at its own
+  line. [verified] Source: the same, from ad4546d, and the test
+  a_change_is_refused_in_front_of_a_vehicle_about_to_cross_into_the_new_lane (see
+  [the follower across the junction](../design-decision/mobil-follower-across-the-junction.yml)).
   On a two-lane approach fed 1,080 veh/h in the kerb lane and 360 in the other, lane changes
   at p 0.5 bring the two to 900 each and clear a queue of 337 that otherwise builds in the
   kerb lane, with 540 changes over the hour and no vehicle changing twice. As probes, p 0
   gives the same 540, and p 1 gives 1,306, again with none changing twice. The minimum gap is
   2.98 m in every run. [verified] Source: [the two-lane runs](../../catalog/ce-two-lane.md) at
   39c45bf. Before the fix, the p 0.5 run made 1,744 changes, with 60 vehicles changing more
-  than once. [verified] Source: the same. 540 is the kerb lane's 1,440 veh/h less the 900 it
+  than once. [verified] Source: the same. From ad4546d the p 1 probe makes 956 changes, serving
+  the same flows; the p 0 and p 0.5 runs are unchanged. [verified] Source: the same, re-run at
+  ad4546d. 540 is the kerb lane's 1,440 veh/h less the 900 it
   serves, so at p 0.5 every change now moves a vehicle the lanes needed moved. [inference]
   That is evidence about the engine's lane changes, not about any street's. [inference]
   A ring built as a lane graph, one 230 m lane connected to itself, reproduces the idm ring's

@@ -13,8 +13,10 @@ description: |
   drivers. [inference]
   It is read by binding::game_mobil, named in the conformance report, used by the two-lane
   example, and turned on by the game loop from f343626, where the starter city's balanced
-  straight-on demand gives no reason to change lane. [verified] Source: the entry's used_by,
-  re-read at c3b13c3, and [the headless runs](../../catalog/ce-headless.md).
+  straight-on demand gave no reason to change lane. [verified] Source: the entry's used_by,
+  re-read at c3b13c3, and [the headless runs](../../catalog/ce-headless.md). With turns, from
+  7780604, vehicles change lane on the links out to the edge, 54 times in ten game minutes;
+  elsewhere a vehicle's path holds it to its lane. [verified] Source: the headless runs.
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
