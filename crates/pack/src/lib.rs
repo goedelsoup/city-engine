@@ -1,6 +1,6 @@
 //! The consumer side of the corpus contract (docs/corpus-contract.md).
 //!
-//! - [`load`] reads an engine pack, refuses `[open]` claims, and checks it against
+//! - [`load()`] reads an engine pack, refuses `[open]` claims, and checks it against
 //!   `schema/engine-pack.schema.json` and its own references.
 //! - [`load::inference_uses`] lists every `[inference]` value, for debug and tuning tools.
 //! - [`defaults`] reads the engine's own labelled choices: gameplay defaults and harness rules.

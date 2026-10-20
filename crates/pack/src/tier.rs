@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::fmt;
 
 /// A tier the engine accepts. `[open]` has no variant: the loader refuses it before a pack is
-/// ever deserialized into these types (see [`crate::load`]).
+/// ever deserialized into these types (see [`crate::load()`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Tier {
