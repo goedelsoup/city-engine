@@ -547,10 +547,17 @@ impl MicroSim {
                 }
                 let (mut gain_n, mut gain_o) = (0.0, 0.0);
                 if let Some(j) = new_follower {
+                    // Safety asks what c's arrival costs n; the gain counts the line n stops
+                    // at as well, as a_n does, or a follower braking for a red seems to gain
+                    // from any leader put in front of it.
                     let f = &self.vehicles[j];
-                    let a_n_new = idm(f.v, veh.s - f.s - self.p.length, veh.v);
+                    let behind = self.ahead(&lanes, f.lane, f.s, f.v, &f.route, f.leg, f.stopping_for, Some(c));
+                    let mut a_n_new = idm(f.v, behind.gap, behind.v_lead);
                     if a_n_new < -rule.b_safe {
                         continue;
+                    }
+                    if let Some(d) = behind.line_behind_leader {
+                        a_n_new = a_n_new.min(idm(f.v, d, 0.0));
                     }
                     gain_n = a_n_new - acc[j];
                 }
@@ -843,6 +850,41 @@ mod tests {
         sim.set_lane_changes(mobil(0.5));
         sim.run_until(300.0);
         assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn a_vehicle_stopping_for_a_red_does_not_change_back_and_forth() {
+        // Two lanes, each with the same fixed-time line, the kerb lane fed four times as
+        // often. At each red, the follower in the other lane brakes for its line either way,
+        // so a change gains it nothing and no vehicle should go back to a lane it left.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2));
+        let (ins, outs) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone());
+        for (&i, &o) in ins.iter().zip(&outs) {
+            g.connect(i, o);
+        }
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        for &lane in &ins {
+            sim.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0 });
+        }
+        sim.add_source(Source { lane: ins[0], headway: 2.5, start: 0.0, route: Route::Follow });
+        sim.add_source(Source { lane: ins[1], headway: 10.0, start: 0.0, route: Route::Follow });
+        sim.set_lane_changes(mobil(1.0));
+        let mut changes = std::collections::HashMap::new();
+        while sim.time() < 600.0 {
+            sim.step();
+            for v in sim.vehicles() {
+                let e = changes.entry(v.id).or_insert((v.lane, 0));
+                if e.0 != v.lane && ins.contains(&v.lane) && ins.contains(&e.0) {
+                    e.1 += 1;
+                }
+                e.0 = v.lane;
+            }
+        }
+        assert!(sim.log().lane_changes > 0);
+        let most = changes.values().map(|c| c.1).max().unwrap();
+        assert!(most <= 1, "a vehicle changed lane {most} times");
     }
 
     #[test]

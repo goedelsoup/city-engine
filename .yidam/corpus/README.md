@@ -25,7 +25,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 5v / 0i / 0o | 2v / 0i / 0o | 38 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 7v / 4i / 0o | 2v / 0i / 0o | 60 |
+| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 9v / 5i / 0o | 2v / 0i / 0o | 67 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 35 |
@@ -45,6 +45,7 @@ Sorted by: kind, then alphabetically.
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 4v / 0i / 0o | 2v / 1i / 0o | 34 |
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
+| [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 2 | 3v / 0i / 1o | 1v / 0i / 0o | 23 |
 | [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
@@ -67,8 +68,8 @@ Sorted by: kind, then alphabetically.
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 39 |
-| [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 3 | 3v / 1i / 1o | 2v / 0i / 0o | 29 |
-| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |
+| [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 3 | 4v / 1i / 1o | 2v / 0i / 0o | 32 |
+| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 38 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 3 | 4v / 1i / 1o | 2v / 0i / 0o | 34 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |

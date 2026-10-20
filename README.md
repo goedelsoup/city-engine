@@ -52,7 +52,7 @@ slice of traffic:
   one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
-  and without lane changes. There is no city or game loop yet.
+  and without lane changes, and at p 0 and 1 as probes. There is no city or game loop yet.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -94,8 +94,8 @@ names no value inside the range. The 25 traffic-design outcomes:
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`, the pin. A third, on what the discharge fixture should measure, is a draft not yet
-carried over.
+`d247ce8c`, the pin. Two more are drafts not yet carried over: what the discharge fixture
+should measure, and a fixture for MOBIL, which nothing in the pack runs yet.
 
 ## Commands
 
@@ -177,7 +177,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**72 nodes** · 4 open · 24 sources · claims 246v / 62i / 4o · edges 116v / 1i / 0o · genesis 2026-10-18
+**73 nodes** · 4 open · 25 sources · claims 252v / 64i / 4o · edges 117v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
