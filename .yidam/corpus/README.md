@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 31 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 8 | 19v / 3i / 0o | 7v / 0i / 0o | 117 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 19v / 3i / 0o | 6v / 0i / 0o | 113 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 45 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 5v / 0i / 0o | 2v / 0i / 0o | 38 |
