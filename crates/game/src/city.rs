@@ -45,8 +45,11 @@ pub struct Signals {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demand {
+    /// In the day's busiest hour; other hours scale by the game's demand profile.
     pub headway: f64,
     pub turn_headway: f64,
+    /// The hour of the day the game starts, from midnight.
+    pub starts_at: f64,
 }
 
 /// The four phases of every junction's plan, in the order they run.
@@ -112,6 +115,9 @@ impl StarterCity {
         }
         if city.demand.headway <= 0.0 || city.demand.turn_headway <= 0.0 {
             return Err("demand: headways must be positive".into());
+        }
+        if !(0.0..24.0).contains(&city.demand.starts_at) {
+            return Err("demand: the game starts at an hour from 0 to 24".into());
         }
         Ok(city)
     }
@@ -313,8 +319,8 @@ impl StarterCity {
         sim
     }
 
-    /// The city's demand as trips: each stream from the link it enters on to the link it
-    /// leaves from, at one vehicle a headway.
+    /// The city's demand in its busiest hour as trips: each stream from the link it enters on
+    /// to the link it leaves from, at one vehicle a headway.
     pub fn trips(&self) -> Vec<Trips> {
         let plan = self.plan();
         let link = |l: LaneId| plan.graph.lane(l).link;
