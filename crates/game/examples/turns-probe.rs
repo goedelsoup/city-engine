@@ -1,6 +1,7 @@
 //! Runs the starter city on the lens, counting the turns micro's vehicles take, then runs meso
 //! twice: on its own turning shares and on the shares micro's vehicles took. A probe; output is
-//! evidence about the engine, never about cities.
+//! evidence about the engine, never about cities. LANES, if set, replaces the city's through
+//! lanes.
 use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 use sim_core::network::LinkId;
 use std::collections::HashMap;
@@ -14,6 +15,9 @@ fn main() -> Result<(), String> {
     let profile = &macro_d.demand.1;
     let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
     city.demand.starts_at = peak as f64;
+    if let Ok(x) = std::env::var("LANES") {
+        city.grid.lanes = x.parse().unwrap();
+    }
     let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
     game.set_speed(game::LENS_MAX_SPEED);
     let gm = game.lens().micro().graph().clone();

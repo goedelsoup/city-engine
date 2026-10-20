@@ -2,7 +2,9 @@
 //! busiest hour, and prints each link's mean vehicles over minutes 10 to 40 on both, most
 //! different first. Links named in WATCH (comma-separated ids) are broken down: vehicles by
 //! meso cell, micro's by lane, meso's by movement, and each movement's share of the vehicles
-//! leaving the link, as micro's vehicles took it and as meso's turning shares give it.
+//! leaving the link, as micro's vehicles took it, as their routes were drawn when they spawned,
+//! and as meso's turning shares give it; and the routes drawn onto it, by the link they came
+//! from and the link they go on to. LANES, if set, replaces the city's through lanes.
 //!
 //!     WATCH=33,0 cargo run --release -p game --example link-probe
 //!
@@ -19,6 +21,9 @@ fn main() -> Result<(), String> {
     let profile = &macro_d.demand.1;
     let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
     city.demand.starts_at = peak as f64;
+    if let Ok(x) = std::env::var("LANES") {
+        city.grid.lanes = x.parse().unwrap();
+    }
     let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
     game.set_speed(game::LENS_MAX_SPEED);
     let mut meso = meso_city(&city, &meso_d, &macro_d);
@@ -32,12 +37,30 @@ fn main() -> Result<(), String> {
     let mut prof_micro: Vec<Vec<f64>> = watch.iter().map(|&l| vec![0.0; meso.densities(LinkId(l)).len()]).collect();
     let mut prof_meso = prof_micro.clone();
     let mut mv_meso: Vec<Vec<f64>> = watch.iter().map(|&l| vec![0.0; meso.movements(LinkId(l)).len().max(1)]).collect();
+    let mut drawn_seen = std::collections::HashSet::new();
+    let mut drawn: std::collections::HashMap<(usize, usize), f64> = Default::default();
+    let mut via: std::collections::HashMap<(usize, usize, usize), f64> = Default::default();
     let mut last_link: std::collections::HashMap<u64, usize> = Default::default();
     let mut moves: std::collections::HashMap<(usize, usize), f64> = Default::default();
     let mut lane_micro: Vec<Vec<f64>> = watch.iter().map(|&l| vec![0.0; gm.link(LinkId(l)).lanes.len()]).collect();
     while game.lens().time() + 1e-9 < end {
         let before = game.lens().time();
         game.frame(1.0 / 60.0);
+        for v in game.lens().micro().vehicles() {
+            if drawn_seen.insert(v.id) {
+                if let sim_core::micro::Route::Path(path) = v.route() {
+                    let ls: Vec<usize> = path.iter().map(|&x| gm.lane(x).link.0).collect();
+                    for w in ls.windows(2) {
+                        *drawn.entry((w[0], w[1])).or_default() += 1.0;
+                    }
+                    for w in ls.windows(3) {
+                        if watch.contains(&w[1]) {
+                            *via.entry((w[1], w[0], w[2])).or_default() += 1.0;
+                        }
+                    }
+                }
+            }
+        }
         let dt = game.lens().time() - before;
         if before >= warm {
             for v in game.lens().micro().vehicles() {
@@ -95,6 +118,11 @@ fn main() -> Result<(), String> {
             b - a
         );
     }
+    let mut keys: Vec<_> = via.iter().collect();
+    keys.sort_by_key(|k| k.0);
+    for ((l, a, b), n) in keys {
+        println!("routes drawn onto link {l} from {a} and on to {b}: {n}");
+    }
     for (w, &l) in watch.iter().enumerate() {
         let f = |v: &Vec<f64>| v.iter().map(|x| format!("{:5.2}", x / span)).collect::<Vec<_>>().join(" ");
         println!("link {l} cells ({:.1} m) micro: {}", meso.cell_length(LinkId(l)), f(&prof_micro[w]));
@@ -108,6 +136,8 @@ fn main() -> Result<(), String> {
                 moves.get(&(l, m.to.0)).copied().unwrap_or(0.0) / out,
                 turns.get(i).copied().unwrap_or(0.0)
             );
+            let dout: f64 = drawn.iter().filter(|(k, _)| k.0 == l).map(|(_, v)| v).sum();
+            print!("drawn {:.3} | ", drawn.get(&(l, m.to.0)).copied().unwrap_or(0.0) / dout);
             print!("meso {:5.2} ", mv_meso[w][i] / span);
             println!(
                 "movement to {:?} lanes {} signal {:?}",
