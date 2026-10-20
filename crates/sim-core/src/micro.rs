@@ -51,6 +51,12 @@ pub struct Vehicle {
     free_since: Option<f64>,
 }
 
+impl Vehicle {
+    pub fn route(&self) -> &Route {
+        &self.route
+    }
+}
+
 /// How a vehicle judges, when a line is not green, whether it can stop for it: it can if the
 /// line is at least its minimum stopping distance away, x_c = v·δ + v²/(2a), the stopping
 /// distance of Gazis, Herman and Maradudin's dilemma-zone model. The judgement counts the
@@ -315,6 +321,11 @@ impl MicroSim {
         self.p.length
     }
 
+    /// The IDM set every vehicle drives by.
+    pub fn idm(&self) -> &IdmParams {
+        &self.p
+    }
+
     pub fn log(&self) -> &Log {
         &self.log
     }
@@ -438,6 +449,17 @@ impl MicroSim {
         self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, from: None, free_since: None });
         self.log.inserted += 1;
         id
+    }
+
+    /// Adds `lanes` to the end of vehicle `id`'s path. Panics if it has no path, or if the
+    /// lanes do not carry on from its last lane.
+    pub fn extend_route(&mut self, id: u64, lanes: &[LaneId]) {
+        let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        let Route::Path(path) = &self.vehicles[i].route else { panic!("vehicle {id} follows no path") };
+        let mut longer = path.clone();
+        longer.extend_from_slice(lanes);
+        assert!(self.graph.is_path(&longer), "the lanes do not carry on from vehicle {id}'s path");
+        self.vehicles[i].route = Route::Path(longer);
     }
 
     fn check_route(&self, lane: LaneId, route: &Route) {
