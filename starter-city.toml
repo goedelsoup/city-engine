@@ -33,12 +33,10 @@ amber = 5.0
 all_red = 1.0
 
 [demand]
-# Seconds between vehicles entering on each through lane at the city's edge, each going
-# straight across the city, in the day's busiest hour. In other hours vehicles come as much
-# less often as the game's demand profile says fewer trips start then.
+# Every street meets the city's edge at a gate at either end. Seconds between vehicles
+# entering on each through lane of a gate, in the day's busiest hour. In other hours vehicles
+# come as much less often as the game's demand profile says fewer trips start then. Where they
+# go once in is the game's trip distribution, not the level's.
 headway = 12.0
-# Seconds between vehicles in each turning stream. Each street direction has two streams for
-# every junction it crosses, one turning left there and one right, entering at its edge.
-turn_headway = 120.0
 # The hour of the day the game starts at, from midnight.
 starts_at = 7.0

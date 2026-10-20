@@ -78,10 +78,13 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   on the links whose ends are both in the camera's view and meso everywhere, on the game's
   micro and meso defaults. Above game speed 20, the speed the frame budget is sized for, the
   lens empties and the whole city runs on meso. Every 5 game-minutes the macro tier assigns
-  the city's trips, one a stream from its first link to its last, and sets meso's turning
-  shares from the result, which the lens draws its routes from too. The city's demand follows
-  the time of day: the level's headways are its busiest hour's, and each game hour the
-  streams and the trips run at that hour's share of the day's trips against the busiest
+  the city's trips and sets meso's turning shares from the result, which the lens draws its
+  routes from too. Vehicles enter at gates, where every street meets the city's edge, and each
+  gate's trips go to every other gate's exit in proportion to what that gate sends in, a
+  gravity model with no deterrence (a gameplay default, since no corpus exports a trip
+  distribution), so which way vehicles turn is the assignment's, not the level's. The city's
+  demand follows the time of day: the level's headways are its busiest hour's, and each game
+  hour the gates and the trips run at that hour's share of the day's trips against the busiest
   hour's, on land-use-activity's NTS all-purposes shares (the pick a gameplay default), and
   macro assigns again as the hour turns. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
@@ -91,8 +94,11 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
-  view. `game::meso_city` loads the city on the meso tier from the same streams; `--example
-  meso -- [minutes]` runs micro alone and meso alone from empty, side by side.
+  view. `game::meso_city` loads the city on the meso tier from the same gates, with the
+  busiest hour's trips routed; `--example meso -- [minutes]` runs the lens with the whole
+  city in view and meso alone from empty at the busiest hour, side by side. Meso runs about
+  14% slower: it shares a cell's demand among its movements, so a left turn held for its arrow
+  holds back the through vehicles beside it, where micro's left-turn lane blocks nothing.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
