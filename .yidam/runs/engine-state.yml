@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 4ac87e4799c4685da5cd065965805af185ed16f0ec48cfdc4823777fd588a9b7
+input_state: 582d2967c6b1d694f5ca76f22cd13f992c42dbd9cea0a6fdfb16d3d59a8f9064
 input:
-  commit: a5cf13844eed912abdb0eb69dc0d292fc7a431a8
+  commit: 5ab7442c00840669bef325244911cfc87e5fe8a6
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 4652403dd8040084cc182160d27a8fcf1873533244d8dcf429bbfbb9013e13a0
   reads:
@@ -33,11 +33,11 @@ input:
   - path: Cargo.toml
     sha256: d17f29e25b51945804c0237e29a35fcc4ea24c905c2106f3de05edb2c3bf4e3f
   - path: conformance/baseline.toml
-    sha256: 62a918af3574e6f29f85034803d6bc64f1f71bcfe2ad21799730cd408cb2fecb
+    sha256: 671402fb2b0ead8c2d2743ca0af3e405ba5adf5d957c22684289fa88534def29
   - path: conformance/harness.toml
-    sha256: c7d4b1a689bdbca6e51b9e595eaf055faa375d0702a942f83fa715e1930a6885
+    sha256: fb087c170262c4e9b6692c783c485c1635d57db0308de654feba030f1d086a97
   - path: corpora.toml
-    sha256: 92479e68c15da93b9ba9f0e303e9c56483dc807992f27e7d10cb6a96bb2ffa28
+    sha256: 70b128564f179c9736e3e070addc71af7a83676ea1e3d4124a7bd00792505b77
   - path: crates/conformance/Cargo.toml
     sha256: 788de2274886aed311427452aa10bec41315e45266761a120a0eba741fe11c7e
   - path: crates/conformance/examples/ring-seeds.rs
@@ -51,7 +51,7 @@ input:
   - path: crates/conformance/src/main.rs
     sha256: ba4d586b84b7191a14da97b9c0b5904240753ffdb32679d5177141b4bd23a0ef
   - path: crates/conformance/src/run.rs
-    sha256: b0db43eb039f1e772e2e75bdb75cc71a1b95959fb515c0acd39e46c43d1eca0d
+    sha256: a4fd281a064ea3b00b77ee0d1f86a4b9c7891d3efedf24642f5402cee2e7d9f7
   - path: crates/pack/Cargo.toml
     sha256: a7186ca4a4181b94f394f56001cfed528d3eb2c9f2bc6a3c0d34df0a00dfbc5e
   - path: crates/pack/src/bin/check-spans.rs
@@ -95,7 +95,7 @@ input:
   - path: packs/civic-infrastructure.json
     sha256: 068a4a84ed504d254da9b82c745e95a54ed377ef9d41c746e8ee5b902a2aeab1
   - path: packs/land-use-activity.json
-    sha256: abf1dac00d99fbd59a15786cb545a6a2f6b315eb2d7d61972d824608aeee171b
+    sha256: 12a4cd7af8853926c096e3ab2318764bb95b304f9567f71dce43f8d6089922a4
   - path: packs/traffic-design.json
     sha256: 524918237627f63c46168668f6ef7e04df6aa7fd74b8fec6797fccce596b6b10
   - path: packs/travel-demand.json
@@ -110,4 +110,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 9239cda8599084ce14f134ea9f107e6eccda557e46f8b3800f4f05ea53739265
+  sha256: 9fcbc2b060d4e44cda3e39ee84ddf27d49ec0e7cac8450eb2045e8166f4e16af

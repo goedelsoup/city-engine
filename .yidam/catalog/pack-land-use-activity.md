@@ -7,6 +7,8 @@ location:
     value: packs/land-use-activity.json
 ---
 
-Read at commit c17823f, pinned at land-use-activity b0993b62edd5. It holds 7 models, 17
-parameter sets, 357 parameter values, 5 fixtures and 6 effects. The values in it are
+Read at commit 9e5390c, pinned at land-use-activity 54799133e91b. It holds 7 models, 17
+parameter sets, 357 parameter values, 6 fixtures and 6 effects. The D.C. office near rail
+is two infill-site scenarios, one at each end of NCHRP 758's baseline occupancy, 1.02 and
+1.05, each with its fixture. The values in it are
 land-use-activity's claims; this corpus cites the pack only for what the engine reads from it.
