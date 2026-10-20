@@ -35,10 +35,29 @@ pub struct Vehicle {
     stopping_for: Option<LaneId>,
 }
 
+/// How a vehicle judges, when a line is not green, whether it can stop for it: it can if the
+/// line is at least its minimum stopping distance away, x_c = v·δ + v²/(2a), the stopping
+/// distance of Gazis, Herman and Maradudin's dilemma-zone model. The judgement counts the
+/// reaction distance v·δ, but a vehicle that decides to stop brakes by IDM at once.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StopDecision {
+    /// Perception–reaction time δ, s.
+    pub reaction: f64,
+    /// Deceleration a, m/s².
+    pub deceleration: f64,
+}
+
+impl StopDecision {
+    /// x_c at speed `v`, m.
+    pub fn stopping_distance(&self, v: f64) -> f64 {
+        v * self.reaction + v * v / (2.0 * self.deceleration)
+    }
+}
+
 /// A fixed-time signal at the downstream end of one lane. Within each cycle, which starts at
 /// `offset`, the line is green from `green_start` to `green_end` seconds; a window may wrap
 /// past the cycle's end. There is no amber phase: once the line is not green, a vehicle
-/// stops for it if it can at the run's decision deceleration, and otherwise goes through.
+/// stops for it if the run's `StopDecision` says it can, and otherwise goes through.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StopLine {
     pub lane: LaneId,
@@ -120,9 +139,8 @@ pub struct MicroSim {
     graph: LaneGraph,
     p: IdmParams,
     dt: f64,
-    /// Deceleration, m/s², at which a vehicle meeting a line that is no longer green judges
-    /// whether it can stop.
-    stop_decel: f64,
+    /// How a vehicle meeting a line that is no longer green judges whether it can stop.
+    stop: StopDecision,
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -135,15 +153,16 @@ pub struct MicroSim {
 }
 
 impl MicroSim {
-    pub fn new(graph: LaneGraph, p: IdmParams, dt: f64, stop_decel: f64) -> Self {
+    pub fn new(graph: LaneGraph, p: IdmParams, dt: f64, stop: StopDecision) -> Self {
         assert!(dt > 0.0, "a step needs a positive length");
-        assert!(stop_decel > 0.0, "a stop decision needs a positive deceleration");
+        assert!(stop.deceleration > 0.0, "a stop decision needs a positive deceleration");
+        assert!(stop.reaction >= 0.0, "a stop decision needs a reaction time of at least 0");
         let stop_lines = vec![None; graph.lane_count()];
         Self {
             graph,
             p,
             dt,
-            stop_decel,
+            stop,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -230,8 +249,8 @@ impl MicroSim {
 
     /// What is ahead of a front bumper at `s` on `lane` moving at `v`, with `next` the index
     /// of the vehicle ahead on the same lane, if any. A line that is not green is an obstacle at
-    /// speed 0 once the vehicle decides to stop for it, which it does if it can still stop at
-    /// the decision deceleration; the decision holds until the line is green again.
+    /// speed 0 once the vehicle decides to stop for it, which it does if it can still stop
+    /// short of it; the decision holds until the line is green again.
     #[allow(clippy::too_many_arguments)]
     fn ahead(
         &self,
@@ -286,8 +305,8 @@ impl MicroSim {
     }
 
     /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, stops at a line there.
-    /// It stops if the line is not green and it either decided to before or can still stop at
-    /// the decision deceleration; a new decision, or a decision a green releases, goes in `out`.
+    /// It stops if the line is not green and it either decided to before or can still stop
+    /// short of it by the run's `StopDecision`; a new decision, or a decision a green releases, goes in `out`.
     fn stops_at(&self, cur: LaneId, dist: f64, v: f64, stopping_for: Option<LaneId>, out: &mut Ahead) -> bool {
         let Some(line) = self.stop_lines[cur.0] else {
             return false;
@@ -299,7 +318,7 @@ impl MicroSim {
         if stopping_for == Some(cur) {
             return true;
         }
-        if v * v <= 2.0 * self.stop_decel * dist {
+        if self.stop.stopping_distance(v) <= dist {
             out.latch = Some(cur);
             return true;
         }
@@ -448,7 +467,7 @@ mod tests {
         g.connect(lane, lane);
         let spacing = c.ring_length / c.cars as f64;
         let v_eq = p.equilibrium_speed(spacing - p.length);
-        let mut sim = MicroSim::new(g, p, c.dt, p.b);
+        let mut sim = MicroSim::new(g, p, c.dt, StopDecision { reaction: 0.0, deceleration: p.b });
         for (i, o) in offsets.iter().enumerate() {
             sim.place(lane, (i as f64 * spacing + o).rem_euclid(c.ring_length), v_eq, Route::Follow);
         }
@@ -504,9 +523,8 @@ mod tests {
         let exit = g.add_link(b, c, 300.0, 1);
         let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
         g.connect(inl, out);
-        // 3.05 m/s² is the deceleration traffic-design's yellow-interval node gives as a common
-        // input; here it is only a test input.
-        let mut sim = MicroSim::new(g, lankershim(), 0.05, 3.05);
+        // NCHRP 731's means, as traffic-design exports them; here only a test input.
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
         sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end });
         sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
         (sim, inl)
@@ -542,6 +560,29 @@ mod tests {
         sim.run_until(120.0);
         assert_eq!(sim.log().exited, 1);
         assert!(!sim.log().crossings[0].on_red);
+    }
+
+    /// One vehicle at 20 m/s, 75 m short of a line that turns red at 1 s.
+    fn decide_at_75_m(stop: StopDecision) -> bool {
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 1), g.add_link(b, c, 300.0, 1));
+        let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
+        g.connect(inl, out);
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, stop);
+        sim.add_stop_line(StopLine { lane: inl, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 1.0 });
+        sim.place(inl, 400.0 - 75.0 - 20.0, 20.0, Route::Path(vec![inl, out]));
+        sim.run_until(30.0);
+        sim.log().exited == 0
+    }
+
+    #[test]
+    fn the_reaction_distance_counts_in_the_stop_decision() {
+        // x_c at 20 m/s: 65 m at 3.07 m/s² alone, 85 m with a 1 s reaction.
+        let at = |reaction| StopDecision { reaction, deceleration: 3.07 };
+        assert!((at(1.0).stopping_distance(20.0) - 85.15).abs() < 0.01);
+        assert!(decide_at_75_m(at(0.0)), "65 m < 75 m: it stops");
+        assert!(!decide_at_75_m(at(1.0)), "85 m > 75 m: it goes");
     }
 
     #[test]

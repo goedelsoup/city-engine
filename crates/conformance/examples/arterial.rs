@@ -1,5 +1,5 @@
-//! One signalized approach on the game's micro defaults: the IDM set and the stop decision
-//! deceleration named in gameplay-defaults.toml, with the set's values read from the pack.
+//! One signalized approach on the game's micro defaults: the IDM set and the stop decision set
+//! named in gameplay-defaults.toml, with both sets' values read from the pack.
 //!
 //!     cargo run --release -p conformance --example arterial -- [cycle green headway]
 //!
@@ -29,7 +29,7 @@ fn main() -> Result<(), String> {
     let defaults = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
     let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
     let (set, p) = binding::game_micro_idm(&td, &defaults)?;
-    let stop_decel = binding::game_stop_decision_deceleration(&defaults)?;
+    let (stop_set, stop) = binding::game_stop_decision(&td, &defaults)?;
 
     let mut g = LaneGraph::new();
     let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
@@ -37,7 +37,7 @@ fn main() -> Result<(), String> {
     let exit = g.add_link(b, c, 300.0, 1);
     let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
     g.connect(inl, out);
-    let mut sim = MicroSim::new(g, p, 0.05, stop_decel);
+    let mut sim = MicroSim::new(g, p, 0.05, stop);
     sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start: 0.0, green_end: green });
     sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
 
@@ -50,7 +50,10 @@ fn main() -> Result<(), String> {
     let log = sim.log();
     let warm = log.crossings.iter().filter(|c| c.t >= 600.0).count();
     let on_red: Vec<f64> = log.crossings.iter().filter(|c| c.on_red).map(|c| (c.t - green).rem_euclid(cycle)).collect();
-    println!("IDM set {set}; stop decision deceleration {stop_decel} m/s^2 (both gameplay defaults)");
+    println!(
+        "IDM set {set}; stop decision set {stop_set}, delta {} s, a {} m/s^2 (both picks gameplay defaults)",
+        stop.reaction, stop.deceleration
+    );
     println!("cycle {cycle} s, green {green} s, arrivals every {headway} s ({:.0} veh/h)", 3600.0 / headway);
     println!("served after 600 s: {:.0} veh/h", warm as f64 * 3600.0 / 3000.0);
     println!("entered {}, left {}, waiting to enter at 3600 s: {}", log.inserted, log.exited, sim.waiting());

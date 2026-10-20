@@ -224,11 +224,13 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
     );
     if pack.models.iter().any(|m| m.node == binding::IDM_NODE) {
         let (id, _) = binding::game_micro_idm(pack, defaults)?;
-        let stop = binding::game_stop_decision_deceleration(defaults)?;
+        let (stop_id, stop) = binding::game_stop_decision(pack, defaults)?;
         let _ = writeln!(
             report,
-            "Game micro tier runs IDM set `{id}` and decides to stop at a signal at {stop} m/s² \
-             (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-deceleration`, not corpus claims).\n"
+            "Game micro tier runs IDM set `{id}` and decides to stop at a signal by Gazis–Herman–Maradudin's \
+             x_c on set `{stop_id}` (δ {} s, a {} m/s²) (gameplay defaults `micro-idm-parameter-set` and \
+             `micro-stop-decision-set`, not corpus claims; the values are the pack's).\n",
+            stop.reaction, stop.deceleration
         );
     }
     let kinds = [
