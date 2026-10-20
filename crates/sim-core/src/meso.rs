@@ -9,11 +9,16 @@
 //! link, and a vehicle entering a link is assigned a movement by the link's turning fractions.
 //! Routes are not kept past a junction.
 //!
-//! Within a link vehicles keep their order. At a junction each movement draws on the last
-//! cell's demand in proportion to the vehicles bound for it, up to its own lanes' capacity
-//! while its stop line is green, so a held movement does not hold the others until its vehicles
-//! fill the cell. A link that several movements and sources feed shares what its first cell
-//! can take in proportion to what each offers.
+//! A link's lanes fall into lane groups: lanes that serve a movement in common are one group,
+//! so a turning lane that serves only its own movement is a group of its own. Each group has
+//! its own density in every cell, and cells pass flow group by group, so vehicles queued in one
+//! group do not slow another. Within a group vehicles keep their order. At a junction each
+//! movement draws on its group's last-cell demand in proportion to the vehicles bound for it,
+//! up to its own lanes' capacity while its stop line is green, so a held movement holds the
+//! others in its group back by its share of that demand, and those in other groups not at all.
+//! A link takes in vehicles split by its turning shares among its groups, so it takes no more
+//! than its fullest group has room for its share of. A link that several movements and sources
+//! feed shares what its first cell can take in proportion to what each offers.
 //!
 //! A link may be held: the run does not load it, because another tier drives it. A held link
 //! takes in what its caller says it has room for, and what it takes is kept for the caller to
@@ -118,8 +123,9 @@ impl FlowDensity {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Movement {
     pub to: LinkId,
-    /// Lanes of the link that connect to `to`; the movement's capacity is theirs. A lane that
-    /// serves two movements counts toward each.
+    /// Lanes of the link that connect to `to`, each once however many of `to`'s lanes it
+    /// connects to; the movement's capacity is theirs. A lane that serves two movements counts
+    /// toward each.
     pub lanes: usize,
     /// The line its lanes stop at; none means it is never held.
     pub signal: Option<StopLine>,
@@ -150,11 +156,20 @@ pub struct Log {
     pub peak_occupancy: f64,
 }
 
+/// Lanes of a link that serve a movement in common, and the movements they serve.
+#[derive(Debug, Clone)]
+struct Group {
+    lanes: f64,
+    classes: Vec<usize>,
+}
+
 #[derive(Debug, Clone)]
 struct LinkState {
     lanes: f64,
     cell_length: f64,
     movements: Vec<Movement>,
+    /// The link's lane groups; one, of every lane, when the link has no way on.
+    groups: Vec<Group>,
     /// Share of entering vehicles bound for each movement; empty until set.
     turns: Vec<f64>,
     /// Vehicles in each cell, by movement; one class when the link has no way on.
@@ -192,20 +207,28 @@ impl MesoSim {
                 let n = (link.length / reach).floor() as usize;
                 assert!(n > 0, "link {i} is {} m, shorter than one {reach:.1} m cell", link.length);
                 let mut movements: Vec<Movement> = Vec::new();
-                for &lane in &link.lanes {
+                // The movements each lane serves, by index.
+                let mut serves: Vec<Vec<usize>> = vec![Vec::new(); link.lanes.len()];
+                for (i, &lane) in link.lanes.iter().enumerate() {
                     for &next in graph.successors(lane) {
                         let to = graph.lane(next).link;
-                        match movements.iter_mut().find(|m| m.to == to) {
-                            Some(m) => m.lanes += 1,
-                            None => movements.push(Movement { to, lanes: 1, signal: None }),
+                        let m = movements.iter().position(|m| m.to == to).unwrap_or_else(|| {
+                            movements.push(Movement { to, lanes: 0, signal: None });
+                            movements.len() - 1
+                        });
+                        if !serves[i].contains(&m) {
+                            serves[i].push(m);
+                            movements[m].lanes += 1;
                         }
                     }
                 }
+                let groups = lane_groups(&serves, movements.len());
                 let classes = movements.len().max(1);
                 LinkState {
                     lanes: link.lanes.len() as f64,
                     cell_length: link.length / n as f64,
                     movements,
+                    groups,
                     turns: Vec::new(),
                     cells: vec![vec![0.0; classes]; n],
                     held: false,
@@ -405,20 +428,58 @@ impl MesoSim {
         let (t, dt) = (self.time, self.dt);
         let fd = &self.fd;
         let cell = |l: &LinkState, c: &[f64]| c.iter().sum::<f64>() / (l.cell_length * l.lanes);
-        // What each cell can send and take this step, in vehicles.
-        let demand: Vec<Vec<f64>> =
-            self.links.iter().map(|l| l.cells.iter().map(|c| l.lanes * fd.demand(cell(l, c)) * dt).collect()).collect();
-        let supply: Vec<Vec<f64>> = self
+        let held_in = |g: &Group, c: &[f64]| g.classes.iter().map(|&m| c[m]).sum::<f64>();
+        // What each group of each cell can send and take this step, in vehicles, by link, group
+        // and cell.
+        let demand: Vec<Vec<Vec<f64>>> = self
             .links
             .iter()
             .map(|l| {
-                let room = fd.jam * l.cell_length * l.lanes;
+                l.groups
+                    .iter()
+                    .map(|g| l.cells.iter().map(|c| g.lanes * fd.demand(held_in(g, c) / (l.cell_length * g.lanes)) * dt).collect())
+                    .collect()
+            })
+            .collect();
+        let supply: Vec<Vec<Vec<f64>>> = self
+            .links
+            .iter()
+            .map(|l| {
+                l.groups
+                    .iter()
+                    .map(|g| {
+                        let room = fd.jam * l.cell_length * g.lanes;
+                        l.cells
+                            .iter()
+                            .map(|c| {
+                                let n = held_in(g, c);
+                                (g.lanes * fd.supply(n / (l.cell_length * g.lanes)) * dt).min(room - n).max(0.0)
+                            })
+                            .collect()
+                    })
+                    .collect()
+            })
+            .collect();
+        // What each link's first cell can take: a held link its room; otherwise as much as
+        // leaves each group room for its share of what enters.
+        let intake: Vec<f64> = self
+            .links
+            .iter()
+            .enumerate()
+            .map(|(i, l)| {
                 if l.held {
-                    let mut room = vec![0.0; l.cells.len()];
-                    room[0] = l.room;
-                    return room;
+                    return l.room;
                 }
-                l.cells.iter().map(|c| (l.lanes * fd.supply(cell(l, c)) * dt).min(room - c.iter().sum::<f64>()).max(0.0)).collect()
+                if l.movements.is_empty() || l.turns.is_empty() {
+                    return supply[i].iter().map(|g| g[0]).sum();
+                }
+                l.groups
+                    .iter()
+                    .enumerate()
+                    .map(|(g, group)| (supply[i][g][0], group.classes.iter().map(|&m| l.turns[m]).sum::<f64>()))
+                    .filter(|&(_, share)| share > 0.0)
+                    .map(|(room, share)| room / share)
+                    .fold(f64::INFINITY, f64::min)
             })
             .collect();
 
@@ -427,21 +488,24 @@ impl MesoSim {
         let mut leaving = vec![0.0; self.links.len()];
         for (i, l) in self.links.iter().enumerate() {
             let last = l.cells.last().unwrap();
-            let total: f64 = last.iter().sum();
-            let d = *demand[i].last().unwrap();
             if l.movements.is_empty() {
-                leaving[i] = d;
-                continue;
-            }
-            if total <= 0.0 {
+                leaving[i] = *demand[i][0].last().unwrap();
                 continue;
             }
             let k = cell(l, last);
-            for (m, mv) in l.movements.iter().enumerate() {
-                let open = mv.signal.map_or(1.0, |s| green_within(&s, t, dt) / dt);
-                let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
-                if offer > 0.0 {
-                    offers[mv.to.0].push((From::Link(i, m, k), offer));
+            for (g, group) in l.groups.iter().enumerate() {
+                let total = held_in(group, last);
+                if total <= 0.0 {
+                    continue;
+                }
+                let d = *demand[i][g].last().unwrap();
+                for &m in &group.classes {
+                    let mv = &l.movements[m];
+                    let open = mv.signal.map_or(1.0, |s| green_within(&s, t, dt) / dt);
+                    let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
+                    if offer > 0.0 {
+                        offers[mv.to.0].push((From::Link(i, m, k), offer));
+                    }
                 }
             }
         }
@@ -463,7 +527,7 @@ impl MesoSim {
         let mut from_sources = vec![0.0; self.links.len()];
         for (j, offers) in offers.iter().enumerate() {
             let asked: f64 = offers.iter().map(|o| o.1).sum();
-            let scale = if asked > supply[j][0] { supply[j][0] / asked } else { 1.0 };
+            let scale = if asked > intake[j] { intake[j] / asked } else { 1.0 };
             for &(from, offer) in offers {
                 let flow = offer * scale;
                 arriving[j] += flow;
@@ -500,12 +564,21 @@ impl MesoSim {
 
         for (i, l) in self.links.iter_mut().enumerate() {
             let n = l.cells.len();
-            // Flows between this link's cells, by movement, from the state before the step.
+            // Flows between this link's cells, by movement, group by group, from the state
+            // before the step.
             let moves: Vec<Vec<f64>> = (0..n.saturating_sub(1))
                 .map(|c| {
-                    let total: f64 = l.cells[c].iter().sum();
-                    let y = demand[i][c].min(supply[i][c + 1]);
-                    l.cells[c].iter().map(|&v| if total > 0.0 { y * v / total } else { 0.0 }).collect()
+                    let mut y = vec![0.0; l.cells[c].len()];
+                    for (g, group) in l.groups.iter().enumerate() {
+                        let total = held_in(group, &l.cells[c]);
+                        if total > 0.0 {
+                            let flow = demand[i][g][c].min(supply[i][g][c + 1]);
+                            for &m in &group.classes {
+                                y[m] = flow * l.cells[c][m] / total;
+                            }
+                        }
+                    }
+                    y
                 })
                 .collect();
             for (c, y) in moves.iter().enumerate() {
@@ -554,8 +627,10 @@ impl MesoSim {
         self.log.vehicle_seconds += on * dt;
         for l in &self.links {
             for c in &l.cells {
-                let k = c.iter().sum::<f64>() / (l.cell_length * l.lanes);
-                self.log.peak_occupancy = self.log.peak_occupancy.max(k / self.fd.jam);
+                for g in &l.groups {
+                    let k = g.classes.iter().map(|&m| c[m]).sum::<f64>() / (l.cell_length * g.lanes);
+                    self.log.peak_occupancy = self.log.peak_occupancy.max(k / self.fd.jam);
+                }
             }
         }
     }
@@ -565,6 +640,42 @@ impl MesoSim {
             self.step();
         }
     }
+}
+
+/// A link's lane groups, from the movements each lane serves: lanes that serve a movement in
+/// common, directly or through another lane, are one group. With no movements, every lane is
+/// one group of the single class. A lane that serves nothing is in no group.
+fn lane_groups(serves: &[Vec<usize>], movements: usize) -> Vec<Group> {
+    if movements == 0 {
+        return vec![Group { lanes: serves.len() as f64, classes: vec![0] }];
+    }
+    // Each movement's group, merged until no lane serves movements of two groups.
+    let mut of: Vec<usize> = (0..movements).collect();
+    loop {
+        let mut merged = false;
+        for s in serves {
+            for w in s.windows(2) {
+                let (a, b) = (of[w[0]], of[w[1]]);
+                if a != b {
+                    of.iter_mut().filter(|g| **g == b).for_each(|g| *g = a);
+                    merged = true;
+                }
+            }
+        }
+        if !merged {
+            break;
+        }
+    }
+    let mut labels: Vec<usize> = of.clone();
+    labels.sort_unstable();
+    labels.dedup();
+    labels
+        .into_iter()
+        .map(|label| Group {
+            lanes: serves.iter().filter(|s| s.first().is_some_and(|&m| of[m] == label)).count() as f64,
+            classes: (0..movements).filter(|&m| of[m] == label).collect(),
+        })
+        .collect()
 }
 
 /// Where flow offered into a link's first cell comes from: a link, by one of its movements,
@@ -774,6 +885,51 @@ mod tests {
         let late = s.log().exited + s.link_vehicles(on);
         s.run_until(3700.0);
         assert!(s.log().exited + s.link_vehicles(on) - late < 1.0);
+    }
+
+    #[test]
+    fn a_lane_that_feeds_two_lanes_of_the_next_link_counts_once() {
+        // The inner lane feeds both the inner lane and a third lane on the link after, as a lane
+        // into a left-turn lane does; the movement has two lanes, not three.
+        let mut g = LaneGraph::new();
+        let (j0, j1, j2) = (g.add_junction([0.0, 0.0]), g.add_junction([200.0, 0.0]), g.add_junction([400.0, 0.0]));
+        let (x, y) = (g.add_link(j0, j1, 200.0, 2), g.add_link(j1, j2, 200.0, 3));
+        let (xl, yl) = (g.link(x).lanes.clone(), g.link(y).lanes.clone());
+        g.connect(xl[0], yl[0]);
+        g.connect(xl[1], yl[1]);
+        g.connect(xl[1], yl[2]);
+        let s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        assert_eq!(s.movements(x).len(), 1);
+        assert_eq!(s.movements(x)[0].lanes, 2);
+    }
+
+    #[test]
+    fn a_held_movement_in_lanes_of_its_own_holds_back_none_of_the_others_until_they_fill() {
+        // Half of a vehicle a second turns off, so the held lane fills back to the link's
+        // entrance after about fifty seconds; from then the link takes in nothing, as a full
+        // turning lane spills back. Before that the movement going on runs as if none were held.
+        // The link it goes on to is held open, so what it takes in is what went on.
+        let went_on = |hold: bool, t: f64| {
+            let (mut s, into, on, off) = fork();
+            if hold {
+                let l1 = s.graph().link(into).lanes[1];
+                s.add_stop_line(StopLine { lane: l1, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+            }
+            s.set_turns(into, &[(on, 1.0), (off, 1.0)]);
+            s.add_source(Source { link: into, headway: 1.0, start: 0.0 });
+            s.hold(on);
+            let mut n = 0.0;
+            while s.time() + 1e-9 < t {
+                s.set_room(on, f64::INFINITY);
+                s.step();
+                n += s.take_arrivals(on).0;
+            }
+            n
+        };
+        let (free, held) = (went_on(false, 40.0), went_on(true, 40.0));
+        assert!(free > 10.0 && (held - free).abs() < 1e-9, "{free:.3} went on free, {held:.3} held");
+        let (free, held) = (went_on(false, 120.0), went_on(true, 120.0));
+        assert!(held < free - 10.0, "{free:.3} went on free, {held:.3} held");
     }
 
     /// Vehicles the log says are on the network, which must be what its cells hold.
