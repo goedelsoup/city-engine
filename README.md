@@ -49,7 +49,8 @@ slice of traffic:
   line may have an amber after its green. Where two lanes' paths cross in a junction, the log
   records the post-encroachment time between the streams; nothing steers by it. Where a run allows
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
-  politeness p a gameplay default.
+  politeness p a gameplay default. A lane change counts a vehicle about to cross into the
+  new lane as its follower there.
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it. Run
   one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
@@ -62,7 +63,10 @@ slice of traffic:
   the whole city on the game's micro defaults, with no lens, meso or macro yet. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
-  Vehicles only go straight on: turns wait for a gap-acceptance model. Drive it with
+  Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
+  only on green, so no driver judges a gap; permissive turns wait for a gap-acceptance model.
+  Turns are taken at speed, since junctions have no length and nothing sets a turning
+  speed. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
