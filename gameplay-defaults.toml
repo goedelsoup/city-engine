@@ -74,6 +74,16 @@ rationale = "The meso curve is the uniform equilibrium of the IDM set the micro 
 used_by = "binding::game_meso_flow_density, named in conformance/report.md, and read by game::MesoDefaults::load for game::meso_city."
 
 [[entry]]
+id = "meso-amber"
+not_a_corpus_claim = true
+value = "micro-stop-decision"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A cell transmission model passes a signalized movement's flow while its line is open, and needs to know how much of the amber counts. traffic-design exports no lost time and no extension of effective green, and its yellow change interval node gives the interval's length, not how much of it drivers use."
+rationale = "Meso lets through the amber micro's vehicles would use: by micro-stop-decision-set's Gazis–Herman–Maradudin stopping distance, vehicles within x_c = v·δ + v²/(2a) of the line when it turns amber go through and reach it within δ + v/(2a), so a movement stays open that long into the amber, no longer than the amber, at the speed of its vehicles in the link's last cell on the meso curve. The tiers then follow one rule at the line. That every driver within x_c goes and every driver beyond it stops is the engine's assumption, as it is for micro; traffic-design holds that drivers at one distance choose differently, the Type II dilemma zone."
+used_by = "binding::game_meso_amber, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city; macro-movement-capacity prices a movement's arc with the same amber."
+
+[[entry]]
 id = "macro-assignment"
 not_a_corpus_claim = true
 value = "user-equilibrium"
@@ -86,11 +96,11 @@ used_by = "binding::game_assignment, named in conformance/report.md, and sim_cor
 [[entry]]
 id = "macro-movement-capacity"
 not_a_corpus_claim = true
-value = "meso-curve-for-its-green"
+value = "meso-curve-while-open"
 corpus = "traffic-design"
 gap_kind = "absent"
 gap = "The BPR function divides volume by capacity, and traffic-design exports no capacity for a street, a lane or a signalized movement; the decisions record names HCM node capacity for the macro tier, and no corpus exports it."
-rationale = "Each movement out of a link is priced on its own: the capacity of the lanes that serve it on the meso curve, times the share of the cycle its line is green, with no line counting as always green. The macro and meso tiers then agree on what a movement can carry, and a turn pocket on a short arrow is not priced as the through lanes are. That BPR applies to a movement rather than a link, and that capacity scales with green, are the engine's assumptions, not corpus findings."
+rationale = "Each movement out of a link is priced on its own: the capacity of the lanes that serve it on the meso curve, times the share of the cycle its line is open to meso, its green and the amber meso-amber lets a queue leaving at the curve's speed at capacity use, with no line counting as always open. The macro and meso tiers then agree on what a movement can carry, and a turn pocket on a short arrow is not priced as the through lanes are. That BPR applies to a movement rather than a link, and that capacity scales with the time a line is open, are the engine's assumptions, not corpus findings."
 used_by = "sim_core::assign::arcs, through binding::game_assignment, named in conformance/report.md. The game loop's assignment prices its arcs with it."
 
 [[entry]]

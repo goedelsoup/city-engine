@@ -29,7 +29,10 @@ description: |
   Source: the same, and [the game crate](../../catalog/ce-game.md), re-read at 2813fda. From
   7294455, with lane groups on meso, it is 96.5 s on the lens and 103.0 s on meso, and the test
   holds meso to between 1 and 1.1 times the lens. [verified] Source: the same, re-read at
-  7294455.
+  7294455. From 6492e4f meso uses the amber as micro does, by micro's stop decision (see
+  [the meso amber](../engine-choice/meso-amber.yml)); it is 95.0 s on the lens and 99.4 s on
+  meso, and the test holds meso to between 1 and 1.05 times the lens. [verified] Source: the
+  same, re-read at 6492e4f.
   From 12ce4c9 the loop runs the macro tier: every 300 game-seconds it routes the city's
   trips, until 2813fda one a stream from the link it enters on to the link it leaves from, to user
   equilibrium under BPR, and sets meso's turning shares out of each link from the result; the

@@ -159,12 +159,25 @@ pub fn game_meso_flow_density(pack: &Pack, defaults: &ChoicesFile) -> Result<(St
     Ok((set, FlowDensity::from_idm(&p)))
 }
 
+/// How the game's meso tier treats the amber: as micro's vehicles do, by the stop decision the
+/// gameplay default `micro-stop-decision-set` names, so those too near the line to stop when it
+/// comes on go through. That meso follows micro here is the gameplay default `meso-amber`, not
+/// a corpus claim; δ and a come from the pack.
+pub fn game_meso_amber(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StopDecision), String> {
+    let id = "meso-amber";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != "micro-stop-decision" {
+        return Err(format!("{id} is {choice}; sim-core's meso uses the amber only by the micro stop decision"));
+    }
+    game_stop_decision(pack, defaults)
+}
+
 /// How the game's macro tier routes trips: to user equilibrium, as the gameplay default
 /// `macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
 /// green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the
 /// pack's one BPR set.
 pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Bpr), String> {
-    for (id, runs) in [("macro-assignment", "user-equilibrium"), ("macro-movement-capacity", "meso-curve-for-its-green")] {
+    for (id, runs) in [("macro-assignment", "user-equilibrium"), ("macro-movement-capacity", "meso-curve-while-open")] {
         let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
         if choice != runs {
             return Err(format!("{id} is {choice}; sim-core runs only {runs}"));

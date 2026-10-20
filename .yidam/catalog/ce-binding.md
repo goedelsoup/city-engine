@@ -34,3 +34,8 @@ At a332d8a it adds game_trip_distribution, "where the game's trips go: from each
 edge gates to every other gate's exit, in proportion to what that gate sends in, as the gameplay
 default `macro-trip-distribution` names. It is the engine's; no corpus exports a trip
 distribution." It refuses any value but gravity-without-deterrence, the only one sim-core runs.
+At 3b7adb5 it adds game_meso_amber: "How the game's meso tier treats the amber: as micro's
+vehicles do, by the stop decision the gameplay default `micro-stop-decision-set` names". It
+refuses any value of `meso-amber` but micro-stop-decision. game_assignment now requires
+`macro-movement-capacity` to be meso-curve-while-open, where it required
+meso-curve-for-its-green.

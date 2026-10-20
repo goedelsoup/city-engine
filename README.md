@@ -63,9 +63,11 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   turning micro vehicles into cell counts and back, and conserves vehicles throughout, though
   not their identities or routes. Meso's sources all scale by one demand factor. Each crossing waits up to about a meso step on the other
   tier's clock, and a vehicle brought in is never faster than it could stop from at a line
-  that is not green. `assign` routes trips to user equilibrium by Frank–Wolfe, each meso
+  that is not green. Meso keeps a line open into its amber for as long as vehicles too near to
+  stop take to reach it, by the micro stop decision, a gameplay default, since no corpus
+  exports how much of the amber drivers use. `assign` routes trips to user equilibrium by Frank–Wolfe, each meso
   movement costing the pack's BPR function at its lanes' capacity on the meso curve for the
-  share of the cycle it is green; the assignment and the capacity are gameplay defaults,
+  share of the cycle its line is open; the assignment and the capacity are gameplay defaults,
   since travel-demand holds route choice only as an inference and no corpus exports a
   movement's capacity. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
@@ -98,8 +100,8 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   busiest hour's trips routed; `--example meso -- [minutes]` runs the lens with the whole
   city in view and meso alone from empty at the busiest hour, side by side. Meso gives a
   left-turn lane its own cells, as a lane group, so a left turn held for its arrow holds back
-  nobody until its lane is full. Meso runs about 7% slower, mostly because it counts the amber
-  as red where micro's drivers too near the line to stop go through.
+  nobody until its lane is full, and it uses the amber as micro's drivers do. Meso runs about
+  5% slower, and why is not settled.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -224,7 +226,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**93 nodes** · 10 open · 34 sources · claims 405v / 109i / 11o · edges 170v / 1i / 0o · genesis 2026-10-18
+**94 nodes** · 11 open · 35 sources · claims 415v / 112i / 12o · edges 172v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

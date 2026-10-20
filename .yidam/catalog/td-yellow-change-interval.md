@@ -15,3 +15,6 @@ of 3 seconds and a maximum duration of 6 seconds", the UK's fixed 3 s amber, Ger
 an urban 50 km/h approach the four jurisdictions read agree on about 3 s". The pack does not
 export it. Its figures are traffic-design's claims; this corpus cites them only to compare
 the engine's level content with.
+Re-read at the same pin for how much of the amber drivers use: it gives the interval's length,
+by formula and by jurisdiction, and says nothing of how much of it drivers go through on, nor of
+lost time or an extension of effective green.

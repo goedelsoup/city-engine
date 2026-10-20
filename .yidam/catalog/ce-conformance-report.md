@@ -28,3 +28,8 @@ Regenerated at a332d8a, with the same 20 of 32 outcomes, it also states: "Game t
 each edge gate of the city to every other gate's exit in proportion to what that gate sends in,
 a gravity model with no deterrence, `gravity-without-deterrence` (gameplay default
 `macro-trip-distribution`, not a corpus claim; this corpus exports no trip distribution)."
+Regenerated at 3b7adb5, with the same 20 of 32 outcomes, it adds: "Game meso tier keeps a line
+open into its amber for as long as micro's vehicles too near to stop take to reach it, δ + v/(2a)
+on set `nchrp-731-first-to-stop`: 3.11 s for a queue leaving at the curve's 13.0 m/s at capacity
+(gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's)." The macro line
+prices a movement "at its lanes' meso capacity for the time its line is open".

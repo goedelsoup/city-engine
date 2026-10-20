@@ -1,0 +1,49 @@
+class: engine-choice
+label: "Meso amber: used as micro's vehicles use it, by the micro stop decision"
+description: |
+  A gameplay default, not a corpus claim: the meso tier keeps a stop line open into its amber
+  for as long as vehicles too near the line to stop when it turns amber take to reach it,
+  δ + v/(2a) by the Gazis–Herman–Maradudin set
+  [micro-stop-decision-set](micro-stop-decision-set.yml) names, at the speed v of the
+  movement's vehicles in the link's last cell on the meso curve, and no longer than the amber.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 3b7adb5,
+  [the binding crate](../../catalog/ce-binding.md), game_meso_amber, and
+  [sim-core](../../catalog/ce-sim-core.md), MesoSim::amber_used, from 5306a4d.
+  Its gap is absent. A cell transmission model needs to know how much of the amber a movement
+  passes flow in, and traffic-design exports no lost time and no extension of effective green:
+  its pack gives Webster's cycle with lost time as an input it has no value for. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), re-read at its pin
+  d247ce8c. Its yellow change interval node gives the amber's length, not how much of it
+  drivers use, and the pack does not export it. [verified] Source:
+  [the yellow change interval](../../catalog/td-yellow-change-interval.md).
+  The rationale is that the tiers then follow one rule at the line: a micro vehicle within
+  x_c = v·δ + v²/(2a) of the line when it stops being green goes through, and at speed v it
+  reaches the line within x_c/v = δ + v/(2a). [inference] For a queue leaving at the curve's
+  13.0 m/s at capacity that is 3.11 s of a 5 s amber, and macro prices a movement for the same
+  open time (see [the movement capacity](macro-movement-capacity.yml)). [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md), regenerated at 3b7adb5.
+  Before it meso counted amber as red, and carried the starter city about 7% slower than the
+  lens; with it about 4.5%. [verified] Source: [the meso example](../../catalog/ce-meso-example.md),
+  re-read at 7294455 and 6492e4f. That is the engine checking itself, not evidence about a
+  city. [inference]
+  That every driver within x_c goes and every one beyond it stops is the engine's assumption,
+  for meso as for micro. traffic-design holds instead that drivers at one distance choose
+  differently, stopping more often the farther they are, through a Type II dilemma zone of
+  about 2.5 to 5.5 s of travel time from the line. [verified] Source:
+  [drivers differing at yellow](../../catalog/td-driver-indecision-at-yellow.md). So meso and
+  micro agree with each other at the line more than either agrees with that corpus.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: meso-amber
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

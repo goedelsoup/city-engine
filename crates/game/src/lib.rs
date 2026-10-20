@@ -80,18 +80,22 @@ impl MicroDefaults {
 }
 
 /// The meso flow–density curve the game loads links with, with the id of the IDM set it is
-/// the equilibrium of.
+/// the equilibrium of, and the stop decision by which meso uses the amber, with its set's id.
 #[derive(Debug, Clone)]
 pub struct MesoDefaults {
     pub flow_density: (String, FlowDensity),
+    pub amber: (String, StopDecision),
 }
 
 impl MesoDefaults {
-    /// Reads the game's meso pick from gameplay-defaults.toml and the IDM values it is built
-    /// from from traffic-design's pack, under `root`.
+    /// Reads the game's meso picks from gameplay-defaults.toml, and the IDM and stop-decision
+    /// values they are built from from traffic-design's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
-        Ok(MesoDefaults { flow_density: binding::game_meso_flow_density(&td, &defaults)? })
+        Ok(MesoDefaults {
+            flow_density: binding::game_meso_flow_density(&td, &defaults)?,
+            amber: binding::game_meso_amber(&td, &defaults)?,
+        })
     }
 }
 
@@ -152,9 +156,14 @@ pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
     (a, turns)
 }
 
-/// The city on the meso tier, at [`MESO_STEP`], with its busiest hour's trips routed.
+/// The city on the meso tier, at [`MESO_STEP`], using the amber as micro's vehicles do, with
+/// its busiest hour's trips routed.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults) -> MesoSim {
-    let mut sim = city.build_meso(|g| MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP));
+    let mut sim = city.build_meso(|g| {
+        let mut sim = MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP);
+        sim.set_stop_decision(meso.amber.1);
+        sim
+    });
     let (_, turns) = route(&sim, &city_trips(city), macro_.bpr.1);
     for (link, shares) in turns {
         sim.set_turns(link, &shares);
@@ -537,12 +546,11 @@ mod tests {
         // Time in the city is vehicle-seconds over vehicles entered, by Little's law, over ten
         // minutes from empty at the busiest hour: the lens with the whole city in view, so every
         // vehicle drives on micro, against meso alone. A check of the engine on itself, not of
-        // either tier against a city. Meso runs slower, and by a little more than the 5% the
-        // tiers agreed to when few vehicles turned. A left-turn lane is a lane group of its own on
-        // meso, so a left turn held for its arrow holds back nobody until its lane is full, as on
-        // micro. What is left, about 7%, is mostly the amber: meso counts it as red, where on
-        // micro a driver too near the line to stop goes through. How much of the amber drivers
-        // use is open, and none is assumed.
+        // either tier against a city. A left-turn lane is a lane group of its own on meso, so a
+        // left turn held for its arrow holds back nobody until its lane is full, as on micro, and
+        // meso uses the amber as micro's vehicles do, by the same stop decision. Meso still runs
+        // about 4.5% slower, within the 5% the tiers agreed to; why it is slower at all is not
+        // settled.
         let mut g = game_before(8.0, 0.0);
         assert_eq!(g.demand(), 1.0);
         g.set_speed(10.0);
@@ -556,7 +564,7 @@ mod tests {
         let mut m = meso();
         m.run_until(600.0);
         let meso = m.log().vehicle_seconds / m.log().entered;
-        assert!((1.0..1.1).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
+        assert!((1.0..1.05).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
     }
 
     #[test]
