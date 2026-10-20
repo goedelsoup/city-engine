@@ -56,6 +56,24 @@ fn main() -> Result<(), String> {
     println!("entered {}, left {}, waiting to enter at 3600 s: {}", log.inserted, log.exited, sim.waiting());
     println!("longest stopped queue on the approach: {queue_max} vehicles");
     println!("crossed on red: {} (latest {:.2} s into red)", on_red.len(), on_red.iter().cloned().fold(0.0, f64::max));
+    // Saturated discharge: headways between successive crossings in each green after 600 s,
+    // from the fourth vehicle on, as a queue-discharge count takes them. Only meaningful when
+    // the approach is oversaturated, so a queue stands at every green's start.
+    let mut heads = Vec::new();
+    let mut k = (600.0 / cycle).ceil();
+    while k * cycle + green <= 3600.0 {
+        let t: Vec<f64> = log.crossings.iter().filter(|c| !c.on_red && c.t >= k * cycle && c.t <= k * cycle + green).map(|c| c.t).collect();
+        heads.extend(t.windows(2).skip(2).map(|w| w[1] - w[0]));
+        k += 1.0;
+    }
+    if !heads.is_empty() {
+        let mean = heads.iter().sum::<f64>() / heads.len() as f64;
+        println!(
+            "discharge headway from the fourth vehicle: {mean:.2} s over {} headways ({:.0} veh/h of green)",
+            heads.len(),
+            3600.0 / mean
+        );
+    }
     println!("smallest gap {:.2} m; hardest braking {:.2} m/s^2", log.min_gap, log.max_braking);
     Ok(())
 }
