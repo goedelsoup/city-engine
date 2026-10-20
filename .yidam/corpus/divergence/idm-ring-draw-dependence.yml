@@ -25,10 +25,20 @@ description: |
   Source: the pack. The engine's seed 1 stops no car, as the corpus's two-jam draws do, and
   its wave of 13.86 km/h lies in the corpus's 12–14 km/h across draws. [verified] Source: the
   conformance report. So the failures measure the draw against a tolerance that does not
-  cover it, not a different model. [inference] Whether the fixtures should carry the
-  across-draw spread is [open].
+  cover it, not a different model. [inference]
+  traffic-design settled that at d9594356. Its pack moves the wave and mean-speed fixtures to
+  7200 s scenarios, idm-ring-22-settled and idm-ring-23-settled, with bands that hold in every
+  draw: −14 to −12 km/h for both waves, as inference from the finding's "12–14 km/h", and 6.95
+  to 7.15 km/h for the mean speed. It drops the min-speed and speed-spread fixtures, which
+  depend on the end state. [verified] Source: [traffic-design's
+  pack](../../catalog/pack-traffic-design.md), pinned at that commit.
+  Against it the engine's 22- and 23-car waves read −12.26 and −12.83 km/h and pass, once
+  sim-core reads the wave from the dominant Fourier mode; the first-mode fit had read +422.8
+  km/h on the 23-car ring. [verified] Source: the conformance report at 49de02c, and the
+  ring-wave-from-dominant-mode decision. No ring fixture now depends on which draw the engine
+  makes, so the divergence is resolved. [inference]
 properties:
-  status: explained
+  status: resolved
   source_path: docs/open-questions/traffic-design-idm-ring-draw-dependence.md
 links:
   - target: ../scenario-kind/idm-ring.yml
@@ -43,5 +53,9 @@ links:
     relationship: settled-by
     claim_tag: verified
     source: oq-idm-ring-draw-dependence
+  - target: ../design-decision/ring-wave-from-dominant-mode.yml
+    relationship: settled-by
+    claim_tag: verified
+    source: ce-conformance-report
   - target: ../divergence.ont.yml
     relationship: instance-of
