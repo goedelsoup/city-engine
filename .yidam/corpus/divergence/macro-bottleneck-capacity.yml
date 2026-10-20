@@ -23,6 +23,14 @@ description: |
   [inference] Which condition a design should assume for a given use is [open] in
   traffic-design, and the pack exports no specific flow by arrival condition, so the engine
   keeps 1.225. The draft was not sent and is out of date. [verified]
+  The engine's later prompt asked whether the fixtures should stay paired with weidmann-1993.
+  At d9594356 traffic-design keeps them so, and notes on each that it is "Expected to fail
+  against weidmann-1993, and recorded as a result", reading the gap as one of arrival
+  condition; "No set in the corpus models the purposeful crowd", and no specific flow is
+  exported by condition. [verified] Source: [traffic-design's
+  pack](../../catalog/pack-traffic-design.md), pinned at that commit. So the six failures are
+  ones the corpus expects, and they stay in the baseline until the pack exports a purposeful
+  crowd's flow. [inference]
 properties:
   status: explained
   source_path: docs/open-questions/traffic-design-macro-bottleneck-capacity.md
