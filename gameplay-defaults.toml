@@ -61,4 +61,14 @@ corpus = "traffic-design"
 gap_kind = "absent"
 gap = "No corpus holds a meso (network-loading) model, so the meso tier has no corpus model to run."
 rationale = "A cell transmission model propagates queues between links with few parameters, and it can take its speed-density relation from the corpus models that serve meso (Weidmann for pedestrians)."
-used_by = "Nothing yet. The meso tier is decided (docs/decisions.md §2) but not built."
+used_by = "sim_core::meso::MesoSim, the meso tier, named in conformance/report.md."
+
+[[entry]]
+id = "meso-vehicle-flow-density"
+not_a_corpus_claim = true
+value = "micro-idm-equilibrium"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A cell transmission model needs a flow–density relation for vehicles. traffic-design exports none for meso: the one vehicle model it tags meso is the BPR volume-delay function, which gives speed against volume over capacity and says nothing of density, and it exports no capacity, jam density or wave speed for a street."
+rationale = "The meso curve is the uniform equilibrium of the IDM set the micro tier drives with, the set micro-idm-parameter-set names, so the two tiers share one steady state and the cordon handover's spawn speed, which is that equilibrium, joins them without a jump. Its capacity and jam density follow from the pack's values; taking them from a car-following fit at all is the engine's assumption, not a corpus finding."
+used_by = "binding::game_meso_flow_density, named in conformance/report.md."

@@ -231,6 +231,16 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              `micro-stop-decision-set`, not corpus claims; the values are the pack's).\n",
             stop.reaction, stop.deceleration
         );
+        let (_, fd) = binding::game_meso_flow_density(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game meso tier is a cell transmission model on that set's uniform equilibrium: {:.0} vehicles an hour a lane \
+             at {:.1} a km, jam at {:.1} a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`, not corpus \
+             claims; the curve is derived from the pack's values).\n",
+            fd.capacity() * 3600.0,
+            fd.critical() * 1000.0,
+            fd.jam() * 1000.0
+        );
     }
     if pack.models.iter().any(|m| m.node == binding::MOBIL_NODE) {
         let (id, mobil) = binding::game_mobil(pack, defaults)?;
