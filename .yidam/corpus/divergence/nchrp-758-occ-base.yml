@@ -1,24 +1,24 @@
 class: divergence
-label: "? Where the NCHRP 758 D.C. office scenario's occ_base should come from"
+label: "NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus"
 description: |
-  The one not-runnable outcome: nchrp-758-dc-office-near-rail on the table-5-1 set, whose
-  stated figure is 0.46. Its scenario, dc-office-near-rail-no-baseline-data, gives ite_land_use
-  and near_rail but no occ_base, and the set gives occ_base only as a distribution, uniform
-  1.02–1.05 persons/veh. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
-  at 37b24f5, and [the pack](../../catalog/pack-land-use-activity.md).
-  infill-site never draws from a distribution in a set, so it needs a value from the scenario.
-  [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md), "infill-site".
-  The pack's near_rail parameter quotes the model node: "For office near rail in D.C., at
-  occupancy 1.03, that". [verified] Source: the pack. So the corpus's prose names the occupancy
-  the figure rests on, while its scenario does not carry it as a parameter. [inference]
-  The engine does not supply 1.03 itself, because an outcome run on an input the engine chose
-  would be a claim about that choice, not a check of the corpus's figure. That is the
-  missing-input decision, and it is why this is not-runnable rather than a fail. [verified]
-  Whether land-use-activity should give occ_base in the scenario, or export the 1.02–1.05 range
-  as an observed-range rather than uniform, is a question for the corpus, not yet drafted under
-  docs/open-questions/, and [open].
+  At land-use-activity's pin b0993b62edd5 this was the one not-runnable outcome:
+  nchrp-758-dc-office-near-rail on the table-5-1 set, whose stated figure was 0.46. Its
+  scenario, dc-office-near-rail-no-baseline-data, gave ite_land_use and near_rail but no
+  occ_base, and the set gives occ_base only as a distribution, uniform 1.02–1.05 persons/veh.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  37b24f5. infill-site never draws from a distribution in a set, so it needed a value from the
+  scenario. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md),
+  "infill-site". The engine did not supply 1.03 itself, because an outcome run on an input the
+  engine chose would be a claim about that choice, not a check of the corpus's figure. That is
+  the missing-input decision, and it is why this was not-runnable rather than a fail. [verified]
+  The corpus settled it on its own before a draft question was written. Its pack at
+  54799133e91b withdraws the 0.46 fixture, as resting on an occupancy the report does not
+  choose, and gives the D.C. office near rail as two scenarios, occ_base 1.02 and 1.05, each
+  with a fixture: 0.45 and 0.47. [verified] Source: [the pack](../../catalog/pack-land-use-activity.md).
+  On that pin both pass, at the derivation-precision tolerance. [verified] Source: [the
+  conformance report](../../catalog/ce-conformance-report.md) at 9e5390c.
 properties:
-  status: explained
+  status: resolved
 links:
   - target: ../scenario-kind/infill-site.yml
     relationship: observed-in
