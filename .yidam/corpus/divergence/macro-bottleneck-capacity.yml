@@ -10,8 +10,19 @@ description: |
   m/s at 1.5 P/m². The miss is in using that peak as a bottleneck's capacity, which is the
   engine's choice. [verified] Source: the same.
   This is a claim about the engine's macro capacity, not about the flows: the engine sits 24–38%
-  below Seyfried's figures. Which specific flow a capacity for everyday crowds should use is a
-  question for traffic-design, drafted but not sent, and [open].
+  below Seyfried's figures. [verified]
+  The draft asked which specific flow a capacity for everyday crowds should use. traffic-design
+  took the question up itself before the pin, and at the pinned commit, 7e9369449cd9, its
+  mechanism/egress-width-bottleneck.yml says that "a design value chooses an arrival condition
+  more than a door": about 1.4 for a placid, polite crowd at one 72 cm door, about 3.3 for a
+  pressing one, the handbook figures of 1.23–1.33 matching a placid crowd and purposeful
+  laboratory crowds giving 1.6–1.9. [verified] Source: [traffic-design's
+  pack](../../catalog/pack-traffic-design.md), pinned at that commit; the node path is given
+  here because the pack carries none of this prose. So the Seyfried fixtures measure a
+  purposeful laboratory crowd, and the engine's 1.225 sits at the placid, handbook end.
+  [inference] Which condition a design should assume for a given use is [open] in
+  traffic-design, and the pack exports no specific flow by arrival condition, so the engine
+  keeps 1.225. The draft was not sent and is out of date. [verified]
 properties:
   status: explained
   source_path: docs/open-questions/traffic-design-macro-bottleneck-capacity.md
