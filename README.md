@@ -96,6 +96,7 @@ cargo run -p pack --bin mirror-ontologies    # copy the corpora's class names fo
 cargo run -p pack --bin mirror-ontologies -- --check   # fail if that mirror is behind its pins
 cargo run -p pack --bin pack-inspect -- --inference   # list [inference] values in use
 cargo run -p conformance --bin engine-state  # each pin, pack counts and outcomes per corpus
+mise run engine-checks                       # check-spans, the mirror check and conformance, after a re-pin
 ```
 
 `engine-state` reads the baseline rather than running fixtures. `yidam run engine-state`
@@ -112,7 +113,8 @@ and writes their names, merged by class, into `.yidam/corpus/`. Each mirrored fi
 a header naming the corpora and commits it came from, so `yidam check-diff` can ask whether a
 type the engine adds under `crates/` is one some corpus names. It never gates.
 `.yidam/authorship.yml` leaves `crates/pack` and `crates/conformance` out of that question.
-Re-run the mirror on every re-pin.
+Re-run the mirror on every re-pin, then `mise run engine-checks`. That task is not part of
+`mise run ci`, because it reads the sibling corpora and a CI checkout has none.
 
 ## Layout
 

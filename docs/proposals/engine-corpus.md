@@ -1,6 +1,7 @@
 # Proposal: a corpus in this repo that tracks the engine's own design and work
 
-**Status:** steps 1–5 of [Order](#order) done. A dry run in a throwaway clone passed the gate,
+**Status:** every step of [Order](#order) done; step 6 was the engine-corpus section the overlay
+appended to the README. A dry run in a throwaway clone passed the gate,
 and the same commits were fast-forwarded here (`a077983` overlay to `5a89b61`). `engine-state`
 was implemented in `5ab7442` and first run in `414fc8a`. The `seed-engine-corpus` phase took
 the corpus from 14 nodes to 48 on `phase/seed-engine-corpus`. Step 5 is the
