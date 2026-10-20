@@ -48,7 +48,8 @@ slice of traffic:
   lines by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set.
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it. Run
   one signalized approach with
-  `cargo run --release -p conformance --example arterial`. There is no city or game loop yet.
+  `cargo run --release -p conformance --example arterial`, and vary the discharge run one
+  input at a time with `--example discharge-causes`. There is no city or game loop yet.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -85,12 +86,13 @@ names no value inside the range. The 25 traffic-design outcomes:
 | Pass | The Sugiyama ring refit passes all of Sugiyama's bands. Table I's settled-ring figures pass: both waves, the mean speed and the equilibrium speed. Weidmann's derived figures pass. |
 | Fails, and the corpus says it should | IDM Table I fails Sugiyama's ring. |
 | Fails, and the corpus says it should | Seyfried's bottleneck flows are 24–38% above the macro capacity Weidmann's peak gives. traffic-design reads the gap as one between arrival conditions, a purposeful laboratory crowd against a placid one. |
-| Fails, cause not yet found | Lankershim's queue discharge headway against the Lankershim set: the engine's queues discharge at 1.72 s a car, 18% under the measured 2.09 s and outside its 2.01–2.19 s band, on the street the set was fitted to. The engine's zero-length junction and its lack of a reaction delay are candidate causes; neither has been tested. |
+| Fails, cause not yet found | Lankershim's queue discharge headway against the Lankershim set: the engine's queues discharge at 1.72 s a car, 18% under the measured 2.09 s and outside its 2.01–2.19 s band, on the street the set was fitted to. Varying one input at a time rules out the time step, the exit and a signal past the line. Lowering a, lowering v0, or adding a start delay each moves the mean. Each matches a different part of the finding (the start-up shape, the crossing speed, the mean), and none matches all three. |
 
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`, the pin.
+`d247ce8c`, the pin. A third, on what the discharge fixture should measure, is a draft not yet
+carried over.
 
 ## Commands
 
@@ -172,7 +174,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**69 nodes** · 3 open · 20 sources · claims 224v / 51i / 3o · edges 111v / 1i / 0o · genesis 2026-10-18
+**69 nodes** · 3 open · 23 sources · claims 235v / 58i / 3o · edges 111v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

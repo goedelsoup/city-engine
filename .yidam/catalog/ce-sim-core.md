@@ -7,7 +7,7 @@ location:
     value: crates/sim-core/src/lib.rs
 ---
 
-Read at commit b5254a0. The crate is "deterministic, fixed-step and headless", holds model
+Read at commit 6724ec3. The crate is "deterministic, fixed-step and headless", holds model
 implementations over plain SI parameters, "knows nothing of corpora, packs or rendering", and
 declares nine modules: discharge, handover, health, idm, micro, network, pedestrian, rng and
 trips. Its comment says "`idm` and `micro` serve micro, on the lane graph in `network`, and

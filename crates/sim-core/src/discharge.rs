@@ -42,10 +42,10 @@ struct Track {
     head_ready: bool,
     /// The last time it moved off from standing on the approach.
     moved_off: Option<f64>,
-    /// Its rear's distance past the line at the last observation, m.
-    rear: Option<(f64, f64)>,
-    /// When its rear crossed the line.
-    rear_crossed: Option<f64>,
+    /// The time, its rear's distance past the line, m, and its speed at the last observation.
+    rear: Option<(f64, f64, f64)>,
+    /// When its rear crossed the line, and its speed then.
+    rear_crossed: Option<(f64, f64)>,
     /// Whether it stood within the window after crossing.
     held_past_line: bool,
 }
@@ -120,17 +120,18 @@ impl DischargeObserver {
                 }
                 tr.stood |= standing;
             }
-            if let (Some((t0, x0)), None) = (tr.rear, tr.rear_crossed) {
+            if let (Some((t0, x0, v0)), None) = (tr.rear, tr.rear_crossed) {
                 if x0 < 0.0 && rear >= 0.0 {
-                    tr.rear_crossed = Some(t0 + (t - t0) * (0.0 - x0) / (rear - x0));
+                    let f = (0.0 - x0) / (rear - x0);
+                    tr.rear_crossed = Some((t0 + (t - t0) * f, v0 + (veh.v - v0) * f));
                 }
             }
-            if let Some(tc) = tr.rear_crossed {
+            if let Some((tc, _)) = tr.rear_crossed {
                 if standing && t - tc <= r.held_past_line_window {
                     tr.held_past_line = true;
                 }
             }
-            tr.rear = Some((t, rear));
+            tr.rear = Some((t, rear, veh.v));
         }
         on_approach.sort_by(|a, b| b.0.total_cmp(&a.0));
         for head in heads_off {
@@ -143,10 +144,39 @@ impl DischargeObserver {
     /// The counted headways of each queue that has a run long enough, s: from
     /// `first_position` on, each car's rear crossing minus the car ahead's.
     pub fn headways(&self) -> Vec<Vec<f64>> {
+        let skip = self.rules.first_position - 2;
+        self.runs().iter().map(|run| run.windows(2).skip(skip).map(|w| w[1].0 - w[0].0).collect()).collect()
+    }
+
+    /// The mean headway at each position, from 2 at the car behind the head, over the queues
+    /// that count, with how many headways each mean has.
+    pub fn headways_by_position(&self) -> Vec<(f64, usize)> {
+        let mut sums: Vec<(f64, usize)> = Vec::new();
+        for run in self.runs() {
+            for (k, w) in run.windows(2).enumerate() {
+                if sums.len() <= k {
+                    sums.push((0.0, 0));
+                }
+                sums[k].0 += w[1].0 - w[0].0;
+                sums[k].1 += 1;
+            }
+        }
+        sums.into_iter().map(|(s, n)| (s / n as f64, n)).collect()
+    }
+
+    /// The speed at which each counted car's rear crossed the line, from `first_position` on,
+    /// m/s.
+    pub fn crossing_speeds(&self) -> Vec<f64> {
+        let skip = self.rules.first_position - 1;
+        self.runs().iter().flat_map(|run| run.iter().skip(skip).map(|c| c.1)).collect()
+    }
+
+    /// Each counted queue's run, from the head: the time and speed of each car's rear crossing.
+    fn runs(&self) -> Vec<Vec<(f64, f64)>> {
         let r = self.rules;
         let mut out = Vec::new();
         for q in &self.queues {
-            let mut run: Vec<f64> = Vec::new();
+            let mut run: Vec<(f64, f64)> = Vec::new();
             let mut ahead_off = None;
             for &(id, stood) in &q.cars {
                 let tr = &self.tracks[&id];
@@ -163,7 +193,7 @@ impl DischargeObserver {
                 run.push(crossed);
             }
             if run.len() >= r.min_cars.max(r.first_position) {
-                out.push(run.windows(2).skip(r.first_position - 2).map(|w| w[1] - w[0]).collect());
+                out.push(run);
             }
         }
         out
@@ -231,6 +261,12 @@ mod tests {
         let (mean, n) = obs.mean_headway().unwrap();
         assert!(n > 500 && mean > 1.0 && mean < 3.0, "{mean} s over {n}");
         assert!(queues.iter().flatten().all(|&h| h > 0.0));
+        // The positions pool to the same mean, and a crossing speed goes with every headway.
+        let by_position = obs.headways_by_position();
+        let (sum, m) = by_position[2..].iter().fold((0.0, 0), |(s, m), &(h, k)| (s + h * k as f64, m + k));
+        assert_eq!(m, n);
+        assert!((sum / m as f64 - mean).abs() < 1e-9);
+        assert_eq!(obs.crossing_speeds().len(), n);
     }
 
     #[test]

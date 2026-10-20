@@ -10,16 +10,44 @@ description: |
   which the pack's note on the fixture says. [verified] Source:
   [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c.
   So the gap is not a set used out of its context. [inference]
-  The cause is not known. Candidates on the engine's side: its junction has no length, so a
-  car's rear clears the line one length after its front; its vehicles start with no reaction
-  delay; and the set's a of 3.814 m/s² is one the IDM node calls loosely pinned. A first
-  look is steady following: at the set's T of 1.114 s and s0 of 2.983 m, with 5 m cars, a car
-  following its leader at v passes the line about T + (s0 + l)/v after it, so 2.09 s would mean
-  about 8 m/s at the line and the engine's 1.718 s about 13 m/s. That ignores acceleration, so
-  it only says where to look: how fast the engine's cars cross. [inference] None of these has
-  been tested.
+  **What the finding gives beyond the mean.** By position, the street's mean headways are
+  2.68, 2.39, 2.21 and 2.09 s for the second to fifth cars, and its through cars cross the line
+  at a median 9.5 m/s from the fourth on. [verified] Source:
+  [the finding](../../catalog/td-lankershim-queue-discharge.md), read at the pin. The pack
+  exports neither. [verified] Source: the pack.
+  **What the engine does.** The base run's positions 2–6 discharge at 1.95, 1.77, 1.68, 1.65
+  and 1.65 s, and its counted cars cross at a median 13.1 m/s. [verified] Source:
+  [the discharge-causes runs](../../catalog/ce-discharge-causes.md) at fd6676e. So the engine is
+  short of the street at every position, and its cars cross 38% faster. [inference]
+  **Ruled out.** In those runs, a 0.01 s or 0.1 s time step gives the same mean to the
+  millisecond. A 1,000 m exit gives the same mean as the 300 m one. A fixed-time line at the
+  exit's end, at offsets of 10, 20 or 30 s, moves it by at most 0.017 s. [verified] Source: the
+  same. So neither the integration nor the road past the line accounts for the gap.
+  [inference] A length for the junction would be more road past the line for a through car
+  in this engine, since nothing in a junction slows it, so it is ruled out with the exit.
+  [inference] A 100 m exit shortens the mean to 1.685 s, because cars see open road where the
+  network ends. That is a hazard for short exits, not the base's cause: the base's 300 m runs
+  as 1,000 m does. [inference]
+  **What moves it.** Three inputs, varied one at a time, each move the mean toward the band.
+  [verified] Source: the same.
+  - a lowered to 2.0 m/s² gives 1.919 s, with positions 2–5 at 2.67, 2.36, 2.19 and 2.08 s and
+    cars crossing at 13.9 m/s. [verified]
+  - v0 lowered to 13 m/s gives 2.067 s, inside the band, with positions 2–5 at 2.01, 1.92, 1.94
+    and 1.98 s and cars crossing at 9.1 m/s. [verified]
+  - A 1.5 s start delay gives 2.150 s, inside the band, with positions 2–5 at 2.59, 2.33, 2.27
+    and 2.19 s and cars crossing at 16.8 m/s. [verified]
+  So a sets the start-up shape and v0 the crossing speed. A start delay can reach the mean
+  only by sending cars across faster, the opposite of the street. No one input matches the
+  shape, the speed and the mean together. [inference] The set's context says a, b and v0 are
+  not pinned, which leaves room for both a lower a and a lower v0. [verified] Source: the pack.
+  The engine has not moved two inputs together. With two free inputs and three figures it
+  could match all three, and that would be a fit, not an explanation. [inference]
+  The cause is not known. Which of the set's loose values the street's queues disagree with
+  is traffic-design's to say; [the draft question](../../catalog/oq-discharge-shape.md) asks it.
+  [inference]
 properties:
   status: unexplained
+  source_path: docs/open-questions/traffic-design-discharge-shape.md
 links:
   - target: ../scenario-kind/signal-queue-discharge.yml
     relationship: observed-in

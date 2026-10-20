@@ -15,6 +15,7 @@ draft proposes a sentence for a named node and sets out the engine evidence behi
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [traffic-design-discharge-shape.md](traffic-design-discharge-shape.md) | the pack: the `lankershim-queue-discharge` scenario's measures; `model/intelligent-driver-model.yml` on v0 | `lankershim-discharge-headway`; engine evidence from the `discharge-causes` example at `fd6676e` |
 | [traffic-design-signal-requests.md](traffic-design-signal-requests.md) | the pack: the Gazis–Herman–Maradudin model with NCHRP 731's set, MOBIL, a Lankershim queue-discharge fixture | none; engine evidence from the `arterial` example; answered at `d247ce8c` |
 | [traffic-design-pack-requests.md](traffic-design-pack-requests.md) | the pack: an urban IDM set, the ring fixtures, the Seyfried fixtures | all of the below, read at `7e9369449cd9`; supersedes the three drafts below; answered at `d9594356` |
 | [traffic-design-idm-ring-draw-dependence.md](traffic-design-idm-ring-draw-dependence.md) | `finding/idm-ring-table-i-simulation.yml` | `idm-ring-22-wave-speed`, `idm-ring-23-wave-speed`, `idm-ring-22-min-speed`, `sugiyama-22-stopped-cars@table-i` |
@@ -23,5 +24,6 @@ draft proposes a sentence for a named node and sets out the engine evidence behi
 
 All numbers come from `cargo run --release -p conformance` (see `conformance/report.md`) and
 from the `ring-seeds` example, against traffic-design at `ee06a8d`. The exceptions are traffic-design-pack-requests.md, which reads
-it at the pin, and traffic-design-signal-requests.md, whose engine figure comes from the
-`arterial` example at `35f233a`.
+it at the pin; traffic-design-signal-requests.md, whose engine figure comes from the
+`arterial` example at `35f233a`, and traffic-design-discharge-shape.md, whose figures come from
+the `discharge-causes` example at `fd6676e`, read against the pin `d247ce8c`.
