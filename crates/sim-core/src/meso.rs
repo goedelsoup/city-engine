@@ -435,6 +435,13 @@ impl MesoSim {
         self.links[link.0].cells.iter().flatten().sum()
     }
 
+    /// Vehicles on `link` bound for each of its movements, in the order of
+    /// [`movements`](Self::movements); one figure when the link has no way on.
+    pub fn movement_vehicles(&self, link: LinkId) -> Vec<f64> {
+        let l = &self.links[link.0];
+        (0..l.cells.first().map_or(0, |c| c.len())).map(|m| l.cells.iter().map(|c| c[m]).sum()).collect()
+    }
+
     /// Density of each cell of `link`, from upstream, in vehicles per metre per lane.
     pub fn densities(&self, link: LinkId) -> Vec<f64> {
         let l = &self.links[link.0];
@@ -936,6 +943,11 @@ mod tests {
         let late = s.log().exited + s.link_vehicles(on);
         s.run_until(3700.0);
         assert!(s.log().exited + s.link_vehicles(on) - late < 1.0);
+        // What holds the link is the held movement's vehicles.
+        let by = s.movement_vehicles(into);
+        let held = s.movements(into).iter().position(|m| m.to == off).unwrap();
+        assert!((by.iter().sum::<f64>() - s.link_vehicles(into)).abs() < 1e-9);
+        assert!(by[held] > 0.9 * s.link_vehicles(into), "{by:?}");
     }
 
     #[test]
