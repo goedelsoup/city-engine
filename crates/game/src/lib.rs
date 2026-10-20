@@ -5,8 +5,11 @@
 //! The loop runs the lens (decision §2): meso over the whole city, and micro on the links in
 //! view, with vehicles handed over at the cordon between them. Above [`LENS_MAX_SPEED`] the lens
 //! empties and the whole city runs on meso, and it comes back when the game slows (decision §4).
-//! Macro does not exist yet. How vehicles drive comes from the packs and gameplay-defaults.toml
-//! through the binding crate; where the streets go comes from starter-city.toml.
+//! Every [`ASSIGNMENT_INTERVAL`] of game time, macro routes the city's trips to user
+//! equilibrium and sets meso's turning shares from the result (decision §2), and the lens draws
+//! the routes of vehicles entering it from those shares. How vehicles drive and choose routes
+//! comes from the packs and gameplay-defaults.toml through the binding crate; where the streets
+//! go and the trips the city makes come from starter-city.toml.
 
 pub mod city;
 pub mod clock;
@@ -15,6 +18,7 @@ use std::path::Path;
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
+use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim};
@@ -38,6 +42,13 @@ pub const MAX_STEPS_PER_FRAME: usize = 400;
 /// It is the speed the frame budget is sized for, an engine setting, not a model value or a
 /// gameplay default: what it trades is frame time, not how traffic behaves.
 pub const LENS_MAX_SPEED: f64 = 20.0;
+
+/// Game seconds between macro assignments (decision §4).
+pub const ASSIGNMENT_INTERVAL: f64 = 300.0;
+
+/// When an assignment stops: an engine setting, trading how near equilibrium the routes are
+/// against the time it takes, not a model value or a gameplay default.
+pub const ASSIGNMENT_CONVERGENCE: Convergence = Convergence { max_iterations: 200, relative_gap: 1e-4 };
 
 /// Seeds the lens's draws of routes for vehicles entering it.
 const LENS_SEED: u64 = 1;
@@ -76,6 +87,22 @@ impl MesoDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         Ok(MesoDefaults { flow_density: binding::game_meso_flow_density(&td, &defaults)? })
+    }
+}
+
+/// The volume-delay function the game's macro tier routes trips on, with the id of the set it
+/// came from.
+#[derive(Debug, Clone)]
+pub struct MacroDefaults {
+    pub bpr: (String, Bpr),
+}
+
+impl MacroDefaults {
+    /// Reads the game's macro picks from gameplay-defaults.toml and BPR's a and b from
+    /// traffic-design's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        Ok(MacroDefaults { bpr: binding::game_assignment(&td, &defaults)? })
     }
 }
 
@@ -140,6 +167,11 @@ impl View {
 pub struct Game {
     lens: Lens,
     clock: Clock,
+    trips: Vec<Trips>,
+    bpr: Bpr,
+    assignment: Assignment,
+    /// Game time the last assignment ran at, s.
+    assigned_at: f64,
     view: View,
     defaults: MicroDefaults,
     city: StarterCity,
@@ -150,16 +182,28 @@ impl Game {
     pub fn load(root: &Path) -> Result<Self, String> {
         let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| format!("starter-city.toml: {e}"))?;
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
-        Ok(Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?))
+        Ok(Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?, &MacroDefaults::load(root)?))
     }
 
-    /// `city` on the lens, with the whole city in view, at speed 1.
-    pub fn new(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults) -> Self {
+    /// `city` on the lens, with the whole city in view, at speed 1, its trips assigned.
+    pub fn new(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults) -> Self {
         let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
         micro.set_lane_changes(defaults.mobil.1);
         let view = View::all(micro.graph());
         let lens = Lens::new(micro, meso_city(city, meso), LENS_SEED);
-        let mut game = Game { lens, clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME), view, defaults, city: city.clone() };
+        let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
+        let mut game = Game {
+            lens,
+            clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
+            trips: city.trips(),
+            bpr: macro_.bpr.1,
+            assignment: empty,
+            assigned_at: 0.0,
+            view,
+            defaults,
+            city: city.clone(),
+        };
+        game.assign();
         game.place_lens();
         game
     }
@@ -169,8 +213,31 @@ impl Game {
         let tick = self.clock.tick(real_dt);
         for _ in 0..tick.steps {
             self.lens.step();
+            if self.lens.time() + 1e-9 >= self.assigned_at + ASSIGNMENT_INTERVAL {
+                self.assign();
+            }
         }
         Frame { tick, time: self.lens.time() }
+    }
+
+    /// Routes the city's trips to user equilibrium on meso's movements, and sets each link's
+    /// turning shares to the flows out of it. A link no trip passes through keeps its shares.
+    fn assign(&mut self) {
+        let meso = self.lens.meso();
+        let arcs = assign::arcs(meso);
+        let a = assign::assign(meso.graph().link_count(), &arcs, &self.trips, self.bpr, ASSIGNMENT_CONVERGENCE);
+        for l in 0..meso.graph().link_count() {
+            if let Some(shares) = a.turns(&arcs, LinkId(l)) {
+                self.lens.set_turns(LinkId(l), &shares);
+            }
+        }
+        self.assignment = a;
+        self.assigned_at = self.lens.time();
+    }
+
+    /// The last assignment, and the game time it ran at.
+    pub fn assignment(&self) -> (&Assignment, f64) {
+        (&self.assignment, self.assigned_at)
     }
 
     /// Game seconds per real second; 0 pauses. Above [`LENS_MAX_SPEED`] the lens empties.
@@ -295,6 +362,34 @@ mod tests {
         }
         assert!(g.lens().micro().log().min_gap > 0.0);
         assert!(g.lens().exited() > 100.0);
+    }
+
+    #[test]
+    fn the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge() {
+        let g = game();
+        let (a, at) = g.assignment();
+        assert_eq!(at, 0.0);
+        assert!(a.relative_gap < ASSIGNMENT_CONVERGENCE.relative_gap, "gap {} after {}", a.relative_gap, a.iterations);
+        let arcs = assign::arcs(g.lens().meso());
+        let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
+        let demand: f64 = g.city().trips().iter().map(|t| t.rate).sum();
+        assert!((out - demand).abs() < 1e-9, "{out} leaving against {demand} entering");
+        let worst = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
+        // The level's demand fits its capacity: no movement is asked to carry more than it can.
+        assert!(worst > 0.0 && worst < 1.0, "busiest movement at v/c {worst:.3}");
+    }
+
+    #[test]
+    fn the_assignment_runs_every_five_game_minutes() {
+        let mut g = game();
+        g.set_speed(10.0);
+        run(&mut g, ASSIGNMENT_INTERVAL - 1.0);
+        assert_eq!(g.assignment().1, 0.0);
+        let before = g.assignment().0.clone();
+        run(&mut g, ASSIGNMENT_INTERVAL + 1.0);
+        assert!((g.assignment().1 - ASSIGNMENT_INTERVAL).abs() < 1e-6);
+        // Nothing the assignment reads has changed, so it gives the same routes.
+        assert_eq!(g.assignment().0, &before);
     }
 
     #[test]

@@ -78,6 +78,11 @@ impl Lens {
         self.micro.time()
     }
 
+    /// Sets meso's turning shares out of `link`, which the lens also draws routes from.
+    pub fn set_turns(&mut self, link: LinkId, shares: &[(LinkId, f64)]) {
+        self.meso.set_turns(link, shares);
+    }
+
     pub fn is_inside(&self, link: LinkId) -> bool {
         self.inside[link.0]
     }
