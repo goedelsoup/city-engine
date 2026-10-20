@@ -13,8 +13,9 @@
 //! tier's clock, for up to about a meso step.
 //!
 //! A spawned vehicle's route is drawn link by link from meso's turning shares until it leaves
-//! the lens, over only those movements its lanes can reach, since micro vehicles do not change
-//! lane to follow a route. When the lens moves, a link leaving it gives its micro vehicles to
+//! the lens, over every movement out of each link, then lanes on each link chosen to need as
+//! few lane changes as can be. A micro run that changes lane for routes moves a vehicle toward
+//! its turn; one that misses its turn has a new route drawn from where it went. When the lens moves, a link leaving it gives its micro vehicles to
 //! meso's cells by position, and a link entering it turns its cells' counts into micro vehicles
 //! spread through those cells; what does not fit waits at the link's start.
 
@@ -223,14 +224,16 @@ impl Lens {
     }
 
     /// A route from `link`, starting on one of the lanes `from`: links drawn by meso's turning
-    /// shares over the movements those lanes can reach, until a link outside the lens or one
-    /// with no way on, then lanes chosen back from its end. `pick` chooses among the start lanes
-    /// that can follow it, by index. `None` if `from` is empty.
+    /// shares over the movements out of each, until a link outside the lens or one with no way
+    /// on, then lanes chosen back from its end, those that lead on to the next link's without a
+    /// lane change where there are any. `pick` chooses among the start lanes so chosen, by
+    /// index. `None` if `from` is empty.
     fn route(&mut self, link: LinkId, from: &[LaneId], pick: impl Fn(&Self, &[LaneId]) -> usize) -> Option<Vec<LaneId>> {
         if from.is_empty() {
             return None;
         }
         let g = self.micro.graph();
+        // The links, and on each the lanes a vehicle may be on as it enters it.
         let (mut links, mut reach) = (vec![link], vec![from.to_vec()]);
         loop {
             let cur = *links.last().unwrap();
@@ -238,7 +241,7 @@ impl Lens {
                 break;
             }
             let turns = self.meso.turns(cur);
-            let r = reach.last().unwrap();
+            let r = &g.link(cur).lanes;
             let options: Vec<(f64, LinkId, Vec<LaneId>)> = self
                 .meso
                 .movements(cur)
@@ -270,18 +273,25 @@ impl Lens {
             links.push(to);
             reach.push(next);
         }
-        // Back from the end, the lanes on each link that lead on to the next link's.
+        // Back from the end, the lanes on each link that lead on to the next link's; all it may be
+        // entered on, where none does.
         let mut valid = vec![Vec::new(); reach.len()];
         valid[reach.len() - 1] = reach[reach.len() - 1].clone();
         for j in (0..reach.len() - 1).rev() {
-            valid[j] = reach[j].iter().copied().filter(|&l| g.successors(l).iter().any(|n| valid[j + 1].contains(n))).collect();
+            let on: Vec<LaneId> = reach[j].iter().copied().filter(|&l| g.successors(l).iter().any(|n| valid[j + 1].contains(n))).collect();
+            valid[j] = if on.is_empty() { reach[j].clone() } else { on };
         }
         let start = valid[0].clone();
         let mut path = vec![start[pick(self, &start)]];
         let g = self.micro.graph();
+        // The fewest lane changes from `prev` to a lane of its link that connects to `next`.
+        let changes = |prev: LaneId, next: LaneId| {
+            let index = g.lane(prev).index;
+            g.link_of(prev).lanes.iter().filter(|&&l| g.successors(l).contains(&next)).map(|&l| g.lane(l).index.abs_diff(index)).min()
+        };
         for v in &valid[1..] {
             let prev = *path.last().unwrap();
-            path.push(*v.iter().find(|&&l| g.successors(prev).contains(&l)).unwrap());
+            path.push(*v.iter().filter(|&&l| changes(prev, l).is_some()).min_by_key(|&&l| changes(prev, l)).unwrap());
         }
         Some(path)
     }
@@ -319,6 +329,16 @@ impl Lens {
         for h in self.micro.take_handoffs() {
             let link = self.micro.graph().lane(h.lane).link;
             self.meso.hand_in(link, 1.0);
+        }
+        // A vehicle that missed its turn goes on from where it went, if it is still in the lens.
+        for m in self.micro.take_misses() {
+            let link = self.micro.graph().lane(m.lane).link;
+            let here = self.micro.vehicles().iter().any(|v| v.id == m.vehicle && v.lane == m.lane);
+            if here && self.inside[link.0] && !self.meso.movements(link).is_empty() {
+                if let Some(path) = self.route(link, &[m.lane], |_, _| 0) {
+                    self.micro.extend_route(m.vehicle, &path[1..]);
+                }
+            }
         }
         self.steps += 1;
         self.vehicle_seconds += self.in_city() * self.micro.dt();
@@ -358,7 +378,8 @@ impl Lens {
     }
 
     /// Spawns at most one vehicle per held link once at least half a vehicle is pending, on the
-    /// start lane with the most room that its route can use, if micro has room there. Spawning
+    /// start lane with the most room among those with room that its route can use without a
+    /// lane change, or else among all with room, if micro has room there. Spawning
     /// at a half rather than a whole puts a vehicle in micro when the middle of its meso count
     /// has arrived, not its end, which would hold every vehicle half a headway at the cordon;
     /// so up to half a vehicle may be owed.
@@ -374,11 +395,9 @@ impl Lens {
             let rear = |lens: &Self, lane: LaneId| {
                 lens.micro.vehicles().iter().filter(|v| v.lane == lane).map(|v| v.s - p.length).fold(f64::INFINITY, f64::min)
             };
-            if lanes.iter().all(|&lane| rear(self, lane) <= p.s0) {
-                continue;
-            }
-            let Some(path) = self
-                .route(link, &lanes, |lens, ls| (0..ls.len()).max_by(|&a, &b| rear(lens, ls[a]).total_cmp(&rear(lens, ls[b]))).unwrap())
+            let free: Vec<LaneId> = lanes.iter().copied().filter(|&lane| rear(self, lane) > p.s0).collect();
+            let Some(path) =
+                self.route(link, &free, |lens, ls| (0..ls.len()).max_by(|&a, &b| rear(lens, ls[a]).total_cmp(&rear(lens, ls[b]))).unwrap())
             else {
                 continue;
             };
