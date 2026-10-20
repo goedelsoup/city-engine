@@ -3,8 +3,10 @@
 //!
 //!     cargo run --release -p game --example headless -- [speed minutes]
 //!
-//! It prints the city each game minute (defaults speed 10, 10 minutes), then how long the run
-//! took on this machine, which varies by machine. Output is evidence about the engine, never
+//! The camera takes in the whole city, so above the lens's top speed everything runs on meso
+//! and below it every vehicle in the city drives on micro. It prints the city each game minute
+//! (defaults speed 10, 10 minutes), then how long the run took on this machine, which varies by
+//! machine. Output is evidence about the engine, never
 //! about cities.
 
 use std::time::Instant;
@@ -25,19 +27,25 @@ fn main() -> Result<(), String> {
     );
     let started = Instant::now();
     let (mut frames, mut steps, mut dropped, mut minute) = (0usize, 0usize, 0.0, 1.0);
-    while game.sim().time() + 1e-6 < minutes * 60.0 {
+    println!(
+        "the lens {} at speed {speed} (top speed {})",
+        if speed > game::LENS_MAX_SPEED { "is empty" } else { "holds the whole city" },
+        game::LENS_MAX_SPEED
+    );
+    while game.lens().time() + 1e-6 < minutes * 60.0 {
         let f = game.frame(1.0 / 60.0);
         frames += 1;
         steps += f.tick.steps;
         dropped += f.tick.dropped;
         if f.time + 1e-6 >= minute * 60.0 {
-            let (sim, log) = (game.sim(), game.sim().log());
+            let (lens, log) = (game.lens(), game.lens().micro().log());
             println!(
-                "minute {minute:>3}: {:>4} vehicles in the city; entered {:>5}, left {:>5}, waiting at the edge {:>4}; on amber {:>4}, on red {:>4}; lane changes {:>4}; smallest gap {:.2} m",
-                sim.vehicles().len(),
-                log.inserted,
-                log.exited,
-                sim.waiting(),
+                "minute {minute:>3}: {:>6.1} vehicles in the city, {:>4} on micro; entered {:>7.1}, left {:>7.1}, waiting at the edge {:>5.1}; on amber {:>4}, on red {:>4}; lane changes {:>4}; smallest gap {:.2} m",
+                lens.in_city(),
+                lens.micro().vehicles().len(),
+                lens.entered(),
+                lens.exited(),
+                lens.waiting(),
                 log.crossings.iter().filter(|c| c.on_amber).count(),
                 log.crossings.iter().filter(|c| c.on_red).count(),
                 log.lane_changes,
@@ -48,7 +56,7 @@ fn main() -> Result<(), String> {
     }
     let wall = started.elapsed().as_secs_f64();
     // How far into amber each crossing on amber came, from the end of its lane's phase.
-    let (sim, city) = (game.sim(), game.city());
+    let (sim, city) = (game.lens().micro(), game.city());
     let s = &city.signals;
     let into_amber = |c: &sim_core::micro::Crossing| (c.t - s.green(city.phase_of(sim.graph(), c.lane)).1).rem_euclid(s.cycle);
     let log = sim.log();
@@ -74,7 +82,7 @@ fn main() -> Result<(), String> {
     );
     println!(
         "{frames} frames, {steps} steps, {dropped:.2} game s dropped; {wall:.2} s on this machine, {:.0} game s per real s",
-        game.sim().time() / wall
+        game.lens().time() / wall
     );
     Ok(())
 }
