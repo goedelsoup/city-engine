@@ -9,14 +9,21 @@ description: |
   A cell transmission model propagates queues between links with few parameters, and can take
   its speed–density relation from corpus models that serve meso, Weidmann for pedestrians.
   [inference] Source: the entry's rationale.
-  Nothing reads it yet: the meso tier is decided but not built. [verified] Source: the entry's
-  used_by, and [sim-core](../../catalog/ce-sim-core.md), which has no meso loader.
+  From 3879b3e sim_core::meso is that model, for vehicles only, on a curve another default
+  picks (see [the meso curve](meso-vehicle-flow-density.yml)); the game loads the starter city
+  on it beside the loop, from db5ef7e. [verified] Source: the entry's used_by,
+  [sim-core](../../catalog/ce-sim-core.md) and [the game crate](../../catalog/ce-game.md).
+  Pedestrians are not loaded on it. [verified] Source: the same.
 properties:
   choice_kind: gameplay-default
   key: meso-model
 links:
   - target: ../corpus-binding/traffic-design.yml
     relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: ../engine-choice.ont.yml

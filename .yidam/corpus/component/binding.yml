@@ -9,6 +9,9 @@ description: |
   It was a module of conformance, crates/conformance/src/binding.rs, until 4f5a52d moved it
   unchanged into its own crate so that the game loop could read the same values without
   depending on the harness. [verified] Source: the same.
+  From 6fabd52 game_meso_flow_density builds the meso tier's curve from the IDM set the micro
+  pick names, and returns that set's id with it. [verified] Source: the same, re-read at
+  6fabd52.
   It depends on pack and sim-core; conformance, its examples and game depend on it.
   [verified] Source: crates/binding/Cargo.toml, crates/conformance/Cargo.toml and
   crates/game/Cargo.toml.

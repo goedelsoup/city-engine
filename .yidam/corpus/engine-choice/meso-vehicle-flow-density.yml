@@ -1,0 +1,43 @@
+class: engine-choice
+label: "Meso flow–density curve: the micro IDM set's uniform equilibrium"
+description: |
+  A gameplay default, not a corpus claim: the meso tier relates vehicle flow to density by the
+  uniform equilibrium of the IDM set the micro tier drives with, the set
+  [micro-idm-parameter-set](micro-idm-parameter-set.yml) names. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 6fabd52, and
+  [the binding crate](../../catalog/ce-binding.md), game_meso_flow_density.
+  Its gap is absent. A cell transmission model needs a flow–density relation, and
+  traffic-design exports none for vehicles at meso: the one vehicle model it tags meso is the
+  BPR volume-delay function, which relates speed to volume over capacity, and it exports no
+  capacity, jam density or wave speed for a street. [verified] Source: the same, and
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c, whose
+  BPR model carries fidelity macro and meso and parameters a and b only.
+  The rationale is that the two tiers then share one steady state, and the cordon handover's
+  spawn speed, which is the same equilibrium, joins them without a jump. [inference] Source:
+  the entry's rationale, and [the handover](../component/sim-core-handover.yml). Whether a
+  car-following fit to one arterial's queue discharge gives a street's capacity and jam density
+  is not something the corpus says. [inference] Its capacity, 1928 vehicles an hour a lane, is
+  a headway of 1.87 s: shorter than the 2.01 to 2.19 s band the Lankershim finding measured at
+  discharge, and longer than the 1.72 s the engine's queues discharge at. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md). The three describe
+  different things, a uniform stream and a queue starting up, so the gap between them is not a
+  defect in either. [inference] Source:
+  [the discharge divergence](../divergence/lankershim-queue-discharge.yml).
+  Over ten minutes of the starter city from empty, the meso tier on this curve carries traffic
+  in 75.7 s a vehicle against micro's 75.4 s. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md). That agreement is the engine checking
+  itself, not evidence about a city. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: meso-vehicle-flow-density
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

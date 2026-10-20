@@ -5,8 +5,14 @@ description: |
   the real time the frame took, reads the simulation through Game::sim, and sends commands in.
   A clock turns real time, scaled by game speed, into whole micro steps of 0.05 s, at most 400
   a frame. [verified] Source: [the game crate](../../catalog/ce-game.md) at c3b13c3.
-  It runs the micro tier only, over the whole city, because meso and macro are not built; so
-  there is no lens and no cordon handover yet. [verified] Source: the same.
+  Its loop runs the micro tier only, over the whole city; there is no lens and no cordon
+  handover yet. [verified] Source: the same. From db5ef7e meso_city loads the same city on the
+  meso tier at a 1 s step, beside the loop rather than in it, with each stream a steady source
+  and turning shares from the streams' rates. [verified] Source: the same, re-read at db5ef7e.
+  Over ten minutes from empty the two tiers carry the city in 75.4 s a vehicle on micro and
+  75.7 s on meso, and a test holds them within 5%. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md). That is the engine checking itself.
+  [inference]
   How vehicles drive comes from traffic-design's pack and gameplay-defaults.toml, read through
   binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
   streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
@@ -32,6 +38,10 @@ links:
     claim_tag: verified
     source: ce-game
   - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: sim-core-meso.yml
     relationship: depends-on
     claim_tag: verified
     source: ce-game

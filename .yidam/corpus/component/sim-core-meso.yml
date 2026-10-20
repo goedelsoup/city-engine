@@ -1,0 +1,50 @@
+class: component
+label: sim-core::meso — a cell transmission model on the lane graph
+description: |
+  The meso tier. It loads the same lane graph the micro tier drives on as a cell transmission
+  model: each link is cut into whole cells no shorter than the fastest wave on its curve
+  travels in a step, and each step a cell sends the lesser of what its density demands and what
+  the next cell can take. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/meso.rs, from 3879b3e. A link shorter than one cell is refused rather
+  than run with a step a vehicle could cross it in. [verified] Source: the same, and the test
+  a_link_shorter_than_a_cell_is_refused.
+  Flow and density are related by one curve per lane, FlowDensity, tabulated from a
+  car-following model's uniform equilibrium: at density k each car keeps spacing 1/k at the
+  equilibrium speed for that gap, and jam density is one car per length plus jam distance.
+  [verified] Source: the same. Which model and set feed it is a gameplay default (see
+  [the meso curve](../engine-choice/meso-vehicle-flow-density.yml)). On the Lankershim set it
+  gives 1928 vehicles an hour a lane at 41.3 a km, jam at 125.3 a km, and its fastest wave is
+  v0, so cells are about 20 m at the 1 s step. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 6fabd52, and
+  [the meso example](../../catalog/ce-meso-example.md).
+  Vehicles are counted, not followed, by the movement each will take out of its link (see
+  [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). Signals are
+  the micro tier's own StopLines, and a movement passes flow only for the green seconds in a
+  step; amber counts as red. [verified] Source: the same, and the test
+  green_within_a_step_counts_the_green_seconds. Sources feed a link's first cell as a steady
+  flow, and what it cannot take waits off the network. [verified] Source: the same.
+  Its tests hold that vehicles are conserved, that light traffic crosses at nearly free speed,
+  that a red line queues back to jam density without exceeding it and holds its source, and
+  that a saturated line serves its lanes' capacity for its share of the green to 2%.
+  [verified] Source: the same; eleven tests, 43 in the crate. These test the scheme against
+  itself, not against any street. [inference]
+  The handover does not call it yet: there is no lens. [verified] Source: the same; nothing in
+  meso.rs refers to sim_core::handover.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/meso.rs
+links:
+  - target: sim-core-network.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-idm.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component.ont.yml
+    relationship: instance-of
