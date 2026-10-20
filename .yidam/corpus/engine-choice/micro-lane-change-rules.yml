@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Micro lane-change rules: MOBIL, symmetric"
+description: |
+  A gameplay default, not a corpus claim: where a run allows lane changes, a micro vehicle
+  changes lane by MOBIL's symmetric rules, its safety criterion ã_n ≥ −b_safe and its
+  incentive ã_c − a_c + p (ã_n − a_n + ã_o − a_o) > Δa_th. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from aa08241, and
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from a4e66ec.
+  Its gap is a selection. The pack exports MOBIL's formulation, which states both the
+  symmetric rules and the asymmetric keep-right ones, and names neither for the engine. The
+  keep-right rules need a v_crit that the formulation gives only as an example, "e.g., vcrit
+  = 60 km/h", and the pack does not export. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c, and the
+  node model/mobil-lane-changing.yml there, cited by path because the pack carries only its
+  formulation's first span.
+  So the symmetric rules are the only ones the engine can run on exported values alone, and
+  the pack's Δa_bias, which belongs to the asymmetric rules, goes unused. [inference]
+  b_safe 4 m/s² and Δa_th 0.1 m/s² come from the pack's kesting-treiber-helbing-2007 set.
+  [verified] Source: the pack.
+  It is read by conformance::binding::game_mobil, named in the conformance report, and used by
+  the two-lane example; no game loop reads it yet. [verified] Source: the entry's used_by.
+properties:
+  choice_kind: gameplay-default
+  key: micro-lane-change-rules
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
