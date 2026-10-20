@@ -5,9 +5,10 @@ description: |
   headless, takes its parameters in SI, and knows nothing of corpora, packs or rendering; the
   binding from pack values to its parameters lives with the caller. It has no dependencies.
   [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 37b24f5, and crates/sim-core/Cargo.toml.
-  Its modules are idm (micro), pedestrian (macro and meso), handover (the lens cordon), and
-  trips and health (macro), with rng as a seeded generator. idm, pedestrian and handover have
-  nodes of their own. [verified] Source: the same.
+  Its modules are idm and micro (micro), on the lane graph in network, pedestrian (macro and
+  meso), handover (the lens cordon), and trips and health (macro), with rng as a seeded
+  generator. idm, micro, network, pedestrian and handover have nodes of their own. [verified]
+  Source: the same, read again at 814d79c, where micro and network were added.
   Through trips it gives Handy's log-linear smart-growth ratio and NCHRP 758's person-trip
   conversion, and through health WHO HEAT's capped walking benefit; the harness runs these as
   the smart-growth-site, infill-site and active-travel-volume kinds. [verified] Source:

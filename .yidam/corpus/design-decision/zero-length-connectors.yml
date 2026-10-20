@@ -1,0 +1,23 @@
+class: design-decision
+label: Connectors across a junction have no length, for now
+description: |
+  A connector joins an incoming lane to an outgoing one with no length of its own: a vehicle
+  whose front passes the end of one lane is at the start of the next, carrying the overshoot.
+  Junction geometry, and conflicts between connectors, are left for later. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/network.rs, from 38533e2
+  (2026-10-20).
+  The alternative was a connector lane per turning movement, with a length from the
+  junction's geometry. Nothing yet needs it: the first network has single-lane approaches with
+  no turning conflicts, and the pack exports no turning-speed or conflict model that a
+  connector length would feed. [inference] The cost is that a junction takes no time to cross,
+  so a vehicle clears it the instant its front reaches the next lane. [inference]
+properties:
+  status: decided
+  decided_at: "38533e2"
+links:
+  - target: ../component/sim-core-network.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

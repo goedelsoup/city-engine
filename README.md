@@ -42,8 +42,11 @@ slice of traffic:
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
   meso → micro cordon handover, two site trip adjustments (Handy's smart-growth model, NCHRP
-  758's person-trip conversion) and WHO HEAT's walking benefit. There is no city, network or
-  game loop yet.
+  758's person-trip conversion) and WHO HEAT's walking benefit. It also holds the first
+  network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles keep to
+  their lane, cross junctions on zero-length connectors, and stop or go at fixed-time stop
+  lines. Run one signalized approach with
+  `cargo run --release -p conformance --example arterial`. There is no city or game loop yet.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -165,7 +168,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**50 nodes** · 2 open · 20 sources · claims 158v / 29i / 2o · edges 84v / 1i / 0o · genesis 2026-10-18
+**56 nodes** · 2 open · 20 sources · claims 181v / 39i / 2o · edges 94v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

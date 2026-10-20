@@ -7,13 +7,25 @@ description: |
   and bottlenecks, with an optional floor-field grid for routing. A tile grid is used only for
   land-use and zoning layers, never for movement. [verified] Source: [the decisions record](../../catalog/ce-decisions.md), §3, decided in
   commit f189d15 (2026-10-18).
-  No lane graph is built yet. The one movement model that runs, the IDM ring, already holds
-  each car's position and gap as continuous metres. [verified] Source:
-  crates/sim-core/src/idm.rs.
+  The lane graph is built in sim-core::network, from 38533e2, and the micro tier runs IDM
+  vehicles on it with continuous positions and gaps. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/network.rs and micro.rs
+  (2026-10-20). MOBIL is not built: no corpus pack exports it, so vehicles keep to their lane.
+  [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) at
+  d9594356, and [single-file lanes](single-file-lanes.yml). Pedestrian polygons and the
+  floor-field grid are not built either. [verified] Source: the same crate.
 properties:
   status: decided
   decided_at: f189d15
 links:
+  - target: ../component/sim-core-network.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
   - target: ../component/sim-core-idm.yml
     relationship: constrains
     claim_tag: inference

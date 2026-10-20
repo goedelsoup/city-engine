@@ -1,0 +1,36 @@
+class: component
+label: sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines
+description: |
+  The micro tier on a network. Vehicles follow one another single file down a lane and across
+  connectors, either on a fixed route or taking a lane's only successor, and accelerate by
+  the IDM with the same ballistic update as the ring. Sources insert a vehicle at a headway
+  when the gap at the lane's start exceeds s0, at the equilibrium speed for that gap but no
+  faster than it could brake from at b to whatever is ahead. A vehicle that reaches the end of
+  its route leaves. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/micro.rs, from c366fdf (2026-10-20).
+  A vehicle looks ahead ten times the IDM's desired gap at v0 closing on a standstill, through
+  as many lanes as that takes, and treats the first vehicle or stop line it must stop at as
+  the obstacle. [verified] Source: the same. At that distance a stopped obstacle's interaction
+  term is a hundredth of a, so nothing appears abruptly at the lookahead's edge, and the
+  lookahead follows from the parameter set rather than being a separate setting. [inference]
+  On the Lankershim set it is about 1.23 km. [inference]
+  A stop line is fixed-time: a cycle, an offset, and a green window that may wrap the cycle's
+  end. There is no amber; a line is green or not. [verified] Source: the same.
+  A ring built as a lane graph, one 230 m lane connected to itself, reproduces the idm ring's
+  run on the same displacements: mean speed to 1e-6 and the same peak count of stopped cars.
+  [verified] Source: the test a_ring_built_as_a_lane_graph_runs_as_the_ring_does, in the same
+  file.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/micro.rs
+links:
+  - target: sim-core-network.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-idm.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component.ont.yml
+    relationship: instance-of

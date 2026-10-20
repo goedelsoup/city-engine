@@ -75,3 +75,14 @@ pub fn game_micro_idm(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Id
     let set = model.parameter_set(id).ok_or_else(|| format!("IDM has no parameter set {id}"))?;
     Ok((id.to_owned(), idm(set)?))
 }
+
+/// The deceleration at which a micro vehicle decides to stop when a line stops being green. It
+/// is a gameplay default (`micro-stop-decision-deceleration`), not a corpus claim.
+pub fn game_stop_decision_deceleration(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "micro-stop-decision-deceleration";
+    let choice = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice.unit != Some(pack::units::Unit::MetrePerSecondSquared) {
+        return Err(format!("{id} must be in m/s^2"));
+    }
+    choice.as_f64().filter(|a| *a > 0.0).ok_or_else(|| format!("{id} must be a positive number"))
+}

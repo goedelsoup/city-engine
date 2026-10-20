@@ -224,7 +224,12 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
     );
     if pack.models.iter().any(|m| m.node == binding::IDM_NODE) {
         let (id, _) = binding::game_micro_idm(pack, defaults)?;
-        let _ = writeln!(report, "Game micro tier runs IDM set `{id}` (gameplay default `micro-idm-parameter-set`, not a corpus claim).\n");
+        let stop = binding::game_stop_decision_deceleration(defaults)?;
+        let _ = writeln!(
+            report,
+            "Game micro tier runs IDM set `{id}` and decides to stop at a signal at {stop} m/s² \
+             (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-deceleration`, not corpus claims).\n"
+        );
     }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),

@@ -19,7 +19,18 @@ corpus = "traffic-design"
 gap_kind = "selection"
 gap = "traffic-design exports three IDM sets (Table I, for freeways; a refit to Sugiyama's 230 m ring; and a pooled fit to one Los Angeles arterial, Lankershim) and names none as the set for city streets. Its context for the Lankershim fit says it is not a general urban set."
 rationale = "The Lankershim fit is the only exported set fitted to following on a signalized city street, which is where the micro tier runs. It replaced the ring refit, the default while the pack held no urban fit. That a, b and v0 are loosely pinned by the data is accepted. Choosing among the sets is a gameplay decision, not a corpus finding."
-used_by = "conformance::binding::game_micro_idm. No game loop reads it yet."
+used_by = "conformance::binding::game_micro_idm, named in conformance/report.md and used by the arterial example. No game loop reads it yet."
+
+[[entry]]
+id = "micro-stop-decision-deceleration"
+not_a_corpus_claim = true
+value = 3.05
+unit = "m/s^2"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The pack exports no deceleration at which a driver decides to stop when a signal stops being green. traffic-design's yellow-change-interval node uses a = 3.05 m/s² as a common input to the yellow-interval formula, at [inference], to time the interval rather than to describe drivers, and the pack does not carry it."
+rationale = "When a line stops being green, a micro vehicle that can still stop at this deceleration stops and one that cannot goes through: the kinematic (Type I) dilemma zone. The micro set's own comfortable braking, b = 1.086 m/s² on the Lankershim fit, would send through every car within about 180 m of the line at 20 m/s. 3.05 matches the input the corpus uses for yellow timing, but it is taken as a gameplay value, not read from the corpus."
+used_by = "conformance::binding::game_stop_decision_deceleration, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. No game loop reads it yet."
 
 [[entry]]
 id = "meso-model"
