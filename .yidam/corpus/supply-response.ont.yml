@@ -1,0 +1,21 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   urban-land-markets at ea0ecdb (.yidam/corpus/supply-response.ont.yml)
+class: supply-response
+label: Supply Response (mirrored)
+description: The class `supply-response` as urban-land-markets declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: elasticity_sign
+- name: elasticity_standing
+- name: elasticity_unit
+- name: elasticity_value
+- name: pathway
+- name: standing
+- name: time_horizon
+edges:
+- relationship: made-by
+  target: market-agent
+  direction: out
+- relationship: moderates
+  target: market-response
+  direction: out

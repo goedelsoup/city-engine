@@ -1,0 +1,30 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   urban-environment-health at cd5c338 (.yidam/corpus/dose-response.ont.yml)
+class: dose-response
+label: Dose–Response (mirrored)
+description: The class `dose-response` as urban-environment-health declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: averaging_period
+- name: ci_lower
+- name: ci_upper
+- name: counterfactual
+- name: exposure_range
+- name: functional_form
+- name: increment
+- name: increment_unit
+- name: relative_risk
+- name: standing
+edges:
+- relationship: estimated-for
+  target: population
+  direction: out
+- relationship: predicts-risk-of
+  target: health-outcome
+  direction: out
+- relationship: supersedes
+  target: dose-response
+  direction: out
+- relationship: takes-dose-of
+  target: exposure
+  direction: out

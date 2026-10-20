@@ -1,0 +1,16 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   urban-environment-health at cd5c338 (.yidam/corpus/source-term.ont.yml)
+class: source-term
+label: Source Term (mirrored)
+description: The class `source-term` as urban-environment-health declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: activity_unit
+- name: emitted_quantity
+- name: input_from
+- name: source_kind
+- name: standing
+edges:
+- relationship: applies-in
+  target: jurisdiction
+  direction: out

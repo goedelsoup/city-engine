@@ -1,0 +1,131 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   civic-infrastructure at 2e22669 (.yidam/corpus/finding.ont.yml)
+#   land-use-activity at 5479913 (.yidam/corpus/finding.ont.yml)
+#   traffic-design at 7e93694 (.yidam/corpus/finding.ont.yml)
+#   travel-demand at b21e6d3 (.yidam/corpus/finding.ont.yml)
+#   urban-environment-health at cd5c338 (.yidam/corpus/finding.ont.yml)
+#   urban-land-markets at ea0ecdb (.yidam/corpus/finding.ont.yml)
+class: finding
+label: Finding (mirrored)
+description: The class `finding` as civic-infrastructure, land-use-activity, traffic-design, travel-demand, urban-environment-health, urban-land-markets declare it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: claim_tag
+- name: conditions
+- name: effect_unit
+- name: effect_value
+- name: identification
+- name: measurement_method
+- name: method
+- name: period
+- name: place
+- name: price_year
+- name: result
+- name: standing
+- name: study_period
+edges:
+- relationship: contests
+  target: assignment
+  direction: out
+- relationship: contests
+  target: model
+  direction: out
+- relationship: contests
+  target: pathway
+  direction: out
+- relationship: contests
+  target: valuation
+  direction: out
+- relationship: contradicts
+  target: exposure-pathway
+  direction: out
+- relationship: contradicts
+  target: market-response
+  direction: out
+- relationship: contradicts
+  target: mechanism
+  direction: out
+- relationship: contradicts
+  target: supply-response
+  direction: out
+- relationship: estimates
+  target: dose-response
+  direction: out
+- relationship: estimates
+  target: model
+  direction: out
+- relationship: estimates
+  target: source-term
+  direction: out
+- relationship: evidences
+  target: failure-mode
+  direction: out
+- relationship: evidences
+  target: lifecycle-cost
+  direction: out
+- relationship: evidences
+  target: model
+  direction: out
+- relationship: evidences
+  target: service-level-measure
+  direction: out
+- relationship: measures
+  target: exposure
+  direction: out
+- relationship: measures
+  target: market-measure
+  direction: out
+- relationship: observed-at
+  target: facility
+  direction: out
+- relationship: observed-at
+  target: urban-form
+  direction: out
+- relationship: observed-in
+  target: jurisdiction
+  direction: out
+- relationship: observed-under
+  target: context
+  direction: out
+- relationship: observes
+  target: health-outcome
+  direction: out
+- relationship: observes
+  target: travel-measure
+  direction: out
+- relationship: qualifies
+  target: trip-generation-rate
+  direction: out
+- relationship: quantifies
+  target: activity-measure
+  direction: out
+- relationship: quantifies
+  target: performance-measure
+  direction: out
+- relationship: supports
+  target: assignment
+  direction: out
+- relationship: supports
+  target: exposure-pathway
+  direction: out
+- relationship: supports
+  target: market-response
+  direction: out
+- relationship: supports
+  target: mechanism
+  direction: out
+- relationship: supports
+  target: model
+  direction: out
+- relationship: supports
+  target: pathway
+  direction: out
+- relationship: supports
+  target: supply-response
+  direction: out
+- relationship: supports
+  target: valuation
+  direction: out
+- relationship: validates
+  target: model
+  direction: out

@@ -1,0 +1,45 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   civic-infrastructure at 2e22669 (.yidam/corpus/parameter.ont.yml)
+#   land-use-activity at 5479913 (.yidam/corpus/parameter.ont.yml)
+#   traffic-design at 7e93694 (.yidam/corpus/parameter.ont.yml)
+#   travel-demand at b21e6d3 (.yidam/corpus/parameter.ont.yml)
+#   urban-environment-health at cd5c338 (.yidam/corpus/parameter.ont.yml)
+#   urban-land-markets at ea0ecdb (.yidam/corpus/parameter.ont.yml)
+class: parameter
+label: Parameter (mirrored)
+description: The class `parameter` as civic-infrastructure, land-use-activity, traffic-design, travel-demand, urban-environment-health, urban-land-markets declare it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: basis
+- name: distribution
+- name: lower
+- name: octave_band_hz
+- name: parameter_set
+- name: segment
+- name: spread
+- name: standing
+- name: symbol
+- name: unit
+- name: upper
+- name: valid_over
+- name: value
+- name: vehicle_class
+edges:
+- relationship: estimated-by
+  target: finding
+  direction: out
+- relationship: expresses
+  target: human-factor
+  direction: out
+- relationship: expresses
+  target: population
+  direction: out
+- relationship: expresses
+  target: segment
+  direction: out
+- relationship: parameter-of
+  target: model
+  direction: out
+- relationship: parameter-of
+  target: source-term
+  direction: out
