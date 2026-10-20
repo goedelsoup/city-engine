@@ -171,12 +171,19 @@ impl DischargeObserver {
         self.runs().iter().flat_map(|run| run.iter().skip(skip).map(|c| c.1)).collect()
     }
 
-    /// Each counted queue's run, from the head: the time and speed of each car's rear crossing.
-    fn runs(&self) -> Vec<Vec<(f64, f64)>> {
+    /// How long after the car ahead each counted car moved off, from the car behind the head,
+    /// s. A car moves off as it passes the standing speed, as the finding times it.
+    pub fn move_off_intervals(&self) -> Vec<f64> {
+        self.runs().iter().flat_map(|run| run.windows(2).map(|w| w[1].2 - w[0].2).collect::<Vec<_>>()).collect()
+    }
+
+    /// Each counted queue's run, from the head: the time and speed of each car's rear crossing,
+    /// and when it moved off.
+    fn runs(&self) -> Vec<Vec<(f64, f64, f64)>> {
         let r = self.rules;
         let mut out = Vec::new();
         for q in &self.queues {
-            let mut run: Vec<(f64, f64)> = Vec::new();
+            let mut run: Vec<(f64, f64, f64)> = Vec::new();
             let mut ahead_off = None;
             for &(id, stood) in &q.cars {
                 let tr = &self.tracks[&id];
@@ -190,7 +197,7 @@ impl DischargeObserver {
                     }
                 }
                 ahead_off = Some(off);
-                run.push(crossed);
+                run.push((crossed.0, crossed.1, off));
             }
             if run.len() >= r.min_cars.max(r.first_position) {
                 out.push(run);
@@ -267,6 +274,10 @@ mod tests {
         assert_eq!(m, n);
         assert!((sum / m as f64 - mean).abs() < 1e-9);
         assert_eq!(obs.crossing_speeds().len(), n);
+        // Each car behind a head moved off after the car ahead, and within the window.
+        let offs = obs.move_off_intervals();
+        assert_eq!(offs.len(), by_position.iter().map(|&(_, k)| k).sum::<usize>());
+        assert!(offs.iter().all(|&d| d > 0.0 && d <= rules().move_off_within));
     }
 
     #[test]
