@@ -111,6 +111,9 @@ struct Ahead {
     latch: Option<LaneId>,
     /// Whether a line it had decided to stop at is green again.
     release: bool,
+    /// Distance to a line this vehicle stops at behind a leader. It brakes for whichever of
+    /// the two asks more.
+    line_behind_leader: Option<f64>,
 }
 
 pub struct MicroSim {
@@ -165,6 +168,11 @@ impl MicroSim {
 
     pub fn log(&self) -> &Log {
         &self.log
+    }
+
+    /// Vehicles due from the sources that have not found room to enter yet.
+    pub fn waiting(&self) -> usize {
+        self.feeds.iter().map(|f| f.waiting).sum()
     }
 
     pub fn add_stop_line(&mut self, line: StopLine) {
@@ -236,12 +244,15 @@ impl MicroSim {
         stopping_for: Option<LaneId>,
         next: Option<usize>,
     ) -> Ahead {
-        let mut out = Ahead { gap: f64::INFINITY, v_lead: self.p.v0, vehicle: false, latch: None, release: false };
+        let mut out =
+            Ahead { gap: f64::INFINITY, v_lead: self.p.v0, vehicle: false, latch: None, release: false, line_behind_leader: None };
         let mut dist = self.graph.lane_length(lane) - s;
         if let Some(j) = next {
             // The decision at this lane's line is taken now, behind a leader too, so that a
             // follower does not first meet the line when its leader goes through at red.
-            self.stops_at(lane, dist, v, stopping_for, &mut out);
+            if self.stops_at(lane, dist, v, stopping_for, &mut out) {
+                out.line_behind_leader = Some(dist);
+            }
             let lead = &self.vehicles[j];
             out.gap = lead.s - s - self.p.length;
             out.v_lead = lead.v;
@@ -311,6 +322,9 @@ impl MicroSim {
                     self.log.min_gap = self.log.min_gap.min(a.gap);
                 }
                 acc[i] = self.p.acceleration(veh.v, a.gap.max(1e-3), a.v_lead);
+                if let Some(d) = a.line_behind_leader {
+                    acc[i] = acc[i].min(self.p.acceleration(veh.v, d.max(1e-3), 0.0));
+                }
                 latches[i] = a.latch;
                 releases[i] = a.release;
             }
