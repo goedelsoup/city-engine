@@ -1,0 +1,9 @@
+format_version: 1
+phase: mirror-corpus-ontologies
+type: Investigation
+input:
+  commit: 1f975a6f351780b57f259039d881ead881d5cea3
+  manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
+  config_sha256: 4652403dd8040084cc182160d27a8fcf1873533244d8dcf429bbfbb9013e13a0
+  kuten: inquiry
+  kuten_revision: 2
