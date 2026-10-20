@@ -22,18 +22,18 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 31 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 16v / 3i / 0o | 6v / 0i / 0o | 99 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 8 | 19v / 3i / 0o | 7v / 0i / 0o | 117 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 45 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 5v / 0i / 0o | 2v / 0i / 0o | 38 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 6v / 1i / 0o | 4v / 0i / 0o | 57 |
-| [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 9v / 1i / 0o | 3v / 0i / 0o | 56 |
+| [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 11v / 1i / 1o | 3v / 0i / 0o | 65 |
 | [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 15v / 5i / 0o | 2v / 0i / 0o | 95 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 7v / 0i / 0o | 3v / 0i / 0o | 48 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 8v / 0i / 0o | 3v / 0i / 0o | 52 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -41,7 +41,7 @@ Sorted by: kind, then alphabetically.
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 25 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 27 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 32 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 30 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 2 | 2v / 1i / 1o | 1v / 0i / 0o | 23 |
@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 5v / 0i / 0o | 2v / 1i / 0o | 36 |
 | [lens-max-speed-is-an-engine-setting.yml](design-decision/lens-max-speed-is-an-engine-setting.yml) | design-decision | The lens empties above game speed 20, an engine setting | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [lens-spawns-what-meso-sends.yml](design-decision/lens-spawns-what-meso-sends.yml) | design-decision | The lens spawns the vehicles meso sends, not headways from its flow | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 29 |
-| [meso-counts-vehicles-by-movement.yml](design-decision/meso-counts-vehicles-by-movement.yml) | design-decision | The meso tier counts vehicles by the movement each will take, not by route | 2 | 5v / 2i / 0o | 1v / 0i / 0o | 40 |
+| [meso-counts-vehicles-by-movement.yml](design-decision/meso-counts-vehicles-by-movement.yml) | design-decision | The meso tier counts vehicles by the movement each will take, not by route | 2 | 7v / 3i / 1o | 1v / 0i / 0o | 51 |
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
@@ -69,10 +69,10 @@ Sorted by: kind, then alphabetically.
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
-| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 37 |
+| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 6v / 4i / 0o | 1v / 0i / 0o | 42 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 7v / 5i / 1o | 1v / 0i / 0o | 44 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 11v / 4i / 0o | 1v / 0i / 0o | 55 |
-| [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 8 | 11v / 0i / 0o | 7v / 0i / 0o | 77 |
+| [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 8 | 12v / 0i / 0o | 7v / 0i / 0o | 84 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 3v / 2i / 1o | 2v / 0i / 0o | 35 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
@@ -84,6 +84,7 @@ Sorted by: kind, then alphabetically.
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: NTS 2025 all-purposes start times | 3 | 6v / 2i / 0o | 2v / 0i / 0o | 40 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the movement's green | 3 | 3v / 4i / 0o | 2v / 0i / 0o | 36 |
+| [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 44 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 43 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
