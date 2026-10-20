@@ -1,5 +1,5 @@
 class: divergence
-label: No IDM calibration for urban streets
+label: No urban IDM parameter set in traffic-design's pack
 description: |
   On Sugiyama's 230 m ring, the pack's Table I set fails all five Sugiyama fixtures (wave
   speeds, cruise speed, stopped cars, fastest car) and the ring-refit set passes all five.
@@ -7,10 +7,21 @@ description: |
   The Table I failures confirm what traffic-design's own finding reports, so they are not new;
   the gap is that neither set is a calibration for urban streets at 30–50 km/h with signals and
   turning traffic, which the engine's micro tier needs. [inference]
-  Which parameters describe urban car-following is [open]; the engine meanwhile runs the ring
-  refit as a gameplay default.
+  At the pinned commit, 7e9369449cd9, traffic-design's model/intelligent-driver-model.yml
+  answers what the draft asked. Fitted to 2,015 car-following segments on Lankershim, a
+  signalized Los Angeles arterial, the model takes T of 1.11–1.13 s and s0 of 2.94–2.98 m.
+  [verified] It concludes that a street at 30–50 km/h is described by T of about 1.0–1.4 s,
+  s0 of about 1.5–3 m, a of about 2 m/s² for the first car away and 2.5–4 behind it, and b of
+  about 1.5–2 m/s², from one arterial's morning peak, as inference. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at that commit; the
+  node path is given here because the pack carries none of this prose. The draft read that
+  node at ee06a8d, before those findings, and is out of date.
+  The pack exports two IDM sets, table-i and sugiyama-ring-refit, and no urban set. [verified]
+  Source: the pack. The engine reads only the pack, so the cause of the gap is now export, not
+  missing evidence, and the micro tier keeps the ring refit as a gameplay default.
+  [inference] Whether traffic-design will export an urban set is [open].
 properties:
-  status: unexplained
+  status: explained
   source_path: docs/open-questions/traffic-design-idm-urban-calibration.md
 links:
   - target: ../scenario-kind/idm-ring.yml
@@ -20,6 +31,6 @@ links:
   - target: ../corpus-binding/traffic-design.yml
     relationship: concerns
     claim_tag: verified
-    source: oq-idm-urban-calibration
+    source: pack-traffic-design
   - target: ../divergence.ont.yml
     relationship: instance-of
