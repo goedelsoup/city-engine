@@ -12,6 +12,11 @@ description: |
   as resting on an occupancy the report does not choose, so the
   [occ_base divergence](../divergence/nchrp-758-occ-base.yml) is resolved. [verified]
   Source: the pack.
+  From 906fdf8 the game reads it too: its demand follows the NTS 2025 weekday start-time
+  distribution's all-purposes hourly shares, the set and purpose a gameplay default (see
+  [the demand profile](../engine-choice/macro-demand-profile.yml)). It is the first value from
+  this pack the game runs on, rather than the harness alone. [verified] Source: the pack,
+  re-read at 906fdf8, and [the binding crate](../../catalog/ce-binding.md).
 properties:
   corpus: land-use-activity
   pack_commit: 54799133e91b75d11a122fb580dac5c32be45574
@@ -24,5 +29,9 @@ links:
     relationship: read-by
     claim_tag: verified
     source: ce-conformance-report
+  - target: ../component/binding.yml
+    relationship: read-by
+    claim_tag: verified
+    source: ce-binding
   - target: ../corpus-binding.ont.yml
     relationship: instance-of

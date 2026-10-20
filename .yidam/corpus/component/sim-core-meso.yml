@@ -33,6 +33,9 @@ description: |
   move a link's vehicles out of its cells and back by position. The lens holds the links
   inside it (see [the lens](sim-core-lens.yml)). [verified] Source: the same, read again at
   a4f910c.
+  From 986a44c every source's rate is multiplied by one demand factor, 1 unless set, and zero
+  stops them; the game sets it each game hour. [verified] Source: the same, read again at
+  986a44c, and the test demand_scales_what_sources_send_from_when_it_is_set.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs

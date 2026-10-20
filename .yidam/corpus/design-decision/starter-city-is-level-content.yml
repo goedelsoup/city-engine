@@ -19,6 +19,12 @@ description: |
   [inference] From 7780604 its turn lanes, its four-phase plan with 8 s left arrows in a 90 s
   cycle, and its turning streams are level content in the same file. [verified] Source: the
   same, re-read at 7780604.
+  From 9b0c004 its headways are its busiest hour's and it names the hour the game starts at,
+  07:00; how much less often vehicles come in other hours is the demand profile's, a gameplay
+  default on land-use-activity's shares (see
+  [the demand profile](../engine-choice/macro-demand-profile.yml)). [verified] Source: the
+  same, re-read at 9b0c004. The level sets how busy its streets get at their busiest and when
+  play begins; the shape of the day is a corpus's, picked by the engine. [inference]
 properties:
   status: decided
   decided_at: "c3b13c3"

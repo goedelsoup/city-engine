@@ -25,7 +25,10 @@ description: |
   [verified] Source: the same, ASSIGNMENT_INTERVAL, and the test
   the_assignment_runs_every_five_game_minutes. An assignment runs inside one frame, so at
   city scale it is a spike in that frame's cost rather than a share of every frame's.
-  [inference]
+  [inference] From 9b0c004 the micro clock also keeps the time of day, from the level's start:
+  each step that crosses a game hour sets meso's demand and assigns at once, and the
+  five-minute clock counts on from there. [verified] Source: the same, re-read at 9b0c004, and
+  the test demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns.
 properties:
   status: decided
   decided_at: f189d15
