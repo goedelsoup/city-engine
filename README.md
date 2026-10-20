@@ -96,9 +96,10 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, with the
   busiest hour's trips routed; `--example meso -- [minutes]` runs the lens with the whole
-  city in view and meso alone from empty at the busiest hour, side by side. Meso runs about
-  14% slower: it shares a cell's demand among its movements, so a left turn held for its arrow
-  holds back the through vehicles beside it, where micro's left-turn lane blocks nothing.
+  city in view and meso alone from empty at the busiest hour, side by side. Meso gives a
+  left-turn lane its own cells, as a lane group, so a left turn held for its arrow holds back
+  nobody until its lane is full. Meso runs about 7% slower, mostly because it counts the amber
+  as red where micro's drivers too near the line to stop go through.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
