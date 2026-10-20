@@ -6,7 +6,7 @@ description: |
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from d85c9a3.
   Its gap is absent from the pack: traffic-design exports no deceleration at which a driver
   decides to stop at a signal change. Its yellow-change-interval node uses a = 3.05 m/s² "as
-  common inputs" to the yellow formula, at [inference], to time the interval rather than to
+  common inputs" to the yellow formula, tagged as an inference there, to time the interval rather than to
   describe drivers, and the pack does not carry it. [verified] Source:
   [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d9594356, and the
   node design-parameter/yellow-change-interval.yml at that commit, cited by path because the
