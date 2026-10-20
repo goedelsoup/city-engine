@@ -240,9 +240,11 @@ and Helix over LSP). Editors using none of these still get the check from `yidam
 `mise run ci` covers the corpus and the workspace's fmt, clippy, tests and docs. Two checks
 stay outside it and are run by hand from the repository root: check-spans reads the sibling
 corpora, which a CI checkout would not have, and conformance is the outcome ratchet, run when
-a pack or a model changes:
+a pack or a model changes. `mise run engine-checks` runs both, with the ontology mirror's
+check, and is owed after every re-pin:
 
 ```sh
-cargo run -q --release -p pack --bin check-spans   # every cited span still verbatim
-cargo run -q --release -p conformance              # outcomes match conformance/baseline.toml
+cargo run -q --release -p pack --bin check-spans             # every cited span still verbatim
+cargo run -q -p pack --bin mirror-ontologies -- --check      # the mirror matches the pins
+cargo run -q --release -p conformance                        # outcomes match conformance/baseline.toml
 ```
