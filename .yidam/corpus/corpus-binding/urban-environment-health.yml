@@ -11,7 +11,7 @@ description: |
   Against it, 1 of 1 conformance outcome passes: WHO HEAT's capped walking benefit, run as the
   active-travel-volume kind. [verified] Source: engine-state, and
   [the conformance report](../../catalog/ce-conformance-report.md).
-  The source terms are loaded and held to the same span, tier and [open] checks as models, but
+  The source terms are loaded and held to the same span, tier and open-claim checks as models, but
   no scenario kind runs them yet. [verified] Source: commit 097b804, and
   [scenario kinds](../../catalog/ce-scenario-kinds.md).
 properties:

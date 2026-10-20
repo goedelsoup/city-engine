@@ -2,7 +2,7 @@ class: design-decision
 label: Source terms get a section of their own, beside models
 description: |
   The pack has an optional source_terms section, shaped like models but without a fidelity, and
-  held to the same span, tier and [open] checks. [verified] Source: commit 097b804
+  held to the same span, tier and open-claim checks. [verified] Source: commit 097b804
   (2026-10-19), and [the schema](../../catalog/ce-engine-pack-schema.md), $defs/sourceTerm.
   The reason was that urban-environment-health had left out 33 values because they parameterise
   a source term (CNOSSOS rolling noise, non-exhaust PM, pavement albedo), not a model, and the
