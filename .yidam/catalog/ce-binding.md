@@ -39,3 +39,7 @@ vehicles do, by the stop decision the gameplay default `micro-stop-decision-set`
 refuses any value of `meso-amber` but micro-stop-decision. game_assignment now requires
 `macro-movement-capacity` to be meso-curve-while-open, where it required
 meso-curve-for-its-green.
+At cfc82c9 it adds game_route_lane_changes: "Whether a micro vehicle changes lane to reach the
+turn its route takes: by MOBIL's safety criterion alone, as the gameplay default
+`micro-lane-change-for-route` names. The rule is the engine's; no corpus holds one, and MOBIL
+puts route-driven changes outside it." It refuses any value but mobil-safety.

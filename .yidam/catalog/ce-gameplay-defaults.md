@@ -68,3 +68,12 @@ choose differently, the Type II dilemma zone." macro-movement-capacity's value b
 meso-curve-while-open, its rationale pricing a movement for "the share of the cycle its line is
 open to meso, its green and the amber meso-amber lets a queue leaving at the curve's speed at
 capacity use".
+At cfc82c9 it adds entry micro-lane-change-for-route, value mobil-safety, corpus
+traffic-design, gap absent: "traffic-design's MOBIL node says MOBIL only decides whether to
+change lane at once, and puts route-driven and preparatory behaviour outside it; no corpus holds
+a rule for a lane change made to reach a turn." Its rationale: "A vehicle off course moves a
+lane nearer its turn whenever MOBIL's safety criterion holds, its new follower braking no harder
+than b_safe, and it would itself brake no harder than b_safe there, whatever MOBIL's incentive;
+it never moves farther off course. One that reaches its lane's end still off course misses its
+turn and goes on where its lane leads, and the lens draws it a new route from there." and "The
+rule, and the miss, are the engine's assumptions, not corpus findings; b_safe is the pack's."
