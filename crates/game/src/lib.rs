@@ -537,12 +537,12 @@ mod tests {
         // Time in the city is vehicle-seconds over vehicles entered, by Little's law, over ten
         // minutes from empty at the busiest hour: the lens with the whole city in view, so every
         // vehicle drives on micro, against meso alone. A check of the engine on itself, not of
-        // either tier against a city. Meso runs slower, and by more than the 5% the tiers
-        // agreed to when few vehicles turned: it shares a cell's demand among its movements, so
-        // a left turn held for its arrow holds back the through vehicles beside it, where on
-        // micro the left-turn lane runs the whole block and blocks nothing. With the trip
-        // distribution about two vehicles in five turn, and meso takes about 14% longer; this
-        // bounds that gap until meso gives a left-turn lane its own cells.
+        // either tier against a city. Meso runs slower, and by a little more than the 5% the
+        // tiers agreed to when few vehicles turned. A left-turn lane is a lane group of its own on
+        // meso, so a left turn held for its arrow holds back nobody until its lane is full, as on
+        // micro. What is left, about 7%, is mostly the amber: meso counts it as red, where on
+        // micro a driver too near the line to stop goes through. How much of the amber drivers
+        // use is open, and none is assumed.
         let mut g = game_before(8.0, 0.0);
         assert_eq!(g.demand(), 1.0);
         g.set_speed(10.0);
@@ -556,7 +556,7 @@ mod tests {
         let mut m = meso();
         m.run_until(600.0);
         let meso = m.log().vehicle_seconds / m.log().entered;
-        assert!((1.0..1.2).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
+        assert!((1.0..1.1).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
     }
 
     #[test]

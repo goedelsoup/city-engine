@@ -26,3 +26,9 @@ cell 100% of jam". Meso held more on every approach, not on one jammed link. Wit
 from a cell taken as each movement's own vehicles, up to its lanes' capacity, rather than the
 cell's demand shared among its movements, meso fell to 103.6 s; that change was a probe, run and
 reverted, and is not the engine's.
+At 7294455, with lane groups on meso, both tiers entered 1,200 by minute 10 and neither had a
+vehicle waiting at the edge. Vehicles in the city from minute 3 ran 195–230 on the lens and
+208.7–242.1 on meso; by minute 10 the lens had let out 970, meso 957.9. It closed with "time
+in the city: micro 96.5 s, meso 103.0 s a vehicle; meso's densest cell 100% of jam", where at
+2813fda meso took 110.3 s. With meso letting through every amber, as a probe run and reverted,
+meso took 99.1 s, and with half of each amber 100.6 s; neither is the engine's.

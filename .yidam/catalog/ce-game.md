@@ -113,3 +113,9 @@ lens with the whole city in view from 08:00 against meso alone, and holds meso t
 movements, so a left turn held for its arrow holds back the through vehicles beside it, where on
 micro the left-turn lane runs the whole block and blocks nothing. With the trip distribution
 about two vehicles in five turn, and meso takes about 14% longer". 16 tests in all.
+At 7294455 the_two_tiers_carry_the_starter_city_in_about_the_same_time holds meso to between
+1 and 1.1 times micro's time, where it held 1.2: "A left-turn lane is a lane group of its own
+on meso, so a left turn held for its arrow holds back nobody until its lane is full, as on
+micro. What is left, about 7%, is mostly the amber: meso counts it as red, where on micro a
+driver too near the line to stop goes through. How much of the amber drivers use is open, and
+none is assumed." 16 tests in all.

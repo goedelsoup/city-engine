@@ -26,7 +26,10 @@ description: |
   08:00: 96.5 s on the lens and 110.3 s on meso, and the test holds meso to between 1 and 1.2
   times the lens, no longer to 5% (see
   [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified]
-  Source: the same, and [the game crate](../../catalog/ce-game.md), re-read at 2813fda.
+  Source: the same, and [the game crate](../../catalog/ce-game.md), re-read at 2813fda. From
+  7294455, with lane groups on meso, it is 96.5 s on the lens and 103.0 s on meso, and the test
+  holds meso to between 1 and 1.1 times the lens. [verified] Source: the same, re-read at
+  7294455.
   From 12ce4c9 the loop runs the macro tier: every 300 game-seconds it routes the city's
   trips, until 2813fda one a stream from the link it enters on to the link it leaves from, to user
   equilibrium under BPR, and sets meso's turning shares out of each link from the result; the
