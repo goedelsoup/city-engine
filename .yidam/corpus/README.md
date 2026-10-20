@@ -31,7 +31,7 @@ Sorted by: kind, then alphabetically.
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 25 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 2v / 0i / 1o | 2v / 0i / 0o | 27 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 28 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 27 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 1o | 2v / 0i / 0o | 30 |
@@ -52,7 +52,7 @@ Sorted by: kind, then alphabetically.
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 4 | 3v / 0i / 1o | 3v / 0i / 0o | 33 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No IDM calibration for urban streets | 3 | 1v / 1i / 1o | 2v / 0i / 0o | 25 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 2v / 0i / 1o | 4v / 0i / 0o | 36 |
-| [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | ? Where the NCHRP 758 D.C. office scenario's occ_base should come from | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 36 |
+| [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Sugiyama ring refit | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 25 |
