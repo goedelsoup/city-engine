@@ -3,7 +3,7 @@
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `d247ce8c`, the engine's pin.
-**Status:** draft, not yet carried over.
+**Status:** draft, not yet carried over. Revised at city-engine `83d1648`.
 
 ---
 
@@ -37,6 +37,32 @@ pinned. The fixture, as exported, checks only the mean, so it cannot tell these 
 apart. The finding tags the speed and the position headways verified, but the pack exports
 neither.
 
+**What the corpus already holds, at the pin.** `model/intelligent-driver-model.yml` says "v0
+belongs to the street's speed limit, not to a fit" [inference], and
+`finding/idm-urban-arterial-fit.yml` that "no speed limit is stated in the metadata"
+[verified]. `finding/lankershim-queue-start-wave.yml` releases fifteen 4.42 m cars on the
+pooled set and gets 30.4 km/h and 1.66 s [verified], and infers that the street's drivers
+"waited about 0.2–0.4 s per car longer than the model does" moving off, and that this is where
+the reaction time shows.
+
+**What the engine finds when it tries that** (`cargo run --release -p conformance --example
+discharge-causes`, at city-engine `83d1648`). Again, evidence about the engine only:
+
+| Engine run | Wave | Median move-off | Mean from 4th | Speed at line |
+|---|---|---|---|---|
+| released queue, as the calculator set it up | 30.4 km/h | 0.89 s | 1.663 s | — |
+| released queue, 0.8 s start delay | 25.4 km/h | 1.05 s | 1.694 s | — |
+| signal run, the set as exported | — | 0.90 s | 1.718 s | 13.1 m/s |
+| signal run, 0.8 s start delay | — | 1.05 s | 1.744 s | 13.6 m/s |
+| the street | 24.2 km/h | 1.05 s | 2.09 s | 9.5 m/s |
+
+The engine reproduces the calculator's wave and headway. A start delay that makes its cars
+move off as late as the street's, 1.05 s apart, brings the wave close to the street's 24.2 km/h,
+but it closes less than a tenth of the gap in the mean. In this model, then, the late start
+does not account for the fast discharge. Most of the gap goes with the crossing speed instead.
+One more detail: the engine's 0.89 s is the standing spacing over the wave speed, 7.40 m at
+30.4 km/h. The finding's 0.7–0.84 s is not.
+
 **Questions:**
 
 1. Should the pack add two measures to the `lankershim-queue-discharge` scenario, from the
@@ -45,9 +71,15 @@ neither.
    - the mean headway at positions 2 to 5 (2.68, 2.39, 2.21 and 2.09 s).
 
    Each would need a band, or a sentence saying why it has none.
-2. The set was fitted to gaps from a city start, and v0 is not pinned. Does the corpus hold
-   anything about what v0 means for a queue on that street? If not, should it say this is
-   `[open]`?
-3. The finding says the start-up lost time cannot be read from the data. Does the corpus hold
-   a reaction time for drivers moving off in a queue? If not, the engine will keep its start
-   delay at zero and will not add it as a gameplay default to close this gap.
+2. The IDM node gives v0 to the street's speed limit, and the data state none for Lankershim.
+   Does the corpus hold that limit from another source? If not, can the fixture say v0 is
+   untested? Then a failure on the mean reads as the set's v0, not the model's.
+3. The start-wave finding infers that the reaction time is where the released queue's fast
+   discharge shows. On the engine's runs, a delay that matches the street's move-off leaves
+   the mean at 1.74 s. Does the calculator agree when it gives its released queue a start
+   delay? If so, the finding's inference may need revising.
+4. Should a car's moving off after the one ahead read 0.7–0.84 s, or about 0.88 s, in the
+   released queue at 30.4 km/h and 7.40 m?
+
+Until these are answered, the engine keeps its start delay at zero and v0 at the set's 19.99
+m/s, and adds neither as a gameplay default to close this gap.

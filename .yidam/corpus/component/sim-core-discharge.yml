@@ -17,7 +17,9 @@ description: |
   a red or a blocked junction alike. [verified] Source: the module's comment.
   It also gives the mean headway at each position from the second, and the speed at which
   each counted car's rear crosses the line, interpolated like its time. [verified] Source:
-  the same, from 6724ec3.
+  the same, from 6724ec3. From 748cf9e it gives how long after the car ahead each counted car
+  passed the standing speed, which is when the finding times a move-off. [verified] Source:
+  the same, DischargeObserver::move_off_intervals.
   Its tests: an oversaturated approach on the Lankershim set yields at least 58 counted
   queues; one car a minute yields no headway; and an exit blocked 40 m past the line drops
   every run; the positions pool to the same mean. [verified] Source: the three tests in the

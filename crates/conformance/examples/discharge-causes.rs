@@ -61,14 +61,69 @@ fn run(x: Inputs, rules: DischargeRules) -> String {
         return "no queue counted".into();
     };
     let by_position: Vec<String> = obs.headways_by_position().iter().take(5).map(|(h, _)| format!("{h:.2}")).collect();
-    let mut speeds = obs.crossing_speeds();
-    speeds.sort_by(f64::total_cmp);
     format!(
-        "{mean:.3} s over {n:4} in {:2} queues | positions 2-6: {} | median speed at line {:.1} m/s",
+        "{mean:.3} s over {n:4} in {:2} queues | positions 2-6: {} | median speed at line {:.1} m/s | median move-off {:.2} s",
         obs.headways().len(),
         by_position.join(" "),
-        speeds[speeds.len() / 2]
+        median(obs.crossing_speeds()),
+        median(obs.move_off_intervals())
     )
+}
+
+fn median(mut xs: Vec<f64>) -> f64 {
+    xs.sort_by(f64::total_cmp);
+    xs[xs.len() / 2]
+}
+
+/// A queue of `n` cars `length` long, standing `p.s0` apart with nothing ahead, all released at
+/// once, as traffic-design's released_queue entries set it up. Each car waits `delay` after the
+/// car ahead passes `standing` before it accelerates. Returns the speed at which the start ran
+/// back, km/h, the median time between move-offs, s, and the mean rear-to-rear headway over the
+/// head's starting front from `first` on, s.
+fn released_queue(p: IdmParams, n: usize, dt: f64, delay: f64, standing: f64, first: usize) -> (f64, f64, f64) {
+    let spacing = p.s0 + p.length;
+    let mut x: Vec<f64> = (0..n).map(|i| -(i as f64) * spacing).collect();
+    let mut v = vec![0.0; n];
+    let x0 = x.clone();
+    let (mut off, mut crossed): (Vec<Option<f64>>, Vec<Option<f64>>) = (vec![None; n], vec![None; n]);
+    let mut t = 0.0;
+    while crossed[n - 1].is_none() {
+        let acc: Vec<f64> = (0..n)
+            .map(|i| {
+                let a = if i == 0 {
+                    p.acceleration(v[0], f64::INFINITY, v[0])
+                } else {
+                    p.acceleration(v[i], (x[i - 1] - x[i] - p.length).max(1e-3), v[i - 1])
+                };
+                let held = i > 0 && v[i] < standing && off[i - 1].is_none_or(|o| t - o < delay - 1e-9);
+                if held {
+                    a.min(0.0)
+                } else {
+                    a
+                }
+            })
+            .collect();
+        t += dt;
+        for i in 0..n {
+            let nv = (v[i] + acc[i] * dt).max(0.0);
+            let rear = x[i] - p.length;
+            x[i] += 0.5 * (v[i] + nv) * dt;
+            if off[i].is_none() && nv >= standing {
+                off[i] = Some(t - dt + dt * (standing - v[i]) / (nv - v[i]));
+            }
+            if crossed[i].is_none() && x[i] - p.length >= 0.0 {
+                crossed[i] = Some(t - dt + dt * (0.0 - rear) / (x[i] - p.length - rear));
+            }
+            v[i] = nv;
+        }
+    }
+    let off: Vec<f64> = off.into_iter().map(Option::unwrap).collect();
+    let crossed: Vec<f64> = crossed.into_iter().map(Option::unwrap).collect();
+    // Least squares of where each stood on when it moved off; the wave runs upstream.
+    let (mt, mx) = (off.iter().sum::<f64>() / n as f64, x0.iter().sum::<f64>() / n as f64);
+    let slope = off.iter().zip(&x0).map(|(t, x)| (t - mt) * (x - mx)).sum::<f64>() / off.iter().map(|t| (t - mt).powi(2)).sum::<f64>();
+    let headways: Vec<f64> = crossed.windows(2).skip(first - 2).map(|w| w[1] - w[0]).collect();
+    (-slope * 3.6, median(off.windows(2).map(|w| w[1] - w[0]).collect()), headways.iter().sum::<f64>() / headways.len() as f64)
 }
 
 fn main() -> Result<(), String> {
@@ -114,7 +169,7 @@ fn main() -> Result<(), String> {
     for exit in [100.0, 1000.0] {
         variants.push((format!("exit {exit} m"), Inputs { exit, ..base }));
     }
-    for delay in [0.5, 1.0, 1.5] {
+    for delay in [0.5, 0.8, 1.0, 1.2, 1.5] {
         variants.push((format!("start delay {delay} s"), Inputs { start_delay: Some((delay, rules.standing_speed)), ..base }));
     }
     for a in [3.0, 2.5, 2.0] {
@@ -130,9 +185,22 @@ fn main() -> Result<(), String> {
         variants.push((format!("exit line, offset {offset} s"), Inputs { exit_line_offset: Some(offset), ..base }));
     }
 
-    println!("lankershim-2005-pooled-fit, one input varied at a time; target 2.09 s (2.01-2.19), positions 2-6 2.68 2.39 2.21 2.09 1.85-2.07, 9.5 m/s");
+    println!("lankershim-2005-pooled-fit, one input varied at a time; target 2.09 s (2.01-2.19), positions 2-6 2.68 2.39 2.21 2.09 1.85-2.07, 9.5 m/s, move-off 1.05 s");
     for (name, x) in variants {
         println!("{name:<24} {}", run(x, rules));
+    }
+
+    // traffic-design's own released queue: fifteen cars of 4.42 m, its queued cars' median,
+    // δ 4 and 0.01 s steps, from the conditions of finding/lankershim-queue-start-wave.yml.
+    println!();
+    println!("released queue of 15 cars 4.42 m long; traffic-design's calculator: 30.4 km/h, move-off 0.7-0.84 s, 1.66 s; the street: 24.2 km/h, 1.05 s, 2.09 s");
+    let released = IdmParams { length: 4.42, ..p };
+    for delay in [0.0, 0.8, 1.0, 1.2] {
+        let (wave, off, headway) = released_queue(released, 15, 0.01, delay, rules.standing_speed, rules.first_position);
+        println!(
+            "start delay {delay:<4} s          wave {wave:.1} km/h | median move-off {off:.2} s | {headway:.3} s from position {}",
+            rules.first_position
+        );
     }
     Ok(())
 }
