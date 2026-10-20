@@ -237,10 +237,12 @@ and Helix over LSP). Editors using none of these still get the check from `yidam
 
 ### The engine's own gates
 
-`mise run ci` covers the corpus. The engine is gated separately, from the repository root:
+`mise run ci` covers the corpus and the workspace's fmt, clippy, tests and docs. Two checks
+stay outside it and are run by hand from the repository root: check-spans reads the sibling
+corpora, which a CI checkout would not have, and conformance is the outcome ratchet, run when
+a pack or a model changes:
 
 ```sh
-cargo test -q --workspace
 cargo run -q --release -p pack --bin check-spans   # every cited span still verbatim
 cargo run -q --release -p conformance              # outcomes match conformance/baseline.toml
 ```
