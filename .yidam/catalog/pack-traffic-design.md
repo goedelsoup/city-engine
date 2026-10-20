@@ -7,6 +7,6 @@ location:
     value: packs/traffic-design.json
 ---
 
-Read at commit 49de02c, pinned at traffic-design d9594356cd7f. It holds 16 models, 24 parameter
-sets, 87 parameter values, 12 scenarios, 19 fixtures and 1 effect. The values in it are traffic-design's
+Read at commit d97ac83, pinned at traffic-design d247ce8c0216. It holds 18 models, 26 parameter
+sets, 92 parameter values, 13 scenarios, 20 fixtures and 1 effect. The values in it are traffic-design's
 claims; this corpus cites the pack only for what the engine reads from it.
