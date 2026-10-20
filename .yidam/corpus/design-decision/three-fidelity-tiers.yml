@@ -43,10 +43,11 @@ description: |
   macro assigns are the city's gates' trips spread by a gravity model with no deterrence, a
   gameplay default standing in for travel-demand (see
   [the trip distribution](../engine-choice/macro-trip-distribution.yml)), so macro now
-  decides which way vehicles turn; the tiers then disagree by about 14%, meso the slower
-  (see [counting by movement](meso-counts-vehicles-by-movement.yml)). [verified] Source:
-  [the game crate](../../catalog/ce-game.md), re-read at 2813fda, and
-  [the meso example](../../catalog/ce-meso-example.md). No pedestrian lens exists
+  decides which way vehicles turn; the tiers then disagreed by about 14%, meso the slower, and
+  from 7294455, with a turning lane its own lane group on meso, by about 7%, most of it the
+  amber meso counts as red (see [counting by movement](meso-counts-vehicles-by-movement.yml)).
+  [verified] Source: [the game crate](../../catalog/ce-game.md), re-read at 2813fda and
+  7294455, and [the meso example](../../catalog/ce-meso-example.md). No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

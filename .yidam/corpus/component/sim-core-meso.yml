@@ -36,15 +36,19 @@ description: |
   From 986a44c every source's rate is multiplied by one demand factor, 1 unless set, and zero
   stops them; the game sets it each game hour. [verified] Source: the same, read again at
   986a44c, and the test demand_scales_what_sources_send_from_when_it_is_set.
-  A movement's lanes are counted once for each connection, not each lane: a lane with two
-  successors on the same next link counts twice toward that movement, though Movement's comment
-  says its lanes are those "of the link that connect to `to`". [verified] Source: the same,
-  read again at 986a44c for it. In the starter city the inner through lane connects to both
-  the next link's inner lane and its left-turn lane, so a through movement into a block counts
-  3 lanes where 2 drive it. [verified] Source:
-  [the starter city](../../catalog/ce-starter-city.md), its lane graph re-read at 2813fda. That
-  overstates the movement's capacity on meso and the capacity macro prices it at; which is
-  meant, and by how much it moves the tiers, is unsettled. [open]
+  Until ebccf0a a movement's lanes were counted once for each connection, not each lane, so in
+  the starter city, whose inner through lane connects to both the next link's inner lane and
+  its left-turn lane, a through movement into a block counted 3 lanes where 2 drive it.
+  [verified] Source: the same, read again at 986a44c, and
+  [the starter city](../../catalog/ce-starter-city.md), its lane graph re-read at 2813fda.
+  From ebccf0a each lane counts once, as Movement's comment always said, so meso and macro
+  price that movement at 2 lanes. [verified] Source: the same, re-read at ebccf0a, and the test
+  a_lane_that_feeds_two_lanes_of_the_next_link_counts_once.
+  From ebccf0a a link's lanes also fall into lane groups, lanes that serve a movement in
+  common, and each group keeps its own density in every cell, so a turning lane that serves
+  only its own movement fills and empties apart from the lanes beside it (see
+  [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified]
+  Source: the same; 70 tests in the crate.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs
