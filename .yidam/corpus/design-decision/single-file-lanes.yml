@@ -1,0 +1,22 @@
+class: design-decision
+label: Micro vehicles keep to their lane; there are no lane changes
+description: |
+  A micro vehicle follows only the vehicle ahead in its own lane and never changes lane; which
+  lane it takes at a junction is fixed by its route. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from c366fdf
+  (2026-10-20).
+  The lane-graph decision names MOBIL for lane changes, but traffic-design's pack exports no
+  lane-change model: its sixteen models at d9594356 include the IDM and no MOBIL. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at that commit.
+  So lane changes wait for an exported model rather than taking a gameplay stand-in, which
+  would put a whole behavioural model outside the corpora. [inference]
+properties:
+  status: decided
+  decided_at: c366fdf
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
