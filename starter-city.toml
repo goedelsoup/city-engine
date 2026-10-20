@@ -1,0 +1,29 @@
+# The player's starting city: level content, read by crates/game.
+#
+# These values lay out a map. They are not model values and not corpus claims, and nothing
+# here stands in for a gap in a corpus: a corpus describes how traffic behaves, not where the
+# player's streets go. How vehicles drive on these streets comes from the packs and
+# gameplay-defaults.toml.
+
+[grid]
+# Junctions across and up. Every street runs straight through the grid, edge to edge.
+columns = 3
+rows = 3
+# Metres from one junction to the next, and from the city's edge to the first junction.
+block = 120.0
+edge = 200.0
+# Lanes in each direction on every street.
+lanes = 2
+
+[signals]
+# Every junction runs the same fixed-time plan: east–west green, all red, north–south green,
+# all red, then round again. The engine has no amber, so the all-red also covers the drivers
+# too near the line to stop when the green ends. On the game's micro defaults those cross up to
+# about delta + v0/(2a) = 1.0 + 16.5/6.14, or 3.7 s, after it ends, so the all-red is 4 s.
+cycle = 60.0
+east_west_green = 26.0
+all_red = 4.0
+
+[demand]
+# Seconds between vehicles entering on each lane at the city's edge.
+headway = 6.0
