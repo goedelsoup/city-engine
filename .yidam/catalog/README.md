@@ -16,21 +16,21 @@ Sorted by: type, then slug.
 -->
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
-| [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 2 | 0 |
-| [ce-conformance-report.md](ce-conformance-report.md) | report | The conformance harness's latest report: every fixture's outcome against the pinned packs, with gaps, tolerances and the harness rules used. | yes | — | 19 | 0 |
+| [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 3 | 0 |
+| [ce-conformance-report.md](ce-conformance-report.md) | report | The conformance harness's latest report: every fixture's outcome against the pinned packs, with gaps, tolerances and the harness rules used. | yes | — | 21 | 0 |
 | [ce-corpora.md](ce-corpora.md) | document | The six corpora city-engine reads, and the commit each pinned pack was generated at. | yes | — | 7 | 0 |
 | [ce-decisions.md](ce-decisions.md) | document | The engine's four founding decisions (stack, fidelity tiers, space, time and scale), as first written in docs/decisions.md. | yes | — | 4 | 0 |
 | [ce-discharge-causes.md](ce-discharge-causes.md) | report | An example that reruns the signal-queue-discharge scenario on the Lankershim set with one input varied at a time, and prints what each run discharged. | yes | — | 1 | 0 |
 | [ce-engine-pack-schema.md](ce-engine-pack-schema.md) | document | The JSON Schema every corpus's engine pack is held to: units, distributions, parameters, source terms, models, effects, fixtures and scenarios. | yes | — | 9 | 0 |
 | [ce-engine-state.md](ce-engine-state.md) | dataset | The engine-state capability's output — each corpus's pin, its pack's counts and its conformance outcomes, as the engine's own loaders read them. | yes | — | 5 | 0 |
-| [ce-game.md](ce-game.md) | document | The headless game loop — a clock over sim-core's fixed micro steps, and the starter city it runs. | yes | — | 9 | 0 |
-| [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 7 | 0 |
+| [ce-game.md](ce-game.md) | document | The headless game loop — a clock over sim-core's fixed micro steps, and the starter city it runs. | yes | — | 11 | 0 |
+| [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 8 | 0 |
 | [ce-harness-rules.md](ce-harness-rules.md) | document | How the conformance harness runs or judges a fixture where the corpus states no tolerance or definition. | yes | — | 18 | 0 |
 | [ce-headless.md](ce-headless.md) | report | The game crate's headless example driving the starter city at 60 frames a second. | yes | — | 10 | 0 |
-| [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 0 | 0 |
+| [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 3 | 0 |
 | [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 22 | 0 |
-| [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 23 | 0 |
+| [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 25 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | — | — | yes | — | 4 | 0 |
 | [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes, and at p 0 and 1 as probes. | yes | — | 3 | 0 |
 | [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |
@@ -41,7 +41,7 @@ Sorted by: type, then slug.
 | [oq-mobil-fixture.md](oq-mobil-fixture.md) | document | The engine's draft open question for traffic-design on exporting a scenario and fixtures for MOBIL from the source's on-ramp simulation. | yes | — | 2 | 0 |
 | [pack-civic-infrastructure.md](pack-civic-infrastructure.md) | dataset | civic-infrastructure's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 1 | 0 |
 | [pack-land-use-activity.md](pack-land-use-activity.md) | dataset | land-use-activity's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 2 | 0 |
-| [pack-traffic-design.md](pack-traffic-design.md) | dataset | traffic-design's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 15 | 0 |
+| [pack-traffic-design.md](pack-traffic-design.md) | dataset | traffic-design's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 16 | 0 |
 | [pack-travel-demand.md](pack-travel-demand.md) | dataset | travel-demand's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 1 | 0 |
 | [pack-urban-environment-health.md](pack-urban-environment-health.md) | dataset | urban-environment-health's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 1 | 0 |
 | [pack-urban-land-markets.md](pack-urban-land-markets.md) | dataset | urban-land-markets' engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 1 | 0 |
