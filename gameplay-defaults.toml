@@ -19,7 +19,7 @@ corpus = "traffic-design"
 gap_kind = "selection"
 gap = "traffic-design exports three IDM sets (Table I, for freeways; a refit to Sugiyama's 230 m ring; and a pooled fit to one Los Angeles arterial, Lankershim) and names none as the set for city streets. Its context for the Lankershim fit says it is not a general urban set."
 rationale = "The Lankershim fit is the only exported set fitted to following on a signalized city street, which is where the micro tier runs. It replaced the ring refit, the default while the pack held no urban fit. That a, b and v0 are loosely pinned by the data is accepted. Choosing among the sets is a gameplay decision, not a corpus finding."
-used_by = "conformance::binding::game_micro_idm, named in conformance/report.md and used by the arterial example. No game loop reads it yet."
+used_by = "binding::game_micro_idm, named in conformance/report.md and used by the arterial example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
 
 [[entry]]
 id = "micro-stop-decision-set"
@@ -30,7 +30,7 @@ gap_kind = "open"
 open_node = "model/gazis-herman-maradudin-dilemma-zone.yml"
 gap = "traffic-design exports the Gazis–Herman–Maradudin model with one set, NCHRP 731's means for drivers who stopped (δ 1.00 s, a 3.07 m/s²), and labels it macro. Its context says the set describes how a driver who stops brakes, not where drivers choose between stopping and going, and the model node holds whether drivers' choices follow x_c, with these values or any others, as [open]."
 rationale = "When a line stops being green, a micro vehicle stops if the line is at least x_c = v·δ + v²/(2a) away on this set, and otherwise goes through. Using the model as each micro vehicle's choice rule is the engine's assumption, not a corpus finding; the values come from the pack. It replaced a 3.05 m/s² deceleration default with no reaction distance, which the pack did not then cover."
-used_by = "conformance::binding::game_stop_decision, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. No game loop reads it yet."
+used_by = "binding::game_stop_decision, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
 
 [[entry]]
 id = "micro-lane-change-rules"
@@ -40,7 +40,7 @@ corpus = "traffic-design"
 gap_kind = "selection"
 gap = "traffic-design exports MOBIL's formulation, which states two sets of rules, symmetric (Eq. 3) and asymmetric keep-right (Eq. 6 and 7), and names neither for the engine's use. The asymmetric rules need a v_crit below which traffic counts as congested, which the formulation gives only as an example and the pack does not export."
 rationale = "Symmetric rules need only what the pack exports, b_safe and Δa_th, and assume no keep-right law; the engine's cities do not yet say which side drivers pass on. The exported Δa_bias belongs to the asymmetric rules and goes unused. Choosing the rules is a gameplay decision, not a corpus finding."
-used_by = "conformance::binding::game_mobil, named in conformance/report.md and used by the two-lane example. No game loop reads it yet."
+used_by = "binding::game_mobil, named in conformance/report.md and used by the two-lane example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
 
 [[entry]]
 id = "micro-lane-change-politeness"
@@ -51,7 +51,7 @@ gap_kind = "open"
 open_node = "model/mobil-lane-changing.yml"
 gap = "traffic-design exports MOBIL's b_safe, Δa_th and Δa_bias but not the politeness factor p. Its sources ran p from 0 to 1, and the model node holds whether real drivers' politeness is near 0, near 1, or spread across that range as [open]."
 rationale = "The middle of the range the sources swept, since nothing exported favours either end. A driver weighs the braking a change forces on others at half its own gain. It is a gameplay value, not a claim about drivers."
-used_by = "conformance::binding::game_mobil, named in conformance/report.md and used by the two-lane example. No game loop reads it yet."
+used_by = "binding::game_mobil, named in conformance/report.md and used by the two-lane example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
 
 [[entry]]
 id = "meso-model"

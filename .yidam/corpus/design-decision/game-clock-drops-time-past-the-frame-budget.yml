@@ -1,0 +1,25 @@
+class: design-decision
+label: The game clock drops time past the frame budget
+description: |
+  The game clock runs whole micro steps of 0.05 s, as many as the frame's real time times game
+  speed owes, carrying a part step to the next frame. A frame runs at most 400 steps, 20 game
+  seconds; game time owed beyond that is dropped, not carried, "so a slow machine runs the
+  city slower instead of falling ever further behind". Speed 0 pauses. [verified] Source:
+  [the game crate](../../catalog/ce-game.md), crates/game/src/clock.rs, from f343626.
+  Because time advances only in fixed steps, the frame rate does not change the city: two
+  minutes at 30 and at 60 frames a second leave the same vehicles at the same positions and
+  speeds. [verified] Source: the test the_frame_rate_does_not_change_the_city. At speed 2,000
+  the headless run dropped 400 game seconds over 30 frames and ended in the same state as at
+  speed 10. [verified] Source: [the headless runs](../../catalog/ce-headless.md).
+  The 400-step budget was sized so that speed 20 at 60 frames a second keeps up with room to
+  spare; it is not measured against a city of the size the sizing targets name. [inference]
+properties:
+  status: decided
+  decided_at: "f343626"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

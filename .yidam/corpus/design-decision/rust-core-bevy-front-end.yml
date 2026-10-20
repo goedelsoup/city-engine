@@ -14,7 +14,10 @@ description: |
   It is to be revisited if front-end iteration becomes the bottleneck; because sim-core has no
   engine dependency, Godot through gdext stays possible. [inference] Source: the same.
   As built, sim-core has no dependencies at all, and no Bevy front end exists yet. [verified]
-  Source: [sim-core](../../catalog/ce-sim-core.md), and the workspace's three crates.
+  Source: [sim-core](../../catalog/ce-sim-core.md), and the workspace's five crates: pack,
+  sim-core, binding, conformance and game. The game crate, from f343626, is the headless loop
+  a front end would drive: it holds no model code and reads state through Game::sim.
+  [verified] Source: [the game crate](../../catalog/ce-game.md).
 properties:
   status: decided
   decided_at: f189d15
@@ -23,5 +26,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-decisions
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of

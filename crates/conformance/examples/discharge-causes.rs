@@ -8,10 +8,6 @@
 //! Each variant changes one input. The varied values are probes, not values the engine
 //! adopts. Output is evidence about the engine, never about cities.
 
-#[path = "../src/binding.rs"]
-#[allow(dead_code)]
-mod binding;
-
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::discharge::{DischargeObserver, DischargeRules};
 use sim_core::idm::IdmParams;

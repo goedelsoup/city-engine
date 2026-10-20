@@ -17,8 +17,10 @@ description: |
   the pack's Δa_bias, which belongs to the asymmetric rules, goes unused. [inference]
   b_safe 4 m/s² and Δa_th 0.1 m/s² come from the pack's kesting-treiber-helbing-2007 set.
   [verified] Source: the pack.
-  It is read by conformance::binding::game_mobil, named in the conformance report, and used by
-  the two-lane example; no game loop reads it yet. [verified] Source: the entry's used_by.
+  It is read by binding::game_mobil, named in the conformance report, used by the two-lane
+  example, and turned on by the game loop from f343626, where the starter city's balanced
+  straight-on demand gives no reason to change lane. [verified] Source: the entry's used_by,
+  re-read at c3b13c3, and [the headless runs](../../catalog/ce-headless.md).
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
@@ -32,6 +34,10 @@ links:
     source: ce-gameplay-defaults
   - target: ../corpus-binding/traffic-design.yml
     relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: ../engine-choice.ont.yml

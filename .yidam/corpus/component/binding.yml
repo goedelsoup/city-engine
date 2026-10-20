@@ -1,0 +1,28 @@
+class: component
+label: binding — pack values into sim-core's inputs
+description: |
+  The crate that turns a scenario of a known kind, and the parameter set it names, into
+  sim-core's inputs, and that reads the game's micro picks from gameplay-defaults.toml with
+  their values from the pack. Its header calls it "the only place that knows both sides: the
+  pack's parameter names and units, and the SI structs sim-core runs on". [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md), crates/binding/src/lib.rs.
+  It was a module of conformance, crates/conformance/src/binding.rs, until 4f5a52d moved it
+  unchanged into its own crate so that the game loop could read the same values without
+  depending on the harness. [verified] Source: the same.
+  It depends on pack and sim-core; conformance, its examples and game depend on it.
+  [verified] Source: crates/binding/Cargo.toml, crates/conformance/Cargo.toml and
+  crates/game/Cargo.toml.
+properties:
+  crate: binding
+  source_path: crates/binding
+links:
+  - target: pack.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-binding
+  - target: sim-core.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component.ont.yml
+    relationship: instance-of

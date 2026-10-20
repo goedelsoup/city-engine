@@ -11,8 +11,10 @@ description: |
   node model/mobil-lane-changing.yml there, cited by path.
   Nothing exported favours either end, so the middle is a gameplay pick, not a claim about
   drivers. [inference]
-  It is read by conformance::binding::game_mobil, named in the conformance report, and used by
-  the two-lane example; no game loop reads it yet. [verified] Source: the entry's used_by.
+  It is read by binding::game_mobil, named in the conformance report, used by the two-lane
+  example, and turned on by the game loop from f343626, where the starter city's balanced
+  straight-on demand gives no reason to change lane. [verified] Source: the entry's used_by,
+  re-read at c3b13c3, and [the headless runs](../../catalog/ce-headless.md).
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
@@ -26,6 +28,10 @@ links:
     source: ce-gameplay-defaults
   - target: ../corpus-binding/traffic-design.yml
     relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: ../engine-choice.ont.yml

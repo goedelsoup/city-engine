@@ -1,0 +1,36 @@
+class: component
+label: game — the headless game loop
+description: |
+  The crate that runs the city a player sees. A front end calls Game::frame once a frame with
+  the real time the frame took, reads the simulation through Game::sim, and sends commands in.
+  A clock turns real time, scaled by game speed, into whole micro steps of 0.05 s, at most 400
+  a frame. [verified] Source: [the game crate](../../catalog/ce-game.md) at c3b13c3.
+  It runs the micro tier only, over the whole city, because meso and macro are not built; so
+  there is no lens and no cordon handover yet. [verified] Source: the same.
+  How vehicles drive comes from traffic-design's pack and gameplay-defaults.toml, read through
+  binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
+  streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
+  signalized two-way streets fed at a fixed headway. [verified] Source: the same.
+  Its headless example runs the starter city for ten game minutes: it fills to 240 vehicles
+  and holds there, no vehicle waits at the edge, and the smallest gap stays above 2.9 m.
+  [verified] Source: [the headless runs](../../catalog/ce-headless.md). That is evidence that
+  the loop runs, not about any city. [inference]
+  There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
+properties:
+  crate: game
+  source_path: crates/game
+links:
+  - target: binding.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: pack.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: ../component.ont.yml
+    relationship: instance-of

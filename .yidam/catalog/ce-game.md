@@ -1,0 +1,25 @@
+---
+name: city-engine game crate
+description: The headless game loop — a clock over sim-core's fixed micro steps, and the starter city it runs.
+type: document
+location:
+  - kind: file
+    value: crates/game/src/lib.rs
+---
+
+Read at commit c3b13c3, with crates/game/src/clock.rs and crates/game/src/city.rs. lib.rs says
+a front end calls Game::frame "once a frame with the real time the frame took, reads the
+simulation through Game::sim, and sends commands in", and that the loop "runs the micro tier
+only, over the whole city: meso and macro do not exist yet, so there is no lens". MICRO_STEP
+is 0.05 s and MAX_STEPS_PER_FRAME is 400. MicroDefaults::load reads the IDM set, the stop
+decision set and MOBIL through binding::game_micro_idm, game_stop_decision and game_mobil;
+Game::new turns lane changes on. clock.rs says game time owed beyond max_steps "is dropped, not
+carried, so a slow machine runs the city slower instead of falling ever further behind".
+city.rs builds the grid from starter-city.toml: each lane runs straight on through every
+junction, each lane into a junction inside the grid has its direction's signal, and each lane
+leaving the city's edge is fed at the demand headway, with Route::Follow. The crate's five
+tests are sixty_frames_a_second_run_twenty_steps_of_0_05_s,
+speed_scales_game_time_and_zero_pauses, time_beyond_the_frame_budget_is_dropped_not_carried,
+the_starter_city_fills_and_drains and the_frame_rate_does_not_change_the_city, which runs two
+minutes at 30 and at 60 frames a second and requires the same vehicles at the same positions
+and speeds.
