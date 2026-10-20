@@ -56,3 +56,12 @@ SSAM's 5.0 s screen. Turning shares now come from the equilibrium rather than th
 paths, so these differ from a4f910c's: twice the left turns and more than twice the lane
 changes. At speed 2,000, 1,524.5 entered and 1,277.5 left by minute 10, against 1,314.5 at
 a4f910c, with no vehicle on micro.
+At b2b0b16 the example prints "the game starts at 07:00; demand follows start-time shares
+dft-nts-2025/all_purposes (pick a gameplay default), at 0.47 of the busiest hour's", and each
+minute's line gives the time of day and the demand. The assignment reports a relative gap of
+5.1e-5 after 0 iterations and the busiest movement at v/c 0.41. At speed 10 over ten minutes,
+720.9 entered and 628.0 left, none waited at the edge, 99 crossings came on amber and none on
+red, 70 lane changes, the smallest gap 2.98 m; 81 left turns, 1 on amber; least
+post-encroachment time 2.60 s, 25 under SSAM's 5.0 s screen. Run for 65 minutes, the demand
+stays 0.47 to 07:59 and is 1.00 from 08:00, with 89.3 vehicles in the city at 08:00 and 249.3
+at 08:05. Started at 07:00, the run carries 0.47 of a27490d's demand, so these differ from it.

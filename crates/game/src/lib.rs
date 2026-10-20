@@ -7,7 +7,9 @@
 //! empties and the whole city runs on meso, and it comes back when the game slows (decision §4).
 //! Every [`ASSIGNMENT_INTERVAL`] of game time, macro routes the city's trips to user
 //! equilibrium and sets meso's turning shares from the result (decision §2), and the lens draws
-//! the routes of vehicles entering it from those shares. How vehicles drive and choose routes
+//! the routes of vehicles entering it from those shares. The city's demand follows the time of
+//! day: each game hour its streams run at that hour's share of the day's trips against the
+//! busiest hour's, and macro assigns again as the hour turns. How vehicles drive and choose routes
 //! comes from the packs and gameplay-defaults.toml through the binding crate; where the streets
 //! go and the trips the city makes come from starter-city.toml.
 
@@ -24,6 +26,7 @@ use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
+use sim_core::trips::{hour_of_day, StartTimeProfile};
 
 pub use city::StarterCity;
 pub use clock::{Clock, Tick};
@@ -95,14 +98,17 @@ impl MesoDefaults {
 #[derive(Debug, Clone)]
 pub struct MacroDefaults {
     pub bpr: (String, Bpr),
+    /// When the city's trips start, with the set and purpose it came from.
+    pub demand: (String, StartTimeProfile),
 }
 
 impl MacroDefaults {
-    /// Reads the game's macro picks from gameplay-defaults.toml and BPR's a and b from
-    /// traffic-design's pack, under `root`.
+    /// Reads the game's macro picks from gameplay-defaults.toml, BPR's a and b from
+    /// traffic-design's pack, and the start-time shares from land-use-activity's, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
-        Ok(MacroDefaults { bpr: binding::game_assignment(&td, &defaults)? })
+        let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
+        Ok(MacroDefaults { bpr: binding::game_assignment(&td, &defaults)?, demand: binding::game_demand_profile(&lua, &defaults)? })
     }
 }
 
@@ -167,7 +173,11 @@ impl View {
 pub struct Game {
     lens: Lens,
     clock: Clock,
+    /// The city's trips in its busiest hour.
     trips: Vec<Trips>,
+    profile: StartTimeProfile,
+    /// The hour of the day demand was last set for.
+    hour: usize,
     bpr: Bpr,
     assignment: Assignment,
     /// Game time the last assignment ran at, s.
@@ -196,6 +206,8 @@ impl Game {
             lens,
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
             trips: city.trips(),
+            profile: macro_.demand.1.clone(),
+            hour: hour_of_day(city.demand.starts_at * 3600.0),
             bpr: macro_.bpr.1,
             assignment: empty,
             assigned_at: 0.0,
@@ -203,7 +215,7 @@ impl Game {
             defaults,
             city: city.clone(),
         };
-        game.assign();
+        game.set_demand();
         game.place_lens();
         game
     }
@@ -213,19 +225,31 @@ impl Game {
         let tick = self.clock.tick(real_dt);
         for _ in 0..tick.steps {
             self.lens.step();
-            if self.lens.time() + 1e-9 >= self.assigned_at + ASSIGNMENT_INTERVAL {
+            if hour_of_day(self.time_of_day()) != self.hour {
+                self.hour = hour_of_day(self.time_of_day());
+                self.set_demand();
+            } else if self.lens.time() + 1e-9 >= self.assigned_at + ASSIGNMENT_INTERVAL {
                 self.assign();
             }
         }
         Frame { tick, time: self.lens.time() }
     }
 
-    /// Routes the city's trips to user equilibrium on meso's movements, and sets each link's
-    /// turning shares to the flows out of it. A link no trip passes through keeps its shares.
+    /// Runs the city's streams at this hour's demand, and assigns it.
+    fn set_demand(&mut self) {
+        self.lens.set_demand(self.demand());
+        self.assign();
+    }
+
+    /// Routes the city's trips at this hour's demand to user equilibrium on meso's movements,
+    /// and sets each link's turning shares to the flows out of it. A link no trip passes through
+    /// keeps its shares.
     fn assign(&mut self) {
         let meso = self.lens.meso();
         let arcs = assign::arcs(meso);
-        let a = assign::assign(meso.graph().link_count(), &arcs, &self.trips, self.bpr, ASSIGNMENT_CONVERGENCE);
+        let f = self.demand();
+        let trips: Vec<Trips> = self.trips.iter().map(|t| Trips { rate: t.rate * f, ..*t }).collect();
+        let a = assign::assign(meso.graph().link_count(), &arcs, &trips, self.bpr, ASSIGNMENT_CONVERGENCE);
         for l in 0..meso.graph().link_count() {
             if let Some(shares) = a.turns(&arcs, LinkId(l)) {
                 self.lens.set_turns(LinkId(l), &shares);
@@ -233,6 +257,16 @@ impl Game {
         }
         self.assignment = a;
         self.assigned_at = self.lens.time();
+    }
+
+    /// Seconds past midnight on the game's clock.
+    pub fn time_of_day(&self) -> f64 {
+        self.city.demand.starts_at * 3600.0 + self.lens.time()
+    }
+
+    /// The city's demand this hour, as a share of its busiest hour's.
+    pub fn demand(&self) -> f64 {
+        self.profile.of_peak(self.hour)
     }
 
     /// The last assignment, and the game time it ran at.
@@ -372,11 +406,49 @@ mod tests {
         assert!(a.relative_gap < ASSIGNMENT_CONVERGENCE.relative_gap, "gap {} after {}", a.relative_gap, a.iterations);
         let arcs = assign::arcs(g.lens().meso());
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
-        let demand: f64 = g.city().trips().iter().map(|t| t.rate).sum();
+        let demand: f64 = g.city().trips().iter().map(|t| t.rate * g.demand()).sum();
         assert!((out - demand).abs() < 1e-9, "{out} leaving against {demand} entering");
         let worst = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
         // The level's demand fits its capacity: no movement is asked to carry more than it can.
         assert!(worst > 0.0 && worst < 1.0, "busiest movement at v/c {worst:.3}");
+    }
+
+    /// The starter city with its game starting `minutes` before `hour`.
+    fn game_before(hour: f64, minutes: f64) -> Game {
+        let root = pack::repo_root().unwrap();
+        let mut city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
+        city.demand.starts_at = hour - minutes / 60.0;
+        Game::new(&city, MicroDefaults::load(&root).unwrap(), &MesoDefaults::load(&root).unwrap(), &MacroDefaults::load(&root).unwrap())
+    }
+
+    #[test]
+    fn demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns() {
+        let mut g = game_before(8.0, 2.0);
+        let profile = MacroDefaults::load(&pack::repo_root().unwrap()).unwrap().demand.1;
+        assert_eq!(g.demand(), profile.of_peak(7));
+        assert!(g.demand() < 1.0);
+        g.set_speed(10.0);
+        run(&mut g, 119.0);
+        assert_eq!(g.assignment().1, 0.0);
+        run(&mut g, 121.0);
+        // 08:00 is the busiest hour the profile has: the level's headways, unscaled.
+        assert_eq!(g.demand(), 1.0);
+        assert_eq!(g.lens().meso().demand(), 1.0);
+        assert!((g.assignment().1 - 120.0).abs() < 1e-6, "assigned at {}", g.assignment().1);
+        let out: f64 =
+            assign::arcs(g.lens().meso()).iter().zip(&g.assignment().0.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
+        let busiest: f64 = g.city().trips().iter().map(|t| t.rate).sum();
+        assert!((out - busiest).abs() < 1e-9, "{out} leaving against {busiest} at the busiest hour");
+    }
+
+    #[test]
+    fn the_game_clock_counts_from_the_level_s_start_and_wraps_at_midnight() {
+        let mut g = game_before(24.0, 1.0);
+        assert!((g.time_of_day() - (24.0 * 3600.0 - 60.0)).abs() < 1e-6);
+        g.set_speed(10.0);
+        run(&mut g, 61.0);
+        let profile = MacroDefaults::load(&pack::repo_root().unwrap()).unwrap().demand.1;
+        assert_eq!(g.demand(), profile.of_peak(0));
     }
 
     #[test]

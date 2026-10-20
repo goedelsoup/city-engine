@@ -12,3 +12,11 @@ parameter sets, 357 parameter values, 6 fixtures and 6 effects. The D.C. office 
 is two infill-site scenarios, one at each end of NCHRP 758's baseline occupancy, 1.02 and
 1.05, each with its fixture. The values in it are
 land-use-activity's claims; this corpus cites the pack only for what the engine reads from it.
+Read again at 906fdf8, at the same pin, for the model the game's demand reads:
+model/nts-2025-weekday-start-time-distribution.yml, "NTS 2025 — weekday trip start-time
+distribution by purpose, with day-of-week factors (England)", fidelity macro and meso, whose
+formulation span is "Trips(h, p, weekday) = DailyTrips(p, weekday) × s(p, h) / 100",
+[verified]. It has two parameter sets, dft-nts-2025 and fhwa-nhts-2022. In dft-nts-2025 the
+all-purposes shares s_all_purposes_h00 to s_all_purposes_h23 are each [verified] with the span
+"value: …" from their parameter node; h08 is 12.9, h15 12.0, h07 6.1 and h02 0.0, in %, and
+the 24 sum to 100.1.

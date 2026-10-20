@@ -83,6 +83,11 @@ impl Lens {
         self.meso.set_turns(link, shares);
     }
 
+    /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
+    pub fn set_demand(&mut self, factor: f64) {
+        self.meso.set_demand(factor);
+    }
+
     pub fn is_inside(&self, link: LinkId) -> bool {
         self.inside[link.0]
     }

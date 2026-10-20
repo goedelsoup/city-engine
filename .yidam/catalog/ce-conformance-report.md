@@ -20,3 +20,7 @@ Regenerated at 969a262, with the same 20 of 32 outcomes, it also states: "Game m
 routes trips to user equilibrium, each movement costing BPR on set `barka-2021` (a 0.15, b 4)
 at its lanes' meso capacity for its green (gameplay defaults `macro-assignment` and
 `macro-movement-capacity`, not corpus claims; a and b are the pack's)."
+Regenerated at 906fdf8, with the same 20 of 32 outcomes, it also states: "Game demand follows
+the start-time distribution's `dft-nts-2025/all_purposes` shares hour by hour, busiest from
+08:00 with 12.9% of the day's trips (gameplay default `macro-demand-profile`, not a corpus
+claim; the shares are the pack's)."

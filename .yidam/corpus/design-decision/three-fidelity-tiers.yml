@@ -34,7 +34,12 @@ description: |
   meso curve's capacity for their green, not HCM node capacity, which no corpus exports (see
   [the movement capacity](../engine-choice/macro-movement-capacity.yml)), and cycle lengths
   stay the level's, not Webster's. [verified] Source: the same, and
-  [the conformance report](../../catalog/ce-conformance-report.md). No pedestrian lens exists
+  [the conformance report](../../catalog/ce-conformance-report.md). From 9b0c004 the trips
+  macro assigns, and the flow meso's sources send, follow the time of day on
+  land-use-activity's start-time shares, a macro and meso model in its pack (see
+  [the demand profile](../engine-choice/macro-demand-profile.yml)). [verified] Source:
+  [the game crate](../../catalog/ce-game.md), re-read at 9b0c004, and
+  [land-use-activity's pack](../../catalog/pack-land-use-activity.md). No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

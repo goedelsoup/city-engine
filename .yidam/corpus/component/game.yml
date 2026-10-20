@@ -30,8 +30,16 @@ description: |
   [its stopping gap](../design-decision/assignment-convergence-is-an-engine-setting.yml)).
   [verified] Source: the same, re-read at 12ce4c9, and the tests
   the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge and
-  the_assignment_runs_every_five_game_minutes. The city's demand is fixed, so each assignment
-  after the first repeats it; the clock matters once demand or the streets change. [inference]
+  the_assignment_runs_every_five_game_minutes. Until 9b0c004 the city's demand was fixed, so
+  each assignment after the first repeated it. [verified] Source: the same. From 9b0c004 the
+  demand follows the time of day: the game starts at the level's hour, 07:00, the level's
+  headways are its busiest hour's, and each game hour meso's sources and the trips macro
+  assigns run at that hour's share of the day's trips against the busiest hour's, with an
+  assignment as the hour turns (see
+  [the demand profile](../engine-choice/macro-demand-profile.yml)). [verified] Source: the
+  same, re-read at 9b0c004, and the test
+  demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns. Within an hour the
+  assignments still repeat; the five-minute clock matters once the streets change. [inference]
   How vehicles drive comes from traffic-design's pack and gameplay-defaults.toml, read through
   binding: the IDM set, the stop decision set and MOBIL, with lane changes on. Where the
   streets go comes from [the starter city](../../catalog/ce-starter-city.md), a grid of
@@ -53,7 +61,10 @@ description: |
   shares from the assignment rather than the streams' paths, 1,299.0 leave by minute 10, 278
   turn left, 212 change lane, none crosses on red, the smallest gap stays at 2.98 m and the
   least post-encroachment time is 2.55 s; at speed 2,000, 1,277.5 leave. [verified] Source:
-  the same. That is evidence that the
+  the same. From b2b0b16 the run starts at 07:00 at 0.47 of that demand: 628.0 leave by minute
+  10, 81 turn left, none crosses on red, the smallest gap stays at 2.98 m and the least
+  post-encroachment time is 2.60 s; run on, the demand steps to 1.00 at 08:00 and the city
+  holds 249.3 vehicles five minutes later. [verified] Source: the same. That is evidence that the
   loop runs, not about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
 properties:

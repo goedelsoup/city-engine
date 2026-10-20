@@ -24,6 +24,10 @@ description: |
   the smart-growth-site, infill-site and active-travel-volume kinds. [verified] Source:
   crates/sim-core/src/trips.rs and health.rs, and
   [scenario kinds](../../catalog/ce-scenario-kinds.md).
+  From 986a44c trips also gives a start-time profile, a day's trips spread over its 24 hours
+  by NTS's s(h) as a fraction, for macro and meso; the game runs its demand by it. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), read again at 986a44c, and
+  [the demand profile](../engine-choice/macro-demand-profile.yml).
 properties:
   crate: sim-core
   source_path: crates/sim-core

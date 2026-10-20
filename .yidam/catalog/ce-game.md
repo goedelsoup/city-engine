@@ -85,3 +85,14 @@ the assignment set the shares, moving_the_camera_keeps_every_vehicle and
 above_its_speed_the_lens_drops_to_meso_and_comes_back, the second with a smallest gap of
 −2.56 m at 360.65 s: when the lens came back, vehicles it put in short of red lines went
 through on red and cut in. 14 tests in all.
+At 9b0c004 lib.rs adds that "the city's demand follows the time of day: each game hour its
+streams run at that hour's share of the day's trips against the busiest hour's, and macro
+assigns again as the hour turns". MacroDefaults gains demand, "when the city's trips start,
+with the set and purpose it came from", loaded from land-use-activity's pack. Game::time_of_day
+is "seconds past midnight on the game's clock", from the level's starts_at, and Game::demand is
+"the city's demand this hour, as a share of its busiest hour's". Each step that crosses an hour
+sets meso's demand factor and assigns at once; otherwise the assignment keeps its five
+game-minutes. Two new tests pass: demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns,
+which starts two minutes before 08:00 and requires the demand to rise to 1 and an assignment
+at 120 s carrying the level's unscaled trips; and
+the_game_clock_counts_from_the_level_s_start_and_wraps_at_midnight. 16 tests in all.
