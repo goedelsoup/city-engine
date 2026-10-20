@@ -33,11 +33,7 @@ pub fn idm(set: &ParameterSet) -> Result<IdmParams, String> {
 }
 
 pub fn weidmann(set: &ParameterSet) -> Result<WeidmannParams, String> {
-    Ok(WeidmannParams {
-        free_speed: si(set, "free_speed")?,
-        gamma: si(set, "shape_constant")?,
-        jam_density: si(set, "jam_density")?,
-    })
+    Ok(WeidmannParams { free_speed: si(set, "free_speed")?, gamma: si(set, "shape_constant")?, jam_density: si(set, "jam_density")? })
 }
 
 /// Handy et al.'s PM-peak adjustment at a site: the intercept, and for each scenario value

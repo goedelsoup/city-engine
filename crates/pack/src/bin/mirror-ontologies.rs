@@ -82,11 +82,7 @@ fn run(check: bool) -> Result<bool, String> {
         for path in listing.lines().filter(|p| p.ends_with(".ont.yml")) {
             let stem = path.rsplit('/').next().unwrap_or(path).trim_end_matches(".ont.yml").to_owned();
             if own.contains(&stem) {
-                return Err(format!(
-                    "{} declares `{stem}` at {}, which is one of this corpus's own classes",
-                    pin.corpus,
-                    &commit[..7]
-                ));
+                return Err(format!("{} declares `{stem}` at {}, which is one of this corpus's own classes", pin.corpus, &commit[..7]));
             }
             let body = git(&corpus_root, &["show", &format!("{commit}:{path}")])?;
             let v: Value = serde_yaml_ng::from_str(&body).map_err(|e| format!("{} {path}: {e}", pin.corpus))?;

@@ -10,26 +10,43 @@ fn main() -> ExitCode {
     let mut only_inference = false;
     let mut paths = Vec::new();
     for a in std::env::args().skip(1) {
-        if a == "--inference" { only_inference = true } else { paths.push(PathBuf::from(a)) }
+        if a == "--inference" {
+            only_inference = true
+        } else {
+            paths.push(PathBuf::from(a))
+        }
     }
-    let root = match pack::repo_root() { Ok(r) => r, Err(e) => { eprintln!("{e}"); return ExitCode::from(2) } };
+    let root = match pack::repo_root() {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(2);
+        }
+    };
     if paths.is_empty() {
-        paths = match pack::pack_paths(&root) { Ok(p) => p, Err(e) => { eprintln!("{e}"); return ExitCode::from(2) } };
+        paths = match pack::pack_paths(&root) {
+            Ok(p) => p,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(2);
+            }
+        };
     }
     for path in paths {
         let p = match pack::load(&path) {
             Ok(p) => p,
-            Err(e) => { eprintln!("{}: {e}", path.display()); return ExitCode::FAILURE }
+            Err(e) => {
+                eprintln!("{}: {e}", path.display());
+                return ExitCode::FAILURE;
+            }
         };
         println!("# {} ({:?}, {})", p.corpus, p.produced_by.kind, &p.corpus_commit[..12]);
         if !only_inference {
-            let headed = p
-                .models
-                .iter()
-                .map(|m| (format!("{} — {:?}", m.node, m.fidelity), &m.parameter_sets))
-                .chain(p.source_terms.iter().map(|t| {
-                    (format!("{} — source term: {} per {}", t.node, t.emitted_quantity, t.activity_unit), &t.parameter_sets)
-                }));
+            let headed = p.models.iter().map(|m| (format!("{} — {:?}", m.node, m.fidelity), &m.parameter_sets)).chain(
+                p.source_terms
+                    .iter()
+                    .map(|t| (format!("{} — source term: {} per {}", t.node, t.emitted_quantity, t.activity_unit), &t.parameter_sets)),
+            );
             for (head, sets) in headed {
                 println!("\n{head}");
                 for s in sets {

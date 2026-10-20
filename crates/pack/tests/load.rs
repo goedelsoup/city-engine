@@ -76,8 +76,12 @@ fn inference_values_are_surfaced() {
     let uses = inference_uses(&p);
     assert!(uses.iter().any(|u| u.location.ends_with("#sugiyama-ring-refit/time_headway")));
     assert!(!uses.iter().any(|u| u.location.contains("#table-i/")), "Table I is verified");
-    assert!(p.models.iter().flat_map(|m| &m.parameter_sets).flat_map(|s| &s.parameters).all(|x| x.tier != Tier::Inference
-        || uses.iter().any(|u| u.location.ends_with(&format!("/{}", x.name)))));
+    assert!(p
+        .models
+        .iter()
+        .flat_map(|m| &m.parameter_sets)
+        .flat_map(|s| &s.parameters)
+        .all(|x| x.tier != Tier::Inference || uses.iter().any(|u| u.location.ends_with(&format!("/{}", x.name)))));
 }
 
 #[test]

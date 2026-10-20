@@ -132,18 +132,12 @@ pub fn pins(text: &str) -> Result<Vec<Pin>, String> {
     let v: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
     let table = v.get("corpus").and_then(|c| c.as_table()).ok_or("corpora.toml has no [corpus.*] tables")?;
     let field = |t: &toml::Value, k: &str| t.get(k).and_then(|p| p.as_str()).map(str::to_owned);
-    Ok(table
-        .iter()
-        .map(|(name, t)| Pin { corpus: name.clone(), pack: field(t, "pack"), pack_commit: field(t, "pack_commit") })
-        .collect())
+    Ok(table.iter().map(|(name, t)| Pin { corpus: name.clone(), pack: field(t, "pack"), pack_commit: field(t, "pack_commit") }).collect())
 }
 
 /// Each corpus in corpora.toml with its path, relative to the file.
 pub fn corpora(text: &str) -> Result<Vec<(String, String)>, String> {
     let v: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
     let table = v.get("corpus").and_then(|c| c.as_table()).ok_or("corpora.toml has no [corpus.*] tables")?;
-    Ok(table
-        .iter()
-        .map(|(name, t)| (name.clone(), t.get("path").and_then(|p| p.as_str()).unwrap_or_default().to_owned()))
-        .collect())
+    Ok(table.iter().map(|(name, t)| (name.clone(), t.get("path").and_then(|p| p.as_str()).unwrap_or_default().to_owned())).collect())
 }

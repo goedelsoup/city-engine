@@ -31,13 +31,9 @@ pub fn fetch_bodies(yidam: &Path, root: &Path, classes: &BTreeSet<String>) -> Re
             .output()
             .map_err(|e| format!("cannot run {}: {e}", yidam.display()))?;
         if !out.status.success() {
-            return Err(format!(
-                "yidam query {class} failed: {}",
-                String::from_utf8_lossy(&out.stderr).trim()
-            ));
+            return Err(format!("yidam query {class} failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
         }
-        let report: serde_json::Value =
-            serde_json::from_slice(&out.stdout).map_err(|e| format!("yidam query {class}: not JSON: {e}"))?;
+        let report: serde_json::Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("yidam query {class}: not JSON: {e}"))?;
         if let Some(rejected) = report.get("rejected").filter(|r| !r.is_null()) {
             return Err(format!("yidam query {class} rejected: {rejected}"));
         }
@@ -91,11 +87,8 @@ pub fn cited(pack: &Pack) -> Vec<Cited<'_>> {
         if let Some(b) = &t.band_source {
             out.push(Cited { location: format!("fixture/{}/band", f.id), source: b, tier: Some(t.tier) });
         }
-        match &f.tolerance {
-            Some(crate::model::Tolerance::Absolute { source, .. } | crate::model::Tolerance::Relative { source, .. }) => {
-                out.push(Cited { location: format!("fixture/{}/tolerance", f.id), source, tier: None })
-            }
-            _ => {}
+        if let Some(crate::model::Tolerance::Absolute { source, .. } | crate::model::Tolerance::Relative { source, .. }) = &f.tolerance {
+            out.push(Cited { location: format!("fixture/{}/tolerance", f.id), source, tier: None });
         }
     }
     out
@@ -149,9 +142,7 @@ pub fn check(pack: &Pack, bodies: &BTreeMap<String, String>) -> Vec<String> {
             problems.push(format!("{at}: tier_span no longer appears verbatim: {governing:?}"));
             continue;
         }
-        let near = gov_positions
-            .iter()
-            .any(|&g| span_positions.iter().any(|&s| s.abs_diff(g) <= TIER_SPAN_REACH));
+        let near = gov_positions.iter().any(|&g| span_positions.iter().any(|&s| s.abs_diff(g) <= TIER_SPAN_REACH));
         if !near {
             problems.push(format!("{at}: tier_span is more than {TIER_SPAN_REACH} bytes from the span it governs"));
         }

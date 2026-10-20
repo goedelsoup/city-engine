@@ -19,9 +19,7 @@ pub struct Run {
 }
 
 fn param(s: &Scenario, name: &str) -> Result<f64, String> {
-    s.get(name)
-        .and_then(|p| p.si())
-        .ok_or_else(|| format!("scenario {} has no value for {name}", s.id))
+    s.get(name).and_then(|p| p.si()).ok_or_else(|| format!("scenario {} has no value for {name}", s.id))
 }
 
 /// A site's value where the scenario gives one, else the parameter set's: a model may state a
@@ -57,9 +55,7 @@ const KINDS: &[(&str, &[&str])] = &[
 pub fn not_runnable(model: &Model, s: &Scenario) -> Option<String> {
     match KINDS.iter().find(|(k, _)| *k == s.kind) {
         None => Some(format!("no scenario kind `{}` in the engine", s.kind)),
-        Some((_, nodes)) if !nodes.contains(&model.node.as_str()) => {
-            Some(format!("kind `{}` runs only on {}", s.kind, nodes.join(", ")))
-        }
+        Some((_, nodes)) if !nodes.contains(&model.node.as_str()) => Some(format!("kind `{}` runs only on {}", s.kind, nodes.join(", "))),
         Some(_) => None,
     }
 }
@@ -126,7 +122,8 @@ pub fn run(model: &Model, set: &ParameterSet, s: &Scenario, rules: &ChoicesFile)
             // would otherwise run as the reference category at the mean, and pass or fail by
             // accident.
             param(s, "sgf")?;
-            let site: Vec<(&str, f64)> = s.parameters.iter().map(|p| Ok((p.name.as_str(), param(s, &p.name)?))).collect::<Result<_, String>>()?;
+            let site: Vec<(&str, f64)> =
+                s.parameters.iter().map(|p| Ok((p.name.as_str(), param(s, &p.name)?))).collect::<Result<_, String>>()?;
             let (b0, terms) = binding::smart_growth_pm(set, &site)?;
             m.insert("ratio_to_ite_vehicle_trips", log_linear_ratio(b0, &terms));
         }
@@ -186,7 +183,10 @@ mod tests {
     use super::*;
     use serde_json::{json, Value};
 
-    fn pack_with(name: &str, inputs: &[(&str, Vec<(&str, f64, &str)>)]) -> pack::Pack {
+    /// A scenario id, and the (input, value, unit) triples to give it.
+    type Inputs<'a> = (&'a str, Vec<(&'a str, f64, &'a str)>);
+
+    fn pack_with(name: &str, inputs: &[Inputs]) -> pack::Pack {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut v: Value = serde_json::from_str(&std::fs::read_to_string(root.join(format!("packs/{name}.json"))).unwrap()).unwrap();
         for s in v["scenarios"].as_array_mut().unwrap() {
@@ -235,10 +235,8 @@ mod tests {
 
     #[test]
     fn active_travel_volume_reproduces_who_heats_cap() {
-        let p = pack_with(
-            "urban-environment-health",
-            &[("who-heat-walking-460-min-per-week", vec![("walking_volume", 460.0, "min/week")])],
-        );
+        let p =
+            pack_with("urban-environment-health", &[("who-heat-walking-460-min-per-week", vec![("walking_volume", 460.0, "min/week")])]);
         assert!((measure(&p, "who-heat-walking-cap-volume").unwrap() - 0.30).abs() <= 0.005);
     }
 }

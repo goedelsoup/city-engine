@@ -82,9 +82,7 @@ pub fn load_str(text: &str) -> Result<Pack, LoadError> {
     let schema: Value = serde_json::from_str(SCHEMA).expect("embedded schema is JSON");
     let compiled = jsonschema::JSONSchema::compile(&schema).expect("embedded schema compiles");
     if let Err(errors) = compiled.validate(&raw) {
-        return Err(LoadError::Schema(
-            errors.map(|e| format!("{}: {}", e.instance_path, e)).collect(),
-        ));
+        return Err(LoadError::Schema(errors.map(|e| format!("{}: {}", e.instance_path, e)).collect()));
     }
 
     let pack: Pack = serde_json::from_value(raw).map_err(LoadError::Json)?;
@@ -102,9 +100,7 @@ fn find_open(v: &Value, path: String, out: &mut Vec<(String, String)>) {
             for (k, child) in map {
                 let here = format!("{path}/{k}");
                 match (k.as_str(), child) {
-                    ("tier", Value::String(s)) if s == "open" => {
-                        out.push((here.clone(), "tier \"open\"".into()))
-                    }
+                    ("tier", Value::String(s)) if s == "open" => out.push((here.clone(), "tier \"open\"".into())),
                     ("span" | "tier_span", Value::String(s)) if s.contains("[open]") => {
                         out.push((here.clone(), "a span carrying the [open] tag".into()))
                     }
@@ -221,12 +217,7 @@ fn push_param<'a>(out: &mut Vec<InferenceUse<'a>>, location: String, p: &'a Para
     }
     if let Some(r) = &p.valid_range {
         if r.tier == Tier::Inference {
-            out.push(InferenceUse {
-                location: format!("{location}/valid_range"),
-                value: None,
-                unit: p.unit.symbol(),
-                source: &r.source,
-            });
+            out.push(InferenceUse { location: format!("{location}/valid_range"), value: None, unit: p.unit.symbol(), source: &r.source });
         }
     }
 }

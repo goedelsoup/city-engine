@@ -167,7 +167,8 @@ mod tests {
         assert!(close(Unit::PerYear.to_si(31_557_600.0), 1.0));
         assert!(close(Unit::Thousands.to_si(4.5), 4500.0));
         assert!(close(Unit::LogRatio.to_si(-0.12), -0.12));
-        for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre, Unit::PerInch, Unit::PerYear] {
+        for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre, Unit::PerInch, Unit::PerYear]
+        {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }
     }

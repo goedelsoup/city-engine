@@ -116,7 +116,7 @@ fn real_main() -> Result<ExitCode, String> {
         println!("baseline rewritten: {} outcomes", outcomes.len());
         return Ok(ExitCode::SUCCESS);
     }
-    Ok(ratchet(&baseline_path, &outcomes)?)
+    ratchet(&baseline_path, &outcomes)
 }
 
 fn run_pack(pack: &Pack, rules: &ChoicesFile) -> Result<Vec<Outcome>, String> {

@@ -17,15 +17,28 @@ fn main() {
     };
     let cars: usize = args.get(2).and_then(|s| s.parse().ok()).expect("cars");
     let mut c = RingConfig {
-        ring_length: 230.0, cars, perturbation: 0.1, seed: 1, dt: 0.05,
-        duration: std::env::var("DURATION").ok().and_then(|d| d.parse().ok()).unwrap_or(1200.0), window: 300.0, sample_interval: 0.5, stopped_below: 1.0 / 3.6,
+        ring_length: 230.0,
+        cars,
+        perturbation: 0.1,
+        seed: 1,
+        dt: 0.05,
+        duration: std::env::var("DURATION").ok().and_then(|d| d.parse().ok()).unwrap_or(1200.0),
+        window: 300.0,
+        sample_interval: 0.5,
+        stopped_below: 1.0 / 3.6,
     };
     let show = |label: String, r: sim_core::idm::RingResult| {
         let k = 3.6;
         println!(
             "{label:>10}  eq {:.2}  mean {:.2}  sd {:.2}  min {:.2}  max {:.2}  stopped {}  wave {:.2}  onset {:?}",
-            r.equilibrium_speed * k, r.mean_speed * k, r.speed_sd * k, r.min_speed * k,
-            r.max_speed * k, r.stopped_max, r.wave_speed * k, r.onset
+            r.equilibrium_speed * k,
+            r.mean_speed * k,
+            r.speed_sd * k,
+            r.min_speed * k,
+            r.max_speed * k,
+            r.stopped_max,
+            r.wave_speed * k,
+            r.onset
         );
     };
     if let Some(path) = args.get(3) {

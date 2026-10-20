@@ -47,7 +47,8 @@ fn real_main() -> Result<(), String> {
     let defaults = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
     let rules = load_choices(&root.join("conformance/harness.toml"), &known)?;
 
-    let baseline: toml::Table = toml::from_str(&read("conformance/baseline.toml")?).map_err(|e| format!("conformance/baseline.toml: {e}"))?;
+    let baseline: toml::Table =
+        toml::from_str(&read("conformance/baseline.toml")?).map_err(|e| format!("conformance/baseline.toml: {e}"))?;
     let outcome = baseline.get("outcome").and_then(|t| t.as_table()).ok_or("conformance/baseline.toml has no [outcome] table")?;
 
     // Which corpus each fixture belongs to, from the packs themselves.
@@ -62,7 +63,12 @@ fn real_main() -> Result<(), String> {
         };
         if let Some(p) = &loaded {
             if p.corpus != pin.corpus {
-                return Err(format!("{}: pack says corpus `{}`, corpora.toml says `{}`", pin.pack.as_deref().unwrap_or(""), p.corpus, pin.corpus));
+                return Err(format!(
+                    "{}: pack says corpus `{}`, corpora.toml says `{}`",
+                    pin.pack.as_deref().unwrap_or(""),
+                    p.corpus,
+                    pin.corpus
+                ));
             }
             for f in &p.fixtures {
                 owner.insert(f.id.clone(), pin.corpus.clone());

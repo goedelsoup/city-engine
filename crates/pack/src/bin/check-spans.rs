@@ -37,8 +37,11 @@ fn run() -> Result<bool, String> {
         let bodies = pack::spans::fetch_bodies(&yidam, &corpus_root, &pack::spans::classes(&p))?;
 
         let head = Command::new("git")
-            .arg("-C").arg(&corpus_root).args(["rev-parse", "HEAD"])
-            .output().ok()
+            .arg("-C")
+            .arg(&corpus_root)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .ok()
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
             .unwrap_or_default();
         let cited = pack::spans::cited(&p).len();
