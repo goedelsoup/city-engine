@@ -6,8 +6,12 @@ description: |
   [inference] value for debug tools; it also loads gameplay-defaults.toml and
   conformance/harness.toml. [verified] Source: [README](../../../README.md) at c17823f, and
   [the schema](../../catalog/ce-engine-pack-schema.md).
-  It depends on no other crate in the workspace (serde, toml and jsonschema only). [verified]
-  Source: crates/pack/Cargo.toml.
+  It depends on no other crate in the workspace: serde, toml and jsonschema, and since c386f89
+  serde_yaml_ng, which only its mirror-ontologies binary uses, to read the corpora's
+  `.ont.yml` files. [verified] Source: crates/pack/Cargo.toml, and
+  [mirror-ontologies](../../catalog/ce-mirror-ontologies.md).
+  Its binaries are check-spans, pack-inspect and mirror-ontologies; the last mirrors the
+  corpora's class names into this corpus for check-diff. [verified] Source: crates/pack/src/bin.
 properties:
   crate: pack
   source_path: crates/pack
