@@ -32,3 +32,7 @@ hour. In other hours vehicles come as much less often as the game's demand profi
 trips start then", and [demand] gains starts_at = 7.0, "the hour of the day the game starts at,
 from midnight". StarterCity::parse refuses a start outside 0 to 24. The entry lost its header
 and its earlier readings at df82303 and has them back here.
+At 2813fda turn_headway and the turning streams are gone. The headway's comment says "every
+street meets the city's edge at a gate at either end. Seconds between vehicles entering on each
+through lane of a gate, in the day's busiest hour", and "where they go once in is the game's
+trip distribution, not the level's". headway stays 12.0 and starts_at 7.0.

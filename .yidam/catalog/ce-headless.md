@@ -65,3 +65,10 @@ red, 70 lane changes, the smallest gap 2.98 m; 81 left turns, 1 on amber; least
 post-encroachment time 2.60 s, 25 under SSAM's 5.0 s screen. Run for 65 minutes, the demand
 stays 0.47 to 07:59 and is 1.00 from 08:00, with 89.3 vehicles in the city at 08:00 and 249.3
 at 08:05. Started at 07:00, the run carries 0.47 of a27490d's demand, so these differ from it.
+At 2813fda vehicles enter at the city's gates and go where the trip distribution sends them, with
+no turning streams. The assignment reports a relative gap of 8.4e-5 after 4 iterations and the
+busiest movement at v/c 0.48. At speed 10 over ten minutes, 567.4 entered and 463.0 left, none
+waited at the edge, 52 crossings came on amber and none on red, 103 lane changes, the smallest
+gap 2.98 m; 190 left turns, 2 on amber, none on red; least post-encroachment time 2.65 s, 34
+under SSAM's 5.0 s screen. With no turning streams, fewer enter than at b2b0b16 and more than
+twice as many turn left.

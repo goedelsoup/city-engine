@@ -118,3 +118,10 @@ midnight". MesoSim::set_demand "multiplies every source's rate, one vehicle a he
 through. Three new tests pass, an_hour_s_trips_are_its_share_of_the_day_s,
 hours_count_from_midnight_and_wrap_at_a_day and
 demand_scales_what_sources_send_from_when_it_is_set; 67 in all.
+At 21abdbf trips.rs adds "where trips go (macro): an origin's trips spread over destinations in
+proportion to what each attracts". Its distribute gives "each origin's trips, `(link, vehicles a
+second)`, spread over the destinations `allowed` from it in proportion to each destination's
+attraction: a singly constrained gravity model with no deterrence, so a near destination draws
+no more than a far one. An origin with nowhere allowed to go, or whose destinations attract
+nothing, sends nothing." One new test passes,
+an_origin_s_trips_go_where_they_are_drawn_and_all_of_them_go; 68 in all.

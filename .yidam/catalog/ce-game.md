@@ -96,3 +96,20 @@ game-minutes. Two new tests pass: demand_follows_the_hour_of_day_and_is_assigned
 which starts two minutes before 08:00 and requires the demand to rise to 1 and an assignment
 at 120 s carrying the level's unscaled trips; and
 the_game_clock_counts_from_the_level_s_start_and_wraps_at_midnight. 16 tests in all.
+At 2813fda lib.rs says "each gate's trips go to the other gates' exits by the game's trip
+distribution, so which way vehicles turn is the assignment's". city.rs drops the level's
+turning streams and its micro-only builder, and adds Gate, "where one street meets the city's
+edge: the link vehicles enter on and the link they leave by, and how many vehicles a second it
+sends in in the day's busiest hour"; StarterCity::gates gives "the city's gates, in the day's
+busiest hour", and the meso build puts one source on each gate's entry and sets no turns.
+city_trips gives "the city's trips in its busiest hour: each gate's vehicles spread over the
+other gates' exits, each exit drawing as many as its own gate sends in, by the gameplay default
+`macro-trip-distribution`. No trip leaves where it came in." MacroDefaults gains distribution,
+loaded through binding. route routes trips on meso's movements to user equilibrium "with the
+turning shares out of each link it gives", and meso_city now loads the city "with its busiest
+hour's trips routed". the_two_tiers_carry_the_starter_city_in_about_the_same_time now runs the
+lens with the whole city in view from 08:00 against meso alone, and holds meso to between 1 and
+1.2 times micro's time where it held them to 5%: "it shares a cell's demand among its
+movements, so a left turn held for its arrow holds back the through vehicles beside it, where on
+micro the left-turn lane runs the whole block and blocks nothing. With the trip distribution
+about two vehicles in five turn, and meso takes about 14% longer". 16 tests in all.
