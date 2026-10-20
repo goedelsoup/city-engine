@@ -21,7 +21,7 @@ Sorted by: kind, then alphabetically.
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 12 | 6v / 0i / 0o | 11v / 0i / 0o | 68 |
-| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
@@ -37,6 +37,7 @@ Sorted by: kind, then alphabetically.
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 1o | 2v / 0i / 0o | 30 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
+| [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 2 | 2v / 0i / 0o | 0v / 1i / 0o | 22 |
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 2 | 3v / 0i / 1o | 1v / 0i / 0o | 23 |

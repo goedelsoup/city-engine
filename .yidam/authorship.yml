@@ -1,0 +1,11 @@
+# What in this repository is not authored here, for the checks that read it.
+#
+# check-diff asks whether a type the engine adds is a concept some corpus names. The loader
+# and the conformance harness are plumbing between the engine and the corpora: their types
+# (LoadError, ChoicesFile, Outcome, …) are about packs and fixtures, never about cities, so
+# asking about each would only bury the domain types sim-core adds.
+excluded:
+  - path: crates/pack
+    why: the engine-pack loader and its tools; its types describe packs, not the city
+  - path: crates/conformance
+    why: the conformance harness; its types describe fixtures and outcomes, not the city

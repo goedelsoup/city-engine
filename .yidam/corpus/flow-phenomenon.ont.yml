@@ -1,0 +1,19 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   traffic-design at 7e93694 (.yidam/corpus/flow-phenomenon.ont.yml)
+class: flow-phenomenon
+label: Flow Phenomenon (mirrored)
+description: The class `flow-phenomenon` as traffic-design declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: medium
+- name: scale
+edges:
+- relationship: driven-by
+  target: demand-profile
+  direction: out
+- relationship: emerges-from
+  target: behavior
+  direction: out
+- relationship: emerges-from
+  target: interaction
+  direction: out

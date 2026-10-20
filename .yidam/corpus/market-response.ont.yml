@@ -1,0 +1,27 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   urban-land-markets at ea0ecdb (.yidam/corpus/market-response.ont.yml)
+class: market-response
+label: Market Response (mirrored)
+description: The class `market-response` as urban-land-markets declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: effect_magnitude
+- name: effect_sign
+- name: effect_standing
+- name: effect_unit
+- name: pathway
+- name: rival_accounts
+- name: standing
+edges:
+- relationship: changes
+  target: land-value
+  direction: out
+- relationship: changes
+  target: market-measure
+  direction: out
+- relationship: shifts
+  target: location-choice
+  direction: out
+- relationship: triggers
+  target: supply-response
+  direction: out

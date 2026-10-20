@@ -1,0 +1,17 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   urban-land-markets at ea0ecdb (.yidam/corpus/market-agent.ont.yml)
+class: market-agent
+label: Market Agent (mirrored)
+description: The class `market-agent` as urban-land-markets declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: bearer_kind
+- name: decision_kind
+- name: segment
+edges:
+- relationship: makes
+  target: location-choice
+  direction: out
+- relationship: makes
+  target: supply-response
+  direction: out

@@ -23,8 +23,10 @@ Sorted by: type, then slug.
 | [ce-engine-state.md](ce-engine-state.md) | dataset | The engine-state capability's output — each corpus's pin, its pack's counts and its conformance outcomes, as the engine's own loaders read them. | yes | — | 5 | 0 |
 | [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 2 | 0 |
 | [ce-harness-rules.md](ce-harness-rules.md) | document | How the conformance harness runs or judges a fixture where the corpus states no tolerance or definition. | yes | — | 9 | 0 |
+| [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 19 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 9 | 0 |
+| [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |
 | [oq-idm-ring-draw-dependence.md](oq-idm-ring-draw-dependence.md) | document | The engine's draft open question for traffic-design on whether the Table I ring's outcome depends on the perturbation draw. | yes | — | 2 | 0 |
 | [oq-idm-urban-calibration.md](oq-idm-urban-calibration.md) | document | The engine's draft open question for traffic-design on which IDM parameters describe car-following on urban streets. | yes | — | 1 | 0 |
 | [oq-macro-bottleneck-capacity.md](oq-macro-bottleneck-capacity.md) | document | The engine's draft open question for traffic-design on which specific flow a level bottleneck's macroscopic capacity should use. | yes | — | 5 | 0 |

@@ -1,0 +1,33 @@
+# Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
+# Names only, from:
+#   civic-infrastructure at 2e22669 (.yidam/corpus/jurisdiction.ont.yml)
+#   land-use-activity at 5479913 (.yidam/corpus/jurisdiction.ont.yml)
+#   traffic-design at 7e93694 (.yidam/corpus/jurisdiction.ont.yml)
+#   travel-demand at b21e6d3 (.yidam/corpus/jurisdiction.ont.yml)
+#   urban-environment-health at cd5c338 (.yidam/corpus/jurisdiction.ont.yml)
+#   urban-land-markets at ea0ecdb (.yidam/corpus/jurisdiction.ont.yml)
+class: jurisdiction
+label: Jurisdiction (mirrored)
+description: The class `jurisdiction` as civic-infrastructure, land-use-activity, traffic-design, travel-demand, urban-environment-health, urban-land-markets declare it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
+properties:
+- name: country
+- name: currency
+- name: drives_on
+- name: iso_code
+- name: level
+edges:
+- relationship: adopts
+  target: design-standard
+  direction: out
+- relationship: adopts
+  target: guideline
+  direction: out
+- relationship: enacts
+  target: policy-instrument
+  direction: out
+- relationship: part-of
+  target: jurisdiction
+  direction: out
+- relationship: within
+  target: jurisdiction
+  direction: out
