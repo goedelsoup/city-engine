@@ -22,10 +22,10 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 13 | 7v / 0i / 0o | 12v / 0i / 0o | 74 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 34 |
+| [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 5v / 0i / 0o | 2v / 0i / 0o | 38 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 39 |
+| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 5v / 3i / 0o | 2v / 0i / 0o | 45 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 35 |
@@ -60,7 +60,7 @@ Sorted by: kind, then alphabetically.
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 2 | 1v / 2i / 0o | 1v / 0i / 0o | 23 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
-| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 33 |
+| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 12v / 8i / 0o | 2v / 0i / 0o | 61 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 6v / 2i / 1o | 4v / 0i / 0o | 55 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
