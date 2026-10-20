@@ -6,7 +6,8 @@
 //! accelerations first, then every vehicle moves, then vehicles cross lane ends, then sources
 //! insert. Positions are front bumpers, in metres from the upstream end of the lane.
 //!
-//! Lanes are single-file: nothing changes lane yet, and a link's lanes do not interact.
+//! Within a lane vehicles go single file. Where a run sets MOBIL, a vehicle may move to a lane
+//! beside it on the same link; otherwise a link's lanes do not interact.
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
@@ -55,6 +56,20 @@ impl StopDecision {
     pub fn stopping_distance(&self, v: f64) -> f64 {
         v * self.reaction + v * v / (2.0 * self.deceleration)
     }
+}
+
+/// Kesting, Treiber and Helbing's MOBIL under its symmetric rules (their Eq. 2 and 3): a
+/// vehicle c moves to the lane beside it if its new follower n would brake no harder than
+/// `b_safe` behind it, and if ã_c − a_c + p (ã_n − a_n + ã_o − a_o) > Δa_th, with o its old
+/// follower and a tilde marking the acceleration after the change. The change is instant.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Mobil {
+    /// Politeness factor p.
+    pub politeness: f64,
+    /// Safe braking limit b_safe, m/s².
+    pub b_safe: f64,
+    /// Incentive threshold Δa_th, m/s².
+    pub threshold: f64,
 }
 
 /// A fixed-time signal at the downstream end of one lane. Within each cycle, which starts at
@@ -114,6 +129,8 @@ pub struct Log {
     pub min_gap: f64,
     /// Largest deceleration any vehicle applied, m/s².
     pub max_braking: f64,
+    /// Lane changes made.
+    pub lane_changes: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -147,6 +164,8 @@ pub struct MicroSim {
     /// How long a standing vehicle waits, once what held it moves, before it moves off, s; and
     /// the speed below which a vehicle stands, m/s.
     start_delay: (f64, f64),
+    /// The lane-change rule, if vehicles change lane.
+    mobil: Option<Mobil>,
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -170,6 +189,7 @@ impl MicroSim {
             dt,
             stop,
             start_delay: (0.0, 0.0),
+            mobil: None,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -219,6 +239,13 @@ impl MicroSim {
         assert!(delay >= 0.0, "a start delay is at least 0");
         assert!(standing_speed > 0.0, "standing needs a positive speed");
         self.start_delay = (delay, standing_speed);
+    }
+
+    /// Lets vehicles change lane by `rule`. None by default.
+    pub fn set_lane_changes(&mut self, rule: Mobil) {
+        assert!(rule.b_safe > 0.0, "MOBIL needs a positive safe braking limit");
+        assert!((0.0..=1.0).contains(&rule.politeness), "MOBIL's politeness lies in 0 to 1");
+        self.mobil = Some(rule);
     }
 
     pub fn add_stop_line(&mut self, line: StopLine) {
@@ -378,6 +405,10 @@ impl MicroSim {
             }
         }
 
+        if let Some(rule) = self.mobil {
+            self.change_lanes(rule, lanes, &mut acc, &mut latches, &mut releases, &mut freed);
+        }
+
         let dt = self.dt;
         for (i, veh) in self.vehicles.iter_mut().enumerate() {
             if releases[i] {
@@ -443,6 +474,131 @@ impl MicroSim {
         self.log.exited += gone.iter().filter(|&&g| g).count();
 
         self.feed(t_end);
+    }
+
+    /// The lanes beside `lane` on its link.
+    fn beside(&self, lane: LaneId) -> impl Iterator<Item = LaneId> + '_ {
+        let index = self.graph.lane(lane).index;
+        let lanes = &self.graph.link_of(lane).lanes;
+        [index.checked_sub(1), Some(index + 1)].into_iter().flatten().filter_map(|k| lanes.get(k).copied())
+    }
+
+    /// Whether a vehicle on leg `leg` of `route` can carry on from `target` in place of its lane.
+    fn route_continues(&self, route: &Route, leg: usize, target: LaneId) -> bool {
+        match route {
+            Route::Path(path) => path.get(leg + 1).is_none_or(|next| self.graph.successors(target).contains(next)),
+            Route::Follow => true,
+        }
+    }
+
+    /// One pass of MOBIL over every vehicle, from the start-of-step state. A vehicle changes at
+    /// most once a step, and a vehicle whose leader or follower, old or new, has already moved
+    /// in or out this step waits for the next. A vehicle that moves to a lane whose line is not
+    /// green stops for it, however near it is, so the braking that takes counts against the
+    /// change: a change is never a way through a red.
+    fn change_lanes(
+        &mut self,
+        rule: Mobil,
+        mut lanes: Vec<Vec<usize>>,
+        acc: &mut [f64],
+        latches: &mut [Option<LaneId>],
+        releases: &mut [bool],
+        freed: &mut [bool],
+    ) {
+        let n = self.vehicles.len();
+        let mut touched = vec![false; n];
+        let idm = |v: f64, gap: f64, v_lead: f64| self.p.acceleration(v, gap.max(1e-3), v_lead);
+        let t = self.time();
+        let red = |lane: LaneId| self.stop_lines[lane.0].is_some_and(|l| !l.is_green(t));
+        let mut moves = Vec::new();
+        for c in 0..n {
+            if touched[c] {
+                continue;
+            }
+            let veh = &self.vehicles[c];
+            let from = &lanes[veh.lane.0];
+            let pos = from.iter().position(|&i| i == c).unwrap();
+            let (old_follower, old_leader) = (pos.checked_sub(1).map(|k| from[k]), from.get(pos + 1).copied());
+            // The best change so far: its incentive, the lane, what is ahead there, and the new
+            // follower and leader.
+            type Candidate = (f64, LaneId, Ahead, Option<usize>, Option<usize>);
+            let mut best: Option<Candidate> = None;
+            for target in self.beside(veh.lane) {
+                if !self.route_continues(&veh.route, veh.leg, target) {
+                    continue;
+                }
+                let into = &lanes[target.0];
+                let k = into.partition_point(|&i| self.vehicles[i].s < veh.s);
+                let (new_follower, new_leader) = (k.checked_sub(1).map(|k| into[k]), into.get(k).copied());
+                if [new_follower, new_leader].iter().flatten().any(|&j| touched[j]) {
+                    continue;
+                }
+                // Room: neither neighbour may overlap it.
+                if new_leader.is_some_and(|j| self.vehicles[j].s - veh.s - self.p.length <= 0.0)
+                    || new_follower.is_some_and(|j| veh.s - self.vehicles[j].s - self.p.length <= 0.0)
+                {
+                    continue;
+                }
+                let stopping = red(target).then_some(target);
+                let ahead = self.ahead(&lanes, target, veh.s, veh.v, &veh.route, veh.leg, stopping, new_leader);
+                let mut a_c_new = idm(veh.v, ahead.gap, ahead.v_lead);
+                if let Some(d) = ahead.line_behind_leader {
+                    a_c_new = a_c_new.min(idm(veh.v, d, 0.0));
+                }
+                let (mut gain_n, mut gain_o) = (0.0, 0.0);
+                if let Some(j) = new_follower {
+                    let f = &self.vehicles[j];
+                    let a_n_new = idm(f.v, veh.s - f.s - self.p.length, veh.v);
+                    if a_n_new < -rule.b_safe {
+                        continue;
+                    }
+                    gain_n = a_n_new - acc[j];
+                }
+                if let Some(j) = old_follower {
+                    let f = &self.vehicles[j];
+                    let behind = self.ahead(&lanes, f.lane, f.s, f.v, &f.route, f.leg, f.stopping_for, old_leader);
+                    let mut a_o_new = idm(f.v, behind.gap, behind.v_lead);
+                    if let Some(d) = behind.line_behind_leader {
+                        a_o_new = a_o_new.min(idm(f.v, d, 0.0));
+                    }
+                    gain_o = a_o_new - acc[j];
+                }
+                let incentive = a_c_new - acc[c] + rule.politeness * (gain_n + gain_o) - rule.threshold;
+                if incentive > 0.0 && best.as_ref().is_none_or(|b| incentive > b.0) {
+                    best = Some((incentive, target, ahead, new_follower, new_leader));
+                }
+            }
+            let Some((_, target, ahead, new_follower, new_leader)) = best else { continue };
+            if [old_follower, old_leader].iter().flatten().any(|&j| touched[j]) {
+                continue;
+            }
+            for j in [Some(c), old_follower, old_leader, new_follower, new_leader].into_iter().flatten() {
+                touched[j] = true;
+            }
+            let mut a = idm(self.vehicles[c].v, ahead.gap, ahead.v_lead);
+            if let Some(d) = ahead.line_behind_leader {
+                a = a.min(idm(self.vehicles[c].v, d, 0.0));
+            }
+            acc[c] = a;
+            latches[c] = ahead.latch;
+            releases[c] = ahead.release;
+            freed[c] = ahead.v_lead >= self.start_delay.1 && ahead.line_behind_leader.is_none();
+            let from = self.vehicles[c].lane;
+            lanes[from.0].retain(|&i| i != c);
+            let k = lanes[target.0].partition_point(|&i| self.vehicles[i].s < self.vehicles[c].s);
+            lanes[target.0].insert(k, c);
+            moves.push((c, target));
+        }
+        for (c, target) in moves {
+            let stopping = self.stop_lines[target.0].is_some_and(|l| !l.is_green(t));
+            let veh = &mut self.vehicles[c];
+            veh.stopping_for = stopping.then_some(target);
+            veh.lane = target;
+            if let Route::Path(path) = &mut veh.route {
+                path[veh.leg] = target;
+            }
+            self.log.lane_changes += 1;
+        }
     }
 
     /// Runs whole steps until the clock reaches `t`.
@@ -634,6 +790,75 @@ mod tests {
         assert!((at(1.0).stopping_distance(20.0) - 85.15).abs() < 0.01);
         assert!(decide_at_75_m(at(0.0)), "65 m < 75 m: it stops");
         assert!(!decide_at_75_m(at(1.0)), "85 m > 75 m: it goes");
+    }
+
+    /// Kesting, Treiber and Helbing's Table 1 values with the IDM, as traffic-design exports
+    /// them, and a politeness from their swept range; here only test inputs.
+    fn mobil(politeness: f64) -> Mobil {
+        Mobil { politeness, b_safe: 4.0, threshold: 0.1 }
+    }
+
+    /// A 400 m two-lane approach whose kerb lane ends at a line that is never green, both lanes
+    /// feeding a one-lane exit, or only the kerb lane if `outer_connects` is false.
+    fn blocked_kerb_lane(outer_connects: bool) -> (MicroSim, LaneId, LaneId, LaneId) {
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 1));
+        let (kerb, outer, out) = (g.link(approach).lanes[0], g.link(approach).lanes[1], g.link(exit).lanes[0]);
+        g.connect(kerb, out);
+        if outer_connects {
+            g.connect(outer, out);
+        }
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0 });
+        (sim, kerb, outer, out)
+    }
+
+    #[test]
+    fn vehicles_leave_a_blocked_lane_for_the_free_one_beside_it() {
+        let (mut sim, kerb, _, _) = blocked_kerb_lane(true);
+        sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Follow });
+        sim.set_lane_changes(mobil(0.5));
+        sim.run_until(600.0);
+        let log = sim.log();
+        assert!(log.exited > 100, "{} exited", log.exited);
+        // Each car moves out once, and none moves back.
+        assert!(log.lane_changes >= log.exited && log.lane_changes <= log.inserted, "{} changes", log.lane_changes);
+        assert!(log.crossings.iter().all(|c| c.lane != kerb), "nothing crosses the kerb lane's line");
+        assert!(log.min_gap > 0.0, "min gap {}", log.min_gap);
+    }
+
+    #[test]
+    fn without_mobil_a_blocked_lane_holds_its_vehicles() {
+        let (mut sim, kerb, _, _) = blocked_kerb_lane(true);
+        sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Follow });
+        sim.run_until(300.0);
+        assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn a_change_is_refused_where_the_route_cannot_go_on_from_the_new_lane() {
+        let (mut sim, kerb, _, out) = blocked_kerb_lane(false);
+        sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Path(vec![kerb, out]) });
+        sim.set_lane_changes(mobil(0.5));
+        sim.run_until(300.0);
+        assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn a_change_that_would_brake_the_new_follower_past_b_safe_is_refused() {
+        // A car standing at the never-green line, with one closing at 20 m/s in the
+        // outer lane: 20 m behind, it would have to brake hard; 150 m behind, it need not.
+        let changes_with_follower_at = |behind: f64| {
+            let (mut sim, kerb, outer, out) = blocked_kerb_lane(true);
+            sim.place(kerb, 397.0, 0.0, Route::Path(vec![kerb, out]));
+            sim.place(outer, 397.0 - behind, 20.0, Route::Path(vec![outer, out]));
+            sim.set_lane_changes(mobil(0.0));
+            sim.step();
+            sim.log().lane_changes
+        };
+        assert_eq!(changes_with_follower_at(20.0), 0);
+        assert_eq!(changes_with_follower_at(150.0), 1);
     }
 
     #[test]
