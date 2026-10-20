@@ -1,0 +1,49 @@
+class: component
+label: sim-core::lens — micro inside a cordon, meso beyond it
+description: |
+  The lens. Meso loads the whole city and holds the links inside the lens; micro drives those
+  links and treats every other lane as outside. A vehicle meso sends into a held link waits at
+  the cordon until micro has room at a lane's start, then spawns at the micro model's
+  equilibrium speed for the density it came from, no faster than the gap ahead allows. A micro
+  vehicle whose front crosses into an outside lane is handed back onto that lane's link, and
+  vehicles approaching the cordon see beyond it a leader at the spacing and equilibrium speed
+  of the meso density there. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/lens.rs, at a4f910c.
+  Vehicles are conserved; identities and routes are not. A spawned vehicle's route is drawn
+  link by link from meso's turning shares until it leaves the lens. When the lens moves, a link
+  leaving it gives its micro vehicles to meso's cells by position, and a link entering it turns
+  its cells' counts into micro vehicles spread through those cells. [verified] Source: the
+  same, and the tests traffic_crosses_the_lens_and_is_conserved and
+  moving_the_lens_keeps_every_vehicle.
+  A queue beyond the lens spills back through it, and each crossing waits on the other tier's
+  clock for up to about a meso step: on a three-link road at a 10 s headway with the middle
+  link in the lens, a vehicle took 32.2 s against meso alone's 29.7 s. [verified] Source: the
+  same, and the tests a_queue_beyond_the_lens_spills_back_through_it and
+  light_traffic_takes_about_as_long_with_the_lens_as_without. That is about 2.5 s for one
+  crossing in and one out, a cost of the coupling and not of either tier. [inference]
+  How it spawns is a choice of the engine's (see
+  [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
+  it, following the camera (see [the game](game.yml)). [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at a4f910c.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/lens.rs
+links:
+  - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-meso.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-handover.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: sim-core-network.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component.ont.yml
+    relationship: instance-of

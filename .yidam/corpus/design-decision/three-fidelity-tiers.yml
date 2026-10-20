@@ -21,8 +21,13 @@ description: |
   So the game loop, from f343626, runs micro over the whole starter city, with no lens and no
   handover; that holds only while the city is small. [verified] Source:
   [the game crate](../../catalog/ce-game.md). From db5ef7e the game also loads the city on
-  the meso tier, beside the loop rather than in it, and nothing calls the handover yet.
-  [verified] Source: the same. The lens is what remains. [inference]
+  the meso tier, beside the loop rather than in it. [verified] Source: the same. From a8daa56
+  the loop runs the lens, micro on the links in the camera's view and meso over the whole
+  city (see [sim-core::lens](../component/sim-core-lens.yml)). It spawns the vehicles meso
+  sends rather than headways from q, and routes are drawn from meso's turning shares (see
+  [what meso sends](lens-spawns-what-meso-sends.yml)). [verified] Source: the same, re-read at
+  a4f910c. No pedestrian lens and no macro assignment exist yet. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided
   decided_at: f189d15
@@ -47,5 +52,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-game
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-decisions
   - target: ../design-decision.ont.yml
     relationship: instance-of

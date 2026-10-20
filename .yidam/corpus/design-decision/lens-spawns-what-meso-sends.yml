@@ -1,0 +1,29 @@
+class: design-decision
+label: The lens spawns the vehicles meso sends, not headways from its flow
+description: |
+  At the cordon the lens does not turn meso's flow q into spawn headways. It counts what meso
+  sends into a held link, offering each meso step only the room micro could take at the
+  link's upstream end, and spawns a vehicle once half of one is pending, at
+  handover::spawn_speed for the density it came from. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/lens.rs at a4f910c, whose
+  spawn says "Spawning at a half rather than a whole puts a vehicle in micro when the middle of
+  its meso count has arrived, not its end, which would hold every vehicle half a headway at
+  the cordon; so up to half a vehicle may be owed."
+  Routes are drawn from meso's turning shares over the movements a vehicle's lanes can reach,
+  and the boundary leader beyond the cordon "stands a standstill gap nearer than that spacing
+  puts it, so that at jam a follower stops that gap short of the line rather than on it, where
+  any creep would hand it into a full link". [verified] Source: the same.
+  The decisions record names headways from q (see
+  [three fidelity tiers](three-fidelity-tiers.yml)). Counting what meso sends conserves
+  vehicles exactly, where headways from a rate would have to be reconciled with meso's counts;
+  the speed match the record asks for is kept. [inference]
+properties:
+  status: decided
+  decided_at: "50afdd1"
+links:
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -21,6 +21,14 @@ description: |
   distance into the new lane. [inference] MOBIL's source ran on a road without junctions, so
   it says nothing on this. The choice is the engine's, made so that MOBIL's new follower is
   the vehicle that would in fact follow. [inference]
+  From a4f910c it counts the vehicles about to cross into the new lane from each lane at the
+  junction behind, not only the nearest, and judges room, safety and gain on each. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) at a4f910c, and the test
+  a_vehicle_standing_at_a_red_on_another_lane_in_does_not_hide_one_arriving, which fails
+  without it. Before it, on the lens, the starter city's smallest gap fell to 1.12 m: a car
+  standing at a red on a left-turn lane into the same lane was nearer the junction and hid a
+  through car arriving; with it the gap stays at 2.98 m. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md).
   In the two-lane example, only the p 1 probe changed: it made 956 changes instead of 1,306,
   serving the same flows. [verified] Source: [the two-lane runs](../../catalog/ce-two-lane.md).
 properties:
