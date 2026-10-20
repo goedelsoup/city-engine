@@ -1,0 +1,34 @@
+class: component
+label: sim-core::discharge — queue discharge measured at a stop line
+description: |
+  An observer of one approach lane and the lane past its line. After each step it reads every
+  vehicle on the two; once the run is over it finds each queue and returns the counted
+  headways. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/discharge.rs, from b5254a0 (2026-10-20).
+  A queue's head is a car that stood below the standing speed for the head standing time with
+  its front within the head distance of the line; the queue begins when the head moves off,
+  and holds the cars behind it on the approach then. The run counted from it is the head and
+  each car after it that had stood on the approach by then and moved off within the move-off
+  window of the car ahead; a car that stands within the held-past-line window after its rear
+  crosses is dropped with every car behind it. A run shorter than the minimum is not counted.
+  Headways are timed rear to rear at the line, interpolated within a step, from the first
+  counted position on. [verified] Source: the same.
+  It knows nothing of signals, so a queue begins wherever a head stands at the line, through
+  a red or a blocked junction alike. [verified] Source: the module's comment.
+  Its tests: an oversaturated approach on the Lankershim set yields at least 58 counted
+  queues; one car a minute yields no headway; and an exit blocked 40 m past the line drops
+  every run. [verified] Source: the three tests in the same file.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/discharge.rs
+links:
+  - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../scenario-kind/signal-queue-discharge.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../component.ont.yml
+    relationship: instance-of

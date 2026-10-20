@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge approach length: 400 m"
+description: |
+  A harness rule, not a corpus claim: the approach is 400 m long. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the finding states no approach length. [verified] Source: the same.
+  It holds the 18-car queue a red builds, about 150 m, with room for arrivals to slow to it. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-approach-length
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

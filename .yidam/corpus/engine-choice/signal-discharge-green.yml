@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge green: 30 s"
+description: |
+  A harness rule, not a corpus claim: the line is green for the first 30 s of each cycle. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the finding has no signal phases. [verified] Source: the same.
+  On the Lankershim set the whole standing queue, 18 cars, discharges in it. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-green
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,34 @@
+class: engine-choice
+label: "Micro stop decision set: GHM on nchrp-731-first-to-stop"
+description: |
+  A gameplay default, not a corpus claim: when a stop line stops being green, a micro vehicle
+  decides by Gazis, Herman and Maradudin's minimum stopping distance, x_c = v·δ + v²/(2a), on
+  the GHM set nchrp-731-first-to-stop, which the pack exports with δ 1.00 s and a 3.07 m/s².
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from e125516,
+  and [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c.
+  Its gap is open. The set's context in the pack says it "says how a driver who stops brakes,
+  not where drivers choose between stopping and going", and traffic-design's GHM node holds
+  whether drivers' choices follow x_c "with these values or any others" as [open]. The pack
+  labels the model macro. [verified] Source: the pack, and the node
+  model/gazis-herman-maradudin-dilemma-zone.yml at d247ce8c, cited by path because the pack
+  carries none of its prose.
+  The values are the pack's; using the model as each micro vehicle's choice rule is the
+  engine's. [inference] It replaced micro-stop-decision-deceleration, a 3.05 m/s² value with
+  no reaction distance. [verified] Source: commit e125516.
+  It is read by conformance::binding::game_stop_decision, named in the conformance report,
+  and passed to sim_core::micro::MicroSim by the arterial example; no game loop reads it yet.
+  [verified] Source: the entry's used_by.
+properties:
+  choice_kind: gameplay-default
+  key: micro-stop-decision-set
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge arrival headway: 2.5 s"
+description: |
+  A harness rule, not a corpus claim: a car is fed onto the approach every 2.5 s. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the finding calls its traffic primarily congested and states no arrival rate. [verified] Source: the same.
+  1,440 cars an hour against about 1,080 served keeps a queue standing at every red's end; the measure counts only queued cars, so how far past capacity the demand is does not enter it. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-arrival-headway
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge exit length: 300 m"
+description: |
+  A harness rule, not a corpus claim: the lane past the line is an empty 300 m. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the scenario does not condition on the downstream road beyond dropping a car held up past the line. [verified] Source: the same.
+  No counted car is held up on it, so the drop rule is in force but never fires. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-exit-length
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

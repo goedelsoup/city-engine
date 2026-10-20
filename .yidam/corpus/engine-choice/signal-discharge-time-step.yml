@@ -1,0 +1,18 @@
+class: engine-choice
+label: "Signal discharge time step: 0.05 s"
+description: |
+  A harness rule, not a corpus claim: the run steps at 0.05 s. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the scenario states no time step. [verified] Source: the same.
+  It is the step of the Table I ring runs and of the arterial example; rear crossings are interpolated within it. [inference] It is read by conformance::run for the signal-queue-discharge kind.
+  [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-time-step
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

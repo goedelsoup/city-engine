@@ -1,0 +1,25 @@
+class: design-decision
+label: Queue discharge is counted from trajectories by the finding's own rules
+description: |
+  The harness measures discharge headway as traffic-design's scenario says the Lankershim
+  finding did: from each queue head's moving off, over the run of cars that stood and moved
+  off in turn, rear to rear at the line. [verified] Source:
+  [scenario kinds](../../catalog/ce-scenario-kinds.md), "signal-queue-discharge".
+  The alternative was the arterial example's count: front crossings in each green from the
+  fourth on. The finding has no signal phases, so a measure keyed to green onset would not be
+  the finding's measure. [inference] On the same street both give the same mean, 1.72 s, so the
+  choice does not move this verdict; it fixes what a later fixture of this kind is compared
+  on. [verified] Source: cargo run --release -p conformance --example arterial at e125516, and
+  [the conformance report](../../catalog/ce-conformance-report.md) at b5254a0 (1.718 s).
+  Those figures are engine output, evidence about the engine and not about streets.
+  [verified]
+properties:
+  status: decided
+  decided_at: "b5254a0"
+links:
+  - target: ../component/sim-core-discharge.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
