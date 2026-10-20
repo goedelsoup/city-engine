@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: bff65c37335f035080ec95a8e530a3074b606594c55f53b2a91fedd7b3367b0f
+input_state: e4763590526417c034b015fa1af0a655cd7ae6195a0d0da7966bd966e59a8e20
 input:
-  commit: c8028e9640905c1fe4a01e5fd0a9066f4c40fc6f
+  commit: ca726f8ec0d49e3fe65b727f29ed5cac07814c56
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -33,11 +33,11 @@ input:
   - path: Cargo.toml
     sha256: 890e4b9b7a3147b05cc1329b024763a6bd698db93a9901af9566e59b57b3d2de
   - path: conformance/baseline.toml
-    sha256: 62a918af3574e6f29f85034803d6bc64f1f71bcfe2ad21799730cd408cb2fecb
+    sha256: 4168ff133770460d828a823fe5aab1246a77e7be700c6a08eee48fcd2ff3007b
   - path: conformance/harness.toml
     sha256: c7d4b1a689bdbca6e51b9e595eaf055faa375d0702a942f83fa715e1930a6885
   - path: corpora.toml
-    sha256: 92479e68c15da93b9ba9f0e303e9c56483dc807992f27e7d10cb6a96bb2ffa28
+    sha256: 42bffb05ea7463f5bae64133aecc5d9f2360bdf8f741cb6a28376b85096f925f
   - path: crates/conformance/Cargo.toml
     sha256: 788de2274886aed311427452aa10bec41315e45266761a120a0eba741fe11c7e
   - path: crates/conformance/examples/ring-seeds.rs
@@ -83,7 +83,7 @@ input:
   - path: crates/sim-core/src/health.rs
     sha256: 322c11794ad50e1621447b881b8ba1e0cb0f2f7b5493cce7594430a2d5681f1d
   - path: crates/sim-core/src/idm.rs
-    sha256: 3e683b8e50affc744d7686523232465633e68a27fa6e51e1521a9927c96b96f2
+    sha256: 0be6bc0fdbeefed3bb941ef27b4dff59fa8d0cc5748387f3691d89588d4a5d55
   - path: crates/sim-core/src/lib.rs
     sha256: c6a4e72bc8c26f1e931e93a43a31d938779b5446406d2ca0c5ca997b72668cea
   - path: crates/sim-core/src/pedestrian.rs
@@ -99,7 +99,7 @@ input:
   - path: packs/land-use-activity.json
     sha256: abf1dac00d99fbd59a15786cb545a6a2f6b315eb2d7d61972d824608aeee171b
   - path: packs/traffic-design.json
-    sha256: 524918237627f63c46168668f6ef7e04df6aa7fd74b8fec6797fccce596b6b10
+    sha256: 816d9c28b0141bf50e1542e8629f92012fef0efb0512f18d78893b2b254749d9
   - path: packs/travel-demand.json
     sha256: 3386e1b6e25baee5b059feb81624993817676e0ae543d2c6db1547fc90a30fb4
   - path: packs/urban-environment-health.json
@@ -112,4 +112,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: ced8e8b176203f4071324ea7319b7e116647a4ddbd0eda4cafc472f1f0f55b72
+  sha256: 02ade4c9c853606f049d803a62fcab017be4c35d2048664655a343c25075476c
