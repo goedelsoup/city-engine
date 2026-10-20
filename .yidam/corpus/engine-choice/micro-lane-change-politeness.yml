@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Micro lane-change politeness: p = 0.5"
+description: |
+  A gameplay default, not a corpus claim: MOBIL's politeness factor p is 0.5, the middle of
+  the 0–1 range its sources swept. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from aa08241.
+  Its gap is open. The pack exports MOBIL's b_safe, Δa_th and Δa_bias, not p, and
+  traffic-design's MOBIL node holds whether real drivers' politeness is near 0, near 1, or
+  spread across that range as [open]. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c, and the
+  node model/mobil-lane-changing.yml there, cited by path.
+  Nothing exported favours either end, so the middle is a gameplay pick, not a claim about
+  drivers. [inference]
+  It is read by conformance::binding::game_mobil, named in the conformance report, and used by
+  the two-lane example; no game loop reads it yet. [verified] Source: the entry's used_by.
+properties:
+  choice_kind: gameplay-default
+  key: micro-lane-change-politeness
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

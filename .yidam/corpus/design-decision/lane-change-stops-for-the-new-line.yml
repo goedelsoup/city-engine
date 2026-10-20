@@ -1,0 +1,27 @@
+class: design-decision
+label: A vehicle that changes into a lane whose line is not green stops for it
+description: |
+  MOBIL decides only whether to change lane. In the engine, a vehicle that moves to a lane
+  whose stop line is not green is set to stop for that line, however near it is; its
+  acceleration in the new lane, which MOBIL weighs, is the braking that takes. A change must
+  also leave the vehicle's route able to go on from the new lane. A vehicle changes at most
+  once a step, and not when a leader or follower it would have, old or new, has already moved
+  in or out that step. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/micro.rs, from a4e66ec, and the tests
+  vehicles_leave_a_blocked_lane_for_the_free_one_beside_it and
+  a_change_is_refused_where_the_route_cannot_go_on_from_the_new_lane.
+  Without it, the first version let a car near the end of a lane move into a lane whose red
+  line it could no longer stop for, which the stop decision then sent through; the test
+  caught a car crossing a line that is never green. [verified] Source: the same test, at
+  a4e66ec. The stop decision, [stop-or-go-at-line-change](stop-or-go-at-line-change.yml), is for a line that turns red as a car comes up to it. It is
+  not a way through a red for a car that chooses the lane. [inference]
+properties:
+  status: decided
+  decided_at: "a4e66ec"
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

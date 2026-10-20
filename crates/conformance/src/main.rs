@@ -233,6 +233,16 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             stop.reaction, stop.deceleration
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::MOBIL_NODE) {
+        let (id, mobil) = binding::game_mobil(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game micro tier changes lane by MOBIL's symmetric rules on set `{id}` (b_safe {} m/s², Δa_th {} m/s²) with \
+             politeness p {} (gameplay defaults `micro-lane-change-rules` and `micro-lane-change-politeness`, not corpus \
+             claims; b_safe and Δa_th are the pack's).\n",
+            mobil.b_safe, mobil.threshold, mobil.politeness
+        );
+    }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),
         (FixtureKind::ReferenceImplementation, "Reference implementation: the engine against the corpus's own calculator"),

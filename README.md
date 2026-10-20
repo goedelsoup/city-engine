@@ -43,13 +43,16 @@ slice of traffic:
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
   meso → micro cordon handover, two site trip adjustments (Handy's smart-growth model, NCHRP
   758's person-trip conversion) and WHO HEAT's walking benefit. It also holds the first
-  network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles keep to
-  their lane, cross junctions on zero-length connectors, and stop or go at fixed-time stop
-  lines by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set.
+  network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles cross
+  junctions on zero-length connectors, and stop or go at fixed-time stop lines by
+  Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. Where a run allows
+  it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
+  politeness p a gameplay default.
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it. Run
   one signalized approach with
-  `cargo run --release -p conformance --example arterial`, and vary the discharge run one
-  input at a time with `--example discharge-causes`. There is no city or game loop yet.
+  `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
+  the discharge run one input at a time; `--example two-lane` runs a two-lane approach with
+  and without lane changes. There is no city or game loop yet.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -174,7 +177,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**69 nodes** · 3 open · 23 sources · claims 235v / 58i / 3o · edges 111v / 1i / 0o · genesis 2026-10-18
+**72 nodes** · 4 open · 24 sources · claims 246v / 62i / 4o · edges 116v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

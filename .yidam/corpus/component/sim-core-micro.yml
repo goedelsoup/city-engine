@@ -25,6 +25,21 @@ description: |
   Source: the same, from 6724ec3, and the test
   a_start_delay_holds_a_standing_vehicle_after_the_green. It exists to probe the discharge
   divergence, not as a model the corpus supplies. [inference]
+  A run may also let vehicles change lane by MOBIL. After each step's accelerations, a vehicle
+  weighs the lanes beside it on the same link: it changes if its new follower would brake no
+  harder than b_safe, its route can go on from the new lane, and its own gain plus p times
+  its old and new followers' gains beats Δa_th. It is off unless a run sets it.
+  [verified] Source: the same, from a4e66ec, and the tests
+  vehicles_leave_a_blocked_lane_for_the_free_one_beside_it,
+  without_mobil_a_blocked_lane_holds_its_vehicles,
+  a_change_is_refused_where_the_route_cannot_go_on_from_the_new_lane and
+  a_change_that_would_brake_the_new_follower_past_b_safe_is_refused.
+  On a two-lane approach fed 1,080 veh/h in the kerb lane and 360 in the other, lane changes
+  bring the two to 900 each and clear a queue of 337 that otherwise builds in the kerb lane,
+  with 1,744 changes over the run, 60 vehicles changing more than once, and the same 2.98 m
+  minimum gap with or without them. [verified] Source:
+  [the two-lane runs](../../catalog/ce-two-lane.md) at aa08241. That is evidence about the
+  engine's lane changes, not about any street's. [inference]
   A ring built as a lane graph, one 230 m lane connected to itself, reproduces the idm ring's
   run on the same displacements: mean speed to 1e-6 and the same peak count of stopped cars.
   [verified] Source: the test a_ring_built_as_a_lane_graph_runs_as_the_ring_does, in the same
