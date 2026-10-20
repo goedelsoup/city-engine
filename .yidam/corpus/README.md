@@ -32,7 +32,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 25 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 28 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 27 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 26 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 30 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
@@ -45,18 +45,19 @@ Sorted by: kind, then alphabetically.
 | [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
+| [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 27 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
-| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 4 | 7v / 1i / 1o | 3v / 0i / 0o | 47 |
-| [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 4v / 2i / 1o | 2v / 0i / 0o | 36 |
-| [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 5v / 1i / 1o | 4v / 0i / 0o | 47 |
+| [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
+| [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
+| [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 6v / 2i / 1o | 4v / 0i / 0o | 55 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 23 |
-| [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Sugiyama ring refit | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 25 |
+| [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Sugiyama ring refit | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
