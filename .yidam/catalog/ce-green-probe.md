@@ -22,3 +22,9 @@ and 56.4, every 23.7 s, 59.7 and 57.1; green 12 s, every 29.3 s, 54.9 and 52.7. 
 cycle were left out: every vehicle then meets the line at the same point in the
 cycle and the delay swings by up to 15 s with that point. Its output is evidence about the
 engine, never about cities.
+Re-run at 4e28d95, meso charging each start by the gameplay default meso-start-up. The vehicles
+per cycle are unchanged. The mean seconds a vehicle, micro against meso: with no line, one every
+8.3 s, 20.1 and 20.1; green 25 s, one every 8.3 s, 48.8 and 50.7, every 29.3 s, 43.6 and 44.0;
+green 8 s, every 87.1 s, 56.2 and 54.7, every 41.3 s, 57.6 and 57.5, every 29.3 s, 59.0 and
+59.2, every 23.7 s, 59.7 and 60.0; green 12 s, every 29.3 s, 54.9 and 55.4. With NOSTART the
+figures are those read at 07342af. Its output is evidence about the engine, never about cities.

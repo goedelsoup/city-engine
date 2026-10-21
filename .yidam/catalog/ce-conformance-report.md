@@ -38,3 +38,8 @@ vehicle whose lane does not lead to its route's turn a lane nearer it whenever M
 criterion holds and it would itself brake no harder than b_safe 4 m/s², whatever the incentive;
 one still off course at its lane's end misses the turn and goes on where its lane leads
 (gameplay default `micro-lane-change-for-route`, not a corpus claim; b_safe is the pack's)."
+Regenerated at 509b7e6, with the same 20 of 32 outcomes, it adds: "Game meso tier charges a
+vehicle crossing into a link the seconds IDM set `lankershim-2005-pooled-fit` loses accelerating
+on an empty road from its speed less from the speed of the cell it enters: 2.97 s from rest, 0.61
+s from the curve's 13.0 m/s at capacity (gameplay default `meso-start-up`, not a corpus claim;
+the IDM values are the pack's)."

@@ -83,3 +83,11 @@ changes 2499, for routes 1348, missed turns 16; ... by 0.032", micro 109.9 s, me
 micro's shares 106.2 s; ACCEL=1.5 with LEFT=10 "lane changes 2548, for routes 1383, missed
 turns 20; ... by 0.034", micro 111.5 s, meso 111.5 s, on micro's shares 107.6 s. Its output is
 evidence about the engine, never about cities.
+Re-run at 4e28d95, meso charging each start by the gameplay default meso-start-up. turns-probe
+over 10 minutes: "lane changes 714, for routes 399, missed turns 2; micro's turns differ from
+meso's by 0.057" and "10 min: micro 101.1 s; meso on its own shares 101.2 s, on micro's 98.3 s".
+Over 30 minutes: "lane changes 2396, for routes 1321, missed turns 13; micro's turns differ from
+meso's by 0.036" and "30 min: micro 113.2 s; meso on its own shares 111.6 s, on micro's 107.7 s".
+With LEFT=10 over 30 minutes: "lane changes 2458, for routes 1395, missed turns 7; micro's turns
+differ from meso's by 0.035" and "30 min: micro 113.4 s; meso on its own shares 113.6 s, on
+micro's 110.0 s". Its output is evidence about the engine, never about cities.
