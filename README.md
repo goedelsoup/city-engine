@@ -201,15 +201,19 @@ all of them by `d9594356`. A second draft, from the first signalized street, was
 `d247ce8c`. Four more are answered in the packs pinned now: traffic-design's on
 what the discharge fixture should measure, land-use-activity's on area units, travel-demand's
 on its mode-choice coefficients, and urban-environment-health's on its road-wear factor, speed
-corrections and the stage between emission and AirQ+. Five drafts are not yet carried over:
+corrections and the stage between emission and AirQ+. Six drafts are not yet carried over:
 a fixture for MOBIL, which nothing in the pack runs yet; units for all 16 of Model 26W's held-out
 coefficients; a unit for urban-environment-health's Tier 2 speed slopes; NCHRP 758 for the game's land
-uses; and an hourly shape for ITE's vehicle trips. The fourth asks land-use-activity for LU
+uses; an hourly shape for ITE's vehicle trips; and a gap-acceptance model for a permissive
+left turn. The fourth asks land-use-activity for LU
 220's infill factors, whether its PM-peak factors hold for a weekday, and daily rates for
 office and retail, since the game's sites make a weekday's trips and none is office or retail.
 The fifth asks it for ITE's own
 hourly vehicle shares by land use, since its NTS node already says that pairing NTS's shares
 with an ITE vehicle rate overstates 08:00, and the game's morning runs up to 2.2 times ITE's.
+The sixth asks traffic-design for a left turn's gap choice against an oncoming stream: it holds
+one for a single car in a simulator and headways for roundabout entries, and no model its pack
+exports, so the starter city's left turns stay protected-only.
 
 ## Commands
 
