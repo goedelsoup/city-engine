@@ -91,8 +91,23 @@ description: |
   capacity. [inference] That delay is the random, or overflow, part of signal delay; traffic-design
   defines control delay but its pack exports no signal delay model to supply it. [verified]
   Source: [traffic-design's control delay](../../catalog/td-control-delay.md), read at its pin
-  d247ce8c. Whether meso should carry it, which would be a gameplay default, is not decided.
-  [open]
+  d247ce8c. Micro's arrivals for each arrow are what independent draws give: over twelve seeds
+  and 432 arrows the variance of the vehicles bound for an arrow a cycle came to 0.987 of
+  E[n] p (1 - p) + p² Var(n), n the vehicles arriving on the approach, and the shares drawn
+  differed from meso's by no more than sampling. [verified] Source:
+  [the arrow probe](../../catalog/ce-arrow-probe.md), read at 86147fa. Held over an arrow that
+  serves at most 5 a cycle, such draws add 6.90 s a vehicle over 30 minutes against the 6.14 s
+  micro is slower by; at meso's own 5.56, 3.46 s. [verified] Source: the same, and
+  [the game crate](../../catalog/ce-game.md), turns-probe at e1630fd. With 10 s arrows, which
+  micro serves 7 a cycle and meso 6.74, the gap over 30 minutes falls to 1.82 s, micro 115.42 s
+  against meso's 113.6 s, where the same calculation gives about 0.5 to 0.8 s. [verified]
+  Source: the same. So the arrows' gap is independent draws held over a cap of whole vehicles,
+  to within about a second; over 10 minutes the calculation runs high, 6.04 s against 4.0 s,
+  since it takes the arrivals at full from an empty city. [inference] Meso is not given an
+  overflow charge. A charge on meso's own capacity would carry about half of the 8 s arrows'
+  gap; the rest is that micro serves 5 whole vehicles on exactly 8 s, a coincidence of the
+  level's arrow, and a default that carried it would fit meso to the level; at 10 s arrows
+  most of the gap goes without one. [inference] The tiers test's bound stands for it.
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and
