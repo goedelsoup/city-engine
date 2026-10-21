@@ -1,0 +1,33 @@
+class: design-decision
+label: The pack schema carries no currency until a corpus holds a priced value with its year
+description: |
+  The engine-pack schema lists no currency unit, and the engine does not add one yet. A value
+  in dollars is runnable only beside other values in the same dollars, so a currency unit would
+  need its price year carried with it, and the engine holds no price index to move a value
+  between years. [inference] Across the six bound corpora at their pins, the only parameters
+  left out for a currency in their unit are six of McFadden's 1974 car–bus coefficients: cost
+  in cents a round trip, four times multiplied by the after-tax wage, and family income in
+  dollars a year. [verified] Source: [travel-demand's mode-choice
+  models](../../catalog/tdem-mode-choice-models.md), read at its pin b21e6d3a. Every one carries
+  dollars, so the model has no coefficient on time alone the schema could carry without a
+  currency; no node states their price year; and the model node calls them "a historical
+  anchor, not values to transfer", at [inference] in that corpus. [verified] Source: the
+  same. The game has no bus, fare, wage or income for them to run on either. [verified]
+  Source: [the game crate](../../catalog/ce-game.md). So adding currency now would widen the
+  contract for six values no part of the engine could use. [inference]
+  This corrects the engine's earlier reading that choice coefficients "per dollar or minute"
+  waited only on a price-year decision: per-minute coefficients alone are not held. Koppelman and
+  Bhat's Model 26W, whose specification divides cost by income and gives time in minutes,
+  would mostly need no price year, but travel-demand holds only its two nest parameters.
+  [verified] Source: the same. The engine asks travel-demand about both in a draft. [verified]
+  Source: [the draft](../../catalog/oq-tdem-mode-choice-requests.md), at 404e9c9.
+properties:
+  status: decided
+  decided_at: 404e9c9
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

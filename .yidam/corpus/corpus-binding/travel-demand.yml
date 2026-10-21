@@ -12,7 +12,13 @@ description: |
   uses its values yet. [verified] Source: crates/pack/tests/load.rs and
   [scenario kinds](../../catalog/ce-scenario-kinds.md), which name no travel-demand kind.
   Mode choice is what the macro tier's demand step will need from it, once that tier is built.
-  [inference] The macro tier's route choice stands in for it with a gameplay default, user
+  [inference] Neither of its models can be run from the pack: McFadden's exports only its auto
+  constant, its six other coefficients being left out for units that carry dollars, and
+  Koppelman and Bhat's only its two nest parameters, the corpus holding no other coefficient of
+  it. [verified] Source: [its mode-choice models](../../catalog/tdem-mode-choice-models.md), read
+  at the pin. The engine adds no currency unit for McFadden's (see
+  [no currency units yet](../design-decision/no-currency-units-yet.yml)), and asks travel-demand
+  about both models in a draft. [verified] Source: [the draft](../../catalog/oq-tdem-mode-choice-requests.md). The macro tier's route choice stands in for it with a gameplay default, user
   equilibrium, since its pack exports no assignment (see
   [the assignment](../engine-choice/macro-assignment.yml)). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262. Where the

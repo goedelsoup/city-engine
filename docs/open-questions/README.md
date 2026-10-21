@@ -10,11 +10,12 @@ evidence about cities. A draft can show that a corpus figure depends on an unsta
 or that two of a corpus's claims disagree once they are run. It cannot show what a real
 street or crowd does.
 
-Neither traffic-design nor urban-environment-health has a question class. Each tags open
+None of traffic-design, urban-environment-health and travel-demand has a question class. Each tags open
 claims inline (`… is [open].`), so each draft proposes a sentence for a named node and sets out the engine evidence behind it.
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [travel-demand-mode-choice-requests.md](travel-demand-mode-choice-requests.md) | the pack: Model 26W's coefficients beyond its nest parameters; a price year on McFadden's Model 1 nodes; whether either set is for transfer | none; no engine model runs mode choice |
 | [urban-environment-health-pack-requests.md](urban-environment-health-pack-requests.md) | the pack: EF_R and the CNOSSOS A_R and B_R it omits, a speed correction at 40 km/h and above; `exposure-pathway/traffic-pm25-mortality.yml` on dispersion and AirQ+'s inputs | none; the engine runs `tier-1` from `5652e4c` and the `meso` example's distances at `3fadbf7` |
 | [traffic-design-mobil-fixture.md](traffic-design-mobil-fixture.md) | the pack: a scenario and fixtures for `model/mobil-lane-changing.yml`'s on-ramp run; a parameter set for its IDM values | none runs MOBIL; engine evidence from the `two-lane` example at `24a1ac7` and `39c45bf` |
 | [traffic-design-discharge-shape.md](traffic-design-discharge-shape.md) | the pack: the `lankershim-queue-discharge` scenario's measures; `model/intelligent-driver-model.yml` on v0 | `lankershim-discharge-headway`; engine evidence from the `discharge-causes` example at `fd6676e` |
