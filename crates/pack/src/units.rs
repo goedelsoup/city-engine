@@ -206,7 +206,7 @@ mod tests {
         assert!(close(Unit::PerThousandSquareFeetGla.to_si(92.903_04), 1.0));
         assert!(close(Unit::PerDwellingUnit.to_si(9.43), 9.43));
         assert!(close(Unit::SquareFoot.to_si(100_000.0), 9290.304));
-        assert!(close(Unit::Acre.to_si(1.0), 4046.856_422_4));
+        assert!(close(Unit::Acre.to_si(1.0), 4_046.856_422_4));
         assert!(close(Unit::Minute.to_si(15.0), 900.0));
         assert!(close(Unit::HourPerDay.to_si(6.0), 0.25));
         for u in [
