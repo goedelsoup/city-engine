@@ -11,6 +11,7 @@ use serde::Deserialize;
 use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
+use sim_core::trips::Intensity;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -44,11 +45,54 @@ pub struct Signals {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demand {
-    /// Seconds between vehicles on each lane of a gate, in the day's busiest hour; other hours
-    /// scale by the game's demand profile.
-    pub headway: f64,
     /// The hour of the day the game starts, from midnight.
     pub starts_at: f64,
+    /// What lies beyond the city's edge, whose trips come and go by its gates.
+    #[serde(default, rename = "site")]
+    pub sites: Vec<Site>,
+}
+
+/// A side of the city, where its streets meet the edge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    North,
+    East,
+    South,
+    West,
+}
+
+/// A site beyond the city's edge, reached by the gate where one street meets it: its land use
+/// and its size, in one of dwellings, floor area or leasable area.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Site {
+    pub side: Side,
+    /// The street, from 1: counted from the south on the west and east sides, and from the west
+    /// on the north and south.
+    pub street: usize,
+    /// The land use, by its ITE code.
+    pub land_use: String,
+    #[serde(default)]
+    pub dwellings: Option<f64>,
+    /// Gross floor area, m².
+    #[serde(default)]
+    pub floor_area: Option<f64>,
+    /// Gross leasable area, m².
+    #[serde(default)]
+    pub leasable_area: Option<f64>,
+}
+
+impl Site {
+    /// The site's size, in the intensity it is counted in.
+    pub fn size(&self) -> (Intensity, f64) {
+        match (self.dwellings, self.floor_area, self.leasable_area) {
+            (Some(x), None, None) => (Intensity::Dwellings, x),
+            (None, Some(x), None) => (Intensity::FloorArea, x),
+            (None, None, Some(x)) => (Intensity::LeasableArea, x),
+            _ => unreachable!("parse checks a site has one size"),
+        }
+    }
 }
 
 /// The four phases of every junction's plan, in the order they run.
@@ -75,12 +119,13 @@ impl Signals {
 }
 
 /// Where one street meets the city's edge: the link vehicles enter on and the link they leave
-/// by, and how many vehicles a second it sends in in the day's busiest hour.
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// by, and the side and street, as a site names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Gate {
     pub entry: LinkId,
     pub exit: LinkId,
-    pub rate: f64,
+    pub side: Side,
+    pub street: usize,
 }
 
 /// One direction of one street, from the city's edge to the opposite edge.
@@ -120,8 +165,24 @@ impl StarterCity {
         if g.columns == 0 || g.rows == 0 || g.lanes == 0 || g.block <= 0.0 || g.edge <= 0.0 {
             return Err("grid: every count and length must be positive".into());
         }
-        if city.demand.headway <= 0.0 {
-            return Err("demand: the headway must be positive".into());
+        for site in &city.demand.sites {
+            let streets = match site.side {
+                Side::West | Side::East => g.rows,
+                Side::North | Side::South => g.columns,
+            };
+            if !(1..=streets).contains(&site.street) {
+                return Err(format!("demand: the {:?} side has streets 1 to {streets}, not {}", site.side, site.street));
+            }
+            let sizes = [site.dwellings, site.floor_area, site.leasable_area];
+            if sizes.iter().flatten().count() != 1 {
+                return Err(format!(
+                    "demand: a site of land use {} has one size, in dwellings, floor_area or leasable_area",
+                    site.land_use
+                ));
+            }
+            if sizes.iter().flatten().any(|&x| x <= 0.0) {
+                return Err(format!("demand: a site of land use {} has a positive size", site.land_use));
+            }
         }
         if !(0.0..24.0).contains(&city.demand.starts_at) {
             return Err("demand: the game starts at an hour from 0 to 24".into());
@@ -151,8 +212,8 @@ impl StarterCity {
     /// to the kerb lane of the street to the right. Every lane into a junction has its phase's
     /// signal.
     ///
-    /// Each street meets the city's edge at a gate at either end, where vehicles enter on
-    /// every through lane at the demand headway and leave by the other direction's lanes.
+    /// Each street meets the city's edge at a gate at either end, where vehicles enter on its
+    /// through lanes and leave by the other direction's lanes.
     ///
     /// Inside a junction, the paths from two approach lanes cross or merge unless they come
     /// from the same approach or go on the same phase, and each such pair is a conflict point.
@@ -251,10 +312,20 @@ impl StarterCity {
         }
 
         // Streets come in pairs, one each way along a chain of junctions, so a street's
-        // first link starts where its pair's last link ends.
-        let rate = lanes as f64 / self.demand.headway;
-        let gates =
-            (0..streets.len()).map(|s| Gate { entry: streets[s].links[0], exit: *streets[s ^ 1].links.last().unwrap(), rate }).collect();
+        // first link starts where its pair's last link ends. Rows run from the south, west to
+        // east and back, then columns from the west, south to north and back.
+        let gates = (0..streets.len())
+            .map(|s| {
+                let (n, back) = (s / 2, s % 2 == 1);
+                let (side, street) = match (n < rows, back) {
+                    (true, false) => (Side::West, n + 1),
+                    (true, true) => (Side::East, n + 1),
+                    (false, false) => (Side::South, n - rows + 1),
+                    (false, true) => (Side::North, n - rows + 1),
+                };
+                Gate { entry: streets[s].links[0], exit: *streets[s ^ 1].links.last().unwrap(), side, street }
+            })
+            .collect();
         let mut conflicts = Vec::new();
         for lanes in into {
             for (n, &(a, la, pa)) in lanes.iter().enumerate() {
@@ -282,22 +353,30 @@ impl StarterCity {
         sim
     }
 
-    /// The city's gates, in the day's busiest hour.
+    /// The city's gates.
     pub fn gates(&self) -> Vec<Gate> {
         self.plan().gates
     }
 
+    /// The sites behind `gate`.
+    pub fn sites_at(&self, gate: &Gate) -> impl Iterator<Item = &Site> {
+        let (side, street) = (gate.side, gate.street);
+        self.demand.sites.iter().filter(move |s| s.side == side && s.street == street)
+    }
+
     /// The city in `build`'s meso simulation, on the same graph and lines, each gate feeding
-    /// its entry link as a steady flow. Turning shares are left to whoever routes the city's
-    /// trips. Conflict points belong to the micro tier and are not used.
-    pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim) -> MesoSim {
+    /// its entry link as a steady flow at its rate in `rates`, vehicles a second, in the order
+    /// of [`gates`](Self::gates); a gate with no rate feeds nothing. Turning shares are left to
+    /// whoever routes the city's trips. Conflict points belong to the micro tier and are not
+    /// used.
+    pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim, rates: &[f64]) -> MesoSim {
         let plan = self.plan();
         let mut sim = build(plan.graph);
         for line in plan.lines {
             sim.add_stop_line(line);
         }
-        for gate in plan.gates {
-            sim.add_source(meso::Source { link: gate.entry, headway: 1.0 / gate.rate, start: 0.0 });
+        for (gate, &rate) in plan.gates.iter().zip(rates).filter(|(_, &r)| r > 0.0) {
+            sim.add_source(meso::Source { link: gate.entry, headway: 1.0 / rate, start: 0.0 });
         }
         sim
     }
