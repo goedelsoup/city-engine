@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 681d21a9dd4a6e28b9b7e64c3907565490a56efc13081b3d63bcf41266d63b86
+input_state: df98f06f8627b015f6a023e3c28e0bd0eb2bbcc33f3603519e37d3c2e14d090f
 input:
-  commit: db3a649e3a27c0f6f45c03cd8d35c583e80e88c1
+  commit: ab40fd8a4feb27abc205004e85b6ec2c2cec89e0
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -79,7 +79,7 @@ input:
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 7c030f3a6d90a543096907c7767eb0812053c149fe42ca4674e8352f62cd9a01
+    sha256: b5d87a0029ae9ea5d7759055394d39e863c6471af9a067fa87063d7140d2826f
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -152,4 +152,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 44f94f495382ba001d120d3645519456c0b0614ac17c9f4315e8866c82bd7531
+  sha256: d4962439fdf585934961c7b836104c3277d17cdd2df3fe7b1122ff432bdb2e6c
