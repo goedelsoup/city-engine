@@ -23,7 +23,11 @@
 //! A stop line is open while it is green and, if the run has a stop decision, for as much of
 //! the amber as the vehicles too near the line to stop take to reach it: δ + v/(2a), at the
 //! speed v of the movement's group in its last cell. Without a stop decision amber counts as
-//! red.
+//! red. A queue that stood at the line when it turned green and has not all crossed by the
+//! amber is still gathering speed, and the shorter the green the slower it is near the line:
+//! while vehicles of the movement that stood queued remain, the amber used is no more than
+//! [`MesoSim::leaving_queue_amber`] gives, judging each vehicle at its own speed on the curve's
+//! wave of a queue leaving.
 //!
 //! A run may charge vehicles the time a car-following model takes to reach speed, which a
 //! curve of equilibria does not: a vehicle crossing into a link from one whose last cell runs
@@ -112,6 +116,46 @@ impl FlowDensity {
         let x = (k / self.jam).clamp(0.0, 1.0) * (self.flows.len() - 1) as f64;
         let i = (x as usize).min(self.flows.len() - 2);
         self.flows[i] + (x - i as f64) * (self.flows[i + 1] - self.flows[i])
+    }
+
+    /// The density `x` m behind a line `g` s after a queue standing there at jam density began
+    /// to leave: the curve's rarefaction wave, on which each density lies where its wave speed
+    /// q′(k) carries it in that time, x = −q′(k)·g; jam beyond the wave's reach, and at the line
+    /// the critical density.
+    pub fn leaving_queue(&self, x: f64, g: f64) -> f64 {
+        let slope = |k: f64| {
+            let h = self.jam / (self.flows.len() - 1) as f64;
+            (self.flow(k + h) - self.flow(k - h)) / (2.0 * h)
+        };
+        let target = -x / g.max(1e-9);
+        let (mut lo, mut hi) = (self.critical, self.jam);
+        if slope(hi) >= target {
+            return self.jam;
+        }
+        for _ in 0..50 {
+            let mid = 0.5 * (lo + hi);
+            if slope(mid) > target {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        0.5 * (lo + hi)
+    }
+
+    /// Seconds of capacity flow in the vehicles that `stop` lets go when the amber comes `g` s
+    /// after a queue standing at jam density began to leave: those on its
+    /// [wave](Self::leaving_queue) within the stopping distance at their own speed there.
+    pub fn leaving_queue_amber(&self, stop: &StopDecision, g: f64) -> f64 {
+        let (mut x, mut n, dx) = (0.0, 0.0, 0.01);
+        while x < 200.0 {
+            let k = self.leaving_queue(x + 0.5 * dx, g);
+            if x > stop.stopping_distance(self.flow(k) / k) {
+                break;
+            }
+            (x, n) = (x + dx, n + k * dx);
+        }
+        n / self.capacity
     }
 
     /// What a cell at density `k` can send: its flow while uncongested, capacity once past it.
@@ -246,6 +290,9 @@ struct LinkState {
     /// Vehicles crossed onto the link and not yet in its first cell, in the order they
     /// crossed, and when each batch has reached speed.
     starting: Vec<(f64, f64)>,
+    /// Vehicles of each movement that stood queued at its line when it last turned green and
+    /// have not yet crossed it.
+    queued: Vec<f64>,
 }
 
 pub struct MesoSim {
@@ -262,6 +309,8 @@ pub struct MesoSim {
     stop: Option<StopDecision>,
     /// What a vehicle crossing into a link is charged for reaching speed; none, and nothing.
     start_up: Option<StartUp>,
+    /// Seconds of amber a queue leaving at the start of a green of each length uses.
+    leaving_amber: Vec<(f64, f64)>,
     log: Log,
 }
 
@@ -305,10 +354,23 @@ impl MesoSim {
                     arrived: (0.0, 0.0),
                     inbound: 0.0,
                     starting: Vec::new(),
+                    queued: vec![0.0; classes],
                 }
             })
             .collect();
-        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), demand: 1.0, stop: None, start_up: None, log: Log::default() }
+        MesoSim {
+            graph,
+            fd,
+            dt,
+            time: 0.0,
+            links,
+            sources: Vec::new(),
+            demand: 1.0,
+            stop: None,
+            start_up: None,
+            leaving_amber: Vec::new(),
+            log: Log::default(),
+        }
     }
 
     pub fn graph(&self) -> &LaneGraph {
@@ -357,6 +419,21 @@ impl MesoSim {
     /// δ + v/(2a). None without a stop decision.
     pub fn amber_used(&self, line: &StopLine, v: f64) -> f64 {
         self.stop.map_or(0.0, |s| (s.reaction + v / (2.0 * s.deceleration)).min(line.amber))
+    }
+
+    /// Seconds of the amber a queue that stood at `line` when it turned green uses, by the
+    /// stop decision: those within the stopping distance at their own speed on the curve's wave
+    /// of a queue leaving go, counted as capacity flow. Nearer the line those vehicles are
+    /// slower, the more so the shorter the green, so it is no more than
+    /// [`amber_used`](Self::amber_used) at the curve's speed at capacity. None without a stop
+    /// decision.
+    pub fn leaving_queue_amber(&self, line: &StopLine) -> f64 {
+        let Some(stop) = self.stop else {
+            return 0.0;
+        };
+        let fd = &self.fd;
+        let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
+        fd.leaving_queue_amber(&stop, g).min(self.amber_used(line, fd.capacity() / fd.critical()))
     }
 
     /// The share of the cycle a movement passes flow when its vehicles arrive at the curve's
@@ -535,6 +612,33 @@ impl MesoSim {
 
     pub fn step(&mut self) {
         let (t, dt) = (self.time, self.dt);
+        let lines: Vec<StopLine> = self.links.iter().flat_map(|l| l.movements.iter().filter_map(|m| m.signal)).collect();
+        for line in lines {
+            let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
+            if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
+                let a = self.leaving_queue_amber(&line);
+                self.leaving_amber.push((g, a));
+            }
+        }
+        // The queue at each red line: a movement's vehicles in the cells back from the line
+        // while its group there is past the critical density.
+        let critical = self.fd.critical();
+        for l in &mut self.links {
+            for group in &l.groups {
+                for &m in &group.classes {
+                    if !l.movements.get(m).and_then(|mv| mv.signal).is_some_and(|s| s.is_red(t)) {
+                        continue;
+                    }
+                    l.queued[m] = l
+                        .cells
+                        .iter()
+                        .rev()
+                        .take_while(|c| group.classes.iter().map(|&n| c[n]).sum::<f64>() / (l.cell_length * group.lanes) > critical)
+                        .map(|c| c[m])
+                        .sum();
+                }
+            }
+        }
         let fd = &self.fd;
         let cell = |l: &LinkState, c: &[f64]| c.iter().sum::<f64>() / (l.cell_length * l.lanes);
         // The speed of each link's first cell, which a vehicle crossing into it need only reach.
@@ -625,7 +729,15 @@ impl MesoSim {
                 let v = if kg > 0.0 { fd.flow(kg) / kg } else { fd.free_speed() };
                 for &m in &group.classes {
                     let mv = &l.movements[m];
-                    let open = mv.signal.map_or(1.0, |s| open_within(&s, self.amber_used(&s, v), t, dt) / dt);
+                    let amber = |s: &StopLine| {
+                        let used = self.amber_used(s, v);
+                        if l.queued[m] <= 1e-9 {
+                            return used;
+                        }
+                        let g = (s.green_end - s.green_start).rem_euclid(s.cycle);
+                        self.leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
+                    };
+                    let open = mv.signal.map_or(1.0, |s| open_within(&s, amber(&s), t, dt) / dt);
                     let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
                     if offer > 0.0 {
                         offers[mv.to.0].push((From::Link(i, m, k, v), offer));
@@ -737,6 +849,7 @@ impl MesoSim {
             } else {
                 for (k, &v) in sent[i].iter().enumerate() {
                     last[k] -= v;
+                    l.queued[k] = (l.queued[k] - v).max(0.0);
                 }
             }
             // Vehicles that have reached speed were let in when they crossed, so they enter the
@@ -1020,23 +1133,52 @@ mod tests {
     }
 
     #[test]
-    fn a_saturated_line_with_a_stop_decision_serves_capacity_for_its_open_share() {
-        // A queue leaves at the curve's speed at capacity, so it uses the amber that speed gives,
-        // and serves what macro prices the movement at.
+    fn a_saturated_line_with_a_stop_decision_serves_capacity_for_its_green_and_the_leaving_queue_s_amber() {
+        // A queue still leaving when the amber comes uses what its speed on the curve's wave
+        // gives, short of what macro prices the movement at, and the more short the green.
+        for green in [25.0, 8.0] {
+            let (g, links) = road(2, 200.0, 1);
+            let lane = g.link(links[0]).lanes[0];
+            let mut s = sim(g, &links);
+            s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
+            let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 5.0 };
+            s.add_stop_line(line);
+            s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
+            s.run_until(600.0);
+            let before = s.log().exited + s.link_vehicles(links[1]);
+            s.run_until(1200.0);
+            let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
+            let share = s.open_share(&s.movements(links[0])[0]);
+            let open = (green + s.leaving_queue_amber(&line)) / 60.0;
+            assert!(open < share && share < (green + 5.0) / 60.0, "green {green}: open {open:.4}, priced {share:.4}");
+            let expect = s.flow_density().capacity() * open;
+            assert!((served - expect).abs() < 0.02 * expect, "green {green}: {served:.4} veh/s against {expect:.4}");
+        }
+    }
+
+    #[test]
+    fn a_leaving_queue_runs_from_the_critical_density_at_the_line_to_jam_past_the_wave() {
+        let fd = FlowDensity::from_idm(&P);
+        assert!((fd.leaving_queue(0.0, 10.0) - fd.critical()).abs() < 0.01 * fd.critical());
+        assert_eq!(fd.leaving_queue(fd.wave() * 10.0 + 1.0, 10.0), fd.jam());
+        let ks: Vec<f64> = [5.0, 15.0, 25.0, 30.0].iter().map(|&x| fd.leaving_queue(x, 10.0)).collect();
+        assert!(ks.windows(2).all(|w| w[0] < w[1]), "{ks:?}");
+        // The longer the queue has been leaving, the thinner it is at a given distance.
+        assert!(fd.leaving_queue(20.0, 20.0) < fd.leaving_queue(20.0, 10.0));
+    }
+
+    #[test]
+    fn a_leaving_queue_uses_less_amber_the_shorter_the_green() {
         let (g, links) = road(2, 200.0, 1);
         let lane = g.link(links[0]).lanes[0];
-        let mut s = sim(g, &links);
+        let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        let line = |green: f64| StopLine { lane, cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 5.0 };
+        assert_eq!(s.leaving_queue_amber(&line(8.0)), 0.0);
         s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
-        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0 });
-        s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
-        s.run_until(600.0);
-        let before = s.log().exited + s.link_vehicles(links[1]);
-        s.run_until(1200.0);
-        let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
-        let share = s.open_share(&s.movements(links[0])[0]);
-        assert!(share > 25.0 / 60.0 && share < 30.0 / 60.0, "open {share:.4} of the cycle");
-        let expect = s.flow_density().capacity() * share;
-        assert!((served - expect).abs() < 0.02 * expect, "{served:.4} veh/s against {expect:.4}");
+        let at_capacity = s.amber_used(&line(8.0), s.flow_density().capacity() / s.flow_density().critical());
+        let used: Vec<f64> = [5.0, 8.0, 12.0, 25.0, 60.0].iter().map(|&g| s.leaving_queue_amber(&line(g))).collect();
+        assert!(used.windows(2).all(|w| w[0] < w[1]), "{used:?}");
+        assert!(used[0] > 1.0 && used[4] < at_capacity, "{used:?} against {at_capacity:.3}");
     }
 
     #[test]
