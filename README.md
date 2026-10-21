@@ -74,7 +74,11 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   movement costing the pack's BPR function at its lanes' capacity on the meso curve for the
   share of the cycle its line is open; the assignment and the capacity are gameplay defaults,
   since travel-demand holds route choice only as an inference and no corpus exports a
-  movement's capacity. Run one signalized approach with
+  movement's capacity. Micro and meso both log the metres vehicles drive on each link, and
+  `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 1 factors for
+  road wear and for tyre and brake wear, the first source term the engine runs. Tier 1 has
+  no speed in it. The set is a gameplay default, since Tier 2 as the pack exports it has no
+  road-wear factor and no speed correction at 40 km/h and above. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes.
@@ -117,7 +121,10 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   independent, as the lens makes them, and held over an arrow serving five whole vehicles
   they account for about the thirty-minute gap; at 10 s arrows, which micro serves seven
   a cycle, the gap falls to under 2%. About half of it comes from micro's whole vehicles on
-  the level's 8 s arrow, so meso is not given an overflow charge.
+  the level's 8 s arrow, so meso is not given an overflow charge. The meso example ends with
+  what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
+  distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
+  to it.
   `SEED` on the meso example, turns-probe and `--example arrow-probe` draw the lens's routes from another
   seed; arrow-probe follows each left arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
@@ -144,7 +151,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
-per vehicle-km, and pavement albedo. Each corpus lists what it left out, and why, in
+per vehicle-km, and pavement albedo. The engine runs only the PM2.5 one. Each corpus lists what it left out, and why, in
 `.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
 is carried as `observed-range`: bounds only, never sampled. Still not in the schema: trip
 rates per 1000 sq ft, and choice coefficients per dollar or minute, which need a decision on
@@ -169,7 +176,8 @@ Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
 `d247ce8c`, the pin. Two more are drafts not yet carried over: what the discharge fixture
-should measure, and whether the late start traffic-design infers accounts for its gap, and a fixture for MOBIL, which nothing in the pack runs yet.
+should measure, and whether the late start traffic-design infers accounts for its gap, and a fixture for MOBIL, which nothing in the pack runs yet. A draft for
+urban-environment-health asks what its PM2.5 Tier 2 set and CNOSSOS rolling noise need to run.
 
 ## Commands
 
