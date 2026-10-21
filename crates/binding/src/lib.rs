@@ -4,6 +4,7 @@
 use pack::defaults::ChoicesFile;
 use pack::{Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
+use sim_core::emission::NonExhaustPm25;
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, StartUp};
@@ -21,6 +22,7 @@ pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjus
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
+pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
@@ -156,6 +158,21 @@ pub fn game_route_lane_changes(defaults: &ChoicesFile) -> Result<String, String>
         return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
     }
     Ok(choice.to_owned())
+}
+
+/// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source
+/// term's set named by the gameplay default `emission-non-exhaust-pm25-set`. The pick is the
+/// engine's; the road-wear and tyre-and-brake factors come from the pack.
+pub fn game_non_exhaust_pm25(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, NonExhaustPm25), String> {
+    let (id, runs) = ("emission-non-exhaust-pm25-set", "tier-1");
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != runs {
+        return Err(format!("{id} is {choice}; sim-core runs only the speed-free {runs}"));
+    }
+    let term = pack.source_terms.iter().find(|t| t.node == NON_EXHAUST_PM25_NODE).ok_or("pack has no non-exhaust PM2.5 source term")?;
+    let set =
+        term.parameter_sets.iter().find(|s| s.id == choice).ok_or_else(|| format!("non-exhaust PM2.5 has no parameter set {choice}"))?;
+    Ok((choice.to_owned(), NonExhaustPm25 { road: si(set, "ef_pm25_road")?, tyre_and_brake: si(set, "ef_pm25_tyre_and_brake")? }))
 }
 
 /// The flow–density curve the game's meso tier loads links with. That it is the uniform

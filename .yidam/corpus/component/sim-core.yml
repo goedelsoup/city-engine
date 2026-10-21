@@ -19,6 +19,11 @@ description: |
   From c6e6c78 assign routes trips to user equilibrium under BPR for the macro tier, and has a
   node of its own (see [sim-core::assign](sim-core-assign.yml)); there are twelve modules.
   [verified] Source: the same, read again at a27490d.
+  From e04e925 micro and meso both log the metres vehicles drive on each link, and from 58d3c57
+  emission charges those metres non-exhaust PM2.5 at a fixed rate, for every tier that drives
+  vehicles (see [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)); there are
+  thirteen modules. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), read again at
+  58d3c57.
   Through trips it gives Handy's log-linear smart-growth ratio and NCHRP 758's person-trip
   conversion, and through health WHO HEAT's capped walking benefit; the harness runs these as
   the smart-growth-site, infill-site and active-travel-volume kinds. [verified] Source:

@@ -47,3 +47,8 @@ At 509b7e6 it adds game_meso_start_up: "What the game's meso tier charges a vehi
 into a link for reaching speed: the seconds the micro IDM set loses accelerating on an empty
 road, as the gameplay default `meso-start-up` names". It refuses any value but
 micro-idm-free-acceleration.
+At 5652e4c it adds NON_EXHAUST_PM25_NODE, "source-term/road-vehicle-non-exhaust-pm25.yml", and
+game_non_exhaust_pm25: "The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre
+driven, from the source term's set named by the gameplay default
+`emission-non-exhaust-pm25-set`." It reads ef_pm25_road and ef_pm25_tyre_and_brake from the
+set and refuses any value but tier-1, "sim-core runs only the speed-free tier-1".

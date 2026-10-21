@@ -229,6 +229,8 @@ pub struct Log {
     pub missed: usize,
     /// Every arrival at a conflict point by the other stream, in order.
     pub conflicts: Vec<Conflict>,
+    /// Metres driven on each link, summed over vehicles, by link id.
+    pub link_metres: Vec<f64>,
 }
 
 /// The end of a lane that is part of a conflict point.
@@ -299,6 +301,7 @@ impl MicroSim {
         assert!(dt > 0.0, "a step needs a positive length");
         assert!(stop.deceleration > 0.0, "a stop decision needs a positive deceleration");
         assert!(stop.reaction >= 0.0, "a stop decision needs a reaction time of at least 0");
+        let link_count = graph.link_count();
         let stop_lines = vec![None; graph.lane_count()];
         let ends = vec![None; graph.lane_count()];
         let outside = vec![None; graph.lane_count()];
@@ -327,7 +330,7 @@ impl MicroSim {
             handoffs: Vec::new(),
             misses: Vec::new(),
             next_id: 0,
-            log: Log { min_gap: f64::INFINITY, ..Log::default() },
+            log: Log { min_gap: f64::INFINITY, link_metres: vec![0.0; link_count], ..Log::default() },
         }
     }
 
@@ -703,6 +706,7 @@ impl MicroSim {
                 acc[i] = acc[i].min(0.0);
             }
             let nv = veh.v + acc[i] * dt;
+            let before = veh.s;
             if nv < 0.0 {
                 veh.s += -veh.v * veh.v / (2.0 * acc[i]);
                 veh.v = 0.0;
@@ -710,6 +714,7 @@ impl MicroSim {
                 veh.s += 0.5 * (veh.v + nv) * dt;
                 veh.v = nv;
             }
+            self.log.link_metres[self.graph.lane(veh.lane).link.0] += veh.s - before;
             self.log.max_braking = self.log.max_braking.max(-acc[i]);
         }
 
@@ -725,6 +730,8 @@ impl MicroSim {
                 if s < len {
                     break;
                 }
+                // What it drove past the lane's end was driven on the next, or off the network.
+                self.log.link_metres[self.graph.lane(lane).link.0] -= s - len;
                 let veh = &self.vehicles[i];
                 if let Some(line) = self.stop_lines[lane.0] {
                     let (on_amber, on_red) = (line.is_amber(t), line.is_red(t));
@@ -755,6 +762,7 @@ impl MicroSim {
                         break;
                     }
                     Some(nxt) => {
+                        self.log.link_metres[self.graph.lane(nxt).link.0] += s - len;
                         let veh = &mut self.vehicles[i];
                         veh.s -= len;
                         veh.lane = nxt;
@@ -1205,6 +1213,15 @@ mod tests {
         sim.run_until(120.0);
         assert_eq!(sim.log().exited, 1);
         assert!(!sim.log().crossings[0].on_red);
+    }
+
+    #[test]
+    fn a_vehicle_that_crosses_the_network_logs_each_link_s_length() {
+        let (mut sim, _) = junction_from(60.0, 0.0, 60.0, 1e9);
+        sim.run_until(120.0);
+        assert_eq!(sim.log().exited, 1);
+        let m = &sim.log().link_metres;
+        assert!((m[0] - 400.0).abs() < 1e-9 && (m[1] - 300.0).abs() < 1e-9, "{m:?}");
     }
 
     #[test]

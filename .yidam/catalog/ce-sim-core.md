@@ -209,3 +209,14 @@ unchanged. Tests a_leaving_queue_runs_from_the_critical_density_at_the_line_to_j
 a_leaving_queue_uses_less_amber_the_shorter_the_green and
 a_saturated_line_with_a_stop_decision_serves_capacity_for_its_green_and_the_leaving_queue_s_amber
 (greens of 25 and 8 s, within 2%) hold it.
+At e04e925 both tiers' logs keep link_metres, "Metres driven on each link, summed over
+vehicles, by link id". Micro adds each vehicle's advance to its lane's link, and what it drove
+past a lane's end to the next lane's link or, leaving, to none; meso adds "a cell's length for
+each vehicle leaving it, so that one crossing the whole link counts its length". Tests
+a_vehicle_that_crosses_the_network_logs_each_link_s_length (micro, 400 and 300 m to within
+1e-9) and vehicles_that_cross_the_road_log_each_link_s_length_apiece (meso, to within 1e-6 of
+200 m a vehicle) hold it. At 58d3c57 the crate declares a thirteenth module, emission, "What
+vehicles emit as they drive (all tiers)"; NonExhaustPm25 holds road and tyre-and-brake wear
+factors in kg per vehicle-metre and emitted multiplies their sum by the vehicle-metres given,
+"as at Tier 1 of the EMEP/EEA guidebook, which has no speed in it". The crate comment ends
+"`emission` serves every tier that drives vehicles."

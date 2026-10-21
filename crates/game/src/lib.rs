@@ -23,6 +23,7 @@ use std::path::Path;
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
 use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
+use sim_core::emission::NonExhaustPm25;
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim, StartUp};
@@ -127,6 +128,23 @@ impl MacroDefaults {
             demand: binding::game_demand_profile(&lua, &defaults)?,
             distribution: binding::game_trip_distribution(&defaults)?,
         })
+    }
+}
+
+/// What the game's vehicles emit as they drive: the non-exhaust PM2.5 factors, with the id of
+/// the set they came from.
+#[derive(Debug, Clone)]
+pub struct EnvironmentDefaults {
+    pub pm25: (String, NonExhaustPm25),
+}
+
+impl EnvironmentDefaults {
+    /// Reads the game's emission picks from gameplay-defaults.toml and their factors from
+    /// urban-environment-health's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
+        Ok(EnvironmentDefaults { pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)? })
     }
 }
 
@@ -364,6 +382,13 @@ impl Game {
         &self.lens
     }
 
+    /// Metres driven on each link so far, summed over vehicles and over both of the lens's
+    /// tiers, by link id.
+    pub fn link_metres(&self) -> Vec<f64> {
+        let (micro, meso) = (&self.lens.micro().log().link_metres, &self.lens.meso().log().link_metres);
+        micro.iter().zip(meso).map(|(a, b)| a + b).collect()
+    }
+
     pub fn defaults(&self) -> &MicroDefaults {
         &self.defaults
     }
@@ -563,7 +588,7 @@ mod tests {
     }
 
     #[test]
-    fn over_twelve_seeds_meso_carries_the_starter_city_a_little_faster_than_micro() {
+    fn over_twelve_seeds_meso_carries_the_starter_city_a_little_faster_than_micro_over_the_same_distance() {
         // Time in the city is vehicle-seconds over vehicles entered, by Little's law, over ten
         // minutes from empty at the busiest hour: the lens with the whole city in view, so every
         // vehicle drives on micro, against meso alone. A check of the engine on itself, not of
@@ -584,7 +609,9 @@ mod tests {
         // whole vehicles, where meso's fixed shares send each arrow the same flow every cycle;
         // the bound below holds meso to within 6% faster and no slower, and would need to move
         // if meso were given that overflow delay.
-        let micro: Vec<f64> = std::thread::scope(|s| {
+        // What the tiers drive, summed over links, is what the city's emissions are charged on:
+        // over the same seeds micro's mean is within 1% of meso's, though it takes longer.
+        let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
             let runs: Vec<_> = (1..=12)
                 .map(|seed| {
                     s.spawn(move || {
@@ -597,18 +624,21 @@ mod tests {
                             g.frame(1.0 / 60.0);
                             vehicle_seconds += g.lens().in_city() * (g.lens().time() - before);
                         }
-                        vehicle_seconds / g.lens().entered()
+                        (vehicle_seconds / g.lens().entered(), g.link_metres().iter().sum::<f64>())
                     })
                 })
                 .collect();
             runs.into_iter().map(|r| r.join().unwrap()).collect()
         });
-        let mean = micro.iter().sum::<f64>() / micro.len() as f64;
+        let mean = micro.iter().map(|r| r.0).sum::<f64>() / micro.len() as f64;
+        let driven = micro.iter().map(|r| r.1).sum::<f64>() / micro.len() as f64;
         let mut m = meso();
         m.run_until(600.0);
+        let meso_driven: f64 = m.log().link_metres.iter().sum();
         let meso = m.log().vehicle_seconds / m.log().entered;
-        let seeds: Vec<String> = micro.iter().map(|x| format!("{x:.1}")).collect();
+        let seeds: Vec<String> = micro.iter().map(|x| format!("{:.1}", x.0)).collect();
         assert!((0.94..1.0).contains(&(meso / mean)), "micro {mean:.1} s over seeds ({}), meso {meso:.1} s", seeds.join(", "));
+        assert!((0.99..1.01).contains(&(meso_driven / driven)), "micro {driven:.0} m over seeds, meso {meso_driven:.0} m");
     }
 
     #[test]

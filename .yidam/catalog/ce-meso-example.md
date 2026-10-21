@@ -104,3 +104,10 @@ meso unchanged at 101.2 s over 10 minutes and 111.6 s over 30. Micro over 10 min
 mean of 105.1. Over 30 minutes: 113.2, 118.8, 117.2, 117.9, 119.3, 120.8, 117.0, 117.9, 118.9,
 117.1, 116.3 and 118.5 s, a mean of 117.7. The game's seed, 1, gives micro's fastest run at
 both lengths. Its output is evidence about the engine, never about cities.
+At 3fadbf7 the example ends by printing what each tier drove and the non-exhaust PM2.5 that
+comes to. Run over 10 minutes on the game's seed: "driven: micro 686.1, meso 692.9 vehicle-km;
+non-exhaust PM2.5 at set tier-1 (gameplay default): micro 9.19 g, meso 9.28 g". With SEED 1 to
+12 micro drove 686.1, 687.0, 693.3, 697.7, 691.0, 686.6, 679.3, 692.4, 686.9, 677.3, 693.2 and
+694.5 vehicle-km, a mean of 688.8, meso 692.9 under every seed, so meso drove 1.006 of micro's
+mean where it took 0.962 of its time. Its output is evidence about the engine, never about
+cities.
