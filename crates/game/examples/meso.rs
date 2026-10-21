@@ -6,10 +6,11 @@
 //!
 //! Vehicles enter both on meso's flow from the city's gates, so the counts are fractional.
 //! Time in the city is vehicle-seconds over the vehicles that entered (Little's law), which is
-//! fair once the city has filled. SEED, if set, draws the lens's routes from another seed
-//! than the game's. Output is evidence about the engine, never about cities.
+//! fair once the city has filled. Last it prints what each tier drove, and the non-exhaust
+//! PM2.5 that comes to at the game's factors. SEED, if set, draws the lens's routes from another
+//! seed than the game's. Output is evidence about the engine, never about cities.
 
-use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
+use game::{meso_city, EnvironmentDefaults, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 
 fn main() -> Result<(), String> {
     let minutes: f64 = match std::env::args().nth(1) {
@@ -66,6 +67,15 @@ fn main() -> Result<(), String> {
         micro_vs / game.lens().entered(),
         meso.log().vehicle_seconds / meso.log().entered,
         100.0 * meso.log().peak_occupancy
+    );
+    let (set, pm) = EnvironmentDefaults::load(&root)?.pm25;
+    let (micro_m, meso_m): (f64, f64) = (game.link_metres().iter().sum(), meso.log().link_metres.iter().sum());
+    println!(
+        "driven: micro {:.1}, meso {:.1} vehicle-km; non-exhaust PM2.5 at set {set} (gameplay default): micro {:.2} g, meso {:.2} g",
+        micro_m / 1000.0,
+        meso_m / 1000.0,
+        pm.emitted(micro_m) * 1000.0,
+        pm.emitted(meso_m) * 1000.0
     );
     Ok(())
 }
