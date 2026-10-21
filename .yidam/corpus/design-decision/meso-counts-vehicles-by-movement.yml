@@ -72,8 +72,27 @@ description: |
   vehicles a cycle than meso. [inference] It is not their amber: judging a queue still leaving
   at the amber at its speed on the curve's wave leaves every figure as it was, and at the amber's
   onset meso holds no more than 0.03 queued left-turning vehicles on any arrow. [verified]
-  Source: [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6. What on the 8 s
-  arrows makes meso faster over 30 minutes is not known. [open]
+  Source: [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6. Every figure
+  above is one draw of the lens's routes, on the game's seed, and that draw is micro's fastest:
+  over seeds 1 to 12 micro takes 101.1 to 107.3 s over 10 minutes, a mean of 105.1, and 113.2 to
+  120.8 s over 30, a mean of 117.7, against meso's 101.2 and 111.6 s. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md), re-run at 7b64047. So micro is the slower
+  under every seed, by about 4% over 10 minutes and 5.5% over 30, and the tiers' agreement over
+  10 minutes is the game's seed, not the engine. [inference] The arrows carry it. Micro's
+  vehicles for an 8 s arrow arrive a varying number a cycle, since each vehicle's route is
+  drawn, on link 28's arrow a mean of 5.00 with a variance of 5.37; the arrow serves at most 5 whole vehicles, and
+  6 in only 1 of 684 arrow cycles on the game's seed; so cycles that bring more leave vehicles
+  queued at the amber's end, 14 to 21 over the 36 arrows across five seeds against meso's 3.8.
+  [verified] Source: [the arrow probe](../../catalog/ce-arrow-probe.md), read at 7b64047. Which
+  arrow overflows moves with the seed: on the game's, link 28's arrow gets 5.00 a cycle and its
+  queue grows, which is why that link held most of micro's extra vehicles. [verified] Source:
+  the same. Meso splits each link's flow by its turning shares, so its arrivals for an arrow do
+  not vary from cycle to cycle and it carries none of the delay that variation adds near
+  capacity. [inference] That delay is the random, or overflow, part of signal delay; traffic-design
+  defines control delay but its pack exports no signal delay model to supply it. [verified]
+  Source: [traffic-design's control delay](../../catalog/td-control-delay.md), read at its pin
+  d247ce8c. Whether meso should carry it, which would be a gameplay default, is not decided.
+  [open]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and

@@ -28,10 +28,14 @@ description: |
   one signalized lane the vehicles each tier lets out a cycle are unchanged, and the gap in
   time a vehicle, micro over meso, goes from 0.8 to 2.7 s to between −0.5 and +0.5 s at most
   arrival rates. [verified] Source: [the green probe](../../catalog/ce-green-probe.md), re-run
-  at 4e28d95. Over ten minutes of the starter city micro takes 101.2 s a vehicle and meso 101.2 s,
+  at 4e28d95. Over ten minutes of the starter city micro takes 101.1 s a vehicle and meso 101.2 s,
   where meso was about 2% faster. [verified] Source: [the game crate](../../catalog/ce-game.md),
   074a520, and [the meso example](../../catalog/ce-meso-example.md), re-run at 4e28d95. That is
-  the engine checking itself, not evidence about a city. [inference]
+  the engine checking itself, not evidence about a city. [inference] It is also one draw of the
+  lens's routes: over twelve seeds micro averages 105.1 s. [verified] Source: the meso example,
+  re-run at 7b64047. The game crate's test bounding meso over micro to 0.98 to 1.02 holds on the
+  game's seed; on those figures 9 of the 12 seeds fall outside it. [inference] The default was
+  derived from IDM, not chosen to close that gap, so the seed does not bear on it. [inference]
   That the free-road loss is what a vehicle in a queue pays is the engine's assumption: IDM's
   vehicles behind a leader accelerate less than on an empty road, and a vehicle that crosses
   into a slow first cell is charged nothing for the speed it later gains there. [inference]

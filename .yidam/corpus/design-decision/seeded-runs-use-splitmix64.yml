@@ -11,6 +11,11 @@ description: |
   Matching Python's generator would pass those fixtures without removing their dependence on one
   draw; replay shows the model agrees, and the remaining gap is about the figures, not the
   engine. [inference]
+  The same holds of the lens's route draws, seeded by the game's LENS_SEED: the starter city on
+  the game's seed is micro's fastest of twelve, 101.1 s a vehicle over 10 minutes against a
+  mean of 105.1 s. [verified] Source: [the meso example](../../catalog/ce-meso-example.md),
+  re-run at 7b64047. A seeded run reproduces; it does not stand for the runs other seeds give.
+  [inference]
 properties:
   status: decided
   decided_at: a5988df
