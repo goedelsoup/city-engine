@@ -121,7 +121,7 @@
       ]
     },
     "unit": {
-      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1); K is a temperature difference or an absolute temperature as the source has it; ln is a natural-log ratio, index an index the source defines, and ln/index a log ratio per unit of such an index, all held as stated; count is a plain count and thousands a count in thousands (×1000).",
+      "description": "Units the loader converts to SI. A unit not listed here is a pack error, not a silent pass-through. % converts to 1 (×0.01); yr is the Julian year, 365.25 d; degC is held as degC, not converted to kelvin; dB and dB/degC are held as stated, being logarithmic; min/week converts to a share of time (1); K is a temperature difference or an absolute temperature as the source has it; ln is a natural-log ratio, index an index the source defines, and ln/index a log ratio per unit of such an index, all held as stated; count is a plain count and thousands a count in thousands (×1000); 1/(1000 ft^2 GFA) and 1/(1000 ft^2 GLA) are a count per 1,000 sq ft of gross floor or gross leasable area, kept apart and each converted to a count per m² of that area, as an ITE trip rate for the period its set names; 1/dwelling is a count per dwelling unit, held as stated; acre is the international acre, 43,560 ft^2; h/d is hours a day, converted to a share of the day.",
       "enum": [
         "1",
         "m",
@@ -154,7 +154,14 @@
         "index",
         "count",
         "thousands",
-        "ln/index"
+        "ln/index",
+        "1/(1000 ft^2 GFA)",
+        "1/(1000 ft^2 GLA)",
+        "1/dwelling",
+        "ft^2",
+        "acre",
+        "min",
+        "h/d"
       ]
     },
     "source": {
