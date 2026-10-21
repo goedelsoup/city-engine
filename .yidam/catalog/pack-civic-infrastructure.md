@@ -12,3 +12,5 @@ AASHTO 1993 flexible structural number, IEEE C57.91 insulation aging acceleratio
 and Howard's exponential break model), 3 parameter sets, 2 effects and no fixtures or
 scenarios. The values in it are civic-infrastructure's claims; this corpus cites the pack only
 for what the engine reads from it.
+Re-pinned at commit 2298df0, at civic-infrastructure c1272101c64d. Only its `corpus_commit`
+changed.

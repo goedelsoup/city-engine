@@ -14,3 +14,9 @@ only for what the engine reads from it.
 Re-read at the same pin for a trip distribution: its two models are
 model/koppelman-bhat-2006-bay-area-work-nested-logit.yml and model/mcfadden-1974-car-bus-logit.yml,
 both mode choice, and it exports no trip distribution model and no deterrence function.
+Re-pinned at commit ae566ab, at travel-demand 8083c314a673. It now holds 13 parameter values. The
+`table-9-3-model-26w` set adds Model 26W's five mode constants and five CBD terms, unit `1`;
+`nl_constant_transit` is -0.401 and `nl_cbd_transit` 0.927. Its omissions leave out the
+model's cost by income ("per (1990 cents per 1000 1990 dollars)"), its two travel times
+("per minute"), out-of-vehicle time by distance, income, vehicles per worker and employment
+density, each for a unit the engine schema does not list.

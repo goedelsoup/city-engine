@@ -12,3 +12,10 @@ AirQ+ and WHO HEAT), 3 source terms (asphalt pavement albedo, CNOSSOS rolling no
 vehicle non-exhaust PM2.5), 6 parameter sets, 4 effects, 1 scenario and 1 fixture
 (who-heat-walking-cap-volume). The values in it are urban-environment-health's claims; this
 corpus cites the pack only for what the engine reads from it.
+Re-pinned at commit ccba08f, at urban-environment-health 0a01d4fc0204. It now holds 32 parameter
+values. The non-exhaust PM2.5 term's `tier-2` set adds `ef_r` 0.015 g/(veh*km), tier
+`inference`, whose note reads "it is g/(veh*km) because the node states \"It is per
+vehicle-kilometre\" under [inference]". It also adds the speed corrections `s_b_v_40_to_95_intercept`
+2.75, `s_b_v_above_95` 0.185, `s_t_v_40_to_90_intercept` 1.78 and `s_t_v_above_90` 0.902. The
+slopes of the two middle bands are in its omissions as "unit 'unstated'", so Tier 2 has no
+factor between 40 and 90 or 95 km/h. The CNOSSOS A_R and B_R are still omitted the same way.

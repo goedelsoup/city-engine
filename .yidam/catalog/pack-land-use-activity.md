@@ -20,3 +20,10 @@ formulation span is "Trips(h, p, weekday) = DailyTrips(p, weekday) × s(p, h) / 
 all-purposes shares s_all_purposes_h00 to s_all_purposes_h23 are each [verified] with the span
 "value: …" from their parameter node; h08 is 12.9, h15 12.0, h07 6.1 and h02 0.0, in %, and
 the 24 sum to 100.1.
+Re-pinned at commit 8ee50d1, at land-use-activity 96077cdc8cd6. It now holds 7 models, 22
+parameter sets, 382 parameter values and 6 fixtures. ITE's average-rate sets from CEQA, Spokane,
+Montgomery, San Mateo and Palm Beach County carry `1/(1000 ft^2 GFA)`, `1/(1000 ft^2 GLA)` and
+`1/dwelling`. The NCHRP 684 estimator's set carries `ft^2` and `acre`, and NCHRP 758's tables
+4-3 and 5-1 carry `min` and `h/d`. Clifton's coefficients are still in its omissions as
+"vehicles per 1000 sq. ft. area" and per unit of a measure, and so are nine ITE average
+rates, "per employee", "per student" and "per vehicle fueling position".

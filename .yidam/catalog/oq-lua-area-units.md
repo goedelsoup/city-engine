@@ -14,3 +14,8 @@ and 758 screens to `ft^2`, `acre`, `count`, `min` and `h/d`. It asks whether Cli
 "vehicles per 1000 sq. ft. area" is per gross floor area, and whether a pack should carry a
 coefficient per unit of a measure with the measure's unit beside it. Nothing in it has been
 written to land-use-activity.
+Marked answered at commit 6f0a480. land-use-activity's pack at 96077cdc maps the ITE rates per floor
+area and per dwelling, and the screens, to the engine's units. Nine ITE average rates, per
+employee, student or vehicle fueling position, stay out for units the schema does not list. Its phase says "Clifton's rates are per gross floor area", but
+the parameter nodes keep "vehicles per 1000 sq. ft. area", and its decision 86e87f9 leaves
+"Clifton's unnamed area and its slopes out".

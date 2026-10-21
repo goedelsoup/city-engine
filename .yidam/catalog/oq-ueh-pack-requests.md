@@ -19,3 +19,8 @@ CNOSSOS coefficients, so it now asks whether EF_R is per vehicle-kilometre and w
 coefficients carry, and adds two questions on the stage between emission and AirQ+: whether
 the corpus means to hold dispersion to the residential annual mean, and a background, baseline
 incidence and population at risk.
+Marked answered at commit 6f0a480, but for the CNOSSOS units and which car the `tier-2` set is
+for. urban-environment-health's phase at 0a01d4fc says "the EMEP/EEA tyre and brake speed
+corrections run to every speed on the mean trip speed, and the PM2.5 pathway leaves dispersion,
+background and baseline to the scenario". Its pack exports EF_R and the outer speed
+corrections and omits the middle-band slopes as unstated, though their nodes infer per km/h.
