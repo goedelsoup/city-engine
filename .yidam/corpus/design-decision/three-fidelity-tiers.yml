@@ -73,7 +73,12 @@ description: |
   re-run at 4e28d95. Judging a queue still leaving at the amber at its speed on meso's curve
   narrows the two tiers' difference on a short green, and leaves the city's figures as they
   were. [verified] Source: [the green probe](../../catalog/ce-green-probe.md) and
-  [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6. No pedestrian lens exists
+  [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6. Those figures are the
+  game's seed, the draw of routes on which micro is fastest; over twelve seeds micro averages
+  105.1 s over 10 minutes and 117.7 s over 30, against meso's 101.2 and 111.6 s. [verified]
+  Source: [the meso example](../../catalog/ce-meso-example.md), re-run at 7b64047. A comparison of
+  the tiers on one seed measures that draw as much as the tiers (see
+  [meso's counts](meso-counts-vehicles-by-movement.yml)). [inference] No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

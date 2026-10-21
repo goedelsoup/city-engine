@@ -6,7 +6,8 @@
 //!
 //! Vehicles enter both on meso's flow from the city's gates, so the counts are fractional.
 //! Time in the city is vehicle-seconds over the vehicles that entered (Little's law), which is
-//! fair once the city has filled. Output is evidence about the engine, never about cities.
+//! fair once the city has filled. SEED, if set, draws the lens's routes from another seed
+//! than the game's. Output is evidence about the engine, never about cities.
 
 use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 
@@ -31,7 +32,10 @@ fn main() -> Result<(), String> {
         fd.jam() * 1000.0
     );
     println!("both from {peak:02}:00, the busiest hour of start-time shares {} (gameplay default)", macro_d.demand.0);
-    let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
+    let mut game = match std::env::var("SEED") {
+        Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
+    };
     game.set_speed(game::LENS_MAX_SPEED);
     let mut meso = meso_city(&city, &meso_d, &macro_d);
     let mut micro_vs = 0.0;

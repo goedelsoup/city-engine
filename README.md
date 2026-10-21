@@ -108,10 +108,13 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
   tiers carry the same turns. Meso charges each start what micro's vehicles lose
-  accelerating, and the tiers agree over ten minutes; over thirty meso runs about 1.5% faster,
-  a gap that widening the 8 s left arrows closes, though meso's left queues there have
-  cleared by the amber, so its cause is open.
-  `--example link-probe`
+  accelerating. On the game's seed the tiers agree over ten minutes, but that seed draws
+  micro's luckiest routes: over twelve seeds micro averages about 4% slower over ten minutes
+  and 5.5% over thirty. Micro's route draws send each 8 s left arrow a varying number of
+  vehicles a cycle, it serves at most five, and the cycles that bring more leave a queue;
+  meso splits flow by the shares, so its arrows rarely hold one over.
+  `SEED` on the meso example and `--example arrow-probe` draw the lens's routes from another
+  seed; arrow-probe follows each left arrow cycle by cycle. `--example link-probe`
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration, and `--example green-probe` runs one signalized
@@ -241,7 +244,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**96 nodes** · 10 open · 40 sources · claims 462v / 135i / 11o · edges 178v / 1i / 0o · genesis 2026-10-18
+**96 nodes** · 10 open · 42 sources · claims 469v / 141i / 11o · edges 178v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

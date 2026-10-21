@@ -250,11 +250,16 @@ impl Game {
 
     /// `city` on the lens, with the whole city in view, at speed 1, its trips assigned.
     pub fn new(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults) -> Self {
+        Game::with_seed(city, defaults, meso, macro_, LENS_SEED)
+    }
+
+    /// As [`new`](Self::new), with `seed` drawing the routes of vehicles entering the lens.
+    pub fn with_seed(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults, seed: u64) -> Self {
         let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
         micro.set_lane_changes(defaults.mobil.1);
         micro.set_route_lane_changes();
         let view = View::all(micro.graph());
-        let lens = Lens::new(micro, meso_city(city, meso, macro_), LENS_SEED);
+        let lens = Lens::new(micro, meso_city(city, meso, macro_), seed);
         let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
         let mut game = Game {
             lens,
