@@ -41,8 +41,8 @@ slice of traffic:
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
-  meso → micro cordon handover, two site trip adjustments (Handy's smart-growth model, NCHRP
-  758's person-trip conversion), NTS's start-time distribution as a 24-hour profile of the
+  meso → micro cordon handover, ITE's average-rate method for a site's trip ends, two site
+  trip adjustments (Handy's smart-growth model, NCHRP 758's person-trip conversion), NTS's start-time distribution as a 24-hour profile of the
 day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles cross
   junctions on zero-length connectors, and stop or go at fixed-time stop lines, once the
@@ -92,13 +92,16 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   micro and meso defaults. Above game speed 20, the speed the frame budget is sized for, the
   lens empties and the whole city runs on meso. Every 5 game-minutes the macro tier assigns
   the city's trips and sets meso's turning shares from the result, which the lens draws its
-  routes from too. Vehicles enter at gates, where every street meets the city's edge, and each
-  gate's trips go to every other gate's exit in proportion to what that gate sends in, a
+  routes from too. Vehicles enter at gates, where every street meets the city's edge. Behind
+  each gate lie sites, a land use and a size in dwellings or floor area, which are level
+  content. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
+  rates: LU 210, 215, 220 and 221 per dwelling and LU 130 per floor area, the picks a gameplay
+  default, since the pack exports six jurisdictions' sets and names none. Half, because every
+  trip runs from one site to another and makes an end at each. Each gate's trips go to every other gate's exit in proportion to what that gate sends in, a
   gravity model with no deterrence (a gameplay default, since no corpus exports a trip
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
-  demand follows the time of day: the level's headways are its busiest hour's, and each game
-  hour the gates and the trips run at that hour's share of the day's trips against the busiest
-  hour's, on land-use-activity's NTS all-purposes shares (the pick a gameplay default), and
+  demand follows the time of day: each game hour the gates and the trips run at that hour's
+  share of the day's trips, on land-use-activity's NTS all-purposes shares (the pick a gameplay default), and
   macro assigns again as the hour turns. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
