@@ -48,3 +48,8 @@ vehicles arriving at the curve's 13.0 m/s at capacity; for a queue that stood at
 it turned green, judged at each vehicle's speed on the curve's wave of a queue leaving, 2.38 s
 after an 8 s green and 2.89 s after a 25 s one (gameplay default `meso-amber`, not a corpus
 claim; δ and a are the pack's)."
+Regenerated at 5652e4c, with the same 20 of 32 outcomes, urban-environment-health's section
+opens with a game line: "Game vehicles emit non-exhaust PM2.5 by set `tier-1`, 0.0041 g a
+vehicle-kilometre from road wear and 0.0093 from tyre and brake wear, on every metre each tier
+drives them (gameplay default `emission-non-exhaust-pm25-set`, not a corpus claim; the factors
+are the pack's)."

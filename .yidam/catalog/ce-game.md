@@ -169,3 +169,9 @@ At e1630fd turns-probe takes SEED as the meso example does. Run over 30 minutes 
 and 118.5 s a vehicle, a mean of 117.74 s, against meso's 111.6 s; with LEFT 10, 113.4, 116.2,
 113.9, 115.8, 116.8, 118.6, 114.3, 116.3, 114.5, 115.6, 114.7 and 114.9 s, a mean of 115.42 s,
 against meso's 113.6 s.
+At 3fadbf7 the crate adds EnvironmentDefaults, whose pm25 is read from urban-environment-health's
+pack through binding::game_non_exhaust_pm25, and Game::link_metres, "Metres driven on each link
+so far, summed over vehicles and over both of the lens's tiers, by link id". The twelve-seed
+tiers test, renamed over_twelve_seeds_meso_carries_the_starter_city_a_little_faster_than_micro_over_the_same_distance,
+also holds the metres meso drives over the 10 minutes to within 1% of micro's mean over the
+seeds.

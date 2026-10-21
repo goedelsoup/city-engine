@@ -92,3 +92,10 @@ line are still gathering speed when the amber comes; after a short green they ar
 fewer go." macro-movement-capacity now prices a movement with "the amber meso-amber lets
 vehicles arriving at the curve's speed at capacity use, no less than meso lets a queue still
 leaving use". Its value stays micro-stop-decision.
+At 5652e4c it adds emission-non-exhaust-pm25-set, value tier-1, corpus
+urban-environment-health, gap_kind selection, the first entry for that corpus. Its rationale:
+"Tier 2 as exported cannot be run: it has no total-suspended-particulate factor for road wear,
+and its tyre and brake speed corrections stop at 40 km/h with nothing above." It adds that the
+source term is for passenger cars, every vehicle the engine drives is one, and that the
+guidebook's factors apply to the player's city "is the engine's assumption, not a corpus
+finding".
