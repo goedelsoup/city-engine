@@ -10,3 +10,6 @@ location:
 Read at commit c17823f. traffic-design is pinned at 7e9369449cd9 and land-use-activity at
 b0993b62edd5; the other four pins are civic-infrastructure 2e22669647a6, travel-demand
 b21e6d3a6ec1, urban-land-markets ea0ecdb47f0c and urban-environment-health cd5c33801873.
+Re-read at 2298df0, after five re-pins: traffic-design c5d4d6b3495c, land-use-activity
+96077cdc8cd6, travel-demand 8083c314a673, urban-environment-health 0a01d4fc0204 and
+civic-infrastructure c1272101c64d. urban-land-markets stays at ea0ecdb47f0c.

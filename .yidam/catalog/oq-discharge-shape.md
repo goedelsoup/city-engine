@@ -22,3 +22,8 @@ against these. Its questions become four:
 - whether the released queue's move-off interval should read 0.7–0.84 s or about 0.88 s.
 
 Nothing in it has been written to traffic-design.
+Marked answered at commit 6f0a480. traffic-design took up all four questions in its phase
+engine-pack-discharge-measures, ending at 3cfc473c. Its pack at c5d4d6b3 adds the line speed
+and position headways as fixtures and says the set's v0 is untested. Its phase reads that a
+start held to the street's 1.06 s move-off "leaves the fit's queue at 1.70 s, so the late start
+no longer stands as the cause". The move-off is 0.88 s, not 0.7–0.84 s.

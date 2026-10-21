@@ -1,11 +1,11 @@
 class: corpus-binding
 label: travel-demand binding
 description: |
-  The engine reads travel-demand's pack pinned at b21e6d3a6ec1, and the pin matches the pack's
+  The engine reads travel-demand's pack pinned at 8083c314a673, and the pin matches the pack's
   own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md) and
-  [engine-state](../../catalog/ce-engine-state.md) at 5ab7442.
+  [engine-state](../../catalog/ce-engine-state.md) at 5ab7442, and re-pinned at ae566ab.
   The pack holds 2 models (Koppelman and Bhat's nested logit, McFadden's car–bus logit), 2
-  parameter sets and 6 effects, and no scenarios or fixtures, so no conformance outcome bears on
+  parameter sets, 13 values and 6 effects, and no scenarios or fixtures, so no conformance outcome bears on
   this binding yet. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and
   engine-state.
   The loader reads and validates it on every test run; no sim-core model and no scenario kind
@@ -18,7 +18,16 @@ description: |
   it. [verified] Source: [its mode-choice models](../../catalog/tdem-mode-choice-models.md), read
   at the pin. The engine adds no currency unit for McFadden's (see
   [no currency units yet](../design-decision/no-currency-units-yet.yml)), and asks travel-demand
-  about both models in a draft. [verified] Source: [the draft](../../catalog/oq-tdem-mode-choice-requests.md). The macro tier's route choice stands in for it with a gameplay default, user
+  about both models in a draft. [verified] Source: [the draft](../../catalog/oq-tdem-mode-choice-requests.md).
+  travel-demand answered it. It now holds all of Model 26W's coefficients in Table 9-3's units,
+  money in 1990 cents and dollars, and the re-pinned pack exports the five mode constants and
+  five CBD terms. The rest stay out for units the engine schema does not list: per minute, per
+  minute of out-of-vehicle time per mile, per vehicle per worker, per employee per square mile,
+  and cost by income. McFadden's price year is held open, and "not values to transfer" is said
+  to be the corpus's own judgment. [verified] Source: [the pack](../../catalog/pack-travel-demand.md)
+  and the draft, re-read at the re-pin. So Model 26W would run once the schema lists those
+  units and the corpus maps them, with no currency unit, since its cost is over income in the
+  same 1990 money. [inference] The macro tier's route choice stands in for it with a gameplay default, user
   equilibrium, since its pack exports no assignment (see
   [the assignment](../engine-choice/macro-assignment.yml)). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262. Where the
@@ -28,7 +37,7 @@ description: |
   the same, from a332d8a, and [the pack](../../catalog/pack-travel-demand.md).
 properties:
   corpus: travel-demand
-  pack_commit: b21e6d3a6ec1acd785204f81ef268d2cf2ebaa3c
+  pack_commit: 8083c314a673bbed94eb77832d3ceaec10ed914e
 links:
   - target: ../component/pack.yml
     relationship: read-by

@@ -8,7 +8,14 @@ city-engine never writes to a corpus.
 behind them, the engine pack built from them, and its `engine-pack-omissions.yml`.
 **Revised:** the first version asked for a road-wear factor and CNOSSOS coefficients the corpus
 already holds. The questions below ask what keeps them out of the pack instead.
-**Status:** draft, not yet carried over.
+**Status:** answered at urban-environment-health `0a01d4fc`, the engine's re-pin, except for the
+CNOSSOS units and which car the `tier-2` set is for. The pack exports EF_R as g/(veh*km),
+`[inference]`. The tyre and brake speed corrections now run to every speed, on the mean trip
+speed. The pack exports their constant values below 40 and above 90 and 95 km/h and the
+intercepts between. It leaves the two slopes out as "unit 'unstated'", though their nodes infer
+per km/h. The PM2.5 pathway now says dispersion, the whole annual mean, a baseline incidence and
+a population at risk lie outside it, a scenario's to bring. The CNOSSOS A_R and B_R are still
+left out as unstated. Nothing has been written to urban-environment-health.
 
 ---
 

@@ -1,7 +1,7 @@
 class: corpus-binding
 label: urban-environment-health binding
 description: |
-  The engine reads urban-environment-health's pack pinned at cd5c33801873, and the pin matches
+  The engine reads urban-environment-health's pack pinned at 0a01d4fc0204, and the pin matches
   the pack's own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md)
   and [engine-state](../../catalog/ce-engine-state.md) at 5ab7442.
   The pack holds 2 models (WHO AirQ+ and WHO HEAT), 3 source terms (pavement albedo, CNOSSOS
@@ -29,12 +29,20 @@ description: |
   [urban-environment-health's omissions](../../catalog/ueh-engine-pack-omissions.md), read at
   the pin. The draft as first written asked the corpus for values it already held; revised at
   5de6029, it asks what keeps them out of the pack, and nothing has been written to the corpus.
-  [verified] Source: the draft, revised at 5de6029. The engine does not carry the PM2.5 on to a
+  [verified] Source: the draft, revised at 5de6029. Re-pinned at ccba08f, the pack exports the
+  road-wear factor, 0.015 g/(veh*km) as [inference], and the tyre and brake speed corrections
+  below 40 km/h, above 90 and 95 km/h, and the intercepts between. The slopes between are left
+  out with their unit unstated, so tier-2 still has no factor at the engine's free speed of
+  about 72 km/h. A_R and B_R stay out as before. [verified] Source:
+  [the pack](../../catalog/pack-urban-environment-health.md), re-read at ccba08f. The pathway
+  now says dispersion, the whole annual mean, a baseline incidence and a population at risk lie
+  outside it, a scenario's to bring, which agrees with the engine's choice. [verified] Source:
+  [the draft](../../catalog/oq-ueh-pack-requests.md), marked answered at 6f0a480. The engine does not carry the PM2.5 on to a
   concentration or AirQ+ (see
   [no concentration from engine emissions](../design-decision/no-concentration-from-engine-emissions.yml)).
 properties:
   corpus: urban-environment-health
-  pack_commit: cd5c338018730eb819b8b4848569fe34c79ac336
+  pack_commit: 0a01d4fc0204eb474efec484f6e76eb353a9c00c
 links:
   - target: ../component/pack.yml
     relationship: read-by

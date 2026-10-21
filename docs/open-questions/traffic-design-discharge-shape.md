@@ -3,7 +3,13 @@
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `d247ce8c`, the engine's pin.
-**Status:** draft, not yet carried over. Revised at city-engine `83d1648`.
+**Status:** answered. traffic-design took up all four (its phase engine-pack-discharge-measures,
+ending at `3cfc473c`), and the engine re-pinned its pack at `c5d4d6b3`. The scenario now has a
+crossing-speed fixture and second-to-fifth position headway fixtures. No speed limit is held,
+so every Lankershim fixture says the set's v0 is untested. A start held to the street's 1.06 s
+move-off leaves the fit's queue at 1.70 s, so the late start is no longer taken as the cause.
+The move-off reads about 0.88 s. Revised at city-engine `83d1648`. Nothing has been written to
+traffic-design.
 
 ---
 

@@ -16,3 +16,7 @@ no price year", but the corpus holds none of its coefficients beyond the nest pa
 asks whether the corpus means to hold Model 26W's coefficients, what price year McFadden's
 dollars are in, and whether "not values to transfer" should mark the sets. Nothing in it has
 been written to travel-demand.
+Marked answered at commit 6f0a480. travel-demand's phase ending at f1bd971 holds "Model 26W's
+coefficients ... in the units Table 9-3 prints, money in 1990 cents and dollars". It holds
+that "McFadden's paper names no price year, so that stays open", and that "no source read says
+either model's values do or do not transfer".

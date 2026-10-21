@@ -145,11 +145,11 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 18 | — | 26 | 92 | 20 | 1 |
-| land-use-activity | 7 | — | 17 | 357 | 6 | 6 |
-| urban-environment-health | 2 | 3 | 6 | 27 | 1 | 4 |
+| traffic-design | 18 | — | 26 | 92 | 25 | 1 |
+| land-use-activity | 7 | — | 22 | 382 | 6 | 6 |
+| urban-environment-health | 2 | 3 | 6 | 32 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
-| travel-demand | 2 | — | 2 | 3 | — | 6 |
+| travel-demand | 2 | — | 2 | 13 | — | 6 |
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
@@ -157,35 +157,41 @@ per vehicle-km, and pavement albedo. The engine runs only the PM2.5 one. Each co
 `.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
 is carried as `observed-range`: bounds only, never sampled. The schema carries trip rates per
 1,000 sq ft of gross floor area and of gross leasable area as two units, never mixed, and per
-dwelling unit; land-use-activity's pack does not map its rates to them yet. Still not in the
-schema: a coefficient per unit of a measure, as Clifton's are, and currency. The only priced values any corpus leaves out are six of
-McFadden's car–bus coefficients. Every one carries dollars, no node states their price year,
-and the corpus calls them not values to transfer, so currency stays out until a corpus holds a
-priced value with its year. Koppelman and Bhat's mode-choice model would mostly need no price
-year, but travel-demand holds only its nest parameters. Some values are held `[open]`, such as AASHTO's layer coefficients and the 16
-CNOSSOS coefficients, whose units the cited sources leave unsettled.
+dwelling unit, and land-use-activity's pack maps its ITE rates in those units and the NCHRP
+screens to them. Its ITE rates per employee, per student and per fueling position stay out.
+Still not in the schema: a coefficient per unit of a measure, as Clifton's slopes are; a
+coefficient per minute, per vehicle per worker or per employee per square mile, which keeps
+all but Model 26W's mode constants and CBD terms out of travel-demand's pack; and currency.
+Model 26W's cost term is over income, both in 1990 money, so it needs no price year either.
+McFadden's six coefficients carry dollars whose price year travel-demand holds `[open]`, so
+currency stays out until a corpus holds a priced value with its year.
+urban-environment-health's Tier 2 now has its road-wear factor and speed corrections, but the
+slopes of the corrections between 40 and 90 or 95 km/h are held with no unit, so it does not
+run there yet. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
+have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
 
-**Conformance: 20 of 32 outcomes pass**
+**Conformance: 20 of 37 outcomes pass**
 ([`conformance/report.md`](conformance/report.md)). Handy's four smart-growth figures pass,
 the Los Angeles office among them, and so does WHO HEAT's walking cap. NCHRP 758's D.C.
 office near rail passes at each end of the report's baseline occupancy, 1.02 and 1.05
 (0.45 and 0.47 of ITE); land-use-activity gives both ends as scenarios, since the report
-names no value inside the range. The 25 traffic-design outcomes:
+names no value inside the range. The 30 traffic-design outcomes:
 
 | Outcome | Fixtures |
 |---|---|
 | Pass | The Sugiyama ring refit passes all of Sugiyama's bands. Table I's settled-ring figures pass: both waves, the mean speed and the equilibrium speed. Weidmann's derived figures pass. |
 | Fails, and the corpus says it should | IDM Table I fails Sugiyama's ring. |
 | Fails, and the corpus says it should | Seyfried's bottleneck flows are 24–38% above the macro capacity Weidmann's peak gives. traffic-design reads the gap as one between arrival conditions, a purposeful laboratory crowd against a placid one. |
-| Fails, cause not yet found | Lankershim's queue discharge headway against the Lankershim set: the engine's queues discharge at 1.72 s a car, 18% under the measured 2.09 s and outside its 2.01–2.19 s band, on the street the set was fitted to. Varying one input at a time rules out the time step, the exit and a signal past the line. Lowering a, lowering v0, or adding a start delay each moves the mean. Each matches a different part of the finding (the start-up shape, the crossing speed, the mean), and none matches all three. traffic-design's own calculator gets 1.66 s on the set, and the engine reproduces it. A start delay that makes cars move off as late as the street's closes under a tenth of the gap, so the late start traffic-design infers does not account for it in this model. |
+| Fails, and the corpus says it may | Lankershim's queue discharge against the Lankershim set fails all six of its fixtures, and in the same direction: the engine's queues leave too fast. The mean from the fourth position on is 1.72 s against 2.01–2.19 s, and positions 2 to 5 run 1.95, 1.77, 1.68 and 1.65 s against means of 2.68, 2.39, 2.21 and 2.09 s. Cars cross the line at a median 13.0 m/s against 9.31–9.77. Each fixture says the set's v0 is untested, since no speed limit is held for the street, and that a failure may be the set's v0 or a, not the model. traffic-design's calculator gets 1.70 s on the set even when its start is held to the street's 1.06 s move-off, and the engine reproduces its 1.66 s without one, so the late start is not the cause. |
 
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`, the pin. Two more are drafts not yet carried over: what the discharge fixture
-should measure, and whether the late start traffic-design infers accounts for its gap, and a fixture for MOBIL, which nothing in the pack runs yet. A draft for
-urban-environment-health asks what keeps its road-wear factor and CNOSSOS coefficients out of
-its pack, and whether it means to hold the stage between emission and AirQ+.
+`d247ce8c`. Four more are answered in the packs pinned now: traffic-design's on
+what the discharge fixture should measure, land-use-activity's on area units, travel-demand's
+on its mode-choice coefficients, and urban-environment-health's on its road-wear factor, speed
+corrections and the stage between emission and AirQ+. One is a draft not yet carried over: a
+fixture for MOBIL, which nothing in the pack runs yet.
 
 ## Commands
 
@@ -267,7 +273,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**100 nodes** · 9 open · 49 sources · claims 509v / 158i / 10o · edges 185v / 1i / 0o · genesis 2026-10-18
+**100 nodes** · 9 open · 49 sources · claims 519v / 161i / 10o · edges 185v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

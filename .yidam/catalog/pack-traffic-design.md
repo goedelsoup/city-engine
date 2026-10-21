@@ -16,3 +16,10 @@ per", with parameters only for the constant 5 and the lost-time coefficient 1.5,
 an input it gives no value for. It exports no extension of effective green and no share of the
 amber used. Its one Gazis–Herman–Maradudin set, nchrp-731-first-to-stop, gives δ 1.0 s and a
 3.07 m/s², which the micro stop decision already reads.
+Re-pinned at commit f4578c1, at traffic-design c5d4d6b3495c. It now holds 18 models, 26
+parameter sets, 92 parameter values and 25 fixtures. The five new fixtures are on the
+`lankershim-queue-discharge` scenario and the `lankershim-2005-pooled-fit` set. They are the
+mean headway at positions 2 to 5, 2.68, 2.39, 2.21 and 2.09 s, banded 2.37–3.12, 2.08–2.93,
+2.05–2.4 and 1.94–2.26 s, and `median_line_speed`, 9.5 m/s, banded 9.31–9.77. Every
+Lankershim fixture's note says the set's v0 is untested and "A failure may be the set's v0 or
+a, not the model". MOBIL is unchanged: still no scenario or fixture runs it.

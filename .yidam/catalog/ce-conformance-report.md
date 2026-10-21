@@ -53,3 +53,9 @@ opens with a game line: "Game vehicles emit non-exhaust PM2.5 by set `tier-1`, 0
 vehicle-kilometre from road wear and 0.0093 from tyre and brake wear, on every metre each tier
 drives them (gameplay default `emission-non-exhaust-pm25-set`, not a corpus claim; the factors
 are the pack's)."
+Regenerated at f4578c1, with traffic-design re-pinned at c5d4d6b3: 20 of 37 outcomes pass, and
+traffic-design 13 of 30. The five new Lankershim fixtures all fail: positions 2 to 5 at 1.954,
+1.766, 1.684 and 1.652 s against 2.37–3.12, 2.08–2.93, 2.05–2.4 and 1.94–2.26 s, and
+`median_line_speed` at 13.002 m/s against 9.31–9.77. Regenerated again at 8ee50d1 and 2298df0,
+as land-use-activity, travel-demand, urban-environment-health and civic-infrastructure were
+re-pinned, with the same 20 of 37 outcomes; land-use-activity's 6 of 6 still pass.

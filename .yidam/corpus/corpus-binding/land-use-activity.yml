@@ -1,12 +1,13 @@
 class: corpus-binding
 label: land-use-activity binding
 description: |
-  The engine reads land-use-activity's pack pinned at 54799133e91b. [verified] Source:
+  The engine reads land-use-activity's pack pinned at 96077cdc8cd6. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
   Against it, all 6 conformance outcomes pass: Handy's four smart-growth figures, and NCHRP
   758's D.C. office near rail at each end of the report's baseline occupancy, 0.45 at 1.02
   and 0.47 at 1.05. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
-  at 9e5390c, and [the pack](../../catalog/pack-land-use-activity.md).
+  at 9e5390c, and [the pack](../../catalog/pack-land-use-activity.md). They still pass at the
+  re-pin. [verified] Source: the conformance report at 8ee50d1.
   At the earlier pin, b0993b62edd5, the D.C. office was one fixture stating 0.46 and was not
   runnable, because its scenario gave no occ_base. The corpus withdrew that fixture itself,
   as resting on an occupancy the report does not choose, so the
@@ -22,12 +23,19 @@ description: |
   rate from this pack. [verified] Source: [its trip-rate
   omissions](../../catalog/lua-trip-rate-omissions.md), read at the pin. From 17c6271 the
   engine's schema lists units for 17 of them (see
-  [area rates keep their basis](../design-decision/area-rates-keep-their-basis.yml)); the pack
-  maps none until the corpus regenerates it, and a draft asks for the mappings and Clifton's
-  area basis. [verified] Source: [the draft](../../catalog/oq-lua-area-units.md).
+  [area rates keep their basis](../design-decision/area-rates-keep-their-basis.yml)), and a
+  draft asked for the mappings and Clifton's area basis. [verified] Source: [the
+  draft](../../catalog/oq-lua-area-units.md). At the re-pin the pack maps them: 22 parameter
+  sets and 382 values, its ITE rates in floor-area and dwelling units, the NCHRP screens in
+  acres, square feet, minutes and hours a day. Nine ITE rates per employee, student or fueling
+  position, and Clifton's 36 coefficients, stay out. The corpus revised Clifton's rates to per
+  gross floor area but left them out of the pack with their per-measure slopes. [verified]
+  Source: [the pack](../../catalog/pack-land-use-activity.md) and the draft, both re-read at
+  the re-pin. No engine model runs the mapped rates yet. [verified] Source:
+  [scenario kinds](../../catalog/ce-scenario-kinds.md).
 properties:
   corpus: land-use-activity
-  pack_commit: 54799133e91b75d11a122fb580dac5c32be45574
+  pack_commit: 96077cdc8cd62817f0a560df4e2764266fe752da
 links:
   - target: ../component/pack.yml
     relationship: read-by

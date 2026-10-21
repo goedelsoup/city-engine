@@ -149,6 +149,21 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
             m.insert("mean_discharge_headway", mean);
             m.insert("discharge_headways", n as f64);
             m.insert("discharge_queues", obs.headways().len() as f64);
+            // Each position's mean headway, from 2 at the car behind the head.
+            const POSITIONS: [&str; 5] = [
+                "mean_headway_position_2",
+                "mean_headway_position_3",
+                "mean_headway_position_4",
+                "mean_headway_position_5",
+                "mean_headway_position_6",
+            ];
+            for (name, &(h, _)) in POSITIONS.iter().zip(&obs.headways_by_position()) {
+                m.insert(name, h);
+            }
+            let mut speeds = obs.front_crossing_speeds();
+            speeds.sort_by(f64::total_cmp);
+            let k = speeds.len();
+            m.insert("median_line_speed", if k % 2 == 1 { speeds[k / 2] } else { 0.5 * (speeds[k / 2 - 1] + speeds[k / 2]) });
         }
         "speed-density-curve" => {
             expect(model, binding::WEIDMANN_NODE, s)?;

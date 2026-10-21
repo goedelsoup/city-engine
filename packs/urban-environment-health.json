@@ -1,7 +1,7 @@
 {
   "pack_format": 1,
   "corpus": "urban-environment-health",
-  "corpus_commit": "cd5c338018730eb819b8b4848569fe34c79ac336",
+  "corpus_commit": "0a01d4fc0204eb474efec484f6e76eb353a9c00c",
   "produced_by": {
     "kind": "capability",
     "name": "urban-environment-health/.yidam/capabilities/engine-pack.py",
@@ -173,7 +173,7 @@
               "source": {
                 "node": "parameter/who-heat-walking-speed.yml",
                 "span": "value: 4.8",
-                "tier_span": "[verified]"
+                "tier_span": "health benefit, and keeps the reference at 168 minutes a week. [verified]"
               }
             }
           ]
@@ -356,6 +356,19 @@
           "label": "Tier 2 (ntziachristos-boulter-2024-emep-eea-tyre-brake-road-wear)",
           "parameters": [
             {
+              "name": "ef_r",
+              "symbol": "EF_R",
+              "value": 0.015,
+              "unit": "g/(veh*km)",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/road-vehicle-non-exhaust-pm25-ef-r-tier-2.yml",
+                "span": "value: 0.015",
+                "tier_span": "It is per vehicle-kilometre: the Tier 2 value is the Tier 1 per-vehicle factor, and only that\n  reading keeps equation (9)'s units with Nj counting vehicles. [inference]",
+                "note": "The node writes g/km; it is g/(veh*km) because the node states \"It is per vehicle-kilometre\" under [inference]."
+              }
+            },
+            {
               "name": "ef_tsp_b",
               "symbol": "EF_TSP,B",
               "value": 0.0122,
@@ -365,7 +378,7 @@
                 "node": "parameter/road-vehicle-non-exhaust-pm25-ef-tsp-b-tier-2.yml",
                 "span": "value: 0.0122",
                 "tier_span": "uncertainty range 0.0073–0.0165 g/km, quality code B. [verified]",
-                "note": "The node writes g/km; it is g/(veh*km) because the node states \"It is per vehicle-kilometre\"."
+                "note": "The node writes g/km; it is g/(veh*km) because the node states \"It is per vehicle-kilometre\" under [verified]."
               }
             },
             {
@@ -378,7 +391,7 @@
                 "node": "parameter/road-vehicle-non-exhaust-pm25-ef-tsp-t-tier-2.yml",
                 "span": "value: 0.0107",
                 "tier_span": "uncertainty range 0.0067–0.0162 g/km, quality code B. [verified]",
-                "note": "The node writes g/km; it is g/(veh*km) because the node states \"It is per vehicle-kilometre\"."
+                "note": "The node writes g/km; it is g/(veh*km) because the node states \"It is per vehicle-kilometre\" under [verified]."
               }
             },
             {
@@ -418,6 +431,30 @@
               }
             },
             {
+              "name": "s_b_v_40_to_95_intercept",
+              "symbol": "S_B(V), intercept",
+              "value": 2.75,
+              "unit": "1",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/road-vehicle-non-exhaust-pm25-s-b-v-40-to-95-intercept-tier-2.yml",
+                "span": "value: 2.75",
+                "tier_span": "[verified]"
+              }
+            },
+            {
+              "name": "s_b_v_above_95",
+              "symbol": "S_B(V)",
+              "value": 0.185,
+              "unit": "1",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/road-vehicle-non-exhaust-pm25-s-b-v-above-95-tier-2.yml",
+                "span": "value: 0.185",
+                "tier_span": "to all vehicle categories although it was measured on passenger cars. [verified]"
+              }
+            },
+            {
               "name": "s_b_v_below_40",
               "symbol": "S_B(V)",
               "value": 1.67,
@@ -427,6 +464,30 @@
                 "node": "parameter/road-vehicle-non-exhaust-pm25-s-b-v-below-40-tier-2.yml",
                 "span": "value: 1.67",
                 "tier_span": "1.67. [verified]"
+              }
+            },
+            {
+              "name": "s_t_v_40_to_90_intercept",
+              "symbol": "S_T(V), intercept",
+              "value": 1.78,
+              "unit": "1",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/road-vehicle-non-exhaust-pm25-s-t-v-40-to-90-intercept-tier-2.yml",
+                "span": "value: 1.78",
+                "tier_span": "[verified]"
+              }
+            },
+            {
+              "name": "s_t_v_above_90",
+              "symbol": "S_T(V)",
+              "value": 0.902,
+              "unit": "1",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/road-vehicle-non-exhaust-pm25-s-t-v-above-90-tier-2.yml",
+                "span": "value: 0.902",
+                "tier_span": "to all vehicle categories although it was measured on passenger cars. [verified]"
               }
             },
             {
