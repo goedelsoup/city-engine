@@ -4,7 +4,8 @@
 //! evidence about the engine, never about cities. LANES, if set, replaces the city's through
 //! lanes, and LEFT its left arrow, s, taking the difference from the north–south green. ACCEL,
 //! if set, multiplies micro's IDM acceleration a, which leaves meso's curve as it is, since
-//! IDM's equilibrium does not depend on a.
+//! IDM's equilibrium does not depend on a. SEED, if set, draws the lens's routes from another
+//! seed than the game's.
 use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 use sim_core::network::LinkId;
 use std::collections::HashMap;
@@ -27,7 +28,10 @@ fn main() -> Result<(), String> {
     if let Ok(x) = std::env::var("LEFT") {
         city.signals.left_arrow = x.parse().unwrap();
     }
-    let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
+    let mut game = match std::env::var("SEED") {
+        Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
+    };
     game.set_speed(game::LENS_MAX_SPEED);
     let gm = game.lens().micro().graph().clone();
     let (mut last, mut moves) = (HashMap::<u64, usize>::new(), HashMap::<(usize, usize), f64>::new());
