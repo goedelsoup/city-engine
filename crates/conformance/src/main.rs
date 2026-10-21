@@ -251,6 +251,17 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             stop.reaction + v / (2.0 * stop.deceleration),
             v
         );
+        let (set, start) = binding::game_meso_start_up(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game meso tier charges a vehicle crossing into a link the seconds IDM set `{set}` loses accelerating on an \
+             empty road from its speed less from the speed of the cell it enters: {:.2} s from rest, {:.2} s from the \
+             curve's {:.1} m/s at capacity (gameplay default `meso-start-up`, not a corpus claim; the IDM values are \
+             the pack's).\n",
+            start.lost(0.0),
+            start.lost(v),
+            v
+        );
     }
     if pack.models.iter().any(|m| m.node == binding::BPR_NODE) {
         let (id, bpr) = binding::game_assignment(pack, defaults)?;

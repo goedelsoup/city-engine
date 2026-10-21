@@ -94,6 +94,16 @@ rationale = "Meso lets through the amber micro's vehicles would use: by micro-st
 used_by = "binding::game_meso_amber, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city; macro-movement-capacity prices a movement's arc with the same amber."
 
 [[entry]]
+id = "meso-start-up"
+not_a_corpus_claim = true
+value = "micro-idm-free-acceleration"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A cell transmission model on a curve of equilibria moves a vehicle out of a queue at the curve's speed at once, and needs to know what a stop costs beyond the wait. traffic-design exports no start-up lost time and no lost time per phase, and its IDM sets give acceleration, not the seconds it costs."
+rationale = "Meso charges a vehicle crossing into a link the seconds the IDM set micro-idm-parameter-set names loses accelerating on an empty road from the speed it leaves at, less those from the speed of the cell it enters: about 3.0 s from rest, 0.6 s from the curve's capacity speed. The vehicle waits that long off the link's cells and then enters as room and capacity allow, so a queue still leaves at capacity and the tiers share one car-following model for the start as they do for the steady state. That the free-road loss is what a vehicle in a queue pays is the engine's assumption; IDM's vehicles behind a leader accelerate less."
+used_by = "binding::game_meso_start_up, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
+
+[[entry]]
 id = "macro-assignment"
 not_a_corpus_claim = true
 value = "user-equilibrium"

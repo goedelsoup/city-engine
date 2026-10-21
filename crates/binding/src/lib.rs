@@ -6,7 +6,7 @@ use pack::{Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
-use sim_core::meso::FlowDensity;
+use sim_core::meso::{FlowDensity, StartUp};
 use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::trips::StartTimeProfile;
@@ -182,6 +182,20 @@ pub fn game_meso_amber(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, S
         return Err(format!("{id} is {choice}; sim-core's meso uses the amber only by the micro stop decision"));
     }
     game_stop_decision(pack, defaults)
+}
+
+/// What the game's meso tier charges a vehicle crossing into a link for reaching speed: the
+/// seconds the micro IDM set loses accelerating on an empty road, as the gameplay default
+/// `meso-start-up` names, not a corpus claim; the IDM values come from the pack, through
+/// `micro-idm-parameter-set`.
+pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StartUp), String> {
+    let id = "meso-start-up";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != "micro-idm-free-acceleration" {
+        return Err(format!("{id} is {choice}; sim-core's meso charges a start only by the micro IDM set's free acceleration"));
+    }
+    let (set, p) = game_micro_idm(pack, defaults)?;
+    Ok((set, StartUp::from_idm(&p)))
 }
 
 /// How the game's macro tier routes trips: to user equilibrium, as the gameplay default
