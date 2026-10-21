@@ -470,10 +470,17 @@ mod tests {
 
     /// The starter city with its game starting `minutes` before `hour`.
     fn game_before(hour: f64, minutes: f64) -> Game {
+        game_before_seeded(hour, minutes, LENS_SEED)
+    }
+
+    /// As [`game_before`], the lens drawing its routes from `seed`.
+    fn game_before_seeded(hour: f64, minutes: f64, seed: u64) -> Game {
         let root = pack::repo_root().unwrap();
         let mut city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
         city.demand.starts_at = hour - minutes / 60.0;
-        Game::new(&city, MicroDefaults::load(&root).unwrap(), &MesoDefaults::load(&root).unwrap(), &MacroDefaults::load(&root).unwrap())
+        let (micro, meso, macro_) =
+            (MicroDefaults::load(&root).unwrap(), MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        Game::with_seed(&city, micro, &meso, &macro_, seed)
     }
 
     #[test]
@@ -556,7 +563,7 @@ mod tests {
     }
 
     #[test]
-    fn the_two_tiers_carry_the_starter_city_in_about_the_same_time() {
+    fn over_twelve_seeds_meso_carries_the_starter_city_a_little_faster_than_micro() {
         // Time in the city is vehicle-seconds over vehicles entered, by Little's law, over ten
         // minutes from empty at the busiest hour: the lens with the whole city in view, so every
         // vehicle drives on micro, against meso alone. A check of the engine on itself, not of
@@ -570,20 +577,38 @@ mod tests {
         // curve's speed at once. Before micro's vehicles changed lane for their routes, a
         // vehicle that had just turned onto a block never reached its left-turn lane, and meso
         // ran 4.5% slower for carrying more of the short left arrows.
-        let mut g = game_before(8.0, 0.0);
-        assert_eq!(g.demand(), 1.0);
-        g.set_speed(10.0);
-        let mut vehicle_seconds = 0.0;
-        while g.lens().time() + 1e-9 < 600.0 {
-            let before = g.lens().time();
-            g.frame(1.0 / 60.0);
-            vehicle_seconds += g.lens().in_city() * (g.lens().time() - before);
-        }
-        let micro = vehicle_seconds / g.lens().entered();
+        // Each seed draws the lens's routes anew, and one seed is one sample: the game's own
+        // agreed within 2% while most others ran micro about 4% slower, so the test takes
+        // micro's mean over seeds 1 to 12. Micro is still the slower, by what its drawn routes
+        // add on the 8 s arrows, a varying number a cycle against an arrow that serves five
+        // whole vehicles, where meso's fixed shares send each arrow the same flow every cycle;
+        // the bound below holds meso to within 6% faster and no slower, and would need to move
+        // if meso were given that overflow delay.
+        let micro: Vec<f64> = std::thread::scope(|s| {
+            let runs: Vec<_> = (1..=12)
+                .map(|seed| {
+                    s.spawn(move || {
+                        let mut g = game_before_seeded(8.0, 0.0, seed);
+                        assert_eq!(g.demand(), 1.0);
+                        g.set_speed(10.0);
+                        let mut vehicle_seconds = 0.0;
+                        while g.lens().time() + 1e-9 < 600.0 {
+                            let before = g.lens().time();
+                            g.frame(1.0 / 60.0);
+                            vehicle_seconds += g.lens().in_city() * (g.lens().time() - before);
+                        }
+                        vehicle_seconds / g.lens().entered()
+                    })
+                })
+                .collect();
+            runs.into_iter().map(|r| r.join().unwrap()).collect()
+        });
+        let mean = micro.iter().sum::<f64>() / micro.len() as f64;
         let mut m = meso();
         m.run_until(600.0);
         let meso = m.log().vehicle_seconds / m.log().entered;
-        assert!((0.98..1.02).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
+        let seeds: Vec<String> = micro.iter().map(|x| format!("{x:.1}")).collect();
+        assert!((0.94..1.0).contains(&(meso / mean)), "micro {mean:.1} s over seeds ({}), meso {meso:.1} s", seeds.join(", "));
     }
 
     #[test]
