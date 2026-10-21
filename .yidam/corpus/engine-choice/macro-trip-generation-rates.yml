@@ -1,0 +1,50 @@
+class: engine-choice
+label: "Macro trip generation: ITE weekday-daily rates for five land uses"
+description: |
+  A gameplay default, not a corpus claim: the game's sites make trips at land-use-activity's
+  ITE weekday-daily average rates, ceqa-2024/r_210_weekday_daily,
+  spokane-2025/r_215_weekday_daily, spokane-2025/r_220_weekday_daily,
+  spokane-2025/r_221_weekday_daily and ceqa-2022/r_130_weekday_daily. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 888ba53, and
+  [the binding crate](../../catalog/ce-binding.md), game_trip_generation.
+  Its gap is a selection: the pack exports the ITE average-rate method with six sets, one for
+  each document that reproduces ITE's pages, and names none for the engine's use. [verified]
+  Source: the same, and [land-use-activity's pack](../../catalog/pack-land-use-activity.md),
+  re-read at 888ba53. No weekday-daily rate appears in two of them, so the pick is of which
+  rates, not of a jurisdiction. [verified] Source: the pack.
+  The rates are the pack's, each [verified] there: 9.43, 7.20, 6.74 and 4.54 vehicle trip ends
+  per dwelling for LU 210, 215, 220 and 221, and 3.37 per 1,000 sq ft of gross floor area for
+  LU 130. [verified] Source: the pack. The binding takes each rate's intensity from its unit,
+  so a site counted in dwellings cannot take a floor-area rate. [verified] Source: the binding
+  crate, ite_daily_rate, and [sim-core](../../catalog/ce-sim-core.md) at 018e64e.
+  Daily rates, because the start-time profile already says when a day's trips start, and the
+  peak-hour rates' hour is any one between 7 and 9 or 4 and 6. [verified] Source: the entry's
+  rationale. That ITE's General Urban/Suburban rates apply to the player's city, that every
+  trip runs between two of the level's sites so half a site's trip ends leave it, and that a
+  site's trips start by the profile's hours whatever its land use, are the engine's
+  assumptions, not corpus findings. [inference] The last puts an industrial park's arrivals and
+  departures in the same hours as a housing estate's. [inference]
+  The sites' sizes are level content, not part of this default (see
+  [the starter city](../design-decision/starter-city-is-level-content.yml)). [verified] Source:
+  [the starter city](../../catalog/ce-starter-city.md) at cea2699.
+  When a level names a land use with no weekday-daily rate in the pack, the game refuses it on
+  load rather than supplying one. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at cea2699.
+properties:
+  choice_kind: gameplay-default
+  key: macro-trip-generation-rates
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

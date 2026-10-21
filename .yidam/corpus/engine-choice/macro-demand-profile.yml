@@ -24,6 +24,11 @@ description: |
   its origin and destination, are the engine's assumptions, not corpus findings. [inference]
   When the city's trips carry purposes, or a corpus exports the shape for a city's own trips, this
   default narrows or gives way. [inference]
+  From cea2699 the volume is no longer the level's headways: each gate's busiest hour is the
+  weekday trips leaving the sites behind it at 08:00's 12.9% share, so the profile now spreads
+  a day's trips over its hours rather than scaling a busiest hour the level set (see
+  [the trip rates](macro-trip-generation-rates.yml)). [verified] Source: the game crate at
+  cea2699.
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile

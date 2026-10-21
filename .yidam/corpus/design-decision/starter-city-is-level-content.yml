@@ -30,6 +30,12 @@ description: |
   gameplay default (see [the trip distribution](../engine-choice/macro-trip-distribution.yml)).
   [verified] Source: the same, re-read at 2813fda. Which way a city's trips turn depends on
   where they are going, which is a model's question, not a layout's. [inference]
+  From cea2699 the headway is gone: the level puts sites behind its gates, each a land use and
+  a size in dwellings or floor area, and how many trips a site makes is ITE's rate, a gameplay
+  default on land-use-activity's pack (see
+  [the trip rates](../engine-choice/macro-trip-generation-rates.yml)). [verified] Source: the
+  same, re-read at cea2699. The level now says what lies beyond its edge, not how busy its
+  streets are; a corpus rate turns the one into the other. [inference]
 properties:
   status: decided
   decided_at: "c3b13c3"
