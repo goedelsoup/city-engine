@@ -5,7 +5,13 @@ never writes to a corpus.
 **Read against:** travel-demand at `b21e6d3a`, the engine's pin:
 `model/mcfadden-1974-car-bus-logit.yml`, `model/koppelman-bhat-2006-bay-area-work-nested-logit.yml`,
 the parameter nodes of each, the engine pack built from them, and its `engine-pack-omissions.yml`.
-**Status:** draft, not yet carried over.
+**Status:** answered at travel-demand `8083c314`, the engine's re-pin. The corpus now holds all
+of Model 26W's coefficients in the units Table 9-3 prints, with money in 1990 cents and dollars.
+The pack exports the mode constants and CBD terms, and leaves the rest out for units the engine
+schema does not list: per minute, per minute of out-of-vehicle time per mile, per vehicle per
+worker, per employee per square mile, and cost by income. McFadden's price year is held
+`[open]`: the paper names none. "Not values to transfer" is said to be the corpus's own
+judgment, which no source read makes. Nothing has been written to travel-demand.
 
 ---
 
