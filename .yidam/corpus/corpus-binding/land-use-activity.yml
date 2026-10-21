@@ -37,13 +37,21 @@ description: |
   and 130, as each site's trip ends a day, the picks a gameplay default (see
   [the trip rates](../engine-choice/macro-trip-generation-rates.yml)). [verified] Source:
   [the binding crate](../../catalog/ce-binding.md) at 888ba53 and [the game crate](../../catalog/ce-game.md) at cea2699.
-  The peak-hour rates and LU 210's fitted curve stay unread. [verified] Source: the same.
+  The game runs neither the peak-hour rates nor LU 210's fitted curve. [verified] Source: the
+  same. From f2f6b8a [the peak probe](../../catalog/ce-peak-probe.md) reads the peak-hour rates,
+  only to set the game's hourly trips beside them. [verified] Source: the probe.
   NCHRP 758's conversion, which the harness runs, cannot reach the game's sites: the pack's
   factors are PM-peak, for 710 and 820 only, and the pack has no daily rate for either, while
   the game's sites are housing and an industrial park at daily rates. [verified] Source: the
   pack, and [the draft](../../catalog/oq-lua-infill-factors.md) at 2709dd6, which asks for
   LU 220's factors, whether the factors hold for a weekday, and daily 710 and 820 rates. The
   engine supplies none of them meanwhile. [verified] Source: the draft.
+  The pack exports one hourly shape, the start-time distribution's, of English person trips,
+  and none of ITE's vehicle time-of-day distributions, though the corpus's catalog reads them
+  for LU 210 and 221. [verified] Source: the pack, and
+  [a second draft](../../catalog/oq-lua-vehicle-time-of-day.md) at 428fe06, which asks for them
+  by land use, and for the pack to say what the NTS node says of pairing its shares with an ITE
+  vehicle rate. [verified] Source: the draft.
 properties:
   corpus: land-use-activity
   pack_commit: 96077cdc8cd62817f0a560df4e2764266fe752da

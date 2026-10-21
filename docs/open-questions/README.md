@@ -15,6 +15,7 @@ claims inline (`… is [open].`), so each draft proposes a sentence for a named 
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [land-use-activity-vehicle-time-of-day.md](land-use-activity-vehicle-time-of-day.md) | the pack: ITE's weekday vehicle time-of-day distributions by land use; sheets for LU 215 and 220, and LU 130's hours; a note beside `dft-nts-2025`; `model/ite-average-rate-method.yml` on the peak hour's clock hour | none; the game runs `dft-nts-2025` from `906fdf8`, and the `peak-probe` example at `f2f6b8a` |
 | [land-use-activity-infill-factors.md](land-use-activity-infill-factors.md) | `model/nchrp-758-person-trip-conversion-adjustment.yml`: LU 220's infill factors; whether the factors hold for a weekday; the pack: weekday-daily rates for LU 710 and 820 | none; the game runs ITE's daily rates from `cea2699`, and the harness runs `table-5-1` |
 | [travel-demand-model-26w-units.md](travel-demand-model-26w-units.md) | the pack: unit mappings for all 16 of Model 26W's held-out coefficients; `cost_by_income`'s same-year inference; the bike income misprint | none; the engine's schema lists the units from `49565d1` and `716bb20` |
 | [urban-environment-health-speed-slope-unit.md](urban-environment-health-speed-slope-unit.md) | the two Tier 2 speed-correction slope nodes: a stated unit, per km/h; mean trip speed beside the set | none; the engine's schema lists `1/(km/h)` from `49565d1` |

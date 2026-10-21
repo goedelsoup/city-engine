@@ -39,6 +39,12 @@ description: |
   ITE's, and only the hourly shape is NTS's, the excess is the cost of pairing an English
   shape with American rates. [inference] That is evidence about the engine, not about any
   city's morning. [inference]
+  land-use-activity's NTS node itself says "Applying these shares to an ITE vehicle-trip rate
+  would therefore overstate the 08:00 hour", and holds open whether the English distribution
+  transfers to US land uses. [verified] Source: [the draft](../../catalog/oq-lua-vehicle-time-of-day.md)
+  at 428fe06, read at the pin 96077cdc. The default stands until the corpus answers it, since
+  the NHTS set has no hours outside 06:00 to 22:00 and a cap would be a second default with no
+  corpus behind it. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile
