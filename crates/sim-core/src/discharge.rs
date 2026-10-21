@@ -46,6 +46,8 @@ struct Track {
     rear: Option<(f64, f64, f64)>,
     /// When its rear crossed the line, and its speed then.
     rear_crossed: Option<(f64, f64)>,
+    /// When its front crossed the line, and its speed then.
+    front_crossed: Option<(f64, f64)>,
     /// Whether it stood within the window after crossing.
     held_past_line: bool,
 }
@@ -120,10 +122,19 @@ impl DischargeObserver {
                 }
                 tr.stood |= standing;
             }
-            if let (Some((t0, x0, v0)), None) = (tr.rear, tr.rear_crossed) {
-                if x0 < 0.0 && rear >= 0.0 {
-                    let f = (0.0 - x0) / (rear - x0);
-                    tr.rear_crossed = Some((t0 + (t - t0) * f, v0 + (veh.v - v0) * f));
+            if let Some((t0, x0, v0)) = tr.rear {
+                // The rear crosses where it reaches 0, the front where the rear reaches -length.
+                let cross = |at: f64| {
+                    (x0 < at && rear >= at).then(|| {
+                        let f = (at - x0) / (rear - x0);
+                        (t0 + (t - t0) * f, v0 + (veh.v - v0) * f)
+                    })
+                };
+                if tr.rear_crossed.is_none() {
+                    tr.rear_crossed = cross(0.0);
+                }
+                if tr.front_crossed.is_none() {
+                    tr.front_crossed = cross(-self.length);
                 }
             }
             if let Some((tc, _)) = tr.rear_crossed {
@@ -171,6 +182,13 @@ impl DischargeObserver {
         self.runs().iter().flat_map(|run| run.iter().skip(skip).map(|c| c.1)).collect()
     }
 
+    /// The speed at which each counted car's front crossed the line, from `first_position` on,
+    /// m/s, as a field count that times fronts at the line measures it.
+    pub fn front_crossing_speeds(&self) -> Vec<f64> {
+        let skip = self.rules.first_position - 1;
+        self.runs().iter().flat_map(|run| run.iter().skip(skip).map(|c| c.3)).collect()
+    }
+
     /// How long after the car ahead each counted car moved off, from the car behind the head,
     /// s. A car moves off as it passes the standing speed, as the finding times it.
     pub fn move_off_intervals(&self) -> Vec<f64> {
@@ -178,16 +196,16 @@ impl DischargeObserver {
     }
 
     /// Each counted queue's run, from the head: the time and speed of each car's rear crossing,
-    /// and when it moved off.
-    fn runs(&self) -> Vec<Vec<(f64, f64, f64)>> {
+    /// when it moved off, and the speed of its front crossing.
+    fn runs(&self) -> Vec<Vec<(f64, f64, f64, f64)>> {
         let r = self.rules;
         let mut out = Vec::new();
         for q in &self.queues {
-            let mut run: Vec<(f64, f64, f64)> = Vec::new();
+            let mut run: Vec<(f64, f64, f64, f64)> = Vec::new();
             let mut ahead_off = None;
             for &(id, stood) in &q.cars {
                 let tr = &self.tracks[&id];
-                let (Some(off), Some(crossed)) = (tr.moved_off, tr.rear_crossed) else { break };
+                let (Some(off), Some(crossed), Some(front)) = (tr.moved_off, tr.rear_crossed, tr.front_crossed) else { break };
                 if !stood || tr.held_past_line {
                     break;
                 }
@@ -197,7 +215,7 @@ impl DischargeObserver {
                     }
                 }
                 ahead_off = Some(off);
-                run.push((crossed.0, crossed.1, off));
+                run.push((crossed.0, crossed.1, off, front.1));
             }
             if run.len() >= r.min_cars.max(r.first_position) {
                 out.push(run);
@@ -274,6 +292,10 @@ mod tests {
         assert_eq!(m, n);
         assert!((sum / m as f64 - mean).abs() < 1e-9);
         assert_eq!(obs.crossing_speeds().len(), n);
+        // Cars still gather speed over the line, so each front crosses slower than its rear.
+        let fronts = obs.front_crossing_speeds();
+        assert_eq!(fronts.len(), n);
+        assert!(fronts.iter().zip(obs.crossing_speeds()).all(|(&f, r)| f > 0.0 && f < r), "{fronts:?}");
         // Each car behind a head moved off after the car ahead, and within the window.
         let offs = obs.move_off_intervals();
         assert_eq!(offs.len(), by_position.iter().map(|&(_, k)| k).sum::<usize>());
