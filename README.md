@@ -110,7 +110,8 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   tiers carry the same turns. Meso charges each start what micro's vehicles lose
   accelerating. On the game's seed the tiers agree over ten minutes, but that seed draws
   micro's luckiest routes: over twelve seeds micro averages about 4% slower over ten minutes
-  and 5.5% over thirty. Micro's route draws send each 8 s left arrow a varying number of
+  and 5.5% over thirty, and the game crate's test of the two tiers takes micro's mean over
+  those seeds, not the game's one. Micro's route draws send each 8 s left arrow a varying number of
   vehicles a cycle, it serves at most five, and the cycles that bring more leave a queue;
   meso splits flow by the shares, so its arrows rarely hold one over.
   `SEED` on the meso example and `--example arrow-probe` draw the lens's routes from another
