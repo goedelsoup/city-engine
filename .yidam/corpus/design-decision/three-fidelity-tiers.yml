@@ -66,8 +66,11 @@ description: |
   micro out fewer vehicles a cycle (see [counting by movement](meso-counts-vehicles-by-movement.yml)).
   [inference] With micro's acceleration raised by half the tiers agree, 99.0 s against 99.4 s
   over 10 minutes and 109.9 s against 109.5 s over 30. [verified] Source:
-  [the meso example](../../catalog/ce-meso-example.md), re-run at b41cc4e, and [the green probe](../../catalog/ce-green-probe.md). Whether
-  meso should charge that loss is not decided. [open] No pedestrian lens exists
+  [the meso example](../../catalog/ce-meso-example.md), re-run at b41cc4e, and [the green probe](../../catalog/ce-green-probe.md). Meso now
+  charges that loss by a gameplay default (see [the start-up default](../engine-choice/meso-start-up.yml)),
+  and the tiers agree, 101.1 s against 101.2 s over 10 minutes; over 30, on the 8 s arrows,
+  meso is still about 1.5% faster. [verified] Source: [the meso example](../../catalog/ce-meso-example.md),
+  re-run at 4e28d95. No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided

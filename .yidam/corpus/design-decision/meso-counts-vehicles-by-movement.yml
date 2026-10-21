@@ -64,8 +64,12 @@ description: |
   the time to reach it at each stop: about 2% over 10 minutes, and over 30 more where the 8 s
   arrows let micro out fewer than meso and its left queues grow. [inference] That raising a
   also shortens micro's queue discharge makes that test support, not prove, the reading.
-  [inference] Whether meso should charge a start-up loss, which no corpus exports, is not
-  decided. [open]
+  [inference] Meso now charges each start the time micro's IDM set loses reaching speed, a
+  gameplay default since no corpus exports a start-up loss (see [the start-up default](../engine-choice/meso-start-up.yml)), and over
+  10 minutes micro takes 101.1 s against meso's 101.2 s; over 30, 113.2 s against 111.6 s, and
+  with 10 s arrows 113.4 s against 113.6 s. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-run at
+  4e28d95. So what remains over 30 minutes is the 8 s arrows, on which micro lets out fewer
+  vehicles a cycle than meso. [inference]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and
