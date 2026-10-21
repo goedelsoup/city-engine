@@ -15,3 +15,8 @@ employment densities, and `1/(cents/1000 dollars)` for cost by income. It says t
 coefficients carry dollars and stay out. It asks whether the cost-by-income node's
 `[inference]` that "the price year cancels" stands. Nothing in it has been written to
 travel-demand.
+Revised at f360c7b. It now tables the three income coefficients against `1/(1000 USD1990)`, so
+it asks for all 16 to be mapped. It says an engine running the model "would need each worker's
+household income in 1990 dollars, which the corpus does not hold and a scenario would bring".
+It adds a third question: which value the pack should carry for `income_bike`, given the node
+infers that "−0.0970 [is] a misprint".
