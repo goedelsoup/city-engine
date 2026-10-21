@@ -19,6 +19,10 @@ description: |
   are six of McFadden's, with no year stated (see
   [no currency units yet](../design-decision/no-currency-units-yet.yml)). [verified] Source:
   the README, re-read at 3c9bfce.
+  From 49565d1 it also holds six coefficient units, each one over the measure it multiplies:
+  1/min, 1/(min/mi), 1/(veh/worker), 1/(employees/mi^2), 1/(cents/1000 dollars) and 1/(km/h)
+  (see [coefficient units name their measure](../design-decision/coefficient-units-name-their-measure.yml)).
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 49565d1.
 properties:
   schema_pointer: /$defs/unit
 links:
