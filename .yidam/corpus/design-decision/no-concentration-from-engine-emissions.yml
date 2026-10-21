@@ -1,0 +1,43 @@
+class: design-decision
+label: The engine does not turn its emissions into a concentration or a health burden
+description: |
+  The engine stops at grams of PM2.5 a link. It does not disperse them to a concentration and
+  does not run AirQ+ on them. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  emission, and [the game crate](../../catalog/ce-game.md), at 3fadbf7.
+  AirQ+ is the model urban-environment-health exports for the health end of the PM2.5 pathway,
+  and it counts attributable cases from an annual mean concentration above a cut-off, a
+  baseline incidence and a population at risk; its node infers that the emission and dispersion
+  stages are outside it. [verified] Source:
+  [urban-environment-health's AirQ+ and PM2.5 pathway](../../catalog/ueh-airq-plus-and-pm25-pathway.md),
+  read at the pin cd5c3380. The pathway names dispersion to the residential annual mean as a
+  link of its chain, and no node in any bound corpus at its pin carries it; the pack exports no
+  background concentration, baseline incidence or population. [verified] Source: the same, and
+  [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md).
+  The alternative was a dispersion model with its wind, mixing height and receptor geometry as
+  gameplay defaults, and a background, incidence and population as more. It was rejected: the
+  health figure would then rest on the engine's inputs at every stage but the relative risk, and
+  a gameplay default stands in for a value a corpus leaves open, not for a model and its whole
+  context. [inference] The game has no residents for an exposure "at the residential address"
+  to be taken at. [inference] The corpus's own reading also makes the figure small: measured
+  non-exhaust PM2.5 increments are below 1 µg/m³, which at 8% per 10 µg/m³ raise relative risk
+  by well under 1%. [verified] Source: the same pathway node, which holds that reading at
+  [inference]. So a figure built here would be mostly engine and little signal. [inference]
+  What the corpus would need to hold for the engine to run the stage is drafted as a question
+  for it, not written to it. [verified] Source:
+  [the draft](../../catalog/oq-ueh-pack-requests.md), revised at 5de6029.
+  The decision would be revisited if a bound corpus exports a dispersion model or the pathway's
+  missing inputs. [inference]
+properties:
+  status: decided
+  decided_at: 5de6029
+links:
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
