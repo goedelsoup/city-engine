@@ -25,6 +25,15 @@
 //! speed v of the movement's group in its last cell. Without a stop decision amber counts as
 //! red.
 //!
+//! A run may charge vehicles the time a car-following model takes to reach speed, which a
+//! curve of equilibria does not: a vehicle crossing into a link from one whose last cell runs
+//! at speed v, onto a first cell that runs at w, waits for the time the model loses
+//! accelerating on an empty road from v rather than from w, and only then enters the first
+//! cell, as it has room, without being let in again. It counts on the link meanwhile but in none of its
+//! cells, since the model's cars spread over a longer way than a cell as they gather speed; so
+//! a vehicle leaving a queue pays for its start and the queue still leaves at capacity.
+//! Vehicles from sources, handed back, or taken into a held link pay nothing.
+//!
 //! A link may be held: the run does not load it, because another tier drives it. A held link
 //! takes in what its caller says it has room for, and what it takes is kept for the caller to
 //! collect rather than put in cells; vehicles the caller hands back onto a link that is not
@@ -124,6 +133,53 @@ impl FlowDensity {
     }
 }
 
+/// The seconds a car-following model loses, against driving at its desired speed, accelerating
+/// on an empty road from a speed, tabulated.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StartUp {
+    /// The desired speed, m/s.
+    v0: f64,
+    /// Seconds lost from `v0·i/(n−1)`.
+    lost: Vec<f64>,
+}
+
+impl StartUp {
+    const SAMPLES: usize = 401;
+    const STEP: f64 = 1e-3;
+
+    /// IDM on an empty road, from rest until within 1e-6 of v0: the time lost from speed v is
+    /// ∫(1 − v(t)/v0) dt from the moment the car reaches v.
+    pub fn from_idm(p: &IdmParams) -> Self {
+        // (speed, seconds lost from then on) along the run from rest, then read off by speed.
+        let mut run = vec![(0.0, 0.0)];
+        let mut v = 0.0;
+        while v < p.v0 * (1.0 - 1e-6) {
+            v += p.acceleration(v, f64::INFINITY, v) * Self::STEP;
+            run.push((v.min(p.v0), 0.0));
+        }
+        let mut after = 0.0;
+        for i in (0..run.len()).rev() {
+            run[i].1 = after;
+            after += (1.0 - run[i].0 / p.v0) * Self::STEP;
+        }
+        let n = Self::SAMPLES;
+        let lost = (0..n)
+            .map(|i| {
+                let v = p.v0 * i as f64 / (n - 1) as f64;
+                run[run.partition_point(|r| r.0 < v).min(run.len() - 1)].1
+            })
+            .collect();
+        StartUp { v0: p.v0, lost }
+    }
+
+    /// Seconds lost accelerating from `v` to the desired speed.
+    pub fn lost(&self, v: f64) -> f64 {
+        let x = (v / self.v0).clamp(0.0, 1.0) * (self.lost.len() - 1) as f64;
+        let i = (x as usize).min(self.lost.len() - 2);
+        self.lost[i] + (x - i as f64) * (self.lost[i + 1] - self.lost[i])
+    }
+}
+
 /// A way out of a link into the next, across their junction.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Movement {
@@ -187,6 +243,9 @@ struct LinkState {
     arrived: (f64, f64),
     /// Vehicles handed back onto the link, waiting to enter its first cell.
     inbound: f64,
+    /// Vehicles crossed onto the link and not yet in its first cell, in the order they
+    /// crossed, and when each batch has reached speed.
+    starting: Vec<(f64, f64)>,
 }
 
 pub struct MesoSim {
@@ -201,6 +260,8 @@ pub struct MesoSim {
     /// How vehicles judge whether they can stop at a line that is no longer green; none, and
     /// amber counts as red.
     stop: Option<StopDecision>,
+    /// What a vehicle crossing into a link is charged for reaching speed; none, and nothing.
+    start_up: Option<StartUp>,
     log: Log,
 }
 
@@ -243,10 +304,11 @@ impl MesoSim {
                     room: 0.0,
                     arrived: (0.0, 0.0),
                     inbound: 0.0,
+                    starting: Vec::new(),
                 }
             })
             .collect();
-        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), demand: 1.0, stop: None, log: Log::default() }
+        MesoSim { graph, fd, dt, time: 0.0, links, sources: Vec::new(), demand: 1.0, stop: None, start_up: None, log: Log::default() }
     }
 
     pub fn graph(&self) -> &LaneGraph {
@@ -277,6 +339,17 @@ impl MesoSim {
     /// as a micro vehicle judges it.
     pub fn set_stop_decision(&mut self, stop: StopDecision) {
         self.stop = Some(stop);
+    }
+
+    /// Charges each vehicle crossing into a link the time `start_up` loses accelerating from the
+    /// speed it leaves at rather than the speed of the cell it enters.
+    pub fn set_start_up(&mut self, start_up: StartUp) {
+        self.start_up = Some(start_up);
+    }
+
+    /// Vehicles on `link` reaching speed, not yet in its cells.
+    pub fn starting(&self, link: LinkId) -> f64 {
+        self.links[link.0].starting.iter().map(|s| s.1).sum()
     }
 
     /// Seconds of `line`'s amber that vehicles arriving at speed `v` go through: those within
@@ -347,6 +420,7 @@ impl MesoSim {
         // Vehicles waiting to enter come onto the link to leave it again.
         out[0] += l.inbound;
         self.log.handed_in += l.inbound;
+        out[0] += l.starting.drain(..).map(|s| s.1).sum::<f64>();
         self.log.handed_out += out.iter().sum::<f64>();
         for c in &mut l.cells {
             c.fill(0.0);
@@ -427,16 +501,17 @@ impl MesoSim {
 
     /// Vehicles on the network.
     pub fn vehicles(&self) -> f64 {
-        self.links.iter().flat_map(|l| &l.cells).flatten().sum()
+        (0..self.links.len()).map(|i| self.link_vehicles(LinkId(i))).sum()
     }
 
-    /// Vehicles on `link`.
+    /// Vehicles on `link`, those reaching speed among them.
     pub fn link_vehicles(&self, link: LinkId) -> f64 {
-        self.links[link.0].cells.iter().flatten().sum()
+        self.links[link.0].cells.iter().flatten().sum::<f64>() + self.starting(link)
     }
 
-    /// Vehicles on `link` bound for each of its movements, in the order of
-    /// [`movements`](Self::movements); one figure when the link has no way on.
+    /// Vehicles in `link`'s cells bound for each of its movements, in the order of
+    /// [`movements`](Self::movements); one figure when the link has no way on. Those reaching
+    /// speed are bound for none yet.
     pub fn movement_vehicles(&self, link: LinkId) -> Vec<f64> {
         let l = &self.links[link.0];
         (0..l.cells.first().map_or(0, |c| c.len())).map(|m| l.cells.iter().map(|c| c[m]).sum()).collect()
@@ -462,6 +537,19 @@ impl MesoSim {
         let (t, dt) = (self.time, self.dt);
         let fd = &self.fd;
         let cell = |l: &LinkState, c: &[f64]| c.iter().sum::<f64>() / (l.cell_length * l.lanes);
+        // The speed of each link's first cell, which a vehicle crossing into it need only reach.
+        let entry_speed: Vec<f64> = self
+            .links
+            .iter()
+            .map(|l| {
+                let k = cell(l, &l.cells[0]);
+                if k > 0.0 {
+                    fd.flow(k) / k
+                } else {
+                    fd.free_speed()
+                }
+            })
+            .collect();
         let held_in = |g: &Group, c: &[f64]| g.classes.iter().map(|&m| c[m]).sum::<f64>();
         // What each group of each cell can send and take this step, in vehicles, by link, group
         // and cell.
@@ -540,7 +628,7 @@ impl MesoSim {
                     let open = mv.signal.map_or(1.0, |s| open_within(&s, self.amber_used(&s, v), t, dt) / dt);
                     let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
                     if offer > 0.0 {
-                        offers[mv.to.0].push((From::Link(i, m, k), offer));
+                        offers[mv.to.0].push((From::Link(i, m, k, v), offer));
                     }
                 }
             }
@@ -561,14 +649,31 @@ impl MesoSim {
         let mut arriving = vec![0.0; self.links.len()];
         let mut sent: Vec<Vec<f64>> = self.links.iter().map(|l| vec![0.0; l.movements.len()]).collect();
         let mut from_sources = vec![0.0; self.links.len()];
+        // Vehicles crossing into each link on a run that charges for reaching speed, and when
+        // they have.
+        let mut lagged: Vec<Vec<(f64, f64)>> = vec![Vec::new(); self.links.len()];
         for (j, offers) in offers.iter().enumerate() {
             let asked: f64 = offers.iter().map(|o| o.1).sum();
             let scale = if asked > intake[j] { intake[j] / asked } else { 1.0 };
             for &(from, offer) in offers {
                 let flow = offer * scale;
-                arriving[j] += flow;
+                match (from, &self.start_up) {
+                    (From::Link(.., v), Some(s)) if !self.links[j].held => {
+                        // Whole steps of waiting, split between the two either side of the lag
+                        // so that the mean wait is the lag. Vehicles keep their order, so none
+                        // has reached speed before one that crossed ahead of it.
+                        let lag = (s.lost(v) - s.lost(entry_speed[j])).max(0.0) / dt;
+                        let tail = self.links[j].starting.iter().chain(&lagged[j]).map(|s| s.0).fold(t, f64::max);
+                        for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
+                            if n > 0.0 {
+                                lagged[j].push(((t + wait * dt).max(tail), n));
+                            }
+                        }
+                    }
+                    _ => arriving[j] += flow,
+                }
                 let k = match from {
-                    From::Link(i, m, k) => {
+                    From::Link(i, m, k, _) => {
                         sent[i][m] += flow;
                         k
                     }
@@ -634,6 +739,24 @@ impl MesoSim {
                     last[k] -= v;
                 }
             }
+            // Vehicles that have reached speed were let in when they crossed, so they enter the
+            // first cell in order as it has room, without asking again, and no faster than its
+            // lanes' capacity, so that those a slow start held back follow on behind it.
+            l.starting.extend_from_slice(&lagged[i]);
+            let mut gate =
+                (fd.jam * l.cell_length * l.lanes - l.cells[0].iter().sum::<f64>() - arriving[i]).min(l.lanes * fd.capacity * dt).max(0.0);
+            let mut done = 0;
+            for batch in &mut l.starting {
+                if batch.0 > t + 1e-9 || gate <= 0.0 {
+                    break;
+                }
+                let n = batch.1.min(gate);
+                (batch.1, gate, arriving[i]) = (batch.1 - n, gate - n, arriving[i] + n);
+                if batch.1 <= 1e-12 {
+                    done += 1;
+                }
+            }
+            l.starting.drain(..done);
             if arriving[i] > 0.0 {
                 if l.held {
                     l.arrived.0 += arriving[i];
@@ -715,10 +838,11 @@ fn lane_groups(serves: &[Vec<usize>], movements: usize) -> Vec<Group> {
 }
 
 /// Where flow offered into a link's first cell comes from: a link, by one of its movements,
-/// with its last cell's density; the link's sources; or vehicles handed back onto it.
+/// with its last cell's density and the speed its group there runs at; the link's sources; or
+/// vehicles handed back onto it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum From {
-    Link(usize, usize, f64),
+    Link(usize, usize, f64, f64),
     Sources,
     Inbound,
 }
@@ -1088,5 +1212,73 @@ mod tests {
         assert_eq!(s.amber_used(&line, 0.0), 1.0);
         assert!((s.amber_used(&line, 6.14) - 2.0).abs() < 1e-12);
         assert_eq!(s.amber_used(&line, 20.0), 3.0);
+    }
+    #[test]
+    fn start_up_is_the_time_idm_loses_reaching_v0_on_an_empty_road() {
+        let s = StartUp::from_idm(&P);
+        assert!((s.lost(0.0) - 2.967).abs() < 0.01, "{}", s.lost(0.0));
+        assert!((s.lost(13.0) - 0.605).abs() < 0.01, "{}", s.lost(13.0));
+        assert_eq!(s.lost(P.v0), 0.0);
+        let by_speed: Vec<f64> = (0..=20).map(|v| s.lost(v as f64)).collect();
+        assert!(by_speed.windows(2).all(|w| w[1] <= w[0]), "{by_speed:?}");
+    }
+
+    /// The signalized road of a saturated line, its lanes green 27 s of 60 with a 3 s amber.
+    fn signalized(lanes: usize, headway: f64, start_up: bool) -> (MesoSim, Vec<LinkId>) {
+        let (g, links) = road(2, 200.0, lanes);
+        let lanes: Vec<_> = g.link(links[0]).lanes.clone();
+        let mut s = sim(g, &links);
+        if start_up {
+            s.set_start_up(StartUp::from_idm(&P));
+        }
+        for lane in lanes {
+            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0 });
+        }
+        s.add_source(Source { link: links[0], headway, start: 0.0 });
+        (s, links)
+    }
+
+    #[test]
+    fn a_saturated_line_serves_capacity_with_its_vehicles_reaching_speed() {
+        let (mut s, links) = signalized(2, 0.5, true);
+        s.run_until(600.0);
+        let before = s.log().exited + s.link_vehicles(links[1]);
+        s.run_until(1200.0);
+        let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
+        let expect = 2.0 * s.flow_density().capacity() * 27.0 / 60.0;
+        assert!((served - expect).abs() < 0.02 * expect, "{served:.4} veh/s against {expect:.4}");
+        assert!(balance(&s).abs() < 1e-9, "{:?}", s.log());
+    }
+
+    #[test]
+    fn vehicles_leaving_a_queue_pay_for_their_start_and_light_traffic_nearly_nothing() {
+        let time = |s: &MesoSim| s.log().vehicle_seconds / s.log().entered;
+        let (mut free, mut charged) = (signalized(1, 20.0, false).0, signalized(1, 20.0, true).0);
+        free.run_until(3600.0);
+        charged.run_until(3600.0);
+        let extra = time(&charged) - time(&free);
+        // About half the vehicles meet the red, and each that stops loses most of 3 s.
+        assert!(extra > 0.5 && extra < 3.0, "{extra:.2} s more a vehicle");
+        assert!(balance(&charged).abs() < 1e-9, "{:?}", charged.log());
+        let (g, links) = road(3, 200.0, 1);
+        let (mut free, mut charged) = (sim(g.clone(), &links), sim(g, &links));
+        charged.set_start_up(StartUp::from_idm(&P));
+        for s in [&mut free, &mut charged] {
+            s.add_source(Source { link: links[0], headway: 30.0, start: 0.0 });
+            s.run_until(3600.0);
+        }
+        assert!((time(&charged) / time(&free) - 1.0).abs() < 0.01, "{:.2} s against {:.2} s", time(&charged), time(&free));
+    }
+
+    #[test]
+    fn holding_a_link_takes_its_vehicles_reaching_speed() {
+        let (mut s, links) = signalized(1, 2.0, true);
+        s.run_until(62.0);
+        let (on, starting) = (s.link_vehicles(links[1]), s.starting(links[1]));
+        assert!(starting > 0.0, "none reaching speed");
+        let held = s.hold(links[1]);
+        assert!((held.iter().sum::<f64>() - on).abs() < 1e-9);
+        assert_eq!(s.starting(links[1]), 0.0);
+        assert!(balance(&s).abs() < 1e-9);
     }
 }
