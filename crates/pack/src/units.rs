@@ -78,7 +78,30 @@ pub enum Unit {
     /// A log ratio per unit of an index, as Handy's coefficient b₁ on the smart-growth factor.
     #[serde(rename = "ln/index")]
     LogRatioPerIndex,
+    /// A count per 1,000 sq ft of gross floor area, as an ITE trip rate; SI per m² of GFA.
+    #[serde(rename = "1/(1000 ft^2 GFA)")]
+    PerThousandSquareFeetGfa,
+    /// A count per 1,000 sq ft of gross leasable area; SI per m² of GLA. Kept apart from GFA,
+    /// since a rate per one area applied to the other is a wrong figure with no error.
+    #[serde(rename = "1/(1000 ft^2 GLA)")]
+    PerThousandSquareFeetGla,
+    /// A count per dwelling unit, held as stated.
+    #[serde(rename = "1/dwelling")]
+    PerDwellingUnit,
+    #[serde(rename = "ft^2")]
+    SquareFoot,
+    /// The international acre, 43,560 sq ft.
+    #[serde(rename = "acre")]
+    Acre,
+    #[serde(rename = "min")]
+    Minute,
+    /// Hours a day, as a share of the day.
+    #[serde(rename = "h/d")]
+    HourPerDay,
 }
+
+/// 0.3048² m², exact.
+const SQUARE_FOOT: f64 = 0.092_903_04;
 
 impl Unit {
     fn factor(self) -> f64 {
@@ -96,6 +119,11 @@ impl Unit {
             Unit::PerFoot => 1.0 / 0.3048,
             Unit::PerYear => 1.0 / (365.25 * 86_400.0),
             Unit::Thousands => 1000.0,
+            Unit::PerThousandSquareFeetGfa | Unit::PerThousandSquareFeetGla => 1.0 / (1000.0 * SQUARE_FOOT),
+            Unit::SquareFoot => SQUARE_FOOT,
+            Unit::Acre => 43_560.0 * SQUARE_FOOT,
+            Unit::Minute => 60.0,
+            Unit::HourPerDay => 1.0 / 24.0,
             _ => 1.0,
         }
     }
@@ -142,6 +170,13 @@ impl Unit {
             Unit::Count => "count",
             Unit::Thousands => "thousands",
             Unit::LogRatioPerIndex => "ln/index",
+            Unit::PerThousandSquareFeetGfa => "1/(1000 ft² GFA)",
+            Unit::PerThousandSquareFeetGla => "1/(1000 ft² GLA)",
+            Unit::PerDwellingUnit => "1/dwelling",
+            Unit::SquareFoot => "ft²",
+            Unit::Acre => "acre",
+            Unit::Minute => "min",
+            Unit::HourPerDay => "h/d",
         }
     }
 }
@@ -167,8 +202,25 @@ mod tests {
         assert!(close(Unit::PerYear.to_si(31_557_600.0), 1.0));
         assert!(close(Unit::Thousands.to_si(4.5), 4500.0));
         assert!(close(Unit::LogRatio.to_si(-0.12), -0.12));
-        for u in [Unit::KilometrePerHour, Unit::Percent, Unit::Mile, Unit::Day, Unit::MicrogramPerCubicMetre, Unit::PerInch, Unit::PerYear]
-        {
+        assert!(close(Unit::PerThousandSquareFeetGfa.to_si(92.903_04), 1.0));
+        assert!(close(Unit::PerThousandSquareFeetGla.to_si(92.903_04), 1.0));
+        assert!(close(Unit::PerDwellingUnit.to_si(9.43), 9.43));
+        assert!(close(Unit::SquareFoot.to_si(100_000.0), 9290.304));
+        assert!(close(Unit::Acre.to_si(1.0), 4_046.856_422_4));
+        assert!(close(Unit::Minute.to_si(15.0), 900.0));
+        assert!(close(Unit::HourPerDay.to_si(6.0), 0.25));
+        for u in [
+            Unit::KilometrePerHour,
+            Unit::Percent,
+            Unit::Mile,
+            Unit::Day,
+            Unit::MicrogramPerCubicMetre,
+            Unit::PerInch,
+            Unit::PerYear,
+            Unit::PerThousandSquareFeetGfa,
+            Unit::Acre,
+            Unit::HourPerDay,
+        ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }
     }

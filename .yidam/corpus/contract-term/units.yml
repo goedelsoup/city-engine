@@ -8,8 +8,12 @@ description: |
   The loader mirrors the list as the Unit enum in crates/pack/src/units.rs, whose module
   comment reads "An unlisted unit is a pack error." [verified]
   The list was widened on 2026-10-19 (commit 1dcd837) with 1/in, 1/ft, 1/yr, K, persons/veh,
-  ln, index, count and thousands. Trip rates per 1000 sq ft and currency units stay out.
-  [verified] Source: the commit message, and the [README](../../../README.md). The commit gave
+  ln, index, count and thousands. Trip rates per 1000 sq ft and currency units stayed out.
+  [verified] Source: the commit message, and the [README](../../../README.md). From 17c6271
+  it holds trip rates per 1,000 sq ft of gross floor area and of gross leasable area as two
+  units, a count per dwelling unit, and ft^2, acre, min and h/d (see
+  [area rates keep their basis](../design-decision/area-rates-keep-their-basis.yml)).
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 17c6271. The commit gave
   currency as waiting on a decision on price year; from 3c9bfce it stays out until a corpus
   holds a priced value with its year, since the only priced values any bound corpus leaves out
   are six of McFadden's, with no year stated (see

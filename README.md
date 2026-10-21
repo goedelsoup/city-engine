@@ -155,8 +155,10 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
 per vehicle-km, and pavement albedo. The engine runs only the PM2.5 one. Each corpus lists what it left out, and why, in
 `.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
-is carried as `observed-range`: bounds only, never sampled. Still not in the schema: trip
-rates per 1000 sq ft, and currency. The only priced values any corpus leaves out are six of
+is carried as `observed-range`: bounds only, never sampled. The schema carries trip rates per
+1,000 sq ft of gross floor area and of gross leasable area as two units, never mixed, and per
+dwelling unit; land-use-activity's pack does not map its rates to them yet. Still not in the
+schema: a coefficient per unit of a measure, as Clifton's are, and currency. The only priced values any corpus leaves out are six of
 McFadden's car–bus coefficients. Every one carries dollars, no node states their price year,
 and the corpus calls them not values to transfer, so currency stays out until a corpus holds a
 priced value with its year. Koppelman and Bhat's mode-choice model would mostly need no price
@@ -265,7 +267,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**99 nodes** · 9 open · 47 sources · claims 499v / 155i / 10o · edges 184v / 1i / 0o · genesis 2026-10-18
+**100 nodes** · 9 open · 49 sources · claims 509v / 158i / 10o · edges 185v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

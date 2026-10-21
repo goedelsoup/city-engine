@@ -1,0 +1,36 @@
+class: design-decision
+label: A rate per floor area names its area in its unit, gross floor or gross leasable
+description: |
+  The pack schema carries a count per 1,000 sq ft as two units, `1/(1000 ft^2 GFA)` and
+  `1/(1000 ft^2 GLA)`, each converted to a count per m² of that area, and a count per dwelling
+  unit as `1/dwelling`, held as stated. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 17c6271. The two areas are
+  kept apart because a rate per one, applied to a site measured in the other, gives a wrong
+  trip count and no error; with the basis in the unit, a binding can refuse the mismatch.
+  [inference] ITE's rates in land-use-activity state their area: "vehicle trip ends per 1,000
+  sq ft GFA" for LU 710 and "… GLA" for LU 820. [verified] Source:
+  [land-use-activity's trip-rate omissions](../../catalog/lua-trip-rate-omissions.md), read at
+  its pin 54799133. The period, weekday daily or PM peak hour, is not in the unit; it stays in
+  the parameter's name and set, as the corpus already gives it. [verified] Source: the same.
+  The same widening adds `ft^2`, `acre`, `min` and `h/d`, in which land-use-activity's NCHRP
+  684 and 758 screens are stated. [verified] Source: the schema.
+  No unit is added for Clifton's coefficients. Their 27 intercepts and land-use coefficients
+  are in "vehicles per 1000 sq. ft. area", a unit the corpus tags `[inference]` and gives no
+  area basis, and their nine built-environment coefficients are in that unit per unit of a
+  measure, which the schema has no way to state. [verified] Source: the same omissions. An
+  unqualified area unit would let a rate of unknown basis pass as either. [inference] The
+  engine asks land-use-activity about both in a draft. [verified] Source:
+  [the draft](../../catalog/oq-lua-area-units.md), at a49d9fa.
+  No engine model reads these units yet: the pack at the pin maps none of its rates to them,
+  since the capability maps a unit only through its own table. [verified] Source: the
+  omissions.
+properties:
+  status: decided
+  decided_at: 17c6271
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
