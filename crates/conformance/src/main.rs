@@ -246,10 +246,14 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let _ = writeln!(
             report,
             "Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach \
-             it, δ + v/(2a) on set `{stop_id}`: {:.2} s for a queue leaving at the curve's {:.1} m/s at capacity \
-             (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).\n",
+             it, δ + v/(2a) on set `{stop_id}`: {:.2} s for vehicles arriving at the curve's {:.1} m/s at capacity; for a \
+             queue that stood at the line when it turned green, judged at each vehicle's speed on the curve's wave of a \
+             queue leaving, {:.2} s after an 8 s green and {:.2} s after a 25 s one (gameplay default `meso-amber`, \
+             not a corpus claim; δ and a are the pack's).\n",
             stop.reaction + v / (2.0 * stop.deceleration),
-            v
+            v,
+            fd.leaving_queue_amber(&stop, 8.0),
+            fd.leaving_queue_amber(&stop, 25.0)
         );
         let (set, start) = binding::game_meso_start_up(pack, defaults)?;
         let _ = writeln!(

@@ -37,7 +37,7 @@ Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at
 
 Game meso tier is a cell transmission model on that set's uniform equilibrium: 1928 vehicles an hour a lane at 41.3 a km, jam at 125.3 a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`, not corpus claims; the curve is derived from the pack's values).
 
-Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach it, δ + v/(2a) on set `nchrp-731-first-to-stop`: 3.11 s for a queue leaving at the curve's 13.0 m/s at capacity (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).
+Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach it, δ + v/(2a) on set `nchrp-731-first-to-stop`: 3.11 s for vehicles arriving at the curve's 13.0 m/s at capacity; for a queue that stood at the line when it turned green, judged at each vehicle's speed on the curve's wave of a queue leaving, 2.38 s after an 8 s green and 2.89 s after a 25 s one (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).
 
 Game meso tier charges a vehicle crossing into a link the seconds IDM set `lankershim-2005-pooled-fit` loses accelerating on an empty road from its speed less from the speed of the cell it enters: 2.97 s from rest, 0.61 s from the curve's 13.0 m/s at capacity (gameplay default `meso-start-up`, not a corpus claim; the IDM values are the pack's).
 
