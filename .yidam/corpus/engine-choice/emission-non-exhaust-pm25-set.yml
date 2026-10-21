@@ -1,0 +1,48 @@
+class: engine-choice
+label: "Non-exhaust PM2.5: the EMEP/EEA Tier 1 factors on every metre driven"
+description: |
+  A gameplay default, not a corpus claim: every vehicle the game drives emits non-exhaust
+  PM2.5 at the tier-1 set of urban-environment-health's source term, road wear and tyre and
+  brake wear together, on every metre it drives on micro or meso. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 5652e4c,
+  [the binding crate](../../catalog/ce-binding.md), game_non_exhaust_pm25, and
+  [sim-core](../../catalog/ce-sim-core.md), NonExhaustPm25 from 58d3c57 and the tiers' link
+  metres from e04e925. That is 0.0041 g a vehicle-kilometre from road wear and 0.0093 from tyre
+  and brake wear. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md),
+  regenerated at 5652e4c.
+  Its gap is a selection: the source term has two sets, Tier 1 and Tier 2, and names neither
+  for the engine's use. [verified] Source: the same gameplay defaults, and
+  [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md). Tier 2 as
+  exported cannot be run: it has a PM2.5 fraction for road wear but no road-wear factor, and
+  its tyre and brake speed corrections are given only below 40 km/h. [verified] Source: the
+  same. So the pick is the only set the engine can run, and the default records that the
+  choice is the engine's, not that Tier 1 is the better model. [inference] Tier 1 has no speed
+  in it, so the PM2.5 a tier charges is its distance times one rate, and stop-and-go driving
+  costs nothing more than free flow. [inference] The source term is for passenger cars, and
+  every vehicle the engine drives is one. [verified] Source: the same gameplay defaults.
+  On the starter city over ten minutes from its busiest hour, meso drives 692.9 vehicle-km and
+  micro a mean of 688.8 over seeds 1 to 12, 677.3 to 697.7, so meso drives 1.006 of micro's
+  mean where it takes 0.962 of its time; at these factors that is about 9.3 g of PM2.5 on
+  either tier. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), run at
+  3fadbf7, and [the game crate](../../catalog/ce-game.md), whose tiers test holds the distances
+  to within 1%. That is the engine checking itself, not evidence about a city's air. [inference]
+  What Tier 2 would need is drafted as a question for the corpus, not written to it (see
+  [the draft](../../catalog/oq-ueh-pack-requests.md)).
+properties:
+  choice_kind: gameplay-default
+  key: emission-non-exhaust-pm25-set
+links:
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

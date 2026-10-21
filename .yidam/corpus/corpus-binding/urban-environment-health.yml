@@ -14,6 +14,16 @@ description: |
   The source terms are loaded and held to the same span, tier and open-claim checks as models, but
   no scenario kind runs them yet. [verified] Source: commit 097b804, and
   [scenario kinds](../../catalog/ce-scenario-kinds.md).
+  From 5652e4c the game runs one of them: its vehicles emit non-exhaust PM2.5 at the source
+  term's tier-1 set, a gameplay default (see
+  [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)), on the metres each tier
+  drives. It is the engine's first edge from traffic to an emission. [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) and
+  [the conformance report](../../catalog/ce-conformance-report.md), both at 5652e4c. Neither the
+  tier-2 set nor CNOSSOS rolling noise can be run as exported: tier-2 lacks a road-wear factor
+  and a speed correction at 40 km/h and above, and rolling noise lacks A_R and B_R. A draft
+  question for the corpus asks for them; nothing has been written to it. [verified] Source:
+  [the draft](../../catalog/oq-ueh-pack-requests.md), read at 5f56626.
 properties:
   corpus: urban-environment-health
   pack_commit: cd5c338018730eb819b8b4848569fe34c79ac336
