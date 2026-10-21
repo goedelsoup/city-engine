@@ -27,7 +27,10 @@ description: |
   to be the corpus's own judgment. [verified] Source: [the pack](../../catalog/pack-travel-demand.md)
   and the draft, re-read at the re-pin. So Model 26W would run once the schema lists those
   units and the corpus maps them, with no currency unit, since its cost is over income in the
-  same 1990 money. [inference] The macro tier's route choice stands in for it with a gameplay default, user
+  same 1990 money. [inference] From 49565d1 the schema lists units for 13 of them, and a draft
+  asks travel-demand to map them. The three income terms still need currency, so even mapped,
+  the model cannot run complete. [verified] Source: [the draft](../../catalog/oq-tdem-26w-units.md),
+  at 53d87ac. The macro tier's route choice stands in for it with a gameplay default, user
   equilibrium, since its pack exports no assignment (see
   [the assignment](../engine-choice/macro-assignment.yml)). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262. Where the

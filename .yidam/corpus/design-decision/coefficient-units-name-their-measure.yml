@@ -1,0 +1,44 @@
+class: design-decision
+label: A coefficient's unit names the measure it multiplies
+description: |
+  The pack schema carries six coefficient units, each written as one over the measure it
+  multiplies: `1/min`, `1/(min/mi)`, `1/(veh/worker)`, `1/(employees/mi^2)`,
+  `1/(cents/1000 dollars)` and `1/(km/h)`. All but `1/(veh/worker)`, which is held as stated,
+  convert to per unit of the measure in SI. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 49565d1. The loader's test
+  checks that a coefficient times its measure gives the same utility, or the same correction,
+  in the source's units and in SI. [verified] Source: the same.
+  The first five fit 13 of the 16 Model 26W coefficients travel-demand's pack leaves out at
+  8083c314: the two travel times, out-of-vehicle time over distance, four vehicles-per-worker
+  terms, five employment densities, and cost by income. [verified] Source:
+  [travel-demand's pack](../../catalog/pack-travel-demand.md), re-pinned at ae566ab. The last
+  fits the two slopes of urban-environment-health's Tier 2 speed corrections, whose nodes infer
+  "it is per km/h" but state their unit as `unstated`. [verified] Source:
+  [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md), re-pinned
+  at ccba08f.
+  `1/(cents/1000 dollars)` carries no price year because it is a ratio of a cost to an income
+  in the same year's money, where the year cancels. A ratio of two years' money would be a
+  wrong figure with no error under it, so the schema's description says the unit fits only the
+  same year's money. [inference] travel-demand gives Model 26W's two sums as both in 1990
+  dollars, at `[inference]`. [verified] Source: [the draft](../../catalog/oq-tdem-26w-units.md),
+  at 53d87ac.
+  No unit is added for a coefficient on money alone. Model 26W's three income coefficients, per
+  thousand 1990 dollars, stay out (see
+  [no currency units yet](no-currency-units-yet.yml)). [verified] Source: the schema. No
+  engine model reads these units yet, and neither pack maps them until its corpus regenerates
+  it. Two drafts ask for that. [verified] Source: the draft, and
+  [the slope draft](../../catalog/oq-ueh-speed-slope-unit.md), at 53d87ac.
+properties:
+  status: decided
+  decided_at: 49565d1
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: d99c116fdefdeb880d081d51669e0c4012a13efaf71b5afba8ab9eaaa2660c89
+input_state: 8de690b60cc1958b8cfbcf306e79c467f84978679f8f105b21ee364aaa0583bf
 input:
-  commit: 18586c0246706405e48b725647fc82a756d698d8
+  commit: 52ea287949bb96922ed6cce06c4b34819e1546ec
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -101,7 +101,7 @@ input:
   - path: crates/pack/src/tier.rs
     sha256: bb003e7f08ee63d503675c51dad61b9562fbf586434fe57da51f6231bc59db69
   - path: crates/pack/src/units.rs
-    sha256: 1278ce2d149ca2c452a75dd0be5f6449bc814096607dbc64f45a45dd454fa7f7
+    sha256: c417eb33a86ed64f1a15481e1d28ace1df114ea6dcf99c23b38b4a88a4d25ab0
   - path: crates/pack/tests/load.rs
     sha256: 8b89a19f4c8478958c92494abb09b837596a43917611601e554010f3c6baddee
   - path: crates/sim-core/Cargo.toml
@@ -149,9 +149,9 @@ input:
   - path: packs/urban-land-markets.json
     sha256: fe3f0873d0038e6e3aa4df4f58e10640634d7810ced46b8b3b03731425606227
   - path: schema/engine-pack.schema.json
-    sha256: 834d4bfcc1ebd4951e2deaca3ece64af3a2adffbe07d1b89da346fc1edb5994b
+    sha256: 84a8307449a286a03c3f951bc327889a237da5508a0c0f41022aa454bea8b437
 writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: a032434c166d300fbd7bcf96c48e9a04c72d8224f134ab11373efe07318beb29
+  sha256: 1cef91c4f4a45bc1aa15c057c5ae16e943c6cd0fb420826d911babd6382c9457

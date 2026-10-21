@@ -159,15 +159,16 @@ is carried as `observed-range`: bounds only, never sampled. The schema carries t
 1,000 sq ft of gross floor area and of gross leasable area as two units, never mixed, and per
 dwelling unit, and land-use-activity's pack maps its ITE rates in those units and the NCHRP
 screens to them. Its ITE rates per employee, per student and per fueling position stay out.
-Still not in the schema: a coefficient per unit of a measure, as Clifton's slopes are; a
-coefficient per minute, per vehicle per worker or per employee per square mile, which keeps
-all but Model 26W's mode constants and CBD terms out of travel-demand's pack; and currency.
-Model 26W's cost term is over income, both in 1990 money, so it needs no price year either.
-McFadden's six coefficients carry dollars whose price year travel-demand holds `[open]`, so
-currency stays out until a corpus holds a priced value with its year.
-urban-environment-health's Tier 2 now has its road-wear factor and speed corrections, but the
-slopes of the corrections between 40 and 90 or 95 km/h are held with no unit, so it does not
-run there yet. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
+The schema also carries coefficients per minute, per minute per mile, per vehicle per worker
+and per employee per square mile, as a choice model's are, one on a cost over an income in the
+same year's money, which needs no price year, and one per km/h, as a speed correction's slope. Those fit 13 of the Model 26W coefficients
+travel-demand's pack leaves out, and the slopes of urban-environment-health's Tier 2 speed
+corrections. Neither pack maps them yet: the slopes' nodes leave their unit unstated, and two
+drafts ask for both. Still not in the schema: a coefficient per unit of a measure, as Clifton's
+slopes are, and currency. Model 26W's three income terms are in thousands of 1990 dollars, the
+first priced values a corpus holds with their year. McFadden's six are in dollars whose year
+travel-demand holds `[open]`. The engine has not yet decided to carry either, so Model 26W
+cannot run complete even once the 13 are mapped. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
 have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
 
 **Conformance: 20 of 37 outcomes pass**
@@ -273,7 +274,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**100 nodes** · 9 open · 49 sources · claims 519v / 161i / 10o · edges 185v / 1i / 0o · genesis 2026-10-18
+**101 nodes** · 10 open · 51 sources · claims 530v / 164i / 11o · edges 187v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

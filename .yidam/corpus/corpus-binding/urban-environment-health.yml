@@ -34,7 +34,10 @@ description: |
   below 40 km/h, above 90 and 95 km/h, and the intercepts between. The slopes between are left
   out with their unit unstated, so tier-2 still has no factor at the engine's free speed of
   about 72 km/h. A_R and B_R stay out as before. [verified] Source:
-  [the pack](../../catalog/pack-urban-environment-health.md), re-read at ccba08f. The pathway
+  [the pack](../../catalog/pack-urban-environment-health.md), re-read at ccba08f. From 49565d1
+  the schema lists `1/(km/h)`, and a draft asks the corpus to state the slopes' unit as per
+  km/h, as their nodes already infer. [verified] Source:
+  [the draft](../../catalog/oq-ueh-speed-slope-unit.md), at 53d87ac. The pathway
   now says dispersion, the whole annual mean, a baseline incidence and a population at risk lie
   outside it, a scenario's to bring, which agrees with the engine's choice. [verified] Source:
   [the draft](../../catalog/oq-ueh-pack-requests.md), marked answered at 6f0a480. The engine does not carry the PM2.5 on to a

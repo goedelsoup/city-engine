@@ -21,6 +21,15 @@ description: |
   would mostly need no price year, but travel-demand holds only its two nest parameters.
   [verified] Source: the same. The engine asks travel-demand about both in a draft. [verified]
   Source: [the draft](../../catalog/oq-tdem-mode-choice-requests.md), at 404e9c9.
+  travel-demand has since answered. At 8083c314 it holds Model 26W's three income
+  coefficients "per (1,000's of 1990 dollars)", the first priced values a bound corpus holds
+  with their year, and it holds McFadden's price year `[open]`. [verified] Source:
+  [travel-demand's pack](../../catalog/pack-travel-demand.md), re-pinned at ae566ab. The engine
+  still holds no income and no price index, so no part of it could use a currency unit yet, and
+  the decision stands. Model 26W cannot run complete without those three, though the schema
+  now carries its other coefficients' units (see
+  [coefficient units name their measure](coefficient-units-name-their-measure.yml)).
+  [inference]
 properties:
   status: decided
   decided_at: 404e9c9
