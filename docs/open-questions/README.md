@@ -15,6 +15,8 @@ claims inline (`… is [open].`), so each draft proposes a sentence for a named 
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [travel-demand-model-26w-units.md](travel-demand-model-26w-units.md) | the pack: unit mappings for 13 of Model 26W's coefficients; `cost_by_income`'s same-year inference | none; the engine's schema lists the units from `49565d1` |
+| [urban-environment-health-speed-slope-unit.md](urban-environment-health-speed-slope-unit.md) | the two Tier 2 speed-correction slope nodes: a stated unit, per km/h; mean trip speed beside the set | none; the engine's schema lists `1/(km/h)` from `49565d1` |
 | [land-use-activity-area-units.md](land-use-activity-area-units.md) | the pack: unit mappings for ITE's rates and the NCHRP 684 and 758 screens; the area basis of Clifton's coefficients | none; the engine's schema lists the units from `17c6271`; answered at `96077cdc` |
 | [travel-demand-mode-choice-requests.md](travel-demand-mode-choice-requests.md) | the pack: Model 26W's coefficients beyond its nest parameters; a price year on McFadden's Model 1 nodes; whether either set is for transfer | none; no engine model runs mode choice; answered at `8083c314` |
 | [urban-environment-health-pack-requests.md](urban-environment-health-pack-requests.md) | the pack: EF_R and the CNOSSOS A_R and B_R it omits, a speed correction at 40 km/h and above; `exposure-pathway/traffic-pm25-mortality.yml` on dispersion and AirQ+'s inputs | none; the engine runs `tier-1` from `5652e4c` and the `meso` example's distances at `3fadbf7`; answered at `0a01d4fc` but for the CNOSSOS units |
