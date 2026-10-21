@@ -1,3 +1,6 @@
+//! Site trip generation (macro tier): a site's vehicle trip ends from its size, by the ITE
+//! average-rate method.
+//!
 //! Site trip generation adjustments (macro tier): how far a site's vehicle trips sit from the
 //! ITE estimate for its land use, given its setting. Each gives a ratio of like counts, adjusted
 //! over ITE vehicle trips, so it applies to whatever ITE estimate the caller holds.
@@ -10,6 +13,42 @@
 
 use crate::assign::Trips;
 use crate::network::LinkId;
+
+/// What a land use's trip rate counts a site's size in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Intensity {
+    Dwellings,
+    /// Gross floor area, m².
+    FloorArea,
+    /// Gross leasable area, m². Kept apart from floor area, since a rate per one applied to the
+    /// other is a wrong figure with no error.
+    LeasableArea,
+}
+
+/// A land use's average trip rate: vehicle trip ends a weekday per unit of its intensity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TripRate {
+    pub intensity: Intensity,
+    pub daily: f64,
+}
+
+impl TripRate {
+    /// The ITE average-rate method: T = r × X, a site's vehicle trip ends a weekday at `size`
+    /// in `intensity`. A size counted in another intensity than the rate's is refused.
+    pub fn trip_ends(&self, intensity: Intensity, size: f64) -> Result<f64, String> {
+        if intensity != self.intensity {
+            return Err(format!("a rate per {:?} cannot take a size in {intensity:?}", self.intensity));
+        }
+        Ok(self.daily * size)
+    }
+}
+
+/// The trips a day that leave a site of `trip_ends` vehicle trip ends, when every trip runs
+/// from one site to another: each trip makes one end at each, so a site's departures are half
+/// its trip ends and its arrivals the other half.
+pub fn departures(trip_ends: f64) -> f64 {
+    trip_ends / 2.0
+}
 
 /// A log-linear adjustment, as in Handy et al.'s smart-growth models: the ratio is
 /// exp(b₀ + Σ bᵢ·xᵢ), each term a coefficient and its value at the site.
@@ -67,6 +106,11 @@ impl StartTimeProfile {
         daily * self.share(hour)
     }
 
+    /// Trips starting in the busiest hour of a day of `daily` trips.
+    pub fn busiest(&self, daily: f64) -> f64 {
+        daily * self.shares.iter().copied().fold(0.0, f64::max)
+    }
+
     /// Trips starting in `hour` as a share of those starting in the busiest hour.
     pub fn of_peak(&self, hour: usize) -> f64 {
         self.share(hour) / self.shares.iter().copied().fold(0.0, f64::max)
@@ -110,6 +154,15 @@ mod tests {
         assert!((p.trips(2000.0, 3) - 20.0).abs() < 1e-9);
         assert_eq!(p.of_peak(8), 1.0);
         assert!((p.of_peak(17) - 0.8).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_site_s_trip_ends_are_its_rate_times_its_size_and_half_of_them_leave() {
+        let houses = TripRate { intensity: Intensity::Dwellings, daily: 9.43 };
+        assert!((houses.trip_ends(Intensity::Dwellings, 100.0).unwrap() - 943.0).abs() < 1e-9);
+        assert!(houses.trip_ends(Intensity::FloorArea, 100.0).is_err());
+        assert_eq!(departures(943.0), 471.5);
+        assert!((morning_peak().busiest(2000.0) - 200.0).abs() < 1e-9);
     }
 
     #[test]
