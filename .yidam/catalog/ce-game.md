@@ -175,3 +175,9 @@ so far, summed over vehicles and over both of the lens's tiers, by link id". The
 tiers test, renamed over_twelve_seeds_meso_carries_the_starter_city_a_little_faster_than_micro_over_the_same_distance,
 also holds the metres meso drives over the 10 minutes to within 1% of micro's mean over the
 seeds.
+At cea2699 MacroDefaults adds generation, read through binding::game_trip_generation,
+with departures and check; Game::load refuses a level whose site has no rated land use or a
+size in another intensity. gate_rates gives each gate "the weekday trips leaving the sites
+behind it, at the busiest hour's share", and city_trips and meso_city take it in place of the
+headway. Tests hold west 1 at 800 × 9.43 / 2 × 0.129 / 3600 vehicles a second, and the
+assignment test still finds no movement at v/c 1 or above.

@@ -220,3 +220,9 @@ vehicles emit as they drive (all tiers)"; NonExhaustPm25 holds road and tyre-and
 factors in kg per vehicle-metre and emitted multiplies their sum by the vehicle-metres given,
 "as at Tier 1 of the EMEP/EEA guidebook, which has no speed in it". The crate comment ends
 "`emission` serves every tier that drives vehicles."
+At 018e64e trips adds the ITE average-rate method: Intensity (Dwellings, FloorArea,
+LeasableArea, each area in m²), TripRate with a daily rate per unit, and TripRate::trip_ends,
+"T = r × X, a site's vehicle trip ends a weekday at `size` in `intensity`. A size counted in
+another intensity than the rate's is refused." departures halves trip ends, "when every trip
+runs from one site to another: each trip makes one end at each". StartTimeProfile::busiest
+gives the trips in the profile's busiest hour.
