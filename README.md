@@ -113,9 +113,15 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   and 5.5% over thirty, and the game crate's test of the two tiers takes micro's mean over
   those seeds, not the game's one. Micro's route draws send each 8 s left arrow a varying number of
   vehicles a cycle, it serves at most five, and the cycles that bring more leave a queue;
-  meso splits flow by the shares, so its arrows rarely hold one over.
-  `SEED` on the meso example and `--example arrow-probe` draw the lens's routes from another
-  seed; arrow-probe follows each left arrow cycle by cycle. `--example link-probe`
+  meso splits flow by the shares, so its arrows rarely hold one over. The draws are
+  independent, as the lens makes them, and held over an arrow serving five whole vehicles
+  they account for about the thirty-minute gap; at 10 s arrows, which micro serves seven
+  a cycle, the gap falls to under 2%. About half of it comes from micro's whole vehicles on
+  the level's 8 s arrow, so meso is not given an overflow charge.
+  `SEED` on the meso example, turns-probe and `--example arrow-probe` draw the lens's routes from another
+  seed; arrow-probe follows each left arrow cycle by cycle, tests its arrivals against
+  independent draws, and prints what they would hold over an arrow of CAPS a cycle.
+  `--example link-probe`
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration, and `--example green-probe` runs one signalized
