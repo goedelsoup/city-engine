@@ -156,3 +156,5 @@ time micro's IDM set loses reaching speed". The test
 the_two_tiers_carry_the_starter_city_in_about_the_same_time bounds meso over micro to 0.98 to
 1.02; over ten minutes it measured micro 101.17 s and meso 101.20 s a vehicle. At 4e28d95
 green-probe charges meso's starts by that default, and NOSTART runs it without.
+At bcafec5 `Game::with_seed` builds the game as `Game::new` does with another seed for the
+lens's route draws; `Game::new` still uses LENS_SEED, 1.

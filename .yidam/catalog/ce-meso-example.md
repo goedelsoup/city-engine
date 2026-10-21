@@ -98,3 +98,9 @@ LEFT=10, unchanged. A trace at the amber's onset on the city's 8 s left arrows o
 not committed, found no more than 0.03 vehicles of the left movement still queued in any of 1440
 onsets: meso's left queues have cleared by then. Its output is evidence about the engine, never
 about cities.
+At bcafec5 SEED draws the lens's routes from another seed. Re-run at 7b64047 over seeds 1 to 12,
+meso unchanged at 101.2 s over 10 minutes and 111.6 s over 30. Micro over 10 minutes: 101.1,
+105.7, 104.8, 106.6, 106.6, 105.6, 102.5, 106.6, 106.6, 102.2, 106.0 and 107.3 s a vehicle, a
+mean of 105.1. Over 30 minutes: 113.2, 118.8, 117.2, 117.9, 119.3, 120.8, 117.0, 117.9, 118.9,
+117.1, 116.3 and 118.5 s, a mean of 117.7. The game's seed, 1, gives micro's fastest run at
+both lengths. Its output is evidence about the engine, never about cities.
