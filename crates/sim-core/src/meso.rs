@@ -259,6 +259,9 @@ pub struct Log {
     pub vehicle_seconds: f64,
     /// The highest density any cell has held, as a share of jam density.
     pub peak_occupancy: f64,
+    /// Metres driven on each link, summed over vehicles, by link id: a cell's length for each
+    /// vehicle leaving it, so that one crossing the whole link counts its length.
+    pub link_metres: Vec<f64>,
 }
 
 /// Lanes of a link that serve a movement in common, and the movements they serve.
@@ -319,7 +322,8 @@ impl MesoSim {
     /// shorter than one cell, since a vehicle could then cross it in a step.
     pub fn new(graph: LaneGraph, fd: FlowDensity, dt: f64) -> Self {
         let reach = fd.wave() * dt;
-        let links = (0..graph.link_count())
+        let link_count = graph.link_count();
+        let links = (0..link_count)
             .map(|i| {
                 let link = graph.link(LinkId(i));
                 let n = (link.length / reach).floor() as usize;
@@ -369,7 +373,7 @@ impl MesoSim {
             stop: None,
             start_up: None,
             leaving_amber: Vec::new(),
-            log: Log::default(),
+            log: Log { link_metres: vec![0.0; link_count], ..Log::default() },
         }
     }
 
@@ -840,18 +844,22 @@ impl MesoSim {
                     l.cells[c + 1][k] += v;
                 }
             }
+            let mut left: f64 = moves.iter().flatten().sum();
             let last = l.cells.last_mut().unwrap();
             if l.movements.is_empty() {
                 let total: f64 = last.iter().sum();
                 let gone = leaving[i].min(total);
                 last[0] -= gone;
                 self.log.exited += gone;
+                left += gone;
             } else {
                 for (k, &v) in sent[i].iter().enumerate() {
                     last[k] -= v;
                     l.queued[k] = (l.queued[k] - v).max(0.0);
+                    left += v;
                 }
             }
+            self.log.link_metres[i] += left * l.cell_length;
             // Vehicles that have reached speed were let in when they crossed, so they enter the
             // first cell in order as it has room, without asking again, and no faster than its
             // lanes' capacity, so that those a slow start held back follow on behind it.
@@ -1070,6 +1078,21 @@ mod tests {
         let on = s.vehicles();
         assert!((s.log().entered - s.log().exited - on).abs() < 1e-9, "{:?}, {on} on", s.log());
         assert!((s.log().entered + s.waiting() - 200.0).abs() < 1e-9, "{} entered, {} waiting", s.log().entered, s.waiting());
+    }
+
+    #[test]
+    fn vehicles_that_cross_the_road_log_each_link_s_length_apiece() {
+        let (g, links) = road(3, 200.0, 2);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 3.0, start: 0.0 });
+        s.run_until(300.0);
+        s.set_demand(0.0);
+        s.run_until(3600.0);
+        assert!(s.vehicles() < 1e-6, "{} still on", s.vehicles());
+        for l in &links {
+            let m = s.log().link_metres[l.0];
+            assert!((m / (200.0 * s.log().entered) - 1.0).abs() < 1e-6, "{m} m on link {}", l.0);
+        }
     }
 
     #[test]
