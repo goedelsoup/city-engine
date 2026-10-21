@@ -164,11 +164,13 @@ and per employee per square mile, as a choice model's are, one on a cost over an
 same year's money, which needs no price year, and one per km/h, as a speed correction's slope. Those fit 13 of the Model 26W coefficients
 travel-demand's pack leaves out, and the slopes of urban-environment-health's Tier 2 speed
 corrections. Neither pack maps them yet: the slopes' nodes leave their unit unstated, and two
-drafts ask for both. Still not in the schema: a coefficient per unit of a measure, as Clifton's
-slopes are, and currency. Model 26W's three income terms are in thousands of 1990 dollars, the
-first priced values a corpus holds with their year. McFadden's six are in dollars whose year
-travel-demand holds `[open]`. The engine has not yet decided to carry either, so Model 26W
-cannot run complete even once the 13 are mapped. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
+drafts ask for both. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
+US dollars, for Model 26W's three income terms, converted to per 1990 dollar and never to
+another year's, since the engine holds no price index. With it, all 16 of Model 26W's held-out
+coefficients have a unit, and the draft asks travel-demand to map them. Running the model would
+still need each worker's household income in 1990 dollars, which a scenario would bring.
+McFadden's six stay out, their price year held `[open]`. Still not in the schema: a coefficient
+per unit of a measure, as Clifton's slopes are. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
 have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
 
 **Conformance: 20 of 37 outcomes pass**
