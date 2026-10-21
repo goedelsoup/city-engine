@@ -110,3 +110,8 @@ rate appears in two sets, so no jurisdiction is preferred over another." The pea
 and LU 210's fitted curve go unused. That ITE's General Urban/Suburban rates apply to the
 player's city, that half a site's trip ends leave it, and that its trips start by the
 profile's hours, "are the engine's assumptions, not corpus findings".
+At bdc6810 the rationale of emission-non-exhaust-pm25-set reads the re-pinned pack: "Tier 2
+as exported cannot be run between 40 and 90 km/h, where the game's vehicles drive." It goes on
+that the pack exports EF_R per vehicle-kilometre at [inference] and the speed corrections
+outside 40 to 90 and 95 km/h with the intercepts between, "but it leaves out the two slopes
+between as of unstated unit, so no correction exists at the speeds between."

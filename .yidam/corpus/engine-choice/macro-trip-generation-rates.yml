@@ -30,6 +30,16 @@ description: |
   When a level names a land use with no weekday-daily rate in the pack, the game refuses it on
   load rather than supplying one. [verified] Source: [the game crate](../../catalog/ce-game.md)
   at cea2699.
+  [The peak probe](../../catalog/ce-peak-probe.md), read at f2f6b8a, sets the game's trips in ITE's
+  peak windows beside the pack's ITE peak-hour rates for the same land uses. At 08:00 the
+  profile gives each land use 1.28 to 2.17 times ITE's AM peak rate, and in the busier of
+  16:00 and 17:00 0.79 to 1.06 times its PM one; NHTS 2022's bins, spread evenly over their
+  hours, give 0.59 to 1.00. [verified] Source: the probe. ITE's AM peak is about 6 to 10% of the
+  daily rate, against NTS's 12.9% at 08:00, so the game's morning is the steeper of the two by
+  its profile, not by its rates. [inference] Since the daily rates and the peak rates are
+  ITE's, and only the hourly shape is NTS's, the excess is the cost of pairing an English
+  shape with American rates. [inference] That is evidence about the engine, not about any
+  city's morning. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-trip-generation-rates

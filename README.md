@@ -78,7 +78,8 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 1 factors for
   road wear and for tyre and brake wear, the first source term the engine runs. Tier 1 has
   no speed in it. The set is a gameplay default, since Tier 2 as the pack exports it has no
-  road-wear factor and no speed correction at 40 km/h and above. The engine stops at grams a
+  speed correction between 40 and 90 km/h, where the game's vehicles drive: the pack leaves
+  out the slopes there as of unstated unit. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
   and population AirQ+ would need, so it does not run AirQ+ on them. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
@@ -102,7 +103,11 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
   demand follows the time of day: each game hour the gates and the trips run at that hour's
   share of the day's trips, on land-use-activity's NTS all-purposes shares (the pick a gameplay default), and
-  macro assigns again as the hour turns. The city is
+  macro assigns again as the hour turns. `--example peak-probe` sets the trips this gives a
+  site in ITE's peak windows beside ITE's own peak-hour rates. NTS puts 12.9% of the day's
+  trips in its 08:00 hour, so the game's busiest hour gives each land use 1.28 to 2.17 times
+  ITE's AM peak rate, and 0.79 to 1.06 times its PM one. NHTS 2022's three-hour bins, spread
+  evenly over their hours, give 0.59 to 1.00. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
@@ -283,7 +288,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**103 nodes** · 11 open · 52 sources · claims 554v / 170i / 12o · edges 193v / 1i / 0o · genesis 2026-10-18
+**103 nodes** · 11 open · 53 sources · claims 557v / 177i / 12o · edges 193v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
