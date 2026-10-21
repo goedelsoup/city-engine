@@ -85,3 +85,10 @@ road from the speed it leaves at, less those from the speed of the cell it enter
 from rest, 0.6 s from the curve's capacity speed", and says "That the free-road loss is what a
 vehicle in a queue pays is the engine's assumption; IDM's vehicles behind a leader accelerate
 less."
+At c258df8 the meso-amber rationale adds: "While vehicles that stood queued at the line when it
+turned green remain, the speed judged is each one's own on the meso curve's wave of a queue
+leaving, at its distance from the line that long into the green, as micro's vehicles behind the
+line are still gathering speed when the amber comes; after a short green they are slower, and
+fewer go." macro-movement-capacity now prices a movement with "the amber meso-amber lets
+vehicles arriving at the curve's speed at capacity use, no less than meso lets a queue still
+leaving use". Its value stays micro-stop-decision.

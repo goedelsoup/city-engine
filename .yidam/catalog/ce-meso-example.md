@@ -91,3 +91,10 @@ meso's by 0.036" and "30 min: micro 113.2 s; meso on its own shares 111.6 s, on 
 With LEFT=10 over 30 minutes: "lane changes 2458, for routes 1395, missed turns 7; micro's turns
 differ from meso's by 0.035" and "30 min: micro 113.4 s; meso on its own shares 113.6 s, on
 micro's 110.0 s". Its output is evidence about the engine, never about cities.
+Re-run at b5594b6, meso judging a queue still leaving at the amber on its curve's wave. meso over
+10 minutes: "time in the city: micro 101.1 s, meso 101.2 s a vehicle"; over 30, "micro 113.2 s,
+meso 111.6 s". turns-probe gives the figures read at 4e28d95 over 10 and 30 minutes and with
+LEFT=10, unchanged. A trace at the amber's onset on the city's 8 s left arrows over 30 minutes,
+not committed, found no more than 0.03 vehicles of the left movement still queued in any of 1440
+onsets: meso's left queues have cleared by then. Its output is evidence about the engine, never
+about cities.

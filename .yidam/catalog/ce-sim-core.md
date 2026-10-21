@@ -195,3 +195,17 @@ start_up_is_the_time_idm_loses_reaching_v0_on_an_empty_road (2.967 s from rest, 
 13.0 m/s, within 0.01), a_saturated_line_serves_capacity_with_its_vehicles_reaching_speed,
 vehicles_leaving_a_queue_pay_for_their_start_and_light_traffic_nearly_nothing and
 holding_a_link_takes_its_vehicles_reaching_speed hold it.
+At 4a23cbd the meso module comment adds: "A queue that stood at the line when it turned green
+and has not all crossed by the amber is still gathering speed, and the shorter the green the
+slower it is near the line: while vehicles of the movement that stood queued remain, the amber
+used is no more than [`MesoSim::leaving_queue_amber`] gives, judging each vehicle at its own
+speed on the curve's wave of a queue leaving." FlowDensity::leaving_queue gives the density "x m
+behind a line g s after a queue standing there at jam density began to leave: the curve's
+rarefaction wave, on which each density lies where its wave speed q′(k) carries it in that time";
+FlowDensity::leaving_queue_amber counts, as seconds of capacity flow, the vehicles on it within
+the stopping distance at their own speed. A link counts, for each movement, the vehicles in the
+congested cells back from its line while the line is red, less those sent. open_share is
+unchanged. Tests a_leaving_queue_runs_from_the_critical_density_at_the_line_to_jam_past_the_wave,
+a_leaving_queue_uses_less_amber_the_shorter_the_green and
+a_saturated_line_with_a_stop_decision_serves_capacity_for_its_green_and_the_leaving_queue_s_amber
+(greens of 25 and 8 s, within 2%) hold it.
