@@ -43,3 +43,7 @@ At cfc82c9 it adds game_route_lane_changes: "Whether a micro vehicle changes lan
 turn its route takes: by MOBIL's safety criterion alone, as the gameplay default
 `micro-lane-change-for-route` names. The rule is the engine's; no corpus holds one, and MOBIL
 puts route-driven changes outside it." It refuses any value but mobil-safety.
+At 509b7e6 it adds game_meso_start_up: "What the game's meso tier charges a vehicle crossing
+into a link for reaching speed: the seconds the micro IDM set loses accelerating on an empty
+road, as the gameplay default `meso-start-up` names". It refuses any value but
+micro-idm-free-acceleration.

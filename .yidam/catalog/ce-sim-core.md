@@ -183,3 +183,15 @@ lanes "those that lead on to the next link's without a lane change where there a
 drawn route; and `Lens::step` draws a new route from where a vehicle that missed its turn went.
 Tests a_vehicle_changes_lane_to_take_the_turn_its_route_asks_for and
 a_vehicle_that_does_not_change_lane_misses_its_turn_and_goes_on_where_its_lane_leads hold both.
+At e140b96 meso gains `StartUp`, "The seconds a car-following model loses, against driving at
+its desired speed, accelerating on an empty road from a speed, tabulated", built by
+`StartUp::from_idm`, and `MesoSim::set_start_up`. With one set, "a vehicle crossing into a link
+from one whose last cell runs at speed v, onto a first cell that runs at w, waits for the time
+the model loses accelerating on an empty road from v rather than from w, and only then enters
+the first cell, as it has room, without being let in again. It counts on the link meanwhile but
+in none of its cells". Vehicles from sources, handed back, or taken into a held link pay nothing,
+and `hold` takes those still reaching speed. Tests
+start_up_is_the_time_idm_loses_reaching_v0_on_an_empty_road (2.967 s from rest, 0.605 s from
+13.0 m/s, within 0.01), a_saturated_line_serves_capacity_with_its_vehicles_reaching_speed,
+vehicles_leaving_a_queue_pay_for_their_start_and_light_traffic_nearly_nothing and
+holding_a_link_takes_its_vehicles_reaching_speed hold it.

@@ -25,7 +25,7 @@ use pack::Pack;
 use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
-use sim_core::meso::{FlowDensity, MesoSim};
+use sim_core::meso::{FlowDensity, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::trips::{distribute, hour_of_day, StartTimeProfile};
@@ -83,11 +83,13 @@ impl MicroDefaults {
 }
 
 /// The meso flow–density curve the game loads links with, with the id of the IDM set it is
-/// the equilibrium of, and the stop decision by which meso uses the amber, with its set's id.
+/// the equilibrium of, the stop decision by which meso uses the amber, with its set's id, and
+/// what a vehicle leaving a queue pays to reach speed, with the IDM set's id.
 #[derive(Debug, Clone)]
 pub struct MesoDefaults {
     pub flow_density: (String, FlowDensity),
     pub amber: (String, StopDecision),
+    pub start_up: (String, StartUp),
 }
 
 impl MesoDefaults {
@@ -98,6 +100,7 @@ impl MesoDefaults {
         Ok(MesoDefaults {
             flow_density: binding::game_meso_flow_density(&td, &defaults)?,
             amber: binding::game_meso_amber(&td, &defaults)?,
+            start_up: binding::game_meso_start_up(&td, &defaults)?,
         })
     }
 }
@@ -159,12 +162,14 @@ pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
     (a, turns)
 }
 
-/// The city on the meso tier, at [`MESO_STEP`], using the amber as micro's vehicles do, with
-/// its busiest hour's trips routed.
+/// The city on the meso tier, at [`MESO_STEP`], using the amber as micro's vehicles do and
+/// charging each start the time micro's IDM set loses reaching speed, with its busiest hour's
+/// trips routed.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults) -> MesoSim {
     let mut sim = city.build_meso(|g| {
         let mut sim = MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP);
         sim.set_stop_decision(meso.amber.1);
+        sim.set_start_up(meso.start_up.1.clone());
         sim
     });
     let (_, turns) = route(&sim, &city_trips(city), macro_.bpr.1);
@@ -554,10 +559,12 @@ mod tests {
         // left turn held for its arrow holds back nobody until its lane is full, as on micro, and
         // meso uses the amber as micro's vehicles do, by the same stop decision. The lens draws
         // routes by meso's turning shares, and a micro vehicle changes lane toward the turn its
-        // route takes, so the tiers carry the same turns, and meso now runs about 2% faster,
-        // within the 5% the tiers agreed to. Before micro's vehicles changed lane for their
-        // routes, a vehicle that had just turned onto a block never reached its left-turn lane,
-        // and meso ran 4.5% slower for carrying more of the short left arrows.
+        // route takes, so the tiers carry the same turns. Meso charges a vehicle leaving a queue
+        // the time micro's IDM set loses reaching speed, and the tiers now agree within 2%;
+        // without that charge meso ran about 2% faster, its cells moving a queue off at the
+        // curve's speed at once. Before micro's vehicles changed lane for their routes, a
+        // vehicle that had just turned onto a block never reached its left-turn lane, and meso
+        // ran 4.5% slower for carrying more of the short left arrows.
         let mut g = game_before(8.0, 0.0);
         assert_eq!(g.demand(), 1.0);
         g.set_speed(10.0);
@@ -571,7 +578,7 @@ mod tests {
         let mut m = meso();
         m.run_until(600.0);
         let meso = m.log().vehicle_seconds / m.log().entered;
-        assert!((0.95..1.0).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
+        assert!((0.98..1.02).contains(&(meso / micro)), "micro {micro:.1} s, meso {meso:.1} s");
     }
 
     #[test]

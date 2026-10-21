@@ -39,6 +39,8 @@ Game meso tier is a cell transmission model on that set's uniform equilibrium: 1
 
 Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach it, δ + v/(2a) on set `nchrp-731-first-to-stop`: 3.11 s for a queue leaving at the curve's 13.0 m/s at capacity (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).
 
+Game meso tier charges a vehicle crossing into a link the seconds IDM set `lankershim-2005-pooled-fit` loses accelerating on an empty road from its speed less from the speed of the cell it enters: 2.97 s from rest, 0.61 s from the curve's 13.0 m/s at capacity (gameplay default `meso-start-up`, not a corpus claim; the IDM values are the pack's).
+
 Game macro tier routes trips to user equilibrium, each movement costing BPR on set `barka-2021` (a 0.15, b 4) at its lanes' meso capacity for the time its line is open (gameplay defaults `macro-assignment` and `macro-movement-capacity`, not corpus claims; a and b are the pack's).
 
 Game micro tier changes lane by MOBIL's symmetric rules on set `kesting-treiber-helbing-2007` (b_safe 4 m/s², Δa_th 0.1 m/s²) with politeness p 0.5 (gameplay defaults `micro-lane-change-rules` and `micro-lane-change-politeness`, not corpus claims; b_safe and Δa_th are the pack's).

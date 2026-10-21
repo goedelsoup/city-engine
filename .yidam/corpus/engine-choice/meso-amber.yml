@@ -31,7 +31,12 @@ description: |
   vehicle, still accelerating, stops: 5 a cycle against meso's 5.75. On greens of 10 s or more
   micro lets out as many as meso or more. [verified] Source: [the green probe](../../catalog/ce-green-probe.md), read at 07342af. So
   on a short green this default gives meso more of the amber than micro's vehicles reach.
-  [inference]
+  [inference] Charging meso's starts (see [the start-up default](meso-start-up.yml)) leaves those
+  counts as they were, since the wait is taken off the cells, not off the line. [verified]
+  Source: the same, re-run at 4e28d95. On greens of 10 s micro lets out more than meso, and on 6
+  and 8 s fewer, so whole vehicles against a fluid count may account for as much of it as speed.
+  [inference] Whether the amber should be judged at the speed a queue has reached by the end of
+  a short green is not decided. [open]
   That every driver within x_c goes and every one beyond it stops is the engine's assumption,
   for meso as for micro. traffic-design holds instead that drivers at one distance choose
   differently, stopping more often the farther they are, through a Type II dilemma zone of

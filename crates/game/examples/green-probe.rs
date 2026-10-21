@@ -5,8 +5,9 @@
 //! cycle against meso. Then, for vehicles arriving at a steady headway that the cycle is not
 //! a multiple of, so that they do not all meet the line at the same point in it, the mean time
 //! each tier takes a vehicle over the two links. DETAIL prints when and how fast micro's
-//! vehicles cross in one cycle. A probe; output is evidence about the engine, never about
-//! cities.
+//! vehicles cross in one cycle. Meso charges each start by the game's default, the time micro's
+//! IDM set loses reaching speed; NOSTART runs it without. A probe; output is evidence about the
+//! engine, never about cities.
 //!
 //!     cargo run --release -p game --example green-probe
 
@@ -38,6 +39,9 @@ fn run(green: f64, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> (f64, f64,
     micro.add_source(Source { lane, headway: 1.0, start: 0.0, route: Route::Follow });
     let mut meso = MesoSim::new(g, meso_d.flow_density.1.clone(), MESO_STEP);
     meso.set_stop_decision(meso_d.amber.1);
+    if std::env::var("NOSTART").is_err() {
+        meso.set_start_up(meso_d.start_up.1.clone());
+    }
     meso.add_stop_line(line);
     meso.set_turns(LinkId(0), &[(LinkId(1), 1.0)]);
     meso.add_source(MesoSource { link: LinkId(0), headway: 1.0, start: 0.0 });
@@ -74,6 +78,9 @@ fn delay(green: f64, headway: f64, micro_d: &MicroDefaults, meso_d: &MesoDefault
     let mut micro = MicroSim::new(g.clone(), micro_d.idm.1, MICRO_STEP, micro_d.stop.1);
     let mut meso = MesoSim::new(g, meso_d.flow_density.1.clone(), MESO_STEP);
     meso.set_stop_decision(meso_d.amber.1);
+    if std::env::var("NOSTART").is_err() {
+        meso.set_start_up(meso_d.start_up.1.clone());
+    }
     meso.set_turns(LinkId(0), &[(LinkId(1), 1.0)]);
     if green < CYCLE {
         micro.add_stop_line(line);

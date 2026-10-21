@@ -151,3 +151,8 @@ before the copy. At 895065b link-probe prints each movement's hourly flow on mic
 share. At b41cc4e turns-probe takes LEFT, a left arrow in seconds for the city, and ACCEL, a
 multiple of micro's IDM acceleration a that leaves meso's curve as it is. At 07342af the crate
 gains a probe, example green-probe, of one signalized lane on micro and meso.
+At 074a520 `MesoDefaults` carries `start_up` and `meso_city` sets it, charging each start "the
+time micro's IDM set loses reaching speed". The test
+the_two_tiers_carry_the_starter_city_in_about_the_same_time bounds meso over micro to 0.98 to
+1.02; over ten minutes it measured micro 101.17 s and meso 101.20 s a vehicle. At 4e28d95
+green-probe charges meso's starts by that default, and NOSTART runs it without.

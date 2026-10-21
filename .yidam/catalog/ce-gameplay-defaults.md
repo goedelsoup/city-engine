@@ -77,3 +77,11 @@ than b_safe, and it would itself brake no harder than b_safe there, whatever MOB
 it never moves farther off course. One that reaches its lane's end still off course misses its
 turn and goes on where its lane leads, and the lens draws it a new route from there." and "The
 rule, and the miss, are the engine's assumptions, not corpus findings; b_safe is the pack's."
+At 509b7e6 it adds entry meso-start-up, value micro-idm-free-acceleration, corpus
+traffic-design, gap absent: "traffic-design exports no start-up lost time and no lost time per
+phase, and its IDM sets give acceleration, not the seconds it costs." Its rationale charges a
+vehicle "the seconds the IDM set micro-idm-parameter-set names loses accelerating on an empty
+road from the speed it leaves at, less those from the speed of the cell it enters: about 3.0 s
+from rest, 0.6 s from the curve's capacity speed", and says "That the free-road loss is what a
+vehicle in a queue pays is the engine's assumption; IDM's vehicles behind a leader accelerate
+less."
