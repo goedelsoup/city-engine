@@ -106,9 +106,12 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
   tiers carry the same turns; meso then runs about 2% faster over ten minutes, and about 3%
-  over thirty. `--example link-probe` breaks the two tiers down link by link, and
-  `--example turns-probe` counts the lens's lane changes and missed turns and runs meso on the
-  lens's turns.
+  over thirty, because meso's cells have no acceleration: micro's vehicles take 2 to 3 s
+  longer to leave each stop, and on the 8 s left arrows fewer get out. `--example link-probe`
+  breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
+  changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
+  the arrows or raise micro's acceleration, and `--example green-probe` runs one signalized
+  lane on both tiers.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -233,7 +236,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**95 nodes** · 11 open · 38 sources · claims 439v / 121i / 12o · edges 176v / 1i / 0o · genesis 2026-10-18
+**95 nodes** · 11 open · 39 sources · claims 445v / 126i / 12o · edges 176v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

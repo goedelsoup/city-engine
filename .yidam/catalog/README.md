@@ -25,6 +25,7 @@ Sorted by: type, then slug.
 | [ce-engine-state.md](ce-engine-state.md) | dataset | The engine-state capability's output — each corpus's pin, its pack's counts and its conformance outcomes, as the engine's own loaders read them. | yes | — | 5 | 0 |
 | [ce-game.md](ce-game.md) | document | The headless game loop — a clock over sim-core's fixed micro steps, the lens it steps from a8daa56, the assignment it runs every five game-minutes from 12ce4c9, and the starter city it runs. | yes | — | 16 | 0 |
 | [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 15 | 0 |
+| [ce-green-probe.md](ce-green-probe.md) | report | An example that feeds one signalized lane on the game's micro and meso defaults and prints the vehicles each lets out per cycle for several greens, and the time each takes a vehicle at a steady arrival. | yes | — | 4 | 0 |
 | [ce-harness-rules.md](ce-harness-rules.md) | document | How the conformance harness runs or judges a fixture where the corpus states no tolerance or definition. | yes | — | 18 | 0 |
 | [ce-headless.md](ce-headless.md) | report | The game crate's headless example driving the starter city at 60 frames a second. | yes | — | 15 | 0 |
 | [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 8 | 0 |

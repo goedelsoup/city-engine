@@ -49,8 +49,23 @@ description: |
   lens's 101.1 s, over 30 minutes 109.5 s against 113.2 s. [verified] Source: the meso example,
   re-run at 1712b00. The 86.6 s against 95.0 s has closed to about 2 to 3%; the lens's lane
   changes, 2,396 in 30 minutes, are one cost meso's cells do not pay, and the left turns still
-  queued at a run's end are another. [inference] Why meso is still the faster is not settled.
-  [open]
+  queued at a run's end are another. [inference] Most of the rest is that meso's cells have no
+  acceleration. On one signalized lane with no turns, the tiers take a vehicle the same 20.1 s
+  with no line, but with a line micro takes 0.8 to 2.7 s longer a vehicle, the more the
+  shorter the green, about 2 to 3 s for each vehicle that stops; and on an 8 s green micro lets
+  out 5 vehicles a cycle against meso's 5.75, its last still gathering speed at the amber.
+  [verified] Source: [the green probe](../../catalog/ce-green-probe.md), read at 07342af. Of micro's 14.1 vehicles more than meso
+  over minutes 10 to 40 of the city, 8.6 stand in left-only lanes, 5.3 of them on link 28 in
+  from a gate. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-run at 895065b. Raising micro's
+  acceleration by half, meso's curve left as it is, closes the gap: 99.0 s against 99.4 s over
+  10 minutes, 109.9 s against 109.5 s over 30; widening the arrows to 10 s does not, 103.0 s
+  against 101.1 s. [verified] Source: the same, re-run at b41cc4e. So a cell transmission
+  model moves a vehicle out of a queue at the curve's speed at once, and micro's vehicles pay
+  the time to reach it at each stop: about 2% over 10 minutes, and over 30 more where the 8 s
+  arrows let micro out fewer than meso and its left queues grow. [inference] That raising a
+  also shortens micro's queue discharge makes that test support, not prove, the reading.
+  [inference] Whether meso should charge a start-up loss, which no corpus exports, is not
+  decided. [open]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and
