@@ -29,9 +29,11 @@ description: |
   the decision stands. Model 26W cannot run complete without those three, though the schema
   now carries its other coefficients' units (see
   [coefficient units name their measure](coefficient-units-name-their-measure.yml)).
-  [inference]
+  [inference] Superseded at 716bb20 by
+  [money carries its price year](money-carries-its-price-year.yml). [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 716bb20.
 properties:
-  status: decided
+  status: superseded
   decided_at: 404e9c9
 links:
   - target: ../component/pack.yml

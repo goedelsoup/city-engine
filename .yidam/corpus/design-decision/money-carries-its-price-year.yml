@@ -1,0 +1,39 @@
+class: design-decision
+label: A coefficient on money carries its price year in its unit
+description: |
+  The pack schema carries `1/(1000 USD1990)`, a coefficient per thousand US dollars of 1990,
+  converted to per 1990 dollar and never to another year's. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 716bb20. The year is part of
+  the unit because the engine holds no price index: a dollar of another year is another unit,
+  listed only when a corpus holds a value in it. A unit-free year would let two years' money
+  meet in one utility with no error. [inference]
+  This replaces [no currency units yet](no-currency-units-yet.yml), which kept currency out
+  until a corpus held a priced value with its year. travel-demand now holds three: Model 26W's
+  income coefficients, "per (1,000's of 1990 dollars)". [verified] Source:
+  [travel-demand's pack](../../catalog/pack-travel-demand.md), re-pinned at ae566ab. With them
+  and the units from 49565d1 (see
+  [coefficient units name their measure](coefficient-units-name-their-measure.yml)), all 16 of
+  Model 26W's held-out coefficients have a unit, and the draft asks travel-demand to map them.
+  [verified] Source: [the draft](../../catalog/oq-tdem-26w-units.md), revised at f360c7b.
+  The engine still holds no income, so running the model would need each worker's household
+  income in 1990 dollars from a scenario. [inference] McFadden's six coefficients stay out:
+  travel-demand holds their price year `[open]`, and an `[open]` claim is not exported.
+  [verified] Source: the pack.
+properties:
+  status: decided
+  decided_at: 716bb20
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: no-currency-units-yet.yml
+    relationship: supersedes
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

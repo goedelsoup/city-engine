@@ -118,6 +118,11 @@ pub enum Unit {
     /// A coefficient per km/h, as a speed correction's slope; SI per (m/s).
     #[serde(rename = "1/(km/h)")]
     PerKilometrePerHour,
+    /// A coefficient per thousand US dollars of 1990, as on an income; converted to per 1990
+    /// dollar, never to another year's. The year is part of the unit: the engine holds no price
+    /// index, so a dollar of another year is another unit, listed only when a corpus holds one.
+    #[serde(rename = "1/(1000 USD1990)")]
+    PerThousandUsd1990,
 }
 
 /// 0.3048² m², exact.
@@ -149,6 +154,7 @@ impl Unit {
             Unit::PerEmployeePerSquareMile => 1609.344 * 1609.344,
             Unit::PerCentsPerThousandDollars => 1e5,
             Unit::PerKilometrePerHour => 3.6,
+            Unit::PerThousandUsd1990 => 1e-3,
             _ => 1.0,
         }
     }
@@ -208,6 +214,7 @@ impl Unit {
             Unit::PerEmployeePerSquareMile => "1/(employees/mi²)",
             Unit::PerCentsPerThousandDollars => "1/(¢/1000 $)",
             Unit::PerKilometrePerHour => "1/(km/h)",
+            Unit::PerThousandUsd1990 => "1/(1000 1990 US$)",
         }
     }
 }
@@ -248,6 +255,7 @@ mod tests {
         assert!(close(Unit::PerCentsPerThousandDollars.to_si(-0.0336) * 50.0 * 1e-5, -0.0336 * 50.0));
         assert!(close(Unit::PerKilometrePerHour.to_si(-0.027) * Unit::KilometrePerHour.to_si(72.0), -0.027 * 72.0));
         assert!(close(Unit::PerVehiclePerWorker.to_si(-0.7), -0.7));
+        assert!(close(Unit::PerThousandUsd1990.to_si(-0.004) * 60_000.0, -0.004 * 60.0));
         for u in [
             Unit::KilometrePerHour,
             Unit::Percent,
@@ -264,6 +272,7 @@ mod tests {
             Unit::PerEmployeePerSquareMile,
             Unit::PerCentsPerThousandDollars,
             Unit::PerKilometrePerHour,
+            Unit::PerThousandUsd1990,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }

@@ -24,7 +24,10 @@ description: |
   at 53d87ac.
   No unit is added for a coefficient on money alone. Model 26W's three income coefficients, per
   thousand 1990 dollars, stay out (see
-  [no currency units yet](no-currency-units-yet.yml)). [verified] Source: the schema. No
+  [no currency units yet](no-currency-units-yet.yml)). [verified] Source: the schema. From
+  716bb20 they have a unit with its year (see
+  [money carries its price year](money-carries-its-price-year.yml)). [verified] Source: the
+  schema, re-read at 716bb20. No
   engine model reads these units yet, and neither pack maps them until its corpus regenerates
   it. Two drafts ask for that. [verified] Source: the draft, and
   [the slope draft](../../catalog/oq-ueh-speed-slope-unit.md), at 53d87ac.
