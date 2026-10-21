@@ -69,7 +69,11 @@ description: |
   10 minutes micro takes 101.1 s against meso's 101.2 s; over 30, 113.2 s against 111.6 s, and
   with 10 s arrows 113.4 s against 113.6 s. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-run at
   4e28d95. So what remains over 30 minutes is the 8 s arrows, on which micro lets out fewer
-  vehicles a cycle than meso. [inference]
+  vehicles a cycle than meso. [inference] It is not their amber: judging a queue still leaving
+  at the amber at its speed on the curve's wave leaves every figure as it was, and at the amber's
+  onset meso holds no more than 0.03 queued left-turning vehicles on any arrow. [verified]
+  Source: [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6. What on the 8 s
+  arrows makes meso faster over 30 minutes is not known. [open]
   Cells are cut no shorter than the curve's fastest wave travels in a step, which keeps the
   scheme stable, and a link shorter than one cell is refused. [verified] Source: the same, and
   the tests a_cell_is_no_shorter_than_a_wave_travels_in_a_step and

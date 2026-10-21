@@ -70,7 +70,10 @@ description: |
   charges that loss by a gameplay default (see [the start-up default](../engine-choice/meso-start-up.yml)),
   and the tiers agree, 101.1 s against 101.2 s over 10 minutes; over 30, on the 8 s arrows,
   meso is still about 1.5% faster. [verified] Source: [the meso example](../../catalog/ce-meso-example.md),
-  re-run at 4e28d95. No pedestrian lens exists
+  re-run at 4e28d95. Judging a queue still leaving at the amber at its speed on meso's curve
+  narrows the two tiers' difference on a short green, and leaves the city's figures as they
+  were. [verified] Source: [the green probe](../../catalog/ce-green-probe.md) and
+  [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6. No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   status: decided
