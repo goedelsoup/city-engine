@@ -98,6 +98,26 @@ pub enum Unit {
     /// Hours a day, as a share of the day.
     #[serde(rename = "h/d")]
     HourPerDay,
+    /// A choice coefficient per minute, as on a travel time; SI per second.
+    #[serde(rename = "1/min")]
+    PerMinute,
+    /// A coefficient per minute per mile, as on out-of-vehicle time over distance; SI per (s/m).
+    #[serde(rename = "1/(min/mi)")]
+    PerMinutePerMile,
+    /// A coefficient per vehicle per worker, held as stated.
+    #[serde(rename = "1/(veh/worker)")]
+    PerVehiclePerWorker,
+    /// A coefficient per employee per square mile, as on employment density; SI per (1/m²).
+    #[serde(rename = "1/(employees/mi^2)")]
+    PerEmployeePerSquareMile,
+    /// A coefficient on a cost over an income, in cents per 1,000 dollars of the same year's
+    /// money, so no price year is carried; SI per unit ratio. A ratio of two years' money is not
+    /// this unit.
+    #[serde(rename = "1/(cents/1000 dollars)")]
+    PerCentsPerThousandDollars,
+    /// A coefficient per km/h, as a speed correction's slope; SI per (m/s).
+    #[serde(rename = "1/(km/h)")]
+    PerKilometrePerHour,
 }
 
 /// 0.3048² m², exact.
@@ -124,6 +144,11 @@ impl Unit {
             Unit::Acre => 43_560.0 * SQUARE_FOOT,
             Unit::Minute => 60.0,
             Unit::HourPerDay => 1.0 / 24.0,
+            Unit::PerMinute => 1.0 / 60.0,
+            Unit::PerMinutePerMile => 1609.344 / 60.0,
+            Unit::PerEmployeePerSquareMile => 1609.344 * 1609.344,
+            Unit::PerCentsPerThousandDollars => 1e5,
+            Unit::PerKilometrePerHour => 3.6,
             _ => 1.0,
         }
     }
@@ -177,6 +202,12 @@ impl Unit {
             Unit::Acre => "acre",
             Unit::Minute => "min",
             Unit::HourPerDay => "h/d",
+            Unit::PerMinute => "1/min",
+            Unit::PerMinutePerMile => "1/(min/mi)",
+            Unit::PerVehiclePerWorker => "1/(veh/worker)",
+            Unit::PerEmployeePerSquareMile => "1/(employees/mi²)",
+            Unit::PerCentsPerThousandDollars => "1/(¢/1000 $)",
+            Unit::PerKilometrePerHour => "1/(km/h)",
         }
     }
 }
@@ -209,6 +240,14 @@ mod tests {
         assert!(close(Unit::Acre.to_si(1.0), 4_046.856_422_4));
         assert!(close(Unit::Minute.to_si(15.0), 900.0));
         assert!(close(Unit::HourPerDay.to_si(6.0), 0.25));
+        // A coefficient times its measure is the same utility in either unit system.
+        assert!(close(Unit::PerMinute.to_si(-0.0149) * Unit::Minute.to_si(20.0), -0.0149 * 20.0));
+        let min_per_mi_si = 60.0 / 1609.344;
+        assert!(close(Unit::PerMinutePerMile.to_si(-0.113) * 4.0 * min_per_mi_si, -0.113 * 4.0));
+        assert!(close(Unit::PerEmployeePerSquareMile.to_si(0.0023) * 10_000.0 / (1609.344 * 1609.344), 0.0023 * 10_000.0));
+        assert!(close(Unit::PerCentsPerThousandDollars.to_si(-0.0336) * 50.0 * 1e-5, -0.0336 * 50.0));
+        assert!(close(Unit::PerKilometrePerHour.to_si(-0.027) * Unit::KilometrePerHour.to_si(72.0), -0.027 * 72.0));
+        assert!(close(Unit::PerVehiclePerWorker.to_si(-0.7), -0.7));
         for u in [
             Unit::KilometrePerHour,
             Unit::Percent,
@@ -220,6 +259,11 @@ mod tests {
             Unit::PerThousandSquareFeetGfa,
             Unit::Acre,
             Unit::HourPerDay,
+            Unit::PerMinute,
+            Unit::PerMinutePerMile,
+            Unit::PerEmployeePerSquareMile,
+            Unit::PerCentsPerThousandDollars,
+            Unit::PerKilometrePerHour,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }
