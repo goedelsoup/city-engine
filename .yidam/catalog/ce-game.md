@@ -158,3 +158,9 @@ the_two_tiers_carry_the_starter_city_in_about_the_same_time bounds meso over mic
 green-probe charges meso's starts by that default, and NOSTART runs it without.
 At bcafec5 `Game::with_seed` builds the game as `Game::new` does with another seed for the
 lens's route draws; `Game::new` still uses LENS_SEED, 1.
+At 6a6342c that test becomes
+over_twelve_seeds_meso_carries_the_starter_city_a_little_faster_than_micro: it runs the lens
+from seeds 1 to 12, each on its own thread, and bounds meso over micro's mean to 0.94 to 1.0,
+"and would need to move if meso were given that overflow delay". Over ten minutes, at game
+speed 10, it measured micro 101.2, 105.7, 104.8, 106.6, 106.7, 105.6, 102.5, 106.7, 106.6,
+102.2, 106.0 and 107.4 s a vehicle, a mean of 105.2 s, and meso 101.2 s, a ratio of 0.962.

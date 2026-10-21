@@ -15,7 +15,9 @@ description: |
   the game's seed is micro's fastest of twelve, 101.1 s a vehicle over 10 minutes against a
   mean of 105.1 s. [verified] Source: [the meso example](../../catalog/ce-meso-example.md),
   re-run at 7b64047. A seeded run reproduces; it does not stand for the runs other seeds give.
-  [inference]
+  [inference] So from 6a6342c the game crate compares the tiers on micro's mean over twelve
+  seeds, each still reproducible on its own. [verified] Source:
+  [the game crate](../../catalog/ce-game.md), read at 6a6342c.
 properties:
   status: decided
   decided_at: a5988df

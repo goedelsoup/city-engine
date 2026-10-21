@@ -34,7 +34,12 @@ description: |
   the engine checking itself, not evidence about a city. [inference] It is also one draw of the
   lens's routes: over twelve seeds micro averages 105.1 s. [verified] Source: the meso example,
   re-run at 7b64047. The game crate's test bounding meso over micro to 0.98 to 1.02 holds on the
-  game's seed; on those figures 9 of the 12 seeds fall outside it. [inference] The default was
+  game's seed; on those figures 9 of the 12 seeds fall outside it. [inference] From 6a6342c
+  the test takes micro's mean over seeds 1 to 12, 105.2 s against meso's 101.2 s at its game
+  speed, and bounds meso over that mean to 0.94 to 1.0. [verified] Source:
+  [the game crate](../../catalog/ce-game.md), read at 6a6342c. The bound records the gap the
+  arrows' overflow leaves, which this default does not address, so it is a check that the gap
+  does not grow, not a claim that it is right. [inference] The default was
   derived from IDM, not chosen to close that gap, so the seed does not bear on it. [inference]
   That the free-road loss is what a vehicle in a queue pays is the engine's assumption: IDM's
   vehicles behind a leader accelerate less than on an empty road, and a vehicle that crosses
