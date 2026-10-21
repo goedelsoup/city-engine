@@ -15,7 +15,10 @@ description: |
   [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md). Tier 2 as
   exported cannot be run: it has a PM2.5 fraction for road wear but no road-wear factor, and
   its tyre and brake speed corrections are given only below 40 km/h. [verified] Source: the
-  same. So the pick is the only set the engine can run, and the default records that the
+  same. The corpus holds the road-wear factor, 0.015 g/km, but holds open whether it is per
+  vehicle-kilometre, and the pack leaves it out for that. [verified] Source:
+  [urban-environment-health's omissions](../../catalog/ueh-engine-pack-omissions.md), read at
+  the pin cd5c3380. So the pick is the only set the engine can run, and the default records that the
   choice is the engine's, not that Tier 1 is the better model. [inference] Tier 1 has no speed
   in it, so the PM2.5 a tier charges is its distance times one rate, and stop-and-go driving
   costs nothing more than free flow. [inference] The source term is for passenger cars, and

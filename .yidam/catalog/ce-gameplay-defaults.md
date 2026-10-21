@@ -99,3 +99,6 @@ and its tyre and brake speed corrections stop at 40 km/h with nothing above." It
 source term is for passenger cars, every vehicle the engine drives is one, and that the
 guidebook's factors apply to the player's city "is the engine's assumption, not a corpus
 finding".
+At fa5ff8d the rationale of emission-non-exhaust-pm25-set adds: "The corpus holds the road-wear
+factor, but its pack leaves it out because the corpus has not settled that it is per
+vehicle-kilometre."

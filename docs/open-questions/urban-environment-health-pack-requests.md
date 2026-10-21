@@ -1,10 +1,13 @@
-# Prompt for urban-environment-health: what its source terms need to run
+# Prompt for urban-environment-health: what its source terms and AirQ+ need to run
 
 **For:** a session working in urban-environment-health. Its maintainer carries this over;
 city-engine never writes to a corpus.
 **Read against:** urban-environment-health at `cd5c3380`, the engine's pin:
-`source-term/road-vehicle-non-exhaust-pm25.yml`, `source-term/cnossos-rolling-noise.yml`, and
-the engine pack built from them.
+`source-term/road-vehicle-non-exhaust-pm25.yml`, `source-term/cnossos-rolling-noise.yml`,
+`model/who-airq-plus.yml`, `exposure-pathway/traffic-pm25-mortality.yml`, the parameter nodes
+behind them, the engine pack built from them, and its `engine-pack-omissions.yml`.
+**Revised:** the first version asked for a road-wear factor and CNOSSOS coefficients the corpus
+already holds. The questions below ask what keeps them out of the pack instead.
 **Status:** draft, not yet carried over.
 
 ---
@@ -34,15 +37,19 @@ The set exports `ef_tsp_b` 0.0122, `ef_tsp_t` 0.0107, the PM2.5 fractions `f_b_p
 `s_t_v_below_40` 1.39. Two things stop it running:
 
 - **Road wear has a PM2.5 fraction but no TSP factor.** With `f_r_pm25` and no road-wear
-  `ef_tsp`, Tier 2 gives no road-wear PM2.5 at all.
+  `ef_tsp`, Tier 2 gives no road-wear PM2.5 at all. The corpus holds the factor,
+  `parameter/road-vehicle-non-exhaust-pm25-ef-r-tier-2.yml`, 0.015 g/km, but the omissions
+  file leaves it out with "unit 'g/km' with no per-vehicle statement on the node", since the
+  node holds open "Whether the road-wear factor is per vehicle-kilometre, as the tyre and brake
+  ones are".
 - **The tyre and brake speed factors stop at 40 km/h.** The node says "scaled by speed: 1.39
   and 1.67 below 40 km/h" and nothing at or above it. The engine's vehicles run free at
   19.99 m/s, about 72 km/h, where Tier 2 as exported has no factor.
 
 ## What the engine asks
 
-1. Does the guidebook give a road-wear TSP factor for passenger cars at Tier 2, and can the pack
-   export it beside `f_r_pm25`?
+1. Is the road-wear factor EF_R per vehicle-kilometre? If the chapter settles it, the pack can
+   export it beside `f_r_pm25`.
 2. Does the guidebook give the tyre and brake speed correction at 40 km/h and above, and can the
    pack export it, as a function of speed or as values by speed band?
 3. Should the `tier-2` set say which car it is for? The node's 0.0045 and 0.0048 g/km are for
@@ -51,6 +58,27 @@ The set exports `ef_tsp_b` 0.0122, `ef_tsp_t` 0.0107, the PM2.5 fractions `f_b_p
 ## A second source term the engine cannot yet run
 
 `source-term/cnossos-rolling-noise.yml` gives rolling noise as
-"L_WR = A_R + B_R·lg(v_m/70 km/h) + ΔL_WR" and says its coefficients are for category 1 from
-Table F-1. The pack's `eu-2015` set exports `k_m`, `source_height`, `tau_ref` and `v_ref`, but no
-A_R or B_R in any octave band. Could the pack export category 1's A_R and B_R by band?
+"L_WR = A_R + B_R·lg(v_m/70 km/h) + ΔL_WR". The pack's `eu-2015` set exports `k_m`,
+`source_height`, `tau_ref` and `v_ref`. The corpus holds category 1's A_R and B_R in all eight
+octave bands, but the omissions file leaves all 16 out with "unit 'unstated': the cited source
+states no unit for it". The A_R nodes add "The table states no unit; L_WR is a sound power level
+in dB." Can the corpus settle their unit, so the pack can export them?
+
+## The stage between emission and AirQ+
+
+The pathway's chain runs "non-exhaust and exhaust PM2.5 per veh-km → dispersion to the
+residential annual mean → inhaled dose → raised natural-cause mortality". The engine now
+produces the first link, grams a link. AirQ+, the model the pack exports for the rest, "takes
+concentrations as given, so the emission and dispersion stages of a pathway are outside it".
+Nothing in the pack, nor any node in the corpus at the pin, carries the dispersion stage. AirQ+
+also counts exposure above a cut-off, so it needs the whole annual mean, not traffic's
+increment alone, and it needs a baseline incidence and a population at risk. The pack exports
+none of those. The engine will not supply them itself (see its decision
+`design-decision/no-concentration-from-engine-emissions.yml`), since every input to the health
+figure except the relative risk would then be the engine's.
+
+4. Does the corpus mean to hold a dispersion stage for this pathway, from emissions along roads
+   to the annual mean where people live? If not, should the pathway say the stage lies outside
+   it, as the AirQ+ node does?
+5. Does it mean to hold a background annual mean, a baseline incidence and a population at
+   risk that an engine could run AirQ+ on, or are those inputs a scenario must bring?

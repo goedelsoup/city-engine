@@ -21,9 +21,17 @@ description: |
   [the binding crate](../../catalog/ce-binding.md) and
   [the conformance report](../../catalog/ce-conformance-report.md), both at 5652e4c. Neither the
   tier-2 set nor CNOSSOS rolling noise can be run as exported: tier-2 lacks a road-wear factor
-  and a speed correction at 40 km/h and above, and rolling noise lacks A_R and B_R. A draft
-  question for the corpus asks for them; nothing has been written to it. [verified] Source:
-  [the draft](../../catalog/oq-ueh-pack-requests.md), read at 5f56626.
+  and a speed correction at 40 km/h and above, and rolling noise lacks A_R and B_R. [verified]
+  Source: [the draft](../../catalog/oq-ueh-pack-requests.md), read at 5f56626. The corpus
+  holds the road-wear factor and all 16 of A_R and B_R; its pack leaves them out, the first
+  because the corpus holds open whether it is per vehicle-kilometre, the rest because their
+  source states no unit. No speed factor at 40 km/h and above is held. [verified] Source:
+  [urban-environment-health's omissions](../../catalog/ueh-engine-pack-omissions.md), read at
+  the pin. The draft as first written asked the corpus for values it already held; revised at
+  5de6029, it asks what keeps them out of the pack, and nothing has been written to the corpus.
+  [verified] Source: the draft, revised at 5de6029. The engine does not carry the PM2.5 on to a
+  concentration or AirQ+ (see
+  [no concentration from engine emissions](../design-decision/no-concentration-from-engine-emissions.yml)).
 properties:
   corpus: urban-environment-health
   pack_commit: cd5c338018730eb819b8b4848569fe34c79ac336

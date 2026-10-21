@@ -14,3 +14,8 @@ It asks whether the guidebook gives a road-wear TSP factor and a speed correctio
 above for the pack to export, and which car the tier-2 set is for. It adds that the CNOSSOS
 rolling-noise set exports no A_R or B_R. Nothing in it has been written to
 urban-environment-health.
+Revised at 5de6029 after the corpus's omissions file was read: the corpus holds EF_R and the
+CNOSSOS coefficients, so it now asks whether EF_R is per vehicle-kilometre and what unit the
+coefficients carry, and adds two questions on the stage between emission and AirQ+: whether
+the corpus means to hold dispersion to the residential annual mean, and a background, baseline
+incidence and population at risk.

@@ -78,7 +78,9 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 1 factors for
   road wear and for tyre and brake wear, the first source term the engine runs. Tier 1 has
   no speed in it. The set is a gameplay default, since Tier 2 as the pack exports it has no
-  road-wear factor and no speed correction at 40 km/h and above. Run one signalized approach with
+  road-wear factor and no speed correction at 40 km/h and above. The engine stops at grams a
+  link: no bound corpus carries dispersion to a concentration, nor the background, incidence
+  and population AirQ+ would need, so it does not run AirQ+ on them. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes.
@@ -177,7 +179,8 @@ Each failure was written up as a draft question in
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
 `d247ce8c`, the pin. Two more are drafts not yet carried over: what the discharge fixture
 should measure, and whether the late start traffic-design infers accounts for its gap, and a fixture for MOBIL, which nothing in the pack runs yet. A draft for
-urban-environment-health asks what its PM2.5 Tier 2 set and CNOSSOS rolling noise need to run.
+urban-environment-health asks what keeps its road-wear factor and CNOSSOS coefficients out of
+its pack, and whether it means to hold the stage between emission and AirQ+.
 
 ## Commands
 
@@ -259,7 +262,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**97 nodes** · 9 open · 43 sources · claims 483v / 147i / 10o · edges 181v / 1i / 0o · genesis 2026-10-18
+**98 nodes** · 9 open · 45 sources · claims 491v / 152i / 10o · edges 183v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
