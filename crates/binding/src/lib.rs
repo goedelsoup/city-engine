@@ -2,6 +2,7 @@
 //! pack's parameter names and units, and the SI structs sim-core runs on.
 
 use pack::defaults::ChoicesFile;
+use pack::units::Unit;
 use pack::{Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
 use sim_core::emission::NonExhaustPm25;
@@ -10,7 +11,7 @@ use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, StartUp};
 use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
-use sim_core::trips::StartTimeProfile;
+use sim_core::trips::{Intensity, StartTimeProfile, TripRate};
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
@@ -22,6 +23,7 @@ pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjus
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
+pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
@@ -255,4 +257,45 @@ pub fn game_demand_profile(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
     let model = pack.models.iter().find(|m| m.node == START_TIME_NODE).ok_or("pack has no start-time distribution")?;
     let ps = model.parameter_set(set).ok_or_else(|| format!("the start-time distribution has no parameter set {set}"))?;
     Ok((choice.to_owned(), start_time_profile(ps, purpose)?))
+}
+
+/// A weekday-daily ITE rate, `r_<land use>_weekday_daily`, as the land use's code and its rate.
+/// The intensity is the rate's unit's: dwellings, or m² of gross floor or leasable area.
+pub fn ite_daily_rate(set: &ParameterSet, name: &str) -> Result<(String, TripRate), String> {
+    let code = name
+        .strip_prefix("r_")
+        .and_then(|n| n.strip_suffix("_weekday_daily"))
+        .ok_or_else(|| format!("{name} is not a weekday-daily rate, r_<land use>_weekday_daily"))?;
+    let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+    let intensity = match p.unit {
+        Unit::PerDwellingUnit => Intensity::Dwellings,
+        Unit::PerThousandSquareFeetGfa => Intensity::FloorArea,
+        Unit::PerThousandSquareFeetGla => Intensity::LeasableArea,
+        u => return Err(format!("{}/{name} is per {u:?}, not per dwelling or area", set.id)),
+    };
+    Ok((code.to_owned(), TripRate { intensity, daily: si(set, name)? }))
+}
+
+/// How many trips the game's sites make: the ITE weekday-daily rates the gameplay default
+/// `macro-trip-generation-rates` names, each as `<set>/<parameter>`, by land use. The picks
+/// are the engine's; the rates come from land-use-activity's pack. Two picks for one land use
+/// are refused.
+pub fn game_trip_generation(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Vec<(String, TripRate)>), String> {
+    let id = "macro-trip-generation-rates";
+    let picks = defaults.get(id).and_then(|c| c.value.as_array()).ok_or_else(|| format!("gameplay-defaults.toml has no {id} list"))?;
+    let model = pack.models.iter().find(|m| m.node == ITE_NODE).ok_or("pack has no ITE average-rate method")?;
+    let mut names = Vec::new();
+    let mut rates: Vec<(String, TripRate)> = Vec::new();
+    for pick in picks {
+        let pick = pick.as_str().ok_or_else(|| format!("{id} lists <set>/<parameter> strings"))?;
+        let (set, name) = pick.split_once('/').ok_or_else(|| format!("{id}: {pick} must be <set>/<parameter>"))?;
+        let ps = model.parameter_set(set).ok_or_else(|| format!("the ITE average-rate method has no parameter set {set}"))?;
+        let (code, rate) = ite_daily_rate(ps, name)?;
+        if rates.iter().any(|(c, _)| *c == code) {
+            return Err(format!("{id} picks two rates for land use {code}"));
+        }
+        names.push(pick);
+        rates.push((code, rate));
+    }
+    Ok((names.join(", "), rates))
 }

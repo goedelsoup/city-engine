@@ -144,6 +144,16 @@ rationale = "The game's clock runs through the day, and only the NTS set gives a
 used_by = "binding::game_demand_profile, named in conformance/report.md. The game loop reads it through game::MacroDefaults::load and scales the city's demand by it each game hour."
 
 [[entry]]
+id = "macro-trip-generation-rates"
+not_a_corpus_claim = true
+value = ["ceqa-2024/r_210_weekday_daily", "spokane-2025/r_215_weekday_daily", "spokane-2025/r_220_weekday_daily", "spokane-2025/r_221_weekday_daily", "ceqa-2022/r_130_weekday_daily"]
+corpus = "land-use-activity"
+gap_kind = "selection"
+gap = "land-use-activity exports the ITE average-rate method with six sets, one for each document that reproduces ITE's pages: CEQA 2024 and 2022, Spokane 2025, Montgomery County 2024, San Mateo 2025 and Palm Beach County 2022. Between them they give rates for single-family, multifamily and industrial-park land uses, per dwelling or per 1,000 sq ft, for the weekday, its morning and its afternoon peak hour, and the fitted curve for LU 210. The pack names none for the engine's use."
+rationale = "The game's sites make a weekday's trips, which the start-time profile spreads over its hours, so it takes the weekday-daily rates, and every one the pack exports: LU 210, 215, 220 and 221 housing per dwelling and LU 130 industrial park per floor area. No daily rate appears in two sets, so no jurisdiction is preferred over another. The peak-hour rates go unused, since their hour is any one between 7 and 9 or 4 and 6 and the profile already says when trips start; so does the fitted curve, since the method the pack names is the average rate. That ITE's General Urban/Suburban rates apply to the player's city, that every trip runs between two of the level's sites so half a site's trip ends leave it, and that a site's trips start by the profile's hours, are the engine's assumptions, not corpus findings. The rates are the pack's."
+used_by = "binding::game_trip_generation and sim_core::trips::TripRate. The game reads it through game::MacroDefaults::load and makes each gate's trips from the sites starter-city.toml puts behind it."
+
+[[entry]]
 id = "emission-non-exhaust-pm25-set"
 not_a_corpus_claim = true
 value = "tier-1"

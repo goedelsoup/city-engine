@@ -9,11 +9,12 @@
 //! equilibrium and sets meso's turning shares from the result (decision §2), and the lens draws
 //! the routes of vehicles entering it from those shares. The city's demand follows the time of
 //! day: each game hour its gates send at that hour's share of the day's trips against the
-//! busiest hour's, and macro assigns again as the hour turns. Each gate's trips go to the
+//! busiest hour's, and macro assigns again as the hour turns. Each gate's trips are those of
+//! the sites behind it, from their land use and size by ITE's average rates, and they go to the
 //! other gates' exits by the game's trip distribution, so which way vehicles turn is the
 //! assignment's. How vehicles drive and choose routes
 //! comes from the packs and gameplay-defaults.toml through the binding crate; where the streets
-//! go and the trips the city makes come from starter-city.toml.
+//! go and what lies beyond them come from starter-city.toml.
 
 pub mod city;
 pub mod clock;
@@ -29,7 +30,7 @@ use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
-use sim_core::trips::{distribute, hour_of_day, StartTimeProfile};
+use sim_core::trips::{departures, distribute, hour_of_day, StartTimeProfile, TripRate};
 
 pub use city::StarterCity;
 pub use clock::{Clock, Tick};
@@ -115,11 +116,14 @@ pub struct MacroDefaults {
     pub demand: (String, StartTimeProfile),
     /// Where the city's trips go: the distribution [`city_trips`] runs.
     pub distribution: String,
+    /// How many trips a site makes, by its ITE land-use code, with the picks they came from.
+    pub generation: (String, Vec<(String, TripRate)>),
 }
 
 impl MacroDefaults {
     /// Reads the game's macro picks from gameplay-defaults.toml, BPR's a and b from
-    /// traffic-design's pack, and the start-time shares from land-use-activity's, under `root`.
+    /// traffic-design's pack, and the start-time shares and trip rates from land-use-activity's,
+    /// under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
@@ -127,7 +131,25 @@ impl MacroDefaults {
             bpr: binding::game_assignment(&td, &defaults)?,
             demand: binding::game_demand_profile(&lua, &defaults)?,
             distribution: binding::game_trip_distribution(&defaults)?,
+            generation: binding::game_trip_generation(&lua, &defaults)?,
         })
+    }
+
+    /// The weekday trips that leave `site`: half its trip ends, by its land use's rate.
+    pub fn departures(&self, site: &city::Site) -> Result<f64, String> {
+        let (intensity, size) = site.size();
+        let (_, rate) = self
+            .generation
+            .1
+            .iter()
+            .find(|(code, _)| *code == site.land_use)
+            .ok_or_else(|| format!("no trip rate for land use {}", site.land_use))?;
+        Ok(departures(rate.trip_ends(intensity, size)?))
+    }
+
+    /// Whether every site in `city` has a land use with a rate, counted in the rate's intensity.
+    pub fn check(&self, city: &StarterCity) -> Result<(), String> {
+        city.demand.sites.iter().try_for_each(|site| self.departures(site).map(|_| ()))
     }
 }
 
@@ -157,13 +179,22 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     Ok((td, defaults))
 }
 
+/// What each of the city's gates sends in in the day's busiest hour, vehicles a second, in the
+/// order of [`StarterCity::gates`]: the weekday trips leaving the sites behind it, at the
+/// busiest hour's share. Sites are checked when the game loads.
+pub fn gate_rates(city: &StarterCity, macro_: &MacroDefaults) -> Vec<f64> {
+    let daily = |gate| city.sites_at(gate).map(|s| macro_.departures(s).expect("sites are checked on load")).sum::<f64>();
+    city.gates().iter().map(|g| macro_.demand.1.busiest(daily(g)) / 3600.0).collect()
+}
+
 /// The city's trips in its busiest hour: each gate's vehicles spread over the other gates'
 /// exits, each exit drawing as many as its own gate sends in, by the gameplay default
 /// `macro-trip-distribution`. No trip leaves where it came in.
-pub fn city_trips(city: &StarterCity) -> Vec<Trips> {
+pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults) -> Vec<Trips> {
     let gates = city.gates();
-    let origins: Vec<(LinkId, f64)> = gates.iter().map(|g| (g.entry, g.rate)).collect();
-    let destinations: Vec<(LinkId, f64)> = gates.iter().map(|g| (g.exit, g.rate)).collect();
+    let rates = gate_rates(city, macro_);
+    let origins: Vec<(LinkId, f64)> = gates.iter().zip(&rates).map(|(g, &r)| (g.entry, r)).collect();
+    let destinations: Vec<(LinkId, f64)> = gates.iter().zip(&rates).map(|(g, &r)| (g.exit, r)).collect();
     distribute(&origins, &destinations, |o, d| !gates.iter().any(|g| g.entry == o && g.exit == d))
 }
 
@@ -184,13 +215,17 @@ pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
 /// charging each start the time micro's IDM set loses reaching speed, with its busiest hour's
 /// trips routed.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults) -> MesoSim {
-    let mut sim = city.build_meso(|g| {
-        let mut sim = MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP);
-        sim.set_stop_decision(meso.amber.1);
-        sim.set_start_up(meso.start_up.1.clone());
-        sim
-    });
-    let (_, turns) = route(&sim, &city_trips(city), macro_.bpr.1);
+    let rates = gate_rates(city, macro_);
+    let mut sim = city.build_meso(
+        |g| {
+            let mut sim = MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP);
+            sim.set_stop_decision(meso.amber.1);
+            sim.set_start_up(meso.start_up.1.clone());
+            sim
+        },
+        &rates,
+    );
+    let (_, turns) = route(&sim, &city_trips(city, macro_), macro_.bpr.1);
     for (link, shares) in turns {
         sim.set_turns(link, &shares);
     }
@@ -263,7 +298,9 @@ impl Game {
     pub fn load(root: &Path) -> Result<Self, String> {
         let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| format!("starter-city.toml: {e}"))?;
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
-        Ok(Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?, &MacroDefaults::load(root)?))
+        let macro_ = MacroDefaults::load(root)?;
+        macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
+        Ok(Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?, &macro_))
     }
 
     /// `city` on the lens, with the whole city in view, at speed 1, its trips assigned.
@@ -282,7 +319,7 @@ impl Game {
         let mut game = Game {
             lens,
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
-            trips: city_trips(city),
+            trips: city_trips(city, macro_),
             profile: macro_.demand.1.clone(),
             hour: hour_of_day(city.demand.starts_at * 3600.0),
             bpr: macro_.bpr.1,
@@ -479,6 +516,35 @@ mod tests {
     }
 
     #[test]
+    fn a_gate_sends_in_half_its_sites_trip_ends_at_the_busiest_hour_s_share() {
+        let macro_ = MacroDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        let city = game().city().clone();
+        let rates = gate_rates(&city, &macro_);
+        let rate = |side, street| rates[city.gates().iter().position(|g| g.side == side && g.street == street).unwrap()];
+        // West 1 is 800 dwellings of LU 210 at 9.43 trip ends each; 08:00 has 12.9% of the day's
+        // trips. North 1 is 200,000 m² of LU 130 at 3.37 per 1,000 sq ft.
+        assert!((rate(city::Side::West, 1) - 800.0 * 9.43 / 2.0 * 0.129 / 3600.0).abs() < 1e-12);
+        let per_m2 = 3.37 / (1000.0 * 0.3048 * 0.3048);
+        assert!((rate(city::Side::North, 1) - 200_000.0 * per_m2 / 2.0 * 0.129 / 3600.0).abs() < 1e-12);
+        assert_eq!(rates.len(), 12);
+        assert!(rates.iter().all(|&r| r > 0.0));
+    }
+
+    #[test]
+    fn a_site_needs_one_size_a_street_on_its_side_and_a_rated_land_use() {
+        let root = pack::repo_root().unwrap();
+        let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
+        let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
+        assert!(swap("dwellings = 800.0", "dwellings = 800.0\nfloor_area = 1.0").is_err());
+        assert!(swap("dwellings = 800.0", "dwellings = 0.0").is_err());
+        assert!(swap("street = 1", "street = 4").is_err());
+        let macro_ = MacroDefaults::load(&root).unwrap();
+        assert!(macro_.check(&swap("land_use = \"210\"", "land_use = \"710\"").unwrap()).is_err());
+        assert!(macro_.check(&swap("dwellings = 800.0", "floor_area = 800.0").unwrap()).is_err());
+        assert!(macro_.check(&swap("", "").unwrap()).is_ok());
+    }
+
+    #[test]
     fn the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge() {
         let g = game();
         let (a, at) = g.assignment();
@@ -486,7 +552,8 @@ mod tests {
         assert!(a.relative_gap < ASSIGNMENT_CONVERGENCE.relative_gap, "gap {} after {}", a.relative_gap, a.iterations);
         let arcs = assign::arcs(g.lens().meso());
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
-        let demand: f64 = city_trips(g.city()).iter().map(|t| t.rate * g.demand()).sum();
+        let demand: f64 =
+            city_trips(g.city(), &MacroDefaults::load(&pack::repo_root().unwrap()).unwrap()).iter().map(|t| t.rate * g.demand()).sum();
         assert!((out - demand).abs() < 1e-9, "{out} leaving against {demand} entering");
         let worst = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
         // The level's demand fits its capacity: no movement is asked to carry more than it can.
@@ -511,20 +578,20 @@ mod tests {
     #[test]
     fn demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns() {
         let mut g = game_before(8.0, 2.0);
-        let profile = MacroDefaults::load(&pack::repo_root().unwrap()).unwrap().demand.1;
-        assert_eq!(g.demand(), profile.of_peak(7));
+        let macro_ = MacroDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        assert_eq!(g.demand(), macro_.demand.1.of_peak(7));
         assert!(g.demand() < 1.0);
         g.set_speed(10.0);
         run(&mut g, 119.0);
         assert_eq!(g.assignment().1, 0.0);
         run(&mut g, 121.0);
-        // 08:00 is the busiest hour the profile has: the level's headways, unscaled.
+        // 08:00 is the busiest hour the profile has: the sites' trips in it, unscaled.
         assert_eq!(g.demand(), 1.0);
         assert_eq!(g.lens().meso().demand(), 1.0);
         assert!((g.assignment().1 - 120.0).abs() < 1e-6, "assigned at {}", g.assignment().1);
         let out: f64 =
             assign::arcs(g.lens().meso()).iter().zip(&g.assignment().0.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
-        let busiest: f64 = city_trips(g.city()).iter().map(|t| t.rate).sum();
+        let busiest: f64 = city_trips(g.city(), &macro_).iter().map(|t| t.rate).sum();
         assert!((out - busiest).abs() < 1e-9, "{out} leaving against {busiest} at the busiest hour");
     }
 

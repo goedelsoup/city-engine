@@ -33,10 +33,86 @@ amber = 5.0
 all_red = 1.0
 
 [demand]
-# Every street meets the city's edge at a gate at either end. Seconds between vehicles
-# entering on each through lane of a gate, in the day's busiest hour. In other hours vehicles
-# come as much less often as the game's demand profile says fewer trips start then. Where they
-# go once in is the game's trip distribution, not the level's.
-headway = 12.0
 # The hour of the day the game starts at, from midnight.
 starts_at = 7.0
+
+# Every street meets the city's edge at a gate at either end, and beyond each gate lie the
+# sites its trips come from and go to. A site is a land use, by its ITE code, and a size: in
+# dwellings, or floor_area or leasable_area in m². How many trips a site makes a day, and when
+# they start, come from the packs and gameplay-defaults.toml; where they go once in is the
+# game's trip distribution. Streets count from 1, from the south on the west and east sides
+# and from the west on the north and south.
+#
+# The city lies between houses to the west, flats to the east and south, and an industrial
+# park to the north.
+[[demand.site]]
+side = "west"
+street = 1
+land_use = "210"
+dwellings = 800.0
+
+[[demand.site]]
+side = "west"
+street = 2
+land_use = "210"
+dwellings = 800.0
+
+[[demand.site]]
+side = "west"
+street = 3
+land_use = "210"
+dwellings = 800.0
+
+[[demand.site]]
+side = "east"
+street = 1
+land_use = "220"
+dwellings = 1100.0
+
+[[demand.site]]
+side = "east"
+street = 2
+land_use = "220"
+dwellings = 1100.0
+
+[[demand.site]]
+side = "east"
+street = 3
+land_use = "220"
+dwellings = 1100.0
+
+[[demand.site]]
+side = "south"
+street = 1
+land_use = "221"
+dwellings = 1500.0
+
+[[demand.site]]
+side = "south"
+street = 2
+land_use = "221"
+dwellings = 1500.0
+
+[[demand.site]]
+side = "south"
+street = 3
+land_use = "221"
+dwellings = 1500.0
+
+[[demand.site]]
+side = "north"
+street = 1
+land_use = "130"
+floor_area = 200000.0
+
+[[demand.site]]
+side = "north"
+street = 2
+land_use = "130"
+floor_area = 200000.0
+
+[[demand.site]]
+side = "north"
+street = 3
+land_use = "130"
+floor_area = 200000.0

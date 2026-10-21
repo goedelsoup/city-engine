@@ -52,3 +52,8 @@ game_non_exhaust_pm25: "The non-exhaust PM2.5 the game's vehicles emit per vehic
 driven, from the source term's set named by the gameplay default
 `emission-non-exhaust-pm25-set`." It reads ef_pm25_road and ef_pm25_tyre_and_brake from the
 set and refuses any value but tier-1, "sim-core runs only the speed-free tier-1".
+At 888ba53 it adds ITE_NODE, "model/ite-average-rate-method.yml", ite_daily_rate, which
+reads `r_<land use>_weekday_daily` and takes the intensity from the rate's unit, and
+game_trip_generation: "How many trips the game's sites make: the ITE weekday-daily rates the
+gameplay default `macro-trip-generation-rates` names, each as `<set>/<parameter>`, by land
+use." It refuses two picks for one land use.

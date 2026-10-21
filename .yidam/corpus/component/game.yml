@@ -96,6 +96,12 @@ description: |
   [the headless runs](../../catalog/ce-headless.md). That is evidence that the
   loop runs, not about any city. [inference]
   There is no Bevy front end yet. [verified] Source: the workspace members in Cargo.toml.
+  From cea2699 the gates are no longer fed at a fixed headway: each sends in half the weekday
+  trip ends of the sites the level puts behind it, at ITE's daily rates, at each hour's share
+  (see [the trip rates](../engine-choice/macro-trip-generation-rates.yml)). Over the twelve
+  gates that is about 5,600 vehicles an hour at 08:00, against 7,200 from the headway, and no
+  movement is asked to carry more than it can. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at cea2699.
 properties:
   crate: game
   source_path: crates/game

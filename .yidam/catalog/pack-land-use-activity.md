@@ -27,3 +27,5 @@ Montgomery, San Mateo and Palm Beach County carry `1/(1000 ft^2 GFA)`, `1/(1000 
 4-3 and 5-1 carry `min` and `h/d`. Clifton's coefficients are still in its omissions as
 "vehicles per 1000 sq. ft. area" and per unit of a measure, and so are nine ITE average
 rates, "per employee", "per student" and "per vehicle fueling position".
+From cea2699 the game runs five of the ITE sets' rates, the weekday-daily ones for LU 210,
+215, 220, 221 and 130, through the gameplay default macro-trip-generation-rates.

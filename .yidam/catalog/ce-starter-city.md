@@ -39,3 +39,9 @@ trip distribution, not the level's". headway stays 12.0 and starts_at 7.0.
 The city's lane graph, re-read at 2813fda in city.rs, puts a left-turn lane on each link into a
 junction, "entered from the inner through lane at the junction before, or from the city's edge",
 by `g.connect(into[lanes - 1], pocket)` beside the through connection of the same lane.
+At cea2699 the headway is gone. [demand] keeps starts_at 7.0 and adds twelve
+[[demand.site]] entries, one behind each gate, "a land use, by its ITE code, and a size: in
+dwellings, or floor_area or leasable_area in m²": 800 dwellings of LU 210 on each west street,
+1,100 of LU 220 on each east, 1,500 of LU 221 on each south, and 200,000 m² of LU 130 on each
+north. parse refuses a site with no size or two, a size not above 0, and a street its side does
+not have.

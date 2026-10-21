@@ -102,3 +102,11 @@ finding".
 At fa5ff8d the rationale of emission-non-exhaust-pm25-set adds: "The corpus holds the road-wear
 factor, but its pack leaves it out because the corpus has not settled that it is per
 vehicle-kilometre."
+At 888ba53 it adds macro-trip-generation-rates, corpus land-use-activity, gap_kind
+selection, the first list-valued entry: ceqa-2024/r_210_weekday_daily,
+spokane-2025/r_215_weekday_daily, spokane-2025/r_220_weekday_daily,
+spokane-2025/r_221_weekday_daily and ceqa-2022/r_130_weekday_daily. Its rationale: "No daily
+rate appears in two sets, so no jurisdiction is preferred over another." The peak-hour rates
+and LU 210's fitted curve go unused. That ITE's General Urban/Suburban rates apply to the
+player's city, that half a site's trip ends leave it, and that its trips start by the
+profile's hours, "are the engine's assumptions, not corpus findings".
