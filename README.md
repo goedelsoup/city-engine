@@ -157,7 +157,8 @@ per vehicle-km, and pavement albedo. The engine runs only the PM2.5 one. Each co
 `.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
 is carried as `observed-range`: bounds only, never sampled. The schema carries trip rates per
 1,000 sq ft of gross floor area and of gross leasable area as two units, never mixed, and per
-dwelling unit, and land-use-activity's pack maps ITE's rates and the NCHRP screens to them.
+dwelling unit, and land-use-activity's pack maps its ITE rates in those units and the NCHRP
+screens to them. Its ITE rates per employee, per student and per fueling position stay out.
 Still not in the schema: a coefficient per unit of a measure, as Clifton's slopes are; a
 coefficient per minute, per vehicle per worker or per employee per square mile, which keeps
 all but Model 26W's mode constants and CBD terms out of travel-demand's pack; and currency.

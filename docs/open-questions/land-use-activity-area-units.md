@@ -6,8 +6,8 @@ never writes to a corpus.
 `engine-pack-omissions.yml`, the `UNITS` table in `.yidam/capabilities/engine-pack.py`,
 `model/ite-average-rate-method.yml`, `model/clifton-2015-urban-context-adjustment.yml`, and the
 parameter nodes of each and of the NCHRP 684 and 758 screens.
-**Status:** answered. land-use-activity's pack, re-pinned at `96077cdc`, maps ITE's rates and the
-NCHRP 684 and 758 screens to the engine's units. The corpus revised Clifton's rates to per
+**Status:** answered. land-use-activity's pack, re-pinned at `96077cdc`, maps the ITE rates per floor
+area and per dwelling, and the NCHRP 684 and 758 screens, to the engine's units. The corpus revised Clifton's rates to per
 1,000 sq ft of gross floor area (its `674a99c`), but the parameter nodes still write "vehicles
 per 1000 sq. ft. area", and its decision `86e87f9` leaves them and their per-measure slopes out
 of the pack. Nothing has been written to land-use-activity.
