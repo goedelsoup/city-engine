@@ -36,6 +36,10 @@ description: |
   [the trip rates](../engine-choice/macro-trip-generation-rates.yml)). [verified] Source: the
   same, re-read at cea2699. The level now says what lies beyond its edge, not how busy its
   streets are; a corpus rate turns the one into the other. [inference]
+  A site's mode shares and car occupancy stay out of the level: they say how people travel,
+  not what lies beyond the edge, so the level would be holding model values. The engine
+  drafted a question to land-use-activity instead of putting them there. [inference] Source:
+  [the draft](../../catalog/oq-lua-infill-factors.md) at 2709dd6.
 properties:
   status: decided
   decided_at: "c3b13c3"

@@ -38,6 +38,12 @@ description: |
   [the trip rates](../engine-choice/macro-trip-generation-rates.yml)). [verified] Source:
   [the binding crate](../../catalog/ce-binding.md) at 888ba53 and [the game crate](../../catalog/ce-game.md) at cea2699.
   The peak-hour rates and LU 210's fitted curve stay unread. [verified] Source: the same.
+  NCHRP 758's conversion, which the harness runs, cannot reach the game's sites: the pack's
+  factors are PM-peak, for 710 and 820 only, and the pack has no daily rate for either, while
+  the game's sites are housing and an industrial park at daily rates. [verified] Source: the
+  pack, and [the draft](../../catalog/oq-lua-infill-factors.md) at 2709dd6, which asks for
+  LU 220's factors, whether the factors hold for a weekday, and daily 710 and 820 rates. The
+  engine supplies none of them meanwhile. [verified] Source: the draft.
 properties:
   corpus: land-use-activity
   pack_commit: 96077cdc8cd62817f0a560df4e2764266fe752da
