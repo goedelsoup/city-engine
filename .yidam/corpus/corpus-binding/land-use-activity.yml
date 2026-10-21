@@ -17,6 +17,14 @@ description: |
   [the demand profile](../engine-choice/macro-demand-profile.yml)). It is the first value from
   this pack the game runs on, rather than the harness alone. [verified] Source: the pack,
   re-read at 906fdf8, and [the binding crate](../../catalog/ce-binding.md).
+  The pack leaves out 44 parameters for their unit, ITE's three average rates and Clifton's 36
+  coefficients among them, so the trip-generation adjustments the harness runs have no base
+  rate from this pack. [verified] Source: [its trip-rate
+  omissions](../../catalog/lua-trip-rate-omissions.md), read at the pin. From 17c6271 the
+  engine's schema lists units for 17 of them (see
+  [area rates keep their basis](../design-decision/area-rates-keep-their-basis.yml)); the pack
+  maps none until the corpus regenerates it, and a draft asks for the mappings and Clifton's
+  area basis. [verified] Source: [the draft](../../catalog/oq-lua-area-units.md).
 properties:
   corpus: land-use-activity
   pack_commit: 54799133e91b75d11a122fb580dac5c32be45574
