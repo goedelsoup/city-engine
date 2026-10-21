@@ -67,8 +67,9 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   not their identities or routes. Meso's sources all scale by one demand factor. Each crossing waits up to about a meso step on the other
   tier's clock, and a vehicle brought in is never faster than it could stop from at a line
   that is not green. Meso keeps a line open into its amber for as long as vehicles too near to
-  stop take to reach it, by the micro stop decision, a gameplay default, since no corpus
-  exports how much of the amber drivers use, and charges a vehicle leaving a queue the time
+  stop take to reach it, by the micro stop decision, judging a queue still leaving at each
+  vehicle's speed on its curve's wave, a gameplay default, since no corpus exports how much
+  of the amber drivers use, and charges a vehicle leaving a queue the time
   micro's IDM set loses reaching speed, another, since no corpus exports lost time. `assign` routes trips to user equilibrium by Frank–Wolfe, each meso
   movement costing the pack's BPR function at its lanes' capacity on the meso curve for the
   share of the cycle its line is open; the assignment and the capacity are gameplay defaults,
@@ -108,12 +109,14 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
   tiers carry the same turns. Meso charges each start what micro's vehicles lose
   accelerating, and the tiers agree over ten minutes; over thirty meso runs about 1.5% faster,
-  because on the 8 s left arrows micro lets out fewer vehicles than meso uses the amber for.
+  a gap that widening the 8 s left arrows closes, though meso's left queues there have
+  cleared by the amber, so its cause is open.
   `--example link-probe`
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration, and `--example green-probe` runs one signalized
-  lane on both tiers, NOSTART running meso without its start-up charge.
+  lane on both tiers, NOSTART running meso without its start-up charge and SWEEP stepping
+  the green from 5 to 14 s.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -238,7 +241,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**96 nodes** · 10 open · 40 sources · claims 455v / 132i / 11o · edges 178v / 1i / 0o · genesis 2026-10-18
+**96 nodes** · 10 open · 40 sources · claims 462v / 135i / 11o · edges 178v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

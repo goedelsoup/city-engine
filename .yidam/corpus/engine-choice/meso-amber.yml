@@ -35,8 +35,30 @@ description: |
   counts as they were, since the wait is taken off the cells, not off the line. [verified]
   Source: the same, re-run at 4e28d95. On greens of 10 s micro lets out more than meso, and on 6
   and 8 s fewer, so whole vehicles against a fluid count may account for as much of it as speed.
-  [inference] Whether the amber should be judged at the speed a queue has reached by the end of
-  a short green is not decided. [open]
+  [inference] Stepping the green from 5 to 14 s by half seconds settled it: micro lets out whole
+  vehicles, and meso's capacity-speed amber gave it 0.53 more a cycle on average over the greens
+  from 5 to 9.5 s and 0.04 fewer over those from 10 to 14 s, 0.256 more over all 19. [verified]
+  Source: [the green probe](../../catalog/ce-green-probe.md), at b5594b6 with meso as at
+  8d30388. A shortfall that trends with green length is speed, not whole vehicles. [inference]
+  So while vehicles that stood queued at the line when it turned green remain, meso now judges
+  each at its own speed on its curve's rarefaction wave of a queue leaving, at its distance from
+  the line that long into the green, and lets those within x_c go: 2.38 s of the amber after an
+  8 s green and 2.89 s after a 25 s one, against 3.11 s for vehicles arriving at capacity speed.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md), MesoSim::leaving_queue_amber, from
+  4a23cbd, and [the conformance report](../../catalog/ce-conformance-report.md), regenerated at
+  c258df8. That is derived from the curve and the stop decision, not fitted to micro. [inference]
+  Micro is then short by 0.042 a cycle over the 19 greens and 0.21 over those from 5 to 9.5 s,
+  and lets out 0.15 more than meso over those from 10 to 14 s, and the mean times a vehicle at steady arrivals
+  are unchanged. [verified] Source: [the green probe](../../catalog/ce-green-probe.md), at
+  b5594b6. So the trend is narrowed, not removed: micro's queue still gathers speed more slowly
+  than the curve's wave, by an amount the engine does not model. [inference] Macro still prices a
+  movement at the capacity-speed amber, an upper bound on what meso serves (see
+  [the movement capacity](macro-movement-capacity.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), at c258df8. In the starter city
+  the change moves nothing: at the amber's onset on its 8 s left arrows meso holds no more than
+  0.03 queued left-turning vehicles, so the 30-minute gap is not the amber (see
+  [meso's counts](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md), re-run at b5594b6.
   That every driver within x_c goes and every one beyond it stops is the engine's assumption,
   for meso as for micro. traffic-design holds instead that drivers at one distance choose
   differently, stopping more often the farther they are, through a Type II dilemma zone of

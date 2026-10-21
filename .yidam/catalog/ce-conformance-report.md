@@ -43,3 +43,8 @@ vehicle crossing into a link the seconds IDM set `lankershim-2005-pooled-fit` lo
 on an empty road from its speed less from the speed of the cell it enters: 2.97 s from rest, 0.61
 s from the curve's 13.0 m/s at capacity (gameplay default `meso-start-up`, not a corpus claim;
 the IDM values are the pack's)."
+Regenerated at c258df8, with the same 20 of 32 outcomes, its meso amber line reads: "3.11 s for
+vehicles arriving at the curve's 13.0 m/s at capacity; for a queue that stood at the line when
+it turned green, judged at each vehicle's speed on the curve's wave of a queue leaving, 2.38 s
+after an 8 s green and 2.89 s after a 25 s one (gameplay default `meso-amber`, not a corpus
+claim; δ and a are the pack's)."

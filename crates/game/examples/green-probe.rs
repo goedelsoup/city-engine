@@ -1,13 +1,15 @@
 //! Feeds one oversaturated lane up to a fixed-time line, on micro and on meso with the game's
 //! defaults, and prints the vehicles each tier lets out per cycle for several greens, each
-//! followed by the same amber, beside meso's capacity times the green and the amber it uses.
+//! followed by the same amber, beside meso's capacity times the green and the amber macro prices
+//! the movement at, which a queue still leaving at the amber does not reach.
 //! What micro lets out short of meso, divided by meso's capacity, is micro's lost time per
 //! cycle against meso. Then, for vehicles arriving at a steady headway that the cycle is not
 //! a multiple of, so that they do not all meet the line at the same point in it, the mean time
 //! each tier takes a vehicle over the two links. DETAIL prints when and how fast micro's
 //! vehicles cross in one cycle. Meso charges each start by the game's default, the time micro's
-//! IDM set loses reaching speed; NOSTART runs it without. A probe; output is evidence about the
-//! engine, never about cities.
+//! IDM set loses reaching speed; NOSTART runs it without. SWEEP prints only the vehicles per
+//! cycle, for greens from 5 to 14 s by half seconds, with the mean of micro's shortfall. A
+//! probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example green-probe
 
@@ -103,6 +105,16 @@ fn main() -> Result<(), String> {
     let (micro_d, meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
     let fd = &meso_d.flow_density.1;
     println!("meso capacity {:.3} veh/s per lane at {:.1} m/s", fd.capacity(), fd.capacity() / fd.critical());
+    if std::env::var("SWEEP").is_ok() {
+        let mut short = Vec::new();
+        for green in (10..=28).map(|i| i as f64 * 0.5) {
+            let (micro, meso, _) = run(green, &micro_d, &meso_d);
+            println!("green {green:>4.1} s: micro {micro:5.2}, meso {meso:5.2} per cycle, micro short by {:+.2}", meso - micro);
+            short.push(meso - micro);
+        }
+        println!("mean shortfall {:+.3} vehicles a cycle over {} greens", short.iter().sum::<f64>() / short.len() as f64, short.len());
+        return Ok(());
+    }
     for green in [6.0, 8.0, 10.0, 12.0, 15.0, 25.0, 40.0] {
         let (micro, meso, cap) = run(green, &micro_d, &meso_d);
         println!(

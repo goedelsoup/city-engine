@@ -28,3 +28,15 @@ per cycle are unchanged. The mean seconds a vehicle, micro against meso: with no
 green 8 s, every 87.1 s, 56.2 and 54.7, every 41.3 s, 57.6 and 57.5, every 29.3 s, 59.0 and
 59.2, every 23.7 s, 59.7 and 60.0; green 12 s, every 29.3 s, 54.9 and 55.4. With NOSTART the
 figures are those read at 07342af. Its output is evidence about the engine, never about cities.
+At b5594b6 SWEEP runs greens from 5 to 14 s by half seconds. With meso as at 8d30388, judging
+the amber at the speed at capacity, micro let out 3 vehicles a cycle at 5 s, 4 from 5.5 to 6.5,
+5 from 7 to 8, 6 from 8.5 to 9.5, 7 from 10 to 11, 8 from 11.5 to 12.5 and 9 from 13 to 14,
+and meso 4.04 at 5 s rising evenly to 9.04 at 14 s: "mean shortfall +0.256 vehicles a cycle
+over 19 greens", +0.53 a cycle over the greens from 5 to 9.5 s and −0.04 over those from 10 to
+14 s. At b5594b6, meso judging a queue still leaving on its curve's wave, micro's counts are the
+same and meso's 3.47 at 5 s, 5.56 at 8 s, 6.74 at 10 s and 8.96 at 14 s: "mean shortfall +0.042
+vehicles a cycle over 19 greens", +0.21 over the greens from 5 to 9.5 s and −0.15 over those
+from 10 to 14 s. Over the fixed greens meso lets out 4.17 at 6 s, 5.56 at 8, 6.74 at 10, 7.85
+at 12, 9.51 at 15, 14.94 at 25 and 23.02 at 40, against micro's 4, 5, 7, 8, 10, 16 and 24. The
+mean seconds a vehicle are those read at 4e28d95. Its output is evidence about the engine,
+never about cities.
