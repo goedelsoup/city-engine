@@ -21,3 +21,16 @@ amber's end 14.21, 14.26, 20.63 and 19.58, arriving 114.79, 118.63, 122.16 and 1
 figures unchanged, and the arrow that overflowed most moved: link 28 at seed 1, link 46 and
 link 28 at 2, link 18 at 6, links 26 and 6 at 12. Meso's served count is not printed, since meso
 keeps no flow by movement. Its output is evidence about the engine, never about cities.
+At 86147fa the probe also counts all of micro's vehicles arriving on each arrow's approach a
+cycle, n, and prints the variance of those bound for the arrow that independent draws with the
+share p measured would give, "E[n] p (1 - p) + p² Var(n)", beside the variance measured. Run
+with SEED 1 to 12, 432 arrows in all, the measured variances summed to 0.935 of the predicted,
+and 0.987 with the measured ones made unbiased for 19 cycles; p less meso's share averaged
+-0.0008 with a spread of 0.023, against 0.023 expected of 19 cycles' sampling. On the game's
+seed link 28's arrow read "n 15.00 (0.00) | p 0.333, meso's share 0.279 | variance predicted
+3.33, measured 5.37"; the approaches in from the gates take a steady 15 a cycle. Last it prints
+the seconds a vehicle that draws with meso's shares would add held over an arrow serving at most
+CAPS a cycle, from an empty city, a held vehicle waiting the 90 s cycle more. Over the twelve
+seeds these averaged 6.04 s over 10 minutes and 6.90 s over 30 at a cap of 5, and 3.34 and
+3.46 s at 5.56. With CAPS 7,6.74, what micro and meso serve a cycle on a 10 s arrow, and the
+8 s arrows' arrivals, it gave 0.55 and 0.53 s at 7, and 0.84 and 0.82 s at 6.74.

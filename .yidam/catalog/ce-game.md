@@ -164,3 +164,8 @@ from seeds 1 to 12, each on its own thread, and bounds meso over micro's mean to
 "and would need to move if meso were given that overflow delay". Over ten minutes, at game
 speed 10, it measured micro 101.2, 105.7, 104.8, 106.6, 106.7, 105.6, 102.5, 106.7, 106.6,
 102.2, 106.0 and 107.4 s a vehicle, a mean of 105.2 s, and meso 101.2 s, a ratio of 0.962.
+At e1630fd turns-probe takes SEED as the meso example does. Run over 30 minutes with SEED 1 to
+12, it gave micro 113.2, 118.8, 117.2, 117.9, 119.3, 120.8, 117.0, 117.9, 118.9, 117.1, 116.3
+and 118.5 s a vehicle, a mean of 117.74 s, against meso's 111.6 s; with LEFT 10, 113.4, 116.2,
+113.9, 115.8, 116.8, 118.6, 114.3, 116.3, 114.5, 115.6, 114.7 and 114.9 s, a mean of 115.42 s,
+against meso's 113.6 s.
