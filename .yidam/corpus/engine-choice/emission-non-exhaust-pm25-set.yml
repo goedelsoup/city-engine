@@ -12,13 +12,16 @@ description: |
   regenerated at 5652e4c.
   Its gap is a selection: the source term has two sets, Tier 1 and Tier 2, and names neither
   for the engine's use. [verified] Source: the same gameplay defaults, and
-  [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md). Tier 2 as
-  exported cannot be run: it has a PM2.5 fraction for road wear but no road-wear factor, and
-  its tyre and brake speed corrections are given only below 40 km/h. [verified] Source: the
-  same. The corpus holds the road-wear factor, 0.015 g/km, but holds open whether it is per
-  vehicle-kilometre, and the pack leaves it out for that. [verified] Source:
+  [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md). At the
+  pin cd5c3380 Tier 2 could not be run: it had a PM2.5 fraction for road wear but no road-wear
+  factor, and tyre and brake speed corrections only below 40 km/h. [verified] Source:
   [urban-environment-health's omissions](../../catalog/ueh-engine-pack-omissions.md), read at
-  the pin cd5c3380. So the pick is the only set the engine can run, and the default records that the
+  that pin. From the re-pin at 0a01d4fc it exports the road-wear factor, 0.015 g/(veh*km) at
+  [inference], and the corrections below 40 km/h, above 90 and 95 km/h and their intercepts
+  between, but leaves the two slopes between out as of unstated unit. [verified] Source: the
+  pack, re-pinned at ccba08f. So Tier 2 still cannot be run between 40 and 90 km/h, where the
+  engine's vehicles drive; the rationale says so from bdc6810.
+  [verified] Source: the same gameplay defaults. So the pick is the only set the engine can run, and the default records that the
   choice is the engine's, not that Tier 1 is the better model. [inference] Tier 1 has no speed
   in it, so the PM2.5 a tier charges is its distance times one rate, and stop-and-go driving
   costs nothing more than free flow. [inference] The source term is for passenger cars, and
@@ -29,7 +32,8 @@ description: |
   either tier. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), run at
   3fadbf7, and [the game crate](../../catalog/ce-game.md), whose tiers test holds the distances
   to within 1%. That is the engine checking itself, not evidence about a city's air. [inference]
-  What Tier 2 would need is drafted as a question for the corpus, not written to it (see
+  What Tier 2 would need was drafted as a question for the corpus, answered but for the slopes'
+  unit, which a second draft asks, not written to it (see
   [the draft](../../catalog/oq-ueh-pack-requests.md)).
 properties:
   choice_kind: gameplay-default
