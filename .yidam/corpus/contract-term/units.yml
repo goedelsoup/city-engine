@@ -8,9 +8,13 @@ description: |
   The loader mirrors the list as the Unit enum in crates/pack/src/units.rs, whose module
   comment reads "An unlisted unit is a pack error." [verified]
   The list was widened on 2026-10-19 (commit 1dcd837) with 1/in, 1/ft, 1/yr, K, persons/veh,
-  ln, index, count and thousands. Trip rates per 1000 sq ft and currency units stay out
-  pending a decision on price year. [verified] Source: the commit message, and the
-  [README](../../../README.md).
+  ln, index, count and thousands. Trip rates per 1000 sq ft and currency units stay out.
+  [verified] Source: the commit message, and the [README](../../../README.md). The commit gave
+  currency as waiting on a decision on price year; from 3c9bfce it stays out until a corpus
+  holds a priced value with its year, since the only priced values any bound corpus leaves out
+  are six of McFadden's, with no year stated (see
+  [no currency units yet](../design-decision/no-currency-units-yet.yml)). [verified] Source:
+  the README, re-read at 3c9bfce.
 properties:
   schema_pointer: /$defs/unit
 links:
