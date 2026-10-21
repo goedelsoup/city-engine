@@ -13,8 +13,13 @@ description: |
   **What the finding gives beyond the mean.** By position, the street's mean headways are
   2.68, 2.39, 2.21 and 2.09 s for the second to fifth cars, and its through cars cross the line
   at a median 9.5 m/s from the fourth on. [verified] Source:
-  [the finding](../../catalog/td-lankershim-queue-discharge.md), read at the pin. The pack
-  exports neither. [verified] Source: the pack.
+  [the finding](../../catalog/td-lankershim-queue-discharge.md), read at d247ce8c. The pack
+  re-pinned at c5d4d6b3 exports both as fixtures, with bands over queues: 2.37–3.12,
+  2.08–2.93, 2.05–2.4 and 1.94–2.26 s, and 9.31–9.77 m/s. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md), re-pinned at f4578c1.
+  Against them the engine gives 1.954, 1.766, 1.684 and 1.652 s, and its cars' fronts cross at a
+  median 13.0 m/s, so all five fail. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at f4578c1.
   **What the engine does.** The base run's positions 2–6 discharge at 1.95, 1.77, 1.68, 1.65
   and 1.65 s, and its counted cars cross at a median 13.1 m/s. [verified] Source:
   [the discharge-causes runs](../../catalog/ce-discharge-causes.md) at fd6676e. So the engine is
@@ -61,11 +66,16 @@ description: |
   discharge rate; what is left goes with the crossing speed, which v0 sets. [inference] The
   engine's 0.89 s is the standing spacing over the wave, 7.40 m at 30.4 km/h, which the
   calculator's 0.7–0.84 s is not. [inference]
-  The cause is not known. Which of the set's loose values the street's queues disagree with,
-  and whether the start-wave finding's account of it holds, is traffic-design's to say;
-  [the draft question](../../catalog/oq-discharge-shape.md) asks both. [inference] The engine
-  adds neither a start delay nor another v0 as a gameplay default to close the gap. [verified]
-  Source: the same.
+  **What traffic-design answered.** Its calculator, holding the start to the street's 1.06 s
+  move-off, leaves the fit's queue at 1.70 s, so it no longer takes the late start as the
+  cause. It reads the move-off as 0.88 s, as the engine's 0.89 s is. It holds no speed limit,
+  and each Lankershim fixture now says "A failure may be the set's v0 or a, not the model".
+  [verified] Source: [the draft question](../../catalog/oq-discharge-shape.md), marked
+  answered at 6f0a480. So the corpus and the engine agree the gap is in the set's loose values
+  and not in the run, and neither says which. [inference]
+  The cause is not known. The engine adds neither a start delay nor another v0 as a gameplay
+  default to close the gap. [verified] Source: the draft question. Fitting v0 and a to the
+  six figures would be a fit, not an explanation. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-shape.md

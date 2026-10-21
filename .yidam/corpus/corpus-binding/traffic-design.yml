@@ -1,19 +1,22 @@
 class: corpus-binding
 label: traffic-design binding
 description: |
-  The engine reads traffic-design's pack pinned at d247ce8c0216. [verified] Source:
+  The engine reads traffic-design's pack pinned at c5d4d6b3495c. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
-  Against it, 13 of 25 conformance outcomes pass and none is not runnable. [verified] Source:
-  [the conformance report](../../catalog/ce-conformance-report.md) at b5254a0. This is a claim
+  Against it, 13 of 30 conformance outcomes pass and none is not runnable. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at f4578c1. This is a claim
   about the engine's reproduction of the corpus, not about traffic.
   The failures fall into three patterns. The corpus expects two: Table I fails Sugiyama's
   ring, and Seyfried's bottleneck flows sit 24–38% above the macro capacity Weidmann's peak
-  gives. The third it does not: the Lankershim set discharges queues at 1.718 s a car against
-  the street's 2.01–2.19 s. [verified] Source: the same, and the [README](../../../README.md).
-  Its cause is unexplained and recorded as a divergence. [inference]
+  gives. The third, the Lankershim set's queue discharge, fails all six of its fixtures: the mean at
+  1.718 s against 2.01–2.19 s, every position from the second to the fifth, and the line speed
+  at 13.0 m/s against 9.31–9.77. [verified] Source: the same, and the [README](../../../README.md).
+  Each Lankershim fixture's note now says the set's v0 is untested and "A failure may be the
+  set's v0 or a, not the model". [verified] Source: [the pack](../../catalog/pack-traffic-design.md),
+  re-pinned at f4578c1. Its cause is still unexplained and recorded as a divergence. [inference]
 properties:
   corpus: traffic-design
-  pack_commit: d247ce8c0216591332a13dfb89111f0a3fb61130
+  pack_commit: c5d4d6b3495ccf8f6723e97483f6be7ef0e2fa28
 links:
   - target: ../component/pack.yml
     relationship: read-by
