@@ -11,7 +11,7 @@ Corpus `civic-infrastructure` at `2e22669647a6`, produced by civic-infrastructur
 
 ## `packs/land-use-activity.json`
 
-Corpus `land-use-activity` at `54799133e91b`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **6 of 6 outcomes pass.**
+Corpus `land-use-activity` at `96077cdc8cd6`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **6 of 6 outcomes pass.**
 
 Game demand follows the start-time distribution's `dft-nts-2025/all_purposes` shares hour by hour, busiest from 08:00 with 12.9% of the day's trips (gameplay default `macro-demand-profile`, not a corpus claim; the shares are the pack's).
 
