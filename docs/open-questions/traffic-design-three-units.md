@@ -3,7 +3,7 @@
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
-city-engine at `404a39b` for the `onramp` kind.
+city-engine at `404a39b` for the `onramp` kind and `94f67fe` for the keep-right probe.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -94,10 +94,20 @@ Both peaks fall at 10–18 vehicles per km and lane. So the two fixtures would l
 failing outcomes, not as outcomes the engine cannot run. The engine has not been tuned
 towards the bands and will not be: a failing fixture is the finding.
 
-One difference the engine can name. The engine runs MOBIL's symmetric rules. The pack's
-`kesting-treiber-helbing-2007` set carries Δa_bias 0.3 m/s², which belongs to the
-asymmetric, keep-right rules.
+The finding at the pin already says which rules the source's run used. Its peaks are
+"Under symmetric rules", and its label says the same. The
+engine runs the same rules, so they are not a difference between the two runs. An earlier draft
+of this prompt asked which rules the run used; the finding answers it, and the question is
+withdrawn.
 
-4. Does the source's on-ramp run use the symmetric rules or the asymmetric ones? If it uses
-   the asymmetric ones, should the scenario say so, so that an engine without them reports
-   the fixtures as not runnable rather than failing?
+As a probe, the engine also ran the sweep under MOBIL's asymmetric, keep-right rules
+(`--example onramp -- --keep-right`, city-engine `94f67fe`), with the set's Δa_bias of
+0.3 m/s² and the formulation's example v_crit of 60 km/h. On the same four seeds it peaks at
+1,882–2,077 at p 0 and 574–592 at p 1, at 8–14 vehicles per km and lane. So the rules move the
+engine's peaks, up at p 0 and down at p 1. The p 1 figure falls inside its band, but the
+source's run is symmetric, so the fixtures stay on the symmetric rules and this is not a match.
+It asks nothing of this corpus.
+
+The cause of the engine's high peaks is open on the engine's side. What remains are the
+readings the engine fills where the run is silent, above all how ramp vehicles merge and the
+regular arrivals.

@@ -56,8 +56,8 @@ criterion allows (harness rule `onramp-ramp-merge`). Vehicles of two classes ent
 lane and the ramp at a regular headway (`onramp-arrivals`). The main-road inflow is swept,
 one run per step, with each run on its own seed.
 
-From the parameter set it reads MOBIL's `b_safe` and `delta_a_th`; the symmetric rules do
-not read `delta_a_bias`. Everything else is in the scenario.
+From the parameter set it reads MOBIL's `b_safe` and `delta_a_th`. It runs the symmetric
+rules, which the source's run used, so it does not read `delta_a_bias`. Everything else is in the scenario.
 
 Scenario parameters, all required:
 - **`road_length`**, **`ramp_position`** and **`merge_length`** (m): the main road, where
