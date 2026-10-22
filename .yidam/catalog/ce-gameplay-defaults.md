@@ -122,3 +122,8 @@ rationale says the game "scales the whole city by one profile", so the shares "c
 it until the game spreads each site's trips by its own land use". `macro-trip-generation-rates`
 says "The pack's daily rates for LU 140, 710 and 820 go unused, since the level has no
 manufacturing, office or retail site."
+
+At commit 18ae0f8 `emission-non-exhaust-pm25-set`'s rationale begins "Since
+urban-environment-health a4a940be, Tier 2 can be run at every speed", and says its V is each
+trip's mean speed, "and the engine keeps no trip's mean speed, only distance driven by link; so
+Tier 2 waits for the engine to keep one."
