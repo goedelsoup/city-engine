@@ -20,6 +20,11 @@
 //! MOBIL's incentive, in place of `onramp-ramp-merge`; `--random-arrivals` has vehicles arrive
 //! as a Poisson stream at each entry's inflow, in place of `onramp-arrivals`.
 //!
+//! Three more replace a value the source leaves unstated, each as a probe and none from a
+//! source: `--no-gap-floor` runs the IDM's desired gap unfloored, as the 2000 paper writes it,
+//! in place of the engine's floored form; `--delta=<δ>` and `--s1=<m>` replace the harness
+//! rules `onramp-acceleration-exponent` and `onramp-jam-distance-sqrt-term`.
+//!
 //! `--changes` is a diagnostic, not a probe: under each inflow it also prints who changed
 //! lane on the main road before the ramp, and how soon a vehicle changed back.
 
@@ -100,12 +105,20 @@ fn describe(changes: &[Change]) -> String {
 }
 
 fn main() -> Result<(), String> {
-    const FLAGS: [&str; 4] = ["--keep-right", "--merge-when-safe", "--random-arrivals", "--changes"];
+    const FLAGS: [&str; 5] = ["--keep-right", "--merge-when-safe", "--random-arrivals", "--changes", "--no-gap-floor"];
     let flag = |f: &str| std::env::args().any(|a| a == f);
     let (keep_right, when_safe, random, diagnose) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]), flag(FLAGS[3]));
+    let unfloored = flag(FLAGS[4]);
+    let valued = |f: &str| -> Result<Option<f64>, String> {
+        std::env::args()
+            .find_map(|a| a.strip_prefix(f).map(str::to_owned))
+            .map(|v| v.parse().map_err(|_| format!("not a number: {f}{v}")))
+            .transpose()
+    };
+    let (delta, s1) = (valued("--delta=")?, valued("--s1=")?);
     let args: Vec<f64> = std::env::args()
         .skip(1)
-        .filter(|a| !FLAGS.contains(&a.as_str()))
+        .filter(|a| !FLAGS.contains(&a.as_str()) && !a.starts_with("--delta=") && !a.starts_with("--s1="))
         .map(|a| a.parse().map_err(|_| format!("not a number: {a}")))
         .collect::<Result<_, _>>()?;
     let root = pack::repo_root()?;
@@ -125,9 +138,9 @@ fn main() -> Result<(), String> {
         t: 1.2,
         a: 1.5,
         b: 2.0,
-        delta: rule(&rules, "onramp-acceleration-exponent")?,
+        delta: delta.map_or_else(|| rule(&rules, "onramp-acceleration-exponent"), Ok)?,
         s0: 2.0,
-        s1: rule(&rules, "onramp-jam-distance-sqrt-term")?,
+        s1: s1.map_or_else(|| rule(&rules, "onramp-jam-distance-sqrt-term"), Ok)?,
         length: 4.0,
     };
     let truck = IdmParams { v0: 80.0 / 3.6, length: 12.0, ..car };
@@ -140,7 +153,7 @@ fn main() -> Result<(), String> {
         classes: vec![Class { driver: car, share: 0.8 }, Class { driver: truck, share: 0.2 }],
         v0_spread: 0.2,
         mobil,
-        desired_gap_floor: true,
+        desired_gap_floor: !unfloored,
         merge: if when_safe { Merge::WhenSafe } else { merge_rule(&rules)? },
         arrivals: if random { Arrivals::Random } else { arrivals_rule(&rules)? },
         inflow: lo,
@@ -158,6 +171,12 @@ fn main() -> Result<(), String> {
         "ramp vehicles merge {}; arrivals {}",
         if when_safe { "whenever safe, a probe" } else { "by the harness rule" },
         if random { "random, a probe" } else { "by the harness rule" }
+    );
+    println!(
+        "IDM desired gap {}; δ {}; s1 {} m",
+        if unfloored { "unfloored, a probe" } else { "floored, the engine's" },
+        car.delta,
+        car.s1
     );
     println!("p = {politeness}; per hour and km of both lanes, density per km and lane");
     let mut cells = Vec::new();
