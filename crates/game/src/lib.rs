@@ -7,10 +7,13 @@
 //! empties and the whole city runs on meso, and it comes back when the game slows (decision §4).
 //! Every [`ASSIGNMENT_INTERVAL`] of game time, macro routes the city's trips to user
 //! equilibrium and sets meso's turning shares from the result (decision §2), and the lens draws
-//! the routes of vehicles entering it from those shares. The city's demand follows the time of
+//! the routes of vehicles entering it from those shares. An assignment runs on a thread of its
+//! own, off the frame, and its routes take effect [`ASSIGNMENT_LAG`] of game time after it
+//! starts; a frame that reaches that time before the thread is done waits for it, so what the
+//! game does never depends on how fast the machine is. The city's demand follows the time of
 //! day: each gate's trips are those of the sites behind it, from their land use and size by
 //! ITE's average rates, and each game hour it sends that hour's share of them by its sites' land
-//! use, and macro assigns again as the hour turns. The trips go to the other gates' exits by the
+//! use, and the next hour's assignment, started before the hour turns, takes effect as it does. The trips go to the other gates' exits by the
 //! game's trip distribution, so which way vehicles turn is the assignment's. How vehicles drive and choose routes
 //! comes from the packs and gameplay-defaults.toml through the binding crate; where the streets
 //! go and what lies beyond them come from starter-city.toml.
@@ -19,6 +22,7 @@ pub mod city;
 pub mod clock;
 
 use std::path::Path;
+use std::thread::{self, JoinHandle};
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
@@ -52,6 +56,11 @@ pub const LENS_MAX_SPEED: f64 = 20.0;
 
 /// Game seconds between macro assignments (decision §4).
 pub const ASSIGNMENT_INTERVAL: f64 = 300.0;
+
+/// Game seconds from an assignment's start to when its routes take effect: an engine setting,
+/// like [`ASSIGNMENT_CONVERGENCE`], trading how old the routes are against the real time an
+/// assignment has to run in off the frame. At the interval, one runs at a time.
+pub const ASSIGNMENT_LAG: f64 = ASSIGNMENT_INTERVAL;
 
 /// When an assignment stops: an engine setting, trading how near equilibrium the routes are
 /// against the time it takes, not a model value or a gameplay default.
@@ -319,6 +328,14 @@ impl View {
     }
 }
 
+/// An assignment running off the frame: the hour whose trips it routes, the game time its
+/// routes take effect, and its thread.
+struct Pending {
+    hour: usize,
+    due: f64,
+    job: JoinHandle<(Assignment, Turns)>,
+}
+
 pub struct Game {
     lens: Lens,
     clock: Clock,
@@ -329,8 +346,14 @@ pub struct Game {
     hour: usize,
     bpr: Bpr,
     assignment: Assignment,
-    /// Game time the last assignment ran at, s.
+    /// Game time the routes in effect took effect at, s.
     assigned_at: f64,
+    /// Game time the five-minute clock last started an assignment, or the hour turned, s.
+    started_at: f64,
+    /// Game time the hour turns next, s; within a step, since the turn is found step by step.
+    next_turn: f64,
+    /// Assignments started and not yet in effect.
+    pending: Vec<Pending>,
     view: View,
     defaults: MicroDefaults,
     city: StarterCity,
@@ -368,11 +391,18 @@ impl Game {
             bpr: macro_.bpr.1,
             assignment: empty,
             assigned_at: 0.0,
+            started_at: 0.0,
+            next_turn: 0.0,
+            pending: Vec::new(),
             view,
             defaults,
             city: city.clone(),
         };
-        game.set_demand();
+        game.set_sources();
+        let routes = route(game.lens.meso(), &game.hours[hour].1, game.bpr);
+        game.apply(routes);
+        game.turned();
+        game.schedule();
         game.place_lens();
         game
     }
@@ -384,26 +414,70 @@ impl Game {
             self.lens.step();
             if hour_of_day(self.time_of_day()) != self.hour {
                 self.hour = hour_of_day(self.time_of_day());
-                self.set_demand();
-            } else if self.lens.time() + 1e-9 >= self.assigned_at + ASSIGNMENT_INTERVAL {
-                self.assign();
+                self.set_sources();
+                // The next hour's assignment was started before the hour turned; any started
+                // for the hour gone by is dropped.
+                let hour = self.hour;
+                let (next, gone): (Vec<_>, Vec<_>) = self.pending.drain(..).partition(|p| p.hour == hour);
+                drop(gone);
+                let job = next.into_iter().next().map_or_else(|| self.start(hour), |p| p.job);
+                self.apply(job.join().expect("an assignment's thread panicked"));
+                self.turned();
+            } else {
+                let due = self.pending.iter().position(|p| p.hour == self.hour && self.lens.time() + 1e-9 >= p.due);
+                if let Some(i) = due {
+                    let p = self.pending.remove(i);
+                    self.apply(p.job.join().expect("an assignment's thread panicked"));
+                }
             }
+            self.schedule();
         }
         Frame { tick, time: self.lens.time() }
     }
 
-    /// Runs each gate at what it sends in this hour, and assigns the hour's trips.
-    fn set_demand(&mut self) {
+    /// Runs each gate at what it sends in this hour.
+    fn set_sources(&mut self) {
         for (gate, &rate) in self.city.gates().iter().zip(&self.hours[self.hour].0) {
             self.lens.set_source_rate(gate.entry, rate);
         }
-        self.assign();
     }
 
-    /// Routes this hour's trips to user equilibrium on meso's movements, and sets each link's
-    /// turning shares to the flows out of it. A link no trip passes through keeps its shares.
-    fn assign(&mut self) {
-        let (a, turns) = route(self.lens.meso(), &self.hours[self.hour].1, self.bpr);
+    /// Restarts the five-minute clock as the hour turns, and finds when it turns next.
+    fn turned(&mut self) {
+        self.started_at = self.lens.time();
+        self.next_turn = self.lens.time() + 3600.0 - self.time_of_day().rem_euclid(3600.0);
+    }
+
+    /// Starts what is owed: every [`ASSIGNMENT_INTERVAL`], this hour's trips, unless their routes
+    /// would take effect after the hour turns; and [`ASSIGNMENT_LAG`] before the hour turns, or
+    /// at once if less is left, the next hour's, to take effect as it turns.
+    fn schedule(&mut self) {
+        let now = self.lens.time() + 1e-9;
+        if now >= self.started_at + ASSIGNMENT_INTERVAL {
+            self.started_at = self.lens.time();
+            let due = self.lens.time() + ASSIGNMENT_LAG;
+            if due < self.next_turn - 1e-9 {
+                let job = self.start(self.hour);
+                self.pending.push(Pending { hour: self.hour, due, job });
+            }
+        }
+        let next = (self.hour + 1) % 24;
+        if now >= self.next_turn - ASSIGNMENT_LAG && !self.pending.iter().any(|p| p.hour == next) {
+            let job = self.start(next);
+            self.pending.push(Pending { hour: next, due: self.next_turn, job });
+        }
+    }
+
+    /// Routes `hour`'s trips to user equilibrium on a copy of meso as it is now, on a thread of
+    /// its own.
+    fn start(&self, hour: usize) -> JoinHandle<(Assignment, Turns)> {
+        let (meso, trips, bpr) = (self.lens.meso().clone(), self.hours[hour].1.clone(), self.bpr);
+        thread::spawn(move || route(&meso, &trips, bpr))
+    }
+
+    /// Sets each link's turning shares to the flows out of it in `routes`. A link no trip passes
+    /// through keeps its shares.
+    fn apply(&mut self, (a, turns): (Assignment, Turns)) {
         for (link, shares) in turns {
             self.lens.set_turns(link, &shares);
         }
@@ -429,7 +503,7 @@ impl Game {
         &self.hours[self.hour].0
     }
 
-    /// The last assignment, and the game time it ran at.
+    /// The assignment whose routes are in effect, and the game time they took effect at.
     pub fn assignment(&self) -> (&Assignment, f64) {
         (&self.assignment, self.assigned_at)
     }
@@ -720,14 +794,37 @@ mod tests {
     }
 
     #[test]
+    fn one_assignment_runs_at_a_time_and_the_next_hour_s_takes_effect_as_it_turns() {
+        let mut g = game_before(8.0, 60.0);
+        g.set_speed(LENS_MAX_SPEED);
+        let mut started = Vec::new();
+        while g.lens().time() + 1e-9 < 3600.0 + 1.0 {
+            g.frame(1.0 / 60.0);
+            assert!(g.pending.len() <= 1, "{} assignments running at {}", g.pending.len(), g.lens().time());
+            if let Some(p) = g.pending.first() {
+                if started.last() != Some(&(p.hour, p.due)) {
+                    started.push((p.hour, p.due));
+                }
+            }
+        }
+        // Ten from the five-minute clock, at 5 to 50 minutes past, then the next hour's.
+        assert_eq!(started.len(), 11, "{started:?}");
+        assert!(started[..10].iter().all(|&(h, _)| h == 7));
+        assert_eq!(started[10].0, 8);
+        assert!((started[10].1 - 3600.0).abs() < 1e-6);
+        assert!((g.assignment().1 - 3600.0).abs() <= MICRO_STEP + 1e-6, "took effect at {}", g.assignment().1);
+    }
+
+    #[test]
     fn the_assignment_runs_every_five_game_minutes() {
         let mut g = game();
         g.set_speed(10.0);
-        run(&mut g, ASSIGNMENT_INTERVAL - 1.0);
+        run(&mut g, ASSIGNMENT_INTERVAL + 1.0);
+        // The one started at five minutes has not yet taken effect.
         assert_eq!(g.assignment().1, 0.0);
         let before = g.assignment().0.clone();
-        run(&mut g, ASSIGNMENT_INTERVAL + 1.0);
-        assert!((g.assignment().1 - ASSIGNMENT_INTERVAL).abs() < 1e-6);
+        run(&mut g, ASSIGNMENT_INTERVAL + ASSIGNMENT_LAG + 1.0);
+        assert!((g.assignment().1 - ASSIGNMENT_INTERVAL - ASSIGNMENT_LAG).abs() < 1e-6);
         // Nothing the assignment reads has changed, so it gives the same routes.
         assert_eq!(g.assignment().0, &before);
     }
