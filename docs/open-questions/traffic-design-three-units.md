@@ -5,7 +5,8 @@ never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
 city-engine at `404a39b` for the `onramp` kind, `94f67fe` for the keep-right probe and
 `6ecf6d5` for the merge and arrivals probes, `5b66867` for the diagnostic of who changes
-lane, and `552bd7f` for the probes of the IDM's unstated details.
+lane, `552bd7f` for the probes of the IDM's unstated details, and `596dd41` for the probes
+of the update.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -175,3 +176,21 @@ their own desired speed need longer gaps, and at 1,800 vehicles an hour and lane
 2,000 were left waiting, so those sweeps reach densities of about 14 per km and lane, not 26.
 Their peaks lie at 10–14, inside that range. The engine has not been tuned to any of these
 values, and the harness keeps its own.
+
+**The update, on the engine** (`--example onramp -- --euler`, `--dt=`, city-engine
+`596dd41`). The catalog entry says the run's update is "Explicit, ∆t = 0.25 s", and that 0.25,
+0.1 and 0.01 s gave "only a marginal quantitative difference". The engine's update is
+ballistic: a vehicle moves at the mean of the step's two speeds. As probes, it ran forward
+Euler at 0.25 s, and its own update at 0.1 s. Peaks on the same four seeds:
+
+| Run | p 0 | p 1 |
+|---|---|---|
+| Harness: ballistic, 0.25 s | 1,631–1,794 | 794–825 |
+| Forward Euler, 0.25 s | 1,648–1,775 | 798–820 |
+| Ballistic, 0.1 s | 1,741–1,876 | 786–853 |
+| Band | 1,050–1,150 | 550–650 |
+
+Neither moves either peak by as much as the seeds spread it, and neither run held back more
+vehicles at the entry than the harness's. So on the engine, as in the source, the update and
+its step make only a marginal difference, and they do not explain the excess. This asks
+nothing new of this corpus.
