@@ -6,7 +6,13 @@ city-engine never writes to a corpus.
 `engine-pack-omissions.yml`, `source-term/road-vehicle-non-exhaust-pm25.yml`,
 `parameter/road-vehicle-non-exhaust-pm25-s-b-v-40-to-95-slope-tier-2.yml` and
 `parameter/road-vehicle-non-exhaust-pm25-s-t-v-40-to-90-slope-tier-2.yml`.
-**Status:** draft, not yet carried over.
+**Status:** answered at urban-environment-health `a4a940be`, the engine's re-pin. The slope
+nodes still write their unit as unstated, but the capability now maps them to `1/(km/h)` from
+the nodes' sentence "it is per km/h", at `[inference]`: `s_b_v_40_to_95_slope` −0.027 and
+`s_t_v_40_to_90_slope` −0.00974. The Tier 2 set now carries a context beside it: "V is the mean
+trip speed, not the constant travelling speed, and the corrections, measured on passenger cars,
+are to be used for all vehicle categories." Nothing has been written to
+urban-environment-health.
 
 ---
 

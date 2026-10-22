@@ -19,3 +19,14 @@ vehicle-kilometre\" under [inference]". It also adds the speed corrections `s_b_
 2.75, `s_b_v_above_95` 0.185, `s_t_v_40_to_90_intercept` 1.78 and `s_t_v_above_90` 0.902. The
 slopes of the two middle bands are in its omissions as "unit 'unstated'", so Tier 2 has no
 factor between 40 and 90 or 95 km/h. The CNOSSOS A_R and B_R are still omitted the same way.
+
+Re-pinned at commit f7c2847, at urban-environment-health a4a940be. The Tier 2 set gains
+`s_b_v_40_to_95_slope` −0.027 and `s_t_v_40_to_90_slope` −0.00974, each in `1/(km/h)` at
+[inference], with the note "The node writes unstated; it is 1/(km/h) because the node states
+\"it is per km/h\" under [inference]." The set now carries a context: "V is the mean trip
+speed, not the constant travelling speed, and the corrections, measured on passenger cars, are
+to be used for all vehicle categories. [verified]" With them each band meets the next: brake
+2.75 − 0.027·40 = 1.67 and 2.75 − 0.027·95 = 0.185, tyre 1.78 − 0.00974·40 = 1.39 and
+1.78 − 0.00974·90 = 0.902, the pack's own values outside the bands. That is the engine's
+arithmetic, and it fits the per-km/h reading. [inference] The pack has 34 values, and
+conformance is unchanged, 20 of 37. The CNOSSOS A_R and B_R are still omitted.

@@ -35,6 +35,15 @@ description: |
   What Tier 2 would need was drafted as a question for the corpus, answered but for the slopes'
   unit, which a second draft asks, not written to it (see
   [the draft](../../catalog/oq-ueh-pack-requests.md)).
+  At the re-pin a4a940be the slopes are exported, −0.027 for brake wear and −0.00974 for tyre
+  wear, in `1/(km/h)` at [inference], and the set's context says "V is the mean trip speed, not
+  the constant travelling speed". [verified] Source: [the
+  pack](../../catalog/pack-urban-environment-health.md), re-pinned at f7c2847, and
+  [the answered slope draft](../../catalog/oq-ueh-speed-slope-unit.md). So Tier 2 can now be run
+  at every speed, and the rationale says so from 18ae0f8; it adds that the engine keeps no
+  trip's mean speed, only distance driven by link, so Tier 2 waits for it to keep one.
+  [verified] Source: the same gameplay defaults. The default is Tier 1 for that reason now, not
+  for a missing speed band. [inference]
 properties:
   choice_kind: gameplay-default
   key: emission-non-exhaust-pm25-set

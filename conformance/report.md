@@ -108,7 +108,7 @@ Game trips go from each edge gate of the city to every other gate's exit in prop
 
 ## `packs/urban-environment-health.json`
 
-Corpus `urban-environment-health` at `0a01d4fc0204`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
+Corpus `urban-environment-health` at `a4a940becc26`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
 
 Game vehicles emit non-exhaust PM2.5 by set `tier-1`, 0.0041 g a vehicle-kilometre from road wear and 0.0093 from tyre and brake wear, on every metre each tier drives them (gameplay default `emission-non-exhaust-pm25-set`, not a corpus claim; the factors are the pack's).
 

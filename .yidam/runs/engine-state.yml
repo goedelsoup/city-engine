@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 16c9018ab8537da1d66c314c4a50fbc1169273eb40dd2aca60da2d1b894d8ab0
+input_state: 6b8c4168835a4f3d3e275e24ae6a3832ab016b0ca5eb1cc045f98942b0bc49e5
 input:
-  commit: 1334f40cfff9348a636ae0d90dda8e6583165032
+  commit: a6b5acae6e2765d1672a77236180fc75cb518b75
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -37,7 +37,7 @@ input:
   - path: conformance/harness.toml
     sha256: 9459c836497bb836429f1a110048c7cc53593d6cc68dfcade21987101047c77a
   - path: corpora.toml
-    sha256: 691f4fb74f47b2112f5b501bb9bb3e04431c9221194a430cef33df7c90b1b680
+    sha256: ce4f904739634b6ac708d828eee12a312f1133ba766e6a5aeda31476620af6b7
   - path: crates/binding/Cargo.toml
     sha256: b3d98999b99b9997cea1286dd1a680f9e43b11cad93b8ae1aba89aa1dce7eb6a
   - path: crates/binding/src/lib.rs
@@ -137,7 +137,7 @@ input:
   - path: crates/sim-core/src/trips.rs
     sha256: 6ae9d1ca82c5b37bd01e1adcc5e7dd1d70f67946c730c2d9789b7469cfc47322
   - path: gameplay-defaults.toml
-    sha256: 997f664c60af86853acb92e14b6d18332171cf4ab44f01a1c4914050631ebc39
+    sha256: 7bb15f3f876d260bbe746f8a8f016d2e0e29679004f51a26e1d0184972b6d7fc
   - path: packs/civic-infrastructure.json
     sha256: 87238528789c25f0104a256fcbdd7f39f9100d85d1d772c22ac6f46ac0c9ea25
   - path: packs/land-use-activity.json
@@ -147,7 +147,7 @@ input:
   - path: packs/travel-demand.json
     sha256: 17db86a1740a7e41f466163f6d993ef29fab983ff5c5c1da8942fca871709fd9
   - path: packs/urban-environment-health.json
-    sha256: 114810e85857e8ac86365260cb3225ca2a2654c6c99088eecc7c331a37eae844
+    sha256: f16a10fecf265ebfd95c3772cf8bdfd4ee14d4aca4db6085a8aa279a845eac1f
   - path: packs/urban-land-markets.json
     sha256: fe3f0873d0038e6e3aa4df4f58e10640634d7810ced46b8b3b03731425606227
   - path: schema/engine-pack.schema.json
@@ -156,4 +156,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: e904b0d553ccc91fd1d51afac9d3b19f6390c96b98bad6815656e83488a058f6
+  sha256: 853f01b62db7f67e92661295e90b73c60e57f3e8f03d6e6c75e73de55198515a
