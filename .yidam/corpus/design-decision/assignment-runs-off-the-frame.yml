@@ -35,6 +35,23 @@ description: |
   58–66 ms but for the hour's turn, which waited 241 s. [verified] Source:
   [the scale runs](../../catalog/ce-scale.md), on one machine. So at that size the five-minute
   clock no longer bounds the game's speed; the hour's turn does, once a game hour. [inference]
+  From d28d0b9 the next hour's assignment starts ASSIGNMENT_LEAD, 3,600 game seconds, before the
+  turn, or at once if less is left: as the hour before begins. ASSIGNMENT_LEAD is "an engine
+  setting, like ASSIGNMENT_LAG", and since nothing in the game changes what an assignment
+  reads, "its routes are those it would find later". Up to two assignments run at once, one
+  for each hour. [verified] Source: the game crate, re-read at d28d0b9, and the test
+  one_assignment_runs_at_a_time_for_each_hour_and_the_next_hour_s_starts_as_the_hour_begins,
+  which replaces the one named above. The routes are unchanged, since an assignment reads only
+  the network, its signals' open shares, which are fixed shares of each cycle, and the
+  flow–density curve. [inference]
+  At 70 by 70 junctions the turn to 08:00 waited 20.9 s and, on a second run, 18.6 s, against
+  241 s; the 08:00 assignment from nothing took about 270 s, its last round 92 iterations
+  against the busiest hour's 35, while the game hour took about 142 s at speed 100.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So at that
+  size an hour's head start removes the turn's wait at speeds where a game hour takes longer in
+  real time than that assignment, which speed 1 does and speed 20, about 180 s an hour, does
+  not; the cost of an assignment from nothing, not when it starts, now bounds the game's speed
+  there. [inference]
 properties:
   status: decided
   decided_at: b087244

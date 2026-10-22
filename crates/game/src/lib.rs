@@ -14,7 +14,8 @@
 //! from the routes in effect, so while nothing it reads has changed it stops at once. The city's demand follows the time of
 //! day: each gate's trips are those of the sites behind it, from their land use and size by
 //! ITE's average rates, and each game hour it sends that hour's share of them by its sites' land
-//! use, and the next hour's assignment, started before the hour turns, takes effect as it does. The trips go to the other gates' exits by the
+//! use, and the next hour's assignment, started as the hour before begins, takes effect as it
+//! turns. The trips go to the other gates' exits by the
 //! game's trip distribution, so which way vehicles turn is the assignment's. How vehicles drive and choose routes
 //! comes from the packs and gameplay-defaults.toml through the binding crate; where the streets
 //! go and what lies beyond them come from starter-city.toml.
@@ -62,6 +63,13 @@ pub const ASSIGNMENT_INTERVAL: f64 = 300.0;
 /// like [`ASSIGNMENT_CONVERGENCE`], trading how old the routes are against the real time an
 /// assignment has to run in off the frame. At the interval, one runs at a time.
 pub const ASSIGNMENT_LAG: f64 = ASSIGNMENT_INTERVAL;
+
+/// Game seconds before the hour turns that the next hour's assignment starts, at most: an
+/// engine setting, like [`ASSIGNMENT_LAG`]. At an hour it starts as the hour before begins, so
+/// an assignment from nothing has the whole hour to run in. Nothing in the game changes what
+/// an assignment reads, the network and its signals, so its routes are those it would find
+/// later.
+pub const ASSIGNMENT_LEAD: f64 = 3600.0;
 
 /// When an assignment stops: an engine setting, trading how near equilibrium the routes are
 /// against the time it takes, not a model value or a gameplay default.
@@ -459,7 +467,7 @@ impl Game {
     }
 
     /// Starts what is owed: every [`ASSIGNMENT_INTERVAL`], this hour's trips, unless their routes
-    /// would take effect after the hour turns; and [`ASSIGNMENT_LAG`] before the hour turns, or
+    /// would take effect after the hour turns; and [`ASSIGNMENT_LEAD`] before the hour turns, or
     /// at once if less is left, the next hour's, to take effect as it turns.
     fn schedule(&mut self) {
         let now = self.lens.time() + 1e-9;
@@ -472,7 +480,7 @@ impl Game {
             }
         }
         let next = (self.hour + 1) % 24;
-        if now >= self.next_turn - ASSIGNMENT_LAG && !self.pending.iter().any(|p| p.hour == next) {
+        if now >= self.next_turn - ASSIGNMENT_LEAD && !self.pending.iter().any(|p| p.hour == next) {
             let job = self.start(next);
             self.pending.push(Pending { hour: next, due: self.next_turn, job });
         }
@@ -806,24 +814,32 @@ mod tests {
     }
 
     #[test]
-    fn one_assignment_runs_at_a_time_and_the_next_hour_s_takes_effect_as_it_turns() {
+    fn one_assignment_runs_at_a_time_for_each_hour_and_the_next_hour_s_starts_as_the_hour_begins() {
         let mut g = game_before(8.0, 60.0);
         g.set_speed(LENS_MAX_SPEED);
-        let mut started = Vec::new();
-        while g.lens().time() + 1e-9 < 3600.0 + 1.0 {
-            g.frame(1.0 / 60.0);
-            assert!(g.pending.len() <= 1, "{} assignments running at {}", g.pending.len(), g.lens().time());
-            if let Some(p) = g.pending.first() {
-                if started.last() != Some(&(p.hour, p.due)) {
+        let mut started: Vec<(usize, f64)> = Vec::new();
+        let mut note = |g: &Game| {
+            let hours: Vec<usize> = g.pending.iter().map(|p| p.hour).collect();
+            assert!(hours.len() <= 2 && (hours.len() < 2 || hours[0] != hours[1]), "{hours:?} running at {}", g.lens().time());
+            for p in &g.pending {
+                if !started.contains(&(p.hour, p.due)) {
                     started.push((p.hour, p.due));
                 }
             }
+        };
+        note(&g);
+        while g.lens().time() + 1e-9 < 3600.0 + 1.0 {
+            g.frame(1.0 / 60.0);
+            note(&g);
         }
-        // Ten from the five-minute clock, at 5 to 50 minutes past, then the next hour's.
-        assert_eq!(started.len(), 11, "{started:?}");
-        assert!(started[..10].iter().all(|&(h, _)| h == 7));
-        assert_eq!(started[10].0, 8);
-        assert!((started[10].1 - 3600.0).abs() < 1e-6);
+        // The next hour's as the game starts; ten from the five-minute clock, at 5 to 50
+        // minutes past; and as the hour turns, the hour after's.
+        assert_eq!(started.len(), 12, "{started:?}");
+        assert_eq!(started[0].0, 8);
+        assert!((started[0].1 - 3600.0).abs() < 1e-6);
+        assert!(started[1..11].iter().all(|&(h, _)| h == 7));
+        assert_eq!(started[11].0, 9);
+        assert!((started[11].1 - 7200.0).abs() < 1e-6);
         assert!((g.assignment().1 - 3600.0).abs() <= MICRO_STEP + 1e-6, "took effect at {}", g.assignment().1);
     }
 
