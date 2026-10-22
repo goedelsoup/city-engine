@@ -18,3 +18,9 @@ that is the engine's. It asks three things: whether the corpus means to hold a p
 left turn's gap acceptance against an oncoming stream as a model its pack could export; whether
 the roundabout headways hold for a yield at a signal; and whether the Zgonnikov go probability
 could be a model with its bound. Its status is open.
+
+Marked answered at commit dd38b6c, at traffic-design b06775a9. The corpus holds Fambro's 1977
+permitted left-turn capacity as a model with two sets and the Zgonnikov go probability as a
+model whose sets lack the per-metre distance term. The gap-acceptance node says the roundabout
+headways are for roundabout entries and a yield at a signal takes Fambro's, at [inference].
+Nothing has been written to traffic-design.
