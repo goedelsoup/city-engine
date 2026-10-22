@@ -4,8 +4,8 @@
 never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
 city-engine at `404a39b` for the `onramp` kind, `94f67fe` for the keep-right probe and
-`6ecf6d5` for the merge and arrivals probes, and `5b66867` for the diagnostic of who changes
-lane.
+`6ecf6d5` for the merge and arrivals probes, `5b66867` for the diagnostic of who changes
+lane, and `552bd7f` for the probes of the IDM's unstated details.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -49,6 +49,11 @@ checks that 1,800 veh/h is 0.5 veh/s, and that 1,100 per hour and kilometre, ove
    checked every 0.25 s step, and says nothing either way about such a rule. On the engine,
    quick changes back are a large share of the changes at p 0 and a small one at p 1 (below),
    so an answer could not close the p 1 gap alone.
+5. Does the source, or the authors' code it describes, give the IDM's δ and s1 for the run, and
+   say whether the dynamic part of the desired gap s* is floored at zero? The decision says δ
+   and s1 are not stated. The IDM node's formulation writes s* without a floor; the engine
+   floors it, and its code notes that traffic-design's idm-ring calculator does too. On the engine the p 1 peak depends on all three,
+   and the p 0 peak on none (below).
 
 The engine has no model that reads the go probability, so the first question changes no
 conformance outcome when it lands.
@@ -145,3 +150,28 @@ threshold of 0.1 m/s², five by less than 0.03 m/s², and one car changed lane f
 12 s. So they are the engine's MOBIL doing what its incentive criterion asks, not a fault in
 how it applies it. At p 1, where changes back within 10 s are under a tenth of the total, the
 engine still runs about a third above the band, so they are not the excess on their own.
+
+**The IDM's unstated details, on the engine** (`--example onramp -- --no-gap-floor`,
+`--delta=`, `--s1=`, city-engine `552bd7f`). The harness runs δ 4 and s1 0, the pack's IDM
+sets', and the engine's IDM floors the dynamic part of s*, so a leader pulling away never
+makes the desired gap smaller than s0. The source states none of the three. Each was replaced
+in turn, as a probe; the values 2, 8 and 5 m are brackets for sensitivity and come from no
+source. Peaks on the same four seeds:
+
+| Run | p 0 | p 1 |
+|---|---|---|
+| Harness: floored, δ 4, s1 0 | 1,631–1,794 | 794–825 |
+| s* unfloored | 1,703–1,876 | 629–677 |
+| δ 2 | 1,629–1,721 | 583–616 |
+| δ 8 | 1,627–1,785 | 954–1,028 |
+| s1 5 m | 1,497–1,693 | 621–644 |
+| Band | 1,050–1,150 | 550–650 |
+
+At p 1 each of the three moves the peak by more than the band's width, and three of the
+variants land in or near it. At p 0 none moves it out of about 1,500–1,900. So the p 1 fixture
+cannot tell the engine's MOBIL from these readings of the IDM until the run's IDM is known,
+while the p 0 excess holds under every reading tried. Under δ 2 and s1 5 m, vehicles entering at
+their own desired speed need longer gaps, and at 1,800 vehicles an hour and lane some 1,700 to
+2,000 were left waiting, so those sweeps reach densities of about 14 per km and lane, not 26.
+Their peaks lie at 10–14, inside that range. The engine has not been tuned to any of these
+values, and the harness keeps its own.

@@ -90,7 +90,8 @@ slice of traffic:
   run behind traffic-design's held-out MOBIL fixtures at a given p, with the run's values
   written out from traffic-design's decision until the pack exports them; `--keep-right` runs
   it under the asymmetric rules, `--merge-when-safe` with ramp vehicles merging whenever it is
-  safe, and `--random-arrivals` with Poisson arrivals, each as a probe; `--changes` prints who
+  safe, `--random-arrivals` with Poisson arrivals, and `--no-gap-floor`, `--delta=` and `--s1=`
+  with the IDM's unstated details replaced, each as a probe; `--changes` prints who
   changed lane under each inflow, and how soon each changed back, as a diagnostic.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
