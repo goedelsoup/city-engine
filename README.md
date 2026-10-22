@@ -97,7 +97,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   each gate lie sites, a land use and a size in dwellings or floor area, which are level
   content. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
   rates: LU 210, 215, 220 and 221 per dwelling and LU 130 per floor area, the picks a gameplay
-  default, since the pack exports six jurisdictions' sets and names none. Half, because every
+  default, since the pack exports nine jurisdictions' sets and names none. Half, because every
   trip runs from one site to another and makes an end at each. Each gate's trips go to every other gate's exit in proportion to what that gate sends in, a
   gravity model with no deterrence (a gameplay default, since no corpus exports a trip
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
@@ -107,7 +107,10 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   site in ITE's peak windows beside ITE's own peak-hour rates. NTS puts 12.9% of the day's
   trips in its 08:00 hour, so the game's busiest hour gives each land use 1.28 to 2.17 times
   ITE's AM peak rate, and 0.79 to 1.06 times its PM one. NHTS 2022's three-hour bins, spread
-  evenly over their hours, give 0.59 to 1.00. The city is
+  evenly over their hours, give 0.59 to 1.00. The pack now also exports ITE's own weekday
+  vehicle shares by clock hour for the four housing uses, which put 5.8 to 7.8% in 8:00–9:00 AM,
+  but none for the industrial park, and the game, which scales the whole city by one profile,
+  keeps NTS's. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
@@ -156,7 +159,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
 | traffic-design | 20 | — | 30 | 99 | 25 | 1 |
-| land-use-activity | 7 | — | 22 | 382 | 6 | 6 |
+| land-use-activity | 8 | — | 26 | 490 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 32 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
 | travel-demand | 2 | — | 2 | 13 | — | 6 |
@@ -202,19 +205,16 @@ names no value inside the range. The 30 traffic-design outcomes:
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`. Six more are answered in the packs pinned now: traffic-design's on
+`d247ce8c`. Eight more are answered in the packs pinned now: traffic-design's on
 what the discharge fixture should measure, on a fixture for MOBIL, held out for its units, and
 on a permissive left turn's gap choice, answered with Fambro's capacity model and Zgonnikov's
-go probability; land-use-activity's on area units; travel-demand's on its mode-choice
-coefficients; and urban-environment-health's on its road-wear factor, speed corrections and the
-stage between emission and AirQ+. Four more have been carried over and answered in corpora the engine has not yet re-pinned: units for all 16 of
-Model 26W's held-out coefficients; a unit for urban-environment-health's Tier 2 speed slopes;
-NCHRP 758 for the game's land uses; and an hourly shape for ITE's vehicle trips. The third asks
-land-use-activity for LU 220's infill factors, whether its PM-peak factors hold for a weekday,
-and daily rates for office and retail, since the game's sites make a weekday's trips and none
-is office or retail. The fourth asks it for ITE's own hourly vehicle shares by land use, since
-its NTS node already says that pairing NTS's shares with an ITE vehicle rate overstates 08:00,
-and the game's morning runs up to 2.2 times ITE's.
+go probability; land-use-activity's on area units, on NCHRP 758's LU 220 factors, their
+peak-hour scope and daily rates for office and retail, and on ITE's hourly vehicle shares, for
+four of the game's five land uses; travel-demand's on its mode-choice coefficients; and
+urban-environment-health's on its road-wear factor, speed corrections and the stage between
+emission and AirQ+. Two more have been carried over and answered in corpora the engine has not
+yet re-pinned: units for all 16 of Model 26W's held-out coefficients, and a unit for
+urban-environment-health's Tier 2 speed slopes.
 
 ## Commands
 
@@ -296,7 +296,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**103 nodes** · 11 open · 55 sources · claims 564v / 180i / 13o · edges 193v / 1i / 0o · genesis 2026-10-18
+**103 nodes** · 11 open · 55 sources · claims 570v / 182i / 13o · edges 193v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

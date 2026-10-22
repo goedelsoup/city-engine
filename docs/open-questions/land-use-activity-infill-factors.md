@@ -6,7 +6,14 @@ never writes to a corpus.
 `model/nchrp-758-person-trip-conversion-adjustment.yml` and its parameter nodes,
 `model/ite-average-rate-method.yml`, the `trip-generation-rate/` nodes, and the engine pack built
 from them.
-**Status:** open.
+**Status:** answered at land-use-activity `1e4c97d0`, the engine's re-pin. The pack's
+`table-5-1` set now carries NCHRP 758's PM-peak factors for LU 220 near bus and near rail:
+transit 0.24 and 0.277, walk–bike 0.134 and 0.158, occupancy 1.32 and 1.34 persons per
+vehicle. The model node now says the report gives factors only for the a.m. and p.m. peak
+hours, none for the whole day, and that applying them to a day's trips assumes what the report
+does not test, at `[inference]`. The pack exports weekday-daily rates for LU 710, 10.84 per
+1,000 sq ft GFA (set `tustin-2023`), and LU 820, 37.01 per 1,000 sq ft GLA (set
+`palm-beach-county-2022`). Nothing has been written to land-use-activity.
 
 ---
 

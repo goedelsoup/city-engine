@@ -6,7 +6,17 @@ never writes to a corpus.
 `model/nts-2025-weekday-start-time-distribution.yml`, `model/ite-average-rate-method.yml`, the
 `trip-generation-rate/` nodes for the AM and PM peaks, `activity-pattern/retail-midday-and-weekend-peak.yml`,
 the catalog entry for ITE's vehicle time-of-day appendix, and the engine pack built from them.
-**Status:** open.
+**Status:** answered at land-use-activity `1e4c97d0`, the engine's re-pin. The corpus now holds
+ITE's weekday General Urban/Suburban vehicle shares as a model, `ite-2022-weekday-vehicle-time-of-day`,
+with all 24 clock hours for LU 210, 215, 220 and 221 in percent, from 6 or 7 sites each; the
+pack exports them as set `ite-2022`. Rounded, each day sums to 99.9 to 100.2, and the node says
+an engine that needs exactly 100 must rescale. ITE has no sheet for LU 130; the industrial
+park node says its related uses, 110 and 140, peak at different hours, so its hour depends on
+its mix. The NTS node now points to the ITE model and says its own shares are of person trips.
+The pack carries no note beside `dft-nts-2025`; the model nodes say it. On the peak hour, the
+ITE node says no single clock hour is the street's peak hour, and the nearest for an engine
+running in clock hours is 7:00–8:00 AM, and 5:00–6:00 PM except 4:00–5:00 PM for 210, at
+`[inference]`. Nothing has been written to land-use-activity.
 
 ---
 

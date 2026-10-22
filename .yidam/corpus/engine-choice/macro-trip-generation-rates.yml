@@ -40,6 +40,11 @@ description: |
   ITE's, and only the hourly shape is NTS's, the excess is the cost of pairing an English
   shape with American rates. [inference] That is evidence about the engine, not about any
   city's morning. [inference]
+  At the re-pin 1e4c97d0 the pack's ITE method has nine sets and adds daily rates for LU 140,
+  710 and 820, still none in two sets. [verified] Source: [land-use-activity's
+  pack](../../catalog/pack-land-use-activity.md). The game keeps its five, since the level has
+  no manufacturing, office or retail site. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 9235e97.
 properties:
   choice_kind: gameplay-default
   key: macro-trip-generation-rates

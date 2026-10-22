@@ -16,3 +16,8 @@ report's LU 220 factors, "as it holds 710 and 820's"; whether the report gives i
 the weekday or only the PM peak hour; and whether the corpus means to hold ITE's weekday-daily
 rates for 710 and 820. It leaves the baseline occupancy, 1.02–1.05, to an engine default, and
 whether a site lies near transit to the engine. Its status is open.
+
+Marked answered at commit 1ba9104, at land-use-activity 1e4c97d0. The `table-5-1` set carries
+LU 220's factors near bus and near rail; the model node says the report gives factors only for
+the a.m. and p.m. peak hours and none for a whole day; and the pack exports daily rates for
+LU 710, 10.84, and 820, 37.01. Nothing has been written to land-use-activity.
