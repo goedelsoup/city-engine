@@ -12,6 +12,7 @@ use sim_core::meso::{FlowDensity, StartUp};
 use sim_core::micro::{Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::trips::{Intensity, StartTimeProfile, TripRate};
+use sim_core::yielding::GapAcceptance;
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
@@ -25,6 +26,7 @@ pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
+pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
@@ -196,6 +198,22 @@ pub fn game_non_exhaust_pm25(pack: &Pack, defaults: &ChoicesFile) -> Result<(Str
         _ => return Err(format!("{id} is {choice}; sim-core runs tier-1 and tier-2")),
     };
     Ok((choice.to_owned(), pm))
+}
+
+/// How a left turn gives way on a permissive green: Fambro, Messer and Andersen's critical
+/// gap and turn headway, from the set for an approach with a left-turn lane or without one.
+/// The geometry picks the set, not a gameplay default. That a macro capacity model's two
+/// headways serve as micro's and meso's rule is the engine's reading; the values come from the
+/// pack.
+pub fn left_turn_gap(pack: &Pack, with_left_turn_lane: bool) -> Result<(String, GapAcceptance), String> {
+    let model = pack.models.iter().find(|m| m.node == FAMBRO_NODE).ok_or("pack has no Fambro permitted left-turn model")?;
+    let (id, headway) = if with_left_turn_lane {
+        ("with-left-turn-lane", "turn_headway_with_lane")
+    } else {
+        ("without-left-turn-lane", "turn_headway_without_lane")
+    };
+    let set = model.parameter_set(id).ok_or_else(|| format!("Fambro has no parameter set {id}"))?;
+    Ok((id.to_owned(), GapAcceptance { critical_gap: si(set, "critical_gap")?, turn_headway: si(set, headway)? }))
 }
 
 /// The flow–density curve the game's meso tier loads links with. That it is the uniform

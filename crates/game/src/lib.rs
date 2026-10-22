@@ -30,6 +30,7 @@ use sim_core::meso::{FlowDensity, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::trips::{departures, distribute, hour_of_day, StartTimeProfile, TripRate};
+use sim_core::yielding::GapAcceptance;
 
 pub use city::StarterCity;
 pub use clock::{Clock, Tick};
@@ -56,6 +57,10 @@ pub const ASSIGNMENT_INTERVAL: f64 = 300.0;
 /// against the time it takes, not a model value or a gameplay default.
 pub const ASSIGNMENT_CONVERGENCE: Convergence = Convergence { max_iterations: 200, relative_gap: 1e-4 };
 
+/// How many more times an assignment is run at the capacities its flows give a movement that
+/// gives way, at most: an engine setting, like [`ASSIGNMENT_CONVERGENCE`].
+pub const ASSIGNMENT_ROUNDS: usize = 10;
+
 /// Seeds the lens's draws of routes for vehicles entering it.
 const LENS_SEED: u64 = 1;
 
@@ -67,6 +72,14 @@ pub struct MicroDefaults {
     pub mobil: (String, Mobil),
     /// How a vehicle changes lane to reach its route's turn.
     pub for_route: String,
+    /// How a permissive left turn gives way.
+    pub left_turn: (String, GapAcceptance),
+}
+
+/// How the starter city's permissive left turns give way, by the set for an approach with a
+/// left-turn lane: every approach in it has one.
+fn starter_city_left_turn(td: &Pack) -> Result<(String, GapAcceptance), String> {
+    binding::left_turn_gap(td, true)
 }
 
 impl MicroDefaults {
@@ -79,18 +92,21 @@ impl MicroDefaults {
             stop: binding::game_stop_decision(&td, &defaults)?,
             mobil: binding::game_mobil(&td, &defaults)?,
             for_route: binding::game_route_lane_changes(&defaults)?,
+            left_turn: starter_city_left_turn(&td)?,
         })
     }
 }
 
 /// The meso flow–density curve the game loads links with, with the id of the IDM set it is
 /// the equilibrium of, the stop decision by which meso uses the amber, with its set's id, and
-/// what a vehicle leaving a queue pays to reach speed, with the IDM set's id.
+/// what a vehicle leaving a queue pays to reach speed, with the IDM set's id, and how a
+/// permissive left turn gives way, with its set's id.
 #[derive(Debug, Clone)]
 pub struct MesoDefaults {
     pub flow_density: (String, FlowDensity),
     pub amber: (String, StopDecision),
     pub start_up: (String, StartUp),
+    pub left_turn: (String, GapAcceptance),
 }
 
 impl MesoDefaults {
@@ -102,6 +118,7 @@ impl MesoDefaults {
             flow_density: binding::game_meso_flow_density(&td, &defaults)?,
             amber: binding::game_meso_amber(&td, &defaults)?,
             start_up: binding::game_meso_start_up(&td, &defaults)?,
+            left_turn: starter_city_left_turn(&td)?,
         })
     }
 }
@@ -227,11 +244,11 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
 pub type Turns = Vec<(LinkId, Vec<(LinkId, f64)>)>;
 
 /// Routes `trips` on `meso`'s movements to user equilibrium under `bpr`, with the turning
-/// shares out of each link it gives. A link no trip passes through has none.
+/// shares out of each link it gives. A link no trip passes through has none. A movement that
+/// gives way is priced at the flow it gives way to, again until its capacity settles.
 pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
-    let arcs = assign::arcs(meso);
+    let (arcs, a) = assign::assign_meso(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS);
     let links = meso.graph().link_count();
-    let a = assign::assign(links, &arcs, trips, bpr, ASSIGNMENT_CONVERGENCE);
     let turns = (0..links).filter_map(|l| a.turns(&arcs, LinkId(l)).map(|t| (LinkId(l), t))).collect();
     (a, turns)
 }
@@ -249,6 +266,7 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             sim
         },
         &rates,
+        meso.left_turn.1,
     );
     let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     for (link, shares) in turns {
@@ -335,7 +353,7 @@ impl Game {
 
     /// As [`new`](Self::new), with `seed` drawing the routes of vehicles entering the lens.
     pub fn with_seed(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults, seed: u64) -> Self {
-        let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1));
+        let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1), defaults.left_turn.1);
         micro.set_lane_changes(defaults.mobil.1);
         micro.set_route_lane_changes();
         let view = View::all(micro.graph());
@@ -516,6 +534,18 @@ mod tests {
         assert!(log.crossings.iter().any(|c| c.on_amber), "no vehicle went on amber");
         let lefts = log.crossings.iter().filter(|c| micro.graph().lane(c.lane).index == g.city().grid.lanes).count();
         assert!(lefts > 10, "{lefts} left turns");
+        // Some go after their arrow and its amber, giving way on their street's through green.
+        let s = &g.city().signals;
+        let arrows = city::Signals { permissive_left: false, ..s.clone() };
+        let on_arrow = |t: f64| {
+            let u = t.rem_euclid(s.cycle);
+            [city::Phase::EastWestLeft, city::Phase::NorthSouthLeft].iter().any(|&p| {
+                let (a, b) = arrows.green(p);
+                u >= a && u < b + s.amber
+            })
+        };
+        let permissive = log.crossings.iter().filter(|c| micro.graph().lane(c.lane).index == g.city().grid.lanes && !on_arrow(c.t)).count();
+        assert!(permissive > 10, "{permissive} of {lefts} left turns went after their arrow");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
     }
@@ -630,7 +660,7 @@ mod tests {
         let (a, at) = g.assignment();
         assert_eq!(at, 0.0);
         assert!(a.relative_gap < ASSIGNMENT_CONVERGENCE.relative_gap, "gap {} after {}", a.relative_gap, a.iterations);
-        let arcs = assign::arcs(g.lens().meso());
+        let arcs = assign::arcs_at(g.lens().meso(), &a.flows);
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
         let demand: f64 = g.gate_rates().iter().sum();
         assert!((out - demand).abs() < 1e-9, "{out} leaving against {demand} entering");
@@ -669,8 +699,12 @@ mod tests {
         assert_eq!(g.gate_rates(), gate_rates(g.city(), &macro_, 17));
         // Within a step: two minutes before 17:00 is not a whole number of steps in floating point.
         assert!((g.assignment().1 - 120.0).abs() <= MICRO_STEP + 1e-6, "assigned at {}", g.assignment().1);
-        let out: f64 =
-            assign::arcs(g.lens().meso()).iter().zip(&g.assignment().0.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
+        let out: f64 = assign::arcs_at(g.lens().meso(), &g.assignment().0.flows)
+            .iter()
+            .zip(&g.assignment().0.flows)
+            .filter(|(arc, _)| arc.to.is_none())
+            .map(|(_, f)| f)
+            .sum();
         let busiest: f64 = city_trips(g.city(), &macro_, 17).iter().map(|t| t.rate).sum();
         assert!((out - busiest).abs() < 1e-9, "{out} leaving against {busiest} at the busiest hour");
     }
@@ -797,7 +831,13 @@ mod tests {
     fn no_two_phases_are_green_at_once_and_each_has_its_change_interval_after_it() {
         use city::Phase::*;
         let g = game();
+        // A permissive left keeps going after its arrow until its through phase ends; the
+        // arrows and the through phases follow one another as when left turns are protected.
         let s = &g.city().signals;
+        assert!(s.permissive_left);
+        assert_eq!(s.green(EastWestLeft).1, s.green(EastWest).1);
+        assert_eq!(s.green(NorthSouthLeft).1, s.green(NorthSouth).1);
+        let s = &city::Signals { permissive_left: false, ..s.clone() };
         let phases = [EastWestLeft, EastWest, NorthSouthLeft, NorthSouth];
         for (n, &p) in phases.iter().enumerate() {
             let (_, end) = s.green(p);
