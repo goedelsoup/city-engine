@@ -37,10 +37,10 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 7v / 0i / 0o | 1v / 0i / 0o | 37 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 8v / 1i / 0o | 1v / 0i / 0o | 46 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 26 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 19v / 1i / 0o | 3v / 0i / 0o | 86 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 5v / 2i / 0o | 2v / 0i / 0o | 36 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 39 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 12v / 3i / 0o | 1v / 0i / 0o | 59 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
