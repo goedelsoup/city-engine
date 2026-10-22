@@ -1,0 +1,63 @@
+class: design-decision
+label: The starter city's left turns are permissive after their arrow, giving way by Fambro's headways
+description: |
+  In the starter city a left turn goes on its own arrow while oncoming traffic is held, then on
+  its street's through green it gives way to the oncoming lanes. Right turns still go only on
+  green. [verified] Source: [the game crate](../../catalog/ce-game.md) and
+  [the starter city](../../catalog/ce-starter-city.md) at 4d28028.
+  The headways are traffic-design's Fambro, Messer and Andersen 1977 permitted left-turn set
+  with-left-turn-lane, since every approach has a left-turn lane: a 4.5 s critical gap and a
+  2.5 s turn headway, both [verified] in the pack. [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md) and [the binding](../../catalog/ce-binding.md)
+  at 4d28028. The pack labels the model macro, and its formulation is a lane's capacity,
+  "Q_L = (T_A/C)·Q_L-H", with Q_L-H Drew's at the opposing flow. [verified] Source: the pack.
+  On micro each driver goes when the soonest oncoming arrival is at least the critical gap
+  away, and drivers through the same gap follow at no less than the turn headway; a vehicle
+  held at an oncoming line that is not green counts as arriving no sooner than its green. On
+  meso a giving-way movement is offered Drew's capacity at what it gives way to, and the
+  assignment prices its arc the same way at the flow it assigns. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 1ba0f86. Taking a capacity model's two headways
+  as each micro driver's rule, with one critical gap for every driver, is the engine's reading,
+  not the corpus's. [inference] The model node's bounds hold that "the critical gap is a single
+  threshold for all drivers", and an opposing flow of 200–1,000 automobiles an hour.
+  [verified] Source: the node model/fambro-1977-permitted-left-turn-capacity.yml at b06775a9,
+  cited by path because the pack carries none of its prose. Fambro's green share, saturation flow, lane-share constants and
+  floor are not exported, and the engine uses none of them: the signal plan gives the share of
+  the cycle, and a lane's own flow-density curve its saturation flow. [inference]
+  Zgonnikov's go probability is not used: the pack ships it without its per-metre term, and
+  it was measured against one car from a standing start. [verified] Source:
+  [the answered draft](../../catalog/oq-td-permissive-left-gap.md).
+  With the whole city in view for five minutes, 63 of 156 left turns crossed after their
+  arrow's amber, and the least post-encroachment time stayed at or above the all-red.
+  [verified] Source: the game crate at 4d28028. Over twelve seeds both tiers ran faster than
+  with protected-only turns, micro 86.8 s a vehicle over ten minutes against 103.1, meso 84.8
+  against 101.4, and micro's lead over meso grew from 1.7% to 2.4% over ten minutes and from
+  2.2% to 3.2% over thirty. [verified] Source: [the meso example](../../catalog/ce-meso-example.md)
+  at 05493be against 5f05669. What the gap is now made of has not been measured. [open] That
+  is evidence about the engine, not about any junction. [inference]
+properties:
+  status: decided
+  decided_at: "4d28028"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: starter-city-left-turns-protected-only.yml
+    relationship: supersedes
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

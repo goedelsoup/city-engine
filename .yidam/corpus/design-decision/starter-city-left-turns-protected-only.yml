@@ -41,11 +41,15 @@ description: |
   [the answered draft](../../catalog/oq-td-permissive-left-gap.md). The game has not adopted
   either, so the arrows stay the only time the turn is made until an engine phase runs a
   permissive period on Fambro's values. [inference]
+  At 4d28028 the game adopted Fambro's with-lane set for a permissive period after each
+  arrow, and this decision is superseded by
+  [permissive left turns](starter-city-left-turns-permissive.yml). [verified] Source: the game
+  crate at 4d28028.
   Turns are taken at the vehicle's own speed: junctions have no length (see
   [zero-length connectors](zero-length-connectors.yml)), and nothing sets a turning speed.
   [verified] Source: the game crate at 7780604.
 properties:
-  status: decided
+  status: superseded
   decided_at: "7780604"
 links:
   - target: ../component/game.yml
