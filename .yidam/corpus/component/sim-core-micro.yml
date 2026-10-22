@@ -59,7 +59,9 @@ description: |
   the merge lane.
   From d80ba9e MicroSim::set_desired_gap_floor sets for a run whether every vehicle's
   desired gap is floored, by default yes. [verified] Source:
-  [sim-core](../../catalog/ce-sim-core.md). [verified]
+  [sim-core](../../catalog/ce-sim-core.md).
+  From c0fab68 MicroSim::set_update sets for a run whether steps are ballistic or forward
+  Euler, by default ballistic. [verified] Source: [sim-core](../../catalog/ce-sim-core.md). [verified]
   Source: [the onramp example](../../catalog/ce-onramp.md) at 94f67fe.
   From 757709f a route's next lane need only be reached from some lane of the link before, and
   a run may let a vehicle change lane for its route, a gameplay default (see
