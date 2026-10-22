@@ -1,7 +1,7 @@
 //! The on-ramp run the MOBIL fixtures name, swept over its inflows on the engine, before the
 //! pack exports it.
 //!
-//!     cargo run --release -p conformance --example onramp -- [politeness [step-veh/h [seed]]]
+//!     cargo run --release -p conformance --example onramp -- [--keep-right] [politeness [step-veh/h [seed]]]
 //!
 //! The road, vehicles and IDM values are those traffic-design's decision
 //! engine-pack-mobil-fixture quotes from finding/mobil-onramp-lane-changing-rate at
@@ -10,6 +10,10 @@
 //! set. Every value the source leaves unstated is the harness rule of the same name in
 //! conformance/harness.toml. It prints each inflow's cells and the pooled intervals. Output
 //! is evidence about the engine, never about cities, and the fixtures' bands are not tuned to.
+//!
+//! The source's run is under MOBIL's symmetric rules. `--keep-right` runs the asymmetric ones
+//! instead, as a probe of how far the rules move the engine's peak, not as the source's run:
+//! Δa_bias is the set's, and v_crit is 60 km/h, the source's own example in its Eq. 5.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::idm::IdmParams;
@@ -22,7 +26,12 @@ fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
 }
 
 fn main() -> Result<(), String> {
-    let args: Vec<f64> = std::env::args().skip(1).map(|a| a.parse().map_err(|_| format!("not a number: {a}"))).collect::<Result<_, _>>()?;
+    let keep_right = std::env::args().any(|a| a == "--keep-right");
+    let args: Vec<f64> = std::env::args()
+        .skip(1)
+        .filter(|a| a != "--keep-right")
+        .map(|a| a.parse().map_err(|_| format!("not a number: {a}")))
+        .collect::<Result<_, _>>()?;
     let root = pack::repo_root()?;
     let corpora = corpora_names(&root.join("corpora.toml"))?;
     let known: Vec<&str> = corpora.iter().map(String::as_str).collect();
@@ -31,7 +40,7 @@ fn main() -> Result<(), String> {
     let model = td.models.iter().find(|m| m.node == binding::MOBIL_NODE).ok_or("pack has no MOBIL model")?;
     let set = model.parameter_set("kesting-treiber-helbing-2007").ok_or("MOBIL has no kesting-treiber-helbing-2007 set")?;
     let politeness = args.first().copied().unwrap_or(0.0);
-    let mobil = binding::mobil(set, politeness)?;
+    let mobil = if keep_right { binding::mobil_keep_right(set, politeness, 60.0 / 3.6)? } else { binding::mobil(set, politeness)? };
     let step = args.get(1).map_or(rule(&rules, "onramp-inflow-step"), |s| Ok(s / 3600.0))?;
 
     // The finding's conditions, as the decision quotes them.
@@ -65,6 +74,7 @@ fn main() -> Result<(), String> {
         seed: args.get(2).map_or(rule(&rules, "onramp-seed"), |s| Ok(*s))? as u64,
     };
 
+    println!("{} rules", if keep_right { "keep-right, a probe:" } else { "symmetric, the source's" });
     println!("p = {politeness}; per hour and km of both lanes, density per km and lane");
     let mut cells = Vec::new();
     let mut k = 0;
