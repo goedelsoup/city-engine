@@ -15,6 +15,13 @@ description: |
   Its tests: identical cars on an empty road change no lane; mixed speeds change lanes and
   every ramp vehicle merges or is still on the ramp, by either merge; random arrivals keep the
   inflow; intervals drop thin ones. [verified] Source: the same.
+  From aae6eed it also keeps each change on the main road before the ramp, with its vehicle,
+  class, place, lane, speed and desired speed, and a test checks those in the section are the
+  cells' count. [verified] Source: the same.
+  Vehicles enter at the road's start at their own desired speed, so above about 1,100 vehicles
+  an hour and lane a Poisson stream queues at the entry and the run takes less than its
+  inflow. [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at 6ecf6d5. The
+  harness's regular arrivals do not meet this limit. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/onramp.rs
