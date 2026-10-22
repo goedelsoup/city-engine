@@ -75,11 +75,12 @@ slice of traffic:
   share of the cycle its line is open; the assignment and the capacity are gameplay defaults,
   since travel-demand holds route choice only as an inference and no corpus exports a
   movement's capacity. Micro and meso both log the metres vehicles drive on each link, and
-  `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 1 factors for
-  road wear and for tyre and brake wear, the first source term the engine runs. Tier 1 has
-  no speed in it. The set is a gameplay default. Tier 2 now has a speed correction at every
-  speed, but its V is each trip's mean speed, and the engine keeps no trip's mean speed, only
-  distance driven by link. The engine stops at grams a
+  `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 2 factors, the
+  first source term the engine runs: road wear at a fixed rate, and tyre and brake wear scaled
+  by their corrections for the trip's mean speed. The set is a gameplay default. Micro logs
+  each vehicle's metres and seconds from when it was placed to when it left, and its metres
+  take that mean speed. Meso keeps no vehicle apart from another, so its metres take its mean
+  speed over all its vehicles, an engine stand-in. Tier 1 runs too. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
   and population AirQ+ would need, so it does not run AirQ+ on them. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
