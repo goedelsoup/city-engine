@@ -51,9 +51,11 @@ Runs on `model/mobil-lane-changing.yml`, on the micro tier, from `c3bcbda`. It i
 the source run behind traffic-design's held-out fixtures `mobil-onramp-peak-rate-p0` and
 `-p1`, and no fixture in the pinned pack names it yet. A two-lane road has an on-ramp. At the
 ramp, a merge lane joins on the kerb side and ends at a standing vehicle. Through vehicles do
-not change into the merge lane. Ramp vehicles change out of it as soon as MOBIL's safety
-criterion allows (harness rule `onramp-ramp-merge`). Vehicles of two classes enter each main
-lane and the ramp at a regular headway (`onramp-arrivals`). The main-road inflow is swept,
+not change into the merge lane. Ramp vehicles follow it toward that vehicle and change out
+of it by MOBIL's incentive at p = 0, in place of the scenario's p (harness rule
+`onramp-ramp-merge`, `by-incentive-at-p0`; `change-when-safe` moves them out whenever it is
+safe instead). Vehicles of two classes enter each main lane and the ramp at a regular headway
+(`onramp-arrivals`, `regular`; `random` makes each entry a Poisson stream). The main-road inflow is swept,
 one run per step, with each run on its own seed.
 
 From the parameter set it reads MOBIL's `b_safe` and `delta_a_th`. It runs the symmetric

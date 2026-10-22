@@ -3,7 +3,8 @@
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
-city-engine at `404a39b` for the `onramp` kind and `94f67fe` for the keep-right probe.
+city-engine at `404a39b` for the `onramp` kind, `94f67fe` for the keep-right probe and
+`6ecf6d5` for the merge and arrivals probes.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -77,20 +78,22 @@ per metre of road and second, both lanes together. The loader converts a target 
 `1/(h*km)` to it. The engine fills what the decision says is unstated with labelled harness
 rules, not corpus values. These cover δ (4) and s1 (0), the density interval (2 vehicles per
 km and lane, the width your notes suggest), the inflow step (100 vehicles an hour), the
-warm-up and duration, the ramp's length before the merge lane, and regular arrivals. It reads
-"merging vehicles use p = 0" as a ramp vehicle changing out of the merge lane whenever it is
-safe. Through vehicles never change into the merge lane.
+warm-up and duration, the ramp's length before the merge lane, and regular arrivals. From city-engine
+`6ecf6d5` it reads "merging vehicles use p = 0" as a ramp vehicle that follows the merge lane
+toward its standing vehicle and leaves it by MOBIL's incentive at p = 0. Before that it read it
+as a ramp vehicle changing out whenever it is safe, whatever the incentive. Through vehicles
+never change into the merge lane.
 
-**What the engine does with it** (`cargo run --release -p conformance --example onramp`, at
-city-engine `404a39b`). These are evidence about the engine. They are not evidence about
-drivers or roads, and they are not offered as claims for this corpus. On four seeds:
+**What the engine does with it** (`cargo run --release -p conformance --example onramp`).
+These are evidence about the engine. They are not evidence about drivers or roads, and they
+are not offered as claims for this corpus. On four seeds:
 
-| p | Engine's peak, per hour and km | Band |
-|---|---|---|
-| 0 | 1,625–1,799 | 1,050–1,150 |
-| 1 | 800–824 | 550–650 |
+| p | Merge whenever safe, `404a39b` | Merge by incentive, `6ecf6d5` | Band |
+|---|---|---|---|
+| 0 | 1,625–1,799 | 1,631–1,794 | 1,050–1,150 |
+| 1 | 800–824 | 794–825 | 550–650 |
 
-Both peaks fall at 10–18 vehicles per km and lane. So the two fixtures would land as two
+All the peaks fall at 10–16 vehicles per km and lane. So the two fixtures would land as two
 failing outcomes, not as outcomes the engine cannot run. The engine has not been tuned
 towards the bands and will not be: a failing fixture is the finding.
 
@@ -103,11 +106,17 @@ withdrawn.
 As a probe, the engine also ran the sweep under MOBIL's asymmetric, keep-right rules
 (`--example onramp -- --keep-right`, city-engine `94f67fe`), with the set's Δa_bias of
 0.3 m/s² and the formulation's example v_crit of 60 km/h. On the same four seeds it peaks at
-1,882–2,077 at p 0 and 574–592 at p 1, at 8–14 vehicles per km and lane. So the rules move the
-engine's peaks, up at p 0 and down at p 1. The p 1 figure falls inside its band, but the
-source's run is symmetric, so the fixtures stay on the symmetric rules and this is not a match.
-It asks nothing of this corpus.
+1,882–2,077 at p 0 and 574–592 at p 1, at 8–14 vehicles per km and lane. Your catalog entry
+for the source quotes its asymmetric maxima as "1400/h/km" at p = 0 and "450" at p = 1. So the
+engine runs high under both sets of rules, by about 30–60% in each of the four cases.
 
-The cause of the engine's high peaks is open on the engine's side. What remains are the
-readings the engine fills where the run is silent, above all how ramp vehicles merge and the
-regular arrivals.
+**Where the excess lies, on the engine.** At 1,000 vehicles an hour and lane, whose cells sit
+near the peak density, the 5–6 km section's mean density and lane-change rate are the same
+under either merge reading, at both p and on all four seeds. The merge
+does not reach that section at that inflow. Random arrivals, a Poisson stream at each entry,
+give peaks of 1,757–1,861 at p 0 and 808–824 at p 1. Above about 1,100 vehicles an hour and
+lane, the engine's entry cannot take a Poisson stream: vehicles enter at the road's start at
+their own desired speed, so bunched arrivals queue. So the engine's excess sits in free-flowing
+traffic, among vehicles of mixed speeds, upstream of the merge. Neither the merge nor the
+spacing of arrivals explains it. The cause is open on the engine's side, and asks nothing of
+this corpus.

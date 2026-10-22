@@ -89,7 +89,8 @@ slice of traffic:
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
   run behind traffic-design's held-out MOBIL fixtures at a given p, with the run's values
   written out from traffic-design's decision until the pack exports them; `--keep-right` runs
-  it under the asymmetric rules as a probe.
+  it under the asymmetric rules, `--merge-when-safe` with ramp vehicles merging whenever it is
+  safe, and `--random-arrivals` with Poisson arrivals, each as a probe.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
