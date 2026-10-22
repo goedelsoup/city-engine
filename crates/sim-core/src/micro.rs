@@ -123,10 +123,11 @@ impl StopDecision {
     }
 }
 
-/// Kesting, Treiber and Helbing's MOBIL under its symmetric rules (their Eq. 2 and 3): a
+/// Kesting, Treiber and Helbing's MOBIL. Under its symmetric rules (their Eq. 2 and 3) a
 /// vehicle c moves to the lane beside it if its new follower n would brake no harder than
 /// `b_safe` behind it, and if ã_c − a_c + p (ã_n − a_n + ã_o − a_o) > Δa_th, with o its old
-/// follower and a tilde marking the acceleration after the change. The change is instant.
+/// follower and a tilde marking the acceleration after the change. With `keep_right` set, the
+/// incentive is their asymmetric one instead; see [`KeepRight`]. The change is instant.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Mobil {
     /// Politeness factor p.
@@ -135,6 +136,25 @@ pub struct Mobil {
     pub b_safe: f64,
     /// Incentive threshold Δa_th, m/s².
     pub threshold: f64,
+    /// The asymmetric rules, if they apply; the symmetric ones otherwise.
+    pub keep_right: Option<KeepRight>,
+}
+
+/// MOBIL's asymmetric, keep-right rules (Kesting, Treiber and Helbing's Eq. 5 to 7), with a
+/// link's lane 0 the rightmost. Moving right: ã_c^eur − a_c + p (ã_o − a_o) > Δa_th − Δa_bias.
+/// Moving left: ã_c − a_c^eur + p (ã_n − a_n) > Δa_th + Δa_bias. The follower in the right
+/// lane is left out of each. The superscript eur marks c's acceleration in the right lane
+/// under the rule against passing on the right: the lesser of it and c's acceleration behind
+/// the vehicle ahead in the left lane, when c is faster than that vehicle and that vehicle is
+/// faster than `v_crit`; the right lane's alone otherwise. The rule against passing on the
+/// right enters only the lane-change decision here; the car-following model does not apply it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct KeepRight {
+    /// Δa_bias, m/s²: the incentive's bias toward the right lane.
+    pub bias: f64,
+    /// The speed below which traffic counts as congested and passing on the right is allowed,
+    /// m/s.
+    pub v_crit: f64,
 }
 
 /// A fixed-time signal at the downstream end of one lane. Within each cycle, which starts at
@@ -464,6 +484,7 @@ impl MicroSim {
     pub fn set_lane_changes(&mut self, rule: Mobil) {
         assert!(rule.b_safe > 0.0, "MOBIL needs a positive safe braking limit");
         assert!((0.0..=1.0).contains(&rule.politeness), "MOBIL's politeness lies in 0 to 1");
+        assert!(rule.keep_right.is_none_or(|k| k.v_crit >= 0.0), "a critical speed is at least 0");
         self.mobil = Some(rule);
     }
 
@@ -1139,6 +1160,10 @@ impl MicroSim {
             type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
             let off = self.off_course(&veh.route, veh.leg, veh.lane);
+            // What is ahead of c in its own lane, which the keep-right rules read when c would
+            // move right.
+            let here =
+                rule.keep_right.map(|_| self.ahead(&lanes, veh.lane, veh.s, veh.v, &veh.route, veh.leg, veh.stopping_for, old_leader));
             for target in self.beside(veh.lane) {
                 let off_target = self.off_course(&veh.route, veh.leg, target);
                 if off_target > off || self.closed[target.0] {
@@ -1211,7 +1236,26 @@ impl MicroSim {
                     }
                     gain_o = a_o_new - acc[j];
                 }
-                let incentive = a_c_new - acc[c] + rule.politeness * (gain_n + gain_o) - rule.threshold;
+                let incentive = match rule.keep_right {
+                    None => a_c_new - acc[c] + rule.politeness * (gain_n + gain_o) - rule.threshold,
+                    Some(k) => {
+                        // The right lane's acceleration, capped behind a slower vehicle ahead in
+                        // the left lane that is not in congested traffic.
+                        let eur = |a_right: f64, a_left: f64, left: &Ahead| {
+                            if left.vehicle && veh.v > left.v_lead && left.v_lead > k.v_crit {
+                                a_right.min(a_left)
+                            } else {
+                                a_right
+                            }
+                        };
+                        if self.graph.lane(target).index < self.graph.lane(veh.lane).index {
+                            let here = here.as_ref().expect("computed under the keep-right rules");
+                            eur(a_c_new, acc[c], here) - acc[c] + rule.politeness * gain_o - (rule.threshold - k.bias)
+                        } else {
+                            a_c_new - eur(acc[c], a_c_new, &ahead) + rule.politeness * gain_n - (rule.threshold + k.bias)
+                        }
+                    }
+                };
                 let score = if urged { f64::INFINITY } else { incentive };
                 if (urged || incentive > 0.0) && best.as_ref().is_none_or(|b| score > b.0) {
                     best = Some((score, target, ahead, near));
@@ -1530,7 +1574,7 @@ mod tests {
     /// Kesting, Treiber and Helbing's Table 1 values with the IDM, as traffic-design exports
     /// them, and a politeness from their swept range; here only test inputs.
     fn mobil(politeness: f64) -> Mobil {
-        Mobil { politeness, b_safe: 4.0, threshold: 0.1 }
+        Mobil { politeness, b_safe: 4.0, threshold: 0.1, keep_right: None }
     }
 
     /// A 400 m two-lane approach whose kerb lane ends at a line that is never green, both lanes
@@ -1705,6 +1749,51 @@ mod tests {
         assert!(sim.log().lane_changes > 0);
         let most = changes.values().map(|c| c.1).max().unwrap();
         assert!(most <= 1, "a vehicle changed lane {most} times");
+    }
+
+    /// A two-lane road, 2 km, with a driver faster than the run's.
+    fn two_lane_road() -> (MicroSim, LaneId, LaneId, IdmParams) {
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([2000.0, 0.0]));
+        let road = g.add_link(a, b, 2000.0, 2);
+        let (right, left) = (g.link(road).lanes[0], g.link(road).lanes[1]);
+        let sim = MicroSim::new(g, lankershim(), 0.25, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let fast = IdmParams { v0: 120.0 / 3.6, t: 1.2, a: 1.5, b: 2.0, delta: 4.0, s0: 2.0, s1: 0.0, length: 4.0 };
+        (sim, right, left, fast)
+    }
+
+    #[test]
+    fn under_the_keep_right_rules_a_lone_vehicle_moves_right_and_under_the_symmetric_it_stays() {
+        let lane_after = |keep_right: Option<KeepRight>| {
+            let (mut sim, right, left, fast) = two_lane_road();
+            sim.place_as(left, 100.0, 30.0, Route::Follow, fast);
+            sim.set_lane_changes(Mobil { keep_right, ..mobil(0.0) });
+            sim.step();
+            (sim.vehicles()[0].lane, right, left)
+        };
+        let (lane, _, left) = lane_after(None);
+        assert_eq!(lane, left);
+        let (lane, right, _) = lane_after(Some(KeepRight { bias: 0.3, v_crit: 60.0 / 3.6 }));
+        assert_eq!(lane, right);
+    }
+
+    #[test]
+    fn under_the_keep_right_rules_a_vehicle_does_not_pass_on_the_right_above_the_critical_speed() {
+        // A car at 30 m/s in the left lane, 50 m behind one at 25 m/s; the right lane is free.
+        // With no bias, the only thing that can move it right is the gain of the free lane.
+        // The rule against passing on the right caps that gain at nothing while the car ahead
+        // is faster than v_crit; under v_crit, in congested traffic, it does not.
+        let changes = |keep_right: Option<KeepRight>| {
+            let (mut sim, _, left, fast) = two_lane_road();
+            sim.place_as(left, 150.0, 25.0, Route::Follow, IdmParams { v0: 25.0, ..fast });
+            sim.place_as(left, 100.0, 30.0, Route::Follow, fast);
+            sim.set_lane_changes(Mobil { keep_right, ..mobil(0.0) });
+            sim.step();
+            sim.log().lane_changes
+        };
+        assert_eq!(changes(None), 1);
+        assert_eq!(changes(Some(KeepRight { bias: 0.0, v_crit: 60.0 / 3.6 })), 0);
+        assert_eq!(changes(Some(KeepRight { bias: 0.0, v_crit: 100.0 / 3.6 })), 1);
     }
 
     #[test]

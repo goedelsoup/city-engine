@@ -9,7 +9,7 @@ use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, StartUp};
-use sim_core::micro::{Mobil, StopDecision};
+use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::trips::{Intensity, StartTimeProfile, TripRate};
 use sim_core::yielding::GapAcceptance;
@@ -61,7 +61,14 @@ pub fn ghm_set<'a>(pack: &'a Pack, id: &str) -> Result<&'a ParameterSet, String>
 /// MOBIL's symmetric rules on a pack set's b_safe and Δa_th, with a politeness the pack does
 /// not supply. The set's Δa_bias belongs to the asymmetric rules and is not read.
 pub fn mobil(set: &ParameterSet, politeness: f64) -> Result<Mobil, String> {
-    Ok(Mobil { politeness, b_safe: si(set, "b_safe")?, threshold: si(set, "delta_a_th")? })
+    Ok(Mobil { politeness, b_safe: si(set, "b_safe")?, threshold: si(set, "delta_a_th")?, keep_right: None })
+}
+
+/// MOBIL's asymmetric, keep-right rules on a pack set's b_safe, Δa_th and Δa_bias, with a
+/// politeness and a critical speed, m/s, the pack does not supply.
+pub fn mobil_keep_right(set: &ParameterSet, politeness: f64, v_crit: f64) -> Result<Mobil, String> {
+    let bias = si(set, "delta_a_bias")?;
+    Ok(Mobil { keep_right: Some(KeepRight { bias, v_crit }), ..mobil(set, politeness)? })
 }
 
 /// The BPR volume-delay function's a and b.

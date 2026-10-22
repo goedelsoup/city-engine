@@ -246,7 +246,7 @@ mod tests {
                 Class { driver: IdmParams { v0: 80.0 / 3.6, length: 12.0, ..car() }, share: 0.2 },
             ],
             v0_spread: spread,
-            mobil: Mobil { politeness: 0.0, b_safe: 4.0, threshold: 0.1 },
+            mobil: Mobil { politeness: 0.0, b_safe: 4.0, threshold: 0.1, keep_right: None },
             inflow: inflow_per_hour / 3600.0,
             ramp_inflow: ramp_per_hour / 3600.0,
             dt: 0.25,
