@@ -795,7 +795,9 @@ mod tests {
         // fixed shares send each arrow the same flow every cycle. Since left turns go on after
         // their arrows, giving way, both tiers run faster, micro 82.2 to 90.5 s and 86.8 on the
         // mean against meso's 84.8, and micro is still the slower, by 2.4% rather than 1.7%;
-        // what that gap is now made of has not been measured. The bound below holds meso to
+        // below capacity meso's giving-way movement sends what arrives with no delay, where micro's
+        // drivers wait for gaps, and with micro's critical gap at 0 the gap falls to 1.3%, so
+        // giving way is about 1.1 points of it (the left-probe example). The bound below holds meso to
         // within 6% faster and no slower.
         // What the tiers drive, summed over links, is what the city's emissions are charged on:
         // over the same seeds micro's mean is within 1% of meso's, though it takes longer.

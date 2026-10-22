@@ -279,6 +279,8 @@ pub struct Log {
     /// Metres driven on each link, summed over vehicles, by link id: a cell's length for each
     /// vehicle leaving it, so that one crossing the whole link counts its length.
     pub link_metres: Vec<f64>,
+    /// Vehicles each movement has sent on, by link id and the movement's index on it.
+    pub movement_sent: Vec<Vec<f64>>,
 }
 
 impl Log {
@@ -402,7 +404,7 @@ impl MesoSim {
             stop: None,
             start_up: None,
             leaving_amber: Vec::new(),
-            log: Log { link_metres: vec![0.0; link_count], ..Log::default() },
+            log: Log { link_metres: vec![0.0; link_count], movement_sent: vec![Vec::new(); link_count], ..Log::default() },
         }
     }
 
@@ -932,7 +934,10 @@ impl MesoSim {
                 self.log.exited += gone;
                 left += gone;
             } else {
+                let logged = &mut self.log.movement_sent[i];
+                logged.resize(sent[i].len(), 0.0);
                 for (k, &v) in sent[i].iter().enumerate() {
+                    logged[k] += v;
                     last[k] -= v;
                     l.queued[k] = (l.queued[k] - v).max(0.0);
                     left += v;

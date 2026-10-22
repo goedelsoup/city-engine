@@ -8,7 +8,8 @@
 //! Time in the city is vehicle-seconds over the vehicles that entered (Little's law), which is
 //! fair once the city has filled. Last it prints what each tier drove, and the non-exhaust
 //! PM2.5 that comes to at the game's factors. SEED, if set, draws the lens's routes from another
-//! seed than the game's. Output is evidence about the engine, never about cities.
+//! seed than the game's. CRITICAL_GAP, if set, replaces the pack's critical gap for a permissive
+//! left turn on both tiers, s. Output is evidence about the engine, never about cities.
 
 use game::{busiest_hour, meso_city, EnvironmentDefaults, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 
@@ -20,7 +21,12 @@ fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
-    let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let (mut micro_d, mut meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    if let Ok(x) = std::env::var("CRITICAL_GAP") {
+        let g: f64 = x.parse().map_err(|_| format!("not a number: {x}"))?;
+        micro_d.left_turn.1.critical_gap = g;
+        meso_d.left_turn.1.critical_gap = g;
+    }
     let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
     let fd = &meso_d.flow_density.1;

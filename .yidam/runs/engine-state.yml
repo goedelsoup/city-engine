@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: fef55af36d3075b19337776672a9e6265c14a42540bd5628f615c722d60473d8
+input_state: ee82eecf352e91ebdc70f6d5fce38e422941eebcce895bd8130fe9027f9bafed
 input:
-  commit: 7094f15d16ac27f2dc2e89bcf0467028b6758f38
+  commit: 5fa230bbf8b3e4a7a76b764294372160bb0dee01
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -68,10 +68,12 @@ input:
     sha256: 58546f0496a717dc594586f1aa7c201d3af48e1738ce75df70fdbfc2229cb373
   - path: crates/game/examples/headless.rs
     sha256: 7963e6d48a1b70572e406eb780079a3d0dbdb793b0df177a1c63cb87c1bf638e
+  - path: crates/game/examples/left-probe.rs
+    sha256: 7c2f0225e089182e2415caf9896b1baf3d3f4febb5ce23c8c35dfbb5356877a8
   - path: crates/game/examples/link-probe.rs
     sha256: 4c0e53bd425953f89847dff06e795a555cc1f8a4d9c0ec54a709db693a018765
   - path: crates/game/examples/meso.rs
-    sha256: 66a5940bb2fb9d44485895ae7d964c242a675917026ee023bc3789892a613758
+    sha256: 7bef837b485b40e3380c99fc11b25b2db48fc0b20c715db17a476a5626470cf1
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/turns-probe.rs
@@ -81,7 +83,7 @@ input:
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 7613887182b632b2854eef5dae868cffede2b9fd70a8107aa5d2f8408db37b5b
+    sha256: 060c468347249e104341dbd379283286c268bd298a51c16c0b4f501a06424dd7
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -125,9 +127,9 @@ input:
   - path: crates/sim-core/src/lib.rs
     sha256: 58d20a2be6b4ac075d1b28640dff5852438eb5d2e6e7910ce8585c415dbbee6f
   - path: crates/sim-core/src/meso.rs
-    sha256: ce445d55e7f29213638b986eb032528cca9f828ab62828b0c699c6cf970b9e93
+    sha256: 3a9a36b7a77eaa64830626b21374fef5ed500ad84560e1db6dae3e33e3ea2b79
   - path: crates/sim-core/src/micro.rs
-    sha256: a4ce6d7e49290e3d3caeb0717d262c7ff73d566b7d94a8d1599bfd48d44d843b
+    sha256: a567f0867bb579f41178b3d0814e8778ffdf2f9612e5b98d201797e094ed0283
   - path: crates/sim-core/src/network.rs
     sha256: c19ceb34ea848fcae36d061f8a6d5dd376b6eddfbab00cce672dc12a9ad89919
   - path: crates/sim-core/src/pedestrian.rs
@@ -158,4 +160,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 176e5ff99dfcfbdac9c2a511b80b8f0fe8029234554d6102e2ff7425e46c27f0
+  sha256: e19172fc0584f60d552378c4a8394be7b984c51a1925b94c3acde4a3a9fb60bc

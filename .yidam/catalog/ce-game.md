@@ -206,3 +206,7 @@ counts left turns that cross after their arrow's amber, 63 of 156 in five minute
 least post-encroachment time stays at or above the all-red. At 05493be the tiers test's comment
 records micro from 82.2 to 90.5 s over seeds 1 to 12, 86.8 on the mean against meso's 84.8,
 "what that gap is now made of has not been measured".
+
+At 88cc2db the tiers test's comment says that "below capacity meso's giving-way movement sends
+what arrives with no delay, where micro's drivers wait for gaps, and with micro's critical gap
+at 0 the gap falls to 1.3%, so giving way is about 1.1 points of it".

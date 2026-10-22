@@ -144,13 +144,21 @@ slice of traffic:
   arrow serving five whole vehicles they accounted for about the thirty-minute gap at 08:00.
   With left turns permissive, both tiers run faster, micro 86.8 s a vehicle over ten minutes
   on the mean of twelve seeds against meso's 84.8, and micro is slower by 2.4% over ten minutes
-  and 3.2% over thirty; what that gap is made of has not been measured. The meso example ends with
+  and 3.2% over thirty. Below its capacity a meso movement that gives way sends what arrives
+  and charges nothing for giving way, where micro's drivers slow and wait for gaps at any flow;
+  with micro's critical gap at 0 the gap falls to 1.3% and 1.9%, so giving way accounts for
+  about 1.1 and 1.3 points of it. The rest is the residual of protected-only lefts. The pinned
+  pack holds no delay model for a giving-way movement, and a draft question asks for one. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
   `SEED` on the meso example, turns-probe and `--example arrow-probe` draw the lens's routes from another
   seed; arrow-probe makes the left turns protected-only, follows each arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
+  `CRITICAL_GAP` sets the left turns' critical gap on both tiers of the meso example, and
+  `--example left-probe` follows each permissive left turn on both tiers: the turns made on its
+  arrow, permissive green and amber, its oncoming flow against Drew's capacity, and the
+  vehicle-seconds spent on it in each state.
   `--example link-probe`
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
@@ -221,7 +229,8 @@ peak-hour scope and daily rates for office and retail, and on ITE's hourly vehic
 four of the game's five land uses; travel-demand's on its mode-choice coefficients and on units
 for Model 26W's held-out ones; and urban-environment-health's on its road-wear factor, speed corrections and the stage between
 emission and AirQ+, and on a unit for its Tier 2 speed slopes. Every draft carried over has
-now been answered in a pinned pack. No engine model runs mode choice yet.
+now been answered in a pinned pack. A newer draft, to traffic-design on the delay to a
+movement that gives way below its capacity, has not been carried over. No engine model runs mode choice yet.
 
 ## Commands
 
@@ -303,7 +312,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**106 nodes** · 12 open · 55 sources · claims 611v / 200i / 14o · edges 203v / 1i / 0o · genesis 2026-10-18
+**106 nodes** · 11 open · 56 sources · claims 615v / 201i / 13o · edges 203v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

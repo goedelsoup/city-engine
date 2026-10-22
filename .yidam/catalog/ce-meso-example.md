@@ -120,3 +120,8 @@ meso 84.8 s a vehicle over 10 minutes, 378.4 vehicle-km each, and non-exhaust PM
 and 6.90 g "at its mean speed of 25.0 km/h". Over seeds 1 to 12 micro averaged 86.8 s over 10
 minutes and 94.6 over 30, against meso's 84.8 and 91.7, where at 5f05669 it was 103.1 and 114.4
 against 101.4 and 112.0.
+
+At 0454681 it takes CRITICAL_GAP, setting the left turns' critical gap on both tiers. Over seeds
+1 to 12 meso stays at 84.8 s over 10 minutes and 91.7 over 30 at every gap, while micro
+averages 85.9 and 93.5 at 0 s, 86.6 and 94.4 at 2.5 s, and 86.8 and 94.6 at Fambro's 4.5 s:
+slower than meso by 1.3% and 1.9%, 2.2% and 2.9%, and 2.4% and 3.2%.

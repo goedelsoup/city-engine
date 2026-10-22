@@ -506,6 +506,16 @@ impl MicroSim {
         self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: (f64::INFINITY, false) });
     }
 
+    /// The lanes vehicles at the end of `lane` give way to, and by what, if they give way.
+    pub fn yields_to(&self, lane: LaneId) -> Option<(&[LaneId], GapAcceptance)> {
+        self.yields[lane.0].as_ref().map(|y| (y.to.as_slice(), y.gap))
+    }
+
+    /// The line at the end of `lane`, if it has one.
+    pub fn stop_line(&self, lane: LaneId) -> Option<&StopLine> {
+        self.stop_lines[lane.0].as_ref()
+    }
+
     /// Makes `lane` outside the run, or inside it again. Panics if a vehicle is on a lane
     /// being put outside; take vehicles off with [`MicroSim::take_off`] first.
     pub fn set_outside(&mut self, lane: LaneId, outside: bool) {
