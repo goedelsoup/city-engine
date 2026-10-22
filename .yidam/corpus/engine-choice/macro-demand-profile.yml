@@ -45,6 +45,16 @@ description: |
   at 428fe06, read at the pin 96077cdc. The default stands until the corpus answers it, since
   the NHTS set has no hours outside 06:00 to 22:00 and a cap would be a second default with no
   corpus behind it. [inference]
+  At the re-pin 1e4c97d0 the corpus has answered: the pack exports ITE's weekday vehicle shares
+  at a site's driveways for all 24 clock hours of LU 210, 215, 220 and 221, set ite-2022, which
+  put 6.5 to 8.6% in 7:00–8:00 AM and 5.8 to 7.8% in 8:00–9:00, and none for LU 130, which has
+  no ITE sheet. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md)
+  and [the answered draft](../../catalog/oq-lua-vehicle-time-of-day.md). The default still
+  stands, and says why: the game scales the whole city by one profile, while ITE's shares are
+  per land use and have none for the game's industrial park. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 9235e97. Giving way to them
+  needs the game to spread each site's trips by its own land use, and a choice for LU 130,
+  which is engine work, not a re-pin. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile

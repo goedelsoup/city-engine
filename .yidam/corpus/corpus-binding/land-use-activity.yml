@@ -1,7 +1,7 @@
 class: corpus-binding
 label: land-use-activity binding
 description: |
-  The engine reads land-use-activity's pack pinned at 96077cdc8cd6. [verified] Source:
+  The engine reads land-use-activity's pack pinned at 1e4c97d0fdba. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
   Against it, all 6 conformance outcomes pass: Handy's four smart-growth figures, and NCHRP
   758's D.C. office near rail at each end of the report's baseline occupancy, 0.45 at 1.02
@@ -40,21 +40,31 @@ description: |
   The game runs neither the peak-hour rates nor LU 210's fitted curve. [verified] Source: the
   same. From f2f6b8a [the peak probe](../../catalog/ce-peak-probe.md) reads the peak-hour rates,
   only to set the game's hourly trips beside them. [verified] Source: the probe.
-  NCHRP 758's conversion, which the harness runs, cannot reach the game's sites: the pack's
+  At the pin 96077cdc, NCHRP 758's conversion, which the harness runs, could not reach the game's sites: the pack's
   factors are PM-peak, for 710 and 820 only, and the pack has no daily rate for either, while
   the game's sites are housing and an industrial park at daily rates. [verified] Source: the
   pack, and [the draft](../../catalog/oq-lua-infill-factors.md) at 2709dd6, which asks for
   LU 220's factors, whether the factors hold for a weekday, and daily 710 and 820 rates. The
   engine supplies none of them meanwhile. [verified] Source: the draft.
-  The pack exports one hourly shape, the start-time distribution's, of English person trips,
+  At that pin the pack exported one hourly shape, the start-time distribution's, of English person trips,
   and none of ITE's vehicle time-of-day distributions, though the corpus's catalog reads them
   for LU 210 and 221. [verified] Source: the pack, and
   [a second draft](../../catalog/oq-lua-vehicle-time-of-day.md) at 428fe06, which asks for them
   by land use, and for the pack to say what the NTS node says of pairing its shares with an ITE
   vehicle rate. [verified] Source: the draft.
+  At the re-pin 1e4c97d0, a05c3d1 here, both drafts are answered. The pack exports ITE's
+  weekday vehicle shares for all 24 hours of LU 210, 215, 220 and 221 and none for LU 130;
+  NCHRP 758's LU 220 factors near bus and near rail, with the model node saying the factors are
+  for peak hours, not a day; and daily rates for LU 710 and 820. It has 8 models, 26 parameter
+  sets and 490 values, and all 6 outcomes still pass. [verified] Source: [the
+  pack](../../catalog/pack-land-use-activity.md) and the two drafts, re-read at the re-pin. The
+  game runs none of the new values. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 9235e97. Its sites are not near transit
+  and are not office or retail, so NCHRP 758 still does not reach them, and its factors would
+  not hold for a day's trips. [inference]
 properties:
   corpus: land-use-activity
-  pack_commit: 96077cdc8cd62817f0a560df4e2764266fe752da
+  pack_commit: 1e4c97d0fdba15042b1ff562d935a62253f27ae8
 links:
   - target: ../component/pack.yml
     relationship: read-by
