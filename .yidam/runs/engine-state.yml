@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 6b8c4168835a4f3d3e275e24ae6a3832ab016b0ca5eb1cc045f98942b0bc49e5
+input_state: f01ecd3d08369deac7be438c1594c333c3fc5b3e5c6fb9970ec3103e36713d0b
 input:
-  commit: a6b5acae6e2765d1672a77236180fc75cb518b75
+  commit: bcb57ae23444dcb751d82aa0c89351ed1273e618
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -37,7 +37,7 @@ input:
   - path: conformance/harness.toml
     sha256: 9459c836497bb836429f1a110048c7cc53593d6cc68dfcade21987101047c77a
   - path: corpora.toml
-    sha256: ce4f904739634b6ac708d828eee12a312f1133ba766e6a5aeda31476620af6b7
+    sha256: 9e3ccebc2a5e730499dc05e8fbfb1af5bcfce6b018fbf6e756af52954b6a55a8
   - path: crates/binding/Cargo.toml
     sha256: b3d98999b99b9997cea1286dd1a680f9e43b11cad93b8ae1aba89aa1dce7eb6a
   - path: crates/binding/src/lib.rs
@@ -145,7 +145,7 @@ input:
   - path: packs/traffic-design.json
     sha256: 0c8308f7a5f366016797d3fe967c942aeb0bca9345de910271f9a0f77ef2005c
   - path: packs/travel-demand.json
-    sha256: 17db86a1740a7e41f466163f6d993ef29fab983ff5c5c1da8942fca871709fd9
+    sha256: 5785218ff07b97f297816e2e8d732b0c60bc96b6aece1fd1330b581eb6a3137e
   - path: packs/urban-environment-health.json
     sha256: f16a10fecf265ebfd95c3772cf8bdfd4ee14d4aca4db6085a8aa279a845eac1f
   - path: packs/urban-land-markets.json
@@ -156,4 +156,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 853f01b62db7f67e92661295e90b73c60e57f3e8f03d6e6c75e73de55198515a
+  sha256: 7ec89caa97ce978487ddfcbec1f299c575c67871ea8badb6cf3592126db9355c

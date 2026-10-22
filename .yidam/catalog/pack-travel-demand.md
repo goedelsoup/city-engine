@@ -20,3 +20,14 @@ Re-pinned at commit ae566ab, at travel-demand 8083c314a673. It now holds 13 para
 model's cost by income ("per (1990 cents per 1000 1990 dollars)"), its two travel times
 ("per minute"), out-of-vehicle time by distance, income, vehicles per worker and employment
 density, each for a unit the engine schema does not list.
+
+Re-pinned at commit eb8d18b, at travel-demand b85c1cc3. Model 26W's set `table-9-3-model-26w`
+gains 15 coefficients, each [verified]: `nl_time_motorized` −0.0149 and `nl_time_non_motorized`
+−0.0461 per minute, `nl_ovt_by_distance` −0.113 per (min/mi), `nl_cost_by_income` −0.0336 per
+(cents/1000 dollars), four vehicles-per-worker terms from −0.224 to −0.774, five employment
+densities from 0.0014 to 0.0023 per (employees/mi²), and `nl_income_transit` −0.004 and
+`nl_income_walk` −0.0068 per 1,000 1990 dollars. The omissions leave out the bike income term:
+"its node reads the printed -0.0970 as a likely misprint for -0.0097 [inference]". McFadden's
+six stay out for their units. The pack has 28 values, no fixture, and conformance is unchanged,
+20 of 37. travel-demand's main had moved past b85c1cc3 when it was copied, without regenerating
+its pack.

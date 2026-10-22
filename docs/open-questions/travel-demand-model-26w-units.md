@@ -5,7 +5,15 @@ never writes to a corpus.
 **Read against:** travel-demand at `8083c314`, the engine's pin: its `engine-pack-omissions.yml`,
 the `UNITS` table in `.yidam/capabilities/engine-pack.py`,
 `model/koppelman-bhat-2006-bay-area-work-nested-logit.yml` and its parameter nodes.
-**Status:** draft, not yet carried over. Revised at city-engine `716bb20` for the income terms.
+**Status:** answered at travel-demand `b85c1cc3`, the engine's re-pin. Revised at city-engine
+`716bb20` for the income terms. The pack now carries 15 of the 16 coefficients, each `[verified]`:
+the two travel times per minute, out-of-vehicle time over distance per (min/mi), four
+vehicles-per-worker terms, five employment densities per (employees/mi²), `nl_cost_by_income`
+per (cents/1000 dollars), and the transit and walk income terms per 1,000 1990 dollars. The
+cost-by-income node keeps its `[inference]` that "Both sums are in 1990 dollars, so the price
+year cancels". `income_bike` stays out, its omission reading "its node reads the printed
+-0.0970 as a likely misprint for -0.0097 [inference]". Nothing has been written to
+travel-demand.
 
 ---
 

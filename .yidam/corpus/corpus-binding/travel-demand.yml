@@ -1,11 +1,11 @@
 class: corpus-binding
 label: travel-demand binding
 description: |
-  The engine reads travel-demand's pack pinned at 8083c314a673, and the pin matches the pack's
+  The engine reads travel-demand's pack pinned at b85c1cc311cd, and the pin matches the pack's
   own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md) and
   [engine-state](../../catalog/ce-engine-state.md) at 5ab7442, and re-pinned at ae566ab.
   The pack holds 2 models (Koppelman and Bhat's nested logit, McFadden's car–bus logit), 2
-  parameter sets, 13 values and 6 effects, and no scenarios or fixtures, so no conformance outcome bears on
+  parameter sets, 28 values from the re-pin at eb8d18b (13 before it) and 6 effects, and no scenarios or fixtures, so no conformance outcome bears on
   this binding yet. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and
   engine-state.
   The loader reads and validates it on every test run; no sim-core model and no scenario kind
@@ -32,7 +32,14 @@ description: |
   Source: [the draft](../../catalog/oq-tdem-26w-units.md), at 53d87ac. From 716bb20 the schema
   lists `1/(1000 USD1990)` for them, and the revised draft asks for all 16 (see
   [money carries its price year](../design-decision/money-carries-its-price-year.yml)).
-  [verified] Source: the draft, revised at f360c7b. The macro tier's route choice stands in for it with a gameplay default, user
+  [verified] Source: the draft, revised at f360c7b. At the re-pin b85c1cc3, eb8d18b here, the
+  pack maps 15 of the 16, and leaves out the bike income term, whose node reads the printed
+  −0.0970 as a likely misprint for −0.0097. [verified] Source: [the
+  pack](../../catalog/pack-travel-demand.md) and [the draft](../../catalog/oq-tdem-26w-units.md),
+  marked answered at 7501a5d. So Model 26W still cannot be run whole from the pack: the bike
+  alternative lacks its income term. [inference] No engine model runs mode choice, so the
+  re-pin changes no outcome. [verified] Source: the pack, and the conformance report at
+  eb8d18b. The macro tier's route choice stands in for it with a gameplay default, user
   equilibrium, since its pack exports no assignment (see
   [the assignment](../engine-choice/macro-assignment.yml)). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262. Where the
@@ -42,7 +49,7 @@ description: |
   the same, from a332d8a, and [the pack](../../catalog/pack-travel-demand.md).
 properties:
   corpus: travel-demand
-  pack_commit: 8083c314a673bbed94eb77832d3ceaec10ed914e
+  pack_commit: b85c1cc311cdd4db5b8ba789af54b74d26330931
 links:
   - target: ../component/pack.yml
     relationship: read-by

@@ -34,7 +34,10 @@ description: |
   From the re-pin at a4a940be urban-environment-health's pack maps its two slopes to
   `1/(km/h)`, at [inference]. [verified] Source:
   [urban-environment-health's pack](../../catalog/pack-urban-environment-health.md), re-pinned
-  at f7c2847. No engine model reads them yet. [inference]
+  at f7c2847. From the re-pin at b85c1cc3 travel-demand's pack maps 13 of Model 26W's
+  coefficients to the units added here. [verified] Source:
+  [travel-demand's pack](../../catalog/pack-travel-demand.md), re-pinned at eb8d18b. No engine
+  model reads either yet. [inference]
 properties:
   status: decided
   decided_at: 49565d1

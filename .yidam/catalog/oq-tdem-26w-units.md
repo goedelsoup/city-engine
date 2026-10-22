@@ -20,3 +20,8 @@ it asks for all 16 to be mapped. It says an engine running the model "would need
 household income in 1990 dollars, which the corpus does not hold and a scenario would bring".
 It adds a third question: which value the pack should carry for `income_bike`, given the node
 infers that "−0.0970 [is] a misprint".
+
+Marked answered at commit 7501a5d, at travel-demand b85c1cc3. The pack maps 15 of the 16
+coefficients; the cost-by-income node keeps "Both sums are in 1990 dollars, so the price year
+cancels" at [inference]; and `income_bike` is omitted as a likely misprint rather than carried
+at its printed value. Nothing has been written to travel-demand.
