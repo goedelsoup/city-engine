@@ -6,7 +6,16 @@ never writes to a corpus.
 `behavior/gap-acceptance.yml`, `maneuver/far-side-turn-across-oncoming.yml`,
 `control-scheme/protected-left-turn-phasing.yml`, `model/hcm-2010-roundabout-entry-capacity.yml`,
 the engine pack built from them, and its `engine-pack-omissions.yml`.
-**Status:** open.
+**Status:** answered at traffic-design `b06775a9`, the engine's re-pin. The corpus now holds
+two models. Fambro, Messer and Andersen's 1977 permitted left-turn capacity ships two sets, with
+and without a left-turn lane: turn headways of 2.5 s and 2.6 s, and one 4.5 s critical gap held
+as "a single threshold for all drivers". Its saturation flow, lane-share constants and floor
+are not exported, so a user takes them from the formulation span. The gap-acceptance node now
+says the roundabout headways are for roundabout entries and a yield at a signal takes Fambro's,
+at `[inference]`. The Zgonnikov go probability is a model too, but each set ships without its
+per-metre distance term, for want of `1/m` in the engine schema. Without that term the go
+probability is near zero, and the typical-driver set has only its intercept. Nothing has been
+written to traffic-design.
 
 ---
 
