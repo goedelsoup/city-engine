@@ -16,7 +16,9 @@ its mix. The NTS node now points to the ITE model and says its own shares are of
 The pack carries no note beside `dft-nts-2025`; the model nodes say it. On the peak hour, the
 ITE node says no single clock hour is the street's peak hour, and the nearest for an engine
 running in clock hours is 7:00–8:00 AM, and 5:00–6:00 PM except 4:00–5:00 PM for 210, at
-`[inference]`. Nothing has been written to land-use-activity.
+`[inference]`. Nothing has been written to land-use-activity. The game adopted the ITE shares
+at `7aa631a`: each site's trips follow its own land use's, and LU 130 keeps NTS's all-purposes
+shares as a gameplay default of its own.
 
 ---
 

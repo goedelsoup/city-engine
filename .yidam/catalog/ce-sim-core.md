@@ -226,3 +226,8 @@ LeasableArea, each area in m²), TripRate with a daily rate per unit, and TripRa
 another intensity than the rate's is refused." departures halves trip ends, "when every trip
 runs from one site to another: each trip makes one end at each". StartTimeProfile::busiest
 gives the trips in the profile's busiest hour.
+
+At 46ebe40 the meso module adds MesoSim::set_source_rate, which "sets every source onto `link`
+to send `rate` vehicles a second from now on", a rate of 0 stopping it, and the lens passes it
+through. At 7aa631a StartTimeProfile's comment says ITE's vehicle time-of-day shares fill it as
+well as NTS's.

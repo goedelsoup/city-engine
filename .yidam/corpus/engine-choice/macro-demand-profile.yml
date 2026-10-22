@@ -1,8 +1,8 @@
 class: engine-choice
-label: "Macro demand profile: NTS 2025 all-purposes start times"
+label: "Macro demand profile: ITE 2022 vehicle shares by land use"
 description: |
-  A gameplay default, not a corpus claim: the game's demand follows the hourly shares of
-  land-use-activity's NTS 2025 weekday start-time distribution for all purposes, set
+  A gameplay default, not a corpus claim: until 7aa631a the game's demand followed the hourly
+  shares of land-use-activity's NTS 2025 weekday start-time distribution for all purposes, set
   dft-nts-2025. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
   from 906fdf8, and [the binding crate](../../catalog/ce-binding.md), game_demand_profile.
   Its gap is a selection: land-use-activity exports the distribution with two sets, NTS 2025 for
@@ -55,6 +55,21 @@ description: |
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 9235e97. Giving way to them
   needs the game to spread each site's trips by its own land use, and a choice for LU 130,
   which is engine work, not a re-pin. [inference]
+  At 7aa631a the engine did that work. The default now picks ite-2022, and each site's trips
+  follow its own land use's shares there; the gap is a selection between that set and the NTS
+  distribution's two. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  and [the binding crate](../../catalog/ce-binding.md), game_demand_profiles, at 7aa631a. The
+  game sets each gate's stream to what its sites send that hour and routes that hour's trips,
+  so the city no longer scales one busiest hour, and is busiest at 17:00. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 7aa631a. LU 130 takes its own default,
+  [the shares without ITE's](macro-demand-profile-without-ite-shares.yml). [verified] Source:
+  the same. On the peak probe the housing uses now get 0.88 to 1.26 times ITE's peak-hour
+  rates, against 0.80 to 2.17 on NTS's shares. [verified] Source: [the peak
+  probe](../../catalog/ce-peak-probe.md) at 7aa631a. That the steep 08:00 came from the NTS
+  shape and not from the rates is borne out, since the rates did not change. [inference] That
+  ITE's General Urban/Suburban shares fit the player's city, and that a share of a site's trip
+  ends is the share of its departures, are the engine's assumptions, not corpus findings.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile

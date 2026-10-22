@@ -82,8 +82,9 @@ pub fn person_trip_conversion_ratio(baseline: ModeShares, infill: ModeShares) ->
 }
 
 /// The share of a day's trips that start in each hour, from midnight, as a fraction:
-/// Trips(h) = DailyTrips × s(h), the NTS start-time distribution's s(p, h) / 100. Shares are as
-/// published, so they may sum to a little more or less than 1.
+/// Trips(h) = DailyTrips × s(h), the NTS start-time distribution's s(p, h) / 100, or ITE's
+/// vehicle time-of-day s(u, h) / 100 for a land use u. Shares are as published, so they may sum
+/// to a little more or less than 1.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StartTimeProfile {
     shares: [f64; 24],

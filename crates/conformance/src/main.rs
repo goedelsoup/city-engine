@@ -286,15 +286,23 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              this corpus exports no trip distribution).\n"
         );
     }
-    if pack.models.iter().any(|m| m.node == binding::START_TIME_NODE) {
-        let (id, profile) = binding::game_demand_profile(pack, defaults)?;
-        let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+    if pack.models.iter().any(|m| m.node == binding::ITE_TIME_OF_DAY_NODE) {
+        let (_, rates) = binding::game_trip_generation(pack, defaults)?;
+        let codes: Vec<&str> = rates.iter().map(|(code, _)| code.as_str()).collect();
+        let (id, profiles) = binding::game_demand_profiles(pack, defaults, &codes)?;
+        let busiest: Vec<String> = profiles
+            .iter()
+            .map(|(code, p)| {
+                let peak = (0..24).max_by(|&a, &b| p.share(a).total_cmp(&p.share(b)).then(b.cmp(&a))).unwrap();
+                format!("LU {code} from {peak:02}:00 with {:.1}%", p.share(peak) * 100.0)
+            })
+            .collect();
         let _ = writeln!(
             report,
-            "Game demand follows the start-time distribution's `{id}` shares hour by hour, busiest from {peak:02}:00 with \
-             {:.1}% of the day's trips (gameplay default `macro-demand-profile`, not a corpus claim; the shares are the \
-             pack's).\n",
-            profile.share(peak) * 100.0
+            "Game sites' trips follow their land use's start-time shares hour by hour, `{id}`, busiest {} of the day's trips \
+             (gameplay defaults `macro-demand-profile` and `macro-demand-profile-without-ite-shares`, not corpus claims; the \
+             shares are the pack's).\n",
+            busiest.join(", ")
         );
     }
     if pack.models.iter().any(|m| m.node == binding::MOBIL_NODE) {

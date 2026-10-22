@@ -10,7 +10,7 @@
 //!
 //! A probe; output is evidence about the engine, never about cities.
 
-use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
+use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 use sim_core::network::LinkId;
 
 fn main() -> Result<(), String> {
@@ -18,15 +18,14 @@ fn main() -> Result<(), String> {
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
     let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-    let profile = &macro_d.demand.1;
-    let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+    let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
     if let Ok(x) = std::env::var("LANES") {
         city.grid.lanes = x.parse().unwrap();
     }
     let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
     game.set_speed(game::LENS_MAX_SPEED);
-    let mut meso = meso_city(&city, &meso_d, &macro_d);
+    let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
     let g = meso.graph().clone();
     let gm = game.lens().micro().graph().clone();
     assert_eq!(g.link_count(), gm.link_count());

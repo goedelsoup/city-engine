@@ -17,7 +17,7 @@ Sorted by: type, then slug.
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
 | [ce-arrow-probe.md](ce-arrow-probe.md) | report | An example that runs the starter city on the lens and on meso alone and follows each left arrow cycle by cycle, micro's arrivals for it, what it serves, and what each tier has queued for it at its green and at its amber's end. | yes | — | 1 | 0 |
-| [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 14 | 0 |
+| [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 15 | 0 |
 | [ce-conformance-report.md](ce-conformance-report.md) | report | The conformance harness's latest report: every fixture's outcome against the pinned packs, with gaps, tolerances and the harness rules used. | yes | — | 28 | 0 |
 | [ce-corpora.md](ce-corpora.md) | document | The six corpora city-engine reads, and the commit each pinned pack was generated at. | yes | — | 7 | 0 |
 | [ce-decisions.md](ce-decisions.md) | document | The engine's four founding decisions (stack, fidelity tiers, space, time and scale), as first written in docs/decisions.md. | yes | — | 4 | 0 |
@@ -25,13 +25,13 @@ Sorted by: type, then slug.
 | [ce-engine-pack-schema.md](ce-engine-pack-schema.md) | document | The JSON Schema every corpus's engine pack is held to: units, distributions, parameters, source terms, models, effects, fixtures and scenarios. | yes | — | 13 | 0 |
 | [ce-engine-state.md](ce-engine-state.md) | dataset | The engine-state capability's output — each corpus's pin, its pack's counts and its conformance outcomes, as the engine's own loaders read them. | yes | — | 5 | 0 |
 | [ce-game.md](ce-game.md) | document | The headless game loop — a clock over sim-core's fixed micro steps, the lens it steps from a8daa56, the assignment it runs every five game-minutes from 12ce4c9, and the starter city it runs. | yes | — | 23 | 0 |
-| [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 20 | 0 |
+| [ce-gameplay-defaults.md](ce-gameplay-defaults.md) | document | Values the engine runs on because no corpus supplies one, each labelled as not a corpus claim. | yes | — | 21 | 0 |
 | [ce-green-probe.md](ce-green-probe.md) | report | An example that feeds one signalized lane on the game's micro and meso defaults and prints the vehicles each lets out per cycle for several greens, and the time each takes a vehicle at a steady arrival. | yes | — | 5 | 0 |
 | [ce-harness-rules.md](ce-harness-rules.md) | document | How the conformance harness runs or judges a fixture where the corpus states no tolerance or definition. | yes | — | 18 | 0 |
 | [ce-headless.md](ce-headless.md) | report | The game crate's headless example driving the starter city at 60 frames a second. | yes | — | 15 | 0 |
 | [ce-meso-example.md](ce-meso-example.md) | report | An example that loads the starter city on the micro and meso tiers from empty and prints them side by side each game minute. | yes | — | 11 | 0 |
 | [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
-| [ce-peak-probe.md](ce-peak-probe.md) | report | An example that sets the trips the game gives each rated land use in ITE's AM and PM peak windows, on the NTS start-time profile and on NHTS 2022's bins, beside the pack's own ITE peak-hour rates. | yes | — | 3 | 0 |
+| [ce-peak-probe.md](ce-peak-probe.md) | report | An example that sets the trips the game gives each rated land use in ITE's AM and PM peak windows, on the NTS start-time profile and on NHTS 2022's bins, beside the pack's own ITE peak-hour rates. | yes | — | 4 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 23 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 36 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 6 | 0 |
@@ -43,7 +43,7 @@ Sorted by: type, then slug.
 | [oq-idm-urban-calibration.md](oq-idm-urban-calibration.md) | document | The engine's draft open question for traffic-design on which IDM parameters describe car-following on urban streets. | yes | — | 1 | 0 |
 | [oq-lua-area-units.md](oq-lua-area-units.md) | document | The engine's draft open question for land-use-activity on mapping its trip-rate and screen units to the engine's, and on the area basis of Clifton's coefficients. | yes | — | 2 | 0 |
 | [oq-lua-infill-factors.md](oq-lua-infill-factors.md) | document | The engine's draft open question for land-use-activity on NCHRP 758's residential factors, whether its PM-peak factors hold for a weekday, and weekday-daily rates for office and retail. | yes | — | 2 | 0 |
-| [oq-lua-vehicle-time-of-day.md](oq-lua-vehicle-time-of-day.md) | document | The engine's draft open question for land-use-activity on exporting ITE's weekday vehicle time-of-day distributions beside its rates, and on saying what its NTS node says of pairing its shares with an ITE vehicle rate. | yes | — | 2 | 0 |
+| [oq-lua-vehicle-time-of-day.md](oq-lua-vehicle-time-of-day.md) | document | The engine's draft open question for land-use-activity on exporting ITE's weekday vehicle time-of-day distributions beside its rates, and on saying what its NTS node says of pairing its shares with an ITE vehicle rate. | yes | — | 3 | 0 |
 | [oq-macro-bottleneck-capacity.md](oq-macro-bottleneck-capacity.md) | document | The engine's draft open question for traffic-design on which specific flow a level bottleneck's macroscopic capacity should use. | yes | — | 5 | 0 |
 | [oq-mobil-fixture.md](oq-mobil-fixture.md) | document | The engine's draft open question for traffic-design on exporting a scenario and fixtures for MOBIL from the source's on-ramp simulation. | yes | — | 2 | 0 |
 | [oq-td-permissive-left-gap.md](oq-td-permissive-left-gap.md) | document | The engine's draft open question for traffic-design on a gap-acceptance model for a permissive left turn at a signal against an oncoming stream, which its pack could export. | yes | — | 1 | 0 |
@@ -52,7 +52,7 @@ Sorted by: type, then slug.
 | [oq-ueh-pack-requests.md](oq-ueh-pack-requests.md) | document | The engine's draft open question for urban-environment-health on the non-exhaust PM2.5 Tier 2 set's missing factors and the CNOSSOS rolling-noise coefficients. | yes | — | 3 | 0 |
 | [oq-ueh-speed-slope-unit.md](oq-ueh-speed-slope-unit.md) | document | The engine's draft open question for urban-environment-health on stating the unit of its two Tier 2 speed-correction slopes. | yes | — | 3 | 0 |
 | [pack-civic-infrastructure.md](pack-civic-infrastructure.md) | dataset | civic-infrastructure's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 1 | 0 |
-| [pack-land-use-activity.md](pack-land-use-activity.md) | dataset | land-use-activity's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 5 | 0 |
+| [pack-land-use-activity.md](pack-land-use-activity.md) | dataset | land-use-activity's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 6 | 0 |
 | [pack-traffic-design.md](pack-traffic-design.md) | dataset | traffic-design's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 20 | 0 |
 | [pack-travel-demand.md](pack-travel-demand.md) | dataset | travel-demand's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 6 | 0 |
 | [pack-urban-environment-health.md](pack-urban-environment-health.md) | dataset | urban-environment-health's engine pack, generated by its engine-pack capability and pinned here as an unedited copy. | yes | — | 4 | 0 |

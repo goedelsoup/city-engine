@@ -42,8 +42,8 @@ slice of traffic:
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
   meso → micro cordon handover, ITE's average-rate method for a site's trip ends, two site
-  trip adjustments (Handy's smart-growth model, NCHRP 758's person-trip conversion), NTS's start-time distribution as a 24-hour profile of the
-day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
+  trip adjustments (Handy's smart-growth model, NCHRP 758's person-trip conversion), a 24-hour profile of the day's trips, which
+  NTS's start-time distribution and ITE's vehicle time-of-day shares both fill (`trips`), and WHO HEAT's walking benefit. It also holds the first
   network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles cross
   junctions on zero-length connectors, and stop or go at fixed-time stop lines, once the
   green ends, by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. A
@@ -101,16 +101,15 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   trip runs from one site to another and makes an end at each. Each gate's trips go to every other gate's exit in proportion to what that gate sends in, a
   gravity model with no deterrence (a gameplay default, since no corpus exports a trip
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
-  demand follows the time of day: each game hour the gates and the trips run at that hour's
-  share of the day's trips, on land-use-activity's NTS all-purposes shares (the pick a gameplay default), and
-  macro assigns again as the hour turns. `--example peak-probe` sets the trips this gives a
-  site in ITE's peak windows beside ITE's own peak-hour rates. NTS puts 12.9% of the day's
-  trips in its 08:00 hour, so the game's busiest hour gives each land use 1.28 to 2.17 times
-  ITE's AM peak rate, and 0.79 to 1.06 times its PM one. NHTS 2022's three-hour bins, spread
-  evenly over their hours, give 0.59 to 1.00. The pack now also exports ITE's own weekday
-  vehicle shares by clock hour for the four housing uses, which put 5.8 to 7.8% in 8:00–9:00 AM,
-  but none for the industrial park, and the game, which scales the whole city by one profile,
-  keeps NTS's. The city is
+  demand follows the time of day: each game hour every site sends that hour's share of its
+  day's trips by its own land use, each gate's stream runs at what its sites send, and macro
+  assigns that hour's trips again as the hour turns. The housing uses take land-use-activity's
+  ITE weekday vehicle shares by clock hour, and the industrial park, which ITE has no sheet
+  for, NTS's all-purposes shares; both picks are gameplay defaults. The city is busiest at
+  17:00. `--example peak-probe` sets the trips this gives a site in ITE's peak windows beside
+  ITE's own peak-hour rates: the housing uses get 0.88 to 1.26 times them, where NTS's shares,
+  which every site took before, gave 0.80 to 2.17, and the industrial park keeps 1.28 times
+  ITE's AM rate and 0.79 times its PM one. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
@@ -120,17 +119,20 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
-  view. `game::meso_city` loads the city on the meso tier from the same gates, with the
-  busiest hour's trips routed; `--example meso -- [minutes]` runs the lens with the whole
+  view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
+  routed as in a given hour; `--example meso -- [minutes]` runs the lens with the whole
   city in view and meso alone from empty at the busiest hour, side by side. Meso gives a
   left-turn lane its own cells, as a lane group, so a left turn held for its arrow holds back
   nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
   tiers carry the same turns. Meso charges each start what micro's vehicles lose
-  accelerating. On the game's seed the tiers agree over ten minutes, but that seed draws
-  micro's luckiest routes: over twelve seeds micro averages about 4% slower over ten minutes
-  and 5.5% over thirty, and the game crate's test of the two tiers takes micro's mean over
-  those seeds, not the game's one. Micro's route draws send each 8 s left arrow a varying number of
+  accelerating. When every site took NTS's shares and the
+  city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
+  seed drew micro's luckiest routes: over twelve seeds micro averaged about 4% slower over ten
+  minutes and 5.5% over thirty, and the figures below are from that demand. At 17:00, the
+  busiest hour now, with about two-thirds of the vehicles, micro averages 1.7% slower over ten
+  minutes. The game crate's test of the two tiers takes micro's mean over those seeds, not the
+  game's one. Micro's route draws send each 8 s left arrow a varying number of
   vehicles a cycle, it serves at most five, and the cycles that bring more leave a queue;
   meso splits flow by the shares, so its arrows rarely hold one over. The draws are
   independent, as the lens makes them, and held over an arrow serving five whole vehicles
@@ -295,7 +297,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**103 nodes** · 11 open · 55 sources · claims 579v / 188i / 13o · edges 193v / 1i / 0o · genesis 2026-10-18
+**104 nodes** · 11 open · 55 sources · claims 589v / 192i / 13o · edges 196v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

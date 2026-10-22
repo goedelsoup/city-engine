@@ -366,8 +366,8 @@ impl StarterCity {
 
     /// The city in `build`'s meso simulation, on the same graph and lines, each gate feeding
     /// its entry link as a steady flow at its rate in `rates`, vehicles a second, in the order
-    /// of [`gates`](Self::gates); a gate with no rate feeds nothing. Turning shares are left to
-    /// whoever routes the city's trips. Conflict points belong to the micro tier and are not
+    /// of [`gates`](Self::gates). A gate at rate 0 feeds nothing until its source's rate is set.
+    /// Turning shares are left to whoever routes the city's trips. Conflict points belong to the micro tier and are not
     /// used.
     pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim, rates: &[f64]) -> MesoSim {
         let plan = self.plan();
@@ -375,7 +375,7 @@ impl StarterCity {
         for line in plan.lines {
             sim.add_stop_line(line);
         }
-        for (gate, &rate) in plan.gates.iter().zip(rates).filter(|(_, &r)| r > 0.0) {
+        for (gate, &rate) in plan.gates.iter().zip(rates) {
             sim.add_source(meso::Source { link: gate.entry, headway: 1.0 / rate, start: 0.0 });
         }
         sim

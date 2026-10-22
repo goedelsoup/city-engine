@@ -62,6 +62,10 @@ description: |
   defaults](../../catalog/ce-gameplay-defaults.md) at 9235e97. Its sites are not near transit
   and are not office or retail, so NCHRP 758 still does not reach them, and its factors would
   not hold for a day's trips. [inference]
+  From 7aa631a the game runs the ITE vehicle shares: each site's trips follow its own land
+  use's, and LU 130, which they lack, takes NTS's all-purposes shares as a gameplay default of
+  its own. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  7aa631a.
 properties:
   corpus: land-use-activity
   pack_commit: 1e4c97d0fdba15042b1ff562d935a62253f27ae8

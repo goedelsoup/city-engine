@@ -28,7 +28,7 @@ fn main() -> Result<(), String> {
     );
     let profile = game::MacroDefaults::load(&root)?.demand.0;
     println!(
-        "the game starts at {}; demand follows start-time shares {profile} (pick a gameplay default), at {:.2} of the busiest hour's",
+        "the game starts at {}; each site's trips follow start-time shares {profile} (picks gameplay defaults), the city at {:.2} of its busiest hour's",
         clock(game.time_of_day()),
         game.demand()
     );
