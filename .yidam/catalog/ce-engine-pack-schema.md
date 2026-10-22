@@ -27,3 +27,10 @@ Read again at 716bb20 for `$defs/unit`, whose enum gains `1/(1000 USD1990)`. Its
 now reads "A coefficient on money alone has a unit only with its price year", and says this
 unit is "converted to per 1990 dollar and never to another year's, since the engine holds no
 price index; another year's dollars would be another unit." The loader's Unit enum gains it too.
+Read again at 85d59ec for `$defs/unit`, whose enum gains `1/m`, `veh/h` and `1/(h*km)`. Its
+description says 1/m is "a count or a coefficient per metre, already SI", veh/h "a flow of
+vehicles, converted to veh/s", and 1/(h*km) "a rate per hour and kilometre, as lane changes per
+hour over a kilometre of road, converted to per second and metre". The loader's Unit enum gains
+the same three, and its test checks that a per-metre coefficient times a distance, 1,800 veh/h,
+and 1,100 changes per hour and kilometre each come out the same in SI, and
+every_schema_unit_deserializes passes.
