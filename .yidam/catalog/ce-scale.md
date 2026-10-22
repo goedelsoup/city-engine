@@ -107,3 +107,22 @@ iterations, against 35 for the busiest hour's from nothing and 0 for each of thi
 its own routes. Over 5 game minutes after the turn at speed 1, paced, with a lens of 6,240
 links, frames took 3.06 ms on average, 99th percentile 32.6 ms, worst 72.2 ms; the frame routes
 took effect in at 4,200 s took 25 ms.
+
+At 0cd535c each round of an assignment at the capacities its flows give starts from the last
+round's flows, where it had started from nothing again. A throwaway probe, not kept, timed
+game::route from nothing on each city's meso, at b7c8ac1 and at 0cd535c, and compared their arc
+flows; the iterations it printed are the last round's. At 70 by 70 junctions, demand ×1, the
+07:00 trips took 73.67 s, 25 iterations, gap 9.8e-5, against 8.80 s, 0, 8.9e-5; the 08:00
+trips 248.61 s, 92, 9.5e-5, against 23.46 s, 0, 9.9e-5. At 30 by 30, demand ×3, 07:00, 29.06 s,
+142, 9.9e-5, against 2.94 s, 0, 9.9e-5. On the starter city each took under 0.01 s. The new
+run's arc flows differed from the old's, as a share of all flow, by 4.3e-3, 4.5e-3 and 3.2e-3
+on the starter city at 07:00, 08:00 and 17:00; by 2.1e-2 at 30 by 30; and by 2.6e-1 and 6.1e-2
+at 70 by 70 at 07:00 and 08:00, at most 6.7e-2 vehicles a second on one arc. The scale example
+at 0cd535c, at 70 by 70 junctions, built and assigned the city in 18.1 s
+against 149.8 s; one assignment of the busiest hour from nothing took 11.50 s, gap 9.6e-5, and
+from its own routes 1.38 s. Over 65 game minutes from 07:00 at speed 100 on meso alone, frames
+took 60.81 ms on average, 99th percentile 75.2 ms, and the eleven in which routes took effect
+took 59 ms on average, the one at 3,600 s, as the hour turned to 08:00, 73 ms against 20,906 ms
+at d28d0b9. Over 5 game minutes after it at speed 1, paced, with a lens of 6,240 links, frames
+took 3.19 ms on average, 99th percentile 32.8 ms, worst 70.7 ms, with at most 2,612 vehicles on
+micro.
