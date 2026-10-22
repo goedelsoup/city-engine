@@ -58,3 +58,19 @@ and 8.22 against 6.25 ms at 30 by 30, on runs of 11 and 10 game minutes against 
 Unpaced at b087244, the speed-1 frames in which routes took effect at 70 by 70 took about 43 s
 on average, because 300 game seconds passed in a few real seconds; an instrumented run put each
 thread at 77.7 s.
+
+At 4009981 the game's assignment of the hour's trips starts from the routes in effect, and the
+example also times the first assignment again from its own routes. At 70 by 70 junctions,
+demand ×1, the first took 101.94 s, 35 iterations, and again from its own routes 1.35 s, a
+relative gap of 9.6e-5 after 0 iterations. Over 65 game minutes at speed 100 on meso alone,
+from 07:00, frames took 63.54 ms on average, 99th percentile 78.4 ms, worst 88.0 ms; the ten
+in which routes took effect at game 600 to 3,300 s took 58–66 ms, and the one at 3,600 s, as
+the hour turned to 08:00, took 241,081 ms, waiting for an assignment of the new hour's trips
+started from nothing. Over 5 game minutes after it at speed 1, paced, with a lens of 6,240
+links, frames took 18.56 ms on average, 99th percentile 81.7 ms, worst 281.0 ms, with at most
+2,596 vehicles on micro; the frame routes took effect in at 4,200 s took 63 ms. At 30 by 30
+junctions, demand ×3, the first assignment stopped at the 200-iteration cap, gap 2.0e-4, in
+43.66 s, and again from its own routes reached 9.9e-5 after 3 iterations in 3.64 s; at speed
+100 the frame routes took effect in at 600 s took 11 ms. Over 2 game minutes at speed 1, paced,
+with the whole city in the lens, frames took 17.74 ms on average, 99th percentile 80.6 ms,
+worst 310.3 ms, with at most 7,826 vehicles on micro.
