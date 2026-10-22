@@ -20,3 +20,10 @@ has sheets for LU 215 and 220, and what holds an industrial park's hours; whethe
 should say beside `dft-nts-2025` that its shares are English person trips that overstate 08:00
 on an ITE vehicle rate; and which clock hour, if any, the peak rates' "one hour between 7 and
 9 a.m." should be set against. Its status is open.
+
+Marked answered at commit 1ba9104, at land-use-activity 1e4c97d0. The corpus holds ITE's weekday
+vehicle shares for LU 210, 215, 220 and 221, all 24 hours, as a model the pack exports, and
+none for LU 130, for which ITE has no sheet. Its ITE node says no single clock hour is the
+street's peak hour, the nearest being 7:00–8:00 AM and 5:00–6:00 PM, or 4:00–5:00 PM for 210, at
+[inference]. The pack carries no note beside `dft-nts-2025`; the NTS node points to the ITE
+model. Nothing has been written to land-use-activity.

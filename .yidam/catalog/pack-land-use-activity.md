@@ -29,3 +29,17 @@ Montgomery, San Mateo and Palm Beach County carry `1/(1000 ft^2 GFA)`, `1/(1000 
 rates, "per employee", "per student" and "per vehicle fueling position".
 From cea2699 the game runs five of the ITE sets' rates, the weekday-daily ones for LU 210,
 215, 220, 221 and 130, through the gameplay default macro-trip-generation-rates.
+
+Re-pinned at commit a05c3d1, at land-use-activity 1e4c97d0. One model is added,
+`model/ite-2022-weekday-vehicle-time-of-day.yml`, set `ite-2022`: 96 shares in %, `s_<lu>_h<hh>`
+for every clock hour of LU 210, 215, 220 and 221, from the formulation "VehicleTrips(u, h) =
+DailyVehicleTrips(u) × s(u, h) / 100 [inference]". The 24 shares sum to 100.2 for 210 and 220,
+99.9 for 215 and 100.0 for 221. Its 7:00 and 8:00 shares are 6.5 and 6.2 (210), 7.9 and 6.6
+(215), 6.5 and 5.8 (220) and 8.6 and 7.8 (221). No share is exported for LU 130. The ITE
+average-rate method gains sets `williston-2025` (`r_110_weekday_pm_peak` 0.65),
+`sugar-grove-2022` (LU 140 per 1,000 sq ft GFA: daily 4.75, AM 0.68, PM 0.74) and `tustin-2023`
+(`r_710_weekday_daily` 10.84), and `palm-beach-county-2022` gains `r_820_weekday_daily` 37.01 per
+1,000 sq ft GLA. `table-5-1` gains NCHRP 758's LU 220 factors near bus and near rail: transit
+0.24 and 0.277, walk–bike 0.134 and 0.158, occupancy 1.32 and 1.34. No scenario or fixture is
+added, and conformance is unchanged, 20 of 37. The game still runs the five rates and NTS
+shares it ran.

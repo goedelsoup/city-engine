@@ -115,3 +115,10 @@ as exported cannot be run between 40 and 90 km/h, where the game's vehicles driv
 that the pack exports EF_R per vehicle-kilometre at [inference] and the speed corrections
 outside 40 to 90 and 95 km/h with the intercepts between, "but it leaves out the two slopes
 between as of unstated unit, so no correction exists at the speeds between."
+
+At commit 9235e97 `macro-demand-profile`'s gap names land-use-activity's ITE vehicle shares,
+"all 24 clock hours for LU 210, 215, 220 and 221 in set ite-2022, and none for LU 130", and its
+rationale says the game "scales the whole city by one profile", so the shares "cannot replace
+it until the game spreads each site's trips by its own land use". `macro-trip-generation-rates`
+says "The pack's daily rates for LU 140, 710 and 820 go unused, since the level has no
+manufacturing, office or retail site."
