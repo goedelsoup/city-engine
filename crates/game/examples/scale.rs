@@ -1,0 +1,127 @@
+//! Times the engine on the starter city's grid at a larger size, against the sizing targets of
+//! the multi-rate clocks decision: about 20k links, and a lens of up to about 3k vehicles in
+//! real time.
+//!
+//!     cargo run --release -p game --example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]
+//!
+//! The city is starter-city.toml with its grid made `junctions` across and up (default 70,
+//! about 20k links), and every street's gate given the sites the starter city gives the first
+//! street on the same side, each `demand` times its size (default 1). So the demand comes in
+//! at the edge only, as the starter city's does, and grows with the edge, not the area. The
+//! layout and the factor are a probe's, not level content.
+//!
+//! It times building the city and one assignment; then `warm-up` game minutes (default 10) at
+//! speed 100, on meso alone; then `minutes` (default 10) at speed 1 with the camera on a box
+//! `lens-blocks` blocks across (default 20) at the city's centre, on micro inside it. Each
+//! frame is 1/60 s of real time, so a frame in real time has about 16.7 ms. Frames in which an
+//! assignment ran are counted apart from the rest. Times vary by machine. Output is evidence
+//! about the engine, never about cities.
+
+use std::time::Instant;
+
+use game::city::{Side, StarterCity};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, View};
+
+/// The starter city with an `n` by `n` grid, each street's gate given the sites the first
+/// street on its side has.
+fn scaled(text: &str, n: usize) -> Result<StarterCity, String> {
+    let mut city = StarterCity::parse(text)?;
+    city.grid.columns = n;
+    city.grid.rows = n;
+    let template = city.demand.sites.clone();
+    city.demand.sites = [Side::West, Side::East, Side::South, Side::North]
+        .into_iter()
+        .flat_map(|side| {
+            let first: Vec<_> = template.iter().filter(|s| s.side == side && s.street == 1).cloned().collect();
+            (1..=n).flat_map(move |street| first.clone().into_iter().map(move |s| game::city::Site { street, ..s }))
+        })
+        .collect();
+    Ok(city)
+}
+
+/// Runs `minutes` game minutes of frames, 1/60 s of real time each, and says how long they
+/// took, in ms: frames without an assignment by their mean, 99th percentile and worst, and
+/// those with one by their count and mean; then the most vehicles on micro at a frame's end,
+/// and game seconds dropped.
+fn frames(game: &mut Game, minutes: f64) -> String {
+    let end = game.lens().time() + minutes * 60.0;
+    let (mut plain, mut assigning, mut most, mut dropped) = (Vec::new(), Vec::new(), 0, 0.0);
+    while game.lens().time() + 1e-6 < end {
+        let before = game.assignment().1;
+        let started = Instant::now();
+        let f = game.frame(1.0 / 60.0);
+        let ms = started.elapsed().as_secs_f64() * 1e3;
+        if game.assignment().1 != before {
+            assigning.push(ms)
+        } else {
+            plain.push(ms)
+        }
+        most = most.max(game.lens().micro().vehicles().len());
+        dropped += f.tick.dropped;
+    }
+    plain.sort_by(f64::total_cmp);
+    let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len().max(1) as f64;
+    format!(
+        "{} frames {:.2} ms on average, 99th percentile {:.1} ms, worst {:.1} ms; {} with an assignment, {:.0} ms on average; at most {most} vehicles on micro; {dropped:.1} game s dropped",
+        plain.len(),
+        mean(&plain),
+        plain.get(plain.len() * 99 / 100).copied().unwrap_or(f64::NAN),
+        plain.last().copied().unwrap_or(f64::NAN),
+        assigning.len(),
+        mean(&assigning)
+    )
+}
+
+fn main() -> Result<(), String> {
+    let args: Vec<f64> = std::env::args().skip(1).map(|a| a.parse().map_err(|_| format!("not a number: {a}"))).collect::<Result<_, _>>()?;
+    let n = args.first().map_or(70, |&a| a as usize);
+    let blocks = args.get(1).copied().unwrap_or(20.0);
+    let warm_up = args.get(2).copied().unwrap_or(10.0);
+    let minutes = args.get(3).copied().unwrap_or(10.0);
+    let factor = args.get(4).copied().unwrap_or(1.0);
+    let root = pack::repo_root()?;
+    let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| format!("starter-city.toml: {e}"))?;
+    let mut city = scaled(&text, n)?;
+    for s in &mut city.demand.sites {
+        for size in [&mut s.dwellings, &mut s.floor_area, &mut s.leasable_area] {
+            *size = size.map(|x| x * factor);
+        }
+    }
+    let macro_ = MacroDefaults::load(&root)?;
+    macro_.check(&city)?;
+    let meso = MesoDefaults::load(&root)?;
+    let dwellings: f64 = city.demand.sites.iter().filter_map(|s| s.dwellings).sum();
+    println!("a {n} by {n} grid, {} gates, {dwellings:.0} dwellings beyond them (demand ×{factor})", city.gates().len());
+
+    let started = Instant::now();
+    let mut game = Game::new(&city, MicroDefaults::load(&root)?, &meso, &macro_);
+    let built = started.elapsed().as_secs_f64();
+    let g = game.lens().micro().graph();
+    println!("{} links, {} lanes; built and assigned in {built:.1} s", g.link_count(), g.lane_count());
+    let hour = game::busiest_hour(&city, &macro_);
+    let trips = game::city_trips(&city, &macro_, hour);
+    let started = Instant::now();
+    let (a, _) = game::route(game.lens().meso(), &trips, macro_.bpr.1);
+    println!(
+        "one assignment of the busiest hour's {} origin–destination pairs: {:.2} s, relative gap {:.1e} after {} iterations (stops at {:.0e} or {})",
+        trips.len(),
+        started.elapsed().as_secs_f64(),
+        a.relative_gap,
+        a.iterations,
+        game::ASSIGNMENT_CONVERGENCE.relative_gap,
+        game::ASSIGNMENT_CONVERGENCE.max_iterations
+    );
+
+    game.set_speed(100.0);
+    let run = frames(&mut game, warm_up);
+    println!("speed 100, meso alone, {warm_up} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
+
+    let all = View::all(game.lens().micro().graph());
+    let (mid, half) = ([(all.min[0] + all.max[0]) / 2.0, (all.min[1] + all.max[1]) / 2.0], blocks * city.grid.block / 2.0);
+    game.set_view(View { min: [mid[0] - half, mid[1] - half], max: [mid[0] + half, mid[1] + half] });
+    game.set_speed(1.0);
+    let inside = game.view().links(game.lens().micro().graph()).iter().filter(|&&i| i).count();
+    let run = frames(&mut game, minutes);
+    println!("speed 1, a lens of {inside} links, {minutes} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
+    Ok(())
+}

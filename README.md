@@ -173,6 +173,13 @@ slice of traffic:
   the arrows or raise micro's acceleration, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge and SWEEP stepping
   the green from 5 to 14 s.
+  `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
+  starter city's grid at a larger size, each street's gate given the first street's sites, and
+  splits the frames that ran an assignment from the rest. On the machine it was run on, at 70
+  by 70 junctions, 19,880 links, one assignment took about 100 s, inside one frame, and meso
+  alone at speed 100 took about 62 ms a frame; at 30 by 30, a whole-city lens holding at most
+  3,658 vehicles took 5.5 ms a frame on average at speed 1, 99th percentile 29 ms. So the
+  assignment does not yet fit the frame budget at city scale.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -323,7 +330,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**121 nodes** · 12 open · 60 sources · claims 695v / 228i / 14o · edges 220v / 1i / 0o · genesis 2026-10-18
+**121 nodes** · 11 open · 61 sources · claims 698v / 232i / 13o · edges 220v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
