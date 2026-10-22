@@ -18,8 +18,8 @@
 //! that finishes early waits out the rest of its 1/60 s, as a front end's would, so an
 //! assignment's thread has the real time it would have in play; at speed 100 frames run back to
 //! back. Frames in which an assignment's routes took effect are counted apart from the rest,
-//! and with `EACH` set each is printed. Times vary by machine. Output is evidence about the
-//! engine, never about cities.
+//! and with `EACH` set each is printed, with its assignment's gap and iterations. Times vary
+//! by machine. Output is evidence about the engine, never about cities.
 
 use std::time::Instant;
 
@@ -62,7 +62,11 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
         if game.assignment().1 != before {
             assigning.push(ms);
             if std::env::var_os("EACH").is_some() {
-                println!("    routes took effect at game {:.0} s in a frame of {ms:.0} ms", game.assignment().1);
+                let (a, at) = game.assignment();
+                println!(
+                    "    routes took effect at game {at:.0} s in a frame of {ms:.0} ms, relative gap {:.1e} after {} iterations",
+                    a.relative_gap, a.iterations
+                );
             }
         } else {
             plain.push(ms)
