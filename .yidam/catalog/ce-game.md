@@ -181,3 +181,13 @@ size in another intensity. gate_rates gives each gate "the weekday trips leaving
 behind it, at the busiest hour's share", and city_trips and meso_city take it in place of the
 headway. Tests hold west 1 at 800 × 9.43 / 2 × 0.129 / 3600 vehicles a second, and the
 assignment test still finds no movement at v/c 1 or above.
+
+At 7aa631a MacroDefaults::demand holds start-time shares by land use, and departures_in gives
+a site's trips "in `hour` of a weekday: its departures at its land use's share of that hour".
+gate_rates and city_trips take an hour, busiest_hour gives "the hour of the day in which the
+city's gates together send in the most", and meso_city sends and routes "as in `hour`". The
+game sets each gate's meso source to its own rate as the hour turns and routes that hour's
+trips, rather than scaling one busiest hour; Game::demand is the city's sum against its busiest
+hour's, and Game::gate_rates is new. Tests hold west 1 at 800 × 9.43 / 2 × 0.065 / 3600 vehicles a
+second at 7:00, find the city busiest at 17:00, and run the twelve-seed test of the tiers there,
+where micro's mean is 103.2 s against meso's 101.4.

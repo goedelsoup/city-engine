@@ -59,3 +59,8 @@ traffic-design 13 of 30. The five new Lankershim fixtures all fail: positions 2 
 `median_line_speed` at 13.002 m/s against 9.31–9.77. Regenerated again at 8ee50d1 and 2298df0,
 as land-use-activity, travel-demand, urban-environment-health and civic-infrastructure were
 re-pinned, with the same 20 of 37 outcomes; land-use-activity's 6 of 6 still pass.
+
+Regenerated at 7aa631a with the same 20 of 37 outcomes. Its land-use-activity line now names
+"ite-2022 for 210, 215, 220, 221; dft-nts-2025/all_purposes for 130", busiest LU 210 from 16:00
+with 8.9%, LU 215 and 221 from 17:00 with 9.4%, LU 220 from 17:00 with 9.5% and LU 130 from 08:00
+with 12.9%.

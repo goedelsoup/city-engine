@@ -127,3 +127,11 @@ At commit 18ae0f8 `emission-non-exhaust-pm25-set`'s rationale begins "Since
 urban-environment-health a4a940be, Tier 2 can be run at every speed", and says its V is each
 trip's mean speed, "and the engine keeps no trip's mean speed, only distance driven by link; so
 Tier 2 waits for the engine to keep one."
+
+At commit 7aa631a `macro-demand-profile` picks "ite-2022", ITE's weekday vehicle shares, and
+its rationale says each site's trips "follow its own land use's shares" and that the shares are
+used as published, since "the game runs hour by hour and never needs the day to sum to exactly
+100". A new entry, `macro-demand-profile-without-ite-shares`, gap kind absent, picks
+"dft-nts-2025/all_purposes" for land uses the ITE set has no shares for, LU 130 among them; its
+rationale says these "are what the game spread every site's trips by before it took ITE's, so
+the parks run as they did".

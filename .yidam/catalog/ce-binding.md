@@ -57,3 +57,9 @@ reads `r_<land use>_weekday_daily` and takes the intensity from the rate's unit,
 game_trip_generation: "How many trips the game's sites make: the ITE weekday-daily rates the
 gameplay default `macro-trip-generation-rates` names, each as `<set>/<parameter>`, by land
 use." It refuses two picks for one land use.
+
+At 7aa631a it adds ITE_TIME_OF_DAY_NODE, "model/ite-2022-weekday-vehicle-time-of-day.yml",
+and game_demand_profiles, which gives each land use the ITE set's shares that
+`macro-demand-profile` names and, "for a land use that set has no shares for", the start-time
+distribution's set and purpose that `macro-demand-profile-without-ite-shares` names; it
+replaces game_demand_profile.

@@ -27,3 +27,7 @@ none for LU 130, for which ITE has no sheet. Its ITE node says no single clock h
 street's peak hour, the nearest being 7:00–8:00 AM and 5:00–6:00 PM, or 4:00–5:00 PM for 210, at
 [inference]. The pack carries no note beside `dft-nts-2025`; the NTS node points to the ITE
 model. Nothing has been written to land-use-activity.
+
+At a7e37cf its status adds that the game adopted the ITE shares at 7aa631a, each site's trips
+following its own land use's, and that LU 130 keeps NTS's all-purposes shares as a gameplay
+default of its own.

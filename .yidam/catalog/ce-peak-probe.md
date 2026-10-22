@@ -34,3 +34,9 @@ So on NTS the game's AM peak runs 1.28 to 2.17 times ITE's and its PM peak 0.79 
 on NHTS spread evenly, 0.59 to 1.00 throughout. LU 210's daily rate is CEQA 2024's and its peak
 rates Spokane 2025's, since no set holds both. Its output is evidence about the engine, never
 about cities.
+
+Read again at commit 7aa631a, where it sets each land use's own game shares beside ITE's peak
+rates as well as NTS's all-purposes shares and NHTS's bins. The game's ratios are 0.88 and 0.89
+for LU 210, 1.19 and 1.19 for 215, 1.10 and 1.26 for 220, and 1.06 and 1.09 for 221, AM then PM;
+LU 130, still on NTS's shares, keeps 1.28 and 0.79. Its output is evidence about the engine,
+never about cities.
