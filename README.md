@@ -198,10 +198,12 @@ another year's, since the engine holds no price index. With it, all 16 of Model 
 coefficients have a unit, and travel-demand's pack maps 15 of them. It leaves out the bike
 income term, whose printed −0.0970 its node reads as a likely misprint for −0.0097. Running
 the model would still need the bike term, and each worker's household income in 1990 dollars, which a scenario would bring.
-McFadden's six stay out, their price year held `[open]`. Still not in the schema: a coefficient
-per unit of a measure, as Clifton's slopes are; one per metre, as Zgonnikov's distance
-term is, without which traffic-design's go probability is near zero; and changes per hour and
-kilometre and vehicles per hour, which MOBIL's held-out fixtures need. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
+McFadden's six stay out, their price year held `[open]`. The schema carries a unit per metre,
+as Zgonnikov's distance term is, without which traffic-design's go probability is near zero.
+It also carries vehicles per hour, converted to per second, and a rate per hour and kilometre,
+converted to per second and metre, which MOBIL's held-out fixtures need. traffic-design's
+pinned pack predates all three, and a draft asks it to map them. Still not in the schema: a
+coefficient per unit of a measure, as Clifton's slopes are. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
 have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
 
 **Conformance: 20 of 37 outcomes pass**
@@ -229,8 +231,9 @@ peak-hour scope and daily rates for office and retail, and on ITE's hourly vehic
 four of the game's five land uses; travel-demand's on its mode-choice coefficients and on units
 for Model 26W's held-out ones; and urban-environment-health's on its road-wear factor, speed corrections and the stage between
 emission and AirQ+, and on a unit for its Tier 2 speed slopes. Every draft carried over has
-now been answered in a pinned pack. A newer draft, to traffic-design on the delay to a
-movement that gives way below its capacity, has not been carried over. No engine model runs mode choice yet.
+now been answered in a pinned pack. Two newer drafts to traffic-design have not been
+carried over: one on the delay to a movement that gives way below its capacity, and one on the
+three units the schema now lists. No engine model runs mode choice yet.
 
 ## Commands
 
@@ -312,7 +315,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**106 nodes** · 11 open · 56 sources · claims 615v / 201i / 13o · edges 203v / 1i / 0o · genesis 2026-10-18
+**106 nodes** · 11 open · 56 sources · claims 617v / 203i / 13o · edges 203v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

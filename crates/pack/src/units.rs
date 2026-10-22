@@ -123,6 +123,16 @@ pub enum Unit {
     /// index, so a dollar of another year is another unit, listed only when a corpus holds one.
     #[serde(rename = "1/(1000 USD1990)")]
     PerThousandUsd1990,
+    /// A count or a coefficient per metre, as on a distance; already SI.
+    #[serde(rename = "1/m")]
+    PerMetre,
+    /// A flow of vehicles; SI veh/s.
+    #[serde(rename = "veh/h")]
+    VehiclesPerHour,
+    /// A rate per hour and kilometre, as lane changes per hour over a kilometre of road; SI per
+    /// second and metre.
+    #[serde(rename = "1/(h*km)")]
+    PerHourKilometre,
 }
 
 /// 0.3048² m², exact.
@@ -155,6 +165,8 @@ impl Unit {
             Unit::PerCentsPerThousandDollars => 1e5,
             Unit::PerKilometrePerHour => 3.6,
             Unit::PerThousandUsd1990 => 1e-3,
+            Unit::VehiclesPerHour => 1.0 / 3600.0,
+            Unit::PerHourKilometre => 1.0 / 3.6e6,
             _ => 1.0,
         }
     }
@@ -215,6 +227,9 @@ impl Unit {
             Unit::PerCentsPerThousandDollars => "1/(¢/1000 $)",
             Unit::PerKilometrePerHour => "1/(km/h)",
             Unit::PerThousandUsd1990 => "1/(1000 1990 US$)",
+            Unit::PerMetre => "1/m",
+            Unit::VehiclesPerHour => "veh/h",
+            Unit::PerHourKilometre => "1/(h·km)",
         }
     }
 }
@@ -256,6 +271,10 @@ mod tests {
         assert!(close(Unit::PerKilometrePerHour.to_si(-0.027) * Unit::KilometrePerHour.to_si(72.0), -0.027 * 72.0));
         assert!(close(Unit::PerVehiclePerWorker.to_si(-0.7), -0.7));
         assert!(close(Unit::PerThousandUsd1990.to_si(-0.004) * 60_000.0, -0.004 * 60.0));
+        assert!(close(Unit::PerMetre.to_si(0.057) * Unit::Metre.to_si(30.0), 0.057 * 30.0));
+        assert!(close(Unit::VehiclesPerHour.to_si(1800.0), 0.5));
+        // 1,100 lane changes an hour over a kilometre is the same count over 1,000 m in 3,600 s.
+        assert!(close(Unit::PerHourKilometre.to_si(1100.0) * 3600.0 * 1000.0, 1100.0));
         for u in [
             Unit::KilometrePerHour,
             Unit::Percent,
@@ -273,6 +292,8 @@ mod tests {
             Unit::PerCentsPerThousandDollars,
             Unit::PerKilometrePerHour,
             Unit::PerThousandUsd1990,
+            Unit::VehiclesPerHour,
+            Unit::PerHourKilometre,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }

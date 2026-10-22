@@ -26,6 +26,15 @@ description: |
   From 716bb20 it holds 1/(1000 USD1990), the first currency unit, with its price year in the
   unit (see [money carries its price year](../design-decision/money-carries-its-price-year.yml)).
   [verified] Source: the schema, re-read at 716bb20.
+  From 85d59ec it holds 1/m, per metre and already SI; veh/h, converted to veh/s; and
+  1/(h*km), a rate per hour and kilometre converted to per second and metre. These are the
+  units traffic-design's pack names when it leaves out the Zgonnikov distance terms, the
+  optimal-velocity tanh slope and MOBIL's on-ramp fixtures. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 85d59ec,
+  [the pack](../../catalog/pack-traffic-design.md) and
+  [the answered MOBIL draft](../../catalog/oq-mobil-fixture.md). The pinned pack predates them, so none of
+  those values reaches the engine until traffic-design maps them and the engine re-pins.
+  [inference]
 properties:
   schema_pointer: /$defs/unit
 links:

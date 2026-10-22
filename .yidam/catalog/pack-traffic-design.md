@@ -35,3 +35,7 @@ parameters. `model/zgonnikov-2024-left-turn-go-probability.yml` ships `pooled-ov
 unit", and `b_tta_typical_driver` for its tag's distance from the value. The corpus's decision
 engine-pack-left-turn-sets says a set run without the distance term gives a go probability
 near zero. Conformance is unchanged, 20 of 37.
+
+Its omissions at b06775a9 also leave out parameter/optimal-velocity-model-tanh-slope.yml for
+"unit 'm⁻¹' has no engine unit", read in .yidam/computed/engine-pack-omissions.yml with `git
+show`.
