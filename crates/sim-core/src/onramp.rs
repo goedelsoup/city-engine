@@ -12,6 +12,9 @@
 //! cell of its time and place, and each cell's density is the mean number of vehicles in it
 //! over its time, per metre and lane. The cells of several runs are pooled, grouped by density
 //! in intervals of a stated width, and each interval's rate is the mean of its cells' rates.
+//!
+//! Each change on the main road before the ramp over the counted time is also kept, with its
+//! vehicle, so a caller can ask who changes and how often.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -92,6 +95,23 @@ pub struct Cell {
     pub density: f64,
 }
 
+/// One lane change on the main road before the ramp.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Change {
+    /// End of the step it was made in, s.
+    pub t: f64,
+    pub vehicle: u64,
+    /// Its class, by index in the run's classes.
+    pub class: usize,
+    /// Its front's place along the road, m.
+    pub s: f64,
+    /// The lane it changed into, counted across the road from the kerb.
+    pub lane: usize,
+    /// Its speed and its own desired speed, m/s.
+    pub v: f64,
+    pub v0: f64,
+}
+
 /// What a run did, beside its cells.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Outcome {
@@ -104,6 +124,8 @@ pub struct Outcome {
     pub merged: usize,
     /// Ramp vehicles still on the ramp or the merge lane at the end.
     pub on_ramp: usize,
+    /// Each change on the main road before the ramp over the counted time, in order.
+    pub changes: Vec<Change>,
 }
 
 /// One interval of density: its lower bound, per metre and lane, its cells and mean rate.
@@ -113,6 +135,9 @@ pub struct Interval {
     pub cells: usize,
     pub rate: f64,
 }
+
+/// A vehicle drawn to enter: its class's index and its own driving.
+type Drawn = (usize, IdmParams);
 
 /// Runs the road once.
 pub fn run(c: &OnRamp) -> Outcome {
@@ -160,13 +185,17 @@ pub fn run(c: &OnRamp) -> Outcome {
     let mut draw = || {
         let u = rng.uniform(0.0, 1.0);
         let mut acc = 0.0;
-        let class = c.classes.iter().find(|k| {
-            acc += k.share;
-            u < acc
-        });
-        let mut d = class.unwrap_or(c.classes.last().unwrap()).driver;
+        let k = c
+            .classes
+            .iter()
+            .position(|k| {
+                acc += k.share;
+                u < acc
+            })
+            .unwrap_or(c.classes.len() - 1);
+        let mut d = c.classes[k].driver;
         d.v0 *= rng.uniform(1.0 - c.v0_spread, 1.0 + c.v0_spread);
-        d
+        (k, d)
     };
     // Headways come from a stream of their own, so the vehicles drawn are the same under
     // either arrivals.
@@ -177,8 +206,7 @@ pub fn run(c: &OnRamp) -> Outcome {
     };
     // Each entry: its lane, route, mean headway, next due time and the vehicle drawn to enter
     // next. The first vehicle is due at 0.
-    let mut entries: Vec<(LaneId, Route, f64, f64, IdmParams)> =
-        up.iter().map(|&l| (l, Route::Follow, 1.0 / c.inflow, 0.0, draw())).collect();
+    let mut entries: Vec<(LaneId, Route, f64, f64, Drawn)> = up.iter().map(|&l| (l, Route::Follow, 1.0 / c.inflow, 0.0, draw())).collect();
     if c.ramp_inflow > 0.0 {
         entries.push((on, ramp_route, 1.0 / c.ramp_inflow, 0.0, draw()));
     }
@@ -192,12 +220,16 @@ pub fn run(c: &OnRamp) -> Outcome {
     let in_up = |l: LaneId| up.contains(&l);
     let cell_of = |s: f64| ((s - c.section.0) / c.cell.0).floor() as usize;
     let mut lanes: HashMap<u64, LaneId> = HashMap::new();
+    let mut class_of: HashMap<u64, usize> = HashMap::new();
+    let mut kept = Vec::new();
 
     let total = c.warm_up + c.duration;
     let mut step = 0usize;
     while sim.time() + 0.5 * c.dt < total {
         for e in entries.iter_mut() {
-            if sim.time() + 1e-9 >= e.3 && sim.insert_as(e.0, e.1.clone(), e.4.v0, e.4).is_some() {
+            let (class, driver) = e.4;
+            if let Some(id) = (sim.time() + 1e-9 >= e.3).then(|| sim.insert_as(e.0, e.1.clone(), driver.v0, driver)).flatten() {
+                class_of.insert(id, class);
                 e.3 += headway(e.2);
                 e.4 = draw();
                 if e.0 == on {
@@ -221,14 +253,20 @@ pub fn run(c: &OnRamp) -> Outcome {
             break;
         }
         for v in sim.vehicles() {
-            if !in_up(v.lane) || !lanes.contains_key(&v.id) || v.s < c.section.0 || v.s >= c.section.1 {
+            if !in_up(v.lane) || !lanes.contains_key(&v.id) {
+                continue;
+            }
+            let changed = lanes.get(&v.id).is_some_and(|&l| l != v.lane);
+            if changed {
+                let lane = sim.graph().lane(v.lane).index;
+                kept.push(Change { t: sim.time(), vehicle: v.id, class: class_of[&v.id], s: v.s, lane, v: v.v, v0: v.driver().v0 });
+            }
+            if v.s < c.section.0 || v.s >= c.section.1 {
                 continue;
             }
             let j = cell_of(v.s).min(cells_along - 1);
             occupancy[k][j] += 1;
-            if lanes.get(&v.id).is_some_and(|&l| l != v.lane) {
-                changes[k][j] += 1;
-            }
+            changes[k][j] += usize::from(changed);
         }
     }
     // Due by the last step's start, when each was last offered a place. Under random
@@ -242,7 +280,7 @@ pub fn run(c: &OnRamp) -> Outcome {
         .zip(&occupancy)
         .flat_map(|(n, o)| n.iter().zip(o).map(|(&n, &o)| Cell { rate: n as f64 / area, density: o as f64 / lane_area }))
         .collect();
-    Outcome { cells, entered, waiting, merged, on_ramp }
+    Outcome { cells, entered, waiting, merged, on_ramp, changes: kept }
 }
 
 /// Pools cells into density intervals of `width` per metre and lane, from 0, and gives each
@@ -337,6 +375,20 @@ mod tests {
         let random = run(&OnRamp { arrivals: Arrivals::Random, ..short(1000.0, 0.0, 0.2) });
         assert!((random.entered.0 as f64 - 233.0).abs() < 60.0, "{:?}", random.entered);
         assert_ne!(random.entered, regular.entered);
+    }
+
+    #[test]
+    fn the_kept_changes_are_those_the_section_counts_and_more() {
+        let c = short(1000.0, 0.0, 0.2);
+        let out = run(&c);
+        let area = c.cell.0 * c.cell.1;
+        let counted: f64 = out.cells.iter().map(|k| k.rate * area).sum();
+        let in_section = out.changes.iter().filter(|x| x.s >= c.section.0 && x.s < c.section.1).count();
+        assert!(counted > 0.0 && (counted - in_section as f64).abs() < 1e-6, "{counted} against {in_section}");
+        assert!(out.changes.len() > in_section);
+        assert!(out.changes.iter().all(|x| x.lane < 2 && x.s < c.ramp_position && x.t > c.warm_up));
+        // Only the trucks' desired speeds lie below 96 km/h.
+        assert!(out.changes.iter().all(|x| (x.class == 1) == (x.v0 < 96.0 / 3.6 - 1e-9)), "{:?}", out.changes);
     }
 
     #[test]

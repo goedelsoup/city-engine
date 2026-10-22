@@ -29,8 +29,18 @@ description: |
   808–824. At 1,000 vehicles an hour and lane, near the peak density, the section's mean
   density and rate are the same under either merge. [verified] Source:
   [the onramp example](../../catalog/ce-onramp.md) at 6ecf6d5.
-  So the excess sits in free-flowing traffic of mixed speeds upstream of the merge, and its
-  cause is still unknown. The engine is not tuned towards the bands. [inference]
+  So the excess sits in free-flowing traffic of mixed speeds upstream of the merge. [inference]
+  There, at 1,000 vehicles an hour and lane under the symmetric rules, 28–29% of the changes
+  at p 0 come within 10 s of the same vehicle's last change, against 7–8% at p 1, and the
+  busiest tenth of changers make only 21–22% of them. [verified] Source:
+  [the onramp example](../../catalog/ce-onramp.md) at 5b66867. Twelve quick changes back,
+  worked by hand, each cleared the source's threshold, so they are the engine's MOBIL as the
+  source states it, not a fault in how the engine applies it. [verified] Source: the same.
+  The source states no least time between one vehicle's changes. [verified] Source:
+  [traffic-design's finding](../../catalog/td-mobil-onramp-finding.md) at b06775a9.
+  Whether its run had one is [open]. Even if it had, the engine would still run about a third
+  high at p 1, where quick changes back are few, so the cause is still unknown. The engine is
+  not tuned towards the bands. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md

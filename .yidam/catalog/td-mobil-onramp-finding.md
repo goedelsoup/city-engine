@@ -13,3 +13,7 @@ kilometre with p = 0 and about 600 with p = 1", and its description, tagged veri
 peaks "Under symmetric rules". Its conditions list ∆a_th and b_safe and no ∆a_bias. Its figures
 are traffic-design's claims; this corpus cites them only to say which rules the source's run
 used.
+
+Read again at the pin for how often a vehicle may change. Its conditions say "Changes are
+instantaneous, checked every step of an explicit 0.25 s update", tagged verified, and name no
+least time between one vehicle's changes and no other rule beyond ∆a_th and b_safe.

@@ -38,3 +38,16 @@ an hour and lane each seed printed the same mean density and rate under either m
 p. Under random arrivals, at seed 1 and p 0, the road took 2,526, 2,779, 2,769 and 2,781
 vehicles at 1,000, 1,200, 1,500 and 1,800 an hour and lane, with 2, 242, 926 and 1,678 left
 waiting.
+
+At 5b66867 `--changes` prints under each inflow, "a diagnostic, not a probe", the changes on
+the main road before the ramp, the vehicles making them, the busiest tenth's share, trucks'
+share, moves to the kerb, the time since each vehicle's last change and v/v0 at the change.
+At 1,000 an hour and lane on seeds 1, 101, 201 and 301, under the symmetric rules at p 0, it
+printed 12,674, 14,194, 12,771 and 12,843 changes by 2,025–2,092 vehicles, the busiest tenth
+21–22%, with 8–9% within 3 s of the vehicle's last change, 20–21% at 3–10 s and 27–28% at 30 s
+or more, and v/v0 median 0.85. At p 1, 6,508–6,730 changes by 1,962–1,974 vehicles, 3% within
+3 s, 4–5% at 3–10 s and 45% at 30 s or more, v/v0 median 0.88–0.89. Under the keep-right
+rules, 14,020–15,406 changes at p 0 with 10–11% within 3 s and 22–24% at 3–10 s, and
+4,957–5,150 at p 1 with 4% and 5–6%. Twelve quick changes back at p 0, printed with each
+lane's leader and follower from a debug build not committed, each cleared Δa_th of 0.1 m/s²
+when worked by hand from the IDM accelerations, five by less than 0.03 m/s².

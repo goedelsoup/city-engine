@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: e3b46f278e389546fe6cdd8fd6e0e08929af4419ced63acddce3f301c73f3e37
+input_state: 8ee49237410aabf2e8af0b1f49547bad4c3abf6425385e2db9cb6970b6a91bb9
 input:
-  commit: 51adb65801b5ed620dae32a594c3a0defb481f7e
+  commit: b7e3e49054160de863a12507cf89741cf544ff42
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -49,7 +49,7 @@ input:
   - path: crates/conformance/examples/discharge-causes.rs
     sha256: e20f97c02884e3879a719e85333c9f627299f88c729608bea212aa81264c8c31
   - path: crates/conformance/examples/onramp.rs
-    sha256: 544a9f6bf63ab3e7a929a2ecf02e59f0ada41ef89340b561d4bccdc83b68b60d
+    sha256: f20e991417a95cb0ad7f8600dfc68f4ab76cbf0b562bb0802d14be2458e4e269
   - path: crates/conformance/examples/ring-seeds.rs
     sha256: b8e030a6e69335218ae05c8b72a890afc7b4647c97b86fb0314ef4dc53df53f1
   - path: crates/conformance/examples/two-lane.rs
@@ -135,7 +135,7 @@ input:
   - path: crates/sim-core/src/network.rs
     sha256: c19ceb34ea848fcae36d061f8a6d5dd376b6eddfbab00cce672dc12a9ad89919
   - path: crates/sim-core/src/onramp.rs
-    sha256: b273acd7fa5721548d1e4b9b7d9a87b8d435054608c7cfbfce915b17c6b0b320
+    sha256: 2f29a73b0a49c562d0e38155a33fb29915a23006e7f4ab6631c55757eb2c5926
   - path: crates/sim-core/src/pedestrian.rs
     sha256: b8f573bf0b68f1a60b625ef7948b5b9e06c1fe88e6eb3105d989669473c40eb6
   - path: crates/sim-core/src/rng.rs
@@ -164,4 +164,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: f591d6712fecfeae5b856900e5b19c76b2ee4c89396b2bf2c7d65bdd85d39dac
+  sha256: 1942b92167aee0b9657ead8fcab60f1d7b775852d3433668a3aa471b6d8122a7

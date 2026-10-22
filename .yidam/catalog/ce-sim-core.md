@@ -291,3 +291,10 @@ change out of it by MOBIL's incentive with this politeness", and `Arrivals`, `Re
 `Random`, "a Poisson stream", drawn on a stream of its own "so the vehicles drawn are the same
 under either arrivals". Tests: every ramp vehicle merges by incentive before the standing
 vehicle; random arrivals keep the inflow and vary the count.
+
+At aae6eed the on-ramp run's `Outcome` gains `changes`, "each change on the main road before
+the ramp over the counted time, in order", each a `Change` with its time, vehicle, class,
+place, the lane it changed into "counted across the road from the kerb", its speed and its
+desired speed. The test the_kept_changes_are_those_the_section_counts_and_more checks that
+the kept changes in the section are the cells' count, and that only trucks' desired speeds
+lie below 96 km/h.

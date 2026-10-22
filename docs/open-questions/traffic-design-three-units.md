@@ -4,7 +4,8 @@
 never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
 city-engine at `404a39b` for the `onramp` kind, `94f67fe` for the keep-right probe and
-`6ecf6d5` for the merge and arrivals probes.
+`6ecf6d5` for the merge and arrivals probes, and `5b66867` for the diagnostic of who changes
+lane.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -42,6 +43,12 @@ checks that 1,800 veh/h is 0.5 veh/s, and that 1,100 per hour and kilometre, ove
    exported per lane, the scenario should say so, since `veh/h` alone does not.
 3. If so, would the scenario take the engine's kind `onramp`, with the names below? Any
    name can change; the engine would follow the pack's.
+4. Does the source say anything that keeps a vehicle from changing lane again soon after a
+   change, beyond MOBIL's threshold Δa_th: a least time between one vehicle's changes, say,
+   or a delay before a change takes effect? The finding says changes are instantaneous and
+   checked every 0.25 s step, and says nothing either way about such a rule. On the engine,
+   quick changes back are a large share of the changes at p 0 and a small one at p 1 (below),
+   so an answer could not close the p 1 gap alone.
 
 The engine has no model that reads the go probability, so the first question changes no
 conformance outcome when it lands.
@@ -120,3 +127,21 @@ their own desired speed, so bunched arrivals queue. So the engine's excess sits 
 traffic, among vehicles of mixed speeds, upstream of the merge. Neither the merge nor the
 spacing of arrivals explains it. The cause is open on the engine's side, and asks nothing of
 this corpus.
+
+**Who changes lane, on the engine** (`--example onramp -- --changes`, city-engine `5b66867`).
+At 1,000 vehicles an hour and lane, over the main road before the ramp, on the same four
+seeds:
+
+| Rules, p | Changes | Within 3 s of the vehicle's last | 3–10 s | 10–30 s | v/v0 median | Busiest tenth's share |
+|---|---|---|---|---|---|---|
+| Symmetric, 0 | 12,674–14,194 by about 2,050 vehicles | 8–9% | 20–21% | 28–29% | 0.85 | 21–22% |
+| Symmetric, 1 | 6,508–6,730 by about 1,970 | 3% | 4–5% | 17–18% | 0.88 | 21–22% |
+| Keep-right, 0 | 14,020–15,406 | 10–11% | 22–24% | 25–27% | 0.87 | 20–22% |
+| Keep-right, 1 | 4,957–5,150 | 4% | 5–6% | 17% | 0.91–0.92 | 22–23% |
+
+The changes are spread over most vehicles, not made by a few. Twelve quick changes back at
+p 0 were checked by hand against the vehicle's leaders in each lane: each cleared MOBIL's
+threshold of 0.1 m/s², five by less than 0.03 m/s², and one car changed lane four times in some
+12 s. So they are the engine's MOBIL doing what its incentive criterion asks, not a fault in
+how it applies it. At p 1, where changes back within 10 s are under a tenth of the total, the
+engine still runs about a third above the band, so they are not the excess on their own.
