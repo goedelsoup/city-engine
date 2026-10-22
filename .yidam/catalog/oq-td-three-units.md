@@ -29,3 +29,10 @@ by incentive, quotes the source's asymmetric maxima, and says "the engine runs h
 sets of rules, by about 30–60% in each of the four cases". It concludes that "the engine's
 excess sits in free-flowing traffic, among vehicles of mixed speeds, upstream of the merge.
 Neither the merge nor the spacing of arrivals explains it." Not carried over.
+
+Read again at e720625. It adds a fourth question, whether the source "keeps a vehicle from
+changing lane again soon after a change, beyond MOBIL's threshold Δa_th", noting that "an
+answer could not close the p 1 gap alone", and a table of who changes lane at 1,000 an hour
+and lane. It says the quick changes back "are the engine's MOBIL doing what its incentive
+criterion asks, not a fault in how it applies it", and that at p 1 "the engine still runs
+about a third above the band". Not carried over.
