@@ -389,6 +389,8 @@ pub struct MicroSim {
     closed: Vec<bool>,
     /// The politeness of a vehicle changing out of each lane, where it is not the run's.
     politeness_out: Vec<Option<f64>>,
+    /// Whether the IDM's desired gap is floored, as [`IdmParams::desired_gap_with`].
+    gap_floor: bool,
     handoffs: Vec<Handoff>,
     misses: Vec<Miss>,
     next_id: u64,
@@ -432,6 +434,7 @@ impl MicroSim {
             outside,
             closed,
             politeness_out,
+            gap_floor: true,
             handoffs: Vec::new(),
             misses: Vec::new(),
             next_id: 0,
@@ -491,6 +494,12 @@ impl MicroSim {
         assert!((0.0..=1.0).contains(&rule.politeness), "MOBIL's politeness lies in 0 to 1");
         assert!(rule.keep_right.is_none_or(|k| k.v_crit >= 0.0), "a critical speed is at least 0");
         self.mobil = Some(rule);
+    }
+
+    /// Floors the IDM's desired gap, or not, for every vehicle's acceleration, as
+    /// [`IdmParams::desired_gap_with`]. Floored by default.
+    pub fn set_desired_gap_floor(&mut self, floor: bool) {
+        self.gap_floor = floor;
     }
 
     /// Lets a vehicle off course change lane toward a lane its route goes on from whenever
@@ -941,9 +950,9 @@ impl MicroSim {
                 if a.vehicle {
                     self.log.min_gap = self.log.min_gap.min(a.gap);
                 }
-                acc[i] = veh.driver.acceleration(veh.v, a.gap.max(1e-3), a.v_lead);
+                acc[i] = veh.driver.acceleration_with(veh.v, a.gap.max(1e-3), a.v_lead, self.gap_floor);
                 if let Some(d) = a.line_behind_leader {
-                    acc[i] = acc[i].min(veh.driver.acceleration(veh.v, d.max(1e-3), 0.0));
+                    acc[i] = acc[i].min(veh.driver.acceleration_with(veh.v, d.max(1e-3), 0.0, self.gap_floor));
                 }
                 latches[i] = a.latch;
                 releases[i] = a.release;
@@ -1155,7 +1164,8 @@ impl MicroSim {
     ) {
         let n = self.vehicles.len();
         let mut touched = vec![false; n];
-        let idm = |p: &IdmParams, v: f64, gap: f64, v_lead: f64| p.acceleration(v, gap.max(1e-3), v_lead);
+        let floor = self.gap_floor;
+        let idm = |p: &IdmParams, v: f64, gap: f64, v_lead: f64| p.acceleration_with(v, gap.max(1e-3), v_lead, floor);
         let t = self.time();
         let red = |lane: LaneId| self.stop_lines[lane.0].is_some_and(|l| !l.is_green(t));
         let mut moves = Vec::new();

@@ -140,6 +140,7 @@ fn main() -> Result<(), String> {
         classes: vec![Class { driver: car, share: 0.8 }, Class { driver: truck, share: 0.2 }],
         v0_spread: 0.2,
         mobil,
+        desired_gap_floor: true,
         merge: if when_safe { Merge::WhenSafe } else { merge_rule(&rules)? },
         arrivals: if random { Arrivals::Random } else { arrivals_rule(&rules)? },
         inflow: lo,
