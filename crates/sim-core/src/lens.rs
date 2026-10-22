@@ -355,14 +355,21 @@ impl Lens {
     fn step_meso(&mut self) {
         let fd = self.meso.flow_density().clone();
         let dt = self.meso.dt();
-        for l in 0..self.inside.len() {
+        // The vehicles within a cell of each inside link's start, counted in one pass.
+        let mut near = vec![0usize; self.inside.len()];
+        for v in self.micro.vehicles() {
+            let link = self.micro.graph().lane(v.lane).link;
+            if self.inside[link.0] && v.s < self.meso.cell_length(link) {
+                near[link.0] += 1;
+            }
+        }
+        for (l, near) in near.into_iter().enumerate() {
             if !self.inside[l] {
                 continue;
             }
             let link = LinkId(l);
             let reach = self.meso.cell_length(link);
-            let lanes = self.micro.graph().link(link).lanes.clone();
-            let near = self.micro.vehicles().iter().filter(|v| lanes.contains(&v.lane) && v.s < reach).count();
+            let lanes = &self.micro.graph().link(link).lanes;
             let k = near as f64 / (reach * lanes.len() as f64);
             // A vehicle spawns once half of it is pending, so only those count against room.
             let room = lanes.len() as f64 * fd.supply(k) * dt - self.pending[l].round().max(0.0);
@@ -391,19 +398,24 @@ impl Lens {
     /// so up to half a vehicle may be owed.
     fn spawn(&mut self) {
         let p = *self.micro.idm();
+        // The rear of the last vehicle on each lane, from the lane's start, found once: a spawn
+        // on one link's lanes changes no other link's.
+        let mut rears: Vec<f64> = Vec::new();
         for l in 0..self.inside.len() {
             if !self.inside[l] || self.pending[l] < 0.5 {
                 continue;
             }
+            if rears.is_empty() {
+                rears = vec![f64::INFINITY; self.micro.graph().lane_count()];
+                for v in self.micro.vehicles() {
+                    rears[v.lane.0] = rears[v.lane.0].min(v.s - p.length);
+                }
+            }
             let link = LinkId(l);
             let lanes = self.micro.graph().link(link).lanes.clone();
-            // The rear of the last vehicle on each lane, from the lane's start.
-            let rear = |lens: &Self, lane: LaneId| {
-                lens.micro.vehicles().iter().filter(|v| v.lane == lane).map(|v| v.s - p.length).fold(f64::INFINITY, f64::min)
-            };
-            let free: Vec<LaneId> = lanes.iter().copied().filter(|&lane| rear(self, lane) > p.s0).collect();
-            let Some(path) =
-                self.route(link, &free, |lens, ls| (0..ls.len()).max_by(|&a, &b| rear(lens, ls[a]).total_cmp(&rear(lens, ls[b]))).unwrap())
+            let rear = |lane: LaneId| rears[lane.0];
+            let free: Vec<LaneId> = lanes.iter().copied().filter(|&lane| rear(lane) > p.s0).collect();
+            let Some(path) = self.route(link, &free, |_, ls| (0..ls.len()).max_by(|&a, &b| rear(ls[a]).total_cmp(&rear(ls[b]))).unwrap())
             else {
                 continue;
             };
