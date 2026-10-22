@@ -1,8 +1,8 @@
 //! The micro tier on a lane graph: IDM vehicles driving routes across junctions, fixed-time
 //! stop lines, and sources that feed vehicles in at a steady headway.
 //!
-//! Every vehicle shares one IDM parameter set and the ballistic update of `idm::run_ring`, so a
-//! ring built as a lane graph runs as the ring does. Each step reads the state at its start:
+//! Every vehicle shares one IDM parameter set and, unless a run sets [`Update::Euler`], the
+//! ballistic update of `idm::run_ring`, so a ring built as a lane graph runs as the ring does. Each step reads the state at its start:
 //! accelerations first, then every vehicle moves, then vehicles cross lane ends, then sources
 //! insert. Positions are front bumpers, in metres from the upstream end of the lane.
 //!
@@ -391,10 +391,22 @@ pub struct MicroSim {
     politeness_out: Vec<Option<f64>>,
     /// Whether the IDM's desired gap is floored, as [`IdmParams::desired_gap_with`].
     gap_floor: bool,
+    update: Update,
     handoffs: Vec<Handoff>,
     misses: Vec<Miss>,
     next_id: u64,
     log: Log,
+}
+
+/// How a step advances a vehicle's speed and position from its acceleration.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Update {
+    /// The position moves at the mean of the step's two speeds, and a vehicle that would
+    /// reverse stops where its speed reaches zero.
+    Ballistic,
+    /// Forward Euler: the position moves at the speed the step starts with, and the speed is
+    /// floored at zero.
+    Euler,
 }
 
 impl MicroSim {
@@ -435,6 +447,7 @@ impl MicroSim {
             closed,
             politeness_out,
             gap_floor: true,
+            update: Update::Ballistic,
             handoffs: Vec::new(),
             misses: Vec::new(),
             next_id: 0,
@@ -500,6 +513,11 @@ impl MicroSim {
     /// [`IdmParams::desired_gap_with`]. Floored by default.
     pub fn set_desired_gap_floor(&mut self, floor: bool) {
         self.gap_floor = floor;
+    }
+
+    /// Sets how every vehicle's speed and position advance over a step. Ballistic by default.
+    pub fn set_update(&mut self, update: Update) {
+        self.update = update;
     }
 
     /// Lets a vehicle off course change lane toward a lane its route goes on from whenever
@@ -980,7 +998,10 @@ impl MicroSim {
             }
             let nv = veh.v + acc[i] * dt;
             let before = veh.s;
-            if nv < 0.0 {
+            if self.update == Update::Euler {
+                veh.s += veh.v * dt;
+                veh.v = nv.max(0.0);
+            } else if nv < 0.0 {
                 veh.s += -veh.v * veh.v / (2.0 * acc[i]);
                 veh.v = 0.0;
             } else {
@@ -1410,6 +1431,28 @@ mod tests {
         assert!((sum / samples as f64 - want.mean_speed).abs() < 1e-6, "mean {} against {}", sum / samples as f64, want.mean_speed);
         assert_eq!(stopped_max, want.stopped_max);
         assert!(sim.log().min_gap > 0.0);
+    }
+
+    #[test]
+    fn euler_moves_a_vehicle_at_its_starting_speed_and_ballistic_at_the_mean() {
+        let p = lankershim();
+        let step_once = |update: Update| {
+            let mut g = LaneGraph::new();
+            let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([2000.0, 0.0]));
+            let link = g.add_link(a, b, 2000.0, 1);
+            let lane = g.link(link).lanes[0];
+            let mut sim = MicroSim::new(g, p, 0.25, StopDecision { reaction: 0.0, deceleration: p.b });
+            sim.set_update(update);
+            sim.place(lane, 100.0, 0.0, Route::Follow);
+            sim.step();
+            (sim.vehicles()[0].s, sim.vehicles()[0].v)
+        };
+        // From rest on open road the IDM accelerates at a: both reach a·dt, and only the
+        // ballistic update moves, by half a·dt².
+        let ((sb, vb), (se, ve)) = (step_once(Update::Ballistic), step_once(Update::Euler));
+        assert!((vb - p.a * 0.25).abs() < 1e-9 && (ve - vb).abs() < 1e-12, "{vb} {ve}");
+        assert!((sb - 100.0 - 0.5 * p.a * 0.0625).abs() < 1e-9, "{sb}");
+        assert_eq!(se, 100.0);
     }
 
     /// A source, a 400 m approach with a stop line, and a 300 m exit.

@@ -30,6 +30,7 @@
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::idm::IdmParams;
+use sim_core::micro::Update;
 use std::collections::HashMap;
 
 use sim_core::onramp::{intervals, peak, run, Arrivals, Change, Class, Merge, OnRamp};
@@ -159,6 +160,7 @@ fn main() -> Result<(), String> {
         inflow: lo,
         ramp_inflow: 500.0 / 3600.0,
         dt: 0.25,
+        update: Update::Ballistic,
         warm_up: rule(&rules, "onramp-warm-up")?,
         duration: rule(&rules, "onramp-duration")?,
         section: (5000.0, 6000.0),

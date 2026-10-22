@@ -6,7 +6,7 @@ use pack::defaults::ChoicesFile;
 use pack::{Model, Pack, ParameterSet, Scenario};
 use sim_core::discharge::{DischargeObserver, DischargeRules};
 use sim_core::idm::{run_ring, IdmParams, RingConfig};
-use sim_core::micro::{MicroSim, Route, Source, StopLine};
+use sim_core::micro::{MicroSim, Route, Source, StopLine, Update};
 use sim_core::network::LaneGraph;
 use sim_core::onramp::{self, Arrivals, Class, Merge, OnRamp};
 use sim_core::pedestrian::bottleneck_capacity;
@@ -222,6 +222,8 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 inflow: param(s, "inflow_min")?,
                 ramp_inflow: param(s, "ramp_inflow")?,
                 dt: param(s, "time_step")?,
+                // The engine's update, the ballistic one every micro run uses.
+                update: Update::Ballistic,
                 warm_up: rule(rules, "onramp-warm-up")?,
                 duration: rule(rules, "onramp-duration")?,
                 section: (param(s, "section_start")?, param(s, "section_end")?),
