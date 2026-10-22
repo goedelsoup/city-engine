@@ -111,7 +111,9 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
-  only on green, so no driver judges a gap; permissive turns wait for a gap-acceptance model.
+  only on green, so no driver judges a gap. traffic-design's pack now exports Fambro's 1977
+  permitted left-turn capacity, a 4.5 s critical gap and a 2.5 s turn headway, but the game
+  has not adopted it.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
@@ -153,7 +155,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 18 | — | 26 | 92 | 25 | 1 |
+| traffic-design | 20 | — | 30 | 99 | 25 | 1 |
 | land-use-activity | 7 | — | 22 | 382 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 32 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
@@ -178,7 +180,9 @@ another year's, since the engine holds no price index. With it, all 16 of Model 
 coefficients have a unit, and the draft asks travel-demand to map them. Running the model would
 still need each worker's household income in 1990 dollars, which a scenario would bring.
 McFadden's six stay out, their price year held `[open]`. Still not in the schema: a coefficient
-per unit of a measure, as Clifton's slopes are. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
+per unit of a measure, as Clifton's slopes are; one per metre, as Zgonnikov's distance
+term is, without which traffic-design's go probability is near zero; and changes per hour and
+kilometre and vehicles per hour, which MOBIL's held-out fixtures need. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
 have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
 
 **Conformance: 20 of 37 outcomes pass**
@@ -198,22 +202,19 @@ names no value inside the range. The 30 traffic-design outcomes:
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`. Four more are answered in the packs pinned now: traffic-design's on
-what the discharge fixture should measure, land-use-activity's on area units, travel-demand's
-on its mode-choice coefficients, and urban-environment-health's on its road-wear factor, speed
-corrections and the stage between emission and AirQ+. Six drafts are not yet carried over:
-a fixture for MOBIL, which nothing in the pack runs yet; units for all 16 of Model 26W's held-out
-coefficients; a unit for urban-environment-health's Tier 2 speed slopes; NCHRP 758 for the game's land
-uses; an hourly shape for ITE's vehicle trips; and a gap-acceptance model for a permissive
-left turn. The fourth asks land-use-activity for LU
-220's infill factors, whether its PM-peak factors hold for a weekday, and daily rates for
-office and retail, since the game's sites make a weekday's trips and none is office or retail.
-The fifth asks it for ITE's own
-hourly vehicle shares by land use, since its NTS node already says that pairing NTS's shares
-with an ITE vehicle rate overstates 08:00, and the game's morning runs up to 2.2 times ITE's.
-The sixth asks traffic-design for a left turn's gap choice against an oncoming stream: it holds
-one for a single car in a simulator and headways for roundabout entries, and no model its pack
-exports, so the starter city's left turns stay protected-only.
+`d247ce8c`. Six more are answered in the packs pinned now: traffic-design's on
+what the discharge fixture should measure, on a fixture for MOBIL, held out for its units, and
+on a permissive left turn's gap choice, answered with Fambro's capacity model and Zgonnikov's
+go probability; land-use-activity's on area units; travel-demand's on its mode-choice
+coefficients; and urban-environment-health's on its road-wear factor, speed corrections and the
+stage between emission and AirQ+. Four more have been carried over and answered in corpora the engine has not yet re-pinned: units for all 16 of
+Model 26W's held-out coefficients; a unit for urban-environment-health's Tier 2 speed slopes;
+NCHRP 758 for the game's land uses; and an hourly shape for ITE's vehicle trips. The third asks
+land-use-activity for LU 220's infill factors, whether its PM-peak factors hold for a weekday,
+and daily rates for office and retail, since the game's sites make a weekday's trips and none
+is office or retail. The fourth asks it for ITE's own hourly vehicle shares by land use, since
+its NTS node already says that pairing NTS's shares with an ITE vehicle rate overstates 08:00,
+and the game's morning runs up to 2.2 times ITE's.
 
 ## Commands
 
