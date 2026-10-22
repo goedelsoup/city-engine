@@ -9,8 +9,15 @@ description: |
   On the starter city it reaches a gap of 8.2e-5 after 2 iterations. [verified] Source:
   [the headless runs](../../catalog/ce-headless.md). Frank–Wolfe's gap closes slowly near
   equilibrium, so at about 20k links the iteration cap, not the gap, may be what stops it, and
-  the cap then sets the assignment's frame cost. [inference] Whether it fits the frame budget at
-  city scale is [open], as the sizing in [the multi-rate clocks](multi-rate-clocks.yml) is.
+  the cap then sets the assignment's frame cost. [inference] On the scale example's grid of 70
+  by 70 junctions, 19,880 links and 78,120 origin–destination pairs, one assignment reached a
+  gap of 9.6e-5 after 35 iterations in 108.24 s, and the frames that ran one took about 80 s.
+  At 30 by 30 junctions, 3,720 links, it took 2.01 s at the starter city's demand; at three and
+  six times that demand it stopped at the 200-iteration cap, at gaps of 2.0e-4 and 4.4e-3, after
+  45.44 s and 47.64 s. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one
+  machine. So the cap does stop it under heavier demand, and at city scale the assignment does
+  not fit the frame budget: it would need to leave the frame, or spread its iterations over
+  frames, for the sizing in [the multi-rate clocks](multi-rate-clocks.yml) to hold. [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"
