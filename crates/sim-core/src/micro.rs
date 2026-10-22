@@ -14,8 +14,14 @@
 //!
 //! Where two lanes' paths cross inside a junction, the network's builder names them as a
 //! conflict point, and the log records the post-encroachment time between the streams that
-//! use it. Nothing steers by a conflict point: vehicles keep apart there only as far as the
-//! signals keep them apart.
+//! use it. Nothing steers by a conflict point unless the builder makes a lane give way at it:
+//! otherwise vehicles keep apart there only as far as the signals keep them apart.
+//!
+//! A lane that gives way holds a vehicle at its end, as at a line that is not green, until
+//! the first vehicle bound across it on the lanes it yields to is at least a critical gap
+//! behind the time it would reach its own end, and, while any of those lanes' lines is open,
+//! until a turn headway has passed since the last vehicle went. Each yielding vehicle judges
+//! afresh each step, and one that could no longer stop by the run's `StopDecision` goes.
 //!
 //! A lane may be outside: the run does not drive it. A vehicle whose front crosses into an
 //! outside lane leaves the run and is handed off, and a vehicle looking into one sees what its
@@ -24,6 +30,7 @@
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
+use crate::yielding::GapAcceptance;
 
 /// The lanes a vehicle drives.
 #[derive(Debug, Clone, PartialEq)]
@@ -272,6 +279,19 @@ struct End {
     last: Option<(u64, f64)>,
 }
 
+/// A lane whose vehicles give way at its end to vehicles bound across their path.
+#[derive(Debug, Clone)]
+struct Yield {
+    /// The lanes whose vehicles it gives way to, ending at the same junction.
+    to: Vec<LaneId>,
+    gap: GapAcceptance,
+    /// When a vehicle last crossed the lane's end, s.
+    last_went: f64,
+    /// As this step starts: seconds until the first vehicle bound across reaches the point,
+    /// and whether any of the lanes it gives way to has a line that is not red, or none.
+    now: (f64, bool),
+}
+
 #[derive(Debug, Clone)]
 struct Feed {
     source: Source,
@@ -314,6 +334,7 @@ pub struct MicroSim {
     vehicles: Vec<Vehicle>,
     stop_lines: Vec<Option<StopLine>>,
     ends: Vec<Option<End>>,
+    yields: Vec<Option<Yield>>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -334,6 +355,7 @@ impl MicroSim {
         let link_count = graph.link_count();
         let stop_lines = vec![None; graph.lane_count()];
         let ends = vec![None; graph.lane_count()];
+        let yields = vec![None; graph.lane_count()];
         let outside = vec![None; graph.lane_count()];
         let mut predecessors = vec![Vec::new(); graph.lane_count()];
         for l in 0..graph.lane_count() {
@@ -354,6 +376,7 @@ impl MicroSim {
             vehicles: Vec::new(),
             stop_lines,
             ends,
+            yields,
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -458,6 +481,20 @@ impl MicroSim {
                 end.crosses.push(y);
             }
         }
+    }
+
+    /// Makes vehicles at the end of `lane` give way to those bound across their path on `to`,
+    /// lanes ending at the same junction, by `gap`.
+    pub fn set_yield(&mut self, lane: LaneId, to: &[LaneId], gap: GapAcceptance) {
+        assert!(
+            gap.critical_gap >= 0.0 && gap.turn_headway > 0.0,
+            "a yield needs a critical gap of at least 0 and a positive turn headway"
+        );
+        for &o in to {
+            assert!(o != lane, "a lane does not give way to itself");
+            assert!(self.graph.link_of(o).to == self.graph.link_of(lane).to, "a lane gives way only within its junction");
+        }
+        self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: (f64::INFINITY, false) });
     }
 
     /// Makes `lane` outside the run, or inside it again. Panics if a vehicle is on a lane
@@ -631,7 +668,7 @@ impl MicroSim {
         if let Some(j) = next {
             // The decision at this lane's line is taken now, behind a leader too, so that a
             // follower does not first meet the line when its leader goes through at red.
-            if self.stops_at(lane, dist, v, stopping_for, &mut out) {
+            if self.stops_at(lane, dist, v, stopping_for, Some(j), &mut out) {
                 out.line_behind_leader = Some(dist);
             }
             let lead = &self.vehicles[j];
@@ -642,7 +679,7 @@ impl MicroSim {
         }
         let mut cur = lane;
         for k in 0.. {
-            if self.stops_at(cur, dist, v, stopping_for, &mut out) {
+            if self.stops_at(cur, dist, v, stopping_for, None, &mut out) {
                 out.gap = dist;
                 out.v_lead = 0.0;
                 return out;
@@ -673,31 +710,121 @@ impl MicroSim {
         unreachable!()
     }
 
-    /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, stops at a line there.
-    /// It stops if the line is not green and it either decided to before or can still stop
-    /// short of it by the run's `StopDecision`; a new decision, or a decision a green releases, goes in `out`.
-    fn stops_at(&self, cur: LaneId, dist: f64, v: f64, stopping_for: Option<LaneId>, out: &mut Ahead) -> bool {
-        let Some(line) = self.stop_lines[cur.0] else {
+    /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, stops there. At a line
+    /// that is not green it stops if it either decided to before or can still stop short of it
+    /// by the run's `StopDecision`; a new decision, or a decision a green releases, goes in
+    /// `out`. Where the line is green, or there is none, it stops if it gives way, behind the
+    /// vehicle `leader` on the same lane if there is one.
+    fn stops_at(&self, cur: LaneId, dist: f64, v: f64, stopping_for: Option<LaneId>, leader: Option<usize>, out: &mut Ahead) -> bool {
+        if let Some(line) = self.stop_lines[cur.0] {
+            if !line.is_green(self.time()) {
+                if stopping_for == Some(cur) {
+                    return true;
+                }
+                if self.stop.stopping_distance(v) <= dist {
+                    out.latch = Some(cur);
+                    return true;
+                }
+                return false;
+            }
+            out.release |= stopping_for == Some(cur);
+        }
+        self.gives_way(cur, dist, v, leader)
+    }
+
+    /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, waits there for a gap:
+    /// if the lane gives way, it can still stop, and either the first vehicle bound across
+    /// reaches the point less than the critical gap after it would, or, while the lanes it
+    /// gives way to are open, it would follow the vehicle ahead by less than the turn headway:
+    /// the last to go, or `leader` on the same lane at the soonest it could reach the end. Not
+    /// latched: it judges again each step.
+    fn gives_way(&self, cur: LaneId, dist: f64, v: f64, leader: Option<usize>) -> bool {
+        let Some(y) = &self.yields[cur.0] else {
             return false;
         };
-        if line.is_green(self.time()) {
-            out.release |= stopping_for == Some(cur);
+        if self.stop.stopping_distance(v) > dist {
             return false;
         }
-        if stopping_for == Some(cur) {
-            return true;
+        let (first, open) = y.now;
+        let own = self.reach_time(dist, v);
+        let gap = first - own >= y.gap.critical_gap;
+        let before = leader.map_or(y.last_went, |j| {
+            let lead = &self.vehicles[j];
+            y.last_went.max(self.time() + self.reach_time(self.graph.lane_length(cur) - lead.s, lead.v))
+        });
+        let headway = !open || self.time() + own - before >= y.gap.turn_headway;
+        !(gap && headway)
+    }
+
+    /// Seconds a vehicle at speed `v` takes to drive `d` metres, accelerating at the IDM set's
+    /// a until it reaches v0: no later than it could arrive.
+    fn reach_time(&self, d: f64, v: f64) -> f64 {
+        let (a, v0) = (self.p.a, self.p.v0.max(v));
+        let t1 = (v0 - v) / a;
+        let d1 = v * t1 + 0.5 * a * t1 * t1;
+        if d <= d1 {
+            (-v + (v * v + 2.0 * a * d).sqrt()) / a
+        } else {
+            t1 + (d - d1) / v0
         }
-        if self.stop.stopping_distance(v) <= dist {
-            out.latch = Some(cur);
-            return true;
+    }
+
+    /// Notes, for each lane that gives way, when the first vehicle bound across it reaches the
+    /// point and whether any lane it gives way to is open. A vehicle counts if it is on a lane
+    /// given way to, or on a lane before one and bound for it, unless it has decided to stop at
+    /// a line short of the point, or can still stop at one that is not green; one on the point
+    /// arrives now.
+    fn note_yields(&mut self, lanes: &[Vec<usize>]) {
+        let t = self.time();
+        let mut now = Vec::new();
+        for (l, y) in self.yields.iter().enumerate() {
+            let Some(y) = y else {
+                continue;
+            };
+            let (mut first, mut open) = (f64::INFINITY, false);
+            for &o in &y.to {
+                let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
+                open |= self.stop_lines[o.0].is_none_or(|s| !s.is_red(t));
+                let arrives = |i: usize, d: f64| {
+                    let veh = &self.vehicles[i];
+                    let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
+                    if held {
+                        f64::INFINITY
+                    } else {
+                        self.reach_time(d, veh.v)
+                    }
+                };
+                let len = self.graph.lane_length(o);
+                for &i in &lanes[o.0] {
+                    first = first.min(arrives(i, len - self.vehicles[i].s));
+                }
+                for &p in &self.predecessors[o.0] {
+                    for &i in &lanes[p.0] {
+                        let veh = &self.vehicles[i];
+                        if veh.stopping_for == Some(p) || self.next_lane(&veh.route, veh.leg, p, 0) != Some(o) {
+                            continue;
+                        }
+                        first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
+                    }
+                }
+                // Junctions have no length: a rear still on the point is a vehicle length short
+                // of the lane past it.
+                if self.vehicles.iter().any(|v| v.from == Some(o) && v.s < self.p.length) {
+                    first = 0.0;
+                }
+            }
+            now.push((l, (first, open)));
         }
-        false
+        for (l, n) in now {
+            self.yields[l].as_mut().unwrap().now = n;
+        }
     }
 
     /// Advances one step of `dt`.
     pub fn step(&mut self) {
         let t = self.time();
         let lanes = self.by_lane();
+        self.note_yields(&lanes);
         let n = self.vehicles.len();
         let mut acc = vec![0.0; n];
         let mut latches = vec![None; n];
@@ -766,6 +893,9 @@ impl MicroSim {
                 }
                 // What it drove past the lane's end was driven on the next, or off the network.
                 self.log.link_metres[self.graph.lane(lane).link.0] -= s - len;
+                if let Some(y) = self.yields[lane.0].as_mut() {
+                    y.last_went = t_end;
+                }
                 let veh = &self.vehicles[i];
                 if let Some(line) = self.stop_lines[lane.0] {
                     let (on_amber, on_red) = (line.is_amber(t), line.is_red(t));
@@ -1554,6 +1684,12 @@ mod tests {
     /// every `headway` seconds, the south `lag` seconds behind, with the point where their
     /// paths cross named.
     fn crossing_streets(headway: f64, lag: f64) -> (MicroSim, LaneId, LaneId) {
+        crossing_streets_fed(headway, headway, lag)
+    }
+
+    /// As [`crossing_streets`], the west fed every `west` seconds and the south every `south`
+    /// from `lag`; an infinite headway feeds none.
+    fn crossing_streets_fed(west_headway: f64, south_headway: f64, lag: f64) -> (MicroSim, LaneId, LaneId) {
         let mut g = LaneGraph::new();
         let b = g.add_junction([400.0, 400.0]);
         let (w, e) = (g.add_junction([0.0, 400.0]), g.add_junction([700.0, 400.0]));
@@ -1567,8 +1703,9 @@ mod tests {
         g.connect(west, east);
         g.connect(south, north);
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_source(Source { lane: west, headway, start: 0.0, route: Route::Follow });
-        sim.add_source(Source { lane: south, headway, start: lag, route: Route::Follow });
+        let start = |h: f64, at: f64| if h.is_finite() { at } else { f64::INFINITY };
+        sim.add_source(Source { lane: west, headway: west_headway, start: start(west_headway, 0.0), route: Route::Follow });
+        sim.add_source(Source { lane: south, headway: south_headway, start: start(south_headway, lag), route: Route::Follow });
         sim.add_conflict(west, south);
         (sim, west, south)
     }
@@ -1602,5 +1739,54 @@ mod tests {
             log.conflicts.iter().filter(|c| c.lanes == (west, south)).count(),
         );
         assert!(w > 0 && s > 0, "{w} arrivals from the west after the south, {s} the other way");
+    }
+
+    /// Fambro, Messer and Andersen's headways with a left-turn lane, as traffic-design exports
+    /// them; here only a test input.
+    const FAMBRO: GapAcceptance = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+
+    #[test]
+    fn a_lane_that_gives_way_waits_out_gaps_shorter_than_the_critical_gap() {
+        let (mut sim, west, south) = crossing_streets(3.0, 0.0);
+        sim.set_yield(south, &[west], FAMBRO);
+        sim.run_until(300.0);
+        let north = sim.graph().successors(south)[0];
+        assert_eq!(sim.log().link_metres[sim.graph().lane(north).link.0], 0.0, "a south vehicle took a gap of 3 s");
+        let held =
+            sim.vehicles().iter().filter(|v| v.lane == south).map(|v| sim.graph().lane_length(south) - v.s).fold(f64::INFINITY, f64::min);
+        assert!(held < sim.idm().s0 + 0.5, "the first south vehicle stands {held:.1} m short of the point");
+    }
+
+    #[test]
+    fn a_lane_that_gives_way_takes_gaps_and_leaves_the_point_clear() {
+        let (mut sim, west, south) = crossing_streets_fed(12.0, 4.0, 0.0);
+        sim.set_yield(south, &[west], FAMBRO);
+        sim.run_until(900.0);
+        let log = sim.log();
+        let north = sim.graph().successors(south)[0];
+        assert!(log.link_metres[sim.graph().lane(north).link.0] > 0.0, "no south vehicle went");
+        // The stream given way to never has to reach the point while a vehicle that went is
+        // on it, nor soon after.
+        let least = log.conflicts.iter().filter(|c| c.lanes == (south, west)).map(|c| c.pet).fold(f64::INFINITY, f64::min);
+        assert!(least.is_finite() && least > 1.0, "least PET of the west behind the south {least:.2} s");
+    }
+
+    #[test]
+    fn vehicles_going_through_one_gap_follow_at_the_turn_headway() {
+        let run = |gives_way: bool| {
+            let (mut sim, west, south) = crossing_streets_fed(f64::INFINITY, 1.0, 0.0);
+            if gives_way {
+                sim.set_yield(south, &[west], FAMBRO);
+            }
+            sim.run_until(300.0);
+            let before = sim.log().exited;
+            sim.run_until(900.0);
+            (sim.log().exited - before) as f64 / 600.0
+        };
+        let (free, yielding) = (run(false), run(true));
+        assert!(free > 1.0 / 2.5 + 0.02, "{free:.3} a second with no yield");
+        // No more than one every turn headway; a little less, as each judges by the soonest
+        // the one ahead could go.
+        assert!(yielding <= 1.0 / 2.5 && yielding > 0.95 / 2.5, "{yielding:.3} a second giving way to an empty street");
     }
 }
