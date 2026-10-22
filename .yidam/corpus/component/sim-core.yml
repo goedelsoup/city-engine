@@ -24,6 +24,9 @@ description: |
   vehicles (see [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)); there are
   thirteen modules. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), read again at
   58d3c57.
+  From dac29f6 micro also logs each vehicle's metres and seconds on it as it leaves, and
+  emission runs Tier 2 as well, whose tyre and brake wear take a trip's mean speed. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), read again at dac29f6.
   Through trips it gives Handy's log-linear smart-growth ratio and NCHRP 758's person-trip
   conversion, and through health WHO HEAT's capped walking benefit; the harness runs these as
   the smart-growth-site, infill-site and active-travel-volume kinds. [verified] Source:

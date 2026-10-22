@@ -51,6 +51,11 @@ description: |
   game still runs tier-1, since it keeps no trip's mean speed (see
   [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 18ae0f8.
+  From bdcd655 the game runs tier-2, on each micro vehicle's own mean speed and on meso's mean
+  speed over all its vehicles (see [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)).
+  Conformance is unchanged, 20 of 37. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md), both at bdcd655.
 properties:
   corpus: urban-environment-health
   pack_commit: a4a940becc2654d33fc036aa5a6556d789ea114f

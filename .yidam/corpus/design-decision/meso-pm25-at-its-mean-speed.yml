@@ -1,0 +1,42 @@
+class: design-decision
+label: Meso's metres take its mean speed over all its vehicles as Tier 2's trip mean speed
+description: |
+  Tier 2 of the non-exhaust PM2.5 source term takes V, "the mean trip speed, not the constant
+  travelling speed". [verified] Source: [urban-environment-health's
+  pack](../../catalog/pack-urban-environment-health.md), the tier-2 set's context, at the pin
+  a4a940be. Micro keeps each vehicle apart, so from dac29f6 it logs each vehicle's metres and
+  seconds from when it was placed to when it left, and Game::pm25 charges each vehicle's metres
+  at that leg's mean speed, or, for one still on micro, its mean speed so far. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) at dac29f6 and [the game
+  crate](../../catalog/ce-game.md) at bdcd655.
+  Meso keeps counts by cell and movement, not vehicles, so it has no trip to take a mean of. Its
+  metres take its mean speed over all its vehicles, the metres they drove over the seconds they
+  spent on the network. [verified] Source: the same, Log::mean_speed and Game::pm25.
+  The pick of Tier 2 is a gameplay default (see
+  [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)); how the engine finds V
+  for it is this decision. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at bdcd655.
+  That is the engine's stand-in, not the source term's V: a mean over every vehicle is not each
+  trip's mean, and since the corrections are flat below 40 km/h and fall above it, a city whose
+  trips straddle 40 km/h is charged differently by one mean than by each trip's own. [inference]
+  Within the lens a micro leg ends at a hand-off, so a trip that crosses the cordon is charged
+  by its micro part's mean speed and meso's, not by one trip mean; with the whole city in view,
+  the game's default, every trip runs on micro from its gate to its exit. [inference]
+  The meso example gives micro 6.51 g and meso 6.76 g over 366.2 and 370.5 vehicle-km, at a
+  meso mean speed of 20.5 km/h, below 40 km/h, where the corrections are flat. [verified]
+  Source: [the meso example](../../catalog/ce-meso-example.md) at bdcd655. That is the engine
+  checking itself, not evidence about a city's air. [inference]
+properties:
+  status: decided
+  decided_at: "bdcd655"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
