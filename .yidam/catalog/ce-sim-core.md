@@ -281,3 +281,13 @@ apply it". None keeps the symmetric rules. Two tests: a lone vehicle in the left
 right under the keep-right rules and stays under the symmetric; with no bias, a car behind a
 slower one at 25 m/s does not pass on the right with v_crit 60 km/h and does with 100 km/h.
 `binding::mobil_keep_right` reads the set's `delta_a_bias`.
+
+At f344a3e, `MicroSim::set_politeness_out_of` gives "a vehicle changing out of `lane` the
+politeness `p` in MOBIL's incentive, in place of the run's"; the test
+a_lane_may_set_the_politeness_of_a_vehicle_changing_out_of_it shows a change refused at p 1 made
+at p 0, by the run's or the lane's. The on-ramp run gains `Merge`, `WhenSafe` or
+`ByIncentive(p)`, where ramp vehicles "follow the merge lane toward its standing vehicle, and
+change out of it by MOBIL's incentive with this politeness", and `Arrivals`, `Regular` or
+`Random`, "a Poisson stream", drawn on a stream of its own "so the vehicles drawn are the same
+under either arrivals". Tests: every ramp vehicle merges by incentive before the standing
+vehicle; random arrivals keep the inflow and vary the count.

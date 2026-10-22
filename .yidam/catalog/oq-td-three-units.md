@@ -23,3 +23,9 @@ finding answers it". It adds the keep-right probe's peaks, 1,882–2,077 at p 0 
 p 1, says the p 1 figure "falls inside its band, but the source's run is symmetric, so the
 fixtures stay on the symmetric rules and this is not a match", and leaves the cause "open on
 the engine's side". Not carried over.
+
+Read again at 8ea56ec. It gives the peaks under both merge readings, 1,631–1,794 and 794–825
+by incentive, quotes the source's asymmetric maxima, and says "the engine runs high under both
+sets of rules, by about 30–60% in each of the four cases". It concludes that "the engine's
+excess sits in free-flowing traffic, among vehicles of mixed speeds, upstream of the merge.
+Neither the merge nor the spacing of arrivals explains it." Not carried over.

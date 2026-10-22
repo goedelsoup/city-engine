@@ -28,3 +28,13 @@ the rules move the engine's peak, not as the source's run", with the set's Δa_b
 60 km/h. Without it, the four seeds gave the same peaks as at 404a39b. With it, the p 0 peaks
 were 1,972, 1,882, 2,077 and 2,001, and the p 1 peaks 592, 591, 589 and 574, at densities from
 8 to 14 per km and lane.
+
+At 6ecf6d5 the example reads both onramp rules, and `--merge-when-safe` and `--random-arrivals`
+replace each with another reading as a probe. On seeds 1, 101, 201 and 301, merging by
+incentive at p 0 gave peaks of 1,726, 1,631, 1,794 and 1,783 at p 0, and 816, 794, 825 and 798
+at p 1. Random arrivals, with the old merge, gave 1,861, 1,757, 1,794 and 1,785, and 823, 824,
+818 and 808; both together, 1,903, 1,855, 1,748 and 1,715, and 836, 803, 819 and 797. At 1,000
+an hour and lane each seed printed the same mean density and rate under either merge, at both
+p. Under random arrivals, at seed 1 and p 0, the road took 2,526, 2,779, 2,769 and 2,781
+vehicles at 1,000, 1,200, 1,500 and 1,800 an hour and lane, with 2, 242, 926 and 1,678 left
+waiting.

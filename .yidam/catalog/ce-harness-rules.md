@@ -21,3 +21,9 @@ onramp-acceleration-exponent (4), -jam-distance-sqrt-term (0 m), -ramp-length (2
 lane, the width the markers suggest") and -min-cells (5). For onramp-ramp-merge the rationale
 says ramp vehicles change out of the merge lane "whenever MOBIL's safety criterion allows,
 whatever the incentive. That is the engine's reading of p = 0 merging, at [inference]".
+
+At 6ecf6d5, `onramp-ramp-merge` is `by-incentive-at-p0`: ramp vehicles "change out of it by
+MOBIL's incentive with p = 0, in place of the scenario's p; nothing else moves them", read as
+"the plainer reading of the run, at [inference]". The earlier `change-when-safe` "stood while
+the engine's MOBIL took one politeness for a whole run, and remains a value the harness can
+run". `onramp-arrivals` may also be `random`; it stays `regular`.
