@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp acceleration exponent: 4"
+description: |
+  A harness rule, not a corpus claim: every vehicle in an onramp run takes the IDM's δ as 4. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: traffic-design's decision says δ is not stated for the run, and that the scenario says so rather than filling it. [verified] Source: the same.
+  4 is the exponent of every IDM set in the pinned pack. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-acceleration-exponent
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

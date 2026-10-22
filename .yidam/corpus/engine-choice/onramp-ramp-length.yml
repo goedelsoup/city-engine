@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp ramp length: 200 m"
+description: |
+  A harness rule, not a corpus claim: the ramp runs 200 m before the merge lane begins. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run states the ramp's position and its 300 m merge lane, but not how long the ramp is before it. [verified] Source: the same.
+  It is long enough for a ramp vehicle to reach its speed for the gap it entered at before the merge lane begins. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-ramp-length
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

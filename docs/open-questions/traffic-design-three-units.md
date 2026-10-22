@@ -2,7 +2,8 @@
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
-**Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`.
+**Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
+city-engine at `404a39b` for the `onramp` kind.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -38,8 +39,65 @@ checks that 1,800 veh/h is 0.5 veh/s, and that 1,100 per hour and kilometre, ove
 2. Should the pack export the two MOBIL fixtures, in `1/(h*km)`, and the scenario's inflows in
    `veh/h`? The inflows are per lane on the main road and in all on the ramp. If they are
    exported per lane, the scenario should say so, since `veh/h` alone does not.
+3. If so, would the scenario take the engine's kind `onramp`, with the names below? Any
+   name can change; the engine would follow the pack's.
 
-The engine has no on-ramp scenario kind and no model that reads the go probability, so
-neither would make a passing outcome fail or a failing one pass when it lands. The MOBIL
-fixtures would be reported as two outcomes the engine cannot run, "no scenario kind" for
-theirs, until the engine has one.
+The engine has no model that reads the go probability, so the first question changes no
+conformance outcome when it lands.
+
+## The `onramp` kind
+
+From city-engine `c3bcbda` the harness has an `onramp` kind on
+`model/mobil-lane-changing.yml`. It is written for the run your decision
+`engine-pack-mobil-fixture` describes. It reads MOBIL's `b_safe` and `delta_a_th` from the
+fixture's set and everything else from the scenario. The full contract is in city-engine's
+`docs/scenario-kinds.md`. The scenario parameters it reads, with the decision's values:
+
+| Parameter | Unit | Value in the decision |
+|---|---|---|
+| `road_length` | m | 10 km |
+| `ramp_position` | m | 7.5 km |
+| `merge_length` | m | 300 m |
+| `inflow_min`, `inflow_max` | `veh/h`, per main lane | 100, 1,800 |
+| `ramp_inflow` | `veh/h`, the ramp in all | 500 |
+| `politeness` | `1` | 0 or 1, one per fixture |
+| `time_step` | s | 0.25 |
+| `section_start`, `section_end` | m | 5 km, 6 km |
+| `cell_length`, `cell_duration` | m, s | 1 km, 1 min |
+| `time_headway` | s | 1.2 |
+| `max_acceleration`, `comfortable_deceleration` | m/s² | 1.5, 2 |
+| `jam_distance` | m | 2 |
+| `car_v0`, `truck_v0` | km/h | 120, 80 |
+| `v0_spread` | `1` | 0.2, for "±20%" |
+| `car_length`, `truck_length` | m | 4, 12 |
+| `truck_share` | `1` | 0.2 |
+
+The measure would be `peak_lane_change_rate`: the highest mean rate over density intervals,
+per metre of road and second, both lanes together. The loader converts a target in
+`1/(h*km)` to it. The engine fills what the decision says is unstated with labelled harness
+rules, not corpus values. These cover δ (4) and s1 (0), the density interval (2 vehicles per
+km and lane, the width your notes suggest), the inflow step (100 vehicles an hour), the
+warm-up and duration, the ramp's length before the merge lane, and regular arrivals. It reads
+"merging vehicles use p = 0" as a ramp vehicle changing out of the merge lane whenever it is
+safe. Through vehicles never change into the merge lane.
+
+**What the engine does with it** (`cargo run --release -p conformance --example onramp`, at
+city-engine `404a39b`). These are evidence about the engine. They are not evidence about
+drivers or roads, and they are not offered as claims for this corpus. On four seeds:
+
+| p | Engine's peak, per hour and km | Band |
+|---|---|---|
+| 0 | 1,625–1,799 | 1,050–1,150 |
+| 1 | 800–824 | 550–650 |
+
+Both peaks fall at 10–18 vehicles per km and lane. So the two fixtures would land as two
+failing outcomes, not as outcomes the engine cannot run. The engine has not been tuned
+towards the bands and will not be: a failing fixture is the finding.
+
+One difference the engine can name. The engine runs MOBIL's symmetric rules. The pack's
+`kesting-treiber-helbing-2007` set carries Δa_bias 0.3 m/s², which belongs to the
+asymmetric, keep-right rules.
+
+4. Does the source's on-ramp run use the symmetric rules or the asymmetric ones? If it uses
+   the asymmetric ones, should the scenario say so, so that an engine without them reports
+   the fixtures as not runnable rather than failing?

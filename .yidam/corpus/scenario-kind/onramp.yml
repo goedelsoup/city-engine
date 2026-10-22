@@ -1,0 +1,30 @@
+class: scenario-kind
+label: onramp
+description: |
+  MOBIL on a two-lane road upstream of an on-ramp, with lane changes counted in space–time
+  cells and pooled by density, as Kesting, Treiber and Helbing's run counts them. It runs on
+  traffic-design's model/mobil-lane-changing.yml, reading b_safe and delta_a_th from the set
+  and not delta_a_bias. From the scenario it reads the road, ramp and merge-lane geometry, the
+  main-road inflow sweep and the ramp inflow in veh/h, the politeness, the time step, the
+  measuring section and its cells, the IDM values both classes share, and the two classes'
+  v0, spread, lengths and share. It gives peak_lane_change_rate, density_at_peak, cells and
+  vehicles_left_waiting. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md)
+  at c6cf5af.
+  Eleven harness rules fill what the source run leaves unstated, among them δ, s1, the density
+  interval, the inflow step and how ramp vehicles merge. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md) at 0fcb103.
+  It is built for traffic-design's held-out fixtures mobil-onramp-peak-rate-p0 and -p1, and no
+  fixture in the pinned pack names it, so the report is unchanged at 20 of 37. [verified]
+  Source: [the conformance report](../../catalog/ce-conformance-report.md) re-run at c6cf5af.
+  The parameter names are the engine's proposal, put to traffic-design in a draft; the pack
+  may name them otherwise, and the engine would follow. [verified] Source:
+  [the draft question](../../catalog/oq-td-three-units.md).
+properties:
+  kind: onramp
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: binds
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../scenario-kind.ont.yml
+    relationship: instance-of

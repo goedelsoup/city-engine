@@ -257,3 +257,18 @@ by what", and stop_line "the line at the end of `lane`", and meso's Log keeps mo
 "vehicles each movement has sent on, by link id and the movement's index on it". A meso
 movement that gives way, while an opposing line is not red, offers what it holds up to Drew's
 capacity at the flow opposing it, so below that capacity it is charged nothing for giving way.
+
+At 9cb4ed3 each micro vehicle "drives by its own IDM set and length, the run's unless it was
+placed with another. A vehicle follows its leader by the leader's length." place_as and
+insert_as place one with another set. "Room to place a vehicle (`MicroSim::fits`) and the times
+a yield judges arrivals by take the run's set." A lane may be "closed to changes: no vehicle
+changes lane into it, though vehicles on it may change out" (close_to_changes). At 3eccaa3 the
+crate declares an onramp module: "Lane changes on a two-lane road upstream of an on-ramp,
+counted in space–time cells and averaged within density intervals, as Kesting, Treiber and
+Helbing's MOBIL run counts them". The merge lane "ends at a standing vehicle, which a lane past
+its end, outside the run, shows". "Through vehicles do not change into the merge lane. Ramp
+vehicles keep to a path that leaves the merge lane, so they change out of it as soon as it is
+safe." Vehicles of two classes, each with its v0 "spread uniformly about the class's", enter at
+a regular headway. Its tests: identical cars on an empty road change no lane, at the density
+their inflow implies; mixed speeds change lanes and every ramp vehicle that entered either
+merged or is still on the ramp; intervals pool cells by density and drop thin ones.

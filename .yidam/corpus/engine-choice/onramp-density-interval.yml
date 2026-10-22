@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp density interval: 2 vehicles per km and lane"
+description: |
+  A harness rule, not a corpus claim: cells are pooled in density intervals 0.002 per metre and lane wide, from 0. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the fixtures' notes say the interval's width is not stated, and that the plot's markers suggest about 2 vehicles per km and lane, at [inference]. [verified] Source: the same.
+  It takes the width the markers suggest. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-density-interval
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

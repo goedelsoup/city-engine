@@ -13,3 +13,11 @@ eight for the signal-queue-discharge runner: signal-discharge-cycle, -green,
 -arrival-headway, -approach-length, -exit-length, -duration, -time-step and
 -stop-decision-set. Each names its gap, its rationale and the corpus it answers to, and the
 report names the rule beside every verdict it touched.
+
+Read again at 0fcb103. It holds 24 rules: the thirteen above, and eleven for the onramp kind,
+onramp-acceleration-exponent (4), -jam-distance-sqrt-term (0 m), -ramp-length (200 m),
+-arrivals ("regular"), -ramp-merge ("change-when-safe"), -inflow-step (100 veh/h), -warm-up
+(900 s), -duration (3600 s), -seed (1), -density-interval (0.002 1/m, "2 vehicles per km and
+lane, the width the markers suggest") and -min-cells (5). For onramp-ramp-merge the rationale
+says ramp vehicles change out of the merge lane "whenever MOBIL's safety criterion allows,
+whatever the incentive. That is the engine's reading of p = 0 merging, at [inference]".

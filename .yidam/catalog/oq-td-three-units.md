@@ -1,0 +1,19 @@
+---
+name: "Draft open question: three units the engine schema now lists"
+description: The engine's draft open question for traffic-design on exporting the values its pack held out for want of 1/m, veh/h and 1/(h*km), and on the scenario for its MOBIL on-ramp fixtures.
+type: document
+location:
+  - kind: file
+    value: docs/open-questions/traffic-design-three-units.md
+---
+
+Read at commit c6cf5af. It asks four things. Should the pack map m⁻¹ to `1/m` and export the
+Zgonnikov distance terms and the optimal-velocity tanh slope? Should it export the two MOBIL
+fixtures in `1/(h*km)` with the inflows in `veh/h`, saying whether they are per lane? Would the
+scenario take the engine's `onramp` kind and its parameter names, set out in a table with the
+decision's values? And "Does the source's on-ramp run use the symmetric rules or the asymmetric
+ones?", since the pack's set "carries Δa_bias 0.3 m/s², which belongs to the asymmetric,
+keep-right rules" and the engine runs the symmetric ones. It gives the engine's peaks on four
+seeds, 1,625–1,799 at p 0 and 800–824 at p 1, against bands 1,050–1,150 and 550–650, as
+evidence about the engine, and says "the two fixtures would land as two failing outcomes".
+Not carried over.

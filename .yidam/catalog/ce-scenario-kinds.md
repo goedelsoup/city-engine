@@ -12,3 +12,12 @@ the six traffic kinds (idm-ring, speed-density-curve, speed-density-point, level
 level-bottleneck-widths, signal-queue-discharge), smart-growth-site, infill-site and
 active-travel-volume, and states the rule that a fixture whose scenario lacks an input is
 recorded as not runnable.
+
+Read again at c6cf5af. It adds the onramp kind on model/mobil-lane-changing.yml, "built for
+the source run behind traffic-design's held-out fixtures `mobil-onramp-peak-rate-p0` and
+`-p1`, and no fixture in the pinned pack names it yet". It reads MOBIL's b_safe and delta_a_th
+from the set ("the symmetric rules do not read `delta_a_bias`") and 22 parameters from the
+scenario: road, ramp and merge-lane geometry, the inflow sweep and ramp inflow in `veh/h`,
+politeness, time step, the measuring section and its cells, the shared IDM values, and two
+vehicle classes. Its measures are peak_lane_change_rate, "the highest interval rate",
+density_at_peak, cells and vehicles_left_waiting.

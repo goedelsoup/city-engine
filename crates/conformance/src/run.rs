@@ -5,9 +5,10 @@ use std::collections::BTreeMap;
 use pack::defaults::ChoicesFile;
 use pack::{Model, Pack, ParameterSet, Scenario};
 use sim_core::discharge::{DischargeObserver, DischargeRules};
-use sim_core::idm::{run_ring, RingConfig};
+use sim_core::idm::{run_ring, IdmParams, RingConfig};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::LaneGraph;
+use sim_core::onramp::{self, Class, OnRamp};
 use sim_core::pedestrian::bottleneck_capacity;
 use sim_core::trips::{log_linear_ratio, person_trip_conversion_ratio, ModeShares};
 
@@ -47,6 +48,7 @@ fn rule(rules: &ChoicesFile, id: &'static str) -> Result<f64, String> {
 /// reads from its scenario is in docs/scenario-kinds.md.
 const KINDS: &[(&str, &[&str])] = &[
     ("idm-ring", &[binding::IDM_NODE]),
+    ("onramp", &[binding::MOBIL_NODE]),
     ("signal-queue-discharge", &[binding::IDM_NODE]),
     ("speed-density-curve", &[binding::WEIDMANN_NODE]),
     ("speed-density-point", &[binding::WEIDMANN_NODE]),
@@ -164,6 +166,76 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
             speeds.sort_by(f64::total_cmp);
             let k = speeds.len();
             m.insert("median_line_speed", if k % 2 == 1 { speeds[k / 2] } else { 0.5 * (speeds[k / 2 - 1] + speeds[k / 2]) });
+        }
+        "onramp" => {
+            expect(model, binding::MOBIL_NODE, s)?;
+            const RULES: [&str; 11] = [
+                "onramp-acceleration-exponent",
+                "onramp-jam-distance-sqrt-term",
+                "onramp-ramp-length",
+                "onramp-arrivals",
+                "onramp-ramp-merge",
+                "onramp-inflow-step",
+                "onramp-warm-up",
+                "onramp-duration",
+                "onramp-seed",
+                "onramp-density-interval",
+                "onramp-min-cells",
+            ];
+            used.extend(RULES);
+            // The engine's on-ramp run spaces arrivals regularly and merges ramp vehicles by
+            // their route; a rule naming anything else is one it cannot run.
+            for (id, how) in [("onramp-arrivals", "regular"), ("onramp-ramp-merge", "change-when-safe")] {
+                if rule_str(rules, id)? != how {
+                    return Err(format!("harness rule {id} names a way the engine's on-ramp run has not built"));
+                }
+            }
+            let car = IdmParams {
+                v0: param(s, "car_v0")?,
+                t: param(s, "time_headway")?,
+                a: param(s, "max_acceleration")?,
+                b: param(s, "comfortable_deceleration")?,
+                delta: rule(rules, "onramp-acceleration-exponent")?,
+                s0: param(s, "jam_distance")?,
+                s1: rule(rules, "onramp-jam-distance-sqrt-term")?,
+                length: param(s, "car_length")?,
+            };
+            let truck = IdmParams { v0: param(s, "truck_v0")?, length: param(s, "truck_length")?, ..car };
+            let share = param(s, "truck_share")?;
+            let base = OnRamp {
+                ramp_position: param(s, "ramp_position")?,
+                merge_length: param(s, "merge_length")?,
+                road_length: param(s, "road_length")?,
+                ramp_length: rule(rules, "onramp-ramp-length")?,
+                classes: vec![Class { driver: car, share: 1.0 - share }, Class { driver: truck, share }],
+                v0_spread: param(s, "v0_spread")?,
+                mobil: binding::mobil(set, param(s, "politeness")?)?,
+                inflow: param(s, "inflow_min")?,
+                ramp_inflow: param(s, "ramp_inflow")?,
+                dt: param(s, "time_step")?,
+                warm_up: rule(rules, "onramp-warm-up")?,
+                duration: rule(rules, "onramp-duration")?,
+                section: (param(s, "section_start")?, param(s, "section_end")?),
+                cell: (param(s, "cell_length")?, param(s, "cell_duration")?),
+                seed: rule(rules, "onramp-seed")? as u64,
+            };
+            let (top, step) = (param(s, "inflow_max")?, rule(rules, "onramp-inflow-step")?);
+            let (mut cells, mut waiting) = (Vec::new(), 0);
+            for k in 0.. {
+                let inflow = base.inflow + k as f64 * step;
+                if inflow > top + 1e-9 {
+                    break;
+                }
+                let out = onramp::run(&OnRamp { inflow, seed: base.seed + k, ..base.clone() });
+                cells.extend(out.cells);
+                waiting += out.waiting;
+            }
+            let pooled = onramp::intervals(&cells, rule(rules, "onramp-density-interval")?, rule(rules, "onramp-min-cells")? as usize);
+            let peak = onramp::peak(&pooled).ok_or_else(|| format!("scenario {}: no density interval has enough cells", s.id))?;
+            m.insert("peak_lane_change_rate", peak.rate);
+            m.insert("density_at_peak", peak.density);
+            m.insert("cells", cells.len() as f64);
+            m.insert("vehicles_left_waiting", waiting as f64);
         }
         "speed-density-curve" => {
             expect(model, binding::WEIDMANN_NODE, s)?;
@@ -309,6 +381,81 @@ mod tests {
         assert!(near(measure(&p, "nchrp-758-dc-office-near-rail-occ-base-low").unwrap(), 0.45));
         assert!(near(measure(&p, "nchrp-758-dc-office-near-rail-occ-base-high").unwrap(), 0.47));
         assert!(near(measure(&p, "handy-los-angeles-office").unwrap(), 0.28));
+    }
+
+    /// traffic-design's pack with an `onramp` scenario holding `inputs`, and a fixture on it
+    /// for MOBIL's set, as the pack would carry them once exported.
+    fn with_onramp(inputs: &[(&str, f64, &str)]) -> pack::Pack {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(root.join("packs/traffic-design.json")).unwrap()).unwrap();
+        let parameters: Vec<Value> = inputs
+            .iter()
+            .map(|(n, x, u)| json!({"name": n, "value": x, "unit": u, "tier": "verified", "source": {"node": "test", "span": "test"}}))
+            .collect();
+        v["scenarios"].as_array_mut().unwrap().push(json!({"id": "onramp-test", "kind": "onramp", "parameters": parameters}));
+        let mut f = v["fixtures"][0].clone();
+        f["id"] = json!("onramp-test-peak");
+        f["model"] = json!(binding::MOBIL_NODE);
+        f["parameter_sets"] = json!(["kesting-treiber-helbing-2007"]);
+        f["scenario"] = json!("onramp-test");
+        f["measure"] = json!("peak_lane_change_rate");
+        v["fixtures"].as_array_mut().unwrap().push(f);
+        serde_json::from_value(v).unwrap()
+    }
+
+    /// The run traffic-design's decision engine-pack-mobil-fixture describes, at politeness `p`.
+    fn source_onramp(p: f64) -> Vec<(&'static str, f64, &'static str)> {
+        vec![
+            ("road_length", 10_000.0, "m"),
+            ("ramp_position", 7500.0, "m"),
+            ("merge_length", 300.0, "m"),
+            ("time_step", 0.25, "s"),
+            ("inflow_min", 100.0, "veh/h"),
+            ("inflow_max", 1800.0, "veh/h"),
+            ("ramp_inflow", 500.0, "veh/h"),
+            ("section_start", 5000.0, "m"),
+            ("section_end", 6000.0, "m"),
+            ("cell_length", 1000.0, "m"),
+            ("cell_duration", 60.0, "s"),
+            ("politeness", p, "1"),
+            ("time_headway", 1.2, "s"),
+            ("max_acceleration", 1.5, "m/s^2"),
+            ("comfortable_deceleration", 2.0, "m/s^2"),
+            ("jam_distance", 2.0, "m"),
+            ("car_v0", 120.0, "km/h"),
+            ("truck_v0", 80.0, "km/h"),
+            ("v0_spread", 0.2, "1"),
+            ("car_length", 4.0, "m"),
+            ("truck_length", 12.0, "m"),
+            ("truck_share", 0.2, "1"),
+        ]
+    }
+
+    #[test]
+    fn an_onramp_scenario_runs_on_mobil_and_names_an_input_it_lacks() {
+        let mut inputs = source_onramp(0.0);
+        inputs.retain(|(n, _, _)| *n != "truck_v0");
+        let e = measure(&with_onramp(&inputs), "onramp-test-peak").unwrap_err();
+        assert!(e.contains("truck_v0"), "{e}");
+    }
+
+    /// The full sweep, 18 inflows of 75 minutes: run it in release.
+    ///
+    ///     cargo test --release -p conformance -- --ignored onramp
+    #[test]
+    #[ignore]
+    fn the_source_onramp_run_gives_a_peak_from_a_thousand_cells() {
+        let p = with_onramp(&source_onramp(0.0));
+        let f = p.fixtures.iter().find(|f| f.id == "onramp-test-peak").unwrap();
+        let model = p.models.iter().find(|m| m.node == f.model).unwrap();
+        let s = p.scenarios.iter().find(|s| s.id == f.scenario).unwrap();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let names = pack::defaults::corpora_names(&root.join("corpora.toml")).unwrap();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let rules = pack::defaults::load_choices(&root.join("conformance/harness.toml"), &names).unwrap();
+        let m = run(&p, model, model.parameter_set(&f.parameter_sets[0]).unwrap(), s, &rules).unwrap().measures;
+        assert_eq!(m["cells"], 18.0 * 60.0);
+        assert!(m["peak_lane_change_rate"] > 0.0 && m["density_at_peak"] > 0.0, "{m:?}");
     }
 
     #[test]

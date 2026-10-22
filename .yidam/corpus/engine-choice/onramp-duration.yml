@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp duration: 3600 s"
+description: |
+  A harness rule, not a corpus claim: cells are counted for an hour after the warm-up. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run states its 1 min cells but not how long each inflow was run. [verified] Source: the same.
+  An hour gives 60 cells for each inflow, over a thousand in all. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-duration
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

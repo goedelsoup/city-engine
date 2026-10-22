@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp warm-up: 900 s"
+description: |
+  A harness rule, not a corpus claim: no cell is counted in the first 900 s of a run. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run states no warm-up. [verified] Source: the same.
+  A car at 120 km/h crosses the 10 km road in five minutes; fifteen leave time for the road to fill and for the queue behind the ramp to reach the measuring section at the higher inflows. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-warm-up
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,29 @@
+class: component
+label: sim-core::onramp — lane changes before an on-ramp, by cell and density
+description: |
+  One run of a two-lane road with an on-ramp. A merge lane joins on the kerb side at the ramp
+  and ends at a standing vehicle, shown by an outside lane past its end. Through vehicles
+  cannot change into the merge lane, and ramp vehicles keep to a path out of it. Two vehicle
+  classes, each vehicle's v0 a uniform draw about its class's, enter each main lane and the
+  ramp at a regular headway. Over a measuring section before the ramp, each lane change
+  completed there counts in its time and place cell, beside the cell's mean density per metre
+  and lane. intervals pools cells by density and peak takes the highest mean rate.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/onramp.rs,
+  from 3eccaa3 (2026-10-22).
+  Its tests: identical cars on an empty road change no lane; mixed speeds change lanes and
+  every ramp vehicle merges or is still on the ramp; intervals drop thin ones. [verified]
+  Source: the same.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/onramp.rs
+links:
+  - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../scenario-kind/onramp.yml
+    relationship: implements
+    claim_tag: verified
+    source: ce-scenario-kinds
+  - target: ../component.ont.yml
+    relationship: instance-of

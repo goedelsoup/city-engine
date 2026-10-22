@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp arrivals: regular"
+description: |
+  A harness rule, not a corpus claim: each main lane and the ramp take one vehicle every 1/inflow seconds, and one that finds no room waits and enters as soon as there is. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run states each inflow in vehicles an hour, but not how arrivals are spaced. [verified] Source: the same.
+  Random arrivals would add a spread the stated inflow does not describe. The engine's run builds only regular arrivals, and the harness refuses to run a rule naming anything else. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-arrivals
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

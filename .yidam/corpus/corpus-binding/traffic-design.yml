@@ -22,7 +22,9 @@ description: |
   [inference] From 85d59ec the engine schema lists 1/m, and the veh/h and 1/(h*km) the
   pack's MOBIL fixtures were held out for. [verified] Source:
   [the schema](../../catalog/ce-engine-pack-schema.md). The pin predates them, so this binding
-  is unchanged until a re-pin. [inference]
+  is unchanged until a re-pin. [inference] From c3bcbda the harness has an onramp kind for
+  those fixtures' run, and a draft proposes its parameter names to traffic-design. [verified]
+  Source: [the draft question](../../catalog/oq-td-three-units.md).
 properties:
   corpus: traffic-design
   pack_commit: b06775a9ac9e206297c653ec0bfd52c12352ecaf

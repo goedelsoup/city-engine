@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp inflow step: 100 veh/h"
+description: |
+  A harness rule, not a corpus claim: the sweep runs every hundred vehicles an hour and lane from the scenario's lowest inflow to its highest, 18 runs for the source's range, each on its own seed. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run pools inflows from 100 to 1,800 vehicles an hour and lane, but does not say which inflows in that range were run. [verified] Source: the same.
+  It covers the stated range evenly at a cost of about 12 s in release. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-inflow-step
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
