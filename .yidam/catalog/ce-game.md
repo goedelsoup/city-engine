@@ -191,3 +191,10 @@ trips, rather than scaling one busiest hour; Game::demand is the city's sum agai
 hour's, and Game::gate_rates is new. Tests hold west 1 at 800 × 9.43 / 2 × 0.065 / 3600 vehicles a
 second at 7:00, find the city busiest at 17:00, and run the twelve-seed test of the tiers there,
 where micro's mean is 103.2 s against meso's 101.4.
+
+At bdcd655 Game::pm25 totals non-exhaust PM2.5 over both tiers: "Each micro vehicle's metres
+take its own mean speed on micro, to when it left or to now, as the trip mean speed. Meso keeps
+no vehicle apart from another, so its metres take the mean speed of all of them". A test finds
+the Tier 2 factors at the source term's figures for a medium car, and 83% of five minutes'
+metres, with the whole city in view, on trips slower than 40 km/h. The meso example's last line
+gives micro 6.51 g and meso 6.76 g at meso's mean speed of 20.5 km/h.

@@ -57,11 +57,20 @@ pub struct Vehicle {
     /// When, standing, it saw what held it start to move: its leader moving off, or its line
     /// turning green.
     free_since: Option<f64>,
+    /// Metres it has driven since it was placed.
+    driven: f64,
+    /// When it was placed, s.
+    since: f64,
 }
 
 impl Vehicle {
     pub fn route(&self) -> &Route {
         &self.route
+    }
+
+    /// Its metres and seconds on the run so far, at time `t`.
+    pub fn leg_at(&self, t: f64) -> Leg {
+        Leg { metres: self.driven, seconds: t - self.since }
     }
 }
 
@@ -198,6 +207,24 @@ pub struct Handoff {
     pub v: f64,
 }
 
+/// One vehicle's time on the run, from when it was placed to when it left.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Leg {
+    pub metres: f64,
+    pub seconds: f64,
+}
+
+impl Leg {
+    /// Its mean speed, m/s; 0 for a leg that took no time.
+    pub fn mean_speed(&self) -> f64 {
+        if self.seconds > 0.0 {
+            self.metres / self.seconds
+        } else {
+            0.0
+        }
+    }
+}
+
 /// A vehicle that reached the end of its lane off course, and went on to `lane` instead of its
 /// route's next lane. Its path now ends at `lane`; a caller may extend it.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -231,6 +258,9 @@ pub struct Log {
     pub conflicts: Vec<Conflict>,
     /// Metres driven on each link, summed over vehicles, by link id.
     pub link_metres: Vec<f64>,
+    /// Each vehicle that has left the run, at its end, by hand-off or taken off: its metres and
+    /// seconds on it, in the order they left.
+    pub legs: Vec<Leg>,
 }
 
 /// The end of a lane that is part of a conflict point.
@@ -468,6 +498,8 @@ impl MicroSim {
         self.vehicles = kept;
         let gone: Vec<Vehicle> = gone;
         self.log.handed_off += gone.len();
+        let t = self.time();
+        self.log.legs.extend(gone.iter().map(|v| v.leg_at(t)));
         gone
     }
 
@@ -516,7 +548,8 @@ impl MicroSim {
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
-        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, from: None, free_since: None });
+        let since = self.time();
+        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, from: None, free_since: None, driven: 0.0, since });
         self.log.inserted += 1;
         id
     }
@@ -715,6 +748,7 @@ impl MicroSim {
                 veh.v = nv;
             }
             self.log.link_metres[self.graph.lane(veh.lane).link.0] += veh.s - before;
+            veh.driven += veh.s - before;
             self.log.max_braking = self.log.max_braking.max(-acc[i]);
         }
 
@@ -753,9 +787,10 @@ impl MicroSim {
                     self.misses.push(Miss { t: t_end, vehicle: veh.id, lane: nxt });
                     self.log.missed += 1;
                 }
-                let veh = &self.vehicles[i];
                 match nxt {
                     Some(nxt) if self.outside[nxt.0].is_some() => {
+                        let veh = &mut self.vehicles[i];
+                        veh.driven -= s - len;
                         self.handoffs.push(Handoff { t: t_end, vehicle: veh.id, lane: nxt, v: veh.v });
                         handed[i] = true;
                         *g = true;
@@ -773,11 +808,15 @@ impl MicroSim {
                         }
                     }
                     None => {
+                        self.vehicles[i].driven -= s - len;
                         *g = true;
                         break;
                     }
                 }
             }
+        }
+        for (veh, _) in self.vehicles.iter().zip(&gone).filter(|(_, g)| **g) {
+            self.log.legs.push(veh.leg_at(t_end));
         }
         let mut k = 0;
         self.vehicles.retain(|_| {
@@ -1140,6 +1179,26 @@ mod tests {
     }
 
     #[test]
+    fn each_vehicle_that_leaves_logs_its_metres_and_seconds() {
+        let (mut sim, _) = junction(60.0, 30.0, 2.5);
+        sim.run_until(900.0);
+        let t = sim.time();
+        let log = sim.log();
+        assert_eq!(log.legs.len(), log.exited);
+        // A vehicle that exits drove the whole 700 m, and every vehicle's metres together are
+        // the links' metres.
+        assert!(log.legs.iter().all(|l| (l.metres - 700.0).abs() < 1e-6), "{:?}", log.legs.first());
+        let driven: f64 = log.legs.iter().map(|l| l.metres).chain(sim.vehicles().iter().map(|v| v.leg_at(t).metres)).sum();
+        assert!((driven - log.link_metres.iter().sum::<f64>()).abs() < 1e-6);
+        // A red light slows some trips: the mean speeds spread below the free speed.
+        let speeds: Vec<f64> = log.legs.iter().map(Leg::mean_speed).collect();
+        let (lo, hi) = speeds.iter().fold((f64::INFINITY, 0.0f64), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+        assert!(lo < 0.6 * hi && hi < lankershim().v0, "{lo:.1} to {hi:.1} m/s");
+        let taken = sim.take_off(|_| true).len();
+        assert_eq!(sim.log().legs.len(), sim.log().exited + taken);
+    }
+
+    #[test]
     fn a_vehicle_crossing_into_an_outside_lane_is_handed_off() {
         // Green throughout; the exit is outside the run.
         let (mut sim, inl) = junction_from(60.0, 0.0, 60.0, 4.0);
@@ -1154,6 +1213,9 @@ mod tests {
         assert_eq!(log.inserted, log.handed_off + sim.vehicles().len());
         assert!(handed.iter().all(|h| h.lane == out && h.v > 0.0));
         assert!(sim.take_handoffs().is_empty());
+        // Each leg ends at the approach's end, where the vehicle left the run.
+        assert_eq!(sim.log().legs.len(), handed.len());
+        assert!(sim.log().legs.iter().all(|l| (l.metres - 400.0).abs() < 1e-6 && l.mean_speed() > 0.0));
     }
 
     #[test]

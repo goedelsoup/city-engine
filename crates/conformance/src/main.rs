@@ -21,6 +21,7 @@ use std::process::ExitCode;
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::{FixtureKind, Pack, Tier};
+use sim_core::emission::NonExhaustPm25;
 
 struct Outcome {
     fixture: String,
@@ -326,13 +327,27 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
     }
     if pack.source_terms.iter().any(|t| t.node == binding::NON_EXHAUST_PM25_NODE) {
         let (id, pm) = binding::game_non_exhaust_pm25(pack, defaults)?;
+        let how = match pm {
+            NonExhaustPm25::Tier1 { road, tyre_and_brake } => format!(
+                "{:.4} g a vehicle-kilometre from road wear and {:.4} from tyre and brake wear, on every metre each tier drives them",
+                road * 1e6,
+                tyre_and_brake * 1e6
+            ),
+            NonExhaustPm25::Tier2 { road, tyre, brake } => format!(
+                "{:.4} g a vehicle-kilometre from road wear, and {:.4} from tyre and {:.4} from brake wear scaled by their \
+                 corrections for the trip's mean speed, from {} and {} below 40 km/h; a micro vehicle's metres take its own mean \
+                 speed on micro, and meso's take its mean speed over all its vehicles",
+                road * 1e6,
+                tyre.factor * 1e6,
+                brake.factor * 1e6,
+                tyre.slow,
+                brake.slow
+            ),
+        };
         let _ = writeln!(
             report,
-            "Game vehicles emit non-exhaust PM2.5 by set `{id}`, {:.4} g a vehicle-kilometre from road wear and {:.4} from tyre \
-             and brake wear, on every metre each tier drives them (gameplay default `emission-non-exhaust-pm25-set`, not a \
-             corpus claim; the factors are the pack's).\n",
-            pm.road * 1e6,
-            pm.tyre_and_brake * 1e6
+            "Game vehicles emit non-exhaust PM2.5 by set `{id}`, {how} (gameplay default `emission-non-exhaust-pm25-set`, not a \
+             corpus claim; the factors are the pack's).\n"
         );
     }
     let kinds = [

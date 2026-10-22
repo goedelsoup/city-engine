@@ -111,3 +111,6 @@ non-exhaust PM2.5 at set tier-1 (gameplay default): micro 9.19 g, meso 9.28 g". 
 694.5 vehicle-km, a mean of 688.8, meso 692.9 under every seed, so meso drove 1.006 of micro's
 mean where it took 0.962 of its time. Its output is evidence about the engine, never about
 cities.
+
+At bdcd655 its last line gives non-exhaust PM2.5 at set tier-2: micro 6.51 g by Game::pm25, and
+meso 6.76 g "at its mean speed of 20.5 km/h", over 366.2 and 370.5 vehicle-km.

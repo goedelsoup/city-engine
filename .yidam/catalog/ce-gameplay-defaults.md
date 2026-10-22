@@ -135,3 +135,8 @@ used as published, since "the game runs hour by hour and never needs the day to 
 "dft-nts-2025/all_purposes" for land uses the ITE set has no shares for, LU 130 among them; its
 rationale says these "are what the game spread every site's trips by before it took ITE's, so
 the parks run as they did".
+
+At commit bdcd655 `emission-non-exhaust-pm25-set` picks "tier-2". Its rationale says micro
+"keeps each vehicle's metres and seconds from when it was placed to when it left", that meso's
+metres take its mean speed over all its vehicles, "an engine stand-in recorded as its own design
+decision", and that the engine holds each correction's line between its flat values.

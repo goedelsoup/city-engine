@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Non-exhaust PM2.5: the EMEP/EEA Tier 1 factors on every metre driven"
+label: "Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed"
 description: |
   A gameplay default, not a corpus claim: every vehicle the game drives emits non-exhaust
   PM2.5 at the tier-1 set of urban-environment-health's source term, road wear and tyre and
@@ -44,6 +44,25 @@ description: |
   trip's mean speed, only distance driven by link, so Tier 2 waits for it to keep one.
   [verified] Source: the same gameplay defaults. The default is Tier 1 for that reason now, not
   for a missing speed band. [inference]
+  From bdcd655 the pick is tier-2. Micro logs each vehicle's metres and seconds from when it was
+  placed to when it left, from dac29f6, and the game charges its metres at that mean speed;
+  meso's metres take meso's mean speed over all its vehicles (see
+  [meso's mean speed](../design-decision/meso-pm25-at-its-mean-speed.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), [sim-core](../../catalog/ce-sim-core.md)
+  at dac29f6 and [the game crate](../../catalog/ce-game.md) at bdcd655. Tier 2's factors are
+  each wear's total suspended particulate factor times its PM2.5 share: 0.0040 g a
+  vehicle-kilometre from road wear, 0.0045 from tyre and 0.0048 from brake wear at a correction
+  of 1, scaled from 1.39 and 1.67 below 40 km/h. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md), regenerated at bdcd655. The engine holds each
+  correction's line between its flat values rather than at the guidebook's breakpoints, which
+  the pack does not export as values; the lines meet their flat values within a km/h of them.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at dac29f6. Tier 1 stays runnable
+  by the same default. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  bdcd655. Over five minutes with the whole starter city in view, 83% of the metres are on trips
+  slower than 40 km/h, so most are charged at the flat slow corrections, and stop-and-go
+  driving now costs more than free flow. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at bdcd655. That is the engine checking itself, not evidence about a city's air. [inference]
+  The paragraphs above give the pick's history; the default is no longer Tier 1. [inference]
 properties:
   choice_kind: gameplay-default
   key: emission-non-exhaust-pm25-set

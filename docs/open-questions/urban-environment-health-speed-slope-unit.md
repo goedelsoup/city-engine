@@ -12,7 +12,9 @@ the nodes' sentence "it is per km/h", at `[inference]`: `s_b_v_40_to_95_slope` â
 `s_t_v_40_to_90_slope` âˆ’0.00974. The Tier 2 set now carries a context beside it: "V is the mean
 trip speed, not the constant travelling speed, and the corrections, measured on passenger cars,
 are to be used for all vehicle categories." Nothing has been written to
-urban-environment-health.
+urban-environment-health. The game runs Tier 2 from `bdcd655`: micro logs each vehicle's mean
+speed on micro and its metres take it, and meso's metres take meso's mean speed over all its
+vehicles.
 
 ---
 

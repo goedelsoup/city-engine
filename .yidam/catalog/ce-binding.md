@@ -63,3 +63,8 @@ and game_demand_profiles, which gives each land use the ITE set's shares that
 `macro-demand-profile` names and, "for a land use that set has no shares for", the start-time
 distribution's set and purpose that `macro-demand-profile-without-ite-shares` names; it
 replaces game_demand_profile.
+
+At bdcd655 game_non_exhaust_pm25 builds Tier 1 or Tier 2: Tier 2's factors are "each wear's
+total suspended particulate factor times its PM2.5 share, with tyre and brake wear scaled by the
+set's speed corrections, which take a trip's mean speed". It refuses any set but tier-1 and
+tier-2.

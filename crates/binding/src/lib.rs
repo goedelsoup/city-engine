@@ -5,7 +5,7 @@ use pack::defaults::ChoicesFile;
 use pack::units::Unit;
 use pack::{Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
-use sim_core::emission::NonExhaustPm25;
+use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, StartUp};
@@ -166,17 +166,36 @@ pub fn game_route_lane_changes(defaults: &ChoicesFile) -> Result<String, String>
 
 /// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source
 /// term's set named by the gameplay default `emission-non-exhaust-pm25-set`. The pick is the
-/// engine's; the road-wear and tyre-and-brake factors come from the pack.
+/// engine's; the factors come from the pack. Tier 1's are a rate per distance. Tier 2's are
+/// each wear's total suspended particulate factor times its PM2.5 share, with tyre and brake
+/// wear scaled by the set's speed corrections, which take a trip's mean speed.
 pub fn game_non_exhaust_pm25(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, NonExhaustPm25), String> {
-    let (id, runs) = ("emission-non-exhaust-pm25-set", "tier-1");
+    let id = "emission-non-exhaust-pm25-set";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if choice != runs {
-        return Err(format!("{id} is {choice}; sim-core runs only the speed-free {runs}"));
-    }
     let term = pack.source_terms.iter().find(|t| t.node == NON_EXHAUST_PM25_NODE).ok_or("pack has no non-exhaust PM2.5 source term")?;
     let set =
         term.parameter_sets.iter().find(|s| s.id == choice).ok_or_else(|| format!("non-exhaust PM2.5 has no parameter set {choice}"))?;
-    Ok((choice.to_owned(), NonExhaustPm25 { road: si(set, "ef_pm25_road")?, tyre_and_brake: si(set, "ef_pm25_tyre_and_brake")? }))
+    let pm = match choice {
+        "tier-1" => NonExhaustPm25::Tier1 { road: si(set, "ef_pm25_road")?, tyre_and_brake: si(set, "ef_pm25_tyre_and_brake")? },
+        "tier-2" => {
+            let wear = |tsp: &str, share: &str, part: &str, line: &str| -> Result<SpeedCorrected, String> {
+                Ok(SpeedCorrected {
+                    factor: si(set, tsp)? * si(set, share)?,
+                    intercept: si(set, &format!("s_{part}_v_{line}_intercept"))?,
+                    slope: si(set, &format!("s_{part}_v_{line}_slope"))?,
+                    slow: si(set, &format!("s_{part}_v_below_40"))?,
+                    fast: si(set, &format!("s_{part}_v_above_{}", &line[6..]))?,
+                })
+            };
+            NonExhaustPm25::Tier2 {
+                road: si(set, "ef_r")? * si(set, "f_r_pm25")?,
+                tyre: wear("ef_tsp_t", "f_t_pm25", "t", "40_to_90")?,
+                brake: wear("ef_tsp_b", "f_b_pm25", "b", "40_to_95")?,
+            }
+        }
+        _ => return Err(format!("{id} is {choice}; sim-core runs tier-1 and tier-2")),
+    };
+    Ok((choice.to_owned(), pm))
 }
 
 /// The flow–density curve the game's meso tier loads links with. That it is the uniform

@@ -231,3 +231,11 @@ At 46ebe40 the meso module adds MesoSim::set_source_rate, which "sets every sour
 to send `rate` vehicles a second from now on", a rate of 0 stopping it, and the lens passes it
 through. At 7aa631a StartTimeProfile's comment says ITE's vehicle time-of-day shares fill it as
 well as NTS's.
+
+At dac29f6 micro's Vehicle keeps the metres it has driven and when it was placed, and Log::legs
+keeps, for each vehicle that has left the run "at its end, by hand-off or taken off: its metres
+and seconds on it"; Leg::mean_speed is "0 for a leg that took no time". Meso's Log::mean_speed
+is "the metres they drove over the seconds they spent on the network". NonExhaustPm25 becomes
+an enum of Tier1 and Tier2, and emitted takes "a trip mean speed of `mean_speed`"; Tier 2's
+SpeedCorrected holds each correction's line "between its fast and slow values", since "the
+line meets its flat values within a km/h of them, so the clamp stands in for the breakpoints".
