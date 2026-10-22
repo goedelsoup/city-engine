@@ -790,11 +790,13 @@ mod tests {
         // city's busiest hour once each site followed its own land use's shares, sending in 1.07,
         // micro ran from 98.0 to 108.1 s over the seeds, the game's own 3% faster than meso, and
         // 103.2 on the mean against meso's 101.4. So the test takes micro's mean over seeds 1 to
-        // 12. Micro is still the slower, by what its drawn routes
-        // add on the 8 s arrows, a varying number a cycle against an arrow that serves five
-        // whole vehicles, where meso's fixed shares send each arrow the same flow every cycle;
-        // the bound below holds meso to within 6% faster and no slower, and would need to move
-        // if meso were given that overflow delay.
+        // 12. Micro was the slower by what its drawn routes added on the 8 s protected arrows, a
+        // varying number a cycle against an arrow that serves five whole vehicles, where meso's
+        // fixed shares send each arrow the same flow every cycle. Since left turns go on after
+        // their arrows, giving way, both tiers run faster, micro 82.2 to 90.5 s and 86.8 on the
+        // mean against meso's 84.8, and micro is still the slower, by 2.4% rather than 1.7%;
+        // what that gap is now made of has not been measured. The bound below holds meso to
+        // within 6% faster and no slower.
         // What the tiers drive, summed over links, is what the city's emissions are charged on:
         // over the same seeds micro's mean is within 1% of meso's, though it takes longer.
         let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
