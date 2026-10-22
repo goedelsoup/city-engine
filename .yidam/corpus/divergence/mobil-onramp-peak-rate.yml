@@ -19,9 +19,18 @@ description: |
   [the onramp example](../../catalog/ce-onramp.md) at 94f67fe. So the rules move the
   engine's peaks, by more than the width of either band, and the p 1 probe falls inside its
   band only by coincidence, since the source's run is symmetric. [inference]
-  The cause is still unknown. What remains are the harness rules' readings of what the run
-  leaves unstated, above all how ramp vehicles merge and the regular arrivals. The engine is
-  not tuned towards the bands. [inference]
+  traffic-design's catalog entry for the source quotes its asymmetric maxima as 1,400 at p 0
+  and 450 at p 1. [verified] Source:
+  [the catalog entry](../../catalog/td-kesting-treiber-helbing-2007-catalog.md) at b06775a9.
+  So the engine runs high under both sets of rules, by about 30–60% in each case, and the p 1
+  probe's place inside the symmetric band says nothing. [inference]
+  Neither the merge nor the arrivals explain it. Merging by MOBIL's incentive at p 0 gives
+  peaks of 1,631–1,794 at p 0 and 794–825 at p 1; random arrivals give 1,757–1,861 and
+  808–824. At 1,000 vehicles an hour and lane, near the peak density, the section's mean
+  density and rate are the same under either merge. [verified] Source:
+  [the onramp example](../../catalog/ce-onramp.md) at 6ecf6d5.
+  So the excess sits in free-flowing traffic of mixed speeds upstream of the merge, and its
+  cause is still unknown. The engine is not tuned towards the bands. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md

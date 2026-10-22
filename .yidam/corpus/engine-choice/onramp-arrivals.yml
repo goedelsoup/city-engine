@@ -4,7 +4,7 @@ description: |
   A harness rule, not a corpus claim: each main lane and the ramp take one vehicle every 1/inflow seconds, and one that finds no room waits and enters as soon as there is. [verified] Source:
   [harness rules](../../catalog/ce-harness-rules.md).
   It fills a gap: the run states each inflow in vehicles an hour, but not how arrivals are spaced. [verified] Source: the same.
-  Random arrivals would add a spread the stated inflow does not describe. The engine's run builds only regular arrivals, and the harness refuses to run a rule naming anything else. [inference] It is read by conformance::run for the onramp kind. [verified]
+  Random arrivals would add a spread the stated inflow does not describe. [inference] From 6ecf6d5 the engine's run also builds random arrivals, a Poisson stream at each entry, which the harness runs if the rule names random; the rule stays regular. [verified] Source: the same, and [sim-core](../../catalog/ce-sim-core.md) at f344a3e. As a probe they moved the on-ramp peaks by a few per cent, and above about 1,100 vehicles an hour and lane the run's entry, at the road's start and each vehicle's v0, could not take them, leaving hundreds waiting. [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at 6ecf6d5. It is read by conformance::run for the onramp kind. [verified]
 properties:
   choice_kind: harness-rule
   key: onramp-arrivals
