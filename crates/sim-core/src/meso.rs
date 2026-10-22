@@ -237,7 +237,7 @@ pub struct Movement {
 }
 
 /// Feeds a link from off the network at one vehicle every `headway` seconds from `start`, as a
-/// steady flow. What its first cell cannot take waits.
+/// steady flow; an infinite headway sends nothing. What its first cell cannot take waits.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Source {
     pub link: LinkId,
@@ -567,6 +567,19 @@ impl MesoSim {
     pub fn add_source(&mut self, source: Source) {
         assert!(source.headway > 0.0, "a source needs a positive headway");
         self.sources.push((source, 0.0));
+    }
+
+    /// Sets every source onto `link` to send `rate` vehicles a second from now on, before
+    /// [`set_demand`](Self::set_demand)'s factor; a rate of 0 stops it. A link with no source
+    /// is refused.
+    pub fn set_source_rate(&mut self, link: LinkId, rate: f64) {
+        assert!(rate >= 0.0, "a source's rate is at least 0");
+        let mut found = false;
+        for (s, _) in self.sources.iter_mut().filter(|(s, _)| s.link == link) {
+            s.headway = 1.0 / rate;
+            found = true;
+        }
+        assert!(found, "link {} has no source", link.0);
     }
 
     /// Multiplies every source's rate, one vehicle a headway, by `factor` from now on; 1 by
@@ -1107,6 +1120,20 @@ mod tests {
         s.run_until(900.0);
         // 50 in the first five minutes, 25 in the next, none after.
         assert!((s.log().entered + s.waiting() - 75.0).abs() < 1e-9, "{} entered, {} waiting", s.log().entered, s.waiting());
+    }
+
+    #[test]
+    fn a_source_s_rate_can_be_set_and_stopped() {
+        let (g, links) = road(3, 200.0, 2);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 6.0, start: 0.0 });
+        s.run_until(300.0);
+        s.set_source_rate(links[0], 1.0 / 3.0);
+        s.run_until(600.0);
+        s.set_source_rate(links[0], 0.0);
+        s.run_until(900.0);
+        // 50 in the first five minutes, 100 in the next, none after.
+        assert!((s.log().entered + s.waiting() - 150.0).abs() < 1e-9, "{} entered, {} waiting", s.log().entered, s.waiting());
     }
 
     #[test]

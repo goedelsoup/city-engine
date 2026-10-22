@@ -84,6 +84,12 @@ impl Lens {
         self.meso.set_turns(link, shares);
     }
 
+    /// Sets the meso source onto `link` to send `rate` vehicles a second; see
+    /// [`MesoSim::set_source_rate`].
+    pub fn set_source_rate(&mut self, link: LinkId, rate: f64) {
+        self.meso.set_source_rate(link, rate);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);
