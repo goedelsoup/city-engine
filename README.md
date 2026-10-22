@@ -115,7 +115,8 @@ slice of traffic:
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
   demand follows the time of day: each game hour every site sends that hour's share of its
   day's trips by its own land use, each gate's stream runs at what its sites send, and macro
-  assigns that hour's trips 5 game-minutes before the hour turns, to take effect as it does. The housing uses take land-use-activity's
+  assigns that hour's trips from the start of the hour before, to take effect as it turns. The
+  housing uses take land-use-activity's
   ITE weekday vehicle shares by clock hour, and the industrial park, which ITE has no sheet
   for, NTS's all-purposes shares; both picks are gameplay defaults. The city is busiest at
   17:00. `--example peak-probe` sets the trips this gives a site in ITE's peak windows beside
@@ -184,8 +185,11 @@ slice of traffic:
   100 s. Run inside the frame, it made that frame as long; off the frame, at speed 1 the frames
   its routes took effect in took 24–27 ms, while at speed 100 they waited about 66 s for the
   thread. Started from the routes in effect, the same assignment took 1.35 s and no iteration,
-  and at speed 100 the frames its routes took effect in took about 60 ms; the hour's turn,
-  whose assignment starts from nothing, waited 241 s. Meso alone at speed 100 took about 60 ms
+  and at speed 100 the frames its routes took effect in took about 60 ms. The hour's turn,
+  whose assignment starts from nothing, waited 241 s when that assignment started 5
+  game-minutes before it, and 19–21 s when it started an hour before: the 08:00 assignment
+  took 92 iterations in its last round against the busiest hour's 35, about 270 s in all,
+  while the hour took about 140 s at speed 100. Meso alone at speed 100 took about 60 ms
   a frame. At speed 1 a lens of 6,240 links holding at most 2,596 vehicles took 3.0 ms a frame
   on average, 99th percentile 32 ms; at 30 by 30 and three times the demand, a whole-city lens
   holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
