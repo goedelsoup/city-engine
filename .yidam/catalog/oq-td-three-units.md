@@ -42,3 +42,8 @@ for the run, and say whether the dynamic part of the desired gap s* is floored a
 table of peaks under each replaced. It says "the p 1 fixture cannot tell the engine's MOBIL
 from these readings of the IDM until the run's IDM is known, while the p 0 excess holds under
 every reading tried". Not carried over.
+
+Read again at 01056c7. It adds the section "The update, on the engine", with peaks under
+forward Euler and a 0.1 s step, and says "on the engine, as in the source, the update and its
+step make only a marginal difference, and they do not explain the excess. This asks nothing
+new of this corpus." Not carried over.
