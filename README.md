@@ -85,7 +85,9 @@ slice of traffic:
   and population AirQ+ would need, so it does not run AirQ+ on them. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue; `--example two-lane` runs a two-lane approach with
-  and without lane changes, and at p 0 and 1 as probes.
+  and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
+  run behind traffic-design's held-out MOBIL fixtures at a given p, with the run's values
+  written out from traffic-design's decision until the pack exports them.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s

@@ -45,6 +45,52 @@ Headways are timed rear to rear at the line, interpolated within a step.
 **Measures:** `mean_discharge_headway` (s), every counted headway pooled over queues;
 `discharge_headways` and `discharge_queues`, how many of each were counted.
 
+### `onramp`
+
+Runs on `model/mobil-lane-changing.yml`, on the micro tier, from `c3bcbda`. It is built for
+the source run behind traffic-design's held-out fixtures `mobil-onramp-peak-rate-p0` and
+`-p1`, and no fixture in the pinned pack names it yet. A two-lane road has an on-ramp. At the
+ramp, a merge lane joins on the kerb side and ends at a standing vehicle. Through vehicles do
+not change into the merge lane. Ramp vehicles change out of it as soon as MOBIL's safety
+criterion allows (harness rule `onramp-ramp-merge`). Vehicles of two classes enter each main
+lane and the ramp at a regular headway (`onramp-arrivals`). The main-road inflow is swept,
+one run per step, with each run on its own seed.
+
+From the parameter set it reads MOBIL's `b_safe` and `delta_a_th`; the symmetric rules do
+not read `delta_a_bias`. Everything else is in the scenario.
+
+Scenario parameters, all required:
+- **`road_length`**, **`ramp_position`** and **`merge_length`** (m): the main road, where
+  the merge lane begins, and how long it is;
+- **`inflow_min`** and **`inflow_max`** (`veh/h`, per main lane) and **`ramp_inflow`**
+  (`veh/h`, the ramp in all): the sweep runs from the first to the second in steps of
+  `onramp-inflow-step`;
+- **`politeness`** (`1`): MOBIL's p for every vehicle;
+- **`time_step`** (s);
+- **`section_start`**, **`section_end`** (m), **`cell_length`** (m) and **`cell_duration`**
+  (s): the measuring section, before the ramp, and its cells;
+- **`time_headway`** (s), **`max_acceleration`**, **`comfortable_deceleration`** (m/s²) and
+  **`jam_distance`** (m): the IDM values both classes share, named as in an IDM set;
+- **`car_v0`**, **`truck_v0`** (m/s or km/h), **`v0_spread`** (`1`), **`car_length`**,
+  **`truck_length`** (m) and **`truck_share`** (`1`): the two classes, each vehicle's v0
+  being its class's times a uniform draw in 1 ± `v0_spread`.
+
+δ and s1 are harness rules (`onramp-acceleration-exponent`, `onramp-jam-distance-sqrt-term`),
+since the source does not state them. So are the ramp's length before the merge lane, the
+warm-up, the counted duration, the seed, the density interval and the fewest cells an
+interval needs.
+
+A lane change counts in a cell when it is completed on the main road inside the section.
+Both lanes count together, per metre of road. A cell's density is its mean number of
+vehicles over its time, per metre and lane. Cells from every run are pooled and grouped by
+density in intervals of `onramp-density-interval`, from 0. Each interval with at least
+`onramp-min-cells` cells has a rate, the mean of its cells' rates.
+
+**Measures:** `peak_lane_change_rate` (1/(m·s); a fixture in `1/(h*km)` converts to it), the
+highest interval rate; `density_at_peak` (1/m per lane), that interval's lower bound;
+`cells`, how many were pooled; `vehicles_left_waiting`, how many could not enter by the end
+of their run, summed over runs.
+
 ## Land use and activity (land-use-activity)
 
 ### `smart-growth-site`
