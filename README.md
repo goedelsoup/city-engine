@@ -77,9 +77,9 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
   movement's capacity. Micro and meso both log the metres vehicles drive on each link, and
   `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 1 factors for
   road wear and for tyre and brake wear, the first source term the engine runs. Tier 1 has
-  no speed in it. The set is a gameplay default, since Tier 2 as the pack exports it has no
-  speed correction between 40 and 90 km/h, where the game's vehicles drive: the pack leaves
-  out the slopes there as of unstated unit. The engine stops at grams a
+  no speed in it. The set is a gameplay default. Tier 2 now has a speed correction at every
+  speed, but its V is each trip's mean speed, and the engine keeps no trip's mean speed, only
+  distance driven by link. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
   and population AirQ+ would need, so it does not run AirQ+ on them. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
@@ -160,7 +160,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 |---|---|---|---|---|---|---|
 | traffic-design | 20 | — | 30 | 99 | 25 | 1 |
 | land-use-activity | 8 | — | 26 | 490 | 6 | 6 |
-| urban-environment-health | 2 | 3 | 6 | 32 | 1 | 4 |
+| urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
 | travel-demand | 2 | — | 2 | 13 | — | 6 |
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
@@ -176,8 +176,8 @@ The schema also carries coefficients per minute, per minute per mile, per vehicl
 and per employee per square mile, as a choice model's are, one on a cost over an income in the
 same year's money, which needs no price year, and one per km/h, as a speed correction's slope. Those fit 13 of the Model 26W coefficients
 travel-demand's pack leaves out, and the slopes of urban-environment-health's Tier 2 speed
-corrections. Neither pack maps them yet: the slopes' nodes leave their unit unstated, and two
-drafts ask for both. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
+corrections, which its pack maps to per km/h at `[inference]`. travel-demand's pack does not
+map its coefficients yet, and a draft asks for that. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
 US dollars, for Model 26W's three income terms, converted to per 1990 dollar and never to
 another year's, since the engine holds no price index. With it, all 16 of Model 26W's held-out
 coefficients have a unit, and the draft asks travel-demand to map them. Running the model would
@@ -205,16 +205,16 @@ names no value inside the range. The 30 traffic-design outcomes:
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`. Eight more are answered in the packs pinned now: traffic-design's on
+`d247ce8c`. Nine more are answered in the packs pinned now: traffic-design's on
 what the discharge fixture should measure, on a fixture for MOBIL, held out for its units, and
 on a permissive left turn's gap choice, answered with Fambro's capacity model and Zgonnikov's
 go probability; land-use-activity's on area units, on NCHRP 758's LU 220 factors, their
 peak-hour scope and daily rates for office and retail, and on ITE's hourly vehicle shares, for
 four of the game's five land uses; travel-demand's on its mode-choice coefficients; and
 urban-environment-health's on its road-wear factor, speed corrections and the stage between
-emission and AirQ+. Two more have been carried over and answered in corpora the engine has not
-yet re-pinned: units for all 16 of Model 26W's held-out coefficients, and a unit for
-urban-environment-health's Tier 2 speed slopes.
+emission and AirQ+, and on a unit for its Tier 2 speed slopes. One more has been carried over
+and answered in a corpus the engine has not yet re-pinned: units for all 16 of Model 26W's
+held-out coefficients.
 
 ## Commands
 
