@@ -173,7 +173,7 @@ value = 4.0
 corpus = "traffic-design"
 gap_kind = "absent"
 gap = "traffic-design's decision engine-pack-mobil-fixture lists the run's IDM values from finding/mobil-onramp-lane-changing-rate and says δ is not stated, and that the scenario says so rather than filling it."
-rationale = "4 is the exponent of every IDM set in the pinned pack, and the one Treiber's group use where they state it."
+rationale = "4 is the exponent of every IDM set in the pinned pack."
 used_by = "conformance::run, scenario kind onramp"
 
 [[entry]]
