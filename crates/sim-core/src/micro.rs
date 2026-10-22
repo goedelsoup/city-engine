@@ -148,6 +148,15 @@ impl StopLine {
         }
     }
 
+    /// Seconds from `t` until the line next turns green; 0 while it is green.
+    pub fn until_green(&self, t: f64) -> f64 {
+        if self.is_green(t) {
+            0.0
+        } else {
+            (self.green_start - (t - self.offset).rem_euclid(self.cycle)).rem_euclid(self.cycle)
+        }
+    }
+
     pub fn is_amber(&self, t: f64) -> bool {
         (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber && !self.is_green(t)
     }
@@ -788,10 +797,13 @@ impl MicroSim {
                 let arrives = |i: usize, d: f64| {
                     let veh = &self.vehicles[i];
                     let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
+                    // One held at the line can reach the point no sooner than its line
+                    // turns green, so a turn begun across a queue at red has cleared by then.
+                    let free = self.reach_time(d, veh.v);
                     if held {
-                        f64::INFINITY
+                        free.max(line.map_or(0.0, |s| s.until_green(t)))
                     } else {
-                        self.reach_time(d, veh.v)
+                        free
                     }
                 };
                 let len = self.graph.lane_length(o);
@@ -1769,6 +1781,21 @@ mod tests {
         // on it, nor soon after.
         let least = log.conflicts.iter().filter(|c| c.lanes == (south, west)).map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least.is_finite() && least > 1.0, "least PET of the west behind the south {least:.2} s");
+    }
+
+    #[test]
+    fn a_lane_that_gives_way_does_not_start_across_a_queue_whose_green_is_due() {
+        // The west queues at red while the south, with no line, gives way to it; when the west
+        // turns green the south's last vehicle has long cleared the point.
+        let (mut sim, west, south) = crossing_streets_fed(2.0, 3.0, 0.0);
+        sim.add_stop_line(StopLine { lane: west, cycle: 60.0, offset: 0.0, green_start: 30.0, green_end: 55.0, amber: 5.0 });
+        sim.set_yield(south, &[west], FAMBRO);
+        sim.run_until(900.0);
+        let log = sim.log();
+        let behind: Vec<f64> = log.conflicts.iter().filter(|c| c.lanes == (south, west)).map(|c| c.pet).collect();
+        assert!(behind.len() >= 10, "{} times the west came after the south", behind.len());
+        let least = behind.iter().copied().fold(f64::INFINITY, f64::min);
+        assert!(least > 1.0, "least PET of the west behind the south {least:.2} s");
     }
 
     #[test]
