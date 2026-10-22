@@ -329,6 +329,7 @@ struct LinkState {
     queued: Vec<f64>,
 }
 
+#[derive(Clone)]
 pub struct MesoSim {
     graph: LaneGraph,
     fd: FlowDensity,
