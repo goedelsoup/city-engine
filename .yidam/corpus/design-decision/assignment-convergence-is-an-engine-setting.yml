@@ -26,6 +26,19 @@ description: |
   started from its routes reached 9.9e-5 after 3 iterations, in 3.64 s. [verified] Source: the
   scale runs. So within an hour each five-minute assignment carries the last one's iterations
   on, and the cap holds back one run, not the routes the hour settles on. [inference]
+  From 0cd535c each round at the capacities an assignment's flows give starts from the last
+  round's flows, so an assignment from nothing pays for its rounds once; the iterations it
+  reports are the last round's. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  assign_meso and settle in crates/sim-core/src/assign.rs at 0cd535c. At 70 by 70 junctions
+  one from nothing took 8.80 s against 73.67 s for the 07:00 trips and 23.46 s against 248.61 s
+  for the 08:00 trips; at 30 by 30 and three times the demand, where the 200-iteration cap had
+  stopped a round, it reached 9.9e-5 in 2.94 s against 29.06 s. Its arc flows differed from
+  those of the run that started each round from nothing by 0.3–0.5% of all flow on the starter
+  city, 2.1% at 30 by 30, and 6.1% and 26% at 70 by 70. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. Both sets of flows meet the same
+  gap at capacities within 1% of those they give, so the difference is how much a gap of 1e-4
+  leaves open on a large grid of near-equal routes, not an error in either; a tighter gap would
+  narrow it, at the time it costs. [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"

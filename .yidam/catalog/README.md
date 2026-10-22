@@ -36,7 +36,7 @@ Sorted by: type, then slug.
 | [ce-peak-probe.md](ce-peak-probe.md) | report | An example that sets the trips the game gives each rated land use in ITE's AM and PM peak windows, on the NTS start-time profile and on NHTS 2022's bins, beside the pack's own ITE peak-hour rates. | yes | — | 4 | 0 |
 | [ce-scale.md](ce-scale.md) | report | The game crate's scale example timing the starter city's grid, made larger, against the multi-rate clocks' sizing targets. | yes | — | 3 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 25 | 0 |
-| [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 41 | 0 |
+| [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 42 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 7 | 0 |
 | [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes, and at p 0 and 1 as probes. | yes | — | 3 | 0 |
 | [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |

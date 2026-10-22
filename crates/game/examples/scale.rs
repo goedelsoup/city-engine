@@ -64,7 +64,7 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
             if std::env::var_os("EACH").is_some() {
                 let (a, at) = game.assignment();
                 println!(
-                    "    routes took effect at game {at:.0} s in a frame of {ms:.0} ms, relative gap {:.1e} after {} iterations",
+                    "    routes took effect at game {at:.0} s in a frame of {ms:.0} ms, relative gap {:.1e} after {} iterations in its last round",
                     a.relative_gap, a.iterations
                 );
             }
@@ -118,7 +118,7 @@ fn main() -> Result<(), String> {
     let started = Instant::now();
     let (a, _) = game::route(game.lens().meso(), &trips, macro_.bpr.1);
     println!(
-        "one assignment of the busiest hour's {} origin–destination pairs: {:.2} s, relative gap {:.1e} after {} iterations (stops at {:.0e} or {})",
+        "one assignment of the busiest hour's {} origin–destination pairs: {:.2} s, relative gap {:.1e} after {} iterations in its last round (stops at {:.0e} or {})",
         trips.len(),
         started.elapsed().as_secs_f64(),
         a.relative_gap,
@@ -129,7 +129,7 @@ fn main() -> Result<(), String> {
     let started = Instant::now();
     let (warm, _) = game::route_from(game.lens().meso(), &trips, macro_.bpr.1, Some(&a.flows));
     println!(
-        "the same again, from its own routes: {:.2} s, relative gap {:.1e} after {} iterations",
+        "the same again, from its own routes: {:.2} s, relative gap {:.1e} after {} iterations in its last round",
         started.elapsed().as_secs_f64(),
         warm.relative_gap,
         warm.iterations

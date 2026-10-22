@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: b20f01e1184d64e2b6aa19795e38267ee496c8279347a173f64dee674625ee3d
+input_state: b594dadf735a2d1703d351ff5638a1f0bc390c398557dca27a1db99bcfdbd7d4
 input:
-  commit: 6225fccd0c40af1756eb877a0a04b2fe1351a6fc
+  commit: eea3eeb04a659c82e83e587101fdb77b3e8d196d
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -79,7 +79,7 @@ input:
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/scale.rs
-    sha256: a9c837191d053abd4398c11741923acc4545f0a9c04721c719adb273bc72c3b0
+    sha256: 2e886e690157671d9c5345d737462e77682ddfb5644962960fc0b5fddaed4374
   - path: crates/game/examples/turns-probe.rs
     sha256: 0f0090137c15291242b7e60485a699ad0e87fa2596819d747daf5bf39df1da81
   - path: crates/game/src/city.rs
@@ -115,7 +115,7 @@ input:
   - path: crates/sim-core/Cargo.toml
     sha256: 22cfa1436bcecb07bee301b129ad6f16058e3d3556749b2852cb4ea99253844c
   - path: crates/sim-core/src/assign.rs
-    sha256: 1475152de0d17db0aff0b7511bbb01afb7079d13075387c9a6cf149c3ba4621f
+    sha256: 3c1e7bc2b27ece98d2020310d0ea263f2664129b7a5c630ac6ef82ab985c45f7
   - path: crates/sim-core/src/discharge.rs
     sha256: 8a9b408882a1ba05022b67f147ee37f62097a4f9461a28ead97c1248749e2efb
   - path: crates/sim-core/src/emission.rs
@@ -166,4 +166,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 3929576e152d68ddb80a6071fbaf86f5bebbce3ca9c20b1f0daefd37af2851f2
+  sha256: 86f15d620114c1f5bbaf1d058464a9d32ada42766d1823f863bc780a0bb676a9

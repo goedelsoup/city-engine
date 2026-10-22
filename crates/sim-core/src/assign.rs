@@ -14,7 +14,7 @@
 //!
 //! A meso movement that gives way has a capacity that depends on the flow it gives way to, so
 //! for a network with one the assignment is run again at the capacities its own flows give,
-//! until they settle.
+//! until they settle, each time from the flows the last run found.
 //!
 //! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
 //! an assignment is each link's turning shares, and routes belong to the trips that produced
@@ -169,25 +169,17 @@ fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
 
 /// Routes `trips` on `meso`'s arcs to user equilibrium under `bpr`, again at the capacities
 /// [`arcs_at`] gives the flows each time, until no arc's capacity moves by more than 1%, or
-/// `rounds` more times. The arcs of the last assignment, and the assignment.
+/// `rounds` more times. The first assignment starts from nothing and each after it from the
+/// last one's flows. The arcs of the last assignment, and the assignment; the iterations are
+/// those of the last.
 pub fn assign_meso(meso: &MesoSim, trips: &[Trips], bpr: Bpr, until: Convergence, rounds: usize) -> (Vec<Arc>, Assignment) {
-    let links = meso.graph().link_count();
-    let mut arcs = arcs(meso);
-    let mut a = assign(links, &arcs, trips, bpr, until);
-    for _ in 0..rounds {
-        let next = arcs_at(meso, &a.flows);
-        if next.iter().zip(&arcs).all(|(n, o)| (n.capacity - o.capacity).abs() <= 0.01 * o.capacity) {
-            break;
-        }
-        arcs = next;
-        a = assign(links, &arcs, trips, bpr, until);
-    }
-    (arcs, a)
+    let arcs = arcs(meso);
+    let a = assign(meso.graph().link_count(), &arcs, trips, bpr, until);
+    settle(meso, trips, bpr, until, rounds, arcs, a)
 }
 
 /// As [`assign_meso`], starting from `flows` on meso's arcs, in their order: an assignment of
-/// the same `trips` on the same network. The arcs are priced at those flows from the start, and
-/// each round starts from the last round's flows. The iterations are those of the last round.
+/// the same `trips` on the same network. The arcs are priced at those flows from the start.
 pub fn assign_meso_from(
     meso: &MesoSim,
     trips: &[Trips],
@@ -196,9 +188,23 @@ pub fn assign_meso_from(
     rounds: usize,
     flows: &[f64],
 ) -> (Vec<Arc>, Assignment) {
+    let arcs = arcs_at(meso, flows);
+    let a = assign_from(meso.graph().link_count(), &arcs, trips, bpr, until, flows);
+    settle(meso, trips, bpr, until, rounds, arcs, a)
+}
+
+/// Runs `a`, found on `arcs`, again at the capacities its flows give, each round from the last
+/// round's flows, until no arc's capacity moves by more than 1%, or `rounds` more times.
+fn settle(
+    meso: &MesoSim,
+    trips: &[Trips],
+    bpr: Bpr,
+    until: Convergence,
+    rounds: usize,
+    mut arcs: Vec<Arc>,
+    mut a: Assignment,
+) -> (Vec<Arc>, Assignment) {
     let links = meso.graph().link_count();
-    let mut arcs = arcs_at(meso, flows);
-    let mut a = assign_from(links, &arcs, trips, bpr, until, flows);
     for _ in 0..rounds {
         let next = arcs_at(meso, &a.flows);
         if next.iter().zip(&arcs).all(|(n, o)| (n.capacity - o.capacity).abs() <= 0.01 * o.capacity) {
