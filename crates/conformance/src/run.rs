@@ -8,7 +8,7 @@ use sim_core::discharge::{DischargeObserver, DischargeRules};
 use sim_core::idm::{run_ring, IdmParams, RingConfig};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::LaneGraph;
-use sim_core::onramp::{self, Class, OnRamp};
+use sim_core::onramp::{self, Arrivals, Class, Merge, OnRamp};
 use sim_core::pedestrian::bottleneck_capacity;
 use sim_core::trips::{log_linear_ratio, person_trip_conversion_ratio, ModeShares};
 
@@ -183,13 +183,18 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 "onramp-min-cells",
             ];
             used.extend(RULES);
-            // The engine's on-ramp run spaces arrivals regularly and merges ramp vehicles by
-            // their route; a rule naming anything else is one it cannot run.
-            for (id, how) in [("onramp-arrivals", "regular"), ("onramp-ramp-merge", "change-when-safe")] {
-                if rule_str(rules, id)? != how {
-                    return Err(format!("harness rule {id} names a way the engine's on-ramp run has not built"));
-                }
-            }
+            // A rule naming a way the engine's on-ramp run has not built is one it cannot run.
+            let unbuilt = |id: &str| format!("harness rule {id} names a way the engine's on-ramp run has not built");
+            let arrivals = match rule_str(rules, "onramp-arrivals")? {
+                "regular" => Arrivals::Regular,
+                "random" => Arrivals::Random,
+                _ => return Err(unbuilt("onramp-arrivals")),
+            };
+            let merge = match rule_str(rules, "onramp-ramp-merge")? {
+                "change-when-safe" => Merge::WhenSafe,
+                "by-incentive-at-p0" => Merge::ByIncentive(0.0),
+                _ => return Err(unbuilt("onramp-ramp-merge")),
+            };
             let car = IdmParams {
                 v0: param(s, "car_v0")?,
                 t: param(s, "time_headway")?,
@@ -210,6 +215,8 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 classes: vec![Class { driver: car, share: 1.0 - share }, Class { driver: truck, share }],
                 v0_spread: param(s, "v0_spread")?,
                 mobil: binding::mobil(set, param(s, "politeness")?)?,
+                merge,
+                arrivals,
                 inflow: param(s, "inflow_min")?,
                 ramp_inflow: param(s, "ramp_inflow")?,
                 dt: param(s, "time_step")?,

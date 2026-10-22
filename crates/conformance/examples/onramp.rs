@@ -1,7 +1,7 @@
 //! The on-ramp run the MOBIL fixtures name, swept over its inflows on the engine, before the
 //! pack exports it.
 //!
-//!     cargo run --release -p conformance --example onramp -- [--keep-right] [politeness [step-veh/h [seed]]]
+//!     cargo run --release -p conformance --example onramp -- [flags] [politeness [step-veh/h [seed]]]
 //!
 //! The road, vehicles and IDM values are those traffic-design's decision
 //! engine-pack-mobil-fixture quotes from finding/mobil-onramp-lane-changing-rate at
@@ -14,10 +14,15 @@
 //! The source's run is under MOBIL's symmetric rules. `--keep-right` runs the asymmetric ones
 //! instead, as a probe of how far the rules move the engine's peak, not as the source's run:
 //! Δa_bias is the set's, and v_crit is 60 km/h, the source's own example in its Eq. 5.
+//!
+//! Two more flags replace a harness rule's reading with another, each as a probe:
+//! `--merge-when-safe` has ramp vehicles leave the merge lane whenever it is safe, whatever
+//! MOBIL's incentive, in place of `onramp-ramp-merge`; `--random-arrivals` has vehicles arrive
+//! as a Poisson stream at each entry's inflow, in place of `onramp-arrivals`.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::idm::IdmParams;
-use sim_core::onramp::{intervals, peak, run, Class, OnRamp};
+use sim_core::onramp::{intervals, peak, run, Arrivals, Class, Merge, OnRamp};
 
 fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
     let c = rules.get(id).ok_or_else(|| format!("conformance/harness.toml has no {id}"))?;
@@ -25,11 +30,33 @@ fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
     Ok(c.unit.map_or(v, |u| u.to_si(v)))
 }
 
+fn name<'a>(rules: &'a ChoicesFile, id: &str) -> Result<&'a str, String> {
+    rules.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("conformance/harness.toml has no name {id}"))
+}
+
+fn merge_rule(rules: &ChoicesFile) -> Result<Merge, String> {
+    match name(rules, "onramp-ramp-merge")? {
+        "change-when-safe" => Ok(Merge::WhenSafe),
+        "by-incentive-at-p0" => Ok(Merge::ByIncentive(0.0)),
+        other => Err(format!("onramp-ramp-merge names {other}, which the run has not built")),
+    }
+}
+
+fn arrivals_rule(rules: &ChoicesFile) -> Result<Arrivals, String> {
+    match name(rules, "onramp-arrivals")? {
+        "regular" => Ok(Arrivals::Regular),
+        "random" => Ok(Arrivals::Random),
+        other => Err(format!("onramp-arrivals names {other}, which the run has not built")),
+    }
+}
+
 fn main() -> Result<(), String> {
-    let keep_right = std::env::args().any(|a| a == "--keep-right");
+    const FLAGS: [&str; 3] = ["--keep-right", "--merge-when-safe", "--random-arrivals"];
+    let flag = |f: &str| std::env::args().any(|a| a == f);
+    let (keep_right, when_safe, random) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]));
     let args: Vec<f64> = std::env::args()
         .skip(1)
-        .filter(|a| a != "--keep-right")
+        .filter(|a| !FLAGS.contains(&a.as_str()))
         .map(|a| a.parse().map_err(|_| format!("not a number: {a}")))
         .collect::<Result<_, _>>()?;
     let root = pack::repo_root()?;
@@ -64,6 +91,8 @@ fn main() -> Result<(), String> {
         classes: vec![Class { driver: car, share: 0.8 }, Class { driver: truck, share: 0.2 }],
         v0_spread: 0.2,
         mobil,
+        merge: if when_safe { Merge::WhenSafe } else { merge_rule(&rules)? },
+        arrivals: if random { Arrivals::Random } else { arrivals_rule(&rules)? },
         inflow: lo,
         ramp_inflow: 500.0 / 3600.0,
         dt: 0.25,
@@ -75,6 +104,11 @@ fn main() -> Result<(), String> {
     };
 
     println!("{} rules", if keep_right { "keep-right, a probe:" } else { "symmetric, the source's" });
+    println!(
+        "ramp vehicles merge {}; arrivals {}",
+        if when_safe { "whenever safe, a probe" } else { "by the harness rule" },
+        if random { "random, a probe" } else { "by the harness rule" }
+    );
     println!("p = {politeness}; per hour and km of both lanes, density per km and lane");
     let mut cells = Vec::new();
     let mut k = 0;

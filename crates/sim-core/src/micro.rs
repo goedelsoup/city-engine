@@ -33,7 +33,8 @@
 //! ([`MicroSim::fits`]) and the times a yield judges arrivals by take the run's set.
 //!
 //! A lane may be closed to changes: no vehicle changes lane into it, though vehicles on it
-//! may change out. This is how a merge lane takes only the traffic that enters it.
+//! may change out. This is how a merge lane takes only the traffic that enters it. A lane
+//! may also set the politeness of a vehicle changing out of it, in place of the run's.
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
@@ -386,6 +387,8 @@ pub struct MicroSim {
     outside: Vec<Option<Option<(f64, f64)>>>,
     /// Lanes no vehicle changes into.
     closed: Vec<bool>,
+    /// The politeness of a vehicle changing out of each lane, where it is not the run's.
+    politeness_out: Vec<Option<f64>>,
     handoffs: Vec<Handoff>,
     misses: Vec<Miss>,
     next_id: u64,
@@ -403,6 +406,7 @@ impl MicroSim {
         let yields = vec![None; graph.lane_count()];
         let outside = vec![None; graph.lane_count()];
         let closed = vec![false; graph.lane_count()];
+        let politeness_out = vec![None; graph.lane_count()];
         let mut predecessors = vec![Vec::new(); graph.lane_count()];
         for l in 0..graph.lane_count() {
             for &next in graph.successors(LaneId(l)) {
@@ -427,6 +431,7 @@ impl MicroSim {
             feeds: Vec::new(),
             outside,
             closed,
+            politeness_out,
             handoffs: Vec::new(),
             misses: Vec::new(),
             next_id: 0,
@@ -569,6 +574,13 @@ impl MicroSim {
     /// Closes `lane` to lane changes into it, or opens it again.
     pub fn close_to_changes(&mut self, lane: LaneId, closed: bool) {
         self.closed[lane.0] = closed;
+    }
+
+    /// Gives a vehicle changing out of `lane` the politeness `p` in MOBIL's incentive, in
+    /// place of the run's, or the run's again with None.
+    pub fn set_politeness_out_of(&mut self, lane: LaneId, p: Option<f64>) {
+        assert!(p.is_none_or(|p| (0.0..=1.0).contains(&p)), "MOBIL's politeness lies in 0 to 1");
+        self.politeness_out[lane.0] = p;
     }
 
     pub fn is_outside(&self, lane: LaneId) -> bool {
@@ -1160,6 +1172,7 @@ impl MicroSim {
             type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
             let off = self.off_course(&veh.route, veh.leg, veh.lane);
+            let politeness = self.politeness_out[veh.lane.0].unwrap_or(rule.politeness);
             // What is ahead of c in its own lane, which the keep-right rules read when c would
             // move right.
             let here =
@@ -1237,7 +1250,7 @@ impl MicroSim {
                     gain_o = a_o_new - acc[j];
                 }
                 let incentive = match rule.keep_right {
-                    None => a_c_new - acc[c] + rule.politeness * (gain_n + gain_o) - rule.threshold,
+                    None => a_c_new - acc[c] + politeness * (gain_n + gain_o) - rule.threshold,
                     Some(k) => {
                         // The right lane's acceleration, capped behind a slower vehicle ahead in
                         // the left lane that is not in congested traffic.
@@ -1250,9 +1263,9 @@ impl MicroSim {
                         };
                         if self.graph.lane(target).index < self.graph.lane(veh.lane).index {
                             let here = here.as_ref().expect("computed under the keep-right rules");
-                            eur(a_c_new, acc[c], here) - acc[c] + rule.politeness * gain_o - (rule.threshold - k.bias)
+                            eur(a_c_new, acc[c], here) - acc[c] + politeness * gain_o - (rule.threshold - k.bias)
                         } else {
-                            a_c_new - eur(acc[c], a_c_new, &ahead) + rule.politeness * gain_n - (rule.threshold + k.bias)
+                            a_c_new - eur(acc[c], a_c_new, &ahead) + politeness * gain_n - (rule.threshold + k.bias)
                         }
                     }
                 };
@@ -1794,6 +1807,26 @@ mod tests {
         assert_eq!(changes(None), 1);
         assert_eq!(changes(Some(KeepRight { bias: 0.0, v_crit: 60.0 / 3.6 })), 0);
         assert_eq!(changes(Some(KeepRight { bias: 0.0, v_crit: 100.0 / 3.6 })), 1);
+    }
+
+    #[test]
+    fn a_lane_may_set_the_politeness_of_a_vehicle_changing_out_of_it() {
+        // A car at 15 m/s in the right lane, 60 m behind one at 10 m/s, gains a little by
+        // moving left; a car 120 m back in the left lane at 30 m/s would brake safely but hard
+        // for it. At p 1 that cost outweighs the gain; at p 0 it does not count.
+        let changes = |run_p: f64, out_of_right: Option<f64>| {
+            let (mut sim, right, left, fast) = two_lane_road();
+            sim.place_as(right, 260.0, 10.0, Route::Follow, IdmParams { v0: 10.0, ..fast });
+            sim.place_as(right, 200.0, 15.0, Route::Follow, fast);
+            sim.place_as(left, 80.0, 30.0, Route::Follow, fast);
+            sim.set_lane_changes(mobil(run_p));
+            sim.set_politeness_out_of(right, out_of_right);
+            sim.step();
+            sim.log().lane_changes
+        };
+        assert_eq!(changes(1.0, None), 0);
+        assert_eq!(changes(0.0, None), 1);
+        assert_eq!(changes(1.0, Some(0.0)), 1);
     }
 
     #[test]

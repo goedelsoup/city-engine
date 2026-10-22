@@ -24,3 +24,7 @@ density_at_peak, cells and vehicles_left_waiting.
 
 At 0b1a5df the `onramp` section says the kind "runs the symmetric rules, which the source's
 run used, so it does not read `delta_a_bias`".
+
+At 8ea56ec the `onramp` section says ramp vehicles "change out of it by MOBIL's incentive at
+p = 0, in place of the scenario's p", by `onramp-ramp-merge`'s `by-incentive-at-p0`, and that
+`random` arrivals make each entry a Poisson stream.

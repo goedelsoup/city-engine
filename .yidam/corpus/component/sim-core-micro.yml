@@ -51,7 +51,12 @@ description: |
   [verified] Source: the same, from 13e0701, Mobil and KeepRight, and the tests
   under_the_keep_right_rules_a_lone_vehicle_moves_right_and_under_the_symmetric_it_stays and
   under_the_keep_right_rules_a_vehicle_does_not_pass_on_the_right_above_the_critical_speed.
-  The game and the harness run neither on it; only the onramp example's probe does. [verified]
+  The game and the harness run neither on it; only the onramp example's probe does.
+  From f344a3e a lane may set the politeness of a vehicle changing out of it, in place of the
+  run's. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), from f344a3e,
+  MicroSim::set_politeness_out_of, and the test
+  a_lane_may_set_the_politeness_of_a_vehicle_changing_out_of_it. The onramp run uses it for
+  the merge lane. [verified]
   Source: [the onramp example](../../catalog/ce-onramp.md) at 94f67fe.
   From 757709f a route's next lane need only be reached from some lane of the link before, and
   a run may let a vehicle change lane for its route, a gameplay default (see

@@ -10,6 +10,9 @@ description: |
   v0, spread, lengths and share. It gives peak_lane_change_rate, density_at_peak, cells and
   vehicles_left_waiting. [verified] Source: [scenario kinds](../../catalog/ce-scenario-kinds.md)
   at c6cf5af.
+  From 6ecf6d5 ramp vehicles leave the merge lane by MOBIL's incentive at p = 0, by
+  [the merge rule](../engine-choice/onramp-ramp-merge.yml). [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
   The symmetric rules are the source run's: traffic-design's finding gives its peaks "Under
   symmetric rules". [verified] Source:
   [the finding](../../catalog/td-mobil-onramp-finding.md) at b06775a9.
