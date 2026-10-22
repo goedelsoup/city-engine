@@ -251,3 +251,9 @@ at what the movements it gives way to were offered that step, while one of their
 red. assign::arcs_at prices a yielding arc by the share of the cycle it goes alone and the
 share it gives way, and assign_meso solves again until those capacities move by no more than
 1%.
+
+At d745805 MicroSim::yields_to gives "the lanes vehicles at the end of `lane` give way to, and
+by what", and stop_line "the line at the end of `lane`", and meso's Log keeps movement_sent,
+"vehicles each movement has sent on, by link id and the movement's index on it". A meso
+movement that gives way, while an opposing line is not red, offers what it holds up to Drew's
+capacity at the flow opposing it, so below that capacity it is charged nothing for giving way.

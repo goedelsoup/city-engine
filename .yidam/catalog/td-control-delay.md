@@ -16,3 +16,7 @@ it as predicting it, Webster optimum cycle length, gives a cycle length "intende
 delays when arrivals are random", not the delay itself. The pack copied at packs/traffic-design.json
 exports no signal delay model: its only delay function is BPR's, over a link. Its figures are
 traffic-design's claims; this corpus cites them only to say what the engine does not have.
+
+At b06775a9, the pin from 7e542ee, the pack's twenty models still hold no delay model for a
+signal or for a movement that gives way: BPR's is its only delay function, and Fambro's
+permitted left-turn model predicts a capacity, not a delay.
