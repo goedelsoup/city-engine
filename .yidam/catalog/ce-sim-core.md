@@ -239,3 +239,15 @@ is "the metres they drove over the seconds they spent on the network". NonExhaus
 an enum of Tier1 and Tier2, and emitted takes "a trip mean speed of `mean_speed`"; Tier 2's
 SpeedCorrected holds each correction's line "between its fast and slow values", since "the
 line meets its flat values within a km/h of them, so the clamp stands in for the breakpoints".
+
+At 1ba0f86 a new module, yielding, holds GapAcceptance, "the two headways of a yield", a
+critical gap and a turn headway, and its capacity, "Drew's q·e^(−q·T0) / (1 − e^(−q·H)), which
+tends to 1/H as q falls to none". Micro's set_yield makes a lane give way to others at its
+junction: a driver goes when the soonest opposing arrival is at least the critical gap off and,
+while an opposing line is not red, no sooner than the turn headway after the one before it went.
+A vehicle held at an opposing line that is not green arrives "no sooner than its line turns
+green". Meso's set_yield gives a movement the same headways, and it is offered Drew's capacity
+at what the movements it gives way to were offered that step, while one of their lines is not
+red. assign::arcs_at prices a yielding arc by the share of the cycle it goes alone and the
+share it gives way, and assign_meso solves again until those capacities move by no more than
+1%.
