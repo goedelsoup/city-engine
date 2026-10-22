@@ -1,0 +1,39 @@
+class: design-decision
+label: The assignment runs off the frame and takes effect a set game time later
+description: |
+  From b087244 each assignment runs on a thread of its own, on a copy of meso, and its routes
+  take effect ASSIGNMENT_LAG, 300 game seconds, after it starts; a frame that reaches that time
+  before the thread is done waits for it. The five-minute clock does not start one whose routes
+  would take effect after the hour turns, and the next hour's is started ASSIGNMENT_LAG before
+  the turn, or at once if less is left, to take effect as it turns; any started for the hour
+  gone by is dropped. ASSIGNMENT_LAG is "an engine setting, like ASSIGNMENT_CONVERGENCE,
+  trading how old the routes are against the real time an assignment has to run in off the
+  frame. At the interval, one runs at a time." [verified] Source:
+  [the game crate](../../catalog/ce-game.md), crates/game/src/lib.rs, at b087244, and the tests
+  one_assignment_runs_at_a_time_and_the_next_hour_s_takes_effect_as_it_turns and
+  the_assignment_runs_every_five_game_minutes. It refines when the macro clock of
+  [the multi-rate clocks](multi-rate-clocks.yml) takes effect, not how often it runs.
+  [inference]
+  Because routes take effect at a game time and never when a thread happens to finish, the game
+  runs the same on any machine; a slow machine waits rather than diverging. [inference]
+  At 70 by 70 junctions, 19,880 links, frames in which routes took effect took 24–27 ms at
+  speed 1, paced to real time, against about 80 s when the assignment ran inside the frame; at
+  speed 100 they waited about 66 s for a thread. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So at that size the lag removes
+  the assignment from the frame at the speeds the lens runs at real time, but an assignment of
+  about 100 s every 300 game seconds still holds the game to about speed 3. [inference]
+  What the assignment reads, the network, its signals and the hour's trips, changes only as the
+  hour turns, since no command the game takes alters the others, so each five-minute assignment
+  within an hour gives the routes already in effect. [inference] The test that the assignment
+  runs every five game minutes asserts as much for the starter city. [verified] Source: the
+  same as the first.
+properties:
+  status: decided
+  decided_at: b087244
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

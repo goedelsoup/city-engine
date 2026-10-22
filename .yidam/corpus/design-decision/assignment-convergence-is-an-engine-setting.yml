@@ -18,6 +18,9 @@ description: |
   machine. So the cap does stop it under heavier demand, and at city scale the assignment does
   not fit the frame budget: it would need to leave the frame, or spread its iterations over
   frames, for the sizing in [the multi-rate clocks](multi-rate-clocks.yml) to hold. [inference]
+  From b087244 it leaves the frame (see
+  [the assignment off the frame](assignment-runs-off-the-frame.yml)), so what it costs now
+  bounds the game's speed rather than a frame's length. [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"
