@@ -60,3 +60,10 @@ seeds 1, 101, 201 and 301, the peaks were, at p 0 and p 1: unfloored 1,876, 1,74
 and 644, 621, 626, 628. The harness's own values gave the peaks of 6ecf6d5 again. At seed 1
 and 1,800 an hour and lane, δ 2 left 1,725 and 1,723 waiting at p 0 and p 1, and s1 5 m 2,007 and 2,015, with
 mean densities of 12–14 per km and lane, against 110 and 779 under the harness's values.
+
+At 596dd41 `--euler` and `--dt=<s>` replace the engine's ballistic update and its 0.25 s
+step, each as a probe. At step 100 on seeds 1, 101, 201 and 301, the peaks were, at p 0 and
+p 1: forward Euler 1,771, 1,648, 1,775, 1,732 and 820, 798, 817, 818; ballistic at 0.1 s
+1,838, 1,741, 1,847, 1,876 and 853, 786, 836, 827. At seed 1 and 1,800 an hour and lane,
+Euler left 109 and 827 waiting at p 0 and p 1, and 0.1 s 111 and 168, against 110 and 779
+under the harness's values.

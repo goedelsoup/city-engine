@@ -19,7 +19,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use crate::idm::IdmParams;
-use crate::micro::{MicroSim, Mobil, Route, StopDecision};
+use crate::micro::{MicroSim, Mobil, Route, StopDecision, Update};
 use crate::network::{LaneGraph, LaneId};
 use crate::rng::SplitMix64;
 
@@ -77,6 +77,8 @@ pub struct OnRamp {
     /// Inflow to the ramp, veh/s.
     pub ramp_inflow: f64,
     pub dt: f64,
+    /// How each step advances speeds and positions.
+    pub update: Update,
     /// Time before cells are counted, s.
     pub warm_up: f64,
     /// Time over which cells are counted, s.
@@ -172,6 +174,7 @@ pub fn run(c: &OnRamp) -> Outcome {
     let mut sim = MicroSim::new(g, c.classes[0].driver, c.dt, none);
     sim.set_lane_changes(c.mobil);
     sim.set_desired_gap_floor(c.desired_gap_floor);
+    sim.set_update(c.update);
     sim.set_route_lane_changes();
     sim.close_to_changes(merge[0], true);
     let ramp_route = match c.merge {
@@ -333,6 +336,7 @@ mod tests {
             inflow: inflow_per_hour / 3600.0,
             ramp_inflow: ramp_per_hour / 3600.0,
             dt: 0.25,
+            update: Update::Ballistic,
             warm_up: 120.0,
             duration: 300.0,
             section: (1000.0, 1500.0),

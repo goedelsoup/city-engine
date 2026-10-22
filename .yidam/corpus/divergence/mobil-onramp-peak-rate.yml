@@ -47,7 +47,13 @@ description: |
   1,497–1,876 under all four. [verified] Source: [the onramp example](../../catalog/ce-onramp.md)
   at 552bd7f. So the p 1 excess may lie in the IDM the harness runs where the source is
   silent, and the p 1 fixture cannot judge the engine's MOBIL until that IDM is known; the
-  p 0 excess holds under every reading tried, and its cause is still unknown. The engine is
+  p 0 excess holds under every reading tried. [inference]
+  The source's update is explicit at ∆t = 0.25 s, and its rates moved only marginally at 0.1
+  and 0.01 s. [verified] Source: [the source's catalog entry](../../catalog/td-kesting-treiber-helbing-2007-catalog.md)
+  at b06775a9. As probes, forward Euler at 0.25 s gave peaks of 1,648–1,775 at p 0 and 798–820
+  at p 1, and the engine's ballistic update at 0.1 s 1,741–1,876 and 786–853. [verified]
+  Source: [the onramp example](../../catalog/ce-onramp.md) at 596dd41. So the update and its
+  step do not explain either excess, and the p 0 excess's cause is still unknown. The engine is
   not tuned towards the bands, and the harness keeps its values. [inference]
 properties:
   status: unexplained

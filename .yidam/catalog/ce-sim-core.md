@@ -306,3 +306,11 @@ enough makes s* negative, and its square brakes the follower"; `desired_gap` and
 by default", and `OnRamp` gains `desired_gap_floor`. The test
 only_the_unfloored_desired_gap_brakes_behind_a_leader_pulling_away shows a car 15 m behind a
 leader 10 m/s faster accelerating when floored and braking harder than b when not.
+
+At c0fab68 `micro::Update` names how a step advances speed and position: `Ballistic`, where
+"The position moves at the mean of the step's two speeds", or `Euler`, "Forward Euler: the
+position moves at the speed the step starts with, and the speed is floored at zero".
+`MicroSim::set_update` sets it for a run, "Ballistic by default", and `OnRamp` gains `update`;
+the conformance harness sets the ballistic one. The test
+euler_moves_a_vehicle_at_its_starting_speed_and_ballistic_at_the_mean steps a vehicle once
+from rest: both reach a·dt, and only the ballistic update moves it, by half a·dt².

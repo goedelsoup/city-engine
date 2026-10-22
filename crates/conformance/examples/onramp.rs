@@ -25,11 +25,16 @@
 //! in place of the engine's floored form; `--delta=<δ>` and `--s1=<m>` replace the harness
 //! rules `onramp-acceleration-exponent` and `onramp-jam-distance-sqrt-term`.
 //!
+//! Two more probe the update. The source's is "explicit" at ∆t = 0.25 s and does not say
+//! which: `--euler` runs forward Euler in place of the engine's ballistic update, and
+//! `--dt=<s>` replaces the step, which the source reports moving its rates only marginally.
+//!
 //! `--changes` is a diagnostic, not a probe: under each inflow it also prints who changed
 //! lane on the main road before the ramp, and how soon a vehicle changed back.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::idm::IdmParams;
+use sim_core::micro::Update;
 use std::collections::HashMap;
 
 use sim_core::onramp::{intervals, peak, run, Arrivals, Change, Class, Merge, OnRamp};
@@ -105,20 +110,21 @@ fn describe(changes: &[Change]) -> String {
 }
 
 fn main() -> Result<(), String> {
-    const FLAGS: [&str; 5] = ["--keep-right", "--merge-when-safe", "--random-arrivals", "--changes", "--no-gap-floor"];
+    const FLAGS: [&str; 6] = ["--keep-right", "--merge-when-safe", "--random-arrivals", "--changes", "--no-gap-floor", "--euler"];
     let flag = |f: &str| std::env::args().any(|a| a == f);
     let (keep_right, when_safe, random, diagnose) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]), flag(FLAGS[3]));
-    let unfloored = flag(FLAGS[4]);
+    let (unfloored, euler) = (flag(FLAGS[4]), flag(FLAGS[5]));
     let valued = |f: &str| -> Result<Option<f64>, String> {
         std::env::args()
             .find_map(|a| a.strip_prefix(f).map(str::to_owned))
             .map(|v| v.parse().map_err(|_| format!("not a number: {f}{v}")))
             .transpose()
     };
-    let (delta, s1) = (valued("--delta=")?, valued("--s1=")?);
+    let (delta, s1, dt) = (valued("--delta=")?, valued("--s1=")?, valued("--dt=")?);
+    const VALUED: [&str; 3] = ["--delta=", "--s1=", "--dt="];
     let args: Vec<f64> = std::env::args()
         .skip(1)
-        .filter(|a| !FLAGS.contains(&a.as_str()) && !a.starts_with("--delta=") && !a.starts_with("--s1="))
+        .filter(|a| !FLAGS.contains(&a.as_str()) && !VALUED.iter().any(|v| a.starts_with(v)))
         .map(|a| a.parse().map_err(|_| format!("not a number: {a}")))
         .collect::<Result<_, _>>()?;
     let root = pack::repo_root()?;
@@ -158,7 +164,8 @@ fn main() -> Result<(), String> {
         arrivals: if random { Arrivals::Random } else { arrivals_rule(&rules)? },
         inflow: lo,
         ramp_inflow: 500.0 / 3600.0,
-        dt: 0.25,
+        dt: dt.unwrap_or(0.25),
+        update: if euler { Update::Euler } else { Update::Ballistic },
         warm_up: rule(&rules, "onramp-warm-up")?,
         duration: rule(&rules, "onramp-duration")?,
         section: (5000.0, 6000.0),
@@ -178,6 +185,7 @@ fn main() -> Result<(), String> {
         car.delta,
         car.s1
     );
+    println!("update {}; step {} s", if euler { "forward Euler, a probe" } else { "ballistic, the engine's" }, base.dt);
     println!("p = {politeness}; per hour and km of both lanes, density per km and lane");
     let mut cells = Vec::new();
     let mut k = 0;

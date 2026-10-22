@@ -17,3 +17,7 @@ say what the sibling holds.
 
 Read again at b06775a9 for the run's IDM: "δ and s1 are not stated", and nothing on whether the
 desired gap is floored.
+
+Read again at b06775a9 for the run's update: "Explicit, ∆t = 0.25 s", and 0.25, 0.1 and
+0.01 s gave "only a marginal quantitative difference" in lane-changing rates. It does not say
+which explicit update.

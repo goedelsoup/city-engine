@@ -24,6 +24,8 @@ description: |
   harness's regular arrivals do not meet this limit. [inference]
   From d80ba9e a run sets whether the IDM's desired gap is floored, by desired_gap_floor; the
   harness keeps it floored. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
+  From c0fab68 a run also sets its update, by update; the harness keeps the ballistic one.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/onramp.rs
