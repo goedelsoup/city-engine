@@ -264,6 +264,18 @@ pub struct Log {
     pub link_metres: Vec<f64>,
 }
 
+impl Log {
+    /// The mean speed of its vehicles over the run, m/s: the metres they drove over the
+    /// seconds they spent on the network; 0 before any.
+    pub fn mean_speed(&self) -> f64 {
+        if self.vehicle_seconds > 0.0 {
+            self.link_metres.iter().sum::<f64>() / self.vehicle_seconds
+        } else {
+            0.0
+        }
+    }
+}
+
 /// Lanes of a link that serve a movement in common, and the movements they serve.
 #[derive(Debug, Clone)]
 struct Group {
