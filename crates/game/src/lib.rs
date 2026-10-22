@@ -10,7 +10,8 @@
 //! the routes of vehicles entering it from those shares. An assignment runs on a thread of its
 //! own, off the frame, and its routes take effect [`ASSIGNMENT_LAG`] of game time after it
 //! starts; a frame that reaches that time before the thread is done waits for it, so what the
-//! game does never depends on how fast the machine is. The city's demand follows the time of
+//! game does never depends on how fast the machine is. An assignment of the hour's trips starts
+//! from the routes in effect, so while nothing it reads has changed it stops at once. The city's demand follows the time of
 //! day: each gate's trips are those of the sites behind it, from their land use and size by
 //! ITE's average rates, and each game hour it sends that hour's share of them by its sites' land
 //! use, and the next hour's assignment, started before the hour turns, takes effect as it does. The trips go to the other gates' exits by the
@@ -256,7 +257,16 @@ pub type Turns = Vec<(LinkId, Vec<(LinkId, f64)>)>;
 /// shares out of each link it gives. A link no trip passes through has none. A movement that
 /// gives way is priced at the flow it gives way to, again until its capacity settles.
 pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
-    let (arcs, a) = assign::assign_meso(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS);
+    route_from(meso, trips, bpr, None)
+}
+
+/// As [`route`], starting from `flows` on meso's arcs if there are any: an assignment of the
+/// same trips on the same network, as a warm start.
+pub fn route_from(meso: &MesoSim, trips: &[Trips], bpr: Bpr, flows: Option<&[f64]>) -> (Assignment, Turns) {
+    let (arcs, a) = match flows {
+        Some(flows) => assign::assign_meso_from(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS, flows),
+        None => assign::assign_meso(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS),
+    };
     let links = meso.graph().link_count();
     let turns = (0..links).filter_map(|l| a.turns(&arcs, LinkId(l)).map(|t| (LinkId(l), t))).collect();
     (a, turns)
@@ -469,10 +479,12 @@ impl Game {
     }
 
     /// Routes `hour`'s trips to user equilibrium on a copy of meso as it is now, on a thread of
-    /// its own.
+    /// its own. This hour's start from the routes in effect, which are of the same trips;
+    /// another hour's from nothing.
     fn start(&self, hour: usize) -> JoinHandle<(Assignment, Turns)> {
         let (meso, trips, bpr) = (self.lens.meso().clone(), self.hours[hour].1.clone(), self.bpr);
-        thread::spawn(move || route(&meso, &trips, bpr))
+        let flows = (hour == self.hour).then(|| self.assignment.flows.clone());
+        thread::spawn(move || route_from(&meso, &trips, bpr, flows.as_deref()))
     }
 
     /// Sets each link's turning shares to the flows out of it in `routes`. A link no trip passes
@@ -825,8 +837,11 @@ mod tests {
         let before = g.assignment().0.clone();
         run(&mut g, ASSIGNMENT_INTERVAL + ASSIGNMENT_LAG + 1.0);
         assert!((g.assignment().1 - ASSIGNMENT_INTERVAL - ASSIGNMENT_LAG).abs() < 1e-6);
-        // Nothing the assignment reads has changed, so it gives the same routes.
-        assert_eq!(g.assignment().0, &before);
+        // Nothing the assignment reads has changed, and it starts from the routes in effect, so
+        // it stops at once with the same routes.
+        let after = g.assignment().0;
+        assert_eq!(after.iterations, 0, "gap {:e} from {:e}", after.relative_gap, before.relative_gap);
+        assert_eq!(after.flows, before.flows);
     }
 
     #[test]
