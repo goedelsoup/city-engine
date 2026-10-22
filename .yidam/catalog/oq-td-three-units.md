@@ -36,3 +36,9 @@ answer could not close the p 1 gap alone", and a table of who changes lane at 1,
 and lane. It says the quick changes back "are the engine's MOBIL doing what its incentive
 criterion asks, not a fault in how it applies it", and that at p 1 "the engine still runs
 about a third above the band". Not carried over.
+
+Read again at 32408c1. It adds a fifth question, whether the source gives "the IDM's δ and s1
+for the run, and say whether the dynamic part of the desired gap s* is floored at zero", and a
+table of peaks under each replaced. It says "the p 1 fixture cannot tell the engine's MOBIL
+from these readings of the IDM until the run's IDM is known, while the p 0 excess holds under
+every reading tried". Not carried over.

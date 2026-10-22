@@ -18,3 +18,8 @@ speed limit is stated in the metadata", and that the fitted v0 "is a setting the
 test, not a desired speed" as inference. The pack exports the node's model and sets, not these
 sentences. They are traffic-design's claims; this corpus cites them only to compare the
 engine with.
+
+Read again at b06775a9 for the form of the desired gap. Its formulation, tagged verified,
+writes "s* = s0 + s1·√(v/v0) + T·v + v·Δv / (2√(a·b))", with no floor on the dynamic part,
+and the parameter nodes intelligent-driver-model-delta and -s1 give the Table I values 4 and
+0 m. Read with `git show` and nothing written.
