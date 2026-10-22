@@ -64,3 +64,7 @@ Regenerated at 7aa631a with the same 20 of 37 outcomes. Its land-use-activity li
 "ite-2022 for 210, 215, 220, 221; dft-nts-2025/all_purposes for 130", busiest LU 210 from 16:00
 with 8.9%, LU 215 and 221 from 17:00 with 9.4%, LU 220 from 17:00 with 9.5% and LU 130 from 08:00
 with 12.9%.
+
+Regenerated at bdcd655 with the same 20 of 37 outcomes. Its PM2.5 line names set `tier-2`, road
+wear at 0.0040 g a vehicle-kilometre, tyre at 0.0045 and brake at 0.0048 "scaled by their
+corrections for the trip's mean speed, from 1.39 and 1.67 below 40 km/h".
