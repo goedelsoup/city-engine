@@ -13,9 +13,12 @@
 //! It times building the city and one assignment; then `warm-up` game minutes (default 10) at
 //! speed 100, on meso alone; then `minutes` (default 10) at speed 1 with the camera on a box
 //! `lens-blocks` blocks across (default 20) at the city's centre, on micro inside it. Each
-//! frame is 1/60 s of real time, so a frame in real time has about 16.7 ms. Frames in which an
-//! assignment ran are counted apart from the rest. Times vary by machine. Output is evidence
-//! about the engine, never about cities.
+//! frame is 1/60 s of real time, so a frame in real time has about 16.7 ms. At speed 1 a frame
+//! that finishes early waits out the rest of its 1/60 s, as a front end's would, so an
+//! assignment's thread has the real time it would have in play; at speed 100 frames run back to
+//! back. Frames in which an assignment's routes took effect are counted apart from the rest,
+//! and with `EACH` set each is printed. Times vary by machine. Output is evidence about the
+//! engine, never about cities.
 
 use std::time::Instant;
 
@@ -39,11 +42,12 @@ fn scaled(text: &str, n: usize) -> Result<StarterCity, String> {
     Ok(city)
 }
 
-/// Runs `minutes` game minutes of frames, 1/60 s of real time each, and says how long they
-/// took, in ms: frames without an assignment by their mean, 99th percentile and worst, and
-/// those with one by their count and mean; then the most vehicles on micro at a frame's end,
-/// and game seconds dropped.
-fn frames(game: &mut Game, minutes: f64) -> String {
+/// Runs `minutes` game minutes of frames, 1/60 s of real time each, waiting out each frame's
+/// 1/60 s if `paced`, and says how long they took, in ms: frames in which no assignment's
+/// routes took effect by their mean, 99th percentile and worst, and those in which one did by
+/// their count and mean; then the most vehicles on micro at a frame's end, and game seconds
+/// dropped.
+fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
     let end = game.lens().time() + minutes * 60.0;
     let (mut plain, mut assigning, mut most, mut dropped) = (Vec::new(), Vec::new(), 0, 0.0);
     while game.lens().time() + 1e-6 < end {
@@ -51,8 +55,14 @@ fn frames(game: &mut Game, minutes: f64) -> String {
         let started = Instant::now();
         let f = game.frame(1.0 / 60.0);
         let ms = started.elapsed().as_secs_f64() * 1e3;
+        if paced {
+            std::thread::sleep(std::time::Duration::from_secs_f64(1.0 / 60.0).saturating_sub(started.elapsed()));
+        }
         if game.assignment().1 != before {
-            assigning.push(ms)
+            assigning.push(ms);
+            if std::env::var_os("EACH").is_some() {
+                println!("    routes took effect at game {:.0} s in a frame of {ms:.0} ms", game.assignment().1);
+            }
         } else {
             plain.push(ms)
         }
@@ -113,7 +123,7 @@ fn main() -> Result<(), String> {
     );
 
     game.set_speed(100.0);
-    let run = frames(&mut game, warm_up);
+    let run = frames(&mut game, warm_up, false);
     println!("speed 100, meso alone, {warm_up} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
 
     let all = View::all(game.lens().micro().graph());
@@ -121,7 +131,7 @@ fn main() -> Result<(), String> {
     game.set_view(View { min: [mid[0] - half, mid[1] - half], max: [mid[0] + half, mid[1] + half] });
     game.set_speed(1.0);
     let inside = game.view().links(game.lens().micro().graph()).iter().filter(|&&i| i).count();
-    let run = frames(&mut game, minutes);
+    let run = frames(&mut game, minutes, true);
     println!("speed 1, a lens of {inside} links, {minutes} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
     Ok(())
 }
