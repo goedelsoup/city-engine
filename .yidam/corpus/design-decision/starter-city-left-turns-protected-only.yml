@@ -33,8 +33,14 @@ description: |
   oncoming car from a standing start, with a stream of oncoming vehicles [open], and critical
   and follow-up headways only for roundabout entries; no model node holds either, so the pack
   exports neither. [verified] Source: [the draft](../../catalog/oq-td-permissive-left-gap.md)
-  at 8afd0c0, which asks for a model of the turn against an oncoming stream. The arrows stay
-  the only time the turn is made until it is answered. [inference]
+  at 8afd0c0, which asks for a model of the turn against an oncoming stream.
+  At the re-pin b06775a9 the pack exports Fambro's 1977 permitted left-turn capacity, with a
+  4.5 s critical gap and turn headways of 2.5 s with a left-turn lane and 2.6 s without, and
+  the Zgonnikov go probability without its distance term. [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md) and
+  [the answered draft](../../catalog/oq-td-permissive-left-gap.md). The game has not adopted
+  either, so the arrows stay the only time the turn is made until an engine phase runs a
+  permissive period on Fambro's values. [inference]
   Turns are taken at the vehicle's own speed: junctions have no length (see
   [zero-length connectors](zero-length-connectors.yml)), and nothing sets a turning speed.
   [verified] Source: the game crate at 7780604.

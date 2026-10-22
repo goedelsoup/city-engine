@@ -23,3 +23,15 @@ mean headway at positions 2 to 5, 2.68, 2.39, 2.21 and 2.09 s, banded 2.37–3.1
 2.05–2.4 and 1.94–2.26 s, and `median_line_speed`, 9.5 m/s, banded 9.31–9.77. Every
 Lankershim fixture's note says the set's v0 is untested and "A failure may be the set's v0 or
 a, not the model". MOBIL is unchanged: still no scenario or fixture runs it.
+
+Re-pinned at commit 8c16b71, at traffic-design b06775a9. Two models are added; no scenario or
+fixture is. `model/fambro-1977-permitted-left-turn-capacity.yml` ships sets
+`with-left-turn-lane` (`turn_headway_with_lane` 2.5 s) and `without-left-turn-lane`
+(`turn_headway_without_lane` 2.6 s), each with `critical_gap` 4.5 s. Its formulation span gives
+"Q_L = (T_A/C)·Q_L-H", with S1 = 1,750 and P's constants and floor held in the span, not as
+parameters. `model/zgonnikov-2024-left-turn-go-probability.yml` ships `pooled-over-turns`
+(`b0_pooled` −11.12, `b_tta_pooled` 1.076 1/s) and `typical-driver` (`b0_typical_driver`
+−13.51 only). The omissions leave out both distance coefficients for "unit 'm⁻¹' has no engine
+unit", and `b_tta_typical_driver` for its tag's distance from the value. The corpus's decision
+engine-pack-left-turn-sets says a set run without the distance term gives a go probability
+near zero. Conformance is unchanged, 20 of 37.

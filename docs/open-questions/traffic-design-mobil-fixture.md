@@ -5,7 +5,12 @@ never writes to a corpus.
 **Read against:** traffic-design at `d247ce8c`, the engine's pin, and at `d363a12e` (main on
 2026-10-20). `model/mobil-lane-changing.yml`, its parameters and the Kesting, Treiber and
 Helbing catalog entry are the same at both, and the pack exports the same MOBIL set.
-**Status:** draft, not yet carried over.
+**Status:** answered at traffic-design `c5d4d6b3`, an earlier re-pin; the engine marked it at
+`b06775a9`. The corpus now holds MOBIL's on-ramp peaks as a finding: about 1,100 changes per
+hour and kilometre of both lanes at p = 0 and about 600 at p = 1, on the 5–6 km section, at
+`[inference]`. Two fixtures with bands 1,050–1,150 and 550–650 are held out of the pack until
+the engine schema lists `1/(h*km)` and `veh/h`. The run's IDM values go in the scenario, not a
+parameter set. Nothing has been written to traffic-design.
 
 ---
 
