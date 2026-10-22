@@ -211,11 +211,11 @@ used_by = "conformance::run, scenario kind onramp"
 [[entry]]
 id = "onramp-ramp-merge"
 not_a_corpus_claim = true
-value = "change-when-safe"
+value = "by-incentive-at-p0"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "The run says merging vehicles use p = 0 against a standing virtual vehicle at the merge lane's end. The engine's MOBIL takes one politeness for every vehicle of a run, the scenario's p."
-rationale = "Ramp vehicles keep to a path that leaves the merge lane, so each changes out of it whenever MOBIL's safety criterion allows, whatever the incentive. That is the engine's reading of p = 0 merging, at [inference]: a merging driver whose own lane ends gains by almost any safe change. Through vehicles do not change into the merge lane."
+gap = "The run says merging vehicles use p = 0 against a standing virtual vehicle at the merge lane's end. It does not say whether anything else moves them out of the merge lane, or whether through vehicles may change into it."
+rationale = "Ramp vehicles follow the merge lane toward its standing vehicle and change out of it by MOBIL's incentive with p = 0, in place of the scenario's p; nothing else moves them. p is a term of MOBIL's incentive, so this is the plainer reading of the run, at [inference]. Through vehicles do not change into the merge lane. The earlier value, change-when-safe, moved ramp vehicles out whenever it was safe, whatever the incentive; it stood while the engine's MOBIL took one politeness for a whole run, and remains a value the harness can run."
 used_by = "conformance::run, scenario kind onramp"
 
 [[entry]]

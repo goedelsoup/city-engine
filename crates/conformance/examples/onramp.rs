@@ -16,10 +16,9 @@
 //! Δa_bias is the set's, and v_crit is 60 km/h, the source's own example in its Eq. 5.
 //!
 //! Two more flags replace a harness rule's reading with another, each as a probe:
-//! `--merge-by-incentive` has ramp vehicles leave the merge lane by MOBIL's incentive at
-//! p = 0, the merging vehicle's politeness in the source, in place of `onramp-ramp-merge`;
-//! `--random-arrivals` has vehicles arrive as a Poisson stream at each entry's inflow, in
-//! place of `onramp-arrivals`.
+//! `--merge-when-safe` has ramp vehicles leave the merge lane whenever it is safe, whatever
+//! MOBIL's incentive, in place of `onramp-ramp-merge`; `--random-arrivals` has vehicles arrive
+//! as a Poisson stream at each entry's inflow, in place of `onramp-arrivals`.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::idm::IdmParams;
@@ -31,10 +30,30 @@ fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
     Ok(c.unit.map_or(v, |u| u.to_si(v)))
 }
 
+fn name<'a>(rules: &'a ChoicesFile, id: &str) -> Result<&'a str, String> {
+    rules.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("conformance/harness.toml has no name {id}"))
+}
+
+fn merge_rule(rules: &ChoicesFile) -> Result<Merge, String> {
+    match name(rules, "onramp-ramp-merge")? {
+        "change-when-safe" => Ok(Merge::WhenSafe),
+        "by-incentive-at-p0" => Ok(Merge::ByIncentive(0.0)),
+        other => Err(format!("onramp-ramp-merge names {other}, which the run has not built")),
+    }
+}
+
+fn arrivals_rule(rules: &ChoicesFile) -> Result<Arrivals, String> {
+    match name(rules, "onramp-arrivals")? {
+        "regular" => Ok(Arrivals::Regular),
+        "random" => Ok(Arrivals::Random),
+        other => Err(format!("onramp-arrivals names {other}, which the run has not built")),
+    }
+}
+
 fn main() -> Result<(), String> {
-    const FLAGS: [&str; 3] = ["--keep-right", "--merge-by-incentive", "--random-arrivals"];
+    const FLAGS: [&str; 3] = ["--keep-right", "--merge-when-safe", "--random-arrivals"];
     let flag = |f: &str| std::env::args().any(|a| a == f);
-    let (keep_right, by_incentive, random) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]));
+    let (keep_right, when_safe, random) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]));
     let args: Vec<f64> = std::env::args()
         .skip(1)
         .filter(|a| !FLAGS.contains(&a.as_str()))
@@ -72,8 +91,8 @@ fn main() -> Result<(), String> {
         classes: vec![Class { driver: car, share: 0.8 }, Class { driver: truck, share: 0.2 }],
         v0_spread: 0.2,
         mobil,
-        merge: if by_incentive { Merge::ByIncentive(0.0) } else { Merge::WhenSafe },
-        arrivals: if random { Arrivals::Random } else { Arrivals::Regular },
+        merge: if when_safe { Merge::WhenSafe } else { merge_rule(&rules)? },
+        arrivals: if random { Arrivals::Random } else { arrivals_rule(&rules)? },
         inflow: lo,
         ramp_inflow: 500.0 / 3600.0,
         dt: 0.25,
@@ -87,8 +106,8 @@ fn main() -> Result<(), String> {
     println!("{} rules", if keep_right { "keep-right, a probe:" } else { "symmetric, the source's" });
     println!(
         "ramp vehicles merge {}; arrivals {}",
-        if by_incentive { "by MOBIL's incentive at p 0, a probe" } else { "whenever safe, the harness rule" },
-        if random { "random, a probe" } else { "regular, the harness rule" }
+        if when_safe { "whenever safe, a probe" } else { "by the harness rule" },
+        if random { "random, a probe" } else { "by the harness rule" }
     );
     println!("p = {politeness}; per hour and km of both lanes, density per km and lane");
     let mut cells = Vec::new();
