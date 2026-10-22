@@ -19,7 +19,10 @@ description: |
   critical gap. The Zgonnikov go probability ships without its distance coefficients, which
   are omitted for "unit 'm⁻¹' has no engine unit". [verified] Source:
   [the pack](../../catalog/pack-traffic-design.md). No engine model reads either yet.
-  [inference]
+  [inference] From 85d59ec the engine schema lists 1/m, and the veh/h and 1/(h*km) the
+  pack's MOBIL fixtures were held out for. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md). The pin predates them, so this binding
+  is unchanged until a re-pin. [inference]
 properties:
   corpus: traffic-design
   pack_commit: b06775a9ac9e206297c653ec0bfd52c12352ecaf
