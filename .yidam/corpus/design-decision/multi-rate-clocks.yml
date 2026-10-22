@@ -14,7 +14,14 @@ description: |
   [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So at about
   20k links meso keeps up with real time but not with speed 100, running at about 27 times
   real time rather than 100, and a lens of about 3k vehicles fits the frame budget on
-  average but not in its slowest frames. [inference] Inside the frame the assignment did not fit
+  average but not in its slowest frames. [inference] From 9919116, with micro's and the lens's
+  per-vehicle scans replaced by single passes and results unchanged, at speed 1 a lens of 6,240
+  links at 70 by 70 holding at most 2,596 vehicles took 2.98 ms a frame on average, 99th
+  percentile 31.6 ms, and a whole-city lens at 30 by 30 holding at most 8,150 took 3.45 ms,
+  99th percentile 16.2 ms. [verified] Source: [the scale runs](../../catalog/ce-scale.md). So
+  a lens of about 3k vehicles now fits the frame budget in all but its slowest frames, and at
+  20k links those are the frames a whole-city meso step falls in, about one in 60 at speed 1,
+  as meso alone takes about 35 ms a step there. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
