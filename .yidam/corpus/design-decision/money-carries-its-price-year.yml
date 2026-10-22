@@ -19,6 +19,10 @@ description: |
   income in 1990 dollars from a scenario. [inference] McFadden's six coefficients stay out:
   travel-demand holds their price year `[open]`, and an `[open]` claim is not exported.
   [verified] Source: the pack.
+  From the re-pin at b85c1cc3 the pack maps two of the three income terms, for transit and
+  walk, to `1/(1000 USD1990)`. The bike term stays out as a likely misprint, not for its unit.
+  [verified] Source: [travel-demand's pack](../../catalog/pack-travel-demand.md), re-pinned at
+  eb8d18b.
 properties:
   status: decided
   decided_at: 716bb20
