@@ -19,10 +19,15 @@
 //! `--merge-when-safe` has ramp vehicles leave the merge lane whenever it is safe, whatever
 //! MOBIL's incentive, in place of `onramp-ramp-merge`; `--random-arrivals` has vehicles arrive
 //! as a Poisson stream at each entry's inflow, in place of `onramp-arrivals`.
+//!
+//! `--changes` is a diagnostic, not a probe: under each inflow it also prints who changed
+//! lane on the main road before the ramp, and how soon a vehicle changed back.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use sim_core::idm::IdmParams;
-use sim_core::onramp::{intervals, peak, run, Arrivals, Class, Merge, OnRamp};
+use std::collections::HashMap;
+
+use sim_core::onramp::{intervals, peak, run, Arrivals, Change, Class, Merge, OnRamp};
 
 fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
     let c = rules.get(id).ok_or_else(|| format!("conformance/harness.toml has no {id}"))?;
@@ -50,10 +55,54 @@ fn arrivals_rule(rules: &ChoicesFile) -> Result<Arrivals, String> {
     }
 }
 
+/// Who changed lane and how soon each changed again, as one line.
+fn describe(changes: &[Change]) -> String {
+    let n = changes.len();
+    if n == 0 {
+        return "no changes".into();
+    }
+    let pc = |k: usize| 100.0 * k as f64 / n as f64;
+    let mut last: HashMap<u64, f64> = HashMap::new();
+    let mut per: HashMap<u64, usize> = HashMap::new();
+    // Time since the same vehicle's last change: under 3 s, 3–10, 10–30, 30 or more, none.
+    let mut since = [0usize; 5];
+    for c in changes {
+        *per.entry(c.vehicle).or_default() += 1;
+        let k = match last.insert(c.vehicle, c.t).map(|t| c.t - t) {
+            Some(d) if d < 3.0 => 0,
+            Some(d) if d < 10.0 => 1,
+            Some(d) if d < 30.0 => 2,
+            Some(_) => 3,
+            None => 4,
+        };
+        since[k] += 1;
+    }
+    // The share of changes made by the tenth of changers that changed most.
+    let mut counts: Vec<usize> = per.values().copied().collect();
+    counts.sort_unstable_by(|a, b| b.cmp(a));
+    let busiest = pc(counts.iter().take(counts.len().div_ceil(10)).sum());
+    let mut ratio: Vec<f64> = changes.iter().map(|c| c.v / c.v0).collect();
+    ratio.sort_by(f64::total_cmp);
+    format!(
+        "{n} changes by {} vehicles, the busiest tenth {:.0}%; trucks {:.0}%, to the kerb {:.0}%; since its last <3 s {:.0}%, 3–10 s {:.0}%, 10–30 s {:.0}%, ≥30 s {:.0}%, first {:.0}%; v/v0 median {:.2}, ≥0.95 {:.0}%",
+        per.len(),
+        busiest,
+        pc(changes.iter().filter(|c| c.class == 1).count()),
+        pc(changes.iter().filter(|c| c.lane == 0).count()),
+        pc(since[0]),
+        pc(since[1]),
+        pc(since[2]),
+        pc(since[3]),
+        pc(since[4]),
+        ratio[n / 2],
+        pc(ratio.iter().filter(|&&r| r >= 0.95).count()),
+    )
+}
+
 fn main() -> Result<(), String> {
-    const FLAGS: [&str; 3] = ["--keep-right", "--merge-when-safe", "--random-arrivals"];
+    const FLAGS: [&str; 4] = ["--keep-right", "--merge-when-safe", "--random-arrivals", "--changes"];
     let flag = |f: &str| std::env::args().any(|a| a == f);
-    let (keep_right, when_safe, random) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]));
+    let (keep_right, when_safe, random, diagnose) = (flag(FLAGS[0]), flag(FLAGS[1]), flag(FLAGS[2]), flag(FLAGS[3]));
     let args: Vec<f64> = std::env::args()
         .skip(1)
         .filter(|a| !FLAGS.contains(&a.as_str()))
@@ -131,6 +180,9 @@ fn main() -> Result<(), String> {
             out.on_ramp,
             started.elapsed().as_secs_f64()
         );
+        if diagnose {
+            println!("    {}", describe(&out.changes));
+        }
         cells.extend(out.cells);
         k += 1;
     }
