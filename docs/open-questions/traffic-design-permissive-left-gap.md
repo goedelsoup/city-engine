@@ -15,7 +15,10 @@ says the roundabout headways are for roundabout entries and a yield at a signal 
 at `[inference]`. The Zgonnikov go probability is a model too, but each set ships without its
 per-metre distance term, for want of `1/m` in the engine schema. Without that term the go
 probability is near zero, and the typical-driver set has only its intercept. Nothing has been
-written to traffic-design.
+written to traffic-design. The game adopted the with-lane set at `4d28028`: the starter city's
+left turns go on after their arrows, giving way, micro by each driver taking the critical gap
+and following at the turn headway, meso and the assignment at Drew's capacity for the two.
+Zgonnikov's go probability is not used.
 
 ---
 
