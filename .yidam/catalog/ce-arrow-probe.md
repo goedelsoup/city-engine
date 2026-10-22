@@ -34,3 +34,7 @@ CAPS a cycle, from an empty city, a held vehicle waiting the 90 s cycle more. Ov
 seeds these averaged 6.04 s over 10 minutes and 6.90 s over 30 at a cap of 5, and 3.34 and
 3.46 s at 5.56. With CAPS 7,6.74, what micro and meso serve a cycle on a 10 s arrow, and the
 8 s arrows' arrivals, it gave 0.55 and 0.53 s at 7, and 0.84 and 0.82 s at 6.74.
+
+At 76d5dd1 it makes the level's left turns protected-only, "as they were when this probe was
+written", since it finds arrows by their short green. On the game's seed it gives 0.90 s over
+10 minutes and 0.90 over 30 at a cap of 5, and 0.50 and 0.49 s at 5.56.

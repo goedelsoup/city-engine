@@ -198,3 +198,11 @@ no vehicle apart from another, so its metres take the mean speed of all of them"
 the Tier 2 factors at the source term's figures for a medium car, and 83% of five minutes'
 metres, with the whole city in view, on trips slower than 40 km/h. The meso example's last line
 gives micro 6.51 g and meso 6.76 g at meso's mean speed of 20.5 km/h.
+
+At 4d28028 a permissive left turn gives way after its arrow: the plan makes each left lane
+give way to the oncoming lanes of another phase, on micro and on meso, by the pack's
+with-left-turn-lane set, and route assigns with assign_meso over ASSIGNMENT_ROUNDS, 10. A test
+counts left turns that cross after their arrow's amber, 63 of 156 in five minutes, and the
+least post-encroachment time stays at or above the all-red. At 05493be the tiers test's comment
+records micro from 82.2 to 90.5 s over seeds 1 to 12, 86.8 on the mean against meso's 84.8,
+"what that gap is now made of has not been measured".

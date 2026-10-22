@@ -6,7 +6,8 @@
 //! `network`, and `discharge` measures queues at its stop lines; `meso` loads the same graph as
 //! a cell transmission model; `lens` runs micro inside a cordon and meso beyond it, with
 //! `handover` carrying vehicles across; `pedestrian` serves macro and meso; `assign`, `trips`
-//! and `health` serve macro; `emission` serves every tier that drives vehicles.
+//! and `health` serve macro; `emission` serves every tier that drives vehicles, and `yielding`
+//! every tier whose movements give way.
 
 pub mod assign;
 pub mod discharge;
@@ -21,3 +22,4 @@ pub mod network;
 pub mod pedestrian;
 pub mod rng;
 pub mod trips;
+pub mod yielding;

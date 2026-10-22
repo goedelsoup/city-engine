@@ -2,16 +2,18 @@
 //! built from `starter-city.toml`. Its values are level content, not model values.
 //!
 //! The city drives on the right, so the turn across oncoming traffic is the left. Every approach
-//! to a junction has a left-turn lane outside its through lanes, and left turns go only on their
-//! own arrow while oncoming traffic is held: protected-only phasing, so no driver judges a gap
-//! in oncoming traffic. Right turns go from the kerb lane on the through green, and never on
-//! red. Plan positions are drawn with y up.
+//! to a junction has a left-turn lane outside its through lanes, and left turns go on their own
+//! arrow while oncoming traffic is held. Where the level makes them permissive too, their green
+//! runs on through their street's through green, and a driver turning then gives way to
+//! oncoming traffic, by a gap acceptance the caller gives. Right turns go from the kerb lane on
+//! the through green, and never on red. Plan positions are drawn with y up.
 
 use serde::Deserialize;
 use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
 use sim_core::trips::Intensity;
+use sim_core::yielding::GapAcceptance;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -37,6 +39,8 @@ pub struct Grid {
 pub struct Signals {
     pub cycle: f64,
     pub left_arrow: f64,
+    /// Whether a left turn may go on its street's through green too, giving way.
+    pub permissive_left: bool,
     pub east_west_green: f64,
     pub amber: f64,
     pub all_red: f64,
@@ -106,10 +110,15 @@ pub enum Phase {
 
 impl Signals {
     /// When `phase` is green in the cycle, s: start and end. Each phase is followed by its
-    /// amber and all-red, and north–south through takes what the cycle has left.
+    /// amber and all-red, and north–south through takes what the cycle has left. A permissive
+    /// left's green runs from its arrow to the end of its street's through green, and the
+    /// through phase's amber and all-red follow it.
     pub fn green(&self, phase: Phase) -> (f64, f64) {
         let (l, g, c) = (self.left_arrow, self.east_west_green, self.amber + self.all_red);
+        let through = |p| self.green(p).1;
         match phase {
+            Phase::EastWestLeft if self.permissive_left => (0.0, through(Phase::EastWest)),
+            Phase::NorthSouthLeft if self.permissive_left => (l + g + 2.0 * c, through(Phase::NorthSouth)),
             Phase::EastWestLeft => (0.0, l),
             Phase::EastWest => (l + c, l + c + g),
             Phase::NorthSouthLeft => (l + g + 2.0 * c, 2.0 * l + g + 2.0 * c),
@@ -139,6 +148,8 @@ struct Plan {
     lines: Vec<StopLine>,
     gates: Vec<Gate>,
     conflicts: Vec<(LaneId, LaneId)>,
+    /// Each left-turn lane that gives way, and the oncoming lanes it gives way to.
+    yields: Vec<(LaneId, Vec<LaneId>)>,
 }
 
 /// The unit step a link takes across the plan, from its start to its end.
@@ -217,7 +228,9 @@ impl StarterCity {
     ///
     /// Inside a junction, the paths from two approach lanes cross or merge unless they come
     /// from the same approach or go on the same phase, and each such pair is a conflict point.
-    /// Opposing through lanes pass side by side, and so do opposing left turns.
+    /// Opposing through lanes pass side by side, and so do opposing left turns. Where left
+    /// turns are permissive, each left-turn lane gives way to the oncoming approach's through
+    /// lanes, the kerb lane's right turns among them.
     fn plan(&self) -> Plan {
         let Grid { columns, rows, block, edge, lanes } = self.grid;
         let mut g = LaneGraph::new();
@@ -326,6 +339,16 @@ impl StarterCity {
                 Gate { entry: streets[s].links[0], exit: *streets[s ^ 1].links.last().unwrap(), side, street }
             })
             .collect();
+        let mut yields = Vec::new();
+        if self.signals.permissive_left {
+            for lanes in &into {
+                for &(a, la, pa) in lanes.iter().filter(|l| matches!(l.2, Phase::EastWestLeft | Phase::NorthSouthLeft)) {
+                    let oncoming = heading(&g, la).map(|x| -x);
+                    let to = lanes.iter().filter(|l| heading(&g, l.1) == oncoming && l.2 != pa).map(|l| l.0).collect();
+                    yields.push((a, to));
+                }
+            }
+        }
         let mut conflicts = Vec::new();
         for lanes in into {
             for (n, &(a, la, pa)) in lanes.iter().enumerate() {
@@ -336,12 +359,13 @@ impl StarterCity {
                 }
             }
         }
-        Plan { graph: g, lines, gates, conflicts }
+        Plan { graph: g, lines, gates, conflicts, yields }
     }
 
     /// The city's streets in `build`'s micro simulation, with its lines and conflict points
-    /// and no sources: vehicles come in from meso, through the lens.
-    pub fn build_streets(&self, build: impl FnOnce(LaneGraph) -> MicroSim) -> MicroSim {
+    /// and no sources: vehicles come in from meso, through the lens. A permissive left turn
+    /// gives way by `left_turn`.
+    pub fn build_streets(&self, build: impl FnOnce(LaneGraph) -> MicroSim, left_turn: GapAcceptance) -> MicroSim {
         let plan = self.plan();
         let mut sim = build(plan.graph);
         for line in plan.lines {
@@ -349,6 +373,9 @@ impl StarterCity {
         }
         for (a, b) in plan.conflicts {
             sim.add_conflict(a, b);
+        }
+        for (lane, to) in plan.yields {
+            sim.set_yield(lane, &to, left_turn);
         }
         sim
     }
@@ -367,13 +394,33 @@ impl StarterCity {
     /// The city in `build`'s meso simulation, on the same graph and lines, each gate feeding
     /// its entry link as a steady flow at its rate in `rates`, vehicles a second, in the order
     /// of [`gates`](Self::gates). A gate at rate 0 feeds nothing until its source's rate is set.
-    /// Turning shares are left to whoever routes the city's trips. Conflict points belong to the micro tier and are not
-    /// used.
-    pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim, rates: &[f64]) -> MesoSim {
+    /// Turning shares are left to whoever routes the city's trips. Conflict points belong to
+    /// the micro tier and are not used. A permissive left turn's movement gives way by
+    /// `left_turn` to the movements out of the oncoming lanes its lane gives way to.
+    pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim, rates: &[f64], left_turn: GapAcceptance) -> MesoSim {
         let plan = self.plan();
+        let movement = |g: &LaneGraph, lane: LaneId| -> Vec<(LinkId, LinkId)> {
+            g.successors(lane).iter().map(|&n| (g.lane(lane).link, g.lane(n).link)).collect()
+        };
+        let yields = plan
+            .yields
+            .iter()
+            .map(|(lane, to)| {
+                let mut opposing = Vec::new();
+                for m in to.iter().flat_map(|&o| movement(&plan.graph, o)) {
+                    if !opposing.contains(&m) {
+                        opposing.push(m);
+                    }
+                }
+                (movement(&plan.graph, *lane)[0], opposing)
+            })
+            .collect::<Vec<_>>();
         let mut sim = build(plan.graph);
         for line in plan.lines {
             sim.add_stop_line(line);
+        }
+        for ((link, to), opposing) in yields {
+            sim.set_yield(link, to, &opposing, left_turn);
         }
         for (gate, &rate) in plan.gates.iter().zip(rates) {
             sim.add_source(meso::Source { link: gate.entry, headway: 1.0 / rate, start: 0.0 });

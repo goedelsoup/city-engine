@@ -29,6 +29,12 @@
 //! [`MesoSim::leaving_queue_amber`] gives, judging each vehicle at its own speed on the curve's
 //! wave of a queue leaving.
 //!
+//! A movement may give way to others across its path. While any of those has a line that is
+//! not red, or none, each of its lanes passes no more than Drew's capacity for a lane giving
+//! way by its critical gap and turn headway (see [`GapAcceptance::capacity`]) to a stream of
+//! what the movements it gives way to offer in the step; and never more than the curve's
+//! capacity.
+//!
 //! A run may charge vehicles the time a car-following model takes to reach speed, which a
 //! curve of equilibria does not: a vehicle crossing into a link from one whose last cell runs
 //! at speed v, onto a first cell that runs at w, waits for the time the model loses
@@ -46,6 +52,7 @@
 use crate::idm::IdmParams;
 use crate::micro::{StopDecision, StopLine};
 use crate::network::{LaneGraph, LinkId};
+use crate::yielding::GapAcceptance;
 
 /// Equilibrium flow against density on one lane, tabulated.
 #[derive(Debug, Clone, PartialEq)]
@@ -234,6 +241,16 @@ pub struct Movement {
     pub lanes: usize,
     /// The line its lanes stop at; none means it is never held.
     pub signal: Option<StopLine>,
+    /// The movements it gives way to, if any, and how.
+    pub yields: Option<Yield>,
+}
+
+/// Movements across a movement's path that it gives way to, as (link, link it goes on to),
+/// and the headways it gives way by.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Yield {
+    pub to: Vec<(LinkId, LinkId)>,
+    pub gap: GapAcceptance,
 }
 
 /// Feeds a link from off the network at one vehicle every `headway` seconds from `start`, as a
@@ -347,7 +364,7 @@ impl MesoSim {
                     for &next in graph.successors(lane) {
                         let to = graph.lane(next).link;
                         let m = movements.iter().position(|m| m.to == to).unwrap_or_else(|| {
-                            movements.push(Movement { to, lanes: 0, signal: None });
+                            movements.push(Movement { to, lanes: 0, signal: None, yields: None });
                             movements.len() - 1
                         });
                         if !serves[i].contains(&m) {
@@ -472,6 +489,22 @@ impl MesoSim {
                 m.signal = Some(line);
             }
         }
+    }
+
+    /// Makes the movement from `link` to `to` give way to the movements `yield_to`, as
+    /// (link, link it goes on to), by `gap`. Panics if any movement named is not one.
+    pub fn set_yield(&mut self, link: LinkId, to: LinkId, yield_to: &[(LinkId, LinkId)], gap: GapAcceptance) {
+        assert!(
+            gap.critical_gap >= 0.0 && gap.turn_headway > 0.0,
+            "a yield needs a critical gap of at least 0 and a positive turn headway"
+        );
+        for &(l, m) in yield_to {
+            assert!(self.links[l.0].movements.iter().any(|mv| mv.to == m), "link {} has no movement to link {}", l.0, m.0);
+            assert!((l, m) != (link, to), "a movement does not give way to itself");
+        }
+        let mv = self.links[link.0].movements.iter_mut().find(|mv| mv.to == to);
+        let mv = mv.unwrap_or_else(|| panic!("link {} has no movement to link {}", link.0, to.0));
+        mv.yields = Some(Yield { to: yield_to.to_vec(), gap });
     }
 
     /// The share of vehicles entering `link` bound for each link out of it. Every movement out
@@ -738,9 +771,12 @@ impl MesoSim {
             })
             .collect();
 
-        // Offers into each link's first cell.
+        // Offers into each link's first cell; a movement that gives way is held to its lanes'
+        // capacity at what the movements it gives way to offer, once they have.
         let mut offers: Vec<Vec<Offer>> = vec![Vec::new(); self.links.len()];
         let mut leaving = vec![0.0; self.links.len()];
+        let mut offered: Vec<Vec<f64>> = self.links.iter().map(|l| vec![0.0; l.movements.len()]).collect();
+        let mut yielding = Vec::new();
         for (i, l) in self.links.iter().enumerate() {
             let last = l.cells.last().unwrap();
             if l.movements.is_empty() {
@@ -768,10 +804,28 @@ impl MesoSim {
                     };
                     let open = mv.signal.map_or(1.0, |s| open_within(&s, amber(&s), t, dt) / dt);
                     let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
-                    if offer > 0.0 {
+                    offered[i][m] += offer;
+                    if mv.yields.is_some() {
+                        yielding.push((i, m, k, v, offer, open));
+                    } else if offer > 0.0 {
                         offers[mv.to.0].push((From::Link(i, m, k, v), offer));
                     }
                 }
+            }
+        }
+        for (i, m, k, v, offer, open) in yielding {
+            let mv = &self.links[i].movements[m];
+            let y = mv.yields.as_ref().unwrap();
+            let movement = |&(l, to): &(LinkId, LinkId)| self.links[l.0].movements.iter().position(|o| o.to == to).unwrap();
+            let opposed = y.to.iter().any(|o| self.links[o.0 .0].movements[movement(o)].signal.is_none_or(|s| !s.is_red(t)));
+            let offer = if opposed {
+                let q = y.to.iter().map(|o| offered[o.0 .0][movement(o)]).sum::<f64>() / dt;
+                offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open)
+            } else {
+                offer
+            };
+            if offer > 0.0 {
+                offers[mv.to.0].push((From::Link(i, m, k, v), offer));
             }
         }
         for (s, waiting) in &mut self.sources {
@@ -1484,5 +1538,45 @@ mod tests {
         assert!((held.iter().sum::<f64>() - on).abs() < 1e-9);
         assert_eq!(s.starting(links[1]), 0.0);
         assert!(balance(&s).abs() < 1e-9);
+    }
+
+    /// Two one-lane roads crossing at a junction, each a link in and a link on: from the west
+    /// fed every `west` seconds, from the south every half second, the south giving way to the
+    /// west by Fambro, Messer and Andersen's headways with a left-turn lane (here only a test
+    /// input). The sim, and the south's link on.
+    fn giving_way(west: f64) -> (MesoSim, LinkId) {
+        let mut g = LaneGraph::new();
+        let b = g.add_junction([200.0, 200.0]);
+        let (w, e, so, n) =
+            (g.add_junction([0.0, 200.0]), g.add_junction([400.0, 200.0]), g.add_junction([200.0, 0.0]), g.add_junction([200.0, 400.0]));
+        let links = [g.add_link(w, b, 200.0, 1), g.add_link(b, e, 200.0, 1), g.add_link(so, b, 200.0, 1), g.add_link(b, n, 200.0, 1)];
+        for pair in [[0, 1], [2, 3]] {
+            g.connect(g.link(links[pair[0]]).lanes[0], g.link(links[pair[1]]).lanes[0]);
+        }
+        let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        s.set_turns(links[0], &[(links[1], 1.0)]);
+        s.set_turns(links[2], &[(links[3], 1.0)]);
+        s.set_yield(links[2], links[3], &[(links[0], links[1])], GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 });
+        if west.is_finite() {
+            s.add_source(Source { link: links[0], headway: west, start: 0.0 });
+        }
+        s.add_source(Source { link: links[2], headway: 0.5, start: 0.0 });
+        (s, links[3])
+    }
+
+    #[test]
+    fn a_movement_that_gives_way_serves_drew_s_capacity_at_the_stream_it_gives_way_to() {
+        for west in [f64::INFINITY, 6.0, 3.0] {
+            let (mut s, on) = giving_way(west);
+            // What crosses the south's link on, by the metres driven on it.
+            let crossed = |s: &MesoSim| s.log().link_metres[on.0] / 200.0;
+            s.run_until(600.0);
+            let before = crossed(&s);
+            s.run_until(1200.0);
+            let served = (crossed(&s) - before) / 600.0;
+            let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+            let expect = gap.capacity(if west.is_finite() { 1.0 / west } else { 0.0 });
+            assert!((served - expect).abs() < 0.01 * expect, "{served:.4} veh/s against {expect:.4} with the west every {west} s");
+        }
     }
 }

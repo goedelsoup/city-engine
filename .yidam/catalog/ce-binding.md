@@ -68,3 +68,9 @@ At bdcd655 game_non_exhaust_pm25 builds Tier 1 or Tier 2: Tier 2's factors are "
 total suspended particulate factor times its PM2.5 share, with tyre and brake wear scaled by the
 set's speed corrections, which take a trip's mean speed". It refuses any set but tier-1 and
 tier-2.
+
+At 4d28028 left_turn_gap reads traffic-design's Fambro 1977 permitted left-turn model, set
+with-left-turn-lane or without-left-turn-lane by the junction's geometry, as a GapAcceptance of
+its critical_gap and its turn headway. "The geometry picks the set, not a gameplay default.
+That a macro capacity model's two headways serve as micro's and meso's rule is the engine's
+reading; the values come from the pack."

@@ -114,3 +114,9 @@ cities.
 
 At bdcd655 its last line gives non-exhaust PM2.5 at set tier-2: micro 6.51 g by Game::pm25, and
 meso 6.76 g "at its mean speed of 20.5 km/h", over 366.2 and 370.5 vehicle-km.
+
+At 05493be, with permissive left turns, its last lines on the game's seed give micro 87.0 s and
+meso 84.8 s a vehicle over 10 minutes, 378.4 vehicle-km each, and non-exhaust PM2.5 of 6.71 g
+and 6.90 g "at its mean speed of 25.0 km/h". Over seeds 1 to 12 micro averaged 86.8 s over 10
+minutes and 94.6 over 30, against meso's 84.8 and 91.7, where at 5f05669 it was 103.1 and 114.4
+against 101.4 and 112.0.

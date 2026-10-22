@@ -45,3 +45,7 @@ dwellings, or floor_area or leasable_area in m²": 800 dwellings of LU 210 on ea
 1,100 of LU 220 on each east, 1,500 of LU 221 on each south, and 200,000 m² of LU 130 on each
 north. parse refuses a site with no size or two, a size not above 0, and a street its side does
 not have.
+
+At 4d28028 [signals] gains permissive_left = true, and its comment reads "Left turns go on their
+arrow, with oncoming traffic held, and are permissive too: their green runs on through their
+street's through green, and a driver turning then gives way to oncoming traffic."

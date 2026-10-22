@@ -33,7 +33,7 @@ fn main() -> Result<(), String> {
         game.demand()
     );
     let (a, _) = game.assignment();
-    let arcs = sim_core::assign::arcs(game.lens().meso());
+    let arcs = sim_core::assign::arcs_at(game.lens().meso(), &a.flows);
     let busiest = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
     println!(
         "assignment (user equilibrium on BPR set {}, gameplay default; again every {} s): relative gap {:.1e} after {} iterations; busiest movement at v/c {busiest:.2}",

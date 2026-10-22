@@ -13,6 +13,8 @@
 //! n vehicles, n spread as measured about its mean, each bound for the arrow with meso's share,
 //! and what the arrow cannot serve waits a cycle more, so that the seconds they add are the
 //! cycle times the vehicles held over, summed over 10 and over 30 minutes' cycles. SEED, if set, draws the lens's routes from another seed than the game's.
+//! The level's left turns are made protected-only, as they were when this probe was written:
+//! once a left turn goes on after its arrow, giving way, a cycle's overflow need not wait for the next arrow.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example arrow-probe
@@ -94,6 +96,8 @@ fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
+    // The arrows are studied as they ran protected-only, before left turns went on after them.
+    city.signals.permissive_left = false;
     let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
     let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;

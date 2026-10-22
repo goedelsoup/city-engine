@@ -113,17 +113,21 @@ slice of traffic:
   ITE's AM rate and 0.79 times its PM one. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
-  Vehicles go straight on or turn. Left turns go only on their own arrow, and right turns
-  only on green, so no driver judges a gap. traffic-design's pack now exports Fambro's 1977
-  permitted left-turn capacity, a 4.5 s critical gap and a 2.5 s turn headway, but the game
-  has not adopted it.
+  Vehicles go straight on or turn. A left turn goes on its own arrow, then on its street's
+  through green it gives way to oncoming traffic: by traffic-design's Fambro 1977 set for a
+  turn from a left-turn lane, a driver takes a gap of at least the 4.5 s critical gap, and
+  drivers through the same gap follow at the 2.5 s turn headway. Fambro's model is a capacity
+  formula, so reading its two headways as each micro driver's rule is the engine's. On meso a
+  permissive left turn's movement serves Drew's capacity for those headways at the oncoming
+  flow, and the assignment prices its arc the same way at the flow it assigns, solving again
+  until those capacities settle. Right turns go only on green.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
   routed as in a given hour; `--example meso -- [minutes]` runs the lens with the whole
   city in view and meso alone from empty at the busiest hour, side by side. Meso gives a
-  left-turn lane its own cells, as a lane group, so a left turn held for its arrow holds back
+  left-turn lane its own cells, as a lane group, so a left turn held for a gap holds back
   nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
   tiers carry the same turns. Meso charges each start what micro's vehicles lose
@@ -131,20 +135,21 @@ slice of traffic:
   city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
   seed drew micro's luckiest routes: over twelve seeds micro averaged about 4% slower over ten
   minutes and 5.5% over thirty, and the figures below are from that demand. At 17:00, the
-  busiest hour now, with about two-thirds of the vehicles, micro averages 1.7% slower over ten
-  minutes. The game crate's test of the two tiers takes micro's mean over those seeds, not the
-  game's one. Micro's route draws send each 8 s left arrow a varying number of
-  vehicles a cycle, it serves at most five, and the cycles that bring more leave a queue;
-  meso splits flow by the shares, so its arrows rarely hold one over. The draws are
-  independent, as the lens makes them, and held over an arrow serving five whole vehicles
-  they account for about the thirty-minute gap; at 10 s arrows, which micro serves seven
-  a cycle, the gap falls to under 2%. About half of it comes from micro's whole vehicles on
-  the level's 8 s arrow, so meso is not given an overflow charge. The meso example ends with
+  busiest hour now, with about two-thirds of the vehicles, micro averaged 1.7% slower over ten
+  minutes and 2.2% over thirty while left turns were protected-only. The game crate's test of
+  the two tiers takes micro's mean over those seeds, not the game's one. Micro's route draws
+  sent each 8 s left arrow a varying number of vehicles a cycle, it served at most five, and
+  the cycles that brought more left a queue; meso splits flow by the shares, so its arrows
+  rarely held one over. The draws are independent, as the lens makes them, and held over an
+  arrow serving five whole vehicles they accounted for about the thirty-minute gap at 08:00.
+  With left turns permissive, both tiers run faster, micro 86.8 s a vehicle over ten minutes
+  on the mean of twelve seeds against meso's 84.8, and micro is slower by 2.4% over ten minutes
+  and 3.2% over thirty; what that gap is made of has not been measured. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
   `SEED` on the meso example, turns-probe and `--example arrow-probe` draw the lens's routes from another
-  seed; arrow-probe follows each left arrow cycle by cycle, tests its arrivals against
+  seed; arrow-probe makes the left turns protected-only, follows each arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
   `--example link-probe`
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
@@ -298,7 +303,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**105 nodes** · 11 open · 55 sources · claims 601v / 197i / 13o · edges 198v / 1i / 0o · genesis 2026-10-18
+**106 nodes** · 12 open · 55 sources · claims 611v / 200i / 14o · edges 203v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

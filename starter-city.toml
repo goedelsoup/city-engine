@@ -19,15 +19,18 @@ lanes = 2
 [signals]
 # The city drives on the right. Every junction runs the same fixed-time plan of four phases:
 # the east–west left arrows, east–west through, the north–south left arrows, north–south
-# through, each followed by amber and all red, then round again. Left turns go only on their
-# arrow, with oncoming traffic held, so no driver judges a gap; right turns go with their
-# street's through green and not on red. North–south through takes what the cycle has left. A driver too near the line to stop when the amber
-# comes on goes through. The shortest amber that leaves no such driver on the junction at red
-# is Gazis, Herman and Maradudin's delta + v/(2a) + L/v. On the game's micro defaults, at the
-# fastest any vehicle drives, v0, that is 1.0 + 19.99/6.14 + 5/19.99, or 4.5 s, so the amber
-# is 5 s; the game's tests hold it to that. The all-red is a margin after it.
+# through, each followed by amber and all red, then round again. Left turns go on their arrow,
+# with oncoming traffic held, and are permissive too: their green runs on through their
+# street's through green, and a driver turning then gives way to oncoming traffic. Right turns
+# go with their street's through green and not on red. North–south through takes what the
+# cycle has left. A driver too near the line to stop when the amber comes on goes through.
+# The shortest amber that leaves no such driver on the junction at red is Gazis, Herman and
+# Maradudin's delta + v/(2a) + L/v. On the game's micro defaults, at the fastest any vehicle
+# drives, v0, that is 1.0 + 19.99/6.14 + 5/19.99, or 4.5 s, so the amber is 5 s; the game's
+# tests hold it to that. The all-red is a margin after it.
 cycle = 90.0
 left_arrow = 8.0
+permissive_left = true
 east_west_green = 25.0
 amber = 5.0
 all_red = 1.0
