@@ -1,7 +1,7 @@
 class: corpus-binding
 label: urban-environment-health binding
 description: |
-  The engine reads urban-environment-health's pack pinned at 0a01d4fc0204, and the pin matches
+  The engine reads urban-environment-health's pack pinned at a4a940becc26, and the pin matches
   the pack's own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md)
   and [engine-state](../../catalog/ce-engine-state.md) at 5ab7442.
   The pack holds 2 models (WHO AirQ+ and WHO HEAT), 3 source terms (pavement albedo, CNOSSOS
@@ -43,9 +43,17 @@ description: |
   [the draft](../../catalog/oq-ueh-pack-requests.md), marked answered at 6f0a480. The engine does not carry the PM2.5 on to a
   concentration or AirQ+ (see
   [no concentration from engine emissions](../design-decision/no-concentration-from-engine-emissions.yml)).
+  Re-pinned at f7c2847, at a4a940be, the pack maps both slopes to `1/(km/h)` at [inference]
+  and carries the context that V is the mean trip speed, so tier-2 has a factor at every speed
+  and 34 values in all. Conformance is unchanged. [verified] Source:
+  [the pack](../../catalog/pack-urban-environment-health.md) and
+  [the slope draft](../../catalog/oq-ueh-speed-slope-unit.md), marked answered at 0c29b3e. The
+  game still runs tier-1, since it keeps no trip's mean speed (see
+  [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 18ae0f8.
 properties:
   corpus: urban-environment-health
-  pack_commit: 0a01d4fc0204eb474efec484f6e76eb353a9c00c
+  pack_commit: a4a940becc2654d33fc036aa5a6556d789ea114f
 links:
   - target: ../component/pack.yml
     relationship: read-by
