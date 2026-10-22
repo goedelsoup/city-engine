@@ -110,7 +110,7 @@ Game trips go from each edge gate of the city to every other gate's exit in prop
 
 Corpus `urban-environment-health` at `a4a940becc26`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
 
-Game vehicles emit non-exhaust PM2.5 by set `tier-1`, 0.0041 g a vehicle-kilometre from road wear and 0.0093 from tyre and brake wear, on every metre each tier drives them (gameplay default `emission-non-exhaust-pm25-set`, not a corpus claim; the factors are the pack's).
+Game vehicles emit non-exhaust PM2.5 by set `tier-2`, 0.0040 g a vehicle-kilometre from road wear, and 0.0045 from tyre and 0.0048 from brake wear scaled by their corrections for the trip's mean speed, from 1.39 and 1.67 below 40 km/h; a micro vehicle's metres take its own mean speed on micro, and meso's take its mean speed over all its vehicles (gameplay default `emission-non-exhaust-pm25-set`, not a corpus claim; the factors are the pack's).
 
 ### Derivation: the engine against figures the corpus derived from the model
 

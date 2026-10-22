@@ -458,6 +458,16 @@ impl Game {
         micro.iter().zip(meso).map(|(a, b)| a + b).collect()
     }
 
+    /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
+    /// tiers. Each micro vehicle's metres take its own mean speed on micro, to when it left or
+    /// to now, as the trip mean speed. Meso keeps no vehicle apart from another, so its metres
+    /// take the mean speed of all of them, its metres over its vehicle-seconds.
+    pub fn pm25(&self, pm: &NonExhaustPm25) -> f64 {
+        let (micro, meso, t) = (self.lens.micro(), self.lens.meso().log(), self.lens.time());
+        let legs = micro.log().legs.iter().copied().chain(micro.vehicles().iter().map(|v| v.leg_at(t)));
+        legs.map(|l| pm.emitted(l.metres, l.mean_speed())).sum::<f64>() + pm.emitted(meso.link_metres.iter().sum(), meso.mean_speed())
+    }
+
     pub fn defaults(&self) -> &MicroDefaults {
         &self.defaults
     }
@@ -470,6 +480,8 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sim_core::emission::SpeedCorrected;
+    use sim_core::micro::Leg;
 
     fn game() -> Game {
         Game::load(&pack::repo_root().unwrap()).unwrap()
@@ -506,6 +518,33 @@ mod tests {
         assert!(lefts > 10, "{lefts} left turns");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    #[test]
+    fn non_exhaust_pm25_takes_each_trip_s_mean_speed_at_tier_2() {
+        let (set, pm) = EnvironmentDefaults::load(&pack::repo_root().unwrap()).unwrap().pm25;
+        let NonExhaustPm25::Tier2 { tyre, brake, .. } = pm else { panic!("set {set} is not Tier 2") };
+        // The source term's own figures for a medium car, in g a vehicle-kilometre: 0.0045 and
+        // 0.0048 at a correction of 1, about 0.0062 and 0.0080 below 40 km/h.
+        let gkm = |w: &SpeedCorrected, c: f64| w.factor * c * 1e6;
+        let near = |g: f64, want: f64| (g - want).abs() < 1e-4;
+        assert!(near(gkm(&tyre, 1.0), 0.0045) && near(gkm(&brake, 1.0), 0.0048));
+        assert!(near(gkm(&tyre, tyre.slow), 0.0062) && near(gkm(&brake, brake.slow), 0.0080));
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 300.0);
+        let micro = g.lens().micro();
+        let t = g.lens().time();
+        let legs: Vec<Leg> = micro.log().legs.iter().copied().chain(micro.vehicles().iter().map(|v| v.leg_at(t))).collect();
+        let metres: f64 = g.link_metres().iter().sum();
+        assert!((legs.iter().map(|l| l.metres).sum::<f64>() - metres).abs() < 1e-6 * metres);
+        let slow = legs.iter().filter(|l| l.mean_speed() < 40.0 / 3.6).map(|l| l.metres).sum::<f64>() / metres;
+        let total = g.pm25(&pm);
+        let at = |kmh: f64| pm.emitted(metres, kmh / 3.6);
+        // Most of the city's metres are on trips slower than 40 km/h, which emit at the slow
+        // corrections; the rest emit less.
+        assert!(slow > 0.5, "{:.0}% of metres below 40 km/h", 100.0 * slow);
+        assert!(total <= at(0.0) + 1e-15 && total >= slow * at(0.0) + (1.0 - slow) * at(200.0), "{:.3} g", total * 1e3);
     }
 
     /// A view of the middle of the city: the junctions one block either side of its centre.

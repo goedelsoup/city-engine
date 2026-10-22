@@ -70,11 +70,13 @@ fn main() -> Result<(), String> {
     let (set, pm) = EnvironmentDefaults::load(&root)?.pm25;
     let (micro_m, meso_m): (f64, f64) = (game.link_metres().iter().sum(), meso.log().link_metres.iter().sum());
     println!(
-        "driven: micro {:.1}, meso {:.1} vehicle-km; non-exhaust PM2.5 at set {set} (gameplay default): micro {:.2} g, meso {:.2} g",
+        "driven: micro {:.1}, meso {:.1} vehicle-km; non-exhaust PM2.5 at set {set} (gameplay default): micro {:.2} g, meso {:.2} g \
+         at its mean speed of {:.1} km/h",
         micro_m / 1000.0,
         meso_m / 1000.0,
-        pm.emitted(micro_m) * 1000.0,
-        pm.emitted(meso_m) * 1000.0
+        game.pm25(&pm) * 1000.0,
+        pm.emitted(meso_m, meso.log().mean_speed()) * 1000.0,
+        meso.log().mean_speed() * 3.6
     );
     Ok(())
 }
