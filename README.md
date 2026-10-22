@@ -104,7 +104,8 @@ slice of traffic:
   the city's trips and sets meso's turning shares from the result, which the lens draws its
   routes from too. Each assignment runs on a thread of its own, off the frame, and its routes
   take effect 5 game-minutes after it starts; a frame that reaches that time first waits for
-  it, so the game runs the same on any machine. Vehicles enter at gates, where every street meets the city's edge. Behind
+  it, so the game runs the same on any machine. An assignment of the hour's trips starts from
+  the routes in effect, so while nothing it reads has changed it stops at once. Vehicles enter at gates, where every street meets the city's edge. Behind
   each gate lie sites, a land use and a size in dwellings or floor area, which are level
   content. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
   rates: LU 210, 215, 220 and 221 per dwelling and LU 130 per floor area, the picks a gameplay
@@ -182,8 +183,10 @@ slice of traffic:
   machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment takes about
   100 s. Run inside the frame, it made that frame as long; off the frame, at speed 1 the frames
   its routes took effect in took 24–27 ms, while at speed 100 they waited about 66 s for the
-  thread, so at that size the assignment holds the game to about speed 3. Meso alone at speed
-  100 took about 60 ms a frame; at 30 by 30, a whole-city lens holding at most 4,234 vehicles
+  thread. Started from the routes in effect, the same assignment took 1.35 s and no iteration,
+  and at speed 100 the frames its routes took effect in took about 60 ms; the hour's turn,
+  whose assignment starts from nothing, waited 241 s. Meso alone at speed 100 took about 60 ms
+  a frame; at 30 by 30, a whole-city lens holding at most 4,234 vehicles
   took 8.2 ms a frame on average at speed 1, 99th percentile 41 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -335,7 +338,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 702v / 237i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 705v / 239i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

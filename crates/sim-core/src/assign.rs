@@ -8,6 +8,10 @@
 //! objective most, until the relative gap closes. Which assignment to run is the caller's; this
 //! module knows nothing of where trips or the BPR values come from.
 //!
+//! An assignment can start from flows already found for the same trips on the same network, as
+//! a warm start: if nothing it reads has changed, it is near equilibrium from the first step and
+//! stops in few iterations or none.
+//!
 //! A meso movement that gives way has a capacity that depends on the flow it gives way to, so
 //! for a network with one the assignment is run again at the capacities its own flows give,
 //! until they settle.
@@ -181,14 +185,51 @@ pub fn assign_meso(meso: &MesoSim, trips: &[Trips], bpr: Bpr, until: Convergence
     (arcs, a)
 }
 
+/// As [`assign_meso`], starting from `flows` on meso's arcs, in their order: an assignment of
+/// the same `trips` on the same network. The arcs are priced at those flows from the start, and
+/// each round starts from the last round's flows. The iterations are those of the last round.
+pub fn assign_meso_from(
+    meso: &MesoSim,
+    trips: &[Trips],
+    bpr: Bpr,
+    until: Convergence,
+    rounds: usize,
+    flows: &[f64],
+) -> (Vec<Arc>, Assignment) {
+    let links = meso.graph().link_count();
+    let mut arcs = arcs_at(meso, flows);
+    let mut a = assign_from(links, &arcs, trips, bpr, until, flows);
+    for _ in 0..rounds {
+        let next = arcs_at(meso, &a.flows);
+        if next.iter().zip(&arcs).all(|(n, o)| (n.capacity - o.capacity).abs() <= 0.01 * o.capacity) {
+            break;
+        }
+        arcs = next;
+        a = assign_from(links, &arcs, trips, bpr, until, &a.flows);
+    }
+    (arcs, a)
+}
+
 /// Routes `trips` over `arcs` on a network of `links` links to user equilibrium under `bpr`.
 /// Panics if a destination has no arc out of the network or cannot be reached.
 pub fn assign(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence) -> Assignment {
+    let cost: Vec<f64> = arcs.iter().map(|a| bpr.time(a.free_time, 0.0, a.capacity)).collect();
+    descend(links, arcs, trips, bpr, until, all_or_nothing(links, arcs, trips, &cost))
+}
+
+/// As [`assign`], starting from `flows` on `arcs`, which must carry `trips`: an assignment of
+/// them, as a warm start. Panics if there is not one flow for each arc.
+pub fn assign_from(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence, flows: &[f64]) -> Assignment {
+    assert_eq!(flows.len(), arcs.len(), "a warm start needs one flow for each arc");
+    descend(links, arcs, trips, bpr, until, flows.to_vec())
+}
+
+/// Frank–Wolfe from `x`.
+fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence, mut x: Vec<f64>) -> Assignment {
     for a in arcs {
         assert!(a.capacity > 0.0 && a.free_time > 0.0, "link {} has an arc without capacity or length", a.link.0);
     }
     let cost = |x: &[f64]| -> Vec<f64> { arcs.iter().zip(x).map(|(a, &v)| bpr.time(a.free_time, v, a.capacity)).collect() };
-    let mut x = all_or_nothing(links, arcs, trips, &cost(&vec![0.0; arcs.len()]));
     let mut relative_gap = f64::INFINITY;
     let mut iterations = 0;
     while iterations < until.max_iterations {
@@ -368,6 +409,19 @@ mod tests {
         let aon = all_or_nothing(4, &arcs, &trips(1.2), &cost);
         let a = assign(4, &arcs, &trips(1.2), BPR, UNTIL);
         assert!(objective(&arcs, BPR, &a.flows) < objective(&arcs, BPR, &aon));
+    }
+
+    #[test]
+    fn a_warm_start_from_equilibrium_stops_at_once_and_from_elsewhere_finds_it() {
+        let arcs = two_routes(30.0, 0.5, 40.0, 0.5);
+        let a = assign(4, &arcs, &trips(1.2), BPR, UNTIL);
+        let again = assign_from(4, &arcs, &trips(1.2), BPR, UNTIL, &a.flows);
+        assert_eq!(again.iterations, 0);
+        assert_eq!(again.flows, a.flows);
+        // All on the slower route: feasible, and far from equilibrium.
+        let slow = assign_from(4, &arcs, &trips(1.2), BPR, UNTIL, &[0.0, 1.2, 0.0, 1.2, 1.2]);
+        assert!(slow.relative_gap < 1e-6);
+        assert!((slow.flows[2] - a.flows[2]).abs() < 1e-3, "{:?} against {:?}", slow.flows, a.flows);
     }
 
     #[test]
