@@ -14,8 +14,9 @@ description: |
   [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So at about
   20k links meso keeps up with real time but not with speed 100, running at about 27 times
   real time rather than 100, and a lens of about 3k vehicles fits the frame budget on
-  average but not in its slowest frames. [inference] The assignment does not fit it (see
-  [its stopping gap](assignment-convergence-is-an-engine-setting.yml)). [inference] Nothing in
+  average but not in its slowest frames. [inference] Inside the frame the assignment did not fit
+  it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
+  at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
   its edge only, so these are not timings of a city of 250k residents. [inference]
   sim-core is fixed-step and headless, as the decision requires; the step is a parameter of
@@ -33,9 +34,12 @@ description: |
   city's trips before the first frame and again each time 300 game-seconds have passed, on the
   micro clock's time (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)).
   [verified] Source: the same, ASSIGNMENT_INTERVAL, and the test
-  the_assignment_runs_every_five_game_minutes. An assignment runs inside one frame, so at
-  city scale it is a spike in that frame's cost rather than a share of every frame's.
-  [inference] At 19,880 links that frame took about 80 s. [verified] Source: the scale runs. From 9b0c004 the micro clock also keeps the time of day, from the level's start:
+  the_assignment_runs_every_five_game_minutes. To b087244 an assignment ran inside one frame,
+  so at city scale it was a spike in that frame's cost rather than a share of every frame's.
+  [inference] At 19,880 links that frame took about 80 s. [verified] Source: the scale runs.
+  From b087244 it runs off the frame and its routes take effect 300 game seconds after it
+  starts (see [the assignment off the frame](assignment-runs-off-the-frame.yml)). [verified]
+  Source: the game crate, re-read at b087244. From 9b0c004 the micro clock also keeps the time of day, from the level's start:
   each step that crosses a game hour sets meso's demand and assigns at once, and the
   five-minute clock counts on from there. [verified] Source: the same, re-read at 9b0c004, and
   the test demand_follows_the_hour_of_day_and_is_assigned_again_as_it_turns.

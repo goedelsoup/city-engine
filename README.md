@@ -102,7 +102,9 @@ slice of traffic:
   micro and meso defaults. Above game speed 20, the speed the frame budget is sized for, the
   lens empties and the whole city runs on meso. Every 5 game-minutes the macro tier assigns
   the city's trips and sets meso's turning shares from the result, which the lens draws its
-  routes from too. Vehicles enter at gates, where every street meets the city's edge. Behind
+  routes from too. Each assignment runs on a thread of its own, off the frame, and its routes
+  take effect 5 game-minutes after it starts; a frame that reaches that time first waits for
+  it, so the game runs the same on any machine. Vehicles enter at gates, where every street meets the city's edge. Behind
   each gate lie sites, a land use and a size in dwellings or floor area, which are level
   content. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
   rates: LU 210, 215, 220 and 221 per dwelling and LU 130 per floor area, the picks a gameplay
@@ -112,7 +114,7 @@ slice of traffic:
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
   demand follows the time of day: each game hour every site sends that hour's share of its
   day's trips by its own land use, each gate's stream runs at what its sites send, and macro
-  assigns that hour's trips again as the hour turns. The housing uses take land-use-activity's
+  assigns that hour's trips 5 game-minutes before the hour turns, to take effect as it does. The housing uses take land-use-activity's
   ITE weekday vehicle shares by clock hour, and the industrial park, which ITE has no sheet
   for, NTS's all-purposes shares; both picks are gameplay defaults. The city is busiest at
   17:00. `--example peak-probe` sets the trips this gives a site in ITE's peak windows beside
@@ -175,11 +177,14 @@ slice of traffic:
   the green from 5 to 14 s.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
-  splits the frames that ran an assignment from the rest. On the machine it was run on, at 70
-  by 70 junctions, 19,880 links, one assignment took about 100 s, inside one frame, and meso
-  alone at speed 100 took about 62 ms a frame; at 30 by 30, a whole-city lens holding at most
-  3,658 vehicles took 5.5 ms a frame on average at speed 1, 99th percentile 29 ms. So the
-  assignment does not yet fit the frame budget at city scale.
+  splits the frames in which an assignment's routes took effect from the rest; at speed 1 it
+  waits out each frame's 1/60 s, as a front end would, and `EACH` prints each such frame. On the
+  machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment takes about
+  100 s. Run inside the frame, it made that frame as long; off the frame, at speed 1 the frames
+  its routes took effect in took 24–27 ms, while at speed 100 they waited about 66 s for the
+  thread, so at that size the assignment holds the game to about speed 3. Meso alone at speed
+  100 took about 60 ms a frame; at 30 by 30, a whole-city lens holding at most 4,234 vehicles
+  took 8.2 ms a frame on average at speed 1, 99th percentile 41 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -330,7 +335,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**121 nodes** · 11 open · 61 sources · claims 698v / 232i / 13o · edges 220v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 702v / 237i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

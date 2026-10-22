@@ -39,3 +39,22 @@ At ×3 and ×6 the assignment stopped at the 200-iteration cap, not the gap. Fra
 assignment took about 2.0 s at ×1.2, 31.6 s at ×3 and 46.8 s at ×6. The ×1 row is from an
 earlier version of the example that did not split frames or take a 99th percentile. No game
 time was dropped in any run.
+
+At b087244 each assignment runs on a thread of its own and its routes take effect 300 game
+seconds after it starts, the frame that reaches that time waiting for the thread if it is not
+done. Read at 86890f1, where at speed 1 the example waits out each frame's 1/60 s and `EACH`
+prints each frame routes took effect in. At 70 by 70 junctions, demand ×1, one assignment
+took 103.98 s. Over 20 game minutes at speed 100 on meso alone, frames took 59.75 ms on
+average, 99th percentile 74.2 ms, worst 85.9 ms, and the three in which routes took effect, at
+game 600, 900 and 1,200 s, took 66.1, 65.8 and 65.7 s, waiting for the thread. Over 11 game
+minutes at speed 1 with a lens of 6,240 links, frames took 3.97 ms on average, 99th percentile
+34.3 ms, worst 45.4 ms, with at most 598 vehicles on micro, and the two in which routes took
+effect, at game 1,500 and 1,800 s, took 27 and 24 ms. At 30 by 30 junctions, demand ×1.2, over
+10 game minutes at speed 1 with the whole city in the lens, frames took 8.22 ms on average,
+99th percentile 40.9 ms, worst 129.9 ms, with at most 4,234 vehicles on micro, and the two in
+which routes took effect 26 ms each; at speed 100 the one at game 600 s took 148 ms. Paced
+frames ran slower on average than the same runs back to back, 3.97 against 2.12 ms at 70 by 70
+and 8.22 against 6.25 ms at 30 by 30, on runs of 11 and 10 game minutes against 12 and 10.
+Unpaced at b087244, the speed-1 frames in which routes took effect at 70 by 70 took about 43 s
+on average, because 300 game seconds passed in a few real seconds; an instrumented run put each
+thread at 77.7 s.
