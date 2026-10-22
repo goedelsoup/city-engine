@@ -8,11 +8,16 @@
 //! objective most, until the relative gap closes. Which assignment to run is the caller's; this
 //! module knows nothing of where trips or the BPR values come from.
 //!
+//! A meso movement that gives way has a capacity that depends on the flow it gives way to, so
+//! for a network with one the assignment is run again at the capacities its own flows give,
+//! until they settle.
+//!
 //! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
 //! an assignment is each link's turning shares, and routes belong to the trips that produced
 //! them, not to the vehicles meso loads.
 
-use crate::meso::MesoSim;
+use crate::meso::{MesoSim, Movement};
+use crate::micro::StopLine;
 use crate::network::LinkId;
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
@@ -86,11 +91,21 @@ impl Assignment {
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
 /// its lanes on meso's curve for the share of the cycle its line is open (see
 /// [`MesoSim::open_share`]), and one out of the network for each link with no movement out.
-/// Free-flow time is the link's length at the curve's free speed.
+/// Free-flow time is the link's length at the curve's free speed. A movement that gives way
+/// is priced as giving way to no flow; see [`arcs_at`].
 pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
+    arcs_at(meso, &[])
+}
+
+/// As [`arcs`], with `flows` on those arcs, in their order, or none. While a movement that
+/// gives way is open and any movement it gives way to is too, each of its lanes carries no
+/// more than Drew's capacity (see [`GapAcceptance::capacity`](crate::yielding::GapAcceptance::capacity))
+/// at the flow on the arcs it gives way to, and never more than the curve's capacity.
+pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
     let g = meso.graph();
     let fd = meso.flow_density();
     let mut arcs = Vec::new();
+    let mut index = Vec::new();
     for l in 0..g.link_count() {
         let link = LinkId(l);
         let free_time = g.link(link).length / fd.free_speed();
@@ -101,10 +116,69 @@ pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
         for m in movements {
             let open = meso.open_share(m);
             assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
+            index.push(((link, m.to), arcs.len()));
             arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open });
         }
     }
+    for arc in &mut arcs {
+        let Some(to) = arc.to else {
+            continue;
+        };
+        let m = meso.movements(arc.link).iter().find(|m| m.to == to).unwrap();
+        let Some(y) = &m.yields else {
+            continue;
+        };
+        let opposing: Vec<&Movement> = y.to.iter().map(|&(l, o)| meso.movements(l).iter().find(|m| m.to == o).unwrap()).collect();
+        let (alone, beside) = shares(meso, m, &opposing);
+        let q: f64 = y.to.iter().map(|o| index.iter().find(|i| i.0 == *o).map_or(0.0, |i| flows.get(i.1).copied().unwrap_or(0.0))).sum();
+        arc.capacity = m.lanes as f64 * (fd.capacity() * alone + y.gap.capacity(q).min(fd.capacity()) * beside);
+    }
     arcs
+}
+
+/// The shares of the cycle `m` is open, as in [`MesoSim::open_share`], while every movement in
+/// `opposing` is red, and while any is not; sampled at a thousand points of the cycle.
+fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
+    let fd = meso.flow_density();
+    let lines: Vec<StopLine> = m.signal.iter().chain(opposing.iter().filter_map(|o| o.signal.as_ref())).copied().collect();
+    let Some(cycle) = lines.first().map(|l| l.cycle) else {
+        return (0.0, 1.0);
+    };
+    assert!(lines.iter().all(|l| l.cycle == cycle), "a movement and those it gives way to share a cycle");
+    let used = m.signal.map_or(0.0, |s| meso.amber_used(&s, fd.capacity() / fd.critical()));
+    let (mut alone, mut beside) = (0.0, 0.0);
+    const N: usize = 1000;
+    for k in 0..N {
+        let t = (k as f64 + 0.5) * cycle / N as f64;
+        let open = m.signal.is_none_or(|s| s.is_green(t) || (s.is_amber(t) && (t - s.offset - s.green_end).rem_euclid(cycle) < used));
+        if !open {
+            continue;
+        }
+        if opposing.iter().any(|o| o.signal.is_none_or(|s| !s.is_red(t))) {
+            beside += 1.0;
+        } else {
+            alone += 1.0;
+        }
+    }
+    (alone / N as f64, beside / N as f64)
+}
+
+/// Routes `trips` on `meso`'s arcs to user equilibrium under `bpr`, again at the capacities
+/// [`arcs_at`] gives the flows each time, until no arc's capacity moves by more than 1%, or
+/// `rounds` more times. The arcs of the last assignment, and the assignment.
+pub fn assign_meso(meso: &MesoSim, trips: &[Trips], bpr: Bpr, until: Convergence, rounds: usize) -> (Vec<Arc>, Assignment) {
+    let links = meso.graph().link_count();
+    let mut arcs = arcs(meso);
+    let mut a = assign(links, &arcs, trips, bpr, until);
+    for _ in 0..rounds {
+        let next = arcs_at(meso, &a.flows);
+        if next.iter().zip(&arcs).all(|(n, o)| (n.capacity - o.capacity).abs() <= 0.01 * o.capacity) {
+            break;
+        }
+        arcs = next;
+        a = assign(links, &arcs, trips, bpr, until);
+    }
+    (arcs, a)
 }
 
 /// Routes `trips` over `arcs` on a network of `links` links to user equilibrium under `bpr`.
@@ -332,6 +406,48 @@ mod tests {
         assert_eq!((arcs[1].link, arcs[1].to), (b, None));
         assert!((arcs[1].capacity - 2.0 * fd.capacity()).abs() < 1e-12);
         assert!((arcs[1].free_time - 10.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_movement_that_gives_way_carries_drew_s_capacity_at_the_flow_it_gives_way_to() {
+        use crate::idm::IdmParams;
+        use crate::meso::FlowDensity;
+        use crate::micro::StopLine;
+        use crate::network::LaneGraph;
+        use crate::yielding::GapAcceptance;
+        let p = IdmParams { v0: 20.0, t: 1.0, a: 1.0, b: 1.5, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 };
+        let mut g = LaneGraph::new();
+        let b = g.add_junction([200.0, 200.0]);
+        let ends = [[0.0, 200.0], [400.0, 200.0], [200.0, 0.0], [200.0, 400.0]].map(|at| g.add_junction(at));
+        let [w, e, so, n] = [(ends[0], b), (b, ends[1]), (ends[2], b), (b, ends[3])].map(|(x, y)| g.add_link(x, y, 200.0, 1));
+        g.connect(g.link(w).lanes[0], g.link(e).lanes[0]);
+        g.connect(g.link(so).lanes[0], g.link(n).lanes[0]);
+        let (south_lane, west_lane) = (g.link(so).lanes[0], g.link(w).lanes[0]);
+        let fd = FlowDensity::from_idm(&p);
+        let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+        let mut meso = MesoSim::new(g, fd.clone(), 1.0);
+        meso.set_yield(so, n, &[(w, e)], gap);
+        let trips = [Trips { origin: w, destination: e, rate: 1.0 / 6.0 }, Trips { origin: so, destination: n, rate: 0.1 }];
+        let (arcs, a) = assign_meso(&meso, &trips, BPR, UNTIL, 10);
+        let south = arcs.iter().position(|a| (a.link, a.to) == (so, Some(n))).unwrap();
+        assert!((arcs[south].capacity - gap.capacity(1.0 / 6.0)).abs() < 1e-9, "{}", arcs[south].capacity);
+        assert!((a.flows[south] - 0.1).abs() < 1e-9);
+        // Signalled, the south gives way only while the west is open: for the rest of its own
+        // green it has the junction to itself.
+        for (lane, offset) in [(west_lane, 0.0), (south_lane, 0.0)] {
+            meso.add_stop_line(StopLine {
+                lane,
+                cycle: 60.0,
+                offset,
+                green_start: 0.0,
+                green_end: if lane == west_lane { 20.0 } else { 40.0 },
+                amber: 0.0,
+            });
+        }
+        let arcs = arcs_at(&meso, &a.flows);
+        let expect = fd.capacity() * 20.0 / 60.0 + gap.capacity(1.0 / 6.0) * 20.0 / 60.0;
+        // Sampled at a thousand points, each share is within a thousandth of the cycle.
+        assert!((arcs[south].capacity - expect).abs() < 2e-3 * fd.capacity(), "{} against {expect}", arcs[south].capacity);
     }
 
     #[test]
