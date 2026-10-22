@@ -20,7 +20,12 @@ description: |
   frames, for the sizing in [the multi-rate clocks](multi-rate-clocks.yml) to hold. [inference]
   From b087244 it leaves the frame (see
   [the assignment off the frame](assignment-runs-off-the-frame.yml)), so what it costs now
-  bounds the game's speed rather than a frame's length. [inference]
+  bounds the game's speed rather than a frame's length. [inference] From 13caa29 one of the
+  hour's trips starts from the routes in effect. At 30 by 30 junctions and three times the
+  starter city's demand, where one from nothing stopped at the cap at a gap of 2.0e-4, one
+  started from its routes reached 9.9e-5 after 3 iterations, in 3.64 s. [verified] Source: the
+  scale runs. So within an hour each five-minute assignment carries the last one's iterations
+  on, and the cap holds back one run, not the routes the hour settles on. [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"

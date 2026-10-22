@@ -27,6 +27,14 @@ description: |
   within an hour gives the routes already in effect. [inference] The test that the assignment
   runs every five game minutes asserts as much for the starter city. [verified] Source: the
   same as the first.
+  From 13caa29 an assignment of the hour's trips starts from the routes in effect, a warm start,
+  and the test asserts it stops after 0 iterations with the same flows; an assignment of the
+  next hour's still starts from nothing. [verified] Source: the game crate, re-read at 13caa29.
+  At 70 by 70 junctions the warm start took 1.35 s and no iteration against 101.94 s and 35
+  from nothing, and over 65 game minutes at speed 100 the frames routes took effect in took
+  58–66 ms but for the hour's turn, which waited 241 s. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So at that size the five-minute
+  clock no longer bounds the game's speed; the hour's turn does, once a game hour. [inference]
 properties:
   status: decided
   decided_at: b087244
