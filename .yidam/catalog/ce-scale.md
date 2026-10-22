@@ -91,3 +91,19 @@ both. At 70 by 70, demand ×1, after 65 game minutes at speed 100, over 5 game m
 worst 79.0 ms, against 18.56, 81.7 and 281.0 ms, with at most 2,596 vehicles on micro in both;
 the frame routes took effect in took 25 ms. Meso alone at speed 100 took 58.39 ms a frame on
 average over the 65 minutes.
+
+At d28d0b9 the next hour's assignment starts as the hour before begins, not five game-minutes
+before it turns; what an assignment reads, the network, its signals' open shares and the
+flow–density curve, does not change during a game, so its routes are the same. At a767d08 the
+example prints each applied assignment's gap and iterations. At 70 by 70 junctions, demand ×1,
+from 07:00 over 65 game minutes at speed 100 on meso alone, the frame at 3,600 s, as the hour
+turned to 08:00, took 20,906 ms against 241,081 ms at 6fd3e58; the ten in which this hour's
+routes took effect took 52–64 ms; frames took 60.87 ms on average, 99th percentile 75.4 ms,
+so the 65 minutes took about 142 s. The 08:00 assignment had from the end of the city's
+building, through the example's two timed assignments of 105.90 and 1.40 s, to the turn, about
+249 s, so it took about 270 s. A second run over 61 game minutes waited 18,588 ms at the turn,
+and printed the 08:00 assignment's last round at a relative gap of 9.5e-5 after 92
+iterations, against 35 for the busiest hour's from nothing and 0 for each of this hour's from
+its own routes. Over 5 game minutes after the turn at speed 1, paced, with a lens of 6,240
+links, frames took 3.06 ms on average, 99th percentile 32.6 ms, worst 72.2 ms; the frame routes
+took effect in at 4,200 s took 25 ms.
