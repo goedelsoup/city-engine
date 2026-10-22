@@ -181,18 +181,16 @@ slice of traffic:
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; at speed 1 it
   waits out each frame's 1/60 s, as a front end would, and `EACH` prints each such frame. On the
-  machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment takes about
-  100 s. Run inside the frame, it made that frame as long; off the frame, at speed 1 the frames
-  its routes took effect in took 24–27 ms, while at speed 100 they waited about 66 s for the
-  thread. Started from the routes in effect, the same assignment took 1.35 s and no iteration,
-  and at speed 100 the frames its routes took effect in took about 60 ms. The hour's turn,
-  whose assignment starts from nothing, waited 241 s when that assignment started 5
-  game-minutes before it, and 19–21 s when it started an hour before: the 08:00 assignment
-  took 92 iterations in its last round against the busiest hour's 35, about 270 s in all,
-  while the hour took about 140 s at speed 100. Meso alone at speed 100 took about 60 ms
-  a frame. At speed 1 a lens of 6,240 links holding at most 2,596 vehicles took 3.0 ms a frame
-  on average, 99th percentile 32 ms; at 30 by 30 and three times the demand, a whole-city lens
-  holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
+  machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment from nothing took
+  about 100 s while each round at the capacities its flows give started from nothing again;
+  with each round starting from the last one's flows it takes about 12 s, and the next hour's,
+  the slowest, about 23 s against about 250 s. Started from the routes in effect, one takes
+  about 1.4 s. Off the frame, at speed 100 the frames routes took effect in took about 60 ms,
+  the hour's turn among them, which had waited 241 s when the next hour's assignment started 5
+  game-minutes before it and about 20 s when it started an hour before. Meso alone at speed
+  100 took about 60 ms a frame. At speed 1 a lens of 6,240 links holding at most about 2,600
+  vehicles took 3.2 ms a frame on average, 99th percentile 33 ms; at 30 by 30 and three times
+  the demand, a whole-city lens holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
