@@ -3,10 +3,10 @@
 //!
 //! The road is two lanes. At the ramp, a merge lane joins on the kerb side for a stated
 //! length and ends at a standing vehicle, which a lane past its end, outside the run, shows.
-//! Through vehicles do not change into the merge lane. Ramp vehicles keep to a path that
-//! leaves the merge lane, so they change out of it as soon as it is safe. Vehicles of two
-//! classes, each with its own desired speed spread uniformly about the class's, enter each
-//! main lane at a regular headway, and the ramp at its own.
+//! Through vehicles do not change into the merge lane. Ramp vehicles leave it as the run's
+//! [`Merge`] says. Vehicles of two classes, each with its own desired speed spread uniformly
+//! about the class's, enter each main lane and the ramp at its own rate, as the run's
+//! [`Arrivals`] say.
 //!
 //! Over a measuring section on the main road, each lane change completed there counts in the
 //! cell of its time and place, and each cell's density is the mean number of vehicles in it
@@ -28,6 +28,27 @@ pub struct Class {
     pub share: f64,
 }
 
+/// How ramp vehicles leave the merge lane.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Merge {
+    /// They keep to a path that leaves the merge lane, so they change out of it as soon as it
+    /// is safe, whatever MOBIL's incentive.
+    WhenSafe,
+    /// They follow the merge lane toward its standing vehicle, and change out of it by MOBIL's
+    /// incentive with this politeness, in place of the run's.
+    ByIncentive(f64),
+}
+
+/// When vehicles are due at each entry.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Arrivals {
+    /// At a regular headway, the inverse of the entry's inflow.
+    Regular,
+    /// At headways drawn from an exponential distribution with that mean, so arrivals are a
+    /// Poisson stream.
+    Random,
+}
+
 /// One run of the road.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OnRamp {
@@ -44,6 +65,8 @@ pub struct OnRamp {
     /// Each vehicle's v0 is its class's times a uniform draw in 1 ± this.
     pub v0_spread: f64,
     pub mobil: Mobil,
+    pub merge: Merge,
+    pub arrivals: Arrivals,
     /// Inflow to each main lane, veh/s.
     pub inflow: f64,
     /// Inflow to the ramp, veh/s.
@@ -123,6 +146,13 @@ pub fn run(c: &OnRamp) -> Outcome {
     sim.set_lane_changes(c.mobil);
     sim.set_route_lane_changes();
     sim.close_to_changes(merge[0], true);
+    let ramp_route = match c.merge {
+        Merge::WhenSafe => Route::Path(vec![on, merge[0], down[0]]),
+        Merge::ByIncentive(p) => {
+            sim.set_politeness_out_of(merge[0], Some(p));
+            Route::Follow
+        }
+    };
     sim.set_outside(stub, true);
     sim.set_boundary(stub, Some((0.0, 0.0)));
 
@@ -138,11 +168,19 @@ pub fn run(c: &OnRamp) -> Outcome {
         d.v0 *= rng.uniform(1.0 - c.v0_spread, 1.0 + c.v0_spread);
         d
     };
-    // Each entry: its lane, route, headway, next due time and the vehicle drawn to enter next.
+    // Headways come from a stream of their own, so the vehicles drawn are the same under
+    // either arrivals.
+    let mut gaps = SplitMix64::new(c.seed ^ 0x9E37_79B9_7F4A_7C15);
+    let mut headway = |mean: f64| match c.arrivals {
+        Arrivals::Regular => mean,
+        Arrivals::Random => -mean * (1.0 - gaps.uniform(0.0, 1.0)).ln(),
+    };
+    // Each entry: its lane, route, mean headway, next due time and the vehicle drawn to enter
+    // next. The first vehicle is due at 0.
     let mut entries: Vec<(LaneId, Route, f64, f64, IdmParams)> =
         up.iter().map(|&l| (l, Route::Follow, 1.0 / c.inflow, 0.0, draw())).collect();
     if c.ramp_inflow > 0.0 {
-        entries.push((on, Route::Path(vec![on, merge[0], down[0]]), 1.0 / c.ramp_inflow, 0.0, draw()));
+        entries.push((on, ramp_route, 1.0 / c.ramp_inflow, 0.0, draw()));
     }
     let (mut entered, mut merged) = ((0, 0), 0);
 
@@ -160,7 +198,7 @@ pub fn run(c: &OnRamp) -> Outcome {
     while sim.time() + 0.5 * c.dt < total {
         for e in entries.iter_mut() {
             if sim.time() + 1e-9 >= e.3 && sim.insert_as(e.0, e.1.clone(), e.4.v0, e.4).is_some() {
-                e.3 += e.2;
+                e.3 += headway(e.2);
                 e.4 = draw();
                 if e.0 == on {
                     entered.1 += 1;
@@ -193,7 +231,8 @@ pub fn run(c: &OnRamp) -> Outcome {
             }
         }
     }
-    // Due by the last step's start, when each was last offered a place.
+    // Due by the last step's start, when each was last offered a place. Under random
+    // arrivals those after the next are counted at the mean headway.
     let last = sim.time() - c.dt;
     let waiting = entries.iter().map(|e| if last + 1e-9 >= e.3 { ((last - e.3) / e.2).floor() as usize + 1 } else { 0 }).sum();
     let on_ramp = sim.vehicles().iter().filter(|v| v.lane == on || v.lane == merge[0]).count();
@@ -247,6 +286,8 @@ mod tests {
             ],
             v0_spread: spread,
             mobil: Mobil { politeness: 0.0, b_safe: 4.0, threshold: 0.1, keep_right: None },
+            merge: Merge::WhenSafe,
+            arrivals: Arrivals::Regular,
             inflow: inflow_per_hour / 3600.0,
             ramp_inflow: ramp_per_hour / 3600.0,
             dt: 0.25,
@@ -278,6 +319,24 @@ mod tests {
         assert!(out.entered.1 >= 50, "{:?}", out.entered);
         assert_eq!(out.merged + out.on_ramp, out.entered.1, "{out:?}");
         assert!(out.on_ramp < 10, "{out:?}");
+    }
+
+    #[test]
+    fn ramp_vehicles_merging_by_incentive_all_merge_before_the_standing_vehicle() {
+        let out = run(&OnRamp { merge: Merge::ByIncentive(0.0), ..short(1000.0, 500.0, 0.2) });
+        assert!(out.entered.1 >= 50, "{:?}", out.entered);
+        assert_eq!(out.merged + out.on_ramp, out.entered.1, "{out:?}");
+        assert!(out.on_ramp < 10, "{out:?}");
+    }
+
+    #[test]
+    fn random_arrivals_keep_the_inflow_and_vary_the_count() {
+        // 420 s at 1,000 an hour on each of two lanes is about 233 vehicles; a Poisson count
+        // of that mean has a standard deviation near 15.
+        let regular = run(&short(1000.0, 0.0, 0.2));
+        let random = run(&OnRamp { arrivals: Arrivals::Random, ..short(1000.0, 0.0, 0.2) });
+        assert!((random.entered.0 as f64 - 233.0).abs() < 60.0, "{:?}", random.entered);
+        assert_ne!(random.entered, regular.entered);
     }
 
     #[test]
