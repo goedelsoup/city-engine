@@ -68,3 +68,6 @@ with 12.9%.
 Regenerated at bdcd655 with the same 20 of 37 outcomes. Its PM2.5 line names set `tier-2`, road
 wear at 0.0040 g a vehicle-kilometre, tyre at 0.0045 and brake at 0.0048 "scaled by their
 corrections for the trip's mean speed, from 1.39 and 1.67 below 40 km/h".
+
+Re-run at c6cf5af, after the onramp kind: "20 of 37 outcomes pass, 0 not runnable", and "all
+outcomes match conformance/baseline.toml". No fixture in the pinned pack names the kind.
