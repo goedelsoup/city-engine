@@ -27,12 +27,12 @@ Sorted by: kind, then alphabetically.
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 45 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
-| [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
+| [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 78 |
 | [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 13v / 1i / 0o | 3v / 0i / 0o | 75 |
-| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 20v / 6i / 0o | 2v / 0i / 0o | 131 |
+| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 21v / 6i / 0o | 2v / 0i / 0o | 134 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
-| [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 38 |
+| [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 10v / 0i / 0o | 3v / 0i / 0o | 60 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
@@ -53,6 +53,7 @@ Sorted by: kind, then alphabetically.
 | [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 3 | 7v / 3i / 1o | 2v / 0i / 0o | 51 |
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
+| [idm-desired-gap-floored.yml](design-decision/idm-desired-gap-floored.yml) | design-decision | The engine's IDM floors the dynamic part of the desired gap at zero | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 5v / 0i / 0o | 2v / 1i / 0o | 36 |
 | [lens-max-speed-is-an-engine-setting.yml](design-decision/lens-max-speed-is-an-engine-setting.yml) | design-decision | The lens empties above game speed 20, an engine setting | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
@@ -87,7 +88,7 @@ Sorted by: kind, then alphabetically.
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
 | [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 18v / 12i / 0o | 2v / 0i / 0o | 92 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 6v / 2i / 1o | 4v / 0i / 0o | 55 |
-| [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 9v / 5i / 1o | 2v / 0i / 0o | 57 |
+| [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 11v / 6i / 1o | 2v / 0i / 0o | 65 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed | 4 | 15v / 8i / 0o | 3v / 0i / 0o | 83 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
@@ -107,12 +108,12 @@ Sorted by: kind, then alphabetically.
 | [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 4 | 8v / 1i / 0o | 3v / 0i / 0o | 52 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
-| [onramp-acceleration-exponent.yml](engine-choice/onramp-acceleration-exponent.yml) | engine-choice | Onramp acceleration exponent: 4 | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
+| [onramp-acceleration-exponent.yml](engine-choice/onramp-acceleration-exponent.yml) | engine-choice | Onramp acceleration exponent: 4 | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 18 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-density-interval.yml](engine-choice/onramp-density-interval.yml) | engine-choice | Onramp density interval: 2 vehicles per km and lane | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-duration.yml](engine-choice/onramp-duration.yml) | engine-choice | Onramp duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-inflow-step.yml](engine-choice/onramp-inflow-step.yml) | engine-choice | Onramp inflow step: 100 veh/h | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
-| [onramp-jam-distance-sqrt-term.yml](engine-choice/onramp-jam-distance-sqrt-term.yml) | engine-choice | Onramp jam distance square-root term: 0 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
+| [onramp-jam-distance-sqrt-term.yml](engine-choice/onramp-jam-distance-sqrt-term.yml) | engine-choice | Onramp jam distance square-root term: 0 m | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-min-cells.yml](engine-choice/onramp-min-cells.yml) | engine-choice | Onramp minimum cells: 5 | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-ramp-length.yml](engine-choice/onramp-ramp-length.yml) | engine-choice | Onramp ramp length: 200 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-ramp-merge.yml](engine-choice/onramp-ramp-merge.yml) | engine-choice | Onramp ramp merge: by-incentive-at-p0 | 2 | 5v / 2i / 0o | 1v / 0i / 0o | 21 |

@@ -215,6 +215,8 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 classes: vec![Class { driver: car, share: 1.0 - share }, Class { driver: truck, share }],
                 v0_spread: param(s, "v0_spread")?,
                 mobil: binding::mobil(set, param(s, "politeness")?)?,
+                // The engine's IDM, whose desired gap is floored everywhere it runs.
+                desired_gap_floor: true,
                 merge,
                 arrivals,
                 inflow: param(s, "inflow_min")?,

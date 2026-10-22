@@ -22,6 +22,8 @@ description: |
   an hour and lane a Poisson stream queues at the entry and the run takes less than its
   inflow. [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at 6ecf6d5. The
   harness's regular arrivals do not meet this limit. [inference]
+  From d80ba9e a run sets whether the IDM's desired gap is floored, by desired_gap_floor; the
+  harness keeps it floored. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/onramp.rs

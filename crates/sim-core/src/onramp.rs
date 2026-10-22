@@ -68,6 +68,8 @@ pub struct OnRamp {
     /// Each vehicle's v0 is its class's times a uniform draw in 1 ± this.
     pub v0_spread: f64,
     pub mobil: Mobil,
+    /// Whether the IDM's desired gap is floored, as `IdmParams::desired_gap_with`.
+    pub desired_gap_floor: bool,
     pub merge: Merge,
     pub arrivals: Arrivals,
     /// Inflow to each main lane, veh/s.
@@ -169,6 +171,7 @@ pub fn run(c: &OnRamp) -> Outcome {
     let none = StopDecision { reaction: 1.0, deceleration: 1.0 };
     let mut sim = MicroSim::new(g, c.classes[0].driver, c.dt, none);
     sim.set_lane_changes(c.mobil);
+    sim.set_desired_gap_floor(c.desired_gap_floor);
     sim.set_route_lane_changes();
     sim.close_to_changes(merge[0], true);
     let ramp_route = match c.merge {
@@ -324,6 +327,7 @@ mod tests {
             ],
             v0_spread: spread,
             mobil: Mobil { politeness: 0.0, b_safe: 4.0, threshold: 0.1, keep_right: None },
+            desired_gap_floor: true,
             merge: Merge::WhenSafe,
             arrivals: Arrivals::Regular,
             inflow: inflow_per_hour / 3600.0,

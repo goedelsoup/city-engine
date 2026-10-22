@@ -56,7 +56,10 @@ description: |
   run's. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), from f344a3e,
   MicroSim::set_politeness_out_of, and the test
   a_lane_may_set_the_politeness_of_a_vehicle_changing_out_of_it. The onramp run uses it for
-  the merge lane. [verified]
+  the merge lane.
+  From d80ba9e MicroSim::set_desired_gap_floor sets for a run whether every vehicle's
+  desired gap is floored, by default yes. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md). [verified]
   Source: [the onramp example](../../catalog/ce-onramp.md) at 94f67fe.
   From 757709f a route's next lane need only be reached from some lane of the link before, and
   a run may let a vehicle change lane for its route, a gameplay default (see

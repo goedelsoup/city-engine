@@ -1,0 +1,28 @@
+class: design-decision
+label: The engine's IDM floors the dynamic part of the desired gap at zero
+description: |
+  The engine's desired gap is s* = s0 + s1·√(v/v0) + max(0, T·v + v·Δv/(2√(a·b))), so a leader
+  pulling away never makes s* smaller than the jam distance. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/idm.rs, from a5988df. The
+  code's note gives the reason: Treiber's group and traffic-design's idm-ring calculator both
+  floor it. [verified] Source: the same.
+  traffic-design's IDM node writes s* without the floor, as the 2000 paper does. [verified]
+  Source: [traffic-design's IDM node](../../catalog/td-intelligent-driver-model.md) at
+  b06775a9. Unfloored, a follower close behind a leader pulling away fast brakes, by the square
+  of a negative s*. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), the test
+  only_the_unfloored_desired_gap_brakes_behind_a_leader_pulling_away, from d80ba9e.
+  From d80ba9e a run may set it unfloored as a probe; the floor stays the default everywhere
+  the engine runs, the harness included. [verified] Source: the same. The two forms agree
+  unless the leader pulls away faster than 2T√(a·b), about 4.2 m/s at the on-ramp run's
+  values, and the difference is the square of s* over the gap, so they part mainly in lane
+  changes and merges into short gaps behind faster vehicles. [inference]
+properties:
+  status: decided
+  decided_at: "a5988df"
+links:
+  - target: ../component/sim-core-idm.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

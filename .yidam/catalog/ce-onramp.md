@@ -51,3 +51,12 @@ rules, 14,020–15,406 changes at p 0 with 10–11% within 3 s and 22–24% at 3
 4,957–5,150 at p 1 with 4% and 5–6%. Twelve quick changes back at p 0, printed with each
 lane's leader and follower from a debug build not committed, each cleared Δa_th of 0.1 m/s²
 when worked by hand from the IDM accelerations, five by less than 0.03 m/s².
+
+At 552bd7f `--no-gap-floor`, `--delta=` and `--s1=` replace, "each as a probe and none from a
+source", the engine's floored desired gap and the harness rules for δ and s1. At step 100 on
+seeds 1, 101, 201 and 301, the peaks were, at p 0 and p 1: unfloored 1,876, 1,743, 1,856,
+1,703 and 649, 677, 629, 632; δ 2, 1,629, 1,694, 1,694, 1,721 and 616, 583, 606, 613; δ 8,
+1,711, 1,627, 1,749, 1,785 and 1,016, 954, 1,000, 1,028; s1 5 m, 1,693, 1,623, 1,541, 1,497
+and 644, 621, 626, 628. The harness's own values gave the peaks of 6ecf6d5 again. At seed 1
+and 1,800 an hour and lane, δ 2 left 1,725 and 1,723 waiting at p 0 and p 1, and s1 5 m 2,007 and 2,015, with
+mean densities of 12–14 per km and lane, against 110 and 779 under the harness's values.

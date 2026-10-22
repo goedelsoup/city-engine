@@ -29,13 +29,25 @@ impl IdmParams {
     /// traffic-design's idm-ring calculator both do, so a fast-closing leader never shrinks
     /// the desired gap below the jam distance.
     pub fn desired_gap(&self, v: f64, dv: f64) -> f64 {
+        self.desired_gap_with(v, dv, true)
+    }
+
+    /// Desired gap, with the dynamic part floored at zero or, unfloored, as the 2000 paper
+    /// writes it: there a leader pulling away fast enough makes s* negative, and its square
+    /// brakes the follower.
+    pub fn desired_gap_with(&self, v: f64, dv: f64, floor: bool) -> f64 {
         let dynamic = v * self.t + v * dv / (2.0 * (self.a * self.b).sqrt());
-        self.s0 + self.s1 * (v / self.v0).max(0.0).sqrt() + dynamic.max(0.0)
+        self.s0 + self.s1 * (v / self.v0).max(0.0).sqrt() + if floor { dynamic.max(0.0) } else { dynamic }
     }
 
     /// Acceleration of a car at speed `v`, with bumper-to-bumper `gap` to a leader at `v_lead`.
     pub fn acceleration(&self, v: f64, gap: f64, v_lead: f64) -> f64 {
-        let s_star = self.desired_gap(v, v - v_lead);
+        self.acceleration_with(v, gap, v_lead, true)
+    }
+
+    /// Acceleration, with the desired gap floored or not, as [`IdmParams::desired_gap_with`].
+    pub fn acceleration_with(&self, v: f64, gap: f64, v_lead: f64, floor: bool) -> f64 {
+        let s_star = self.desired_gap_with(v, v - v_lead, floor);
         self.a * (1.0 - (v / self.v0).powf(self.delta) - (s_star / gap).powi(2))
     }
 
@@ -217,6 +229,16 @@ mod tests {
 
     fn table_i() -> IdmParams {
         IdmParams { v0: 120.0 / 3.6, t: 1.6, a: 0.73, b: 1.67, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 }
+    }
+
+    #[test]
+    fn only_the_unfloored_desired_gap_brakes_behind_a_leader_pulling_away() {
+        let p = table_i();
+        // 15 m behind a leader 10 m/s faster, the dynamic part of s* is some -59 m.
+        assert!(p.acceleration_with(20.0, 15.0, 30.0, true) > 0.0);
+        assert!(p.acceleration_with(20.0, 15.0, 30.0, false) < -p.b);
+        // Closing on a leader, the dynamic part is positive and the floor changes nothing.
+        assert_eq!(p.acceleration_with(20.0, 40.0, 15.0, true), p.acceleration_with(20.0, 40.0, 15.0, false));
     }
 
     #[test]

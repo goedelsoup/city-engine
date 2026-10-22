@@ -14,3 +14,6 @@ lane-changing rate is about 1100/h/km (1400/h/km) for symmetric (asymmetric) rul
 the maximum lane-changing rate is only 600 (450) vehicles/h/km approximately". It does not say
 how arrivals are spaced. Its figures are traffic-design's claims; this corpus cites them only to
 say what the sibling holds.
+
+Read again at b06775a9 for the run's IDM: "δ and s1 are not stated", and nothing on whether the
+desired gap is floored.

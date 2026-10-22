@@ -298,3 +298,11 @@ place, the lane it changed into "counted across the road from the kerb", its spe
 desired speed. The test the_kept_changes_are_those_the_section_counts_and_more checks that
 the kept changes in the section are the cells' count, and that only trucks' desired speeds
 lie below 96 km/h.
+
+At d80ba9e `IdmParams` gains `desired_gap_with` and `acceleration_with`, the desired gap
+"floored at zero or, unfloored, as the 2000 paper writes it: there a leader pulling away fast
+enough makes s* negative, and its square brakes the follower"; `desired_gap` and
+`acceleration` keep the floor. `MicroSim::set_desired_gap_floor` sets it for a run, "Floored
+by default", and `OnRamp` gains `desired_gap_floor`. The test
+only_the_unfloored_desired_gap_brakes_behind_a_leader_pulling_away shows a car 15 m behind a
+leader 10 m/s faster accelerating when floored and braking harder than b when not.

@@ -8,6 +8,9 @@ description: |
   run_ring_from takes each car's displacement instead of drawing it, so another
   implementation's draws can be replayed exactly; the ring-seeds example uses it. [verified]
   Source: the same, added in commit ec952f1.
+  desired_gap and acceleration floor the dynamic part of the desired gap at zero; from d80ba9e
+  desired_gap_with and acceleration_with take the floor as an argument, so a run may drop it
+  as a probe. [verified] Source: the same.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/idm.rs
