@@ -162,7 +162,7 @@ day's trips (`trips`), and WHO HEAT's walking benefit. It also holds the first
 | land-use-activity | 8 | — | 26 | 490 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
-| travel-demand | 2 | — | 2 | 13 | — | 6 |
+| travel-demand | 2 | — | 2 | 28 | — | 6 |
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
@@ -176,12 +176,12 @@ The schema also carries coefficients per minute, per minute per mile, per vehicl
 and per employee per square mile, as a choice model's are, one on a cost over an income in the
 same year's money, which needs no price year, and one per km/h, as a speed correction's slope. Those fit 13 of the Model 26W coefficients
 travel-demand's pack leaves out, and the slopes of urban-environment-health's Tier 2 speed
-corrections, which its pack maps to per km/h at `[inference]`. travel-demand's pack does not
-map its coefficients yet, and a draft asks for that. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
+corrections, which its pack maps to per km/h at `[inference]`. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
 US dollars, for Model 26W's three income terms, converted to per 1990 dollar and never to
 another year's, since the engine holds no price index. With it, all 16 of Model 26W's held-out
-coefficients have a unit, and the draft asks travel-demand to map them. Running the model would
-still need each worker's household income in 1990 dollars, which a scenario would bring.
+coefficients have a unit, and travel-demand's pack maps 15 of them. It leaves out the bike
+income term, whose printed −0.0970 its node reads as a likely misprint for −0.0097. Running
+the model would still need the bike term, and each worker's household income in 1990 dollars, which a scenario would bring.
 McFadden's six stay out, their price year held `[open]`. Still not in the schema: a coefficient
 per unit of a measure, as Clifton's slopes are; one per metre, as Zgonnikov's distance
 term is, without which traffic-design's go probability is near zero; and changes per hour and
@@ -205,16 +205,15 @@ names no value inside the range. The 30 traffic-design outcomes:
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
-`d247ce8c`. Nine more are answered in the packs pinned now: traffic-design's on
+`d247ce8c`. Ten more are answered in the packs pinned now: traffic-design's on
 what the discharge fixture should measure, on a fixture for MOBIL, held out for its units, and
 on a permissive left turn's gap choice, answered with Fambro's capacity model and Zgonnikov's
 go probability; land-use-activity's on area units, on NCHRP 758's LU 220 factors, their
 peak-hour scope and daily rates for office and retail, and on ITE's hourly vehicle shares, for
-four of the game's five land uses; travel-demand's on its mode-choice coefficients; and
-urban-environment-health's on its road-wear factor, speed corrections and the stage between
-emission and AirQ+, and on a unit for its Tier 2 speed slopes. One more has been carried over
-and answered in a corpus the engine has not yet re-pinned: units for all 16 of Model 26W's
-held-out coefficients.
+four of the game's five land uses; travel-demand's on its mode-choice coefficients and on units
+for Model 26W's held-out ones; and urban-environment-health's on its road-wear factor, speed corrections and the stage between
+emission and AirQ+, and on a unit for its Tier 2 speed slopes. Every draft carried over has
+now been answered in a pinned pack. No engine model runs mode choice yet.
 
 ## Commands
 
