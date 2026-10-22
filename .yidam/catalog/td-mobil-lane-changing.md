@@ -13,3 +13,8 @@ route-driven and preparatory behaviour are outside it", and gives the keep-right
 0.3 m/s² as a value used with the IDM. It holds no rule for a lane change made to reach a turn.
 Its figures are traffic-design's claims; this corpus cites them only to say what the sibling
 holds.
+
+Read again at b06775a9 for the asymmetric rules. Its formulation, tagged verified, gives them
+as Eq. 6, "Left to right: ã_c^eur − a_c + p (ã_o − a_o) > Δa_th − Δa_bias", and Eq. 7, "Right
+to left: ã_c − a_c^eur + p (ã_n − a_n) > Δa_th + Δa_bias", with eur meaning "min(a_c, ã_c)
+when v_c > ṽ_lead > v_crit, and a_c otherwise", and v_crit only as "e.g., vcrit = 60 km/h".

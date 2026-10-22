@@ -22,3 +22,9 @@ and 301 the p 0 peaks were 1,739, 1,625, 1,794 and 1,799, and the p 1 peaks 824,
 550–650. At 1,700 and 1,800 an hour and lane, some ramp vehicles could not enter by the end
 (52 and 137 at p 1; 160 at 1,800 at p 0). Its output is evidence about the engine, never
 about cities.
+
+At 94f67fe, `--keep-right` runs the sweep under the asymmetric rules, "as a probe of how far
+the rules move the engine's peak, not as the source's run", with the set's Δa_bias and v_crit
+60 km/h. Without it, the four seeds gave the same peaks as at 404a39b. With it, the p 0 peaks
+were 1,972, 1,882, 2,077 and 2,001, and the p 1 peaks 592, 591, 589 and 574, at densities from
+8 to 14 per km and lane.

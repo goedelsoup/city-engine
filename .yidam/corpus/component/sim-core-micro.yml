@@ -43,6 +43,16 @@ description: |
   without_mobil_a_blocked_lane_holds_its_vehicles,
   a_change_is_refused_where_the_route_cannot_go_on_from_the_new_lane and
   a_change_that_would_brake_the_new_follower_past_b_safe_is_refused.
+  From 13e0701 a run's MOBIL may carry the asymmetric, keep-right rules instead, with Δa_bias
+  and v_crit and a link's lane 0 the rightmost. Moving right, the changer's capped gain plus p
+  times its old follower's gain beats Δa_th − Δa_bias; moving left, its gain over its capped
+  acceleration plus p times its new follower's gain beats Δa_th + Δa_bias. The cap is the rule
+  against passing on the right, and it enters only the decision to change, not car-following.
+  [verified] Source: the same, from 13e0701, Mobil and KeepRight, and the tests
+  under_the_keep_right_rules_a_lone_vehicle_moves_right_and_under_the_symmetric_it_stays and
+  under_the_keep_right_rules_a_vehicle_does_not_pass_on_the_right_above_the_critical_speed.
+  The game and the harness run neither on it; only the onramp example's probe does. [verified]
+  Source: [the onramp example](../../catalog/ce-onramp.md) at 94f67fe.
   From 757709f a route's next lane need only be reached from some lane of the link before, and
   a run may let a vehicle change lane for its route, a gameplay default (see
   [the lane change for a route](../engine-choice/micro-lane-change-for-route.yml)). A vehicle on a lane

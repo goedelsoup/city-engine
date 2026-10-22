@@ -50,7 +50,8 @@ slice of traffic:
   line may have an amber after its green. Where two lanes' paths cross in a junction, the log
   records the post-encroachment time between the streams; nothing steers by it. Where a run allows
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
-  politeness p a gameplay default. A lane change counts a vehicle about to cross into the
+  politeness p a gameplay default. sim-core also has MOBIL's asymmetric, keep-right rules on
+  the pack's Δa_bias; only a probe runs them. A lane change counts a vehicle about to cross into the
   new lane as its follower there. A route may ask for a lane change to reach a turn; a vehicle
   off course moves toward it whenever MOBIL's safety criterion allows, a gameplay default, since
   MOBIL puts route-driven changes outside it, and one that reaches its lane's end off course
@@ -87,7 +88,8 @@ slice of traffic:
   the discharge run one input at a time and releases traffic-design's fifteen-car queue; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
   run behind traffic-design's held-out MOBIL fixtures at a given p, with the run's values
-  written out from traffic-design's decision until the pack exports them.
+  written out from traffic-design's decision until the pack exports them; `--keep-right` runs
+  it under the asymmetric rules as a probe.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
@@ -317,7 +319,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**120 nodes** · 11 open · 58 sources · claims 660v / 218i / 13o · edges 219v / 1i / 0o · genesis 2026-10-18
+**120 nodes** · 11 open · 59 sources · claims 666v / 219i / 13o · edges 219v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
