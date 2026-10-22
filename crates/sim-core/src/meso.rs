@@ -346,7 +346,33 @@ pub struct MesoSim {
     start_up: Option<StartUp>,
     /// Seconds of amber a queue leaving at the start of a green of each length uses.
     leaving_amber: Vec<(f64, f64)>,
+    /// Whether a line has been added since the last step, whose green's length may be new.
+    lines_added: bool,
     log: Log,
+    /// What a step works out afresh, kept between steps so that it need not allocate.
+    scratch: Scratch,
+    /// Vehicles on the network, counted again whenever a step, a hold or a release changes it.
+    on: f64,
+}
+
+/// A step's working figures, refilled each step. `demand` and `supply` hold each link's groups'
+/// cells in turn, link `i`'s group `g` cell `c` at `at[i] + g · cells + c`.
+#[derive(Debug, Clone, Default)]
+struct Scratch {
+    entry_speed: Vec<f64>,
+    at: Vec<usize>,
+    demand: Vec<f64>,
+    supply: Vec<f64>,
+    intake: Vec<f64>,
+    offers: Vec<Vec<Offer>>,
+    leaving: Vec<f64>,
+    offered: Vec<Vec<f64>>,
+    yielding: Vec<(usize, usize, f64, f64, f64, f64)>,
+    arriving: Vec<f64>,
+    sent: Vec<Vec<f64>>,
+    from_sources: Vec<f64>,
+    lagged: Vec<Vec<(f64, f64)>>,
+    moves: Vec<f64>,
 }
 
 impl MesoSim {
@@ -394,7 +420,7 @@ impl MesoSim {
                 }
             })
             .collect();
-        MesoSim {
+        let mut sim = MesoSim {
             graph,
             fd,
             dt,
@@ -405,8 +431,13 @@ impl MesoSim {
             stop: None,
             start_up: None,
             leaving_amber: Vec::new(),
+            lines_added: true,
+            scratch: Scratch::default(),
+            on: 0.0,
             log: Log { link_metres: vec![0.0; link_count], movement_sent: vec![Vec::new(); link_count], ..Log::default() },
-        }
+        };
+        sim.on = sim.count();
+        sim
     }
 
     pub fn graph(&self) -> &LaneGraph {
@@ -490,6 +521,7 @@ impl MesoSim {
                     assert!(same, "the lanes from link {} to link {} stop at different lines", link.0, m.to.0);
                 }
                 m.signal = Some(line);
+                self.lines_added = true;
             }
         }
     }
@@ -555,6 +587,7 @@ impl MesoSim {
             c.fill(0.0);
         }
         (l.held, l.room, l.inbound) = (true, 0.0, 0.0);
+        self.on = self.count();
         out
     }
 
@@ -579,6 +612,7 @@ impl MesoSim {
             self.log.handed_in += count;
         }
         (l.held, l.room) = (false, 0.0);
+        self.on = self.count();
     }
 
     /// How many vehicles the held `link` can take in the next step.
@@ -643,6 +677,11 @@ impl MesoSim {
 
     /// Vehicles on the network.
     pub fn vehicles(&self) -> f64 {
+        self.on
+    }
+
+    /// Vehicles on the network, link by link.
+    fn count(&self) -> f64 {
         (0..self.links.len()).map(|i| self.link_vehicles(LinkId(i))).sum()
     }
 
@@ -661,8 +700,13 @@ impl MesoSim {
 
     /// Density of each cell of `link`, from upstream, in vehicles per metre per lane.
     pub fn densities(&self, link: LinkId) -> Vec<f64> {
+        (0..self.links[link.0].cells.len()).map(|c| self.density(link, c)).collect()
+    }
+
+    /// Density of `link`'s cell `c`, from upstream, in vehicles per metre per lane.
+    pub fn density(&self, link: LinkId, c: usize) -> f64 {
         let l = &self.links[link.0];
-        l.cells.iter().map(|c| c.iter().sum::<f64>() / (l.cell_length * l.lanes)).collect()
+        l.cells[c].iter().sum::<f64>() / (l.cell_length * l.lanes)
     }
 
     /// Vehicles waiting off the network for room on their source's link.
@@ -677,12 +721,19 @@ impl MesoSim {
 
     pub fn step(&mut self) {
         let (t, dt) = (self.time, self.dt);
-        let lines: Vec<StopLine> = self.links.iter().flat_map(|l| l.movements.iter().filter_map(|m| m.signal)).collect();
-        for line in lines {
-            let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
-            if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
-                let a = self.leaving_queue_amber(&line);
-                self.leaving_amber.push((g, a));
+        // Only a line added since the last step can have a green of a length not yet seen.
+        if std::mem::take(&mut self.lines_added) {
+            for i in 0..self.links.len() {
+                for m in 0..self.links[i].movements.len() {
+                    let Some(line) = self.links[i].movements[m].signal else {
+                        continue;
+                    };
+                    let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
+                    if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
+                        let a = self.leaving_queue_amber(&line);
+                        self.leaving_amber.push((g, a));
+                    }
+                }
             }
         }
         // The queue at each red line: a movement's vehicles in the cells back from the line
@@ -704,86 +755,73 @@ impl MesoSim {
                 }
             }
         }
+        let mut s = std::mem::take(&mut self.scratch);
+        let links = self.links.len();
         let fd = &self.fd;
         let cell = |l: &LinkState, c: &[f64]| c.iter().sum::<f64>() / (l.cell_length * l.lanes);
         // The speed of each link's first cell, which a vehicle crossing into it need only reach.
-        let entry_speed: Vec<f64> = self
-            .links
-            .iter()
-            .map(|l| {
-                let k = cell(l, &l.cells[0]);
-                if k > 0.0 {
-                    fd.flow(k) / k
-                } else {
-                    fd.free_speed()
-                }
-            })
-            .collect();
+        s.entry_speed.clear();
+        s.entry_speed.extend(self.links.iter().map(|l| {
+            let k = cell(l, &l.cells[0]);
+            if k > 0.0 {
+                fd.flow(k) / k
+            } else {
+                fd.free_speed()
+            }
+        }));
         let held_in = |g: &Group, c: &[f64]| g.classes.iter().map(|&m| c[m]).sum::<f64>();
         // What each group of each cell can send and take this step, in vehicles, by link, group
         // and cell.
-        let demand: Vec<Vec<Vec<f64>>> = self
-            .links
-            .iter()
-            .map(|l| {
-                l.groups
-                    .iter()
-                    .map(|g| l.cells.iter().map(|c| g.lanes * fd.demand(held_in(g, c) / (l.cell_length * g.lanes)) * dt).collect())
-                    .collect()
-            })
-            .collect();
-        let supply: Vec<Vec<Vec<f64>>> = self
-            .links
-            .iter()
-            .map(|l| {
-                l.groups
-                    .iter()
-                    .map(|g| {
-                        let room = fd.jam * l.cell_length * g.lanes;
-                        l.cells
-                            .iter()
-                            .map(|c| {
-                                let n = held_in(g, c);
-                                (g.lanes * fd.supply(n / (l.cell_length * g.lanes)) * dt).min(room - n).max(0.0)
-                            })
-                            .collect()
-                    })
-                    .collect()
-            })
-            .collect();
+        s.at.clear();
+        s.demand.clear();
+        s.supply.clear();
+        for l in &self.links {
+            s.at.push(s.demand.len());
+            for g in &l.groups {
+                let room = fd.jam * l.cell_length * g.lanes;
+                for c in &l.cells {
+                    let n = held_in(g, c);
+                    s.demand.push(g.lanes * fd.demand(n / (l.cell_length * g.lanes)) * dt);
+                    s.supply.push((g.lanes * fd.supply(n / (l.cell_length * g.lanes)) * dt).min(room - n).max(0.0));
+                }
+            }
+        }
+        let (at, demand, supply) = (&s.at, &s.demand, &s.supply);
+        // Link `i`'s group `g` cell `c`.
+        let ix = |i: usize, g: usize, c: usize| at[i] + g * self.links[i].cells.len() + c;
         // What each link's first cell can take: a held link its room; otherwise as much as
         // leaves each group room for its share of what enters.
-        let intake: Vec<f64> = self
-            .links
-            .iter()
-            .enumerate()
-            .map(|(i, l)| {
-                if l.held {
-                    return l.room;
-                }
-                if l.movements.is_empty() || l.turns.is_empty() {
-                    return supply[i].iter().map(|g| g[0]).sum();
-                }
-                l.groups
-                    .iter()
-                    .enumerate()
-                    .map(|(g, group)| (supply[i][g][0], group.classes.iter().map(|&m| l.turns[m]).sum::<f64>()))
-                    .filter(|&(_, share)| share > 0.0)
-                    .map(|(room, share)| room / share)
-                    .fold(f64::INFINITY, f64::min)
-            })
-            .collect();
+        s.intake.clear();
+        s.intake.extend(self.links.iter().enumerate().map(|(i, l)| {
+            if l.held {
+                return l.room;
+            }
+            if l.movements.is_empty() || l.turns.is_empty() {
+                return (0..l.groups.len()).map(|g| supply[ix(i, g, 0)]).sum();
+            }
+            l.groups
+                .iter()
+                .enumerate()
+                .map(|(g, group)| (supply[ix(i, g, 0)], group.classes.iter().map(|&m| l.turns[m]).sum::<f64>()))
+                .filter(|&(_, share)| share > 0.0)
+                .map(|(room, share)| room / share)
+                .fold(f64::INFINITY, f64::min)
+        }));
 
         // Offers into each link's first cell; a movement that gives way is held to its lanes'
         // capacity at what the movements it gives way to offer, once they have.
-        let mut offers: Vec<Vec<Offer>> = vec![Vec::new(); self.links.len()];
-        let mut leaving = vec![0.0; self.links.len()];
-        let mut offered: Vec<Vec<f64>> = self.links.iter().map(|l| vec![0.0; l.movements.len()]).collect();
-        let mut yielding = Vec::new();
+        refill(&mut s.offers, links);
+        zero(&mut s.leaving, links);
+        s.offered.resize_with(links, Vec::new);
+        for (o, l) in s.offered.iter_mut().zip(&self.links) {
+            zero(o, l.movements.len());
+        }
+        s.yielding.clear();
+        let (offers, leaving, offered, yielding) = (&mut s.offers, &mut s.leaving, &mut s.offered, &mut s.yielding);
         for (i, l) in self.links.iter().enumerate() {
             let last = l.cells.last().unwrap();
             if l.movements.is_empty() {
-                leaving[i] = *demand[i][0].last().unwrap();
+                leaving[i] = demand[ix(i, 0, l.cells.len() - 1)];
                 continue;
             }
             let k = cell(l, last);
@@ -792,7 +830,7 @@ impl MesoSim {
                 if total <= 0.0 {
                     continue;
                 }
-                let d = *demand[i][g].last().unwrap();
+                let d = demand[ix(i, g, l.cells.len() - 1)];
                 let kg = total / (l.cell_length * group.lanes);
                 let v = if kg > 0.0 { fd.flow(kg) / kg } else { fd.free_speed() };
                 for &m in &group.classes {
@@ -816,7 +854,7 @@ impl MesoSim {
                 }
             }
         }
-        for (i, m, k, v, offer, open) in yielding {
+        for &(i, m, k, v, offer, open) in yielding.iter() {
             let mv = &self.links[i].movements[m];
             let y = mv.yields.as_ref().unwrap();
             let movement = |&(l, to): &(LinkId, LinkId)| self.links[l.0].movements.iter().position(|o| o.to == to).unwrap();
@@ -844,23 +882,27 @@ impl MesoSim {
             }
         }
         // Each link's first cell takes what it can, shared in proportion to the offers.
-        let mut arriving = vec![0.0; self.links.len()];
-        let mut sent: Vec<Vec<f64>> = self.links.iter().map(|l| vec![0.0; l.movements.len()]).collect();
-        let mut from_sources = vec![0.0; self.links.len()];
+        zero(&mut s.arriving, links);
+        s.sent.resize_with(links, Vec::new);
+        for (o, l) in s.sent.iter_mut().zip(&self.links) {
+            zero(o, l.movements.len());
+        }
+        zero(&mut s.from_sources, links);
         // Vehicles crossing into each link on a run that charges for reaching speed, and when
         // they have.
-        let mut lagged: Vec<Vec<(f64, f64)>> = vec![Vec::new(); self.links.len()];
-        for (j, offers) in offers.iter().enumerate() {
+        refill(&mut s.lagged, links);
+        let (arriving, sent, from_sources, lagged) = (&mut s.arriving, &mut s.sent, &mut s.from_sources, &mut s.lagged);
+        for (j, offers) in s.offers.iter().enumerate() {
             let asked: f64 = offers.iter().map(|o| o.1).sum();
-            let scale = if asked > intake[j] { intake[j] / asked } else { 1.0 };
+            let scale = if asked > s.intake[j] { s.intake[j] / asked } else { 1.0 };
             for &(from, offer) in offers {
                 let flow = offer * scale;
                 match (from, &self.start_up) {
-                    (From::Link(.., v), Some(s)) if !self.links[j].held => {
+                    (From::Link(.., v), Some(st)) if !self.links[j].held => {
                         // Whole steps of waiting, split between the two either side of the lag
                         // so that the mean wait is the lag. Vehicles keep their order, so none
                         // has reached speed before one that crossed ahead of it.
-                        let lag = (s.lost(v) - s.lost(entry_speed[j])).max(0.0) / dt;
+                        let lag = (st.lost(v) - st.lost(s.entry_speed[j])).max(0.0) / dt;
                         let tail = self.links[j].starting.iter().chain(&lagged[j]).map(|s| s.0).fold(t, f64::max);
                         for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
                             if n > 0.0 {
@@ -891,9 +933,9 @@ impl MesoSim {
             }
         }
         // A link's sources share what it took from them in proportion to what each offered.
-        for (s, waiting) in &mut self.sources {
-            let j = s.link.0;
-            let asked: f64 = offers[j].iter().filter(|o| o.0 == From::Sources).map(|o| o.1).sum();
+        for (src, waiting) in &mut self.sources {
+            let j = src.link.0;
+            let asked: f64 = s.offers[j].iter().filter(|o| o.0 == From::Sources).map(|o| o.1).sum();
             if asked > 0.0 {
                 let flow = from_sources[j] * *waiting / asked;
                 *waiting -= flow;
@@ -903,34 +945,34 @@ impl MesoSim {
 
         for (i, l) in self.links.iter_mut().enumerate() {
             let n = l.cells.len();
+            let classes = l.cells[0].len();
             // Flows between this link's cells, by movement, group by group, from the state
-            // before the step.
-            let moves: Vec<Vec<f64>> = (0..n.saturating_sub(1))
-                .map(|c| {
-                    let mut y = vec![0.0; l.cells[c].len()];
-                    for (g, group) in l.groups.iter().enumerate() {
-                        let total = held_in(group, &l.cells[c]);
-                        if total > 0.0 {
-                            let flow = demand[i][g][c].min(supply[i][g][c + 1]);
-                            for &m in &group.classes {
-                                y[m] = flow * l.cells[c][m] / total;
-                            }
+            // before the step: cell `c`'s flow of class `m` at `c · classes + m`.
+            let moves = &mut s.moves;
+            zero(moves, n.saturating_sub(1) * classes);
+            for c in 0..n.saturating_sub(1) {
+                let y = &mut moves[c * classes..(c + 1) * classes];
+                for (g, group) in l.groups.iter().enumerate() {
+                    let total = held_in(group, &l.cells[c]);
+                    if total > 0.0 {
+                        let flow = s.demand[s.at[i] + g * n + c].min(s.supply[s.at[i] + g * n + c + 1]);
+                        for &m in &group.classes {
+                            y[m] = flow * l.cells[c][m] / total;
                         }
                     }
-                    y
-                })
-                .collect();
-            for (c, y) in moves.iter().enumerate() {
+                }
+            }
+            for (c, y) in moves.chunks(classes.max(1)).enumerate() {
                 for (k, &v) in y.iter().enumerate() {
                     l.cells[c][k] -= v;
                     l.cells[c + 1][k] += v;
                 }
             }
-            let mut left: f64 = moves.iter().flatten().sum();
+            let mut left: f64 = moves.iter().sum();
             let last = l.cells.last_mut().unwrap();
             if l.movements.is_empty() {
                 let total: f64 = last.iter().sum();
-                let gone = leaving[i].min(total);
+                let gone = s.leaving[i].min(total);
                 last[0] -= gone;
                 self.log.exited += gone;
                 left += gone;
@@ -986,10 +1028,11 @@ impl MesoSim {
                 }
             }
         }
+        self.scratch = s;
 
         self.time += dt;
-        let on = self.vehicles();
-        self.log.vehicle_seconds += on * dt;
+        self.on = self.count();
+        self.log.vehicle_seconds += self.on * dt;
         for l in &self.links {
             for c in &l.cells {
                 for g in &l.groups {
@@ -1005,6 +1048,20 @@ impl MesoSim {
             self.step();
         }
     }
+}
+
+/// Empties each of `lists`, keeping its room, and makes them `n`.
+fn refill<T>(lists: &mut Vec<Vec<T>>, n: usize) {
+    lists.resize_with(n, Vec::new);
+    for l in lists.iter_mut() {
+        l.clear();
+    }
+}
+
+/// Makes `v` `n` zeros, keeping its room.
+fn zero(v: &mut Vec<f64>, n: usize) {
+    v.clear();
+    v.resize(n, 0.0);
 }
 
 /// A link's lane groups, from the movements each lane serves: lanes that serve a movement in
