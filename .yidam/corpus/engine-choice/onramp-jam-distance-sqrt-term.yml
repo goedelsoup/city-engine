@@ -4,7 +4,7 @@ description: |
   A harness rule, not a corpus claim: every vehicle in an onramp run takes the IDM's s1 as 0 m. [verified] Source:
   [harness rules](../../catalog/ce-harness-rules.md).
   It fills a gap: the same decision says s1 is not stated for the run. [verified] Source: the same.
-  0 m is the term every IDM set in the pinned pack takes, and leaves the IDM in its common form. [inference] It is read by conformance::run for the onramp kind. [verified]
+  0 m is the term every IDM set in the pinned pack takes, and leaves the IDM in its common form. [inference] As a probe, s1 5 m, a value from no source, gave on-ramp peaks of 1,497–1,693 at p 0 and 621–644 at p 1, against 1,631–1,794 and 794–825 at 0. [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at 552bd7f. The rule stays 0. [inference] It is read by conformance::run for the onramp kind. [verified]
 properties:
   choice_kind: harness-rule
   key: onramp-jam-distance-sqrt-term
