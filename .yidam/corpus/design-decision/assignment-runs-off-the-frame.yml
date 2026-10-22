@@ -52,6 +52,13 @@ description: |
   real time than that assignment, which speed 1 does and speed 20, about 180 s an hour, does
   not; the cost of an assignment from nothing, not when it starts, now bounds the game's speed
   there. [inference]
+  From 0cd535c an assignment from nothing carries each round's flows into the next (see
+  [its stopping gap](assignment-convergence-is-an-engine-setting.yml)), and at 70 by 70
+  junctions the frame at the turn to 08:00 took 73 ms against 20.9 s, with the 08:00 assignment
+  from nothing at about 23 s against a game hour of about 142 s at speed 100. [verified]
+  Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So at that size neither
+  the five-minute clock nor the hour's turn bounds the game's speed; meso's own step, about
+  60 ms a frame at speed 100, does. [inference]
 properties:
   status: decided
   decided_at: b087244
