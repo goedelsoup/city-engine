@@ -1,10 +1,10 @@
 class: corpus-binding
 label: traffic-design binding
 description: |
-  The engine reads traffic-design's pack pinned at c5d4d6b3495c. [verified] Source:
+  The engine reads traffic-design's pack pinned at b06775a9ac9e. [verified] Source:
   [corpora.toml](../../catalog/ce-corpora.md).
   Against it, 13 of 30 conformance outcomes pass and none is not runnable. [verified] Source:
-  [the conformance report](../../catalog/ce-conformance-report.md) at f4578c1. This is a claim
+  [the conformance report](../../catalog/ce-conformance-report.md) at 8c16b71. This is a claim
   about the engine's reproduction of the corpus, not about traffic.
   The failures fall into three patterns. The corpus expects two: Table I fails Sugiyama's
   ring, and Seyfried's bottleneck flows sit 24–38% above the macro capacity Weidmann's peak
@@ -14,9 +14,15 @@ description: |
   Each Lankershim fixture's note now says the set's v0 is untested and "A failure may be the
   set's v0 or a, not the model". [verified] Source: [the pack](../../catalog/pack-traffic-design.md),
   re-pinned at f4578c1. Its cause is still unexplained and recorded as a divergence. [inference]
+  The re-pin at 8c16b71 adds two models and no fixture, so no outcome changed. Fambro's 1977
+  permitted left-turn capacity ships sets with and without a left-turn lane, each with a 4.5 s
+  critical gap. The Zgonnikov go probability ships without its distance coefficients, which
+  are omitted for "unit 'm⁻¹' has no engine unit". [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md). No engine model reads either yet.
+  [inference]
 properties:
   corpus: traffic-design
-  pack_commit: c5d4d6b3495ccf8f6723e97483f6be7ef0e2fa28
+  pack_commit: b06775a9ac9e206297c653ec0bfd52c12352ecaf
 links:
   - target: ../component/pack.yml
     relationship: read-by
