@@ -74,3 +74,20 @@ junctions, demand ×3, the first assignment stopped at the 200-iteration cap, ga
 100 the frame routes took effect in at 600 s took 11 ms. Over 2 game minutes at speed 1, paced,
 with the whole city in the lens, frames took 17.74 ms on average, 99th percentile 80.6 ms,
 worst 310.3 ms, with at most 7,826 vehicles on micro.
+
+At 9919116 a micro step reuses its per-lane lists, an insert finds the first vehicle only on
+the lanes it looks into, a yielding lane reads which points are occupied from one pass over the
+vehicles, and the lens counts vehicles near each link's start and finds each lane's rear in one
+pass, where each had scanned every vehicle per lane or per link. A profile before it, at 30 by
+30 junctions, demand ×3, whole-city lens, speed 1, paced, put the most samples outside the
+pacing sleep in MicroSim::step (18,198 of about 28,000), then by_lane, the allocator and
+insert_as. The conformance report, and a hash of every micro vehicle's id, lane, position and
+speed over 4 game minutes of the starter city with the whole city in the lens, were the same
+before and after. At 30 by 30, demand ×3, over 4 game minutes at speed 1, paced, with the
+whole city in the lens, frames took 3.45 ms on average, 99th percentile 16.2 ms, worst 51.1 ms,
+against 19.08, 85.6 and 308.6 ms at 98d40e5, with at most 8,150 vehicles on micro in
+both. At 70 by 70, demand ×1, after 65 game minutes at speed 100, over 5 game minutes at speed
+1, paced, with a lens of 6,240 links, frames took 2.98 ms on average, 99th percentile 31.6 ms,
+worst 79.0 ms, against 18.56, 81.7 and 281.0 ms, with at most 2,596 vehicles on micro in both;
+the frame routes took effect in took 25 ms. Meso alone at speed 100 took 58.39 ms a frame on
+average over the 65 minutes.

@@ -186,8 +186,9 @@ slice of traffic:
   thread. Started from the routes in effect, the same assignment took 1.35 s and no iteration,
   and at speed 100 the frames its routes took effect in took about 60 ms; the hour's turn,
   whose assignment starts from nothing, waited 241 s. Meso alone at speed 100 took about 60 ms
-  a frame; at 30 by 30, a whole-city lens holding at most 4,234 vehicles
-  took 8.2 ms a frame on average at speed 1, 99th percentile 41 ms.
+  a frame. At speed 1 a lens of 6,240 links holding at most 2,596 vehicles took 3.0 ms a frame
+  on average, 99th percentile 32 ms; at 30 by 30 and three times the demand, a whole-city lens
+  holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -338,7 +339,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 705v / 239i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 706v / 240i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
