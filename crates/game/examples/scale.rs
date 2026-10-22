@@ -10,7 +10,8 @@
 //! at the edge only, as the starter city's does, and grows with the edge, not the area. The
 //! layout and the factor are a probe's, not level content.
 //!
-//! It times building the city and one assignment; then `warm-up` game minutes (default 10) at
+//! It times building the city and one assignment, and that assignment again from its own
+//! routes, as the game's five-minute clock runs it; then `warm-up` game minutes (default 10) at
 //! speed 100, on meso alone; then `minutes` (default 10) at speed 1 with the camera on a box
 //! `lens-blocks` blocks across (default 20) at the city's centre, on micro inside it. Each
 //! frame is 1/60 s of real time, so a frame in real time has about 16.7 ms. At speed 1 a frame
@@ -120,6 +121,14 @@ fn main() -> Result<(), String> {
         a.iterations,
         game::ASSIGNMENT_CONVERGENCE.relative_gap,
         game::ASSIGNMENT_CONVERGENCE.max_iterations
+    );
+    let started = Instant::now();
+    let (warm, _) = game::route_from(game.lens().meso(), &trips, macro_.bpr.1, Some(&a.flows));
+    println!(
+        "the same again, from its own routes: {:.2} s, relative gap {:.1e} after {} iterations",
+        started.elapsed().as_secs_f64(),
+        warm.relative_gap,
+        warm.iterations
     );
 
     game.set_speed(100.0);
