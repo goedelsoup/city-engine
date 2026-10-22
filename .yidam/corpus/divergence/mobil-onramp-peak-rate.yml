@@ -11,10 +11,17 @@ description: |
   are written out in the example from traffic-design's decision. Once the fixtures are
   exported they would land as two failures, unless the scenario differs from the example.
   [inference]
-  The cause is unknown. One difference the engine can name is that it runs MOBIL's symmetric
-  rules, while the pack's set carries a keep-right bias of the asymmetric ones. Others are the
-  harness rules' readings of what the run leaves unstated, above all how ramp vehicles merge.
-  The engine is not tuned towards the bands. [inference]
+  The rules are not the cause. traffic-design's finding gives the source's peaks "Under
+  symmetric rules", which are the ones the engine runs. [verified] Source:
+  [the finding](../../catalog/td-mobil-onramp-finding.md) at b06775a9.
+  Under the asymmetric, keep-right rules, as a probe on the set's Δa_bias and v_crit 60 km/h,
+  the same four seeds peak at 1,882–2,077 at p 0 and 574–592 at p 1. [verified] Source:
+  [the onramp example](../../catalog/ce-onramp.md) at 94f67fe. So the rules move the
+  engine's peaks, by more than the width of either band, and the p 1 probe falls inside its
+  band only by coincidence, since the source's run is symmetric. [inference]
+  The cause is still unknown. What remains are the harness rules' readings of what the run
+  leaves unstated, above all how ramp vehicles merge and the regular arrivals. The engine is
+  not tuned towards the bands. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md
@@ -27,5 +34,9 @@ links:
     relationship: concerns
     claim_tag: verified
     source: oq-td-three-units
+  - target: ../component/sim-core-micro.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: ce-onramp
   - target: ../divergence.ont.yml
     relationship: instance-of

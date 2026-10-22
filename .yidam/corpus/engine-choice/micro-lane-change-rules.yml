@@ -15,6 +15,9 @@ description: |
   formulation's first span.
   So the symmetric rules are the only ones the engine can run on exported values alone, and
   the pack's Δa_bias, which belongs to the asymmetric rules, goes unused. [inference]
+  From 13e0701 sim-core can run the keep-right rules too, given a v_crit; the game does not,
+  and this default still names the symmetric ones. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 13e0701.
   b_safe 4 m/s² and Δa_th 0.1 m/s² come from the pack's kesting-treiber-helbing-2007 set.
   [verified] Source: the pack.
   It is read by binding::game_mobil, named in the conformance report, used by the two-lane
