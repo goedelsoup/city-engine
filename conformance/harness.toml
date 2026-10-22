@@ -165,3 +165,119 @@ open_node = "model/gazis-herman-maradudin-dilemma-zone.yml"
 gap = "The run needs a rule for which cars stop when the line stops being green. traffic-design exports Gazis–Herman–Maradudin with NCHRP 731's set, but holds whether drivers' choices follow its x_c as [open]."
 rationale = "The same rule the game's micro tier runs (gameplay default micro-stop-decision-set), with the pack's values. It decides only which cars join the back of the next queue, not how a queue discharges."
 used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
+id = "onramp-acceleration-exponent"
+not_a_corpus_claim = true
+value = 4.0
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's decision engine-pack-mobil-fixture lists the run's IDM values from finding/mobil-onramp-lane-changing-rate and says δ is not stated, and that the scenario says so rather than filling it."
+rationale = "4 is the exponent of every IDM set in the pinned pack, and the one Treiber's group use where they state it."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-jam-distance-sqrt-term"
+not_a_corpus_claim = true
+value = 0.0
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The same decision says s1 is not stated for the run."
+rationale = "0 m is the term every IDM set in the pinned pack takes, and leaves the IDM in its common form."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-ramp-length"
+not_a_corpus_claim = true
+value = 200.0
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run states the ramp's position and its 300 m merge lane, but not how long the ramp is before the merge lane."
+rationale = "Long enough for a ramp vehicle to reach its speed for the gap it entered at before the merge lane begins. Ramp vehicles enter it at the same regular headway whatever its length."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-arrivals"
+not_a_corpus_claim = true
+value = "regular"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run states each inflow in vehicles an hour, but not how arrivals are spaced."
+rationale = "Each main lane and the ramp take one vehicle every 1/inflow seconds; one that finds no room waits and enters as soon as there is. Random arrivals would add a spread the stated inflow does not describe."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-ramp-merge"
+not_a_corpus_claim = true
+value = "change-when-safe"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run says merging vehicles use p = 0 against a standing virtual vehicle at the merge lane's end. The engine's MOBIL takes one politeness for every vehicle of a run, the scenario's p."
+rationale = "Ramp vehicles keep to a path that leaves the merge lane, so each changes out of it whenever MOBIL's safety criterion allows, whatever the incentive. That is the engine's reading of p = 0 merging, at [inference]: a merging driver whose own lane ends gains by almost any safe change. Through vehicles do not change into the merge lane."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-inflow-step"
+not_a_corpus_claim = true
+value = 100.0
+unit = "veh/h"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run pools inflows from 100 to 1,800 vehicles an hour and lane, but does not say which inflows in that range were run."
+rationale = "Every hundred from the lowest to the highest stated inflow: 18 runs, each with its own seed."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-warm-up"
+not_a_corpus_claim = true
+value = 900.0
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run states no warm-up before cells are counted."
+rationale = "A car at 120 km/h crosses the 10 km road in five minutes. Fifteen leave time for the road to fill and for the queue behind the ramp to reach the measuring section at the higher inflows."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-duration"
+not_a_corpus_claim = true
+value = 3600.0
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run states its 1 min cells but not how long each inflow was run."
+rationale = "An hour after the warm-up: 60 cells for each inflow, over a thousand in all."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-seed"
+not_a_corpus_claim = true
+value = 1.0
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The run draws each vehicle's class and v0 at random, and states no seed."
+rationale = "Any seed; the k-th inflow of the sweep runs on this seed plus k, so the sweep is reproducible."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-density-interval"
+not_a_corpus_claim = true
+value = 0.002
+unit = "1/m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The fixtures' notes say the cells are averaged within density intervals whose width is not stated, and that the plot's markers suggest about 2 vehicles per km and lane, at [inference]."
+rationale = "2 vehicles per km and lane, the width the markers suggest, from 0."
+used_by = "conformance::run, scenario kind onramp"
+
+[[entry]]
+id = "onramp-min-cells"
+not_a_corpus_claim = true
+value = 5.0
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "The source does not say how many cells an interval needed to be plotted."
+rationale = "An interval of fewer than five 1 min cells is too thin for its mean to be a peak, at one or two changes a cell."
+used_by = "conformance::run, scenario kind onramp"
