@@ -34,9 +34,5 @@ links:
     relationship: concerns
     claim_tag: verified
     source: oq-td-three-units
-  - target: ../component/sim-core-micro.yml
-    relationship: observed-in
-    claim_tag: verified
-    source: ce-onramp
   - target: ../divergence.ont.yml
     relationship: instance-of
