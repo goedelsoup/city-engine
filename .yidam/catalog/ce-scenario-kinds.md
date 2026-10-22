@@ -21,3 +21,6 @@ scenario: road, ramp and merge-lane geometry, the inflow sweep and ramp inflow i
 politeness, time step, the measuring section and its cells, the shared IDM values, and two
 vehicle classes. Its measures are peak_lane_change_rate, "the highest interval rate",
 density_at_peak, cells and vehicles_left_waiting.
+
+At 0b1a5df the `onramp` section says the kind "runs the symmetric rules, which the source's
+run used, so it does not read `delta_a_bias`".

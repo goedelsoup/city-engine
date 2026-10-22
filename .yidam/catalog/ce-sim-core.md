@@ -272,3 +272,12 @@ safe." Vehicles of two classes, each with its v0 "spread uniformly about the cla
 a regular headway. Its tests: identical cars on an empty road change no lane, at the density
 their inflow implies; mixed speeds change lanes and every ramp vehicle that entered either
 merged or is still on the ramp; intervals pool cells by density and drop thin ones.
+
+At 13e0701, `Mobil` gains `keep_right: Option<KeepRight>`, with Δa_bias and v_crit. Set, the
+incentive is "Kesting, Treiber and Helbing's Eq. 6 moving right and Eq. 7 moving left", with
+lane 0 the rightmost and the right-lane acceleration capped by the rule against passing on the
+right, which "enters only the lane-change decision here; the car-following model does not
+apply it". None keeps the symmetric rules. Two tests: a lone vehicle in the left lane moves
+right under the keep-right rules and stays under the symmetric; with no bias, a car behind a
+slower one at 25 m/s does not pass on the right with v_crit 60 km/h and does with 100 km/h.
+`binding::mobil_keep_right` reads the set's `delta_a_bias`.

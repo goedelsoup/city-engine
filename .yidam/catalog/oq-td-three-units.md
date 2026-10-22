@@ -17,3 +17,9 @@ keep-right rules" and the engine runs the symmetric ones. It gives the engine's 
 seeds, 1,625–1,799 at p 0 and 800–824 at p 1, against bands 1,050–1,150 and 550–650, as
 evidence about the engine, and says "the two fixtures would land as two failing outcomes".
 Not carried over.
+
+Read again at 0b1a5df. The question on symmetric or asymmetric rules is withdrawn: "the
+finding answers it". It adds the keep-right probe's peaks, 1,882–2,077 at p 0 and 574–592 at
+p 1, says the p 1 figure "falls inside its band, but the source's run is symmetric, so the
+fixtures stay on the symmetric rules and this is not a match", and leaves the cause "open on
+the engine's side". Not carried over.

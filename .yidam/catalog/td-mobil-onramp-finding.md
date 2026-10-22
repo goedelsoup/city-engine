@@ -1,0 +1,15 @@
+---
+name: traffic-design finding on MOBIL's on-ramp lane-changing rate
+description: traffic-design's finding on Kesting, Treiber and Helbing's two-lane on-ramp simulation, read in the sibling corpus at the engine's pin for which MOBIL rules the run behind the held-out fixtures used.
+type: document
+location:
+  - kind: file
+    value: ../traffic-design/.yidam/corpus/finding/mobil-onramp-lane-changing-rate.yml
+---
+
+Read at traffic-design b06775a9, the engine's pin, with `git show` and nothing written. Its
+label says MOBIL "under symmetric rules peaks at about 1,100 lane changes per hour and
+kilometre with p = 0 and about 600 with p = 1", and its description, tagged verified, gives the
+peaks "Under symmetric rules". Its conditions list ∆a_th and b_safe and no ∆a_bias. Its figures
+are traffic-design's claims; this corpus cites them only to say which rules the source's run
+used.
