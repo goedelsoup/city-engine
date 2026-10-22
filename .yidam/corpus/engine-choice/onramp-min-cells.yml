@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp minimum cells: 5"
+description: |
+  A harness rule, not a corpus claim: an interval with fewer than five cells has no rate, and cannot be the peak. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the source does not say how many cells an interval needed to be plotted. [verified] Source: the same.
+  An interval of fewer than five 1 min cells, at one or two changes a cell, is too thin for its mean to be a peak. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-min-cells
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

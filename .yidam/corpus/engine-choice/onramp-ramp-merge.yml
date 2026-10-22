@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp ramp merge: change-when-safe"
+description: |
+  A harness rule, not a corpus claim: ramp vehicles keep to a path that leaves the merge lane, so each changes out of it whenever MOBIL's safety criterion allows, whatever the incentive; through vehicles never change into the merge lane. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run says merging vehicles use p = 0 against a standing virtual vehicle at the merge lane's end, while the engine's MOBIL takes one politeness for every vehicle of a run. [verified] Source: the same.
+  This is the engine's reading of p = 0 merging: a merging driver whose own lane ends gains by almost any safe change. The harness refuses to run a rule naming anything else. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-ramp-merge
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp seed: 1"
+description: |
+  A harness rule, not a corpus claim: the k-th inflow of the sweep draws its vehicles' classes and v0 on seed 1 plus k. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the run draws each vehicle's class and v0 at random and states no seed. [verified] Source: the same.
+  Any seed would do; a fixed one makes the sweep reproducible. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-seed
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

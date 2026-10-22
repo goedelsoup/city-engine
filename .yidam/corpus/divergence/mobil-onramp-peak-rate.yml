@@ -1,0 +1,31 @@
+class: divergence
+label: MOBIL's on-ramp peak lane-change rates run high on the engine
+description: |
+  traffic-design holds two fixtures out of its pack, mobil-onramp-peak-rate-p0 and -p1, with
+  bands of 1,050–1,150 and 550–650 lane changes per hour and kilometre of both lanes.
+  [verified] Source: [the draft question](../../catalog/oq-td-three-units.md).
+  On the onramp example, the source run on the engine peaks at 1,625–1,799 at p 0 and 800–824
+  at p 1 over four seeds, above both bands. [verified] Source:
+  [the onramp example](../../catalog/ce-onramp.md) at 404a39b.
+  These are not conformance outcomes yet. The fixtures are not exported, and the run's values
+  are written out in the example from traffic-design's decision. Once the fixtures are
+  exported they would land as two failures, unless the scenario differs from the example.
+  [inference]
+  The cause is unknown. One difference the engine can name is that it runs MOBIL's symmetric
+  rules, while the pack's set carries a keep-right bias of the asymmetric ones. Others are the
+  harness rules' readings of what the run leaves unstated, above all how ramp vehicles merge.
+  The engine is not tuned towards the bands. [inference]
+properties:
+  status: unexplained
+  source_path: docs/open-questions/traffic-design-three-units.md
+links:
+  - target: ../scenario-kind/onramp.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: ce-onramp
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: concerns
+    claim_tag: verified
+    source: oq-td-three-units
+  - target: ../divergence.ont.yml
+    relationship: instance-of

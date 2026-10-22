@@ -91,6 +91,15 @@ description: |
   run on the same displacements: mean speed to 1e-6 and the same peak count of stopped cars.
   [verified] Source: the test a_ring_built_as_a_lane_graph_runs_as_the_ring_does, in the same
   file.
+  From 9cb4ed3 each vehicle drives by its own IDM set and length, the run's unless placed
+  with another by place_as or insert_as, and a follower's gap is to its leader's rear by the
+  leader's length. Room to place a vehicle and a yield's arrival times still take the run's
+  set. A lane may be closed to changes into it, though vehicles on it may change out.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 9cb4ed3, and the tests
+  no_vehicle_changes_into_a_lane_closed_to_changes and
+  a_vehicle_placed_with_its_own_set_drives_by_it_and_is_followed_by_its_length.
+  A run whose vehicles all share the run's set drives as before; no other test's figure moved.
+  [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs

@@ -1,0 +1,17 @@
+class: engine-choice
+label: "Onramp jam distance square-root term: 0 m"
+description: |
+  A harness rule, not a corpus claim: every vehicle in an onramp run takes the IDM's s1 as 0 m. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md).
+  It fills a gap: the same decision says s1 is not stated for the run. [verified] Source: the same.
+  0 m is the term every IDM set in the pinned pack takes, and leaves the IDM in its common form. [inference] It is read by conformance::run for the onramp kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: onramp-jam-distance-sqrt-term
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
