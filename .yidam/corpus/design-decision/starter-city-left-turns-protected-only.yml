@@ -29,6 +29,12 @@ description: |
   engine has no pedestrians in the city and adopts neither finding; the choice is made for
   what the engine can run, not for safety. [inference] Permissive turns wait for a
   gap-acceptance model. [inference]
+  At the pin c5d4d6b3 traffic-design holds a permissive left turn's gap choice only for one
+  oncoming car from a standing start, with a stream of oncoming vehicles [open], and critical
+  and follow-up headways only for roundabout entries; no model node holds either, so the pack
+  exports neither. [verified] Source: [the draft](../../catalog/oq-td-permissive-left-gap.md)
+  at 8afd0c0, which asks for a model of the turn against an oncoming stream. The arrows stay
+  the only time the turn is made until it is answered. [inference]
   Turns are taken at the vehicle's own speed: junctions have no length (see
   [zero-length connectors](zero-length-connectors.yml)), and nothing sets a turning speed.
   [verified] Source: the game crate at 7780604.
