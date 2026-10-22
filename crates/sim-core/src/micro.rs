@@ -27,6 +27,13 @@
 //! outside lane leaves the run and is handed off, and a vehicle looking into one sees what its
 //! caller says is there, a leader at a gap and speed or open road. This is how a lens runs
 //! micro inside a cordon and something else beyond it.
+//!
+//! Each vehicle drives by its own IDM set and length, the run's unless it was placed with
+//! another. A vehicle follows its leader by the leader's length. Room to place a vehicle
+//! ([`MicroSim::fits`]) and the times a yield judges arrivals by take the run's set.
+//!
+//! A lane may be closed to changes: no vehicle changes lane into it, though vehicles on it
+//! may change out. This is how a merge lane takes only the traffic that enters it.
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
@@ -68,11 +75,18 @@ pub struct Vehicle {
     driven: f64,
     /// When it was placed, s.
     since: f64,
+    /// Its own driving: IDM's parameters and its length.
+    driver: IdmParams,
 }
 
 impl Vehicle {
     pub fn route(&self) -> &Route {
         &self.route
+    }
+
+    /// Its IDM parameters and length.
+    pub fn driver(&self) -> &IdmParams {
+        &self.driver
     }
 
     /// Its metres and seconds on the run so far, at time `t`.
@@ -350,6 +364,8 @@ pub struct MicroSim {
     /// Lanes the run does not drive, and what a vehicle looking into each sees: a leader whose
     /// rear is a gap past the lane's start, at a speed; or open road.
     outside: Vec<Option<Option<(f64, f64)>>>,
+    /// Lanes no vehicle changes into.
+    closed: Vec<bool>,
     handoffs: Vec<Handoff>,
     misses: Vec<Miss>,
     next_id: u64,
@@ -366,6 +382,7 @@ impl MicroSim {
         let ends = vec![None; graph.lane_count()];
         let yields = vec![None; graph.lane_count()];
         let outside = vec![None; graph.lane_count()];
+        let closed = vec![false; graph.lane_count()];
         let mut predecessors = vec![Vec::new(); graph.lane_count()];
         for l in 0..graph.lane_count() {
             for &next in graph.successors(LaneId(l)) {
@@ -389,6 +406,7 @@ impl MicroSim {
             predecessors,
             feeds: Vec::new(),
             outside,
+            closed,
             handoffs: Vec::new(),
             misses: Vec::new(),
             next_id: 0,
@@ -527,6 +545,11 @@ impl MicroSim {
         }
     }
 
+    /// Closes `lane` to lane changes into it, or opens it again.
+    pub fn close_to_changes(&mut self, lane: LaneId, closed: bool) {
+        self.closed[lane.0] = closed;
+    }
+
     pub fn is_outside(&self, lane: LaneId) -> bool {
         self.outside[lane.0].is_some()
     }
@@ -572,22 +595,29 @@ impl MicroSim {
     /// than `v_max`. Nor does it enter in front of a vehicle on a lane leading into `lane`
     /// that would then be within s0 of it, or could not brake to its speed at b in time.
     pub fn insert(&mut self, lane: LaneId, route: Route, v_max: f64) -> Option<u64> {
+        self.insert_as(lane, route, v_max, self.p)
+    }
+
+    /// As [`MicroSim::insert`], for a vehicle that drives by `driver` rather than the run's set.
+    pub fn insert_as(&mut self, lane: LaneId, route: Route, v_max: f64, driver: IdmParams) -> Option<u64> {
         self.check_route(lane, &route);
         let lanes = self.by_lane();
         let a = self.ahead(&lanes, lane, 0.0, 0.0, &route, 0, None, lanes[lane.0].first().copied());
-        if a.gap <= self.p.s0 {
+        let p = &driver;
+        if a.gap <= p.s0 {
             return None;
         }
-        let brake = a.v_lead + (2.0 * self.p.b * (a.gap - self.p.s0)).sqrt();
-        let v = self.p.equilibrium_speed(a.gap).min(brake).min(v_max);
+        let brake = a.v_lead + (2.0 * p.b * (a.gap - p.s0)).sqrt();
+        let v = p.equilibrium_speed(a.gap).min(brake).min(v_max);
         let crowds = |f: &Vehicle| {
-            let gap = self.graph.lane_length(f.lane) - f.s - self.p.length;
-            self.graph.successors(f.lane).contains(&lane) && (gap <= self.p.s0 || f.v > v + (2.0 * self.p.b * (gap - self.p.s0)).sqrt())
+            let gap = self.graph.lane_length(f.lane) - f.s - p.length;
+            let q = &f.driver;
+            self.graph.successors(f.lane).contains(&lane) && (gap <= q.s0 || f.v > v + (2.0 * q.b * (gap - q.s0)).sqrt())
         };
         if self.vehicles.iter().any(crowds) {
             return None;
         }
-        Some(self.place(lane, 0.0, v, route))
+        Some(self.place_as(lane, 0.0, v, route, driver))
     }
 
     pub fn add_source(&mut self, source: Source) {
@@ -599,13 +629,32 @@ impl MicroSim {
     /// Puts a vehicle on `lane` at `s` with speed `v`, and returns its id. Panics if the route
     /// does not start on `lane` or is not a path through the graph.
     pub fn place(&mut self, lane: LaneId, s: f64, v: f64, route: Route) -> u64 {
+        self.place_as(lane, s, v, route, self.p)
+    }
+
+    /// As [`MicroSim::place`], for a vehicle that drives by `driver` rather than the run's set.
+    pub fn place_as(&mut self, lane: LaneId, s: f64, v: f64, route: Route, driver: IdmParams) -> u64 {
         self.check_route(lane, &route);
         assert!(!self.is_outside(lane), "lane {} is outside the run", lane.0);
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
         let since = self.time();
-        self.vehicles.push(Vehicle { id, lane, s, v, route, leg: 0, stopping_for: None, from: None, free_since: None, driven: 0.0, since });
+        self.lookahead = self.lookahead.max(10.0 * driver.desired_gap(driver.v0, driver.v0));
+        self.vehicles.push(Vehicle {
+            id,
+            lane,
+            s,
+            v,
+            route,
+            leg: 0,
+            stopping_for: None,
+            from: None,
+            free_since: None,
+            driven: 0.0,
+            since,
+            driver,
+        });
         self.log.inserted += 1;
         id
     }
@@ -691,7 +740,7 @@ impl MicroSim {
                 out.line_behind_leader = Some(dist);
             }
             let lead = &self.vehicles[j];
-            out.gap = lead.s - s - self.p.length;
+            out.gap = lead.s - s - lead.driver.length;
             out.v_lead = lead.v;
             out.vehicle = true;
             return out;
@@ -718,7 +767,7 @@ impl MicroSim {
             }
             if let Some(&j) = lanes[nxt.0].first() {
                 let lead = &self.vehicles[j];
-                out.gap = dist + lead.s - self.p.length;
+                out.gap = dist + lead.s - lead.driver.length;
                 out.v_lead = lead.v;
                 out.vehicle = true;
                 return out;
@@ -831,7 +880,7 @@ impl MicroSim {
                 }
                 // Junctions have no length: a rear still on the point is a vehicle length short
                 // of the lane past it.
-                if self.vehicles.iter().any(|v| v.from == Some(o) && v.s < self.p.length) {
+                if self.vehicles.iter().any(|v| v.from == Some(o) && v.s < v.driver.length) {
                     first = 0.0;
                 }
             }
@@ -859,9 +908,9 @@ impl MicroSim {
                 if a.vehicle {
                     self.log.min_gap = self.log.min_gap.min(a.gap);
                 }
-                acc[i] = self.p.acceleration(veh.v, a.gap.max(1e-3), a.v_lead);
+                acc[i] = veh.driver.acceleration(veh.v, a.gap.max(1e-3), a.v_lead);
                 if let Some(d) = a.line_behind_leader {
-                    acc[i] = acc[i].min(self.p.acceleration(veh.v, d.max(1e-3), 0.0));
+                    acc[i] = acc[i].min(veh.driver.acceleration(veh.v, d.max(1e-3), 0.0));
                 }
                 latches[i] = a.latch;
                 releases[i] = a.release;
@@ -991,7 +1040,7 @@ impl MicroSim {
             if let Some(from) = veh.from.filter(|f| self.ends[f.0].is_some()) {
                 // Junctions have no length, so the rear is still on the point until the front
                 // is a vehicle length into the next lane.
-                if veh.s < self.p.length {
+                if veh.s < veh.driver.length {
                     on.push((from, veh.id));
                 }
             }
@@ -1073,7 +1122,7 @@ impl MicroSim {
     ) {
         let n = self.vehicles.len();
         let mut touched = vec![false; n];
-        let idm = |v: f64, gap: f64, v_lead: f64| self.p.acceleration(v, gap.max(1e-3), v_lead);
+        let idm = |p: &IdmParams, v: f64, gap: f64, v_lead: f64| p.acceleration(v, gap.max(1e-3), v_lead);
         let t = self.time();
         let red = |lane: LaneId| self.stop_lines[lane.0].is_some_and(|l| !l.is_green(t));
         let mut moves = Vec::new();
@@ -1092,7 +1141,7 @@ impl MicroSim {
             let off = self.off_course(&veh.route, veh.leg, veh.lane);
             for target in self.beside(veh.lane) {
                 let off_target = self.off_course(&veh.route, veh.leg, target);
-                if off_target > off {
+                if off_target > off || self.closed[target.0] {
                     continue;
                 }
                 let urged = self.for_route && off_target < off;
@@ -1101,7 +1150,7 @@ impl MicroSim {
                 let (new_follower, new_leader) = (k.checked_sub(1).map(|k| into[k]), into.get(k).copied());
                 // Followers across the junction, and the gap each would have to this vehicle.
                 let across: Vec<(usize, f64)> = if new_follower.is_none() {
-                    self.entering(&lanes, target).into_iter().map(|(j, dist)| (j, dist + veh.s - self.p.length)).collect()
+                    self.entering(&lanes, target).into_iter().map(|(j, dist)| (j, dist + veh.s - veh.driver.length)).collect()
                 } else {
                     Vec::new()
                 };
@@ -1110,17 +1159,17 @@ impl MicroSim {
                     continue;
                 }
                 // Room: neither neighbour may overlap it.
-                if new_leader.is_some_and(|j| self.vehicles[j].s - veh.s - self.p.length <= 0.0)
-                    || new_follower.is_some_and(|j| veh.s - self.vehicles[j].s - self.p.length <= 0.0)
+                if new_leader.is_some_and(|j| self.vehicles[j].s - veh.s - self.vehicles[j].driver.length <= 0.0)
+                    || new_follower.is_some_and(|j| veh.s - self.vehicles[j].s - veh.driver.length <= 0.0)
                     || across.iter().any(|&(_, gap)| gap <= 0.0)
                 {
                     continue;
                 }
                 let stopping = red(target).then_some(target);
                 let ahead = self.ahead(&lanes, target, veh.s, veh.v, &veh.route, veh.leg, stopping, new_leader);
-                let mut a_c_new = idm(veh.v, ahead.gap, ahead.v_lead);
+                let mut a_c_new = idm(&veh.driver, veh.v, ahead.gap, ahead.v_lead);
                 if let Some(d) = ahead.line_behind_leader {
-                    a_c_new = a_c_new.min(idm(veh.v, d, 0.0));
+                    a_c_new = a_c_new.min(idm(&veh.driver, veh.v, d, 0.0));
                 }
                 if urged && a_c_new < -rule.b_safe {
                     continue;
@@ -1132,12 +1181,12 @@ impl MicroSim {
                     // from any leader put in front of it.
                     let f = &self.vehicles[j];
                     let behind = self.ahead(&lanes, f.lane, f.s, f.v, &f.route, f.leg, f.stopping_for, Some(c));
-                    let mut a_n_new = idm(f.v, behind.gap, behind.v_lead);
+                    let mut a_n_new = idm(&f.driver, f.v, behind.gap, behind.v_lead);
                     if a_n_new < -rule.b_safe {
                         continue;
                     }
                     if let Some(d) = behind.line_behind_leader {
-                        a_n_new = a_n_new.min(idm(f.v, d, 0.0));
+                        a_n_new = a_n_new.min(idm(&f.driver, f.v, d, 0.0));
                     }
                     gain_n = a_n_new - acc[j];
                 }
@@ -1146,7 +1195,7 @@ impl MicroSim {
                     // One that stops at its own line before the junction is not held by this one.
                     let f = &self.vehicles[j];
                     let stops = latches[j].is_some() || f.stopping_for == Some(f.lane);
-                    let a_n_new = if stops { acc[j] } else { idm(f.v, gap, veh.v).min(acc[j]) };
+                    let a_n_new = if stops { acc[j] } else { idm(&f.driver, f.v, gap, veh.v).min(acc[j]) };
                     unsafe_across |= a_n_new < -rule.b_safe;
                     gain_n += a_n_new - acc[j];
                 }
@@ -1156,9 +1205,9 @@ impl MicroSim {
                 if let Some(j) = old_follower {
                     let f = &self.vehicles[j];
                     let behind = self.ahead(&lanes, f.lane, f.s, f.v, &f.route, f.leg, f.stopping_for, old_leader);
-                    let mut a_o_new = idm(f.v, behind.gap, behind.v_lead);
+                    let mut a_o_new = idm(&f.driver, f.v, behind.gap, behind.v_lead);
                     if let Some(d) = behind.line_behind_leader {
-                        a_o_new = a_o_new.min(idm(f.v, d, 0.0));
+                        a_o_new = a_o_new.min(idm(&f.driver, f.v, d, 0.0));
                     }
                     gain_o = a_o_new - acc[j];
                 }
@@ -1175,9 +1224,10 @@ impl MicroSim {
             for j in [Some(c), old_follower, old_leader].into_iter().flatten().chain(new) {
                 touched[j] = true;
             }
-            let mut a = idm(self.vehicles[c].v, ahead.gap, ahead.v_lead);
+            let mover = &self.vehicles[c];
+            let mut a = idm(&mover.driver, mover.v, ahead.gap, ahead.v_lead);
             if let Some(d) = ahead.line_behind_leader {
-                a = a.min(idm(self.vehicles[c].v, d, 0.0));
+                a = a.min(idm(&mover.driver, mover.v, d, 0.0));
             }
             acc[c] = a;
             latches[c] = ahead.latch;
@@ -1519,6 +1569,56 @@ mod tests {
         sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Follow });
         sim.run_until(300.0);
         assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn no_vehicle_changes_into_a_lane_closed_to_changes() {
+        let (mut sim, kerb, outer, _) = blocked_kerb_lane(true);
+        sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Follow });
+        sim.set_lane_changes(mobil(0.5));
+        sim.close_to_changes(outer, true);
+        sim.run_until(300.0);
+        assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn vehicles_still_change_out_of_a_lane_closed_to_changes() {
+        let (mut sim, kerb, _, _) = blocked_kerb_lane(true);
+        sim.add_source(Source { lane: kerb, headway: 4.0, start: 0.0, route: Route::Follow });
+        sim.set_lane_changes(mobil(0.5));
+        sim.close_to_changes(kerb, true);
+        sim.run_until(300.0);
+        assert!(sim.log().exited > 50 && sim.log().lane_changes >= sim.log().exited, "{:?}", sim.log());
+    }
+
+    #[test]
+    fn a_vehicle_placed_with_its_own_set_drives_by_it_and_is_followed_by_its_length() {
+        let (mut sim, kerb, _, _) = blocked_kerb_lane(true);
+        let truck = IdmParams { v0: 10.0, length: 12.0, ..lankershim() };
+        sim.place_as(kerb, 200.0, 0.0, Route::Follow, truck);
+        sim.place(kerb, 100.0, 0.0, Route::Follow);
+        sim.run_until(120.0);
+        let (lead, back) = (&sim.vehicles()[0], &sim.vehicles()[1]);
+        assert_eq!((*lead.driver(), *back.driver()), (truck, lankershim()));
+        // Both queue at the line; the car stops s0 behind the truck's rear, 12 m back from its front.
+        let gap = lead.s - back.s - truck.length;
+        assert!(lead.v < 0.01 && back.v < 0.01 && (gap - truck.s0).abs() < 0.1, "gap {gap}");
+    }
+
+    #[test]
+    fn on_open_road_each_vehicle_settles_at_its_own_desired_speed() {
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([5000.0, 0.0]));
+        let road = g.add_link(a, b, 5000.0, 1);
+        let lane = g.link(road).lanes[0];
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let slow = IdmParams { v0: 10.0, ..lankershim() };
+        sim.place_as(lane, 1000.0, 10.0, Route::Follow, slow);
+        sim.place(lane, 0.0, 0.0, Route::Follow);
+        sim.run_until(60.0);
+        let v: Vec<f64> = sim.vehicles().iter().map(|v| v.v).collect();
+        assert!((v[0] - 10.0).abs() < 0.01, "the slow one keeps 10 m/s: {v:?}");
+        assert!(v[1] > 10.0 && v[1] <= lankershim().v0, "the car behind is not held to it yet: {v:?}");
     }
 
     #[test]
