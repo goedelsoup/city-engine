@@ -13,7 +13,7 @@ Corpus `civic-infrastructure` at `c1272101c64d`, produced by civic-infrastructur
 
 Corpus `land-use-activity` at `1e4c97d0fdba`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **6 of 6 outcomes pass.**
 
-Game demand follows the start-time distribution's `dft-nts-2025/all_purposes` shares hour by hour, busiest from 08:00 with 12.9% of the day's trips (gameplay default `macro-demand-profile`, not a corpus claim; the shares are the pack's).
+Game sites' trips follow their land use's start-time shares hour by hour, `ite-2022 for 210, 215, 220, 221; dft-nts-2025/all_purposes for 130`, busiest LU 210 from 16:00 with 8.9%, LU 215 from 17:00 with 9.4%, LU 220 from 17:00 with 9.5%, LU 221 from 17:00 with 9.4%, LU 130 from 08:00 with 12.9% of the day's trips (gameplay defaults `macro-demand-profile` and `macro-demand-profile-without-ite-shares`, not corpus claims; the shares are the pack's).
 
 ### Derivation: the engine against figures the corpus derived from the model
 

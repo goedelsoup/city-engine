@@ -23,6 +23,7 @@ pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjus
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
+pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 
@@ -67,7 +68,8 @@ pub fn bpr(set: &ParameterSet) -> Result<Bpr, String> {
 }
 
 /// The share of trips for `purpose` starting in each hour of the day, `s_<purpose>_h00` to
-/// `s_<purpose>_h23`. A set without all 24 hours for the purpose is refused.
+/// `s_<purpose>_h23`. A set without all 24 hours for the purpose is refused. ITE's vehicle
+/// time-of-day shares are named the same way, with a land-use code for the purpose.
 pub fn start_time_profile(set: &ParameterSet, purpose: &str) -> Result<StartTimeProfile, String> {
     let mut shares = [0.0; 24];
     for (h, s) in shares.iter_mut().enumerate() {
@@ -247,16 +249,42 @@ pub fn game_trip_distribution(defaults: &ChoicesFile) -> Result<String, String> 
     Ok(choice.to_owned())
 }
 
-/// When the game's trips start: the start-time distribution's set and purpose that the
-/// gameplay default `macro-demand-profile` names, as `<set>/<purpose>`. The pick is the
-/// engine's; the shares come from land-use-activity's pack.
-pub fn game_demand_profile(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StartTimeProfile), String> {
-    let id = "macro-demand-profile";
-    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    let (set, purpose) = choice.split_once('/').ok_or_else(|| format!("{id} must be <set>/<purpose>"))?;
-    let model = pack.models.iter().find(|m| m.node == START_TIME_NODE).ok_or("pack has no start-time distribution")?;
-    let ps = model.parameter_set(set).ok_or_else(|| format!("the start-time distribution has no parameter set {set}"))?;
-    Ok((choice.to_owned(), start_time_profile(ps, purpose)?))
+/// When the trips of each of `land_uses`, by ITE code, start: the hourly shares in the set of
+/// ITE's vehicle time-of-day model that the gameplay default `macro-demand-profile` names, and
+/// for a land use that set has no shares for, the start-time distribution's set and purpose
+/// that `macro-demand-profile-without-ite-shares` names, as `<set>/<purpose>`. The picks are
+/// the engine's; the shares come from land-use-activity's pack. The id says which land uses
+/// took which.
+pub fn game_demand_profiles(
+    pack: &Pack,
+    defaults: &ChoicesFile,
+    land_uses: &[&str],
+) -> Result<(String, Vec<(String, StartTimeProfile)>), String> {
+    let pick = |id: &str| defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
+    let set = pick("macro-demand-profile")?;
+    let model = pack.models.iter().find(|m| m.node == ITE_TIME_OF_DAY_NODE).ok_or("pack has no ITE vehicle time-of-day model")?;
+    let ite = model.parameter_set(set).ok_or_else(|| format!("the ITE vehicle time-of-day model has no parameter set {set}"))?;
+    let other = pick("macro-demand-profile-without-ite-shares")?;
+    let (other_set, purpose) = other.split_once('/').ok_or("macro-demand-profile-without-ite-shares must be <set>/<purpose>")?;
+    let (mut with, mut without, mut profiles) = (Vec::new(), Vec::new(), Vec::new());
+    for &code in land_uses {
+        let profile = if ite.get(&format!("s_{code}_h00")).is_some() {
+            with.push(code);
+            start_time_profile(ite, code)?
+        } else {
+            let model = pack.models.iter().find(|m| m.node == START_TIME_NODE).ok_or("pack has no start-time distribution")?;
+            let ps =
+                model.parameter_set(other_set).ok_or_else(|| format!("the start-time distribution has no parameter set {other_set}"))?;
+            without.push(code);
+            start_time_profile(ps, purpose)?
+        };
+        profiles.push((code.to_owned(), profile));
+    }
+    let mut id = format!("{set} for {}", with.join(", "));
+    if !without.is_empty() {
+        id += &format!("; {other} for {}", without.join(", "));
+    }
+    Ok((id, profiles))
 }
 
 /// A weekday-daily ITE rate, `r_<land use>_weekday_daily`, as the land use's code and its rate.

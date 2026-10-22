@@ -17,7 +17,7 @@
 //!
 //!     cargo run --release -p game --example arrow-probe
 
-use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
+use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 use sim_core::micro::Route;
 use sim_core::network::LinkId;
 use std::collections::{BTreeMap, HashMap};
@@ -95,15 +95,14 @@ fn main() -> Result<(), String> {
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
     let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-    let profile = &macro_d.demand.1;
-    let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+    let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
     let mut game = match std::env::var("SEED") {
         Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
     };
     game.set_speed(game::LENS_MAX_SPEED);
-    let mut meso = meso_city(&city, &meso_d, &macro_d);
+    let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
     let gm = game.lens().micro().graph().clone();
     // A movement green for less than 15 s of the cycle is an arrow.
     let mut arrows = Vec::new();
@@ -240,7 +239,7 @@ fn main() -> Result<(), String> {
         println!("{line}");
     }
     let entered = |s: f64| {
-        let mut m = meso_city(&city, &meso_d, &macro_d);
+        let mut m = meso_city(&city, &meso_d, &macro_d, peak);
         m.run_until(s);
         m.log().entered
     };

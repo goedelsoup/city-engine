@@ -6,7 +6,7 @@
 //! if set, multiplies micro's IDM acceleration a, which leaves meso's curve as it is, since
 //! IDM's equilibrium does not depend on a. SEED, if set, draws the lens's routes from another
 //! seed than the game's.
-use game::{meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
+use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 use sim_core::network::LinkId;
 use std::collections::HashMap;
 
@@ -19,8 +19,7 @@ fn main() -> Result<(), String> {
     if let Ok(x) = std::env::var("ACCEL") {
         micro_d.idm.1.a *= x.parse::<f64>().unwrap();
     }
-    let profile = &macro_d.demand.1;
-    let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+    let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
     if let Ok(x) = std::env::var("LANES") {
         city.grid.lanes = x.parse().unwrap();
@@ -59,7 +58,7 @@ fn main() -> Result<(), String> {
         }
     }
     let run = |own: bool| {
-        let mut meso = meso_city(&city, &meso_d, &macro_d);
+        let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
         if !own {
             for l in 0..meso.graph().link_count() {
                 let tos: Vec<LinkId> = meso.movements(LinkId(l)).iter().map(|m| m.to).collect();

@@ -136,12 +136,22 @@ used_by = "binding::game_trip_distribution, named in conformance/report.md, and 
 [[entry]]
 id = "macro-demand-profile"
 not_a_corpus_claim = true
-value = "dft-nts-2025/all_purposes"
+value = "ite-2022"
 corpus = "land-use-activity"
 gap_kind = "selection"
-gap = "land-use-activity exports the NTS weekday start-time distribution with two sets, DfT's NTS 2025 for England, hour by hour from midnight for each of five purposes and all purposes together, and FHWA's NHTS 2022 for the United States, five bins of three hours from 06:00 to 22:00 for all purposes, and names neither for the engine's use. It also exports ITE's weekday vehicle shares at a site's driveways, all 24 clock hours for LU 210, 215, 220 and 221 in set ite-2022, and none for LU 130, for which ITE has no sheet."
-rationale = "The game's clock runs through the day, and only the NTS set gives a share for every hour of it. The starter city's streams carry no purpose, so they take the all-purposes shares. That one country's weekday shape applies to the player's city, and that every stream follows the same shape, are the engine's assumptions, not corpus findings; the shares are the pack's. The game scales the whole city by one profile, while ITE's shares are per land use and have none for the game's industrial park, so they cannot replace it until the game spreads each site's trips by its own land use. land-use-activity's ITE model holds that ITE's four housing sheets put roughly half the NTS share in the 8:00–9:00 AM hour, and the engine's peak probe found the game's morning at up to 2.2 times ITE's AM peak rate."
-used_by = "binding::game_demand_profile, named in conformance/report.md. The game loop reads it through game::MacroDefaults::load and scales the city's demand by it each game hour."
+gap = "land-use-activity exports two models of when trips come in the day and names neither for the engine's use: ITE's weekday vehicle shares at a site's driveways, all 24 clock hours for LU 210, 215, 220 and 221 in set ite-2022, and the NTS weekday start-time distribution, with DfT's NTS 2025 for England hour by hour for each of five purposes and all purposes together, and FHWA's NHTS 2022 for the United States in five three-hour bins from 06:00 to 22:00."
+rationale = "The game's sites carry ITE land uses and make their trips at ITE's daily rates, and the ITE set gives the vehicle trips of those same land uses for every hour of the clock, so each site's trips follow its own land use's shares. The NTS shares are of person trips by residents of England, and NHTS 2022 has no hours outside 06:00 to 22:00. The shares are used as published: ITE's days sum to 99.9 to 100.2%, so a site makes up to 0.2% more or fewer trips in a day than its daily rate; the game runs hour by hour and never needs the day to sum to exactly 100. That ITE's General Urban/Suburban shares apply to the player's city, that the share of a site's trip ends in an hour is the share of its departures, and that each hour's trips are one steady flow through it, are the engine's assumptions, not corpus findings; the model's formulation is held at [inference], and the shares are the pack's. Land uses the set has no shares for take macro-demand-profile-without-ite-shares."
+used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load and sets each gate's rate each game hour from its sites' land uses."
+
+[[entry]]
+id = "macro-demand-profile-without-ite-shares"
+not_a_corpus_claim = true
+value = "dft-nts-2025/all_purposes"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "ITE has no vehicle time-of-day sheet for LU 130, industrial park, and land-use-activity's pack exports no hourly shape for it. Its industrial-park node says that LU 110 and 140, the uses an industrial park mixes, peak at different hours, so a park's own peak hour depends on its mix, at [inference], and gives no shape."
+rationale = "The starter city's industrial parks need some hour-by-hour shape, and the corpus gives none for them. The NTS 2025 all-purposes shares are the pack's only shape with a share for every hour that is not tied to another land use, and they are what the game spread every site's trips by before it took ITE's, so the parks run as they did. A park's trips are not all journeys to work, so no single NTS purpose is preferred. That an English all-purposes person-trip shape stands for an American industrial park's vehicle trips is the engine's assumption, not a corpus finding; the engine's peak probe found it gives LU 130 1.28 times ITE's AM peak-hour rate at 08:00 and 0.79 times its PM one in the busier of 16:00 and 17:00. The shares are the pack's. When the corpus holds a shape for LU 130, or for the uses a park mixes, this entry is deleted."
+used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load for the starter city's LU 130 sites."
 
 [[entry]]
 id = "macro-trip-generation-rates"

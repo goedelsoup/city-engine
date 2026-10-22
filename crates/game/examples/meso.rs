@@ -10,7 +10,7 @@
 //! PM2.5 that comes to at the game's factors. SEED, if set, draws the lens's routes from another
 //! seed than the game's. Output is evidence about the engine, never about cities.
 
-use game::{meso_city, EnvironmentDefaults, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
+use game::{busiest_hour, meso_city, EnvironmentDefaults, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 
 fn main() -> Result<(), String> {
     let minutes: f64 = match std::env::args().nth(1) {
@@ -21,8 +21,7 @@ fn main() -> Result<(), String> {
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
     let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-    let profile = &macro_d.demand.1;
-    let peak = (0..24).max_by(|&a, &b| profile.share(a).total_cmp(&profile.share(b))).unwrap();
+    let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
     let fd = &meso_d.flow_density.1;
     println!(
@@ -32,13 +31,13 @@ fn main() -> Result<(), String> {
         fd.critical() * 1000.0,
         fd.jam() * 1000.0
     );
-    println!("both from {peak:02}:00, the busiest hour of start-time shares {} (gameplay default)", macro_d.demand.0);
+    println!("both from {peak:02}:00, the city's busiest hour by start-time shares {} (gameplay defaults)", macro_d.demand.0);
     let mut game = match std::env::var("SEED") {
         Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
     };
     game.set_speed(game::LENS_MAX_SPEED);
-    let mut meso = meso_city(&city, &meso_d, &macro_d);
+    let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
     let mut micro_vs = 0.0;
     println!("minute | in the city, micro meso | entered, micro meso | left, micro meso | waiting, micro meso");
     for minute in 1..=minutes as usize {
