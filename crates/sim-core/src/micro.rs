@@ -85,6 +85,16 @@ impl Vehicle {
         &self.route
     }
 
+    /// Which lane of its route it is on, by index into its path.
+    pub fn leg(&self) -> usize {
+        self.leg
+    }
+
+    /// The lane at whose line it has decided to stop, if any.
+    pub fn stopping_for(&self) -> Option<LaneId> {
+        self.stopping_for
+    }
+
     /// Its IDM parameters and length.
     pub fn driver(&self) -> &IdmParams {
         &self.driver
@@ -490,6 +500,12 @@ impl MicroSim {
         self.p.length
     }
 
+    /// How far ahead along its route a vehicle looks: past it, a leader or a stop line changes
+    /// its acceleration by under 1% of a.
+    pub fn lookahead(&self) -> f64 {
+        self.lookahead
+    }
+
     /// The IDM set every vehicle drives by.
     pub fn idm(&self) -> &IdmParams {
         &self.p
@@ -793,6 +809,23 @@ impl MicroSim {
         let mut longer = path.clone();
         longer.extend_from_slice(lanes);
         self.vehicles[i].route = Route::Path(longer);
+    }
+
+    /// Replaces vehicle `id`'s path from its `k`th lane on with `lanes`, which carry on from
+    /// the lane before. The lanes replaced lie ahead of the lane it is on, and none is one it
+    /// is stopping for short of them.
+    pub fn redraw_route(&mut self, id: u64, k: usize, lanes: &[LaneId]) {
+        let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        let v = &self.vehicles[i];
+        let Route::Path(path) = &v.route else { panic!("vehicle {id} follows no path") };
+        assert!(k > v.leg && k < path.len(), "vehicle {id}'s path is redrawn ahead of it");
+        // A path may come back to a lane it took: the one it stops for is the nearer.
+        let kept = |l: LaneId| path[v.leg..k].contains(&l) || !path[k..].contains(&l);
+        assert!(v.stopping_for.is_none_or(kept), "vehicle {id} is stopping for a lane redrawn");
+        assert!(self.graph.is_route(&[&[path[k - 1]], lanes].concat()), "the lanes do not carry on from vehicle {id}'s path");
+        let mut path = path[..k].to_vec();
+        path.extend_from_slice(lanes);
+        self.vehicles[i].route = Route::Path(path);
     }
 
     fn check_route(&self, lane: LaneId, route: &Route) {
