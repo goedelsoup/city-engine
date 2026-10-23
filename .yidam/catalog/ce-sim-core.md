@@ -321,3 +321,12 @@ it the threads cost more than they save", and that "Each link's figures are work
 its own state alone, so the result is the same either way". What crosses links — offers to a
 junction, yielding, arrivals and the log's totals — is gathered serially in link order. The
 crate still lists no dependencies.
+
+At a8f1b6b meso.rs keeps `Feeds`, "The order offers into each link are gathered in, so that
+what a link takes in can be worked out by that link alone and sums the same however the step
+is spread": the movements into each link "that do not give way in link order, then those that
+do", then its sources, then vehicles handed back. A step's intake is a third pass over the
+cores, in which "Each link's first cell takes what it can, shared in proportion to the offers,
+which it gathers in the order of its feeds; a movement that gives way is held to its lanes'
+capacity at what the movements it gives way to offer". The order is worked out again after a
+yield or a source is set.
