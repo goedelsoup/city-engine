@@ -183,3 +183,20 @@ and d3890c0 as at 6cef747. The scale example at 251e0b6, which times the lens's 
 micro, frames waited out by sleeping took 1.75 ms on average, 99th percentile 17.3 ms, worst
 26.6 ms, against 1.82, 19.2, 63.5 at b9d797e, and waited out by spinning 0.33 ms, 99th
 percentile 6.1 ms, worst 27.1 ms.
+
+At 98d4d11 a lens draws a route two of micro's lookaheads, about 2.5 km, past the link it
+starts on rather than to the cordon, and carries it on once less than one and a half are left
+ahead of its vehicle, choosing again the lanes from the link after next. It draws its routes
+in another order, so the probe that hashes nine frames hashes differently, by design. A
+throwaway probe at 70 by 70 that opened a lens 40 blocks across after 65 game minutes at speed
+100 timed opening it at 3.1 to 4.0 ms, the frame after, with about 1,850 owed vehicles coming
+onto micro, at 13 to 15 ms, against 22 to 28 ms at d3890c0, moving it 10 blocks at 6.3 to 7.0
+ms, against about 17, and emptying it at about 0.9 ms. Another, over 10 game minutes at speed 1
+with that lens, logged 4,977 vehicles inserted, 7 turns missed, the smallest gap 2.57 m and the
+hardest braking 7.64 m/s², against 4,975, 9, 2.64 m and 7.66 m/s² at bda41e5; carrying a route
+on from its last lane alone, without choosing the lanes ahead again, it missed 57 turns. The
+scale example at 98d4d11, at 70 by 70 junctions: the lens of 6,240 links opened in 4.0 ms with
+473 vehicles on micro; over 5 game minutes after it at speed 1, at most 2,608 vehicles on micro,
+frames waited out by sleeping took 1.87 ms on average, 99th percentile 18.1 ms, worst 26.6 ms,
+against 1.75, 17.3, 26.6 at 251e0b6, and waited out by spinning 0.35 ms, 99th percentile 6.2
+ms, worst 14.0 ms, against 0.33, 6.1, 27.1.

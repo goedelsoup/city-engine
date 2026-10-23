@@ -142,7 +142,10 @@ slice of traffic:
   left-turn lane its own cells, as a lane group, so a left turn held for a gap holds back
   nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
-  tiers carry the same turns. Meso charges each start what micro's vehicles lose
+  tiers carry the same turns. It draws a route two of micro's lookaheads, about 2.5 km, past
+  the link it starts on, and carries it on as its vehicle nears its end, choosing again the
+  lanes ahead from the link after next, so a vehicle sees its route as far as it looks and
+  comes to each link on a lane that leads on. Meso charges each start what micro's vehicles lose
   accelerating. When every site took NTS's shares and the
   city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
   seed drew micro's luckiest routes: over twelve seeds micro averaged about 4% slower over ten
@@ -198,8 +201,10 @@ slice of traffic:
   spinning between frames rather than sleeping, 0.3 ms, 99th percentile 6 ms, so most of the
   rest is the processor slowing down while the frame waits. Opening that lens took about a
   second while meso counted its vehicles afresh after each link it handed over; it now takes
-  about 5 ms. The worst frame, about 27 ms either way, against 64 ms before, is the one after
-  it, in which about 1,850 vehicles the filling left owed come onto micro at once. At 30 by 30 and three times the demand, a lens of
+  about 5 ms. The frame after it, in which about 1,850 vehicles the filling left owed come
+  onto micro at once, took about 27 ms either way while each was drawn its route to the
+  cordon; drawn about 2.5 km ahead and carried on, it takes about 15 ms run back to back, and
+  the worst frame spinning is 14 ms, while sleeping it stays about 27 ms. At 30 by 30 and three times the demand, a lens of
   3,480 links holding at most 8,400 takes 3.9 ms, 99th percentile 15 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -351,7 +356,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 716v / 249i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 719v / 251i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -13,8 +13,13 @@
 //! tier's clock, for up to about a meso step.
 //!
 //! A spawned vehicle's route is drawn link by link from meso's turning shares until it leaves
-//! the lens, over every movement out of each link, then lanes on each link chosen to need as
-//! few lane changes as can be. A micro run that changes lane for routes moves a vehicle toward
+//! the lens or runs two of micro's lookaheads past the link it starts on, over every movement
+//! out of each link, then lanes on each link chosen to need as few lane changes as can be.
+//! Once less than one and a half lookaheads of it are left ahead of its vehicle, inside the
+//! lens, it is carried on to two again, and the lanes of its links from the one after next are
+//! chosen again with those of the links drawn on. So a vehicle sees its route as far as it
+//! looks, comes to each link on a lane that leads on as on a route drawn whole, and turns by
+//! the shares in effect as it nears each link. A micro run that changes lane for routes moves a vehicle toward
 //! its turn; one that misses its turn has a new route drawn from where it went. When the lens moves, a link leaving it gives its micro vehicles to
 //! meso's cells by position, and a link entering it turns its cells' counts into micro vehicles
 //! spread through those cells; what does not fit waits at the link's start.
@@ -24,6 +29,12 @@ use crate::meso::MesoSim;
 use crate::micro::{MicroSim, Route};
 use crate::network::{LaneId, LinkId};
 use crate::rng::SplitMix64;
+
+/// How many of micro's lookaheads past the link it starts on a route is drawn.
+const ROUTE_AHEAD: f64 = 2.0;
+/// How many of micro's lookaheads of its route must be left ahead of a vehicle in the lens
+/// before the route is carried on.
+const ROUTE_LEFT: f64 = 1.5;
 
 pub struct Lens {
     micro: MicroSim,
@@ -197,24 +208,8 @@ impl Lens {
                 self.micro.set_outside(lane, false);
             }
         }
-        // Paths that ended at the old cordon carry on where the lens has grown.
-        let ends: Vec<(u64, LaneId)> = self
-            .micro
-            .vehicles()
-            .iter()
-            .filter_map(|v| match v.route() {
-                Route::Path(p) => Some((v.id, *p.last().unwrap())),
-                Route::Follow => None,
-            })
-            .collect();
-        for (id, last) in ends {
-            let link = self.micro.graph().lane(last).link;
-            if self.inside[link.0] && !self.meso.movements(link).is_empty() {
-                if let Some(path) = self.route(link, &[last], |_, _| 0) {
-                    self.micro.extend_route(id, &path[1..]);
-                }
-            }
-        }
+        // Paths that ended at the old cordon carry on where the lens has grown, as any path in
+        // the lens does, before the next step.
         for (&l, counts) in entering.iter().zip(counts) {
             self.populate(LinkId(l), &counts);
         }
@@ -267,24 +262,45 @@ impl Lens {
     }
 
     /// A route from `link`, starting on one of the lanes `from`: links drawn by meso's turning
-    /// shares over the movements out of each, until a link outside the lens or one with no way
-    /// on, then lanes chosen back from its end, those that lead on to the next link's without a
+    /// shares over the movements out of each, until a link outside the lens, one with no way
+    /// on, or one ROUTE_AHEAD lookaheads past `link`, then lanes chosen back from its end, those that lead on to the next link's without a
     /// lane change where there are any. `pick` chooses among the start lanes so chosen, by
     /// index. `None` if `from` is empty.
     fn route(&mut self, link: LinkId, from: &[LaneId], pick: impl Fn(&Self, &[LaneId]) -> usize) -> Option<Vec<LaneId>> {
+        self.route_for(ROUTE_AHEAD * self.micro.lookahead(), link, &[], from, pick)
+    }
+
+    /// As [`Lens::route`], through the links `through` after `link` first, and drawn `far`
+    /// past `link` rather than ROUTE_AHEAD lookaheads.
+    fn route_for(
+        &mut self,
+        far: f64,
+        link: LinkId,
+        through: &[LinkId],
+        from: &[LaneId],
+        pick: impl Fn(&Self, &[LaneId]) -> usize,
+    ) -> Option<Vec<LaneId>> {
         if from.is_empty() {
             return None;
         }
         let g = self.micro.graph();
         // The links, and on each the lanes a vehicle may be on as it enters it.
         let (mut links, mut reach): (Vec<LinkId>, Vec<&[LaneId]>) = (vec![link], vec![from]);
+        let mut beyond = 0.0;
         loop {
             let cur = *links.last().unwrap();
-            if (links.len() > 1 && !self.inside[cur.0]) || links.len() > g.link_count() {
+            let options = &self.ways[cur.0];
+            if let Some(&to) = through.get(links.len() - 1) {
+                let (_, _, next) = options.iter().find(|o| o.1 == to).expect("the links carried through follow each other");
+                beyond += g.link(to).length;
+                links.push(to);
+                reach.push(next);
+                continue;
+            }
+            if (links.len() > 1 && (!self.inside[cur.0] || beyond >= far)) || links.len() > g.link_count() {
                 break;
             }
             let share = |m: usize| self.meso.turns(cur).get(m).copied().unwrap_or(0.0);
-            let options = &self.ways[cur.0];
             if options.is_empty() {
                 break;
             }
@@ -300,6 +316,7 @@ impl Lens {
                 x -= w;
             }
             let (_, to, next) = &options[chosen];
+            beyond += g.link(*to).length;
             links.push(*to);
             reach.push(next);
         }
@@ -366,6 +383,7 @@ impl Lens {
             self.step_meso();
         }
         self.spawn();
+        self.carry_on();
         self.micro.step();
         for h in self.micro.take_handoffs() {
             let link = self.micro.graph().lane(h.lane).link;
@@ -383,6 +401,72 @@ impl Lens {
         }
         self.steps += 1;
         self.vehicle_seconds += self.in_city() * self.micro.dt();
+    }
+
+    /// Carries on each path that ends on a link inside the lens with a way on, once less than
+    /// ROUTE_LEFT lookaheads of it are left ahead of its vehicle, until ROUTE_AHEAD are. The
+    /// lanes of its links from the one after next, or after the line it is stopping at, are
+    /// chosen again with those of the links drawn on, so that it comes to each on a lane that
+    /// leads on, as it would on a route drawn whole.
+    fn carry_on(&mut self) {
+        let g = self.micro.graph();
+        let (left, far) = (ROUTE_LEFT * self.micro.lookahead(), ROUTE_AHEAD * self.micro.lookahead());
+        // Each vehicle to carry on, the lane of its path to choose again from, and the distance
+        // to that lane's end.
+        let short: Vec<(u64, usize, f64)> = self
+            .micro
+            .vehicles()
+            .iter()
+            .filter_map(|v| {
+                let Route::Path(path) = v.route() else { return None };
+                let link = g.lane(*path.last().unwrap()).link;
+                if !self.inside[link.0] || self.ways[link.0].is_empty() {
+                    return None;
+                }
+                let held = v.stopping_for().and_then(|l| path[v.leg()..].iter().position(|&p| p == l)).map_or(0, |p| v.leg() + p + 1);
+                let k = (v.leg() + 2).max(held).min(path.len() - 1);
+                let to = |j: usize| g.lane_length(v.lane) - v.s + path[v.leg() + 1..=j].iter().map(|&l| g.lane_length(l)).sum::<f64>();
+                (to(path.len() - 1) < left).then(|| (v.id, k, to(k)))
+            })
+            .collect();
+        for (id, k, end) in short {
+            let g = self.micro.graph();
+            let Route::Path(path) = self.micro.vehicles().iter().find(|v| v.id == id).unwrap().route() else { unreachable!() };
+            let (lane, link) = (path[k], g.lane(path[k]).link);
+            let through: Vec<LinkId> = path[k + 1..].iter().map(|&l| g.lane(l).link).collect();
+            // On the last lane of its path, it carries on from there; else from any lane the
+            // way from the lane before enters, the fewest lane changes from it, then the nearest
+            // the one it had.
+            let on_last = k == self.micro.vehicles().iter().find(|v| v.id == id).unwrap().leg();
+            let before = path[k.saturating_sub(1)];
+            let from: Vec<LaneId> = if on_last {
+                vec![lane]
+            } else {
+                self.ways[g.lane(before).link.0].iter().find(|w| w.1 == link).map_or_else(Vec::new, |w| w.2.clone())
+            };
+            let at = g.lane(lane).index;
+            let keep = |me: &Self, start: &[LaneId]| {
+                let g = me.micro.graph();
+                let index = g.lane(before).index;
+                let changes = |l: LaneId| {
+                    g.link_of(before)
+                        .lanes
+                        .iter()
+                        .filter(|&&m| g.successors(m).contains(&l))
+                        .map(|&m| g.lane(m).index.abs_diff(index))
+                        .min()
+                        .unwrap_or(usize::MAX)
+                };
+                (0..start.len()).min_by_key(|&i| (changes(start[i]), g.lane(start[i]).index.abs_diff(at))).unwrap()
+            };
+            if let Some(new) = self.route_for(far - end, link, &through, &from, keep) {
+                if on_last {
+                    self.micro.extend_route(id, &new[1..]);
+                } else {
+                    self.micro.redraw_route(id, k, &new);
+                }
+            }
+        }
     }
 
     /// Offers each held link room for what micro could take at its start in a meso step, less
@@ -507,6 +591,80 @@ mod tests {
             lens.step();
             conserved(lens);
         }
+    }
+
+    #[test]
+    fn a_route_drawn_short_of_the_cordon_is_carried_on_to_it() {
+        // 40 links of 200 m, more than three of micro's lookaheads, about 1.2 km, inside.
+        let (mut lens, _) = road(42, 1, 4.0);
+        lens.set_inside(&only(42, &(1..41).collect::<Vec<_>>()));
+        let far = ROUTE_AHEAD * lens.micro().lookahead();
+        assert!(40.0 * 200.0 > 3.0 * far / ROUTE_AHEAD);
+        while lens.time() < 900.0 {
+            lens.step();
+            conserved(&lens);
+            // No vehicle knows its way more than its route is drawn ahead, and a link.
+            for v in lens.micro().vehicles() {
+                let Route::Path(path) = v.route() else { panic!("a lens vehicle follows a path") };
+                let ahead: f64 = path[v.leg() + 1..].iter().map(|&l| lens.micro().graph().lane_length(l)).sum();
+                assert!(ahead <= far + 200.0, "{ahead:.0} m ahead");
+            }
+        }
+        // Yet each that left reached the far cordon, 8 km on, rather than the end of its path.
+        let log = lens.micro().log();
+        assert!(log.handed_off > 100 && log.exited == 0, "{} handed off, {} exited", log.handed_off, log.exited);
+        assert!(log.legs.iter().all(|l| (l.metres - 8000.0).abs() < 1e-6));
+    }
+
+    #[test]
+    fn a_turn_drawn_as_a_route_is_carried_on_is_taken() {
+        // Twenty two-lane links of 200 m, then twenty of 40 m to a fork, then a one-lane branch
+        // from each lane and a link beyond each. The fork lies past where a route from the
+        // first link is drawn, so its turn is drawn as each route is carried on, and the lanes
+        // ahead are chosen again to lead to it.
+        let mut g = LaneGraph::new();
+        let at: Vec<f64> = (0..=40).map(|i| if i <= 20 { i as f64 * 200.0 } else { 4000.0 + (i - 20) as f64 * 40.0 }).collect();
+        let js: Vec<_> = at.iter().map(|&x| g.add_junction([x, 0.0])).collect();
+        let road: Vec<LinkId> = js.windows(2).zip(at.windows(2)).map(|(j, x)| g.add_link(j[0], j[1], x[1] - x[0], 2)).collect();
+        let ends: Vec<_> =
+            (0..4).map(|i| g.add_junction([5000.0 + 200.0 * (i / 2) as f64, if i % 2 == 0 { -150.0 } else { 150.0 }])).collect();
+        let (right, left) = (g.add_link(js[40], ends[0], 200.0, 1), g.add_link(js[40], ends[1], 200.0, 1));
+        let (beyond_right, beyond_left) = (g.add_link(ends[0], ends[2], 200.0, 1), g.add_link(ends[1], ends[3], 200.0, 1));
+        for w in road.windows(2) {
+            for (x, y) in g.link(w[0]).lanes.clone().into_iter().zip(g.link(w[1]).lanes.clone()) {
+                g.connect(x, y);
+            }
+        }
+        let fork = g.link(road[39]).lanes.clone();
+        g.connect(fork[0], g.link(right).lanes[0]);
+        g.connect(fork[1], g.link(left).lanes[0]);
+        g.connect(g.link(right).lanes[0], g.link(beyond_right).lanes[0]);
+        g.connect(g.link(left).lanes[0], g.link(beyond_left).lanes[0]);
+        let mut micro = MicroSim::new(g.clone(), P, 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        micro.set_lane_changes(crate::micro::Mobil { politeness: 0.5, b_safe: 4.0, threshold: 0.1, keep_right: None });
+        micro.set_route_lane_changes();
+        let mut meso = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        for w in road.windows(2) {
+            meso.set_turns(w[0], &[(w[1], 1.0)]);
+        }
+        meso.set_turns(road[39], &[(right, 0.5), (left, 0.5)]);
+        meso.set_turns(right, &[(beyond_right, 1.0)]);
+        meso.set_turns(left, &[(beyond_left, 1.0)]);
+        meso.add_source(Source { link: road[0], headway: 6.0, start: 0.0 });
+        let mut lens = Lens::new(micro, meso, 1);
+        assert!(20.0 * 200.0 > ROUTE_AHEAD * lens.micro().lookahead() + 200.0);
+        let n = road.len() + 4;
+        lens.set_inside(&(0..n).map(|l| l != road[0].0 && l != beyond_right.0 && l != beyond_left.0).collect::<Vec<_>>());
+        run(&mut lens, 900.0);
+        let log = lens.micro().log();
+        assert!(log.handed_off > 80 && log.missed == 0, "{} handed off, {} missed", log.handed_off, log.missed);
+        let on = |l: LinkId| log.link_metres[l.0];
+        assert!(
+            on(right) > 0.3 * (on(right) + on(left)) && on(left) > 0.3 * (on(right) + on(left)),
+            "{:.0} m right, {:.0} m left",
+            on(right),
+            on(left)
+        );
     }
 
     #[test]
