@@ -39,6 +39,11 @@ description: |
   gap at capacities within 1% of those they give, so the difference is how much a gap of 1e-4
   leaves open on a large grid of near-equal routes, not an error in either; a tighter gap would
   narrow it, at the time it costs. [inference]
+  At 23e6902 the gap was kept at 1e-4 on 2026-10-22, the setting's doc reading that it leaves "arc
+  flows open, to about a quarter of all flow at 70 by 70 junctions: routes only set meso's
+  turning shares, and the game always routes the same way, so its runs repeat". [verified]
+  Source: [the game crate](../../catalog/ce-game.md), crates/game/src/lib.rs. So how loosely
+  the gap pins flows at scale is an accepted limit of the routes, not an open defect. [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"
