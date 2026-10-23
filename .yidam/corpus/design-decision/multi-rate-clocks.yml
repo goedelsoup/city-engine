@@ -67,7 +67,21 @@ description: |
   the frame budget with about half of it to spare; the overrun is the processor running slower
   when the thread is mostly idle, which waking it a few ms early does not undo, and the
   engine's frames slow more than the fixed loop, by 3.1 and 7.3 times, likely because their
-  work also reads memory. [inference] Inside the frame the assignment did not fit
+  work also reads memory. [inference] Running meso a step behind micro, to overlap the two,
+  would change results: the lens sets meso's room from micro's counts, steps meso, and hands
+  its arrivals and boundary densities to micro in the same step, so each would read the other
+  a second late. [inference] Source: [the lens](../component/sim-core-lens.yml). From
+  705b52d meso instead spreads a step's passes over each link alone across the machine's
+  cores on networks of 4,096 links or more, gathering what crosses links in link order (see
+  [the meso tier](../component/sim-core-meso.yml)); a probe's hashes of meso's and micro's
+  state at nine points matched the run before at 20, 30 and 45 blocks a side. [verified]
+  Source: [the scale runs](../../catalog/ce-scale.md). At 70 by 70 the meso-step frames then
+  took 14.93 ms, 99th percentile 18.9 ms, sleeping, and 4.05 ms, 5.2 ms, spinning, and all
+  frames 99th percentile 14.9 ms sleeping, under the 16.7 ms frame; meso alone at speed 100
+  6.63 ms, 99th percentile 9.6 ms, against 10.92 ms. [verified] Source: the same, on one
+  machine. So the sleep-paced 99th percentile now fits the frame, while one meso-step frame in
+  a hundred still passes it, by the processor's slowing on the step's serial passes and the
+  micro steps beside it. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at

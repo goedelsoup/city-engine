@@ -55,6 +55,12 @@ description: |
   only its own movement fills and empties apart from the lanes beside it (see
   [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified]
   Source: the same; 70 tests in the crate.
+  From 705b52d a step on a network of 4,096 links or more spreads its passes over each link
+  alone across the machine's cores, with the standard library's scoped threads, and gathers
+  what crosses links, offers to junctions, yielding, arrivals and the log's totals, serially in
+  link order, so a run's figures do not depend on the thread count. [verified] Source: the
+  same, re-read at 705b52d, PARALLEL_LINKS, and [the scale runs](../../catalog/ce-scale.md)'
+  hashes. The crate still has no dependencies. [verified] Source: the same.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs
