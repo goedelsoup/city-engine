@@ -213,3 +213,22 @@ with 473 vehicles on micro; over 5 game minutes after it at speed 1, at most 2,6
 micro, frames waited out by sleeping took 1.87 ms on average, 99th percentile 17.6 ms, worst
 28.4 ms, and waited out by spinning 0.36 ms, 99th percentile 6.2 ms, worst 15.6 ms, against
 1.87, 18.1, 26.6 and 0.35, 6.2, 14.0 at 98d4d11.
+
+At b7bb931 the example, with `KINDS` set, splits the speed-1 frames in which no routes took
+effect by what they ran: no step, micro steps only, or a meso step as well; at cd0f885 `QOS`
+asks, on macOS, that the thread be scheduled as user-interactive work, and `SPIN_LAST` sleeps
+a frame until that many ms are left of it and spins out the rest. At 70 by 70 junctions, after
+65 game minutes from 07:00 at speed 100 on meso alone, over 5 game minutes at speed 1 with a
+lens of 6,240 links, at most 2,612 vehicles on micro, the 17,999 frames were 12,000 with no
+step, 5,699 with micro steps only and 300 with a meso step, one a game second. Waited out by
+sleeping, frames took 2.02 ms on average, 99th percentile 19.7 ms, worst 25.9 ms; those with
+micro only 5.32 ms, 99th percentile 8.3 ms, worst 18.9 ms, and those with a meso step 19.89
+ms, 99th percentile 25.3 ms, worst 25.9 ms. Waited out by spinning, 0.33 ms, 6.3 ms, 16.7 ms;
+micro only 0.72 ms, 1.2 ms, 5.7 ms; with a meso step 6.47 ms, 8.4 ms, 16.7 ms. Sleeping with
+`QOS`, micro only 5.29 ms and with a meso step 19.94 ms, 99th percentile 24.9 ms; with
+`SPIN_LAST` 1, 5.28 and 19.85 ms, 99th percentile 26.3 ms; with `SPIN_LAST` 4, 4.72 and
+18.51 ms, 99th percentile 24.3 ms. Frames with no step took under 0.01 ms in every run. A
+throwaway program, not kept, timed a fixed loop of integer multiplies and adds that touches no
+memory once every third 1/60 s frame over 3,000 frames, paced by spinning or sleeping: at the
+median, 0.71 against 2.13 ms, 4.48 against 9.68 ms, 6.25 against 14.23 ms and 17.92 against
+25.82 ms. All on one machine, an Apple M4 Pro.
