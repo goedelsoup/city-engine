@@ -20,8 +20,13 @@
 //! assignment's thread has the real time it would have in play; at speed 100 frames run back to
 //! back. With `SPIN` set a frame waits by spinning instead of sleeping, which keeps the
 //! processor awake: a thread that sleeps lets it slow down, and the next frame's work then
-//! takes longer, so the two bracket what the engine's work costs. Frames in which an assignment's routes took effect are counted apart from the rest,
-//! and with `EACH` set each is printed, with its assignment's gap and iterations. Times vary
+//! takes longer, so the two bracket what the engine's work costs. With `SPIN_LAST` set to a
+//! number of ms, a frame sleeps until that long is left of its 1/60 s and spins out the rest. Frames in which an assignment's routes took effect are counted apart from the rest,
+//! and with `EACH` set each is printed, with its assignment's gap and iterations. With `KINDS`
+//! set, the other frames are also split by what they ran: no step, micro steps only, or a meso
+//! step as well, each by its count, mean, 99th percentile and worst. With `QOS` set, on macOS,
+//! the thread asks to be scheduled as user-interactive work, as a front end's main thread is,
+//! before the speed-1 frames. Times vary
 //! by machine. Output is evidence about the engine, never about cities.
 
 use std::time::Instant;
@@ -46,6 +51,26 @@ fn scaled(text: &str, n: usize) -> Result<StarterCity, String> {
     Ok(city)
 }
 
+/// Asks that this thread be scheduled as user-interactive work, the class macOS gives a front
+/// end's main thread.
+#[cfg(target_os = "macos")]
+fn user_interactive() -> Result<(), String> {
+    // QOS_CLASS_USER_INTERACTIVE, from <sys/qos.h>.
+    const USER_INTERACTIVE: u32 = 0x21;
+    unsafe extern "C" {
+        fn pthread_set_qos_class_self_np(class: u32, relative_priority: i32) -> i32;
+    }
+    match unsafe { pthread_set_qos_class_self_np(USER_INTERACTIVE, 0) } {
+        0 => Ok(()),
+        e => Err(format!("pthread_set_qos_class_self_np: {e}")),
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn user_interactive() -> Result<(), String> {
+    Err("QOS is macOS only".into())
+}
+
 /// Runs `minutes` game minutes of frames, 1/60 s of real time each, waiting out each frame's
 /// 1/60 s if `paced`, and says how long they took, in ms: frames in which no assignment's
 /// routes took effect by their mean, 99th percentile and worst, and those in which one did by
@@ -54,8 +79,11 @@ fn scaled(text: &str, n: usize) -> Result<StarterCity, String> {
 fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
     let end = game.lens().time() + minutes * 60.0;
     let (mut plain, mut assigning, mut most, mut dropped) = (Vec::new(), Vec::new(), 0, 0.0);
+    // Frames with no route taking effect, by what they ran: no step, micro only, meso as well.
+    let mut kinds: [Vec<f64>; 3] = Default::default();
     while game.lens().time() + 1e-6 < end {
         let before = game.assignment().1;
+        let meso_before = game.lens().meso().time();
         let started = Instant::now();
         let f = game.frame(1.0 / 60.0);
         let ms = started.elapsed().as_secs_f64() * 1e3;
@@ -65,7 +93,11 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
                     std::hint::spin_loop();
                 }
             } else {
-                std::thread::sleep(std::time::Duration::from_secs_f64(1.0 / 60.0).saturating_sub(started.elapsed()));
+                let last = std::env::var("SPIN_LAST").ok().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0) / 1e3;
+                std::thread::sleep(std::time::Duration::from_secs_f64(1.0 / 60.0 - last).saturating_sub(started.elapsed()));
+                while started.elapsed().as_secs_f64() < 1.0 / 60.0 {
+                    std::hint::spin_loop();
+                }
             }
         }
         if game.assignment().1 != before {
@@ -78,13 +110,27 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
                 );
             }
         } else {
-            plain.push(ms)
+            plain.push(ms);
+            let kind = if game.lens().meso().time() > meso_before + 1e-9 { 2 } else { usize::from(f.tick.steps > 0) };
+            kinds[kind].push(ms);
         }
         most = most.max(game.lens().micro().vehicles().len());
         dropped += f.tick.dropped;
     }
     plain.sort_by(f64::total_cmp);
     let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len().max(1) as f64;
+    if std::env::var_os("KINDS").is_some() {
+        for (name, v) in ["no step", "micro only", "a meso step"].into_iter().zip(&mut kinds) {
+            v.sort_by(f64::total_cmp);
+            println!(
+                "    {name}: {} frames, {:.2} ms on average, 99th percentile {:.1} ms, worst {:.1} ms",
+                v.len(),
+                mean(v),
+                v.get(v.len() * 99 / 100).copied().unwrap_or(f64::NAN),
+                v.last().copied().unwrap_or(f64::NAN)
+            );
+        }
+    }
     format!(
         "{} frames {:.2} ms on average, 99th percentile {:.1} ms, worst {:.1} ms; {} with an assignment, {:.0} ms on average; at most {most} vehicles on micro; {dropped:.1} game s dropped",
         plain.len(),
@@ -148,6 +194,9 @@ fn main() -> Result<(), String> {
     let run = frames(&mut game, warm_up, false);
     println!("speed 100, meso alone, {warm_up} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
 
+    if std::env::var_os("QOS").is_some() {
+        user_interactive()?;
+    }
     let all = View::all(game.lens().micro().graph());
     let (mid, half) = ([(all.min[0] + all.max[0]) / 2.0, (all.min[1] + all.max[1]) / 2.0], blocks * city.grid.block / 2.0);
     let started = Instant::now();

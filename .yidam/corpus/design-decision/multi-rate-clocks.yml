@@ -55,7 +55,19 @@ description: |
   after a lens opens included, and the sleep-paced worst is the processor waking. [inference]
   From 9f1e177, routes drawn about 3.8 km ahead, that lens took 1.87 ms a frame on average,
   99th percentile 17.6 ms, worst 28.4 ms, sleeping, and 0.36 ms, 6.2 ms, 15.6 ms spinning.
-  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. Inside the frame the assignment did not fit
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. Split by
+  what each frame ran, at cd0f885, the 300 frames a meso step fell in took 19.89 ms on average,
+  99th percentile 25.3 ms, sleeping, and 6.47 ms, 8.4 ms, spinning; the 5,699 with micro steps
+  alone 5.32 ms and 0.72 ms; the 12,000 with no step under 0.01 ms. Asking for user-interactive
+  scheduling left the meso-step frames at 19.94 ms, and spinning the last 1 or 4 ms before each
+  frame at 19.85 and 18.51 ms. A fixed loop that touches no memory, run every third frame, took
+  2.3 to 3 times as long paced by sleeping as by spinning. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So the sleep-paced 99th
+  percentile is the frames a meso step falls in, one in 60, and the engine's work in them fits
+  the frame budget with about half of it to spare; the overrun is the processor running slower
+  when the thread is mostly idle, which waking it a few ms early does not undo, and the
+  engine's frames slow more than the fixed loop, by 3.1 and 7.3 times, likely because their
+  work also reads memory. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
