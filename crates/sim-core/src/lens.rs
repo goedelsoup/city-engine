@@ -133,10 +133,20 @@ impl Lens {
     pub fn set_inside(&mut self, inside: &[bool]) {
         assert_eq!(inside.len(), self.inside.len(), "one flag a link");
         let lanes_of = |lens: &Self, l: usize| lens.micro.graph().link(LinkId(l)).lanes.clone();
+        // The vehicles on every link leaving the lens, taken off in one pass.
+        let leaving: Vec<usize> = (0..inside.len()).filter(|&l| self.inside[l] && !inside[l]).collect();
+        let mut group = vec![None; self.micro.graph().lane_count()];
+        for (g, &l) in leaving.iter().enumerate() {
+            for &lane in &self.micro.graph().link(LinkId(l)).lanes {
+                group[lane.0] = Some(g);
+            }
+        }
+        let mut taken = self.micro.take_off_into(leaving.len(), |lane| group[lane.0]).into_iter();
+        let mut out = Vec::new();
         for (l, &now) in inside.iter().enumerate() {
             if self.inside[l] && !now {
                 let lanes = lanes_of(self, l);
-                let gone = self.micro.take_off(|lane| lanes.contains(&lane));
+                let gone = taken.next().unwrap();
                 let (n, _) = self.meso.take_arrivals(LinkId(l));
                 let mut at: Vec<(f64, f64)> = gone.iter().map(|v| (v.s, 1.0)).collect();
                 let pending = self.pending[l] + n;
@@ -155,11 +165,10 @@ impl Lens {
                 if owed < 0.0 {
                     self.meso.hand_in(LinkId(l), owed);
                 }
-                for lane in lanes {
-                    self.micro.set_outside(lane, true);
-                }
+                out.extend(lanes);
             }
         }
+        self.micro.set_all_outside(&out);
         let entering: Vec<usize> = (0..inside.len()).filter(|&l| !self.inside[l] && inside[l]).collect();
         self.inside = inside.to_vec();
         let mut counts = Vec::new();

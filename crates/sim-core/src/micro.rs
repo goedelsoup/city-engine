@@ -606,6 +606,21 @@ impl MicroSim {
         }
     }
 
+    /// As [`MicroSim::set_outside`] with true for each of `lanes`, checking for vehicles in one
+    /// pass.
+    pub fn set_all_outside(&mut self, lanes: &[LaneId]) {
+        let mut out = vec![false; self.graph.lane_count()];
+        for &lane in lanes {
+            out[lane.0] = true;
+        }
+        if let Some(v) = self.vehicles.iter().find(|v| out[v.lane.0]) {
+            panic!("vehicles are on lane {}", v.lane.0);
+        }
+        for &lane in lanes {
+            self.outside[lane.0].get_or_insert(None);
+        }
+    }
+
     /// Closes `lane` to lane changes into it, or opens it again.
     pub fn close_to_changes(&mut self, lane: LaneId, closed: bool) {
         self.closed[lane.0] = closed;
@@ -641,12 +656,26 @@ impl MicroSim {
 
     /// Takes off the run every vehicle on a lane for which `on` holds, and returns them.
     pub fn take_off(&mut self, on: impl Fn(LaneId) -> bool) -> Vec<Vehicle> {
-        let (gone, kept) = std::mem::take(&mut self.vehicles).into_iter().partition(|v| on(v.lane));
+        self.take_off_into(1, |lane| on(lane).then_some(0)).pop().unwrap()
+    }
+
+    /// As [`MicroSim::take_off`] once for each of `groups` groups in turn, in one pass: the
+    /// vehicles on lanes `group` puts in each, in their order, their legs logged group by group.
+    pub fn take_off_into(&mut self, groups: usize, group: impl Fn(LaneId) -> Option<usize>) -> Vec<Vec<Vehicle>> {
+        let mut gone = vec![Vec::new(); groups];
+        let mut kept = Vec::with_capacity(self.vehicles.len());
+        for v in std::mem::take(&mut self.vehicles) {
+            match group(v.lane) {
+                Some(g) => gone[g].push(v),
+                None => kept.push(v),
+            }
+        }
         self.vehicles = kept;
-        let gone: Vec<Vehicle> = gone;
-        self.log.handed_off += gone.len();
         let t = self.time();
-        self.log.legs.extend(gone.iter().map(|v| v.leg_at(t)));
+        for g in &gone {
+            self.log.handed_off += g.len();
+            self.log.legs.extend(g.iter().map(|v| v.leg_at(t)));
+        }
         gone
     }
 
