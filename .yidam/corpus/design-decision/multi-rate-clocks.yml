@@ -28,7 +28,16 @@ description: |
   2,612 vehicles took 2.41 ms, 99th percentile 18.3 ms. [verified] Source:
   [the scale runs](../../catalog/ce-scale.md), on one machine. So at about 20k links meso keeps
   up with speed 100 inside the frame budget, and the slowest frames of a lens of about 3k
-  vehicles come within about a tenth of the budget rather than twice past it. [inference] Inside the frame the assignment did not fit
+  vehicles come within about a tenth of the budget rather than twice past it. [inference] From
+  e325736, with micro noting yields only in the lens and results unchanged, at speed 1 that
+  lens took 1.82 ms a frame on average, 99th percentile 19.2 ms, waiting out each frame by
+  sleeping, and 0.29 ms, 99th percentile 6.1 ms, waiting by spinning; its frames over 8 ms were
+  those a meso step fell in, and the one it filled in, about 63 ms either way. [verified]
+  Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So the engine's work at
+  speed 1 fits the frame budget at about 20k links but for the frame a lens fills in, and the
+  slowest frames that pass it when the frame sleeps do so because the processor slows down
+  while it waits, which a front end's frames would meet too unless something keeps it busy.
+  [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
