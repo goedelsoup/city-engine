@@ -973,6 +973,13 @@ impl MicroSim {
 
     /// Advances one step of `dt`.
     pub fn step(&mut self) {
+        // With no vehicles, nothing a step does but its clock and its sources is read by anyone:
+        // the yields it notes are read only by vehicles, and noted afresh each step.
+        if self.vehicles.is_empty() {
+            self.steps += 1;
+            self.feed(self.time());
+            return;
+        }
         let t = self.time();
         let mut lanes = self.by_lane();
         self.note_yields(&lanes);

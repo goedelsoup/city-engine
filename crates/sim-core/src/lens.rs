@@ -315,11 +315,12 @@ impl Lens {
                 continue;
             }
             let link = LinkId(l);
-            let lanes = self.micro.graph().link(link).lanes.clone();
-            let waiting = self.meso.inbound(link).max(0.0) / (self.meso.cell_length(link) * lanes.len() as f64);
-            let k = (self.meso.densities(link)[0] + waiting).min(fd.jam());
+            let lanes = self.micro.graph().link(link).lanes.len();
+            let waiting = self.meso.inbound(link).max(0.0) / (self.meso.cell_length(link) * lanes as f64);
+            let k = (self.meso.density(link, 0) + waiting).min(fd.jam());
             let leader = (k > 1e-9).then(|| ((1.0 / k - at_rest).max(0.0), fd.flow(k) / k));
-            for lane in lanes {
+            for i in 0..lanes {
+                let lane = self.micro.graph().link(link).lanes[i];
                 self.micro.set_boundary(lane, leader);
             }
         }
