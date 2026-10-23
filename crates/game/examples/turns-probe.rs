@@ -5,16 +5,37 @@
 //! lanes, and LEFT its left arrow, s, taking the difference from the north–south green. ACCEL,
 //! if set, multiplies micro's IDM acceleration a, which leaves meso's curve as it is, since
 //! IDM's equilibrium does not depend on a. SEED, if set, draws the lens's routes from another
-//! seed than the game's.
+//! seed than the game's. GRID, if set, makes the grid GRID junctions across and up and gives
+//! every street's gate the sites the first street on its side has, as the scale example does.
+use game::city::{Side, Site};
 use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
 use sim_core::network::LinkId;
 use std::collections::HashMap;
+
+/// `city` with an `n` by `n` grid, each street's gate given the sites the first street on its
+/// side has.
+fn scaled(mut city: StarterCity, n: usize) -> StarterCity {
+    city.grid.columns = n;
+    city.grid.rows = n;
+    let template = city.demand.sites.clone();
+    city.demand.sites = [Side::West, Side::East, Side::South, Side::North]
+        .into_iter()
+        .flat_map(|side| {
+            let first: Vec<_> = template.iter().filter(|s| s.side == side && s.street == 1).cloned().collect();
+            (1..=n).flat_map(move |street| first.clone().into_iter().map(move |s| Site { street, ..s }))
+        })
+        .collect();
+    city
+}
 
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(30.0), |a| a.parse().map_err(|_| a))?;
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
+    if let Ok(x) = std::env::var("GRID") {
+        city = scaled(city, x.parse().unwrap());
+    }
     let (mut micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
     if let Ok(x) = std::env::var("ACCEL") {
         micro_d.idm.1.a *= x.parse::<f64>().unwrap();
