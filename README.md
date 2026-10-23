@@ -208,16 +208,21 @@ slice of traffic:
   assignment started 5 game-minutes before it and about 20 s when it started an hour before.
   Meso alone at speed 100 took about 60 ms a frame while an empty micro still noted every
   yield in the city each step and meso allocated its working figures each step; without
-  either it takes about 11 ms, 99th percentile 15 ms, and the frames routes took effect in,
-  the hour's turn among them, about 14 ms, so the next hour's assignment is done before its
-  hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 2.0 ms a
-  frame on average, 99th percentile 20 ms. The 99th percentile falls in the frames a meso step
-  runs in, one in 60, which take 20 ms on average when the frame sleeps between them and
-  6.5 ms, 99th percentile 8.4 ms, when it spins; frames with micro steps alone take 5.3 ms and
-  0.7 ms. So the engine's work fits the frame, and the overrun is the processor slowing down
-  while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower paced
-  by sleeping than by spinning. Asking for user-interactive scheduling did not change it, nor
-  did spinning only the last 1 or 4 ms before each frame. Opening that lens took about a
+  either it took about 11 ms, 99th percentile 15 ms. On networks of 4,096 links or more a meso
+  step now spreads its passes over each link alone across the machine's cores, gathering what
+  crosses links in link order, so every run's figures are unchanged; meso alone takes about
+  6.6 ms, 99th percentile 9.6 ms. Run back to back, 300 game seconds now pass in about 1.2 s,
+  before an assignment started from the routes in effect is done, so the frames routes take
+  effect in wait for it, about 0.3 s; paced to the frame they pass in 3 s and the
+  assignment is done first. At speed 1 a lens of 6,240 links holding at most about 2,600
+  vehicles takes 2.0 ms a frame on average, 99th percentile 15 ms, against 20 ms before the
+  step was spread. The 99th percentile falls in the frames a meso step runs in, one in 60,
+  which take 15 ms on average, 99th percentile 19 ms, when the frame sleeps between them, and
+  4.1 ms, 99th percentile 5.2 ms, when it spins; frames with micro steps alone take 5.4 ms and
+  0.7 ms. So the engine's work fits the frame, and what is over it is the processor slowing
+  down while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower
+  paced by sleeping than by spinning. Asking for user-interactive scheduling did not change
+  it, nor did spinning only the last 1 or 4 ms before each frame. Opening that lens took about a
   second while meso counted its vehicles afresh after each link it handed over; it now takes
   about 5 ms. The frame after it, in which about 1,850 vehicles the filling left owed come
   onto micro at once, took about 27 ms either way while each was drawn its route to the
@@ -374,7 +379,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 731v / 259i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 735v / 261i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

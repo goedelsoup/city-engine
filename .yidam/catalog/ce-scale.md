@@ -232,3 +232,19 @@ throwaway program, not kept, timed a fixed loop of integer multiplies and adds t
 memory once every third 1/60 s frame over 3,000 frames, paced by spinning or sleeping: at the
 median, 0.71 against 2.13 ms, 4.48 against 9.68 ms, 6.25 against 14.23 ms and 17.92 against
 25.82 ms. All on one machine, an Apple M4 Pro.
+
+At 705b52d, with meso's step spread over the cores at 4,096 links or more, the same runs at 70
+by 70, `70 40 65 5`. Speed 100, meso alone: 2,329 frames, 6.63 ms on average, 99th percentile
+9.6 ms, worst 13.1 ms; the 11 frames routes took effect in took 275 ms on average, waiting for
+an assignment not yet done, since run back to back 300 game seconds passed in about 1.2 s.
+Speed 1, a lens of 6,240 links, sleeping: 1.97 ms on average, 99th percentile 14.9 ms, worst
+20.3 ms; micro only 5.42 ms, 8.2 ms, 20.3 ms; with a meso step 14.93 ms, 18.9 ms, 19.0 ms.
+Spinning: 0.29 ms, 3.9 ms, 13.3 ms; micro only 0.71 ms, 1.2 ms, 5.7 ms; with a meso step 4.05
+ms, 5.2 ms, 13.3 ms. Before it, temporary timers, not kept, put the step at about 5.2 ms spinning
+at speed 1: queues 0.60, entry speed, demand and supply 0.82, intake 0.10, offers 0.69,
+yielding, sources and inbound 0.66, arrivals 0.38, the cells' update 1.44, counting and peak
+0.51. A variant handing out four runs a core as threads claimed them, not kept, took 15.03 ms,
+99th percentile 21.9 ms, sleeping and 3.93 ms, 4.8 ms, spinning. A throwaway probe, not kept,
+hashed meso's per-link and log figures and micro's vehicles at nine points over speed 100,
+speed 1 with a lens and a moved lens, at 20 by 20 and 30 by 30 three times the demand and 45 by
+45 twice it, the last over 4,096 links: every hash matched the run before the change.
