@@ -94,6 +94,10 @@ slice of traffic:
   with the IDM's unstated details replaced, and `--euler` and `--dt=` with the update or its
   step replaced, each as a probe; `--changes` prints who
   changed lane under each inflow, and how soon each changed back, as a diagnostic.
+  `--example onramp-reference` builds the same run again with nothing from sim-core, to tell
+  the engine's micro simulation from the run as the harness reads it; at p 0 and 1 its peaks
+  match the engine's within the spread of four seeds. `--sequential` has changes decided front
+  to back, and `--wait=` bars a vehicle from changing again soon after its last, as probes.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
@@ -364,7 +368,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 726v / 255i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 728v / 257i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

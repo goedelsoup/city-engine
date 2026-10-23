@@ -5,8 +5,8 @@ never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin, and its main at `125e94bd`;
 city-engine at `404a39b` for the `onramp` kind, `94f67fe` for the keep-right probe and
 `6ecf6d5` for the merge and arrivals probes, `5b66867` for the diagnostic of who changes
-lane, `552bd7f` for the probes of the IDM's unstated details, and `596dd41` for the probes
-of the update.
+lane, `552bd7f` for the probes of the IDM's unstated details, `596dd41` for the probes
+of the update, and `4b7027c` for the run's independent build.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -194,3 +194,23 @@ Neither moves either peak by as much as the seeds spread it, and neither run hel
 vehicles at the entry than the harness's. So on the engine, as in the source, the update and
 its step make only a marginal difference, and they do not explain the excess. This asks
 nothing new of this corpus.
+
+**A second build of the run** (`cargo run --release -p conformance --example
+onramp-reference`, city-engine `4b7027c`). To tell the engine's micro simulation from the run
+as the harness reads it, the run was built again with nothing from the engine's simulation
+code: a straight road of two lanes and a merge lane, with its own IDM, MOBIL criteria, update,
+entry and counting, on the same values. Peaks on the same four seeds:
+
+| Run | p 0 | p 1 |
+|---|---|---|
+| Engine, the harness's values | 1,631–1,794 | 794–825 |
+| Second build, deciding as the engine does | 1,667–1,728 | 819–838 |
+| Second build, deciding front to back | 1,760–1,909 | 797–838 |
+| Second build, no change within 4 s of the last | 1,696–1,761 | 791–869 |
+| Band | 1,050–1,150 | 550–650 |
+
+The second build agrees with the engine. So the excess is not in how the engine simulates
+or applies MOBIL. It lies in what the two builds share: the readings of what the source leaves
+unstated, the measure as the harness reads it, or the figures themselves. The 4 s wait is a
+probe from no source; it barely moves either peak, so an answer to question 4 of that order
+would not close the gap. This asks nothing new of this corpus.
