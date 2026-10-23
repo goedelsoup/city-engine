@@ -28,7 +28,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
-| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 78 |
+| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 11v / 3i / 0o | 4v / 0i / 0o | 94 |
 | [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 13v / 1i / 0o | 3v / 0i / 0o | 75 |
 | [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 22v / 6i / 0o | 2v / 0i / 0o | 136 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
@@ -65,7 +65,7 @@ Sorted by: kind, then alphabetically.
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
-| [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 14v / 8i / 1o | 2v / 0i / 0o | 90 |
+| [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 15v / 9i / 1o | 2v / 0i / 0o | 97 |
 | [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 43 |
 | [no-currency-units-yet.yml](design-decision/no-currency-units-yet.yml) | design-decision | The pack schema carries no currency until a corpus holds a priced value with its year | 2 | 7v / 4i / 1o | 1v / 0i / 0o | 44 |
 | [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
