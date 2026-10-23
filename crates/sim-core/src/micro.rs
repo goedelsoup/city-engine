@@ -733,9 +733,12 @@ impl MicroSim {
     pub fn extend_route(&mut self, id: u64, lanes: &[LaneId]) {
         let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
         let Route::Path(path) = &self.vehicles[i].route else { panic!("vehicle {id} follows no path") };
+        // Only from the last lane on: a lane change rewrites the lane it leaves, so the lane
+        // before it need not lead to the one it is on now.
+        let last = *path.last().unwrap();
+        assert!(self.graph.is_route(&[&[last], lanes].concat()), "the lanes do not carry on from vehicle {id}'s path");
         let mut longer = path.clone();
         longer.extend_from_slice(lanes);
-        assert!(self.graph.is_route(&longer), "the lanes do not carry on from vehicle {id}'s path");
         self.vehicles[i].route = Route::Path(longer);
     }
 
@@ -1768,6 +1771,31 @@ mod tests {
         sim.set_lane_changes(mobil(0.5));
         sim.run_until(300.0);
         assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn a_path_whose_vehicle_changed_lane_may_still_be_extended() {
+        // A one-lane feeder onto the kerb lane of a blocked approach: the vehicle moves out, and
+        // its path's feeder lane no longer leads to the lane it is on.
+        let mut g = LaneGraph::new();
+        let js: Vec<_> = [-300.0, 0.0, 400.0, 700.0, 1000.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
+        let (feeder, approach) = (g.add_link(js[0], js[1], 300.0, 1), g.add_link(js[1], js[2], 400.0, 2));
+        let (exit, beyond) = (g.add_link(js[2], js[3], 300.0, 1), g.add_link(js[3], js[4], 300.0, 1));
+        let (feed, kerb, outer) = (g.link(feeder).lanes[0], g.link(approach).lanes[0], g.link(approach).lanes[1]);
+        let (out, on) = (g.link(exit).lanes[0], g.link(beyond).lanes[0]);
+        for (a, b) in [(feed, kerb), (kerb, out), (outer, out), (out, on)] {
+            g.connect(a, b);
+        }
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        sim.set_lane_changes(mobil(0.5));
+        let id = sim.place(feed, 0.0, 10.0, Route::Path(vec![feed, kerb, out]));
+        while sim.vehicles()[0].lane != outer {
+            sim.step();
+            assert!(sim.time() < 120.0, "the vehicle never moved out");
+        }
+        sim.extend_route(id, &[on]);
+        assert_eq!(sim.vehicles()[0].route(), &Route::Path(vec![feed, outer, out, on]));
     }
 
     /// A 400 m two-lane approach whose kerb lane feeds one exit and whose outer lane another,
