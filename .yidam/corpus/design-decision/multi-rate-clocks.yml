@@ -37,7 +37,15 @@ description: |
   speed 1 fits the frame budget at about 20k links but for the frame a lens fills in, and the
   slowest frames that pass it when the frame sleeps do so because the processor slows down
   while it waits, which a front end's frames would meet too unless something keeps it busy.
-  [inference] Inside the frame the assignment did not fit
+  [inference] From d3890c0, with meso counting its vehicles only when asked, a moving lens
+  taking vehicles off in one pass, and insertion and routing no longer looking through every
+  vehicle or rebuilding each link's ways, results unchanged, that lens opened in 5.4 ms rather
+  than about 1 s, and at speed 1 took 1.75 ms a frame on average, 99th percentile 17.3 ms,
+  worst 26.6 ms, sleeping, and 0.33 ms, 6.1 ms, 27.1 ms spinning; the worst is the frame after
+  it opens, in which about 1,850 vehicles owed come onto micro at once. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So opening a lens no longer
+  stalls the game, but the frame after it still runs past the budget, by about two thirds,
+  for as long as every link's owed vehicles come on in the same step. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
