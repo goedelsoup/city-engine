@@ -147,9 +147,11 @@ slice of traffic:
   lanes ahead from the link after next, so a vehicle sees its route as far as it looks and
   comes to each link on a lane that leads on. In the starter city, about 500 m across, no
   route runs that far, and turns-probe gives the same figures as before. On a 30 by 30 grid
-  in view over thirty minutes the tiers' turns differ by 0.054 either way, but a re-chosen
-  lane near its vehicle can leave too little room to reach it: over six seeds micro missed
-  280 turns on average, of about 76,000 lane changes for routes, against 244 before.
+  in view over thirty minutes the tiers' turns differ by 0.054 either way, but over twelve
+  seeds micro missed 281 turns on average, of about 76,000 lane changes for routes, against
+  247 before. A turn drawn as a route is carried on can fix the lanes back along it, which a
+  route drawn whole meets where its vehicle spawns and a route carried on meets by a lane
+  change near its vehicle; those changes account for about 30 of the 34.
   Meso charges each start what micro's vehicles lose
   accelerating. When every site took NTS's shares and the
   city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
