@@ -330,3 +330,11 @@ cores, in which "Each link's first cell takes what it can, shared in proportion 
 which it gathers in the order of its feeds; a movement that gives way is held to its lanes'
 capacity at what the movements it gives way to offer". The order is worked out again after a
 yield or a source is set.
+
+At 0379bce meso.rs works out "Where each movement's line is in its cycle" once a step, in the
+link's first pass, through micro.rs's `StopLine::position` and `green_at`, and the queue and
+the green's opening read that rather than taking the cycle's remainder again. `Feeds` keeps
+`opposed`, the link and movement each yielding feed gives way to, resolved once, so the
+intake finds them by index. A link's offers keep the latest start among its starting
+vehicles as they are added, and each link's cells are held in one run, `Cells`, a class's
+figures together. Results are unchanged.
