@@ -5,6 +5,8 @@ type: report
 location:
   - kind: file
     value: crates/conformance/examples/onramp.rs
+  - kind: file
+    value: crates/conformance/examples/onramp-reference.rs
 ---
 
 Run with `cargo run --release -p conformance --example onramp -- <p> [step seed]`, read at
@@ -67,3 +69,19 @@ p 1: forward Euler 1,771, 1,648, 1,775, 1,732 and 820, 798, 817, 818; ballistic 
 1,838, 1,741, 1,847, 1,876 and 853, 786, 836, 827. At seed 1 and 1,800 an hour and lane,
 Euler left 109 and 827 waiting at p 0 and p 1, and 0.1 s 111 and 168, against 110 and 779
 under the harness's values.
+
+At 4b7027c `--example onramp-reference` builds the run again "with nothing from sim-core": a
+straight road of two lanes and a merge lane, with its own IDM, MOBIL criteria, ballistic
+update, entry and counting, on the same pack set and onramp-* harness rules, and vehicles
+from its own random stream. By default every vehicle decides from the step's start, as the
+engine's do. At step 100 on seeds 1, 101, 201 and 301, its peaks were 1,713, 1,728, 1,721 and
+1,667 at p 0, and 819, 833, 838 and 821 at p 1, at densities from 10 to 14 per km and lane.
+The onramp example, run again at the same commit on the same seeds, gave 1,726, 1,631, 1,794
+and 1,783, and 816, 794, 825 and 798, the peaks of 6ecf6d5 but seed 1's at p 0. As probes,
+`--sequential`, with changes decided front to back each from the state the changes before it
+left, gave 1,793, 1,909, 1,760 and 1,785, and 812, 797, 838 and 819; `--wait=4`, barring a
+vehicle's change within 4 s of its last, gave 1,696, 1,755, 1,761 and 1,705, and 818, 791, 869
+and 833. At seed 1 and 1,000 an hour and lane, the section's mean density and rate were 12.0
+and 1,476 at p 0 and 11.3 and 728 at p 1, against the engine's 11.8 and 1,710, and 11.5 and
+748. At 1,800 an hour and lane it left 98 and 148 waiting at p 0 and p 1, against the
+engine's 110 and 779.
