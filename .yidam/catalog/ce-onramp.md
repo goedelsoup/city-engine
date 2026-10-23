@@ -85,3 +85,12 @@ and 833. At seed 1 and 1,000 an hour and lane, the section's mean density and ra
 and 1,476 at p 0 and 11.3 and 728 at p 1, against the engine's 11.8 and 1,710, and 11.5 and
 748. At 1,800 an hour and lane it left 98 and 148 waiting at p 0 and p 1, against the
 engine's 110 and 779.
+
+At 8556620 `--detector` and `--detector-harmonic` read each cell's density, "each a probe of
+the measure", as Q / V from the vehicles crossing a virtual detector at 5 km in the cell's
+minute, V the arithmetic or the harmonic mean of their speeds, in place of the mean count in
+the cell. At step 100 on seeds 1, 101, 201 and 301, the arithmetic reading gave peaks of
+1,611, 1,735, 1,621 and 1,677 at p 0, and 831, 800, 785 and 813 at p 1, at densities from 8 to
+20 per km and lane; the harmonic, 1,700, 1,764, 1,630 and 1,648, and 846, 759, 790 and 819.
+The mean count gave the peaks of 4b7027c again. At seed 1 and 1,000 an hour and lane at p 0,
+the section's mean density read 11.6 at the detector against 12.0 by count, at the same rate.
