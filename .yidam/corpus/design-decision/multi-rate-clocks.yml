@@ -86,9 +86,9 @@ description: |
   offers into it on the cores, in a fixed order, and the probe's hashes again matched. The
   meso-step frames then took 12.80 ms, 99th percentile 16.8 ms, sleeping, and 3.40 ms, 4.1 ms,
   spinning; meso alone at speed 100 4.64 ms. [verified] Source:
-  [the scale runs](../../catalog/ce-scale.md), on one machine. Across four runs their sleeping
-  99th percentile was 16.2 to 17.1 ms, so it now sits at the frame budget rather than under
-  it. [verified] Source: the same. The step's passes over the cores take about five times as
+  [the scale runs](../../catalog/ce-scale.md), on one machine. Across four runs, two of them
+  also running a run of links on the calling thread, their sleeping 99th percentile was 16.2 to
+  17.1 ms, so it now sits at the frame budget rather than under it. [verified] Source: the same. The step's passes over the cores take about five times as
   long sleeping as spinning however the links are dealt out, and threads that start late are
   not the cause, so what remains over the budget is the processor's slowing, which the engine
   can lessen only by doing less work. [inference] Inside the frame the assignment did not fit
