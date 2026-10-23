@@ -70,6 +70,13 @@ description: |
   movements a yielding one gives way to are found by index, and each link's cells are held in
   one run; the probe's hashes matched the run before. [verified] Source: the same, re-read at
   0379bce, and [the scale runs](../../catalog/ce-scale.md).
+  From 97906ed a step can be worked out ahead of it in parts, `work_ahead`, on the calling
+  thread: it writes each link's next state apart from the state it reads, and a link changed
+  after its figures were worked out, with the links whose figures follow from it, is worked out
+  again at the step, so the step's results are the same however much was worked out ahead.
+  [verified] Source: the same, re-read at 97906ed, and the test
+  a_step_worked_out_ahead_ends_the_same_whatever_changes_between. The lens calls it after each
+  micro step while any link is inside it. [verified] Source: the same, lens.rs.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs
