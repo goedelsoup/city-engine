@@ -185,12 +185,15 @@ slice of traffic:
   about 100 s while each round at the capacities its flows give started from nothing again;
   with each round starting from the last one's flows it takes about 12 s, and the next hour's,
   the slowest, about 23 s against about 250 s. Started from the routes in effect, one takes
-  about 1.4 s. Off the frame, at speed 100 the frames routes took effect in took about 60 ms,
-  the hour's turn among them, which had waited 241 s when the next hour's assignment started 5
-  game-minutes before it and about 20 s when it started an hour before. Meso alone at speed
-  100 took about 60 ms a frame. At speed 1 a lens of 6,240 links holding at most about 2,600
-  vehicles took 3.2 ms a frame on average, 99th percentile 33 ms; at 30 by 30 and three times
-  the demand, a whole-city lens holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
+  about 1.4 s. Off the frame, the hour's turn had waited 241 s when the next hour's
+  assignment started 5 game-minutes before it and about 20 s when it started an hour before.
+  Meso alone at speed 100 took about 60 ms a frame while an empty micro still noted every
+  yield in the city each step and meso allocated its working figures each step; without
+  either it takes about 11 ms, 99th percentile 15 ms, and the frames routes took effect in,
+  the hour's turn among them, about 14 ms, so the next hour's assignment is done before its
+  hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 2.4 ms a
+  frame on average, 99th percentile 18 ms; at 30 by 30 and three times the demand, a
+  whole-city lens holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
