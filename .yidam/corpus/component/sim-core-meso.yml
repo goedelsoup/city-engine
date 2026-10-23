@@ -77,6 +77,15 @@ description: |
   [verified] Source: the same, re-read at 97906ed, and the test
   a_step_worked_out_ahead_ends_the_same_whatever_changes_between. The lens calls it after each
   micro step while any link is inside it. [verified] Source: the same, lens.rs.
+  From 09c977a each link's vehicles are kept in one array beside the links, and the step
+  takes on its next vehicles and the log's per-link totals by swapping whole arrays, then sums
+  a tally of each link's share of the network-wide figures in link order; the probe's hashes
+  matched. [verified] Source: the same, re-read at 09c977a, and [the scale runs](../../catalog/ce-scale.md).
+  Until then the second pass took crossings off the queue the first pass left in place, so a
+  second pass worked out again without its first took them off twice; the test that steps
+  worked out ahead end the same, given signalled links and the queues to compare, failed on
+  3b39885 and passes at 09c977a. [verified] Source: the same. No run of the probe changed
+  with the fix, so its runs did not reach that case or it did not change a flow. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs
