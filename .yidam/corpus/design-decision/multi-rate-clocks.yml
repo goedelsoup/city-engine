@@ -81,7 +81,17 @@ description: |
   6.63 ms, 99th percentile 9.6 ms, against 10.92 ms. [verified] Source: the same, on one
   machine. So the sleep-paced 99th percentile now fits the frame, while one meso-step frame in
   a hundred still passes it, by the processor's slowing on the step's serial passes and the
-  micro steps beside it. [inference] Inside the frame the assignment did not fit
+  micro steps beside it. [inference] The largest serial part was gathering offers and giving
+  way, about 4.9 ms sleeping and 1.1 ms spinning a step; from a8f1b6b each link gathers the
+  offers into it on the cores, in a fixed order, and the probe's hashes again matched. The
+  meso-step frames then took 12.80 ms, 99th percentile 16.8 ms, sleeping, and 3.40 ms, 4.1 ms,
+  spinning; meso alone at speed 100 4.64 ms. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. Across four runs, two of them
+  also running a run of links on the calling thread, their sleeping 99th percentile was 16.2 to
+  17.1 ms, so it now sits at the frame budget rather than under it. [verified] Source: the same. The step's passes over the cores take about five times as
+  long sleeping as spinning however the links are dealt out, and threads that start late are
+  not the cause, so what remains over the budget is the processor's slowing, which the engine
+  can lessen only by doing less work. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at

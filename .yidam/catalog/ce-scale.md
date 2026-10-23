@@ -248,3 +248,22 @@ yielding, sources and inbound 0.66, arrivals 0.38, the cells' update 1.44, count
 hashed meso's per-link and log figures and micro's vehicles at nine points over speed 100,
 speed 1 with a lens and a moved lens, at 20 by 20 and 30 by 30 three times the demand and 45 by
 45 twice it, the last over 4,096 links: every hash matched the run before the change.
+
+Temporary timers, not kept, put a step at 705b52d at 70 by 70, `70 40 65 5`, speed 1, at
+these ms sleeping and spinning: the first pass over the cores 4.15 and 0.68; gathering offers
+in link order 1.73 and 0.22; the 13,359 offers of movements that give way 3.21 and 0.91;
+sources, vehicles handed back and the intake 1.00 and 0.35; the second pass over the cores
+1.19 and 0.44; the log 0.29 and 0.12; the lens's work before and after the step 0.95 and
+0.28. At a8f1b6b, with each link gathering its own intake on the cores, the same runs: speed
+100, meso alone, 4.64 ms on average, 99th percentile 6.2 ms, worst 15.2 ms, and the 11 frames
+routes took effect in 553 ms. Speed 1 sleeping, 1.92 ms, 12.8 ms, 18.5 ms; micro only 5.40 ms;
+with a meso step 12.80 ms, 99th percentile 16.8 ms, worst 17.4 ms. Spinning, 0.28 ms, 3.3 ms,
+12.2 ms; micro only 0.72 ms; with a meso step 3.40 ms, 4.1 ms, 12.2 ms. With timers the meso-step
+frames sleeping had a 99th percentile of 17.1 ms, and 16.3 and 16.2 ms in two runs that also
+ran one run of links on the calling thread. Summed over its three passes, the step's work over the cores took 8.7 ms sleeping and 1.8
+ms spinning, the last thread starting 6.2 and 1.0 ms after its pass began though spawning them
+took 0.77 and 0.30 ms. Running one run on the calling thread, or dealing out runs of an eighth
+of a core's share as threads claimed them, left that at 8.8 and 8.5 ms sleeping. A throwaway
+program, not kept, started 12 threads three times once every 60 frames: the last started about
+0.5 ms after its spawn sleeping and 0.2 ms spinning. The probe's nine hashes at 20, 30 and 45
+blocks a side again matched the run before 705b52d.
