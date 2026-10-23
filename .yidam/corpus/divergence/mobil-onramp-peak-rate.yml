@@ -68,6 +68,14 @@ description: |
   no source, it peaks at 1,696–1,761 and 791–869. [verified] Source: the same. So neither
   the order in which vehicles decide nor a least time between changes of that length brings
   either peak near its band. [inference]
+  The source says each cell's average density is determined without saying how, and takes its
+  mean speeds from a virtual detector at 5 km with density from Q = ρV. [verified] Source:
+  [traffic-design's catalog entry](../../catalog/td-kesting-treiber-helbing-2007-catalog.md)
+  at b06775a9. Reading each cell's density that way on the second build, with V the
+  arithmetic or the harmonic mean of the crossing vehicles' speeds, gives peaks of
+  1,611–1,764 at p 0 and 759–846 at p 1. [verified] Source:
+  [the onramp example](../../catalog/ce-onramp.md) at 8556620. So how the density is read
+  is not the excess either. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md
