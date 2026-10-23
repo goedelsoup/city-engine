@@ -31,10 +31,10 @@ use crate::network::{LaneId, LinkId};
 use crate::rng::SplitMix64;
 
 /// How many of micro's lookaheads past the link it starts on a route is drawn.
-const ROUTE_AHEAD: f64 = 2.0;
+const ROUTE_AHEAD: f64 = 3.0;
 /// How many of micro's lookaheads of its route must be left ahead of a vehicle in the lens
 /// before the route is carried on.
-const ROUTE_LEFT: f64 = 1.5;
+const ROUTE_LEFT: f64 = 2.5;
 
 pub struct Lens {
     micro: MicroSim,
@@ -595,11 +595,12 @@ mod tests {
 
     #[test]
     fn a_route_drawn_short_of_the_cordon_is_carried_on_to_it() {
-        // 40 links of 200 m, more than three of micro's lookaheads, about 1.2 km, inside.
+        // 40 links of 200 m inside, more than a route is drawn ahead and a lookahead, about
+        // 1.2 km, beyond.
         let (mut lens, _) = road(42, 1, 4.0);
         lens.set_inside(&only(42, &(1..41).collect::<Vec<_>>()));
         let far = ROUTE_AHEAD * lens.micro().lookahead();
-        assert!(40.0 * 200.0 > 3.0 * far / ROUTE_AHEAD);
+        assert!(40.0 * 200.0 > far + lens.micro().lookahead());
         while lens.time() < 900.0 {
             lens.step();
             conserved(&lens);

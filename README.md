@@ -142,16 +142,17 @@ slice of traffic:
   left-turn lane its own cells, as a lane group, so a left turn held for a gap holds back
   nobody until its lane is full, and it uses the amber as micro's drivers do. The lens draws
   routes by meso's turning shares, and its vehicles change lane to reach their turns, so the
-  tiers carry the same turns. It draws a route two of micro's lookaheads, about 2.5 km, past
-  the link it starts on, and carries it on as its vehicle nears its end, choosing again the
-  lanes ahead from the link after next, so a vehicle sees its route as far as it looks and
-  comes to each link on a lane that leads on. In the starter city, about 500 m across, no
-  route runs that far, and turns-probe gives the same figures as before. On a 30 by 30 grid
-  in view over thirty minutes the tiers' turns differ by 0.054 either way, but over twelve
-  seeds micro missed 281 turns on average, of about 76,000 lane changes for routes, against
-  247 before. A turn drawn as a route is carried on can fix the lanes back along it, which a
-  route drawn whole meets where its vehicle spawns and a route carried on meets by a lane
-  change near its vehicle; those changes account for about 30 of the 34.
+  tiers carry the same turns. It draws a route three of micro's lookaheads, about 3.8 km, past
+  the link it starts on, and carries it on once less than two and a half are left, choosing
+  again the lanes ahead from the link after next, so a vehicle sees its route as far as it
+  looks and comes to each link on a lane that leads on. A turn newly drawn as a route is
+  carried on can fix the lanes back along it, which a route drawn whole meets where its vehicle
+  spawns and a route carried on meets by a lane change near its vehicle. Drawn two lookaheads
+  ahead and carried on below one and a half, routes on a 30 by 30 grid in view missed 281
+  turns on average over twelve seeds and thirty minutes, of about 76,000 lane changes for
+  routes, against 247 drawn whole; drawn three ahead, 248, the frame after a lens opens at 70
+  by 70 about half a millisecond slower. The tiers' turns differ by 0.054 at each, and in the
+  starter city, about 500 m across, no route runs that far.
   Meso charges each start what micro's vehicles lose
   accelerating. When every site took NTS's shares and the
   city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
@@ -210,8 +211,8 @@ slice of traffic:
   second while meso counted its vehicles afresh after each link it handed over; it now takes
   about 5 ms. The frame after it, in which about 1,850 vehicles the filling left owed come
   onto micro at once, took about 27 ms either way while each was drawn its route to the
-  cordon; drawn about 2.5 km ahead and carried on, it takes about 15 ms run back to back, and
-  the worst frame spinning is 14 ms, while sleeping it stays about 27 ms. At 30 by 30 and three times the demand, a lens of
+  cordon; drawn about 3.8 km ahead and carried on, it takes about 15 ms run back to back, and
+  the worst frame spinning is about 16 ms, while sleeping it stays about 28 ms. At 30 by 30 and three times the demand, a lens of
   3,480 links holding at most 8,400 takes 3.9 ms, 99th percentile 15 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -363,7 +364,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 722v / 254i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 726v / 255i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

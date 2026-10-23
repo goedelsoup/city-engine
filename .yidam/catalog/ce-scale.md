@@ -200,3 +200,16 @@ scale example at 98d4d11, at 70 by 70 junctions: the lens of 6,240 links opened 
 frames waited out by sleeping took 1.87 ms on average, 99th percentile 18.1 ms, worst 26.6 ms,
 against 1.75, 17.3, 26.6 at 251e0b6, and waited out by spinning 0.35 ms, 99th percentile 6.2
 ms, worst 14.0 ms, against 0.33, 6.1, 27.1.
+
+For how far ahead to draw routes, a throwaway probe at 70 by 70 opened a lens 40 blocks across
+after 65 game minutes at speed 100, five times at each setting, with the lookaheads a route is
+drawn ahead set by a probe run and reverted and the route carried on once half a lookahead less
+is left. The frame after the lens opened, with about 1,850 owed vehicles coming onto micro,
+took 13.5 to 15.1 ms at 2 lookaheads, 13.8 to 15.7 at 2.5, 14.2 to 15.4 at 3, 15.1 to 17.0 at
+4, and 25.6 to 27.7 with routes drawn whole; moving the lens 10 blocks, 6.7 to 7.1, 7.0 to
+7.3, 7.2 to 7.4, 7.4 to 7.9 and 11.0 to 11.6 ms. The scale example at 9f1e177, which draws
+routes 3 lookaheads ahead, at 70 by 70 junctions: the lens of 6,240 links opened in 4.8 ms
+with 473 vehicles on micro; over 5 game minutes after it at speed 1, at most 2,612 vehicles on
+micro, frames waited out by sleeping took 1.87 ms on average, 99th percentile 17.6 ms, worst
+28.4 ms, and waited out by spinning 0.36 ms, 99th percentile 6.2 ms, worst 15.6 ms, against
+1.87, 18.1, 26.6 and 0.35, 6.2, 14.0 at 98d4d11.
