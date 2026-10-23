@@ -145,7 +145,12 @@ slice of traffic:
   tiers carry the same turns. It draws a route two of micro's lookaheads, about 2.5 km, past
   the link it starts on, and carries it on as its vehicle nears its end, choosing again the
   lanes ahead from the link after next, so a vehicle sees its route as far as it looks and
-  comes to each link on a lane that leads on. Meso charges each start what micro's vehicles lose
+  comes to each link on a lane that leads on. In the starter city, about 500 m across, no
+  route runs that far, and turns-probe gives the same figures as before. On a 30 by 30 grid
+  in view over thirty minutes the tiers' turns differ by 0.054 either way, but a re-chosen
+  lane near its vehicle can leave too little room to reach it: over six seeds micro missed
+  280 turns on average, of about 76,000 lane changes for routes, against 244 before.
+  Meso charges each start what micro's vehicles lose
   accelerating. When every site took NTS's shares and the
   city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
   seed drew micro's luckiest routes: over twelve seeds micro averaged about 4% slower over ten
@@ -177,7 +182,7 @@ slice of traffic:
   `--example link-probe`
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
-  the arrows or raise micro's acceleration, and `--example green-probe` runs one signalized
+  the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge and SWEEP stepping
   the green from 5 to 14 s.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
