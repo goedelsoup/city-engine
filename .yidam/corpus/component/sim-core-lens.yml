@@ -50,6 +50,22 @@ description: |
   at 0.215. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-run at
   1712b00. Most of what is left is left turns still queued when the run ends: of the 559 turns
   drawn and not yet taken, 191 are left. [inference]
+  From 98d4d11 a route is drawn until it leaves the lens or runs two of micro's lookaheads,
+  about 2.5 km, past the link it starts on, and once less than one and a half are left ahead
+  of its vehicle inside the lens it is carried on to two again, the lanes of its links from
+  the one after next, or after the line it is stopping at, chosen again with those of the
+  links drawn on. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), at 98d4d11,
+  Lens::carry_on and MicroSim::redraw_route, and the tests
+  a_route_drawn_short_of_the_cordon_is_carried_on_to_it and
+  a_turn_drawn_as_a_route_is_carried_on_is_taken. It was made so the frame after a lens opens
+  no longer draws every owed vehicle's route to the cordon: at 70 by 70 that frame took about
+  15 ms rather than 22 to 28, and over 10 game minutes at speed 1 with a lens 40 blocks across
+  7 turns were missed against 9 before; carried on from its last lane alone, without choosing
+  the lanes ahead again, a route missed 57, as a vehicle came to the old end of its route on a
+  lane chosen without the turn after it. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. Past its lookahead a vehicle's
+  acceleration does not depend on its route, so how far ahead routes are drawn changes which
+  turns are drawn when, not how vehicles drive. [inference]
   How it spawns is a choice of the engine's (see
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:
