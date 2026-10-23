@@ -331,9 +331,8 @@ struct Yield {
     gap: GapAcceptance,
     /// When a vehicle last crossed the lane's end, s.
     last_went: f64,
-    /// As this step starts: seconds until the first vehicle bound across reaches the point,
-    /// and whether any of the lanes it gives way to has a line that is not red, or none.
-    now: (f64, bool),
+    /// As this step starts: seconds until the first vehicle bound across reaches the point.
+    now: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -578,7 +577,7 @@ impl MicroSim {
             assert!(o != lane, "a lane does not give way to itself");
             assert!(self.graph.link_of(o).to == self.graph.link_of(lane).to, "a lane gives way only within its junction");
         }
-        self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: (f64::INFINITY, false) });
+        self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: f64::INFINITY });
     }
 
     /// The lanes vehicles at the end of `lane` give way to, and by what, if they give way.
@@ -890,9 +889,10 @@ impl MicroSim {
         if self.stop.stopping_distance(v) > dist {
             return false;
         }
-        let (first, open) = y.now;
         let own = self.reach_time(dist, v);
-        let gap = first - own >= y.gap.critical_gap;
+        let gap = y.now - own >= y.gap.critical_gap;
+        // Whether any lane it gives way to has a line that is not red, or none.
+        let open = y.to.iter().any(|o| self.stop_lines[o.0].is_none_or(|s| !s.is_red(self.time())));
         let before = leader.map_or(y.last_went, |j| {
             let lead = &self.vehicles[j];
             y.last_went.max(self.time() + self.reach_time(self.graph.lane_length(cur) - lead.s, lead.v))
@@ -914,11 +914,11 @@ impl MicroSim {
         }
     }
 
-    /// Notes, for each lane that gives way, when the first vehicle bound across it reaches the
-    /// point and whether any lane it gives way to is open. A vehicle counts if it is on a lane
-    /// given way to, or on a lane before one and bound for it, unless it has decided to stop at
-    /// a line short of the point, or can still stop at one that is not green; one on the point
-    /// arrives now.
+    /// Notes, for each lane in the lens that gives way, when the first vehicle bound across it
+    /// reaches the point; one outside is never asked, as no vehicle looks past the lens. A
+    /// vehicle counts if it is on a lane given way to, or on a lane before one and bound for it,
+    /// unless it has decided to stop at a line short of the point, or can still stop at one
+    /// that is not green; one on the point arrives now.
     fn note_yields(&mut self, lanes: &[Vec<usize>]) {
         let t = self.time();
         // Junctions have no length: a rear still on the point is a vehicle length short of the
@@ -934,10 +934,19 @@ impl MicroSim {
             let Some(y) = y else {
                 continue;
             };
-            let (mut first, mut open) = (f64::INFINITY, false);
+            if self.outside[l].is_some() {
+                continue;
+            }
+            let mut first = f64::INFINITY;
             for &o in &y.to {
+                if on_point[o.0] {
+                    first = 0.0;
+                    break;
+                }
+                if lanes[o.0].is_empty() && self.predecessors[o.0].iter().all(|p| lanes[p.0].is_empty()) {
+                    continue;
+                }
                 let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
-                open |= self.stop_lines[o.0].is_none_or(|s| !s.is_red(t));
                 let arrives = |i: usize, d: f64| {
                     let veh = &self.vehicles[i];
                     let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
@@ -963,11 +972,8 @@ impl MicroSim {
                         first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
                     }
                 }
-                if on_point[o.0] {
-                    first = 0.0;
-                }
             }
-            now.push((l, (first, open)));
+            now.push((l, first));
         }
         for (l, n) in now {
             self.yields[l].as_mut().unwrap().now = n;
