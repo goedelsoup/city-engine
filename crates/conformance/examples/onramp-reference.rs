@@ -19,7 +19,15 @@
 //! graph and no junctions. `--sequential` instead has each vehicle, front to back, decide
 //! from the state the changes before it in that step left. `--wait=<s>` bars a vehicle from
 //! changing again within that time of its last change, which the source does not state; it is
-//! a probe, from no source. Output is evidence about the engine, never about cities, and the
+//! a probe, from no source.
+//!
+//! By default a cell's density is the mean number of vehicles in it over its time, per metre
+//! and lane, as the harness reads the source's "average density". `--detector` reads it
+//! instead from a virtual detector at the section's start, as the source measures the mean
+//! speeds of its Figure 4: the vehicles crossing it in the cell's minute, both lanes, give a
+//! flow Q and the mean of their speeds V, and the density is Q / V per lane.
+//! `--detector-harmonic` takes the harmonic mean of their speeds for V instead. Each is a
+//! probe of the measure. Output is evidence about the engine, never about cities, and the
 //! fixtures' bands are not tuned to.
 
 use std::collections::BTreeMap;
@@ -101,8 +109,20 @@ struct Vehicle {
     changed_at: f64,
 }
 
+/// How a cell's density is read.
+#[derive(Clone, Copy, PartialEq)]
+enum Density {
+    /// The mean count in the cell over its time.
+    Count,
+    /// Q / V at a detector at the section's start, V the arithmetic mean of the speeds.
+    Detector,
+    /// The same, V the harmonic mean.
+    DetectorHarmonic,
+}
+
 struct Run {
     idm: Idm,
+    density: Density,
     politeness: f64,
     b_safe: f64,
     threshold: f64,
@@ -245,6 +265,8 @@ fn run(r: &Run, inflow: f64, ramp_inflow: f64, seed: u64) -> (Vec<(f64, f64)>, u
     let steps_per_cell = (CELL.1 / r.dt).round() as usize;
     let cells_in_time = (r.duration / CELL.1).floor() as usize;
     let (mut changes, mut occupancy) = (vec![0usize; cells_in_time], vec![0usize; cells_in_time]);
+    // At the detector, each cell's crossings, sum of speeds and sum of their inverses.
+    let mut crossings = vec![(0usize, 0.0, 0.0); cells_in_time];
     let mut vs: Vec<Vehicle> = Vec::new();
     let (mut t, mut step) = (0.0, 0usize);
     while t + 0.5 * r.dt < r.warm_up + r.duration {
@@ -266,6 +288,7 @@ fn run(r: &Run, inflow: f64, ramp_inflow: f64, seed: u64) -> (Vec<(f64, f64)>, u
         let lanes = by_lane(&vs);
         let mut acc: Vec<f64> = (0..vs.len()).map(|i| acc_of(r, &vs, &lanes, i)).collect();
         let before: Vec<usize> = vs.iter().map(|v| v.lane).collect();
+        let behind: Vec<bool> = vs.iter().map(|v| v.x < SECTION.0).collect();
         change_lanes(r, &mut vs, &mut acc, t);
         for (v, a) in vs.iter_mut().zip(&acc) {
             let nv = v.v + a * r.dt;
@@ -284,10 +307,14 @@ fn run(r: &Run, inflow: f64, ramp_inflow: f64, seed: u64) -> (Vec<(f64, f64)>, u
             if k >= cells_in_time {
                 break;
             }
-            for (v, &was) in vs.iter().zip(&before) {
+            for ((v, &was), &behind) in vs.iter().zip(&before).zip(&behind) {
                 if was != 0 && (SECTION.0..SECTION.1).contains(&v.x) {
                     occupancy[k] += 1;
                     changes[k] += usize::from(v.lane != was);
+                }
+                if v.lane != 0 && behind && v.x >= SECTION.0 && v.v > 0.0 {
+                    let c = &mut crossings[k];
+                    *c = (c.0 + 1, c.1 + v.v, c.2 + 1.0 / v.v);
                 }
             }
         }
@@ -296,7 +323,14 @@ fn run(r: &Run, inflow: f64, ramp_inflow: f64, seed: u64) -> (Vec<(f64, f64)>, u
     let last = t - r.dt;
     let waiting = entries.iter().map(|e| if last + 1e-9 >= e.3 { ((last - e.3) / e.2).floor() as usize + 1 } else { 0 }).sum();
     let lane_area = CELL.0 * 2.0 * steps_per_cell as f64;
-    let cells = changes.iter().zip(&occupancy).map(|(&n, &o)| (o as f64 / lane_area, n as f64 / (CELL.0 * CELL.1))).collect();
+    let density = |o: usize, (n, sum, inverse): (usize, f64, f64)| match r.density {
+        Density::Count => o as f64 / lane_area,
+        _ if n == 0 => 0.0,
+        Density::Detector => n as f64 / CELL.1 / (sum / n as f64) / 2.0,
+        Density::DetectorHarmonic => n as f64 / CELL.1 * (inverse / n as f64) / 2.0,
+    };
+    let cells =
+        changes.iter().zip(&occupancy).zip(&crossings).map(|((&n, &o), &x)| (density(o, x), n as f64 / (CELL.0 * CELL.1))).collect();
     (cells, waiting)
 }
 
@@ -322,6 +356,13 @@ fn main() -> Result<(), String> {
     let mobil = binding::mobil(set, politeness)?;
     let seed = args.get(1).map_or(rule(&rules, "onramp-seed"), |s| Ok(*s))? as u64;
     let r = Run {
+        density: if flag("--detector-harmonic") {
+            Density::DetectorHarmonic
+        } else if flag("--detector") {
+            Density::Detector
+        } else {
+            Density::Count
+        },
         idm: Idm {
             t: 1.2,
             a: 1.5,
@@ -343,9 +384,14 @@ fn main() -> Result<(), String> {
     let (step, width, min_cells) =
         (rule(&rules, "onramp-inflow-step")?, rule(&rules, "onramp-density-interval")?, rule(&rules, "onramp-min-cells")?);
     println!(
-        "an independent build; changes {}{}",
+        "an independent build; changes {}{}; density {}",
         if r.sequential { "sequential, front to back" } else { "simultaneous, as the engine's" },
-        wait.map_or(String::new(), |w| format!("; no change within {w} s of the last, a probe"))
+        wait.map_or(String::new(), |w| format!("; no change within {w} s of the last, a probe")),
+        match r.density {
+            Density::Count => "the mean count in each cell, as the harness's",
+            Density::Detector => "Q / V at a detector at 5 km, V the arithmetic mean, a probe",
+            Density::DetectorHarmonic => "Q / V at a detector at 5 km, V the harmonic mean, a probe",
+        }
     );
     println!("p = {politeness}, seed {seed}; per hour and km of both lanes, density per km and lane");
     let mut by: BTreeMap<i64, (usize, f64)> = BTreeMap::new();
