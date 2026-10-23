@@ -355,3 +355,18 @@ worked out in it. lens.rs's `Lens::step`, while any link is inside the lens, cal
 a_step_worked_out_ahead_ends_the_same_whatever_changes_between runs a network with a turn
 and a yielding crossing both ways for 300 steps, changing it while the step is worked out
 ahead, and finds the same log, sources, links and arrivals.
+
+At 09c977a meso.rs keeps each link's vehicles out of its `LinkState`, in `MesoSim::now`,
+"Each link's vehicles, by link id, kept apart from the rest of its state so that a step takes
+on what it leaves of them all at once". The second pass leaves each link's next vehicles, its
+totals in the log and a `Tally`, "kept together so that they are summed in one short pass", in
+arrays of the step's scratch; the step swaps the vehicles and the log's `link_metres` and
+`movement_sent` in whole, then sums the tallies in link order. The first pass keeps the queue
+it works out in its own scratch, and the second pass copies it before taking crossings off, so
+"It reads only what the passes before it worked out, so it can be worked out again". Before,
+the second pass took crossings off the first pass's queue in place, so a second pass worked out
+again without its first, as a hold or a collection downstream makes it, took them off twice:
+the test a_step_worked_out_ahead_ends_the_same_whatever_changes_between, given lines out of
+two links and each link's queue to compare, failed at step 40 on 3b39885 and passes at
+09c977a. The passes are spread by `each_link` over runs of any number of slices split
+together.
