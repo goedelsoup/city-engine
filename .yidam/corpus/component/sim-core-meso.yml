@@ -61,6 +61,11 @@ description: |
   link order, so a run's figures do not depend on the thread count. [verified] Source: the
   same, re-read at 705b52d, PARALLEL_LINKS, and [the scale runs](../../catalog/ce-scale.md)'
   hashes. The crate still has no dependencies. [verified] Source: the same.
+  From a8f1b6b what each link's first cell takes in is worked out by that link, as a third
+  pass on the cores: it gathers the offers into it in a fixed order, movements that do not give
+  way in link order, then those that do, then its sources and vehicles handed back, so the sums
+  are the same however the step is spread. [verified] Source: the same, re-read at a8f1b6b,
+  Feeds, and [the scale runs](../../catalog/ce-scale.md)' hashes.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs
