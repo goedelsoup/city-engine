@@ -55,6 +55,19 @@ description: |
   Source: [the onramp example](../../catalog/ce-onramp.md) at 596dd41. So the update and its
   step do not explain either excess, and the p 0 excess's cause is still unknown. The engine is
   not tuned towards the bands, and the harness keeps its values. [inference]
+  A second build of the run, sharing with the engine only the pack set, the harness rules and
+  the values the source states, and nothing from sim-core, peaks at 1,667–1,728 at p 0 and
+  819–838 at p 1 on the same four seeds, where the engine at the same commit gives 1,631–1,794
+  and 794–825. [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at
+  4b7027c. So the excess is not in the engine's micro simulation, its lane graph or how it
+  applies MOBIL. It lies in what the two builds share: the harness's reading of what the
+  source leaves unstated, the measure as the harness reads it, or the source's figures
+  themselves. [inference]
+  Run front to back, each vehicle deciding from the changes before it, the second build peaks
+  at 1,760–1,909 and 797–838. Barring a change within 4 s of the vehicle's last, a probe from
+  no source, it peaks at 1,696–1,761 and 791–869. [verified] Source: the same. So neither
+  the order in which vehicles decide nor a least time between changes of that length brings
+  either peak near its band. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md
