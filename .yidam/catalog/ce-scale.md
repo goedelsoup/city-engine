@@ -258,9 +258,9 @@ sources, vehicles handed back and the intake 1.00 and 0.35; the second pass over
 100, meso alone, 4.64 ms on average, 99th percentile 6.2 ms, worst 15.2 ms, and the 11 frames
 routes took effect in 553 ms. Speed 1 sleeping, 1.92 ms, 12.8 ms, 18.5 ms; micro only 5.40 ms;
 with a meso step 12.80 ms, 99th percentile 16.8 ms, worst 17.4 ms. Spinning, 0.28 ms, 3.3 ms,
-12.2 ms; micro only 0.72 ms; with a meso step 3.40 ms, 4.1 ms, 12.2 ms. Three runs of the same
-step with timers gave the meso-step frames sleeping a 99th percentile of 17.1, 16.3 and 16.2
-ms. Summed over its three passes, the step's work over the cores took 8.7 ms sleeping and 1.8
+12.2 ms; micro only 0.72 ms; with a meso step 3.40 ms, 4.1 ms, 12.2 ms. With timers the meso-step
+frames sleeping had a 99th percentile of 17.1 ms, and 16.3 and 16.2 ms in two runs that also
+ran one run of links on the calling thread. Summed over its three passes, the step's work over the cores took 8.7 ms sleeping and 1.8
 ms spinning, the last thread starting 6.2 and 1.0 ms after its pass began though spawning them
 took 0.77 and 0.30 ms. Running one run on the calling thread, or dealing out runs of an eighth
 of a core's share as threads claimed them, left that at 8.8 and 8.5 ms sleeping. A throwaway
