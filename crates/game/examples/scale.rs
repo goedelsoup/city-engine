@@ -21,7 +21,9 @@
 //! back. With `SPIN` set a frame waits by spinning instead of sleeping, which keeps the
 //! processor awake: a thread that sleeps lets it slow down, and the next frame's work then
 //! takes longer, so the two bracket what the engine's work costs. Frames in which an assignment's routes took effect are counted apart from the rest,
-//! and with `EACH` set each is printed, with its assignment's gap and iterations. Times vary
+//! and with `EACH` set each is printed, with its assignment's gap and iterations. With `KINDS`
+//! set, the other frames are also split by what they ran: no step, micro steps only, or a meso
+//! step as well, each by its count, mean, 99th percentile and worst. Times vary
 //! by machine. Output is evidence about the engine, never about cities.
 
 use std::time::Instant;
@@ -54,8 +56,11 @@ fn scaled(text: &str, n: usize) -> Result<StarterCity, String> {
 fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
     let end = game.lens().time() + minutes * 60.0;
     let (mut plain, mut assigning, mut most, mut dropped) = (Vec::new(), Vec::new(), 0, 0.0);
+    // Frames with no route taking effect, by what they ran: no step, micro only, meso as well.
+    let mut kinds: [Vec<f64>; 3] = Default::default();
     while game.lens().time() + 1e-6 < end {
         let before = game.assignment().1;
+        let meso_before = game.lens().meso().time();
         let started = Instant::now();
         let f = game.frame(1.0 / 60.0);
         let ms = started.elapsed().as_secs_f64() * 1e3;
@@ -78,13 +83,27 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
                 );
             }
         } else {
-            plain.push(ms)
+            plain.push(ms);
+            let kind = if game.lens().meso().time() > meso_before + 1e-9 { 2 } else { usize::from(f.tick.steps > 0) };
+            kinds[kind].push(ms);
         }
         most = most.max(game.lens().micro().vehicles().len());
         dropped += f.tick.dropped;
     }
     plain.sort_by(f64::total_cmp);
     let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len().max(1) as f64;
+    if std::env::var_os("KINDS").is_some() {
+        for (name, v) in ["no step", "micro only", "a meso step"].into_iter().zip(&mut kinds) {
+            v.sort_by(f64::total_cmp);
+            println!(
+                "    {name}: {} frames, {:.2} ms on average, 99th percentile {:.1} ms, worst {:.1} ms",
+                v.len(),
+                mean(v),
+                v.get(v.len() * 99 / 100).copied().unwrap_or(f64::NAN),
+                v.last().copied().unwrap_or(f64::NAN)
+            );
+        }
+    }
     format!(
         "{} frames {:.2} ms on average, 99th percentile {:.1} ms, worst {:.1} ms; {} with an assignment, {:.0} ms on average; at most {most} vehicles on micro; {dropped:.1} game s dropped",
         plain.len(),
