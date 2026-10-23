@@ -185,7 +185,16 @@ pub struct StopLine {
 
 impl StopLine {
     pub fn is_green(&self, t: f64) -> bool {
-        let u = (t - self.offset).rem_euclid(self.cycle);
+        self.green_at(self.position(t))
+    }
+
+    /// Seconds into the line's cycle at `t`.
+    pub(crate) fn position(&self, t: f64) -> f64 {
+        (t - self.offset).rem_euclid(self.cycle)
+    }
+
+    /// Whether the line is green `u` seconds into its cycle.
+    pub(crate) fn green_at(&self, u: f64) -> bool {
         if self.green_start <= self.green_end {
             u >= self.green_start && u < self.green_end
         } else {
@@ -211,7 +220,7 @@ impl StopLine {
     }
 
     /// Whether `t` falls within `amber` seconds of the green's end, green or not.
-    fn in_amber(&self, t: f64) -> bool {
+    pub(crate) fn in_amber(&self, t: f64) -> bool {
         (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber
     }
 

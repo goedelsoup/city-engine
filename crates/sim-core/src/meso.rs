@@ -302,6 +302,68 @@ struct Group {
     classes: Vec<usize>,
 }
 
+/// A link's cells, each its vehicles by movement, held end to end in one run so that a link's
+/// cells are read together.
+#[derive(Debug, Clone)]
+struct Cells {
+    v: Vec<f64>,
+    classes: usize,
+}
+
+impl Cells {
+    fn len(&self) -> usize {
+        self.v.len() / self.classes
+    }
+
+    fn iter(&self) -> std::slice::Chunks<'_, f64> {
+        self.v.chunks(self.classes)
+    }
+
+    fn first(&self) -> Option<&[f64]> {
+        self.iter().next()
+    }
+
+    fn last(&self) -> Option<&[f64]> {
+        self.iter().next_back()
+    }
+
+    fn last_mut(&mut self) -> Option<&mut [f64]> {
+        self.v.chunks_mut(self.classes).next_back()
+    }
+}
+
+impl std::ops::Index<usize> for Cells {
+    type Output = [f64];
+
+    fn index(&self, c: usize) -> &[f64] {
+        &self.v[c * self.classes..(c + 1) * self.classes]
+    }
+}
+
+impl std::ops::IndexMut<usize> for Cells {
+    fn index_mut(&mut self, c: usize) -> &mut [f64] {
+        &mut self.v[c * self.classes..(c + 1) * self.classes]
+    }
+}
+
+impl<'a> IntoIterator for &'a Cells {
+    type Item = &'a [f64];
+    type IntoIter = std::slice::Chunks<'a, f64>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut Cells {
+    type Item = &'a mut [f64];
+    type IntoIter = std::slice::ChunksMut<'a, f64>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.v.chunks_mut(self.classes)
+    }
+}
+
 #[derive(Debug, Clone)]
 struct LinkState {
     lanes: f64,
@@ -312,7 +374,7 @@ struct LinkState {
     /// Share of entering vehicles bound for each movement; empty until set.
     turns: Vec<f64>,
     /// Vehicles in each cell, by movement; one class when the link has no way on.
-    cells: Vec<Vec<f64>>,
+    cells: Cells,
     held: bool,
     /// Vehicles a held link can take this step.
     room: f64,
@@ -377,6 +439,9 @@ struct Feeds {
     into: Vec<Vec<(usize, usize)>>,
     /// Where each link's movements are in `into` of the links they go to.
     at: Vec<Vec<usize>>,
+    /// The movements each in `into` gives way to, as (link, movement); none for one that does
+    /// not give way.
+    opposed: Vec<Vec<Vec<(usize, usize)>>>,
     /// The sources onto each link, by index.
     sources: Vec<Vec<usize>>,
 }
@@ -384,6 +449,7 @@ struct Feeds {
 impl Feeds {
     fn new(links: &[LinkState], sources: &[(Source, f64)]) -> Self {
         let mut into = vec![Vec::new(); links.len()];
+        let mut opposed = vec![Vec::new(); links.len()];
         let mut at: Vec<Vec<usize>> = links.iter().map(|l| vec![0; l.movements.len()]).collect();
         for yielding in [false, true] {
             for (i, l) in links.iter().enumerate() {
@@ -392,6 +458,8 @@ impl Feeds {
                     if mv.yields.is_some() == yielding {
                         at[i][m] = into[mv.to.0].len();
                         into[mv.to.0].push((i, m));
+                        let movement = |&(l, to): &(LinkId, LinkId)| (l.0, links[l.0].movements.iter().position(|o| o.to == to).unwrap());
+                        opposed[mv.to.0].push(mv.yields.as_ref().map_or(Vec::new(), |y| y.to.iter().map(movement).collect()));
                     }
                 }
             }
@@ -400,7 +468,7 @@ impl Feeds {
         for (k, (s, _)) in sources.iter().enumerate() {
             onto[s.link.0].push(k);
         }
-        Feeds { into, at, sources: onto }
+        Feeds { into, at, opposed, sources: onto }
     }
 }
 
@@ -428,6 +496,9 @@ struct Intake {
 /// A step's working figures for one link.
 #[derive(Debug, Clone, Default)]
 struct LinkScratch {
+    /// Where each movement's line is in its cycle, and whether it is red; (0, false) for a
+    /// movement with no line.
+    phase: Vec<(f64, bool)>,
     /// The speed of the link's first cell.
     entry_speed: f64,
     /// What each group of each cell can send and take this step, in vehicles: group `g` cell
@@ -492,7 +563,7 @@ impl MesoSim {
                     movements,
                     groups,
                     turns: Vec::new(),
-                    cells: vec![vec![0.0; classes]; n],
+                    cells: Cells { v: vec![0.0; classes * n], classes },
                     held: false,
                     room: 0.0,
                     arrived: (0.0, 0.0),
@@ -830,11 +901,19 @@ impl MesoSim {
         let held_in = |g: &Group, c: &[f64]| g.classes.iter().map(|&m| c[m]).sum::<f64>();
         // Each link's own figures, worked out from its state before the step alone.
         each_link(&mut self.links, &mut s.links, |_, l, w| {
+            // Where each movement's line is in its cycle, worked out once for the step.
+            w.phase.clear();
+            w.phase.extend(l.movements.iter().map(|mv| {
+                mv.signal.map_or((0.0, false), |s| {
+                    let u = s.position(t);
+                    (u, !s.green_at(u) && !s.in_amber(t))
+                })
+            }));
             // The queue at each red line: a movement's vehicles in the cells back from the line
             // while its group there is past the critical density.
             for group in &l.groups {
                 for &m in &group.classes {
-                    if !l.movements.get(m).and_then(|mv| mv.signal).is_some_and(|s| s.is_red(t)) {
+                    if !w.phase.get(m).is_some_and(|p| p.1) {
                         continue;
                     }
                     l.queued[m] = l
@@ -906,7 +985,7 @@ impl MesoSim {
                         let g = (s.green_end - s.green_start).rem_euclid(s.cycle);
                         leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
                     };
-                    let open = mv.signal.map_or(1.0, |s| open_within(&s, amber(&s), t, dt) / dt);
+                    let open = mv.signal.map_or(1.0, |s| open_within(&s, amber(&s), w.phase[m].0, dt) / dt);
                     let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
                     w.offered[m] += offer;
                     w.offering[m] = (v, open);
@@ -940,10 +1019,9 @@ impl MesoSim {
                 let offer = match &mv.yields {
                     None => offer,
                     Some(y) => {
-                        let movement = |&(l, to): &(LinkId, LinkId)| all[l.0].movements.iter().position(|o| o.to == to).unwrap();
-                        let opposed = y.to.iter().any(|o| all[o.0 .0].movements[movement(o)].signal.is_none_or(|s| !s.is_red(t)));
-                        if opposed {
-                            let q = y.to.iter().map(|o| work[o.0 .0].offered[movement(o)]).sum::<f64>() / dt;
+                        let opposed = &feeds.opposed[j][f];
+                        if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
+                            let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
                             offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open)
                         } else {
                             offer
@@ -968,6 +1046,8 @@ impl MesoSim {
             *arriving = 0.0;
             lagged.clear();
             let (mut inbound, mut density, mut handed_in) = (l.inbound, l.arrived.1, None);
+            // The latest any vehicle on the run reaches speed, or now.
+            let mut tail = l.starting.iter().map(|s| s.0).fold(t, f64::max);
             for &(f, (from, offer)) in offers.iter() {
                 let flow = offer * scale;
                 match (from, start_up) {
@@ -976,10 +1056,12 @@ impl MesoSim {
                         // so that the mean wait is the lag. Vehicles keep their order, so none
                         // has reached speed before one that crossed ahead of it.
                         let lag = (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0) / dt;
-                        let tail = l.starting.iter().chain(lagged.iter()).map(|s| s.0).fold(t, f64::max);
+                        let since = tail;
                         for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
                             if n > 0.0 {
-                                lagged.push(((t + wait * dt).max(tail), n));
+                                let at = (t + wait * dt).max(since);
+                                lagged.push((at, n));
+                                tail = tail.max(at);
                             }
                         }
                     }
@@ -1250,11 +1332,10 @@ enum From {
 /// Flow offered into a link's first cell, in vehicles.
 type Offer = (From, f64);
 
-/// Seconds of `[t, t + dt]` during which `line` is green or in the first `amber` seconds of its
-/// amber; `dt` is at most one cycle.
-fn open_within(line: &StopLine, amber: f64, t: f64, dt: f64) -> f64 {
+/// Seconds of the step from `u` seconds into `line`'s cycle during which it is green or in the
+/// first `amber` seconds of its amber; `dt` is at most one cycle.
+fn open_within(line: &StopLine, amber: f64, u: f64, dt: f64) -> f64 {
     let c = line.cycle;
-    let u = (t - line.offset).rem_euclid(c);
     let end = line.green_end + amber;
     let greens: &[(f64, f64)] = &if line.green_start <= line.green_end {
         [(line.green_start, end.min(c)), (0.0, (end - c).max(0.0))]
@@ -1643,19 +1724,19 @@ mod tests {
     #[test]
     fn open_within_a_step_counts_the_green_seconds_and_the_amber_used() {
         let line = StopLine { lane: crate::network::LaneId(0), cycle: 60.0, offset: 0.0, green_start: 10.0, green_end: 20.0, amber: 3.0 };
-        assert_eq!(open_within(&line, 0.0, 9.5, 1.0), 0.5);
-        assert_eq!(open_within(&line, 0.0, 12.0, 1.0), 1.0);
-        assert_eq!(open_within(&line, 0.0, 19.75, 1.0), 0.25);
-        assert_eq!(open_within(&line, 0.0, 30.0, 1.0), 0.0);
-        assert_eq!(open_within(&line, 2.0, 19.75, 1.0), 1.0);
-        assert_eq!(open_within(&line, 2.0, 21.5, 1.0), 0.5);
+        assert_eq!(open_within(&line, 0.0, line.position(9.5), 1.0), 0.5);
+        assert_eq!(open_within(&line, 0.0, line.position(12.0), 1.0), 1.0);
+        assert_eq!(open_within(&line, 0.0, line.position(19.75), 1.0), 0.25);
+        assert_eq!(open_within(&line, 0.0, line.position(30.0), 1.0), 0.0);
+        assert_eq!(open_within(&line, 2.0, line.position(19.75), 1.0), 1.0);
+        assert_eq!(open_within(&line, 2.0, line.position(21.5), 1.0), 0.5);
         let wraps = StopLine { green_start: 55.0, green_end: 5.0, ..line };
-        assert_eq!(open_within(&wraps, 0.0, 59.5, 1.0), 1.0);
-        assert_eq!(open_within(&wraps, 0.0, 4.5, 1.0), 0.5);
-        assert_eq!(open_within(&wraps, 1.5, 4.5, 1.0), 1.0);
+        assert_eq!(open_within(&wraps, 0.0, wraps.position(59.5), 1.0), 1.0);
+        assert_eq!(open_within(&wraps, 0.0, wraps.position(4.5), 1.0), 0.5);
+        assert_eq!(open_within(&wraps, 1.5, wraps.position(4.5), 1.0), 1.0);
         let ends_at_the_cycle = StopLine { green_start: 50.0, green_end: 59.0, ..line };
-        assert_eq!(open_within(&ends_at_the_cycle, 2.0, 0.0, 1.0), 1.0);
-        assert_eq!(open_within(&ends_at_the_cycle, 2.0, 1.0, 1.0), 0.0);
+        assert_eq!(open_within(&ends_at_the_cycle, 2.0, ends_at_the_cycle.position(0.0), 1.0), 1.0);
+        assert_eq!(open_within(&ends_at_the_cycle, 2.0, ends_at_the_cycle.position(1.0), 1.0), 0.0);
     }
 
     #[test]

@@ -267,3 +267,14 @@ of a core's share as threads claimed them, left that at 8.8 and 8.5 ms sleeping.
 program, not kept, started 12 threads three times once every 60 frames: the last started about
 0.5 ms after its spawn sleeping and 0.2 ms spinning. The probe's nine hashes at 20, 30 and 45
 blocks a side again matched the run before 705b52d.
+
+A single-threaded build, not kept, sampled at speed 100 at 70 by 70 before 0379bce put meso at
+about 83% of the frame: its first pass 34%, the intake 19% and the second pass 46%, with the
+cycle's remainder about 19% of it. At t=600 no link was empty. Its meso-alone frame took 12.0
+ms before the change and 11.1 ms after it, about 8% less. Reusing the first pass's per-cell
+totals in the second, not kept, took 11.9 ms against 11.5. At 0379bce, `70 40 65 5`: speed
+100, meso alone, 4.34 ms on average, 99th percentile 6.3 ms, worst 16.7 ms, sleeping, and
+4.13 ms, 5.4 ms, 15.8 ms spinning. Speed 1 sleeping, 1.87 ms, 12.7 ms, 18.5 ms; micro only
+5.26 ms, 99th percentile 8.0 ms; with a meso step 12.55 ms, 99th percentile 16.5 ms, worst
+17.7 ms. Spinning, 0.29 ms, 3.1 ms, 11.8 ms; micro only 0.74 ms; with a meso step 3.18 ms,
+4.0 ms, 11.8 ms. The probe's nine hashes again matched the run before the change.

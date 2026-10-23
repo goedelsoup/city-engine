@@ -66,6 +66,10 @@ description: |
   way in link order, then those that do, then its sources and vehicles handed back, so the sums
   are the same however the step is spread. [verified] Source: the same, re-read at a8f1b6b,
   Feeds, and [the scale runs](../../catalog/ce-scale.md)' hashes.
+  From 0379bce each signalled movement's place in its cycle is worked out once a step, the
+  movements a yielding one gives way to are found by index, and each link's cells are held in
+  one run; the probe's hashes matched the run before. [verified] Source: the same, re-read at
+  0379bce, and [the scale runs](../../catalog/ce-scale.md).
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs

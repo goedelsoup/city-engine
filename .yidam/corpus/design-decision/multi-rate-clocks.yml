@@ -88,7 +88,12 @@ description: |
   spinning; meso alone at speed 100 4.64 ms. [verified] Source:
   [the scale runs](../../catalog/ce-scale.md), on one machine. Across four runs, two of them
   also running a run of links on the calling thread, their sleeping 99th percentile was 16.2 to
-  17.1 ms, so it now sits at the frame budget rather than under it. [verified] Source: the same. The step's passes over the cores take about five times as
+  17.1 ms, so it now sits at the frame budget rather than under it. [verified] Source: the same.
+  From 0379bce the step does about 8% less work for the same figures, 12.0 to 11.1 ms on one
+  thread at speed 100; meso alone took 4.34 ms, and the meso-step frames 12.55 ms, 99th
+  percentile 16.5 ms, sleeping, and 3.18 ms, 4.0 ms, spinning. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. A cut of that size leaves the
+  sleeping 99th percentile within the spread of earlier runs, at the budget. [inference] The step's passes over the cores take about five times as
   long sleeping as spinning however the links are dealt out, and threads that start late are
   not the cause, so what remains over the budget is the processor's slowing, which the engine
   can lessen only by doing less work. [inference] Inside the frame the assignment did not fit
