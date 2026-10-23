@@ -6,7 +6,8 @@ never writes to a corpus.
 city-engine at `404a39b` for the `onramp` kind, `94f67fe` for the keep-right probe and
 `6ecf6d5` for the merge and arrivals probes, `5b66867` for the diagnostic of who changes
 lane, `552bd7f` for the probes of the IDM's unstated details, `596dd41` for the probes
-of the update, and `4b7027c` for the run's independent build.
+of the update, `4b7027c` for the run's independent build, and `8556620` for its detector
+readings of density.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
@@ -214,3 +215,13 @@ or applies MOBIL. It lies in what the two builds share: the readings of what the
 unstated, the measure as the harness reads it, or the figures themselves. The 4 s wait is a
 probe from no source; it barely moves either peak, so an answer to question 4 of that order
 would not close the gap. This asks nothing new of this corpus.
+
+**The measure's density, on the second build** (`--detector`, `--detector-harmonic`,
+city-engine `8556620`). The source gives each cell's "average density" without saying how it
+is taken, and the source takes its Figure 4 speeds from a virtual detector at 5 km with
+density from Q = ρV. As probes, the second build read each cell's density that way, from the
+vehicles crossing 5 km in the cell's minute, with V their arithmetic or their harmonic mean
+speed. On the same four seeds the peaks were 1,611–1,735 at p 0 and 785–831 at p 1 with the
+arithmetic mean, and 1,630–1,764 and 759–846 with the harmonic. So how the density is read
+moves the peaks by less than the seeds spread them. This asks nothing new of this corpus.
+

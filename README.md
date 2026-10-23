@@ -97,7 +97,9 @@ slice of traffic:
   `--example onramp-reference` builds the same run again with nothing from sim-core, to tell
   the engine's micro simulation from the run as the harness reads it; at p 0 and 1 its peaks
   match the engine's within the spread of four seeds. `--sequential` has changes decided front
-  to back, and `--wait=` bars a vehicle from changing again soon after its last, as probes.
+  to back, `--wait=` bars a vehicle from changing again soon after its last, and
+  `--detector` and `--detector-harmonic` read each cell's density at a virtual detector, as
+  probes; none brings either peak near its band.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
@@ -368,7 +370,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 728v / 257i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 730v / 258i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
