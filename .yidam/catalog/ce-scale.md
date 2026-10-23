@@ -165,3 +165,21 @@ percentile 15.1 ms; over 5 game minutes after it at speed 1 with a lens of 6,240
 ms, 99th percentile 6.1 ms, worst 63.7 ms. At 30 by 30 junctions, demand ×3, over 4 game
 minutes at speed 1 with a lens of 3,480 links, at most 8,394 vehicles on micro, frames waited
 out by sleeping took 3.90 ms on average, 99th percentile 15.4 ms, worst 49.7 ms.
+
+At 7784856 meso counts its vehicles after a hold or a release only when asked, rather than
+after each; at bed7d9f a lens that moves takes its leaving links' vehicles off micro in one
+pass; at b3d506f an insertion looks only at the vehicles on the lanes it reads; at d3890c0 a
+lens routes from each link's ways found once and places a link's vehicles by its own lanes'
+positions. A throwaway probe at 70 by 70 that, after 65 game minutes at speed 100, opened a
+lens 40 blocks across at speed 1, moved it 10 blocks and emptied it, timed opening it at about
+1,000 ms at 3875025 and about 7 ms at 7784856, emptying it at about 1.2 ms at bed7d9f; the
+frame after opening, in which about 1,850 vehicles owed came onto micro, at 58 to 64 ms at
+bed7d9f and 22 to 28 ms at d3890c0, and moving it at about 33 ms and about 17 ms. The
+probe that hashes nine frames across two views hashed the same at 7784856, bed7d9f, b3d506f
+and d3890c0 as at 6cef747. The scale example at 251e0b6, which times the lens's opening, at
+70 by 70 junctions: over 65 game minutes from 07:00 at speed 100 on meso alone, frames took
+11.39 ms on average, 99th percentile 15.7 ms; the lens of 6,240 links opened in 5.4 ms with
+473 vehicles on micro; over 5 game minutes after it at speed 1, at most 2,612 vehicles on
+micro, frames waited out by sleeping took 1.75 ms on average, 99th percentile 17.3 ms, worst
+26.6 ms, against 1.82, 19.2, 63.5 at b9d797e, and waited out by spinning 0.33 ms, 99th
+percentile 6.1 ms, worst 27.1 ms.
