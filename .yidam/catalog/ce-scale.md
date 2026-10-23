@@ -126,3 +126,23 @@ took 59 ms on average, the one at 3,600 s, as the hour turned to 08:00, 73 ms ag
 at d28d0b9. Over 5 game minutes after it at speed 1, paced, with a lens of 6,240 links, frames
 took 3.19 ms on average, 99th percentile 32.8 ms, worst 70.7 ms, with at most 2,612 vehicles on
 micro.
+
+At 38f0c1d a micro step with no vehicles only moves its clock and feeds its sources, and at
+817cb4e a meso step refills buffers kept on the sim rather than allocating its working
+figures, keeps the network's vehicle count between the steps, holds and releases that change
+it, and looks up greens' amber only after a line is added. A sample of the scale example at
+70 by 70 junctions over 40 s of speed 100 on meso alone, at 180c35a, put 12,272 of the frame's
+27,620 samples in the empty micro's steps, most of them in fmod under its noting of every
+yield, and 10,360 in meso's step, much of it allocating and freeing. A throwaway probe, not
+kept, ran a 20 by 20 grid for 600 frames at speed 100 and 3,600 at speed 1 with a lens 8 blocks
+across, and hashed every link's meso densities and vehicles and every micro vehicle's lane,
+position and speed; the hashes at 180c35a and at 817cb4e were the same at each of six frames.
+The scale example at 817cb4e, at 70 by 70 junctions: over 65 game minutes from 07:00 at speed
+100 on meso alone, frames took 10.68 ms on average, 99th percentile 14.7 ms, worst 17.2 ms,
+against 60.81, 75.2 at 0cd535c; the eleven in which routes took effect took 14 ms on average,
+the one at 3,600 s, as the hour turned to 08:00, 20 ms. Over 5 game minutes after it at speed
+1, paced, with a lens of 6,240 links, frames took 2.41 ms on average, 99th percentile 18.3 ms,
+worst 65.6 ms, with at most 2,612 vehicles on micro. At 30 by 30 junctions, demand ×3, over 10
+game minutes at speed 100 on meso alone, frames took 1.63 ms on average, 99th percentile 2.8
+ms, against 9.61 ms, 11.9 ms at 77099f8 in the same session, each ending with 8,563 vehicles in
+the city.
