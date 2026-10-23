@@ -210,10 +210,14 @@ slice of traffic:
   yield in the city each step and meso allocated its working figures each step; without
   either it takes about 11 ms, 99th percentile 15 ms, and the frames routes took effect in,
   the hour's turn among them, about 14 ms, so the next hour's assignment is done before its
-  hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 1.8 ms a
-  frame on average, 99th percentile 19 ms, with the slowest frames those a meso step falls in;
-  spinning between frames rather than sleeping, 0.3 ms, 99th percentile 6 ms, so most of the
-  rest is the processor slowing down while the frame waits. Opening that lens took about a
+  hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 2.0 ms a
+  frame on average, 99th percentile 20 ms. The 99th percentile falls in the frames a meso step
+  runs in, one in 60, which take 20 ms on average when the frame sleeps between them and
+  6.5 ms, 99th percentile 8.4 ms, when it spins; frames with micro steps alone take 5.3 ms and
+  0.7 ms. So the engine's work fits the frame, and the overrun is the processor slowing down
+  while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower paced
+  by sleeping than by spinning. Asking for user-interactive scheduling did not change it, nor
+  did spinning only the last 1 or 4 ms before each frame. Opening that lens took about a
   second while meso counted its vehicles afresh after each link it handed over; it now takes
   about 5 ms. The frame after it, in which about 1,850 vehicles the filling left owed come
   onto micro at once, took about 27 ms either way while each was drawn its route to the
