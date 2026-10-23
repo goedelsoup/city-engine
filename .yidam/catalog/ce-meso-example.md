@@ -144,3 +144,19 @@ or more ahead of the vehicle, and 47 on lanes changed under 1,000 m ahead, 25 of
 200 m. Probes run and reverted missed as many or more: choosing the lanes again from the next
 link rather than the one after, 281.7 on average over the same seeds, and only from beyond 500
 m or 1,260 m ahead, about 321 and 560. Its output is evidence about the engine, never about cities.
+
+Re-run at 9fe725f with GRID=30 over 30 minutes, for where the extra missed turns of lazy routes
+come from. Over seeds 7 to 12 missed turns were 254, 250, 251, 229, 263 and 253 with routes
+drawn whole and 275, 241, 310, 267, 293 and 304 lazily, so over seeds 1 to 12 a mean of 246.8
+against 281.0, standard deviations 18.7 and 22.6. Probes run and reverted, none the engine's:
+with routes drawn 100 lookaheads ahead, so that none was carried on, every figure on seeds 1 to
+6 matched bda41e5's; drawn 4 and 8 lookaheads ahead, missed turns averaged 263.0 and 262.8 over
+seeds 1 to 6. A trace on seeds 1 to 6 counted about 21,000 routes carried on in a run, about
+7,250 of them on a lane the lane before them did not lead to, so that the vehicle had to change
+lane on the link before the first lane chosen again; of 280.3 missed turns on average, 29.5 were
+on that link after such a carrying-on, 1.7 there after one that needed no change, 135.7 on
+vehicles carried on elsewhere and 113.5 on vehicles never carried on. Choosing the lanes again
+from the next link, the next link's lane kept unless one that leads on needs no more changes to
+reach, missed 282.5 on average. Choosing them by the fewest lane changes to the route's end,
+each made as late as it could be, missed 2,234 on average, turns differing by 0.053 to 0.055.
+Its output is evidence about the engine, never about cities.

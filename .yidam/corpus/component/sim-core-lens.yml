@@ -74,12 +74,20 @@ description: |
   against 243.5, of about 76,000 lane changes for routes. [verified] Source:
   [the meso example](../../catalog/ce-meso-example.md), re-run at 61e3a87 and bda41e5. So the
   tiers carry the same turns as before; what lazy routes cost is about one more missed turn in
-  2,000 route lane changes. [inference] Of the misses on seed 2, 47 were on lanes chosen again
-  under 1,000 m ahead of their vehicle, which the lanes before them, kept as they were, left
-  too little room to reach; choosing again only further ahead missed more, since the link
-  before the first one chosen again then forces a vehicle's lane on a single link. [inference]
-  Whether choosing again the lanes still short of where a vehicle must start changing would
-  remove the extra misses is untested. [open]
+  2,000 route lane changes. [inference] Over seeds 1 to 12 the means are 281.0 against 246.8,
+  and a route drawn far enough ahead never to be carried on gives bda41e5's figures exactly.
+  In a run about 7,250 of some 21,000 carryings-on choose a lane the lane before does not
+  lead to, so the vehicle must change lane on the link before; 29.5 of the 280.3 missed turns
+  fall there, about the whole of the extra. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md), re-run at 9fe725f. Lanes chosen so
+  that each leads on are chained back along a route: a turn a vehicle will take far ahead can
+  fix its lane links before it. A route drawn whole meets that chain where its vehicle spawns,
+  on a lane chosen from those that lead on; one carried on can meet a newly drawn link's chain
+  only by a lane change near its vehicle. [inference] Probes of where that change is made did
+  not remove it: choosing the next link's lane again where that needs no more changes missed
+  282.5, and making each change as late as the route allows missed 2,234. [verified] Source:
+  the same. So the extra misses are what drawing routes lazily costs, and drawing further
+  ahead, which carries fewer routes on, is what would lower them. [inference]
   How it spawns is a choice of the engine's (see
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:
