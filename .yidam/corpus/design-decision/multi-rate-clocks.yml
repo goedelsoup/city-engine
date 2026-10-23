@@ -21,7 +21,14 @@ description: |
   99th percentile 16.2 ms. [verified] Source: [the scale runs](../../catalog/ce-scale.md). So
   a lens of about 3k vehicles now fits the frame budget in all but its slowest frames, and at
   20k links those are the frames a whole-city meso step falls in, about one in 60 at speed 1,
-  as meso alone takes about 35 ms a step there. [inference] Inside the frame the assignment did not fit
+  as meso alone takes about 35 ms a step there. [inference] From 817cb4e, with an empty
+  micro's step reduced to its clock and sources and meso's step refilling kept buffers rather
+  than allocating, results unchanged, at 70 by 70 meso alone at speed 100 took 10.68 ms a frame
+  on average, 99th percentile 14.7 ms, and at speed 1 the lens of 6,240 links holding at most
+  2,612 vehicles took 2.41 ms, 99th percentile 18.3 ms. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So at about 20k links meso keeps
+  up with speed 100 inside the frame budget, and the slowest frames of a lens of about 3k
+  vehicles come within about a tenth of the budget rather than twice past it. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at

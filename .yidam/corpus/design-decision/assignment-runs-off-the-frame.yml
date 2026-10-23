@@ -59,6 +59,11 @@ description: |
   Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So at that size neither
   the five-minute clock nor the hour's turn bounds the game's speed; meso's own step, about
   60 ms a frame at speed 100, does. [inference]
+  From 817cb4e meso alone at 70 by 70 took 10.68 ms a frame at speed 100, and the frame at the
+  turn to 08:00 took 20 ms. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on
+  one machine. So at that size the game holds speed 100, a game hour in 36 s of real time, and
+  the next hour's assignment from nothing, about 23 s, still finishes within the hour it has;
+  at a larger city that assignment, not meso's step, is the first to stop fitting. [inference]
 properties:
   status: decided
   decided_at: b087244
