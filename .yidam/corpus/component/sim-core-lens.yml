@@ -66,6 +66,20 @@ description: |
   [the scale runs](../../catalog/ce-scale.md), on one machine. Past its lookahead a vehicle's
   acceleration does not depend on its route, so how far ahead routes are drawn changes which
   turns are drawn when, not how vehicles drive. [inference]
+  The 7 against 9 was one run of one seed. In the starter city, about 500 m across, no route
+  runs 2.5 km, and turns-probe gave the same figures at 61e3a87 as at bda41e5 before it: over
+  30 minutes micro's turns differ from meso's shares by 0.047, with 1 turn missed. On a 30 by
+  30 grid in view, over 30 minutes and seeds 1 to 6, the turns differ by 0.053 to 0.055 at
+  both, and micro's time in the city is unchanged, but micro missed 280.3 turns on average
+  against 243.5, of about 76,000 lane changes for routes. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md), re-run at 61e3a87 and bda41e5. So the
+  tiers carry the same turns as before; what lazy routes cost is about one more missed turn in
+  2,000 route lane changes. [inference] Of the misses on seed 2, 47 were on lanes chosen again
+  under 1,000 m ahead of their vehicle, which the lanes before them, kept as they were, left
+  too little room to reach; choosing again only further ahead missed more, since the link
+  before the first one chosen again then forces a vehicle's lane on a single link. [inference]
+  Whether choosing again the lanes still short of where a vehicle must start changing would
+  remove the extra misses is untested. [open]
   How it spawns is a choice of the engine's (see
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:

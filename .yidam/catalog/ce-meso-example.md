@@ -125,3 +125,22 @@ At 0454681 it takes CRITICAL_GAP, setting the left turns' critical gap on both t
 1 to 12 meso stays at 84.8 s over 10 minutes and 91.7 over 30 at every gap, while micro
 averages 85.9 and 93.5 at 0 s, 86.6 and 94.4 at 2.5 s, and 86.8 and 94.6 at Fambro's 4.5 s:
 slower than meso by 1.3% and 1.9%, 2.2% and 2.9%, and 2.4% and 3.2%.
+
+Re-run at 61e3a87, routes drawn about 2.5 km ahead and carried on, against bda41e5 before it.
+turns-probe on the game's seed gives the same at both: over 10 minutes "lane changes 475, for
+routes 329, missed turns 0; micro's turns differ from meso's by 0.068" and "10 min: micro 86.2
+s; meso on its own shares 84.8 s, on micro's 84.1 s"; over 30, "lane changes 1645, for routes
+1102, missed turns 1; micro's turns differ from meso's by 0.047" and "30 min: micro 94.5 s; meso
+on its own shares 91.7 s, on micro's 91.4 s". At 31b3429 GRID=30 runs it on a 30 by 30 grid,
+each street's gate given the first street's sites, all of it in view. Over seeds 1 to 6 and 30
+minutes, before and after: turns differing by 0.053 to 0.055 at both; missed turns 206, 241,
+241, 241, 248 and 284 before, a mean of 243.5, and 270, 293, 286, 312, 251 and 270 after, a mean
+of 280.3, of about 75,000 to 78,000 lane changes for routes; micro 369.7 to 375.8 s before and
+369.0 to 375.6 s after, meso on its own shares 352.0 s at both. Over 10 minutes missed turns
+averaged 22.8 before and 29.3 after, turns differing by 0.108 to 0.111 at both. On seed 2, a
+trace not committed sorted the 293 misses after by where the lane missed lay when its route
+was last carried on: 184 on lanes no carrying-on touched, 62 on lanes added or changed 1,000 m
+or more ahead of the vehicle, and 47 on lanes changed under 1,000 m ahead, 25 of them under
+200 m. Probes run and reverted missed as many or more: choosing the lanes again from the next
+link rather than the one after, 281.7 on average over the same seeds, and only from beyond 500
+m or 1,260 m ahead, about 321 and 560. Its output is evidence about the engine, never about cities.
