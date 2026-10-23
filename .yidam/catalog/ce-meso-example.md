@@ -160,3 +160,16 @@ from the next link, the next link's lane kept unless one that leads on needs no 
 reach, missed 282.5 on average. Choosing them by the fewest lane changes to the route's end,
 each made as late as it could be, missed 2,234 on average, turns differing by 0.053 to 0.055.
 Its output is evidence about the engine, never about cities.
+
+Re-run with GRID=30 over 30 minutes for how far ahead to draw routes, with the lookaheads a
+route is drawn ahead set by a probe run and reverted, and carried on once half a lookahead less
+is left. Over seeds 1 to 12, missed turns were 250, 232, 237, 260, 275, 278, 250, 271, 272, 230,
+228 and 211 at 2.5 lookaheads, a mean of 249.5; 277, 218, 244, 256, 294, 220, 259, 205, 228,
+273, 247 and 254 at 3, a mean of 247.9; and 244, 238, 225, 260, 214, 276, 243, 238, 242, 269,
+219 and 277 at 4, a mean of 245.4; against 281.0 at 2 and 246.8 drawn whole. Turns differed
+from meso's by 0.053 to 0.055 and micro took 368.1 to 378.7 s a vehicle at each. At 9f1e177,
+which draws routes 3 lookaheads ahead and carries them on below 2.5, seed 1 gives the probe's
+figures at 3: "lane changes 79455, for routes 75676, missed turns 277; micro's turns differ
+from meso's by 0.054" and "30 min: micro 370.8 s; meso on its own shares 352.0 s, on micro's
+350.7 s". The starter city over 30 minutes gives what it gave at 61e3a87. Its output is
+evidence about the engine, never about cities.
