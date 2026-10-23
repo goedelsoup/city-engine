@@ -52,7 +52,10 @@ description: |
   0.35 ms, 6.2 ms, 14.0 ms spinning, and the frame after it opens about 15 ms run back to back.
   [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So the
   engine's work now fits the frame at about 20k links in every frame of that run, the one
-  after a lens opens included, and the sleep-paced worst is the processor waking. [inference] Inside the frame the assignment did not fit
+  after a lens opens included, and the sleep-paced worst is the processor waking. [inference]
+  From 9f1e177, routes drawn about 3.8 km ahead, that lens took 1.87 ms a frame on average,
+  99th percentile 17.6 ms, worst 28.4 ms, sleeping, and 0.36 ms, 6.2 ms, 15.6 ms spinning.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at

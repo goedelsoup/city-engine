@@ -88,6 +88,18 @@ description: |
   282.5, and making each change as late as the route allows missed 2,234. [verified] Source:
   the same. So the extra misses are what drawing routes lazily costs, and drawing further
   ahead, which carries fewer routes on, is what would lower them. [inference]
+  From 9f1e177 a route is drawn three lookaheads, about 3.8 km, ahead and carried on once
+  less than two and a half are left. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  at 9f1e177, ROUTE_AHEAD and ROUTE_LEFT. Over seeds 1 to 12 on the 30 by 30 grid, routes
+  drawn 2.5, 3 and 4 lookaheads ahead, each carried on half a lookahead short, missed 249.5,
+  247.9 and 245.4 turns on average, against 281.0 at two and 246.8 drawn whole, with turns
+  differing by 0.053 to 0.055 at each. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md), re-run at 9fe725f and 9f1e177. At 70
+  by 70 the frame after a 40-block lens opens took 14.2 to 15.4 ms at three, against 13.5 to
+  15.1 at two and 25.6 to 27.7 drawn whole. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So at three lookaheads a route
+  carried on misses its turns no more often than one drawn whole, within the twelve seeds'
+  spread, at about half a millisecond on that frame. [inference]
   How it spawns is a choice of the engine's (see
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:
