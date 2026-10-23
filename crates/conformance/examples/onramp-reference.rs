@@ -237,7 +237,7 @@ fn run(r: &Run, inflow: f64, ramp_inflow: f64, seed: u64) -> (Vec<(f64, f64)>, u
         (v0 * (0.8 + 0.4 * rng.uniform()), length)
     };
     // Each entry: its lane, place, headway, next due time and the vehicle drawn to enter next.
-    let mut entries = vec![
+    let mut entries = [
         (1, 0.0, 1.0 / inflow, 0.0, draw(&mut rng)),
         (2, 0.0, 1.0 / inflow, 0.0, draw(&mut rng)),
         (0, RAMP - r.ramp_length, 1.0 / ramp_inflow, 0.0, draw(&mut rng)),
