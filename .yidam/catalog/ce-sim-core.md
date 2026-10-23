@@ -314,3 +314,10 @@ position moves at the speed the step starts with, and the speed is floored at ze
 the conformance harness sets the ballistic one. The test
 euler_moves_a_vehicle_at_its_starting_speed_and_ballistic_at_the_mean steps a vehicle once
 from rest: both reach a·dt, and only the ballistic update moves it, by half a·dt².
+
+At 705b52d meso.rs says networks at or above `PARALLEL_LINKS`, 4,096 links, spread "a step's
+passes over each link alone" over the machine's cores with `std::thread::scope`, since "below
+it the threads cost more than they save", and that "Each link's figures are worked out from
+its own state alone, so the result is the same either way". What crosses links — offers to a
+junction, yielding, arrivals and the log's totals — is gathered serially in link order. The
+crate still lists no dependencies.
