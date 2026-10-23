@@ -193,11 +193,16 @@ impl StopLine {
     }
 
     pub fn is_amber(&self, t: f64) -> bool {
-        (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber && !self.is_green(t)
+        !self.is_green(t) && self.in_amber(t)
     }
 
     pub fn is_red(&self, t: f64) -> bool {
-        !self.is_green(t) && !self.is_amber(t)
+        !self.is_green(t) && !self.in_amber(t)
+    }
+
+    /// Whether `t` falls within `amber` seconds of the green's end, green or not.
+    fn in_amber(&self, t: f64) -> bool {
+        (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber
     }
 
     /// The share of the cycle the line is green; amber is not counted.
