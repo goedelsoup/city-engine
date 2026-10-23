@@ -72,7 +72,10 @@ pub const ASSIGNMENT_LAG: f64 = ASSIGNMENT_INTERVAL;
 pub const ASSIGNMENT_LEAD: f64 = 3600.0;
 
 /// When an assignment stops: an engine setting, trading how near equilibrium the routes are
-/// against the time it takes, not a model value or a gameplay default.
+/// against the time it takes, not a model value or a gameplay default. Kept at 1e-4 on
+/// 2026-10-22 although on a large grid of near-equal routes it leaves arc flows open, to about
+/// a quarter of all flow at 70 by 70 junctions: routes only set meso's turning shares, and the
+/// game always routes the same way, so its runs repeat.
 pub const ASSIGNMENT_CONVERGENCE: Convergence = Convergence { max_iterations: 200, relative_gap: 1e-4 };
 
 /// How many more times an assignment is run at the capacities its flows give a movement that

@@ -193,11 +193,16 @@ impl StopLine {
     }
 
     pub fn is_amber(&self, t: f64) -> bool {
-        (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber && !self.is_green(t)
+        !self.is_green(t) && self.in_amber(t)
     }
 
     pub fn is_red(&self, t: f64) -> bool {
-        !self.is_green(t) && !self.is_amber(t)
+        !self.is_green(t) && !self.in_amber(t)
+    }
+
+    /// Whether `t` falls within `amber` seconds of the green's end, green or not.
+    fn in_amber(&self, t: f64) -> bool {
+        (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber
     }
 
     /// The share of the cycle the line is green; amber is not counted.
@@ -331,9 +336,8 @@ struct Yield {
     gap: GapAcceptance,
     /// When a vehicle last crossed the lane's end, s.
     last_went: f64,
-    /// As this step starts: seconds until the first vehicle bound across reaches the point,
-    /// and whether any of the lanes it gives way to has a line that is not red, or none.
-    now: (f64, bool),
+    /// As this step starts: seconds until the first vehicle bound across reaches the point.
+    now: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -578,7 +582,7 @@ impl MicroSim {
             assert!(o != lane, "a lane does not give way to itself");
             assert!(self.graph.link_of(o).to == self.graph.link_of(lane).to, "a lane gives way only within its junction");
         }
-        self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: (f64::INFINITY, false) });
+        self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: f64::INFINITY });
     }
 
     /// The lanes vehicles at the end of `lane` give way to, and by what, if they give way.
@@ -733,9 +737,12 @@ impl MicroSim {
     pub fn extend_route(&mut self, id: u64, lanes: &[LaneId]) {
         let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
         let Route::Path(path) = &self.vehicles[i].route else { panic!("vehicle {id} follows no path") };
+        // Only from the last lane on: a lane change rewrites the lane it leaves, so the lane
+        // before it need not lead to the one it is on now.
+        let last = *path.last().unwrap();
+        assert!(self.graph.is_route(&[&[last], lanes].concat()), "the lanes do not carry on from vehicle {id}'s path");
         let mut longer = path.clone();
         longer.extend_from_slice(lanes);
-        assert!(self.graph.is_route(&longer), "the lanes do not carry on from vehicle {id}'s path");
         self.vehicles[i].route = Route::Path(longer);
     }
 
@@ -887,9 +894,10 @@ impl MicroSim {
         if self.stop.stopping_distance(v) > dist {
             return false;
         }
-        let (first, open) = y.now;
         let own = self.reach_time(dist, v);
-        let gap = first - own >= y.gap.critical_gap;
+        let gap = y.now - own >= y.gap.critical_gap;
+        // Whether any lane it gives way to has a line that is not red, or none.
+        let open = y.to.iter().any(|o| self.stop_lines[o.0].is_none_or(|s| !s.is_red(self.time())));
         let before = leader.map_or(y.last_went, |j| {
             let lead = &self.vehicles[j];
             y.last_went.max(self.time() + self.reach_time(self.graph.lane_length(cur) - lead.s, lead.v))
@@ -911,11 +919,11 @@ impl MicroSim {
         }
     }
 
-    /// Notes, for each lane that gives way, when the first vehicle bound across it reaches the
-    /// point and whether any lane it gives way to is open. A vehicle counts if it is on a lane
-    /// given way to, or on a lane before one and bound for it, unless it has decided to stop at
-    /// a line short of the point, or can still stop at one that is not green; one on the point
-    /// arrives now.
+    /// Notes, for each lane in the lens that gives way, when the first vehicle bound across it
+    /// reaches the point; one outside is never asked, as no vehicle looks past the lens. A
+    /// vehicle counts if it is on a lane given way to, or on a lane before one and bound for it,
+    /// unless it has decided to stop at a line short of the point, or can still stop at one
+    /// that is not green; one on the point arrives now.
     fn note_yields(&mut self, lanes: &[Vec<usize>]) {
         let t = self.time();
         // Junctions have no length: a rear still on the point is a vehicle length short of the
@@ -931,10 +939,19 @@ impl MicroSim {
             let Some(y) = y else {
                 continue;
             };
-            let (mut first, mut open) = (f64::INFINITY, false);
+            if self.outside[l].is_some() {
+                continue;
+            }
+            let mut first = f64::INFINITY;
             for &o in &y.to {
+                if on_point[o.0] {
+                    first = 0.0;
+                    break;
+                }
+                if lanes[o.0].is_empty() && self.predecessors[o.0].iter().all(|p| lanes[p.0].is_empty()) {
+                    continue;
+                }
                 let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
-                open |= self.stop_lines[o.0].is_none_or(|s| !s.is_red(t));
                 let arrives = |i: usize, d: f64| {
                     let veh = &self.vehicles[i];
                     let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
@@ -960,11 +977,8 @@ impl MicroSim {
                         first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
                     }
                 }
-                if on_point[o.0] {
-                    first = 0.0;
-                }
             }
-            now.push((l, (first, open)));
+            now.push((l, first));
         }
         for (l, n) in now {
             self.yields[l].as_mut().unwrap().now = n;
@@ -1768,6 +1782,31 @@ mod tests {
         sim.set_lane_changes(mobil(0.5));
         sim.run_until(300.0);
         assert_eq!((sim.log().exited, sim.log().lane_changes), (0, 0));
+    }
+
+    #[test]
+    fn a_path_whose_vehicle_changed_lane_may_still_be_extended() {
+        // A one-lane feeder onto the kerb lane of a blocked approach: the vehicle moves out, and
+        // its path's feeder lane no longer leads to the lane it is on.
+        let mut g = LaneGraph::new();
+        let js: Vec<_> = [-300.0, 0.0, 400.0, 700.0, 1000.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
+        let (feeder, approach) = (g.add_link(js[0], js[1], 300.0, 1), g.add_link(js[1], js[2], 400.0, 2));
+        let (exit, beyond) = (g.add_link(js[2], js[3], 300.0, 1), g.add_link(js[3], js[4], 300.0, 1));
+        let (feed, kerb, outer) = (g.link(feeder).lanes[0], g.link(approach).lanes[0], g.link(approach).lanes[1]);
+        let (out, on) = (g.link(exit).lanes[0], g.link(beyond).lanes[0]);
+        for (a, b) in [(feed, kerb), (kerb, out), (outer, out), (out, on)] {
+            g.connect(a, b);
+        }
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        sim.set_lane_changes(mobil(0.5));
+        let id = sim.place(feed, 0.0, 10.0, Route::Path(vec![feed, kerb, out]));
+        while sim.vehicles()[0].lane != outer {
+            sim.step();
+            assert!(sim.time() < 120.0, "the vehicle never moved out");
+        }
+        sim.extend_route(id, &[on]);
+        assert_eq!(sim.vehicles()[0].route(), &Route::Path(vec![feed, outer, out, on]));
     }
 
     /// A 400 m two-lane approach whose kerb lane feeds one exit and whose outer lane another,

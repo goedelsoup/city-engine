@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 0d730236d39dc04a87315b3b39d81cb1dc7b217a6a8ab7ad61c49f98be6f64df
+input_state: 33ea2be11e609014f6f5624892a859b6c7e613f05121908c5923db8c9308086e
 input:
-  commit: 782be5474a4a40fb71413ef32dab2712147f0291
+  commit: d480c841d1326d8aba9612dc5d65d1555c6cd052
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -79,7 +79,7 @@ input:
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/scale.rs
-    sha256: 2e886e690157671d9c5345d737462e77682ddfb5644962960fc0b5fddaed4374
+    sha256: a6b42e44243876e570610bc9b03672d532315b870eab492786297f6bd6e117c0
   - path: crates/game/examples/turns-probe.rs
     sha256: 0f0090137c15291242b7e60485a699ad0e87fa2596819d747daf5bf39df1da81
   - path: crates/game/src/city.rs
@@ -87,7 +87,7 @@ input:
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 69998eb2ccd9080a29139f79e09751f992a97c62c94c5b1edf57a5c2ffab2c3a
+    sha256: 4a0d7beeb1f6c918c8ffe236cd9c147c035413afc843ec52acd4162ab5bbf012
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -133,7 +133,7 @@ input:
   - path: crates/sim-core/src/meso.rs
     sha256: 0615cab8b8377dfee6c2360fb9076fd832a73d295b3ab0ff4d1c35c4aab0e3e5
   - path: crates/sim-core/src/micro.rs
-    sha256: 9a9f7a1e34f5e97a51430e527b480b067767ba59ffc373376a31667d3952f9e3
+    sha256: 2db93bc1580c84c066711a6085240ba9350b9b718072afc6be7033dfa1ef1ea0
   - path: crates/sim-core/src/network.rs
     sha256: c19ceb34ea848fcae36d061f8a6d5dd376b6eddfbab00cce672dc12a9ad89919
   - path: crates/sim-core/src/onramp.rs
@@ -166,4 +166,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 690c99ca131964e7fa8a6db5ad7f5578b9f9a6e5b78792df0c786e61b96cdb19
+  sha256: 9259128428ff101764e935db13584f44421501623f8d21bb284970272b251aa3

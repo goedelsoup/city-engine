@@ -17,7 +17,9 @@
 //! frame is 1/60 s of real time, so a frame in real time has about 16.7 ms. At speed 1 a frame
 //! that finishes early waits out the rest of its 1/60 s, as a front end's would, so an
 //! assignment's thread has the real time it would have in play; at speed 100 frames run back to
-//! back. Frames in which an assignment's routes took effect are counted apart from the rest,
+//! back. With `SPIN` set a frame waits by spinning instead of sleeping, which keeps the
+//! processor awake: a thread that sleeps lets it slow down, and the next frame's work then
+//! takes longer, so the two bracket what the engine's work costs. Frames in which an assignment's routes took effect are counted apart from the rest,
 //! and with `EACH` set each is printed, with its assignment's gap and iterations. Times vary
 //! by machine. Output is evidence about the engine, never about cities.
 
@@ -57,7 +59,13 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
         let f = game.frame(1.0 / 60.0);
         let ms = started.elapsed().as_secs_f64() * 1e3;
         if paced {
-            std::thread::sleep(std::time::Duration::from_secs_f64(1.0 / 60.0).saturating_sub(started.elapsed()));
+            if std::env::var_os("SPIN").is_some() {
+                while started.elapsed().as_secs_f64() < 1.0 / 60.0 {
+                    std::hint::spin_loop();
+                }
+            } else {
+                std::thread::sleep(std::time::Duration::from_secs_f64(1.0 / 60.0).saturating_sub(started.elapsed()));
+            }
         }
         if game.assignment().1 != before {
             assigning.push(ms);

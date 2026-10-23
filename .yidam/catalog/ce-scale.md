@@ -146,3 +146,22 @@ worst 65.6 ms, with at most 2,612 vehicles on micro. At 30 by 30 junctions, dema
 game minutes at speed 100 on meso alone, frames took 1.63 ms on average, 99th percentile 2.8
 ms, against 9.61 ms, 11.9 ms at 77099f8 in the same session, each ending with 8,563 vehicles in
 the city.
+
+At fb65686 extending a micro vehicle's path checks the new lanes from its last lane only: a
+throwaway probe that moved the lens's view at speed 1 on a 20 by 20 grid panicked in
+extend_route at 16d4397, as a lane change had rewritten the vehicle's path so that its earlier
+lanes no longer passed the check. At e325736 micro notes yields only on lanes in the lens and
+only across lanes with a vehicle on or before them, and asks whether those lanes are open only
+when a vehicle asks whether to give way; at 6cef747 a stop line asks whether it is green once
+when asked whether it is red. The same probe, extended to a second view 3,600 frames later,
+hashed the same at each of nine frames at fb65686 and at 6cef747. Logging each speed-1 frame
+over 8 ms at 70 by 70, at e325736, found them all in frames a meso step fell in, once a game
+second, at 11 to 22 ms, but for the first, 63 ms, in which the lens filled; run back to back
+the same frames took about 6.5 ms. The scale example at b9d797e, at 70 by 70 junctions: over 65
+game minutes from 07:00 at speed 100 on meso alone, frames took 10.92 ms on average, 99th
+percentile 15.1 ms; over 5 game minutes after it at speed 1 with a lens of 6,240 links, at most
+2,612 vehicles on micro, frames waited out by sleeping took 1.82 ms on average, 99th percentile
+19.2 ms, worst 63.5 ms, against 2.41, 18.3, 65.6 at 817cb4e, and waited out by spinning 0.29
+ms, 99th percentile 6.1 ms, worst 63.7 ms. At 30 by 30 junctions, demand ×3, over 4 game
+minutes at speed 1 with a lens of 3,480 links, at most 8,394 vehicles on micro, frames waited
+out by sleeping took 3.90 ms on average, 99th percentile 15.4 ms, worst 49.7 ms.

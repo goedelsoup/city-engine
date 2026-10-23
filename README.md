@@ -180,7 +180,8 @@ slice of traffic:
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; at speed 1 it
-  waits out each frame's 1/60 s, as a front end would, and `EACH` prints each such frame. On the
+  waits out each frame's 1/60 s, as a front end would, `SPIN` waits by spinning rather than
+  sleeping, which keeps the processor awake, and `EACH` prints each such frame. On the
   machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment from nothing took
   about 100 s while each round at the capacities its flows give started from nothing again;
   with each round starting from the last one's flows it takes about 12 s, and the next hour's,
@@ -191,9 +192,12 @@ slice of traffic:
   yield in the city each step and meso allocated its working figures each step; without
   either it takes about 11 ms, 99th percentile 15 ms, and the frames routes took effect in,
   the hour's turn among them, about 14 ms, so the next hour's assignment is done before its
-  hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 2.4 ms a
-  frame on average, 99th percentile 18 ms; at 30 by 30 and three times the demand, a
-  whole-city lens holding at most 8,150 took 3.5 ms, 99th percentile 16 ms.
+  hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 1.8 ms a
+  frame on average, 99th percentile 19 ms, with the slowest frames those a meso step falls in;
+  spinning between frames rather than sleeping, 0.3 ms, 99th percentile 6 ms, so most of the
+  rest is the processor slowing down while the frame waits. The worst, about 64 ms either way,
+  is the frame the lens first fills in. At 30 by 30 and three times the demand, a lens of
+  3,480 links holding at most 8,400 takes 3.9 ms, 99th percentile 15 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -344,7 +348,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 713v / 246i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 715v / 248i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
