@@ -38,6 +38,10 @@ pub struct Lens {
     steps: u64,
     rng: SplitMix64,
     vehicle_seconds: f64,
+    /// The ways on from each link that a route may take: each of meso's movements out of it,
+    /// by index, with the link it goes to and the lanes of that link it can be entered on,
+    /// where there are any. They follow from the graph alone, so are found once.
+    ways: Vec<Vec<(usize, LinkId, Vec<LaneId>)>>,
 }
 
 impl Lens {
@@ -54,6 +58,20 @@ impl Lens {
             micro.set_outside(LaneId(l), true);
         }
         let links = meso.graph().link_count();
+        let ways = (0..links)
+            .map(|l| {
+                let g = micro.graph();
+                let r = &g.link(LinkId(l)).lanes;
+                let ways = meso.movements(LinkId(l)).iter().enumerate().filter_map(|(m, mv)| {
+                    let mut next: Vec<LaneId> =
+                        r.iter().flat_map(|&l| g.successors(l)).copied().filter(|&n| g.lane(n).link == mv.to).collect();
+                    next.sort();
+                    next.dedup();
+                    (!next.is_empty()).then_some((m, mv.to, next))
+                });
+                ways.collect()
+            })
+            .collect();
         Lens {
             micro,
             meso,
@@ -64,6 +82,7 @@ impl Lens {
             steps: 0,
             rng: SplitMix64::new(seed),
             vehicle_seconds: 0.0,
+            ways,
         }
     }
 
@@ -133,10 +152,20 @@ impl Lens {
     pub fn set_inside(&mut self, inside: &[bool]) {
         assert_eq!(inside.len(), self.inside.len(), "one flag a link");
         let lanes_of = |lens: &Self, l: usize| lens.micro.graph().link(LinkId(l)).lanes.clone();
+        // The vehicles on every link leaving the lens, taken off in one pass.
+        let leaving: Vec<usize> = (0..inside.len()).filter(|&l| self.inside[l] && !inside[l]).collect();
+        let mut group = vec![None; self.micro.graph().lane_count()];
+        for (g, &l) in leaving.iter().enumerate() {
+            for &lane in &self.micro.graph().link(LinkId(l)).lanes {
+                group[lane.0] = Some(g);
+            }
+        }
+        let mut taken = self.micro.take_off_into(leaving.len(), |lane| group[lane.0]).into_iter();
+        let mut out = Vec::new();
         for (l, &now) in inside.iter().enumerate() {
             if self.inside[l] && !now {
                 let lanes = lanes_of(self, l);
-                let gone = self.micro.take_off(|lane| lanes.contains(&lane));
+                let gone = taken.next().unwrap();
                 let (n, _) = self.meso.take_arrivals(LinkId(l));
                 let mut at: Vec<(f64, f64)> = gone.iter().map(|v| (v.s, 1.0)).collect();
                 let pending = self.pending[l] + n;
@@ -155,11 +184,10 @@ impl Lens {
                 if owed < 0.0 {
                     self.meso.hand_in(LinkId(l), owed);
                 }
-                for lane in lanes {
-                    self.micro.set_outside(lane, true);
-                }
+                out.extend(lanes);
             }
         }
+        self.micro.set_all_outside(&out);
         let entering: Vec<usize> = (0..inside.len()).filter(|&l| !self.inside[l] && inside[l]).collect();
         self.inside = inside.to_vec();
         let mut counts = Vec::new();
@@ -200,6 +228,15 @@ impl Lens {
         let jam = self.meso.flow_density().jam();
         let p = *self.micro.idm();
         let length = self.micro.graph().link(link).length;
+        // Where the vehicles already on each of the link's lanes are, found in one pass: those
+        // placed here are the only others that can arrive on them.
+        let mut on: Vec<Vec<f64>> = vec![Vec::new(); lanes.len()];
+        for v in self.micro.vehicles() {
+            if let Some(j) = lanes.iter().position(|&l| l == v.lane) {
+                on[j].push(v.s);
+            }
+        }
+        let at = |lane: LaneId| lanes.iter().position(|&l| l == lane).unwrap();
         let mut carry = 0.0;
         for c in (0..counts.len()).rev() {
             let x = carry + counts[c];
@@ -210,18 +247,18 @@ impl Lens {
                 // Clear of the lane's start, so no follower behind it on another lane sees a
                 // gap of less than s0.
                 let s = (cell * (c as f64 + (i as f64 + 0.5) / n)).max(p.length + p.s0);
-                let fits = |lens: &Self, lane: LaneId| lens.micro.fits(lane, s);
-                let free: Vec<LaneId> = lanes.iter().copied().filter(|&l| fits(self, l)).collect();
-                let Some(path) = self.route(link, &free, |lens, ls| {
-                    // The lane with fewest vehicles on it.
-                    (0..ls.len()).min_by_key(|&j| lens.micro.vehicles().iter().filter(|v| v.lane == ls[j]).count()).unwrap()
-                }) else {
+                // As MicroSim::fits.
+                let fits = |lane: LaneId| on[at(lane)].iter().all(|&x| (x - s).abs() >= p.length + p.s0);
+                let free: Vec<LaneId> = lanes.iter().copied().filter(|&l| fits(l)).collect();
+                // The lane with fewest vehicles on it.
+                let Some(path) = self.route(link, &free, |_, ls| (0..ls.len()).min_by_key(|&j| on[at(ls[j])].len()).unwrap()) else {
                     self.pending[link.0] += 1.0;
                     continue;
                 };
                 // No faster than it could stop from at b before the lane's end, nor than it
                 // could still decide to stop at a line that is not green.
                 let v = spawn_speed(&p, k).min((2.0 * p.b * (length - s)).sqrt()).min(self.micro.stoppable_speed(path[0], length - s));
+                on[at(path[0])].push(s);
                 self.micro.place(path[0], s, v, Route::Path(path));
             }
         }
@@ -240,64 +277,61 @@ impl Lens {
         }
         let g = self.micro.graph();
         // The links, and on each the lanes a vehicle may be on as it enters it.
-        let (mut links, mut reach) = (vec![link], vec![from.to_vec()]);
+        let (mut links, mut reach): (Vec<LinkId>, Vec<&[LaneId]>) = (vec![link], vec![from]);
         loop {
             let cur = *links.last().unwrap();
             if (links.len() > 1 && !self.inside[cur.0]) || links.len() > g.link_count() {
                 break;
             }
-            let turns = self.meso.turns(cur);
-            let r = &g.link(cur).lanes;
-            let options: Vec<(f64, LinkId, Vec<LaneId>)> = self
-                .meso
-                .movements(cur)
-                .iter()
-                .enumerate()
-                .filter_map(|(m, mv)| {
-                    let mut next: Vec<LaneId> =
-                        r.iter().flat_map(|&l| g.successors(l)).copied().filter(|&n| g.lane(n).link == mv.to).collect();
-                    next.sort();
-                    next.dedup();
-                    (!next.is_empty()).then(|| (turns.get(m).copied().unwrap_or(0.0), mv.to, next))
-                })
-                .collect();
+            let share = |m: usize| self.meso.turns(cur).get(m).copied().unwrap_or(0.0);
+            let options = &self.ways[cur.0];
             if options.is_empty() {
                 break;
             }
-            let total: f64 = options.iter().map(|o| o.0).sum();
+            let total: f64 = options.iter().map(|o| share(o.0)).sum();
             let mut x = self.rng.uniform(0.0, 1.0) * if total > 0.0 { total } else { options.len() as f64 };
             let mut chosen = options.len() - 1;
             for (j, o) in options.iter().enumerate() {
-                let w = if total > 0.0 { o.0 } else { 1.0 };
+                let w = if total > 0.0 { share(o.0) } else { 1.0 };
                 if x < w {
                     chosen = j;
                     break;
                 }
                 x -= w;
             }
-            let (_, to, next) = options.into_iter().nth(chosen).unwrap();
-            links.push(to);
+            let (_, to, next) = &options[chosen];
+            links.push(*to);
             reach.push(next);
         }
         // Back from the end, the lanes on each link that lead on to the next link's; all it may be
-        // entered on, where none does.
-        let mut valid = vec![Vec::new(); reach.len()];
-        valid[reach.len() - 1] = reach[reach.len() - 1].clone();
-        for j in (0..reach.len() - 1).rev() {
-            let on: Vec<LaneId> = reach[j].iter().copied().filter(|&l| g.successors(l).iter().any(|n| valid[j + 1].contains(n))).collect();
-            valid[j] = if on.is_empty() { reach[j].clone() } else { on };
+        // entered on, where none does. Each as a mask over the link's lanes in `reach`.
+        assert!(reach.iter().all(|r| r.len() < 64), "a link has fewer than 64 lanes");
+        let all = |r: &[LaneId]| (1u64 << r.len()) - 1;
+        let mut valid = vec![0u64; reach.len()];
+        let last = reach.len() - 1;
+        valid[last] = all(reach[last]);
+        for j in (0..last).rev() {
+            let (next, mask) = (reach[j + 1], valid[j + 1]);
+            let leads = |n: &LaneId| next.iter().position(|x| x == n).is_some_and(|i| mask >> i & 1 == 1);
+            let on = reach[j].iter().enumerate().filter(|(_, &l)| g.successors(l).iter().any(leads)).fold(0, |m, (i, _)| m | 1 << i);
+            valid[j] = if on == 0 { all(reach[j]) } else { on };
         }
-        let start = valid[0].clone();
-        let mut path = vec![start[pick(self, &start)]];
+        let lanes = |j: usize| {
+            let mask = valid[j];
+            reach[j].iter().enumerate().filter(move |&(i, _)| mask >> i & 1 == 1).map(|(_, &l)| l)
+        };
+        let start: Vec<LaneId> = lanes(0).collect();
+        let mut path = Vec::with_capacity(reach.len());
+        path.push(start[pick(self, &start)]);
         let g = self.micro.graph();
         // The fewest lane changes from `prev` to a lane of its link that connects to `next`.
         let changes = |prev: LaneId, next: LaneId| {
             let index = g.lane(prev).index;
             g.link_of(prev).lanes.iter().filter(|&&l| g.successors(l).contains(&next)).map(|&l| g.lane(l).index.abs_diff(index)).min()
         };
-        for v in &valid[1..] {
+        for j in 1..reach.len() {
             let prev = *path.last().unwrap();
-            path.push(*v.iter().filter(|&&l| changes(prev, l).is_some()).min_by_key(|&&l| changes(prev, l)).unwrap());
+            path.push(lanes(j).filter_map(|l| changes(prev, l).map(|c| (c, l))).min_by_key(|&(c, _)| c).unwrap().1);
         }
         Some(path)
     }

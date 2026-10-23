@@ -351,8 +351,9 @@ pub struct MesoSim {
     log: Log,
     /// What a step works out afresh, kept between steps so that it need not allocate.
     scratch: Scratch,
-    /// Vehicles on the network, counted again whenever a step, a hold or a release changes it.
-    on: f64,
+    /// Vehicles on the network as the last step left them; none once a hold or a release has
+    /// changed them since, as a lens moving holds or releases many links at once.
+    on: Option<f64>,
 }
 
 /// A step's working figures, refilled each step. `demand` and `supply` hold each link's groups'
@@ -433,10 +434,10 @@ impl MesoSim {
             leaving_amber: Vec::new(),
             lines_added: true,
             scratch: Scratch::default(),
-            on: 0.0,
+            on: Some(0.0),
             log: Log { link_metres: vec![0.0; link_count], movement_sent: vec![Vec::new(); link_count], ..Log::default() },
         };
-        sim.on = sim.count();
+        sim.on = Some(sim.count());
         sim
     }
 
@@ -587,7 +588,7 @@ impl MesoSim {
             c.fill(0.0);
         }
         (l.held, l.room, l.inbound) = (true, 0.0, 0.0);
-        self.on = self.count();
+        self.on = None;
         out
     }
 
@@ -612,7 +613,7 @@ impl MesoSim {
             self.log.handed_in += count;
         }
         (l.held, l.room) = (false, 0.0);
-        self.on = self.count();
+        self.on = None;
     }
 
     /// How many vehicles the held `link` can take in the next step.
@@ -677,7 +678,7 @@ impl MesoSim {
 
     /// Vehicles on the network.
     pub fn vehicles(&self) -> f64 {
-        self.on
+        self.on.unwrap_or_else(|| self.count())
     }
 
     /// Vehicles on the network, link by link.
@@ -1031,8 +1032,9 @@ impl MesoSim {
         self.scratch = s;
 
         self.time += dt;
-        self.on = self.count();
-        self.log.vehicle_seconds += self.on * dt;
+        let on = self.count();
+        self.on = Some(on);
+        self.log.vehicle_seconds += on * dt;
         for l in &self.links {
             for c in &l.cells {
                 for g in &l.groups {

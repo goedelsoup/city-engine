@@ -179,7 +179,8 @@ slice of traffic:
   the green from 5 to 14 s.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
-  splits the frames in which an assignment's routes took effect from the rest; at speed 1 it
+  splits the frames in which an assignment's routes took effect from the rest; it times the
+  filling of the lens as it opens, and at speed 1 it
   waits out each frame's 1/60 s, as a front end would, `SPIN` waits by spinning rather than
   sleeping, which keeps the processor awake, and `EACH` prints each such frame. On the
   machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment from nothing took
@@ -195,8 +196,10 @@ slice of traffic:
   hour. At speed 1 a lens of 6,240 links holding at most about 2,600 vehicles takes 1.8 ms a
   frame on average, 99th percentile 19 ms, with the slowest frames those a meso step falls in;
   spinning between frames rather than sleeping, 0.3 ms, 99th percentile 6 ms, so most of the
-  rest is the processor slowing down while the frame waits. The worst, about 64 ms either way,
-  is the frame the lens first fills in. At 30 by 30 and three times the demand, a lens of
+  rest is the processor slowing down while the frame waits. Opening that lens took about a
+  second while meso counted its vehicles afresh after each link it handed over; it now takes
+  about 5 ms. The worst frame, about 27 ms either way, against 64 ms before, is the one after
+  it, in which about 1,850 vehicles the filling left owed come onto micro at once. At 30 by 30 and three times the demand, a lens of
   3,480 links holding at most 8,400 takes 3.9 ms, 99th percentile 15 ms.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -348,7 +351,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 715v / 248i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 716v / 249i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

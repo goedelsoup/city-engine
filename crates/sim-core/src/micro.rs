@@ -383,6 +383,10 @@ pub struct MicroSim {
     /// The vehicles on each lane as a step last sorted them, kept so that a step reuses the
     /// lists rather than allocating one per lane.
     lane_lists: Vec<Vec<usize>>,
+    /// The vehicles on each lane, by index into `self.vehicles`, in that order, kept between
+    /// steps so that a burst of insertions need not each look through every vehicle; dropped
+    /// whenever a vehicle moves or leaves.
+    on_lanes: Option<Vec<Vec<usize>>>,
     stop_lines: Vec<Option<StopLine>>,
     ends: Vec<Option<End>>,
     yields: Vec<Option<Yield>>,
@@ -446,6 +450,7 @@ impl MicroSim {
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
             lane_lists: Vec::new(),
+            on_lanes: None,
             stop_lines,
             ends,
             yields,
@@ -606,6 +611,21 @@ impl MicroSim {
         }
     }
 
+    /// As [`MicroSim::set_outside`] with true for each of `lanes`, checking for vehicles in one
+    /// pass.
+    pub fn set_all_outside(&mut self, lanes: &[LaneId]) {
+        let mut out = vec![false; self.graph.lane_count()];
+        for &lane in lanes {
+            out[lane.0] = true;
+        }
+        if let Some(v) = self.vehicles.iter().find(|v| out[v.lane.0]) {
+            panic!("vehicles are on lane {}", v.lane.0);
+        }
+        for &lane in lanes {
+            self.outside[lane.0].get_or_insert(None);
+        }
+    }
+
     /// Closes `lane` to lane changes into it, or opens it again.
     pub fn close_to_changes(&mut self, lane: LaneId, closed: bool) {
         self.closed[lane.0] = closed;
@@ -641,12 +661,27 @@ impl MicroSim {
 
     /// Takes off the run every vehicle on a lane for which `on` holds, and returns them.
     pub fn take_off(&mut self, on: impl Fn(LaneId) -> bool) -> Vec<Vehicle> {
-        let (gone, kept) = std::mem::take(&mut self.vehicles).into_iter().partition(|v| on(v.lane));
+        self.take_off_into(1, |lane| on(lane).then_some(0)).pop().unwrap()
+    }
+
+    /// As [`MicroSim::take_off`] once for each of `groups` groups in turn, in one pass: the
+    /// vehicles on lanes `group` puts in each, in their order, their legs logged group by group.
+    pub fn take_off_into(&mut self, groups: usize, group: impl Fn(LaneId) -> Option<usize>) -> Vec<Vec<Vehicle>> {
+        let mut gone = vec![Vec::new(); groups];
+        self.on_lanes = None;
+        let mut kept = Vec::with_capacity(self.vehicles.len());
+        for v in std::mem::take(&mut self.vehicles) {
+            match group(v.lane) {
+                Some(g) => gone[g].push(v),
+                None => kept.push(v),
+            }
+        }
         self.vehicles = kept;
-        let gone: Vec<Vehicle> = gone;
-        self.log.handed_off += gone.len();
         let t = self.time();
-        self.log.legs.extend(gone.iter().map(|v| v.leg_at(t)));
+        for g in &gone {
+            self.log.handed_off += g.len();
+            self.log.legs.extend(g.iter().map(|v| v.leg_at(t)));
+        }
         gone
     }
 
@@ -669,12 +704,17 @@ impl MicroSim {
     /// As [`MicroSim::insert`], for a vehicle that drives by `driver` rather than the run's set.
     pub fn insert_as(&mut self, lane: LaneId, route: Route, v_max: f64, driver: IdmParams) -> Option<u64> {
         self.check_route(lane, &route);
+        if self.on_lanes.is_none() {
+            let mut on = vec![Vec::new(); self.graph.lane_count()];
+            for (i, v) in self.vehicles.iter().enumerate() {
+                on[v.lane.0].push(i);
+            }
+            self.on_lanes = Some(on);
+        }
+        let on = self.on_lanes.as_ref().unwrap();
         // The vehicle nearest the start of a lane, as by_lane would order it, found only for
         // the few lanes ahead looks into.
-        let first = |l: LaneId| {
-            let on = (0..self.vehicles.len()).filter(|&i| self.vehicles[i].lane == l);
-            on.min_by(|&a, &b| self.vehicles[a].s.total_cmp(&self.vehicles[b].s))
-        };
+        let first = |l: LaneId| on[l.0].iter().copied().min_by(|&a, &b| self.vehicles[a].s.total_cmp(&self.vehicles[b].s));
         let a = self.ahead(&first, lane, 0.0, 0.0, &route, 0, None, first(lane));
         let p = &driver;
         if a.gap <= p.s0 {
@@ -685,12 +725,13 @@ impl MicroSim {
         let crowds = |f: &Vehicle| {
             let gap = self.graph.lane_length(f.lane) - f.s - p.length;
             let q = &f.driver;
-            self.graph.successors(f.lane).contains(&lane) && (gap <= q.s0 || f.v > v + (2.0 * q.b * (gap - q.s0)).sqrt())
+            gap <= q.s0 || f.v > v + (2.0 * q.b * (gap - q.s0)).sqrt()
         };
-        if self.vehicles.iter().any(crowds) {
+        // Only a vehicle on a lane leading into this one can crowd it.
+        if self.predecessors[lane.0].iter().flat_map(|p| &on[p.0]).any(|&i| crowds(&self.vehicles[i])) {
             return None;
         }
-        Some(self.place_as(lane, 0.0, v, route, driver))
+        Some(self.put(lane, 0.0, v, route, driver))
     }
 
     pub fn add_source(&mut self, source: Source) {
@@ -708,10 +749,18 @@ impl MicroSim {
     /// As [`MicroSim::place`], for a vehicle that drives by `driver` rather than the run's set.
     pub fn place_as(&mut self, lane: LaneId, s: f64, v: f64, route: Route, driver: IdmParams) -> u64 {
         self.check_route(lane, &route);
+        self.put(lane, s, v, route, driver)
+    }
+
+    /// As [`MicroSim::place_as`], for a route already checked.
+    fn put(&mut self, lane: LaneId, s: f64, v: f64, route: Route, driver: IdmParams) -> u64 {
         assert!(!self.is_outside(lane), "lane {} is outside the run", lane.0);
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
+        if let Some(on) = &mut self.on_lanes {
+            on[lane.0].push(self.vehicles.len());
+        }
         let since = self.time();
         self.lookahead = self.lookahead.max(10.0 * driver.desired_gap(driver.v0, driver.v0));
         self.vehicles.push(Vehicle {
@@ -987,6 +1036,7 @@ impl MicroSim {
 
     /// Advances one step of `dt`.
     pub fn step(&mut self) {
+        self.on_lanes = None;
         // With no vehicles, nothing a step does but its clock and its sources is read by anyone:
         // the yields it notes are read only by vehicles, and noted afresh each step.
         if self.vehicles.is_empty() {

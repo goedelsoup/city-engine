@@ -13,7 +13,8 @@
 //! It times building the city and one assignment, and that assignment again from its own
 //! routes, as the game's five-minute clock runs it; then `warm-up` game minutes (default 10) at
 //! speed 100, on meso alone; then `minutes` (default 10) at speed 1 with the camera on a box
-//! `lens-blocks` blocks across (default 20) at the city's centre, on micro inside it. Each
+//! `lens-blocks` blocks across (default 20) at the city's centre, on micro inside it, timing
+//! the filling of the lens from meso's counts as it opens. Each
 //! frame is 1/60 s of real time, so a frame in real time has about 16.7 ms. At speed 1 a frame
 //! that finishes early waits out the rest of its 1/60 s, as a front end's would, so an
 //! assignment's thread has the real time it would have in play; at speed 100 frames run back to
@@ -149,9 +150,12 @@ fn main() -> Result<(), String> {
 
     let all = View::all(game.lens().micro().graph());
     let (mid, half) = ([(all.min[0] + all.max[0]) / 2.0, (all.min[1] + all.max[1]) / 2.0], blocks * city.grid.block / 2.0);
+    let started = Instant::now();
     game.set_view(View { min: [mid[0] - half, mid[1] - half], max: [mid[0] + half, mid[1] + half] });
     game.set_speed(1.0);
+    let fill = started.elapsed().as_secs_f64() * 1e3;
     let inside = game.view().links(game.lens().micro().graph()).iter().filter(|&&i| i).count();
+    println!("a lens of {inside} links filled in {fill:.1} ms, with {} vehicles on micro", game.lens().micro().vehicles().len());
     let run = frames(&mut game, minutes, true);
     println!("speed 1, a lens of {inside} links, {minutes} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
     Ok(())
