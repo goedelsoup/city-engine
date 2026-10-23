@@ -46,6 +46,8 @@ pub struct Lens {
     from_density: Vec<f64>,
     /// Micro steps to a meso step.
     ratio: u64,
+    /// Whether any link is inside the lens.
+    open: bool,
     steps: u64,
     rng: SplitMix64,
     vehicle_seconds: f64,
@@ -90,6 +92,7 @@ impl Lens {
             pending: vec![0.0; links],
             from_density: vec![0.0; links],
             ratio: ratio.round() as u64,
+            open: false,
             steps: 0,
             rng: SplitMix64::new(seed),
             vehicle_seconds: 0.0,
@@ -201,6 +204,7 @@ impl Lens {
         self.micro.set_all_outside(&out);
         let entering: Vec<usize> = (0..inside.len()).filter(|&l| !self.inside[l] && inside[l]).collect();
         self.inside = inside.to_vec();
+        self.open = inside.contains(&true);
         let mut counts = Vec::new();
         for &l in &entering {
             counts.push(self.meso.hold(LinkId(l)));
@@ -377,7 +381,10 @@ impl Lens {
         }
     }
 
-    /// Advances one micro step, and a meso step first when one falls due.
+    /// Advances one micro step, and a meso step first when one falls due. While micro runs,
+    /// each micro step also works out its share of the next meso step ahead of it, so that the
+    /// meso step's work is spread over the micro steps between; with the lens empty, frames carry
+    /// whole meso steps, which run on the machine's cores at once.
     pub fn step(&mut self) {
         if self.steps.is_multiple_of(self.ratio) {
             self.step_meso();
@@ -398,6 +405,9 @@ impl Lens {
                     self.micro.extend_route(m.vehicle, &path[1..]);
                 }
             }
+        }
+        if self.open {
+            self.meso.work_ahead((self.steps % self.ratio) as usize, self.ratio as usize);
         }
         self.steps += 1;
         self.vehicle_seconds += self.in_city() * self.micro.dt();

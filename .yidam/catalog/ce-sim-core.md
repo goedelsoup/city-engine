@@ -338,3 +338,20 @@ the green's opening read that rather than taking the cycle's remainder again. `F
 intake finds them by index. A link's offers keep the latest start among its starting
 vehicles as they are added, and each link's cells are held in one run, `Cells`, a class's
 figures together. Results are unchanged.
+
+At 97906ed meso.rs keeps a step's working state apart from the state it reads: each link's
+`next`, "What the step leaves of the link's state, until the step ends", which the link takes
+on once its second pass is done. `MesoSim::work_ahead(part, parts)` "Works out part of the
+next step ahead of it, on the calling thread, so that a caller that steps meso once every
+`parts` of its own steps can spread the step's work over them", and "A link changed after its
+figures are worked out has the step work them out again, with those that follow from them, so
+the step's results are the same however much was worked out ahead". A change to a link's
+turns, hold, release or room marks its state changed, and handing vehicles in or taking
+arrivals marks its intake; a room set to what it was, or arrivals taken when there were none,
+marks nothing. Setting a stop decision, a start-up, a yield or a source forgets what was
+worked out ahead. A pass runs on the cores only when at least `PARALLEL_LINKS` links are
+worked out in it. lens.rs's `Lens::step`, while any link is inside the lens, calls
+`work_ahead` after each micro step with that step's place between meso steps. The test
+a_step_worked_out_ahead_ends_the_same_whatever_changes_between runs a network with a turn
+and a yielding crossing both ways for 300 steps, changing it while the step is worked out
+ahead, and finds the same log, sources, links and arrivals.

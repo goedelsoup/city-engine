@@ -214,16 +214,25 @@ slice of traffic:
   it, and works out what it takes in, then each link moves its cells on. So every run's
   figures are unchanged. Each signal's place in its cycle is worked out once a step and each
   link's cells are held together, which cut the step's work by about 8% with the same
-  figures; meso alone takes about 4.3 ms, 99th percentile 6.3 ms. Run back to
+  figures; meso alone takes about 4.3 ms, 99th percentile 6.3 ms, and about 4.5 ms, 99th
+  percentile 5.6 ms, since a step keeps the state it works out apart from the state it reads,
+  so that it can be worked out ahead (below). Run back to
   back, 300 game seconds now pass in under a second, before an assignment started from the
   routes in effect is done, so the frames routes take effect in wait for it, about 0.5 s;
   paced to the frame they pass in 3 s and the assignment is done first. At speed 1 a lens of
-  6,240 links holding at most about 2,600 vehicles takes 1.9 ms a frame on average, 99th
-  percentile 13 ms, against 20 ms before the step was spread. The 99th percentile falls in the
-  frames a meso step runs in, one in 60, which take 13 ms on average when the frame sleeps
+  6,240 links holding at most about 2,600 vehicles took 1.9 ms a frame on average, 99th
+  percentile 13 ms, against 20 ms before the step was spread. The 99th percentile fell in the
+  frames a meso step runs in, one in 60, which took 13 ms on average when the frame sleeps
   between them, their own 99th percentile 16 to 17 ms, at the frame's 16.7 ms, and 3.2 ms,
-  99th percentile 4.0 ms, when it spins; frames with micro steps alone take 5.4 ms and 0.7 ms.
-  So the engine's work fits the frame, and what is over it is the processor slowing down
+  99th percentile 4.0 ms, when it spins; frames with micro steps alone took 5.3 ms and 0.7 ms.
+  While the lens runs micro, each micro step now works out its share of the next meso step
+  ahead of it, on its own thread, and the meso step works out again only the links changed
+  since, such as a held link whose room changed, and those whose figures follow from theirs;
+  the figures are the same. Frames with a meso step now take 10 ms sleeping, their 99th
+  percentile still about 17 ms, and 2.0 ms, 99th percentile 2.6 ms, spinning; frames with
+  micro alone take 6.5 ms and 1.1 ms; all frames' 99th percentile is 11 ms and 2.0 ms. What
+  is left of the meso step is mostly passes over every link to take on the state worked out
+  ahead and add to the log. So the engine's work fits the frame, and what is over it is the processor slowing down
   while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower
   paced by sleeping than by spinning, and the step's passes over the cores take about 8.5 ms
   sleeping against 1.6 ms spinning, whether the links are dealt out in equal runs or claimed
@@ -385,7 +394,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 740v / 263i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 743v / 264i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -304,7 +304,7 @@ struct Group {
 
 /// A link's cells, each its vehicles by movement, held end to end in one run so that a link's
 /// cells are read together.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 struct Cells {
     v: Vec<f64>,
     classes: usize,
@@ -419,6 +419,10 @@ pub struct MesoSim {
     /// Vehicles on the network as the last step left them; none once a hold or a release has
     /// changed them since, as a lens moving holds or releases many links at once.
     on: Option<f64>,
+    /// How many links, in order, each of the next step's three passes has been worked out for
+    /// ahead of it, and what has changed on each link since; see [`work_ahead`](Self::work_ahead).
+    ahead: [usize; 3],
+    touched: Vec<u8>,
 }
 
 /// A step's working figures, refilled each step: each link's own, and what each link takes in.
@@ -426,8 +430,8 @@ pub struct MesoSim {
 struct Scratch {
     links: Vec<LinkScratch>,
     intake: Vec<Intake>,
-    /// What each link took from its sources.
-    from_sources: Vec<f64>,
+    /// Which links the step works out each of its three passes for itself.
+    redo: [Vec<bool>; 3],
 }
 
 /// The order offers into each link are gathered in, so that what a link takes in can be worked
@@ -444,6 +448,8 @@ struct Feeds {
     opposed: Vec<Vec<Vec<(usize, usize)>>>,
     /// The sources onto each link, by index.
     sources: Vec<Vec<usize>>,
+    /// The links whose movements that give way give way to each link's.
+    opposing: Vec<Vec<usize>>,
 }
 
 impl Feeds {
@@ -468,7 +474,15 @@ impl Feeds {
         for (k, (s, _)) in sources.iter().enumerate() {
             onto[s.link.0].push(k);
         }
-        Feeds { into, at, opposed, sources: onto }
+        let mut opposing = vec![Vec::new(); links.len()];
+        for (j, opposed) in opposed.iter().enumerate() {
+            for &(o, _) in opposed.iter().flatten() {
+                if !opposing[o].contains(&j) {
+                    opposing[o].push(j);
+                }
+            }
+        }
+        Feeds { into, at, opposed, sources: onto, opposing }
     }
 }
 
@@ -484,8 +498,9 @@ struct Intake {
     /// reaching speed and when it has.
     arriving: f64,
     lagged: Vec<(f64, f64)>,
-    /// What its sources offered.
+    /// What its sources offered, and what it took of them.
     asked_of_sources: f64,
+    from_sources: f64,
     /// The link's inbound vehicles and arrivals' density after the intake, and what it took of
     /// those handed back.
     inbound: f64,
@@ -526,6 +541,18 @@ struct LinkScratch {
     /// Vehicles on the link after the step, and its highest cell density as a share of jam.
     vehicles: f64,
     peak: f64,
+    /// What the step leaves of the link's state, until the step ends.
+    next: Moved,
+}
+
+/// The part of a link's state a step changes.
+#[derive(Debug, Clone, Default)]
+struct Moved {
+    cells: Cells,
+    queued: Vec<f64>,
+    starting: Vec<(f64, f64)>,
+    inbound: f64,
+    arrived: (f64, f64),
 }
 
 impl MesoSim {
@@ -588,6 +615,8 @@ impl MesoSim {
             feeds: None,
             scratch: Scratch::default(),
             on: Some(0.0),
+            ahead: [0; 3],
+            touched: vec![0; link_count],
             log: Log { link_metres: vec![0.0; link_count], movement_sent: vec![Vec::new(); link_count], ..Log::default() },
         };
         sim.on = Some(sim.count());
@@ -622,12 +651,14 @@ impl MesoSim {
     /// as a micro vehicle judges it.
     pub fn set_stop_decision(&mut self, stop: StopDecision) {
         self.stop = Some(stop);
+        self.restart();
     }
 
     /// Charges each vehicle crossing into a link the time `start_up` loses accelerating from the
     /// speed it leaves at rather than the speed of the cell it enters.
     pub fn set_start_up(&mut self, start_up: StartUp) {
         self.start_up = Some(start_up);
+        self.restart();
     }
 
     /// Vehicles on `link` reaching speed, not yet in its cells.
@@ -695,6 +726,7 @@ impl MesoSim {
         let mv = mv.unwrap_or_else(|| panic!("link {} has no movement to link {}", link.0, to.0));
         mv.yields = Some(Yield { to: yield_to.to_vec(), gap });
         self.feeds = None;
+        self.restart();
     }
 
     /// The share of vehicles entering `link` bound for each link out of it. Every movement out
@@ -710,6 +742,7 @@ impl MesoSim {
                 shares.iter().find(|s| s.0 == m.to).unwrap_or_else(|| panic!("no share from link {} to link {}", link.0, m.to.0)).1 / total
             })
             .collect();
+        self.touch(link.0, CHANGED_STATE);
     }
 
     /// The share of vehicles entering `link` bound for each of its movements, in the order of
@@ -743,6 +776,7 @@ impl MesoSim {
         }
         (l.held, l.room, l.inbound) = (true, 0.0, 0.0);
         self.on = None;
+        self.touch(link.0, CHANGED_STATE);
         out
     }
 
@@ -768,19 +802,28 @@ impl MesoSim {
         }
         (l.held, l.room) = (false, 0.0);
         self.on = None;
+        self.touch(link.0, CHANGED_STATE);
     }
 
     /// How many vehicles the held `link` can take in the next step.
     pub fn set_room(&mut self, link: LinkId, room: f64) {
         let l = &mut self.links[link.0];
         assert!(l.held, "link {} is not held", link.0);
-        l.room = room.max(0.0);
+        let room = room.max(0.0);
+        // A lens sets every held link's room each step, and most come out as they were.
+        if l.room.to_bits() != room.to_bits() {
+            l.room = room;
+            self.touch(link.0, CHANGED_STATE);
+        }
     }
 
     /// The vehicles the held `link` has taken since the last call, and the mean density they
     /// came from, vehicles per metre per lane; sources count as empty road.
     pub fn take_arrivals(&mut self, link: LinkId) -> (f64, f64) {
         let (n, nk) = std::mem::take(&mut self.links[link.0].arrived);
+        if n.to_bits() != 0 || nk.to_bits() != 0 {
+            self.touch(link.0, CHANGED_INTAKE);
+        }
         (n, if n > 0.0 { nk / n } else { 0.0 })
     }
 
@@ -789,6 +832,7 @@ impl MesoSim {
         let l = &mut self.links[link.0];
         assert!(!l.held, "link {} is held", link.0);
         l.inbound += n;
+        self.touch(link.0, CHANGED_INTAKE);
     }
 
     /// Vehicles handed back onto `link` and waiting to enter it.
@@ -805,6 +849,7 @@ impl MesoSim {
         assert!(source.headway > 0.0, "a source needs a positive headway");
         self.sources.push((source, 0.0));
         self.feeds = None;
+        self.restart();
     }
 
     /// Sets every source onto `link` to send `rate` vehicles a second from now on, before
@@ -876,340 +921,102 @@ impl MesoSim {
     }
 
     pub fn step(&mut self) {
+        self.prepare();
         let (t, dt) = (self.time, self.dt);
-        // Only a line added since the last step can have a green of a length not yet seen.
-        if std::mem::take(&mut self.lines_added) {
-            for i in 0..self.links.len() {
-                for m in 0..self.links[i].movements.len() {
-                    let Some(line) = self.links[i].movements[m].signal else {
-                        continue;
-                    };
-                    let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
-                    if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
-                        let a = self.leaving_queue_amber(&line);
-                        self.leaving_amber.push((g, a));
-                    }
-                }
-            }
-        }
-        let critical = self.fd.critical();
-        let mut s = std::mem::take(&mut self.scratch);
-        let links = self.links.len();
-        s.links.resize_with(links, LinkScratch::default);
-        let (fd, stop, leaving_amber) = (&self.fd, self.stop, &self.leaving_amber);
-        let cell = |l: &LinkState, c: &[f64]| c.iter().sum::<f64>() / (l.cell_length * l.lanes);
-        let held_in = |g: &Group, c: &[f64]| g.classes.iter().map(|&m| c[m]).sum::<f64>();
-        // Each link's own figures, worked out from its state before the step alone.
-        each_link(&mut self.links, &mut s.links, |_, l, w| {
-            // Where each movement's line is in its cycle, worked out once for the step.
-            w.phase.clear();
-            w.phase.extend(l.movements.iter().map(|mv| {
-                mv.signal.map_or((0.0, false), |s| {
-                    let u = s.position(t);
-                    (u, !s.green_at(u) && !s.in_amber(t))
-                })
-            }));
-            // The queue at each red line: a movement's vehicles in the cells back from the line
-            // while its group there is past the critical density.
-            for group in &l.groups {
-                for &m in &group.classes {
-                    if !w.phase.get(m).is_some_and(|p| p.1) {
-                        continue;
-                    }
-                    l.queued[m] = l
-                        .cells
-                        .iter()
-                        .rev()
-                        .take_while(|c| group.classes.iter().map(|&n| c[n]).sum::<f64>() / (l.cell_length * group.lanes) > critical)
-                        .map(|c| c[m])
-                        .sum();
-                }
-            }
-            // The speed of the first cell, which a vehicle crossing into it need only reach.
-            let k = cell(l, &l.cells[0]);
-            w.entry_speed = if k > 0.0 { fd.flow(k) / k } else { fd.free_speed() };
-            // What each group of each cell can send and take this step, in vehicles.
-            w.demand.clear();
-            w.supply.clear();
-            for g in &l.groups {
-                let room = fd.jam * l.cell_length * g.lanes;
-                for c in &l.cells {
-                    let n = held_in(g, c);
-                    w.demand.push(g.lanes * fd.demand(n / (l.cell_length * g.lanes)) * dt);
-                    w.supply.push((g.lanes * fd.supply(n / (l.cell_length * g.lanes)) * dt).min(room - n).max(0.0));
-                }
-            }
-            let cells = l.cells.len();
-            // What the first cell can take: a held link its room; otherwise as much as leaves
-            // each group room for its share of what enters.
-            w.intake = if l.held {
-                l.room
-            } else if l.movements.is_empty() || l.turns.is_empty() {
-                (0..l.groups.len()).map(|g| w.supply[g * cells]).sum()
-            } else {
-                l.groups
-                    .iter()
-                    .enumerate()
-                    .map(|(g, group)| (w.supply[g * cells], group.classes.iter().map(|&m| l.turns[m]).sum::<f64>()))
-                    .filter(|&(_, share)| share > 0.0)
-                    .map(|(room, share)| room / share)
-                    .fold(f64::INFINITY, f64::min)
-            };
-            // Offers into other links' first cells; a movement that gives way is held to its
-            // lanes' capacity at what the movements it gives way to offer, once they have.
-            w.leaving = 0.0;
-            zero(&mut w.offered, l.movements.len());
-            w.offering.clear();
-            w.offering.resize(l.movements.len(), (0.0, 0.0));
-            let last = l.cells.last().unwrap();
-            if l.movements.is_empty() {
-                w.leaving = w.demand[cells - 1];
-                return;
-            }
-            w.last_density = cell(l, last);
-            for (g, group) in l.groups.iter().enumerate() {
-                let total = held_in(group, last);
-                if total <= 0.0 {
-                    continue;
-                }
-                let d = w.demand[g * cells + cells - 1];
-                let kg = total / (l.cell_length * group.lanes);
-                let v = if kg > 0.0 { fd.flow(kg) / kg } else { fd.free_speed() };
-                for &m in &group.classes {
-                    let mv = &l.movements[m];
-                    let amber = |s: &StopLine| {
-                        let used = amber_used(stop, s, v);
-                        if l.queued[m] <= 1e-9 {
-                            return used;
-                        }
-                        let g = (s.green_end - s.green_start).rem_euclid(s.cycle);
-                        leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
-                    };
-                    let open = mv.signal.map_or(1.0, |s| open_within(&s, amber(&s), w.phase[m].0, dt) / dt);
-                    let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
-                    w.offered[m] += offer;
-                    w.offering[m] = (v, open);
-                }
-            }
-        });
         for (src, waiting) in &mut self.sources {
             let (a, b) = ((t - src.start).max(0.0), (t + dt - src.start).max(0.0));
             *waiting += (b - a) * self.demand / src.headway;
         }
-        // Each link's first cell takes what it can, shared in proportion to the offers, which
-        // it gathers in the order of its feeds; a movement that gives way is held to its lanes'
-        // capacity at what the movements it gives way to offer.
-        if self.feeds.is_none() {
-            self.feeds = Some(Feeds::new(&self.links, &self.sources));
+        let mut s = std::mem::take(&mut self.scratch);
+        let Scratch { links: work, intake, redo } = &mut s;
+        // Which links each pass works out now: those not worked out ahead, those changed since
+        // they were, and those whose figures follow from theirs.
+        let [first, take_in, second] = redo;
+        let (n, ahead, touched, feeds) = (self.links.len(), self.ahead, &self.touched, self.feeds.as_ref().unwrap());
+        for (r, &a) in [&mut *first, &mut *take_in, &mut *second].into_iter().zip(&ahead) {
+            r.clear();
+            r.extend((0..n).map(|i| i >= a));
         }
-        let feeds = self.feeds.as_ref().unwrap();
-        s.intake.resize_with(links, Intake::default);
-        zero(&mut s.from_sources, links);
-        let (all, work, sources, start_up) = (&self.links, &s.links, &self.sources, &self.start_up);
-        each_link(&mut s.intake, &mut s.from_sources, |j, w, from_sources| {
-            let l = &all[j];
-            let Intake { offers, flows, arriving, lagged, .. } = w;
-            offers.clear();
-            for (f, &(i, m)) in feeds.into[j].iter().enumerate() {
-                let offer = work[i].offered[m];
-                if offer <= 0.0 {
-                    continue;
-                }
-                let (mv, (v, open)) = (&all[i].movements[m], work[i].offering[m]);
-                let offer = match &mv.yields {
-                    None => offer,
-                    Some(y) => {
-                        let opposed = &feeds.opposed[j][f];
-                        if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
-                            let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
-                            offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open)
-                        } else {
-                            offer
-                        }
+        // A pass is worked out ahead for a link only once the passes before it are for every
+        // link, so a pass's set follows from the one before only when it was worked out ahead
+        // too; otherwise it holds every link already.
+        if ahead[0] > 0 {
+            for i in 0..n {
+                first[i] |= touched[i] & CHANGED_STATE != 0;
+                take_in[i] |= touched[i] != 0;
+            }
+        }
+        if ahead[1] > 0 {
+            for (i, l) in self.links.iter().enumerate() {
+                if first[i] {
+                    for mv in &l.movements {
+                        take_in[mv.to.0] = true;
                     }
-                };
-                if offer > 0.0 {
-                    offers.push((f, (From::Link(work[i].last_density, v), offer)));
+                    for &j in &feeds.opposing[i] {
+                        take_in[j] = true;
+                    }
                 }
             }
-            for &k in &feeds.sources[j] {
-                if sources[k].1 > 0.0 {
-                    offers.push((usize::MAX, (From::Sources, sources[k].1)));
+            // A source has more waiting every step.
+            for (src, _) in &self.sources {
+                take_in[src.link.0] = true;
+            }
+        }
+        if ahead[2] > 0 {
+            for j in 0..n {
+                if take_in[j] {
+                    second[j] = true;
+                    for &(i, _) in &feeds.into[j] {
+                        second[i] = true;
+                    }
                 }
             }
-            if l.inbound > 0.0 {
-                offers.push((usize::MAX, (From::Inbound, l.inbound)));
+        }
+        let (first, take_in, second) = (&*first, &*take_in, &*second);
+        let inputs = self.inputs();
+        let busy = |r: &[bool]| r.iter().filter(|&&b| b).count();
+        each_link(busy(first), work, |i, w| {
+            if first[i] {
+                inputs.first(i, w);
             }
-            let asked: f64 = offers.iter().map(|o| o.1 .1).sum();
-            let scale = if asked > work[j].intake { work[j].intake / asked } else { 1.0 };
-            zero(flows, feeds.into[j].len());
-            *arriving = 0.0;
-            lagged.clear();
-            let (mut inbound, mut density, mut handed_in) = (l.inbound, l.arrived.1, None);
-            // The latest any vehicle on the run reaches speed, or now.
-            let mut tail = l.starting.iter().map(|s| s.0).fold(t, f64::max);
-            for &(f, (from, offer)) in offers.iter() {
-                let flow = offer * scale;
-                match (from, start_up) {
-                    (From::Link(_, v), Some(st)) if !l.held => {
-                        // Whole steps of waiting, split between the two either side of the lag
-                        // so that the mean wait is the lag. Vehicles keep their order, so none
-                        // has reached speed before one that crossed ahead of it.
-                        let lag = (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0) / dt;
-                        let since = tail;
-                        for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
-                            if n > 0.0 {
-                                let at = (t + wait * dt).max(since);
-                                lagged.push((at, n));
-                                tail = tail.max(at);
-                            }
-                        }
-                    }
-                    _ => *arriving += flow,
-                }
-                let k = match from {
-                    From::Link(k, _) => {
-                        flows[f] = flow;
-                        k
-                    }
-                    From::Sources => {
-                        *from_sources += flow;
-                        0.0
-                    }
-                    From::Inbound => {
-                        inbound -= flow;
-                        handed_in = Some(flow);
-                        0.0
-                    }
-                };
-                if l.held {
-                    density += flow * k;
-                }
-            }
-            w.asked_of_sources = offers.iter().filter(|o| o.1 .0 == From::Sources).map(|o| o.1 .1).sum();
-            (w.inbound, w.arrived_density, w.handed_in) = (inbound, density, handed_in);
         });
-        for w in &s.intake {
-            if let Some(n) = w.handed_in {
-                self.log.handed_in += n;
+        let done = &*work;
+        each_link(busy(take_in), intake, |j, w| {
+            if take_in[j] {
+                inputs.intake(done, j, w);
             }
-        }
+        });
         // A link's sources share what it took from them in proportion to what each offered.
         for (src, waiting) in &mut self.sources {
             let j = src.link.0;
-            let asked = s.intake[j].asked_of_sources;
+            let asked = intake[j].asked_of_sources;
             if asked > 0.0 {
-                let flow = s.from_sources[j] * *waiting / asked;
+                let flow = intake[j].from_sources * *waiting / asked;
                 *waiting -= flow;
                 self.log.entered += flow;
             }
         }
-
-        // Each link's cells moved on, from its state before the step and what crossed into and
-        // out of it, and its count and peak after.
-        let jam = fd.jam;
-        let intake = &s.intake;
-        each_link(&mut self.links, &mut s.links, |i, l, w| {
-            let into = &intake[i];
-            (l.inbound, l.arrived.1) = (into.inbound, into.arrived_density);
-            zero(&mut w.sent, l.movements.len());
-            for (m, mv) in l.movements.iter().enumerate() {
-                w.sent[m] = intake[mv.to.0].flows[feeds.at[i][m]];
+        // Each link's second pass reads only the link itself, so each link takes on its state
+        // after the step as soon as it is worked out.
+        let mut links = std::mem::take(&mut self.links);
+        let (inputs, intake) = (self.inputs(), &*intake);
+        each_pair(busy(second), &mut links, work, |i, l, w| {
+            if second[i] {
+                inputs.second(l, intake, i, w);
             }
-            let n = l.cells.len();
-            let classes = l.cells[0].len();
-            // Flows between this link's cells, by movement, group by group, from the state
-            // before the step: cell `c`'s flow of class `m` at `c · classes + m`.
-            let moves = &mut w.moves;
-            zero(moves, n.saturating_sub(1) * classes);
-            for c in 0..n.saturating_sub(1) {
-                let y = &mut moves[c * classes..(c + 1) * classes];
-                for (g, group) in l.groups.iter().enumerate() {
-                    let total = held_in(group, &l.cells[c]);
-                    if total > 0.0 {
-                        let flow = w.demand[g * n + c].min(w.supply[g * n + c + 1]);
-                        for &m in &group.classes {
-                            y[m] = flow * l.cells[c][m] / total;
-                        }
-                    }
-                }
-            }
-            for (c, y) in moves.chunks(classes.max(1)).enumerate() {
-                for (k, &v) in y.iter().enumerate() {
-                    l.cells[c][k] -= v;
-                    l.cells[c + 1][k] += v;
-                }
-            }
-            let mut left: f64 = moves.iter().sum();
-            let last = l.cells.last_mut().unwrap();
-            w.exited = None;
-            if l.movements.is_empty() {
-                let total: f64 = last.iter().sum();
-                let gone = w.leaving.min(total);
-                last[0] -= gone;
-                w.exited = Some(gone);
-                left += gone;
-            } else {
-                for (k, &v) in w.sent.iter().enumerate() {
-                    last[k] -= v;
-                    l.queued[k] = (l.queued[k] - v).max(0.0);
-                    left += v;
-                }
-            }
-            w.metres = left * l.cell_length;
-            // Vehicles that have reached speed were let in when they crossed, so they enter the
-            // first cell in order as it has room, without asking again, and no faster than its
-            // lanes' capacity, so that those a slow start held back follow on behind it.
-            l.starting.extend_from_slice(&into.lagged);
-            let mut arriving = into.arriving;
-            let mut gate =
-                (jam * l.cell_length * l.lanes - l.cells[0].iter().sum::<f64>() - arriving).min(l.lanes * fd.capacity * dt).max(0.0);
-            let mut done = 0;
-            for batch in &mut l.starting {
-                if batch.0 > t + 1e-9 || gate <= 0.0 {
-                    break;
-                }
-                let n = batch.1.min(gate);
-                (batch.1, gate, arriving) = (batch.1 - n, gate - n, arriving + n);
-                if batch.1 <= 1e-12 {
-                    done += 1;
-                }
-            }
-            l.starting.drain(..done);
-            w.handed_out = None;
-            if arriving > 0.0 {
-                if l.held {
-                    l.arrived.0 += arriving;
-                    w.handed_out = Some(arriving);
-                } else if l.movements.is_empty() {
-                    l.cells[0][0] += arriving;
-                } else {
-                    assert!(!l.turns.is_empty(), "vehicles enter link {i}, which has no turning shares");
-                    for (k, &share) in l.turns.iter().enumerate() {
-                        l.cells[0][k] += arriving * share;
-                    }
-                }
-            }
-            // No cell sends more than it holds, since none is shorter than a wave's reach in a
-            // step; this only takes back rounding.
-            for c in &mut l.cells {
-                for v in c.iter_mut() {
-                    if *v < 0.0 {
-                        *v = 0.0;
-                    }
-                }
-            }
-            w.vehicles = l.cells.iter().flatten().sum::<f64>() + l.starting.iter().map(|s| s.1).sum::<f64>();
-            w.peak = 0.0;
-            for c in &l.cells {
-                for g in &l.groups {
-                    let k = g.classes.iter().map(|&m| c[m]).sum::<f64>() / (l.cell_length * g.lanes);
-                    w.peak = w.peak.max(k / jam);
-                }
-            }
+            let next = &mut w.next;
+            std::mem::swap(&mut l.cells.v, &mut next.cells.v);
+            std::mem::swap(&mut l.queued, &mut next.queued);
+            std::mem::swap(&mut l.starting, &mut next.starting);
+            (l.inbound, l.arrived) = (next.inbound, next.arrived);
         });
+        self.links = links;
+
         // What the step adds to the log, link by link in order.
-        for (i, w) in s.links.iter().enumerate() {
+        for (i, (w, into)) in work.iter().zip(intake).enumerate() {
+            if let Some(n) = into.handed_in {
+                self.log.handed_in += n;
+            }
             match w.exited {
                 Some(gone) => self.log.exited += gone,
                 None => {
@@ -1227,13 +1034,104 @@ impl MesoSim {
         }
 
         self.time += dt;
-        let on = s.links.iter().map(|w| w.vehicles).sum();
+        let on = work.iter().map(|w| w.vehicles).sum();
         self.on = Some(on);
         self.log.vehicle_seconds += on * dt;
-        for w in &s.links {
+        for w in work.iter() {
             self.log.peak_occupancy = self.log.peak_occupancy.max(w.peak);
         }
         self.scratch = s;
+        self.restart();
+    }
+
+    /// Works out part of the next step ahead of it, on the calling thread, so that a caller
+    /// that steps meso once every `parts` of its own steps can spread the step's work over them:
+    /// once the call for `part`, of 0 to `parts − 1`, returns, that share of each pass over the
+    /// links is done, in the order the step does them. A link changed after its figures are
+    /// worked out has the step work them out again, with those that follow from them, so the
+    /// step's results are the same however much was worked out ahead.
+    pub fn work_ahead(&mut self, part: usize, parts: usize) {
+        self.prepare();
+        let n = self.links.len();
+        let target = (3 * n * (part + 1)).div_ceil(parts.max(1)).min(3 * n);
+        let mut s = std::mem::take(&mut self.scratch);
+        let Scratch { links: work, intake, .. } = &mut s;
+        let mut ahead = self.ahead;
+        let inputs = self.inputs();
+        while ahead.iter().sum::<usize>() < target {
+            let p = ahead.iter().position(|&a| a < n).unwrap();
+            let end = (ahead[p] + target - ahead.iter().sum::<usize>()).min(n);
+            for i in ahead[p]..end {
+                match p {
+                    0 => inputs.first(i, &mut work[i]),
+                    1 => inputs.intake(work, i, &mut intake[i]),
+                    _ => inputs.second(&self.links[i], intake, i, &mut work[i]),
+                }
+            }
+            ahead[p] = end;
+        }
+        self.ahead = ahead;
+        self.scratch = s;
+    }
+
+    /// Brings up to date what a step needs that changes only as the network is set up: the
+    /// amber a queue leaving at each green's length uses, and the order offers are gathered in.
+    fn prepare(&mut self) {
+        let mut changed = false;
+        // Only a line added since the last step can have a green of a length not yet seen.
+        if std::mem::take(&mut self.lines_added) {
+            for i in 0..self.links.len() {
+                for m in 0..self.links[i].movements.len() {
+                    let Some(line) = self.links[i].movements[m].signal else {
+                        continue;
+                    };
+                    let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
+                    if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
+                        let a = self.leaving_queue_amber(&line);
+                        self.leaving_amber.push((g, a));
+                    }
+                }
+            }
+            changed = true;
+        }
+        if self.feeds.is_none() {
+            self.feeds = Some(Feeds::new(&self.links, &self.sources));
+            changed = true;
+        }
+        if changed {
+            self.restart();
+        }
+        let n = self.links.len();
+        self.scratch.links.resize_with(n, LinkScratch::default);
+        self.scratch.intake.resize_with(n, Intake::default);
+        self.touched.resize(n, 0);
+    }
+
+    /// Forgets what of the next step was worked out ahead of it.
+    fn restart(&mut self) {
+        self.ahead = [0; 3];
+        self.touched.fill(0);
+    }
+
+    /// Notes that `what` of `link` has changed, if any of the next step was worked out ahead.
+    fn touch(&mut self, link: usize, what: u8) {
+        if self.ahead[0] > 0 {
+            self.touched[link] |= what;
+        }
+    }
+
+    fn inputs(&self) -> Inputs<'_> {
+        Inputs {
+            links: &self.links,
+            fd: &self.fd,
+            stop: self.stop,
+            start_up: self.start_up.as_ref(),
+            leaving_amber: &self.leaving_amber,
+            feeds: self.feeds.as_ref().unwrap(),
+            sources: &self.sources,
+            t: self.time,
+            dt: self.dt,
+        }
     }
 
     pub fn run_until(&mut self, t: f64) {
@@ -1249,28 +1147,359 @@ fn amber_used(stop: Option<StopDecision>, line: &StopLine, v: f64) -> f64 {
     stop.map_or(0.0, |s| (s.reaction + v / (2.0 * s.deceleration)).min(line.amber))
 }
 
+/// What of a link has changed since the next step's figures began to be worked out ahead: what
+/// the first pass reads of it, or only what it takes in.
+const CHANGED_STATE: u8 = 1;
+const CHANGED_INTAKE: u8 = 2;
+
+/// What every link's figures in a step are worked out from.
+struct Inputs<'a> {
+    links: &'a [LinkState],
+    fd: &'a FlowDensity,
+    stop: Option<StopDecision>,
+    start_up: Option<&'a StartUp>,
+    leaving_amber: &'a [(f64, f64)],
+    feeds: &'a Feeds,
+    sources: &'a [(Source, f64)],
+    t: f64,
+    dt: f64,
+}
+
+impl Inputs<'_> {
+    /// Link `i`'s own figures, worked out from its state before the step alone.
+    fn first(&self, i: usize, w: &mut LinkScratch) {
+        let (l, fd, t, dt) = (&self.links[i], self.fd, self.t, self.dt);
+        let (stop, leaving_amber, critical) = (self.stop, self.leaving_amber, fd.critical());
+        // Where each movement's line is in its cycle, worked out once for the step.
+        w.phase.clear();
+        w.phase.extend(l.movements.iter().map(|mv| {
+            mv.signal.map_or((0.0, false), |s| {
+                let u = s.position(t);
+                (u, !s.green_at(u) && !s.in_amber(t))
+            })
+        }));
+        // The queue at each red line: a movement's vehicles in the cells back from the line
+        // while its group there is past the critical density.
+        let queued = &mut w.next.queued;
+        queued.clone_from(&l.queued);
+        for group in &l.groups {
+            for &m in &group.classes {
+                if !w.phase.get(m).is_some_and(|p| p.1) {
+                    continue;
+                }
+                queued[m] = l
+                    .cells
+                    .iter()
+                    .rev()
+                    .take_while(|c| group.classes.iter().map(|&n| c[n]).sum::<f64>() / (l.cell_length * group.lanes) > critical)
+                    .map(|c| c[m])
+                    .sum();
+            }
+        }
+        // The speed of the first cell, which a vehicle crossing into it need only reach.
+        let k = cell_density(l, &l.cells[0]);
+        w.entry_speed = if k > 0.0 { fd.flow(k) / k } else { fd.free_speed() };
+        // What each group of each cell can send and take this step, in vehicles.
+        w.demand.clear();
+        w.supply.clear();
+        for g in &l.groups {
+            let room = fd.jam * l.cell_length * g.lanes;
+            for c in &l.cells {
+                let n = held_in(g, c);
+                w.demand.push(g.lanes * fd.demand(n / (l.cell_length * g.lanes)) * dt);
+                w.supply.push((g.lanes * fd.supply(n / (l.cell_length * g.lanes)) * dt).min(room - n).max(0.0));
+            }
+        }
+        let cells = l.cells.len();
+        // What the first cell can take: a held link its room; otherwise as much as leaves
+        // each group room for its share of what enters.
+        w.intake = if l.held {
+            l.room
+        } else if l.movements.is_empty() || l.turns.is_empty() {
+            (0..l.groups.len()).map(|g| w.supply[g * cells]).sum()
+        } else {
+            l.groups
+                .iter()
+                .enumerate()
+                .map(|(g, group)| (w.supply[g * cells], group.classes.iter().map(|&m| l.turns[m]).sum::<f64>()))
+                .filter(|&(_, share)| share > 0.0)
+                .map(|(room, share)| room / share)
+                .fold(f64::INFINITY, f64::min)
+        };
+        // Offers into other links' first cells; a movement that gives way is held to its
+        // lanes' capacity at what the movements it gives way to offer, once they have.
+        w.leaving = 0.0;
+        zero(&mut w.offered, l.movements.len());
+        w.offering.clear();
+        w.offering.resize(l.movements.len(), (0.0, 0.0));
+        let last = l.cells.last().unwrap();
+        if l.movements.is_empty() {
+            w.leaving = w.demand[cells - 1];
+            return;
+        }
+        w.last_density = cell_density(l, last);
+        for (g, group) in l.groups.iter().enumerate() {
+            let total = held_in(group, last);
+            if total <= 0.0 {
+                continue;
+            }
+            let d = w.demand[g * cells + cells - 1];
+            let kg = total / (l.cell_length * group.lanes);
+            let v = if kg > 0.0 { fd.flow(kg) / kg } else { fd.free_speed() };
+            for &m in &group.classes {
+                let mv = &l.movements[m];
+                let amber = |s: &StopLine| {
+                    let used = amber_used(stop, s, v);
+                    if w.next.queued[m] <= 1e-9 {
+                        return used;
+                    }
+                    let g = (s.green_end - s.green_start).rem_euclid(s.cycle);
+                    leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
+                };
+                let open = mv.signal.map_or(1.0, |s| open_within(&s, amber(&s), w.phase[m].0, dt) / dt);
+                let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
+                w.offered[m] += offer;
+                w.offering[m] = (v, open);
+            }
+        }
+    }
+
+    /// What link `j`'s first cell takes in: what it can, shared in proportion to the offers,
+    /// which it gathers in the order of its feeds; a movement that gives way is held to its
+    /// lanes' capacity at what the movements it gives way to offer.
+    fn intake(&self, work: &[LinkScratch], j: usize, w: &mut Intake) {
+        let (all, feeds, fd, t, dt) = (self.links, self.feeds, self.fd, self.t, self.dt);
+        let l = &all[j];
+        let Intake { offers, flows, arriving, lagged, from_sources, .. } = w;
+        offers.clear();
+        for (f, &(i, m)) in feeds.into[j].iter().enumerate() {
+            let offer = work[i].offered[m];
+            if offer <= 0.0 {
+                continue;
+            }
+            let (mv, (v, open)) = (&all[i].movements[m], work[i].offering[m]);
+            let offer = match &mv.yields {
+                None => offer,
+                Some(y) => {
+                    let opposed = &feeds.opposed[j][f];
+                    if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
+                        let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
+                        offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open)
+                    } else {
+                        offer
+                    }
+                }
+            };
+            if offer > 0.0 {
+                offers.push((f, (From::Link(work[i].last_density, v), offer)));
+            }
+        }
+        for &k in &feeds.sources[j] {
+            if self.sources[k].1 > 0.0 {
+                offers.push((usize::MAX, (From::Sources, self.sources[k].1)));
+            }
+        }
+        if l.inbound > 0.0 {
+            offers.push((usize::MAX, (From::Inbound, l.inbound)));
+        }
+        let asked: f64 = offers.iter().map(|o| o.1 .1).sum();
+        let scale = if asked > work[j].intake { work[j].intake / asked } else { 1.0 };
+        zero(flows, feeds.into[j].len());
+        *arriving = 0.0;
+        *from_sources = 0.0;
+        lagged.clear();
+        let (mut inbound, mut density, mut handed_in) = (l.inbound, l.arrived.1, None);
+        // The latest any vehicle on the run reaches speed, or now.
+        let mut tail = l.starting.iter().map(|s| s.0).fold(t, f64::max);
+        for &(f, (from, offer)) in offers.iter() {
+            let flow = offer * scale;
+            match (from, self.start_up) {
+                (From::Link(_, v), Some(st)) if !l.held => {
+                    // Whole steps of waiting, split between the two either side of the lag
+                    // so that the mean wait is the lag. Vehicles keep their order, so none
+                    // has reached speed before one that crossed ahead of it.
+                    let lag = (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0) / dt;
+                    let since = tail;
+                    for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
+                        if n > 0.0 {
+                            let at = (t + wait * dt).max(since);
+                            lagged.push((at, n));
+                            tail = tail.max(at);
+                        }
+                    }
+                }
+                _ => *arriving += flow,
+            }
+            let k = match from {
+                From::Link(k, _) => {
+                    flows[f] = flow;
+                    k
+                }
+                From::Sources => {
+                    *from_sources += flow;
+                    0.0
+                }
+                From::Inbound => {
+                    inbound -= flow;
+                    handed_in = Some(flow);
+                    0.0
+                }
+            };
+            if l.held {
+                density += flow * k;
+            }
+        }
+        w.asked_of_sources = offers.iter().filter(|o| o.1 .0 == From::Sources).map(|o| o.1 .1).sum();
+        (w.inbound, w.arrived_density, w.handed_in) = (inbound, density, handed_in);
+    }
+
+    /// Link `i`'s cells moved on, from its state before the step and what crossed into and out
+    /// of it, and its count and peak after, kept apart from its state until the step ends.
+    fn second(&self, l: &LinkState, intake: &[Intake], i: usize, w: &mut LinkScratch) {
+        let (fd, t, dt) = (self.fd, self.t, self.dt);
+        let (feeds, jam) = (self.feeds, fd.jam);
+        let into = &intake[i];
+        let next = &mut w.next;
+        next.cells.v.clone_from(&l.cells.v);
+        next.cells.classes = l.cells.classes;
+        next.starting.clone_from(&l.starting);
+        (next.inbound, next.arrived) = (into.inbound, (l.arrived.0, into.arrived_density));
+        zero(&mut w.sent, l.movements.len());
+        for (m, mv) in l.movements.iter().enumerate() {
+            w.sent[m] = intake[mv.to.0].flows[feeds.at[i][m]];
+        }
+        let n = next.cells.len();
+        let classes = next.cells[0].len();
+        // Flows between this link's cells, by movement, group by group, from the state
+        // before the step: cell `c`'s flow of class `m` at `c · classes + m`.
+        let moves = &mut w.moves;
+        zero(moves, n.saturating_sub(1) * classes);
+        for c in 0..n.saturating_sub(1) {
+            let y = &mut moves[c * classes..(c + 1) * classes];
+            for (g, group) in l.groups.iter().enumerate() {
+                let total = held_in(group, &l.cells[c]);
+                if total > 0.0 {
+                    let flow = w.demand[g * n + c].min(w.supply[g * n + c + 1]);
+                    for &m in &group.classes {
+                        y[m] = flow * l.cells[c][m] / total;
+                    }
+                }
+            }
+        }
+        let cells = &mut next.cells;
+        for (c, y) in moves.chunks(classes.max(1)).enumerate() {
+            for (k, &v) in y.iter().enumerate() {
+                cells[c][k] -= v;
+                cells[c + 1][k] += v;
+            }
+        }
+        let mut left: f64 = moves.iter().sum();
+        let last = cells.last_mut().unwrap();
+        w.exited = None;
+        if l.movements.is_empty() {
+            let total: f64 = last.iter().sum();
+            let gone = w.leaving.min(total);
+            last[0] -= gone;
+            w.exited = Some(gone);
+            left += gone;
+        } else {
+            for (k, &v) in w.sent.iter().enumerate() {
+                last[k] -= v;
+                next.queued[k] = (next.queued[k] - v).max(0.0);
+                left += v;
+            }
+        }
+        w.metres = left * l.cell_length;
+        // Vehicles that have reached speed were let in when they crossed, so they enter the
+        // first cell in order as it has room, without asking again, and no faster than its
+        // lanes' capacity, so that those a slow start held back follow on behind it.
+        next.starting.extend_from_slice(&into.lagged);
+        let mut arriving = into.arriving;
+        let mut gate =
+            (jam * l.cell_length * l.lanes - next.cells[0].iter().sum::<f64>() - arriving).min(l.lanes * fd.capacity * dt).max(0.0);
+        let mut done = 0;
+        for batch in &mut next.starting {
+            if batch.0 > t + 1e-9 || gate <= 0.0 {
+                break;
+            }
+            let n = batch.1.min(gate);
+            (batch.1, gate, arriving) = (batch.1 - n, gate - n, arriving + n);
+            if batch.1 <= 1e-12 {
+                done += 1;
+            }
+        }
+        next.starting.drain(..done);
+        w.handed_out = None;
+        if arriving > 0.0 {
+            if l.held {
+                next.arrived.0 += arriving;
+                w.handed_out = Some(arriving);
+            } else if l.movements.is_empty() {
+                next.cells[0][0] += arriving;
+            } else {
+                assert!(!l.turns.is_empty(), "vehicles enter link {i}, which has no turning shares");
+                for (k, &share) in l.turns.iter().enumerate() {
+                    next.cells[0][k] += arriving * share;
+                }
+            }
+        }
+        // No cell sends more than it holds, since none is shorter than a wave's reach in a
+        // step; this only takes back rounding.
+        for c in &mut next.cells {
+            for v in c.iter_mut() {
+                if *v < 0.0 {
+                    *v = 0.0;
+                }
+            }
+        }
+        w.vehicles = next.cells.iter().flatten().sum::<f64>() + next.starting.iter().map(|s| s.1).sum::<f64>();
+        w.peak = 0.0;
+        for c in &next.cells {
+            for g in &l.groups {
+                let k = g.classes.iter().map(|&m| c[m]).sum::<f64>() / (l.cell_length * g.lanes);
+                w.peak = w.peak.max(k / jam);
+            }
+        }
+    }
+}
+
+/// The density of `l`'s cell `c`, in vehicles per metre per lane.
+fn cell_density(l: &LinkState, c: &[f64]) -> f64 {
+    c.iter().sum::<f64>() / (l.cell_length * l.lanes)
+}
+
+/// The vehicles of `g`'s movements in cell `c`.
+fn held_in(g: &Group, c: &[f64]) -> f64 {
+    g.classes.iter().map(|&m| c[m]).sum()
+}
+
 /// Links at or above which a step's passes over each link alone are spread over the machine's
 /// cores; below it the threads cost more than they save. Each link's figures are worked out
 /// from its own state alone, so the result is the same either way.
 const PARALLEL_LINKS: usize = 4096;
 
-/// Calls `f` with each link's index and its item of `links` and of `work`, spread over the
-/// machine's cores in runs of links when there are at least [`PARALLEL_LINKS`].
-fn each_link<A: Send, B: Send>(links: &mut [A], work: &mut [B], f: impl Fn(usize, &mut A, &mut B) + Sync) {
-    let threads = if links.len() < PARALLEL_LINKS { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()) };
+/// Calls `f` with each link's index and its item of `work`, spread over the machine's cores in
+/// runs of links when `f` works out at least [`PARALLEL_LINKS`] of them, `busy`.
+fn each_link<B: Send>(busy: usize, work: &mut [B], f: impl Fn(usize, &mut B) + Sync) {
+    each_pair(busy, work, &mut vec![(); work.len()], |i, w, _| f(i, w));
+}
+
+/// As [`each_link`], with each link's items of two slices.
+fn each_pair<A: Send, B: Send>(busy: usize, a: &mut [A], b: &mut [B], f: impl Fn(usize, &mut A, &mut B) + Sync) {
+    let threads = if busy < PARALLEL_LINKS { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()) };
     if threads <= 1 {
-        for (i, (l, w)) in links.iter_mut().zip(work).enumerate() {
-            f(i, l, w);
+        for (i, (x, y)) in a.iter_mut().zip(b.iter_mut()).enumerate() {
+            f(i, x, y);
         }
         return;
     }
-    let run = links.len().div_ceil(threads);
+    let run = a.len().div_ceil(threads);
     let f = &f;
     std::thread::scope(|scope| {
-        for (r, (ls, ws)) in links.chunks_mut(run).zip(work.chunks_mut(run)).enumerate() {
+        for (r, (xs, ys)) in a.chunks_mut(run).zip(b.chunks_mut(run)).enumerate() {
             scope.spawn(move || {
-                for (j, (l, w)) in ls.iter_mut().zip(ws).enumerate() {
-                    f(r * run + j, l, w);
+                for (j, (x, y)) in xs.iter_mut().zip(ys.iter_mut()).enumerate() {
+                    f(r * run + j, x, y);
                 }
             });
         }
@@ -1685,6 +1914,87 @@ mod tests {
         // A room below the inflow queues the rest back up the link before.
         assert!(s.densities(links[0]).last().unwrap() > &s.flow_density().critical());
         assert!(balance(&s).abs() < 1e-9, "{:?}", s.log());
+    }
+
+    #[test]
+    fn a_step_worked_out_ahead_ends_the_same_whatever_changes_between() {
+        // A road with a turn off it after its third link, and apart from it a crossing where a
+        // minor road gives way to a side road.
+        let (mut g, links) = road(6, 200.0, 1);
+        let end = g.add_junction([600.0, 200.0]);
+        let off = g.add_link(g.link(links[2]).to, end, 200.0, 1);
+        g.connect(g.link(links[2]).lanes[0], g.link(off).lanes[0]);
+        let at = |g: &mut LaneGraph, x: f64, y: f64| g.add_junction([x, y]);
+        let (a, x, c, d, e) = (
+            at(&mut g, 0.0, -600.0),
+            at(&mut g, 0.0, -400.0),
+            at(&mut g, 0.0, -200.0),
+            at(&mut g, -200.0, -400.0),
+            at(&mut g, 200.0, -400.0),
+        );
+        let (side, cross, minor, minor_out) =
+            (g.add_link(a, x, 200.0, 1), g.add_link(x, c, 200.0, 1), g.add_link(d, x, 200.0, 1), g.add_link(x, e, 200.0, 1));
+        g.connect(g.link(side).lanes[0], g.link(cross).lanes[0]);
+        g.connect(g.link(minor).lanes[0], g.link(minor_out).lanes[0]);
+        let mut plain = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        plain.set_turns(side, &[(cross, 1.0)]);
+        plain.set_turns(minor, &[(minor_out, 1.0)]);
+        plain.set_yield(minor, minor_out, &[(side, cross)], GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 });
+        plain.add_source(Source { link: side, headway: 2.0, start: 0.0 });
+        plain.add_source(Source { link: minor, headway: 3.0, start: 0.0 });
+        for w in links.windows(2) {
+            if w[0] != links[2] {
+                plain.set_turns(w[0], &[(w[1], 1.0)]);
+            }
+        }
+        plain.set_turns(links[2], &[(links[3], 0.7), (off, 0.3)]);
+        plain.set_start_up(StartUp::from_idm(&P));
+        plain.add_source(Source { link: links[0], headway: 1.5, start: 0.0 });
+        let mut ahead = plain.clone();
+        let parts = 5;
+        let state = |s: &MesoSim| {
+            let each = |l: &LinkId| (s.densities(*l), s.inbound(*l), s.starting(*l));
+            (s.log().clone(), s.waiting(), links.iter().chain([&off, &side, &cross, &minor, &minor_out]).map(each).collect::<Vec<_>>())
+        };
+        let (mut taken, mut taken_ahead) = (Vec::new(), Vec::new());
+        for k in 0..300 {
+            for (s, taken) in [(&mut plain, &mut taken), (&mut ahead, &mut taken_ahead)] {
+                // Room is offered only every other step, and arrivals collected after the steps
+                // between, so that some steps go on what was worked out ahead of a hold or a
+                // collection.
+                if s.is_held(links[3]) && k % 2 == 0 {
+                    s.set_room(links[3], 0.1 + 0.05 * (k % 7) as f64);
+                }
+                s.step();
+                if k % 2 == 1 {
+                    taken.push(s.take_arrivals(links[3]));
+                }
+            }
+            for part in 0..parts {
+                ahead.work_ahead(part, parts);
+                for (s, taken) in [(&mut plain, &mut taken), (&mut ahead, &mut taken_ahead)] {
+                    match (k % 40, part) {
+                        (3, 1) => s.hand_in(links[1], 0.4),
+                        (9, 4) => s.set_turns(links[2], &[(links[3], 0.5 + (k % 3) as f64 * 0.2), (off, 0.3)]),
+                        (15, 3) => s.set_demand(0.5 + (k % 3) as f64 * 0.4),
+                        (20, 4) if !s.is_held(links[3]) => _ = s.hold(links[3]),
+                        (33, 1) if s.is_held(links[3]) => {
+                            taken.push(s.take_arrivals(links[3]));
+                            s.release(links[3], &[(50.0, 0.6)]);
+                        }
+                        (26, 4) if !s.is_held(side) => _ = s.hold(side),
+                        (36, 1) if s.is_held(side) => {
+                            taken.push(s.take_arrivals(side));
+                            s.release(side, &[]);
+                        }
+                        (_, 4) if s.is_held(links[3]) && k % 2 == 0 => taken.push(s.take_arrivals(links[3])),
+                        _ => {}
+                    }
+                }
+            }
+            assert!(state(&plain) == state(&ahead) && taken == taken_ahead, "step {k}");
+        }
+        assert!(plain.log().handed_out > 0.0 && plain.log().handed_in > 0.0, "{:?}", plain.log());
     }
 
     #[test]
