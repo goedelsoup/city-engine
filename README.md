@@ -212,15 +212,17 @@ slice of traffic:
   step now spreads its passes across the machine's cores: first each link's own figures, then
   each link gathers the offers into it, in a fixed order of the movements and sources feeding
   it, and works out what it takes in, then each link moves its cells on. So every run's
-  figures are unchanged; meso alone takes about 4.6 ms, 99th percentile 6.2 ms. Run back to
+  figures are unchanged. Each signal's place in its cycle is worked out once a step and each
+  link's cells are held together, which cut the step's work by about 8% with the same
+  figures; meso alone takes about 4.3 ms, 99th percentile 6.3 ms. Run back to
   back, 300 game seconds now pass in under a second, before an assignment started from the
   routes in effect is done, so the frames routes take effect in wait for it, about 0.5 s;
   paced to the frame they pass in 3 s and the assignment is done first. At speed 1 a lens of
   6,240 links holding at most about 2,600 vehicles takes 1.9 ms a frame on average, 99th
   percentile 13 ms, against 20 ms before the step was spread. The 99th percentile falls in the
   frames a meso step runs in, one in 60, which take 13 ms on average when the frame sleeps
-  between them, their own 99th percentile 16 to 17 ms, at the frame's 16.7 ms, and 3.4 ms,
-  99th percentile 4.1 ms, when it spins; frames with micro steps alone take 5.4 ms and 0.7 ms.
+  between them, their own 99th percentile 16 to 17 ms, at the frame's 16.7 ms, and 3.2 ms,
+  99th percentile 4.0 ms, when it spins; frames with micro steps alone take 5.4 ms and 0.7 ms.
   So the engine's work fits the frame, and what is over it is the processor slowing down
   while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower
   paced by sleeping than by spinning, and the step's passes over the cores take about 8.5 ms
