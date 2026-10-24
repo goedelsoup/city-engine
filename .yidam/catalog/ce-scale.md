@@ -294,3 +294,17 @@ adding each link to the log, the rest under 0.2 ms. Before rooms set unchanged w
 unmarked, every held link's room marked it changed, and in two runs at `70 40 65 1` meso-step
 frames sleeping took 9.77 ms against 8.66 ms after. The probe's nine hashes at 20, 30 and 45
 blocks a side matched the run before the change.
+
+At 09c977a, `70 40 65 5`: speed 100, meso alone, 4.46 ms on average, 99th percentile 5.7 ms,
+worst 16.2 ms, sleeping, and 4.48 ms, 5.7 ms, 16.6 ms spinning; run alternately with a build
+of 97906ed at `70 40 65 0.2`, 4.45 and 4.43 ms against 4.37 and 4.51 ms. Speed 1 sleeping,
+1.99 ms, 99th percentile 10.2 ms, worst 19.7 ms; micro only 5.87 ms, 99th percentile 10.6 ms;
+with a meso step 7.85 ms, 99th percentile 13.2 ms, worst 13.8 ms. Spinning, 0.42 ms, 1.8 ms,
+11.8 ms; micro only 1.23 ms; with a meso step 1.91 ms, 2.5 ms, 11.8 ms. Run alternately at
+`70 40 65 1`, meso-step frames took 7.58 ms against 8.60 ms sleeping and 2.00 ms against 2.23
+ms spinning, and micro-only frames 5.23 against 5.06 ms and 1.10 against 1.12 ms. Timers in the
+step, not kept, found a meso step with the next one worked out ahead taking 0.35 ms on average
+over 59 steps spinning: 0.07 ms working out which links to redo, 0.01 ms the first pass,
+0.05 ms the intake, 0.19 ms the second pass, and 0.03 ms taking on the state and summing the
+tallies. The probe's nine hashes at 20, 30 and 45 blocks a side matched the run before the
+change.

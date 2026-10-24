@@ -230,9 +230,12 @@ slice of traffic:
   since, such as a held link whose room changed, and those whose figures follow from theirs;
   the figures are the same. Frames with a meso step now take 10 ms sleeping, their 99th
   percentile still about 17 ms, and 2.0 ms, 99th percentile 2.6 ms, spinning; frames with
-  micro alone take 6.5 ms and 1.1 ms; all frames' 99th percentile is 11 ms and 2.0 ms. What
-  is left of the meso step is mostly passes over every link to take on the state worked out
-  ahead and add to the log. So the engine's work fits the frame, and what is over it is the processor slowing down
+  micro alone take 6.5 ms and 1.1 ms; all frames' 99th percentile is 11 ms and 2.0 ms. Each
+  link's vehicles are now kept in one array beside the links, and its totals in the log in
+  arrays of their own, so the step takes on what it worked out with a swap of each and a short
+  tally rather than passes over every link: a step worked out ahead takes about 0.35 ms,
+  against 1.6 ms or more. Frames with a meso step now take 7.9 ms sleeping, their 99th
+  percentile 13 ms, under the frame, and 1.9 ms, 99th percentile 2.5 ms, spinning. So the engine's work fits the frame, and what is over it is the processor slowing down
   while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower
   paced by sleeping than by spinning, and the step's passes over the cores take about 8.5 ms
   sleeping against 1.6 ms spinning, whether the links are dealt out in equal runs or claimed
@@ -394,7 +397,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 743v / 264i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 746v / 266i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
