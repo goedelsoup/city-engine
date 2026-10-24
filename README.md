@@ -239,8 +239,13 @@ slice of traffic:
   step's share of the next meso step is now worked out on a thread of its own while the micro
   step runs, rather than after it: frames with micro alone take 5.4 ms sleeping, 99th
   percentile 8.0 ms, and 0.73 ms spinning, 99th percentile 1.0 ms, against 5.9 ms, 99th
-  percentile 10.6 ms, and 1.2 ms; all frames' 99th percentile is 8.5 ms and 1.4 ms, and the
-  worst frame sleeping is still about 19 ms. So the engine's work fits the frame, and what is over it is the processor slowing down
+  percentile 10.6 ms, and 1.2 ms; all frames' 99th percentile is 8.5 ms and 1.4 ms. The worst
+  frames came about 1.3 s after every light in the city turned green together, when the
+  vehicles at the front of each queue, about 1,750 of them when the lens has just opened,
+  crossed their lines in one step, and each searched every vehicle on a junction point for
+  conflicts: 19 ms sleeping and 6 ms spinning. Each now finds who is on a point by its lane,
+  and the worst frame sleeping is 13 ms, one with a meso step, and spinning 10.5 ms, the frame
+  the lens opens in; frames with micro alone are at worst 10.5 ms and 1.3 ms. So the engine's work fits the frame, and what is over it is the processor slowing down
   while the frame sleeps: a fixed loop that touches no memory runs 2.3 to 3 times slower
   paced by sleeping than by spinning, and the step's passes over the cores take about 8.5 ms
   sleeping against 1.6 ms spinning, whether the links are dealt out in equal runs or claimed
