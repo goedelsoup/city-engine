@@ -377,3 +377,10 @@ while `MicroSim::step` runs on the calling thread, rather than after the micro s
 step reads nothing of meso's, and what micro hands meso after it marks the links it changes to
 be worked out again, so the two run at once." Vehicles handed between them are taken after
 both are done.
+
+At b72fd11 micro.rs's `watch_conflicts` finds the vehicle on each junction point a vehicle
+crosses from a map of the first vehicle on each point, built once a step: "The first vehicle on
+each point, so that many arriving at once, as when a city's lights all turn green together,
+each find whoever is on a point they cross without a search." Before, each arrival searched
+the list of every vehicle on a point for each lane it crosses. The map keeps the first entry
+for each lane, as the search found.

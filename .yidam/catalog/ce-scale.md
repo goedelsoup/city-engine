@@ -323,3 +323,20 @@ so each waits on the other. Visiting only occupied lanes in the micro step, and 
 only for lanes a vehicle is near, left the probe's hashes unchanged and frames no faster, and
 was not kept. The probe's nine hashes at 20, 30 and 45 blocks a side matched the run before the
 change.
+
+At b72fd11, `70 40 65 5` with `KINDS=1`: speed 100, meso alone, 4.41 ms on average, 99th
+percentile 5.5 ms, worst 16.2 ms, sleeping, and 4.38 ms, 5.5 ms, 16.2 ms spinning. Speed 1
+sleeping, 1.82 ms, 99th percentile 8.5 ms, worst 13.3 ms; micro only 5.31 ms, 99th percentile
+8.3 ms, worst 10.5 ms; with a meso step 8.53 ms, 99th percentile 12.2 ms, worst 13.3 ms.
+Spinning, 0.26 ms, 1.4 ms, 10.5 ms; micro only 0.75 ms, 99th percentile 1.0 ms, worst 1.3 ms;
+with a meso step 1.51 ms, 2.1 ms, 10.5 ms. A build that printed each speed-1 frame over a
+threshold, not kept, found at 216f428 the micro-only frames over 12 ms sleeping at game 3930.3,
+4020.3, 4065.3, 4110.3 and 4155.3 s, 13.1 to 19.4 ms, 15.3 or 60.3 s into the city's 90 s
+cycle, about 1.3 s after its through greens start, which every signal shares with offset 0;
+spinning, the frame at 3930.3 s took 6.1 ms, and the worst, 10.6 ms, was the frame the lens
+opens in. Timers in the step, not kept, found 5.2 ms of that frame in `watch_conflicts`, with
+1,747 vehicles, each on its own lane, crossing a line watched for conflicts in one step; at
+b72fd11 no micro-only frame spinning took over 3 ms. In the frame the lens opens in, spawning
+1,854 vehicles took 8.9 ms spinning, 3.7 ms drawing their routes and 4.8 ms inserting them;
+in other steps spawning took 0.023 ms and carrying routes on 0.077 ms on average. The probe's
+nine hashes at 20, 30 and 45 blocks a side matched the run before the change.
