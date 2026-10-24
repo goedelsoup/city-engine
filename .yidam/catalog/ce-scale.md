@@ -308,3 +308,18 @@ over 59 steps spinning: 0.07 ms working out which links to redo, 0.01 ms the fir
 0.05 ms the intake, 0.19 ms the second pass, and 0.03 ms taking on the state and summing the
 tallies. The probe's nine hashes at 20, 30 and 45 blocks a side matched the run before the
 change.
+
+At 216f428, `70 40 65 5` with `KINDS=1`: speed 100, meso alone, 4.46 ms on average, 99th
+percentile 5.6 ms, worst 16.9 ms, sleeping, and 4.38 ms, 5.6 ms, 15.9 ms spinning. Speed 1
+sleeping, 1.84 ms, 99th percentile 8.5 ms, worst 19.0 ms; micro only 5.37 ms, 99th percentile
+8.0 ms, worst 19.0 ms; with a meso step 8.45 ms, 99th percentile 11.6 ms, worst 11.8 ms.
+Spinning, 0.25 ms, 1.4 ms, 10.4 ms; micro only 0.73 ms, 99th percentile 1.0 ms; with a meso step
+1.47 ms, 2.1 ms, 10.4 ms. Run alternately with a build of 5bb24e0 at `70 40 65 1`, micro-only
+frames took 4.26 and 4.34 ms against 5.38 ms sleeping and 0.78 ms against 1.09 and 1.10 ms
+spinning. A profile of micro-only frames spinning at 5bb24e0 found about 600 samples in the
+micro step, 443 in the meso step worked out ahead and 108 in carrying routes on; at 216f428 the
+threads working out ahead held about 107 samples against about 119 in the scope that runs both,
+so each waits on the other. Visiting only occupied lanes in the micro step, and noting yields
+only for lanes a vehicle is near, left the probe's hashes unchanged and frames no faster, and
+was not kept. The probe's nine hashes at 20, 30 and 45 blocks a side matched the run before the
+change.

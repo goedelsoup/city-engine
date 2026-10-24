@@ -370,3 +370,10 @@ the test a_step_worked_out_ahead_ends_the_same_whatever_changes_between, given l
 two links and each link's queue to compare, failed at step 40 on 3b39885 and passes at
 09c977a. The passes are spread by `each_link` over runs of any number of slices split
 together.
+
+At 216f428 lens.rs's `Lens::step`, while any link is inside the lens, calls
+`MesoSim::work_ahead` with the step's place between meso steps on a scoped thread of its own
+while `MicroSim::step` runs on the calling thread, rather than after the micro step: "Micro's
+step reads nothing of meso's, and what micro hands meso after it marks the links it changes to
+be worked out again, so the two run at once." Vehicles handed between them are taken after
+both are done.
