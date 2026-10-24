@@ -256,7 +256,18 @@ slice of traffic:
   onto micro at once, took about 27 ms either way while each was drawn its route to the
   cordon; drawn about 3.8 km ahead and carried on, it takes about 15 ms run back to back, and
   the worst frame spinning is about 16 ms, while sleeping it stays about 28 ms. At 30 by 30 and three times the demand, a lens of
-  3,480 links holding at most 8,400 takes 3.9 ms, 99th percentile 15 ms.
+  3,480 links holding at most 8,400 takes 3.9 ms, 99th percentile 15 ms. With the lens over the
+  whole city, holding up to 15,200, frames with micro alone took 10.8 ms sleeping, worst
+  20.5 ms, and 2.7 ms spinning, while each step drew routes for 120 to 180 vehicles that could
+  not be inserted, every lane free to them crowded by vehicles on the lanes leading in. A
+  vehicle that cannot enter any free lane at its speed is now drawn its route's links, so the
+  run's random numbers move as before, but laid no lanes and tried no insert; a step's lists
+  of vehicles by lane are kept between steps, a vehicle is found by its id by a binary search,
+  a vehicle's lane changes are weighed from the lanes leading to its next one, found once, and
+  the first vehicle across a lane given way is found once a step. Frames with micro alone now
+  take 9.5 ms sleeping, 99th percentile 13.6 ms, worst 15.2 ms, and 1.9 ms spinning, worst
+  4.0 ms; frames with a meso step 10.4 ms and 2.1 ms, their worst sleeping 17.0 ms; the
+  results are the same to the hash.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
