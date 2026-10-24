@@ -64,6 +64,19 @@ description: |
   one machine. So at that size the game holds speed 100, a game hour in 36 s of real time, and
   the next hour's assignment from nothing, about 23 s, still finishes within the hour it has;
   at a larger city that assignment, not meso's step, is the first to stop fitting. [inference]
+  At 8c48463, with the speed-100 frames run back to back, the frames routes took effect in
+  within the hour waited 609 to 656 ms on their assignment, which took 1.38 s, while paced to
+  the frame they took 14 to 20 ms, about 10 ms of it copying meso to start the next. [verified]
+  Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So in play at speed 100
+  the five-minute clock never made a frame wait at that size; what it cost the frame was the
+  copy. [inference] From 5eac1b4 every assignment's thread shares one copy of meso, taken as the
+  game is built, since nothing in the game changes what an assignment reads; paced, those
+  frames take 4 to 6 ms and the hour's turn 16 ms, with the same results by hash. [verified]
+  Source: [the game](../../catalog/ce-game.md) and [the scale runs](../../catalog/ce-scale.md).
+  Run back to back, the hour's turn still waits about 3.9 s on the next hour's assignment from
+  nothing, which took 24 s beside the frames against 10 s alone; nothing caps the game's speed
+  but the 400 steps a frame, about 1,200 game seconds a real second, where a game hour has 3 s,
+  so that assignment is still what bounds the game's speed. [inference]
 properties:
   status: decided
   decided_at: b087244
