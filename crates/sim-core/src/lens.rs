@@ -241,6 +241,9 @@ impl Lens {
             let x = carry + counts[c];
             let n = x.floor().max(0.0);
             carry = x - n;
+            if n < 1.0 {
+                continue;
+            }
             let k = (counts[c] / (cell * lanes.len() as f64)).min(jam);
             let v_k = spawn_speed(&p, k);
             for i in 0..n as usize {
