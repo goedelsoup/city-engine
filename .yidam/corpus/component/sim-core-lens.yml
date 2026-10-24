@@ -104,6 +104,16 @@ description: |
   [what meso sends](../design-decision/lens-spawns-what-meso-sends.yml)). The game loop runs
   it, following the camera (see [the game](game.yml)). [verified] Source:
   [the game crate](../../catalog/ce-game.md) at a4f910c.
+  From 216f428, while the lens runs micro, each micro step's share of the next meso step is
+  worked out on a thread of its own while the micro step runs, since micro's step reads nothing
+  of meso's and what micro hands meso after it marks the links it changes to be worked out
+  again. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 216f428. Run so,
+  micro-only frames at 70 by 70 took 5.37 ms, 99th percentile 8.0 ms, sleeping, and 0.73 ms,
+  99th percentile 1.0 ms, spinning, against 5.87 ms, 10.6 ms, and 1.23 ms at 09c977a, and the
+  probe's hashes matched. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on
+  one machine. So the frame now waits on whichever of the micro step and its share of the meso
+  step takes longer, which a profile found about equal, and cutting either alone gains little.
+  [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
