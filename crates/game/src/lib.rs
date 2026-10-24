@@ -24,6 +24,7 @@ pub mod city;
 pub mod clock;
 
 use std::path::Path;
+use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
@@ -361,7 +362,11 @@ pub struct Game {
     clock: Clock,
     /// What each gate sends in, vehicles a second, and the city's trips, in each hour of the
     /// day.
-    hours: Vec<(Vec<f64>, Vec<Trips>)>,
+    hours: Vec<(Vec<f64>, Arc<[Trips]>)>,
+    /// Meso as an assignment reads it, its network, signals and stop decision, which nothing in
+    /// the game changes once it is built: taken then and shared by every assignment's thread,
+    /// so that starting one does not copy meso on the frame.
+    network: Arc<MesoSim>,
     /// The hour of the day demand was last set for.
     hour: usize,
     bpr: Bpr,
@@ -402,11 +407,13 @@ impl Game {
         let view = View::all(micro.graph());
         let hour = hour_of_day(city.demand.starts_at * 3600.0);
         let lens = Lens::new(micro, meso_city(city, meso, macro_, hour), seed);
+        let network = Arc::new(lens.meso().clone());
         let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
         let mut game = Game {
             lens,
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
-            hours: (0..24).map(|h| (gate_rates(city, macro_, h), city_trips(city, macro_, h))).collect(),
+            hours: (0..24).map(|h| (gate_rates(city, macro_, h), city_trips(city, macro_, h).into())).collect(),
+            network,
             hour,
             bpr: macro_.bpr.1,
             assignment: empty,
@@ -488,11 +495,10 @@ impl Game {
         }
     }
 
-    /// Routes `hour`'s trips to user equilibrium on a copy of meso as it is now, on a thread of
-    /// its own. This hour's start from the routes in effect, which are of the same trips;
+    /// Routes `hour`'s trips to user equilibrium on meso's network, on a thread of its own. This hour's start from the routes in effect, which are of the same trips;
     /// another hour's from nothing.
     fn start(&self, hour: usize) -> JoinHandle<(Assignment, Turns)> {
-        let (meso, trips, bpr) = (self.lens.meso().clone(), self.hours[hour].1.clone(), self.bpr);
+        let (meso, trips, bpr) = (Arc::clone(&self.network), Arc::clone(&self.hours[hour].1), self.bpr);
         let flows = (hour == self.hour).then(|| self.assignment.flows.clone());
         thread::spawn(move || route_from(&meso, &trips, bpr, flows.as_deref()))
     }
@@ -515,7 +521,7 @@ impl Game {
     /// The city's demand this hour, as a share of its busiest hour's: what its gates send in
     /// together.
     pub fn demand(&self) -> f64 {
-        let sent = |(rates, _): &(Vec<f64>, Vec<Trips>)| rates.iter().sum::<f64>();
+        let sent = |(rates, _): &(Vec<f64>, Arc<[Trips]>)| rates.iter().sum::<f64>();
         sent(&self.hours[self.hour]) / self.hours.iter().map(sent).fold(0.0, f64::max)
     }
 
