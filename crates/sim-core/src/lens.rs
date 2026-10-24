@@ -44,8 +44,9 @@ pub struct Lens {
     pending: Vec<f64>,
     /// The density, per metre per lane, the vehicles pending on each link came from.
     from_density: Vec<f64>,
-    /// The speed a vehicle spawns at from that density, found when it changes rather than at
-    /// each spawn, as finding it takes many evaluations of the IDM.
+    /// The speed a vehicle spawns at from that density, found at the first try to spawn since it
+    /// changed rather than at each, as finding it takes many evaluations of the IDM; not yet
+    /// found where NaN.
     from_speed: Vec<f64>,
     /// Micro steps to a meso step.
     ratio: u64,
@@ -546,7 +547,7 @@ impl Lens {
             if n > 0.0 {
                 let before = self.pending[l].max(0.0);
                 self.from_density[l] = (before * self.from_density[l] + n * k) / (before + n);
-                self.from_speed[l] = spawn_speed(self.micro.idm(), self.from_density[l]);
+                self.from_speed[l] = f64::NAN;
                 self.pending[l] += n;
             }
         }
@@ -580,6 +581,9 @@ impl Lens {
             let lanes = self.micro.graph().link(link).lanes.clone();
             let rear = |lane: LaneId| rears[lane.0];
             let free: Vec<LaneId> = lanes.iter().copied().filter(|&lane| rear(lane) > p.s0).collect();
+            if self.from_speed[l].is_nan() {
+                self.from_speed[l] = spawn_speed(&p, self.from_density[l]);
+            }
             let v = self.from_speed[l];
             // A vehicle enters no faster than v, so where every free lane is crowded at v no insert
             // can succeed. Its route's links are drawn all the same, as the draws move the run's
