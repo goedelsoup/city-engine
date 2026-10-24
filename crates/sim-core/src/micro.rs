@@ -398,6 +398,7 @@ pub struct MicroSim {
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
     lookahead: f64,
+    /// In the order they were put on, and so of their ids.
     vehicles: Vec<Vehicle>,
     /// The vehicles on each lane as a step last sorted them, kept so that a step reuses the
     /// lists rather than allocating one per lane.
@@ -498,8 +499,18 @@ impl MicroSim {
         self.steps as f64 * self.dt
     }
 
+    /// The vehicles, in the order they were put on, and so of their ids.
     pub fn vehicles(&self) -> &[Vehicle] {
         &self.vehicles
+    }
+
+    /// Vehicle `id`, if it is on the network.
+    pub fn vehicle(&self, id: u64) -> Option<&Vehicle> {
+        self.index_of(id).map(|i| &self.vehicles[i])
+    }
+
+    fn index_of(&self, id: u64) -> Option<usize> {
+        self.vehicles.binary_search_by_key(&id, |v| v.id).ok()
     }
 
     /// The step length, s.
@@ -836,7 +847,7 @@ impl MicroSim {
     /// Adds `lanes` to the end of vehicle `id`'s path. Panics if it has no path, or if the
     /// lanes do not carry on from its last lane.
     pub fn extend_route(&mut self, id: u64, lanes: &[LaneId]) {
-        let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        let i = self.index_of(id).unwrap_or_else(|| panic!("no vehicle {id}"));
         let Route::Path(path) = &self.vehicles[i].route else { panic!("vehicle {id} follows no path") };
         // Only from the last lane on: a lane change rewrites the lane it leaves, so the lane
         // before it need not lead to the one it is on now.
@@ -851,7 +862,7 @@ impl MicroSim {
     /// the lane before. The lanes replaced lie ahead of the lane it is on, and none is one it
     /// is stopping for short of them.
     pub fn redraw_route(&mut self, id: u64, k: usize, lanes: &[LaneId]) {
-        let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        let i = self.index_of(id).unwrap_or_else(|| panic!("no vehicle {id}"));
         let v = &self.vehicles[i];
         let Route::Path(path) = &v.route else { panic!("vehicle {id} follows no path") };
         assert!(k > v.leg && k < path.len(), "vehicle {id}'s path is redrawn ahead of it");

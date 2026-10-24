@@ -426,7 +426,7 @@ impl Lens {
         // A vehicle that missed its turn goes on from where it went, if it is still in the lens.
         for m in self.micro.take_misses() {
             let link = self.micro.graph().lane(m.lane).link;
-            let here = self.micro.vehicles().iter().any(|v| v.id == m.vehicle && v.lane == m.lane);
+            let here = self.micro.vehicle(m.vehicle).is_some_and(|v| v.lane == m.lane);
             if here && self.inside[link.0] && !self.meso.movements(link).is_empty() {
                 if let Some(path) = self.route(link, &[m.lane], |_, _| 0) {
                     self.micro.extend_route(m.vehicle, &path[1..]);
@@ -465,13 +465,14 @@ impl Lens {
             .collect();
         for (id, k, end) in short {
             let g = self.micro.graph();
-            let Route::Path(path) = self.micro.vehicles().iter().find(|v| v.id == id).unwrap().route() else { unreachable!() };
+            let veh = self.micro.vehicle(id).unwrap();
+            let Route::Path(path) = veh.route() else { unreachable!() };
             let (lane, link) = (path[k], g.lane(path[k]).link);
             let through: Vec<LinkId> = path[k + 1..].iter().map(|&l| g.lane(l).link).collect();
             // On the last lane of its path, it carries on from there; else from any lane the
             // way from the lane before enters, the fewest lane changes from it, then the nearest
             // the one it had.
-            let on_last = k == self.micro.vehicles().iter().find(|v| v.id == id).unwrap().leg();
+            let on_last = k == veh.leg();
             let before = path[k.saturating_sub(1)];
             let from: Vec<LaneId> = if on_last {
                 vec![lane]
