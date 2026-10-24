@@ -267,7 +267,13 @@ slice of traffic:
   the first vehicle across a lane given way is found once a step. Frames with micro alone now
   take 9.5 ms sleeping, 99th percentile 13.6 ms, worst 15.2 ms, and 1.9 ms spinning, worst
   4.0 ms; frames with a meso step 10.4 ms and 2.1 ms, their worst sleeping 17.0 ms; the
-  results are the same to the hash.
+  results are the same to the hash. Spawn still spent most of its time finding each link's
+  spawn speed, 80 rounds of bisection on the IDM, at every try; it is now found once after
+  the density it comes from changes, and in filling a link once a cell, so filling that lens
+  takes 35 ms against 73 ms. A step that runs meso finds what spawn reads of each lane in the
+  pass it counts vehicles in. Frames with a meso step now take 9.4 ms sleeping, worst 14.6
+  ms, and 1.9 ms spinning; frames with micro alone 8.9 ms, worst 15.1 ms, and 1.6 ms; so in
+  that run every frame fits the 16.7 ms budget.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
