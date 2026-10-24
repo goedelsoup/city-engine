@@ -247,6 +247,7 @@ impl Lens {
             let n = x.floor().max(0.0);
             carry = x - n;
             let k = (counts[c] / (cell * lanes.len() as f64)).min(jam);
+            let v_k = spawn_speed(&p, k);
             for i in 0..n as usize {
                 // Clear of the lane's start, so no follower behind it on another lane sees a
                 // gap of less than s0.
@@ -261,7 +262,7 @@ impl Lens {
                 };
                 // No faster than it could stop from at b before the lane's end, nor than it
                 // could still decide to stop at a line that is not green.
-                let v = spawn_speed(&p, k).min((2.0 * p.b * (length - s)).sqrt()).min(self.micro.stoppable_speed(path[0], length - s));
+                let v = v_k.min((2.0 * p.b * (length - s)).sqrt()).min(self.micro.stoppable_speed(path[0], length - s));
                 on[at(path[0])].push(s);
                 self.micro.place(path[0], s, v, Route::Path(path));
             }
