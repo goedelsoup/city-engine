@@ -1063,6 +1063,9 @@ impl MicroSim {
                 on_point[o.0] = true;
             }
         }
+        // When the first vehicle bound across each lane given way reaches the point, found once
+        // however many lanes give way to it; not yet found where NaN.
+        let mut across = vec![f64::NAN; self.graph.lane_count()];
         let mut now = Vec::new();
         for (l, y) in self.yields.iter().enumerate() {
             let Some(y) = y else {
@@ -1077,41 +1080,53 @@ impl MicroSim {
                     first = 0.0;
                     break;
                 }
-                if lanes[o.0].is_empty() && self.predecessors[o.0].iter().all(|p| lanes[p.0].is_empty()) {
-                    continue;
+                if across[o.0].is_nan() {
+                    across[o.0] = self.first_across(o, lanes, t);
                 }
-                let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
-                let arrives = |i: usize, d: f64| {
-                    let veh = &self.vehicles[i];
-                    let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
-                    // One held at the line can reach the point no sooner than its line
-                    // turns green, so a turn begun across a queue at red has cleared by then.
-                    let free = self.reach_time(d, veh.v);
-                    if held {
-                        free.max(line.map_or(0.0, |s| s.until_green(t)))
-                    } else {
-                        free
-                    }
-                };
-                let len = self.graph.lane_length(o);
-                for &i in &lanes[o.0] {
-                    first = first.min(arrives(i, len - self.vehicles[i].s));
-                }
-                for &p in &self.predecessors[o.0] {
-                    for &i in &lanes[p.0] {
-                        let veh = &self.vehicles[i];
-                        if veh.stopping_for == Some(p) || self.next_lane(&veh.route, veh.leg, p, 0) != Some(o) {
-                            continue;
-                        }
-                        first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
-                    }
-                }
+                first = first.min(across[o.0]);
             }
             now.push((l, first));
         }
         for (l, n) in now {
             self.yields[l].as_mut().unwrap().now = n;
         }
+    }
+
+    /// When the first vehicle bound across lane `o`'s conflict point at `t` reaches it, as
+    /// [`MicroSim::note_yields`] counts vehicles, with nobody on the point; infinite if none is
+    /// bound across.
+    fn first_across(&self, o: LaneId, lanes: &[Vec<usize>], t: f64) -> f64 {
+        let mut first = f64::INFINITY;
+        if lanes[o.0].is_empty() && self.predecessors[o.0].iter().all(|p| lanes[p.0].is_empty()) {
+            return first;
+        }
+        let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
+        let arrives = |i: usize, d: f64| {
+            let veh = &self.vehicles[i];
+            let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
+            // One held at the line can reach the point no sooner than its line turns green, so a
+            // turn begun across a queue at red has cleared by then.
+            let free = self.reach_time(d, veh.v);
+            if held {
+                free.max(line.map_or(0.0, |s| s.until_green(t)))
+            } else {
+                free
+            }
+        };
+        let len = self.graph.lane_length(o);
+        for &i in &lanes[o.0] {
+            first = first.min(arrives(i, len - self.vehicles[i].s));
+        }
+        for &p in &self.predecessors[o.0] {
+            for &i in &lanes[p.0] {
+                let veh = &self.vehicles[i];
+                if veh.stopping_for == Some(p) || self.next_lane(&veh.route, veh.leg, p, 0) != Some(o) {
+                    continue;
+                }
+                first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
+            }
+        }
+        first
     }
 
     /// Advances one step of `dt`.
