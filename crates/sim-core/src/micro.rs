@@ -398,14 +398,17 @@ pub struct MicroSim {
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
     lookahead: f64,
+    /// In the order they were put on, and so of their ids.
     vehicles: Vec<Vehicle>,
     /// The vehicles on each lane as a step last sorted them, kept so that a step reuses the
     /// lists rather than allocating one per lane.
     lane_lists: Vec<Vec<usize>>,
     /// The vehicles on each lane, by index into `self.vehicles`, in that order, kept between
-    /// steps so that a burst of insertions need not each look through every vehicle; dropped
-    /// whenever a vehicle moves or leaves.
-    on_lanes: Option<Vec<Vec<usize>>>,
+    /// steps so that a burst of insertions need not each look through every vehicle; known only
+    /// until a vehicle moves or leaves, and its lists then cleared for reuse rather than
+    /// allocated afresh.
+    on_lanes: Vec<Vec<usize>>,
+    on_known: bool,
     stop_lines: Vec<Option<StopLine>>,
     ends: Vec<Option<End>>,
     yields: Vec<Option<Yield>>,
@@ -469,7 +472,8 @@ impl MicroSim {
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
             lane_lists: Vec::new(),
-            on_lanes: None,
+            on_lanes: Vec::new(),
+            on_known: false,
             stop_lines,
             ends,
             yields,
@@ -495,8 +499,18 @@ impl MicroSim {
         self.steps as f64 * self.dt
     }
 
+    /// The vehicles, in the order they were put on, and so of their ids.
     pub fn vehicles(&self) -> &[Vehicle] {
         &self.vehicles
+    }
+
+    /// Vehicle `id`, if it is on the network.
+    pub fn vehicle(&self, id: u64) -> Option<&Vehicle> {
+        self.index_of(id).map(|i| &self.vehicles[i])
+    }
+
+    fn index_of(&self, id: u64) -> Option<usize> {
+        self.vehicles.binary_search_by_key(&id, |v| v.id).ok()
     }
 
     /// The step length, s.
@@ -693,7 +707,7 @@ impl MicroSim {
     /// vehicles on lanes `group` puts in each, in their order, their legs logged group by group.
     pub fn take_off_into(&mut self, groups: usize, group: impl Fn(LaneId) -> Option<usize>) -> Vec<Vec<Vehicle>> {
         let mut gone = vec![Vec::new(); groups];
-        self.on_lanes = None;
+        self.on_known = false;
         let mut kept = Vec::with_capacity(self.vehicles.len());
         for v in std::mem::take(&mut self.vehicles) {
             match group(v.lane) {
@@ -729,14 +743,8 @@ impl MicroSim {
     /// As [`MicroSim::insert`], for a vehicle that drives by `driver` rather than the run's set.
     pub fn insert_as(&mut self, lane: LaneId, route: Route, v_max: f64, driver: IdmParams) -> Option<u64> {
         self.check_route(lane, &route);
-        if self.on_lanes.is_none() {
-            let mut on = vec![Vec::new(); self.graph.lane_count()];
-            for (i, v) in self.vehicles.iter().enumerate() {
-                on[v.lane.0].push(i);
-            }
-            self.on_lanes = Some(on);
-        }
-        let on = self.on_lanes.as_ref().unwrap();
+        self.index_lanes();
+        let on = &self.on_lanes;
         // The vehicle nearest the start of a lane, as by_lane would order it, found only for
         // the few lanes ahead looks into.
         let first = |l: LaneId| on[l.0].iter().copied().min_by(|&a, &b| self.vehicles[a].s.total_cmp(&self.vehicles[b].s));
@@ -747,16 +755,46 @@ impl MicroSim {
         }
         let brake = a.v_lead + (2.0 * p.b * (a.gap - p.s0)).sqrt();
         let v = p.equilibrium_speed(a.gap).min(brake).min(v_max);
+        if self.crowding(lane, v, p.length) {
+            return None;
+        }
+        Some(self.put(lane, 0.0, v, route, driver))
+    }
+
+    /// Whether a vehicle of the run's set put on the upstream end of `lane` at speed `v` would
+    /// be crowded by one on a lane leading into it, as [`MicroSim::insert`] would not put it: one
+    /// that would be within s0 of it, or could not brake to its speed at b in time. Crowded at
+    /// a speed, it is crowded at any slower one.
+    pub fn crowded(&mut self, lane: LaneId, v: f64) -> bool {
+        self.index_lanes();
+        self.crowding(lane, v, self.p.length)
+    }
+
+    /// The vehicles on each lane, as of the last step and those put on since, unless found
+    /// already since the last step.
+    fn index_lanes(&mut self) {
+        if !self.on_known {
+            self.on_lanes.resize_with(self.graph.lane_count(), Vec::new);
+            for l in &mut self.on_lanes {
+                l.clear();
+            }
+            for (i, v) in self.vehicles.iter().enumerate() {
+                self.on_lanes[v.lane.0].push(i);
+            }
+            self.on_known = true;
+        }
+    }
+
+    /// As [`MicroSim::crowded`], for a vehicle `length` long, with the lanes indexed.
+    fn crowding(&self, lane: LaneId, v: f64, length: f64) -> bool {
+        let on = &self.on_lanes;
         let crowds = |f: &Vehicle| {
-            let gap = self.graph.lane_length(f.lane) - f.s - p.length;
+            let gap = self.graph.lane_length(f.lane) - f.s - length;
             let q = &f.driver;
             gap <= q.s0 || f.v > v + (2.0 * q.b * (gap - q.s0)).sqrt()
         };
         // Only a vehicle on a lane leading into this one can crowd it.
-        if self.predecessors[lane.0].iter().flat_map(|p| &on[p.0]).any(|&i| crowds(&self.vehicles[i])) {
-            return None;
-        }
-        Some(self.put(lane, 0.0, v, route, driver))
+        self.predecessors[lane.0].iter().flat_map(|p| &on[p.0]).any(|&i| crowds(&self.vehicles[i]))
     }
 
     pub fn add_source(&mut self, source: Source) {
@@ -783,8 +821,8 @@ impl MicroSim {
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
-        if let Some(on) = &mut self.on_lanes {
-            on[lane.0].push(self.vehicles.len());
+        if self.on_known {
+            self.on_lanes[lane.0].push(self.vehicles.len());
         }
         let since = self.time();
         self.lookahead = self.lookahead.max(10.0 * driver.desired_gap(driver.v0, driver.v0));
@@ -809,7 +847,7 @@ impl MicroSim {
     /// Adds `lanes` to the end of vehicle `id`'s path. Panics if it has no path, or if the
     /// lanes do not carry on from its last lane.
     pub fn extend_route(&mut self, id: u64, lanes: &[LaneId]) {
-        let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        let i = self.index_of(id).unwrap_or_else(|| panic!("no vehicle {id}"));
         let Route::Path(path) = &self.vehicles[i].route else { panic!("vehicle {id} follows no path") };
         // Only from the last lane on: a lane change rewrites the lane it leaves, so the lane
         // before it need not lead to the one it is on now.
@@ -824,7 +862,7 @@ impl MicroSim {
     /// the lane before. The lanes replaced lie ahead of the lane it is on, and none is one it
     /// is stopping for short of them.
     pub fn redraw_route(&mut self, id: u64, k: usize, lanes: &[LaneId]) {
-        let i = self.vehicles.iter().position(|v| v.id == id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        let i = self.index_of(id).unwrap_or_else(|| panic!("no vehicle {id}"));
         let v = &self.vehicles[i];
         let Route::Path(path) = &v.route else { panic!("vehicle {id} follows no path") };
         assert!(k > v.leg && k < path.len(), "vehicle {id}'s path is redrawn ahead of it");
@@ -1025,6 +1063,9 @@ impl MicroSim {
                 on_point[o.0] = true;
             }
         }
+        // When the first vehicle bound across each lane given way reaches the point, found once
+        // however many lanes give way to it; not yet found where NaN.
+        let mut across = vec![f64::NAN; self.graph.lane_count()];
         let mut now = Vec::new();
         for (l, y) in self.yields.iter().enumerate() {
             let Some(y) = y else {
@@ -1039,35 +1080,10 @@ impl MicroSim {
                     first = 0.0;
                     break;
                 }
-                if lanes[o.0].is_empty() && self.predecessors[o.0].iter().all(|p| lanes[p.0].is_empty()) {
-                    continue;
+                if across[o.0].is_nan() {
+                    across[o.0] = self.first_across(o, lanes, t);
                 }
-                let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
-                let arrives = |i: usize, d: f64| {
-                    let veh = &self.vehicles[i];
-                    let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
-                    // One held at the line can reach the point no sooner than its line
-                    // turns green, so a turn begun across a queue at red has cleared by then.
-                    let free = self.reach_time(d, veh.v);
-                    if held {
-                        free.max(line.map_or(0.0, |s| s.until_green(t)))
-                    } else {
-                        free
-                    }
-                };
-                let len = self.graph.lane_length(o);
-                for &i in &lanes[o.0] {
-                    first = first.min(arrives(i, len - self.vehicles[i].s));
-                }
-                for &p in &self.predecessors[o.0] {
-                    for &i in &lanes[p.0] {
-                        let veh = &self.vehicles[i];
-                        if veh.stopping_for == Some(p) || self.next_lane(&veh.route, veh.leg, p, 0) != Some(o) {
-                            continue;
-                        }
-                        first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
-                    }
-                }
+                first = first.min(across[o.0]);
             }
             now.push((l, first));
         }
@@ -1076,9 +1092,46 @@ impl MicroSim {
         }
     }
 
+    /// When the first vehicle bound across lane `o`'s conflict point at `t` reaches it, as
+    /// [`MicroSim::note_yields`] counts vehicles, with nobody on the point; infinite if none is
+    /// bound across.
+    fn first_across(&self, o: LaneId, lanes: &[Vec<usize>], t: f64) -> f64 {
+        let mut first = f64::INFINITY;
+        if lanes[o.0].is_empty() && self.predecessors[o.0].iter().all(|p| lanes[p.0].is_empty()) {
+            return first;
+        }
+        let line = self.stop_lines[o.0].filter(|s| !s.is_green(t));
+        let arrives = |i: usize, d: f64| {
+            let veh = &self.vehicles[i];
+            let held = line.is_some() && (veh.stopping_for == Some(o) || self.stop.stopping_distance(veh.v) <= d);
+            // One held at the line can reach the point no sooner than its line turns green, so a
+            // turn begun across a queue at red has cleared by then.
+            let free = self.reach_time(d, veh.v);
+            if held {
+                free.max(line.map_or(0.0, |s| s.until_green(t)))
+            } else {
+                free
+            }
+        };
+        let len = self.graph.lane_length(o);
+        for &i in &lanes[o.0] {
+            first = first.min(arrives(i, len - self.vehicles[i].s));
+        }
+        for &p in &self.predecessors[o.0] {
+            for &i in &lanes[p.0] {
+                let veh = &self.vehicles[i];
+                if veh.stopping_for == Some(p) || self.next_lane(&veh.route, veh.leg, p, 0) != Some(o) {
+                    continue;
+                }
+                first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
+            }
+        }
+        first
+    }
+
     /// Advances one step of `dt`.
     pub fn step(&mut self) {
-        self.on_lanes = None;
+        self.on_known = false;
         // With no vehicles, nothing a step does but its clock and its sources is read by anyone:
         // the yields it notes are read only by vehicles, and noted afresh each step.
         if self.vehicles.is_empty() {
@@ -1275,19 +1328,29 @@ impl MicroSim {
         [index.checked_sub(1), Some(index + 1)].into_iter().flatten().filter_map(|k| lanes.get(k).copied())
     }
 
-    /// How many lanes across `lane` is from the nearest lane of its link that connects to the
-    /// next lane of a vehicle on leg `leg` of `route`: 0 if `lane` does, or nothing follows.
-    fn off_course(&self, route: &Route, leg: usize, lane: LaneId) -> usize {
+    /// The lanes of `lane`'s link that connect to the next lane of a vehicle on leg `leg` of
+    /// `route`, as a mask over their indices across the link: none if nothing follows.
+    fn course(&self, route: &Route, leg: usize, lane: LaneId) -> u64 {
         let Route::Path(path) = route else { return 0 };
         let Some(next) = path.get(leg + 1) else { return 0 };
-        let index = self.graph.lane(lane).index;
-        let lanes = &self.graph.link_of(lane).lanes;
-        lanes
-            .iter()
-            .filter(|&&l| self.graph.successors(l).contains(next))
-            .map(|&l| self.graph.lane(l).index.abs_diff(index))
-            .min()
-            .unwrap_or(0)
+        // Those that lead to it are the lanes before it on this link.
+        let link = self.graph.lane(lane).link;
+        self.predecessors[next.0].iter().map(|&p| self.graph.lane(p)).filter(|p| p.link == link).fold(0, |m, p| {
+            assert!(p.index < 64, "a link has fewer than 64 lanes");
+            m | 1 << p.index
+        })
+    }
+
+    /// How many lanes across the lane at `index` is from the nearest lane of `course`, a mask
+    /// as [`MicroSim::course`] gives: 0 if it is one, or the mask is empty.
+    fn off_course(course: u64, index: usize) -> usize {
+        let (mut rest, mut nearest) = (course, None);
+        while rest != 0 {
+            let i = rest.trailing_zeros() as usize;
+            nearest = Some(nearest.map_or(i.abs_diff(index), |n: usize| n.min(i.abs_diff(index))));
+            rest &= rest - 1;
+        }
+        nearest.unwrap_or(0)
     }
 
     /// On each lane before `lane`, the vehicle nearest its end if its route goes on into
@@ -1337,6 +1400,19 @@ impl MicroSim {
             }
             let firsts = |l: LaneId| lanes[l.0].first().copied();
             let veh = &self.vehicles[c];
+            // The lanes of its link that lead on, found once for its own lane and those beside.
+            let course = self.course(&veh.route, veh.leg, veh.lane);
+            let off = Self::off_course(course, self.graph.lane(veh.lane).index);
+            // The lanes beside it it may move to, none farther off course nor closed, and how far
+            // off course each is.
+            let targets: Vec<(LaneId, usize)> = self
+                .beside(veh.lane)
+                .map(|target| (target, Self::off_course(course, self.graph.lane(target).index)))
+                .filter(|&(target, off_target)| off_target <= off && !self.closed[target.0])
+                .collect();
+            if targets.is_empty() {
+                continue;
+            }
             let from = &lanes[veh.lane.0];
             let pos = from.iter().position(|&i| i == c).unwrap();
             let (old_follower, old_leader) = (pos.checked_sub(1).map(|k| from[k]), from.get(pos + 1).copied());
@@ -1344,17 +1420,12 @@ impl MicroSim {
             // follower and leader.
             type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
-            let off = self.off_course(&veh.route, veh.leg, veh.lane);
             let politeness = self.politeness_out[veh.lane.0].unwrap_or(rule.politeness);
             // What is ahead of c in its own lane, which the keep-right rules read when c would
             // move right.
             let here =
                 rule.keep_right.map(|_| self.ahead(&firsts, veh.lane, veh.s, veh.v, &veh.route, veh.leg, veh.stopping_for, old_leader));
-            for target in self.beside(veh.lane) {
-                let off_target = self.off_course(&veh.route, veh.leg, target);
-                if off_target > off || self.closed[target.0] {
-                    continue;
-                }
+            for (target, off_target) in targets {
                 let urged = self.for_route && off_target < off;
                 let into = &lanes[target.0];
                 let k = into.partition_point(|&i| self.vehicles[i].s < veh.s);
