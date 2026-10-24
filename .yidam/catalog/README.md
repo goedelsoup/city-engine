@@ -34,7 +34,7 @@ Sorted by: type, then slug.
 | [ce-mirror-ontologies.md](ce-mirror-ontologies.md) | document | The binary that mirrors the corpora's class names into this corpus for check-diff, and checks the mirror against its pins. | yes | — | 2 | 0 |
 | [ce-onramp.md](ce-onramp.md) | report | An example that sweeps the on-ramp run behind traffic-design's held-out MOBIL fixtures on the engine at a given politeness, and prints each inflow's cells, the pooled density intervals and the peak lane-change rate. | yes | — | 7 | 0 |
 | [ce-peak-probe.md](ce-peak-probe.md) | report | An example that sets the trips the game gives each rated land use in ITE's AM and PM peak windows, on the NTS start-time profile and on NHTS 2022's bins, beside the pack's own ITE peak-hour rates. | yes | — | 4 | 0 |
-| [ce-scale.md](ce-scale.md) | report | The game crate's scale example timing the starter city's grid, made larger, against the multi-rate clocks' sizing targets. | yes | — | 5 | 0 |
+| [ce-scale.md](ce-scale.md) | report | The game crate's scale example timing the starter city's grid, made larger, against the multi-rate clocks' sizing targets. | yes | — | 6 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 25 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 42 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 7 | 0 |

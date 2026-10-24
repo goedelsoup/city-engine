@@ -119,7 +119,12 @@ description: |
   0.73 ms spinning; all frames' 99th percentile 8.5 ms and 1.4 ms; the worst frame sleeping
   19.0 ms. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So
   every kind of frame's sleeping 99th percentile is now under the budget, while the worst frame
-  sleeping still comes near it. [inference] Inside the frame the assignment did not fit
+  sleeping still comes near it. [inference] From b72fd11, with the conflict watch no longer
+  searching every vehicle on a junction point for each vehicle crossing, the worst speed-1
+  frame took 13.3 ms sleeping, one with a meso step, and 10.5 ms spinning, the frame the lens
+  opens in; frames of micro alone at worst 10.5 ms and 1.3 ms, against 19.0 ms and 5.7 ms.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So in that
+  run every frame at speed 1 fits the 16.7 ms budget, sleeping or spinning. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
