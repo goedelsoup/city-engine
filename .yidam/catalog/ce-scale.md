@@ -357,3 +357,19 @@ micro only 1.86 ms, 99th percentile 2.3 ms, worst 4.0 ms; with a meso step 2.12 
 minutes: micro only sleeping 5.11 ms, 99th percentile 7.8 ms, worst 9.5 ms; with a meso step
 8.28 ms, 11.8 ms, 12.9 ms; spinning 0.68 ms, 0.9 ms, 1.2 ms and 1.40 ms, 2.0 ms, 12.0 ms; meso
 alone at speed 100 4.42 ms.
+
+At 107d9ec, the same dense run: micro-only frames sleeping 9.51 ms, 99th percentile 13.7 ms,
+worst 22.9 ms; with a meso step 10.10 ms, 15.7 ms, 16.3 ms; spinning 1.87 ms, 2.3 ms, 5.6 ms
+and 2.16 ms, 2.6 ms, 9.0 ms; the lens filled in 70.6 to 73.9 ms. Timers in the step, not kept,
+found `step_meso` 1.37 ms sleeping and 0.25 ms spinning, its count of vehicles near each link's
+start 0.45 ms and 0.07 ms; spawn 0.45 ms spinning, of which 0.30 ms was the spawn speed's
+bisection for about 140 links a step. Reading the near counts through micro's lanes instead
+of one pass took 1.0 ms sleeping against 0.5 ms, and was not kept; nor was running the meso
+work ahead after micro rather than beside it, which took the micro-only frames' worst sleeping
+to 18.9 ms. At 860b045: micro-only frames sleeping 8.86 ms, 99th percentile 13.1 ms, worst
+15.1 ms; with a meso step 9.36 ms, 14.1 ms, 14.6 ms; spinning 1.64 ms, 2.0 ms, 4.0 ms and
+1.94 ms, 2.6 ms, 9.3 ms; filled in 34.9 ms. At 70 by 70, micro only sleeping 5.07 ms, 7.5 ms,
+9.3 ms; with a meso step 8.29 ms, 11.5 ms, 11.9 ms; spinning 0.66 ms and 1.39 ms, worst
+11.3 ms; filled in 3.3 ms. A build at 1d263c3, which found the spawn speed at each change of
+density, took 1.77 ms on meso-step frames spinning at 70 by 70 against 1.42 ms at 107d9ec and
+at 860b045, run back to back.

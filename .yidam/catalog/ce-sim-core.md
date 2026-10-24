@@ -401,3 +401,15 @@ is neither farther off course nor closed. At 39853b6 `note_yields` finds "when t
 vehicle bound across each lane given way reaches the point, found once however many lanes
 give way to it", by `first_across`. The probe's hashes at 20, 30 and 45 blocks a side, and at
 30 with a lens over the whole city, matched the run before each change.
+
+At 6373d5f lens.rs keeps each link's spawn speed in `from_speed`, found at each change of the
+density its vehicles came from; at 860b045 it is "found at the first try to spawn since it
+changed rather than at each, as finding it takes many evaluations of the IDM". `handover.rs`'s
+`spawn_speed` takes `IdmParams::equilibrium_speed`, 80 rounds of bisection. At db9f51e and
+6a08a5a `populate` finds the placing speed once for each cell with a vehicle to place, rather
+than for each vehicle; at b924221 it reads the vehicles already on a link's lanes from micro's
+new `MicroSim::on_lane`, "found from the vehicles on each lane, indexed once between steps",
+rather than a pass over every vehicle for each link. At 1d263c3 `step_meso` returns the rears
+of the last vehicles on each lane, "found in the same pass as those near each link's start",
+and `spawn` takes them. The probe's hashes at 20, 30 and 45 blocks a side and the whole-city
+lens at 30 matched the run before each change.
