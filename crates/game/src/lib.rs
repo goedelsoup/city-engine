@@ -278,8 +278,7 @@ pub fn route_from(meso: &MesoSim, trips: &[Trips], bpr: Bpr, flows: Option<&[f64
         Some(flows) => assign::assign_meso_from(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS, flows),
         None => assign::assign_meso(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS),
     };
-    let links = meso.graph().link_count();
-    let turns = (0..links).filter_map(|l| a.turns(&arcs, LinkId(l)).map(|t| (LinkId(l), t))).collect();
+    let turns = a.all_turns(&arcs, meso.graph().link_count());
     (a, turns)
 }
 
