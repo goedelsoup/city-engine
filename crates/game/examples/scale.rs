@@ -24,7 +24,9 @@
 //! number of ms, a frame sleeps until that long is left of its 1/60 s and spins out the rest. Frames in which an assignment's routes took effect are counted apart from the rest,
 //! and with `EACH` set each is printed, with its assignment's gap and iterations. With `KINDS`
 //! set, the other frames are also split by what they ran: no step, micro steps only, or a meso
-//! step as well, each by its count, mean, 99th percentile and worst. With `QOS` set, on macOS,
+//! step as well, each by its count, mean, 99th percentile and worst. With `OVER` set to a number
+//! of ms, each such frame that takes longer is printed with its game time, kind and vehicles on
+//! micro. With `QOS` set, on macOS,
 //! the thread asks to be scheduled as user-interactive work, as a front end's main thread is,
 //! before the speed-1 frames. Times vary
 //! by machine. Output is evidence about the engine, never about cities.
@@ -113,6 +115,10 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
             plain.push(ms);
             let kind = if game.lens().meso().time() > meso_before + 1e-9 { 2 } else { usize::from(f.tick.steps > 0) };
             kinds[kind].push(ms);
+            if std::env::var("OVER").ok().and_then(|s| s.parse::<f64>().ok()).is_some_and(|over| ms > over) {
+                let (t, n) = (game.lens().time(), game.lens().micro().vehicles().len());
+                println!("    over: {ms:.1} ms at game {t:.2} s, kind {kind}, {n} on micro");
+            }
         }
         most = most.max(game.lens().micro().vehicles().len());
         dropped += f.tick.dropped;
