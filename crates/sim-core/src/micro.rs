@@ -1313,19 +1313,29 @@ impl MicroSim {
         [index.checked_sub(1), Some(index + 1)].into_iter().flatten().filter_map(|k| lanes.get(k).copied())
     }
 
-    /// How many lanes across `lane` is from the nearest lane of its link that connects to the
-    /// next lane of a vehicle on leg `leg` of `route`: 0 if `lane` does, or nothing follows.
-    fn off_course(&self, route: &Route, leg: usize, lane: LaneId) -> usize {
+    /// The lanes of `lane`'s link that connect to the next lane of a vehicle on leg `leg` of
+    /// `route`, as a mask over their indices across the link: none if nothing follows.
+    fn course(&self, route: &Route, leg: usize, lane: LaneId) -> u64 {
         let Route::Path(path) = route else { return 0 };
         let Some(next) = path.get(leg + 1) else { return 0 };
-        let index = self.graph.lane(lane).index;
-        let lanes = &self.graph.link_of(lane).lanes;
-        lanes
-            .iter()
-            .filter(|&&l| self.graph.successors(l).contains(next))
-            .map(|&l| self.graph.lane(l).index.abs_diff(index))
-            .min()
-            .unwrap_or(0)
+        // Those that lead to it are the lanes before it on this link.
+        let link = self.graph.lane(lane).link;
+        self.predecessors[next.0].iter().map(|&p| self.graph.lane(p)).filter(|p| p.link == link).fold(0, |m, p| {
+            assert!(p.index < 64, "a link has fewer than 64 lanes");
+            m | 1 << p.index
+        })
+    }
+
+    /// How many lanes across the lane at `index` is from the nearest lane of `course`, a mask
+    /// as [`MicroSim::course`] gives: 0 if it is one, or the mask is empty.
+    fn off_course(course: u64, index: usize) -> usize {
+        let (mut rest, mut nearest) = (course, None);
+        while rest != 0 {
+            let i = rest.trailing_zeros() as usize;
+            nearest = Some(nearest.map_or(i.abs_diff(index), |n: usize| n.min(i.abs_diff(index))));
+            rest &= rest - 1;
+        }
+        nearest.unwrap_or(0)
     }
 
     /// On each lane before `lane`, the vehicle nearest its end if its route goes on into
@@ -1375,6 +1385,19 @@ impl MicroSim {
             }
             let firsts = |l: LaneId| lanes[l.0].first().copied();
             let veh = &self.vehicles[c];
+            // The lanes of its link that lead on, found once for its own lane and those beside.
+            let course = self.course(&veh.route, veh.leg, veh.lane);
+            let off = Self::off_course(course, self.graph.lane(veh.lane).index);
+            // The lanes beside it it may move to, none farther off course nor closed, and how far
+            // off course each is.
+            let targets: Vec<(LaneId, usize)> = self
+                .beside(veh.lane)
+                .map(|target| (target, Self::off_course(course, self.graph.lane(target).index)))
+                .filter(|&(target, off_target)| off_target <= off && !self.closed[target.0])
+                .collect();
+            if targets.is_empty() {
+                continue;
+            }
             let from = &lanes[veh.lane.0];
             let pos = from.iter().position(|&i| i == c).unwrap();
             let (old_follower, old_leader) = (pos.checked_sub(1).map(|k| from[k]), from.get(pos + 1).copied());
@@ -1382,17 +1405,12 @@ impl MicroSim {
             // follower and leader.
             type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
-            let off = self.off_course(&veh.route, veh.leg, veh.lane);
             let politeness = self.politeness_out[veh.lane.0].unwrap_or(rule.politeness);
             // What is ahead of c in its own lane, which the keep-right rules read when c would
             // move right.
             let here =
                 rule.keep_right.map(|_| self.ahead(&firsts, veh.lane, veh.s, veh.v, &veh.route, veh.leg, veh.stopping_for, old_leader));
-            for target in self.beside(veh.lane) {
-                let off_target = self.off_course(&veh.route, veh.leg, target);
-                if off_target > off || self.closed[target.0] {
-                    continue;
-                }
+            for (target, off_target) in targets {
                 let urged = self.for_route && off_target < off;
                 let into = &lanes[target.0];
                 let k = into.partition_point(|&i| self.vehicles[i].s < veh.s);
