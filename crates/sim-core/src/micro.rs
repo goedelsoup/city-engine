@@ -403,9 +403,11 @@ pub struct MicroSim {
     /// lists rather than allocating one per lane.
     lane_lists: Vec<Vec<usize>>,
     /// The vehicles on each lane, by index into `self.vehicles`, in that order, kept between
-    /// steps so that a burst of insertions need not each look through every vehicle; dropped
-    /// whenever a vehicle moves or leaves.
-    on_lanes: Option<Vec<Vec<usize>>>,
+    /// steps so that a burst of insertions need not each look through every vehicle; known only
+    /// until a vehicle moves or leaves, and its lists then cleared for reuse rather than
+    /// allocated afresh.
+    on_lanes: Vec<Vec<usize>>,
+    on_known: bool,
     stop_lines: Vec<Option<StopLine>>,
     ends: Vec<Option<End>>,
     yields: Vec<Option<Yield>>,
@@ -469,7 +471,8 @@ impl MicroSim {
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
             lane_lists: Vec::new(),
-            on_lanes: None,
+            on_lanes: Vec::new(),
+            on_known: false,
             stop_lines,
             ends,
             yields,
@@ -693,7 +696,7 @@ impl MicroSim {
     /// vehicles on lanes `group` puts in each, in their order, their legs logged group by group.
     pub fn take_off_into(&mut self, groups: usize, group: impl Fn(LaneId) -> Option<usize>) -> Vec<Vec<Vehicle>> {
         let mut gone = vec![Vec::new(); groups];
-        self.on_lanes = None;
+        self.on_known = false;
         let mut kept = Vec::with_capacity(self.vehicles.len());
         for v in std::mem::take(&mut self.vehicles) {
             match group(v.lane) {
@@ -730,7 +733,7 @@ impl MicroSim {
     pub fn insert_as(&mut self, lane: LaneId, route: Route, v_max: f64, driver: IdmParams) -> Option<u64> {
         self.check_route(lane, &route);
         self.index_lanes();
-        let on = self.on_lanes.as_ref().unwrap();
+        let on = &self.on_lanes;
         // The vehicle nearest the start of a lane, as by_lane would order it, found only for
         // the few lanes ahead looks into.
         let first = |l: LaneId| on[l.0].iter().copied().min_by(|&a, &b| self.vehicles[a].s.total_cmp(&self.vehicles[b].s));
@@ -759,18 +762,21 @@ impl MicroSim {
     /// The vehicles on each lane, as of the last step and those put on since, unless found
     /// already since the last step.
     fn index_lanes(&mut self) {
-        if self.on_lanes.is_none() {
-            let mut on = vec![Vec::new(); self.graph.lane_count()];
-            for (i, v) in self.vehicles.iter().enumerate() {
-                on[v.lane.0].push(i);
+        if !self.on_known {
+            self.on_lanes.resize_with(self.graph.lane_count(), Vec::new);
+            for l in &mut self.on_lanes {
+                l.clear();
             }
-            self.on_lanes = Some(on);
+            for (i, v) in self.vehicles.iter().enumerate() {
+                self.on_lanes[v.lane.0].push(i);
+            }
+            self.on_known = true;
         }
     }
 
     /// As [`MicroSim::crowded`], for a vehicle `length` long, with the lanes indexed.
     fn crowding(&self, lane: LaneId, v: f64, length: f64) -> bool {
-        let on = self.on_lanes.as_ref().unwrap();
+        let on = &self.on_lanes;
         let crowds = |f: &Vehicle| {
             let gap = self.graph.lane_length(f.lane) - f.s - length;
             let q = &f.driver;
@@ -804,8 +810,8 @@ impl MicroSim {
         assert!((0.0..self.graph.lane_length(lane)).contains(&s), "a vehicle is placed on its lane");
         let id = self.next_id;
         self.next_id += 1;
-        if let Some(on) = &mut self.on_lanes {
-            on[lane.0].push(self.vehicles.len());
+        if self.on_known {
+            self.on_lanes[lane.0].push(self.vehicles.len());
         }
         let since = self.time();
         self.lookahead = self.lookahead.max(10.0 * driver.desired_gap(driver.v0, driver.v0));
@@ -1099,7 +1105,7 @@ impl MicroSim {
 
     /// Advances one step of `dt`.
     pub fn step(&mut self) {
-        self.on_lanes = None;
+        self.on_known = false;
         // With no vehicles, nothing a step does but its clock and its sources is read by anyone:
         // the yields it notes are read only by vehicles, and noted afresh each step.
         if self.vehicles.is_empty() {
