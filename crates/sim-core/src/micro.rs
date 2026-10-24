@@ -729,13 +729,7 @@ impl MicroSim {
     /// As [`MicroSim::insert`], for a vehicle that drives by `driver` rather than the run's set.
     pub fn insert_as(&mut self, lane: LaneId, route: Route, v_max: f64, driver: IdmParams) -> Option<u64> {
         self.check_route(lane, &route);
-        if self.on_lanes.is_none() {
-            let mut on = vec![Vec::new(); self.graph.lane_count()];
-            for (i, v) in self.vehicles.iter().enumerate() {
-                on[v.lane.0].push(i);
-            }
-            self.on_lanes = Some(on);
-        }
+        self.index_lanes();
         let on = self.on_lanes.as_ref().unwrap();
         // The vehicle nearest the start of a lane, as by_lane would order it, found only for
         // the few lanes ahead looks into.
@@ -747,16 +741,43 @@ impl MicroSim {
         }
         let brake = a.v_lead + (2.0 * p.b * (a.gap - p.s0)).sqrt();
         let v = p.equilibrium_speed(a.gap).min(brake).min(v_max);
+        if self.crowding(lane, v, p.length) {
+            return None;
+        }
+        Some(self.put(lane, 0.0, v, route, driver))
+    }
+
+    /// Whether a vehicle of the run's set put on the upstream end of `lane` at speed `v` would
+    /// be crowded by one on a lane leading into it, as [`MicroSim::insert`] would not put it: one
+    /// that would be within s0 of it, or could not brake to its speed at b in time. Crowded at
+    /// a speed, it is crowded at any slower one.
+    pub fn crowded(&mut self, lane: LaneId, v: f64) -> bool {
+        self.index_lanes();
+        self.crowding(lane, v, self.p.length)
+    }
+
+    /// The vehicles on each lane, as of the last step and those put on since, unless found
+    /// already since the last step.
+    fn index_lanes(&mut self) {
+        if self.on_lanes.is_none() {
+            let mut on = vec![Vec::new(); self.graph.lane_count()];
+            for (i, v) in self.vehicles.iter().enumerate() {
+                on[v.lane.0].push(i);
+            }
+            self.on_lanes = Some(on);
+        }
+    }
+
+    /// As [`MicroSim::crowded`], for a vehicle `length` long, with the lanes indexed.
+    fn crowding(&self, lane: LaneId, v: f64, length: f64) -> bool {
+        let on = self.on_lanes.as_ref().unwrap();
         let crowds = |f: &Vehicle| {
-            let gap = self.graph.lane_length(f.lane) - f.s - p.length;
+            let gap = self.graph.lane_length(f.lane) - f.s - length;
             let q = &f.driver;
             gap <= q.s0 || f.v > v + (2.0 * q.b * (gap - q.s0)).sqrt()
         };
         // Only a vehicle on a lane leading into this one can crowd it.
-        if self.predecessors[lane.0].iter().flat_map(|p| &on[p.0]).any(|&i| crowds(&self.vehicles[i])) {
-            return None;
-        }
-        Some(self.put(lane, 0.0, v, route, driver))
+        self.predecessors[lane.0].iter().flat_map(|p| &on[p.0]).any(|&i| crowds(&self.vehicles[i]))
     }
 
     pub fn add_source(&mut self, source: Source) {

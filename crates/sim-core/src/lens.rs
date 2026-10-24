@@ -287,42 +287,15 @@ impl Lens {
         if from.is_empty() {
             return None;
         }
+        let ways = self.draw_ways(far, link, through);
         let g = self.micro.graph();
-        // The links, and on each the lanes a vehicle may be on as it enters it.
-        let (mut links, mut reach): (Vec<LinkId>, Vec<&[LaneId]>) = (vec![link], vec![from]);
-        let mut beyond = 0.0;
-        loop {
-            let cur = *links.last().unwrap();
-            let options = &self.ways[cur.0];
-            if let Some(&to) = through.get(links.len() - 1) {
-                let (_, _, next) = options.iter().find(|o| o.1 == to).expect("the links carried through follow each other");
-                beyond += g.link(to).length;
-                links.push(to);
-                reach.push(next);
-                continue;
-            }
-            if (links.len() > 1 && (!self.inside[cur.0] || beyond >= far)) || links.len() > g.link_count() {
-                break;
-            }
-            let share = |m: usize| self.meso.turns(cur).get(m).copied().unwrap_or(0.0);
-            if options.is_empty() {
-                break;
-            }
-            let total: f64 = options.iter().map(|o| share(o.0)).sum();
-            let mut x = self.rng.uniform(0.0, 1.0) * if total > 0.0 { total } else { options.len() as f64 };
-            let mut chosen = options.len() - 1;
-            for (j, o) in options.iter().enumerate() {
-                let w = if total > 0.0 { share(o.0) } else { 1.0 };
-                if x < w {
-                    chosen = j;
-                    break;
-                }
-                x -= w;
-            }
-            let (_, to, next) = &options[chosen];
-            beyond += g.link(*to).length;
-            links.push(*to);
+        // On each link, the lanes a vehicle may be on as it enters it.
+        let mut reach: Vec<&[LaneId]> = vec![from];
+        let mut cur = link;
+        for w in ways {
+            let (_, to, next) = &self.ways[cur.0][w];
             reach.push(next);
+            cur = *to;
         }
         // Back from the end, the lanes on each link that lead on to the next link's; all it may be
         // entered on, where none does. Each as a mask over the link's lanes in `reach`.
@@ -355,6 +328,48 @@ impl Lens {
             path.push(lanes(j).filter_map(|l| changes(prev, l).map(|c| (c, l))).min_by_key(|&(c, _)| c).unwrap().1);
         }
         Some(path)
+    }
+
+    /// The ways a route from `link` takes, each by its index among the ways out of the link
+    /// before it: into the links `through` first, then drawn by meso's turning shares over the
+    /// movements out of each, until a link outside the lens, one with no way on, or one `far`
+    /// past `link`.
+    fn draw_ways(&mut self, far: f64, link: LinkId, through: &[LinkId]) -> Vec<usize> {
+        let g = self.micro.graph();
+        let (mut ways, mut cur, mut beyond) = (Vec::new(), link, 0.0);
+        loop {
+            let options = &self.ways[cur.0];
+            if let Some(&to) = through.get(ways.len()) {
+                let j = options.iter().position(|o| o.1 == to).expect("the links carried through follow each other");
+                beyond += g.link(to).length;
+                ways.push(j);
+                cur = to;
+                continue;
+            }
+            if (!ways.is_empty() && (!self.inside[cur.0] || beyond >= far)) || ways.len() >= g.link_count() {
+                break;
+            }
+            let share = |m: usize| self.meso.turns(cur).get(m).copied().unwrap_or(0.0);
+            if options.is_empty() {
+                break;
+            }
+            let total: f64 = options.iter().map(|o| share(o.0)).sum();
+            let mut x = self.rng.uniform(0.0, 1.0) * if total > 0.0 { total } else { options.len() as f64 };
+            let mut chosen = options.len() - 1;
+            for (j, o) in options.iter().enumerate() {
+                let w = if total > 0.0 { share(o.0) } else { 1.0 };
+                if x < w {
+                    chosen = j;
+                    break;
+                }
+                x -= w;
+            }
+            let to = options[chosen].1;
+            beyond += g.link(to).length;
+            ways.push(chosen);
+            cur = to;
+        }
+        ways
     }
 
     /// Sets what micro vehicles see beyond each lane outside the lens: a leader at the spacing
@@ -553,11 +568,18 @@ impl Lens {
             let lanes = self.micro.graph().link(link).lanes.clone();
             let rear = |lane: LaneId| rears[lane.0];
             let free: Vec<LaneId> = lanes.iter().copied().filter(|&lane| rear(lane) > p.s0).collect();
+            let v = spawn_speed(&p, self.from_density[l]);
+            // A vehicle enters no faster than v, so where every free lane is crowded at v no insert
+            // can succeed. Its route's links are drawn all the same, as the draws move the run's
+            // random numbers on, but no lanes are chosen for them.
+            if !free.is_empty() && free.iter().all(|&lane| self.micro.crowded(lane, v)) {
+                self.draw_ways(ROUTE_AHEAD * self.micro.lookahead(), link, &[]);
+                continue;
+            }
             let Some(path) = self.route(link, &free, |_, ls| (0..ls.len()).max_by(|&a, &b| rear(ls[a]).total_cmp(&rear(ls[b]))).unwrap())
             else {
                 continue;
             };
-            let v = spawn_speed(&p, self.from_density[l]);
             if self.micro.insert(path[0], Route::Path(path), v).is_some() {
                 self.pending[l] -= 1.0;
             }
