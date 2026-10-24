@@ -114,6 +114,16 @@ description: |
   one machine. So the frame now waits on whichever of the micro step and its share of the meso
   step takes longer, which a profile found about equal, and cutting either alone gains little.
   [inference]
+  From c061172 a vehicle spawned where every free lane of its link is crowded at its spawn
+  speed by vehicles on the lanes leading in is drawn its route's links but laid no lanes and
+  tried no insert, since entering no faster than that speed no insert could succeed; the draws
+  are kept so the run's random numbers move as before. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at c061172. In a 30 by 30 city at three times the
+  demand with a lens over all 3,480 links, 120 to 180 such spawns a step had each drawn a whole
+  route, about 1.08 ms of the step spinning; with this and the micro changes beside it the
+  frames of micro alone took 1.86 ms spinning against 2.67 ms, and the probe's hashes matched.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So in a
+  crowded lens most of spawn's cost was routes for vehicles that could not enter. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs

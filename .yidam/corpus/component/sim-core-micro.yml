@@ -129,6 +129,17 @@ description: |
   frame of micro alone took over 3 ms spinning, and the probe's hashes matched. [verified]
   Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So a step's cost no
   longer grows with the square of the vehicles crossing in it. [inference]
+  From 39853b6 a step keeps its lists of vehicles by lane between steps until a vehicle moves,
+  finds a vehicle by id by binary search, weighs a vehicle's lane changes from a mask of the
+  lanes leading to its next lane found once for it, skipping the search for its place when no
+  lane beside qualifies, and finds when the first vehicle across each lane given way reaches
+  the point once a step. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  c3d33e4, 0bca8ba, a81c462 and 39853b6. With about 15,000 vehicles on micro in a 30 by 30
+  city at three times the demand, frames of micro alone took 1.86 ms spinning, 99th percentile
+  2.3 ms, worst 4.0 ms, against 2.67 ms, 3.2 ms and 7.1 ms, and the probe's hashes, a whole-city
+  lens among them, matched. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on
+  one machine. What is left of that step is spread over spawning, the acceleration pass, lane
+  changes, yields and carrying routes on, none above about 0.5 ms of it. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs
