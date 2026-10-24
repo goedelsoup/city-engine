@@ -129,7 +129,11 @@ description: |
   ms, worst 15.2 ms, against 10.78 ms, 16.0 ms and 20.5 ms, and frames with a meso step 10.42
   ms, worst 17.0 ms; spinning 1.86 ms and 2.12 ms, worst 8.8 ms. [verified] Source:
   [the scale runs](../../catalog/ce-scale.md), on one machine. So in that run only frames with a
-  meso step, sleeping, still reach past the 16.7 ms budget. [inference] Inside the frame the assignment did not fit
+  meso step, sleeping, still reach past the 16.7 ms budget. [inference] From 860b045, in the same dense run, frames with a meso step took 9.36 ms sleeping, 99th
+  percentile 14.1 ms, worst 14.6 ms, and frames of micro alone 8.86 ms, worst 15.1 ms; spinning
+  1.94 ms and 1.64 ms. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one
+  machine. So in that run every frame at speed 1 fits the 16.7 ms budget, sleeping or spinning,
+  with about 1.6 ms to spare. [inference] Inside the frame the assignment did not fit
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it does
   at speed 1 but holds the game to about speed 3 at that size. [inference] Nothing in
   the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at

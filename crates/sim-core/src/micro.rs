@@ -770,6 +770,13 @@ impl MicroSim {
         self.crowding(lane, v, self.p.length)
     }
 
+    /// The vehicles on `lane`, as of the last step and those put on since, in the order they
+    /// were put on: found from the vehicles on each lane, indexed once between steps.
+    pub fn on_lane(&mut self, lane: LaneId) -> impl Iterator<Item = &Vehicle> {
+        self.index_lanes();
+        self.on_lanes[lane.0].iter().map(|&i| &self.vehicles[i])
+    }
+
     /// The vehicles on each lane, as of the last step and those put on since, unless found
     /// already since the last step.
     fn index_lanes(&mut self) {

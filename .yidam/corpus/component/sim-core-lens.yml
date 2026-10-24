@@ -124,6 +124,20 @@ description: |
   frames of micro alone took 1.86 ms spinning against 2.67 ms, and the probe's hashes matched.
   [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. So in a
   crowded lens most of spawn's cost was routes for vehicles that could not enter. [inference]
+  From 860b045 a link's spawn speed, found by bisection on the IDM, is found at its first try
+  to spawn after the density its vehicles came from changes, not at every try, and in filling a
+  link once for each cell with vehicles to place, not for each vehicle; filling reads the
+  vehicles already on a link's lanes from micro's lanes, not a pass over every vehicle. A step
+  that runs meso finds the rears spawn reads in the pass that counts vehicles near each link's
+  start. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 6373d5f to 860b045. In
+  the 30 by 30 city at three times the demand with a whole-city lens, spawn's bisection had
+  taken 0.30 ms of each step spinning; frames with a meso step took 1.94 ms spinning against
+  2.16 ms, and filling the lens 35 ms against 71 to 74 ms, and the probe's hashes matched.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. Finding the
+  speed at each change of density instead cost 70 by 70 0.35 ms on its meso-step frames,
+  where most links take arrivals with none to spawn. [verified] Source: the same. So where a
+  value is costly and changes at the meso rate, it is found when first read after a change.
+  [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
