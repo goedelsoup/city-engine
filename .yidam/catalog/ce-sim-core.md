@@ -413,3 +413,10 @@ rather than a pass over every vehicle for each link. At 1d263c3 `step_meso` retu
 of the last vehicles on each lane, "found in the same pass as those near each link's start",
 and `spawn` takes them. The probe's hashes at 20, 30 and 45 blocks a side and the whole-city
 lens at 30 matched the run before each change.
+
+At 62c7878 assign.rs's `Assignment::all_turns` gives `turns` "for every link of a network of
+`links` links that has them, in the order of the links, found in one pass over `arcs` rather
+than one for each link", and `arcs_at` finds the arc of each movement a movement gives way to
+in a map "by the links it is from and to" rather than by a search through every arc. The
+assign tests pass, and the probe's hashes at 20, 30 and 45 blocks a side and the whole-city
+lens at 30 matched the run before.
