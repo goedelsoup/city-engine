@@ -1243,11 +1243,17 @@ impl MicroSim {
                 }
             }
         }
+        // The first vehicle on each point, so that many arriving at once, as when a city's lights
+        // all turn green together, each find whoever is on a point they cross without a search.
+        let mut first_on = std::collections::HashMap::new();
+        for &(lane, id) in &on {
+            first_on.entry(lane).or_insert(id);
+        }
         for &(lane, second) in arrivals {
             let end = self.ends[lane.0].as_ref().unwrap();
             let own = end.last.map_or(f64::NEG_INFINITY, |l| l.1);
             for &other in &end.crosses {
-                let conflict = if let Some(&(_, first)) = on.iter().find(|o| o.0 == other) {
+                let conflict = if let Some(&first) = first_on.get(&other) {
                     Some((first, 0.0))
                 } else {
                     self.ends[other.0].as_ref().unwrap().last.filter(|l| l.1 > own).map(|(first, seen)| (first, t - seen))
