@@ -340,3 +340,20 @@ b72fd11 no micro-only frame spinning took over 3 ms. In the frame the lens opens
 1,854 vehicles took 8.9 ms spinning, 3.7 ms drawing their routes and 4.8 ms inserting them;
 in other steps spawning took 0.023 ms and carrying routes on 0.077 ms on average. The probe's
 nine hashes at 20, 30 and 45 blocks a side matched the run before the change.
+
+At 0577a42, 30 by 30 at three times the demand with a lens of 3,480 links over the whole city,
+holding up to 15,176 vehicles, 4 game minutes at speed 1 after 65 at speed 100: micro-only
+frames sleeping 10.78 ms, 99th percentile 16.0 ms, worst 20.5 ms; with a meso step 11.80 ms,
+17.2 ms, 17.7 ms. Spinning, micro only 2.67 ms, 99th percentile 3.2 ms, worst 7.1 ms; with a
+meso step 2.93 ms, 3.5 ms, 9.4 ms. Timers in the step, not kept, found about 1.08 ms a step in
+spawning, which drew routes for 120 to 180 vehicles a step whose inserts all failed, each for
+a vehicle on a lane leading in, none for the gap ahead; 0.64 ms in lane changes, over about
+15,000 vehicles and 19,800 lanes beside them, of which 2,200 were not farther off course and
+224 had room; and 0.36 ms in yields, 3,477 yielding lanes and 6,019 lanes given way evaluated.
+At 39853b6: micro-only frames sleeping 9.52 ms, 99th percentile 13.6 ms, worst 15.2 ms; with a
+meso step 10.42 ms, 16.3 ms, 17.0 ms; all frames 3.19 ms, 99th percentile 13.3 ms. Spinning,
+micro only 1.86 ms, 99th percentile 2.3 ms, worst 4.0 ms; with a meso step 2.12 ms, 2.6 ms,
+8.8 ms; all frames 0.63 ms, 99th percentile 2.2 ms. At 70 by 70, a lens of 6,240 links, 5
+minutes: micro only sleeping 5.11 ms, 99th percentile 7.8 ms, worst 9.5 ms; with a meso step
+8.28 ms, 11.8 ms, 12.9 ms; spinning 0.68 ms, 0.9 ms, 1.2 ms and 1.40 ms, 2.0 ms, 12.0 ms; meso
+alone at speed 100 4.42 ms.

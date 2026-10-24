@@ -384,3 +384,20 @@ each point, so that many arriving at once, as when a city's lights all turn gree
 each find whoever is on a point they cross without a search." Before, each arrival searched
 the list of every vehicle on a point for each lane it crosses. The map keeps the first entry
 for each lane, as the search found.
+
+At c061172 lens.rs's `Lens::spawn` tries no insert for a vehicle when every free lane of its
+link is crowded at its spawn speed by vehicles on the lanes leading in, as micro.rs's new
+`MicroSim::crowded` finds: "A vehicle enters no faster than v, so where every free lane is
+crowded at v no insert can succeed. Its route's links are drawn all the same, as the draws
+move the run's random numbers on, but no lanes are chosen for them." The link draws are split
+out of `route_for` into `draw_ways`. At c3d33e4 micro.rs keeps its lists of vehicles by lane
+between steps, "known only until a vehicle moves or leaves, and its lists then cleared for
+reuse rather than allocated afresh". At 0bca8ba `MicroSim::vehicle` finds a vehicle by id by
+binary search, the vehicles being "in the order they were put on, and so of their ids", where
+the lens and route edits searched them all. At a81c462 `change_lanes` takes the lanes of a
+vehicle's link that lead to its next lane once, as a mask from that lane's predecessors, for
+its own lane and those beside, and looks for its place in its lane only when some lane beside
+is neither farther off course nor closed. At 39853b6 `note_yields` finds "when the first
+vehicle bound across each lane given way reaches the point, found once however many lanes
+give way to it", by `first_across`. The probe's hashes at 20, 30 and 45 blocks a side, and at
+30 with a lens over the whole city, matched the run before each change.
