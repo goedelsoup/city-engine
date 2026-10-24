@@ -382,16 +382,28 @@ impl Lens {
     }
 
     /// Advances one micro step, and a meso step first when one falls due. While micro runs,
-    /// each micro step also works out its share of the next meso step ahead of it, so that the
-    /// meso step's work is spread over the micro steps between; with the lens empty, frames carry
-    /// whole meso steps, which run on the machine's cores at once.
+    /// each micro step also works out its share of the next meso step ahead of it, on a thread
+    /// of its own while micro steps, so that the meso step's work is spread over the micro steps
+    /// between; with the lens empty, frames carry whole meso steps, which run on the machine's
+    /// cores at once.
     pub fn step(&mut self) {
         if self.steps.is_multiple_of(self.ratio) {
             self.step_meso();
         }
         self.spawn();
         self.carry_on();
-        self.micro.step();
+        if self.open {
+            // Micro's step reads nothing of meso's, and what micro hands meso after it marks the
+            // links it changes to be worked out again, so the two run at once.
+            let (micro, meso) = (&mut self.micro, &mut self.meso);
+            let (part, parts) = ((self.steps % self.ratio) as usize, self.ratio as usize);
+            std::thread::scope(|s| {
+                s.spawn(|| meso.work_ahead(part, parts));
+                micro.step();
+            });
+        } else {
+            self.micro.step();
+        }
         for h in self.micro.take_handoffs() {
             let link = self.micro.graph().lane(h.lane).link;
             self.meso.hand_in(link, 1.0);
@@ -405,9 +417,6 @@ impl Lens {
                     self.micro.extend_route(m.vehicle, &path[1..]);
                 }
             }
-        }
-        if self.open {
-            self.meso.work_ahead((self.steps % self.ratio) as usize, self.ratio as usize);
         }
         self.steps += 1;
         self.vehicle_seconds += self.in_city() * self.micro.dt();
