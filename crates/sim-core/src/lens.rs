@@ -232,14 +232,9 @@ impl Lens {
         let jam = self.meso.flow_density().jam();
         let p = *self.micro.idm();
         let length = self.micro.graph().link(link).length;
-        // Where the vehicles already on each of the link's lanes are, found in one pass: those
-        // placed here are the only others that can arrive on them.
-        let mut on: Vec<Vec<f64>> = vec![Vec::new(); lanes.len()];
-        for v in self.micro.vehicles() {
-            if let Some(j) = lanes.iter().position(|&l| l == v.lane) {
-                on[j].push(v.s);
-            }
-        }
+        // Where the vehicles already on each of the link's lanes are: those placed here are the
+        // only others that can arrive on them.
+        let mut on: Vec<Vec<f64>> = lanes.iter().map(|&l| self.micro.on_lane(l).map(|v| v.s).collect()).collect();
         let at = |lane: LaneId| lanes.iter().position(|&l| l == lane).unwrap();
         let mut carry = 0.0;
         for c in (0..counts.len()).rev() {
