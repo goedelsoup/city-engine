@@ -407,10 +407,8 @@ impl Lens {
     /// between; with the lens empty, frames carry whole meso steps, which run on the machine's
     /// cores at once.
     pub fn step(&mut self) {
-        if self.steps.is_multiple_of(self.ratio) {
-            self.step_meso();
-        }
-        self.spawn();
+        let rears = self.steps.is_multiple_of(self.ratio).then(|| self.step_meso());
+        self.spawn(rears);
         self.carry_on();
         if self.open {
             // Micro's step reads nothing of meso's, and what micro hands meso after it marks the
@@ -511,12 +509,17 @@ impl Lens {
 
     /// Offers each held link room for what micro could take at its start in a meso step, less
     /// the vehicles already due to spawn there; runs meso; collects what it sent into the lens.
-    fn step_meso(&mut self) {
+    /// Returns the rears of the last vehicles on each lane, as [`Lens::spawn`] reads them, found
+    /// in the same pass as those near each link's start.
+    fn step_meso(&mut self) -> Vec<f64> {
         let fd = self.meso.flow_density().clone();
         let dt = self.meso.dt();
+        let length = self.micro.idm().length;
         // The vehicles within a cell of each inside link's start, counted in one pass.
         let mut near = vec![0usize; self.inside.len()];
+        let mut rears = vec![f64::INFINITY; self.micro.graph().lane_count()];
         for v in self.micro.vehicles() {
+            rears[v.lane.0] = rears[v.lane.0].min(v.s - length);
             let link = self.micro.graph().lane(v.lane).link;
             if self.inside[link.0] && v.s < self.meso.cell_length(link) {
                 near[link.0] += 1;
@@ -548,6 +551,7 @@ impl Lens {
             }
         }
         self.set_boundaries();
+        rears
     }
 
     /// Spawns at most one vehicle per held link once at least half a vehicle is pending, on the
@@ -555,12 +559,13 @@ impl Lens {
     /// lane change, or else among all with room, if micro has room there. Spawning
     /// at a half rather than a whole puts a vehicle in micro when the middle of its meso count
     /// has arrived, not its end, which would hold every vehicle half a headway at the cordon;
-    /// so up to half a vehicle may be owed.
-    fn spawn(&mut self) {
+    /// so up to half a vehicle may be owed. `rears` are those of the last vehicles on each lane,
+    /// if found already since micro last moved.
+    fn spawn(&mut self, rears: Option<Vec<f64>>) {
         let p = *self.micro.idm();
         // The rear of the last vehicle on each lane, from the lane's start, found once: a spawn
         // on one link's lanes changes no other link's.
-        let mut rears: Vec<f64> = Vec::new();
+        let mut rears = rears.unwrap_or_default();
         for l in 0..self.inside.len() {
             if !self.inside[l] || self.pending[l] < 0.5 {
                 continue;
