@@ -49,3 +49,8 @@ not have.
 At 4d28028 [signals] gains permissive_left = true, and its comment reads "Left turns go on their
 arrow, with oncoming traffic held, and are permissive too: their green runs on through their
 street's through green, and a driver turning then gives way to oncoming traffic."
+
+At cdbd240 each [[demand.site]] gains a distance, "metres along the road from its gate to where
+its trips start and end", and the comment adds "The houses lie 1.5 km out, the flats 1 km, and
+the park 3 km.": 1500.0 on each west street, 1000.0 on each east and south, 3000.0 on each
+north. The header is unchanged, so the distances are level content like the streets.
