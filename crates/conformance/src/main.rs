@@ -331,10 +331,10 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             report,
             "Game walkers on the micro tier run the social force model on set `{id}` (τ {} s, σ {} m, R {} m, c {}, v^max \
              {}·v⁰, v⁰ drawn normal about {} m/s, sd {}), with V⁰ {} m²/s², U⁰ {} m²/s² and 2φ {:.0}°, which the pack \
-             omits, read from their nodes, an ellipse step Δt {} s and no fluctuations (gameplay defaults \
-             `pedestrian-micro-model`, `social-force-1995-pedestrian-repulsion`, `social-force-1995-border-repulsion`, \
-             `social-force-1995-sight-angle`, `social-force-ellipse-step` and `pedestrian-micro-fluctuations`, not corpus \
-             claims; the rest is the pack's).\n",
+             omits, read from their nodes, an ellipse step Δt {} s, no fluctuations and walls held (gameplay \
+             defaults `pedestrian-micro-model`, `social-force-1995-pedestrian-repulsion`, \
+             `social-force-1995-border-repulsion`, `social-force-1995-sight-angle`, `social-force-ellipse-step`, \
+             `pedestrian-micro-fluctuations` and `pedestrian-walls`, not corpus claims; the rest is the pack's).\n",
             p.tau,
             p.sigma,
             p.r,

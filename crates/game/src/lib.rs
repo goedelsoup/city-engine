@@ -677,7 +677,7 @@ mod tests {
         let (set, p) = d.social_force;
         assert_eq!(set, "1995-simulation");
         assert_eq!((p.tau, p.sigma, p.r, p.c, p.vmax_ratio), (0.5, 0.3, 0.2, 0.5, 1.3));
-        assert_eq!((p.v0_repulsion, p.u0, p.ellipse_step), (2.1, 10.0, 2.0));
+        assert_eq!((p.v0_repulsion, p.u0, p.ellipse_step), (2.1, 10.0, 0.25));
         assert!((p.sight_angle - 200f64.to_radians()).abs() < 1e-12);
         assert_eq!((d.desired_speed.mean, d.desired_speed.sd), (1.34, 0.26));
     }

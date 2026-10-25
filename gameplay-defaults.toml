@@ -234,12 +234,12 @@ used_by = "binding::game_social_force, as SocialForce::sight_angle."
 [[entry]]
 id = "social-force-ellipse-step"
 not_a_corpus_claim = true
-value = 2.0
+value = 0.25
 unit = "s"
 corpus = "traffic-design"
 gap_kind = "absent"
 gap = "traffic-design's social force formulation calls the pedestrian potential elliptical but holds nothing that sets the ellipse: no step Δt, or any other length, by which another walker's motion stretches it."
-rationale = "The engine stretches each walker's ellipse along its desired direction by its speed times Δt, 2b = √((‖r‖ + ‖r − v_β Δt e_β‖)² − (v_β Δt)²), which keeps the potential elliptical as the formulation says. Two seconds is a gameplay value, a walker giving way to where another will be two seconds on; it makes no claim about walkers. A larger Δt also widens how far a step looks for neighbours, so it costs time; the crowd example times the kernel on it."
+rationale = "The engine stretches each walker's ellipse along its desired direction by its speed times Δt, 2b = √((‖r‖ + ‖r − v_β Δt e_β‖)² − (v_β Δt)²), which keeps the potential elliptical as the formulation says. The push it gives, V⁰/σ e^{−b/σ} ∇b, carries s/(4b), which has no bound as b falls to zero: a walker standing on the stretch another covers in Δt is pushed without limit, and the longer Δt, the more often a crowd puts one there. In the crowd example at 2 s, crowds of 5,000 at 1 to 3 a square metre threw a fifth to four fifths of their walkers through the walls' repulsion, and at 0.5 s up to three in ten; at 0.25 s none crossed in any layout tried, and with walls held the example counts how seldom a step is stopped at one, and walkers still give way to where others are about to be. A quarter second is a gameplay value chosen on that engine evidence, not a claim about walkers; `pedestrian-walls` keeps walls held whatever the step."
 used_by = "binding::game_social_force, as SocialForce::ellipse_step."
 
 [[entry]]
@@ -251,3 +251,13 @@ gap_kind = "absent"
 gap = "traffic-design's social force formulation adds fluctuations to each walker's acceleration but holds no amplitude or distribution for them in any set."
 rationale = "With no size to give them, the engine leaves them out, so a run is fixed by its starting state and its draws of desired speed. Differences between walkers come from those draws, which the pack gives as a normal distribution. Leaving the term out is a gameplay decision, not a corpus finding."
 used_by = "binding::game_social_force, which refuses any other value; sim_core::social_force::Crowd has no fluctuation term."
+
+[[entry]]
+id = "pedestrian-walls"
+not_a_corpus_claim = true
+value = "impassable"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's social force formulation gives borders a repulsive potential, U⁰ e^{−d/R}, and nothing more: it holds no rule that a walker cannot pass through a wall."
+rationale = "A potential only repels, and a crowd pressing on a walker can push it through, so a game built on the formulation alone shows walkers inside walls. The engine holds walls: a step that would carry a walker across one stops a millimetre short on the side it came from, and the parts of its preferred and realised velocities into the wall are dropped, so it does not keep pressing. Away from walls nothing changes. This is a gameplay rule, not a claim about walkers or walls."
+used_by = "binding::game_social_force, which refuses any other value; sim_core::social_force::Crowd::step always holds walls."

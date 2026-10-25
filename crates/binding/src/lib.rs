@@ -188,8 +188,8 @@ fn unexported(defaults: &ChoicesFile, id: &str, set: &ParameterSet, name: &str) 
 
 /// How the game's walkers move on the micro tier: the social force model on the set named by
 /// the gameplay default `pedestrian-micro-model`, with desired speeds drawn from the set's v⁰.
-/// The pick, the ellipse step (`social-force-ellipse-step`) and leaving out fluctuations
-/// (`pedestrian-micro-fluctuations`) are the engine's; τ, σ, R, c, v^max/v⁰ and v⁰ come from
+/// The pick, the ellipse step (`social-force-ellipse-step`), leaving out fluctuations
+/// (`pedestrian-micro-fluctuations`) and holding walls (`pedestrian-walls`) are the engine's; τ, σ, R, c, v^max/v⁰ and v⁰ come from
 /// the pack, and V⁰, U⁰ and 2φ, which the pack omits, from the entries that quote their nodes.
 pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, SocialForce, DesiredSpeed), String> {
     let id = "pedestrian-micro-model";
@@ -205,6 +205,11 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
     match defaults.get(fluctuations).and_then(|c| c.as_str()) {
         Some("none") => {}
         other => return Err(format!("{fluctuations} is {other:?}; sim-core runs the social force model without fluctuations")),
+    }
+    let walls = "pedestrian-walls";
+    match defaults.get(walls).and_then(|c| c.as_str()) {
+        Some("impassable") => {}
+        other => return Err(format!("{walls} is {other:?}; sim-core always holds walls")),
     }
     let step = defaults.get("social-force-ellipse-step").ok_or("gameplay-defaults.toml has no social-force-ellipse-step")?;
     let ellipse_step = step
