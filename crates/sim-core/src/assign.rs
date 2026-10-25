@@ -344,42 +344,89 @@ fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> 
     // The trips by origin, lowest first, each origin's in the order given.
     let mut order: Vec<usize> = (0..trips.len()).collect();
     order.sort_by_key(|&t| trips[t].origin);
+    let origins: Vec<&[usize]> = order.chunk_by(|&a, &b| trips[a].origin == trips[b].origin).collect();
+    let threads = if links < PARALLEL_LINKS { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()) };
+    let batch = threads * ORIGINS_A_THREAD;
+    let mut vias: Vec<Vec<usize>> = vec![vec![NONE; links]; batch.min(origins.len())];
     let mut flows = vec![0.0; arcs.len()];
-    // The cheapest cost to enter each link from the origin, and the arc that does it.
-    let mut dist = vec![f64::INFINITY; links];
-    let mut via: Vec<Option<usize>> = vec![None; links];
-    let mut heap = BinaryHeap::new();
-    for from in order.chunk_by(|&a, &b| trips[a].origin == trips[b].origin) {
-        let origin = trips[from[0]].origin;
-        dist.fill(f64::INFINITY);
-        via.fill(None);
-        dist[origin.0] = 0.0;
-        heap.push(Reached(0.0, origin.0));
-        while let Some(Reached(d, l)) = heap.pop() {
-            if d > dist[l] {
-                continue;
+    for these in origins.chunks(batch) {
+        let from: Vec<usize> = these.iter().map(|o| trips[o[0]].origin.0).collect();
+        let run = from.len().div_ceil(threads);
+        let (on, first) = (&on, &first);
+        let trees = move |from: &[usize], vias: &mut [Vec<usize>]| {
+            let (mut dist, mut heap) = (vec![f64::INFINITY; links], BinaryHeap::new());
+            for (&origin, via) in from.iter().zip(vias) {
+                tree(on, first, cost, origin, &mut dist, &mut heap, via);
             }
-            for &(n, i) in &on[first[l]..first[l + 1]] {
-                if d + cost[i] < dist[n] {
-                    dist[n] = d + cost[i];
-                    via[n] = Some(i);
-                    heap.push(Reached(dist[n], n));
+        };
+        if threads <= 1 {
+            trees(&from, &mut vias);
+        } else {
+            std::thread::scope(|scope| {
+                for (from, vias) in from.chunks(run).zip(vias.chunks_mut(run)) {
+                    scope.spawn(move || trees(from, vias));
                 }
-            }
+            });
         }
-        for t in from.iter().map(|&t| &trips[t]) {
-            let d = t.destination.0;
-            let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
-            assert!(dist[d].is_finite(), "link {d} cannot be reached from link {}", origin.0);
-            flows[e] += t.rate;
-            let mut l = d;
-            while let Some(i) = via[l] {
-                flows[i] += t.rate;
-                l = arcs[i].link.0;
+        for ((o, &origin), via) in these.iter().zip(&from).zip(&vias) {
+            for t in o.iter().map(|&t| &trips[t]) {
+                let d = t.destination.0;
+                let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
+                assert!(d == origin || via[d] != NONE, "link {d} cannot be reached from link {origin}");
+                flows[e] += t.rate;
+                let mut l = d;
+                while via[l] != NONE {
+                    flows[via[l]] += t.rate;
+                    l = arcs[via[l]].link.0;
+                }
             }
         }
     }
     flows
+}
+
+/// Links at or above which all-or-nothing finds its origins' cheapest routes on the machine's
+/// cores; below it the threads cost more than they save. Each origin's routes are found from
+/// the costs alone and its trips' flows added in the order of the origins, so the flows are the
+/// same either way.
+const PARALLEL_LINKS: usize = 4096;
+
+/// Origins whose routes each core finds before all-or-nothing adds their trips' flows: enough
+/// that starting threads costs little against the routes, few enough that the routes found
+/// and not yet added stay small.
+const ORIGINS_A_THREAD: usize = 4;
+
+/// No arc: the link is the origin, or not reached.
+const NONE: usize = usize::MAX;
+
+/// Finds in `via` the arc by which each link is entered most cheaply from `origin` at arc costs
+/// `cost`, or [`NONE`], over the arcs on from each link `l`, `on[first[l]..first[l + 1]]`, as
+/// (link, arc); `dist` and `heap` are its working room. Ties break toward the lowest link.
+fn tree(
+    on: &[(usize, usize)],
+    first: &[usize],
+    cost: &[f64],
+    origin: usize,
+    dist: &mut [f64],
+    heap: &mut BinaryHeap<Reached>,
+    via: &mut [usize],
+) {
+    dist.fill(f64::INFINITY);
+    via.fill(NONE);
+    dist[origin] = 0.0;
+    heap.push(Reached(0.0, origin));
+    while let Some(Reached(d, l)) = heap.pop() {
+        if d > dist[l] {
+            continue;
+        }
+        for &(n, i) in &on[first[l]..first[l + 1]] {
+            if d + cost[i] < dist[n] {
+                dist[n] = d + cost[i];
+                via[n] = i;
+                heap.push(Reached(dist[n], n));
+            }
+        }
+    }
 }
 
 #[cfg(test)]
