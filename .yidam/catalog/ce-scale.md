@@ -417,3 +417,19 @@ outside. With the ellipse step at 2 s and walls held, 1,276,524 steps were stopp
 in the corridor at 3, and 4,261 in the plaza at 1; at 0.5 s, 20,547 and 2. Before walls were
 held, at 2 s, 20 s after settling, the corridor at 2 had 3,519 walkers outside and the plaza
 at 1 had 997; at 0.25 s none in any layout.
+
+At 9a7d4ae the scale example steps 5,000 walkers in a plaza 71 m across at 1 a square metre,
+settled for 30 game seconds, beside the lens, once for each micro step a frame carries, the
+walkers' step counted in the frame's time. At 30 by 30 with a whole-city lens of 3,480 links
+and up to 2,599 vehicles on micro, at speed 1 for 3 game minutes, sleeping, frames of micro
+alone took 2.88 ms without walkers, 99th percentile 4.4 ms, worst 5.3 ms, and 7.82 ms with
+them, 99th percentile 11.7 ms, worst 13.4 ms; frames with a meso step 3.90 ms, worst 7.3 ms,
+and 8.29 ms, worst 12.4 ms; the walkers' step 5.14 ms on average, 99th percentile 8.34 ms,
+worst 10.61 ms. Spinning, with walkers, frames of micro alone took 2.09 ms, worst 3.1 ms,
+frames with a meso step 2.31 ms, worst 7.3 ms, and the walkers' step 1.71 ms, worst 2.42 ms.
+At three times the demand, up to 8,062 vehicles on micro, sleeping, frames of micro alone
+took 6.22 ms without walkers, worst 11.4 ms, and 9.45 ms with them, 99th percentile 14.6 ms,
+worst 17.5 ms; frames with a meso step 7.18 ms and 9.99 ms, worst 11.4 and 15.1 ms; the
+walkers' step 3.67 ms, worst 7.98 ms. Spinning, with walkers, frames of micro alone took
+2.65 ms, worst 3.5 ms, frames with a meso step 2.94 ms, worst 9.4 ms, and the walkers' step
+1.71 ms, worst 2.44 ms. No step was stopped at a wall, and no walker ended outside.

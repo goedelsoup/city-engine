@@ -143,8 +143,16 @@ description: |
   1.73 ms a step on average, worst 2.18 ms, and on one thread 3.85 to 11.61 ms, worst 12.24 ms.
   [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. Since a frame
   at speed 1 carries at most one micro step, 5k walkers alone fit the 16.7 ms budget with about
-  14.5 ms to spare; nothing in the game runs walkers beside the lens's vehicles, so whether the
-  two fit together is [open]. The scale city's demand comes in at
+  14.5 ms to spare. [inference] From 9a7d4ae the scale example steps 5,000 walkers in a plaza
+  at 1 a square metre beside the lens. At 30 by 30, with a whole-city lens holding up to 2,599
+  vehicles, frames of micro alone took 7.82 ms sleeping, worst 13.4 ms, against 2.88 ms and
+  5.3 ms without walkers, and 2.09 ms spinning, worst 3.1 ms; the walkers' step took 5.14 ms
+  sleeping and 1.71 ms spinning, against 1.11 ms alone. At three times the demand, up to 8,062
+  vehicles, the worst frame took 17.5 ms sleeping and 9.4 ms spinning. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So at the sizing target, about
+  3k vehicles and 5k walkers, every frame at speed 1 fits the 16.7 ms budget, sleeping or
+  spinning; at nearly three times the vehicles only the sleeping worst passes it, by the same
+  slowing of an idle processor that tripled the walkers' step. [inference] The scale city's demand comes in at
   its edge only, so these are not timings of a city of 250k residents. [inference]
   sim-core is fixed-step and headless, as the decision requires; the step is a parameter of
   each run rather than a constant in the crate. [verified] Source:
