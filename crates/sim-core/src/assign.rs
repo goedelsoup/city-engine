@@ -348,6 +348,8 @@ fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> 
     let threads = if links < PARALLEL_LINKS { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()) };
     let batch = threads * ORIGINS_A_THREAD;
     let mut vias: Vec<Vec<usize>> = vec![vec![NONE; links]; batch.min(origins.len())];
+    // The link each arc is through, to walk a route back by.
+    let back: Vec<usize> = arcs.iter().map(|a| a.link.0).collect();
     let mut flows = vec![0.0; arcs.len()];
     for these in origins.chunks(batch) {
         let from: Vec<usize> = these.iter().map(|o| trips[o[0]].origin.0).collect();
@@ -377,7 +379,7 @@ fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> 
                 let mut l = d;
                 while via[l] != NONE {
                     flows[via[l]] += t.rate;
-                    l = arcs[via[l]].link.0;
+                    l = back[via[l]];
                 }
             }
         }
