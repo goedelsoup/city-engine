@@ -389,3 +389,19 @@ no assignment within the hour starts; at 5eac1b4 4 to 6 ms and 16 ms, meso alone
 ms a frame, 99th percentile 7.7 ms. Unpaced at 5eac1b4 the hour's turn took 3,876 ms and the
 others under 10 ms; the speed-1 lens of 6,240 links, sleeping, took 4.90 ms on micro-only
 frames and 7.07 ms on frames with a meso step, its frame with routes taking effect 10 ms.
+
+At b30e0d6, at 70 by 70, timers not kept found the assignment from nothing in 35 rounds of
+Frank–Wolfe over its three settling runs, 7.58 s of it in all-or-nothing, about 215 ms each,
+0.65 s in the line search, and about 105 ms in each arcs_at. It took 8.40 s at cb8873b, 3.42 s
+at 7f21ceb, where all-or-nothing took about 59 ms, of which about 24 ms was adding the flows
+on one thread and the line search 0.71 s in all, and 3.29 s at dd76c19, against 3.47 s at
+7f21ceb run beside it; the assignment from the routes in effect 0.27 s. With 2, 8 and 16
+origins a core at a time it took 3.44, 3.48 and 3.70 s against 3.42 s at 4. Built and
+assigned, the city took 5.3 s against 14.5 s. At cb8873b and 7f21ceb, run back to back, at
+speed 100 unpaced the hour's turn took 2,367 ms and 10 ms; frames with a meso step 4.41 and
+4.49 ms, 99th percentile 5.7 and 8.1 ms, worst 16.4 and 18.2 ms. Paced (`PACE`), the frames
+took 5.53 and 6.22 ms, worst 17.1 and 15.6 ms, the hour's turn 14 and 16 ms. At speed 1 with
+the lens of 6,240 links, sleeping, while the next hour's assignment ran from the hour's turn,
+micro-only frames took 4.67 and 5.02 ms, worst 9.4 and 10.0 ms, and frames with a meso step
+6.83 and 7.79 ms, worst 11.5 and 12.0 ms. The machine has 12 cores, 8 of them performance
+cores.
