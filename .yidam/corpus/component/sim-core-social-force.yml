@@ -1,0 +1,26 @@
+class: component
+label: sim-core::social_force — the micro tier's walkers
+description: |
+  Helbing and Molnár's social force model, as the micro tier's pedestrian kernel: each
+  walker's preferred velocity relaxes toward its desired velocity and is pushed by elliptical
+  repulsion from other walkers and by repulsion from walls, each push weighted by the angle of
+  sight; the realised velocity is the preferred one capped at v^max. It has no mass term, no
+  attraction and no fluctuations. [verified] Source: crates/sim-core/src/social_force.rs, and
+  [sim-core](../../catalog/ce-sim-core.md), at eb84ff0.
+  A step sums every walker's forces from the state at its start, on every core from 512
+  walkers, so a step reads the same on any number of threads. [verified] Source: the same, and
+  its test a_step_reads_the_same_on_any_number_of_threads.
+  From 2b6efb1 a step never carries a walker across a wall (see
+  [walls held](../design-decision/walkers-hold-walls.yml)). [verified] Source: the same, at
+  2b6efb1, and its test a_crowd_pressed_against_a_wall_never_crosses_it.
+  It serves the micro tier, where pedestrian.rs serves macro and meso. [inference] Nothing in
+  the game loop runs it yet; binding's game_social_force and the game's PedestrianDefaults
+  bind it to traffic-design's 1995 simulation set, and only the crowd example steps it.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) and
+  [binding](../../catalog/ce-binding.md), at e5bc612.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/social_force.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of
