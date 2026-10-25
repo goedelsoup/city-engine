@@ -38,7 +38,7 @@ use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::social_force::{DesiredSpeed, SocialForce};
-use sim_core::trips::{departures, distribute, hour_of_day, StartTimeProfile, TripRate};
+use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::yielding::GapAcceptance;
 
 pub use city::StarterCity;
@@ -262,6 +262,29 @@ impl ModeChoiceDefaults {
         let (_, defaults) = traffic_design(root)?;
         let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
         Ok(ModeChoiceDefaults { work: binding::game_work_mode_choice(&td, &defaults)? })
+    }
+}
+
+/// How the game's ITE vehicle trips would become person trips and those become vehicles
+/// again: NCHRP 758's baseline (gameplay default `macro-person-trip-baseline-occupancy`), and
+/// how many ride in a shared ride of three or more (`macro-shared-ride-3plus-occupancy`).
+/// Nothing in the loop runs them.
+#[derive(Debug, Clone, Copy)]
+pub struct PersonTripDefaults {
+    pub baseline: ModeShares,
+    pub occupancy_3plus: f64,
+}
+
+impl PersonTripDefaults {
+    /// Reads the game's picks from gameplay-defaults.toml and the baseline's range and shares
+    /// from land-use-activity's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
+        Ok(PersonTripDefaults {
+            baseline: binding::game_person_trip_baseline(&lua, &defaults)?,
+            occupancy_3plus: binding::game_shared_ride_3plus_occupancy(&defaults)?,
+        })
     }
 }
 
@@ -699,6 +722,18 @@ mod tests {
         assert_eq!((p.v0_repulsion, p.u0, p.ellipse_step), (2.1, 10.0, 0.25));
         assert!((p.sight_angle - 200f64.to_radians()).abs() < 1e-12);
         assert_eq!((d.desired_speed.mean, d.desired_speed.sd), (1.34, 0.26));
+    }
+
+    #[test]
+    fn vehicle_trips_become_person_trips_at_nchrp_758_s_baseline_with_no_one_off_the_road() {
+        let p = PersonTripDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        assert_eq!(p.baseline, ModeShares { occupancy: 1.035, transit: 0.0, walk_bike: 0.0 });
+        assert_eq!(p.occupancy_3plus, 3.0);
+        assert!((sim_core::trips::person_trips(1000.0, p.baseline) - 1035.0).abs() < 1e-9);
+        // The pick must lie within the range the pack holds.
+        let lua = pack::load(&pack::repo_root().unwrap().join("packs/land-use-activity.json")).unwrap();
+        assert!(binding::person_trip_baseline(&lua, 1.02).is_ok() && binding::person_trip_baseline(&lua, 1.05).is_ok());
+        assert!(binding::person_trip_baseline(&lua, 1.1).is_err());
     }
 
     #[test]
