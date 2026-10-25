@@ -48,6 +48,11 @@ description: |
   that gives way below capacity, only BPR's over a link, so meso has nothing that would charge
   it. [verified] Source: [control delay](../../catalog/td-control-delay.md). That is evidence
   about the engine, not about any junction. [inference]
+  **Pedestrians.** traffic-design holds "Whether protected-only phasing, kept apart from
+  protected/permissive, reduces pedestrian crashes" as [open] at b06775a9. [verified] Source:
+  [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md). The permissive
+  period was chosen for what the engine can run, as protected-only turns were, and adopts no
+  finding on safety either way. [inference]
 properties:
   status: decided
   decided_at: "4d28028"

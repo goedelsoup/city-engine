@@ -6,6 +6,9 @@ never writes to a corpus.
 the two units, `eb84ff0` for the kernel, `2b6efb1` for its wall rule and `5b67bbb` for the
 crowd probe.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
+Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
+exports nothing asked for here, and its six commits past the pin change nothing in its corpus
+but the README, so no question is answered.
 
 ---
 

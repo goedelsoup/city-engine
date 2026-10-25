@@ -406,7 +406,12 @@ three units the schema now lists, one on the social force model's units, and one
 Lankershim queue's head, which the set's a starts at 3.72 m/s² against the street's free starts
 at 1.78, and on the road past its lines, which the scenario does not state. A newer one to travel-demand, on the scale of Model 26W's
 employment density and whether its travel time counts time out of the vehicle, has not been
-carried over either.
+carried over either. On 2026-10-25 all five were read again at the pins and at each corpus's
+main, and none is answered there. Of the engine's ten open questions, nine still wait on a
+claim a corpus holds open, a value its pack omits, or one of those drafts. The tenth,
+protected-only turns' wait for a model of the turn against an oncoming stream, was settled by
+Fambro's set and closed. Its pedestrian question now sits on the permissive decision, so
+the count stays at ten.
 
 ## Commands
 
@@ -488,7 +493,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**130 nodes** · 10 open · 68 sources · claims 833v / 308i / 12o · edges 236v / 1i / 0o · genesis 2026-10-18
+**130 nodes** · 10 open · 68 sources · claims 842v / 309i / 11o · edges 236v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

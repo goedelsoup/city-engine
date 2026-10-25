@@ -25,14 +25,14 @@ description: |
   [the headless runs](../../catalog/ce-headless.md). That is evidence that turns run in the
   engine, not about any junction's phasing. [inference]
   traffic-design records that adding protection lowered vehicle–vehicle injury crashes, and
-  holds its effect on pedestrians as [open]. [verified] Source: the same phasing node. The
+  held its effect on pedestrians unsettled. [verified] Source: the same phasing node. The
   engine has no pedestrians in the city and adopts neither finding; the choice is made for
   what the engine can run, not for safety. [inference] Permissive turns wait for a
   gap-acceptance model. [inference]
-  At the pin c5d4d6b3 traffic-design holds a permissive left turn's gap choice only for one
-  oncoming car from a standing start, with a stream of oncoming vehicles [open], and critical
-  and follow-up headways only for roundabout entries; no model node holds either, so the pack
-  exports neither. [verified] Source: [the draft](../../catalog/oq-td-permissive-left-gap.md)
+  At the pin c5d4d6b3 traffic-design held a permissive left turn's gap choice only for one
+  oncoming car from a standing start, with a stream of oncoming vehicles unsettled, and critical
+  and follow-up headways only for roundabout entries; no model node held either, so the pack
+  exported neither. [verified] Source: [the draft](../../catalog/oq-td-permissive-left-gap.md)
   at 8afd0c0, which asks for a model of the turn against an oncoming stream.
   At the re-pin b06775a9 the pack exports Fambro's 1977 permitted left-turn capacity, with a
   4.5 s critical gap and turn headways of 2.5 s with a left-turn lane and 2.6 s without, and
@@ -44,7 +44,12 @@ description: |
   At 4d28028 the game adopted Fambro's with-lane set for a permissive period after each
   arrow, and this decision is superseded by
   [permissive left turns](starter-city-left-turns-permissive.yml). [verified] Source: the game
-  crate at 4d28028.
+  crate at 4d28028. That settles the stream this decision waited on: Fambro's critical gap and
+  turn headway are a model of the turn against an oncoming stream, and the game runs them.
+  [verified] Source: [permissive left turns](starter-city-left-turns-permissive.yml). The
+  pedestrian question went with the decision: traffic-design still holds it unsettled at
+  b06775a9, and the permissive decision records it. [verified] Source:
+  [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md).
   Turns are taken at the vehicle's own speed: junctions have no length (see
   [zero-length connectors](zero-length-connectors.yml)), and nothing sets a turning speed.
   [verified] Source: the game crate at 7780604.

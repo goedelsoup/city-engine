@@ -18,13 +18,44 @@ description: |
   permitted left-turn capacity ships sets with and without a left-turn lane, each with a 4.5 s
   critical gap. The Zgonnikov go probability ships without its distance coefficients, which
   are omitted for "unit 'm⁻¹' has no engine unit". [verified] Source:
-  [the pack](../../catalog/pack-traffic-design.md). No engine model reads either yet.
-  [inference] From 85d59ec the engine schema lists 1/m, and the veh/h and 1/(h*km) the
+  [the pack](../../catalog/pack-traffic-design.md). From 4d28028 the binding reads Fambro's
+  sets for the starter city's permissive turns, and nothing reads Zgonnikov's. [verified]
+  Source: [the binding](../../catalog/ce-binding.md) and
+  [permissive left turns](../design-decision/starter-city-left-turns-permissive.yml). From 85d59ec the engine schema lists 1/m, and the veh/h and 1/(h*km) the
   pack's MOBIL fixtures were held out for. [verified] Source:
   [the schema](../../catalog/ce-engine-pack-schema.md). The pin predates them, so this binding
   is unchanged until a re-pin. [inference] From c3bcbda the harness has an onramp kind for
   those fixtures' run, and a draft proposes its parameter names to traffic-design. [verified]
   Source: [the draft question](../../catalog/oq-td-three-units.md).
+  **Open questions, swept on 2026-10-25.** Five of the engine's open questions wait on a
+  claim traffic-design holds open, and none is settled at the pin: the PET that marks a serious
+  conflict ([conflict points](../design-decision/conflict-points-named-by-the-builder.yml));
+  whether drivers follow GHM's x_0 and x_c
+  ([the amber](../design-decision/starter-city-amber-is-dilemma-free.yml) and
+  [the stop set](../engine-choice/micro-stop-decision-set.yml)); MOBIL's politeness
+  ([p = 0.5](../engine-choice/micro-lane-change-politeness.yml)); which arrival condition a
+  design should assume at a bottleneck
+  ([macro capacity](../divergence/macro-bottleneck-capacity.yml)); and whether protected-only
+  phasing spares pedestrians
+  ([permissive left turns](../design-decision/starter-city-left-turns-permissive.yml)). Each
+  still reads as open at b06775a9. [verified] Source:
+  [post-encroachment time](../../catalog/td-post-encroachment-time.md),
+  [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md), and the nodes
+  model/gazis-herman-maradudin-dilemma-zone.yml, model/mobil-lane-changing.yml and
+  mechanism/egress-width-bottleneck.yml, cited by path because the pack carries none of their
+  prose. A turning speed for micro ([zero-length connectors](../design-decision/zero-length-connectors.yml))
+  waits as well: the corpus holds the fastest-path coefficients as verified, but the pack
+  carries only the exponents, and the model node reports advice against curve equations for
+  right turns. [verified] Source:
+  [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md). No draft asks for
+  the coefficients, and the advice is a reason not to. [inference] Whether the on-ramp run had
+  a least time between one vehicle's changes
+  ([the on-ramp peak](../divergence/mobil-onramp-peak-rate.yml)) is the three-units draft's
+  fourth question. That draft, the giving-way delay, social force units and discharge drafts
+  are the four not carried over, and each is unanswered at the pin and at traffic-design's
+  main, 125e94bd, whose commits past the pin change nothing in its corpus but the README.
+  [verified] Source: [the three-units draft](../../catalog/oq-td-three-units.md) and
+  [the discharge draft](../../catalog/oq-td-discharge-head-and-exit.md).
 properties:
   corpus: traffic-design
   pack_commit: b06775a9ac9e206297c653ec0bfd52c12352ecaf
