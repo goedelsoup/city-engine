@@ -183,6 +183,8 @@ fn main() -> Result<(), String> {
 
     let p = base.p;
     let mut variants: Vec<(String, Inputs)> = vec![("base".into(), base)];
+    // The street's heads moved off on a cycle of about 100 s; the green keeps the base's half.
+    variants.push(("cycle 100 s, green 50 s".into(), Inputs { cycle: 100.0, green: 50.0, ..base }));
     for dt in [0.01, 0.1] {
         variants.push((format!("time step {dt} s"), Inputs { dt, ..base }));
     }
