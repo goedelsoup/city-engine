@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 7v / 0i / 0o | 2v / 0i / 0o | 50 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 27v / 3i / 0o | 6v / 0i / 0o | 143 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 28v / 3i / 0o | 6v / 0i / 0o | 146 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 9v / 2i / 0o | 2v / 0i / 0o | 66 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
@@ -31,7 +31,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 24v / 10i / 0o | 4v / 0i / 0o | 162 |
 | [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 21v / 2i / 0o | 3v / 0i / 0o | 106 |
 | [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 26v / 8i / 0o | 2v / 0i / 0o | 156 |
-| [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 8v / 3i / 0o | — | 54 |
+| [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 9v / 3i / 0o | — | 58 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
@@ -66,7 +66,7 @@ Sorted by: kind, then alphabetically.
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
-| [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 36 |
+| [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 3 | 5v / 3i / 0o | 2v / 0i / 0o | 43 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
 | [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 43 |
@@ -81,7 +81,7 @@ Sorted by: kind, then alphabetically.
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
-| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 7v / 6i / 0o | 1v / 0i / 0o | 52 |
+| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 10v / 7i / 0o | 1v / 0i / 0o | 62 |
 | [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 13v / 4i / 0o | 5v / 0i / 0o | 76 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 10v / 6i / 2o | 1v / 0i / 0o | 60 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 11v / 4i / 0o | 1v / 0i / 0o | 55 |
