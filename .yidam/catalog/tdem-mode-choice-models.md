@@ -21,3 +21,8 @@ work-zone employment density and mode constants", and "Its two nest parameters a
 parameter nodes"; no other coefficient of it is a node. Both model nodes call their values
 not ones to transfer, at `[inference]`. Across all six bound corpora at their pins, these six
 are the only parameters the omissions files leave out for a currency in their unit.
+
+Read again at b85c1cc3, the engine's pin, and at travel-demand's main, 1f43003, with
+`git show` and nothing written. At both, model/mcfadden-1974-car-bus-logit.yml says "Which
+year's prices its money terms are in is [open]", and the pinned pack carries only Model 1's
+auto constant.

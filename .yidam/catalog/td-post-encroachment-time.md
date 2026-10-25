@@ -15,3 +15,6 @@ screens at 5.0 s", that a drone study "saw minima of 0.8 s at the end of yellow"
 "Which PET value separates a serious conflict from ordinary close following" as [open]. The
 pack does not export it. Its definition is traffic-design's; this corpus cites it for what the
 engine's conflict log measures, and no threshold from it is adopted.
+
+Read again at b06775a9, the engine's pin, with `git show` and nothing written. It still says
+"Which PET value separates a serious conflict from ordinary close following is still [open]."
