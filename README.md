@@ -22,7 +22,9 @@ urban land markets ◀───────────────────�
 - **Gameplay defaults** fill only the gaps where a corpus is `[open]` or silent, or picks
   among candidates a corpus exports without naming one for the engine's use. They live in
   [`gameplay-defaults.toml`](gameplay-defaults.toml), each labelled not a corpus claim with
-  the gap it fills, and are never written back to a corpus.
+  the gap it fills, and are never written back to a corpus. Where a pack omits a value its
+  corpus holds, for want of an engine unit, the default quotes the node's span and tier, and
+  `check-spans` holds it to the node.
 - **Divergences** — the engine failing a fixture — go back to the corpus as an open question,
   never as a finding. Simulation output is evidence about the engine, not about cities.
 
@@ -100,6 +102,14 @@ slice of traffic:
   to back, `--wait=` bars a vehicle from changing again soon after its last, and
   `--detector` and `--detector-harmonic` read each cell's density at a virtual detector, as
   probes; none brings either peak near its band.
+  `social_force` moves walkers for the micro tier by Helbing and Molnár's social force model,
+  on traffic-design's 1995 simulation set: elliptical repulsion between walkers, repulsion
+  from walls, weighted by the angle of sight, and no fluctuations. The pack omits V⁰, U⁰ and
+  2φ for want of a unit the schema now lists, so the game reads them from gameplay defaults
+  that quote each node's span and tier until it exports them. The ellipse's step is a
+  gameplay default of 0.25 s: the push grows without bound near the ellipse's axis, and at
+  2 s crowds threw most of their walkers through the walls' repulsion. Walls hold whatever the
+  step, by an engine rule. Nothing in the game runs walkers yet.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
@@ -287,6 +297,12 @@ slice of traffic:
   took 17 to 19 ms; every assignment's thread now shares one copy, taken as the game is built,
   of what an assignment reads, which nothing in the game changes, and those frames take 4 to
   6 ms, the hour's turn 16 ms, with the same results by hash.
+  `--example crowd -- [plaza|corridor [walkers [density [seconds]]]]` times the micro tier's
+  walkers against the sizing target of about 5k pedestrians in a lens. On an M4 Pro with 12
+  cores, 5,000 walkers in a plaza at 0.5 to 2 a square metre, or a 4 m corridor at 1 to 3,
+  take 0.65 to 1.73 ms a step on average, worst 2.18 ms, and 3.9 to 11.6 ms on one thread.
+  At speed 1 a frame carries at most one 0.05 s step, so 5k walkers fit the 16.7 ms frame
+  with room for the lens's vehicles, though nothing yet runs the two together.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
