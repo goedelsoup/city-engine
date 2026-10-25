@@ -74,6 +74,21 @@ pub struct Choice {
     pub fixtures: Vec<String>,
 }
 
+/// Whether `span` writes `value` with its sign: a negative value's minus as `-` or as `−`, as
+/// corpus nodes write it, and a positive value with no minus before it.
+fn quotes(span: &str, value: &str) -> bool {
+    let (negative, digits) = match value.strip_prefix('-') {
+        Some(d) => (true, d),
+        None => (false, value),
+    };
+    let number = |ch: char| ch.is_ascii_digit() || ch == '.';
+    span.match_indices(digits).any(|(at, _)| {
+        let before = span[..at].chars().next_back();
+        let signed = matches!(before, Some('-' | '−'));
+        signed == negative && !before.is_some_and(number) && !span[at + digits.len()..].starts_with(number)
+    })
+}
+
 pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let file: ChoicesFile = toml::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -100,7 +115,7 @@ pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, 
                 (Some(_), Some(span), Some(t)) if !span.contains(t.tag()) => {
                     problems.push(format!("{}: span must carry the tag of its tier, {t}", c.id))
                 }
-                (Some(_), Some(span), Some(_)) if !span.contains(&c.value.to_string()) => {
+                (Some(_), Some(span), Some(_)) if !quotes(span, &c.value.to_string()) => {
                     problems.push(format!("{}: the value {} must appear in the span it is read from", c.id, c.value))
                 }
                 (Some(_), Some(_), Some(_)) => {}

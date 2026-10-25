@@ -1,0 +1,28 @@
+class: design-decision
+label: The game's work mode choice does not split its ITE vehicle trips
+description: |
+  The game's demand is ITE's daily trip ends for the sites behind its gates, and those count
+  vehicles, not people (see [the trip rates](../engine-choice/macro-trip-generation-rates.yml)).
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at cea2699 and e1668f6, whose
+  ModeChoiceDefaults says its trips "count vehicles rather than people".
+  So the loop does not run mode choice on them: splitting vehicle trips by mode would send
+  some vehicles off as walkers and riders and count the drivers twice. The model is bound and
+  tested, and the game holds it, but no frame calls it. [verified] Source: the same, and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), the entry's rationale, at e1668f6.
+  Mode choice would drive demand once the city generates person trips, from homes and jobs
+  inside it, which the land-use pack or NCHRP 758's person-trip conversion could start from.
+  [inference]
+properties:
+  status: decided
+  decided_at: "e1668f6"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-mode-choice.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

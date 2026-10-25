@@ -40,6 +40,12 @@ description: |
   from it in proportion to what each attracts, with no deterrence; the game's trip distribution
   runs on it. [verified] Source: [sim-core](../../catalog/ce-sim-core.md), read again at
   21abdbf, and [the trip distribution](../engine-choice/macro-trip-distribution.yml).
+  From bfe5c21 mode_choice runs a nested logit over any tree of nests, and Model 26W's
+  work-trip form on it, and has a node of its own (see
+  [sim-core::mode_choice](sim-core-mode-choice.yml)); there are seventeen modules, with onramp,
+  social_force and yielding added since thirteen were counted. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), read again at bfe5c21, and
+  crates/sim-core/src/lib.rs.
 properties:
   crate: sim-core
   source_path: crates/sim-core

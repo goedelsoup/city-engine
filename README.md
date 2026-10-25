@@ -110,6 +110,16 @@ slice of traffic:
   gameplay default of 0.25 s: the push grows without bound near the ellipse's axis, and at
   2 s crowds threw most of their walkers through the walls' repulsion. Walls hold whatever the
   step, by an engine rule. Nothing in the game runs walkers yet.
+  `mode_choice` runs a nested logit over any tree of nests, each nest's θ on the root's scale,
+  and on it a work-trip choice among drive alone, two shared rides, transit, bike and walk of
+  Koppelman and Bhat's Model 26W, on travel-demand's set. The pick between the pack's two
+  mode-choice models is a gameplay default. The pack omits bike's income term, whose node
+  reads the printed −0.0970 as a likely misprint, so the game reads the node's inferred
+  −0.0097 from a gameplay default quoting it. Nothing in the game runs it: the game's trips are
+  ITE vehicle trips, which already count vehicles rather than people. `--example mode-probe`
+  prints its shares over a probe's commutes. Read per employee per square mile, as Table 9-3
+  prints it, the work-zone density term outweighs the rest: at 1,000 employees a square mile
+  drive alone's share falls by about three quarters, and from 10,000 to none.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
@@ -377,7 +387,9 @@ for Model 26W's held-out ones; and urban-environment-health's on its road-wear f
 emission and AirQ+, and on a unit for its Tier 2 speed slopes. Every draft carried over has
 now been answered in a pinned pack. Two newer drafts to traffic-design have not been
 carried over: one on the delay to a movement that gives way below its capacity, and one on the
-three units the schema now lists. No engine model runs mode choice yet.
+three units the schema now lists. A newer one to travel-demand, on the scale of Model 26W's
+employment density and whether its travel time counts time out of the vehicle, has not been
+carried over either.
 
 ## Commands
 
@@ -459,7 +471,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**124 nodes** · 10 open · 61 sources · claims 778v / 284i / 12o · edges 223v / 1i / 0o · genesis 2026-10-18
+**127 nodes** · 10 open · 63 sources · claims 795v / 288i / 12o · edges 228v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -8,8 +8,8 @@ description: |
   parameter sets, 28 values from the re-pin at eb8d18b (13 before it) and 6 effects, and no scenarios or fixtures, so no conformance outcome bears on
   this binding yet. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and
   engine-state.
-  The loader reads and validates it on every test run; no sim-core model and no scenario kind
-  uses its values yet. [verified] Source: crates/pack/tests/load.rs and
+  The loader reads and validates it on every test run; no scenario kind uses its values, and
+  until bfe5c21 no sim-core model did. [verified] Source: crates/pack/tests/load.rs and
   [scenario kinds](../../catalog/ce-scenario-kinds.md), which name no travel-demand kind.
   Mode choice is what the macro tier's demand step will need from it, once that tier is built.
   [inference] Neither of its models can be run from the pack: McFadden's exports only its auto
@@ -47,6 +47,14 @@ description: |
   the city's gates, since its pack exports no trip distribution either (see
   [the trip distribution](../engine-choice/macro-trip-distribution.yml)). [verified] Source:
   the same, from a332d8a, and [the pack](../../catalog/pack-travel-demand.md).
+  From bfe5c21 and e1668f6 an engine model runs mode choice from its pack: sim-core's
+  mode_choice runs Model 26W with every coefficient the pack's but bike's income term, which a
+  gameplay default reads from its node (see
+  [the work mode choice](../engine-choice/macro-work-mode-choice.yml)); the loop does not run
+  it, so no outcome changes. [verified] Source: [binding](../../catalog/ce-binding.md) and
+  [the conformance report](../../catalog/ce-conformance-report.md) at 1f411d7. A second draft
+  asks the scale of its employment density and whether its travel times count out-of-vehicle
+  time. [verified] Source: [the draft](../../catalog/oq-tdem-employment-density-scale.md).
 properties:
   corpus: travel-demand
   pack_commit: b85c1cc311cdd4db5b8ba789af54b74d26330931

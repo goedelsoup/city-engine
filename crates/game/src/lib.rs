@@ -35,6 +35,7 @@ use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
+use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, StartTimeProfile, TripRate};
@@ -243,6 +244,24 @@ impl EnvironmentDefaults {
         let (_, defaults) = traffic_design(root)?;
         let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
         Ok(EnvironmentDefaults { pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)? })
+    }
+}
+
+/// How the game's workers would choose a mode for the trip to work, with the id of the set the
+/// coefficients came from. Nothing in the loop runs it: the game's trips are ITE vehicle trips,
+/// which count vehicles rather than people (gameplay default `macro-work-mode-choice`).
+#[derive(Debug, Clone)]
+pub struct ModeChoiceDefaults {
+    pub work: (String, WorkModeChoice),
+}
+
+impl ModeChoiceDefaults {
+    /// Reads the game's mode-choice pick from gameplay-defaults.toml and its coefficients from
+    /// travel-demand's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
+        Ok(ModeChoiceDefaults { work: binding::game_work_mode_choice(&td, &defaults)? })
     }
 }
 
@@ -680,6 +699,21 @@ mod tests {
         assert_eq!((p.v0_repulsion, p.u0, p.ellipse_step), (2.1, 10.0, 0.25));
         assert!((p.sight_angle - 200f64.to_radians()).abs() < 1e-12);
         assert_eq!((d.desired_speed.mean, d.desired_speed.sd), (1.34, 0.26));
+    }
+
+    #[test]
+    fn workers_choose_by_model_26w_with_the_bike_income_term_from_its_node() {
+        let (set, m) = ModeChoiceDefaults::load(&pack::repo_root().unwrap()).unwrap().work;
+        assert_eq!(set, "table-9-3-model-26w");
+        assert_eq!((m.motorized_theta, m.shared_ride_theta), (0.725, 0.242));
+        assert_eq!(m.constant, [0.0, -1.23, -1.62, -0.401, -1.38, 0.337]);
+        assert_eq!(m.vehicles_per_worker, [0.0, -0.224, -0.224, -0.7, -0.742, -0.774]);
+        // Table 9-3's units, per minute and per thousand 1990 dollars, in SI.
+        assert!((m.time_motorized * 60.0 + 0.0149).abs() < 1e-15);
+        let per_thousand = m.income.map(|x| x * 1000.0);
+        let want = [0.0, 0.0, 0.0, -0.004, -0.0097, -0.0068];
+        assert!(per_thousand.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-15), "{per_thousand:?}");
+        m.tree().unwrap();
     }
 
     #[test]

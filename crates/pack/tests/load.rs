@@ -155,6 +155,33 @@ fn an_unexported_default_must_quote_its_node_with_its_tag() {
     assert!(err.contains("drifted: the value 2.1 must appear in the span"), "{err}");
 }
 
+#[test]
+fn an_unexported_default_reads_a_negative_value_with_either_minus() {
+    let dir = std::env::temp_dir().join(format!("city-engine-unexported-sign-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("d.toml");
+    let entry = |id: &str, value: &str, span: &str| {
+        format!(
+            "[[entry]]\nid = \"{id}\"\nnot_a_corpus_claim = true\nvalue = {value}\ncorpus = \"traffic-design\"\ngap = \"g\"\nrationale = \"r\"\nused_by = \"u\"\ngap_kind = \"unexported\"\nomitted_node = \"parameter/p.yml\"\nspan = \"{span}\"\ntier = \"inference\"\n"
+        )
+    };
+    let text = [
+        entry("typographic", "-0.0097", "−0.0097 is the likely value. [inference]"),
+        entry("ascii", "-0.0097", "-0.0097 is the likely value. [inference]"),
+        entry("unsigned", "-0.0097", "0.0097 is the likely value. [inference]"),
+        entry("signed", "0.0097", "−0.0097 is the likely value. [inference]"),
+        entry("longer", "0.009", "0.0097 is the likely value. [inference]"),
+        entry("inside", "2.1", "12.1 is the likely value. [inference]"),
+    ]
+    .concat();
+    std::fs::write(&path, text).unwrap();
+    let err = load_choices(&path, &["traffic-design"]).unwrap_err();
+    assert!(!err.contains("typographic:") && !err.contains("ascii:"), "{err}");
+    for id in ["unsigned", "signed", "longer", "inside"] {
+        assert!(err.contains(&format!("{id}: the value")), "{id}: {err}");
+    }
+}
+
 /// A source term built from the IDM model's own sources, so every span is one the pack
 /// already holds; only the shape is under test.
 fn with_source_term(mut v: Value) -> Value {
