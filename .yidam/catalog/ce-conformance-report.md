@@ -80,3 +80,6 @@ Regenerated at 3391887 with the same 20 of 37 outcomes. A land-use-activity line
 vehicle trips would become person trips by NCHRP 758's Eq. 1 at its baseline of no transit and
 no walking or biking, 1.035 persons a vehicle", and "Nothing in the game runs it." The Model 26W
 line adds "a shared ride of three or more would carry 3".
+
+Read at d80f821 for the 17 failing outcomes: Table I's five on Sugiyama's ring, Seyfried's six
+on weidmann-1993 and Lankershim's six on its set. Rows include "| `sugiyama-22-stopped-cars` | `table-i` | stopped_max | 3 to 8 veh | 0 |" and "| `lankershim-discharge-headway` | `lankershim-2005-pooled-fit` | mean_discharge_headway | 2.01 to 2.19 s | 1.718 |"

@@ -76,6 +76,31 @@ description: |
   The cause is not known. The engine adds neither a start delay nor another v0 as a gameplay
   default to close the gap. [verified] Source: the draft question. Fitting v0 and a to the
   six figures would be a fit, not an explanation. [inference]
+  **Traffic past the line.** The street's traffic was "primarily congested", per the dataset,
+  while the harness's exit is clear. [verified] Source:
+  [the finding](../../catalog/td-lankershim-queue-discharge.md), read at b06775a9. A signal 50
+  or 100 m past the junction, so that traffic beyond the line queues, moves the crossing speed
+  to between 7.6 and 12.6 m/s, by where it stands and when it turns green; at 50 m and an offset
+  of 10 s the mean is 2.127 s at 9.9 m/s. But positions 2–6 then run 2.08, 2.11, 2.41, 2.93 and
+  3.26 s, rising where the street's fall. [verified] Source:
+  [the discharge-causes runs](../../catalog/ce-discharge-causes.md) at d80f821. So a congested
+  exit can account for the crossing speed and lengthen the later headways, not the early ones.
+  [inference] The street's heads moved off on a cycle of about 100 s, and the harness's is 60 s.
+  [verified] Source: [the signal-cycle finding](../../catalog/td-lankershim-signal-cycle.md), read
+  at b06775a9. A 100 s cycle with a 50 s green gives 1.754 s and leaves positions 2–6 as they
+  were. [verified] Source: the discharge-causes runs. So the cycle is not the cause. [inference]
+  **a behind the first car.** At a of 2 m/s² positions 2–5 fall in their bands, but traffic-design
+  reads a city street at about 2 for the first car away and 2.5–4 behind it. [verified] Source:
+  [the IDM node](../../catalog/td-intelligent-driver-model.md), read at b06775a9. At 2.5, its low
+  end for followers, positions 2 and 3 pass and 4 and 5 do not. [verified] Source: the
+  discharge-causes runs. So the set's a can account for the shape only below what the corpus
+  reads for the cars that make it. [inference]
+  **Each outcome's cause.** Positions 2–5: the set's a or a start the model lacks, not the
+  harness. The line speed: the harness's clear exit, or the set's v0. The mean: none alone.
+  [inference] Two inputs at once come close without passing: a of 2 with the near line gives 1.939 s at 12.8 m/s,
+  and a 1.2 s start delay with it 1.960 s at 13.5 m/s. [verified] Source: the discharge-causes
+  runs. No run shows the model at fault, and none rules it out, so the divergence stays
+  unexplained. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-shape.md
