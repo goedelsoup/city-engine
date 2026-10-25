@@ -21,4 +21,11 @@ impl SplitMix64 {
         let unit = (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
         lo + (hi - lo) * unit
     }
+
+    /// Standard normal, by Box–Muller on two uniform draws; the second variate is not kept.
+    pub fn normal(&mut self) -> f64 {
+        let u1 = 1.0 - self.uniform(0.0, 1.0);
+        let u2 = self.uniform(0.0, 1.0);
+        (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos()
+    }
 }

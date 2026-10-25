@@ -1,0 +1,481 @@
+//! Helbing and Molnár's social force model, as the micro tier's pedestrian kernel: each walker's
+//! preferred velocity w relaxes toward its desired velocity and is pushed by repulsive
+//! potentials from other walkers (elliptical) and from borders, each push weighted 1 inside the
+//! angle of sight 2φ and c outside it. The realised velocity is w capped at v^max. There is no
+//! mass term and no attraction, and the formulation's fluctuations are left out, so a run is
+//! fixed by its starting state.
+//!
+//! Forward Euler at a fixed step: w += F·dt, then v = w capped, then x += v·dt. Forces are
+//! summed for every walker from the positions and velocities at the start of the step, so one
+//! walker's sum never sees another's update, and a step reads the same on any number of threads.
+
+use crate::rng::SplitMix64;
+
+/// The model's parameters, SI.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SocialForce {
+    /// Relaxation time τ, s.
+    pub tau: f64,
+    /// Pedestrian repulsion strength V⁰, m²/s².
+    pub v0_repulsion: f64,
+    /// Pedestrian repulsion range σ, m.
+    pub sigma: f64,
+    /// Border repulsion strength U⁰, m²/s².
+    pub u0: f64,
+    /// Border repulsion range R, m.
+    pub r: f64,
+    /// Angle of sight 2φ, radians.
+    pub sight_angle: f64,
+    /// Weight of a push from outside the angle of sight, c.
+    pub c: f64,
+    /// v^max / v⁰.
+    pub vmax_ratio: f64,
+    /// The time Δt over which another walker's step stretches its repulsive ellipse, s:
+    /// 2b = √((‖r‖ + ‖r − v_β Δt e_β‖)² − (v_β Δt)²). Zero makes the potential circular.
+    pub ellipse_step: f64,
+}
+
+/// Desired speeds, drawn once a walker from a normal distribution, m/s.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DesiredSpeed {
+    pub mean: f64,
+    pub sd: f64,
+}
+
+impl DesiredSpeed {
+    /// One draw. A draw at or below zero is drawn again: a walker that wants to stand still, or
+    /// walk backwards, is not one the distribution's sources describe.
+    pub fn draw(&self, rng: &mut SplitMix64) -> f64 {
+        loop {
+            let v = self.mean + self.sd * rng.normal();
+            if v > 0.0 {
+                return v;
+            }
+        }
+    }
+}
+
+/// A potential is followed out to where it has fallen to this share of its value at contact,
+/// and dropped beyond: a numerical truncation, not part of the model. Past it a walker's push is
+/// under a thousandth of V⁰/σ, about 0.007 m/s² on the 1995 set.
+const NEGLECTED: f64 = 1e-3;
+
+/// At this many walkers a step sums forces on every core.
+const PARALLEL_WALKERS: usize = 512;
+
+type V2 = [f64; 2];
+
+fn sub(a: V2, b: V2) -> V2 {
+    [a[0] - b[0], a[1] - b[1]]
+}
+
+fn dot(a: V2, b: V2) -> f64 {
+    a[0] * b[0] + a[1] * b[1]
+}
+
+fn norm(a: V2) -> f64 {
+    dot(a, a).sqrt()
+}
+
+/// A border, as a segment walkers are kept off.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Wall {
+    pub a: V2,
+    pub b: V2,
+}
+
+impl Wall {
+    fn nearest(&self, x: V2) -> V2 {
+        let ab = sub(self.b, self.a);
+        let len2 = dot(ab, ab);
+        let t = if len2 > 0.0 { (dot(sub(x, self.a), ab) / len2).clamp(0.0, 1.0) } else { 0.0 };
+        [self.a[0] + t * ab[0], self.a[1] + t * ab[1]]
+    }
+}
+
+/// Walkers on a plane among walls, each heading for a goal.
+pub struct Crowd {
+    p: SocialForce,
+    dt: f64,
+    walls: Vec<Wall>,
+    pos: Vec<V2>,
+    /// Preferred velocity w.
+    w: Vec<V2>,
+    /// Realised velocity v, w capped at v^max.
+    v: Vec<V2>,
+    desired: Vec<f64>,
+    goal: Vec<V2>,
+    threads: usize,
+    // Per-step scratch: desired directions, forces, and the cell grid (walkers sorted by cell,
+    // `first[c]..first[c + 1]` the walkers in cell c).
+    e: Vec<V2>,
+    force: Vec<V2>,
+    first: Vec<usize>,
+    in_cell: Vec<usize>,
+}
+
+/// The cell grid of one step.
+#[derive(Clone, Copy)]
+struct Grid {
+    origin: V2,
+    cell: f64,
+    nx: usize,
+    ny: usize,
+    /// How many cells out from a walker's own a push can come from.
+    reach: usize,
+}
+
+impl Grid {
+    fn of(&self, x: V2) -> (usize, usize) {
+        let cx = ((x[0] - self.origin[0]) / self.cell) as usize;
+        let cy = ((x[1] - self.origin[1]) / self.cell) as usize;
+        (cx.min(self.nx - 1), cy.min(self.ny - 1))
+    }
+}
+
+impl Crowd {
+    pub fn new(p: SocialForce, dt: f64) -> Self {
+        Crowd {
+            p,
+            dt,
+            walls: Vec::new(),
+            pos: Vec::new(),
+            w: Vec::new(),
+            v: Vec::new(),
+            desired: Vec::new(),
+            goal: Vec::new(),
+            threads: std::thread::available_parallelism().map_or(1, |n| n.get()),
+            e: Vec::new(),
+            force: Vec::new(),
+            first: Vec::new(),
+            in_cell: Vec::new(),
+        }
+    }
+
+    /// How many threads a step of `PARALLEL_WALKERS` or more uses; at least 1.
+    pub fn set_threads(&mut self, n: usize) {
+        self.threads = n.max(1);
+    }
+
+    pub fn add_wall(&mut self, a: V2, b: V2) {
+        self.walls.push(Wall { a, b });
+    }
+
+    /// A walker at rest at `pos` with a desired speed, m/s, heading for `goal`. Returns its index.
+    pub fn add_walker(&mut self, pos: V2, desired_speed: f64, goal: V2) -> usize {
+        self.pos.push(pos);
+        self.w.push([0.0; 2]);
+        self.v.push([0.0; 2]);
+        self.desired.push(desired_speed);
+        self.goal.push(goal);
+        self.pos.len() - 1
+    }
+
+    pub fn len(&self) -> usize {
+        self.pos.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.pos.is_empty()
+    }
+
+    pub fn position(&self, i: usize) -> V2 {
+        self.pos[i]
+    }
+
+    pub fn velocity(&self, i: usize) -> V2 {
+        self.v[i]
+    }
+
+    pub fn goal(&self, i: usize) -> V2 {
+        self.goal[i]
+    }
+
+    pub fn set_goal(&mut self, i: usize, goal: V2) {
+        self.goal[i] = goal;
+    }
+
+    pub fn params(&self) -> &SocialForce {
+        &self.p
+    }
+
+    /// Advances every walker one step.
+    pub fn step(&mut self) {
+        let n = self.len();
+        if n == 0 {
+            return;
+        }
+        self.e.clear();
+        self.e.extend((0..n).map(|i| {
+            let d = sub(self.goal[i], self.pos[i]);
+            let l = norm(d);
+            if l > 1e-9 {
+                [d[0] / l, d[1] / l]
+            } else {
+                [0.0; 2]
+            }
+        }));
+        let grid = self.grid();
+        self.force.clear();
+        self.force.resize(n, [0.0; 2]);
+        let threads = if n < PARALLEL_WALKERS { 1 } else { self.threads };
+        let chunk = n.div_ceil(threads);
+        let view = View {
+            p: &self.p,
+            walls: &self.walls,
+            pos: &self.pos,
+            v: &self.v,
+            e: &self.e,
+            desired: &self.desired,
+            first: &self.first,
+            in_cell: &self.in_cell,
+            grid,
+        };
+        if threads == 1 {
+            for (i, f) in self.force.iter_mut().enumerate() {
+                *f = view.force(i);
+            }
+        } else {
+            std::thread::scope(|scope| {
+                for (k, part) in self.force.chunks_mut(chunk).enumerate() {
+                    let view = &view;
+                    scope.spawn(move || {
+                        for (j, f) in part.iter_mut().enumerate() {
+                            *f = view.force(k * chunk + j);
+                        }
+                    });
+                }
+            });
+        }
+        let dt = self.dt;
+        for i in 0..n {
+            let w = &mut self.w[i];
+            w[0] += self.force[i][0] * dt;
+            w[1] += self.force[i][1] * dt;
+            let vmax = self.p.vmax_ratio * self.desired[i];
+            let s = norm(*w);
+            self.v[i] = if s > vmax { [w[0] * vmax / s, w[1] * vmax / s] } else { *w };
+            self.pos[i][0] += self.v[i][0] * dt;
+            self.pos[i][1] += self.v[i][1] * dt;
+        }
+    }
+
+    /// Sorts walkers into cells as wide as the pedestrian potential's reach, and says how many
+    /// cells out a push can come from this step: a walker's ellipse runs ahead of it by its
+    /// step, ‖v‖·Δt.
+    fn grid(&mut self) -> Grid {
+        let cell = self.p.sigma * (1.0 / NEGLECTED).ln();
+        let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+        let mut fastest = 0.0f64;
+        for (x, v) in self.pos.iter().zip(&self.v) {
+            for k in 0..2 {
+                lo[k] = lo[k].min(x[k]);
+                hi[k] = hi[k].max(x[k]);
+            }
+            fastest = fastest.max(norm(*v));
+        }
+        let nx = ((hi[0] - lo[0]) / cell) as usize + 1;
+        let ny = ((hi[1] - lo[1]) / cell) as usize + 1;
+        let reach = ((cell + fastest * self.p.ellipse_step) / cell).ceil() as usize;
+        let grid = Grid { origin: lo, cell, nx, ny, reach };
+        let cells = nx * ny;
+        self.first.clear();
+        self.first.resize(cells + 1, 0);
+        let at: Vec<usize> = self.pos.iter().map(|&x| grid.of(x)).map(|(cx, cy)| cy * nx + cx).collect();
+        for &c in &at {
+            self.first[c + 1] += 1;
+        }
+        for c in 0..cells {
+            self.first[c + 1] += self.first[c];
+        }
+        let mut next = self.first.clone();
+        self.in_cell.clear();
+        self.in_cell.resize(at.len(), 0);
+        for (i, &c) in at.iter().enumerate() {
+            self.in_cell[next[c]] = i;
+            next[c] += 1;
+        }
+        grid
+    }
+}
+
+/// What a force sum reads, shared by every thread of a step.
+struct View<'a> {
+    p: &'a SocialForce,
+    walls: &'a [Wall],
+    pos: &'a [V2],
+    v: &'a [V2],
+    e: &'a [V2],
+    desired: &'a [f64],
+    first: &'a [usize],
+    in_cell: &'a [usize],
+    grid: Grid,
+}
+
+impl View<'_> {
+    /// The weight of a push `f` on a walker facing `e`: 1 when its source, along −f, lies
+    /// within the angle of sight, c otherwise.
+    fn weight(&self, e: V2, f: V2) -> f64 {
+        if -dot(e, f) >= norm(f) * (self.p.sight_angle / 2.0).cos() {
+            1.0
+        } else {
+            self.p.c
+        }
+    }
+
+    /// The force on walker `i`, m/s².
+    fn force(&self, i: usize) -> V2 {
+        let p = self.p;
+        let (x, e) = (self.pos[i], self.e[i]);
+        let mut f = [(self.desired[i] * e[0] - self.v[i][0]) / p.tau, (self.desired[i] * e[1] - self.v[i][1]) / p.tau];
+        let reach = p.sigma * (1.0 / NEGLECTED).ln();
+        let g = &self.grid;
+        let (cx, cy) = g.of(x);
+        for y in cy.saturating_sub(g.reach)..=(cy + g.reach).min(g.ny - 1) {
+            for c in (y * g.nx + cx.saturating_sub(g.reach))..=(y * g.nx + (cx + g.reach).min(g.nx - 1)) {
+                for &j in &self.in_cell[self.first[c]..self.first[c + 1]] {
+                    if j == i {
+                        continue;
+                    }
+                    let r = sub(x, self.pos[j]);
+                    let rl = norm(r);
+                    let step = norm(self.v[j]) * p.ellipse_step;
+                    // b ≥ √(‖r‖(‖r‖ − step)), so past step + reach the push is below the cut.
+                    if rl >= step + reach || rl < 1e-9 {
+                        continue;
+                    }
+                    let y = [self.e[j][0] * step, self.e[j][1] * step];
+                    let ry = sub(r, y);
+                    let ryl = norm(ry);
+                    let s = rl + ryl;
+                    let b = 0.5 * (s * s - step * step).max(0.0).sqrt();
+                    if b >= reach || b < 1e-9 || ryl < 1e-9 {
+                        continue;
+                    }
+                    // −∇V(b) = (V⁰/σ) e^{−b/σ} ∇b, ∇b = s/(4b) (r/‖r‖ + (r − y)/‖r − y‖).
+                    let k = p.v0_repulsion / p.sigma * (-b / p.sigma).exp() * s / (4.0 * b);
+                    let push = [k * (r[0] / rl + ry[0] / ryl), k * (r[1] / rl + ry[1] / ryl)];
+                    let wgt = self.weight(e, push);
+                    f[0] += wgt * push[0];
+                    f[1] += wgt * push[1];
+                }
+            }
+        }
+        let wall_reach = p.r * (1.0 / NEGLECTED).ln();
+        for wall in self.walls {
+            let d = sub(x, wall.nearest(x));
+            let dl = norm(d);
+            if dl >= wall_reach || dl < 1e-9 {
+                continue;
+            }
+            let k = p.u0 / p.r * (-dl / p.r).exp() / dl;
+            let push = [k * d[0], k * d[1]];
+            let wgt = self.weight(e, push);
+            f[0] += wgt * push[0];
+            f[1] += wgt * push[1];
+        }
+        f
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The 1995 simulation set, with an ellipse step of 2 s.
+    const P: SocialForce = SocialForce {
+        tau: 0.5,
+        v0_repulsion: 2.1,
+        sigma: 0.3,
+        u0: 10.0,
+        r: 0.2,
+        sight_angle: 200.0 * std::f64::consts::PI / 180.0,
+        c: 0.5,
+        vmax_ratio: 1.3,
+        ellipse_step: 2.0,
+    };
+
+    #[test]
+    fn a_lone_walker_relaxes_to_its_desired_speed() {
+        let mut c = Crowd::new(P, 0.05);
+        c.add_walker([0.0, 0.0], 1.34, [1000.0, 0.0]);
+        for _ in 0..100 {
+            c.step();
+        }
+        let v = c.velocity(0);
+        assert!((v[0] - 1.34).abs() < 1e-3 && v[1].abs() < 1e-12, "{v:?}");
+    }
+
+    #[test]
+    fn two_walkers_head_on_pass_without_meeting() {
+        let mut c = Crowd::new(P, 0.05);
+        c.add_walker([0.0, 0.05], 1.3, [20.0, 0.05]);
+        c.add_walker([20.0, -0.05], 1.3, [0.0, -0.05]);
+        let mut closest = f64::INFINITY;
+        for _ in 0..400 {
+            c.step();
+            closest = closest.min(norm(sub(c.position(0), c.position(1))));
+        }
+        assert!(closest > 0.3, "closest {closest}");
+        assert!(c.position(0)[0] > 15.0 && c.position(1)[0] < 5.0);
+    }
+
+    #[test]
+    fn a_wall_keeps_a_walker_off_it() {
+        let mut c = Crowd::new(P, 0.05);
+        c.add_wall([-10.0, 0.0], [30.0, 0.0]);
+        // Aimed along the wall from 0.3 m out, with a goal on its far side.
+        c.add_walker([0.0, 0.3], 1.34, [20.0, -1.0]);
+        for _ in 0..300 {
+            c.step();
+            assert!(c.position(0)[1] > 0.0, "{:?}", c.position(0));
+        }
+    }
+
+    #[test]
+    fn speed_never_passes_vmax() {
+        let mut c = Crowd::new(P, 0.05);
+        let mut rng = SplitMix64::new(7);
+        for k in 0..60 {
+            let x = [rng.uniform(0.0, 5.0), rng.uniform(0.0, 5.0)];
+            c.add_walker(x, 1.0 + 0.01 * k as f64, [2.5, 2.5]);
+        }
+        for _ in 0..200 {
+            c.step();
+            for i in 0..c.len() {
+                assert!(norm(c.velocity(i)) <= P.vmax_ratio * c.desired[i] + 1e-12);
+            }
+        }
+    }
+
+    #[test]
+    fn a_step_reads_the_same_on_any_number_of_threads() {
+        let run = |threads| {
+            let mut c = Crowd::new(P, 0.05);
+            c.set_threads(threads);
+            let mut rng = SplitMix64::new(11);
+            let speeds = DesiredSpeed { mean: 1.34, sd: 0.26 };
+            for _ in 0..2000 {
+                let x = [rng.uniform(0.0, 40.0), rng.uniform(0.0, 40.0)];
+                let g = [rng.uniform(0.0, 40.0), rng.uniform(0.0, 40.0)];
+                c.add_walker(x, speeds.draw(&mut rng), g);
+            }
+            for _ in 0..20 {
+                c.step();
+            }
+            (0..c.len()).map(|i| c.position(i)).collect::<Vec<_>>()
+        };
+        assert_eq!(run(1), run(5));
+    }
+
+    #[test]
+    fn desired_speeds_are_drawn_positive_about_their_mean() {
+        let mut rng = SplitMix64::new(3);
+        let d = DesiredSpeed { mean: 1.34, sd: 0.26 };
+        let draws: Vec<f64> = (0..20_000).map(|_| d.draw(&mut rng)).collect();
+        let mean = draws.iter().sum::<f64>() / draws.len() as f64;
+        let sd = (draws.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / draws.len() as f64).sqrt();
+        assert!(draws.iter().all(|&v| v > 0.0));
+        assert!((mean - 1.34).abs() < 0.01 && (sd - 0.26).abs() < 0.01, "{mean} {sd}");
+    }
+}
