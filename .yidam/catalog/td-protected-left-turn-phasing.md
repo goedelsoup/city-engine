@@ -19,3 +19,8 @@ phasing reduces pedestrian crashes as [open]. Its maneuver node,
 maneuver/far-side-turn-across-oncoming.yml, says a permissive turn's choice "is a gap
 acceptance", and the pack exports no vehicle gap-acceptance model. This corpus cites the node
 for what protected phasing takes out of the driver's task; no crash factor from it is adopted.
+
+Read again at b06775a9, the engine's pin, with `git show` and nothing written. It still says
+"Whether protected-only phasing, kept apart from protected/permissive, reduces pedestrian
+crashes is still [open] here." The starter city's turns have been protected/permissive since
+4d28028, so this corpus now cites the node for that question on the permissive decision.
