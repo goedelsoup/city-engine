@@ -140,6 +140,7 @@ fn an_unexported_default_must_quote_its_node_with_its_tag() {
             "gap_kind = \"unexported\"\nomitted_node = \"parameter/p.yml\"\nspan = \"set: 2.1. [verified]\"\ntier = \"inference\"",
         ),
         entry("stray", "gap_kind = \"absent\"\nspan = \"set: 2.1. [verified]\""),
+        entry("drifted", "gap_kind = \"unexported\"\nomitted_node = \"parameter/p.yml\"\nspan = \"set: 2.4 m²/s². [verified]\"\ntier = \"verified\""),
     ]
     .concat();
     std::fs::write(&path, text).unwrap();
@@ -148,6 +149,7 @@ fn an_unexported_default_must_quote_its_node_with_its_tag() {
     assert!(err.contains("no-span: gap_kind = \"unexported\" must name"), "{err}");
     assert!(err.contains("wrong-tag: span must carry the tag of its tier"), "{err}");
     assert!(err.contains("stray: omitted_node, span and tier belong only"), "{err}");
+    assert!(err.contains("drifted: the value 2.1 must appear in the span"), "{err}");
 }
 
 /// A source term built from the IDM model's own sources, so every span is one the pack

@@ -100,6 +100,9 @@ pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, 
                 (Some(_), Some(span), Some(t)) if !span.contains(t.tag()) => {
                     problems.push(format!("{}: span must carry the tag of its tier, {t}", c.id))
                 }
+                (Some(_), Some(span), Some(_)) if !span.contains(&c.value.to_string()) => {
+                    problems.push(format!("{}: the value {} must appear in the span it is read from", c.id, c.value))
+                }
                 (Some(_), Some(_), Some(_)) => {}
                 _ => problems.push(format!("{}: gap_kind = \"unexported\" must name the omitted_node, its span and its tier", c.id)),
             }
