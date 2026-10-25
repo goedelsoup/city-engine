@@ -287,6 +287,18 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              this corpus exports no trip distribution).\n"
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::KOPPELMAN_BHAT_NODE) {
+        let (id, m) = binding::game_work_mode_choice(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game workers would choose among drive alone, two shared rides, transit, bike and walk by Koppelman and Bhat's \
+             Model 26W on set `{id}`, a motorized nest (θ {}) holding a shared-ride nest (θ {}) (gameplay default \
+             `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for bike's income term, read \
+             from its node's inferred −0.0097 by `koppelman-bhat-2006-model-26w-income-bike`). Nothing in the game runs it: \
+             its trips are ITE vehicle trips.\n",
+            m.motorized_theta, m.shared_ride_theta
+        );
+    }
     if pack.models.iter().any(|m| m.node == binding::ITE_TIME_OF_DAY_NODE) {
         let (_, rates) = binding::game_trip_generation(pack, defaults)?;
         let codes: Vec<&str> = rates.iter().map(|(code, _)| code.as_str()).collect();
