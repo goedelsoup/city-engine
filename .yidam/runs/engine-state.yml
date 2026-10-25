@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 57c5ecdb69fbb2ba77e968ec1fc651cc8f71d85e2a8229790200fc358b85896c
+input_state: 1eddfaba3399aa092a65b0abcbe07f4204714f47c33727a3fc30609031691c6e
 input:
-  commit: d6a8bd0397e63e0a1cfa6194ea13d8b11c31b738
+  commit: b32ff59c6dd03a6646c3bf95930b90223802a784
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -69,7 +69,7 @@ input:
   - path: crates/game/examples/arrow-probe.rs
     sha256: 690935074f9420845d8a6bcff84dcc9d144fe18983a767410b71ed571cf030d6
   - path: crates/game/examples/crowd.rs
-    sha256: 04113ad5fa06a35f981ee5e9471f50100d7e7ab2b1e14bbb1423b718a023fc67
+    sha256: f480c72e2011209043235ccfd4d40c05f47e8c0f6178ba12d9c9704591a93923
   - path: crates/game/examples/green-probe.rs
     sha256: 58546f0496a717dc594586f1aa7c201d3af48e1738ce75df70fdbfc2229cb373
   - path: crates/game/examples/headless.rs
@@ -83,7 +83,9 @@ input:
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/scale.rs
-    sha256: 4df9c8a22448ad3a5474ac3098040f433b43064cc4399c172962ffa8e0850d36
+    sha256: b785f1e2c0a2febdb834f591afaad6edc3f365188f05cc8781cf63b0ba926807
+  - path: crates/game/examples/shared/plaza.rs
+    sha256: b5ac0d054746d7e9c6c384d8e73e84c40a720d16ccedbcae0fb0c2c408952eb9
   - path: crates/game/examples/turns-probe.rs
     sha256: c5a181e5a0f644c5705b92865bbd97860f20dccb1e490bacf541587d1b044578
   - path: crates/game/src/city.rs
@@ -172,4 +174,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 2d60e584baf6db0025c0267b0e4880423a48842b448e95b3710f393bd7494756
+  sha256: d4c22e8c874007baca34dcbb0bd52ac5961432372e5a61feea8bd2b0c0768155
