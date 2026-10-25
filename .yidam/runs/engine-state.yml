@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 5a85440038022ac67a3e75460f2dc03d4d41b02bd85c63c652e81b18ebedcd95
+input_state: 79e05dbedec238c9411bf1dbb88f3e00a4ac8811eaf84a51a84264cd2df61680
 input:
-  commit: bbc14743f855b6cf7c22c494f3393eb9cc9c39c3
+  commit: 52b154100c1dc66b9a028b73404ebbbdbadd5dd9
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -69,7 +69,7 @@ input:
   - path: crates/game/examples/arrow-probe.rs
     sha256: 690935074f9420845d8a6bcff84dcc9d144fe18983a767410b71ed571cf030d6
   - path: crates/game/examples/commute-probe.rs
-    sha256: 6672c10819c9588cf1d7999eecda9cbcb7549e1b94ad80ee973dd04f81a99f64
+    sha256: 39b0af98cdfff8d6903da6323ea0bab4bbac990ddacbff06a3676e81888086d8
   - path: crates/game/examples/crowd.rs
     sha256: f480c72e2011209043235ccfd4d40c05f47e8c0f6178ba12d9c9704591a93923
   - path: crates/game/examples/green-probe.rs
@@ -93,11 +93,11 @@ input:
   - path: crates/game/examples/turns-probe.rs
     sha256: c5a181e5a0f644c5705b92865bbd97860f20dccb1e490bacf541587d1b044578
   - path: crates/game/src/city.rs
-    sha256: 93b91434f0b7a7dc669c2f77e6da4692325076e319b6e2b0f2fbcce9c5dcd034
+    sha256: 7c9b257e6ed631f509bd8f4eda3edd5dc417ca3737b6ce41ab3500110a1dc4d2
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 70f67cbc9378ab50a4e345fc549fc538b01ae7a496d9cd85b57f773bf79d1d3d
+    sha256: ac89205f81053b85e13cfe21a14ae9da491a61863eb0d177209e8f3185fe225b
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -180,4 +180,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 2d384c1e7069961967c9995749c9c1e10ebaa6603aeda6c8baaed5e940a526b6
+  sha256: c91ab4c9f64d1c3821a471980baf0e2f9678756c3faa843fff779724be84305f
