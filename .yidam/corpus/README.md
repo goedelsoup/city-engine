@@ -20,7 +20,7 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 4v / 0i / 0o | 2v / 0i / 0o | 31 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 5v / 0i / 0o | 2v / 0i / 0o | 36 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 25v / 3i / 0o | 6v / 0i / 0o | 134 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
@@ -34,6 +34,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
+| [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 4v / 1i / 0o | — | 26 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 10v / 0i / 0o | 3v / 0i / 0o | 60 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -65,7 +66,7 @@ Sorted by: kind, then alphabetically.
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
-| [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 28v / 20i / 1o | 2v / 0i / 0o | 180 |
+| [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 29v / 20i / 1o | 2v / 0i / 0o | 186 |
 | [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 43 |
 | [no-currency-units-yet.yml](design-decision/no-currency-units-yet.yml) | design-decision | The pack schema carries no currency until a corpus holds a priced value with its year | 2 | 7v / 4i / 1o | 1v / 0i / 0o | 44 |
 | [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
@@ -84,6 +85,7 @@ Sorted by: kind, then alphabetically.
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 11v / 4i / 0o | 1v / 0i / 0o | 55 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 8 | 18v / 3i / 0o | 7v / 0i / 0o | 116 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
+| [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held, and their ellipse step is a quarter second | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 35 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 3v / 2i / 1o | 2v / 0i / 0o | 35 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
