@@ -5,7 +5,7 @@
 //!
 //! The base run is the harness's: the lankershim-queue-discharge scenario's queue rules, the
 //! harness rules in conformance/harness.toml, and the pack's lankershim-2005-pooled-fit set.
-//! Each variant changes one input, but for two rows that change two. A near exit line splits
+//! Each variant changes one input, but for three rows that change two. A near exit line splits
 //! the exit 50 or 100 m past the junction and signals it, so traffic beyond the line queues, as
 //! the lankershim-queue-discharge outcomes' notes say it does on the street. The varied values are probes, not values the engine
 //! adopts. Output is evidence about the engine, never about cities.
@@ -215,6 +215,8 @@ fn main() -> Result<(), String> {
         let x = Inputs { start_delay: Some((delay, rules.standing_speed)), near_exit_line: Some((100.0, 10.0, 30.0)), ..base };
         variants.push((format!("delay {delay} s, line 100 m 10+30"), x));
     }
+    let x = Inputs { p: IdmParams { a: 2.0, ..p }, near_exit_line: Some((100.0, 10.0, 30.0)), ..base };
+    variants.push(("a 2 m/s², line 100 m 10+30".into(), x));
 
     println!("lankershim-2005-pooled-fit, one input varied at a time; target 2.09 s (2.01-2.19), positions 2-6 2.68 2.39 2.21 2.09 1.85-2.07, 9.5 m/s, move-off 1.05 s");
     for (name, x) in variants {
