@@ -10,6 +10,9 @@ of the update, `4b7027c` for the run's independent build, and `8556620` for its 
 readings of density.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
+Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
+exports nothing asked for here, and its six commits past the pin change nothing in its corpus
+but the README, so no question is answered.
 
 ---
 

@@ -8,6 +8,9 @@ never writes to a corpus.
 `model/intelligent-driver-model.yml`; city-engine at `c052127` for the `discharge-causes`
 example.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
+Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
+exports nothing asked for here, and its six commits past the pin change nothing in its corpus
+but the README, so no question is answered.
 
 ---
 

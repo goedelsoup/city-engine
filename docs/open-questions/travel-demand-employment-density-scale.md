@@ -8,6 +8,9 @@ never writes to a corpus.
 catalog entry `koppelman-bhat-2006-self-instructing-course-mode-choice.md`; city-engine at
 `bfe5c21` for the model and `f59047f` for the probe.
 **Status:** draft, not yet carried over. Nothing has been written to travel-demand.
+Re-read on 2026-10-25 at the pin and at travel-demand's main, `1f43003`: the eight commits past
+the pin change the corpus's README and two McFadden valuation nodes, and no question is
+answered.
 
 ---
 
