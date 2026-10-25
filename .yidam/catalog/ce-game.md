@@ -217,3 +217,11 @@ which nothing in the game changes once it is built: taken then and shared by eve
 assignment's thread, so that starting one does not copy meso on the frame", and each hour's
 trips as an `Arc<[Trips]>`; `start` clones the two handles. The game's tests pass, and the
 probe's hashes matched the run before.
+
+At e5bc612 binding's `game_social_force` binds the social force model on the set
+`pedestrian-micro-model` names, refusing any but the 1995 simulation set, since "the V⁰, U⁰
+and 2φ entries quote the 1995 simulation set", and refusing each of those entries once the
+set has the value. The game's `PedestrianDefaults` loads it, and a test reads τ 0.5 s, σ
+0.3 m, R 0.2 m, c 0.5, v^max 1.3·v⁰, V⁰ 2.1, U⁰ 10 and 2φ 200°, with v⁰ normal about 1.34 m/s,
+sd 0.26. At 649808a the ellipse step is 0.25 s and the binding refuses `pedestrian-walls`
+other than "impassable"; conformance outcomes stay at 20 of 37. No game loop runs walkers.

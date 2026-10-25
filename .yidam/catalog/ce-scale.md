@@ -405,3 +405,15 @@ the lens of 6,240 links, sleeping, while the next hour's assignment ran from the
 micro-only frames took 4.67 and 5.02 ms, worst 9.4 and 10.0 ms, and frames with a meso step
 6.83 and 7.79 ms, worst 11.5 and 12.0 ms. The machine has 12 cores, 8 of them performance
 cores.
+
+At 5b67bbb the crowd example times 5,000 walkers on the micro tier after 30 game seconds of
+settling, over 60 game seconds of 0.05 s steps on the game's pedestrian defaults. On all 12
+cores a plaza at 0.5, 1 and 2 a square metre took 0.65, 1.11 and 1.73 ms a step on average,
+99th percentile 0.80, 1.36 and 2.08 ms, worst 0.86, 1.42 and 2.18 ms; a 4 m corridor at 1, 2
+and 3 took 0.65, 1.06 and 1.32 ms, worst 0.85, 1.45 and 1.76 ms. On one thread the plaza at
+0.5 and 2 took 3.85 and 11.61 ms, worst 4.24 and 12.24 ms, and the corridor at 1 and 3 took
+3.89 and 8.79 ms, worst 4.45 and 9.84 ms. No step was stopped at a wall, and no walker ended
+outside. With the ellipse step at 2 s and walls held, 1,276,524 steps were stopped at a wall
+in the corridor at 3, and 4,261 in the plaza at 1; at 0.5 s, 20,547 and 2. Before walls were
+held, at 2 s, 20 s after settling, the corridor at 2 had 3,519 walkers outside and the plaza
+at 1 had 997; at 0.25 s none in any layout.

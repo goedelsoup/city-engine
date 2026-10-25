@@ -1,0 +1,35 @@
+class: design-decision
+label: Walkers' walls are held, and their ellipse step is a quarter second
+description: |
+  A step of the social force kernel that would carry a walker across a wall stops it 1 mm
+  short on the side it came from and drops the parts of its preferred and realised velocities
+  into the wall. The formulation's borders only repel, so this is an engine rule, labelled as
+  the gameplay default pedestrian-walls. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+  at 2b6efb1, and [binding](../../catalog/ce-binding.md) at 649808a.
+  The step Δt that stretches each walker's repulsive ellipse is the gameplay default
+  social-force-ellipse-step, 0.25 s from 649808a, where it had been 2 s; traffic-design holds no
+  Δt. [verified] Source: [the game crate](../../catalog/ce-game.md), at 649808a.
+  The elliptical push carries s/(4b), which has no bound as b falls to zero, where a walker
+  stands on the stretch another covers in Δt. In the crowd example, before walls were held, at
+  2 s the corridor at 2 walkers a square metre had 3,519 of 5,000 outside its walls 20 s after
+  settling and the plaza at 1 had 997; at 0.25 s no layout had any. With walls held, at 2 s the
+  corridor at 3 stopped 1,276,524 steps at a wall in 60 s, and at 0.25 s no layout stopped any.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), at 5b67bbb, on one machine.
+  So walls hold by the rule whatever the step, and at a quarter second the rule is a guard the
+  probe's crowds never reach. [inference] The step was chosen on that engine evidence, not to
+  match any corpus figure, and traffic-design has a draft question on it
+  (docs/open-questions/traffic-design-social-force-units.md). [inference]
+properties:
+  status: decided
+  decided_at: "649808a"
+links:
+  - target: ../component/sim-core-social-force.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

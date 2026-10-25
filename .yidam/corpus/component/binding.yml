@@ -12,6 +12,11 @@ description: |
   From 6fabd52 game_meso_flow_density builds the meso tier's curve from the IDM set the micro
   pick names, and returns that set's id with it. [verified] Source: the same, re-read at
   6fabd52.
+  From e5bc612 game_social_force binds the game's walkers to the social force model's 1995
+  simulation set, reading V⁰, U⁰ and 2φ, which the pack omits, from gameplay defaults that
+  quote their nodes, and from 649808a it refuses walls other than held (see
+  [walls held](../design-decision/walkers-hold-walls.yml)). [verified] Source: the same,
+  re-read at 649808a.
   It depends on pack and sim-core; conformance, its examples and game depend on it.
   [verified] Source: crates/binding/Cargo.toml, crates/conformance/Cargo.toml and
   crates/game/Cargo.toml.

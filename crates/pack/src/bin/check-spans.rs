@@ -1,5 +1,7 @@
 //! Fails if any span a pack records no longer appears, character for character, in the corpus
-//! node it names, or if the tag governing it is not the tier the pack records.
+//! node it names, or if the tag governing it is not the tier the pack records. A gameplay
+//! default that runs a value its pack omits (`gap_kind = "unexported"`) is held to its node the
+//! same way.
 //!
 //! Usage: cargo run -p pack --bin check-spans [PACK.json ...]   (default: every packs/*.json)
 
@@ -7,7 +9,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
-use pack::defaults::corpora;
+use pack::defaults::{corpora, load_choices, GapKind};
 
 fn main() -> ExitCode {
     match run() {
@@ -60,5 +62,41 @@ fn run() -> Result<bool, String> {
             println!("  {} of {cited} citations failed", problems.len());
         }
     }
+    all_ok &= unexported(&root, &corpora)?;
     Ok(all_ok)
+}
+
+/// Each gameplay default read from a node its pack omits: the span it quotes must still appear
+/// in that node, carrying the tier it records.
+fn unexported(root: &std::path::Path, corpora: &BTreeMap<String, String>) -> Result<bool, String> {
+    let known: Vec<&str> = corpora.keys().map(String::as_str).collect();
+    let choices = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
+    let entries: Vec<_> = choices.entries.iter().filter(|c| c.gap_kind == GapKind::Unexported).collect();
+    if entries.is_empty() {
+        return Ok(true);
+    }
+    println!("gameplay-defaults.toml — {} values read from nodes their packs omit", entries.len());
+    let mut problems = Vec::new();
+    for c in &entries {
+        let (Some(node), Some(span), Some(tier)) = (&c.omitted_node, &c.span, c.tier) else { continue };
+        let corpus_root = root.join(&corpora[&c.corpus]);
+        let class = node.split('/').next().unwrap_or(node).to_owned();
+        let bodies = pack::spans::fetch_bodies(&corpus_root.join(".yidam/bin/yidam"), &corpus_root, &[class].into())?;
+        match bodies.get(node) {
+            None => problems.push(format!("{} ({node}): not a node {} resolves", c.id, c.corpus)),
+            Some(body) if !body.contains(span.as_str()) => {
+                problems.push(format!("{} ({node}): span no longer appears verbatim: {span:?}", c.id))
+            }
+            Some(_) if !span.contains(tier.tag()) => problems.push(format!("{} ({node}): span does not carry {tier}", c.id)),
+            Some(_) => {}
+        }
+    }
+    if problems.is_empty() {
+        println!("  ok: {} spans hold", entries.len());
+    } else {
+        for line in &problems {
+            println!("  FAIL {line}");
+        }
+    }
+    Ok(problems.is_empty())
 }

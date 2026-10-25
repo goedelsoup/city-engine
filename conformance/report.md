@@ -47,6 +47,8 @@ Game micro tier changes lane by MOBIL's symmetric rules on set `kesting-treiber-
 
 Game micro tier moves a vehicle whose lane does not lead to its route's turn a lane nearer it whenever MOBIL's safety criterion holds and it would itself brake no harder than b_safe 4 m/s², whatever the incentive; one still off course at its lane's end misses the turn and goes on where its lane leads (gameplay default `micro-lane-change-for-route`, not a corpus claim; b_safe is the pack's).
 
+Game walkers on the micro tier run the social force model on set `1995-simulation` (τ 0.5 s, σ 0.3 m, R 0.2 m, c 0.5, v^max 1.3·v⁰, v⁰ drawn normal about 1.34 m/s, sd 0.26), with V⁰ 2.1 m²/s², U⁰ 10 m²/s² and 2φ 200°, which the pack omits, read from their nodes, an ellipse step Δt 0.25 s, no fluctuations and walls held (gameplay defaults `pedestrian-micro-model`, `social-force-1995-pedestrian-repulsion`, `social-force-1995-border-repulsion`, `social-force-1995-sight-angle`, `social-force-ellipse-step`, `pedestrian-micro-fluctuations` and `pedestrian-walls`, not corpus claims; the rest is the pack's).
+
 ### Empirical: the model against observation
 
 | Fixture | Set | Measure | Target | Engine | Gap | Tolerance | Verdict | Notes |

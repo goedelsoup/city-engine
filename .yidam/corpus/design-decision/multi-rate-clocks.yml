@@ -137,8 +137,14 @@ description: |
   it (see [its stopping gap](assignment-convergence-is-an-engine-setting.yml)); off it, it did
   at speed 1 but held the game to about speed 3 at that size, until the rounds started from
   each other's flows and the hour's assignment from an hour ahead (see
-  [running it off the frame](assignment-runs-off-the-frame.yml)). [inference] Nothing in
-  the game runs pedestrians, so whether 5k fit is [open]. The scale city's demand comes in at
+  [running it off the frame](assignment-runs-off-the-frame.yml)). [inference] From 5b67bbb
+  the crowd example steps 5,000 walkers of the micro tier's social force kernel at 0.05 s: on
+  12 cores in a plaza at 0.5 to 2 a square metre or a 4 m corridor at 1 to 3 they took 0.65 to
+  1.73 ms a step on average, worst 2.18 ms, and on one thread 3.85 to 11.61 ms, worst 12.24 ms.
+  [verified] Source: [the scale runs](../../catalog/ce-scale.md), on one machine. Since a frame
+  at speed 1 carries at most one micro step, 5k walkers alone fit the 16.7 ms budget with about
+  14.5 ms to spare; nothing in the game runs walkers beside the lens's vehicles, so whether the
+  two fit together is [open]. The scale city's demand comes in at
   its edge only, so these are not timings of a city of 250k residents. [inference]
   sim-core is fixed-step and headless, as the decision requires; the step is a parameter of
   each run rather than a constant in the crate. [verified] Source:

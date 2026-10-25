@@ -8,6 +8,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 
+use crate::tier::Tier;
 use crate::units::Unit;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -27,6 +28,12 @@ pub enum GapKind {
     /// The corpus exports several candidates and names none for this use, so the engine picks
     /// one. The values still come from the pack; only the pick is the engine's.
     Selection,
+    /// The corpus holds the value at `[verified]` or `[inference]`, but its pack leaves it out,
+    /// as its omissions list says (most often for a unit the engine schema lacked). The entry
+    /// names the node and quotes the span the value is read from, with its tier, and
+    /// check-spans holds that span to the node as it does a pack's. It is deleted once the pack
+    /// carries the value.
+    Unexported,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -47,6 +54,15 @@ pub struct Choice {
     /// The `[open]` node, when `gap_kind = "open"`.
     #[serde(default)]
     pub open_node: Option<String>,
+    /// The node the pack omits, when `gap_kind = "unexported"`.
+    #[serde(default)]
+    pub omitted_node: Option<String>,
+    /// The verbatim text of `omitted_node` the value is read from, carrying its claim tag.
+    #[serde(default)]
+    pub span: Option<String>,
+    /// The tier that tag gives the value.
+    #[serde(default)]
+    pub tier: Option<Tier>,
     /// What the corpus does not supply, in a sentence.
     pub gap: String,
     /// Why this value, in a sentence.
@@ -78,6 +94,20 @@ pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, 
         }
         if c.gap_kind == GapKind::Open && c.open_node.is_none() {
             problems.push(format!("{}: gap_kind = \"open\" must name the open_node", c.id));
+        }
+        if c.gap_kind == GapKind::Unexported {
+            match (&c.omitted_node, &c.span, c.tier) {
+                (Some(_), Some(span), Some(t)) if !span.contains(t.tag()) => {
+                    problems.push(format!("{}: span must carry the tag of its tier, {t}", c.id))
+                }
+                (Some(_), Some(span), Some(_)) if !span.contains(&c.value.to_string()) => {
+                    problems.push(format!("{}: the value {} must appear in the span it is read from", c.id, c.value))
+                }
+                (Some(_), Some(_), Some(_)) => {}
+                _ => problems.push(format!("{}: gap_kind = \"unexported\" must name the omitted_node, its span and its tier", c.id)),
+            }
+        } else if c.omitted_node.is_some() || c.span.is_some() || c.tier.is_some() {
+            problems.push(format!("{}: omitted_node, span and tier belong only to gap_kind = \"unexported\"", c.id));
         }
         if c.used_by.is_none() && c.fixtures.is_empty() {
             problems.push(format!("{}: say what reads it (used_by) or which fixtures it applies to", c.id));
