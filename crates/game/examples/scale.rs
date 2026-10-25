@@ -29,13 +29,21 @@
 //! of ms, each such frame that takes longer is printed with its game time, kind and vehicles on
 //! micro. With `QOS` set, on macOS,
 //! the thread asks to be scheduled as user-interactive work, as a front end's main thread is,
-//! before the speed-1 frames. Times vary
-//! by machine. Output is evidence about the engine, never about cities.
+//! before the speed-1 frames. With `WALKERS` set to a number, the speed-1 frames also step that
+//! many walkers of the micro tier, in a plaza at `WALKER_DENSITY` a square metre (default 1),
+//! once for each micro step the frame runs, inside the frame's time, and the walkers' steps are
+//! timed apart as well. The plaza is a probe's crowd (`shared/plaza.rs`), not in the city:
+//! walkers and vehicles share the frame and the cores, not the street. Times vary by machine.
+//! Output is evidence about the engine, never about cities.
 
 use std::time::Instant;
 
 use game::city::{Side, StarterCity};
-use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, View};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, View};
+
+#[path = "shared/plaza.rs"]
+#[allow(dead_code)]
+mod plaza;
 
 /// The starter city with an `n` by `n` grid, each street's gate given the sites the first
 /// street on its side has.
@@ -78,17 +86,27 @@ fn user_interactive() -> Result<(), String> {
 /// 1/60 s if `paced`, and says how long they took, in ms: frames in which no assignment's
 /// routes took effect by their mean, 99th percentile and worst, and those in which one did by
 /// their count and mean; then the most vehicles on micro at a frame's end, and game seconds
-/// dropped.
-fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
+/// dropped. With `walkers`, each frame steps them once for each micro step it ran.
+fn frames(game: &mut Game, minutes: f64, paced: bool, mut walkers: Option<&mut plaza::Plaza>) -> String {
     let end = game.lens().time() + minutes * 60.0;
     let (mut plain, mut assigning, mut most, mut dropped) = (Vec::new(), Vec::new(), 0, 0.0);
     // Frames with no route taking effect, by what they ran: no step, micro only, meso as well.
     let mut kinds: [Vec<f64>; 3] = Default::default();
+    // The walkers' steps, each timed, and their frames' share.
+    let mut walking = Vec::new();
     while game.lens().time() + 1e-6 < end {
         let before = game.assignment().1;
         let meso_before = game.lens().meso().time();
         let started = Instant::now();
         let f = game.frame(1.0 / 60.0);
+        if let Some(p) = walkers.as_deref_mut() {
+            for _ in 0..f.tick.steps {
+                let t = Instant::now();
+                p.crowd.step();
+                p.arrive();
+                walking.push(t.elapsed().as_secs_f64() * 1e3);
+            }
+        }
         let ms = started.elapsed().as_secs_f64() * 1e3;
         if paced {
             if std::env::var_os("SPIN").is_some() {
@@ -137,6 +155,19 @@ fn frames(game: &mut Game, minutes: f64, paced: bool) -> String {
                 v.last().copied().unwrap_or(f64::NAN)
             );
         }
+    }
+    if let Some(p) = walkers {
+        walking.sort_by(f64::total_cmp);
+        println!(
+            "    {} walkers: {} steps, {:.2} ms on average, 99th percentile {:.2} ms, worst {:.2} ms; {} steps stopped at a wall, {} outside the walls",
+            p.crowd.len(),
+            walking.len(),
+            mean(&walking),
+            walking.get(walking.len() * 99 / 100).copied().unwrap_or(f64::NAN),
+            walking.last().copied().unwrap_or(f64::NAN),
+            p.crowd.held(),
+            p.outside()
+        );
     }
     format!(
         "{} frames {:.2} ms on average, 99th percentile {:.1} ms, worst {:.1} ms; {} with an assignment, {:.0} ms on average; at most {most} vehicles on micro; {dropped:.1} game s dropped",
@@ -198,9 +229,26 @@ fn main() -> Result<(), String> {
     );
 
     game.set_speed(100.0);
-    let run = frames(&mut game, warm_up, std::env::var_os("PACE").is_some());
+    let run = frames(&mut game, warm_up, std::env::var_os("PACE").is_some(), None);
     println!("speed 100, meso alone, {warm_up} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
 
+    let mut walkers = match std::env::var("WALKERS") {
+        Ok(n) => {
+            let n = n.parse::<usize>().map_err(|_| format!("WALKERS={n}: not a number"))?;
+            let density = std::env::var("WALKER_DENSITY")
+                .ok()
+                .map_or(Ok(1.0), |d| d.parse::<f64>().map_err(|_| format!("WALKER_DENSITY={d}: not a number")))?;
+            let mut p = plaza::Plaza::new(&PedestrianDefaults::load(&root)?, "plaza", n, density)?;
+            // Settled as the crowd example settles them, before they share a frame.
+            for _ in 0..(30.0 / game::MICRO_STEP) as usize {
+                p.crowd.step();
+                p.arrive();
+            }
+            println!("{n} walkers in a plaza {:.0} m across at {density} a square metre, settled for 30 game s", p.w);
+            Some(p)
+        }
+        Err(_) => None,
+    };
     if std::env::var_os("QOS").is_some() {
         user_interactive()?;
     }
@@ -212,7 +260,7 @@ fn main() -> Result<(), String> {
     let fill = started.elapsed().as_secs_f64() * 1e3;
     let inside = game.view().links(game.lens().micro().graph()).iter().filter(|&&i| i).count();
     println!("a lens of {inside} links filled in {fill:.1} ms, with {} vehicles on micro", game.lens().micro().vehicles().len());
-    let run = frames(&mut game, minutes, true);
+    let run = frames(&mut game, minutes, true, walkers.as_mut());
     println!("speed 1, a lens of {inside} links, {minutes} game min: {run}; {:.0} vehicles in the city", game.lens().in_city());
     Ok(())
 }
