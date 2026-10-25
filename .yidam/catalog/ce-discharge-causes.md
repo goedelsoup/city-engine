@@ -19,3 +19,13 @@ of 0, 0.8, 1.0 and 1.2 s, and gives the wave's speed, the median move-off and th
 from the fourth position. With no delay: 30.4 km/h, 0.89 s and 1.663 s. A 0.8 s delay gives the
 signal run a 1.05 s median move-off and a mean of 1.744 s, crossing at 13.6 m/s, and the
 released queue 25.4 km/h, 1.05 s and 1.694 s. The base run's median move-off is 0.90 s.
+
+Re-read at d80f821. A near exit line splits the exit 50 or 100 m past the junction and signals it, so traffic past the line queues; it runs at 50 and 100 m, with
+offsets of 0, 10 and 20 s and a 30 s green, and 10 s with a 20 s green. At 50 m, offset 10 s,
+the mean is 2.127 s, positions 2–6 run 2.08, 2.11, 2.41, 2.93 and 3.26 s, and cars cross at
+9.9 m/s; at 100 m, offset 10 s, 1.851 s and 11.0 m/s; at 100 m, offset 20 s, 2.667 s and 7.6
+m/s. Offset 20 s at 50 m counts no queue, and a 20 s green counts one at either distance. Three
+rows change two inputs: a 1.0 or 1.2 s start delay with the line at 100 m, offset 10 s, gives
+1.876 s at 11.9 m/s and 1.960 s at 13.5 m/s, and a of 2 m/s² with it gives 1.939 s, positions
+2–6 at 2.68, 2.37, 2.21, 2.12 and 2.05 s, and 12.8 m/s. One row runs a 100 s cycle: "The street's heads moved off on a cycle of about 100 s; the green keeps the base's half." It
+gives 1.754 s over 35 queues, the positions unchanged and 12.9 m/s.

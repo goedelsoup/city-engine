@@ -23,3 +23,7 @@ Read again at b06775a9 for the form of the desired gap. Its formulation, tagged 
 writes "s* = s0 + s1·√(v/v0) + T·v + v·Δv / (2√(a·b))", with no floor on the dynamic part,
 and the parameter nodes intelligent-driver-model-delta and -s1 give the Table I values 4 and
 0 m. Read with `git show` and nothing written.
+
+Read again at b06775a9 for Table I on the ring and a behind the first car. Tagged verified:
+"Run on Sugiyama's 230 m ring with the Table I parameters unchanged, it forms jams that move upstream at 10–14 km/h. But the cars average about 7 km/h, not 30", and "Whether any car stops depends on the random draw of the start." It infers "So a city street is described by a of about 2 for the first car away and 2.5–4 behind it", from one arterial's morning peak. Read with `git show` and
+nothing written.

@@ -14,3 +14,6 @@ the sixth to eighth; 2.09 s from the fourth on; and "Through cars cross the line
 9.5 m/s from the fourth position on." The pack exports only the 2.09 s mean, as the fixture
 lankershim-discharge-headway. The finding's figures are traffic-design's claims; this corpus
 cites them only to compare engine output with.
+
+Read again at b06775a9 for the traffic past the line. Tagged verified: "The traffic is "primarily congested", per the dataset's metadata, though cars held up past the line are dropped." Read with `git
+show` and nothing written.
