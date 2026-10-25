@@ -119,6 +119,37 @@ used_by = "u"
     assert!(err.contains("must name the open_node"), "{err}");
 }
 
+#[test]
+fn an_unexported_default_must_quote_its_node_with_its_tag() {
+    let dir = std::env::temp_dir().join(format!("city-engine-unexported-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("d.toml");
+    let entry = |id: &str, rest: &str| {
+        format!(
+            "[[entry]]\nid = \"{id}\"\nnot_a_corpus_claim = true\nvalue = 2.1\ncorpus = \"traffic-design\"\ngap = \"g\"\nrationale = \"r\"\nused_by = \"u\"\n{rest}\n"
+        )
+    };
+    let text = [
+        entry(
+            "ok",
+            "gap_kind = \"unexported\"\nomitted_node = \"parameter/p.yml\"\nspan = \"set: 2.1 m²/s². [verified]\"\ntier = \"verified\"",
+        ),
+        entry("no-span", "gap_kind = \"unexported\"\nomitted_node = \"parameter/p.yml\"\ntier = \"verified\""),
+        entry(
+            "wrong-tag",
+            "gap_kind = \"unexported\"\nomitted_node = \"parameter/p.yml\"\nspan = \"set: 2.1. [verified]\"\ntier = \"inference\"",
+        ),
+        entry("stray", "gap_kind = \"absent\"\nspan = \"set: 2.1. [verified]\""),
+    ]
+    .concat();
+    std::fs::write(&path, text).unwrap();
+    let err = load_choices(&path, &["traffic-design"]).unwrap_err();
+    assert!(!err.contains("ok:"), "{err}");
+    assert!(err.contains("no-span: gap_kind = \"unexported\" must name"), "{err}");
+    assert!(err.contains("wrong-tag: span must carry the tag of its tier"), "{err}");
+    assert!(err.contains("stray: omitted_node, span and tier belong only"), "{err}");
+}
+
 /// A source term built from the IDM model's own sources, so every span is one the pack
 /// already holds; only the shape is under test.
 fn with_source_term(mut v: Value) -> Value {

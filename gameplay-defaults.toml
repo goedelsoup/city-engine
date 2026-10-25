@@ -8,6 +8,12 @@
 # written back to a corpus. When a corpus fills a gap, its entry is deleted and the pack value
 # used instead.
 #
+# A fourth kind, gap_kind = "unexported", is for a value the corpus holds but its pack omits
+# (most often for a unit the engine schema lacked). The figure is the node's, but reading it
+# around the pack is the engine's doing, so the entry stands here until the pack carries it,
+# and is then deleted. It names the omitted node and quotes the span the figure is read from,
+# with its tier, and check-spans holds that span to the node as it does a pack's.
+#
 # The loader (crates/pack/src/defaults.rs) refuses an entry without not_a_corpus_claim = true,
 # a stated gap and rationale, a corpus from corpora.toml, and what reads it.
 
