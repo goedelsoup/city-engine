@@ -295,8 +295,21 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              Model 26W on set `{id}`, a motorized nest (θ {}) holding a shared-ride nest (θ {}) (gameplay default \
              `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for bike's income term, read \
              from its node's inferred −0.0097 by `koppelman-bhat-2006-model-26w-income-bike`). Nothing in the game runs it: \
-             its trips are ITE vehicle trips.\n",
-            m.motorized_theta, m.shared_ride_theta
+             its trips are ITE vehicle trips. Turning its shares back into vehicles, a shared ride of three or more would \
+             carry {} (gameplay default `macro-shared-ride-3plus-occupancy`, not a corpus claim).\n",
+            m.motorized_theta,
+            m.shared_ride_theta,
+            binding::game_shared_ride_3plus_occupancy(defaults)?
+        );
+    }
+    if pack.models.iter().any(|m| m.node == binding::NCHRP_758_NODE) {
+        let b = binding::game_person_trip_baseline(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game vehicle trips would become person trips by NCHRP 758's Eq. 1 at its baseline of no transit and no walking \
+             or biking, {} persons a vehicle (gameplay default `macro-person-trip-baseline-occupancy`, not a corpus claim; \
+             the middle of the 1.02 to 1.05 the pack holds). Nothing in the game runs it.\n",
+            b.occupancy
         );
     }
     if pack.models.iter().any(|m| m.node == binding::ITE_TIME_OF_DAY_NODE) {
