@@ -101,9 +101,29 @@ description: |
   and a 1.2 s start delay with it 1.960 s at 13.5 m/s. [verified] Source: the discharge-causes
   runs. No run shows the model at fault, and none rules it out, so the divergence stays
   unexplained. [inference]
+  **The head's start.** On the street, a start from a standstill to 8 m/s with no vehicle within
+  60 m ahead, as for the first car at a red light, has a median mean acceleration of 1.78 m/s²,
+  and led starts 1.60; the IDM's free-road start, fitted alone, takes a median a of 1.90.
+  [verified] Source: [the red-light start finding](../../catalog/td-idm-red-light-start-stop.md),
+  read at b06775a9. On the base run the engine's queue heads start at 3.72 m/s², since every car
+  takes the set's a of 3.814, fitted to following, and its led starts take a median 1.02.
+  [verified] Source: [the discharge-causes runs](../../catalog/ce-discharge-causes.md) at
+  c052127. So the engine's heads pull away about twice as hard as the street's free starts, and
+  its followers more gently than the street's, while its queues still discharge faster.
+  [inference] Released as traffic-design's calculator releases it, a queue with its head at 1.90
+  and the rest at 3.814 lifts the second headway from 2.04 to 2.36 s and the mean from the
+  fourth position from 1.663 to 1.710 s. [verified] Source: the same. So the head's start
+  accounts for part of position 2 and little of the mean. [inference] Micro sets a car's a as
+  it enters, so the signal run cannot give whichever car heads a queue its own, and the probe
+  added no way to. [inference]
+  **The draft.** The discharge-shape draft was answered at c5d4d6b3. A second draft asks
+  traffic-design for the free-start a beside the set, what lay past each counted line, and the
+  street's cycle as a scenario parameter. [verified] Source: [the head-and-exit
+  draft](../../catalog/oq-td-discharge-head-and-exit.md), at 8a06b36. Until it is answered the
+  divergence stays unexplained. [inference]
 properties:
   status: unexplained
-  source_path: docs/open-questions/traffic-design-discharge-shape.md
+  source_path: docs/open-questions/traffic-design-discharge-head-and-exit.md
 links:
   - target: ../scenario-kind/signal-queue-discharge.yml
     relationship: observed-in
