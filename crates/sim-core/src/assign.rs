@@ -320,31 +320,46 @@ impl PartialOrd for Reached {
 
 /// Every trip on its cheapest route at arc costs `cost`.
 fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<f64> {
-    let mut out: Vec<Vec<usize>> = vec![Vec::new(); links];
+    // Each link's arcs on to another, as (link, arc), in the order of the arcs: those of link
+    // `l` are `on[first[l]..first[l + 1]]`.
+    let mut first = vec![0; links + 1];
     let mut exit: Vec<Option<usize>> = vec![None; links];
     for (i, a) in arcs.iter().enumerate() {
         match a.to {
-            Some(_) => out[a.link.0].push(i),
+            Some(_) => first[a.link.0 + 1] += 1,
             None => exit[a.link.0] = Some(i),
         }
     }
+    for l in 0..links {
+        first[l + 1] += first[l];
+    }
+    let mut on = vec![(0, 0); first[links]];
+    let mut next = first.clone();
+    for (i, a) in arcs.iter().enumerate() {
+        if let Some(to) = a.to {
+            on[next[a.link.0]] = (to.0, i);
+            next[a.link.0] += 1;
+        }
+    }
+    // The trips by origin, lowest first, each origin's in the order given.
+    let mut order: Vec<usize> = (0..trips.len()).collect();
+    order.sort_by_key(|&t| trips[t].origin);
     let mut flows = vec![0.0; arcs.len()];
-    let mut origins: Vec<LinkId> = trips.iter().map(|t| t.origin).collect();
-    origins.sort();
-    origins.dedup();
-    for origin in origins {
-        // The cheapest cost to enter each link from `origin`, and the arc that does it.
-        let mut dist = vec![f64::INFINITY; links];
-        let mut via: Vec<Option<usize>> = vec![None; links];
-        let mut heap = BinaryHeap::new();
+    // The cheapest cost to enter each link from the origin, and the arc that does it.
+    let mut dist = vec![f64::INFINITY; links];
+    let mut via: Vec<Option<usize>> = vec![None; links];
+    let mut heap = BinaryHeap::new();
+    for from in order.chunk_by(|&a, &b| trips[a].origin == trips[b].origin) {
+        let origin = trips[from[0]].origin;
+        dist.fill(f64::INFINITY);
+        via.fill(None);
         dist[origin.0] = 0.0;
         heap.push(Reached(0.0, origin.0));
         while let Some(Reached(d, l)) = heap.pop() {
             if d > dist[l] {
                 continue;
             }
-            for &i in &out[l] {
-                let n = arcs[i].to.unwrap().0;
+            for &(n, i) in &on[first[l]..first[l + 1]] {
                 if d + cost[i] < dist[n] {
                     dist[n] = d + cost[i];
                     via[n] = Some(i);
@@ -352,7 +367,7 @@ fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> 
                 }
             }
         }
-        for t in trips.iter().filter(|t| t.origin == origin) {
+        for t in from.iter().map(|&t| &trips[t]) {
             let d = t.destination.0;
             let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
             assert!(dist[d].is_finite(), "link {d} cannot be reached from link {}", origin.0);
