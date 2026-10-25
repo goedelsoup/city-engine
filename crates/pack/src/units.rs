@@ -133,6 +133,12 @@ pub enum Unit {
     /// second and metre.
     #[serde(rename = "1/(h*km)")]
     PerHourKilometre,
+    /// A potential per unit mass, as the social force model's repulsion strengths; already SI.
+    #[serde(rename = "m^2/s^2")]
+    SquareMetrePerSecondSquared,
+    /// An angle in degrees; SI radians.
+    #[serde(rename = "deg")]
+    Degree,
 }
 
 /// 0.3048² m², exact.
@@ -167,6 +173,7 @@ impl Unit {
             Unit::PerThousandUsd1990 => 1e-3,
             Unit::VehiclesPerHour => 1.0 / 3600.0,
             Unit::PerHourKilometre => 1.0 / 3.6e6,
+            Unit::Degree => std::f64::consts::PI / 180.0,
             _ => 1.0,
         }
     }
@@ -230,6 +237,8 @@ impl Unit {
             Unit::PerMetre => "1/m",
             Unit::VehiclesPerHour => "veh/h",
             Unit::PerHourKilometre => "1/(h·km)",
+            Unit::SquareMetrePerSecondSquared => "m²/s²",
+            Unit::Degree => "°",
         }
     }
 }
@@ -275,6 +284,8 @@ mod tests {
         assert!(close(Unit::VehiclesPerHour.to_si(1800.0), 0.5));
         // 1,100 lane changes an hour over a kilometre is the same count over 1,000 m in 3,600 s.
         assert!(close(Unit::PerHourKilometre.to_si(1100.0) * 3600.0 * 1000.0, 1100.0));
+        assert!(close(Unit::SquareMetrePerSecondSquared.to_si(2.1), 2.1));
+        assert!(close(Unit::Degree.to_si(180.0), std::f64::consts::PI));
         for u in [
             Unit::KilometrePerHour,
             Unit::Percent,
@@ -288,6 +299,7 @@ mod tests {
             Unit::HourPerDay,
             Unit::PerMinute,
             Unit::PerMinutePerMile,
+            Unit::Degree,
             Unit::PerEmployeePerSquareMile,
             Unit::PerCentsPerThousandDollars,
             Unit::PerKilometrePerHour,
