@@ -130,6 +130,13 @@ impl Mode {
     }
 }
 
+/// Vehicle trips a person trip makes at `shares`, by [`Mode::ALL`]: one for each driving
+/// alone, a half for each in a shared ride of two, and one over `occupancy_3plus` for each in a
+/// shared ride of three or more. Transit, bike and walk drive no vehicle of the city's.
+pub fn vehicles_per_person(shares: &[f64; 6], occupancy_3plus: f64) -> f64 {
+    shares[0] + shares[1] / 2.0 + shares[2] / occupancy_3plus
+}
+
 /// A work-trip mode choice of Model 26W's form, in SI, drive alone the base. Each array is by
 /// [`Mode::ALL`]; drive alone's entries are zero, as are the shared rides' income terms.
 /// Money is in 1990 US dollars. The tree is root → {motorized → {drive alone, transit, shared
@@ -358,5 +365,13 @@ mod tests {
         let p = model().shares(&c).unwrap();
         assert_eq!(p[3], 0.0);
         assert!(close(p.iter().sum::<f64>(), 1.0));
+    }
+
+    #[test]
+    fn a_shared_ride_counts_one_vehicle_for_its_riders() {
+        assert!(close(vehicles_per_person(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0], 3.0), 1.0));
+        assert!(close(vehicles_per_person(&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0], 3.0), 0.5));
+        assert!(close(vehicles_per_person(&[0.0, 0.0, 1.0, 0.0, 0.0, 0.0], 4.0), 0.25));
+        assert!(close(vehicles_per_person(&[0.4, 0.2, 0.3, 0.05, 0.03, 0.02], 3.0), 0.6));
     }
 }

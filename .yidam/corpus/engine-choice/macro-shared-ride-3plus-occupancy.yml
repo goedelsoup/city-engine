@@ -1,0 +1,32 @@
+class: engine-choice
+label: "Macro shared-ride 3+ occupancy: three persons"
+description: |
+  A gameplay default, not a corpus claim: each of Model 26W's shared rides of three or more
+  carries 3 persons when the game would turn a split's riders back into vehicles. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 79cf5ea.
+  Its gap is absent: travel-demand has the mode, and no node holds how many ride in one. Three is
+  the fewest such a ride holds, so the count of vehicles is the most the mode allows; the
+  binding refuses fewer. [verified] Source: the same, the entry's gap and rationale.
+  At the probe's shares the mode takes at most 0.053 of persons, so the pick moves its vehicle
+  counts little. [inference] Source: [the commute probe](../../catalog/ce-commute-probe.md) at
+  574bf62. Nothing in the loop runs it. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at 3391887.
+properties:
+  choice_kind: gameplay-default
+  key: macro-shared-ride-3plus-occupancy
+links:
+  - target: ../component/sim-core-mode-choice.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

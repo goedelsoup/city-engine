@@ -285,3 +285,23 @@ tier = "inference"
 gap = "travel-demand's pack at b85c1cc3 omits Model 26W's bike income coefficient, \"its node reads the printed -0.0970 as a likely misprint for -0.0097 [inference]\". The node holds the printed −0.0970 as Table 9-3's, ten times the bike income term of every neighbouring model."
 rationale = "The figure is the node's inferred value, not the printed one: −0.0970 would make income weigh ten times as heavily against biking as in Models 17W, 25W and 27W. Running the inferred value is the engine's choice; the entry stands until the pack carries a bike income term, and binding::game_work_mode_choice refuses to run while it remains then."
 used_by = "binding::game_work_mode_choice, as WorkModeChoice::income for bike."
+
+[[entry]]
+id = "macro-person-trip-baseline-occupancy"
+not_a_corpus_claim = true
+value = 1.035
+corpus = "land-use-activity"
+gap_kind = "selection"
+gap = "land-use-activity exports NCHRP 758's baseline occupancy, for converting ITE vehicle trips to person trips with no baseline data, as a range of 1.02 to 1.05 persons a vehicle, and the model node says the report names no value within it."
+rationale = "The middle of the range, since nothing exported favours either end; the transit and walk-and-bike shares of the baseline, both 0, come from the pack. The range is the report's for a peak hour, and taking it for a day's trips is the engine's assumption, as is taking ITE's sites as the baseline for every site in the city. It is a gameplay value, not a claim about drivers."
+used_by = "binding::game_person_trip_baseline, through game::PersonTripDefaults::load, read by the commute probe. The game loop does not read it."
+
+[[entry]]
+id = "macro-shared-ride-3plus-occupancy"
+not_a_corpus_claim = true
+value = 3
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "travel-demand's Model 26W has a shared ride of three or more as a mode, and no node holds how many ride in one."
+rationale = "Three, the fewest such a ride holds, so that turning persons back into vehicles counts the most vehicles the mode allows and never fewer than ride. It is a gameplay value, not a claim about riders."
+used_by = "binding::game_shared_ride_3plus_occupancy, through game::PersonTripDefaults::load, read by the commute probe. The game loop does not read it."

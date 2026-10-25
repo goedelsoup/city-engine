@@ -13,7 +13,7 @@ use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
-use sim_core::trips::{Intensity, StartTimeProfile, TripRate};
+use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
 use sim_core::yielding::GapAcceptance;
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
@@ -289,6 +289,52 @@ pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(Str
     let set = model.parameter_set(set_id).ok_or_else(|| format!("Koppelman and Bhat's nested logit has no parameter set {set_id}"))?;
     let income_bike = unexported(defaults, "koppelman-bhat-2006-model-26w-income-bike", set, "nl_income_bike")?;
     Ok((set_id.to_owned(), work_mode_choice(set, income_bike)?))
+}
+
+/// NCHRP 758's baseline, from which ITE vehicle trips become person trips (its Eq. 1): the
+/// transit and walk-and-bike shares every set of the model holds, which must agree, at
+/// `occupancy` persons a vehicle, which must lie within the occupancy range every set holds.
+pub fn person_trip_baseline(pack: &Pack, occupancy: f64) -> Result<ModeShares, String> {
+    let model = pack.models.iter().find(|m| m.node == NCHRP_758_NODE).ok_or("pack has no NCHRP 758 person-trip conversion")?;
+    let agreed = |name: &str| -> Result<f64, String> {
+        let values = model.parameter_sets.iter().map(|s| si(s, name)).collect::<Result<Vec<_>, _>>()?;
+        match values[..] {
+            [] => Err("NCHRP 758 has no parameter set".to_owned()),
+            [v, ..] if values.iter().all(|&w| w == v) => Ok(v),
+            _ => Err(format!("NCHRP 758's sets disagree on {name}; a gameplay default must pick one")),
+        }
+    };
+    for s in &model.parameter_sets {
+        let p = s.get("occ_base").ok_or_else(|| format!("parameter set {} has no occ_base", s.id))?;
+        let d = p.distribution.as_ref().ok_or_else(|| format!("{}/occ_base is not a range", s.id))?;
+        let (Some(lo), Some(hi)) = (d.min, d.max) else {
+            return Err(format!("{}/occ_base has no bounds", s.id));
+        };
+        if !(p.unit.to_si(lo)..=p.unit.to_si(hi)).contains(&occupancy) {
+            return Err(format!("an occupancy of {occupancy} is outside {}/occ_base, {lo} to {hi}", s.id));
+        }
+    }
+    Ok(ModeShares { occupancy, transit: agreed("transit_base")?, walk_bike: agreed("walkbike_base")? })
+}
+
+/// The baseline the game's ITE vehicle trips become person trips at: NCHRP 758's, at the
+/// occupancy the gameplay default `macro-person-trip-baseline-occupancy` picks within the
+/// range the pack holds. The pick is the engine's; the range and shares come from the pack.
+pub fn game_person_trip_baseline(pack: &Pack, defaults: &ChoicesFile) -> Result<ModeShares, String> {
+    let id = "macro-person-trip-baseline-occupancy";
+    let occupancy = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    person_trip_baseline(pack, occupancy)
+}
+
+/// Persons in each of the game's shared rides of three or more, by the gameplay default
+/// `macro-shared-ride-3plus-occupancy`; no corpus holds one.
+pub fn game_shared_ride_3plus_occupancy(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "macro-shared-ride-3plus-occupancy";
+    let n = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if n < 3.0 {
+        return Err(format!("{id} is {n}; a shared ride of three or more holds at least three"));
+    }
+    Ok(n)
 }
 
 /// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source

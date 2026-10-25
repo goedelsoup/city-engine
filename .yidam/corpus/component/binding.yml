@@ -27,6 +27,13 @@ description: |
   loader finds a negative value in such a span after either `-` or `−`. [verified] Source:
   [the binding crate](../../catalog/ce-binding.md) and
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
+  From 79cf5ea person_trip_baseline reads NCHRP 758's baseline from land-use-activity's pack,
+  its sets' agreed transit and walk-and-bike shares at an occupancy within each set's range, and
+  game_person_trip_baseline and game_shared_ride_3plus_occupancy read the occupancies two
+  gameplay defaults give (see [the baseline
+  occupancy](../engine-choice/macro-person-trip-baseline-occupancy.yml) and [the shared-ride
+  occupancy](../engine-choice/macro-shared-ride-3plus-occupancy.yml)). [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) at 79cf5ea.
 properties:
   crate: binding
   source_path: crates/binding

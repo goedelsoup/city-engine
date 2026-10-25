@@ -5,6 +5,9 @@
 //! ITE estimate for its land use, given its setting. Each gives a ratio of like counts, adjusted
 //! over ITE vehicle trips, so it applies to whatever ITE estimate the caller holds.
 //!
+//! Person trips (macro): a site's ITE vehicle trips as the person trips they carry, at a
+//! baseline's occupancy and mode shares.
+//!
 //! When trips start (macro and meso): a day's trips spread over its hours by the share that
 //! start in each.
 //!
@@ -72,6 +75,12 @@ impl ModeShares {
     fn vehicles_per_person(&self) -> f64 {
         (1.0 - self.transit - self.walk_bike) / self.occupancy
     }
+}
+
+/// Person trips from ITE vehicle trips at `baseline`, NCHRP 758's Eq. 1:
+/// PersonTrips_base = VehTrips_ITE × Occ_base / (1 − Transit_base − WalkBike_base).
+pub fn person_trips(vehicle_trips: f64, baseline: ModeShares) -> f64 {
+    vehicle_trips / baseline.vehicles_per_person()
 }
 
 /// NCHRP 758's person-trip conversion: ITE vehicle trips become person trips at the baseline
@@ -185,6 +194,14 @@ mod tests {
         let base = ModeShares { occupancy: 1.03, transit: 0.0, walk_bike: 0.0 };
         let infill = ModeShares { occupancy: 1.17, transit: 0.356, walk_bike: 0.125 };
         assert!((person_trip_conversion_ratio(base, infill) - 0.4569).abs() < 5e-4);
+    }
+
+    #[test]
+    fn person_trips_are_vehicle_trips_at_the_baseline_s_occupancy_and_auto_share() {
+        let base = ModeShares { occupancy: 1.03, transit: 0.0, walk_bike: 0.0 };
+        assert!((person_trips(100.0, base) - 103.0).abs() < 1e-9);
+        let mixed = ModeShares { occupancy: 1.2, transit: 0.15, walk_bike: 0.05 };
+        assert!((person_trips(100.0, mixed) - 150.0).abs() < 1e-9);
     }
 
     #[test]

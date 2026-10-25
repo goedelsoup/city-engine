@@ -318,10 +318,15 @@ impl PartialOrd for Reached {
     }
 }
 
-/// Every trip on its cheapest route at arc costs `cost`.
-fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<f64> {
-    // Each link's arcs on to another, as (link, arc), in the order of the arcs: those of link
-    // `l` are `on[first[l]..first[l + 1]]`.
+/// Each link's arcs on to another, as (link, arc), in the order of the arcs: those of link `l`
+/// are `on[first[l]..first[l + 1]]`; and each link's arc out of the network, if it has one.
+struct Adjacency {
+    first: Vec<usize>,
+    on: Vec<(usize, usize)>,
+    exit: Vec<Option<usize>>,
+}
+
+fn adjacency(links: usize, arcs: &[Arc]) -> Adjacency {
     let mut first = vec![0; links + 1];
     let mut exit: Vec<Option<usize>> = vec![None; links];
     for (i, a) in arcs.iter().enumerate() {
@@ -341,6 +346,37 @@ fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> 
             next[a.link.0] += 1;
         }
     }
+    Adjacency { first, on, exit }
+}
+
+/// Each of `trips`' cheapest routes at arc costs `cost`, as the arcs it takes in order, the
+/// last its arc out of the network: the routes all-or-nothing puts each trip on. Panics if a
+/// destination has no arc out of the network or cannot be reached.
+pub fn cheapest_routes(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<Vec<usize>> {
+    let Adjacency { first, on, exit } = adjacency(links, arcs);
+    let (mut dist, mut heap, mut via) = (vec![f64::INFINITY; links], BinaryHeap::new(), vec![NONE; links]);
+    trips
+        .iter()
+        .map(|t| {
+            let (o, d) = (t.origin.0, t.destination.0);
+            tree(&on, &first, cost, o, &mut dist, &mut heap, &mut via);
+            let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
+            assert!(d == o || via[d] != NONE, "link {d} cannot be reached from link {o}");
+            let mut route = vec![e];
+            let mut l = d;
+            while via[l] != NONE {
+                route.push(via[l]);
+                l = arcs[via[l]].link.0;
+            }
+            route.reverse();
+            route
+        })
+        .collect()
+}
+
+/// Every trip on its cheapest route at arc costs `cost`.
+fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<f64> {
+    let Adjacency { first, on, exit } = adjacency(links, arcs);
     // The trips by origin, lowest first, each origin's in the order given.
     let mut order: Vec<usize> = (0..trips.len()).collect();
     order.sort_by_key(|&t| trips[t].origin);
@@ -470,6 +506,19 @@ mod tests {
         let a = assign(4, &arcs, &trips(0.8), BPR, UNTIL);
         assert!((a.flows[2] - 0.4).abs() < 1e-3 && (a.flows[3] - 0.4).abs() < 1e-3, "{:?}", a.flows);
         assert!(a.relative_gap < 1e-6);
+    }
+
+    #[test]
+    fn a_cheapest_route_is_the_arcs_all_or_nothing_loads() {
+        let arcs = two_routes(30.0, 0.5, 60.0, 0.5);
+        let cost: Vec<f64> = arcs.iter().map(|a| a.free_time).collect();
+        let mut both = trips(0.05);
+        both.push(Trips { origin: LinkId(3), destination: LinkId(3), rate: 0.01 });
+        assert_eq!(cheapest_routes(4, &arcs, &both, &cost), vec![vec![0, 2, 4], vec![4]]);
+        let costly: Vec<f64> = cost.iter().enumerate().map(|(i, &c)| if i == 2 { 100.0 } else { c }).collect();
+        assert_eq!(cheapest_routes(4, &arcs, &trips(0.05), &costly), vec![vec![1, 3, 4]]);
+        let loaded = all_or_nothing(4, &arcs, &trips(0.05), &costly);
+        assert_eq!(loaded.iter().map(|&f| f > 0.0).collect::<Vec<_>>(), [false, true, false, true, true]);
     }
 
     #[test]

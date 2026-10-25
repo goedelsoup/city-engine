@@ -31,6 +31,21 @@ description: |
   unit as the node gives it (see [units name their
   measure](../design-decision/coefficient-units-name-their-measure.yml)), and the shares are
   evidence about the engine and the probe, not about workers. [inference]
+  From 9658abd vehicles_per_person turns a split back into vehicles: one for each driving
+  alone, a half for each in a shared ride of two, one over a given occupancy for each in a shared
+  ride of three or more, and none for transit, bike and walk (see [the shared-ride
+  occupancy](../engine-choice/macro-shared-ride-3plus-occupancy.yml)). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 9658abd.
+  The commute probe runs it over the starter city's busiest hour, its ITE trips made person
+  trips at NCHRP 758's baseline (see [the baseline
+  occupancy](../engine-choice/macro-person-trip-baseline-occupancy.yml)). Gate to gate, on routes
+  of 400 to 880 m, the split drives 0.580 of ITE's vehicles with no employment density, walk
+  taking 0.350, and 0.140 at 1,000 employees a square mile; with 10 km added beyond the gates it
+  drives 0.956 and 0.736. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md)
+  at 574bf62. So even where the model's density term is zero and the trips long, its riders
+  drive fewer vehicles than ITE counts, and how many fewer turns on a distance the level does not
+  state and a scale the corpus does not settle; the figures are evidence about the engine and the
+  probe, not about workers. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/mode_choice.rs

@@ -46,6 +46,10 @@ description: |
   social_force and yielding added since thirteen were counted. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md), read again at bfe5c21, and
   crates/sim-core/src/lib.rs.
+  From 3896c26 assign also gives each trip's cheapest route, and from 9658abd trips turns
+  vehicle trips into person trips by NCHRP 758's Eq. 1 at a baseline, and mode_choice counts the
+  vehicles a split's riders drive; the module count is unchanged. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), read again at 3896c26 and 9658abd.
 properties:
   crate: sim-core
   source_path: crates/sim-core

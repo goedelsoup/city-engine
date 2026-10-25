@@ -456,3 +456,14 @@ available drops out". `WorkModeChoice` holds the model's terms in SI, drive alon
 ride → {shared ride 2, shared ride 3+}}, bike, walk}". Travel time and out-of-vehicle time over
 distance enter for the motorized modes, travel time alone for bike and walk. Its tests use "round, made-up
 coefficients, so the test checks the model's" arithmetic, not a corpus figure.
+
+At 3896c26 assign.rs gains `cheapest_routes`, "Each of `trips`' cheapest routes at arc costs
+`cost`, as the arcs it takes in order, the last its arc out of the network: the routes
+all-or-nothing puts each trip on." Its adjacency is now built by one function both use, and a
+test holds a route to the arcs all-or-nothing loads. At 9658abd trips.rs gains "Person trips
+(macro): a site's ITE vehicle trips as the person trips they carry, at a baseline's occupancy
+and mode shares", `person_trips` being "NCHRP 758's Eq. 1: PersonTrips_base = VehTrips_ITE ×
+Occ_base / (1 − Transit_base − WalkBike_base)." mode_choice.rs gains `vehicles_per_person`:
+"one for each driving alone, a half for each in a shared ride of two, and one over
+`occupancy_3plus` for each in a shared ride of three or more. Transit, bike and walk drive no
+vehicle of the city's."
