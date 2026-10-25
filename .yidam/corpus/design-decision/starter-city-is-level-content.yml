@@ -40,6 +40,16 @@ description: |
   not what lies beyond the edge, so the level would be holding model values. The engine
   drafted a question to land-use-activity instead of putting them there. [inference] Source:
   [the draft](../../catalog/oq-lua-infill-factors.md) at 2709dd6.
+  From cdbd240 each site also lies at a distance beyond its gate, metres along the road to where
+  its trips start and end: the houses 1.5 km out, the flats 1 km and the industrial park 3 km.
+  [verified] Source: [the starter city](../../catalog/ce-starter-city.md) at cdbd240. No corpus
+  holds a length a vehicle trip runs, and land-use-activity's rate tables count trips and not
+  their length. [verified] Source: [the search of the corpora](../../catalog/corpora-trip-length-search.md).
+  Where a site lies is where the map puts it, as with the streets, so it is level content and
+  not a gameplay default for a trip length. Handy's mean distance to a CBD is where the sampled
+  sites lay, not where a level's sites do, so the level does not take it. [inference] Nothing in
+  the loop reads the distance; the commute probe does. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at cdbd240.
 properties:
   status: decided
   decided_at: "c3b13c3"

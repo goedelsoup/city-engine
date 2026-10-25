@@ -26,3 +26,15 @@ of ITE. With 2 km beyond the gates the three densities drove 0.828, 0.793 and 0.
 with 5 km 0.923, 0.904 and 0.620; with 10 km 0.956, 0.943 and 0.736, drive alone taking 0.870
 with no density. The trips between homes and the industrial park, 1,439 ITE vehicles an hour,
 were within 0.006 of all trips' share of ITE in every run.
+
+At 4c1a9b0 the argument is a scale on the level's distances instead of kilometres: "Each trip
+also runs from its origin's site to its gate and from its gate to its destination's site, the
+distances the level gives, scaled by the argument (0 for gate to gate), at the free speed of
+meso's curve with no one else on the road." That speed is 72.0 km/h. Run at scales 0, 1 and 2,
+scale 0 printed the same shares as the gate-to-gate run before. At scale 1 trips ran 2.4 to
+6.6 km site to site, 3.8 km and 3.2 min by car on average per vehicle. With no employment
+density drive alone took 0.803 and walk 0.066, and the split drove 3,371 vehicles an hour, 0.876
+of ITE; the trips between homes and the industrial park drove 0.913. At 100 employees a square
+mile 0.849 and 0.891, and at 1,000 0.491 and 0.583. At scale 2, 4.4 to 12.6 km and 6.9 km on
+average, the three densities drove 0.934, 0.917 and 0.658 of ITE, and the commute trips 0.954,
+0.940 and 0.726.

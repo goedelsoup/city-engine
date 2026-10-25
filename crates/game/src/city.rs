@@ -66,8 +66,9 @@ pub enum Side {
     West,
 }
 
-/// A site beyond the city's edge, reached by the gate where one street meets it: its land use
-/// and its size, in one of dwellings, floor area or leasable area.
+/// A site beyond the city's edge, reached by the gate where one street meets it: its land use,
+/// its size, in one of dwellings, floor area or leasable area, and how far beyond the gate it
+/// lies.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Site {
@@ -85,6 +86,9 @@ pub struct Site {
     /// Gross leasable area, m².
     #[serde(default)]
     pub leasable_area: Option<f64>,
+    /// Metres along the road from the gate to the site, where its trips start and end. It lays
+    /// out the map, as the streets do; nothing in the game loop reads it.
+    pub distance: f64,
 }
 
 impl Site {
@@ -193,6 +197,9 @@ impl StarterCity {
             }
             if sizes.iter().flatten().any(|&x| x <= 0.0) {
                 return Err(format!("demand: a site of land use {} has a positive size", site.land_use));
+            }
+            if !(site.distance >= 0.0 && site.distance.is_finite()) {
+                return Err(format!("demand: a site of land use {} lies a distance of 0 m or more beyond its gate", site.land_use));
             }
         }
         if !(0.0..24.0).contains(&city.demand.starts_at) {

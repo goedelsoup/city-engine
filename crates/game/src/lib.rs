@@ -842,13 +842,15 @@ mod tests {
     }
 
     #[test]
-    fn a_site_needs_one_size_a_street_on_its_side_and_a_rated_land_use() {
+    fn a_site_needs_one_size_a_street_on_its_side_a_distance_and_a_rated_land_use() {
         let root = pack::repo_root().unwrap();
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
         let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
         assert!(swap("dwellings = 800.0", "dwellings = 800.0\nfloor_area = 1.0").is_err());
         assert!(swap("dwellings = 800.0", "dwellings = 0.0").is_err());
         assert!(swap("street = 1", "street = 4").is_err());
+        assert!(swap("distance = 1500.0", "distance = -1.0").is_err());
+        assert!(swap("distance = 1500.0\n", "").is_err());
         let macro_ = MacroDefaults::load(&root).unwrap();
         assert!(macro_.check(&swap("land_use = \"210\"", "land_use = \"710\"").unwrap()).is_err());
         assert!(macro_.check(&swap("dwellings = 800.0", "floor_area = 800.0").unwrap()).is_err());

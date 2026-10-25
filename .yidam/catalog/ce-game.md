@@ -239,3 +239,7 @@ person trips and those become vehicles again", loading the baseline from land-us
 pack; "Nothing in the loop runs them." A test reads a baseline of 1.035 persons a vehicle with
 no transit and no walking or biking, 3 in a shared ride of three or more, and 1,035 person trips
 from 1,000 vehicle trips, and has the binding take 1.02 and 1.05 and refuse 1.1.
+
+At cdbd240 city.rs gives `Site` a `distance`, "Metres along the road from the gate to the site,
+where its trips start and end. It lays out the map, as the streets do; nothing in the game loop
+reads it." parse refuses a negative one, and a test refuses a site without one.

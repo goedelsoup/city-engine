@@ -128,11 +128,12 @@ slice of traffic:
   three or more, so 3 is one too. `assign` gives each trip its cheapest route over the
   assignment's arcs. Nothing in the game runs these: `--example commute-probe` turns the
   busiest hour's ITE trips, routed to equilibrium, into person trips, splits them by Model 26W
-  over their routes and counts the vehicles they would drive. Gate to gate the routes run 400
-  to 880 m, and at no employment density the split drives 0.58 of ITE's vehicles, 0.35 of its
-  persons walking; with 10 km added beyond the gates, which the level leaves unstated, it
-  drives 0.96, and at 1,000 employees a square mile 0.14 and 0.74. The trips between homes
-  and the industrial park split as all the city's trips do.
+  over their routes and counts the vehicles they would drive. Each trip runs from site to
+  site, adding the level's distances behind its gates at meso's free speed, 72 km/h, on an
+  empty road: 2.4 to 6.6 km, 3.8 km on average. At no employment density the split drives
+  0.88 of ITE's vehicles, and the trips between homes and the industrial park, the longest,
+  0.91; at 1,000 employees a square mile 0.49 and 0.58. Gate to gate, on routes of 400 to
+  880 m, it drives 0.58 and 0.14, 0.35 of its persons walking at no density.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
@@ -145,8 +146,9 @@ slice of traffic:
   take effect 5 game-minutes after it starts; a frame that reaches that time first waits for
   it, so the game runs the same on any machine. An assignment of the hour's trips starts from
   the routes in effect, so while nothing it reads has changed it stops at once. Vehicles enter at gates, where every street meets the city's edge. Behind
-  each gate lie sites, a land use and a size in dwellings or floor area, which are level
-  content. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
+  each gate lie sites, a land use, a size in dwellings or floor area, and a distance from the
+  gate, which are level content: the houses 1.5 km out, the flats 1 km, the industrial park
+  3 km. No corpus holds a trip length, and the loop does not read the distance. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
   rates: LU 210, 215, 220 and 221 per dwelling and LU 130 per floor area, the picks a gameplay
   default, since the pack exports nine jurisdictions' sets and names none. Half, because every
   trip runs from one site to another and makes an end at each. Each gate's trips go to every other gate's exit in proportion to what that gate sends in, a
@@ -484,7 +486,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**129 nodes** · 10 open · 64 sources · claims 811v / 292i / 12o · edges 234v / 1i / 0o · genesis 2026-10-18
+**129 nodes** · 10 open · 65 sources · claims 817v / 294i / 12o · edges 234v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
