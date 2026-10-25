@@ -302,7 +302,13 @@ slice of traffic:
   cores, 5,000 walkers in a plaza at 0.5 to 2 a square metre, or a 4 m corridor at 1 to 3,
   take 0.65 to 1.73 ms a step on average, worst 2.18 ms, and 3.9 to 11.6 ms on one thread.
   At speed 1 a frame carries at most one 0.05 s step, so 5k walkers fit the 16.7 ms frame
-  with room for the lens's vehicles, though nothing yet runs the two together.
+  with room for the lens's vehicles. With `WALKERS` set (and `WALKER_DENSITY`, 1 a square
+  metre unless given), the scale example steps that many walkers in a probe plaza beside the
+  lens, on the same frames and cores. At 30 by 30, with up to 2,599 vehicles on micro and
+  5,000 walkers, frames with a micro step take 7.8 ms sleeping, worst 13.4 ms, and 2.1 ms
+  spinning, worst 7.3 ms; the walkers' step 5.1 ms sleeping and 1.7 ms spinning. At three
+  times the demand, up to 8,062 vehicles, the worst frame takes 17.5 ms sleeping and 9.4 ms
+  spinning.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
