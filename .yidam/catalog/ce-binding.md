@@ -81,3 +81,11 @@ default `pedestrian-micro-model`, with desired speeds drawn from the set's v⁰"
 v^max/v⁰ and v⁰ come from the pack, "and V⁰, U⁰ and 2φ, which the pack omits, from the entries
 that quote their nodes"; `unexported` errors once the set has the value. At 649808a it also
 requires `pedestrian-walls` to be "impassable", since "sim-core always holds walls".
+
+At e1668f6 `work_mode_choice` reads Model 26W's coefficients from a set by each mode's suffix,
+with "vehicles per worker is one term for both shared rides, and the shared" rides given no income
+term. `game_work_mode_choice` gives "How the game's workers would choose a mode: Koppelman and
+Bhat's Model 26W on the set the gameplay default `macro-work-mode-choice` names, with
+`income_bike` from the entry that quotes its node. The pick is the engine's; every other
+coefficient comes from the pack." It refuses any pick not under `koppelman-bhat-2006/`, and
+`unexported` refuses the bike income entry once the set carries `nl_income_bike`.

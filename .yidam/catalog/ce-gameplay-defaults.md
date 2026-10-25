@@ -140,3 +140,13 @@ At commit bdcd655 `emission-non-exhaust-pm25-set` picks "tier-2". Its rationale 
 "keeps each vehicle's metres and seconds from when it was placed to when it left", that meso's
 metres take its mean speed over all its vehicles, "an engine stand-in recorded as its own design
 decision", and that the engine holds each correction's line between its flat values.
+
+At commit e1668f6 `macro-work-mode-choice` picks "koppelman-bhat-2006/table-9-3-model-26w", a
+selection between travel-demand's two mode-choice models. Its rationale says Model 26W "is the
+only one the pack carries whole, all but one coefficient", that running it on the game's
+workers "is the engine's assumption, a game's, and no claim that its values transfer", and that
+the loop does not split the game's ITE vehicle trips by mode. `koppelman-bhat-2006-model-26w-income-bike`
+is unexported, −0.0097 per thousand 1990 dollars at tier inference, quoting its node: "−0.0097,
+the printed digits shifted one place, is the likely value, but no source read prints it.
+[inference]". At 0d4f750 the loader reads a negative value's minus in a span "as `-` or as `−`,
+as corpus nodes write it, and a positive value with no minus before it".

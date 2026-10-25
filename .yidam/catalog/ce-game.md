@@ -225,3 +225,11 @@ set has the value. The game's `PedestrianDefaults` loads it, and a test reads τ
 0.3 m, R 0.2 m, c 0.5, v^max 1.3·v⁰, V⁰ 2.1, U⁰ 10 and 2φ 200°, with v⁰ normal about 1.34 m/s,
 sd 0.26. At 649808a the ellipse step is 0.25 s and the binding refuses `pedestrian-walls`
 other than "impassable"; conformance outcomes stay at 20 of 37. No game loop runs walkers.
+
+At e1668f6 the game's `ModeChoiceDefaults` loads binding's `game_work_mode_choice` from
+travel-demand's pack: "How the game's workers would choose a mode for the trip to work, with the
+id of the set the coefficients came from. Nothing in the loop runs it: the game's trips are ITE
+vehicle trips, which count vehicles rather than people". A test reads set
+table-9-3-model-26w, θ 0.725 and 0.242, the five mode constants, the vehicles-per-worker terms
+with one for both shared rides, travel time on the motorized modes at −0.0149 a minute, and the
+income terms at −0.004, −0.0097 and −0.0068 a thousand 1990 dollars for transit, bike and walk.

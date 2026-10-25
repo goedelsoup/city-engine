@@ -71,3 +71,7 @@ corrections for the trip's mean speed, from 1.39 and 1.67 below 40 km/h".
 
 Re-run at c6cf5af, after the onramp kind: "20 of 37 outcomes pass, 0 not runnable", and "all
 outcomes match conformance/baseline.toml". No fixture in the pinned pack names the kind.
+
+Regenerated at 1f411d7 with the same 20 of 37 outcomes. A line under travel-demand names Model
+26W on set `table-9-3-model-26w`, "a motorized nest (θ 0.725) holding a shared-ride nest (θ
+0.242)", and ends "Nothing in the game runs it: its trips are ITE vehicle trips."

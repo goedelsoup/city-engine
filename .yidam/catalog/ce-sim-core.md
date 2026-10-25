@@ -443,3 +443,16 @@ the model". At 2b6efb1 "Walls are held: a step never carries a walker across one
 `HELD_OFF`, 1e-3 m, short with "the parts of w and v into the wall" dropped, and `held` counts
 the stops; a test packs 200 walkers against a wall with goals behind it at an ellipse step of
 2 s, and fails without the rule. rng.rs gains `normal`, by Box–Muller.
+
+At bfe5c21 mode_choice.rs holds "a nested logit over any tree of nests, and a work-trip model on
+it with six modes, whose terms are those of Koppelman and Bhat's Model 26W". "Each nest's θ is
+on the root's scale, as Koppelman and Bhat state theirs: a nest's θ lies in (0, 1], and a nest
+inside another lies at or below its parent's"; `NestedLogit::new` refuses a tree that does not
+hold each alternative exactly once, an empty nest, or a θ outside that range. "With every θ at
+1 the model is the multinomial logit", and a test holds it to that and to the closed form of a
+two-level tree. "an alternative of utility −∞ is unavailable and has none, and a nest of none
+available drops out". `WorkModeChoice` holds the model's terms in SI, drive alone the base, with
+"Money is in 1990 US dollars", and its tree "root → {motorized → {drive alone, transit, shared
+ride → {shared ride 2, shared ride 3+}}, bike, walk}". Travel time and out-of-vehicle time over
+distance enter for the motorized modes, travel time alone for bike and walk. Its tests use "round, made-up
+coefficients, so the test checks the model's" arithmetic, not a corpus figure.
