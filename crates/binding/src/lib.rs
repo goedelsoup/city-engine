@@ -10,6 +10,7 @@ use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
+use sim_core::mode_choice::WorkModeChoice;
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{Intensity, StartTimeProfile, TripRate};
@@ -29,6 +30,7 @@ pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distributio
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
+pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-nested-logit.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
@@ -236,6 +238,57 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
         ellipse_step,
     };
     Ok((set_id.to_owned(), p, speed))
+}
+
+/// Model 26W's coefficients from `set`, in SI, with `income_bike`, which the pack omits, given.
+/// Each mode's terms are read by its suffix: `shared_ride_2`, `shared_ride_3plus`, `transit`,
+/// `bike` and `walk`; vehicles per worker is one term for both shared rides, and the shared
+/// rides have no income term.
+pub fn work_mode_choice(set: &ParameterSet, income_bike: f64) -> Result<WorkModeChoice, String> {
+    const MODES: [&str; 5] = ["shared_ride_2", "shared_ride_3plus", "transit", "bike", "walk"];
+    let by_mode = |term: &str| -> Result<[f64; 6], String> {
+        let mut a = [0.0; 6];
+        for (k, m) in MODES.iter().enumerate() {
+            a[k + 1] = si(set, &format!("nl_{term}_{m}"))?;
+        }
+        Ok(a)
+    };
+    let vpw_shared = si(set, "nl_vehicles_per_worker_shared_ride")?;
+    Ok(WorkModeChoice {
+        constant: by_mode("constant")?,
+        cbd: by_mode("cbd")?,
+        employment_density: by_mode("employment_density")?,
+        vehicles_per_worker: [
+            0.0,
+            vpw_shared,
+            vpw_shared,
+            si(set, "nl_vehicles_per_worker_transit")?,
+            si(set, "nl_vehicles_per_worker_bike")?,
+            si(set, "nl_vehicles_per_worker_walk")?,
+        ],
+        income: [0.0, 0.0, 0.0, si(set, "nl_income_transit")?, income_bike, si(set, "nl_income_walk")?],
+        cost_by_income: si(set, "nl_cost_by_income")?,
+        time_motorized: si(set, "nl_time_motorized")?,
+        time_non_motorized: si(set, "nl_time_non_motorized")?,
+        ovt_by_distance: si(set, "nl_ovt_by_distance")?,
+        motorized_theta: si(set, "nl_motorized_nest_logsum")?,
+        shared_ride_theta: si(set, "nl_shared_ride_nest_logsum")?,
+    })
+}
+
+/// How the game's workers would choose a mode: Koppelman and Bhat's Model 26W on the set the
+/// gameplay default `macro-work-mode-choice` names, with `income_bike` from the entry that
+/// quotes its node. The pick is the engine's; every other coefficient comes from the pack.
+pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, WorkModeChoice), String> {
+    let id = "macro-work-mode-choice";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let set_id = choice
+        .strip_prefix("koppelman-bhat-2006/")
+        .ok_or_else(|| format!("{id} is {choice}; sim-core runs only Koppelman and Bhat's Model 26W"))?;
+    let model = pack.models.iter().find(|m| m.node == KOPPELMAN_BHAT_NODE).ok_or("pack has no Koppelman and Bhat nested logit")?;
+    let set = model.parameter_set(set_id).ok_or_else(|| format!("Koppelman and Bhat's nested logit has no parameter set {set_id}"))?;
+    let income_bike = unexported(defaults, "koppelman-bhat-2006-model-26w-income-bike", set, "nl_income_bike")?;
+    Ok((set_id.to_owned(), work_mode_choice(set, income_bike)?))
 }
 
 /// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source

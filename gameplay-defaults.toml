@@ -261,3 +261,27 @@ gap_kind = "absent"
 gap = "traffic-design's social force formulation gives borders a repulsive potential, U⁰ e^{−d/R}, and nothing more: it holds no rule that a walker cannot pass through a wall."
 rationale = "A potential only repels, and a crowd pressing on a walker can push it through, so a game built on the formulation alone shows walkers inside walls. The engine holds walls: a step that would carry a walker across one stops a millimetre short on the side it came from, and the parts of its preferred and realised velocities into the wall are dropped, so it does not keep pressing. Away from walls nothing changes. This is a gameplay rule, not a claim about walkers or walls."
 used_by = "binding::game_social_force, which refuses any other value; sim_core::social_force::Crowd::step always holds walls."
+
+[[entry]]
+id = "macro-work-mode-choice"
+not_a_corpus_claim = true
+value = "koppelman-bhat-2006/table-9-3-model-26w"
+corpus = "travel-demand"
+gap_kind = "selection"
+gap = "travel-demand exports two mode-choice models, McFadden's 1974 car–bus logit and Koppelman and Bhat's Model 26W, and names neither for the engine's use. Its model nodes hold both as teaching estimates on old data whose values no source read tests for transfer, and holding them unfit to transfer is the corpus's inference."
+rationale = "Model 26W is the only one the pack carries whole, all but one coefficient; McFadden's exports only its constant. Running a 1990 Bay Area work-trip estimate on the game's workers is the engine's assumption, a game's, and no claim that its values transfer. The game's trips are ITE vehicle trips, which already count vehicles rather than people, so the loop does not split them by mode."
+used_by = "binding::game_work_mode_choice, named in conformance/report.md, and game::ModeChoiceDefaults::load, which the mode-split example runs."
+
+[[entry]]
+id = "koppelman-bhat-2006-model-26w-income-bike"
+not_a_corpus_claim = true
+value = -0.0097
+unit = "1/(1000 USD1990)"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-income-bike.yml"
+span = "−0.0097, the printed digits shifted one place, is the likely value, but no source read prints it. [inference]"
+tier = "inference"
+gap = "travel-demand's pack at b85c1cc3 omits Model 26W's bike income coefficient, \"its node reads the printed -0.0970 as a likely misprint for -0.0097 [inference]\". The node holds the printed −0.0970 as Table 9-3's, ten times the bike income term of every neighbouring model."
+rationale = "The figure is the node's inferred value, not the printed one: −0.0970 would make income weigh ten times as heavily against biking as in Models 17W, 25W and 27W. Running the inferred value is the engine's choice; the entry stands until the pack carries a bike income term, and binding::game_work_mode_choice refuses to run while it remains then."
+used_by = "binding::game_work_mode_choice, as WorkModeChoice::income for bike."
