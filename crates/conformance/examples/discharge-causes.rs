@@ -5,7 +5,9 @@
 //!
 //! The base run is the harness's: the lankershim-queue-discharge scenario's queue rules, the
 //! harness rules in conformance/harness.toml, and the pack's lankershim-2005-pooled-fit set.
-//! Each variant changes one input. The varied values are probes, not values the engine
+//! Each variant changes one input, but for two rows that change two. A near exit line splits
+//! the exit 50 or 100 m past the junction and signals it, so traffic beyond the line queues, as
+//! the lankershim-queue-discharge outcomes' notes say it does on the street. The varied values are probes, not values the engine
 //! adopts. Output is evidence about the engine, never about cities.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
@@ -29,6 +31,9 @@ struct Inputs {
     start_delay: Option<(f64, f64)>,
     /// A fixed-time line at the exit's end, green for the base green from this offset.
     exit_line_offset: Option<f64>,
+    /// A fixed-time line this far past the junction, metres, with its offset and green, s: the
+    /// exit is split there, so cars queue for it within sight of the line they left.
+    near_exit_line: Option<(f64, f64, f64)>,
 }
 
 fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
@@ -39,19 +44,33 @@ fn rule(rules: &ChoicesFile, id: &str) -> Result<f64, String> {
 
 fn run(x: Inputs, rules: DischargeRules) -> String {
     let mut g = LaneGraph::new();
-    let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([x.approach, 0.0]), g.add_junction([x.approach + x.exit, 0.0]));
-    let (approach, exit) = (g.add_link(a, b, x.approach, 1), g.add_link(b, c, x.exit, 1));
+    // With a near exit line, the exit is split where it stands: `out` runs to it, a second link
+    // the rest.
+    let first = x.near_exit_line.map_or(x.exit, |(at, _, _)| at);
+    let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([x.approach, 0.0]), g.add_junction([x.approach + first, 0.0]));
+    let (approach, exit) = (g.add_link(a, b, x.approach, 1), g.add_link(b, c, first, 1));
     let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
     g.connect(inl, out);
+    let mut path = vec![inl, out];
+    if x.near_exit_line.is_some() {
+        let d = g.add_junction([x.approach + x.exit, 0.0]);
+        let beyond = g.add_link(c, d, x.exit - first, 1);
+        let lane = g.link(beyond).lanes[0];
+        g.connect(out, lane);
+        path.push(lane);
+    }
     let mut sim = MicroSim::new(g, x.p, x.dt, x.stop);
     sim.add_stop_line(StopLine { lane: inl, cycle: x.cycle, offset: 0.0, green_start: 0.0, green_end: x.green, amber: 0.0 });
     if let Some(offset) = x.exit_line_offset {
         sim.add_stop_line(StopLine { lane: out, cycle: x.cycle, offset, green_start: 0.0, green_end: x.green, amber: 0.0 });
     }
+    if let Some((_, offset, green)) = x.near_exit_line {
+        sim.add_stop_line(StopLine { lane: out, cycle: x.cycle, offset, green_start: 0.0, green_end: green, amber: 0.0 });
+    }
     if let Some((delay, standing)) = x.start_delay {
         sim.set_start_delay(delay, standing);
     }
-    sim.add_source(Source { lane: inl, headway: x.arrival_headway, start: 0.0, route: Route::Path(vec![inl, out]) });
+    sim.add_source(Source { lane: inl, headway: x.arrival_headway, start: 0.0, route: Route::Path(path) });
     let mut obs = DischargeObserver::new(&sim, inl, out, rules);
     while sim.time() + 0.5 * sim.dt() < x.duration {
         sim.step();
@@ -159,6 +178,7 @@ fn main() -> Result<(), String> {
         duration: rule(&harness, "signal-discharge-duration")?,
         start_delay: None,
         exit_line_offset: None,
+        near_exit_line: None,
     };
 
     let p = base.p;
@@ -184,10 +204,21 @@ fn main() -> Result<(), String> {
     for offset in [10.0, 20.0, 30.0] {
         variants.push((format!("exit line, offset {offset} s"), Inputs { exit_line_offset: Some(offset), ..base }));
     }
+    for at in [50.0, 100.0] {
+        for (offset, green) in [(0.0, 30.0), (10.0, 30.0), (20.0, 30.0), (10.0, 20.0)] {
+            variants.push((format!("line {at} m past, {offset}+{green} s"), Inputs { near_exit_line: Some((at, offset, green)), ..base }));
+        }
+    }
+    // Two inputs at once, to see whether a start delay's profile and a near line's congestion
+    // add; not a search for the street's numbers.
+    for delay in [1.0, 1.2] {
+        let x = Inputs { start_delay: Some((delay, rules.standing_speed)), near_exit_line: Some((100.0, 10.0, 30.0)), ..base };
+        variants.push((format!("delay {delay} s, line 100 m 10+30"), x));
+    }
 
     println!("lankershim-2005-pooled-fit, one input varied at a time; target 2.09 s (2.01-2.19), positions 2-6 2.68 2.39 2.21 2.09 1.85-2.07, 9.5 m/s, move-off 1.05 s");
     for (name, x) in variants {
-        println!("{name:<24} {}", run(x, rules));
+        println!("{name:<30} {}", run(x, rules));
     }
 
     // traffic-design's own released queue: fifteen cars of 4.42 m, its queued cars' median,
