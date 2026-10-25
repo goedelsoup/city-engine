@@ -45,6 +45,11 @@ description: |
   one machine. What is left is about 24 ms of each all-or-nothing's 59 ms adding flows, and
   the line search; both run on one thread to keep the order of their sums, which the results
   depend on to the bit. [inference]
+  From 3896c26 cheapest_routes gives each trip the arcs of its cheapest route at given arc
+  costs, the routes all-or-nothing loads, with the adjacency both build now from one function;
+  nothing in the game loop calls it, and only the commute probe does. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 3896c26, and [the commute
+  probe](../../catalog/ce-commute-probe.md).
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs

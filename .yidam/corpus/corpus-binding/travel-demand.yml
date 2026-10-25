@@ -55,6 +55,10 @@ description: |
   [the conformance report](../../catalog/ce-conformance-report.md) at 1f411d7. A second draft
   asks the scale of its employment density and whether its travel times count out-of-vehicle
   time. [verified] Source: [the draft](../../catalog/oq-tdem-employment-density-scale.md).
+  Model 26W has a shared ride of three or more as a mode, and the pack holds no occupancy for
+  it, so turning its shares back into vehicles takes 3 from a gameplay default (see [the
+  shared-ride occupancy](../engine-choice/macro-shared-ride-3plus-occupancy.yml)). [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 79cf5ea.
 properties:
   corpus: travel-demand
   pack_commit: b85c1cc311cdd4db5b8ba789af54b74d26330931

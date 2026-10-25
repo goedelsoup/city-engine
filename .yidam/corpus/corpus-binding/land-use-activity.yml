@@ -66,6 +66,12 @@ description: |
   use's, and LU 130, which they lack, takes NTS's all-purposes shares as a gameplay default of
   its own. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
   7aa631a.
+  From 79cf5ea the engine binds NCHRP 758's baseline, not its factors: no transit and no
+  walking or biking, at 1.035 persons a vehicle, a gameplay default's pick within the pack's 1.02
+  to 1.05 (see [the baseline occupancy](../engine-choice/macro-person-trip-baseline-occupancy.yml)).
+  Only the commute probe runs it, and conformance stays 20 of 37. [verified] Source: [the
+  binding crate](../../catalog/ce-binding.md) at 79cf5ea and [the conformance
+  report](../../catalog/ce-conformance-report.md) at 3391887.
 properties:
   corpus: land-use-activity
   pack_commit: 1e4c97d0fdba15042b1ff562d935a62253f27ae8

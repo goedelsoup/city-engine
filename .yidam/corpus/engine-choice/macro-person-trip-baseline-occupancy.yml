@@ -1,0 +1,36 @@
+class: engine-choice
+label: "Macro person-trip baseline occupancy: 1.035 persons a vehicle"
+description: |
+  A gameplay default, not a corpus claim: the game's ITE vehicle trips would become person
+  trips by NCHRP 758's Eq. 1 at 1.035 persons a vehicle, with the baseline's transit and
+  walk-and-bike shares, both 0, from land-use-activity's pack. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md)
+  at 79cf5ea.
+  Its gap is a selection: the pack holds the baseline occupancy as a range of 1.02 to 1.05, and
+  the model node says the report names no value within it. The default takes the middle, since
+  nothing exported favours either end, and the binding refuses a value outside any set's range.
+  [verified] Source: the same, the entry's gap and rationale, and [the
+  pack](../../catalog/pack-land-use-activity.md).
+  Taking the report's peak-hour range for a day's trips, and ITE's sites as the baseline for
+  every site in the city, are the engine's assumptions. [inference] Nothing in the loop runs it;
+  the commute probe does, and conformance stays 20 of 37. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at 3391887, and [the commute
+  probe](../../catalog/ce-commute-probe.md).
+properties:
+  choice_kind: gameplay-default
+  key: macro-person-trip-baseline-occupancy
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

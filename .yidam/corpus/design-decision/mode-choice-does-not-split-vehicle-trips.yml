@@ -12,6 +12,14 @@ description: |
   Mode choice would drive demand once the city generates person trips, from homes and jobs
   inside it, which the land-use pack or NCHRP 758's person-trip conversion could start from.
   [inference]
+  The city still has no homes or jobs inside it, only sites beyond its gates, so the commute
+  probe took the other way in: the gates' ITE trips made person trips at NCHRP 758's baseline,
+  then split. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at
+  574bf62. Its riders drove 0.14 to 0.96 of the vehicles ITE counts, by employment density and by
+  kilometres added beyond the gates, which the level does not state. [verified] Source: the same.
+  So the loop keeps ITE's vehicle trips: running the split would cut its demand by an amount that
+  rests on a probe's distance and an unsettled density scale, not on level content or a corpus
+  value. [inference]
 properties:
   status: decided
   decided_at: "e1668f6"
