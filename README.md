@@ -207,7 +207,11 @@ slice of traffic:
   the slowest, about 23 s against about 250 s. Started from the routes in effect, one took
   about 1.4 s, most of it in finding each link's turns by a pass over every arc and each
   movement's arc by a search through them; found in one pass and by a map, it takes about
-  0.45 s, and one from nothing about 10 s against 11.4 s. Off the frame, the hour's turn had waited 241 s when the next hour's
+  0.45 s, and one from nothing about 10 s against 11.4 s. Most of what was left was finding
+  each origin's cheapest routes; on networks of 4,096 links or more they are now found on the
+  machine's cores, a few origins a core at a time, and their trips' flows added in the order
+  of the origins, so the flows are the same; one from nothing takes about 3.3 s, and one from
+  the routes in effect about 0.27 s. Off the frame, the hour's turn had waited 241 s when the next hour's
   assignment started 5 game-minutes before it and about 20 s when it started an hour before.
   Meso alone at speed 100 took about 60 ms a frame while an empty micro still noted every
   yield in the city each step and meso allocated its working figures each step; without
@@ -222,8 +226,8 @@ slice of traffic:
   so that it can be worked out ahead (below). Run back to
   back, 300 game seconds now pass in under a second, before an assignment started from the
   routes in effect took to finish, so the frames routes took effect in waited for it, about
-  0.6 s; it is now done first, and only the hour's turn waits, about 3.9 s, for the next
-  hour's assignment from nothing. Paced to the frame they pass in 3 s and the assignment is
+  0.6 s; it is now done first, and so, since its routes are found on every core, is the
+  next hour's from nothing, for which the hour's turn waited about 3.9 s. Paced to the frame they pass in 3 s and the assignment is
   done first either way. At speed 1 a lens of
   6,240 links holding at most about 2,600 vehicles took 1.9 ms a frame on average, 99th
   percentile 13 ms, against 20 ms before the step was spread. The 99th percentile fell in the
