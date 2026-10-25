@@ -373,3 +373,19 @@ to 18.9 ms. At 860b045: micro-only frames sleeping 8.86 ms, 99th percentile 13.1
 11.3 ms; filled in 3.3 ms. A build at 1d263c3, which found the spawn speed at each change of
 density, took 1.77 ms on meso-step frames spinning at 70 by 70 against 1.42 ms at 107d9ec and
 at 860b045, run back to back.
+
+At 8c48463, at 70 by 70 with the speed-100 frames run back to back, the 11 frames routes took
+effect in took 589 ms on average; timers, not kept, found each of the ten within the hour
+waiting 609 to 656 ms in `join` on an assignment not yet finished, and 1.1 ms applying its
+routes, the hour's turn not waiting. The assignment from the routes in effect took 1.38 s: 392
+ms in `arcs_at` at its start and as much in settle's check, 225 ms in its one all-or-nothing,
+the rest in finding the turns. At 62c7878 it took 0.44 to 0.46 s, the assignment from nothing
+9.99 s against 11.44 s; run back to back the ten frames within the hour took 13 to 15 ms, about
+10 ms of it copying meso in `start`, and the hour's turn 3,862 ms, waiting on the next hour's
+assignment, which had taken 24.4 s beside the frames. With the speed-100 frames paced (`PACE`,
+at 20eec69), the frames routes took effect in took 14 to 20 ms and 25 ms at the hour's turn at
+8c48463, and 15 to 19 ms and 26 ms at 62c7878, but for 6 ms at game 3300 s, the one after which
+no assignment within the hour starts; at 5eac1b4 4 to 6 ms and 16 ms, meso alone 5.47
+ms a frame, 99th percentile 7.7 ms. Unpaced at 5eac1b4 the hour's turn took 3,876 ms and the
+others under 10 ms; the speed-1 lens of 6,240 links, sleeping, took 4.90 ms on micro-only
+frames and 7.07 ms on frames with a meso step, its frame with routes taking effect 10 ms.

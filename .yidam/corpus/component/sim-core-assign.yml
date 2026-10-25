@@ -29,6 +29,14 @@ description: |
   It prices a movement's own delay and nothing of the delay one movement's queue lays on
   another's, which meso does run; so macro and meso can disagree once a left-turn queue spills
   into the through lanes. [inference]
+  From 62c7878 each link's turns are found in one pass over the arcs, and the arc of a
+  movement given way to by a map rather than by a search through every arc; at 70 by 70 an
+  assignment from the routes in effect takes 0.44 to 0.46 s against 1.38 s, and one from
+  nothing 9.99 s against 11.44 s, with the same results by hash. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and [the scale runs](../../catalog/ce-scale.md), on
+  one machine. Of the 1.38 s, 392 ms was arcs_at at the start and as much in settle's check
+  that capacities had settled, and 225 ms the one all-or-nothing. [verified] Source: the scale
+  runs.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs

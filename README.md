@@ -199,12 +199,15 @@ slice of traffic:
   splits the frames in which an assignment's routes took effect from the rest; it times the
   filling of the lens as it opens, and at speed 1 it
   waits out each frame's 1/60 s, as a front end would, `SPIN` waits by spinning rather than
-  sleeping, which keeps the processor awake, and `EACH` prints each such frame. On the
+  sleeping, which keeps the processor awake, `PACE` waits out the frames at speed 100 as well,
+  and `EACH` prints each such frame. On the
   machine it was run on, at 70 by 70 junctions, 19,880 links, one assignment from nothing took
   about 100 s while each round at the capacities its flows give started from nothing again;
   with each round starting from the last one's flows it takes about 12 s, and the next hour's,
-  the slowest, about 23 s against about 250 s. Started from the routes in effect, one takes
-  about 1.4 s. Off the frame, the hour's turn had waited 241 s when the next hour's
+  the slowest, about 23 s against about 250 s. Started from the routes in effect, one took
+  about 1.4 s, most of it in finding each link's turns by a pass over every arc and each
+  movement's arc by a search through them; found in one pass and by a map, it takes about
+  0.45 s, and one from nothing about 10 s against 11.4 s. Off the frame, the hour's turn had waited 241 s when the next hour's
   assignment started 5 game-minutes before it and about 20 s when it started an hour before.
   Meso alone at speed 100 took about 60 ms a frame while an empty micro still noted every
   yield in the city each step and meso allocated its working figures each step; without
@@ -218,8 +221,10 @@ slice of traffic:
   percentile 5.6 ms, since a step keeps the state it works out apart from the state it reads,
   so that it can be worked out ahead (below). Run back to
   back, 300 game seconds now pass in under a second, before an assignment started from the
-  routes in effect is done, so the frames routes take effect in wait for it, about 0.5 s;
-  paced to the frame they pass in 3 s and the assignment is done first. At speed 1 a lens of
+  routes in effect took to finish, so the frames routes took effect in waited for it, about
+  0.6 s; it is now done first, and only the hour's turn waits, about 3.9 s, for the next
+  hour's assignment from nothing. Paced to the frame they pass in 3 s and the assignment is
+  done first either way. At speed 1 a lens of
   6,240 links holding at most about 2,600 vehicles took 1.9 ms a frame on average, 99th
   percentile 13 ms, against 20 ms before the step was spread. The 99th percentile fell in the
   frames a meso step runs in, one in 60, which took 13 ms on average when the frame sleeps
@@ -273,7 +278,11 @@ slice of traffic:
   takes 35 ms against 73 ms. A step that runs meso finds what spawn reads of each lane in the
   pass it counts vehicles in. Frames with a meso step now take 9.4 ms sleeping, worst 14.6
   ms, and 1.9 ms spinning; frames with micro alone 8.9 ms, worst 15.1 ms, and 1.6 ms; so in
-  that run every frame fits the 16.7 ms budget.
+  that run every frame fits the 16.7 ms budget. Starting an assignment copied all of meso on
+  the frame, about 10 ms at 70 by 70, so paced at speed 100 the frames routes took effect in
+  took 17 to 19 ms; every assignment's thread now shares one copy, taken as the game is built,
+  of what an assignment reads, which nothing in the game changes, and those frames take 4 to
+  6 ms, the hour's turn 16 ms, with the same results by hash.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -424,7 +433,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**122 nodes** · 11 open · 61 sources · claims 761v / 275i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
+**122 nodes** · 11 open · 61 sources · claims 765v / 277i / 13o · edges 221v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -210,3 +210,10 @@ records micro from 82.2 to 90.5 s over seeds 1 to 12, 86.8 on the mean against m
 At 88cc2db the tiers test's comment says that "below capacity meso's giving-way movement sends
 what arrives with no delay, where micro's drivers wait for gaps, and with micro's critical gap
 at 0 the gap falls to 1.3%, so giving way is about 1.1 points of it".
+
+At 62c7878 route_from takes each link's turns from `Assignment::all_turns`. At 5eac1b4 Game
+keeps `network`, "Meso as an assignment reads it, its network, signals and stop decision,
+which nothing in the game changes once it is built: taken then and shared by every
+assignment's thread, so that starting one does not copy meso on the frame", and each hour's
+trips as an `Arc<[Trips]>`; `start` clones the two handles. The game's tests pass, and the
+probe's hashes matched the run before.

@@ -24,7 +24,7 @@ use crate::meso::{MesoSim, Movement};
 use crate::micro::StopLine;
 use crate::network::LinkId;
 use std::cmp::Ordering;
-use std::collections::BinaryHeap;
+use std::collections::{BinaryHeap, HashMap};
 
 /// The BPR volume-delay function in its travel-time form: t = t₀·(1 + a·(v/c)ᵇ).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -90,6 +90,24 @@ impl Assignment {
         let total: f64 = out.iter().map(|o| o.1).sum();
         (total > 0.0).then(|| out.into_iter().map(|(to, f)| (to, f / total)).collect())
     }
+
+    /// [`turns`](Self::turns) for every link of a network of `links` links that has them, in
+    /// the order of the links, found in one pass over `arcs` rather than one for each link.
+    pub fn all_turns(&self, arcs: &[Arc], links: usize) -> Vec<(LinkId, Vec<(LinkId, f64)>)> {
+        let mut out: Vec<Vec<(LinkId, f64)>> = vec![Vec::new(); links];
+        for (a, &f) in arcs.iter().zip(&self.flows) {
+            if let Some(to) = a.to {
+                out[a.link.0].push((to, f));
+            }
+        }
+        out.into_iter()
+            .enumerate()
+            .filter_map(|(l, out)| {
+                let total: f64 = out.iter().map(|o| o.1).sum();
+                (total > 0.0).then(|| (LinkId(l), out.into_iter().map(|(to, f)| (to, f / total)).collect()))
+            })
+            .collect()
+    }
 }
 
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
@@ -109,7 +127,8 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
     let g = meso.graph();
     let fd = meso.flow_density();
     let mut arcs = Vec::new();
-    let mut index = Vec::new();
+    // The arc of each movement, by the links it is from and to.
+    let mut index = HashMap::new();
     for l in 0..g.link_count() {
         let link = LinkId(l);
         let free_time = g.link(link).length / fd.free_speed();
@@ -120,7 +139,7 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         for m in movements {
             let open = meso.open_share(m);
             assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
-            index.push(((link, m.to), arcs.len()));
+            index.entry((link, m.to)).or_insert(arcs.len());
             arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open });
         }
     }
@@ -134,7 +153,7 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         };
         let opposing: Vec<&Movement> = y.to.iter().map(|&(l, o)| meso.movements(l).iter().find(|m| m.to == o).unwrap()).collect();
         let (alone, beside) = shares(meso, m, &opposing);
-        let q: f64 = y.to.iter().map(|o| index.iter().find(|i| i.0 == *o).map_or(0.0, |i| flows.get(i.1).copied().unwrap_or(0.0))).sum();
+        let q: f64 = y.to.iter().map(|o| index.get(o).map_or(0.0, |&i| flows.get(i).copied().unwrap_or(0.0))).sum();
         arc.capacity = m.lanes as f64 * (fd.capacity() * alone + y.gap.capacity(q).min(fd.capacity()) * beside);
     }
     arcs
