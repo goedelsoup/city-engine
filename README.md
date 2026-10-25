@@ -400,9 +400,11 @@ peak-hour scope and daily rates for office and retail, and on ITE's hourly vehic
 four of the game's five land uses; travel-demand's on its mode-choice coefficients and on units
 for Model 26W's held-out ones; and urban-environment-health's on its road-wear factor, speed corrections and the stage between
 emission and AirQ+, and on a unit for its Tier 2 speed slopes. Every draft carried over has
-now been answered in a pinned pack. Two newer drafts to traffic-design have not been
-carried over: one on the delay to a movement that gives way below its capacity, and one on the
-three units the schema now lists. A newer one to travel-demand, on the scale of Model 26W's
+now been answered in a pinned pack. Four newer drafts to traffic-design have not been
+carried over: one on the delay to a movement that gives way below its capacity, one on the
+three units the schema now lists, one on the social force model's units, and one on the
+Lankershim queue's head, which the set's a starts at 3.72 m/s² against the street's free starts
+at 1.78, and on the road past its lines, which the scenario does not state. A newer one to travel-demand, on the scale of Model 26W's
 employment density and whether its travel time counts time out of the vehicle, has not been
 carried over either.
 
