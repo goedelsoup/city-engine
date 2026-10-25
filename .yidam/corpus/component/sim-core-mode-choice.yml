@@ -46,6 +46,10 @@ description: |
   drive fewer vehicles than ITE counts, and how many fewer turns on a distance the level does not
   state and a scale the corpus does not settle; the figures are evidence about the engine and the
   probe, not about workers. [inference]
+  At the level's distances, from 4c1a9b0, the probe's trips run 2.4 to 6.6 km site to site and
+  the split drives 0.876 of ITE's vehicles with no employment density and 0.491 at 1,000 employees
+  a square mile. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at
+  4c1a9b0.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/mode_choice.rs

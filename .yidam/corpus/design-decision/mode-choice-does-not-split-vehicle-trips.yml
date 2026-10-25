@@ -20,6 +20,13 @@ description: |
   So the loop keeps ITE's vehicle trips: running the split would cut its demand by an amount that
   rests on a probe's distance and an unsettled density scale, not on level content or a corpus
   value. [inference]
+  From cdbd240 the level states those distances, and the probe runs each trip site to site,
+  2.4 to 6.6 km and 3.8 km on average, the parts beyond the gates at meso's free speed on an empty
+  road. With no employment density the split drives 0.876 of ITE's vehicles, the trips between
+  homes and the industrial park 0.913; at 1,000 employees a square mile 0.491 and 0.583.
+  [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at 4c1a9b0. With the
+  distance now the level's, what is left under the cut is the density scale and the speed off the
+  map, which is the probe's; the decision stands until the draft settles the scale. [inference]
 properties:
   status: decided
   decided_at: "e1668f6"
