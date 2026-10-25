@@ -420,3 +420,13 @@ than one for each link", and `arcs_at` finds the arc of each movement a movement
 in a map "by the links it is from and to" rather than by a search through every arc. The
 assign tests pass, and the probe's hashes at 20, 30 and 45 blocks a side and the whole-city
 lens at 30 matched the run before.
+
+At cb8873b assign.rs's all-or-nothing orders the trips by origin once, "each origin's in the
+order given", keeps each link's arcs on in one list, and reuses its working arrays across
+origins. At 7f21ceb, on networks of `PARALLEL_LINKS`, 4,096, links or more, it "finds its
+origins' cheapest routes on the machine's cores", `ORIGINS_A_THREAD`, 4, origins a core at a
+time, by `tree`; "Each origin's routes are found from the costs alone and its trips' flows
+added in the order of the origins, so the flows are the same either way". At dd76c19 a route
+is walked back by `back`, "The link each arc is through". The assign tests pass, and the
+probe's hashes at 20, 30 and 45 blocks a side and the whole-city lens at 30 matched the run
+before each change; at 45 the network has more than 4,096 links.

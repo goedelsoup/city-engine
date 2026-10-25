@@ -77,6 +77,15 @@ description: |
   nothing, which took 24 s beside the frames against 10 s alone; nothing caps the game's speed
   but the 400 steps a frame, about 1,200 game seconds a real second, where a game hour has 3 s,
   so that assignment is still what bounds the game's speed. [inference]
+  From 7f21ceb, its routes found on every core, the next hour's assignment from nothing is done
+  before the hour turns even with the speed-100 frames run back to back, where the turn had
+  waited 2.4 s; it costs the frames it runs beside a little, meso-step frames at speed 100
+  unpaced 4.49 ms against 4.41, their worst 18.2 ms against 16.4, and paced 6.22 ms against
+  5.53, their worst 15.6 ms against 17.1. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So in play the hour's turn no
+  longer waits at that size short of the top speed, 400 steps a frame, where a game hour has
+  3 s against the assignment's 3.3 s alone; that assignment is still the first thing to stop
+  fitting. [inference]
 properties:
   status: decided
   decided_at: b087244

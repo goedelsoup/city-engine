@@ -24,7 +24,7 @@ Sorted by: kind, then alphabetically.
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 25v / 3i / 0o | 6v / 0i / 0o | 134 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 7v / 1i / 0o | 2v / 0i / 0o | 53 |
+| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 8v / 2i / 0o | 2v / 0i / 0o | 61 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -47,7 +47,7 @@ Sorted by: kind, then alphabetically.
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 2 | 7v / 6i / 0o | 1v / 0i / 0o | 56 |
-| [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 11v / 11i / 0o | 1v / 0i / 0o | 89 |
+| [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 12v / 12i / 0o | 1v / 0i / 0o | 98 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 3 | 10v / 4i / 0o | 2v / 0i / 0o | 54 |
