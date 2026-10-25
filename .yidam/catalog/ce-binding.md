@@ -89,3 +89,10 @@ Bhat's Model 26W on the set the gameplay default `macro-work-mode-choice` names,
 `income_bike` from the entry that quotes its node. The pick is the engine's; every other
 coefficient comes from the pack." It refuses any pick not under `koppelman-bhat-2006/`, and
 `unexported` refuses the bike income entry once the set carries `nl_income_bike`.
+
+At 79cf5ea `person_trip_baseline` gives "NCHRP 758's baseline, from which ITE vehicle trips
+become person trips (its Eq. 1)", refusing sets that disagree on transit_base or walkbike_base
+and an occupancy outside any set's occ_base. `game_person_trip_baseline` takes "the occupancy the
+gameplay default `macro-person-trip-baseline-occupancy` picks within the range the pack holds.
+The pick is the engine's; the range and shares come from the pack." `game_shared_ride_3plus_occupancy`
+reads `macro-shared-ride-3plus-occupancy`, "no corpus holds one", and refuses a value under 3.

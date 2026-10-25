@@ -150,3 +150,10 @@ is unexported, −0.0097 per thousand 1990 dollars at tier inference, quoting it
 the printed digits shifted one place, is the likely value, but no source read prints it.
 [inference]". At 0d4f750 the loader reads a negative value's minus in a span "as `-` or as `−`,
 as corpus nodes write it, and a positive value with no minus before it".
+
+At commit 79cf5ea `macro-person-trip-baseline-occupancy` is 1.035, gap kind selection: "the
+model node says the report names no value within it." Its rationale gives "The middle of the
+range, since nothing exported favours either end", and says taking the peak hour's range "for a
+day's trips is the engine's assumption, as is taking ITE's sites as the baseline for every site
+in the city." `macro-shared-ride-3plus-occupancy` is 3, gap kind absent: "no node holds how many
+ride in one". Both say "The game loop does not read it."

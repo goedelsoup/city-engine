@@ -75,3 +75,8 @@ outcomes match conformance/baseline.toml". No fixture in the pinned pack names t
 Regenerated at 1f411d7 with the same 20 of 37 outcomes. A line under travel-demand names Model
 26W on set `table-9-3-model-26w`, "a motorized nest (θ 0.725) holding a shared-ride nest (θ
 0.242)", and ends "Nothing in the game runs it: its trips are ITE vehicle trips."
+
+Regenerated at 3391887 with the same 20 of 37 outcomes. A land-use-activity line says "Game
+vehicle trips would become person trips by NCHRP 758's Eq. 1 at its baseline of no transit and
+no walking or biking, 1.035 persons a vehicle", and "Nothing in the game runs it." The Model 26W
+line adds "a shared ride of three or more would carry 3".

@@ -233,3 +233,9 @@ vehicle trips, which count vehicles rather than people". A test reads set
 table-9-3-model-26w, θ 0.725 and 0.242, the five mode constants, the vehicles-per-worker terms
 with one for both shared rides, travel time on the motorized modes at −0.0149 a minute, and the
 income terms at −0.004, −0.0097 and −0.0068 a thousand 1990 dollars for transit, bike and walk.
+
+At 79cf5ea the game's `PersonTripDefaults` holds "How the game's ITE vehicle trips would become
+person trips and those become vehicles again", loading the baseline from land-use-activity's
+pack; "Nothing in the loop runs them." A test reads a baseline of 1.035 persons a vehicle with
+no transit and no walking or biking, 3 in a shared ride of three or more, and 1,035 person trips
+from 1,000 vehicle trips, and has the binding take 1.02 and 1.05 and refuse 1.1.
