@@ -31,6 +31,10 @@ description: |
   pack](../../catalog/pack-traffic-design.md), pinned at that commit. So the six failures are
   ones the corpus expects, and they stay in the baseline until the pack exports a purposeful
   crowd's flow. [inference]
+  At d80f821 the six still fail at 1.225 against the same targets. [verified] Source: [the
+  conformance report](../../catalog/ce-conformance-report.md). Their cause is the pairing with
+  weidmann-1993, which each fixture expects to fail, not the engine's run or the harness.
+  [inference]
 properties:
   status: explained
   source_path: docs/open-questions/traffic-design-macro-bottleneck-capacity.md

@@ -1,0 +1,37 @@
+class: divergence
+label: Table I fails Sugiyama's ring, as traffic-design's own run of it does
+description: |
+  On Sugiyama's 230 m ring the pack's table-i set fails all five Sugiyama fixtures: waves of
+  −12.280 and −12.829 km/h against −23 to −17, an equilibrium speed of 7.773 km/h against
+  25–35, no car stopped against 3–8, and a fastest car at 15.433 km/h against 35–45. The
+  sugiyama-ring-refit set passes all five on the same runs. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at d80f821. The figures are
+  engine output, evidence about the engine and not about the ring. [verified]
+  traffic-design's IDM node, run on the ring with Table I unchanged, gets jams moving upstream
+  at 10–14 km/h with cars averaging about 7 km/h, not 30, and says whether any car stops
+  depends on the draw of the start. [verified] Source:
+  [the IDM node](../../catalog/td-intelligent-driver-model.md), read at b06775a9. The engine's
+  waves and equilibrium speed fall in those figures, and on the same set it passes the pack's
+  settled-ring fixtures, which take their bands from that run. [verified] Source: the
+  conformance report. So the engine runs the set as traffic-design runs it, and the five
+  failures belong to Table I, a freeway calibration, on a ring it was not fitted to: not to
+  the engine and not to the harness. [inference]
+  The stopped-cars outcome is also a draw: the engine's seed stops no car, as traffic-design's
+  two-jam draws do, and a one-jam draw, with eight stopped, would fall inside 3–8. [inference]
+  The other four fail in every draw the IDM node reports. [inference] The fixtures pair both
+  sets, so the five stay in the baseline as failures the corpus expects; the divergence
+  idm-urban-calibration recorded them in passing and is resolved on another question.
+  [inference]
+properties:
+  status: explained
+links:
+  - target: ../scenario-kind/idm-ring.yml
+    relationship: observed-in
+    claim_tag: verified
+    source: ce-conformance-report
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: concerns
+    claim_tag: verified
+    source: td-intelligent-driver-model
+  - target: ../divergence.ont.yml
+    relationship: instance-of
