@@ -37,6 +37,14 @@ description: |
   one machine. Of the 1.38 s, 392 ms was arcs_at at the start and as much in settle's check
   that capacities had settled, and 225 ms the one all-or-nothing. [verified] Source: the scale
   runs.
+  From 7f21ceb, on networks of 4,096 links or more, all-or-nothing finds its origins' cheapest
+  routes on the machine's cores and adds their trips' flows on one thread in the order of the
+  origins, as before, so the flows are the same; at 70 by 70 an assignment from nothing takes
+  3.3 s against 9.6 s, and one from the routes in effect 0.27 s. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and [the scale runs](../../catalog/ce-scale.md), on
+  one machine. What is left is about 24 ms of each all-or-nothing's 59 ms adding flows, and
+  the line search; both run on one thread to keep the order of their sums, which the results
+  depend on to the bit. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs
