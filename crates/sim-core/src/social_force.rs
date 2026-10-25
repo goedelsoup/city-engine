@@ -5,6 +5,9 @@
 //! mass term and no attraction, and the formulation's fluctuations are left out, so a run is
 //! fixed by its starting state.
 //!
+//! Walls are held: a step never carries a walker across one. The formulation's borders only
+//! repel, and a crowd can push a walker through that repulsion, so this is an engine rule.
+//!
 //! Forward Euler at a fixed step: w += F·dt, then v = w capped, then x += v·dt. Forces are
 //! summed for every walker from the positions and velocities at the start of the step, so one
 //! walker's sum never sees another's update, and a step reads the same on any number of threads.
@@ -60,6 +63,9 @@ impl DesiredSpeed {
 /// under a thousandth of V⁰/σ, about 0.007 m/s² on the 1995 set.
 const NEGLECTED: f64 = 1e-3;
 
+/// How far short of a wall a step that would cross it stops, m.
+const HELD_OFF: f64 = 1e-3;
+
 /// At this many walkers a step sums forces on every core.
 const PARALLEL_WALKERS: usize = 512;
 
@@ -71,6 +77,10 @@ fn sub(a: V2, b: V2) -> V2 {
 
 fn dot(a: V2, b: V2) -> f64 {
     a[0] * b[0] + a[1] * b[1]
+}
+
+fn cross(a: V2, b: V2) -> f64 {
+    a[0] * b[1] - a[1] * b[0]
 }
 
 fn norm(a: V2) -> f64 {
@@ -106,6 +116,7 @@ pub struct Crowd {
     desired: Vec<f64>,
     goal: Vec<V2>,
     threads: usize,
+    held: u64,
     // Per-step scratch: desired directions, forces, and the cell grid (walkers sorted by cell,
     // `first[c]..first[c + 1]` the walkers in cell c).
     e: Vec<V2>,
@@ -145,6 +156,7 @@ impl Crowd {
             desired: Vec::new(),
             goal: Vec::new(),
             threads: std::thread::available_parallelism().map_or(1, |n| n.get()),
+            held: 0,
             e: Vec::new(),
             force: Vec::new(),
             first: Vec::new(),
@@ -193,6 +205,11 @@ impl Crowd {
 
     pub fn set_goal(&mut self, i: usize, goal: V2) {
         self.goal[i] = goal;
+    }
+
+    /// How many times a step has stopped a walker at a wall.
+    pub fn held(&self) -> u64 {
+        self.held
     }
 
     pub fn params(&self) -> &SocialForce {
@@ -255,9 +272,50 @@ impl Crowd {
             let vmax = self.p.vmax_ratio * self.desired[i];
             let s = norm(*w);
             self.v[i] = if s > vmax { [w[0] * vmax / s, w[1] * vmax / s] } else { *w };
-            self.pos[i][0] += self.v[i][0] * dt;
-            self.pos[i][1] += self.v[i][1] * dt;
+            let from = self.pos[i];
+            let to = [from[0] + self.v[i][0] * dt, from[1] + self.v[i][1] * dt];
+            self.pos[i] = self.hold(i, from, to);
         }
+    }
+
+    /// Where a walker moving from `from` toward `to` ends up with the walls held: a step that
+    /// would cross a wall stops `HELD_OFF` short of it on the side it came from, and the parts of
+    /// w and v into the wall are dropped. The formulation's borders only repel, so this is an
+    /// engine rule, not the model's. A step that ends at a corner may be stopped by each wall
+    /// in turn.
+    fn hold(&mut self, i: usize, from: V2, mut to: V2) -> V2 {
+        for _ in 0..=self.walls.len() {
+            let mut stopped = false;
+            for wall in &self.walls {
+                let ab = sub(wall.b, wall.a);
+                let (s0, s1) = (cross(ab, sub(from, wall.a)), cross(ab, sub(to, wall.a)));
+                if s0 == 0.0 || s0 * s1 > 0.0 {
+                    continue;
+                }
+                let t = s0 / (s0 - s1);
+                let at = [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])];
+                let u = dot(sub(at, wall.a), ab) / dot(ab, ab);
+                if !(0.0..=1.0).contains(&u) {
+                    continue;
+                }
+                let l = norm(ab) * s0.signum();
+                let n = [-ab[1] / l, ab[0] / l];
+                to = [at[0] + HELD_OFF * n[0], at[1] + HELD_OFF * n[1]];
+                for x in [&mut self.w[i], &mut self.v[i]] {
+                    let into = dot(*x, n);
+                    if into < 0.0 {
+                        x[0] -= into * n[0];
+                        x[1] -= into * n[1];
+                    }
+                }
+                stopped = true;
+                self.held += 1;
+            }
+            if !stopped {
+                break;
+            }
+        }
+        to
     }
 
     /// Sorts walkers into cells as wide as the pedestrian potential's reach, and says how many
@@ -429,6 +487,27 @@ mod tests {
         for _ in 0..300 {
             c.step();
             assert!(c.position(0)[1] > 0.0, "{:?}", c.position(0));
+        }
+    }
+
+    #[test]
+    fn a_crowd_pressed_against_a_wall_never_crosses_it() {
+        // Walkers packed against a wall, all heading for goals behind it, with the ellipse
+        // stretched far enough that their pushes on each other are large.
+        let mut c = Crowd::new(SocialForce { ellipse_step: 2.0, ..P }, 0.05);
+        // Too long to walk round in the run.
+        c.add_wall([-100.0, 0.0], [100.0, 0.0]);
+        let mut rng = SplitMix64::new(5);
+        for k in 0..200 {
+            let x = [-5.0 + (k % 20) as f64 * 0.5, 0.2 + (k / 20) as f64 * 0.5];
+            c.add_walker(x, 1.34, [rng.uniform(-5.0, 5.0), -3.0]);
+        }
+        for _ in 0..600 {
+            c.step();
+            for i in 0..c.len() {
+                let x = c.position(i);
+                assert!(x[1] > 0.0, "{i} at {x:?}");
+            }
         }
     }
 
