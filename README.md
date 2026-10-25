@@ -120,6 +120,19 @@ slice of traffic:
   prints its shares over a probe's commutes. Read per employee per square mile, as Table 9-3
   prints it, the work-zone density term outweighs the rest: at 1,000 employees a square mile
   drive alone's share falls by about three quarters, and from 10,000 to none.
+  `trips` turns vehicle trips into person trips by NCHRP 758's Eq. 1 at a baseline's
+  occupancy and shares, and `mode_choice` counts the vehicles a split's riders drive, a shared
+  ride of two as half a vehicle each. land-use-activity's baseline is no transit and no walking
+  or biking at 1.02 to 1.05 persons a vehicle, and names no value in that range, so the game
+  reads 1.035 from a gameplay default; travel-demand holds no occupancy for a shared ride of
+  three or more, so 3 is one too. `assign` gives each trip its cheapest route over the
+  assignment's arcs. Nothing in the game runs these: `--example commute-probe` turns the
+  busiest hour's ITE trips, routed to equilibrium, into person trips, splits them by Model 26W
+  over their routes and counts the vehicles they would drive. Gate to gate the routes run 400
+  to 880 m, and at no employment density the split drives 0.58 of ITE's vehicles, 0.35 of its
+  persons walking; with 10 km added beyond the gates, which the level leaves unstated, it
+  drives 0.96, and at 1,000 employees a square mile 0.14 and 0.74. The trips between homes
+  and the industrial park split as all the city's trips do.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
