@@ -325,6 +325,29 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             mobil.b_safe
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::SOCIAL_FORCE_NODE) {
+        let (id, p, speed) = binding::game_social_force(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game walkers on the micro tier run the social force model on set `{id}` (τ {} s, σ {} m, R {} m, c {}, v^max \
+             {}·v⁰, v⁰ drawn normal about {} m/s, sd {}), with V⁰ {} m²/s², U⁰ {} m²/s² and 2φ {:.0}°, which the pack \
+             omits, read from their nodes, an ellipse step Δt {} s and no fluctuations (gameplay defaults \
+             `pedestrian-micro-model`, `social-force-1995-pedestrian-repulsion`, `social-force-1995-border-repulsion`, \
+             `social-force-1995-sight-angle`, `social-force-ellipse-step` and `pedestrian-micro-fluctuations`, not corpus \
+             claims; the rest is the pack's).\n",
+            p.tau,
+            p.sigma,
+            p.r,
+            p.c,
+            p.vmax_ratio,
+            speed.mean,
+            speed.sd,
+            p.v0_repulsion,
+            p.u0,
+            p.sight_angle.to_degrees(),
+            p.ellipse_step
+        );
+    }
     if pack.source_terms.iter().any(|t| t.node == binding::NON_EXHAUST_PM25_NODE) {
         let (id, pm) = binding::game_non_exhaust_pm25(pack, defaults)?;
         let how = match pm {

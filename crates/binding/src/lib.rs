@@ -11,6 +11,7 @@ use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::pedestrian::WeidmannParams;
+use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{Intensity, StartTimeProfile, TripRate};
 use sim_core::yielding::GapAcceptance;
 
@@ -19,6 +20,7 @@ pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
 pub const WEIDMANN_NODE: &str = "model/weidmann-speed-density-function.yml";
+pub const SOCIAL_FORCE_NODE: &str = "model/social-force-model.yml";
 pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
 pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjustment.yml";
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
@@ -171,6 +173,64 @@ pub fn game_route_lane_changes(defaults: &ChoicesFile) -> Result<String, String>
         return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
     }
     Ok(choice.to_owned())
+}
+
+/// A value from a gameplay default with `gap_kind = "unexported"`, in SI: one its pack omits.
+/// Refused once `set` carries `name` itself, since the entry is then to be deleted.
+fn unexported(defaults: &ChoicesFile, id: &str, set: &ParameterSet, name: &str) -> Result<f64, String> {
+    if set.get(name).is_some() {
+        return Err(format!("the pack's set {} now carries {name}; delete gameplay default {id} and read the pack's", set.id));
+    }
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    Ok(unit.to_si(v))
+}
+
+/// How the game's walkers move on the micro tier: the social force model on the set named by
+/// the gameplay default `pedestrian-micro-model`, with desired speeds drawn from the set's v⁰.
+/// The pick, the ellipse step (`social-force-ellipse-step`) and leaving out fluctuations
+/// (`pedestrian-micro-fluctuations`) are the engine's; τ, σ, R, c, v^max/v⁰ and v⁰ come from
+/// the pack, and V⁰, U⁰ and 2φ, which the pack omits, from the entries that quote their nodes.
+pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, SocialForce, DesiredSpeed), String> {
+    let id = "pedestrian-micro-model";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let set_id =
+        choice.strip_prefix("social-force/").ok_or_else(|| format!("{id} is {choice}; sim-core runs only the social force model"))?;
+    let model = pack.models.iter().find(|m| m.node == SOCIAL_FORCE_NODE).ok_or("pack has no social force model")?;
+    let set = model.parameter_set(set_id).ok_or_else(|| format!("the social force model has no parameter set {set_id}"))?;
+    if set_id != "1995-simulation" {
+        return Err(format!("{id} is {choice}, but the V⁰, U⁰ and 2φ entries quote the 1995 simulation set"));
+    }
+    let fluctuations = "pedestrian-micro-fluctuations";
+    match defaults.get(fluctuations).and_then(|c| c.as_str()) {
+        Some("none") => {}
+        other => return Err(format!("{fluctuations} is {other:?}; sim-core runs the social force model without fluctuations")),
+    }
+    let step = defaults.get("social-force-ellipse-step").ok_or("gameplay-defaults.toml has no social-force-ellipse-step")?;
+    let ellipse_step = step
+        .unit
+        .ok_or("social-force-ellipse-step must give its unit")?
+        .to_si(step.as_f64().ok_or("social-force-ellipse-step must be a number")?);
+    let v0 = set.get("v0").ok_or_else(|| format!("parameter set {set_id} has no v0"))?;
+    let speed = match &v0.distribution {
+        Some(d) if d.kind == pack::DistributionKind::Normal => DesiredSpeed {
+            mean: v0.unit.to_si(d.mean.ok_or("v0's normal distribution has no mean")?),
+            sd: v0.unit.to_si(d.sd.ok_or("v0's normal distribution has no sd")?),
+        },
+        _ => return Err(format!("{set_id}/v0 is not a normal distribution; sim-core draws desired speeds from one")),
+    };
+    let p = SocialForce {
+        tau: si(set, "tau")?,
+        v0_repulsion: unexported(defaults, "social-force-1995-pedestrian-repulsion", set, "v0_repulsion")?,
+        sigma: si(set, "sigma")?,
+        u0: unexported(defaults, "social-force-1995-border-repulsion", set, "u0")?,
+        r: si(set, "r")?,
+        sight_angle: unexported(defaults, "social-force-1995-sight-angle", set, "sight_angle")?,
+        c: si(set, "c")?,
+        vmax_ratio: si(set, "vmax_ratio")?,
+        ellipse_step,
+    };
+    Ok((set_id.to_owned(), p, speed))
 }
 
 /// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source

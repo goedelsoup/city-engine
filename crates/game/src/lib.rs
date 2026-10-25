@@ -36,6 +36,7 @@ use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
+use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, StartTimeProfile, TripRate};
 use sim_core::yielding::GapAcceptance;
 
@@ -142,6 +143,24 @@ impl MesoDefaults {
             start_up: binding::game_meso_start_up(&td, &defaults)?,
             left_turn: starter_city_left_turn(&td)?,
         })
+    }
+}
+
+/// How walkers move on the micro tier, with the id of the social force set the values are read
+/// from, and the desired speeds walkers draw.
+#[derive(Debug, Clone)]
+pub struct PedestrianDefaults {
+    pub social_force: (String, SocialForce),
+    pub desired_speed: DesiredSpeed,
+}
+
+impl PedestrianDefaults {
+    /// Reads the game's pedestrian picks from gameplay-defaults.toml and their values from
+    /// traffic-design's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        let (set, p, speed) = binding::game_social_force(&td, &defaults)?;
+        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed })
     }
 }
 
@@ -650,6 +669,17 @@ mod tests {
         assert!(permissive > 10, "{permissive} of {lefts} left turns went after their arrow");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    #[test]
+    fn walkers_run_the_1995_set_with_the_omitted_figures_from_their_nodes() {
+        let d = PedestrianDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        let (set, p) = d.social_force;
+        assert_eq!(set, "1995-simulation");
+        assert_eq!((p.tau, p.sigma, p.r, p.c, p.vmax_ratio), (0.5, 0.3, 0.2, 0.5, 1.3));
+        assert_eq!((p.v0_repulsion, p.u0, p.ellipse_step), (2.1, 10.0, 2.0));
+        assert!((p.sight_angle - 200f64.to_radians()).abs() < 1e-12);
+        assert_eq!((d.desired_speed.mean, d.desired_speed.sd), (1.34, 0.26));
     }
 
     #[test]
