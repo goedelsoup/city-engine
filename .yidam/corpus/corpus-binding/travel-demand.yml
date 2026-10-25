@@ -59,6 +59,15 @@ description: |
   it, so turning its shares back into vehicles takes 3 from a gameplay default (see [the
   shared-ride occupancy](../engine-choice/macro-shared-ride-3plus-occupancy.yml)). [verified]
   Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 79cf5ea.
+  **Open questions, swept on 2026-10-25.** McFadden's price year, which keeps his six money
+  coefficients out of the pack
+  ([price year in the unit](../design-decision/money-carries-its-price-year.yml) and
+  [no currency yet](../design-decision/no-currency-units-yet.yml)), still reads as open at
+  b85c1cc3 and at travel-demand's main, 1f43003. [verified] Source:
+  [the mode choice models](../../catalog/tdem-mode-choice-models.md). The draft on Model 26W's
+  employment density scale and what its time terms count is unanswered at both: the commits
+  past the pin change the corpus's README and two McFadden valuation nodes. [verified] Source:
+  [the draft](../../catalog/oq-tdem-employment-density-scale.md).
 properties:
   corpus: travel-demand
   pack_commit: b85c1cc311cdd4db5b8ba789af54b74d26330931
