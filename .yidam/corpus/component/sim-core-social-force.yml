@@ -17,7 +17,9 @@ description: |
   the game loop runs it yet; binding's game_social_force and the game's PedestrianDefaults
   bind it to traffic-design's 1995 simulation set, and only the crowd example steps it.
   [verified] Source: [the game crate](../../catalog/ce-game.md) and
-  [binding](../../catalog/ce-binding.md), at e5bc612.
+  [binding](../../catalog/ce-binding.md), at e5bc612. From 9a7d4ae the scale example steps it
+  too, beside the lens, still outside the game loop. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md).
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/social_force.rs
