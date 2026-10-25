@@ -29,3 +29,12 @@ rows change two inputs: a 1.0 or 1.2 s start delay with the line at 100 m, offse
 1.876 s at 11.9 m/s and 1.960 s at 13.5 m/s, and a of 2 m/s² with it gives 1.939 s, positions
 2–6 at 2.68, 2.37, 2.21, 2.12 and 2.05 s, and 12.8 m/s. One row runs a 100 s cycle: "The street's heads moved off on a cycle of about 100 s; the green keeps the base's half." It
 gives 1.754 s over 35 queues, the positions unchanged and 12.9 m/s.
+
+Re-read at c052127. A third block "times starts from a standstill to 8 m/s, free and led, as traffic-design counts them on the street". On the base run the 59 heads start free at 3.72
+m/s², and 1,624 led starts take a median 1.02 (0.69–1.82 from the 10th to the 90th
+percentile); at a of 2.5 and 2.0, the heads take 2.46 and 1.98 and led starts 0.88 and 0.89; a
+1 s start delay leaves the heads at 3.72 and led starts at 1.24. The released queue runs once
+more: "The head at traffic-design's free-start fit, a median 1.90 m/s² over 240 starts with no one ahead". With its head at 1.90 and the rest at the set's a it gives 29.2 km/h, a 0.92 s
+move-off, 1.710 s from position 4, and positions 2–6 at 2.36, 1.97, 1.81, 1.73 and 1.69 s,
+against 2.04, 1.78, 1.67, 1.63 and 1.61 s with every car at 3.814. The signal rows are as at
+d80f821.
