@@ -20,6 +20,13 @@ description: |
   It depends on pack and sim-core; conformance, its examples and game depend on it.
   [verified] Source: crates/binding/Cargo.toml, crates/conformance/Cargo.toml and
   crates/game/Cargo.toml.
+  From e1668f6 work_mode_choice reads Model 26W's coefficients from a travel-demand set, and
+  game_work_mode_choice reads the set the gameplay default macro-work-mode-choice names, with
+  bike's income term from an unexported default that quotes its node (see
+  [the work mode choice](../engine-choice/macro-work-mode-choice.yml)). From 0d4f750 the
+  loader finds a negative value in such a span after either `-` or `−`. [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
 properties:
   crate: binding
   source_path: crates/binding

@@ -1,0 +1,39 @@
+class: component
+label: sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it
+description: |
+  A nested logit over any tree of nests, each θ on the root's scale, a nest's θ in (0, 1] and
+  at or below its parent's, as Koppelman and Bhat state theirs; with every θ at 1 it is the
+  multinomial logit. An alternative of utility −∞ is unavailable, and a nest with none
+  available drops out. [verified] Source: crates/sim-core/src/mode_choice.rs, and
+  [sim-core](../../catalog/ce-sim-core.md), at bfe5c21, with tests against the multinomial
+  logit and the closed form of a two-level tree.
+  On it WorkModeChoice holds Model 26W's terms in SI, drive alone the base, money in 1990 US
+  dollars, in the tree root → {motorized → {drive alone, transit, shared ride → {shared ride 2,
+  shared ride 3+}}, bike, walk}; a commute gives each mode's travel time, out-of-vehicle time
+  and cost, or none where the mode is not open. [verified] Source: the same. Its tests use
+  made-up coefficients and check its arithmetic, not a corpus figure. [verified] Source: the
+  same.
+  Binding's game_work_mode_choice fills it from travel-demand's pack, every coefficient the
+  pack's but bike's income term (see [the work mode choice](../engine-choice/macro-work-mode-choice.yml)).
+  [verified] Source: [binding](../../catalog/ce-binding.md) at e1668f6. Nothing in the game
+  loop runs it (see [vehicle trips not split](../design-decision/mode-choice-does-not-split-vehicle-trips.yml));
+  only the mode probe does. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  e1668f6, and [the mode probe](../../catalog/ce-mode-probe.md).
+  It reads travel time as the whole trip's, out-of-vehicle time included, with out-of-vehicle
+  time over distance on top for the motorized modes; the nodes do not say whether Table 9-3's
+  travel time counts out-of-vehicle time, and a draft asks. [inference] Source: [the
+  draft](../../catalog/oq-tdem-employment-density-scale.md).
+  Read in the pack's unit, per employee a square mile, the employment-density term outweighs
+  every other: in the probe, a work zone of 1,000 employees a square mile cuts drive alone's
+  share by about three quarters, and from 10,000 no one drives alone, shares a ride or bikes.
+  [verified] Source: [the mode probe](../../catalog/ce-mode-probe.md) at f59047f. Whether that
+  is the scale the term was estimated on is the draft's first question; the engine reads the
+  unit as the node gives it (see [units name their
+  measure](../design-decision/coefficient-units-name-their-measure.yml)), and the shares are
+  evidence about the engine and the probe, not about workers. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/mode_choice.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

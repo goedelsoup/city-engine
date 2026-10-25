@@ -1,0 +1,39 @@
+class: engine-choice
+label: "Macro work mode choice: Koppelman and Bhat's Model 26W"
+description: |
+  A gameplay default, not a corpus claim: the game's workers would choose among drive alone,
+  two shared rides, transit, bike and walk by Model 26W, travel-demand's set
+  table-9-3-model-26w, a motorized nest (θ 0.725) holding a shared-ride nest (θ 0.242).
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at e1668f6, and
+  [the conformance report](../../catalog/ce-conformance-report.md) at 1f411d7.
+  Its gap is a selection: the pack carries two mode-choice models, and Model 26W is the only
+  one it carries whole, all but one coefficient; McFadden's exports only its constant.
+  [verified] Source: the same, the entry's rationale, and
+  [travel-demand's pack](../../catalog/pack-travel-demand.md).
+  The missing coefficient, bike's income term, is a second, unexported default, −0.0097 a
+  thousand 1990 dollars at tier inference, quoting its node's reading of the printed −0.0970 as
+  the digits shifted one place; the loader refuses it once the pack carries `nl_income_bike`.
+  [verified] Source: the same, and [binding](../../catalog/ce-binding.md) at e1668f6.
+  Running a 1990 Bay Area model on the game's workers is the engine's assumption, a game's,
+  and no claim that its values transfer. [inference] Nothing in the loop runs it yet (see
+  [vehicle trips not split](../design-decision/mode-choice-does-not-split-vehicle-trips.yml)),
+  so it changes no outcome: conformance stays 20 of 37. [verified] Source: the conformance
+  report at 1f411d7.
+properties:
+  choice_kind: gameplay-default
+  key: macro-work-mode-choice
+links:
+  - target: ../component/sim-core-mode-choice.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
