@@ -430,3 +430,16 @@ added in the order of the origins, so the flows are the same either way". At dd7
 is walked back by `back`, "The link each arc is through". The assign tests pass, and the
 probe's hashes at 20, 30 and 45 blocks a side and the whole-city lens at 30 matched the run
 before each change; at 45 the network has more than 4,096 links.
+
+At eb84ff0 social_force.rs holds "Helbing and Molnár's social force model, as the micro tier's
+pedestrian kernel": a walker's preferred velocity w "relaxes toward its desired velocity and
+is pushed by repulsive potentials from other walkers (elliptical) and from borders, each push
+weighted 1 inside the angle of sight 2φ and c outside it", with "The realised velocity is w
+capped at v^max", no mass term, no attraction and no fluctuations. Forces are "summed for every
+walker from the positions and velocities at the start of the step", so "a step reads the same
+on any number of threads", and a test holds 1 and 5 threads to the same positions. A potential
+is followed out to `NEGLECTED`, 1e-3 of its contact value, "a numerical truncation, not part of
+the model". At 2b6efb1 "Walls are held: a step never carries a walker across one", stopping
+`HELD_OFF`, 1e-3 m, short with "the parts of w and v into the wall" dropped, and `held` counts
+the stops; a test packs 200 walkers against a wall with goals behind it at an ellipse step of
+2 s, and fails without the rule. rng.rs gains `normal`, by Box–Muller.

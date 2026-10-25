@@ -74,3 +74,10 @@ with-left-turn-lane or without-left-turn-lane by the junction's geometry, as a G
 its critical_gap and its turn headway. "The geometry picks the set, not a gameplay default.
 That a macro capacity model's two headways serve as micro's and meso's rule is the engine's
 reading; the values come from the pack."
+
+At e5bc612 `game_social_force` gives the game's walkers the social force model on the set
+`pedestrian-micro-model` names, "the social force model on the set named by the gameplay
+default `pedestrian-micro-model`, with desired speeds drawn from the set's v⁰". τ, σ, R, c,
+v^max/v⁰ and v⁰ come from the pack, "and V⁰, U⁰ and 2φ, which the pack omits, from the entries
+that quote their nodes"; `unexported` errors once the set has the value. At 649808a it also
+requires `pedestrian-walls` to be "impassable", since "sim-core always holds walls".
