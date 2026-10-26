@@ -35,6 +35,9 @@ description: |
   [the answered MOBIL draft](../../catalog/oq-mobil-fixture.md). The pinned pack predates them, so none of
   those values reaches the engine until traffic-design maps them and the engine re-pins.
   [inference]
+  At b3f596a7, pinned at 58e49c3, traffic-design's pack maps all three: the pooled Zgonnikov
+  distance term and the tanh slope in 1/m, and the on-ramp scenarios and fixtures in veh/h and
+  1/(h*km). [verified] Source: [the pack](../../catalog/pack-traffic-design.md) at 58e49c3.
 properties:
   schema_pointer: /$defs/unit
 links:
