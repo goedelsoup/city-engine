@@ -162,28 +162,6 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
             arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open, wait });
         }
     }
-    if !flows.is_empty() {
-        // The arcs into each link, by the movement each is and its flow.
-        let mut into: Vec<Vec<(&Movement, f64)>> = vec![Vec::new(); g.link_count()];
-        for (i, arc) in arcs.iter().enumerate() {
-            if let Some(to) = arc.to {
-                let m = meso.movements(arc.link).iter().find(|m| m.to == to).unwrap();
-                into[to.0].push((m, flows.get(i).copied().unwrap_or(0.0)));
-            }
-        }
-        let waits: Vec<f64> = arcs
-            .iter()
-            .map(|arc| {
-                arc.to.map_or(0.0, |to| {
-                    let m = meso.movements(arc.link).iter().find(|m| m.to == to).unwrap();
-                    arrival_wait(meso, m, arc.free_time, into[arc.link.0].iter().copied())
-                })
-            })
-            .collect();
-        for (arc, w) in arcs.iter_mut().zip(waits) {
-            arc.wait = w;
-        }
-    }
     for arc in &mut arcs {
         let Some(to) = arc.to else {
             continue;
@@ -210,83 +188,30 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
 /// movement gives way; sampled at a thousand points of the cycle. Webster's uniform delay at no
 /// flow.
 pub fn red_wait(meso: &MesoSim, m: &Movement) -> f64 {
-    m.signal.map_or(0.0, |s| {
-        let w = waits(&open_samples(meso, &s), s.cycle);
-        w.iter().sum::<f64>() / SAMPLES as f64
-    })
-}
-
-/// As [`red_wait`], for drivers arriving from the movements into `m`'s link, each a pair of
-/// the movement and its flow, `free_time` after crossing their own lines. A driver from a
-/// movement whose line keeps `m`'s cycle crosses it at a moment drawn at random from the time
-/// it is open, and one from a movement with no line or another cycle arrives at random, as do
-/// all if no flow comes in. The mean over the drivers, by flow.
-pub fn arrival_wait<'a>(meso: &MesoSim, m: &Movement, free_time: f64, from: impl IntoIterator<Item = (&'a Movement, f64)>) -> f64 {
     let Some(s) = m.signal else {
         return 0.0;
     };
-    let w = waits(&open_samples(meso, &s), s.cycle);
-    let random = w.iter().sum::<f64>() / SAMPLES as f64;
-    let shift = (free_time / (s.cycle / SAMPLES as f64)).round() as usize;
-    let (mut sum, mut flow) = (0.0, 0.0);
-    for (u, f) in from {
-        if f <= 0.0 {
-            continue;
-        }
-        let mean = match u.signal {
-            Some(su) if su.cycle == s.cycle => {
-                let open = open_samples(meso, &su);
-                let n = open.iter().filter(|&&o| o).count();
-                (0..SAMPLES).filter(|&k| open[k]).map(|k| w[(k + shift) % SAMPLES]).sum::<f64>() / n as f64
-            }
-            _ => random,
-        };
-        sum += f * mean;
-        flow += f;
-    }
-    if flow > 0.0 {
-        sum / flow
-    } else {
-        random
-    }
-}
-
-const SAMPLES: usize = 1000;
-
-/// Whether `line` is open to meso at each of a thousand points of its cycle, from 0: green, or
-/// in the amber vehicles arriving at the curve's speed at capacity use. Panics if it never is.
-fn open_samples(meso: &MesoSim, line: &StopLine) -> Vec<bool> {
     let fd = meso.flow_density();
-    let used = meso.amber_used(line, fd.capacity() / fd.critical());
-    let dt = line.cycle / SAMPLES as f64;
-    let open: Vec<bool> = (0..SAMPLES)
-        .map(|k| {
-            let t = (k as f64 + 0.5) * dt;
-            line.is_green(t) || (line.is_amber(t) && (t - line.offset - line.green_end).rem_euclid(line.cycle) < used)
-        })
-        .collect();
-    assert!(open.iter().any(|&o| o), "a line is never open");
-    open
-}
-
-/// The seconds a driver arriving at each point of `open`, a cycle of `cycle` seconds, waits for
-/// the line to open: none while it is, and from a point closed, to the moment the line opens.
-fn waits(open: &[bool], cycle: f64) -> Vec<f64> {
-    let dt = cycle / open.len() as f64;
-    let mut w = vec![0.0; open.len()];
-    let mut next = f64::INFINITY;
-    for k in (0..2 * open.len()).rev() {
-        let i = k % open.len();
-        next = if open[i] {
-            0.0
-        } else if next.is_finite() {
-            next + dt
+    let used = meso.amber_used(&s, fd.capacity() / fd.critical());
+    const N: usize = 1000;
+    let dt = s.cycle / N as f64;
+    let open = |k: usize| {
+        let t = (k as f64 + 0.5) * dt;
+        s.is_green(t) || (s.is_amber(t) && (t - s.offset - s.green_end).rem_euclid(s.cycle) < used)
+    };
+    let Some(first) = (0..N).find(|&k| open(k)) else {
+        return f64::INFINITY;
+    };
+    let (mut sum, mut run) = (0.0, 0usize);
+    for k in (first + 1..=first + N).map(|k| k % N) {
+        if open(k) {
+            sum += (run as f64 * dt).powi(2) / 2.0;
+            run = 0;
         } else {
-            next
-        };
-        w[i] = if open[i] { 0.0 } else { next - dt / 2.0 };
+            run += 1;
+        }
     }
-    w
+    sum / s.cycle
 }
 
 /// The shares of the cycle `m` is open, as in [`MesoSim::open_share`], while every movement in
