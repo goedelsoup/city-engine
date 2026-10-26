@@ -242,7 +242,22 @@ slice of traffic:
   micro 83.3 s and meso 78.9 over ten minutes and 88.5 and 84.4 over thirty, so micro's lead
   widens to 5.57% and 4.89%; with micro's critical gap at 0 nothing changes. The left-probe
   example puts the widening in the left turners waiting at red, which fall more on meso than on
-  micro, while a turn in its permissive green costs each tier about what it did. The meso example ends with
+  micro, while a turn in its permissive green costs each tier about what it did. BPR on a
+  capacity scaled to the green slows a movement only near that capacity, so until the
+  assignment charged it, a movement's wait at red cost nothing; traffic-design exports no model
+  of a driver's delay at a signal. The gameplay default `macro-red-wait` charges each movement
+  with a line a lone driver's mean wait at its red, arriving at random: r²/2 over the cycle for
+  each r seconds the line is closed, Webster's uniform delay at no flow. That is about 21 s for
+  a through movement and 13 s for a left turn open on its arrow and in its permissive green.
+  Macro's mean time rises from 33.1 s a vehicle to 91.1 at the busiest hour. More of the flow
+  turns left, 3,849 vehicles an hour on the turns against 2,453, and every arc stays below a
+  third of its capacity, so BPR adds little. The one-lane pockets back up at red, which a lone
+  driver's wait does not see. Both tiers run slower, micro 95.4 s and meso 94.2 over ten minutes
+  and 104.1 and 102.8 over thirty, so micro's lead falls to 1.27% and 1.30%, and with micro's
+  critical gap at 0 to 1.50% and 1.51%. The left-probe example puts the slowing in the left
+  turners waiting at red: their vehicle-seconds there rise from 17,305 to 32,478 on micro and
+  from 15,501 to 33,887 on meso over minutes 10 to 40. The engine keeps the charge, since meso
+  holds every vehicle at red, and does not raise it to fit the tiers. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
