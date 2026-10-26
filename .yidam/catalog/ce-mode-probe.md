@@ -23,3 +23,9 @@ distance; walk 0.890 of 1 km trips and transit 0.801 of 5 km and 1.000 of 20 km.
 shares moved toward transit: with no density drive alone took 0.535, 0.618 and 0.630 of 1, 5
 and 20 km trips and transit 0.034, 0.189 and 0.227, and at 10,000 transit took 0.216 of 1 km
 trips and 0.900 of 5 km.
+
+Run at c010e17, with the density in the variable's own unit at 0, 24 and 1,068, the
+estimation data's range, outside the CBD: drive alone took 0.608, 0.595 and 0.111 of 1 km
+trips, 0.774, 0.764 and 0.182 of 5 km and 0.803, 0.794 and 0.196 of 20 km; in the CBD 0.535,
+0.522 and 0.075 of 1 km and 0.630, 0.615 and 0.074 of 20 km. At 1,068 walk took 0.695 of 1 km
+trips and transit 0.458 of 5 km and 0.582 of 20 km.
