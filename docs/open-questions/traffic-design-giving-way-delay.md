@@ -11,9 +11,10 @@ follow-up time (1). The chapter gives no form for a turn that gives way only dur
 and how far these forms hold within a permissive green is `[open]`. The pack exports neither
 the model nor a fixture (2). From city-engine `9a634cc` meso charges a vehicle giving way below
 capacity Adams' delay, a lone driver's wait, as the gameplay default `meso-giving-way-delay`,
-gap kind open on that node; a vehicle in a queue is charged nothing more, and the assignment
-still charges no delay below capacity. Over twelve seeds micro's lead over meso moves from
-2.36% to 2.24%. Nothing has been written to traffic-design.
+gap kind open on that node; a vehicle in a queue is charged nothing more. Over twelve seeds
+micro's lead over meso moves from 2.36% to 2.24%. From city-engine `a011932` the assignment adds
+the same wait to the turn's arc under the same default; fewer vehicles turn left, both tiers run
+faster and micro's lead widens to 5.57%. Nothing has been written to traffic-design.
 
 ---
 
