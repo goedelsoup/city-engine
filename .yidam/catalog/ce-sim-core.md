@@ -530,3 +530,8 @@ cycle; none if it has no line", which is "Webster's uniform delay at no flow". A
 way adds its Adams' delay "on top of its wait at red". The tests find 20 s for a line closed
 60 s of each 90 and the red wait beside the giving-way wait when signalled, within the
 sampling's thousandth of the cycle. The crate's 141 tests pass.
+
+At d329f93, a trial, arcs_at gives each arc arrival_wait: "A driver from a movement whose
+line keeps `m`'s cycle crosses it at a moment drawn at random from the time it is open, and
+one from a movement with no line or another cycle arrives at random, as do all if no flow
+comes in. The mean over the drivers, by flow." 257813b reverts it, back to red_wait.

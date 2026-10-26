@@ -199,3 +199,8 @@ put waits of 12.4 to 21.3 s on 108 of the 120 arcs, raised macro's own mean time
 91.07 while its BPR part stayed 32.75, moved turning shares by up to 0.53, and moved the flow on
 the left turns open on their arrows and permissive greens from 2,453 to 3,849 vehicles an hour;
 no arc passed 0.35 of its capacity.
+
+Run at d329f93 over twelve seeds, with drivers charged by when they crossed the line before:
+micro 94.02 s and meso 91.20 over ten minutes, so micro is 3.09% slower, and 102.70 and 99.50
+over thirty, 3.22%; with micro's critical gap at 0, 2.08% and 0.46%. Its output is evidence
+about the engine, never about cities.
