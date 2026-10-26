@@ -138,10 +138,21 @@ description: |
   at 58e49c3. At that cycle, with half of it green, the engine gives 1.754 s from the fourth
   position over 935 headways in 35 queues and 12.821 m/s at the line, against 1.718 s at the
   harness's old 60 s. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
-  at 5b73837 and at d80f821. The engine does not yet give a queue's head the free-start a; on the released
-  queue it would lift position 2 only, so all six fixtures would still fail. [inference] With
-  the exit ruled out, what is left is the set's v0 and a, as the fixtures say, or the model's
-  form, which traffic-design leaves open. The divergence stays unexplained. [inference]
+  at 5b73837 and at d80f821. With the exit ruled out, what is left is the set's v0 and a, as the
+  fixtures say, or the model's form, which traffic-design leaves open. [inference]
+  **The head's free start.** From d547824 each queue's head moves off with the pack's
+  free-start a, 1.9 m/s², until a vehicle comes within 60 m ahead, and the cars behind it with
+  the set's 3.814. [verified] Source: [the queue-head
+  decision](../design-decision/queue-head-moves-off-with-free-start-a.yml). The engine then
+  gives 1.773 s from the fourth position, positions 2–5 at 2.197, 1.923, 1.801 and 1.741 s, and
+  12.378 m/s at the line, so all six fixtures still fail, each nearer its band. [verified]
+  Source: [the conformance report](../../catalog/ce-conformance-report.md) at d547824. Without
+  the free start the same run gives 1.754 s, positions 2–6 at 1.95, 1.77, 1.68, 1.65 and 1.65 s
+  and 12.9 m/s; with it, 2.20, 1.92, 1.80, 1.74 and 1.72 s and 12.5 m/s. [verified] Source:
+  [the discharge-causes runs](../../catalog/ce-discharge-causes.md) at 7a86e35. So the
+  head's start lifts position 2 by a quarter of a second and the later positions by less, as
+  the released queue and traffic-design's calculator foresaw, and closes under a tenth of the
+  mean's gap. [inference] The divergence stays unexplained. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-head-and-exit.md
