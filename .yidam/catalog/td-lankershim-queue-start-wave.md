@@ -20,3 +20,9 @@ model does." Across queues, a faster wave goes with a shorter discharge headway 
 r = −0.22, and it infers that "how a queue's drivers start explains little of how fast it then
 flows." The pack exports none of it. Its figures are traffic-design's claims; this corpus
 cites them only to compare engine output with.
+
+Read again at b3f596a7, the re-pin. Under "A gentler head", the 1.90 m/s² of the free-start
+fits on the head and 3.814 behind give "second to sixth headways were 2.37, 1.97, 1.81, 1.73
+and 1.69 s. It discharged at 1.71 s from the fourth position", tagged verified. It ends: "what
+sets the discharge, the set's v0 and a or the model's form, is [open]". Read with `git show`
+and nothing written.

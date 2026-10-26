@@ -38,3 +38,11 @@ more: "The head at traffic-design's free-start fit, a median 1.90 m/s² over 240
 move-off, 1.710 s from position 4, and positions 2–6 at 2.36, 1.97, 1.81, 1.73 and 1.69 s,
 against 2.04, 1.78, 1.67, 1.63 and 1.61 s with every car at 3.814. The signal rows are as at
 d80f821.
+
+Run again at 5b73837, the base now at the scenario's 100.5 s cycle with 50.25 s of green:
+1.754 s from the fourth position over 935 headways in 35 queues, positions 2–6 at 1.95, 1.77,
+1.68, 1.65 and 1.65 s, 12.9 m/s at the line. The old timing, a 60 s cycle with 30 s of green,
+gives 1.718 s over 873 in 59 queues and 13.1 m/s, positions alike. a 2 m/s² still gives
+positions 2–5 at 2.67, 2.36, 2.19 and 2.08 s; v0 13 m/s gives 2.106 s and 9.0 m/s at the line.
+The heads' free starts take 3.72 m/s², led starts 0.78 (0.48–1.65) over 1,793. The released
+queue is as at the last read.

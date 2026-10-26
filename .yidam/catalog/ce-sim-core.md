@@ -467,3 +467,6 @@ Occ_base / (1 − Transit_base − WalkBike_base)." mode_choice.rs gains `vehicl
 "one for each driving alone, a half for each in a shared ride of two, and one over
 `occupancy_3plus` for each in a shared ride of three or more. Transit, bike and walk drive no
 vehicle of the city's."
+
+At 58e49c3 a border's push is no longer weighted: "A walker's push is weighted 1 inside the
+angle of sight 2φ and c outside it; a border's takes no weight."

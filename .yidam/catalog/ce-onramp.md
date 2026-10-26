@@ -94,3 +94,11 @@ the cell. At step 100 on seeds 1, 101, 201 and 301, the arithmetic reading gave 
 20 per km and lane; the harmonic, 1,700, 1,764, 1,630 and 1,648, and 846, 759, 790 and 819.
 The mean count gave the peaks of 4b7027c again. At seed 1 and 1,000 an hour and lane at p 0,
 the section's mean density read 11.6 at the detector against 12.0 by count, at the same rate.
+
+At ac0a4f5 the example reads its run from the pack: "The road, vehicles, IDM values, step and
+measure are the pack's `mobil-onramp-p0` scenario's, as the harness reads them". `--delta=` and
+`--s1=` "replace the scenario's δ 4 and s1 0, which the source states and implies". A run at p 0
+over inflows 100 and 1,800 an hour and lane printed δ 4 and s1 0 m.
+
+At ac0a4f5 onramp-reference keeps its road and vehicles written out, and "the IDM's values
+are the pack's `mobil-onramp-p0` scenario's, δ and s1 among them".

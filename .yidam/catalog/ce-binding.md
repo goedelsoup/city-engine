@@ -96,3 +96,8 @@ and an occupancy outside any set's occ_base. `game_person_trip_baseline` takes "
 gameplay default `macro-person-trip-baseline-occupancy` picks within the range the pack holds.
 The pick is the engine's; the range and shares come from the pack." `game_shared_ride_3plus_occupancy`
 reads `macro-shared-ride-3plus-occupancy`, "no corpus holds one", and refuses a value under 3.
+
+At 58e49c3 `game_social_force` reads every value from the pack: "The pick, leaving out
+fluctuations (`pedestrian-micro-fluctuations`) and holding walls (`pedestrian-walls`) are the
+engine's; every value, the ellipse step Δt among them, comes from the pack." It no longer
+refuses sets other than the 1995 one, and no gameplay default stands in for V⁰, U⁰, 2φ or Δt.

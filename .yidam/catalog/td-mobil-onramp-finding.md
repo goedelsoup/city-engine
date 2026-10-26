@@ -17,3 +17,10 @@ used.
 Read again at the pin for how often a vehicle may change. Its conditions say "Changes are
 instantaneous, checked every step of an explicit 0.25 s update", tagged verified, and name no
 least time between one vehicle's changes and no other rule beyond ∆a_th and b_safe.
+
+Read again at b3f596a7, the re-pin. "δ is 4, written into the IDM's equation rather than
+listed with the other values", tagged verified, and "So s1 is 0. [inference]". "Whether the
+authors' code floored the gap is not stated." And: "No least time between one vehicle's changes
+and no delay before a change takes effect is stated. ∆a_th is the only inertia named.
+[verified]" The pack's `mobil-onramp-p0` and `-p1` scenarios carry the run, and its fixtures
+run on them. Read with `git show` and nothing written.
