@@ -1,16 +1,19 @@
 class: corpus-binding
 label: traffic-design binding
 description: |
-  The engine reads traffic-design's pack pinned at b06775a9ac9e. [verified] Source:
-  [corpora.toml](../../catalog/ce-corpora.md).
-  Against it, 13 of 30 conformance outcomes pass and none is not runnable. [verified] Source:
-  [the conformance report](../../catalog/ce-conformance-report.md) at 8c16b71. This is a claim
+  The engine reads traffic-design's pack pinned at b3f596a79646. [verified] Source:
+  [corpora.toml](../../catalog/ce-corpora.md), re-read at 58e49c3.
+  Against it, 13 of 32 conformance outcomes pass and none is not runnable. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 5b73837. This is a claim
   about the engine's reproduction of the corpus, not about traffic.
-  The failures fall into three patterns. The corpus expects two: Table I fails Sugiyama's
+  The failures fall into four patterns. The corpus expects two: Table I fails Sugiyama's
   ring, and Seyfried's bottleneck flows sit 24–38% above the macro capacity Weidmann's peak
   gives. The third, the Lankershim set's queue discharge, fails all six of its fixtures: the mean at
-  1.718 s against 2.01–2.19 s, every position from the second to the fifth, and the line speed
-  at 13.0 m/s against 9.31–9.77. [verified] Source: the same, and the [README](../../../README.md).
+  1.754 s against 2.01–2.19 s, every position from the second to the fifth, and the line speed
+  at 12.8 m/s against 9.31–9.77. [verified] Source: the same, and the [README](../../../README.md).
+  The fourth, MOBIL's on-ramp peaks, fails both fixtures high, as the engine's divergence
+  predicted before they were exported. [verified] Source: the same, and
+  [the on-ramp peak](../divergence/mobil-onramp-peak-rate.yml).
   Each Lankershim fixture's note now says the set's v0 is untested and "A failure may be the
   set's v0 or a, not the model". [verified] Source: [the pack](../../catalog/pack-traffic-design.md),
   re-pinned at f4578c1. Its cause is still unexplained and recorded as a divergence. [inference]
@@ -23,8 +26,7 @@ description: |
   Source: [the binding](../../catalog/ce-binding.md) and
   [permissive left turns](../design-decision/starter-city-left-turns-permissive.yml). From 85d59ec the engine schema lists 1/m, and the veh/h and 1/(h*km) the
   pack's MOBIL fixtures were held out for. [verified] Source:
-  [the schema](../../catalog/ce-engine-pack-schema.md). The pin predates them, so this binding
-  is unchanged until a re-pin. [inference] From c3bcbda the harness has an onramp kind for
+  [the schema](../../catalog/ce-engine-pack-schema.md). The pin then predated them. [verified] From c3bcbda the harness has an onramp kind for
   those fixtures' run, and a draft proposes its parameter names to traffic-design. [verified]
   Source: [the draft question](../../catalog/oq-td-three-units.md).
   **Open questions, swept on 2026-10-25.** Five of the engine's open questions wait on a
@@ -50,15 +52,28 @@ description: |
   [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md). No draft asks for
   the coefficients, and the advice is a reason not to. [inference] Whether the on-ramp run had
   a least time between one vehicle's changes
-  ([the on-ramp peak](../divergence/mobil-onramp-peak-rate.yml)) is the three-units draft's
+  ([the on-ramp peak](../divergence/mobil-onramp-peak-rate.yml)) was the three-units draft's
   fourth question. That draft, the giving-way delay, social force units and discharge drafts
-  are the four not carried over, and each is unanswered at the pin and at traffic-design's
-  main, 125e94bd, whose commits past the pin change nothing in its corpus but the README.
-  [verified] Source: [the three-units draft](../../catalog/oq-td-three-units.md) and
+  were then the four not carried over, each unanswered at b06775a9 and at traffic-design's
+  main, 125e94bd. [verified] Source: [the three-units draft](../../catalog/oq-td-three-units.md) and
   [the discharge draft](../../catalog/oq-td-discharge-head-and-exit.md).
+  **Re-pinned at b3f596a7, at 58e49c3.** traffic-design answered all four drafts. The pack maps
+  1/m, veh/h and 1/(h*km), exports MOBIL's two on-ramp fixtures on scenarios the harness runs,
+  the social force set's V⁰, U⁰, 2φ and ellipse step, the pooled IDM set's free-start a, and the
+  Lankershim scenario's 100.5 s cycle. [verified] Source: [the pack](../../catalog/pack-traffic-design.md)
+  at 58e49c3. The giving-way delay is answered in the corpus, not the pack. [verified] Source:
+  [the giving-way draft](../../catalog/oq-td-giving-way-delay.md). From 58e49c3 walkers run on
+  the pack's values alone, and from 5b73837 the harness reads the cycle, δ and s1 from the
+  scenarios, retiring three of its rules. [verified] Source: [binding](../../catalog/ce-binding.md)
+  and [harness rules](../../catalog/ce-harness-rules.md). The on-ramp's least time is settled;
+  the other five open questions above still read as open at b3f596a7, whose corpus changes
+  touch none of their nodes, and walkers' dense crowds add one that waits on the social force
+  node ([walls](../design-decision/walkers-hold-walls.yml)). [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md) and
+  [the social force draft](../../catalog/oq-td-social-force-units.md).
 properties:
   corpus: traffic-design
-  pack_commit: b06775a9ac9e206297c653ec0bfd52c12352ecaf
+  pack_commit: b3f596a79646162240b39dd4e53bba835047015e
 links:
   - target: ../component/pack.yml
     relationship: read-by
