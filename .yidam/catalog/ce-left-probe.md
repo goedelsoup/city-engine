@@ -22,3 +22,7 @@ link before it, took "micro 36366, 35805 of them in the left-turn lane, meso 327
 vehicle-seconds, of "micro 189155, meso 183062" in all. Meso charges its start-up lag on the
 link a movement goes on to, so its vehicle-seconds on a turn read low against micro's. Its
 output is evidence about the engine, never about cities.
+
+Run at 9a634cc over minutes 10 to 40, meso's vehicle-seconds in all rose from 187,379 to
+187,601 with the giving-way charge, and those on a turn in its permissive green stayed 4,567
+against micro's 7,974. Its output is evidence about the engine, never about cities.

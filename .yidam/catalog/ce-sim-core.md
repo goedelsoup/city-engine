@@ -493,3 +493,21 @@ and 8 s greens.
 At 78c5423 the run HeadLag is reckoned from becomes public as released_queue: "When each of
 `cars` cars crosses a line, in seconds after they move off together from standing s0 apart, the
 head's front at the line". HeadLag's two runs call it; nothing the engine does changes.
+
+At 0594917 GapAcceptance gains adams_delay: "The mean seconds a driver with no one queued ahead
+of it waits for its gap in an opposing stream of `q` vehicles a second arriving at random:
+Adams' delay, (e^(q·T0) − q·T0 − 1)/q", and its test reads 2.20 s at 600 an hour on Fambro's
+4.5 s gap. Meso gains set_giving_way_delay, off by default, charging each vehicle crossing on a
+movement that gives way that wait "taken off the cells, as a start-up is". Its test runs a
+south movement giving way, one vehicle every 20 s, to a west stream every 12, 6 and 3 s, and
+holds the extra time a south vehicle to within 3% of Adams' delay.
+
+At d9e1f31 a vehicle giving way "crosses once it is over, so vehicles that cross meanwhile are
+not held behind it": the batches waiting to enter a link's first cell carry when they cross,
+each is ordered behind those that crossed before it, and they enter in the time each reaches
+speed. Before, a turner's wait pushed back every later vehicle onto the same link, through
+traffic included. And "while the movement offers more than its capacity passes, no vehicle on
+it is charged", since such a vehicle has a queue ahead in the cells. The test
+a_vehicle_giving_way_holds_back_none_that_cross_while_it_waits_and_one_in_a_queue_waits_in_it
+runs two streams merging onto one link with start-up charged; it fails on 0594917's ordering.
+With the charge off, runs are as they were. The crate's 140 tests pass.

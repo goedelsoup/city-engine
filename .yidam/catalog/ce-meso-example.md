@@ -173,3 +173,11 @@ figures at 3: "lane changes 79455, for routes 75676, missed turns 277; micro's t
 from meso's by 0.054" and "30 min: micro 370.8 s; meso on its own shares 352.0 s, on micro's
 350.7 s". The starter city over 30 minutes gives what it gave at 61e3a87. Its output is
 evidence about the engine, never about cities.
+
+Run over seeds 1 to 12 at 9a634cc, the example's mean time in the city at 10 minutes was
+micro 88.54 s and meso 86.60, micro the slower by 2.24% where it had been 2.36%; with
+CRITICAL_GAP 0, 87.25 against 86.50, as before. At 30 minutes micro 96.71 and meso 93.90, 2.99%
+where it had been 3.21%. Charging the wait with every later vehicle onto the link ordered
+behind it, as 0594917 did, gave meso 169.2 s at 10 minutes, its densest cell at jam; ordered by
+crossing but charging vehicles in a queue too, 86.80. Its output is evidence about the engine,
+never about cities.

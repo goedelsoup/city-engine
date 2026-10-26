@@ -117,3 +117,8 @@ At 22f364d game_meso_head_lag reads meso-head-lag: "`micro-idm-free-start-head` 
 as a released queue of the micro IDM set falls behind when its head moves off by the set's
 free-start a; `none` charges nothing". It errors on any other value, or if the set has no
 free-start a.
+
+At 9a634cc binding adds game_meso_giving_way_delay, reading meso-giving-way-delay:
+"`adams-lone-driver` charges Adams' delay for a driver with no one queued ahead at the flow it
+gives way to, by the movement's own critical gap; `none` charges nothing below capacity." It
+errors on any other value.
