@@ -62,6 +62,7 @@ Sorted by: kind, then alphabetically.
 | [lens-max-speed-is-an-engine-setting.yml](design-decision/lens-max-speed-is-an-engine-setting.yml) | design-decision | The lens empties above game speed 20, an engine setting | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [lens-spawns-what-meso-sends.yml](design-decision/lens-spawns-what-meso-sends.yml) | design-decision | The lens spawns the vehicles meso sends, not headways from its flow | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 29 |
 | [meso-counts-vehicles-by-movement.yml](design-decision/meso-counts-vehicles-by-movement.yml) | design-decision | The meso tier counts vehicles by the movement each will take, not by route | 2 | 25v / 11i / 0o | 1v / 0i / 0o | 138 |
+| [meso-line-passes-the-curve-capacity.yml](design-decision/meso-line-passes-the-curve-capacity.yml) | design-decision | Meso's line passes the curve's capacity, though micro's released queue runs ahead of it | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 41 |
 | [meso-pm25-at-its-mean-speed.yml](design-decision/meso-pm25-at-its-mean-speed.yml) | design-decision | Meso's metres take its mean speed over all its vehicles as Tier 2's trip mean speed | 3 | 5v / 3i / 0o | 2v / 0i / 0o | 42 |
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
@@ -109,7 +110,7 @@ Sorted by: kind, then alphabetically.
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for five land uses | 4 | 12v / 5i / 0o | 3v / 0i / 0o | 65 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 13v / 8i / 0o | 2v / 0i / 0o | 82 |
-| [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 5v / 4i / 0o | 3v / 0i / 0o | 55 |
+| [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 5v / 4i / 0o | 3v / 0i / 0o | 57 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [meso-start-up.yml](engine-choice/meso-start-up.yml) | engine-choice | Meso start-up: each start charged the time micro's IDM set loses reaching speed, at its free-start a | 3 | 13v / 9i / 0o | 2v / 0i / 0o | 85 |
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |
