@@ -92,7 +92,8 @@ const LENS_SEED: u64 = 1;
 #[derive(Debug, Clone)]
 pub struct MicroDefaults {
     pub idm: (String, IdmParams),
-    /// The a a queue's head moves off with, from the same set, if it carries one.
+    /// The a a queue's head moves off with, from the same set, if it carries one, and the clear
+    /// distance ahead within which a vehicle ends it.
     pub free_start: Option<(f64, f64)>,
     pub stop: (String, StopDecision),
     pub mobil: (String, Mobil),
