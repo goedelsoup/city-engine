@@ -190,3 +190,12 @@ delay is nothing at a zero gap. A probe of the busiest hour's assignment at a011
 0.32 to 0.92 s on the 36 permissive arcs, moved turning shares by up to 0.34 and the flow giving
 way from 3,157 to 2,453 vehicles an hour, and raised macro's own mean time from 32.75 s to
 33.08. Its output is evidence about the engine, never about cities.
+
+Run over seeds 1 to 12 at f710947, the example's mean time in the city at 10 minutes was
+micro 95.39 s and meso 94.20, micro the slower by 1.27% where it had been 5.57%; at 30 minutes
+micro 104.13 and meso 102.80, 1.30% where it had been 4.89%. With CRITICAL_GAP 0, 1.50% and
+1.51%, where they had been 0.87% and 1.17%. A probe of the busiest hour's assignment at f710947
+put waits of 12.4 to 21.3 s on 108 of the 120 arcs, raised macro's own mean time from 33.08 s to
+91.07 while its BPR part stayed 32.75, moved turning shares by up to 0.53, and moved the flow on
+the left turns open on their arrows and permissive greens from 2,453 to 3,849 vehicles an hour;
+no arc passed 0.35 of its capacity.

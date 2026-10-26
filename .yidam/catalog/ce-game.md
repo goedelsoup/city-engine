@@ -272,3 +272,7 @@ pass.
 At a011932 the game's assignments charge the wait through meso_city's meso, unchanged in the
 game crate, and its 23 tests pass. At 19e920b the tiers test's comment gives meso 78.9 s and
 micro 83.3 with the wait in the assignment, a gap of 5.6% within the unchanged bound of 6%.
+
+At f710947 the game's assignments charge the wait at red, and its 23 tests pass. At 47a4a95
+the tiers test's comment gives micro 95.4 s and meso 94.2, "so the gap falls to 1.3%. The bound
+below holds meso to within 6% faster and no slower."

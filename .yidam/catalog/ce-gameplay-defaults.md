@@ -192,3 +192,9 @@ so with adams-lone-driver it charges each arc that gives way the same wait at th
 assignment puts on what it gives way to, over the share of the movement's open time that any of
 those is open too, added to its BPR time and not slowed by it". Its value, gap kind and open
 node are unchanged.
+
+At ba9e70e a default macro-red-wait, value lone-driver-uniform-arrival, gap kind absent:
+"traffic-design exports no model of a driver's delay at a signal". Its rationale: "It is
+Webster's uniform delay at no flow, and the lone driver's wait at red as meso-giving-way-delay
+charges the lone driver's wait for a gap", and "That a lone driver's wait stands for every
+driver's is the engine's assumption, not a corpus finding".
