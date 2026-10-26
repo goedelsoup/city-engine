@@ -62,7 +62,9 @@ description: |
   default stands in: meso charges a vehicle giving way below capacity Adams' delay, a lone
   driver's wait, and that takes micro's lead over ten minutes from 2.36% to 2.24%; see
   [the giving-way delay](../engine-choice/meso-giving-way-delay.yml). [verified] Source:
-  [the meso example](../../catalog/ce-meso-example.md) at 9a634cc. The pedestrian question
+  [the meso example](../../catalog/ce-meso-example.md) at 9a634cc. From a011932 the
+  assignment charges the turns the same wait, fewer vehicles turn left, and micro's lead widens
+  to 5.57%. [verified] Source: the meso example at a011932. The pedestrian question
   reads the same at b3f596a7. [inference]
 properties:
   status: decided
