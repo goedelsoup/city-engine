@@ -37,6 +37,21 @@ description: |
   itself, not a check of the form. [inference] A wait that grew with flow and lanes would price
   the queue, and the engine has no corpus value to grow it by; it has asked traffic-design for
   one in a draft, docs/open-questions/traffic-design-signal-delay.md. [inference]
+  **Arrivals are not at random.** Over minutes 10 to 40 a signalled movement is charged 21.3 s
+  and costs 25.6 on micro and 24.1 on meso, and one that gives way 13.1, 18.3 and 15.0; 0.368
+  of micro's crossings never stand. Before the charge, at a91cbfb, 0.533 never stood, 0.540 of
+  the signalled ones though those are open 0.29 of the cycle. [verified] Source:
+  [the red probe](../../catalog/ce-red-probe.md) at 712b3cc. So the routes the engine had
+  before the charge ran in platoons from green to green, which a random arrival prices as
+  waiting, and the charge broke that by moving flow to the left turns. [inference] A trial at
+  d329f93 charged each driver by when it crossed the line before, open time shifted by the
+  link's free time; 0.387 of micro's crossings then never stood, and micro's lead over meso
+  widened to 3.09% over ten minutes. [verified] Source: the red probe, and
+  [the meso example](../../catalog/ce-meso-example.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at d329f93. It did not bring the platoons back, so
+  257813b reverts it and the lone driver's wait stands. [inference] Why the routes do not return
+  to their platoons under it is not settled. [open] The draft now also asks traffic-design for a
+  model of the delay under platoon arrivals. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-red-wait

@@ -4,7 +4,7 @@
 never writes to a corpus.
 **Read against:** traffic-design at `b3f596a7`, the engine's pin:
 `model/webster-optimum-cycle-length.yml`, `performance-measure/control-delay.yml` and
-`model/bpr-volume-delay-function.yml`; city-engine at `f710947` for the wait and `47a4a95` for the runs.
+`model/bpr-volume-delay-function.yml`; city-engine at `f710947` for the wait, `47a4a95` for the runs and `712b3cc` for the probe.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
 ---
@@ -29,7 +29,10 @@ permissive left turns, which are open on their arrows too. The engine's own runs
 about the engine, not about any street. With the charge, more of the assignment's flow turns
 left, the turns' one-lane pockets back up at red, and both of the engine's tiers run slower. A
 wait that grew with the movement's flow and its lanes would price that queue. The engine has
-no corpus value to grow it by.
+no corpus value to grow it by. Its drivers also do not arrive at random. Before the charge,
+just over half its vehicles crossed a signalled movement without stopping, though the movement
+was open under a third of its cycle, because they ran in platoons from one green to the next.
+Charging each driver by when it crossed the line before did not bring that back.
 
 **Questions:**
 
@@ -38,6 +41,8 @@ no corpus value to grow it by.
    cycle, the green ratio, the degree of saturation and a saturation flow?
 2. Does the corpus hold that the pedestrian form, (C − g)²/2C for a random arrival, holds for a
    driver with no one queued ahead, so an engine could cite it rather than assume it?
+3. Does the corpus hold a model of how arrivals in platoons from an upstream signal change the
+   delay, for example the HCM's progression adjustment or an arrival type, and when it applies?
 
 Until these are answered, the engine charges a lone driver's wait whatever the flow, and leaves
 a queue's growth to BPR.
