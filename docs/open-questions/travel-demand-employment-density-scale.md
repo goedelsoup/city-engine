@@ -7,10 +7,9 @@ never writes to a corpus.
 `…-nl-time-motorized.yml`, `…-nl-time-non-motorized.yml`, `…-nl-ovt-by-distance.yml`, and the
 catalog entry `koppelman-bhat-2006-self-instructing-course-mode-choice.md`; city-engine at
 `bfe5c21` for the model and `f59047f` for the probe.
-**Status:** draft, not yet carried over. Nothing has been written to travel-demand.
-Re-read on 2026-10-25 at the pin and at travel-demand's main, `1f43003`: the eight commits past
-the pin change the corpus's README and two McFadden valuation nodes, and no question is
-answered.
+**Status:** answered at travel-demand `e6b5260`, the engine's re-pin, but for the pack's unit
+(below). Questions 1 and 3 are answered in the nodes, and question 2 in the nodes but not in the
+pack.
 
 ---
 
@@ -61,3 +60,24 @@ by distance in miles", and neither says whether travel time includes out-of-vehi
 
 3. Does Model 17W's or 26W's travel time count out-of-vehicle time, or in-vehicle time alone?
    If the course says, could the time nodes state it?
+
+## Answered at `e6b5260`
+
+1. The five density nodes now say: "The label is not the variable's scale, whose median is 24
+   and maximum 1,068 in the estimation data. [inference]" and "Per acre or per 1,000 a square
+   mile is not stated. [open]" The value stays `[verified]`.
+2. The nodes say the scale is unstated, but each keeps `unit: "per (employees / square mile)"`
+   as a property, and the pack carries it as `1/(employees/mi^2)` with the value's
+   `[verified]` tier. A pack's reader that converts by the unit, as the engine's binding does,
+   still reads the printed unit.
+3. The time nodes say: "The time is in-vehicle plus out-of-vehicle; the out-of-vehicle-by-distance
+   term is added to it. [verified]" That is how the engine reads it.
+
+The engine's probes now sweep the density over 0, 24 and 1,068 in the variable's own unit, the
+data's range, and hand each value to the binding as though it were in the printed unit.
+
+**Remaining question:**
+
+4. Could the density coefficients' unit in the pack say the scale is unstated, for example
+   with a unit the engine cannot convert, or with the unit left out, so that no reader takes it
+   as employees a square mile?

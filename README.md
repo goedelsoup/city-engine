@@ -123,9 +123,15 @@ slice of traffic:
   reads the printed −0.0970 as a likely misprint, so the game reads the node's inferred
   −0.0097 from a gameplay default quoting it. Nothing in the game runs it: the game's trips are
   ITE vehicle trips, which already count vehicles rather than people. `--example mode-probe`
-  prints its shares over a probe's commutes. Read per employee per square mile, as Table 9-3
-  prints it, the work-zone density term outweighs the rest: at 1,000 employees a square mile
-  drive alone's share falls by about three quarters, and from 10,000 to none.
+  prints its shares over a probe's commutes. Table 9-3 prints the work-zone density term per
+  employee a square mile, and the pack still gives that unit. travel-demand now holds that it
+  is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data, and
+  leaves what the scale is open. So the probes sweep the density over that range, handing each
+  value to the binding as if in the printed unit. At the median, drive alone's share on a 1 km
+  commute moves from 0.608 to 0.595. At the maximum it falls to 0.111, and on every commute
+  to between a ninth and a quarter of what it is at none. The model's travel time counts
+  out-of-vehicle time, with out-of-vehicle time by distance added on top, as the engine reads
+  it.
   `trips` turns vehicle trips into person trips by NCHRP 758's Eq. 1 at a baseline's
   occupancy and shares, and `mode_choice` counts the vehicles a split's riders drive, a shared
   ride of two as half a vehicle each. land-use-activity's baseline is no transit and no walking
@@ -137,9 +143,10 @@ slice of traffic:
   over their routes and counts the vehicles they would drive. Each trip runs from site to
   site, adding the level's distances behind its gates at meso's free speed, 72 km/h, on an
   empty road: 2.4 to 6.6 km, 3.8 km on average. At no employment density the split drives
-  0.88 of ITE's vehicles, and the trips between homes and the industrial park, the longest,
-  0.91; at 1,000 employees a square mile 0.49 and 0.58. Gate to gate, on routes of 400 to
-  880 m, it drives 0.58 and 0.14, 0.35 of its persons walking at no density.
+  0.87 of ITE's vehicles, and the trips between homes and the industrial park, the longest,
+  0.91; at the estimation data's median density 0.87 and 0.91, and at its maximum 0.46 and
+  0.55. Gate to gate, on routes of 400 to 880 m, it drives 0.58, 0.56 and 0.12, 0.35 of its
+  persons walking at no density.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
