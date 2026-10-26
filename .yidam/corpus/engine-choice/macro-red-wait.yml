@@ -49,8 +49,16 @@ description: |
   widened to 3.09% over ten minutes. [verified] Source: the red probe, and
   [the meso example](../../catalog/ce-meso-example.md) and
   [sim-core](../../catalog/ce-sim-core.md) at d329f93. It did not bring the platoons back, so
-  257813b reverts it and the lone driver's wait stands. [inference] Why the routes do not return
-  to their platoons under it is not settled. [open] The draft now also asks traffic-design for a
+  257813b reverts it and the lone driver's wait stands. [inference]
+  **Why the platoons do not return.** At d329f93's prices the routes found before the charge,
+  at a91cbfb, cost 88.95 s a vehicle against 92.62 for d329f93's own routes, but stand 0.0347
+  from equilibrium, and assigning from them moves them to within 0.093 of d329f93's. At the lone
+  driver's prices they cost 94.10 against 91.07. [verified] Source:
+  [the platoon probe](../../catalog/ce-platoon-probe.md). So the platoons are cheaper for the
+  drivers in all under a wait that knows when they arrive, but not a user equilibrium of it: a
+  driver who leaves one saves time and takes the others' progression with them, a cost the
+  assignment does not charge the driver. So it is the equilibrium, not the solver, that leaves
+  the platoons: started from them, the assignment walks away. [inference] The draft now also asks traffic-design for a
   model of the delay under platoon arrivals. [inference]
 properties:
   choice_kind: gameplay-default
