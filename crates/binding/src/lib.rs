@@ -51,6 +51,13 @@ pub fn idm(set: &ParameterSet) -> Result<IdmParams, String> {
     })
 }
 
+/// The a an IDM set gives a queue's head on its start, where the set carries one: the
+/// pooled Lankershim fit's `free_start_max_acceleration`, fitted to free starts, "for a car
+/// with no one ahead", where its `max_acceleration` was fitted to following.
+pub fn idm_free_start(set: &ParameterSet) -> Result<Option<f64>, String> {
+    set.get("free_start_max_acceleration").map(|_| si(set, "free_start_max_acceleration")).transpose()
+}
+
 /// Gazis, Herman and Maradudin's δ and a, as a micro stop decision.
 pub fn stop_decision(set: &ParameterSet) -> Result<StopDecision, String> {
     Ok(StopDecision { reaction: si(set, "perception_reaction_time")?, deceleration: si(set, "deceleration")? })
@@ -128,11 +135,28 @@ pub fn inference_inputs(set: &ParameterSet) -> Vec<&str> {
 /// The IDM parameters the game's micro tier runs on. Which set to use is a gameplay default
 /// (`micro-idm-parameter-set`), not a corpus claim; the values come from the pack.
 pub fn game_micro_idm(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, IdmParams), String> {
+    let (id, set) = game_micro_idm_set(pack, defaults)?;
+    Ok((id, idm(set)?))
+}
+
+/// The free-start a of the IDM set the game's micro tier drives with, if the set carries one
+/// (see [`idm_free_start`]), and the clear distance ahead, front to front, within which a
+/// vehicle ends a head's free start: the gameplay default `micro-free-start-clear-distance`,
+/// the finding's 60 m, which the pack names only in the value's note.
+pub fn game_micro_free_start(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(f64, f64)>, String> {
+    let Some(a) = idm_free_start(game_micro_idm_set(pack, defaults)?.1)? else { return Ok(None) };
+    let id = "micro-free-start-clear-distance";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+    Ok(Some((a, c.unit.map_or(v, |u| u.to_si(v)))))
+}
+
+fn game_micro_idm_set<'a>(pack: &'a Pack, defaults: &ChoicesFile) -> Result<(String, &'a ParameterSet), String> {
     let choice = defaults.get("micro-idm-parameter-set").ok_or("gameplay-defaults.toml has no micro-idm-parameter-set")?;
     let id = choice.as_str().ok_or("micro-idm-parameter-set must name a parameter set")?;
     let model = pack.models.iter().find(|m| m.node == IDM_NODE).ok_or("pack has no IDM model")?;
     let set = model.parameter_set(id).ok_or_else(|| format!("IDM has no parameter set {id}"))?;
-    Ok((id.to_owned(), idm(set)?))
+    Ok((id.to_owned(), set))
 }
 
 /// How a micro vehicle decides to stop when a line stops being green: the GHM set named by the

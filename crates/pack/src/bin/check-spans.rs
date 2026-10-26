@@ -1,7 +1,7 @@
 //! Fails if any span a pack records no longer appears, character for character, in the corpus
 //! node it names, or if the tag governing it is not the tier the pack records. A gameplay
-//! default that runs a value its pack omits (`gap_kind = "unexported"`) is held to its node the
-//! same way.
+//! default or harness rule that runs a value its pack omits (`gap_kind = "unexported"`) is held to
+//! its node the same way, across the node's line wraps.
 //!
 //! Usage: cargo run -p pack --bin check-spans [PACK.json ...]   (default: every packs/*.json)
 
@@ -66,16 +66,26 @@ fn run() -> Result<bool, String> {
     Ok(all_ok)
 }
 
-/// Each gameplay default read from a node its pack omits: the span it quotes must still appear
-/// in that node, carrying the tier it records.
+/// Each gameplay default or harness rule read from a node its pack omits: the span it quotes
+/// must still appear in that node, carrying the tier it records. A node's prose is wrapped in
+/// lines, so a span that runs across a wrap is compared with each run of whitespace as one
+/// space; every other character must match.
 fn unexported(root: &std::path::Path, corpora: &BTreeMap<String, String>) -> Result<bool, String> {
+    let mut ok = true;
+    for file in ["gameplay-defaults.toml", "conformance/harness.toml"] {
+        ok &= unexported_in(root, corpora, file)?;
+    }
+    Ok(ok)
+}
+
+fn unexported_in(root: &std::path::Path, corpora: &BTreeMap<String, String>, file: &str) -> Result<bool, String> {
     let known: Vec<&str> = corpora.keys().map(String::as_str).collect();
-    let choices = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
+    let choices = load_choices(&root.join(file), &known)?;
     let entries: Vec<_> = choices.entries.iter().filter(|c| c.gap_kind == GapKind::Unexported).collect();
     if entries.is_empty() {
         return Ok(true);
     }
-    println!("gameplay-defaults.toml — {} values read from nodes their packs omit", entries.len());
+    println!("{file} — {} values read from nodes their packs omit", entries.len());
     let mut problems = Vec::new();
     for c in &entries {
         let (Some(node), Some(span), Some(tier)) = (&c.omitted_node, &c.span, c.tier) else { continue };
@@ -84,7 +94,7 @@ fn unexported(root: &std::path::Path, corpora: &BTreeMap<String, String>) -> Res
         let bodies = pack::spans::fetch_bodies(&corpus_root.join(".yidam/bin/yidam"), &corpus_root, &[class].into())?;
         match bodies.get(node) {
             None => problems.push(format!("{} ({node}): not a node {} resolves", c.id, c.corpus)),
-            Some(body) if !body.contains(span.as_str()) => {
+            Some(body) if !collapse(body).contains(&collapse(span)) => {
                 problems.push(format!("{} ({node}): span no longer appears verbatim: {span:?}", c.id))
             }
             Some(_) if !span.contains(tier.tag()) => problems.push(format!("{} ({node}): span does not carry {tier}", c.id)),
@@ -99,4 +109,9 @@ fn unexported(root: &std::path::Path, corpora: &BTreeMap<String, String>) -> Res
         }
     }
     Ok(problems.is_empty())
+}
+
+/// The text with each run of whitespace as one space.
+fn collapse(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }

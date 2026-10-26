@@ -92,6 +92,8 @@ const LENS_SEED: u64 = 1;
 #[derive(Debug, Clone)]
 pub struct MicroDefaults {
     pub idm: (String, IdmParams),
+    /// The a a queue's head moves off with, from the same set, if it carries one.
+    pub free_start: Option<(f64, f64)>,
     pub stop: (String, StopDecision),
     pub mobil: (String, Mobil),
     /// How a vehicle changes lane to reach its route's turn.
@@ -113,6 +115,7 @@ impl MicroDefaults {
         let (td, defaults) = traffic_design(root)?;
         Ok(MicroDefaults {
             idm: binding::game_micro_idm(&td, &defaults)?,
+            free_start: binding::game_micro_free_start(&td, &defaults)?,
             stop: binding::game_stop_decision(&td, &defaults)?,
             mobil: binding::game_mobil(&td, &defaults)?,
             for_route: binding::game_route_lane_changes(&defaults)?,
@@ -462,7 +465,16 @@ impl Game {
 
     /// As [`new`](Self::new), with `seed` drawing the routes of vehicles entering the lens.
     pub fn with_seed(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults, seed: u64) -> Self {
-        let mut micro = city.build_streets(|g| MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1), defaults.left_turn.1);
+        let mut micro = city.build_streets(
+            |g| {
+                let mut sim = MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1);
+                if let Some((a, clear)) = defaults.free_start {
+                    sim.set_free_start(a, clear);
+                }
+                sim
+            },
+            defaults.left_turn.1,
+        );
         micro.set_lane_changes(defaults.mobil.1);
         micro.set_route_lane_changes();
         let view = View::all(micro.graph());

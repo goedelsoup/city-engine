@@ -156,6 +156,20 @@ rationale = "The same rule the game's micro tier runs (gameplay default micro-st
 used_by = "conformance::run, scenario kind signal-queue-discharge"
 
 [[entry]]
+id = "signal-discharge-free-start-clear-distance"
+not_a_corpus_claim = true
+value = 60
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "finding/idm-red-light-start-stop.yml"
+span = "One is free when no vehicle is within 60 m ahead throughout it, as for the first car at a red light or on the green, and led otherwise. There are 240 free starts and 1,341 led, and 163 free stops and 1,541 led. [verified]"
+tier = "verified"
+gap = "traffic-design's pack at b3f596a7 exports the pooled Lankershim set's free_start_max_acceleration, the median a fitted to free starts, and names the 60 m that makes a start free only in that value's note, \"with no vehicle within 60 m ahead\", not as a value."
+rationale = "Each queue's head in the signal-queue-discharge run moves off with the set's free-start a while no vehicle is within this distance ahead, front to front, as the finding's conditions measure it. On the harness's clear exit the previous queue has gone, so every head moves off free. The figure is the node's; the rule stands until the pack carries it."
+used_by = "conformance::run, scenario kind signal-queue-discharge"
+
+[[entry]]
 id = "onramp-ramp-length"
 not_a_corpus_claim = true
 value = 200.0
