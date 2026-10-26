@@ -1,0 +1,55 @@
+class: engine-choice
+label: "Meso head lag: a queue at a red line held back as micro's falls behind its slower head"
+description: |
+  A gameplay default, not a corpus claim: the meso tier holds back a queue that stood at a red
+  line as a released queue of the IDM set [micro-idm-parameter-set](micro-idm-parameter-set.yml)
+  names falls behind when its head moves off by the set's free-start a and the cars behind it
+  by the set's a. The engine releases such a queue, standing s0 apart, once that way and once
+  with every car on the set's a, and tabulates how much later each car crosses the line against
+  when it crosses in the second run. While vehicles that stood queued remain, the line passes
+  the movement's capacity less the rate at which that lag grows; the amber a leaving queue uses
+  is reckoned at its green less the lag, and the share of the cycle macro prices the movement
+  open for falls by the lag at its green's end. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md), game_meso_head_lag, at 22f364d, and
+  [sim-core](../../catalog/ce-sim-core.md), HeadLag and MesoSim::set_head_lag, at fe338b7.
+  On the Lankershim set the lag is 0.79 s 3 s into the green, 1.32 s 8 s in, 1.72 s 25 s in,
+  and settles near 1.86 s. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 22f364d.
+  **Why.** From d547824 micro's queue heads move off with the free-start a and lose micro
+  about one vehicle a cycle at a line against meso, which [the start-up](meso-start-up.yml)
+  cannot model, since its wait is taken off the cells and a queue still leaves at capacity.
+  [verified] Source: [the green probe](../../catalog/ce-green-probe.md) at 70f41c1. The lag
+  costs the queue what a slower head costs a released micro queue, so it is derived from the
+  same set as the curve and the start-up, not fitted to micro's counts. [inference]
+  **What it does.** On one oversaturated lane micro's mean shortfall against meso over greens
+  from 5 to 14 s falls from 0.99 vehicles a cycle to 0.15; with every car on the set's a and
+  no lag it was 0.04. At 15 to 40 s greens micro now lets out about one vehicle a cycle more
+  than meso, as it did with every car on the set's a and no lag. [verified] Source: the green
+  probe at 22f364d. So the lag puts the tiers back where they stood before micro's heads
+  changed, and what is left at long greens is older: a released micro queue settles near
+  1.83 s apart, a little faster than the curve's capacity, 1.87 s. [inference] Over twelve
+  seeds in the starter city meso goes from 86.51 to 86.54 s a vehicle and micro, routed by
+  macro's lower prices for a signal, from 88.57 to 88.60, so the tiers stay 2.3% apart.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at ea97547. At its busiest hour
+  few of the city's queues still stand once the lag has grown. [inference]
+  That a meso queue falls behind as a released micro queue does, whatever its length and
+  arrivals, is the engine's assumption, and none holds nothing back. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: meso-head-lag
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: meso-start-up.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-green-probe
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

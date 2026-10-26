@@ -218,7 +218,10 @@ slice of traffic:
   and 3.2% over thirty. With micro's heads on the free-start a micro takes 88.6 s, and meso,
   charging its starts at that a, 86.5, so micro is slower by 2.3% over ten minutes. The heads
   also cost micro about one vehicle a cycle at a line, which meso's start-up, taken off its
-  cells, does not model. Below its capacity a meso movement that gives way sends what arrives
+  cells, does not model; so meso also holds a queue at a red line back as a released micro
+  queue falls behind its slower head, a lag reckoned from the IDM set, about 1.3 s 8 s into a
+  green and 1.86 s once settled. On one oversaturated lane that takes micro's shortfall from
+  0.99 vehicles a cycle to 0.15, and in the city it moves either tier by 0.03 s. Below its capacity a meso movement that gives way sends what arrives
   and charges nothing for giving way, where micro's drivers slow and wait for gaps at any flow;
   with micro's critical gap at 0 the gap falls to 1.3% and 1.9%, so giving way accounts for
   about 1.1 and 1.3 points of it. The rest is the residual of protected-only lefts. The pinned
@@ -238,7 +241,8 @@ slice of traffic:
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
-  micro's heads at the set's a, SETSTART charging meso's starts at the set's a and SWEEP
+  micro's heads at the set's a, SETSTART charging meso's starts at the set's a, NOLAG running meso
+  without its head lag and SWEEP
   stepping the green from 5 to 14 s.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
@@ -504,7 +508,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**130 nodes** · 10 open · 70 sources · claims 873v / 322i / 11o · edges 238v / 1i / 0o · genesis 2026-10-18
+**131 nodes** · 10 open · 70 sources · claims 879v / 326i / 11o · edges 241v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

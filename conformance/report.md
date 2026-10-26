@@ -41,9 +41,11 @@ A queue's head moves off with that set's `free_start_max_acceleration`, 1.9 m/s�
 
 Game meso tier is a cell transmission model on that set's uniform equilibrium: 1928 vehicles an hour a lane at 41.3 a km, jam at 125.3 a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`, not corpus claims; the curve is derived from the pack's values).
 
-Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach it, δ + v/(2a) on set `nchrp-731-first-to-stop`: 3.11 s for vehicles arriving at the curve's 13.0 m/s at capacity; for a queue that stood at the line when it turned green, judged at each vehicle's speed on the curve's wave of a queue leaving, 2.38 s after an 8 s green and 2.89 s after a 25 s one (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).
+Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach it, δ + v/(2a) on set `nchrp-731-first-to-stop`: 3.11 s for vehicles arriving at the curve's 13.0 m/s at capacity; for a queue that stood at the line when it turned green, judged at each vehicle's speed on the curve's wave of a queue leaving, 1.99 s after an 8 s green and 2.88 s after a 25 s one (gameplay default `meso-amber`, not a corpus claim; δ and a are the pack's).
 
 Game meso tier charges a vehicle crossing into a link the seconds IDM set `lankershim-2005-pooled-fit` loses accelerating on an empty road, by the free-start a a queue's head moves off with, from its speed less from the speed of the cell it enters: 5.95 s from rest, 1.22 s from the curve's 13.0 m/s at capacity (gameplay default `meso-start-up`, not a corpus claim; the IDM values are the pack's).
+
+Game meso tier holds back a queue that stood at a red line as a released queue of IDM set `lankershim-2005-pooled-fit` falls behind when its head moves off by the free-start a and the cars behind by the set's a: 0.79 s 3 s into the green, 1.32 s 8 s in, 1.72 s 25 s in, and macro prices the movement open for its green less that (gameplay default `meso-head-lag`, not a corpus claim; the IDM values are the pack's).
 
 Game macro tier routes trips to user equilibrium, each movement costing BPR on set `barka-2021` (a 0.15, b 4) at its lanes' meso capacity for the time its line is open (gameplay defaults `macro-assignment` and `macro-movement-capacity`, not corpus claims; a and b are the pack's).
 

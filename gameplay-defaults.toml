@@ -124,6 +124,16 @@ rationale = "Meso charges a vehicle crossing into a link the seconds the IDM set
 used_by = "binding::game_meso_start_up, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
 
 [[entry]]
+id = "meso-head-lag"
+not_a_corpus_claim = true
+value = "micro-idm-free-start-head"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A cell transmission model on a curve of equilibria lets a queue leave a line at the curve's capacity from the green's start, whatever its head does. traffic-design exports no start-up lost time and no lost time per phase for an engine to hold a queue back by, and its IDM sets give acceleration, not the seconds a queue loses behind a slow head."
+rationale = "Micro's queue heads move off with the free-start a of the set micro-idm-parameter-set names and the cars behind them with the set's a, so a micro queue falls behind one in which every car moves off by the set's a. Meso holds a queue that stood at a red line back by as much: the engine releases a queue of that set standing s0 apart, once with its head on the free-start a and once on the set's a, and tabulates how much later each car crosses against when it crosses in the second run. While vehicles that stood queued remain, the line passes capacity less the rate at which that lag grows, and macro's share of the cycle a movement is open falls by the lag at its green's end. On the Lankershim set the lag is about 0.8 s 3 s into the green, 1.3 s at 8 s and 1.86 s once settled. none holds nothing back, as the engine did until this default. That a meso queue falls behind as a released micro queue does, whatever its length and arrivals, is the engine's assumption."
+used_by = "binding::game_meso_head_lag, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
+
+[[entry]]
 id = "macro-assignment"
 not_a_corpus_claim = true
 value = "user-equilibrium"

@@ -112,3 +112,8 @@ missing.
 At 9658a63 game_meso_start_up runs either value: "`micro-idm-free-acceleration` accelerates by
 the set's a; `micro-idm-free-start-acceleration` by its free-start a, as micro's queue heads
 move off". It errors if the set has no free-start a.
+
+At 22f364d game_meso_head_lag reads meso-head-lag: "`micro-idm-free-start-head` holds it back
+as a released queue of the micro IDM set falls behind when its head moves off by the set's
+free-start a; `none` charges nothing". It errors on any other value, or if the set has no
+free-start a.

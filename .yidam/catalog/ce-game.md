@@ -258,3 +258,7 @@ At 9658a63 the tiers test's comment says that once micro's heads took the free-s
 reckoned at the free-start a, "meso takes 86.5 s, 2.3% faster". The heads "also cost" micro
 about one vehicle a cycle at a line, "which meso's start-up, taken off its cells," does not.
 The bound is unchanged, and the crate's 23 tests pass.
+
+At ea97547 the tiers test's comment says holding meso's queues back for their slower heads
+"takes meso from 86.51 to 86.54 s" and micro "from 88.57 to 88.60", "so the gap stays 2.3%".
+The bound is unchanged, and the crate's 23 tests pass.

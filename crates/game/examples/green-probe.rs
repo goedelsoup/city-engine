@@ -9,7 +9,8 @@
 //! vehicles cross in one cycle. Micro's queue heads move off with the set's free-start a, as the
 //! game's do; NOFREE runs every vehicle on the set's a. Meso charges each start by the game's
 //! default, the time micro's IDM set loses reaching speed; SETSTART reckons it at the set's a, and
-//! NOSTART runs it without. SWEEP prints only the vehicles per
+//! NOSTART runs it without. Meso holds a queue back for its slower head by the game's default;
+//! NOLAG runs it without. SWEEP prints only the vehicles per
 //! cycle, for greens from 5 to 14 s by half seconds, with the mean of micro's shortfall. A
 //! probe; output is evidence about the engine, never about cities.
 //!
@@ -65,6 +66,9 @@ fn run(green: f64, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> (f64, f64,
     if std::env::var("NOSTART").is_err() {
         meso.set_start_up(start_up(micro_d, meso_d));
     }
+    if let (Some((_, lag)), Err(_)) = (&meso_d.head_lag, std::env::var("NOLAG")) {
+        meso.set_head_lag(lag.clone());
+    }
     meso.add_stop_line(line);
     meso.set_turns(LinkId(0), &[(LinkId(1), 1.0)]);
     meso.add_source(MesoSource { link: LinkId(0), headway: 1.0, start: 0.0 });
@@ -103,6 +107,9 @@ fn delay(green: f64, headway: f64, micro_d: &MicroDefaults, meso_d: &MesoDefault
     meso.set_stop_decision(meso_d.amber.1);
     if std::env::var("NOSTART").is_err() {
         meso.set_start_up(start_up(micro_d, meso_d));
+    }
+    if let (Some((_, lag)), Err(_)) = (&meso_d.head_lag, std::env::var("NOLAG")) {
+        meso.set_head_lag(lag.clone());
     }
     meso.set_turns(LinkId(0), &[(LinkId(1), 1.0)]);
     if green < CYCLE {

@@ -33,7 +33,7 @@ use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
 use sim_core::emission::NonExhaustPm25;
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
-use sim_core::meso::{FlowDensity, MesoSim, StartUp};
+use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
@@ -127,13 +127,15 @@ impl MicroDefaults {
 
 /// The meso flow–density curve the game loads links with, with the id of the IDM set it is
 /// the equilibrium of, the stop decision by which meso uses the amber, with its set's id, and
-/// what a vehicle leaving a queue pays to reach speed, with the IDM set's id, and how a
+/// what a vehicle leaving a queue pays to reach speed, with the IDM set's id, what a queue pays
+/// for a head slower than the cars behind it, if anything, with the IDM set's id, and how a
 /// permissive left turn gives way, with its set's id.
 #[derive(Debug, Clone)]
 pub struct MesoDefaults {
     pub flow_density: (String, FlowDensity),
     pub amber: (String, StopDecision),
     pub start_up: (String, StartUp),
+    pub head_lag: Option<(String, HeadLag)>,
     pub left_turn: (String, GapAcceptance),
 }
 
@@ -146,6 +148,7 @@ impl MesoDefaults {
             flow_density: binding::game_meso_flow_density(&td, &defaults)?,
             amber: binding::game_meso_amber(&td, &defaults)?,
             start_up: binding::game_meso_start_up(&td, &defaults)?,
+            head_lag: binding::game_meso_head_lag(&td, &defaults)?,
             left_turn: starter_city_left_turn(&td)?,
         })
     }
@@ -349,7 +352,8 @@ pub fn route_from(meso: &MesoSim, trips: &[Trips], bpr: Bpr, flows: Option<&[f64
 }
 
 /// The city on the meso tier, at [`MESO_STEP`], using the amber as micro's vehicles do and
-/// charging each start the time micro's IDM set loses reaching speed, its gates sending and
+/// charging each start the time micro's IDM set loses reaching speed and each queue at a red
+/// line what its slower head costs, if the defaults say so, its gates sending and
 /// its trips routed as in `hour`.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> MesoSim {
     let rates = gate_rates(city, macro_, hour);
@@ -358,6 +362,9 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             let mut sim = MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP);
             sim.set_stop_decision(meso.amber.1);
             sim.set_start_up(meso.start_up.1.clone());
+            if let Some((_, lag)) = &meso.head_lag {
+                sim.set_head_lag(lag.clone());
+            }
             sim
         },
         &rates,
@@ -1052,8 +1059,11 @@ mod tests {
         // charging starts at the set's a, ran 4.2% faster; reckoned at the free-start a, as micro's
         // heads move off on an empty road, meso takes 86.5 s, 2.3% faster. The heads also cost
         // micro about one vehicle a cycle at a line, which meso's start-up, taken off its cells,
-        // does not (the green-probe example). The bound below holds meso to within 6% faster and
-        // no slower.
+        // does not (the green-probe example). Holding meso's queues back for their slower heads
+        // as well takes meso from 86.51 to 86.54 s and micro, routed by macro's lower prices
+        // for a signal, from 88.57 to 88.60, so the gap stays 2.3%: at the busiest hour few of
+        // the city's queues still stand once the lag has grown. The bound below holds meso to
+        // within 6% faster and no slower.
         // What the tiers drive, summed over links, is what the city's emissions are charged on:
         // over the same seeds micro's mean is within 1% of meso's, though it takes longer.
         let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
