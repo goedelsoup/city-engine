@@ -101,3 +101,10 @@ At 58e49c3 `game_social_force` reads every value from the pack: "The pick, leavi
 fluctuations (`pedestrian-micro-fluctuations`) and holding walls (`pedestrian-walls`) are the
 engine's; every value, the ellipse step Δt among them, comes from the pack." It no longer
 refuses sets other than the 1995 one, and no gameplay default stands in for V⁰, U⁰, 2φ or Δt.
+
+At d547824 it adds idm_free_start, "The a an IDM set gives a queue's head on its start,
+where the set carries one", and game_micro_free_start, which returns that a for the game's set
+with "the clear distance ahead, front to front, within which a vehicle ends a head's free start:
+the gameplay default `micro-free-start-clear-distance`, the finding's 60 m, which the pack
+names only in the value's note". It errors if the set carries the a and the default is
+missing.

@@ -470,3 +470,13 @@ vehicle of the city's."
 
 At 58e49c3 a border's push is no longer weighted: "A walker's push is weighted 1 inside the
 angle of sight 2φ and c outside it; a border's takes no weight."
+
+At 144025d micro.rs says "A run may give a queue's head its own a", through
+MicroSim::set_free_start(a, clear): a vehicle on the run's set "that has decided to stop at a
+line with no vehicle within a clear distance ahead, front to front, the head of the line's
+queue, moves off with it when the line releases it, and keeps it until a vehicle comes within
+that distance." It "brakes for the line by its set's a, as every other vehicle drives, and a
+lane change is judged by the set's a." The tests
+a_queue_s_head_moves_off_with_the_free_start_a_and_the_cars_behind_it_by_the_set_s and
+a_head_with_a_vehicle_within_the_clear_distance_past_its_line_moves_off_by_the_set_s_a pass,
+40 micro tests in all and 135 in the crate.
