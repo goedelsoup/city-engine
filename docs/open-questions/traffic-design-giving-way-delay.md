@@ -9,8 +9,11 @@ Adams' delay, the steady-state queue delay and the time-dependent delay, with th
 stated for unsignalized intersections, a random priority stream, one critical gap and one
 follow-up time (1). The chapter gives no form for a turn that gives way only during a green,
 and how far these forms hold within a permissive green is `[open]`. The pack exports neither
-the model nor a fixture (2). So meso and the assignment still charge a giving-way movement no
-delay below its capacity. Nothing has been written to traffic-design.
+the model nor a fixture (2). From city-engine `9a634cc` meso charges a vehicle giving way below
+capacity Adams' delay, a lone driver's wait, as the gameplay default `meso-giving-way-delay`,
+gap kind open on that node; a vehicle in a queue is charged nothing more, and the assignment
+still charges no delay below capacity. Over twelve seeds micro's lead over meso moves from
+2.36% to 2.24%. Nothing has been written to traffic-design.
 
 ---
 
