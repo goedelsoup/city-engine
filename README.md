@@ -257,7 +257,14 @@ slice of traffic:
   critical gap at 0 to 1.50% and 1.51%. The left-probe example puts the slowing in the left
   turners waiting at red: their vehicle-seconds there rise from 17,305 to 32,478 on micro and
   from 15,501 to 33,887 on meso over minutes 10 to 40. The engine keeps the charge, since meso
-  holds every vehicle at red, and does not raise it to fit the tiers. The meso example ends with
+  holds every vehicle at red, and does not raise it to fit the tiers. `--example red-probe`
+  sets each movement's delay on both tiers beside its charge: a signalled movement is charged
+  21.3 s and costs 25.6 on micro and 24.1 on meso, and one that gives way 13.1, 18.3 and 15.0.
+  0.368 of micro's crossings never stand, against 0.533 before the charge, though a signalled
+  movement is open 0.29 of its cycle: the old routes ran in platoons through successive greens,
+  which a random arrival does not see. Charging each driver by when it crossed the line before,
+  tried at d329f93 and reverted, leaves 0.387 never standing and widens micro's lead to 3.09%,
+  so the engine keeps the lone driver's wait. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
