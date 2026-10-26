@@ -6,15 +6,17 @@
 //! cycle against meso. Then, for vehicles arriving at a steady headway that the cycle is not
 //! a multiple of, so that they do not all meet the line at the same point in it, the mean time
 //! each tier takes a vehicle over the two links. DETAIL prints when and how fast micro's
-//! vehicles cross in one cycle. Meso charges each start by the game's default, the time micro's
-//! IDM set loses reaching speed; NOSTART runs it without. SWEEP prints only the vehicles per
+//! vehicles cross in one cycle. Micro's queue heads move off with the set's free-start a, as the
+//! game's do; NOFREE runs every vehicle on the set's a. Meso charges each start by the game's
+//! default, the time micro's IDM set loses reaching speed; SETSTART reckons it at the set's a, and
+//! NOSTART runs it without. SWEEP prints only the vehicles per
 //! cycle, for greens from 5 to 14 s by half seconds, with the mean of micro's shortfall. A
 //! probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example green-probe
 
 use game::{MesoDefaults, MicroDefaults, MESO_STEP, MICRO_STEP};
-use sim_core::meso::{MesoSim, Source as MesoSource};
+use sim_core::meso::{MesoSim, Source as MesoSource, StartUp};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::{LaneGraph, LinkId};
 
@@ -31,18 +33,37 @@ fn graph() -> LaneGraph {
     g
 }
 
+/// Micro as the game builds it, its queue heads on the set's free-start a; NOFREE runs every
+/// vehicle on the set's a.
+fn micro_sim(g: LaneGraph, micro_d: &MicroDefaults) -> MicroSim {
+    let mut micro = MicroSim::new(g, micro_d.idm.1, MICRO_STEP, micro_d.stop.1);
+    if let (Some((a, clear)), Err(_)) = (micro_d.free_start, std::env::var("NOFREE")) {
+        micro.set_free_start(a, clear);
+    }
+    micro
+}
+
+/// Meso's start-up as the game charges it; SETSTART charges the loss at the set's a, as the
+/// game did before micro's queue heads took the free-start a.
+fn start_up(micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> StartUp {
+    match std::env::var("SETSTART") {
+        Ok(_) => StartUp::from_idm(&micro_d.idm.1),
+        Err(_) => meso_d.start_up.1.clone(),
+    }
+}
+
 /// Vehicles out per cycle over the cycles after the warm-up, on each tier.
 fn run(green: f64, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> (f64, f64, f64) {
     let g = graph();
     let lane = g.link(LinkId(0)).lanes[0];
     let line = StopLine { lane, cycle: CYCLE, offset: 0.0, green_start: 45.0, green_end: 45.0 + green, amber: AMBER };
-    let mut micro = MicroSim::new(g.clone(), micro_d.idm.1, MICRO_STEP, micro_d.stop.1);
+    let mut micro = micro_sim(g.clone(), micro_d);
     micro.add_stop_line(line);
     micro.add_source(Source { lane, headway: 1.0, start: 0.0, route: Route::Follow });
     let mut meso = MesoSim::new(g, meso_d.flow_density.1.clone(), MESO_STEP);
     meso.set_stop_decision(meso_d.amber.1);
     if std::env::var("NOSTART").is_err() {
-        meso.set_start_up(meso_d.start_up.1.clone());
+        meso.set_start_up(start_up(micro_d, meso_d));
     }
     meso.add_stop_line(line);
     meso.set_turns(LinkId(0), &[(LinkId(1), 1.0)]);
@@ -77,11 +98,11 @@ fn delay(green: f64, headway: f64, micro_d: &MicroDefaults, meso_d: &MesoDefault
     let g = graph();
     let lane = g.link(LinkId(0)).lanes[0];
     let line = StopLine { lane, cycle: CYCLE, offset: 0.0, green_start: 45.0, green_end: 45.0 + green, amber: AMBER };
-    let mut micro = MicroSim::new(g.clone(), micro_d.idm.1, MICRO_STEP, micro_d.stop.1);
+    let mut micro = micro_sim(g.clone(), micro_d);
     let mut meso = MesoSim::new(g, meso_d.flow_density.1.clone(), MESO_STEP);
     meso.set_stop_decision(meso_d.amber.1);
     if std::env::var("NOSTART").is_err() {
-        meso.set_start_up(meso_d.start_up.1.clone());
+        meso.set_start_up(start_up(micro_d, meso_d));
     }
     meso.set_turns(LinkId(0), &[(LinkId(1), 1.0)]);
     if green < CYCLE {
