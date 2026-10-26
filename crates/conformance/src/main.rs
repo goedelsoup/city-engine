@@ -314,8 +314,9 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let _ = writeln!(
             report,
             "Game macro tier routes trips to user equilibrium, each movement costing BPR on set `{id}` (a {}, b {}) at \
-             its lanes' meso capacity for the time its line is open (gameplay defaults `macro-assignment` and `macro-movement-capacity`, \
-             not corpus claims; a and b are the pack's).\n",
+             its lanes' meso capacity for the time its line is open, plus a lone driver's mean wait at its red, r²/2 over \
+             the cycle for each r seconds it is closed (gameplay defaults `macro-assignment`, `macro-movement-capacity` and \
+             `macro-red-wait`, not corpus claims; a and b are the pack's).\n",
             bpr.a, bpr.b
         );
     }

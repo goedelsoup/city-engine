@@ -489,10 +489,15 @@ pub fn game_meso_giving_way_delay(defaults: &ChoicesFile) -> Result<bool, String
 
 /// How the game's macro tier routes trips: to user equilibrium, as the gameplay default
 /// `macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
-/// green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the
-/// pack's one BPR set.
+/// green, as `macro-movement-capacity` names, and each charged a lone driver's mean wait at its
+/// red, as `macro-red-wait` names. All three are the engine's; a and b come from the pack's one
+/// BPR set.
 pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Bpr), String> {
-    for (id, runs) in [("macro-assignment", "user-equilibrium"), ("macro-movement-capacity", "meso-curve-while-open")] {
+    for (id, runs) in [
+        ("macro-assignment", "user-equilibrium"),
+        ("macro-movement-capacity", "meso-curve-while-open"),
+        ("macro-red-wait", "lone-driver-uniform-arrival"),
+    ] {
         let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
         if choice != runs {
             return Err(format!("{id} is {choice}; sim-core runs only {runs}"));

@@ -33,6 +33,13 @@ description: |
   capacities do; see [the giving-way delay](../engine-choice/meso-giving-way-delay.yml).
   [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at a011932, and the test
   a_movement_that_gives_way_waits_adams_delay_while_what_it_gives_way_to_is_open_if_meso_charges_it.
+  From f710947 every arc with a line also waits a lone driver's mean wait at its red, r²/2
+  over the cycle for each r seconds the line is closed to meso, and a giving-way wait adds to
+  it; see [the red wait](../engine-choice/macro-red-wait.yml). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at f710947, and the test
+  a_meso_movement_carries_its_lanes_capacity_for_its_green. Neither wait grows with the arc's
+  flow, so a queue's growth is BPR's alone, and BPR on these capacities adds little below a
+  third of capacity. [inference]
   It prices a movement's own delay and nothing of the delay one movement's queue lays on
   another's, which meso does run; so macro and meso can disagree once a left-turn queue spills
   into the through lanes. [inference]

@@ -1,0 +1,61 @@
+class: engine-choice
+label: "Macro red wait: each movement with a line charged a lone driver's mean wait at its red"
+description: |
+  A gameplay default, not a corpus claim: the macro tier charges each movement with a line, on
+  top of its BPR time and not slowed by it, the mean wait of a driver arriving at a moment of
+  the cycle drawn at random with no one queued ahead: r²/2 over the cycle for each r seconds the
+  line is closed to meso, open being its green and the amber meso lets vehicles at the curve's
+  capacity speed use. It is Webster's uniform delay at no flow. A movement that gives way adds
+  its giving-way wait to it. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  [the binding crate](../../catalog/ce-binding.md) and
+  [the conformance report](../../catalog/ce-conformance-report.md) at ba9e70e, and
+  [sim-core](../../catalog/ce-sim-core.md) at f710947.
+  **Why.** BPR on a capacity scaled to the share of the cycle a line is open (see
+  [the movement capacity](macro-movement-capacity.yml)) slows a movement only as its flow nears
+  that capacity, so until f710947 the assignment priced a red at nothing, while meso holds
+  every vehicle at it. traffic-design exports no model of a driver's delay at a signal; the gap
+  is absent. [verified] Source: gameplay defaults at ba9e70e. The lone driver's form was chosen
+  to match [the giving-way delay](meso-giving-way-delay.yml), whose queue meso's cells hold,
+  not by matching either tier's times. [inference] The wait does not grow with the arc's flow,
+  so a turn pocket of one lane is priced at its lone driver's wait however its queue backs up.
+  [inference]
+  **What it does.** At the busiest hour 108 of the 120 arcs wait 12.4 to 21.3 s, about 21 s on
+  a through movement and 13 s on a left turn open on its arrow and in its permissive green.
+  Macro's mean time rises from 33.08 s a vehicle to 91.07 while its BPR part stays 32.75,
+  turning shares move by up to 0.53, the flow on those left turns rises from 2,453 to 3,849
+  vehicles an hour, and no arc passes 0.35 of its capacity. Over twelve seeds both tiers run
+  slower, micro at 95.39 s and meso at 94.20 over ten minutes, from 83.29 and 78.90, so micro's
+  lead falls from 5.57% to 1.27%, and from 4.89% to 1.30% over thirty minutes; with micro's
+  critical gap at 0, 1.50% and 1.51%. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md) at f710947. Micro's left turns rise from
+  1,183 to 1,834 over minutes 10 to 40, and vehicle-seconds on the turns at red from 17,305 to
+  32,478 on micro and from 15,501 to 33,887 on meso. [verified] Source:
+  [the left probe](../../catalog/ce-left-probe.md) at f710947. So the left turns the wait favours
+  back up at red in their one-lane pockets beyond what a lone driver waits, and the tiers pay
+  for it; the macro tier's mean is now near the tiers', but that is the engine agreeing with
+  itself, not a check of the form. [inference] A wait that grew with flow and lanes would price
+  the queue, and the engine has no corpus value to grow it by; it has asked traffic-design for
+  one in a draft, docs/open-questions/traffic-design-signal-delay.md. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-red-wait
+links:
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: macro-movement-capacity.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: meso-giving-way-delay.yml
+    relationship: related-to
+  - target: ../design-decision/starter-city-left-turns-permissive.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -125,3 +125,6 @@ errors on any other value.
 
 At a011932 game_meso_giving_way_delay's comment adds "The assignment over meso's movements
 charges what meso does."
+
+At ba9e70e game_assignment also checks macro-red-wait: arcs "each charged a lone driver's
+mean wait at its red, as `macro-red-wait` names".

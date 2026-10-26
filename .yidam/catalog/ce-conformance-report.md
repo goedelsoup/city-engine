@@ -111,3 +111,6 @@ Fambro's set `with-left-turn-lane`". Outcomes stay 20 of 39.
 At a011932 the default's line adds "the assignment adds the same wait to the movement's time,
 over the share of its open time that what it gives way to is open too". Outcomes stay 20 of
 39.
+
+At ba9e70e the macro tier's line adds "plus a lone driver's mean wait at its red, r²/2 over
+the cycle for each r seconds it is closed" and names the default. Outcomes stay 20 of 39.

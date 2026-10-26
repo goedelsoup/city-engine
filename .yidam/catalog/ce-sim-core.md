@@ -522,3 +522,11 @@ more than 1% of its free-flow time and wait". Meso gains giving_way_delay, readi
 The test a_movement_that_gives_way_waits_adams_delay_while_what_it_gives_way_to_is_open_if_meso_charges_it
 finds no wait with the flag off, Adams' delay unsignalled, and half of it when the movement it
 gives way to is open for half the movement's own green. The crate's 141 tests pass.
+
+At f710947 every arc with a line waits, on top of its BPR time, red_wait: "The mean seconds a
+driver arriving at a moment of `m`'s cycle drawn at random, with no one queued ahead of it,
+waits for its line to open: over each stretch of r seconds the line is closed, r²/2 over the
+cycle; none if it has no line", which is "Webster's uniform delay at no flow". A movement giving
+way adds its Adams' delay "on top of its wait at red". The tests find 20 s for a line closed
+60 s of each 90 and the red wait beside the giving-way wait when signalled, within the
+sampling's thousandth of the cycle. The crate's 141 tests pass.

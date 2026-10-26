@@ -165,6 +165,16 @@ rationale = "Each movement out of a link is priced on its own: the capacity of t
 used_by = "sim_core::assign::arcs, through binding::game_assignment, named in conformance/report.md. The game loop's assignment prices its arcs with it."
 
 [[entry]]
+id = "macro-red-wait"
+not_a_corpus_claim = true
+value = "lone-driver-uniform-arrival"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "BPR on a capacity scaled to the share of the cycle a line is open slows an arc only as its flow nears that capacity, so a movement well below it is priced as though its line were always green. traffic-design exports no model of a driver's delay at a signal. Its Webster node gives a pedestrian arriving at random a mean wait of (C − 7)²/2C at [inference], for a 7 s walk, and its control-delay node holds that delay grows with the square of the time traffic is held at [inference]; neither is exported, and neither is for drivers."
+rationale = "Each movement with a line is charged, on top of its BPR time, the mean wait of a driver arriving at a moment of the cycle drawn at random with no one queued ahead of it: over each stretch of r seconds its line is closed to meso, r²/2 over the cycle. Open is green and the amber meso-amber lets vehicles arriving at the curve's speed at capacity use, as macro-movement-capacity reckons it. It is Webster's uniform delay at no flow, and the lone driver's wait at red as meso-giving-way-delay charges the lone driver's wait for a gap. Meso holds every vehicle at red, so the assignment over meso's movements charges what meso does. The wait does not grow with the arc's flow: a queue's own growth is left to BPR, so a turn pocket of one lane is priced at its lone driver's wait however its queue backs up. That a lone driver's wait stands for every driver's is the engine's assumption, not a corpus finding."
+used_by = "sim_core::assign::red_wait and sim_core::assign::arcs_at, through binding::game_assignment, named in conformance/report.md. The game loop's assignment charges it on every arc with a line."
+
+[[entry]]
 id = "macro-trip-distribution"
 not_a_corpus_claim = true
 value = "gravity-without-deterrence"

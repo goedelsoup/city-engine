@@ -33,3 +33,9 @@ on turns at red fell from 24,451 to 17,305 on micro and from 24,881 to 15,501 on
 all from 188,505 to 170,384 and from 187,601 to 167,802; those on a turn in its permissive green
 went from 7,974 against 4,567 to 7,618 against 4,481. Its output is evidence about the engine,
 never about cities.
+
+Run at f710947 against a91cbfb: micro's left turns on the arrow, permissive and on amber rose
+from 593, 539 and 51 to 1,150, 643 and 41; vehicle-seconds on the turn at red over minutes 10
+to 40 from 17,305 to 32,478 on micro and from 15,501 to 33,887 on meso; on vehicles bound for a
+left turn on the link before it from 27,786 to 47,729 on micro and 21,458 to 42,977 on meso; on
+all from 170,384 to 204,814 on micro and 167,802 to 206,151 on meso.

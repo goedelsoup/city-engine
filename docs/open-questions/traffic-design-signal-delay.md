@@ -1,0 +1,43 @@
+# Prompt for traffic-design: a driver's delay at a signal
+
+**For:** a session working in traffic-design. Its maintainer carries this over; city-engine
+never writes to a corpus.
+**Read against:** traffic-design at `b3f596a7`, the engine's pin:
+`model/webster-optimum-cycle-length.yml`, `performance-measure/control-delay.yml` and
+`model/bpr-volume-delay-function.yml`; city-engine at `f710947` for the wait and `47a4a95` for the runs.
+**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
+
+---
+
+city-engine routes its trips to user equilibrium on BPR, the pack's one volume–delay set, with
+each movement's capacity scaled to the share of the cycle its line is open. BPR slows a
+movement only as its flow nears that capacity. A movement far below it is priced as though
+its line were always green, and the engine's routes then counted nothing for a red.
+
+The pack exports no model of what a signal costs a driver. The corpus comes close twice, both
+at `[inference]` and neither exported:
+
+- The Webster node gives a pedestrian arriving at random, with a 7 s walk, a mean wait of
+  "(C − 7)² / 2C".
+- The control-delay node reads a level crossing's fall in delay as "expected if delay grows
+  with the square of the time traffic is held".
+
+So the engine now charges, as a gameplay default (`macro-red-wait`), a lone driver's mean wait
+at red: r²/2 over the cycle for each r seconds a line is closed. That is Webster's uniform
+delay with no flow. It is about 21 s on the engine's through movements and 13 s on its
+permissive left turns, which are open on their arrows too. The engine's own runs are evidence
+about the engine, not about any street. With the charge, more of the assignment's flow turns
+left, the turns' one-lane pockets back up at red, and both of the engine's tiers run slower. A
+wait that grew with the movement's flow and its lanes would price that queue. The engine has
+no corpus value to grow it by.
+
+**Questions:**
+
+1. Could the pack export a model of a driver's delay at a fixed-time signal, for example
+   Webster's delay or the HCM's uniform and incremental control delay, with what it needs: the
+   cycle, the green ratio, the degree of saturation and a saturation flow?
+2. Does the corpus hold that the pedestrian form, (C − g)²/2C for a random arrival, holds for a
+   driver with no one queued ahead, so an engine could cite it rather than assume it?
+
+Until these are answered, the engine charges a lone driver's wait whatever the flow, and leaves
+a queue's growth to BPR.
