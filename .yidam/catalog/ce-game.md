@@ -262,3 +262,9 @@ The bound is unchanged, and the crate's 23 tests pass.
 At ea97547 the tiers test's comment says holding meso's queues back for their slower heads
 "takes meso from 86.51 to 86.54 s" and micro "from 88.57 to 88.60", "so the gap stays 2.3%".
 The bound is unchanged, and the crate's 23 tests pass.
+
+At 9a634cc MesoDefaults carries giving_way_delay and meso_city sets it on the meso tier. The
+tiers test's comment says the charge takes meso to 86.6 s "and leaves micro at 88.5, so the gap
+falls from 2.4% to 2.2%", because most of the city's permissive turns cross with a queue ahead,
+held at Drew's capacity, and are not charged. The bound is unchanged, and the crate's 23 tests
+pass.

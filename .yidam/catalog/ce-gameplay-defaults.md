@@ -176,3 +176,13 @@ time per phase for an engine to hold a queue back by". The rationale: "On the La
 the lag is about 0.8 s 3 s into the green, 1.3 s at 8 s and 1.86 s once settled." and "That a
 meso queue falls behind as a released micro queue does, whatever its length and arrivals, is
 the engine's assumption."
+
+At 9a634cc the file adds meso-giving-way-delay, value adams-lone-driver, corpus
+traffic-design, gap_kind open on model/gap-acceptance-queue-delay.yml: "traffic-design holds
+Adams' delay, the mean wait of a driver with no one queued ahead for its gap in a random
+stream, but its pack does not export it, and the node holds how far such forms hold within a
+permissive green as [open]." The rationale: "The cells already hold any queue at Drew's
+capacity, so the charge is a lone driver's wait, the node's minimum average delay, not a
+queueing delay that would count the queue twice." and "That a lone driver's wait in a random
+stream stands for a vehicle's wait in meso, whatever the opposing stream's platoons, is the
+engine's assumption."

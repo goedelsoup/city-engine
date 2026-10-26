@@ -225,11 +225,15 @@ slice of traffic:
   greens micro lets out about one vehicle a cycle more than meso: a released IDM queue runs
   ahead of the curve's capacity while it accelerates, a car ahead of meso's line by the
   eleventh and two by the forty-first, and meso's cells cannot carry that flow. The engine
-  records the difference and does not raise meso's capacity to match. Below its capacity a meso movement that gives way sends what arrives
-  and charges nothing for giving way, where micro's drivers slow and wait for gaps at any flow;
-  with micro's critical gap at 0 the gap falls to 1.3% and 1.9%, so giving way accounts for
-  about 1.1 and 1.3 points of it. The rest is the residual of protected-only lefts. The pinned
-  pack holds no delay model for a giving-way movement, and a draft question asks for one. The meso example ends with
+  records the difference and does not raise meso's capacity to match. Micro's drivers slow and
+  wait for gaps at any flow; with micro's critical gap at 0 micro is slower by 0.87% over ten
+  minutes and 1.17% over thirty, so giving way accounts for about 1.5 and 2.0 points of the gap.
+  traffic-design holds Adams' delay, a lone driver's wait for its gap, but its pack does not
+  export it, so meso charges it below capacity as a gameplay default, and nothing to a vehicle
+  with a queue ahead, which its cells already hold at Drew's capacity. That moves micro's lead
+  only from 2.36% to 2.24% over ten minutes and from 3.21% to 2.99% over thirty: most of the
+  city's permissive turns cross with a queue ahead, and what micro's turners lose there is not
+  a lone driver's wait. The engine leaves the rest in place. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
@@ -513,7 +517,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**132 nodes** · 10 open · 71 sources · claims 882v / 330i / 11o · edges 242v / 1i / 0o · genesis 2026-10-18
+**133 nodes** · 11 open · 71 sources · claims 889v / 333i / 12o · edges 246v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

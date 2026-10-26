@@ -295,6 +295,18 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                 h.at(25.0)
             );
         }
+        if binding::game_meso_giving_way_delay(defaults)? {
+            let (set, gap) = binding::left_turn_gap(pack, true)?;
+            let _ = writeln!(
+                report,
+                "Game meso tier charges a vehicle crossing on a movement that gives way Adams' delay for a driver with no \
+                 one queued ahead at the opposing flow, by the movement's critical gap: {:.2} s at 600 vehicles an hour \
+                 and {:.2} s at 1,200 on Fambro's set `{set}` (gameplay default `meso-giving-way-delay`, not a corpus \
+                 claim; the critical gap is the pack's).\n",
+                gap.adams_delay(600.0 / 3600.0),
+                gap.adams_delay(1200.0 / 3600.0)
+            );
+        }
     }
     if pack.models.iter().any(|m| m.node == binding::BPR_NODE) {
         let (id, bpr) = binding::game_assignment(pack, defaults)?;

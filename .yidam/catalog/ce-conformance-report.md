@@ -102,3 +102,8 @@ that stood at a red line as a released queue of IDM set `lankershim-2005-pooled-
 behind when its head moves off by the free-start a and the cars behind by the set's a: 0.79 s
 3 s into the green, 1.32 s 8 s in, 1.72 s 25 s in", and the amber line now reads "2.88 s after
 a 25 s one", its 8 s figure 1.99 s where it was 2.38.
+
+At 9a634cc the report adds a line for the default: "Game meso tier charges a vehicle crossing
+on a movement that gives way Adams' delay for a driver with no one queued ahead at the opposing
+flow, by the movement's critical gap: 2.20 s at 600 vehicles an hour and 5.95 s at 1,200 on
+Fambro's set `with-left-turn-lane`". Outcomes stay 20 of 39.
