@@ -4,13 +4,13 @@
 //!     cargo run --release -p conformance --example discharge-causes
 //!
 //! The base run is the harness's: the lankershim-queue-discharge scenario's queue rules and
-//! cycle, the harness rules in conformance/harness.toml, and the pack's lankershim-2005-pooled-fit set.
+//! cycle, the harness rules in conformance/harness.toml, and the pack's lankershim-2005-pooled-fit set,
+//! each queue's head moving off with the set's free-start a.
 //! Each variant changes one input, but for three rows that change two. A near exit line splits
 //! the exit 50 or 100 m past the junction and signals it, so traffic beyond the line queues, as
 //! the lankershim-queue-discharge outcomes' notes say it does on the street. A third block
 //! times starts from a standstill to 8 m/s, free and led, as traffic-design counts them on the
-//! street, and the released queue runs once more with its head at traffic-design's free-start
-//! fit. The varied values are probes, not values the engine
+//! street, and the released queue runs once more with its head at the set's free-start a. The varied values are probes, not values the engine
 //! adopts. Output is evidence about the engine, never about cities.
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
@@ -32,6 +32,8 @@ struct Inputs {
     duration: f64,
     /// A start delay and the standing speed it applies below.
     start_delay: Option<(f64, f64)>,
+    /// The a each queue's head moves off with, if not the set's.
+    free_start: Option<(f64, f64)>,
     /// A fixed-time line at the exit's end, green for the base green from this offset.
     exit_line_offset: Option<f64>,
     /// A fixed-time line this far past the junction, metres, with its offset and green, s: the
@@ -73,6 +75,9 @@ fn build(x: Inputs) -> (MicroSim, LaneId, LaneId) {
     }
     if let Some((delay, standing)) = x.start_delay {
         sim.set_start_delay(delay, standing);
+    }
+    if let Some((a, clear)) = x.free_start {
+        sim.set_free_start(a, clear);
     }
     sim.add_source(Source { lane: inl, headway: x.arrival_headway, start: 0.0, route: Route::Path(path) });
     (sim, inl, out)
@@ -242,12 +247,17 @@ fn main() -> Result<(), String> {
         exit: rule(&harness, "signal-discharge-exit-length")?,
         duration: rule(&harness, "signal-discharge-duration")?,
         start_delay: None,
+        free_start: binding::idm_free_start(set)?
+            .map(|a| rule(&harness, "signal-discharge-free-start-clear-distance").map(|clear| (a, clear)))
+            .transpose()?,
         exit_line_offset: None,
         near_exit_line: None,
     };
 
     let p = base.p;
     let mut variants: Vec<(String, Inputs)> = vec![("base".into(), base)];
+    // The harness's run before it gave each queue's head the free-start a.
+    variants.push(("no free start".into(), Inputs { free_start: None, ..base }));
     // The harness's timing before the scenario stated the street's cycle.
     variants.push(("cycle 60 s, green 30 s".into(), Inputs { cycle: 60.0, green: 30.0, ..base }));
     for dt in [0.01, 0.1] {
@@ -317,10 +327,10 @@ fn main() -> Result<(), String> {
             rules.first_position
         );
     }
-    // The head at traffic-design's free-start fit, a median 1.90 m/s² over 240 starts with no one
-    // ahead, and the rest at the set's a, as the IDM node reads a street: about 2 for the first
-    // car away and 2.5-4 behind it.
-    for head_a in [released.a, 1.9] {
+    // The head at the set's free-start a, the median over 240 starts with no one ahead, and the
+    // rest at the set's a, as the IDM node reads a street: about 2 for the first car away and
+    // 2.5-4 behind it.
+    for head_a in [Some(released.a), base.free_start.map(|(a, _)| a)].into_iter().flatten() {
         let (wave, off, headway, all) = released_queue(released, head_a, 15, 0.01, 0.0, rules.standing_speed, rules.first_position);
         let positions: Vec<String> = all.iter().take(5).map(|h| format!("{h:.2}")).collect();
         println!(
