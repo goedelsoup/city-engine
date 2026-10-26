@@ -253,6 +253,9 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         );
         let (stop_id, stop) = binding::game_meso_amber(pack, defaults)?;
         let v = fd.capacity() / fd.critical();
+        let head_lag = binding::game_meso_head_lag(pack, defaults)?;
+        // A queue held back for a slower head has left for its green less the lag when the amber comes.
+        let leaving = |g: f64| g - head_lag.as_ref().map_or(0.0, |(_, h)| h.at(g));
         let _ = writeln!(
             report,
             "Game meso tier keeps a line open into its amber for as long as micro's vehicles too near to stop take to reach \
@@ -262,8 +265,8 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              not a corpus claim; δ and a are the pack's).\n",
             stop.reaction + v / (2.0 * stop.deceleration),
             v,
-            fd.leaving_queue_amber(&stop, 8.0),
-            fd.leaving_queue_amber(&stop, 25.0)
+            fd.leaving_queue_amber(&stop, leaving(8.0)),
+            fd.leaving_queue_amber(&stop, leaving(25.0))
         );
         let (set, start) = binding::game_meso_start_up(pack, defaults)?;
         let _ = writeln!(
@@ -280,6 +283,18 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             start.lost(v),
             v
         );
+        if let Some((set, h)) = &head_lag {
+            let _ = writeln!(
+                report,
+                "Game meso tier holds back a queue that stood at a red line as a released queue of IDM set `{set}` falls \
+                 behind when its head moves off by the free-start a and the cars behind by the set's a: {:.2} s 3 s into \
+                 the green, {:.2} s 8 s in, {:.2} s 25 s in, and macro prices the movement open for its green less that \
+                 (gameplay default `meso-head-lag`, not a corpus claim; the IDM values are the pack's).\n",
+                h.at(3.0),
+                h.at(8.0),
+                h.at(25.0)
+            );
+        }
     }
     if pack.models.iter().any(|m| m.node == binding::BPR_NODE) {
         let (id, bpr) = binding::game_assignment(pack, defaults)?;
