@@ -35,6 +35,13 @@
 //! A lane may be closed to changes: no vehicle changes lane into it, though vehicles on it
 //! may change out. This is how a merge lane takes only the traffic that enters it. A lane
 //! may also set the politeness of a vehicle changing out of it, in place of the run's.
+//!
+//! A run may give a queue's head its own a ([`MicroSim::set_free_start`]). A vehicle on the
+//! run's set that has decided to stop at a line with no vehicle within a clear distance ahead,
+//! front to front, the head of the line's queue, moves off with it when the line releases it,
+//! and keeps it until a vehicle comes within that distance.
+//! It brakes for the line by its set's a, as every other vehicle drives, and a lane change is
+//! judged by the set's a.
 
 use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId};
@@ -78,6 +85,8 @@ pub struct Vehicle {
     since: f64,
     /// Its own driving: IDM's parameters and its length.
     driver: IdmParams,
+    /// Whether it is a queue's head on its start, driving by the run's free-start a.
+    free_start: bool,
 }
 
 impl Vehicle {
@@ -372,6 +381,9 @@ struct Ahead {
     v_lead: f64,
     /// Whether what is ahead is another vehicle, rather than a stop line or open road.
     vehicle: bool,
+    /// Front bumper to the front bumper of a vehicle ahead, the run's or one a boundary shows
+    /// (taken at the run's length), m; infinite if none is in sight.
+    headway: f64,
     /// The stop line this vehicle now decides to stop at.
     latch: Option<LaneId>,
     /// Whether a line it had decided to stop at is green again.
@@ -424,6 +436,9 @@ pub struct MicroSim {
     politeness_out: Vec<Option<f64>>,
     /// Whether the IDM's desired gap is floored, as [`IdmParams::desired_gap_with`].
     gap_floor: bool,
+    /// The a a queue's head moves off with, and the distance ahead, front to front, within
+    /// which a vehicle makes it led, if the run gives it one.
+    free_start: Option<(f64, f64)>,
     update: Update,
     handoffs: Vec<Handoff>,
     misses: Vec<Miss>,
@@ -483,6 +498,7 @@ impl MicroSim {
             closed,
             politeness_out,
             gap_floor: true,
+            free_start: None,
             update: Update::Ballistic,
             handoffs: Vec::new(),
             misses: Vec::new(),
@@ -568,6 +584,21 @@ impl MicroSim {
     }
 
     /// Sets how every vehicle's speed and position advance over a step. Ballistic by default.
+    /// Gives a queue's head `a` on its start: a vehicle on the run's set that has decided to
+    /// stop at a line with no vehicle within `clear` metres ahead, front to front, moves off
+    /// with it when the line releases it, and keeps it until a vehicle comes within `clear`.
+    /// Vehicles placed with another set keep their own a.
+    pub fn set_free_start(&mut self, a: f64, clear: f64) {
+        assert!(a > 0.0, "a free start needs a positive acceleration");
+        assert!(clear >= 0.0, "a clear distance is not negative");
+        self.free_start = Some((a, clear));
+    }
+
+    /// Whether vehicle `id` is a queue's head on its start, driving by the free-start a.
+    pub fn is_free_starting(&self, id: u64) -> bool {
+        self.vehicle(id).is_some_and(|v| v.free_start)
+    }
+
     pub fn set_update(&mut self, update: Update) {
         self.update = update;
     }
@@ -846,6 +877,7 @@ impl MicroSim {
             driven: 0.0,
             since,
             driver,
+            free_start: false,
         });
         self.log.inserted += 1;
         id
@@ -947,8 +979,15 @@ impl MicroSim {
         stopping_for: Option<LaneId>,
         next: Option<usize>,
     ) -> Ahead {
-        let mut out =
-            Ahead { gap: f64::INFINITY, v_lead: self.p.v0, vehicle: false, latch: None, release: false, line_behind_leader: None };
+        let mut out = Ahead {
+            gap: f64::INFINITY,
+            v_lead: self.p.v0,
+            vehicle: false,
+            headway: f64::INFINITY,
+            latch: None,
+            release: false,
+            line_behind_leader: None,
+        };
         let mut dist = self.graph.lane_length(lane) - s;
         if let Some(j) = next {
             // The decision at this lane's line is taken now, behind a leader too, so that a
@@ -960,6 +999,7 @@ impl MicroSim {
             out.gap = lead.s - s - lead.driver.length;
             out.v_lead = lead.v;
             out.vehicle = true;
+            out.headway = lead.s - s;
             return out;
         }
         let mut cur = lane;
@@ -979,6 +1019,7 @@ impl MicroSim {
                 if let Some((gap, v)) = boundary {
                     out.gap = dist + gap;
                     out.v_lead = v;
+                    out.headway = out.gap + self.p.length;
                 }
                 return out;
             }
@@ -987,6 +1028,7 @@ impl MicroSim {
                 out.gap = dist + lead.s - lead.driver.length;
                 out.v_lead = lead.v;
                 out.vehicle = true;
+                out.headway = dist + lead.s;
                 return out;
             }
             dist += self.graph.lane_length(nxt);
@@ -1154,6 +1196,7 @@ impl MicroSim {
         let mut latches = vec![None; n];
         let mut releases = vec![false; n];
         let mut freed = vec![false; n];
+        let mut heads = vec![false; n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
@@ -1162,9 +1205,17 @@ impl MicroSim {
                 if a.vehicle {
                     self.log.min_gap = self.log.min_gap.min(a.gap);
                 }
-                acc[i] = veh.driver.acceleration_with(veh.v, a.gap.max(1e-3), a.v_lead, self.gap_floor);
+                heads[i] = self.free_start.is_some_and(|(_, clear)| a.headway > clear)
+                    && (veh.free_start || veh.stopping_for.is_some() || a.latch.is_some())
+                    && veh.driver == self.p;
+                let stopping = a.latch.is_some() || (veh.stopping_for.is_some() && !a.release);
+                let driver = match self.free_start {
+                    Some((free, _)) if heads[i] && !stopping => IdmParams { a: free, ..veh.driver },
+                    _ => veh.driver,
+                };
+                acc[i] = driver.acceleration_with(veh.v, a.gap.max(1e-3), a.v_lead, self.gap_floor);
                 if let Some(d) = a.line_behind_leader {
-                    acc[i] = acc[i].min(veh.driver.acceleration_with(veh.v, d.max(1e-3), 0.0, self.gap_floor));
+                    acc[i] = acc[i].min(driver.acceleration_with(veh.v, d.max(1e-3), 0.0, self.gap_floor));
                 }
                 latches[i] = a.latch;
                 releases[i] = a.release;
@@ -1179,6 +1230,7 @@ impl MicroSim {
 
         let dt = self.dt;
         for (i, veh) in self.vehicles.iter_mut().enumerate() {
+            veh.free_start = heads[i];
             if releases[i] {
                 veh.stopping_for = None;
             }
@@ -1807,6 +1859,39 @@ mod tests {
         sim.run_until(120.0);
         assert_eq!(sim.log().exited, 1);
         assert!(!sim.log().crossings[0].on_red);
+    }
+
+    #[test]
+    fn a_queue_s_head_moves_off_with_the_free_start_a_and_the_cars_behind_it_by_the_set_s() {
+        // Red from 0 to 30 s, a vehicle every 3 s: a queue stands at the line by the green.
+        let (mut sim, _) = junction_from(60.0, 30.0, 60.0, 3.0);
+        sim.set_free_start(1.9, 60.0);
+        sim.run_until(30.0);
+        let ids: Vec<u64> = sim.vehicles().iter().map(|v| v.id).collect();
+        assert!(ids.len() > 3, "{} vehicles", ids.len());
+        assert!(sim.is_free_starting(ids[0]), "the head waits at the line with no one ahead");
+        assert!(ids[1..].iter().all(|&id| !sim.is_free_starting(id)), "the cars behind follow a leader");
+        sim.run_until(31.0);
+        // A second of the green from a standstill: near 1.9 m/s, where the set's a gives near 3.8.
+        let v = sim.vehicle(ids[0]).unwrap().v;
+        assert!(v > 1.6 && v < 1.95, "head at {v} m/s");
+        assert!(sim.is_free_starting(ids[0]));
+    }
+
+    #[test]
+    fn a_head_with_a_vehicle_within_the_clear_distance_past_its_line_moves_off_by_the_set_s_a() {
+        // A vehicle standing 30 m into the exit is within 60 m of the head; one 100 m in is not.
+        for (at, free) in [(30.0, false), (100.0, true)] {
+            let (mut sim, inl) = junction_from(60.0, 30.0, 60.0, 1e9);
+            sim.set_free_start(1.9, 60.0);
+            let out = sim.graph().successors(inl)[0];
+            sim.run_until(29.9);
+            sim.place(out, at, 0.0, Route::Follow);
+            sim.run_until(31.0);
+            let head = sim.vehicles().iter().find(|v| v.lane == inl).unwrap();
+            assert_eq!(sim.is_free_starting(head.id), free, "a vehicle {at} m into the exit");
+            assert_eq!(head.v < 1.95, free, "head at {} m/s with a vehicle {at} m into the exit", head.v);
+        }
     }
 
     #[test]

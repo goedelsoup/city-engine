@@ -9,8 +9,10 @@ description: |
   The failures fall into four patterns. The corpus expects two: Table I fails Sugiyama's
   ring, and Seyfried's bottleneck flows sit 24–38% above the macro capacity Weidmann's peak
   gives. The third, the Lankershim set's queue discharge, fails all six of its fixtures: the mean at
-  1.754 s against 2.01–2.19 s, every position from the second to the fifth, and the line speed
-  at 12.8 m/s against 9.31–9.77. [verified] Source: the same, and the [README](../../../README.md).
+  1.773 s against 2.01–2.19 s, every position from the second to the fifth, and the line speed
+  at 12.4 m/s against 9.31–9.77, with each queue's head on the pack's free-start a from d547824.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  d547824, and the [README](../../../README.md).
   The fourth, MOBIL's on-ramp peaks, fails both fixtures high, as the engine's divergence
   predicted before they were exported. [verified] Source: the same, and
   [the on-ramp peak](../divergence/mobil-onramp-peak-rate.yml).

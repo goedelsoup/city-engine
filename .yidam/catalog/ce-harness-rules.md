@@ -34,3 +34,9 @@ s1, and 21 rules remain. signal-discharge-green is 50.25 s, its gap "The scenari
 cycle the street's queue heads moved off on, 100.5 s, but no green", its rationale "Half the
 scenario's cycle: the whole standing queue, about 20 cars on the Lankershim set, discharges in
 it".
+
+Read again at d547824. It holds 22 rules. signal-discharge-free-start-clear-distance, 60 m,
+gap_kind unexported, omits nothing from the scenario: its span is the finding's "One is free
+when no vehicle is within 60 m ahead throughout it", at verified, and its rationale says "On
+the harness's clear exit the previous queue has gone, so every head moves off free." check-spans
+holds it to finding/idm-red-light-start-stop.yml from this commit.

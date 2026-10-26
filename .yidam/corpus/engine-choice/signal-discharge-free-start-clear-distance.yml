@@ -1,0 +1,21 @@
+class: engine-choice
+label: "Signal discharge free-start clear distance: 60 m"
+description: |
+  A harness rule, not a corpus claim: in a signal-queue-discharge run, each queue's head keeps
+  the set's free-start a while no vehicle is within 60 m ahead, front to front. [verified]
+  Source: [harness rules](../../catalog/ce-harness-rules.md), at d547824.
+  Its gap is unexported, as for the gameplay default micro-free-start-clear-distance: the
+  figure is finding/idm-red-light-start-stop.yml's, at verified, and the pack names it only in
+  a note. [verified] Source: the same. On the harness's clear exit the previous queue has gone,
+  so every head moves off free. [inference] It is the rule the game's micro tier runs, and it
+  is read by conformance::run for the signal-queue-discharge kind. [verified]
+properties:
+  choice_kind: harness-rule
+  key: signal-discharge-free-start-clear-distance
+links:
+  - target: ../component/conformance.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-harness-rules
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -46,3 +46,10 @@ gives 1.718 s over 873 in 59 queues and 13.1 m/s, positions alike. a 2 m/s² sti
 positions 2–5 at 2.67, 2.36, 2.19 and 2.08 s; v0 13 m/s gives 2.106 s and 9.0 m/s at the line.
 The heads' free starts take 3.72 m/s², led starts 0.78 (0.48–1.65) over 1,793. The released
 queue is as at the last read.
+
+Run again at 7a86e35, the base with each queue's head at the set's free-start a, 1.9 m/s²,
+within the harness's 60 m: 1.773 s from the fourth position over 901 headways in 35 queues,
+positions 2–6 at 2.20, 1.92, 1.80, 1.74 and 1.72 s, 12.5 m/s at the line. A "no free start"
+row, the harness before this commit, gives 1.754 s, 1.95, 1.77, 1.68, 1.65 and 1.65 s and
+12.9 m/s. A 1000 m exit matches the base; a 100 m exit gives 1.718 s and 14.1 m/s, its
+positions unchanged. The released queue is as at the last read.

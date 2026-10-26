@@ -157,3 +157,9 @@ range, since nothing exported favours either end", and says taking the peak hour
 day's trips is the engine's assumption, as is taking ITE's sites as the baseline for every site
 in the city." `macro-shared-ride-3plus-occupancy` is 3, gap kind absent: "no node holds how many
 ride in one". Both say "The game loop does not read it."
+
+At d547824 it holds 24 entries. micro-free-start-clear-distance, 60 m, gap_kind unexported,
+quotes finding/idm-red-light-start-stop.yml at verified, "One is free when no vehicle is within
+60 m ahead throughout it". Its gap says the pack "names the 60 m that makes a start free only in
+that value's note", and its rationale that "Without a distance, any vehicle in the run's
+lookahead, some 700 m, would make a head led that the finding counts as free."

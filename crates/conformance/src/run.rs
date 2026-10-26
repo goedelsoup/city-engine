@@ -98,7 +98,7 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
         }
         "signal-queue-discharge" => {
             expect(model, binding::IDM_NODE, s)?;
-            const RULES: [&str; 7] = [
+            const RULES: [&str; 8] = [
                 "signal-discharge-green",
                 "signal-discharge-arrival-headway",
                 "signal-discharge-approach-length",
@@ -106,6 +106,7 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 "signal-discharge-duration",
                 "signal-discharge-time-step",
                 "signal-discharge-stop-decision-set",
+                "signal-discharge-free-start-clear-distance",
             ];
             used.extend(RULES);
             let measured = DischargeRules {
@@ -129,6 +130,11 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
             let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
             g.connect(inl, out);
             let mut sim = MicroSim::new(g, binding::idm(set)?, rule(rules, "signal-discharge-time-step")?, stop);
+            // The head of each queue moves off with the set's free-start a, where it has one,
+            // until a vehicle comes within the rule's clear distance.
+            if let Some(a) = binding::idm_free_start(set)? {
+                sim.set_free_start(a, rule(rules, "signal-discharge-free-start-clear-distance")?);
+            }
             let cycle = param(s, "cycle_length")?;
             sim.add_stop_line(StopLine {
                 lane: inl,

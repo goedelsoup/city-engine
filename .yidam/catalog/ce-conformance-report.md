@@ -86,3 +86,9 @@ on weidmann-1993 and Lankershim's six on its set. Rows include "| `sugiyama-22-s
 
 Read again at 5b73837, traffic-design at b3f596a7. "Corpus `traffic-design` at `b3f596a79646`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**" With the other packs unchanged, 20 of 39 pass. The two new outcomes fail high:
 "| `mobil-onramp-peak-rate-p0` | `kesting-treiber-helbing-2007` | peak_lane_change_rate | 1050 to 1150 1/(h·km) | 1725.882 |" and "| `mobil-onramp-peak-rate-p1` | `kesting-treiber-helbing-2007` | peak_lane_change_rate | 550 to 650 1/(h·km) | 816.145 |". At the scenario's cycle the discharge row reads "| `lankershim-discharge-headway` | `lankershim-2005-pooled-fit` | mean_discharge_headway | 2.01 to 2.19 s | 1.754 |", and the line speed "| 9.31 to 9.77 m/s | 12.821 |".
+
+Regenerated at d547824, with the same 20 of 39 outcomes, it adds: "A queue's head moves off
+with that set's `free_start_max_acceleration`, 1.9 m/s², and keeps it until a vehicle comes
+within 60 m ahead, front to front". Lankershim's six fixtures still fail, nearer their bands:
+mean_discharge_headway 1.773, mean_headway_position_2 2.197, position 3 1.923, position 4 1.801,
+position 5 1.741 and median_line_speed 12.378.

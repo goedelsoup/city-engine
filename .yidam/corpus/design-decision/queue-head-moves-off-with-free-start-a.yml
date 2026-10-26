@@ -1,0 +1,41 @@
+class: design-decision
+label: A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance
+description: |
+  Where a run's IDM set carries a free-start a, a vehicle on that set that has decided to stop
+  at a line, with no vehicle within the clear distance ahead front to front, is its queue's
+  head. It moves off with the free-start a when the line releases it and keeps it until a
+  vehicle comes within that distance; every other vehicle drives by the set's a. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, at 144025d.
+  traffic-design's pack carries the pooled Lankershim set's `free_start_max_acceleration`,
+  1.9 m/s², "For the first car away from a standstill, as a queue's head; the other cars keep
+  max_acceleration". [verified] Source: [the pack](../../catalog/pack-traffic-design.md) at
+  58e49c3. The game's micro tier and the signal-queue-discharge run both give it, from d547824.
+  [verified] Source: [binding](../../catalog/ce-binding.md) and [game](../../catalog/ce-game.md).
+  Who counts as a head, and for how long, is the engine's. [inference] A head is a vehicle
+  latched to stop for a line, not one below a standing speed, because the IDM creeps toward a
+  standstill and never reaches it, so any speed threshold would be a figure the engine chose.
+  [inference] The clear distance is the finding's 60 m, which makes a start free on the street
+  by the recorded space headway, front to front, and which the pack names only in the value's
+  note; it enters as the gameplay default micro-free-start-clear-distance and the harness rule
+  signal-discharge-free-start-clear-distance. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [harness rules](../../catalog/ce-harness-rules.md) at d547824. A first form had no distance and
+  ended the free start at any vehicle in the lookahead; on a 1000 m exit that made heads led by
+  a platoon some 650 m on, which the finding counts as free. [verified] Source: the
+  discharge-causes run on an uncommitted draft before 144025d.
+  A head brakes for its line by the set's a, as every other vehicle does, since the pack's
+  value is for a start; a lane change is judged by the set's a, since MOBIL weighs accelerations
+  against a follower's, and a vehicle on another set keeps its own. [inference] Meso's start-up
+  still takes the set's a for an empty road, where the pack's note would give the free-start a;
+  that is left to a later decision. [inference] Source:
+  [meso's start-up](../engine-choice/meso-start-up.yml).
+properties:
+  status: decided
+  decided_at: 144025d
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

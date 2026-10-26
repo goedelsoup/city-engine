@@ -246,3 +246,9 @@ reads it." parse refuses a negative one, and a test refuses a site without one.
 
 At 58e49c3 the test `walkers_run_the_1995_set_from_the_pack` reads V⁰, U⁰ and the ellipse
 step from the pack, the step now 2 s; conformance is 20 of 39. No game loop runs walkers.
+
+At 194f37a MicroDefaults holds free_start, "The a a queue's head moves off with, from the
+same set, if it carries one, and the clear distance ahead within which a vehicle ends it", read
+through binding::game_micro_free_start, and the starter city's micro tier calls
+set_free_start with both. The game's queue heads therefore move off at 1.9 m/s² where they
+moved off at 3.814, and the game's state hashes change from this commit.

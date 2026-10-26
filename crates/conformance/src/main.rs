@@ -232,6 +232,15 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              `micro-stop-decision-set`, not corpus claims; the values are the pack's).\n",
             stop.reaction, stop.deceleration
         );
+        if let Some((a, clear)) = binding::game_micro_free_start(pack, defaults)? {
+            let _ = writeln!(
+                report,
+                "A queue's head moves off with that set's `free_start_max_acceleration`, {a} m/s², and keeps it until a \
+                 vehicle comes within {clear} m ahead, front to front (gameplay default `micro-free-start-clear-distance`, \
+                 the figure its finding names and its pack does not export); every other vehicle, and the head as it brakes for its line, drives by its \
+                 `max_acceleration` (the pack's value; who counts as a queue's head, and for how long, is the engine's).\n"
+            );
+        }
         let (_, fd) = binding::game_meso_flow_density(pack, defaults)?;
         let _ = writeln!(
             report,
