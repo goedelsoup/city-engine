@@ -26,9 +26,8 @@ description: |
   A head brakes for its line by the set's a, as every other vehicle does, since the pack's
   value is for a start; a lane change is judged by the set's a, since MOBIL weighs accelerations
   against a follower's, and a vehicle on another set keeps its own. [inference] Meso's start-up
-  still takes the set's a for an empty road, where the pack's note would give the free-start a;
-  that is left to a later decision. [inference] Source:
-  [meso's start-up](../engine-choice/meso-start-up.yml).
+  reckons a start at the free-start a from 9658a63, as micro's heads move off on an empty road.
+  [verified] Source: [meso's start-up](../engine-choice/meso-start-up.yml).
 properties:
   status: decided
   decided_at: 144025d

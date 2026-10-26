@@ -92,3 +92,7 @@ with that set's `free_start_max_acceleration`, 1.9 m/s², and keeps it until a v
 within 60 m ahead, front to front". Lankershim's six fixtures still fail, nearer their bands:
 mean_discharge_headway 1.773, mean_headway_position_2 2.197, position 3 1.923, position 4 1.801,
 position 5 1.741 and median_line_speed 12.378.
+
+Regenerated at 9658a63, with the same 20 of 39 outcomes, its meso start-up line reads "by the
+free-start a a queue's head moves off with, from its speed less from the speed of the cell it
+enters: 5.95 s from rest, 1.22 s from the curve's 13.0 m/s at capacity".

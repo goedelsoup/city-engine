@@ -201,7 +201,8 @@ slice of traffic:
   by 70 about half a millisecond slower. The tiers' turns differ by 0.054 at each, and in the
   starter city, about 500 m across, no route runs that far.
   Meso charges each start what micro's vehicles lose
-  accelerating. When every site took NTS's shares and the
+  accelerating, reckoned at the pack's free-start a since micro's queue heads move off with it
+  on an empty road. When every site took NTS's shares and the
   city was busiest at 08:00, the tiers agreed over ten minutes on the game's seed, but that
   seed drew micro's luckiest routes: over twelve seeds micro averaged about 4% slower over ten
   minutes and 5.5% over thirty, and the figures below are from that demand. At 17:00, the
@@ -214,7 +215,10 @@ slice of traffic:
   arrow serving five whole vehicles they accounted for about the thirty-minute gap at 08:00.
   With left turns permissive, both tiers run faster, micro 86.8 s a vehicle over ten minutes
   on the mean of twelve seeds against meso's 84.8, and micro is slower by 2.4% over ten minutes
-  and 3.2% over thirty. Below its capacity a meso movement that gives way sends what arrives
+  and 3.2% over thirty. With micro's heads on the free-start a micro takes 88.6 s, and meso,
+  charging its starts at that a, 86.5, so micro is slower by 2.3% over ten minutes. The heads
+  also cost micro about one vehicle a cycle at a line, which meso's start-up, taken off its
+  cells, does not model. Below its capacity a meso movement that gives way sends what arrives
   and charges nothing for giving way, where micro's drivers slow and wait for gaps at any flow;
   with micro's critical gap at 0 the gap falls to 1.3% and 1.9%, so giving way accounts for
   about 1.1 and 1.3 points of it. The rest is the residual of protected-only lefts. The pinned
@@ -233,8 +237,9 @@ slice of traffic:
   breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
-  lane on both tiers, NOSTART running meso without its start-up charge and SWEEP stepping
-  the green from 5 to 14 s.
+  lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
+  micro's heads at the set's a, SETSTART charging meso's starts at the set's a and SWEEP
+  stepping the green from 5 to 14 s.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
@@ -499,7 +504,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**130 nodes** · 10 open · 70 sources · claims 868v / 321i / 11o · edges 238v / 1i / 0o · genesis 2026-10-18
+**130 nodes** · 10 open · 70 sources · claims 873v / 322i / 11o · edges 238v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

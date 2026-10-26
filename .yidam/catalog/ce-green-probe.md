@@ -40,3 +40,14 @@ from 10 to 14 s. Over the fixed greens meso lets out 4.17 at 6 s, 5.56 at 8, 6.7
 at 12, 9.51 at 15, 14.94 at 25 and 23.02 at 40, against micro's 4, 5, 7, 8, 10, 16 and 24. The
 mean seconds a vehicle are those read at 4e28d95. Its output is evidence about the engine,
 never about cities.
+
+Run again at 70f41c1, where micro takes "Micro as the game builds it, its queue heads on the
+set's free-start a; NOFREE runs every vehicle on the set's a", and SETSTART reckons meso's
+start-up "at the set's a, as the game did before micro's queue heads took the free-start a".
+With the heads on 1.9 m/s² and meso charging at the set's a, micro lets out 3, 4, 6, 7, 9, 15
+and 23 a cycle at the fixed greens, one fewer than before at each, and SWEEP gives a mean
+shortfall of +0.990 vehicles a cycle over 19 greens, against +0.042 under NOFREE. At 8 s greens
+micro takes +3.4 to +5.9 s a vehicle longer than meso, where it took −0.3 to +1.5 s; at a 25 s
+green, +0.3 and +1.7 s. With meso's start-up at the free-start a, the default from 9658a63, the
+vehicles a cycle are unchanged and micro takes +0.7 to +1.0 s longer at 8 s greens, +5.3 s
+with one vehicle every 87.1 s, and −2.6 and −0.4 s at a 25 s green.

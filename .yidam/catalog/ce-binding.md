@@ -108,3 +108,7 @@ with "the clear distance ahead, front to front, within which a vehicle ends a he
 the gameplay default `micro-free-start-clear-distance`, the finding's 60 m, which the pack
 names only in the value's note". It errors if the set carries the a and the default is
 missing.
+
+At 9658a63 game_meso_start_up runs either value: "`micro-idm-free-acceleration` accelerates by
+the set's a; `micro-idm-free-start-acceleration` by its free-start a, as micro's queue heads
+move off". It errors if the set has no free-start a.

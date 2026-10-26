@@ -269,9 +269,13 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let _ = writeln!(
             report,
             "Game meso tier charges a vehicle crossing into a link the seconds IDM set `{set}` loses accelerating on an \
-             empty road from its speed less from the speed of the cell it enters: {:.2} s from rest, {:.2} s from the \
-             curve's {:.1} m/s at capacity (gameplay default `meso-start-up`, not a corpus claim; the IDM values are \
-             the pack's).\n",
+             empty road, by {}, from its speed less from the speed of the cell it enters: {:.2} s from rest, {:.2} s \
+             from the curve's {:.1} m/s at capacity (gameplay default `meso-start-up`, not a corpus claim; the IDM \
+             values are the pack's).\n",
+            match defaults.get("meso-start-up").and_then(|c| c.as_str()) {
+                Some("micro-idm-free-start-acceleration") => "the free-start a a queue's head moves off with",
+                _ => "the set's a",
+            },
             start.lost(0.0),
             start.lost(v),
             v

@@ -1047,8 +1047,13 @@ mod tests {
         // mean against meso's 84.8, and micro is still the slower, by 2.4% rather than 1.7%;
         // below capacity meso's giving-way movement sends what arrives with no delay, where micro's
         // drivers wait for gaps, and with micro's critical gap at 0 the gap falls to 1.3%, so
-        // giving way is about 1.1 points of it (the left-probe example). The bound below holds meso to
-        // within 6% faster and no slower.
+        // giving way is about 1.1 points of it (the left-probe example). Once micro's queue heads
+        // moved off with the set's free-start a, micro took 88.6 s on the mean and meso, still
+        // charging starts at the set's a, ran 4.2% faster; reckoned at the free-start a, as micro's
+        // heads move off on an empty road, meso takes 86.5 s, 2.3% faster. The heads also cost
+        // micro about one vehicle a cycle at a line, which meso's start-up, taken off its cells,
+        // does not (the green-probe example). The bound below holds meso to within 6% faster and
+        // no slower.
         // What the tiers drive, summed over links, is what the city's emissions are charged on:
         // over the same seeds micro's mean is within 1% of meso's, though it takes longer.
         let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
