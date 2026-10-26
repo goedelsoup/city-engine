@@ -10,7 +10,8 @@ Helbing catalog entry are the same at both, and the pack exports the same MOBIL 
 hour and kilometre of both lanes at p = 0 and about 600 at p = 1, on the 5–6 km section, at
 `[inference]`. Two fixtures with bands 1,050–1,150 and 550–650 are held out of the pack until
 the engine schema lists `1/(h*km)` and `veh/h`. The run's IDM values go in the scenario, not a
-parameter set. Nothing has been written to traffic-design.
+parameter set. Both fixtures are exported at `b3f596a7` and run from the engine's re-pin there,
+failing high. Nothing has been written to traffic-design.
 
 ---
 

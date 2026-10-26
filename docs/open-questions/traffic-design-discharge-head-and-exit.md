@@ -7,10 +7,18 @@ never writes to a corpus.
 `finding/idm-urban-arterial-fit.yml`, `finding/lankershim-signal-cycle.yml` and
 `model/intelligent-driver-model.yml`; city-engine at `c052127` for the `discharge-causes`
 example.
-**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
-Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
-exports nothing asked for here, and its six commits past the pin change nothing in its corpus
-but the README, so no question is answered.
+**Status:** answered at traffic-design `b3f596a7`, the engine's re-pin. The pooled set now
+carries `free_start_max_acceleration`, the 1.90 m/s² fitted to free starts, "for a car with
+no one ahead" (1). traffic-design's calculator, its head at 1.90 and the rest at 3.814, gives
+second to sixth headways of 2.37, 1.97, 1.81, 1.73 and 1.69 s and 1.71 s from the fourth, as
+the engine's released queue did (2). The next line lies 208 m past northbound 2, the busiest,
+and its green onset falls 56.4 s of the cycle later; 57 of that line's 58 heads reached the next
+line without standing (3). As its front crossed, 47 of the 106 heads had no vehicle within 60 m
+ahead, so "the 9.5 m/s crossing speed is the queue's own, not a hold-up beyond it", at
+`[inference]` (4). The scenario carries the 100.5 s cycle, which the harness reads from
+`5b73837` (5). What sets the discharge, the set's v0 and a or the model's form, stays `[open]`.
+The engine has not yet given a queue's head the free-start a. Nothing has been written to
+traffic-design.
 
 ---
 

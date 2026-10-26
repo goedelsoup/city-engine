@@ -9,10 +9,16 @@ lane, `552bd7f` for the probes of the IDM's unstated details, `596dd41` for the 
 of the update, `4b7027c` for the run's independent build, and `8556620` for its detector
 readings of density.
 `.yidam/capabilities/engine-pack.py`'s MOBIL omission reads the same at both.
-**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
-Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
-exports nothing asked for here, and its six commits past the pin change nothing in its corpus
-but the README, so no question is answered.
+**Status:** answered at traffic-design `b3f596a7`, the engine's re-pin. The pack maps `m⁻¹`
+to `1/m` and exports the pooled Zgonnikov b_d and the optimal-velocity C; the typical driver's
+b_d stays out, failing the span reach as its b_T does (1). The two MOBIL fixtures are exported
+in `1/(h*km)` on two scenarios of kind `onramp`, the inflows per main lane and the ramp's in all
+(2, 3), and both run from the re-pin. The finding says no least time between one vehicle's
+changes and no delay before a change takes effect is stated, and that ∆a_th is the only inertia
+named (4). δ is 4, written into the IDM's equation; s* has no s1 term, so s1 is 0 at
+`[inference]`; whether the authors' code floored the gap is not stated, and whether a source the
+corpus holds states the floor is `[open]` (5). The scenarios carry δ and s1, which the harness
+reads from `5b73837`. Nothing has been written to traffic-design.
 
 ---
 

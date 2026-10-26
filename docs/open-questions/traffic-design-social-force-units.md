@@ -5,10 +5,16 @@ never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin; city-engine at `7a2ca34` for
 the two units, `eb84ff0` for the kernel, `2b6efb1` for its wall rule and `5b67bbb` for the
 crowd probe.
-**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
-Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
-exports nothing asked for here, and its six commits past the pin change nothing in its corpus
-but the README, so no question is answered.
+**Status:** answered at traffic-design `b3f596a7`, the engine's re-pin. The pack exports V⁰,
+U⁰ and 2φ with the 1995 set in `m^2/s^2` and `deg`, the angle full and weighed from the
+desired direction; eq. 8 gives borders no weight (1). The set's ellipse step Δt is 2 s, about
+2.7 m at the mean desired speed. The push has no bound where b falls to zero, which the authors
+set aside since walkers kept their distance at about 0.3 a square metre; whether that holds in
+denser crowds is `[open]` (2). The fluctuations have no stated amplitude or distribution, "and
+the simulations used none" (3). Borders "act through their potential alone. Nothing else stops
+a walker crossing one" (4). The engine reads all four values and Δt from the pack from
+`58e49c3` and no longer weighs a border's push. `pedestrian-micro-fluctuations` and
+`pedestrian-walls` stay gameplay defaults. Nothing has been written to traffic-design.
 
 ---
 

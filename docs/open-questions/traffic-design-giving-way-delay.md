@@ -3,10 +3,14 @@
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin.
-**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
-Re-read on 2026-10-25 at the pin and at traffic-design's main, `125e94bd`: the pinned pack
-exports nothing asked for here, and its six commits past the pin change nothing in its corpus
-but the README, so no question is answered.
+**Status:** answered in the corpus at traffic-design `b3f596a7`, the engine's re-pin, but not
+in the pack. `model/gap-acceptance-queue-delay.yml` holds Troutbeck and Brilon's three forms,
+Adams' delay, the steady-state queue delay and the time-dependent delay, with their bounds:
+stated for unsignalized intersections, a random priority stream, one critical gap and one
+follow-up time (1). The chapter gives no form for a turn that gives way only during a green,
+and how far these forms hold within a permissive green is `[open]`. The pack exports neither
+the model nor a fixture (2). So meso and the assignment still charge a giving-way movement no
+delay below its capacity. Nothing has been written to traffic-design.
 
 ---
 
