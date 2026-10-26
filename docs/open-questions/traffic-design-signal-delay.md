@@ -32,7 +32,10 @@ wait that grew with the movement's flow and its lanes would price that queue. Th
 no corpus value to grow it by. Its drivers also do not arrive at random. Before the charge,
 just over half its vehicles crossed a signalled movement without stopping, though the movement
 was open under a third of its cycle, because they ran in platoons from one green to the next.
-Charging each driver by when it crossed the line before did not bring that back.
+Charging each driver by when it crossed the line before did not bring that back. At those
+prices the platoon routes were cheaper for the drivers in all, but each driver gained by leaving
+them, so the routes to user equilibrium leave them. A delay model for platoon arrivals would
+still help the engine price a route's signals, though not hold the platoons on their own.
 
 **Questions:**
 

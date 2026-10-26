@@ -271,7 +271,12 @@ slice of traffic:
   movement is open 0.29 of its cycle: the old routes ran in platoons through successive greens,
   which a random arrival does not see. Charging each driver by when it crossed the line before,
   tried at d329f93 and reverted, leaves 0.387 never standing and widens micro's lead to 3.09%,
-  so the engine keeps the lone driver's wait. The meso example ends with
+  so the engine keeps the lone driver's wait. `--example platoon-probe` prices one commit's
+  routes at another's. The routes found before the charge, at a91cbfb, cost 88.95 s a vehicle
+  at d329f93's prices, against 92.62 for the routes d329f93 finds itself. But they are 3.5% from
+  equilibrium, since each driver gains by leaving a platoon whose loss falls on the others, and
+  assigning from them moves them to within 0.093 of d329f93's own. At main's prices they cost
+  94.10 against 91.07. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
@@ -555,7 +560,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**134 nodes** · 12 open · 72 sources · claims 908v / 345i / 13o · edges 250v / 1i / 0o · genesis 2026-10-18
+**134 nodes** · 11 open · 73 sources · claims 909v / 346i / 12o · edges 250v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
