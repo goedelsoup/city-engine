@@ -44,6 +44,17 @@ description: |
   turning shares, and the game always routes the same way, so its runs repeat". [verified]
   Source: [the game crate](../../catalog/ce-game.md), crates/game/src/lib.rs. So how loosely
   the gap pins flows at scale is an accepted limit of the routes, not an open defect. [inference]
+  **Every hour.** On the starter city, routed from nothing and again from those routes, every
+  hour from 00:00 to 23:00 ends within the target at the capacities and waits its own flows give,
+  at most 0.00009, at 08:00 and 15:00; the busiest hour, 17:00, at 0.00007. The gap reported and
+  the gap at those prices agree to five places but at 01:00 to 03:00 from nothing, where 0.00000
+  is reported against 0.00001 to 0.00002. [verified] Source:
+  [the gap probe](../../catalog/ce-gap-probe.md). The trial wait at d329f93, since reverted (see
+  [the red wait](../engine-choice/macro-red-wait.yml)), left its busiest hour's routes at a gap of
+  0.0038. [verified] Source: [the platoon probe](../../catalog/ce-platoon-probe.md). So the
+  round limit does not stop the game's assignment short of its target at any hour of the
+  starter city's day, and that 0.0038 belonged to the trial's wait, not to the setting.
+  [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"
@@ -54,3 +65,5 @@ links:
     source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of
+  - target: ../engine-choice/macro-red-wait.yml
+    relationship: related-to
