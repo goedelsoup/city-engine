@@ -89,11 +89,11 @@ slice of traffic:
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
-  run behind traffic-design's held-out MOBIL fixtures at a given p, with the run's values
-  written out from traffic-design's decision until the pack exports them; `--keep-right` runs
+  run behind traffic-design's MOBIL fixtures at a given p, with the run's values read from the
+  pack's `mobil-onramp-p0` scenario as the harness reads them; `--keep-right` runs
   it under the asymmetric rules, `--merge-when-safe` with ramp vehicles merging whenever it is
   safe, `--random-arrivals` with Poisson arrivals, and `--no-gap-floor`, `--delta=` and `--s1=`
-  with the IDM's unstated details replaced, and `--euler` and `--dt=` with the update or its
+  with the IDM's floor, δ or s1 replaced, and `--euler` and `--dt=` with the update or its
   step replaced, each as a probe; `--changes` prints who
   changed lane under each inflow, and how soon each changed back, as a diagnostic.
   `--example onramp-reference` builds the same run again with nothing from sim-core, to tell
@@ -104,12 +104,14 @@ slice of traffic:
   probes; none brings either peak near its band.
   `social_force` moves walkers for the micro tier by Helbing and Molnár's social force model,
   on traffic-design's 1995 simulation set: elliptical repulsion between walkers, repulsion
-  from walls, weighted by the angle of sight, and no fluctuations. The pack omits V⁰, U⁰ and
-  2φ for want of a unit the schema now lists, so the game reads them from gameplay defaults
-  that quote each node's span and tier until it exports them. The ellipse's step is a
-  gameplay default of 0.25 s: the push grows without bound near the ellipse's axis, and at
-  2 s crowds threw most of their walkers through the walls' repulsion. Walls hold whatever the
-  step, by an engine rule. Nothing in the game runs walkers yet.
+  from walls, and no fluctuations. Every value comes from the pack, V⁰ 2.1 m²/s², U⁰ 10 m²/s²,
+  the 200° angle of sight and the ellipse's 2 s step among them; leaving out fluctuations and
+  holding walls are the engine's. The walls' push is not weighted by the angle of sight, as
+  traffic-design's node now reads the paper. The push grows without bound near the ellipse's
+  axis, and at 2 s dense crowds press walkers into the walls: a 5,000-walker corridor at 3 a
+  square metre stops 1.2 million steps at a wall, where at 0.25 s it stopped none. Walls hold
+  whatever the step, by an engine rule, and no walker ends outside. Nothing in the game runs
+  walkers yet.
   `mode_choice` runs a nested logit over any tree of nests, each nest's θ on the root's scale,
   and on it a work-trip choice among drive alone, two shared rides, transit, bike and walk of
   Koppelman and Bhat's Model 26W, on travel-demand's set. The pick between the pack's two
@@ -343,7 +345,7 @@ slice of traffic:
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 20 | — | 30 | 99 | 25 | 1 |
+| traffic-design | 20 | — | 30 | 108 | 27 | 1 |
 | land-use-activity | 8 | — | 26 | 490 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
 | civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
@@ -370,24 +372,25 @@ the model would still need the bike term, and each worker's household income in 
 McFadden's six stay out, their price year held `[open]`. The schema carries a unit per metre,
 as Zgonnikov's distance term is, without which traffic-design's go probability is near zero.
 It also carries vehicles per hour, converted to per second, and a rate per hour and kilometre,
-converted to per second and metre, which MOBIL's held-out fixtures need. traffic-design's
-pinned pack predates all three, and a draft asks it to map them. Still not in the schema: a
+converted to per second and metre, which MOBIL's fixtures need. traffic-design's pack maps
+all three at the pin. Still not in the schema: a
 coefficient per unit of a measure, as Clifton's slopes are. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
 have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
 
-**Conformance: 20 of 37 outcomes pass**
+**Conformance: 20 of 39 outcomes pass**
 ([`conformance/report.md`](conformance/report.md)). Handy's four smart-growth figures pass,
 the Los Angeles office among them, and so does WHO HEAT's walking cap. NCHRP 758's D.C.
 office near rail passes at each end of the report's baseline occupancy, 1.02 and 1.05
 (0.45 and 0.47 of ITE); land-use-activity gives both ends as scenarios, since the report
-names no value inside the range. The 30 traffic-design outcomes:
+names no value inside the range. The 32 traffic-design outcomes:
 
 | Outcome | Fixtures |
 |---|---|
 | Pass | The Sugiyama ring refit passes all of Sugiyama's bands. Table I's settled-ring figures pass: both waves, the mean speed and the equilibrium speed. Weidmann's derived figures pass. |
 | Fails, and the corpus says it should | IDM Table I fails all five of Sugiyama's bands on the ring: waves of 12.3 and 12.8 km/h against 17–23, an equilibrium speed of 7.8 km/h against 25–35, no car stopped against 3–8, and a fastest car at 15.4 km/h against 35–45. traffic-design's own run of Table I on the ring gives jams at 10–14 km/h with cars averaging about 7 km/h, and whether any car stops depends on the draw. The ring refit passes every band, so the cause is the set, a freeway calibration, not the engine or the harness. |
 | Fails, and the corpus says it should | Seyfried's bottleneck flows are 24–38% above the macro capacity Weidmann's peak gives. traffic-design reads the gap as one between arrival conditions, a purposeful laboratory crowd against a placid one. Each fixture expects to fail on weidmann-1993, so the cause is the pairing with that set, not the engine or the harness. |
-| Fails, and the corpus says it may | Lankershim's queue discharge against the Lankershim set fails all six of its fixtures, and in the same direction: the engine's queues leave too fast. The mean from the fourth position on is 1.72 s against 2.01–2.19 s, and positions 2 to 5 run 1.95, 1.77, 1.68 and 1.65 s against means of 2.68, 2.39, 2.21 and 2.09 s. Cars cross the line at a median 13.0 m/s against 9.31–9.77. Each fixture says the set's v0 is untested, since no speed limit is held for the street, and that a failure may be the set's v0 or a, not the model. traffic-design's calculator gets 1.70 s on the set even when its start is held to the street's 1.06 s move-off, and the engine reproduces its 1.66 s without one, so the late start is not the cause. The `discharge-causes` probe ties two of the misses to candidates, neither of them the model. With a at 2 m/s², positions 2 to 5 fall inside their bands, at 2.67, 2.36, 2.19 and 2.08 s. The set's a is not pinned, but traffic-design reads a city street at about 2 for the first car away and 2.5–4 behind it, and at 2.5 only positions 2 and 3 pass. The harness's exit is clear, while the fixtures say the street's traffic past the line is congested. A signal 50 or 100 m past the junction moves the crossing speed to between 7.6 and 12.6 m/s, depending on where it stands and when it turns green, but it lengthens the later positions, not the early ones. The street's 100 s cycle moves the mean by 0.04 s. The set's a is a follower's, and the engine's queue heads take it, starting at 3.72 m/s² to 8 m/s where the street's free starts take 1.78; with its head at traffic-design's free-start fit of 1.90, a released queue's second headway rises to 2.36 s and its mean only to 1.71 s. No one input passes all six, and moving two to match them would be a fit, so the cause stays unknown. |
+| Fails, as the engine's probes predicted | MOBIL's on-ramp peaks run high: 1,726 lane changes per hour and km against 1,050–1,150 at p 0, and 816 against 550–650 at p 1. The engine's divergence node predicted both from the probes it ran before the pack exported the run, and an independent build of the run with nothing from sim-core matches the engine's peaks. traffic-design now states δ 4 and s1 0, and no least time between a vehicle's changes. Whether a source states the IDM's floor stays open there. |
+| Fails, and the corpus says it may | Lankershim's queue discharge against the Lankershim set fails all six of its fixtures, and in the same direction: the engine's queues leave too fast. At the scenario's 100.5 s cycle, the mean from the fourth position on is 1.75 s against 2.01–2.19 s, and positions 2 to 5 run 1.95, 1.77, 1.68 and 1.65 s against means of 2.68, 2.39, 2.21 and 2.09 s. Cars cross the line at a median 12.8 m/s against 9.31–9.77. Each fixture says the set's v0 is untested, since no speed limit is held for the street, and that a failure may be the set's v0 or a, not the model. traffic-design's calculator gets 1.70 s on the set even when its start is held to the street's 1.06 s move-off, and the engine reproduces its 1.66 s without one, so the late start is not the cause. The `discharge-causes` probe ties two of the misses to candidates, neither of them the model. With a at 2 m/s², positions 2 to 5 fall inside their bands, at 2.67, 2.36, 2.19 and 2.08 s. The set's a is not pinned, but traffic-design reads a city street at about 2 for the first car away and 2.5–4 behind it, and at 2.5 only positions 2 and 3 pass. The harness's exit is clear, and traffic-design now reads the street's as clear too: 47 of 106 heads had no vehicle within 60 m ahead, and 57 of 58 at the busiest line reached the next line, 208 m on, without standing, so the 9.5 m/s crossing speed is the queue's own. A signal 50 or 100 m past the junction moves the engine's crossing speed to between 7.6 and 12.6 m/s, but it lengthens the later positions, not the early ones. The set's a is a follower's, and the engine's queue heads take it, starting at 3.72 m/s² to 8 m/s where the street's free starts take 1.78; with its head at traffic-design's free-start fit of 1.90, a released queue's second headway rises to 2.36 s and its mean only to 1.71 s, and traffic-design's calculator gets the same. The pack now exports that fit beside the set; the engine does not yet give it to a queue's head. No one input passes all six, and moving two to match them would be a fit, so the cause stays unknown. |
 
 Each failure was written up as a draft question in
 [`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
@@ -399,15 +402,14 @@ go probability; land-use-activity's on area units, on NCHRP 758's LU 220 factors
 peak-hour scope and daily rates for office and retail, and on ITE's hourly vehicle shares, for
 four of the game's five land uses; travel-demand's on its mode-choice coefficients and on units
 for Model 26W's held-out ones; and urban-environment-health's on its road-wear factor, speed corrections and the stage between
-emission and AirQ+, and on a unit for its Tier 2 speed slopes. Every draft carried over has
-now been answered in a pinned pack. Four newer drafts to traffic-design have not been
-carried over: one on the delay to a movement that gives way below its capacity, one on the
-three units the schema now lists, one on the social force model's units, and one on the
-Lankershim queue's head, which the set's a starts at 3.72 m/s² against the street's free starts
-at 1.78, and on the road past its lines, which the scenario does not state. A newer one to travel-demand, on the scale of Model 26W's
-employment density and whether its travel time counts time out of the vehicle, has not been
-carried over either. On 2026-10-25 all five were read again at the pins and at each corpus's
-main, and none is answered there. Of the engine's ten open questions, nine still wait on a
+emission and AirQ+, and on a unit for its Tier 2 speed slopes. Four more, to traffic-design, are answered at
+`b3f596a7`, the pin: on the three units the schema now lists, on the social force model's
+units, on the Lankershim queue's head and the road past its lines, and on the delay to a
+movement that gives way below its capacity. That last is answered in the corpus, with
+Troutbeck's and Brilon's forms, but not in the pack. One newer draft, to travel-demand, on
+the scale of Model 26W's employment density and whether its travel time counts time out of
+the vehicle, has not been carried over; read again on 2026-10-25 at the pin and at
+travel-demand's main, it is not answered there. Of the engine's ten open questions, nine still wait on a
 claim a corpus holds open, a value its pack omits, or one of those drafts. The tenth,
 protected-only turns' wait for a model of the turn against an oncoming stream, was settled by
 Fambro's set and closed. Its pedestrian question now sits on the permissive decision, so
