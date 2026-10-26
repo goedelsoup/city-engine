@@ -489,3 +489,7 @@ which the lag grows", the amber a leaving queue uses is reckoned at its green le
 and open_share falls by the lag at the green's end. Its tests hold the lag at nothing when the
 two a are the same, and a saturated line's flow to capacity for its green less the lag at 27
 and 8 s greens.
+
+At 78c5423 the run HeadLag is reckoned from becomes public as released_queue: "When each of
+`cars` cars crosses a line, in seconds after they move off together from standing s0 apart, the
+head's front at the line". HeadLag's two runs call it; nothing the engine does changes.
