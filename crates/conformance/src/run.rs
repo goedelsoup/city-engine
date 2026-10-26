@@ -98,8 +98,7 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
         }
         "signal-queue-discharge" => {
             expect(model, binding::IDM_NODE, s)?;
-            const RULES: [&str; 8] = [
-                "signal-discharge-cycle",
+            const RULES: [&str; 7] = [
                 "signal-discharge-green",
                 "signal-discharge-arrival-headway",
                 "signal-discharge-approach-length",
@@ -130,7 +129,7 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
             let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
             g.connect(inl, out);
             let mut sim = MicroSim::new(g, binding::idm(set)?, rule(rules, "signal-discharge-time-step")?, stop);
-            let cycle = rule(rules, "signal-discharge-cycle")?;
+            let cycle = param(s, "cycle_length")?;
             sim.add_stop_line(StopLine {
                 lane: inl,
                 cycle,
@@ -169,9 +168,7 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
         }
         "onramp" => {
             expect(model, binding::MOBIL_NODE, s)?;
-            const RULES: [&str; 11] = [
-                "onramp-acceleration-exponent",
-                "onramp-jam-distance-sqrt-term",
+            const RULES: [&str; 9] = [
                 "onramp-ramp-length",
                 "onramp-arrivals",
                 "onramp-ramp-merge",
@@ -200,9 +197,9 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 t: param(s, "time_headway")?,
                 a: param(s, "max_acceleration")?,
                 b: param(s, "comfortable_deceleration")?,
-                delta: rule(rules, "onramp-acceleration-exponent")?,
+                delta: param(s, "acceleration_exponent")?,
                 s0: param(s, "jam_distance")?,
-                s1: rule(rules, "onramp-jam-distance-sqrt-term")?,
+                s1: param(s, "jam_distance_sqrt_term")?,
                 length: param(s, "car_length")?,
             };
             let truck = IdmParams { v0: param(s, "truck_v0")?, length: param(s, "truck_length")?, ..car };
@@ -395,7 +392,7 @@ mod tests {
     }
 
     /// traffic-design's pack with an `onramp` scenario holding `inputs`, and a fixture on it
-    /// for MOBIL's set, as the pack would carry them once exported.
+    /// for MOBIL's set, beside the pack's own mobil-onramp scenarios, so a test can drop an input.
     fn with_onramp(inputs: &[(&str, f64, &str)]) -> pack::Pack {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut v: Value = serde_json::from_str(&std::fs::read_to_string(root.join("packs/traffic-design.json")).unwrap()).unwrap();
@@ -433,6 +430,8 @@ mod tests {
             ("max_acceleration", 1.5, "m/s^2"),
             ("comfortable_deceleration", 2.0, "m/s^2"),
             ("jam_distance", 2.0, "m"),
+            ("acceleration_exponent", 4.0, "1"),
+            ("jam_distance_sqrt_term", 0.0, "m"),
             ("car_v0", 120.0, "km/h"),
             ("truck_v0", 80.0, "km/h"),
             ("v0_spread", 0.2, "1"),

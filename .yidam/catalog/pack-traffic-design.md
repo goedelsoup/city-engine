@@ -39,3 +39,22 @@ near zero. Conformance is unchanged, 20 of 37.
 Its omissions at b06775a9 also leave out parameter/optimal-velocity-model-tanh-slope.yml for
 "unit 'm⁻¹' has no engine unit", read in .yidam/computed/engine-pack-omissions.yml with `git
 show`.
+
+Re-pinned at commit 58e49c3, at traffic-design b3f596a7. It holds 20 models, 30 parameter
+sets, 108 parameter values and 27 fixtures. The 1995 social force set gains `v0_repulsion` 2.1,
+`u0` 10, `sight_angle` 200 and `ellipse_step` 2. The Lankershim pooled set gains
+`free_start_max_acceleration` 1.9 m/s², "with a of 1.90 m/s² at the median (1.32–2.46)", whose
+note reads "For the first car away from a standstill, as a queue's head; the other cars keep
+max_acceleration", and its `max_acceleration` note adds "Fitted to cars following a leader, not
+to a car with no one ahead". Zgonnikov's pooled set gains `b_distance_pooled` 0.0465, the
+optimal velocity model's `bando-2000` set `tanh_slope` 0.086, and the behavioural heuristics
+model `phi_crowd` 45 and `phi_two_person` 75. The `lankershim-queue-discharge` scenario gains
+`cycle_length` 100.5 s, from "line up best at a cycle of 100.5 s, with a". Two scenarios are
+new, `mobil-onramp-p0` and `mobil-onramp-p1`, 24 values each, differing only in `politeness`;
+each gives `acceleration_exponent` 4 from "δ is 4, written into the IDM's equation" and
+`jam_distance_sqrt_term` 0 from "s1 is 0. [inference]". The new fixtures
+`mobil-onramp-peak-rate-p0` and `-p1` run on them. Conformance is 20 of 39.
+
+Its omissions at b3f596a7 leave out model/gap-acceptance-queue-delay.yml, new in the corpus,
+for "no parameter set: no parameter node is a parameter-of it, and none is curated", read with
+`git show`.

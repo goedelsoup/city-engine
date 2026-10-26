@@ -47,3 +47,7 @@ Read again at 01056c7. It adds the section "The update, on the engine", with pea
 forward Euler and a 0.1 s step, and says "on the engine, as in the source, the update and its
 step make only a marginal difference, and they do not explain the excess. This asks nothing
 new of this corpus." Not carried over.
+
+Read again at b7ab3dd. Its status: "answered at traffic-design `b3f596a7`, the engine's
+re-pin". The two MOBIL fixtures are exported "on two scenarios of kind `onramp`", and both run
+from the re-pin.

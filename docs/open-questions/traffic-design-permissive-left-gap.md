@@ -17,7 +17,9 @@ per-metre distance term, for want of `1/m` in the engine schema. Without that te
 probability is near zero, and the typical-driver set has only its intercept. Nothing has been
 written to traffic-design. The game adopted the with-lane set at `4d28028`: the starter city's
 left turns go on after their arrows, giving way, micro by each driver taking the critical gap
-and following at the turn headway, meso and the assignment at Drew's capacity for the two.
+and following at the turn headway, meso and the assignment at Drew's capacity for the two. At
+`b3f596a7` the pack maps `1/m` and the pooled set carries its distance term; the
+typical-driver set still has only its intercept. The engine runs neither.
 Zgonnikov's go probability is not used.
 
 ---

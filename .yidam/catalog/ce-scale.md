@@ -433,3 +433,11 @@ worst 17.5 ms; frames with a meso step 7.18 ms and 9.99 ms, worst 11.4 and 15.1 
 walkers' step 3.67 ms, worst 7.98 ms. Spinning, with walkers, frames of micro alone took
 2.65 ms, worst 3.5 ms, frames with a meso step 2.94 ms, worst 9.4 ms, and the walkers' step
 1.71 ms, worst 2.44 ms. No step was stopped at a wall, and no walker ended outside.
+
+At 58e49c3 the crowd example runs on the pack's ellipse step, 2 s, with borders' pushes
+unweighted. On all 12 cores, over 60 game seconds of 0.05 s steps, a plaza at 0.5 and 1 a
+square metre took 1.14 and 1.51 ms a step on average, worst 1.54 and 2.08 ms; a 4 m corridor at
+1, 2 and 3 took 0.84, 1.29 and 1.75 ms, worst 1.07, 1.64 and 2.34 ms. Steps stopped at a wall
+were 70 and 1,502 in the plaza, and 38,587, 376,203 and 1,200,271 in the corridor; no walker
+ended outside. Walkers' mean speeds were 1.04 and 1.30 m/s in the plaza and 1.53, 1.61 and
+1.61 m/s in the corridor, where at 0.25 s they were 1.06 and 0.76, and 1.16, 0.86 and 0.52.

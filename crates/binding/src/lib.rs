@@ -190,9 +190,9 @@ fn unexported(defaults: &ChoicesFile, id: &str, set: &ParameterSet, name: &str) 
 
 /// How the game's walkers move on the micro tier: the social force model on the set named by
 /// the gameplay default `pedestrian-micro-model`, with desired speeds drawn from the set's v⁰.
-/// The pick, the ellipse step (`social-force-ellipse-step`), leaving out fluctuations
-/// (`pedestrian-micro-fluctuations`) and holding walls (`pedestrian-walls`) are the engine's; τ, σ, R, c, v^max/v⁰ and v⁰ come from
-/// the pack, and V⁰, U⁰ and 2φ, which the pack omits, from the entries that quote their nodes.
+/// The pick, leaving out fluctuations (`pedestrian-micro-fluctuations`) and holding walls
+/// (`pedestrian-walls`) are the engine's; every value, the ellipse step Δt among them, comes
+/// from the pack.
 pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, SocialForce, DesiredSpeed), String> {
     let id = "pedestrian-micro-model";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -200,9 +200,6 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
         choice.strip_prefix("social-force/").ok_or_else(|| format!("{id} is {choice}; sim-core runs only the social force model"))?;
     let model = pack.models.iter().find(|m| m.node == SOCIAL_FORCE_NODE).ok_or("pack has no social force model")?;
     let set = model.parameter_set(set_id).ok_or_else(|| format!("the social force model has no parameter set {set_id}"))?;
-    if set_id != "1995-simulation" {
-        return Err(format!("{id} is {choice}, but the V⁰, U⁰ and 2φ entries quote the 1995 simulation set"));
-    }
     let fluctuations = "pedestrian-micro-fluctuations";
     match defaults.get(fluctuations).and_then(|c| c.as_str()) {
         Some("none") => {}
@@ -213,11 +210,6 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
         Some("impassable") => {}
         other => return Err(format!("{walls} is {other:?}; sim-core always holds walls")),
     }
-    let step = defaults.get("social-force-ellipse-step").ok_or("gameplay-defaults.toml has no social-force-ellipse-step")?;
-    let ellipse_step = step
-        .unit
-        .ok_or("social-force-ellipse-step must give its unit")?
-        .to_si(step.as_f64().ok_or("social-force-ellipse-step must be a number")?);
     let v0 = set.get("v0").ok_or_else(|| format!("parameter set {set_id} has no v0"))?;
     let speed = match &v0.distribution {
         Some(d) if d.kind == pack::DistributionKind::Normal => DesiredSpeed {
@@ -228,14 +220,14 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
     };
     let p = SocialForce {
         tau: si(set, "tau")?,
-        v0_repulsion: unexported(defaults, "social-force-1995-pedestrian-repulsion", set, "v0_repulsion")?,
+        v0_repulsion: si(set, "v0_repulsion")?,
         sigma: si(set, "sigma")?,
-        u0: unexported(defaults, "social-force-1995-border-repulsion", set, "u0")?,
+        u0: si(set, "u0")?,
         r: si(set, "r")?,
-        sight_angle: unexported(defaults, "social-force-1995-sight-angle", set, "sight_angle")?,
+        sight_angle: si(set, "sight_angle")?,
         c: si(set, "c")?,
         vmax_ratio: si(set, "vmax_ratio")?,
-        ellipse_step,
+        ellipse_step: si(set, "ellipse_step")?,
     };
     Ok((set_id.to_owned(), p, speed))
 }

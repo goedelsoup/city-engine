@@ -38,7 +38,7 @@ description: |
   source states it, not a fault in how the engine applies it. [verified] Source: the same.
   The source states no least time between one vehicle's changes. [verified] Source:
   [traffic-design's finding](../../catalog/td-mobil-onramp-finding.md) at b06775a9.
-  Whether its run had one is [open]. Even if it had, the engine would still run about a third
+  Whether its run had one was unsettled at that pin. Even if it had, the engine would still run about a third
   high at p 1, where quick changes back are few. [inference]
   The source leaves the IDM's δ and s1 unstated, and says nothing on whether s* is floored.
   [verified] Source: [the source's catalog entry](../../catalog/td-kesting-treiber-helbing-2007-catalog.md)
@@ -76,6 +76,23 @@ description: |
   1,611–1,764 at p 0 and 759–846 at p 1. [verified] Source:
   [the onramp example](../../catalog/ce-onramp.md) at 8556620. So how the density is read
   is not the excess either. [inference]
+  **Exported.** At b3f596a7 traffic-design exports both fixtures, on scenarios
+  mobil-onramp-p0 and -p1, and they run in conformance at 1,725.882 at p 0 and 816.145 at p 1,
+  both failing high. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
+  at 5b73837. The scenarios state δ 4 and s1 0, the values the harness already ran, so the
+  exported run is the example's, and the failures are the ones predicted above. [inference]
+  Source for the values: [the pack](../../catalog/pack-traffic-design.md) at 58e49c3, its
+  δ verified and its s1 inferred. The finding now says "No least time between one vehicle's
+  changes and no delay before a change takes effect is stated. ∆a_th is the only inertia
+  named." [verified] Source: [the finding](../../catalog/td-mobil-onramp-finding.md) at
+  b3f596a7. So the harness runs the source as stated, with no least time, and the question
+  above is settled for the engine. [inference] Only the floor on s* is left unstated:
+  "Whether the authors' code floored the gap is not stated." [verified] Source: the same.
+  Unfloored, the probe's p 1 peaks of 629–677 lie at and just above the top of its band, while
+  the p 0 peak stays high. [verified] Source: the onramp example at 552bd7f, above. So the
+  floor may account for much of the p 1 excess and none of the p 0. [inference] The engine
+  keeps its floored IDM, since every micro run uses it, and is not tuned towards the bands.
+  [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md

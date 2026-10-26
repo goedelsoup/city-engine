@@ -243,3 +243,6 @@ from 1,000 vehicle trips, and has the binding take 1.02 and 1.05 and refuse 1.1.
 At cdbd240 city.rs gives `Site` a `distance`, "Metres along the road from the gate to the site,
 where its trips start and end. It lays out the map, as the streets do; nothing in the game loop
 reads it." parse refuses a negative one, and a test refuses a site without one.
+
+At 58e49c3 the test `walkers_run_the_1995_set_from_the_pack` reads V⁰, U⁰ and the ellipse
+step from the pack, the step now 2 s; conformance is 20 of 39. No game loop runs walkers.

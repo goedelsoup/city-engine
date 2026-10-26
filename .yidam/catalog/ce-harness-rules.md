@@ -27,3 +27,10 @@ MOBIL's incentive with p = 0, in place of the scenario's p; nothing else moves t
 "the plainer reading of the run, at [inference]". The earlier `change-when-safe` "stood while
 the engine's MOBIL took one politeness for a whole run, and remains a value the harness can
 run". `onramp-arrivals` may also be `random`; it stays `regular`.
+
+Read again at 5b73837. signal-discharge-cycle, onramp-acceleration-exponent and
+onramp-jam-distance-sqrt-term are gone, since the pack's scenarios now state the cycle, δ and
+s1, and 21 rules remain. signal-discharge-green is 50.25 s, its gap "The scenario states the
+cycle the street's queue heads moved off on, 100.5 s, but no green", its rationale "Half the
+scenario's cycle: the whole standing queue, about 20 cars on the Lankershim set, discharges in
+it".

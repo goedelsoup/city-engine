@@ -121,6 +121,27 @@ description: |
   street's cycle as a scenario parameter. [verified] Source: [the head-and-exit
   draft](../../catalog/oq-td-discharge-head-and-exit.md), at 8a06b36. Until it is answered the
   divergence stays unexplained. [inference]
+  **Answered.** At b3f596a7 traffic-design answers the head-and-exit draft. The road past the
+  line was clear: "As its front crossed, 47 of the 106 heads had no vehicle within 60 m ahead",
+  and at the busiest line "57 of 58 heads reached the next line, 208 m on, without standing".
+  [verified] So "the 9.5 m/s crossing speed is the queue's own, not a hold-up beyond it".
+  [inference] Source: [the discharge finding](../../catalog/td-lankershim-queue-discharge.md)
+  at b3f596a7. That rules out the harness's clear exit as the cause of the line speed: the
+  street's was clear too, and the signal-past-the-line probes above are not the street's.
+  [inference] traffic-design's calculator, its head at 1.90 and the rest at 3.814, gives the
+  same headways as the engine's released queue, 2.37, 1.97, 1.81, 1.73 and 1.69 s and 1.71 s
+  from the fourth, and holds "what sets the discharge, the set's v0 and a or the model's form"
+  as open. [verified] Source: [the start-wave finding](../../catalog/td-lankershim-queue-start-wave.md)
+  at b3f596a7. The pack now carries the free-start fit as `free_start_max_acceleration`,
+  1.9 m/s², "For the first car away from a standstill, as a queue's head", and the scenario
+  carries the 100.5 s cycle. [verified] Source: [the pack](../../catalog/pack-traffic-design.md)
+  at 58e49c3. At that cycle, with half of it green, the engine gives 1.754 s from the fourth
+  position over 935 headways in 35 queues and 12.821 m/s at the line, against 1.718 s at the
+  harness's old 60 s. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md)
+  at 5b73837 and at d80f821. The engine does not yet give a queue's head the free-start a; on the released
+  queue it would lift position 2 only, so all six fixtures would still fail. [inference] With
+  the exit ruled out, what is left is the set's v0 and a, as the fixtures say, or the model's
+  form, which traffic-design leaves open. The divergence stays unexplained. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-head-and-exit.md

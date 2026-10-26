@@ -1,10 +1,10 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   civic-infrastructure at 2e22669 (.yidam/corpus/model.ont.yml)
-#   land-use-activity at 5479913 (.yidam/corpus/model.ont.yml)
-#   traffic-design at d247ce8 (.yidam/corpus/model.ont.yml)
-#   travel-demand at b21e6d3 (.yidam/corpus/model.ont.yml)
-#   urban-environment-health at cd5c338 (.yidam/corpus/model.ont.yml)
+#   civic-infrastructure at c127210 (.yidam/corpus/model.ont.yml)
+#   land-use-activity at 1e4c97d (.yidam/corpus/model.ont.yml)
+#   traffic-design at b3f596a (.yidam/corpus/model.ont.yml)
+#   travel-demand at b85c1cc (.yidam/corpus/model.ont.yml)
+#   urban-environment-health at a4a940b (.yidam/corpus/model.ont.yml)
 #   urban-land-markets at ea0ecdb (.yidam/corpus/model.ont.yml)
 class: model
 label: Model (mirrored)

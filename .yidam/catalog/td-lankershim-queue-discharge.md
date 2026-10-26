@@ -17,3 +17,9 @@ cites them only to compare engine output with.
 
 Read again at b06775a9 for the traffic past the line. Tagged verified: "The traffic is "primarily congested", per the dataset's metadata, though cars held up past the line are dropped." Read with `git
 show` and nothing written.
+
+Read again at b3f596a7, the re-pin, for the road past the line. Tagged verified: "As its
+front crossed, 47 of the 106 heads had no vehicle within 60 m ahead", and "Northbound into
+intersection 2, 57 of 58 heads reached the next line, 208 m on, without standing". Tagged
+inference: "the 9.5 m/s crossing speed is the queue's own, not a hold-up beyond it". Read with
+`git show` and nothing written.

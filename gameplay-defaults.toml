@@ -186,61 +186,8 @@ value = "social-force/1995-simulation"
 corpus = "traffic-design"
 gap_kind = "selection"
 gap = "traffic-design exports five pedestrian models for the micro tier: the social force model, with three sets (2000 body-force, 1995 simulation and 2007 trajectory fit); the behavioural heuristics model; the time-to-collision power law; the collision-free speed model; and the floor-field cellular automaton. It names none for the engine's use, and its social force node says which of it and the heuristics model predicts a real design better is [open]."
-rationale = "The engine's sizing target, a lens of up to 5k pedestrians in real time, is [open] because nothing ran pedestrians. The social force model sums a force over every pair of walkers near each other, the cost the floor-field automaton's authors name as the one their grid avoids, so timing it bounds the choice from the costly side. Of its sets, 1995 simulation is the one whose formulation, potentials with no mass term, is the one the pack's formulation span states, and whose every value the corpus holds at [verified]; the 2000 set needs contact forces and masses the pack omits, and the 2007 fit's A and B have no unit in the corpus. Choosing the model and the set is a gameplay decision, not a corpus finding; the values come from the pack, and the three it omits from the entries below."
+rationale = "The engine's sizing target, a lens of up to 5k pedestrians in real time, is [open] because nothing ran pedestrians. The social force model sums a force over every pair of walkers near each other, the cost the floor-field automaton's authors name as the one their grid avoids, so timing it bounds the choice from the costly side. Of its sets, 1995 simulation is the one whose formulation, potentials with no mass term, is the one the pack's formulation span states, and whose every value the corpus holds at [verified]; the 2000 set needs contact forces and masses the pack omits, and the 2007 fit's A and B have no unit in the corpus. Choosing the model and the set is a gameplay decision, not a corpus finding; the values, the ellipse step Δt of 2 s among them, come from the pack."
 used_by = "binding::game_social_force, named in conformance/report.md. game::PedestrianDefaults::load reads it, and the crowd example times sim_core::social_force::Crowd on it."
-
-[[entry]]
-id = "social-force-1995-pedestrian-repulsion"
-not_a_corpus_claim = true
-value = 2.1
-unit = "m^2/s^2"
-corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "parameter/social-force-model-v0-repulsion-1995.yml"
-span = "in the 1995 simulation set: 2.1 m²/s². [verified]"
-tier = "verified"
-gap = "traffic-design's pack at b06775a9 omits the 1995 simulation set's pedestrian repulsion strength V⁰, \"unit 'm²/s²' has no engine unit\". The engine schema lists m^2/s^2 from 7a2ca34."
-rationale = "The figure is the node's, read around the pack until the pack carries it; then this entry is deleted and binding::game_social_force refuses to run while it remains."
-used_by = "binding::game_social_force, as SocialForce::v0_repulsion."
-
-[[entry]]
-id = "social-force-1995-border-repulsion"
-not_a_corpus_claim = true
-value = 10
-unit = "m^2/s^2"
-corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "parameter/social-force-model-u0-1995.yml"
-span = "in the 1995 simulation set: 10 m²/s². [verified]"
-tier = "verified"
-gap = "traffic-design's pack at b06775a9 omits the 1995 simulation set's border repulsion strength U⁰, \"unit 'm²/s²' has no engine unit\". The engine schema lists m^2/s^2 from 7a2ca34."
-rationale = "The figure is the node's, read around the pack until the pack carries it; then this entry is deleted and binding::game_social_force refuses to run while it remains."
-used_by = "binding::game_social_force, as SocialForce::u0."
-
-[[entry]]
-id = "social-force-1995-sight-angle"
-not_a_corpus_claim = true
-value = 200
-unit = "deg"
-corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "parameter/social-force-model-sight-angle-1995.yml"
-span = "1995 simulation set: 200 °. [verified]"
-tier = "verified"
-gap = "traffic-design's pack at b06775a9 omits the 1995 simulation set's angle of sight 2φ, \"unit '°' has no engine unit\". The engine schema lists deg from 7a2ca34."
-rationale = "The figure is the node's, read around the pack until the pack carries it; then this entry is deleted and binding::game_social_force refuses to run while it remains."
-used_by = "binding::game_social_force, as SocialForce::sight_angle."
-
-[[entry]]
-id = "social-force-ellipse-step"
-not_a_corpus_claim = true
-value = 0.25
-unit = "s"
-corpus = "traffic-design"
-gap_kind = "absent"
-gap = "traffic-design's social force formulation calls the pedestrian potential elliptical but holds nothing that sets the ellipse: no step Δt, or any other length, by which another walker's motion stretches it."
-rationale = "The engine stretches each walker's ellipse along its desired direction by its speed times Δt, 2b = √((‖r‖ + ‖r − v_β Δt e_β‖)² − (v_β Δt)²), which keeps the potential elliptical as the formulation says. The push it gives, V⁰/σ e^{−b/σ} ∇b, carries s/(4b), which has no bound as b falls to zero: a walker standing on the stretch another covers in Δt is pushed without limit, and the longer Δt, the more often a crowd puts one there. In the crowd example at 2 s, crowds of 5,000 at 1 to 3 a square metre threw a fifth to four fifths of their walkers through the walls' repulsion, and at 0.5 s up to three in ten; at 0.25 s none crossed in any layout tried, and with walls held the example counts how seldom a step is stopped at one, and walkers still give way to where others are about to be. A quarter second is a gameplay value chosen on that engine evidence, not a claim about walkers; `pedestrian-walls` keeps walls held whatever the step."
-used_by = "binding::game_social_force, as SocialForce::ellipse_step."
 
 [[entry]]
 id = "pedestrian-micro-fluctuations"
@@ -248,7 +195,7 @@ not_a_corpus_claim = true
 value = "none"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "traffic-design's social force formulation adds fluctuations to each walker's acceleration but holds no amplitude or distribution for them in any set."
+gap = "traffic-design's social force formulation adds fluctuations to each walker's acceleration but holds no amplitude or distribution for them in any set. At b3f596a7 its node says no amplitude or distribution is given, \"and the simulations used none\"."
 rationale = "With no size to give them, the engine leaves them out, so a run is fixed by its starting state and its draws of desired speed. Differences between walkers come from those draws, which the pack gives as a normal distribution. Leaving the term out is a gameplay decision, not a corpus finding."
 used_by = "binding::game_social_force, which refuses any other value; sim_core::social_force::Crowd has no fluctuation term."
 
@@ -258,7 +205,7 @@ not_a_corpus_claim = true
 value = "impassable"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "traffic-design's social force formulation gives borders a repulsive potential, U⁰ e^{−d/R}, and nothing more: it holds no rule that a walker cannot pass through a wall."
+gap = "traffic-design's social force formulation gives borders a repulsive potential, U⁰ e^{−d/R}, and nothing more: it holds no rule that a walker cannot pass through a wall. At b3f596a7 its node says borders \"act through their potential alone. Nothing else stops a walker crossing one.\""
 rationale = "A potential only repels, and a crowd pressing on a walker can push it through, so a game built on the formulation alone shows walkers inside walls. The engine holds walls: a step that would carry a walker across one stops a millimetre short on the side it came from, and the parts of its preferred and realised velocities into the wall are dropped, so it does not keep pressing. Away from walls nothing changes. This is a gameplay rule, not a claim about walkers or walls."
 used_by = "binding::game_social_force, which refuses any other value; sim_core::social_force::Crowd::step always holds walls."
 

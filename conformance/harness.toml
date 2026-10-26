@@ -79,25 +79,14 @@ fixtures = ["who-heat-walking-cap-volume"]
 # queues form on is the harness's.
 
 [[entry]]
-id = "signal-discharge-cycle"
-not_a_corpus_claim = true
-value = 60.0
-unit = "s"
-corpus = "traffic-design"
-gap_kind = "absent"
-gap = "finding/lankershim-queue-discharge has no signal phases in its data, and the scenario has no green onset: its measure runs from the head's moving off."
-rationale = "A fixed cycle only has to give each queue a red to form in and a green long enough for a run past the fourth car. 60 s with 30 s green does, and is the arterial example's timing, so the two figures compare."
-used_by = "conformance::run, scenario kind signal-queue-discharge"
-
-[[entry]]
 id = "signal-discharge-green"
 not_a_corpus_claim = true
-value = 30.0
+value = 50.25
 unit = "s"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "As for signal-discharge-cycle: the finding has no signal phases."
-rationale = "Half the cycle: the whole standing queue, 18 cars on the Lankershim set, discharges in it, so every counted run reaches well past the fourth position."
+gap = "The scenario states the cycle the street's queue heads moved off on, 100.5 s, but no green: finding/lankershim-signal-cycle says the data hold no phases or green durations."
+rationale = "Half the scenario's cycle: the whole standing queue, about 20 cars on the Lankershim set, discharges in it, so every counted run reaches well past the fourth position."
 used_by = "conformance::run, scenario kind signal-queue-discharge"
 
 [[entry]]
@@ -119,7 +108,7 @@ unit = "m"
 corpus = "traffic-design"
 gap_kind = "absent"
 gap = "The finding states no approach length; the measure needs only that queues form on the approach."
-rationale = "Long enough to hold the queue a red builds at this demand, about 18 cars or 150 m, with room for arrivals to slow to it."
+rationale = "Long enough to hold the queue a red builds at this demand, about 20 cars or 150 m, with room for arrivals to slow to it."
 used_by = "conformance::run, scenario kind signal-queue-discharge"
 
 [[entry]]
@@ -141,7 +130,7 @@ unit = "s"
 corpus = "traffic-design"
 gap_kind = "absent"
 gap = "The finding pools 106 queues over one morning; the scenario states no run length."
-rationale = "An hour gives 59 counted queues and 873 headways on the Lankershim set, against the finding's 106 and 318, so the engine's mean is settled well inside the width of the corpus's band."
+rationale = "An hour gives 35 counted queues and 935 headways on the Lankershim set at the scenario's cycle, against the finding's 106 and 318, so the engine's mean is settled well inside the width of the corpus's band."
 used_by = "conformance::run, scenario kind signal-queue-discharge"
 
 [[entry]]
@@ -165,27 +154,6 @@ open_node = "model/gazis-herman-maradudin-dilemma-zone.yml"
 gap = "The run needs a rule for which cars stop when the line stops being green. traffic-design exports Gazis–Herman–Maradudin with NCHRP 731's set, but holds whether drivers' choices follow its x_c as [open]."
 rationale = "The same rule the game's micro tier runs (gameplay default micro-stop-decision-set), with the pack's values. It decides only which cars join the back of the next queue, not how a queue discharges."
 used_by = "conformance::run, scenario kind signal-queue-discharge"
-
-[[entry]]
-id = "onramp-acceleration-exponent"
-not_a_corpus_claim = true
-value = 4.0
-corpus = "traffic-design"
-gap_kind = "absent"
-gap = "traffic-design's decision engine-pack-mobil-fixture lists the run's IDM values from finding/mobil-onramp-lane-changing-rate and says δ is not stated, and that the scenario says so rather than filling it."
-rationale = "4 is the exponent of every IDM set in the pinned pack."
-used_by = "conformance::run, scenario kind onramp"
-
-[[entry]]
-id = "onramp-jam-distance-sqrt-term"
-not_a_corpus_claim = true
-value = 0.0
-unit = "m"
-corpus = "traffic-design"
-gap_kind = "absent"
-gap = "The same decision says s1 is not stated for the run."
-rationale = "0 m is the term every IDM set in the pinned pack takes, and leaves the IDM in its common form."
-used_by = "conformance::run, scenario kind onramp"
 
 [[entry]]
 id = "onramp-ramp-length"

@@ -1,5 +1,5 @@
 class: design-decision
-label: Walkers' walls are held, and their ellipse step is a quarter second
+label: Walkers' walls are held
 description: |
   A step of the social force kernel that would carry a walker across a wall stops it 1 mm
   short on the side it came from and drops the parts of its preferred and realised velocities
@@ -19,6 +19,23 @@ description: |
   probe's crowds never reach. [inference] The step was chosen on that engine evidence, not to
   match any corpus figure, and traffic-design has a draft question on it
   (docs/open-questions/traffic-design-social-force-units.md). [inference]
+  **The pack's step.** At b3f596a7 traffic-design exports Δt with the 1995 set, 2 s, and V⁰,
+  U⁰ and 2φ, and its node gives a border's push no weight for the angle of sight. [verified]
+  Source: [the pack](../../catalog/pack-traffic-design.md) at 58e49c3 and
+  [the social force draft](../../catalog/oq-td-social-force-units.md). From 58e49c3 the binding
+  reads all of them from the pack, so the game's step is 2 s, not 0.25, and the kernel no
+  longer weighs borders. [verified] Source: [binding](../../catalog/ce-binding.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at 58e49c3. On those values the crowd example
+  stopped 1,200,271 steps at a wall in the corridor at 3 walkers a square metre and 1,502 in the
+  plaza at 1, and no walker ended outside; mean speeds in the corridor rose with density, from
+  1.53 m/s at 1 to 1.61 at 3, where at 0.25 s they fell from 1.16 to 0.52. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md) at 58e49c3. So walls hold by the rule at the
+  corpus's step, and in dense crowds the rule is no longer a guard the crowds never reach but
+  what keeps them inside. [inference] traffic-design holds whether the 1995 set's walkers keep
+  their distance in crowds denser than about 0.3 a square metre as open, and its borders "act
+  through their potential alone". [verified] Source: the social force draft. Whether the game's
+  dense crowds can be read as the model's, with the wall rule bearing their pressure, is [open]
+  until it is settled; the engine invents no bound on the push to close it. [inference]
 properties:
   status: decided
   decided_at: "649808a"

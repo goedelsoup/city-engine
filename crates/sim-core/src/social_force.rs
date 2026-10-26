@@ -1,9 +1,9 @@
 //! Helbing and Molnár's social force model, as the micro tier's pedestrian kernel: each walker's
 //! preferred velocity w relaxes toward its desired velocity and is pushed by repulsive
-//! potentials from other walkers (elliptical) and from borders, each push weighted 1 inside the
-//! angle of sight 2φ and c outside it. The realised velocity is w capped at v^max. There is no
-//! mass term and no attraction, and the formulation's fluctuations are left out, so a run is
-//! fixed by its starting state.
+//! potentials from other walkers (elliptical) and from borders. A walker's push is weighted 1
+//! inside the angle of sight 2φ and c outside it; a border's takes no weight. The realised
+//! velocity is w capped at v^max. There is no mass term and no attraction, and the
+//! formulation's fluctuations are left out, so a run is fixed by its starting state.
 //!
 //! Walls are held: a step never carries a walker across one. The formulation's borders only
 //! repel, and a crowd can push a walker through that repulsion, so this is an engine rule.
@@ -426,11 +426,10 @@ impl View<'_> {
             if dl >= wall_reach || dl < 1e-9 {
                 continue;
             }
+            // A border's push takes no weight for the angle of sight.
             let k = p.u0 / p.r * (-dl / p.r).exp() / dl;
-            let push = [k * d[0], k * d[1]];
-            let wgt = self.weight(e, push);
-            f[0] += wgt * push[0];
-            f[1] += wgt * push[1];
+            f[0] += k * d[0];
+            f[1] += k * d[1];
         }
         f
     }
