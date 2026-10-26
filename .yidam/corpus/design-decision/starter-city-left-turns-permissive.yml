@@ -53,6 +53,14 @@ description: |
   [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md). The permissive
   period was chosen for what the engine can run, as protected-only turns were, and adopts no
   finding on safety either way. [inference]
+  **The delay below capacity.** At b3f596a7 traffic-design holds Troutbeck and Brilon's delay
+  to a giving-way stream in model/gap-acceptance-queue-delay.yml, but the pack leaves it out
+  for "no parameter set: no parameter node is a parameter-of it, and none is curated", and
+  holds open "how far these forms hold within a permissive green". [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md) and
+  [the giving-way draft](../../catalog/oq-td-giving-way-delay.md). So meso still charges a
+  giving-way movement nothing below its capacity, and no gameplay default stands in. The
+  pedestrian question reads the same at b3f596a7. [inference]
 properties:
   status: decided
   decided_at: "4d28028"
