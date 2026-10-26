@@ -35,8 +35,9 @@
 //! what the movements it gives way to offer in the step; and never more than the curve's
 //! capacity. A run may also charge each vehicle that crosses on it then the wait of a driver
 //! with no one queued ahead for a gap in that stream, [Adams'
-//! delay](GapAcceptance::adams_delay), taken off the cells as a start-up is; a queue its
-//! capacity cannot pass is held in the cells.
+//! delay](GapAcceptance::adams_delay), taken off the cells as a start-up is, crossing once it
+//! is over; a queue its capacity cannot pass is held in the cells, and while it holds one, no
+//! vehicle crossing on it is charged, since none is a lone driver.
 //!
 //! A run may charge vehicles the time a car-following model takes to reach speed, which a
 //! curve of equilibria does not: a vehicle crossing into a link from one whose last cell runs
@@ -574,10 +575,10 @@ struct Intake {
     offers: Vec<(usize, Offer)>,
     /// What each movement into the link sends, by its place in [`Feeds::into`].
     flows: Vec<f64>,
-    /// What enters the first cell, and what crossed onto the link on a run that charges for
-    /// reaching speed and when it has.
+    /// What enters the first cell, and what crosses onto the link on a run that charges for
+    /// reaching speed or giving way, when it has reached speed and when it crosses.
     arriving: f64,
-    lagged: Vec<(f64, f64)>,
+    lagged: Vec<(f64, f64, f64)>,
     /// What its sources offered, and what it took of them.
     asked_of_sources: f64,
     from_sources: f64,
@@ -625,9 +626,9 @@ struct Moved {
     /// Vehicles of each movement that stood queued at its line when it last turned green and
     /// have not yet crossed it.
     queued: Vec<f64>,
-    /// Vehicles crossed onto the link and not yet in its first cell, in the order they
-    /// crossed, and when each batch has reached speed.
-    starting: Vec<(f64, f64)>,
+    /// Vehicles crossed onto the link, or giving way to cross it, and not yet in its first
+    /// cell, in the order they reach speed: when each batch has, and when it crosses.
+    starting: Vec<(f64, f64, f64)>,
     /// Vehicles handed back onto the link, waiting to enter its first cell.
     inbound: f64,
     /// Vehicles a held link has taken since they were last collected, and those vehicles
@@ -784,8 +785,10 @@ impl MesoSim {
     /// to is not held, the mean wait of a driver with no one queued ahead of it for a gap in the
     /// flow those movements offer that step, taken as random: [Adams'
     /// delay](GapAcceptance::adams_delay). The wait is taken off the cells, as a start-up is, and
-    /// added to it. A queue the movement's capacity cannot pass is held in the cells, so the
-    /// charge is a lone driver's, not the queue's.
+    /// added to it, and the vehicle crosses once it is over, so vehicles that cross meanwhile
+    /// are not held behind it. A queue the movement's capacity cannot pass is held in the cells,
+    /// so the charge is a lone driver's, not the queue's, and while the movement offers more
+    /// than its capacity passes, no vehicle on it is charged.
     pub fn set_giving_way_delay(&mut self, on: bool) {
         self.giving_way_delay = on;
         self.restart();
@@ -1431,8 +1434,11 @@ impl Inputs<'_> {
                     let opposed = &feeds.opposed[j][f];
                     if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
                         let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
-                        let wait = if self.giving_way_delay { y.gap.adams_delay(q) } else { 0.0 };
-                        (offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open), wait)
+                        // A movement its capacity holds back has a queue in its cells, and a
+                        // vehicle in a queue is not a lone driver.
+                        let cap = mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open;
+                        let wait = if self.giving_way_delay && offer < cap { y.gap.adams_delay(q) } else { 0.0 };
+                        (offer.min(cap), wait)
                     } else {
                         (offer, 0.0)
                     }
@@ -1457,23 +1463,24 @@ impl Inputs<'_> {
         *from_sources = 0.0;
         lagged.clear();
         let (mut inbound, mut density, mut handed_in) = (s.inbound, s.arrived.1, None);
-        // The latest any vehicle on the run reaches speed, or now.
-        let mut tail = s.starting.iter().map(|s| s.0).fold(t, f64::max);
+        // The latest any vehicle crossing onto the link by `c` reaches speed, or now.
+        let tail =
+            |c: f64, lagged: &[(f64, f64, f64)]| s.starting.iter().chain(lagged).filter(|b| b.2 <= c + 1e-9).map(|b| b.0).fold(t, f64::max);
         for &(f, (from, offer)) in offers.iter() {
             let flow = offer * scale;
             match from {
                 From::Link(_, v, wait) if !l.held && (self.start_up.is_some() || wait > 0.0) => {
                     // Whole steps of waiting, split between the two either side of the lag
-                    // so that the mean wait is the lag. Vehicles keep their order, so none
-                    // has reached speed before one that crossed ahead of it.
+                    // so that the mean wait is the lag. A vehicle giving way crosses once its
+                    // wait is over, and none has reached speed before one that crossed ahead
+                    // of it.
                     let start = self.start_up.map_or(0.0, |st| (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0));
                     let lag = (start + wait) / dt;
-                    let since = tail;
-                    for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
+                    let crossed = t + wait;
+                    let since = tail(crossed, lagged);
+                    for (steps, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
                         if n > 0.0 {
-                            let at = (t + wait * dt).max(since);
-                            lagged.push((at, n));
-                            tail = tail.max(at);
+                            lagged.push(((t + steps * dt).max(since), n, crossed));
                         }
                     }
                 }
@@ -1574,6 +1581,8 @@ impl Inputs<'_> {
         // first cell in order as it has room, without asking again, and no faster than its
         // lanes' capacity, so that those a slow start held back follow on behind it.
         next.starting.extend_from_slice(&into.lagged);
+        // Vehicles that gave way may reach speed before others that crossed while they waited.
+        next.starting.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut arriving = into.arriving;
         let mut gate =
             (jam * l.cell_length * l.lanes - next.cells[0].iter().sum::<f64>() - arriving).min(l.lanes * fd.capacity * dt).max(0.0);
@@ -2409,5 +2418,49 @@ mod tests {
             assert!((extra - expect).abs() < 0.03 * expect, "{extra:.3} s a vehicle against {expect:.3} with the west every {west} s");
             assert!(balance(&charged).abs() < 1e-9, "{:?}", charged.log());
         }
+    }
+
+    /// The west's link and the south's both feed one to the east, the south's giving way to the
+    /// west's, each from a source sending one vehicle every so many seconds.
+    fn merging(west: f64, south: f64) -> MesoSim {
+        let mut g = LaneGraph::new();
+        let b = g.add_junction([200.0, 200.0]);
+        let (w, e, so) = (g.add_junction([0.0, 200.0]), g.add_junction([400.0, 200.0]), g.add_junction([200.0, 0.0]));
+        let links = [g.add_link(w, b, 200.0, 1), g.add_link(b, e, 200.0, 1), g.add_link(so, b, 200.0, 1)];
+        for from in [0, 2] {
+            g.connect(g.link(links[from]).lanes[0], g.link(links[1]).lanes[0]);
+        }
+        let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
+        s.set_turns(links[0], &[(links[1], 1.0)]);
+        s.set_turns(links[2], &[(links[1], 1.0)]);
+        s.set_yield(links[2], links[1], &[(links[0], links[1])], GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 });
+        s.add_source(Source { link: links[0], headway: west, start: 0.0 });
+        s.add_source(Source { link: links[2], headway: south, start: 0.0 });
+        s
+    }
+
+    #[test]
+    fn a_vehicle_giving_way_holds_back_none_that_cross_while_it_waits_and_one_in_a_queue_waits_in_it() {
+        let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+        // Below capacity, the west's vehicles go on crossing ahead of a south one waiting for its
+        // gap, so the run is longer by its wait alone, though every vehicle reaches speed in the
+        // order it crossed.
+        let ((mut free, mut charged), west) = ((merging(4.0, 20.0), merging(4.0, 20.0)), 4.0);
+        charged.set_giving_way_delay(true);
+        for s in [&mut free, &mut charged] {
+            s.set_start_up(StartUp::from_idm(&P));
+            s.run_until(3600.0);
+        }
+        let extra = (charged.log().vehicle_seconds - free.log().vehicle_seconds) / (3600.0 / 20.0);
+        let expect = gap.adams_delay(1.0 / west);
+        assert!((extra - expect).abs() < 0.03 * expect, "{extra:.3} s a south vehicle against {expect:.3}");
+        assert!(balance(&charged).abs() < 1e-9, "{:?}", charged.log());
+        // Above it, the south's vehicles queue in its cells and are charged nothing more.
+        let (mut free, mut charged) = (merging(4.0, 1.0), merging(4.0, 1.0));
+        charged.set_giving_way_delay(true);
+        for s in [&mut free, &mut charged] {
+            s.run_until(1800.0);
+        }
+        assert_eq!(charged.log().vehicle_seconds, free.log().vehicle_seconds);
     }
 }
