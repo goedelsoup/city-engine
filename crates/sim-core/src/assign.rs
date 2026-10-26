@@ -124,8 +124,9 @@ impl Assignment {
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
 /// its lanes on meso's curve for the share of the cycle its line is open (see
 /// [`MesoSim::open_share`]), and one out of the network for each link with no movement out.
-/// Free-flow time is the link's length at the curve's free speed, and no arc waits. A movement
-/// that gives way is priced as giving way to no flow; see [`arcs_at`].
+/// Free-flow time is the link's length at the curve's free speed, and an arc waits the mean of a
+/// lone driver's wait at its line's red; see [`red_wait`]. A movement that gives way is priced
+/// as giving way to no flow; see [`arcs_at`].
 pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
     arcs_at(meso, &[])
 }
@@ -136,7 +137,8 @@ pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
 /// at the flow on the arcs it gives way to, and never more than the curve's capacity. If meso
 /// charges a vehicle giving way the wait for its gap (see [`MesoSim::set_giving_way_delay`]),
 /// so does its arc: [Adams' delay](crate::yielding::GapAcceptance::adams_delay) at that flow,
-/// over the share of the time the movement is open that a movement it gives way to is too.
+/// over the share of the time the movement is open that a movement it gives way to is too, on
+/// top of its wait at red.
 /// BPR's slowing is the delay of the arc's own flow against its capacity, and the wait a lone
 /// driver's, so the two add.
 pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
@@ -156,7 +158,8 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
             let open = meso.open_share(m);
             assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
             index.entry((link, m.to)).or_insert(arcs.len());
-            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open, wait: 0.0 });
+            let wait = red_wait(meso, m);
+            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open, wait });
         }
     }
     for arc in &mut arcs {
@@ -172,10 +175,42 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         let q: f64 = y.to.iter().map(|o| index.get(o).map_or(0.0, |&i| flows.get(i).copied().unwrap_or(0.0))).sum();
         arc.capacity = m.lanes as f64 * (fd.capacity() * alone + y.gap.capacity(q).min(fd.capacity()) * beside);
         if meso.giving_way_delay() && beside > 0.0 {
-            arc.wait = y.gap.adams_delay(q) * beside / (alone + beside);
+            arc.wait += y.gap.adams_delay(q) * beside / (alone + beside);
         }
     }
     arcs
+}
+
+/// The mean seconds a driver arriving at a moment of `m`'s cycle drawn at random, with no one
+/// queued ahead of it, waits for its line to open: over each stretch of r seconds the line is
+/// closed, r²/2 over the cycle; none if it has no line. Open is green and the amber meso lets
+/// vehicles arriving at the curve's speed at capacity use, as in [`shares`]; sampled at a
+/// thousand points of the cycle. Webster's uniform delay at no flow.
+pub fn red_wait(meso: &MesoSim, m: &Movement) -> f64 {
+    let Some(s) = m.signal else {
+        return 0.0;
+    };
+    let fd = meso.flow_density();
+    let used = meso.amber_used(&s, fd.capacity() / fd.critical());
+    const N: usize = 1000;
+    let dt = s.cycle / N as f64;
+    let open = |k: usize| {
+        let t = (k as f64 + 0.5) * dt;
+        s.is_green(t) || (s.is_amber(t) && (t - s.offset - s.green_end).rem_euclid(s.cycle) < used)
+    };
+    let Some(first) = (0..N).find(|&k| open(k)) else {
+        return f64::INFINITY;
+    };
+    let (mut sum, mut run) = (0.0, 0usize);
+    for k in (first + 1..=first + N).map(|k| k % N) {
+        if open(k) {
+            sum += (run as f64 * dt).powi(2) / 2.0;
+            run = 0;
+        } else {
+            run += 1;
+        }
+    }
+    sum / s.cycle
 }
 
 /// The shares of the cycle `m` is open, as in [`MesoSim::open_share`], while every movement in
@@ -620,6 +655,11 @@ mod tests {
         assert_eq!((arcs[1].link, arcs[1].to), (b, None));
         assert!((arcs[1].capacity - 2.0 * fd.capacity()).abs() < 1e-12);
         assert!((arcs[1].free_time - 10.0).abs() < 1e-12);
+        // Closed for 60 s of each 90, with no stop decision to use the amber: a driver arriving
+        // at random waits 60²/2 over 90 s, and one leaving the network does not wait. Sampled
+        // at a thousand points, the red is within a thousandth of the cycle.
+        assert!((arcs[0].wait - 20.0).abs() < 2e-3 * 20.0, "{}", arcs[0].wait);
+        assert_eq!(arcs[1].wait, 0.0);
     }
 
     #[test]
@@ -705,8 +745,12 @@ mod tests {
             });
         }
         let arcs = arcs_at(&meso, &a.flows);
-        let expect = gap.adams_delay(1.0 / 6.0) / 2.0;
-        assert!((arcs[south].wait - expect).abs() < 2e-3 * expect, "{} against {expect}", arcs[south].wait);
+        // It waits too for its own red, 20 s of each minute, as every arc with a line does.
+        let red = 20.0_f64.powi(2) / 2.0 / 60.0;
+        assert!((arcs[south].wait - red - gap.adams_delay(1.0 / 6.0) / 2.0).abs() < 2e-3 * arcs[south].wait, "{}", arcs[south].wait);
+        let west = arcs.iter().position(|a| (a.link, a.to) == (w, Some(e))).unwrap();
+        let red = 40.0_f64.powi(2) / 2.0 / 60.0;
+        assert!((arcs[west].wait - red).abs() < 2e-3 * red, "{}", arcs[west].wait);
     }
 
     #[test]
