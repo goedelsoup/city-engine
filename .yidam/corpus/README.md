@@ -40,10 +40,10 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 8v / 1i / 0o | 1v / 0i / 0o | 46 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 26 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 20v / 1i / 0o | 3v / 0i / 0o | 92 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 11v / 3i / 0o | 2v / 0i / 0o | 72 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 17v / 2i / 0o | 2v / 0i / 0o | 87 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 17v / 3i / 0o | 1v / 0i / 0o | 80 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
@@ -82,19 +82,19 @@ Sorted by: kind, then alphabetically.
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
 | [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 10v / 7i / 0o | 1v / 0i / 0o | 62 |
-| [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 14v / 5i / 1o | 5v / 0i / 0o | 81 |
+| [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 15v / 6i / 1o | 5v / 0i / 0o | 89 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 11v / 4i / 0o | 1v / 0i / 0o | 55 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 8 | 18v / 3i / 0o | 7v / 0i / 0o | 116 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
-| [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held, and their ellipse step is a quarter second | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 35 |
+| [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 3v / 2i / 1o | 2v / 0i / 0o | 35 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-ring-table-i-set.yml](divergence/idm-ring-table-i-set.yml) | divergence | Table I fails Sugiyama's ring, as traffic-design's own run of it does | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 37 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
-| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 29v / 21i / 0o | 2v / 0i / 0o | 137 |
+| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 33v / 25i / 0o | 2v / 0i / 0o | 158 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 7v / 3i / 1o | 4v / 0i / 0o | 59 |
-| [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 17v / 10i / 1o | 2v / 0i / 0o | 92 |
+| [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 21v / 14i / 0o | 2v / 0i / 0o | 109 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed | 4 | 15v / 8i / 0o | 3v / 0i / 0o | 83 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
@@ -117,12 +117,10 @@ Sorted by: kind, then alphabetically.
 | [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 4 | 8v / 1i / 0o | 3v / 0i / 0o | 52 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
-| [onramp-acceleration-exponent.yml](engine-choice/onramp-acceleration-exponent.yml) | engine-choice | Onramp acceleration exponent: 4 | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 18 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-density-interval.yml](engine-choice/onramp-density-interval.yml) | engine-choice | Onramp density interval: 2 vehicles per km and lane | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-duration.yml](engine-choice/onramp-duration.yml) | engine-choice | Onramp duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-inflow-step.yml](engine-choice/onramp-inflow-step.yml) | engine-choice | Onramp inflow step: 100 veh/h | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
-| [onramp-jam-distance-sqrt-term.yml](engine-choice/onramp-jam-distance-sqrt-term.yml) | engine-choice | Onramp jam distance square-root term: 0 m | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-min-cells.yml](engine-choice/onramp-min-cells.yml) | engine-choice | Onramp minimum cells: 5 | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-ramp-length.yml](engine-choice/onramp-ramp-length.yml) | engine-choice | Onramp ramp length: 200 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-ramp-merge.yml](engine-choice/onramp-ramp-merge.yml) | engine-choice | Onramp ramp merge: by-incentive-at-p0 | 2 | 5v / 2i / 0o | 1v / 0i / 0o | 21 |
@@ -132,7 +130,6 @@ Sorted by: kind, then alphabetically.
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [signal-discharge-approach-length.yml](engine-choice/signal-discharge-approach-length.yml) | engine-choice | Signal discharge approach length: 400 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-arrival-headway.yml](engine-choice/signal-discharge-arrival-headway.yml) | engine-choice | Signal discharge arrival headway: 2.5 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
-| [signal-discharge-cycle.yml](engine-choice/signal-discharge-cycle.yml) | engine-choice | Signal discharge cycle: 60 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-duration.yml](engine-choice/signal-discharge-duration.yml) | engine-choice | Signal discharge duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-exit-length.yml](engine-choice/signal-discharge-exit-length.yml) | engine-choice | Signal discharge exit length: 300 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-green.yml](engine-choice/signal-discharge-green.yml) | engine-choice | Signal discharge green: 30 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
@@ -145,8 +142,8 @@ Sorted by: kind, then alphabetically.
 | [infill-site.yml](scenario-kind/infill-site.yml) | scenario-kind | infill-site | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [level-bottleneck-widths.yml](scenario-kind/level-bottleneck-widths.yml) | scenario-kind | level-bottleneck-widths | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [level-bottleneck.yml](scenario-kind/level-bottleneck.yml) | scenario-kind | level-bottleneck | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 21 |
-| [onramp.yml](scenario-kind/onramp.yml) | scenario-kind | onramp | 2 | 6v / 0i / 0o | 1v / 0i / 0o | 36 |
-| [signal-queue-discharge.yml](scenario-kind/signal-queue-discharge.yml) | scenario-kind | signal-queue-discharge | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 26 |
+| [onramp.yml](scenario-kind/onramp.yml) | scenario-kind | onramp | 2 | 7v / 0i / 0o | 1v / 0i / 0o | 41 |
+| [signal-queue-discharge.yml](scenario-kind/signal-queue-discharge.yml) | scenario-kind | signal-queue-discharge | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 29 |
 | [smart-growth-site.yml](scenario-kind/smart-growth-site.yml) | scenario-kind | smart-growth-site | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [speed-density-curve.yml](scenario-kind/speed-density-curve.yml) | scenario-kind | speed-density-curve | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [speed-density-point.yml](scenario-kind/speed-density-point.yml) | scenario-kind | speed-density-point | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 17 |
