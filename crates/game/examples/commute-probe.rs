@@ -73,7 +73,7 @@ fn main() -> Result<(), String> {
     let bpr = macro_d.bpr.1;
     let (a, _) = route(&meso, &trips, bpr);
     let arcs = assign::arcs_at(&meso, &a.flows);
-    let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| bpr.time(arc.free_time, v, arc.capacity)).collect();
+    let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
     let routes = assign::cheapest_routes(meso.graph().link_count(), &arcs, &trips, &cost);
     let site = |link: LinkId, entry: bool| -> Result<(String, f64), String> {
         let gate =
