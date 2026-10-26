@@ -1,0 +1,41 @@
+class: design-decision
+label: Meso's line passes the curve's capacity, though micro's released queue runs ahead of it
+description: |
+  Meso's cells and lines carry at most the capacity of the flow–density curve, 0.536 vehicles a
+  second a lane at the Lankershim set, one every 1.867 s, and a movement draws "up to its own
+  lanes' capacity while its stop line is green". [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md). A released micro queue on the same set runs ahead
+  of that. With its head on the free-start a, the second to sixth cars cross 3.890, 2.197, 1.929,
+  1.811 and 1.755 s behind the car ahead; later cars close up toward the curve, 1.745 s at the
+  eleventh, 1.833 at the forty-first and 1.864 at the four-hundredth, but never pass it. Against
+  meso's line, held back by [the head lag](../engine-choice/meso-head-lag.yml), micro is 1.05
+  cars ahead when its eleventh car crosses 20.25 s in, 2.10 at the forty-first 74.46 s in, and
+  3.79 at the four-hundredth 741.65 s in. With every car on the set's a and no lag the advance is
+  1.03, 2.09 and 3.81 cars. [verified] Source: [the release probe](../../catalog/ce-release-probe.md)
+  at e12b985, released_queue at 78c5423. On one lane under a 90 s cycle micro lets out 10, 16
+  and 24 vehicles a cycle at 15, 25 and 40 s greens against meso's 8.63, 14.01 and 22.05.
+  [verified] Source: [the green probe](../../catalog/ce-green-probe.md) at 22f364d.
+  **Why the tiers part.** The curve is the IDM's uniform equilibrium, where every car follows
+  at one speed and gap; a released queue is out of equilibrium, its cars accelerating behind a
+  leader that is also accelerating, and the IDM lets them follow closer than the equilibrium gap
+  while they do. The cell model takes a flow above capacity at that speed as congested and
+  cannot carry it. [inference] So the head lag accounts for the head, and what is left at long
+  greens is this transient: about one vehicle a cycle at greens from 15 to 40 s, growing slowly
+  with the green. [inference] Macro prices a movement at meso's capacity for its open share,
+  so it understates what micro passes at a long saturated green by the same margin. [inference]
+  **Alternatives.** Meso's line could pass more than the curve's capacity while a queue
+  stood, by a rate or an offset taken from the released queue, as the head lag is. The engine
+  does not do it. Unlike the head lag, which removes what micro loses to a slower head, it would
+  raise meso's capacity above its own curve's to match micro's counts, a fit with no corpus
+  value behind it, and the cells past the line could not carry the flow it let out. [inference]
+  The difference stays in the engine as one between tiers and says nothing about streets.
+properties:
+  status: decided
+  decided_at: e12b985
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-release-probe
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
