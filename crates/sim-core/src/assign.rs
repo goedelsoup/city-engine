@@ -184,8 +184,9 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
 /// The mean seconds a driver arriving at a moment of `m`'s cycle drawn at random, with no one
 /// queued ahead of it, waits for its line to open: over each stretch of r seconds the line is
 /// closed, r²/2 over the cycle; none if it has no line. Open is green and the amber meso lets
-/// vehicles arriving at the curve's speed at capacity use, as in [`shares`]; sampled at a
-/// thousand points of the cycle. Webster's uniform delay at no flow.
+/// vehicles arriving at the curve's speed at capacity use, as [`arcs_at`] reckons it when a
+/// movement gives way; sampled at a thousand points of the cycle. Webster's uniform delay at no
+/// flow.
 pub fn red_wait(meso: &MesoSim, m: &Movement) -> f64 {
     let Some(s) = m.signal else {
         return 0.0;
