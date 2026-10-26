@@ -409,11 +409,11 @@ movement that gives way below its capacity. That last is answered in the corpus,
 Troutbeck's and Brilon's forms, but not in the pack. One newer draft, to travel-demand, on
 the scale of Model 26W's employment density and whether its travel time counts time out of
 the vehicle, has not been carried over; read again on 2026-10-25 at the pin and at
-travel-demand's main, it is not answered there. Of the engine's ten open questions, nine still wait on a
-claim a corpus holds open, a value its pack omits, or one of those drafts. The tenth,
-protected-only turns' wait for a model of the turn against an oncoming stream, was settled by
-Fambro's set and closed. Its pedestrian question now sits on the permissive decision, so
-the count stays at ten.
+travel-demand's main, it is not answered there. The engine has ten open questions, and each waits on a claim a
+corpus holds open, a value its pack omits, or the travel-demand draft. At b3f596a7 one closed,
+whether the on-ramp run had a least time between one vehicle's changes, and one opened:
+whether the game's dense crowds can be read as the social force model's while traffic-design
+holds crowds above 0.3 a square metre open.
 
 ## Commands
 
