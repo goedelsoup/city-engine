@@ -33,7 +33,7 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `b06775a9ac9e`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 30 outcomes pass.**
+Corpus `traffic-design` at `b3f596a79646`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**
 
 Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal by Gazis–Herman–Maradudin's x_c on set `nchrp-731-first-to-stop` (δ 1 s, a 3.07 m/s²) (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-set`, not corpus claims; the values are the pack's).
 
@@ -49,7 +49,7 @@ Game micro tier changes lane by MOBIL's symmetric rules on set `kesting-treiber-
 
 Game micro tier moves a vehicle whose lane does not lead to its route's turn a lane nearer it whenever MOBIL's safety criterion holds and it would itself brake no harder than b_safe 4 m/s², whatever the incentive; one still off course at its lane's end misses the turn and goes on where its lane leads (gameplay default `micro-lane-change-for-route`, not a corpus claim; b_safe is the pack's).
 
-Game walkers on the micro tier run the social force model on set `1995-simulation` (τ 0.5 s, σ 0.3 m, R 0.2 m, c 0.5, v^max 1.3·v⁰, v⁰ drawn normal about 1.34 m/s, sd 0.26), with V⁰ 2.1 m²/s², U⁰ 10 m²/s² and 2φ 200°, which the pack omits, read from their nodes, an ellipse step Δt 0.25 s, no fluctuations and walls held (gameplay defaults `pedestrian-micro-model`, `social-force-1995-pedestrian-repulsion`, `social-force-1995-border-repulsion`, `social-force-1995-sight-angle`, `social-force-ellipse-step`, `pedestrian-micro-fluctuations` and `pedestrian-walls`, not corpus claims; the rest is the pack's).
+Game walkers on the micro tier run the social force model on set `1995-simulation` (τ 0.5 s, σ 0.3 m, R 0.2 m, c 0.5, v^max 1.3·v⁰, v⁰ drawn normal about 1.34 m/s, sd 0.26, V⁰ 2.1 m²/s², U⁰ 10 m²/s², 2φ 200° and an ellipse step Δt 2 s), with no fluctuations and walls held (gameplay defaults `pedestrian-micro-model`, `pedestrian-micro-fluctuations` and `pedestrian-walls`, not corpus claims; the rest is the pack's).
 
 ### Empirical: the model against observation
 
@@ -88,8 +88,10 @@ From: `finding/bottleneck-specific-flow-experiments.yml`, `finding/lankershim-qu
 | `idm-ring-23-wave-speed` | `table-i` | wave_speed | -14 to -12 km/h | -12.828 | — | band stated in finding/idm-ring-table-i-simulation.yml | **pass** | ◆ target; run rules: ring-sample-interval, stopped-threshold |
 | `idm-ring-22-equilibrium-speed` | `table-i` | equilibrium_speed | 7.8 km/h | 7.773 | -0.027 (-0.4%) | ±0.05 (stated precision) | **pass** | ◆ target; run rules: ring-sample-interval, stopped-threshold |
 | `idm-ring-22-mean-speed` | `table-i` | mean_speed | 6.95 to 7.15 km/h | 7.061 | — | band stated in finding/idm-ring-table-i-simulation.yml | **pass** | run rules: ring-sample-interval, stopped-threshold |
+| `mobil-onramp-peak-rate-p0` | `kesting-treiber-helbing-2007` | peak_lane_change_rate | 1050 to 1150 1/(h·km) | 1725.882 | +625.882 (+56.9%) | band stated in finding/mobil-onramp-lane-changing-rate.yml | **FAIL** | ◆ target; run rules: onramp-acceleration-exponent, onramp-jam-distance-sqrt-term, onramp-ramp-length, onramp-arrivals, onramp-ramp-merge, onramp-inflow-step, onramp-warm-up, onramp-duration, onramp-seed, onramp-density-interval, onramp-min-cells |
+| `mobil-onramp-peak-rate-p1` | `kesting-treiber-helbing-2007` | peak_lane_change_rate | 550 to 650 1/(h·km) | 816.145 | +216.145 (+36.0%) | band stated in finding/mobil-onramp-lane-changing-rate.yml | **FAIL** | ◆ target; run rules: onramp-acceleration-exponent, onramp-jam-distance-sqrt-term, onramp-ramp-length, onramp-arrivals, onramp-ramp-merge, onramp-inflow-step, onramp-warm-up, onramp-duration, onramp-seed, onramp-density-interval, onramp-min-cells |
 
-From: `finding/idm-ring-table-i-simulation.yml`
+From: `finding/idm-ring-table-i-simulation.yml`, `finding/mobil-onramp-lane-changing-rate.yml`
 
 ### Derivation: the engine against figures the corpus derived from the model
 
