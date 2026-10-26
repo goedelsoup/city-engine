@@ -31,3 +31,8 @@ densities from 0.0014 to 0.0023 per (employees/miÂ²), and `nl_income_transit` âˆ
 six stay out for their units. The pack has 28 values, no fixture, and conformance is unchanged,
 20 of 37. travel-demand's main had moved past b85c1cc3 when it was copied, without regenerating
 its pack.
+
+Copied again at e6b5260, travel-demand's corpus commit for its pack on main at 043dae1, and
+pinned at 315c6f3. Its content is that of b85c1cc3 but for its corpus_commit. The five
+employment densities keep their unit, as "unit": "1/(employees/mi^2)", and their tier,
+"tier": "verified".

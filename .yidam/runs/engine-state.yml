@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 5152e606f989afd4352873f19aa7111e13a7e697bbe55dc6c17689fdecba9723
+input_state: 8e9b4193b8c6f731a46beda023ce1172bc6ea46fb364bd7a080f7651d5b7fe8b
 input:
-  commit: 5643226ff57db61da44de0f1225a16db7299ed39
+  commit: 79a9c324c9ad57082a94411f444f2c34cb1c393d
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -37,7 +37,7 @@ input:
   - path: conformance/harness.toml
     sha256: cb4b9ccf3da2d0382405ba89c81d97e67a572f7909427cdf4f13cd8bd7055e22
   - path: corpora.toml
-    sha256: 0c84d97eba7e9df5f01097b196df370373ca62c39e4a6c86bc3995d37082d254
+    sha256: bccaf4b061ff20621b24714d6fe2634538ad65c9998ac08e10642c9af90cfead
   - path: crates/binding/Cargo.toml
     sha256: b3d98999b99b9997cea1286dd1a680f9e43b11cad93b8ae1aba89aa1dce7eb6a
   - path: crates/binding/src/lib.rs
@@ -69,7 +69,7 @@ input:
   - path: crates/game/examples/arrow-probe.rs
     sha256: 690935074f9420845d8a6bcff84dcc9d144fe18983a767410b71ed571cf030d6
   - path: crates/game/examples/commute-probe.rs
-    sha256: b2a1ceb4dae50cf17705c63ff1360fa462d41c6f52df12d3ea605434d7c71b5b
+    sha256: 9897d0c022504a9d00169c1dc8fb61b8d5efc5c431562ffe0812c9ce9092a41f
   - path: crates/game/examples/crowd.rs
     sha256: f480c72e2011209043235ccfd4d40c05f47e8c0f6178ba12d9c9704591a93923
   - path: crates/game/examples/green-probe.rs
@@ -83,7 +83,7 @@ input:
   - path: crates/game/examples/meso.rs
     sha256: 7bef837b485b40e3380c99fc11b25b2db48fc0b20c715db17a476a5626470cf1
   - path: crates/game/examples/mode-probe.rs
-    sha256: 85900de3cb46dde3260fb695546296082d81ad199777e397b19322068cde9ebc
+    sha256: 79afafaab7427346c6fb0a74f5bda5a2b46e31808e085bfc113040f40e2753d0
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/red-probe.rs
@@ -173,7 +173,7 @@ input:
   - path: packs/traffic-design.json
     sha256: 2e522e36b050492bbd54f78421a822a50548af730ad85e4eb6b880fadb11926f
   - path: packs/travel-demand.json
-    sha256: 5785218ff07b97f297816e2e8d732b0c60bc96b6aece1fd1330b581eb6a3137e
+    sha256: 76afe89c25141d8bbd02c7bc4a99d00092359d1528ee1a5a63f6d2161724e9dc
   - path: packs/urban-environment-health.json
     sha256: f16a10fecf265ebfd95c3772cf8bdfd4ee14d4aca4db6085a8aa279a845eac1f
   - path: packs/urban-land-markets.json
@@ -184,4 +184,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: f82c218d20d095d7a4461c9eb7c43d961f080a30751f7a1188ebe092beab3afe
+  sha256: 8e5392a75894862286ca5c49ea506817dae774b12d14f1628b36d789f8f97446

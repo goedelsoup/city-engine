@@ -26,3 +26,10 @@ Read again at b85c1cc3, the engine's pin, and at travel-demand's main, 1f43003, 
 `git show` and nothing written. At both, model/mcfadden-1974-car-bus-logit.yml says "Which
 year's prices its money terms are in is [open]", and the pinned pack carries only Model 1's
 auto constant.
+
+Read at e6b5260, the engine's pin, with `git show` and nothing written. Each of Model 26W's
+density nodes now says "The label is not the variable's scale, whose median is 24 and maximum
+1,068 in the estimation data. [inference]" and "Per acre or per 1,000 a square mile is not
+stated. [open]", and keeps unit: "per (employees / square mile)". The motorized time node says
+"The time is in-vehicle plus out-of-vehicle; the out-of-vehicle-by-distance term is added to
+it. [verified]"

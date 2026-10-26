@@ -38,3 +38,8 @@ of ITE; the trips between homes and the industrial park drove 0.913. At 100 empl
 mile 0.849 and 0.891, and at 1,000 0.491 and 0.583. At scale 2, 4.4 to 12.6 km and 6.9 km on
 average, the three densities drove 0.934, 0.917 and 0.658 of ITE, and the commute trips 0.954,
 0.940 and 0.726.
+
+Run at c010e17, with the density in the variable's own unit at 0, 24 and 1,068, the
+estimation data's range. At scale 1 the split drove 0.874, 0.868 and 0.460 of ITE, and the
+commute trips 0.912, 0.907 and 0.553. Gate to gate it drove 0.576, 0.563 and 0.122, and the
+commute trips 0.582, 0.569 and 0.125.

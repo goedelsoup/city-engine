@@ -1,7 +1,7 @@
 class: corpus-binding
 label: travel-demand binding
 description: |
-  The engine reads travel-demand's pack pinned at b85c1cc311cd, and the pin matches the pack's
+  The engine reads travel-demand's pack pinned at e6b5260277e3 (b85c1cc311cd until 315c6f3), and the pin matches the pack's
   own corpus_commit. [verified] Source: [corpora.toml](../../catalog/ce-corpora.md) and
   [engine-state](../../catalog/ce-engine-state.md) at 5ab7442, and re-pinned at ae566ab.
   The pack holds 2 models (Koppelman and Bhat's nested logit, McFadden's car–bus logit), 2
@@ -68,9 +68,18 @@ description: |
   employment density scale and what its time terms count is unanswered at both: the commits
   past the pin change the corpus's README and two McFadden valuation nodes. [verified] Source:
   [the draft](../../catalog/oq-tdem-employment-density-scale.md).
+  **Re-pinned at e6b5260**, 315c6f3 here, after travel-demand merged its weighing of Model 26W's
+  density scale at 043dae1. The pack's content is that of b85c1cc3 but for its corpus_commit.
+  [verified] Source: [the pack](../../catalog/pack-travel-demand.md). The draft is answered but
+  for the pack: the density nodes say the printed employees a square mile is not the variable's
+  scale and leave the scale open, and the time nodes say travel time counts out-of-vehicle time,
+  as the engine reads it; the pack still gives the density coefficients the printed unit, and
+  the draft asks that it say the scale is unstated. [verified] Source:
+  [the mode choice models](../../catalog/tdem-mode-choice-models.md) and
+  [the draft](../../catalog/oq-tdem-employment-density-scale.md).
 properties:
   corpus: travel-demand
-  pack_commit: b85c1cc311cdd4db5b8ba789af54b74d26330931
+  pack_commit: e6b5260277e3d89200b14b2121654cfe61cb9577
 links:
   - target: ../component/pack.yml
     relationship: read-by

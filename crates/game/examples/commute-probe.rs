@@ -10,12 +10,15 @@
 //! open. The rest is a probe's, not level content or corpus values: a worker of household
 //! income 40,000 1990 dollars and one vehicle a worker, outside the CBD, a car costing 10 1990
 //! cents a km with 2 min out of the vehicle, shared rides 5 and 10 min slower with 4 and 6 min
-//! out and half and a third the cost, and a bike at 15 km/h. Employment density is swept, since
-//! the corpus does not settle its scale. That ITE's trips of every purpose are split by a model
+//! out and half and a third the cost, and a bike at 15 km/h. That ITE's trips of every purpose are split by a model
 //! of trips to work is the probe's assumption. Each trip also runs from its origin's site to
 //! its gate and from its gate to its destination's site, the distances the level gives, scaled
 //! by the argument (0 for gate to gate), at the free speed of meso's curve with no one else on
-//! the road. Output is evidence about the engine, never about cities.
+//! the road. Work-zone employment density is swept at 0, 24 and 1,068 in the variable's own unit,
+//! the estimation data's median and maximum: travel-demand holds that the printed employees a
+//! square mile is not that unit and leaves what it is open, and the pack still gives the printed
+//! unit, so the probe hands the binding each value as if in it. Output is evidence about the
+//! engine, never about cities.
 //!
 //!     cargo run --release -p game --example commute-probe -- [scale of the sites' distances]
 
@@ -113,8 +116,8 @@ fn main() -> Result<(), String> {
         per_vehicle(whole.iter().map(|w| w.3).collect()) / 1000.0,
         per_vehicle(whole.iter().map(|w| w.2).collect()) / 60.0
     );
-    for density in [0.0, 100.0, 1_000.0] {
-        println!("employment density {density} a square mile:");
+    for density in [0.0, 24.0, 1_068.0] {
+        println!("employment density {density} in the variable's own unit:");
         let (mut all, mut commute) = (Tally::default(), Tally::default());
         for (t, (o, d, car_s, metres)) in trips.iter().zip(&whole) {
             let (car, metres) = (car_s / 60.0, *metres);
