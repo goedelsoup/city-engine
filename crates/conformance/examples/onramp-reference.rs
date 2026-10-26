@@ -6,10 +6,11 @@
 //! Nothing here comes from sim-core. The road, the IDM, MOBIL's two criteria, the update and
 //! the counting are written again from the source's description, as traffic-design's
 //! decision engine-pack-mobil-fixture quotes it at `b06775a9`, in a few hundred lines with no
-//! lane graph: a straight road of two lanes and a merge lane beside it. Its values are the
-//! onramp example's: MOBIL's b_safe and Δa_th from the pack's `kesting-treiber-helbing-2007`
-//! set, and every value the source leaves unstated from the harness rule of the same name in
-//! conformance/harness.toml. Like the harness, it floors the IDM's desired gap, updates
+//! lane graph: a straight road of two lanes and a merge lane beside it. The road and vehicles
+//! are written out as the finding states them; the IDM's values are the pack's
+//! `mobil-onramp-p0` scenario's, δ and s1 among them; MOBIL's b_safe and Δa_th are the pack's
+//! `kesting-treiber-helbing-2007` set; and every value the source leaves unstated is the
+//! harness rule of the same name in conformance/harness.toml. Like the harness, it floors the IDM's desired gap, updates
 //! ballistically, spaces arrivals regularly and has ramp vehicles leave the merge lane by
 //! MOBIL's incentive at p 0.
 //!
@@ -352,6 +353,8 @@ fn main() -> Result<(), String> {
     let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
     let model = td.models.iter().find(|m| m.node == binding::MOBIL_NODE).ok_or("pack has no MOBIL model")?;
     let set = model.parameter_set("kesting-treiber-helbing-2007").ok_or("MOBIL has no kesting-treiber-helbing-2007 set")?;
+    let scenario = td.scenarios.iter().find(|s| s.id == "mobil-onramp-p0").ok_or("pack has no mobil-onramp-p0 scenario")?;
+    let q = |name: &str| scenario.get(name).and_then(|p| p.si()).ok_or_else(|| format!("mobil-onramp-p0 has no {name}"));
     let politeness = args.first().copied().unwrap_or(0.0);
     let mobil = binding::mobil(set, politeness)?;
     let seed = args.get(1).map_or(rule(&rules, "onramp-seed"), |s| Ok(*s))? as u64;
@@ -364,12 +367,12 @@ fn main() -> Result<(), String> {
             Density::Count
         },
         idm: Idm {
-            t: 1.2,
-            a: 1.5,
-            b: 2.0,
-            s0: 2.0,
-            s1: rule(&rules, "onramp-jam-distance-sqrt-term")?,
-            delta: rule(&rules, "onramp-acceleration-exponent")?,
+            t: q("time_headway")?,
+            a: q("max_acceleration")?,
+            b: q("comfortable_deceleration")?,
+            s0: q("jam_distance")?,
+            s1: q("jam_distance_sqrt_term")?,
+            delta: q("acceleration_exponent")?,
         },
         politeness,
         b_safe: mobil.b_safe,

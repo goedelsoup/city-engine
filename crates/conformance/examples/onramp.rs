@@ -1,13 +1,12 @@
-//! The on-ramp run the MOBIL fixtures name, swept over its inflows on the engine, before the
-//! pack exports it.
+//! The on-ramp run the MOBIL fixtures name, swept over its inflows on the engine, with probes
+//! the harness does not run.
 //!
 //!     cargo run --release -p conformance --example onramp -- [flags] [politeness [step-veh/h [seed]]]
 //!
-//! The road, vehicles and IDM values are those traffic-design's decision
-//! engine-pack-mobil-fixture quotes from finding/mobil-onramp-lane-changing-rate at
-//! `b06775a9`. The pack does not export them yet, so they are written out here for this probe
-//! and nowhere else. MOBIL's b_safe and Δa_th are the pack's `kesting-treiber-helbing-2007`
-//! set. Every value the source leaves unstated is the harness rule of the same name in
+//! The road, vehicles, IDM values, step and measure are the pack's `mobil-onramp-p0`
+//! scenario's, as the harness reads them; p 1's scenario differs only in p, which the argument
+//! gives. MOBIL's b_safe and Δa_th are the pack's `kesting-treiber-helbing-2007` set. Every
+//! value the source leaves unstated is the harness rule of the same name in
 //! conformance/harness.toml. It prints each inflow's cells and the pooled intervals. Output
 //! is evidence about the engine, never about cities, and the fixtures' bands are not tuned to.
 //!
@@ -22,8 +21,8 @@
 //!
 //! Three more replace a value the source leaves unstated, each as a probe and none from a
 //! source: `--no-gap-floor` runs the IDM's desired gap unfloored, as the 2000 paper writes it,
-//! in place of the engine's floored form; `--delta=<δ>` and `--s1=<m>` replace the harness
-//! rules `onramp-acceleration-exponent` and `onramp-jam-distance-sqrt-term`.
+//! in place of the engine's floored form; `--delta=<δ>` and `--s1=<m>` replace the scenario's
+//! δ 4 and s1 0, which the source states and implies.
 //!
 //! Two more probe the update. The source's is "explicit" at ∆t = 0.25 s and does not say
 //! which: `--euler` runs forward Euler in place of the engine's ballistic update, and
@@ -138,38 +137,41 @@ fn main() -> Result<(), String> {
     let mobil = if keep_right { binding::mobil_keep_right(set, politeness, 60.0 / 3.6)? } else { binding::mobil(set, politeness)? };
     let step = args.get(1).map_or(rule(&rules, "onramp-inflow-step"), |s| Ok(s / 3600.0))?;
 
-    // The finding's conditions, as the decision quotes them.
+    // The source's run, as the pack's scenario states it; p 0 and p 1 differ only in p.
+    let scenario = td.scenarios.iter().find(|s| s.id == "mobil-onramp-p0").ok_or("pack has no mobil-onramp-p0 scenario")?;
+    let q = |name: &str| scenario.get(name).and_then(|p| p.si()).ok_or_else(|| format!("mobil-onramp-p0 has no {name}"));
     let car = IdmParams {
-        v0: 120.0 / 3.6,
-        t: 1.2,
-        a: 1.5,
-        b: 2.0,
-        delta: delta.map_or_else(|| rule(&rules, "onramp-acceleration-exponent"), Ok)?,
-        s0: 2.0,
-        s1: s1.map_or_else(|| rule(&rules, "onramp-jam-distance-sqrt-term"), Ok)?,
-        length: 4.0,
+        v0: q("car_v0")?,
+        t: q("time_headway")?,
+        a: q("max_acceleration")?,
+        b: q("comfortable_deceleration")?,
+        delta: delta.map_or_else(|| q("acceleration_exponent"), Ok)?,
+        s0: q("jam_distance")?,
+        s1: s1.map_or_else(|| q("jam_distance_sqrt_term"), Ok)?,
+        length: q("car_length")?,
     };
-    let truck = IdmParams { v0: 80.0 / 3.6, length: 12.0, ..car };
-    let (lo, hi) = (100.0 / 3600.0, 1800.0 / 3600.0);
+    let truck = IdmParams { v0: q("truck_v0")?, length: q("truck_length")?, ..car };
+    let share = q("truck_share")?;
+    let (lo, hi) = (q("inflow_min")?, q("inflow_max")?);
     let base = OnRamp {
-        ramp_position: 7500.0,
-        merge_length: 300.0,
-        road_length: 10_000.0,
+        ramp_position: q("ramp_position")?,
+        merge_length: q("merge_length")?,
+        road_length: q("road_length")?,
         ramp_length: rule(&rules, "onramp-ramp-length")?,
-        classes: vec![Class { driver: car, share: 0.8 }, Class { driver: truck, share: 0.2 }],
-        v0_spread: 0.2,
+        classes: vec![Class { driver: car, share: 1.0 - share }, Class { driver: truck, share }],
+        v0_spread: q("v0_spread")?,
         mobil,
         desired_gap_floor: !unfloored,
         merge: if when_safe { Merge::WhenSafe } else { merge_rule(&rules)? },
         arrivals: if random { Arrivals::Random } else { arrivals_rule(&rules)? },
         inflow: lo,
-        ramp_inflow: 500.0 / 3600.0,
-        dt: dt.unwrap_or(0.25),
+        ramp_inflow: q("ramp_inflow")?,
+        dt: dt.map_or_else(|| q("time_step"), Ok)?,
         update: if euler { Update::Euler } else { Update::Ballistic },
         warm_up: rule(&rules, "onramp-warm-up")?,
         duration: rule(&rules, "onramp-duration")?,
-        section: (5000.0, 6000.0),
-        cell: (1000.0, 60.0),
+        section: (q("section_start")?, q("section_end")?),
+        cell: (q("cell_length")?, q("cell_duration")?),
         seed: args.get(2).map_or(rule(&rules, "onramp-seed"), |s| Ok(*s))? as u64,
     };
 
