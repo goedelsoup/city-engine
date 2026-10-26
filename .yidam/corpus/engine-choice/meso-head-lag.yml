@@ -27,8 +27,10 @@ description: |
   no lag it was 0.04. At 15 to 40 s greens micro now lets out about one vehicle a cycle more
   than meso, as it did with every car on the set's a and no lag. [verified] Source: the green
   probe at 22f364d. So the lag puts the tiers back where they stood before micro's heads
-  changed, and what is left at long greens is older: a released micro queue settles near
-  1.83 s apart, a little faster than the curve's capacity, 1.87 s. [inference] Over twelve
+  changed, and what is left at long greens is older: a released micro queue runs ahead of the
+  curve's capacity while it accelerates, which meso's cells cannot carry and the engine leaves
+  in place; see [the line's capacity](../design-decision/meso-line-passes-the-curve-capacity.yml).
+  [inference] Over twelve
   seeds in the starter city meso goes from 86.51 to 86.54 s a vehicle and micro, routed by
   macro's lower prices for a signal, from 88.57 to 88.60, so the tiers stay 2.3% apart.
   [verified] Source: [the game crate](../../catalog/ce-game.md) at ea97547. At its busiest hour
