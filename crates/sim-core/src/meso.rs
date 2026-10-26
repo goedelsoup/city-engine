@@ -237,6 +237,39 @@ impl StartUp {
     }
 }
 
+/// When each of `cars` cars crosses a line, in seconds after they move off together from
+/// standing s0 apart, the head's front at the line: the head by `head_a` on an empty road and
+/// each car behind following the one ahead by `p`, stepped by `step` s as micro steps, ballistic.
+pub fn released_queue(p: &IdmParams, head_a: f64, cars: usize, step: f64) -> Vec<f64> {
+    let n = cars;
+    let mut x: Vec<f64> = (0..n).map(|i| -(i as f64) * (p.s0 + p.length)).collect();
+    let (mut v, mut acc) = (vec![0.0; n], vec![0.0; n]);
+    let mut crossed = vec![0.0; n];
+    let mut t = 0.0;
+    while x[n - 1] < 0.0 {
+        acc[0] = IdmParams { a: head_a, ..*p }.acceleration(v[0], f64::INFINITY, v[0]);
+        for i in 1..n {
+            acc[i] = p.acceleration(v[i], (x[i - 1] - x[i] - p.length).max(1e-3), v[i - 1]);
+        }
+        for i in 0..n {
+            let nv = v[i] + acc[i] * step;
+            let before = x[i];
+            if nv < 0.0 {
+                x[i] += -v[i] * v[i] / (2.0 * acc[i]);
+                v[i] = 0.0;
+            } else {
+                x[i] += 0.5 * (v[i] + nv) * step;
+                v[i] = nv;
+            }
+            if before < 0.0 && x[i] >= 0.0 {
+                crossed[i] = t + step * -before / (x[i] - before);
+            }
+        }
+        t += step;
+    }
+    crossed
+}
+
 /// What a queue's head moving off slower than the cars behind it costs a released queue: how
 /// much later each car crosses the line than when every car moves off by the set's a, against
 /// when it crosses in that run, tabulated.
@@ -251,40 +284,10 @@ impl HeadLag {
     const CARS: usize = 60;
     const STEP: f64 = 1e-3;
 
-    /// A queue standing s0 apart, its head's front at the line, released together: its head
-    /// moves off by `free_a` and each car behind follows the one ahead by the IDM, stepped as
-    /// micro steps.
+    /// A [released queue](released_queue) whose head moves off by `free_a`, against one whose
+    /// head moves off by the set's a.
     pub fn from_idm(p: &IdmParams, free_a: f64) -> Self {
-        let crossings = |head: f64| {
-            let n = Self::CARS;
-            let mut x: Vec<f64> = (0..n).map(|i| -(i as f64) * (p.s0 + p.length)).collect();
-            let (mut v, mut acc) = (vec![0.0; n], vec![0.0; n]);
-            let mut crossed = vec![0.0; n];
-            let mut t = 0.0;
-            while x[n - 1] < 0.0 {
-                acc[0] = IdmParams { a: head, ..*p }.acceleration(v[0], f64::INFINITY, v[0]);
-                for i in 1..n {
-                    acc[i] = p.acceleration(v[i], (x[i - 1] - x[i] - p.length).max(1e-3), v[i - 1]);
-                }
-                for i in 0..n {
-                    let nv = v[i] + acc[i] * Self::STEP;
-                    let before = x[i];
-                    if nv < 0.0 {
-                        x[i] += -v[i] * v[i] / (2.0 * acc[i]);
-                        v[i] = 0.0;
-                    } else {
-                        x[i] += 0.5 * (v[i] + nv) * Self::STEP;
-                        v[i] = nv;
-                    }
-                    if before < 0.0 && x[i] >= 0.0 {
-                        crossed[i] = t + Self::STEP * -before / (x[i] - before);
-                    }
-                }
-                t += Self::STEP;
-            }
-            crossed
-        };
-        let (slow, set) = (crossings(free_a), crossings(p.a));
+        let (slow, set) = (released_queue(p, free_a, Self::CARS, Self::STEP), released_queue(p, p.a, Self::CARS, Self::STEP));
         HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect() }
     }
 
