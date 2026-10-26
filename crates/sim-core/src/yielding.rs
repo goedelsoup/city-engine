@@ -22,6 +22,17 @@ impl GapAcceptance {
         }
         q * (-q * t0).exp() / (1.0 - (-q * h).exp())
     }
+
+    /// The mean seconds a driver with no one queued ahead of it waits for its gap in an opposing
+    /// stream of `q` vehicles a second arriving at random: Adams' delay, (e^(q·T0) − q·T0 − 1)/q,
+    /// which falls to none with the stream. The turn headway does not enter it.
+    pub fn adams_delay(&self, q: f64) -> f64 {
+        let x = q * self.critical_gap;
+        if x <= 1e-6 {
+            return x * self.critical_gap / 2.0;
+        }
+        (x.exp() - x - 1.0) / q
+    }
 }
 
 #[cfg(test)]
@@ -43,5 +54,14 @@ mod tests {
         assert!((per_hour(600.0) - 831.73).abs() < 0.01);
         assert!(per_hour(200.0) > per_hour(600.0) && per_hour(600.0) > per_hour(1000.0));
         assert!((per_hour(1800.0) - 265.90).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_lone_driver_waits_adams_delay_which_grows_with_the_opposing_stream() {
+        // 600 opposing vehicles an hour hold a lone driver about 2.20 s.
+        assert!((FAMBRO.adams_delay(600.0 / 3600.0) - 2.20).abs() < 0.005);
+        assert_eq!(FAMBRO.adams_delay(0.0), 0.0);
+        assert!((FAMBRO.adams_delay(1e-7) - 1e-7 * 4.5 * 4.5 / 2.0).abs() < 1e-12);
+        assert!(FAMBRO.adams_delay(0.1) < FAMBRO.adams_delay(0.2) && FAMBRO.adams_delay(0.2) < FAMBRO.adams_delay(0.4));
     }
 }

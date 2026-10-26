@@ -33,7 +33,10 @@
 //! not red, or none, each of its lanes passes no more than Drew's capacity for a lane giving
 //! way by its critical gap and turn headway (see [`GapAcceptance::capacity`]) to a stream of
 //! what the movements it gives way to offer in the step; and never more than the curve's
-//! capacity.
+//! capacity. A run may also charge each vehicle that crosses on it then the wait of a driver
+//! with no one queued ahead for a gap in that stream, [Adams'
+//! delay](GapAcceptance::adams_delay), taken off the cells as a start-up is; a queue its
+//! capacity cannot pass is held in the cells.
 //!
 //! A run may charge vehicles the time a car-following model takes to reach speed, which a
 //! curve of equilibria does not: a vehicle crossing into a link from one whose last cell runs
@@ -474,6 +477,9 @@ pub struct MesoSim {
     /// What a queue's head moving off slower than the cars behind it costs the queue; none,
     /// and nothing.
     head_lag: Option<HeadLag>,
+    /// Whether a vehicle crossing on a movement that gives way is charged Adams' delay at the
+    /// opposing flow it crosses.
+    giving_way_delay: bool,
     /// Seconds of amber a queue leaving at the start of a green of each length uses.
     leaving_amber: Vec<(f64, f64)>,
     /// Whether a line has been added since the last step, whose green's length may be new.
@@ -711,6 +717,7 @@ impl MesoSim {
             stop: None,
             start_up: None,
             head_lag: None,
+            giving_way_delay: false,
             leaving_amber: Vec::new(),
             lines_added: true,
             feeds: None,
@@ -770,6 +777,17 @@ impl MesoSim {
         self.head_lag = Some(lag);
         self.leaving_amber.clear();
         self.lines_added = true;
+        self.restart();
+    }
+
+    /// Charges each vehicle crossing on a movement that gives way, while a movement it gives way
+    /// to is not held, the mean wait of a driver with no one queued ahead of it for a gap in the
+    /// flow those movements offer that step, taken as random: [Adams'
+    /// delay](GapAcceptance::adams_delay). The wait is taken off the cells, as a start-up is, and
+    /// added to it. A queue the movement's capacity cannot pass is held in the cells, so the
+    /// charge is a lone driver's, not the queue's.
+    pub fn set_giving_way_delay(&mut self, on: bool) {
+        self.giving_way_delay = on;
         self.restart();
     }
 
@@ -1242,6 +1260,7 @@ impl MesoSim {
             stop: self.stop,
             start_up: self.start_up.as_ref(),
             head_lag: self.head_lag.as_ref(),
+            giving_way_delay: self.giving_way_delay,
             leaving_amber: &self.leaving_amber,
             feeds: self.feeds.as_ref().unwrap(),
             sources: &self.sources,
@@ -1277,6 +1296,7 @@ struct Inputs<'a> {
     stop: Option<StopDecision>,
     start_up: Option<&'a StartUp>,
     head_lag: Option<&'a HeadLag>,
+    giving_way_delay: bool,
     leaving_amber: &'a [(f64, f64)],
     feeds: &'a Feeds,
     sources: &'a [(Source, f64)],
@@ -1405,20 +1425,21 @@ impl Inputs<'_> {
                 continue;
             }
             let (mv, (v, open)) = (&all[i].movements[m], work[i].offering[m]);
-            let offer = match &mv.yields {
-                None => offer,
+            let (offer, wait) = match &mv.yields {
+                None => (offer, 0.0),
                 Some(y) => {
                     let opposed = &feeds.opposed[j][f];
                     if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
                         let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
-                        offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open)
+                        let wait = if self.giving_way_delay { y.gap.adams_delay(q) } else { 0.0 };
+                        (offer.min(mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open), wait)
                     } else {
-                        offer
+                        (offer, 0.0)
                     }
                 }
             };
             if offer > 0.0 {
-                offers.push((f, (From::Link(work[i].last_density, v), offer)));
+                offers.push((f, (From::Link(work[i].last_density, v, wait), offer)));
             }
         }
         for &k in &feeds.sources[j] {
@@ -1440,12 +1461,13 @@ impl Inputs<'_> {
         let mut tail = s.starting.iter().map(|s| s.0).fold(t, f64::max);
         for &(f, (from, offer)) in offers.iter() {
             let flow = offer * scale;
-            match (from, self.start_up) {
-                (From::Link(_, v), Some(st)) if !l.held => {
+            match from {
+                From::Link(_, v, wait) if !l.held && (self.start_up.is_some() || wait > 0.0) => {
                     // Whole steps of waiting, split between the two either side of the lag
                     // so that the mean wait is the lag. Vehicles keep their order, so none
                     // has reached speed before one that crossed ahead of it.
-                    let lag = (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0) / dt;
+                    let start = self.start_up.map_or(0.0, |st| (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0));
+                    let lag = (start + wait) / dt;
                     let since = tail;
                     for (wait, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
                         if n > 0.0 {
@@ -1458,7 +1480,7 @@ impl Inputs<'_> {
                 _ => *arriving += flow,
             }
             let k = match from {
-                From::Link(k, _) => {
+                From::Link(k, _, _) => {
                     flows[f] = flow;
                     k
                 }
@@ -1707,12 +1729,12 @@ fn lane_groups(serves: &[Vec<usize>], movements: usize) -> Vec<Group> {
         .collect()
 }
 
-/// Where flow offered into a link's first cell comes from: a link, with its last cell's density
-/// and the speed the offering movement's group there runs at; the link's sources; or vehicles
-/// handed back onto it.
+/// Where flow offered into a link's first cell comes from: a link, with its last cell's density,
+/// the speed the offering movement's group there runs at and the seconds a vehicle giving way
+/// waits for its gap; the link's sources; or vehicles handed back onto it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum From {
-    Link(f64, f64),
+    Link(f64, f64, f64),
     Sources,
     Inbound,
 }
@@ -2133,6 +2155,7 @@ mod tests {
         plain.set_turns(side, &[(cross, 1.0)]);
         plain.set_turns(minor, &[(minor_out, 1.0)]);
         plain.set_yield(minor, minor_out, &[(side, cross)], GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 });
+        plain.set_giving_way_delay(true);
         plain.add_source(Source { link: side, headway: 2.0, start: 0.0 });
         plain.add_source(Source { link: minor, headway: 3.0, start: 0.0 });
         for w in links.windows(2) {
@@ -2332,10 +2355,10 @@ mod tests {
     }
 
     /// Two one-lane roads crossing at a junction, each a link in and a link on: from the west
-    /// fed every `west` seconds, from the south every half second, the south giving way to the
+    /// fed every `west` seconds, from the south every `south` seconds, the south giving way to the
     /// west by Fambro, Messer and Andersen's headways with a left-turn lane (here only a test
     /// input). The sim, and the south's link on.
-    fn giving_way(west: f64) -> (MesoSim, LinkId) {
+    fn giving_way(west: f64, south: f64) -> (MesoSim, LinkId) {
         let mut g = LaneGraph::new();
         let b = g.add_junction([200.0, 200.0]);
         let (w, e, so, n) =
@@ -2351,14 +2374,14 @@ mod tests {
         if west.is_finite() {
             s.add_source(Source { link: links[0], headway: west, start: 0.0 });
         }
-        s.add_source(Source { link: links[2], headway: 0.5, start: 0.0 });
+        s.add_source(Source { link: links[2], headway: south, start: 0.0 });
         (s, links[3])
     }
 
     #[test]
     fn a_movement_that_gives_way_serves_drew_s_capacity_at_the_stream_it_gives_way_to() {
         for west in [f64::INFINITY, 6.0, 3.0] {
-            let (mut s, on) = giving_way(west);
+            let (mut s, on) = giving_way(west, 0.5);
             // What crosses the south's link on, by the metres driven on it.
             let crossed = |s: &MesoSim| s.log().link_metres[on.0] / 200.0;
             s.run_until(600.0);
@@ -2368,6 +2391,23 @@ mod tests {
             let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
             let expect = gap.capacity(if west.is_finite() { 1.0 / west } else { 0.0 });
             assert!((served - expect).abs() < 0.01 * expect, "{served:.4} veh/s against {expect:.4} with the west every {west} s");
+        }
+    }
+
+    #[test]
+    fn a_vehicle_giving_way_below_capacity_waits_adams_delay_for_its_gap() {
+        let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+        for west in [12.0, 6.0, 3.0] {
+            let ((mut free, _), (mut charged, _)) = (giving_way(west, 20.0), giving_way(west, 20.0));
+            charged.set_giving_way_delay(true);
+            for s in [&mut free, &mut charged] {
+                s.run_until(3600.0);
+            }
+            // Only the south's vehicles give way, one every 20 s.
+            let extra = (charged.log().vehicle_seconds - free.log().vehicle_seconds) / (3600.0 / 20.0);
+            let expect = gap.adams_delay(1.0 / west);
+            assert!((extra - expect).abs() < 0.03 * expect, "{extra:.3} s a vehicle against {expect:.3} with the west every {west} s");
+            assert!(balance(&charged).abs() < 1e-9, "{:?}", charged.log());
         }
     }
 }
