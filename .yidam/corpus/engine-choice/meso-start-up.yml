@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Meso start-up: each start charged the time micro's IDM set loses reaching speed"
+label: "Meso start-up: each start charged the time micro's IDM set loses reaching speed, at its free-start a"
 description: |
   A gameplay default, not a corpus claim: the meso tier charges a vehicle crossing into a link
   the seconds the IDM set [micro-idm-parameter-set](micro-idm-parameter-set.yml) names loses
@@ -44,6 +44,28 @@ description: |
   That the free-road loss is what a vehicle in a queue pays is the engine's assumption: IDM's
   vehicles behind a leader accelerate less than on an empty road, and a vehicle that crosses
   into a slow first cell is charged nothing for the speed it later gains there. [inference]
+  **At the free-start a.** From d547824 micro's queue heads move off with the set's free-start
+  a, 1.9 m/s², so on an empty road micro's vehicle starts by that a and not the set's 3.814.
+  [verified] Source: [the queue-head decision](../design-decision/queue-head-moves-off-with-free-start-a.yml).
+  From 9658a63 the default is micro-idm-free-start-acceleration and reckons the loss at the
+  free-start a: 5.95 s from rest and 1.22 s from the curve's 13.0 m/s, where it was 2.97 and
+  0.61. The former value, micro-idm-free-acceleration, still runs. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), [binding](../../catalog/ce-binding.md)
+  and [the conformance report](../../catalog/ce-conformance-report.md) at 9658a63.
+  With micro's heads at the free-start a and meso charging at the set's a, micro took 88.6 s a
+  vehicle on the mean of twelve seeds and meso ran 4.2% faster; charged at the free-start a,
+  meso takes 86.5 s, 2.3% faster, about the 2.4% before the heads changed. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 9658a63. On one signalized lane with 8 s greens
+  micro then takes 0.7 to 1.0 s longer a vehicle than meso at most arrival rates, where it took
+  3.4 to 5.9 s longer; at a 25 s green with a vehicle every 8.3 s meso is now the slower by
+  2.6 s, since it charges every car in a queue the head's loss while micro's followers keep
+  the set's a. [verified] Source: [the green probe](../../catalog/ce-green-probe.md) at 70f41c1.
+  So the default now overcharges a long queue's followers as it undercharged its head before;
+  the city's figures favour the free-start a, a single lane's split by green. [inference]
+  The heads also cost micro about one vehicle a cycle at a line, 0.99 over 19 greens against
+  0.04 before, and this default does not touch it, since its wait is taken off the cells and a
+  queue still leaves at the curve's capacity. Macro prices a movement at meso's capacity, so it
+  now overstates what micro lets through a short green. [inference] Source: the green probe.
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
