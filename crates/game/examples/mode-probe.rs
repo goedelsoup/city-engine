@@ -1,6 +1,10 @@
 //! Mode shares from the game's work mode choice, Model 26W, over a probe's commutes: a worker
 //! of the given household income (thousands of 1990 dollars) and vehicles per worker going 1 to
-//! 20 km to work zones of 0 to 50,000 employees a square mile, in and out of the CBD.
+//! 20 km to work zones in and out of the CBD, at a work-zone employment density of 0, 24 and
+//! 1,068 in the variable's own unit. travel-demand holds that the printed employees a square
+//! mile is not that unit, whose median is 24 and maximum 1,068 in the estimation data, and
+//! leaves what it is open; the pack still gives the printed unit, so the probe hands the binding
+//! each value as if in it, and the model's term is its coefficient times the value.
 //!
 //! The commutes' speeds, waits and costs are a probe's, not level content or corpus values: a
 //! car at 30 km/h with 2 min out of the vehicle and 10 1990 cents a km, shared rides 5 and 10
@@ -23,10 +27,10 @@ fn main() -> Result<(), String> {
     println!("Model 26W, set {set}; household income {income:.0} 1990 dollars, {vpw} vehicles a worker");
     println!(
         "{:>5} {:>7} {:>4}  {:>6} {:>6} {:>6} {:>6} {:>6} {:>6}",
-        "km", "emp/mi²", "CBD", "alone", "SR2", "SR3+", "trans", "bike", "walk"
+        "km", "density", "CBD", "alone", "SR2", "SR3+", "trans", "bike", "walk"
     );
     for km in [1.0, 2.0, 5.0, 10.0, 20.0] {
-        for density in [0.0, 1_000.0, 10_000.0, 50_000.0] {
+        for density in [0.0, 24.0, 1_068.0] {
             for cbd in [false, true] {
                 let minutes = |kmh: f64| km / kmh * 60.0;
                 let leg = |min: f64, out: f64, cost: f64| Some(Leg { time: min * 60.0, out_of_vehicle: out * 60.0, cost });
