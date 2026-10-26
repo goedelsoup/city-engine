@@ -58,9 +58,12 @@ description: |
   for "no parameter set: no parameter node is a parameter-of it, and none is curated", and
   holds open "how far these forms hold within a permissive green". [verified] Source:
   [the pack](../../catalog/pack-traffic-design.md) and
-  [the giving-way draft](../../catalog/oq-td-giving-way-delay.md). So meso still charges a
-  giving-way movement nothing below its capacity, and no gameplay default stands in. The
-  pedestrian question reads the same at b3f596a7. [inference]
+  [the giving-way draft](../../catalog/oq-td-giving-way-delay.md). From 9a634cc a gameplay
+  default stands in: meso charges a vehicle giving way below capacity Adams' delay, a lone
+  driver's wait, and that takes micro's lead over ten minutes from 2.36% to 2.24%; see
+  [the giving-way delay](../engine-choice/meso-giving-way-delay.yml). [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md) at 9a634cc. The pedestrian question
+  reads the same at b3f596a7. [inference]
 properties:
   status: decided
   decided_at: "4d28028"
