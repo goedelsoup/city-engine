@@ -134,6 +134,17 @@ rationale = "Micro's queue heads move off with the free-start a of the set micro
 used_by = "binding::game_meso_head_lag, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
 
 [[entry]]
+id = "meso-giving-way-delay"
+not_a_corpus_claim = true
+value = "adams-lone-driver"
+corpus = "traffic-design"
+gap_kind = "open"
+open_node = "model/gap-acceptance-queue-delay.yml"
+gap = "A cell transmission model passes a movement that gives way at its gap-acceptance capacity, so a vehicle arriving well below capacity crosses as though the opposing stream were not there. traffic-design holds Adams' delay, the mean wait of a driver with no one queued ahead for its gap in a random stream, but its pack does not export it, and the node holds how far such forms hold within a permissive green as [open]."
+rationale = "Meso charges each vehicle crossing on a movement that gives way, while what it gives way to is not all red, Adams' delay (e^(q·T0) − q·T0 − 1)/q at the opposing flow q it measures and the movement's own critical gap T0, and holds it back that long before it enters. The cells already hold any queue at Drew's capacity, so the charge is a lone driver's wait, the node's minimum average delay, not a queueing delay that would count the queue twice. none charges nothing below capacity, as the engine did until this default. That a lone driver's wait in a random stream stands for a vehicle's wait in meso, whatever the opposing stream's platoons, is the engine's assumption."
+used_by = "binding::game_meso_giving_way_delay, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
+
+[[entry]]
 id = "macro-assignment"
 not_a_corpus_claim = true
 value = "user-equilibrium"

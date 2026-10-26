@@ -472,6 +472,20 @@ pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<
     }
 }
 
+/// Whether the game's meso tier charges a vehicle crossing on a movement that gives way the
+/// wait for its gap, as the gameplay default `meso-giving-way-delay` names, not a corpus claim:
+/// `adams-lone-driver` charges Adams' delay for a driver with no one queued ahead at the flow it
+/// gives way to, by the movement's own critical gap; `none` charges nothing below capacity.
+pub fn game_meso_giving_way_delay(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "meso-giving-way-delay";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    match choice {
+        "none" => Ok(false),
+        "adams-lone-driver" => Ok(true),
+        _ => Err(format!("{id} is {choice}; sim-core's meso charges a vehicle giving way only Adams' delay for a lone driver, or nothing")),
+    }
+}
+
 /// How the game's macro tier routes trips: to user equilibrium, as the gameplay default
 /// `macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
 /// green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the
