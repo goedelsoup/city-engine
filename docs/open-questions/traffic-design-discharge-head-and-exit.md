@@ -17,8 +17,9 @@ line without standing (3). As its front crossed, 47 of the 106 heads had no vehi
 ahead, so "the 9.5 m/s crossing speed is the queue's own, not a hold-up beyond it", at
 `[inference]` (4). The scenario carries the 100.5 s cycle, which the harness reads from
 `5b73837` (5). What sets the discharge, the set's v0 and a or the model's form, stays `[open]`.
-The engine has not yet given a queue's head the free-start a. Nothing has been written to
-traffic-design.
+From city-engine `d547824` each queue's head moves off with the free-start a until a vehicle
+comes within 60 m ahead; position 2 rises from 1.95 to 2.20 s and the mean from the fourth from
+1.754 to 1.773 s, and all six fixtures still fail. Nothing has been written to traffic-design.
 
 ---
 
