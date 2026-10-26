@@ -26,6 +26,13 @@ description: |
   not to the vehicles meso loads (see
   [counting by movement](../design-decision/meso-counts-vehicles-by-movement.yml)). [verified]
   Source: the same.
+  From a011932 an arc also carries a wait added to its BPR time and not slowed by it. If meso
+  charges a vehicle giving way the wait for its gap, the arc of a movement that gives way waits
+  Adams' delay at the flow on the arcs it gives way to, over the share of its open time that any
+  of those is open too, and the rounds between assignments run until the waits settle as the
+  capacities do; see [the giving-way delay](../engine-choice/meso-giving-way-delay.yml).
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at a011932, and the test
+  a_movement_that_gives_way_waits_adams_delay_while_what_it_gives_way_to_is_open_if_meso_charges_it.
   It prices a movement's own delay and nothing of the delay one movement's queue lays on
   another's, which meso does run; so macro and meso can disagree once a left-turn queue spills
   into the through lanes. [inference]

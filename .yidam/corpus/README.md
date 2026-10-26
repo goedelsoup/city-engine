@@ -24,7 +24,7 @@ Sorted by: kind, then alphabetically.
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 7 | 28v / 3i / 0o | 6v / 0i / 0o | 146 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 9v / 2i / 0o | 2v / 0i / 0o | 66 |
+| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 10v / 2i / 0o | 2v / 0i / 0o | 73 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -84,7 +84,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
 | [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 10v / 7i / 0o | 1v / 0i / 0o | 62 |
-| [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 16v / 6i / 1o | 5v / 0i / 0o | 92 |
+| [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 17v / 6i / 1o | 5v / 0i / 0o | 94 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 11v / 4i / 0o | 1v / 0i / 0o | 55 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 8 | 18v / 3i / 0o | 7v / 0i / 0o | 116 |
@@ -110,7 +110,7 @@ Sorted by: kind, then alphabetically.
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for five land uses | 4 | 12v / 5i / 0o | 3v / 0i / 0o | 65 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 13v / 8i / 0o | 2v / 0i / 0o | 82 |
-| [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap | 5 | 6v / 3i / 1o | 4v / 0i / 0o | 58 |
+| [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
 | [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 5v / 4i / 0o | 3v / 0i / 0o | 57 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [meso-start-up.yml](engine-choice/meso-start-up.yml) | engine-choice | Meso start-up: each start charged the time micro's IDM set loses reaching speed, at its free-start a | 3 | 13v / 9i / 0o | 2v / 0i / 0o | 85 |

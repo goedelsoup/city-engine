@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap"
+label: "Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same"
 description: |
   A gameplay default, not a corpus claim: the meso tier charges each vehicle crossing on a
   movement that gives way, while what it gives way to is not all red and the movement offers
@@ -31,9 +31,28 @@ description: |
   [the left probe](../../catalog/ce-left-probe.md) at 9a634cc. So most of the city's permissive
   turns cross with a queue ahead, and what micro's turners lose there is not a lone driver's
   wait; the rest of the giving-way gap stays in place, unfitted. [inference]
+  **In the assignment.** From a011932 the same default charges the arc of each movement that
+  gives way in [the assignment](../component/sim-core-assign.yml): Adams' delay at the flow the
+  assignment puts on what it gives way to, over the share of the movement's open time that any
+  of those is open too, added to its BPR time and not slowed by it, and found again with the
+  capacities between rounds. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at a011932. BPR's slowing is the
+  arc's own flow against its capacity, so it and a lone driver's wait add, and the assignment
+  then prices a movement as meso crosses it. [inference] At the busiest hour the waits are 0.32
+  to 0.92 s on the 36 permissive arcs, turning shares move by up to 0.34 and the flow giving way
+  falls from 3,157 to 2,453 vehicles an hour. Over twelve seeds both tiers run faster, micro at
+  83.29 s and meso at 78.90 over ten minutes, and micro's lead widens from 2.24% to 5.57%, and
+  from 2.99% to 4.89% over thirty; with micro's critical gap at 0 nothing moves. [verified]
+  Source: [the meso example](../../catalog/ce-meso-example.md) at a011932. Fewer vehicles turn
+  left: vehicle-seconds on turns at red fall by 7,146 on micro and 9,380 on meso, while those
+  on a turn in its permissive green go from 7,974 against 4,567 to 7,618 against 4,481.
+  [verified] Source: [the left probe](../../catalog/ce-left-probe.md) at a011932. So the gap
+  widens because the left turners the assignment sends elsewhere cost meso more of its waiting
+  at red than micro, not because either tier crosses a permissive gap differently; the many
+  near-equal routes of the grid let a half-second move whole turning shares. [inference]
   That a lone driver's wait in a random stream stands for a vehicle's wait in meso, whatever
   the opposing stream's platoons, is the engine's assumption, and none charges nothing below
-  capacity. [inference]
+  capacity, on either tier. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-giving-way-delay
@@ -42,6 +61,10 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
   - target: ../corpus-binding/traffic-design.yml
     relationship: stands-in-for
     claim_tag: verified

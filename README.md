@@ -179,7 +179,8 @@ slice of traffic:
   formula, so reading its two headways as each micro driver's rule is the engine's. On meso a
   permissive left turn's movement serves Drew's capacity for those headways at the oncoming
   flow, and the assignment prices its arc the same way at the flow it assigns, solving again
-  until those capacities settle. Right turns go only on green.
+  until those capacities settle, and adds the wait meso charges a vehicle crossing on it, if
+  meso charges one. Right turns go only on green.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
@@ -233,7 +234,15 @@ slice of traffic:
   with a queue ahead, which its cells already hold at Drew's capacity. That moves micro's lead
   only from 2.36% to 2.24% over ten minutes and from 3.21% to 2.99% over thirty: most of the
   city's permissive turns cross with a queue ahead, and what micro's turners lose there is not
-  a lone driver's wait. The engine leaves the rest in place. The meso example ends with
+  a lone driver's wait. The engine leaves the rest in place. The assignment that routes both
+  tiers adds the same wait to a permissive turn's arc, over the share of its open time that
+  oncoming traffic is open too, about 0.3 to 0.9 s at the busiest hour. Turning shares move by
+  up to 0.34, since many of the grid's routes cost nearly the same, and about a fifth of the
+  flow giving way goes another way. Fewer vehicles turn left at all, and both tiers run faster,
+  micro 83.3 s and meso 78.9 over ten minutes and 88.5 and 84.4 over thirty, so micro's lead
+  widens to 5.57% and 4.89%; with micro's critical gap at 0 nothing changes. The left-probe
+  example puts the widening in the left turners waiting at red, which fall more on meso than on
+  micro, while a turn in its permissive green costs each tier about what it did. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
@@ -517,7 +526,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**133 nodes** · 11 open · 71 sources · claims 889v / 333i / 12o · edges 246v / 1i / 0o · genesis 2026-10-18
+**133 nodes** · 11 open · 71 sources · claims 894v / 335i / 12o · edges 247v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

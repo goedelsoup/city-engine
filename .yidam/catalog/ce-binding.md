@@ -122,3 +122,6 @@ At 9a634cc binding adds game_meso_giving_way_delay, reading meso-giving-way-dela
 "`adams-lone-driver` charges Adams' delay for a driver with no one queued ahead at the flow it
 gives way to, by the movement's own critical gap; `none` charges nothing below capacity." It
 errors on any other value.
+
+At a011932 game_meso_giving_way_delay's comment adds "The assignment over meso's movements
+charges what meso does."

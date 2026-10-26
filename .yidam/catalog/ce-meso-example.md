@@ -181,3 +181,12 @@ where it had been 3.21%. Charging the wait with every later vehicle onto the lin
 behind it, as 0594917 did, gave meso 169.2 s at 10 minutes, its densest cell at jam; ordered by
 crossing but charging vehicles in a queue too, 86.80. Its output is evidence about the engine,
 never about cities.
+
+Run over seeds 1 to 12 at a011932, the example's mean time in the city at 10 minutes was
+micro 83.29 s and meso 78.90, micro the slower by 5.57% where it had been 2.24% (per seed
+-0.13% to 8.37%); at 30 minutes micro 88.52 and meso 84.40, 4.89% where it had been 2.99%
+(2.73% to 7.23%). With CRITICAL_GAP 0 the figures are as before, 0.87% and 1.17%, since Adams'
+delay is nothing at a zero gap. A probe of the busiest hour's assignment at a011932 put waits of
+0.32 to 0.92 s on the 36 permissive arcs, moved turning shares by up to 0.34 and the flow giving
+way from 3,157 to 2,453 vehicles an hour, and raised macro's own mean time from 32.75 s to
+33.08. Its output is evidence about the engine, never about cities.

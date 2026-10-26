@@ -12,9 +12,10 @@
 //! a warm start: if nothing it reads has changed, it is near equilibrium from the first step and
 //! stops in few iterations or none.
 //!
-//! A meso movement that gives way has a capacity that depends on the flow it gives way to, so
-//! for a network with one the assignment is run again at the capacities its own flows give,
-//! until they settle, each time from the flows the last run found.
+//! A meso movement that gives way has a capacity that depends on the flow it gives way to, and
+//! may charge each vehicle crossing on it a wait that does too, so for a network with one the
+//! assignment is run again at the capacities and waits its own flows give, until they settle,
+//! each time from the flows the last run found.
 //!
 //! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
 //! an assignment is each link's turning shares, and routes belong to the trips that produced
@@ -54,6 +55,16 @@ pub struct Arc {
     pub free_time: f64,
     /// Vehicles a second.
     pub capacity: f64,
+    /// Seconds added to every crossing whatever the arc's own flow, which BPR does not slow: a
+    /// driver's wait, giving way with no one ahead of it, for a gap in what it gives way to.
+    pub wait: f64,
+}
+
+impl Arc {
+    /// Seconds to cross at flow `v`: the free-flow time slowed by `bpr`, and the wait.
+    pub fn time(&self, bpr: Bpr, v: f64) -> f64 {
+        bpr.time(self.free_time, v, self.capacity) + self.wait
+    }
 }
 
 /// Trips entering the network on `origin` and leaving it from `destination`, vehicles a second.
@@ -113,8 +124,8 @@ impl Assignment {
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
 /// its lanes on meso's curve for the share of the cycle its line is open (see
 /// [`MesoSim::open_share`]), and one out of the network for each link with no movement out.
-/// Free-flow time is the link's length at the curve's free speed. A movement that gives way
-/// is priced as giving way to no flow; see [`arcs_at`].
+/// Free-flow time is the link's length at the curve's free speed, and no arc waits. A movement
+/// that gives way is priced as giving way to no flow; see [`arcs_at`].
 pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
     arcs_at(meso, &[])
 }
@@ -122,7 +133,12 @@ pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
 /// As [`arcs`], with `flows` on those arcs, in their order, or none. While a movement that
 /// gives way is open and any movement it gives way to is too, each of its lanes carries no
 /// more than Drew's capacity (see [`GapAcceptance::capacity`](crate::yielding::GapAcceptance::capacity))
-/// at the flow on the arcs it gives way to, and never more than the curve's capacity.
+/// at the flow on the arcs it gives way to, and never more than the curve's capacity. If meso
+/// charges a vehicle giving way the wait for its gap (see [`MesoSim::set_giving_way_delay`]),
+/// so does its arc: [Adams' delay](crate::yielding::GapAcceptance::adams_delay) at that flow,
+/// over the share of the time the movement is open that a movement it gives way to is too.
+/// BPR's slowing is the delay of the arc's own flow against its capacity, and the wait a lone
+/// driver's, so the two add.
 pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
     let g = meso.graph();
     let fd = meso.flow_density();
@@ -134,13 +150,13 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         let free_time = g.link(link).length / fd.free_speed();
         let movements = meso.movements(link);
         if movements.is_empty() {
-            arcs.push(Arc { link, to: None, free_time, capacity: g.link(link).lanes.len() as f64 * fd.capacity() });
+            arcs.push(Arc { link, to: None, free_time, capacity: g.link(link).lanes.len() as f64 * fd.capacity(), wait: 0.0 });
         }
         for m in movements {
             let open = meso.open_share(m);
             assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
             index.entry((link, m.to)).or_insert(arcs.len());
-            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open });
+            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open, wait: 0.0 });
         }
     }
     for arc in &mut arcs {
@@ -155,6 +171,9 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         let (alone, beside) = shares(meso, m, &opposing);
         let q: f64 = y.to.iter().map(|o| index.get(o).map_or(0.0, |&i| flows.get(i).copied().unwrap_or(0.0))).sum();
         arc.capacity = m.lanes as f64 * (fd.capacity() * alone + y.gap.capacity(q).min(fd.capacity()) * beside);
+        if meso.giving_way_delay() && beside > 0.0 {
+            arc.wait = y.gap.adams_delay(q) * beside / (alone + beside);
+        }
     }
     arcs
 }
@@ -187,7 +206,8 @@ fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
 }
 
 /// Routes `trips` on `meso`'s arcs to user equilibrium under `bpr`, again at the capacities
-/// [`arcs_at`] gives the flows each time, until no arc's capacity moves by more than 1%, or
+/// and waits [`arcs_at`] gives the flows each time, until no arc's capacity moves by more than
+/// 1%, nor its wait by more than 1% of its free-flow time and wait, or
 /// `rounds` more times. The first assignment starts from nothing and each after it from the
 /// last one's flows. The arcs of the last assignment, and the assignment; the iterations are
 /// those of the last.
@@ -212,8 +232,9 @@ pub fn assign_meso_from(
     settle(meso, trips, bpr, until, rounds, arcs, a)
 }
 
-/// Runs `a`, found on `arcs`, again at the capacities its flows give, each round from the last
-/// round's flows, until no arc's capacity moves by more than 1%, or `rounds` more times.
+/// Runs `a`, found on `arcs`, again at the capacities and waits its flows give, each round from
+/// the last round's flows, until no arc's capacity moves by more than 1%, nor its wait by more
+/// than 1% of its free-flow time and wait, or `rounds` more times.
 fn settle(
     meso: &MesoSim,
     trips: &[Trips],
@@ -226,7 +247,10 @@ fn settle(
     let links = meso.graph().link_count();
     for _ in 0..rounds {
         let next = arcs_at(meso, &a.flows);
-        if next.iter().zip(&arcs).all(|(n, o)| (n.capacity - o.capacity).abs() <= 0.01 * o.capacity) {
+        let settled = |n: &Arc, o: &Arc| {
+            (n.capacity - o.capacity).abs() <= 0.01 * o.capacity && (n.wait - o.wait).abs() <= 0.01 * (o.free_time + o.wait)
+        };
+        if next.iter().zip(&arcs).all(|(n, o)| settled(n, o)) {
             break;
         }
         arcs = next;
@@ -238,7 +262,7 @@ fn settle(
 /// Routes `trips` over `arcs` on a network of `links` links to user equilibrium under `bpr`.
 /// Panics if a destination has no arc out of the network or cannot be reached.
 pub fn assign(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence) -> Assignment {
-    let cost: Vec<f64> = arcs.iter().map(|a| bpr.time(a.free_time, 0.0, a.capacity)).collect();
+    let cost: Vec<f64> = arcs.iter().map(|a| a.time(bpr, 0.0)).collect();
     descend(links, arcs, trips, bpr, until, all_or_nothing(links, arcs, trips, &cost))
 }
 
@@ -254,7 +278,7 @@ fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Converg
     for a in arcs {
         assert!(a.capacity > 0.0 && a.free_time > 0.0, "link {} has an arc without capacity or length", a.link.0);
     }
-    let cost = |x: &[f64]| -> Vec<f64> { arcs.iter().zip(x).map(|(a, &v)| bpr.time(a.free_time, v, a.capacity)).collect() };
+    let cost = |x: &[f64]| -> Vec<f64> { arcs.iter().zip(x).map(|(a, &v)| a.time(bpr, v)).collect() };
     let mut relative_gap = f64::INFINITY;
     let mut iterations = 0;
     while iterations < until.max_iterations {
@@ -277,14 +301,12 @@ fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Converg
 
 /// Beckmann's objective: the sum over arcs of each arc's time integrated over its flow.
 pub fn objective(arcs: &[Arc], bpr: Bpr, flows: &[f64]) -> f64 {
-    arcs.iter().zip(flows).map(|(a, &v)| bpr.integral(a.free_time, v, a.capacity)).sum()
+    arcs.iter().zip(flows).map(|(a, &v)| bpr.integral(a.free_time, v, a.capacity) + a.wait * v).sum()
 }
 
 /// The step from `x` toward `y` that lowers the objective most, by bisection on its slope.
 fn line_search(arcs: &[Arc], bpr: Bpr, x: &[f64], y: &[f64]) -> f64 {
-    let slope = |l: f64| -> f64 {
-        arcs.iter().zip(x.iter().zip(y)).map(|(a, (&v, &w))| (w - v) * bpr.time(a.free_time, v + l * (w - v), a.capacity)).sum()
-    };
+    let slope = |l: f64| -> f64 { arcs.iter().zip(x.iter().zip(y)).map(|(a, (&v, &w))| (w - v) * a.time(bpr, v + l * (w - v))).sum() };
     if slope(1.0) <= 0.0 {
         return 1.0;
     }
@@ -475,7 +497,7 @@ mod tests {
     const UNTIL: Convergence = Convergence { max_iterations: 500, relative_gap: 1e-6 };
 
     fn arc(link: usize, to: Option<usize>, free_time: f64, capacity: f64) -> Arc {
-        Arc { link: LinkId(link), to: to.map(LinkId), free_time, capacity }
+        Arc { link: LinkId(link), to: to.map(LinkId), free_time, capacity, wait: 0.0 }
     }
 
     /// From link 0 to link 3 by link 1 or by link 2, whose arcs on to 3 take `t1` and `t2`
@@ -640,6 +662,51 @@ mod tests {
         let expect = fd.capacity() * 20.0 / 60.0 + gap.capacity(1.0 / 6.0) * 20.0 / 60.0;
         // Sampled at a thousand points, each share is within a thousandth of the cycle.
         assert!((arcs[south].capacity - expect).abs() < 2e-3 * fd.capacity(), "{} against {expect}", arcs[south].capacity);
+    }
+
+    #[test]
+    fn a_movement_that_gives_way_waits_adams_delay_while_what_it_gives_way_to_is_open_if_meso_charges_it() {
+        use crate::idm::IdmParams;
+        use crate::meso::FlowDensity;
+        use crate::micro::StopLine;
+        use crate::network::LaneGraph;
+        use crate::yielding::GapAcceptance;
+        let p = IdmParams { v0: 20.0, t: 1.0, a: 1.0, b: 1.5, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 };
+        let mut g = LaneGraph::new();
+        let b = g.add_junction([200.0, 200.0]);
+        let ends = [[0.0, 200.0], [400.0, 200.0], [200.0, 0.0], [200.0, 400.0]].map(|at| g.add_junction(at));
+        let [w, e, so, n] = [(ends[0], b), (b, ends[1]), (ends[2], b), (b, ends[3])].map(|(x, y)| g.add_link(x, y, 200.0, 1));
+        g.connect(g.link(w).lanes[0], g.link(e).lanes[0]);
+        g.connect(g.link(so).lanes[0], g.link(n).lanes[0]);
+        let (south_lane, west_lane) = (g.link(so).lanes[0], g.link(w).lanes[0]);
+        let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+        let mut meso = MesoSim::new(g, FlowDensity::from_idm(&p), 1.0);
+        meso.set_yield(so, n, &[(w, e)], gap);
+        let trips = [Trips { origin: w, destination: e, rate: 1.0 / 6.0 }, Trips { origin: so, destination: n, rate: 0.1 }];
+        let (arcs, a) = assign_meso(&meso, &trips, BPR, UNTIL, 10);
+        let south = arcs.iter().position(|a| (a.link, a.to) == (so, Some(n))).unwrap();
+        assert!(arcs.iter().all(|a| a.wait == 0.0), "meso does not charge the wait, so nor does the assignment");
+        meso.set_giving_way_delay(true);
+        let (arcs, charged) = assign_meso(&meso, &trips, BPR, UNTIL, 10);
+        assert!((arcs[south].wait - gap.adams_delay(1.0 / 6.0)).abs() < 1e-9, "{}", arcs[south].wait);
+        assert!(arcs.iter().enumerate().all(|(i, a)| i == south || a.wait == 0.0));
+        assert_eq!(arcs[south].time(BPR, 0.1), BPR.time(arcs[south].free_time, 0.1, arcs[south].capacity) + arcs[south].wait);
+        assert_eq!(charged.flows, a.flows, "with one route for each trip, the wait moves no flow");
+        // Signalled, the south is open for 40 s of each minute and the west for 20 of them, so a
+        // vehicle crossing on the south waits for its gap half the time.
+        for lane in [west_lane, south_lane] {
+            meso.add_stop_line(StopLine {
+                lane,
+                cycle: 60.0,
+                offset: 0.0,
+                green_start: 0.0,
+                green_end: if lane == west_lane { 20.0 } else { 40.0 },
+                amber: 0.0,
+            });
+        }
+        let arcs = arcs_at(&meso, &a.flows);
+        let expect = gap.adams_delay(1.0 / 6.0) / 2.0;
+        assert!((arcs[south].wait - expect).abs() < 2e-3 * expect, "{} against {expect}", arcs[south].wait);
     }
 
     #[test]

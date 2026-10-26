@@ -107,3 +107,7 @@ At 9a634cc the report adds a line for the default: "Game meso tier charges a veh
 on a movement that gives way Adams' delay for a driver with no one queued ahead at the opposing
 flow, by the movement's critical gap: 2.20 s at 600 vehicles an hour and 5.95 s at 1,200 on
 Fambro's set `with-left-turn-lane`". Outcomes stay 20 of 39.
+
+At a011932 the default's line adds "the assignment adds the same wait to the movement's time,
+over the share of its open time that what it gives way to is open too". Outcomes stay 20 of
+39.

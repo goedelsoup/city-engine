@@ -794,6 +794,12 @@ impl MesoSim {
         self.restart();
     }
 
+    /// Whether vehicles giving way are charged the wait for their gap; see
+    /// [`set_giving_way_delay`](Self::set_giving_way_delay).
+    pub fn giving_way_delay(&self) -> bool {
+        self.giving_way_delay
+    }
+
     /// Vehicles on `link` reaching speed, not yet in its cells.
     pub fn starting(&self, link: LinkId) -> f64 {
         self.now[link.0].starting.iter().map(|s| s.1).sum()

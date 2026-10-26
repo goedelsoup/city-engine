@@ -47,7 +47,7 @@ Game meso tier charges a vehicle crossing into a link the seconds IDM set `lanke
 
 Game meso tier holds back a queue that stood at a red line as a released queue of IDM set `lankershim-2005-pooled-fit` falls behind when its head moves off by the free-start a and the cars behind by the set's a: 0.79 s 3 s into the green, 1.32 s 8 s in, 1.72 s 25 s in, and macro prices the movement open for its green less that (gameplay default `meso-head-lag`, not a corpus claim; the IDM values are the pack's).
 
-Game meso tier charges a vehicle crossing on a movement that gives way Adams' delay for a driver with no one queued ahead at the opposing flow, by the movement's critical gap: 2.20 s at 600 vehicles an hour and 5.95 s at 1,200 on Fambro's set `with-left-turn-lane` (gameplay default `meso-giving-way-delay`, not a corpus claim; the critical gap is the pack's).
+Game meso tier charges a vehicle crossing on a movement that gives way Adams' delay for a driver with no one queued ahead at the opposing flow, by the movement's critical gap: 2.20 s at 600 vehicles an hour and 5.95 s at 1,200 on Fambro's set `with-left-turn-lane`; the assignment adds the same wait to the movement's time, over the share of its open time that what it gives way to is open too (gameplay default `meso-giving-way-delay`, not a corpus claim; the critical gap is the pack's).
 
 Game macro tier routes trips to user equilibrium, each movement costing BPR on set `barka-2021` (a 0.15, b 4) at its lanes' meso capacity for the time its line is open (gameplay defaults `macro-assignment` and `macro-movement-capacity`, not corpus claims; a and b are the pack's).
 

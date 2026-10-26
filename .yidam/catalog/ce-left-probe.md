@@ -26,3 +26,10 @@ output is evidence about the engine, never about cities.
 Run at 9a634cc over minutes 10 to 40, meso's vehicle-seconds in all rose from 187,379 to
 187,601 with the giving-way charge, and those on a turn in its permissive green stayed 4,567
 against micro's 7,974. Its output is evidence about the engine, never about cities.
+
+Run at a011932 against 2ddbec8 over minutes 10 to 40, micro's left turns fell from 869 on
+arrows, 578 permissive and 57 on amber to 593, 539 and 51, and meso's alike. Vehicle-seconds
+on turns at red fell from 24,451 to 17,305 on micro and from 24,881 to 15,501 on meso, and in
+all from 188,505 to 170,384 and from 187,601 to 167,802; those on a turn in its permissive green
+went from 7,974 against 4,567 to 7,618 against 4,481. Its output is evidence about the engine,
+never about cities.

@@ -186,3 +186,9 @@ capacity, so the charge is a lone driver's wait, the node's minimum average dela
 queueing delay that would count the queue twice." and "That a lone driver's wait in a random
 stream stands for a vehicle's wait in meso, whatever the opposing stream's platoons, is the
 engine's assumption."
+
+At a011932 meso-giving-way-delay's rationale adds: "The assignment prices meso's movements,
+so with adams-lone-driver it charges each arc that gives way the same wait at the flow the
+assignment puts on what it gives way to, over the share of the movement's open time that any of
+those is open too, added to its BPR time and not slowed by it". Its value, gap kind and open
+node are unchanged.
