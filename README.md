@@ -221,7 +221,11 @@ slice of traffic:
   cells, does not model; so meso also holds a queue at a red line back as a released micro
   queue falls behind its slower head, a lag reckoned from the IDM set, about 1.3 s 8 s into a
   green and 1.86 s once settled. On one oversaturated lane that takes micro's shortfall from
-  0.99 vehicles a cycle to 0.15, and in the city it moves either tier by 0.03 s. Below its capacity a meso movement that gives way sends what arrives
+  0.99 vehicles a cycle to 0.15, and in the city it moves either tier by 0.03 s. At longer
+  greens micro lets out about one vehicle a cycle more than meso: a released IDM queue runs
+  ahead of the curve's capacity while it accelerates, a car ahead of meso's line by the
+  eleventh and two by the forty-first, and meso's cells cannot carry that flow. The engine
+  records the difference and does not raise meso's capacity to match. Below its capacity a meso movement that gives way sends what arrives
   and charges nothing for giving way, where micro's drivers slow and wait for gaps at any flow;
   with micro's critical gap at 0 the gap falls to 1.3% and 1.9%, so giving way accounts for
   about 1.1 and 1.3 points of it. The rest is the residual of protected-only lefts. The pinned
@@ -243,7 +247,8 @@ slice of traffic:
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
   micro's heads at the set's a, SETSTART charging meso's starts at the set's a, NOLAG running meso
   without its head lag and SWEEP
-  stepping the green from 5 to 14 s.
+  stepping the green from 5 to 14 s; `--example release-probe` releases a standing queue on the
+  IDM set and prints how far it runs ahead of meso's line, SETA moving its head on the set's a.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
