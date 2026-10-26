@@ -1071,7 +1071,12 @@ mod tests {
         // below capacity Adams' delay, a lone driver's wait for its gap, takes meso to 86.6 s
         // and leaves micro at 88.5, so the gap falls from 2.4% to 2.2%: most of the city's
         // permissive turns cross with a queue ahead, held at Drew's capacity, and are not
-        // charged. The bound below holds meso to within 6% faster and no slower.
+        // charged. Charging the same wait in the assignment that routes both tiers moves about a
+        // fifth of the busiest hour's flow off the permissive turns, fewer vehicles turn left at
+        // all, and both run faster, meso at 78.9 s and micro at 83.3, so the gap widens to 5.6%:
+        // fewer left turners wait at red, and that saves meso more than micro, while a turn in
+        // its permissive green costs each tier much what it did (the left-probe example). The
+        // bound below holds meso to within 6% faster and no slower.
         // What the tiers drive, summed over links, is what the city's emissions are charged on:
         // over the same seeds micro's mean is within 1% of meso's, though it takes longer.
         let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
