@@ -163,3 +163,9 @@ quotes finding/idm-red-light-start-stop.yml at verified, "One is free when no ve
 60 m ahead throughout it". Its gap says the pack "names the 60 m that makes a start free only in
 that value's note", and its rationale that "Without a distance, any vehicle in the run's
 lookahead, some 700 m, would make a head led that the finding counts as free."
+
+At 9658a63 meso-start-up is micro-idm-free-start-acceleration: "On an empty road micro's
+vehicle is its queue's head and moves off with the set's free-start a, so the loss is reckoned
+at that a: about 6.0 s from rest and 1.2 s from the curve's capacity speed on the Lankershim
+set." micro-idm-free-acceleration "reckons it at the set's a, about 3.0 s from rest and 0.6 s
+from the curve's capacity speed, as the engine did until micro's heads took the free-start a".

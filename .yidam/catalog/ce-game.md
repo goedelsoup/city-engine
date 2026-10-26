@@ -252,3 +252,9 @@ same set, if it carries one, and the clear distance ahead within which a vehicle
 through binding::game_micro_free_start, and the starter city's micro tier calls
 set_free_start with both. The game's queue heads therefore move off at 1.9 m/s² where they
 moved off at 3.814, and the game's state hashes change from this commit.
+
+At 9658a63 the tiers test's comment says that once micro's heads took the free-start a,
+"micro took 88.6 s on the mean" and meso, charging starts at the set's a, "ran 4.2% faster";
+reckoned at the free-start a, "meso takes 86.5 s, 2.3% faster". The heads "also cost" micro
+about one vehicle a cycle at a line, "which meso's start-up, taken off its cells," does not.
+The bound is unchanged, and the crate's 23 tests pass.
