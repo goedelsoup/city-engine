@@ -511,3 +511,14 @@ it is charged", since such a vehicle has a queue ahead in the cells. The test
 a_vehicle_giving_way_holds_back_none_that_cross_while_it_waits_and_one_in_a_queue_waits_in_it
 runs two streams merging onto one link with start-up charged; it fails on 0594917's ordering.
 With the charge off, runs are as they were. The crate's 140 tests pass.
+
+At a011932 each assignment arc gains a wait, "Seconds added to every crossing whatever the
+arc's own flow, which BPR does not slow". If meso charges a vehicle giving way the wait for its
+gap, arcs_at charges its movement's arc Adams' delay "at that flow, over the share of the time
+the movement is open that a movement it gives way to is too", and "BPR's slowing is the delay
+of the arc's own flow against its capacity, and the wait a lone driver's, so the two add". The
+rounds between assignments run "until no arc's capacity moves by more than 1%, nor its wait by
+more than 1% of its free-flow time and wait". Meso gains giving_way_delay, reading the flag.
+The test a_movement_that_gives_way_waits_adams_delay_while_what_it_gives_way_to_is_open_if_meso_charges_it
+finds no wait with the flag off, Adams' delay unsignalled, and half of it when the movement it
+gives way to is open for half the movement's own green. The crate's 141 tests pass.

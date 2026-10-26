@@ -268,3 +268,7 @@ tiers test's comment says the charge takes meso to 86.6 s "and leaves micro at 8
 falls from 2.4% to 2.2%", because most of the city's permissive turns cross with a queue ahead,
 held at Drew's capacity, and are not charged. The bound is unchanged, and the crate's 23 tests
 pass.
+
+At a011932 the game's assignments charge the wait through meso_city's meso, unchanged in the
+game crate, and its 23 tests pass. At 19e920b the tiers test's comment gives meso 78.9 s and
+micro 83.3 with the wait in the assignment, a gap of 5.6% within the unchanged bound of 6%.
