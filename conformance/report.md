@@ -113,7 +113,7 @@ From: `model/weidmann-speed-density-function.yml`
 
 ## `packs/travel-demand.json`
 
-Corpus `travel-demand` at `b85c1cc311cd`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
+Corpus `travel-demand` at `e6b5260277e3`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
 
 Game trips go from each edge gate of the city to every other gate's exit in proportion to what that gate sends in, a gravity model with no deterrence, `gravity-without-deterrence` (gameplay default `macro-trip-distribution`, not a corpus claim; this corpus exports no trip distribution).
 
