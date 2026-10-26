@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   traffic-design at d247ce8 (.yidam/corpus/control-device.ont.yml)
+#   traffic-design at b3f596a (.yidam/corpus/control-device.ont.yml)
 class: control-device
 label: Control Device (mirrored)
 description: The class `control-device` as traffic-design declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
