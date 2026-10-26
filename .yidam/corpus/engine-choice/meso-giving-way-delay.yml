@@ -1,0 +1,58 @@
+class: engine-choice
+label: "Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap"
+description: |
+  A gameplay default, not a corpus claim: the meso tier charges each vehicle crossing on a
+  movement that gives way, while what it gives way to is not all red and the movement offers
+  less than its gap-acceptance capacity passes, Adams' delay, (e^(q·T0) − q·T0 − 1)/q, at the
+  opposing flow q those movements offer that step and the movement's own critical gap T0. The
+  wait is taken off the cells as [the start-up](meso-start-up.yml) is, the vehicle crosses once
+  it is over, and vehicles that cross meanwhile are not held behind it. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  [the binding crate](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md)
+  at 9a634cc, and [sim-core](../../catalog/ce-sim-core.md) at 0594917 and d9e1f31. On Fambro's
+  set with a left-turn lane the wait is 2.20 s at 600 opposing vehicles an hour and 5.95 s at
+  1,200. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  9a634cc.
+  **Why.** traffic-design holds Adams' delay, but as a model its pack does not export, and
+  holds how far such forms hold within a permissive green as [open], so the engine's use of it
+  is a default with gap kind open. [verified] Source: gameplay defaults at 9a634cc. Meso
+  already holds a queue the movement's capacity cannot pass in its cells, at Drew's capacity,
+  so the charge is the wait of a driver with no one queued ahead, not a queueing delay that
+  would count the queue twice, and a vehicle crossing while the movement is held at capacity
+  is charged nothing. The form was chosen on that ground, not by matching micro. [inference]
+  **What it does.** The first wiring held every later vehicle onto a link behind a turner's
+  wait, through traffic included, and doubled meso's time in the starter city; ordering
+  vehicles by when they cross removed that. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md) at 9a634cc. Over twelve seeds at the
+  busiest hour micro is now slower than meso by 2.24% at 10 minutes, from 2.36%, and 2.99% at
+  30, from 3.21%; with micro's critical gap at 0 the gap is 0.87% and 1.17% as before.
+  [verified] Source: the meso example at 9a634cc. Meso's time on a turn in its permissive green
+  does not move against micro's, 4,567 vehicle-seconds against 7,974. [verified] Source:
+  [the left probe](../../catalog/ce-left-probe.md) at 9a634cc. So most of the city's permissive
+  turns cross with a queue ahead, and what micro's turners lose there is not a lone driver's
+  wait; the rest of the giving-way gap stays in place, unfitted. [inference]
+  That a lone driver's wait in a random stream stands for a vehicle's wait in meso, whatever
+  the opposing stream's platoons, is the engine's assumption, and none charges nothing below
+  capacity. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: meso-giving-way-delay
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: meso-start-up.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision/starter-city-left-turns-permissive.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
