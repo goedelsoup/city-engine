@@ -22,9 +22,9 @@ rather than run on a guess. All measures are in SI; ratios and shares are fracti
 
 Runs on `model/intelligent-driver-model.yml`, on the micro tier: one through lane, its line
 green at the start of each fixed cycle, an empty exit past it, and cars fed at a steady
-headway. The scenario says how a queue is counted; the street the queues form on is the
-harness's, from the `signal-discharge-*` rules in `conformance/harness.toml`, since a
-discharge finding need not record its signal phases. Which cars stop when the line turns is
+headway. The scenario says how a queue is counted and how long the cycle is; the rest of the
+street the queues form on is the harness's, from the `signal-discharge-*` rules in
+`conformance/harness.toml`, since a discharge finding need not record its signal phases. Which cars stop when the line turns is
 decided by Gazis–Herman–Maradudin's x_c on the GHM set the rule
 `signal-discharge-stop-decision-set` names.
 
@@ -38,7 +38,8 @@ Scenario parameters, all required:
 - **`held_past_line_window`** (s): a car that stands within this time of its rear crossing
   the line is dropped from the run, with every car behind it;
 - **`min_through_cars`** (veh): a run shorter than this is not counted;
-- **`first_position`** (1): the first position, from 1 at the head, whose headway counts.
+- **`first_position`** (1): the first position, from 1 at the head, whose headway counts;
+- **`cycle_length`** (s): the line's cycle; its green is the rule `signal-discharge-green`.
 
 Headways are timed rear to rear at the line, interpolated within a step.
 
@@ -75,11 +76,11 @@ Scenario parameters, all required:
   **`jam_distance`** (m): the IDM values both classes share, named as in an IDM set;
 - **`car_v0`**, **`truck_v0`** (m/s or km/h), **`v0_spread`** (`1`), **`car_length`**,
   **`truck_length`** (m) and **`truck_share`** (`1`): the two classes, each vehicle's v0
-  being its class's times a uniform draw in 1 ± `v0_spread`.
+  being its class's times a uniform draw in 1 ± `v0_spread`;
+- **`acceleration_exponent`** (`1`) and **`jam_distance_sqrt_term`** (m): the IDM's δ and s1.
 
-δ and s1 are harness rules (`onramp-acceleration-exponent`, `onramp-jam-distance-sqrt-term`),
-since the source does not state them. So are the ramp's length before the merge lane, the
-warm-up, the counted duration, the seed, the density interval and the fewest cells an
+The ramp's length before the merge lane is a harness rule, since the source does not state
+it. So are the warm-up, the counted duration, the seed, the density interval and the fewest cells an
 interval needs.
 
 A lane change counts in a cell when it is completed on the main road inside the section.

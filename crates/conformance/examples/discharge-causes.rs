@@ -3,8 +3,8 @@
 //!
 //!     cargo run --release -p conformance --example discharge-causes
 //!
-//! The base run is the harness's: the lankershim-queue-discharge scenario's queue rules, the
-//! harness rules in conformance/harness.toml, and the pack's lankershim-2005-pooled-fit set.
+//! The base run is the harness's: the lankershim-queue-discharge scenario's queue rules and
+//! cycle, the harness rules in conformance/harness.toml, and the pack's lankershim-2005-pooled-fit set.
 //! Each variant changes one input, but for three rows that change two. A near exit line splits
 //! the exit 50 or 100 m past the junction and signals it, so traffic beyond the line queues, as
 //! the lankershim-queue-discharge outcomes' notes say it does on the street. A third block
@@ -235,7 +235,7 @@ fn main() -> Result<(), String> {
         p: binding::idm(set)?,
         stop: binding::stop_decision(binding::ghm_set(&td, stop_set)?)?,
         dt: rule(&harness, "signal-discharge-time-step")?,
-        cycle: rule(&harness, "signal-discharge-cycle")?,
+        cycle: q("cycle_length")?,
         green: rule(&harness, "signal-discharge-green")?,
         arrival_headway: rule(&harness, "signal-discharge-arrival-headway")?,
         approach: rule(&harness, "signal-discharge-approach-length")?,
@@ -248,8 +248,8 @@ fn main() -> Result<(), String> {
 
     let p = base.p;
     let mut variants: Vec<(String, Inputs)> = vec![("base".into(), base)];
-    // The street's heads moved off on a cycle of about 100 s; the green keeps the base's half.
-    variants.push(("cycle 100 s, green 50 s".into(), Inputs { cycle: 100.0, green: 50.0, ..base }));
+    // The harness's timing before the scenario stated the street's cycle.
+    variants.push(("cycle 60 s, green 30 s".into(), Inputs { cycle: 60.0, green: 30.0, ..base }));
     for dt in [0.01, 0.1] {
         variants.push((format!("time step {dt} s"), Inputs { dt, ..base }));
     }
@@ -272,7 +272,8 @@ fn main() -> Result<(), String> {
         variants.push((format!("exit line, offset {offset} s"), Inputs { exit_line_offset: Some(offset), ..base }));
     }
     for at in [50.0, 100.0] {
-        for (offset, green) in [(0.0, 30.0), (10.0, 30.0), (20.0, 30.0), (10.0, 20.0)] {
+        let g = base.green;
+        for (offset, green) in [(0.0, g), (10.0, g), (20.0, g), (10.0, g * 2.0 / 3.0)] {
             variants.push((format!("line {at} m past, {offset}+{green} s"), Inputs { near_exit_line: Some((at, offset, green)), ..base }));
         }
     }
