@@ -27,6 +27,13 @@ description: |
   [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at 4c1a9b0. With the
   distance now the level's, what is left under the cut is the density scale and the speed off the
   map, which is the probe's; the decision stands until the draft settles the scale. [inference]
+  At e6b5260 travel-demand holds that the printed unit is not the density's scale and leaves the
+  scale open. [verified] Source: [the mode choice models](../../catalog/tdem-mode-choice-models.md)
+  and [the draft](../../catalog/oq-tdem-employment-density-scale.md). Over the estimation
+  data's range, from c010e17, the split drives 0.874 of ITE's vehicles at none, 0.868 at its
+  median and 0.460 at its maximum. [verified] Source: the commute probe at c010e17. The scale
+  stays open, so the decision stands: the cut still turns on a density the engine cannot read in
+  a stated unit. [inference]
 properties:
   status: decided
   decided_at: "e1668f6"

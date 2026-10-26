@@ -50,6 +50,21 @@ description: |
   the split drives 0.876 of ITE's vehicles with no employment density and 0.491 at 1,000 employees
   a square mile. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at
   4c1a9b0.
+  **At e6b5260** travel-demand's time nodes say Model 26W's travel time is in-vehicle plus
+  out-of-vehicle, with the out-of-vehicle-by-distance term added to it, which is how the
+  component reads it. [verified] Source: [the mode choice models](../../catalog/tdem-mode-choice-models.md).
+  Its density nodes say the printed employees a square mile is not the variable's scale, whose
+  median is 24 and maximum 1,068 in the estimation data, and leave the scale open, while the
+  pack keeps the printed unit. [verified] Source: the same, and
+  [the pack](../../catalog/pack-travel-demand.md). The binding still converts by the pack's unit,
+  so the probes from c010e17 hand it 0, 24 and 1,068 as if in that unit: drive alone takes
+  0.608, 0.595 and 0.111 of 1 km trips outside the CBD, and the commute probe's split drives
+  0.874, 0.868 and 0.460 of ITE's vehicles at the level's distances. [verified] Source:
+  [the mode probe](../../catalog/ce-mode-probe.md) and
+  [the commute probe](../../catalog/ce-commute-probe.md) at c010e17. So over the data's own range
+  the density term is small at its median and outweighs the rest only near its maximum; the
+  earlier per-square-mile figures read the printed unit, which the corpus now says is not the
+  scale. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/mode_choice.rs
