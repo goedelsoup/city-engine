@@ -15,12 +15,12 @@ Reads: the git history (authored commits only — merges and `regen:` commits ar
 |---|---|---|---|---|---|
 | `ddb6be1` | 2026-10-18 | 1 | 0.0% | 100.0% | no kuten |
 | `58c6917` | 2026-10-20 | 146 | 2.1% | 50.0% | phases diverges · vocabulary diverges |
-| `fa4e91e` | 2026-10-20 | 291 | 6.2% | 45.7% | phases diverges · vocabulary diverges |
+| `530f240` | 2026-10-20 | 292 | 6.2% | 45.9% | phases diverges · vocabulary diverges |
 | `cea2699` | 2026-10-21 | 437 | 7.6% | 45.3% | phases diverges · vocabulary diverges |
-| `745f4e7` | 2026-10-22 | 582 | 8.6% | 44.2% | phases diverges · vocabulary diverges |
+| `6de91ad` | 2026-10-22 | 583 | 8.7% | 44.1% | phases diverges · vocabulary diverges |
 | `cd0f885` | 2026-10-23 | 728 | 9.3% | 43.1% | phases diverges · vocabulary diverges |
-| `b77bcdd` | 2026-10-25 | 873 | 9.5% | 43.3% | phases diverges · vocabulary diverges |
-| `72993aa` | 2026-10-26 | 1019 | 9.6% | 42.5% | phases diverges · vocabulary diverges |
+| `b1fdb25` | 2026-10-25 | 874 | 9.6% | 43.2% | phases diverges · vocabulary diverges |
+| `4aa630c` | 2026-10-26 | 1020 | 9.6% | 42.5% | phases diverges · vocabulary diverges |
 
 The population is authored commits: merges and `regen:` commits are outside it, so the commit that carries this document is never counted by it. A `diverges` reading is a question for a person, not a defect — a kuten binds nobody. `yidam kuten check` reads today's corpus in full, including the corpus-state metrics no historical point can reconstruct.
 <!-- /REGEN -->
