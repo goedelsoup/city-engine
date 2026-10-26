@@ -96,3 +96,9 @@ position 5 1.741 and median_line_speed 12.378.
 Regenerated at 9658a63, with the same 20 of 39 outcomes, its meso start-up line reads "by the
 free-start a a queue's head moves off with, from its speed less from the speed of the cell it
 enters: 5.95 s from rest, 1.22 s from the curve's 13.0 m/s at capacity".
+
+Regenerated at 22f364d, with the same 20 of 39 outcomes. A new line reads "holds back a queue
+that stood at a red line as a released queue of IDM set `lankershim-2005-pooled-fit` falls
+behind when its head moves off by the free-start a and the cars behind by the set's a: 0.79 s
+3 s into the green, 1.32 s 8 s in, 1.72 s 25 s in", and the amber line now reads "2.88 s after
+a 25 s one", its 8 s figure 1.99 s where it was 2.38.

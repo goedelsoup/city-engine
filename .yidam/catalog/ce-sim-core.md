@@ -480,3 +480,12 @@ lane change is judged by the set's a." The tests
 a_queue_s_head_moves_off_with_the_free_start_a_and_the_cars_behind_it_by_the_set_s and
 a_head_with_a_vehicle_within_the_clear_distance_past_its_line_moves_off_by_the_set_s_a pass,
 40 micro tests in all and 135 in the crate.
+
+At fe338b7 meso gains HeadLag: "What a queue's head moving off slower than the cars behind it
+costs a released queue: how much later each car crosses the line than when every car moves off
+by the set's a, against when it crosses in that run, tabulated." With one set on a run, "while
+vehicles that stood queued remain, the line passes the movement's capacity less the rate at
+which the lag grows", the amber a leaving queue uses is reckoned at its green less the lag,
+and open_share falls by the lag at the green's end. Its tests hold the lag at nothing when the
+two a are the same, and a saturated line's flow to capacity for its green less the lag at 27
+and 8 s greens.

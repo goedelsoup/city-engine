@@ -169,3 +169,10 @@ vehicle is its queue's head and moves off with the set's free-start a, so the lo
 at that a: about 6.0 s from rest and 1.2 s from the curve's capacity speed on the Lankershim
 set." micro-idm-free-acceleration "reckons it at the set's a, about 3.0 s from rest and 0.6 s
 from the curve's capacity speed, as the engine did until micro's heads took the free-start a".
+
+At 22f364d it adds entry meso-head-lag, value micro-idm-free-start-head, corpus
+traffic-design, gap_kind absent: "traffic-design exports no start-up lost time and no lost
+time per phase for an engine to hold a queue back by". The rationale: "On the Lankershim set
+the lag is about 0.8 s 3 s into the green, 1.3 s at 8 s and 1.86 s once settled." and "That a
+meso queue falls behind as a released micro queue does, whatever its length and arrivals, is
+the engine's assumption."

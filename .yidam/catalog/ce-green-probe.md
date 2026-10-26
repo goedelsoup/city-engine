@@ -51,3 +51,13 @@ micro takes +3.4 to +5.9 s a vehicle longer than meso, where it took −0.3 to +
 green, +0.3 and +1.7 s. With meso's start-up at the free-start a, the default from 9658a63, the
 vehicles a cycle are unchanged and micro takes +0.7 to +1.0 s longer at 8 s greens, +5.3 s
 with one vehicle every 87.1 s, and −2.6 and −0.4 s at a 25 s green.
+
+Run again at 22f364d, where "Meso holds a queue back for its slower head by the game's
+default; NOLAG runs it without". Micro's counts are unchanged; meso lets out 3.37 a cycle at a
+6 s green, 4.65 at 8, 5.93 at 10, 7.01 at 12, 8.63 at 15, 14.01 at 25 and 22.05 at 40, and
+SWEEP gives a mean shortfall of +0.146 vehicles a cycle over 19 greens, against +0.990 under
+NOLAG. Micro is short by 0.69 and 1.20 s of meso's capacity at 6 and 8 s greens and ahead by
+0.70, 1.85 and 1.76 s at 15, 25 and 40 s. Run with NOFREE and SETSTART, every car on the
+set's a, micro lets out 4, 5, 7, 8, 10, 16 and 24 against meso's 4.17, 5.56, 6.74, 7.85, 9.51,
+14.94 and 23.02, ahead by 0.92, 1.98 and 1.84 s at 15, 25 and 40 s. The mean seconds a
+vehicle move by 0.1 s at most.
