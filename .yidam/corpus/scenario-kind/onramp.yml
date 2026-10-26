@@ -25,6 +25,11 @@ description: |
   The parameter names are the engine's proposal, put to traffic-design in a draft; the pack
   may name them otherwise, and the engine would follow. [verified] Source:
   [the draft question](../../catalog/oq-td-three-units.md).
+  At b3f596a7 the pack's scenarios mobil-onramp-p0 and -p1 are of this kind, and its two
+  fixtures run on them and fail high, at 20 of 39. The scenarios state δ and s1, so from
+  5b73837 the harness reads them there and nine rules remain. [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md), [harness rules](../../catalog/ce-harness-rules.md)
+  at 5b73837, and [the conformance report](../../catalog/ce-conformance-report.md).
 properties:
   kind: onramp
 links:

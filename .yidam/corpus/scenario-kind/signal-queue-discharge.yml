@@ -15,6 +15,9 @@ description: |
   Its one fixture, lankershim-discharge-headway, fails on the lankershim-2005-pooled-fit set.
   [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
   b5254a0.
+  At b3f596a7 the Lankershim scenario states its cycle, 100.5 s, so from 5b73837 seven rules
+  remain and the green is half the scenario's cycle. [verified] Source:
+  [harness rules](../../catalog/ce-harness-rules.md) at 5b73837.
 properties:
   kind: signal-queue-discharge
 links:
