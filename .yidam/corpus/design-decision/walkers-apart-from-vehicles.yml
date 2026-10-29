@@ -1,5 +1,5 @@
 class: design-decision
-label: "The starter city's walkers walk its sidewalks and crossings, apart from its vehicles"
+label: "The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings"
 description: |
   From 1032cc4 the game runs walkers. A sidewalk runs along either side of every street, edge to
   edge, and every junction has a crossing over each of its four legs, beside the through green
@@ -14,13 +14,18 @@ description: |
   1032cc4, and its tests walkers_leave_above_the_lens_s_speed_and_come_back_below_it and
   the_frame_rate_does_not_change_the_city, which now compares walkers too. They run on the
   lens alone because the meso and macro tiers carry no walkers to hand them to. [inference]
-  **Apart from vehicles.** Nothing a vehicle does sees a walker, nor a walker a vehicle, and a
-  test holds every vehicle the same with walkers on and off. [verified] Source: the game crate
-  at 1032cc4, and its test walkers_change_nothing_vehicles_do. So a turning vehicle does not
-  give way to a walker on the crossing it turns over: the timing keeps walkers and the
-  conflicting through traffic apart, and nothing keeps them apart from the turns. That is a
-  gap in the game, kept open until the engine has a corpus model of a turn yielding to a
-  walker to fill it with. [inference]
+  **Apart from vehicles, but for the crossings.** At 1032cc4 nothing a vehicle did saw a
+  walker, nor a walker a vehicle, and a test held every vehicle the same with walkers on and
+  off. [verified] Source: the game crate at 1032cc4, and its test
+  walkers_change_nothing_vehicles_do. So a turning vehicle did not give way to a walker on the
+  crossing it turned over. [inference] From c8cbfbc a micro vehicle that can still stop holds at
+  its lane's end for anyone on its half of a crossing it would drive over, or heading for it
+  (see [vehicle yielding to walkers](../engine-choice/vehicle-yielding-to-walkers.yml)). Two
+  games without walkers agree, and the game with them differs. [verified] Source: the game crate
+  at c8cbfbc, and its test vehicles_give_way_to_walkers_and_only_walkers_change_what_they_do.
+  The gap was filled with a labelled gameplay default and not a corpus model, since the corpus
+  holds how a pedestrian changes a turn as [open]. Walkers still see no vehicle, and meso's
+  vehicles see no walker. [inference]
   **Timing.** A crossing shows WALK from the start of its green for the
   [walk interval](../engine-choice/pedestrian-walk-interval.yml), and the game refuses a level
   whose greens leave no room for the walk and the
@@ -58,6 +63,8 @@ links:
     claim_tag: verified
     source: ce-sim-core
   - target: walkers-hold-walls.yml
+    relationship: related-to
+  - target: ../engine-choice/vehicle-yielding-to-walkers.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
