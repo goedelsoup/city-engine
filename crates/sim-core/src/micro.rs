@@ -1271,6 +1271,8 @@ impl MicroSim {
         let mut releases = vec![false; n];
         let mut freed = vec![false; n];
         let mut heads = vec![false; n];
+        // Each vehicle's acceleration by its own set, as a lane change is judged.
+        let mut judged = vec![0.0; n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
         self.held.clear();
         self.giving_way.clear();
@@ -1289,10 +1291,12 @@ impl MicroSim {
                     Some((free, _)) if heads[i] && !stopping => IdmParams { a: free, ..veh.driver },
                     _ => veh.driver,
                 };
-                acc[i] = driver.acceleration_with(veh.v, a.gap.max(1e-3), a.v_lead, self.gap_floor);
-                if let Some(d) = a.line_behind_leader {
-                    acc[i] = acc[i].min(driver.acceleration_with(veh.v, d.max(1e-3), 0.0, self.gap_floor));
-                }
+                let by = |driver: &IdmParams| {
+                    let x = driver.acceleration_with(veh.v, a.gap.max(1e-3), a.v_lead, self.gap_floor);
+                    a.line_behind_leader.map_or(x, |d| x.min(driver.acceleration_with(veh.v, d.max(1e-3), 0.0, self.gap_floor)))
+                };
+                acc[i] = by(&driver);
+                judged[i] = by(&veh.driver);
                 if a.for_walkers {
                     self.held.push(veh.id);
                 }
@@ -1307,7 +1311,7 @@ impl MicroSim {
 
         self.log.held_for_walkers += self.held.len() as f64 * self.dt;
         if let Some(rule) = self.mobil {
-            self.change_lanes(rule, &mut lanes, &mut acc, &mut latches, &mut releases, &mut freed);
+            self.change_lanes(rule, &mut lanes, &mut acc, &judged, &mut latches, &mut releases, &mut freed);
         }
         self.lane_lists = lanes;
 
@@ -1540,8 +1544,10 @@ impl MicroSim {
             .collect()
     }
 
-    /// One pass of MOBIL over every vehicle, from the start-of-step state. A vehicle changes at
-    /// most once a step, and a vehicle whose leader or follower, old or new, has already moved
+    /// One pass of MOBIL over every vehicle, from the start-of-step state. `acc` is what each
+    /// vehicle drives by and `judged` what it would by its own set: a change compares `judged`
+    /// before with the set's a after, so a queue's head on its free start is not drawn to every
+    /// lane beside it by its own lower a. A vehicle changes at most once a step, and a vehicle whose leader or follower, old or new, has already moved
     /// in or out this step waits for the next. A vehicle with no follower in the new lane
     /// counts as its followers the vehicles about to cross into that lane from each lane at the
     /// junction behind, if any. A vehicle that moves to a lane whose line is not
@@ -1552,11 +1558,13 @@ impl MicroSim {
     /// route, one off course moves a lane nearer its course whenever the safety criterion holds
     /// and it would itself brake no harder than b_safe there, whatever the incentive; that
     /// change comes before any other it might make.
+    #[allow(clippy::too_many_arguments)]
     fn change_lanes(
         &mut self,
         rule: Mobil,
         lanes: &mut [Vec<usize>],
         acc: &mut [f64],
+        judged: &[f64],
         latches: &mut [Option<LaneId>],
         releases: &mut [bool],
         freed: &mut [bool],
@@ -1644,16 +1652,16 @@ impl MicroSim {
                     if let Some(d) = behind.line_behind_leader {
                         a_n_new = a_n_new.min(idm(&f.driver, f.v, d, 0.0));
                     }
-                    gain_n = a_n_new - acc[j];
+                    gain_n = a_n_new - judged[j];
                 }
                 let mut unsafe_across = false;
                 for &(j, gap) in &across {
                     // One that stops at its own line before the junction is not held by this one.
                     let f = &self.vehicles[j];
                     let stops = latches[j].is_some() || f.stopping_for == Some(f.lane);
-                    let a_n_new = if stops { acc[j] } else { idm(&f.driver, f.v, gap, veh.v).min(acc[j]) };
+                    let a_n_new = if stops { judged[j] } else { idm(&f.driver, f.v, gap, veh.v).min(judged[j]) };
                     unsafe_across |= a_n_new < -rule.b_safe;
-                    gain_n += a_n_new - acc[j];
+                    gain_n += a_n_new - judged[j];
                 }
                 if unsafe_across {
                     continue;
@@ -1665,10 +1673,10 @@ impl MicroSim {
                     if let Some(d) = behind.line_behind_leader {
                         a_o_new = a_o_new.min(idm(&f.driver, f.v, d, 0.0));
                     }
-                    gain_o = a_o_new - acc[j];
+                    gain_o = a_o_new - judged[j];
                 }
                 let incentive = match rule.keep_right {
-                    None => a_c_new - acc[c] + politeness * (gain_n + gain_o) - rule.threshold,
+                    None => a_c_new - judged[c] + politeness * (gain_n + gain_o) - rule.threshold,
                     Some(k) => {
                         // The right lane's acceleration, capped behind a slower vehicle ahead in
                         // the left lane that is not in congested traffic.
@@ -1681,9 +1689,9 @@ impl MicroSim {
                         };
                         if self.graph.lane(target).index < self.graph.lane(veh.lane).index {
                             let here = here.as_ref().expect("computed under the keep-right rules");
-                            eur(a_c_new, acc[c], here) - acc[c] + politeness * gain_o - (rule.threshold - k.bias)
+                            eur(a_c_new, judged[c], here) - judged[c] + politeness * gain_o - (rule.threshold - k.bias)
                         } else {
-                            a_c_new - eur(acc[c], a_c_new, &ahead) + politeness * gain_n - (rule.threshold + k.bias)
+                            a_c_new - eur(judged[c], a_c_new, &ahead) + politeness * gain_n - (rule.threshold + k.bias)
                         }
                     }
                 };
@@ -2323,6 +2331,34 @@ mod tests {
         };
         assert_eq!(run(Route::Path(vec![ins[0], outs[0]])), (vec![ins[0], ins[1], outs[1]], 0));
         assert_eq!(run(Route::Path(vec![ins[0], side])).0, vec![ins[0]]);
+    }
+
+    #[test]
+    fn a_queue_s_head_on_its_free_start_is_judged_by_its_set_s_a_and_keeps_its_lane() {
+        // Two lanes, both red for 10 s, and one vehicle waiting at the kerb lane's line, the
+        // other lane empty. Released, it moves off by the free-start a; were its own lane judged
+        // by that and the other by the set's, the other would always look better.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2));
+        let (ins, outs) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone());
+        for (&i, &o) in ins.iter().zip(&outs) {
+            g.connect(i, o);
+        }
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        for &lane in &ins {
+            sim.add_stop_line(StopLine { lane, cycle: 1000.0, offset: 0.0, green_start: 10.0, green_end: 1000.0, amber: 0.0 });
+        }
+        sim.set_lane_changes(mobil(0.5));
+        sim.set_free_start(1.9, 60.0);
+        let id = sim.place(ins[0], 395.0, 0.0, Route::Path(vec![ins[0], outs[0]]));
+        let mut freed = false;
+        while sim.time() < 25.0 {
+            sim.step();
+            freed |= sim.is_free_starting(id);
+        }
+        assert!(freed, "it moves off as the queue's head");
+        assert_eq!(sim.log().lane_changes, 0);
     }
 
     #[test]
