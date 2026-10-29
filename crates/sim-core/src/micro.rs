@@ -2259,6 +2259,38 @@ mod tests {
     }
 
     #[test]
+    fn a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one() {
+        // Two lanes, each leading to the same lane on the next link, the kerb lane red. A vehicle
+        // stands at the kerb lane's end, and another comes up behind it. Following the graph it
+        // moves to the open lane; on a path into the next link's kerb lane, the open lane leads
+        // only to the next link's other lane, farther off course, so it stays.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2));
+        let (ins, outs) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone());
+        for (&i, &o) in ins.iter().zip(&outs) {
+            g.connect(i, o);
+        }
+        let moves = |route: Route| {
+            let mut sim = MicroSim::new(g.clone(), lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+            sim.add_stop_line(StopLine { lane: ins[0], cycle: 1000.0, offset: 0.0, green_start: 900.0, green_end: 1000.0, amber: 0.0 });
+            sim.set_lane_changes(mobil(1.0));
+            sim.set_route_lane_changes();
+            sim.place(ins[0], 390.0, 0.0, Route::Path(vec![ins[0], outs[0]]));
+            let id = sim.place(ins[0], 250.0, 10.0, route);
+            // Whether it is ever on the open lane.
+            let mut moved = false;
+            while sim.time() < 30.0 {
+                sim.step();
+                moved |= sim.vehicle(id).is_some_and(|v| v.lane == ins[1]);
+            }
+            moved
+        };
+        assert!(moves(Route::Follow));
+        assert!(!moves(Route::Path(vec![ins[0], outs[0]])));
+    }
+
+    #[test]
     fn a_vehicle_stopping_for_a_red_does_not_change_back_and_forth() {
         // Two lanes, each with the same fixed-time line, the kerb lane fed four times as
         // often. At each red, the follower in the other lane brakes for its line either way,
