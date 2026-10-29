@@ -2,7 +2,8 @@
 //! time (default 60), on the game's defaults at the lens's top speed. A vehicle is held while
 //! micro finds it stopping at its lane's end for a crossing in use, with no leader before it and
 //! its line, if any, green; it is queued behind a held vehicle while it stands on the same lane
-//! further back. Each is split by its movement at that lane's end: right, left or through by
+//! further back, and is counted again if a lane beside it leads to its route's next lane, as micro
+//! moves no vehicle farther off course. Each is split by its movement at that lane's end: right, left or through by
 //! the turn from its lane's link to the next lane's on its route, or leaving where its route
 //! ends there. A vehicle stands below 0.1 m/s. Then every vehicle-second standing on micro,
 //! beside the same city's with no walkers, run alongside, by what it stands for: walkers, held
@@ -56,6 +57,16 @@ fn movement(m: &MicroSim, v: &Vehicle) -> usize {
     }
 }
 
+/// Whether a lane beside the vehicle's on its link leads to the next lane of its route, so that
+/// micro, which moves no vehicle farther off course, would let it change lane there.
+fn may_change(m: &MicroSim, v: &Vehicle) -> bool {
+    let g = m.graph();
+    let Route::Path(p) = v.route() else { return false };
+    let Some(&next) = p.get(v.leg() + 1) else { return false };
+    let (lanes, i) = (&g.link(g.lane(v.lane).link).lanes, g.lane(v.lane).index);
+    [i.checked_sub(1), Some(i + 1)].into_iter().flatten().filter_map(|k| lanes.get(k)).any(|&l| g.successors(l).contains(&next))
+}
+
 /// Whether `lane` is its link's first, the kerb lane.
 fn first_lane(m: &MicroSim, lane: LaneId) -> bool {
     m.graph().link(m.graph().lane(lane).link).lanes.first() == Some(&lane)
@@ -72,7 +83,7 @@ fn main() -> Result<(), String> {
     // vehicle by its own movement and by the held one's; and standing on micro by what for and
     // movement, with walkers and without.
     let (mut held, mut held_standing, mut behind, mut behind_by_head) = ([0.0; 4], [0.0; 4], [0.0; 4], [0.0; 4]);
-    let mut kerb_heads = [0.0; 4];
+    let (mut kerb_heads, mut behind_free) = ([0.0; 4], [0.0; 4]);
     let mut standing = [[[0.0; 4]; 3]; 2];
     let mut standing_kerb = [[[0.0; 4]; 3]; 2];
     // Giving way, by movement: with walkers holding it too and without, in each game.
@@ -123,6 +134,9 @@ fn main() -> Result<(), String> {
             }
             for f in by_lane[&h.lane].iter().filter(|f| f.s < h.s && f.v < STANDING) {
                 behind[movement(m, f)] += MICRO_STEP;
+                if may_change(m, f) {
+                    behind_free[movement(m, f)] += MICRO_STEP;
+                }
                 behind_by_head[hm] += MICRO_STEP;
             }
         }
@@ -163,6 +177,7 @@ fn main() -> Result<(), String> {
     row("  of it standing", &held_standing);
     row("  of it in the link's first lane", &kerb_heads);
     row("standing behind a held vehicle, by its own movement", &behind);
+    row("  of it with a lane beside that leads where its route goes next", &behind_free);
     row("  by the held vehicle's movement", &behind_by_head);
     for (name, y) in [("with walkers", &yielding[0]), ("with none", &yielding[1])] {
         println!("giving way on micro {name}:");
