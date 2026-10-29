@@ -560,3 +560,12 @@ a_vehicle_holds_for_a_crossing_in_use_at_either_side_of_the_junction_and_goes_on
 fails with the hold taken out, and
 a_vehicle_that_can_no_longer_stop_drives_over_a_crossing_in_use_and_is_counted pass. The crate's
 150 tests pass.
+
+At 62b8668 MicroSim::held_for_walkers gives "The vehicles the last step found stopping at a
+lane's end for a crossing in use, with no leader before it and the line, if any, green; as each
+saw it before changing lane. They may be braking toward it or standing at it." The log's
+held_for_walkers sums "Seconds vehicles spent with a lane's end they stop at for a crossing in
+use as what is ahead of them, summed over vehicles." Both are instrumentation: the walk probe's
+lines are as at c8cbfbc. The test
+only_the_vehicle_whose_lane_end_is_ahead_is_held_for_walkers_and_never_at_red passes, with the
+crate's 151 tests.

@@ -343,6 +343,9 @@ pub struct Log {
     /// Vehicles that crossed a lane's end while a crossing they drove over was in use, as they
     /// could no longer stop short of it.
     pub over_walkers: usize,
+    /// Seconds vehicles spent with a lane's end they stop at for a crossing in use as what is
+    /// ahead of them, summed over vehicles.
+    pub held_for_walkers: f64,
     /// Metres driven on each link, summed over vehicles, by link id.
     pub link_metres: Vec<f64>,
     /// Each vehicle that has left the run, at its end, by hand-off or taken off: its metres and
@@ -394,6 +397,9 @@ struct Ahead {
     /// Distance to a line this vehicle stops at behind a leader. It brakes for whichever of
     /// the two asks more.
     line_behind_leader: Option<f64>,
+    /// Whether what is ahead is a lane's end it stops at for a crossing in use, with no leader
+    /// before it and the line, if any, green.
+    for_walkers: bool,
 }
 
 pub struct MicroSim {
@@ -429,6 +435,8 @@ pub struct MicroSim {
     yields: Vec<Option<Yield>>,
     /// Whether someone is on the crossing over each link, at its start and at its end.
     walked: Vec<[bool; 2]>,
+    /// The vehicles the last step found stopping at a lane's end for a crossing in use, by id.
+    held: Vec<u64>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -498,6 +506,7 @@ impl MicroSim {
             ends,
             yields,
             walked: vec![[false; 2]; link_count],
+            held: Vec::new(),
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -524,6 +533,13 @@ impl MicroSim {
     /// The vehicles, in the order they were put on, and so of their ids.
     pub fn vehicles(&self) -> &[Vehicle] {
         &self.vehicles
+    }
+
+    /// The vehicles the last step found stopping at a lane's end for a crossing in use, with no
+    /// leader before it and the line, if any, green; as each saw it before changing lane. They
+    /// may be braking toward it or standing at it.
+    pub fn held_for_walkers(&self) -> &[u64] {
+        &self.held
     }
 
     /// Vehicle `id`, if it is on the network.
@@ -1002,6 +1018,7 @@ impl MicroSim {
             latch: None,
             release: false,
             line_behind_leader: None,
+            for_walkers: false,
         };
         let mut dist = self.graph.lane_length(lane) - s;
         if let Some(j) = next {
@@ -1010,6 +1027,7 @@ impl MicroSim {
             if self.stops_at(lane, dist, v, stopping_for, Some(j), (route, leg, 0), &mut out) {
                 out.line_behind_leader = Some(dist);
             }
+            out.for_walkers = false;
             let lead = &self.vehicles[j];
             out.gap = lead.s - s - lead.driver.length;
             out.v_lead = lead.v;
@@ -1082,8 +1100,11 @@ impl MicroSim {
             }
             out.release |= stopping_for == Some(cur);
         }
-        self.gives_way(cur, dist, v, leader)
-            || (self.crossing_in_use(cur, || self.next_lane(route, leg, cur, k)) && self.stop.stopping_distance(v) <= dist)
+        if self.gives_way(cur, dist, v, leader) {
+            return true;
+        }
+        out.for_walkers = self.crossing_in_use(cur, || self.next_lane(route, leg, cur, k)) && self.stop.stopping_distance(v) <= dist;
+        out.for_walkers
     }
 
     /// Whether a crossing a vehicle drives over at the end of `cur` is in use: the one over
@@ -1217,6 +1238,7 @@ impl MicroSim {
         // With no vehicles, nothing a step does but its clock and its sources is read by anyone:
         // the yields it notes are read only by vehicles, and noted afresh each step.
         if self.vehicles.is_empty() {
+            self.held.clear();
             self.steps += 1;
             self.feed(self.time());
             return;
@@ -1231,6 +1253,7 @@ impl MicroSim {
         let mut freed = vec![false; n];
         let mut heads = vec![false; n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
+        self.held.clear();
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
                 let veh = &self.vehicles[i];
@@ -1250,12 +1273,16 @@ impl MicroSim {
                 if let Some(d) = a.line_behind_leader {
                     acc[i] = acc[i].min(driver.acceleration_with(veh.v, d.max(1e-3), 0.0, self.gap_floor));
                 }
+                if a.for_walkers {
+                    self.held.push(veh.id);
+                }
                 latches[i] = a.latch;
                 releases[i] = a.release;
                 freed[i] = a.v_lead >= self.start_delay.1 && a.line_behind_leader.is_none();
             }
         }
 
+        self.log.held_for_walkers += self.held.len() as f64 * self.dt;
         if let Some(rule) = self.mobil {
             self.change_lanes(rule, &mut lanes, &mut acc, &mut latches, &mut releases, &mut freed);
         }
@@ -1810,6 +1837,27 @@ mod tests {
             assert_eq!(sim.log().exited, 1);
             assert_eq!(sim.log().over_walkers, 0);
         }
+    }
+
+    #[test]
+    fn only_the_vehicle_whose_lane_end_is_ahead_is_held_for_walkers_and_never_at_red() {
+        let (mut sim, inl, approach, _) = through();
+        let head = sim.place(inl, 200.0, 0.0, Route::Follow);
+        sim.place(inl, 150.0, 0.0, Route::Follow);
+        sim.set_crossing_in_use(approach, true, true);
+        sim.run_until(60.0);
+        assert_eq!(sim.held_for_walkers(), [head]);
+        assert!((sim.log().held_for_walkers - 60.0).abs() < 0.1, "{}", sim.log().held_for_walkers);
+        sim.set_crossing_in_use(approach, true, false);
+        sim.step();
+        assert!(sim.held_for_walkers().is_empty());
+
+        let (mut sim, inl) = junction_from(60.0, 30.0, 60.0, 1e9);
+        sim.place(inl, 200.0, 0.0, Route::Follow);
+        sim.set_crossing_in_use(sim.graph().lane(inl).link, true, true);
+        sim.run_until(20.0);
+        assert!(sim.held_for_walkers().is_empty(), "at red the line holds it");
+        assert_eq!(sim.log().held_for_walkers, 0.0);
     }
 
     #[test]

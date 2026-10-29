@@ -217,9 +217,15 @@ slice of traffic:
   gives them no amplitude. Over that hour 47 of micro's 8,902 vehicles reaching a lane's end
   drove over a crossing in use, unable to stop; legs ran at 3.33 m/s against 6.17 without
   walkers, and 162 vehicles were on micro at the end, 106 of them standing, against 82 and 61.
-  Walkers step off at the start of the green a crossing's turners share with it, so the likely
-  cause is turners giving way through much of it, with those behind them in the kerb lane
-  waiting too; the probe does not separate them. Drive it with
+  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 90% of
+  the time a vehicle was held for them fell on right turns from the kerb lane, and through
+  vehicles stood behind those turners. Holds and the queues behind them were a quarter of the
+  extra time micro's vehicles stood. Over half was the kerb lane standing at red, from 77,735 to
+  201,188 vehicle-seconds, as a turn held through its green leaves a queue. Through vehicles in
+  the other lanes stood at red no longer. Left-turn pockets stood at red 45,747 against 25,566,
+  which the probe does not explain. A draft question asks traffic-design what pedestrians cost a
+  turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
+  Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
   routed as in a given hour; `--example meso -- [minutes]` runs the lens with the whole
@@ -593,7 +599,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 13 open · 75 sources · claims 948v / 369i / 15o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 13 open · 76 sources · claims 949v / 372i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
