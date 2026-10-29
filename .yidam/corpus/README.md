@@ -77,7 +77,7 @@ Sorted by: kind, then alphabetically.
 | [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
-| [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 2 | 6v / 3i / 0o | 1v / 0i / 0o | 40 |
+| [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 3 | 9v / 4i / 0o | 1v / 0i / 0o | 57 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 34 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 30 |
@@ -120,9 +120,9 @@ Sorted by: kind, then alphabetically.
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |
 | [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
-| [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 6 | 9v / 5i / 0o | 4v / 0i / 0o | 77 |
+| [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 7 | 10v / 5i / 0o | 4v / 0i / 0o | 85 |
 | [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 4 | 6v / 1i / 1o | 3v / 0i / 0o | 43 |
-| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 4 | 8v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 4 | 9v / 1i / 0o | 3v / 0i / 0o | 56 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |

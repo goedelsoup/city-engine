@@ -18,6 +18,7 @@ Sorted by: type, then slug.
 |---|---|---|---|---|---|---|
 | [ce-arrow-probe.md](ce-arrow-probe.md) | report | An example that runs the starter city on the lens and on meso alone and follows each left arrow cycle by cycle, micro's arrivals for it, what it serves, and what each tier has queued for it at its green and at its amber's end. | yes | — | 1 | 0 |
 | [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 33 | 0 |
+| [ce-churn-probe.md](ce-churn-probe.md) | report | An example that runs the starter city on the lens and counts micro's lane changes as seen step by step, how many go back to the lane left, and how many a queue's head makes on its free start. | yes | — | 2 | 0 |
 | [ce-commute-probe.md](ce-commute-probe.md) | report | An example that turns the starter city's busiest-hour ITE trips into person trips at NCHRP 758's baseline, splits them by Model 26W over their routes at equilibrium, and counts the vehicles they would drive against ITE. | yes | — | 5 | 0 |
 | [ce-conformance-report.md](ce-conformance-report.md) | report | The conformance harness's latest report: every fixture's outcome against the pinned packs, with gaps, tolerances and the harness rules used. | yes | — | 38 | 0 |
 | [ce-corpora.md](ce-corpora.md) | document | The six corpora city-engine reads, and the commit each pinned pack was generated at. | yes | — | 7 | 0 |
@@ -47,7 +48,7 @@ Sorted by: type, then slug.
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 7 | 0 |
 | [ce-turns-probe.md](ce-turns-probe.md) | report | An example that runs the starter city on the lens and counts the turns micro's vehicles take, their lane changes and missed turns, and how far their turning shares are from meso's. | yes | — | 1 | 0 |
 | [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes, and at p 0 and 1 as probes. | yes | — | 3 | 0 |
-| [ce-walk-probe.md](ce-walk-probe.md) | report | An example that runs the starter city's walkers for a stretch of game time and prints how many came and went, how long crossings took, and how many started or ended against their signal. | yes | — | 5 | 0 |
+| [ce-walk-probe.md](ce-walk-probe.md) | report | An example that runs the starter city's walkers for a stretch of game time and prints how many came and went, how long crossings took, and how many started or ended against their signal. | yes | — | 6 | 0 |
 | [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |
 | [corpora-trip-length-search.md](corpora-trip-length-search.md) | dataset | A search of the six sibling corpora and their pinned packs for a trip or commute length the starter city's sites could lie at, finding none. | yes | — | 1 | 0 |
 | [lua-trip-rate-omissions.md](lua-trip-rate-omissions.md) | dataset | What land-use-activity's engine-pack capability left out for units the engine's schema did not list, and the capability's unit table, read in the sibling corpus at the engine's pin. | yes | — | 2 | 0 |
