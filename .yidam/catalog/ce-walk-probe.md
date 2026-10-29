@@ -51,3 +51,8 @@ On sim-core at dfcefb5, over 60 minutes: "micro with walkers: 8944 lane ends cro
 crossing in use, 2865 legs at 4.15 m/s", "at the end, 135 vehicles on micro, 91 of them
 standing"; "micro with none: 9069 lane ends crossed, 0 over a crossing in use, 2918 legs at 6.19
 m/s", "at the end, 82 vehicles on micro, 61 of them standing".
+
+On sim-core at e750323, over 60 minutes: "micro with walkers: 9004 lane ends crossed, 47 over a
+crossing in use, 2871 legs at 4.12 m/s", "at the end, 129 vehicles on micro, 86 of them
+standing"; "micro with none: 9071 lane ends crossed, 0 over a crossing in use, 2918 legs at 6.15
+m/s".
