@@ -1,0 +1,63 @@
+class: design-decision
+label: "The starter city's walkers walk its sidewalks and crossings, apart from its vehicles"
+description: |
+  From 1032cc4 the game runs walkers. A sidewalk runs along either side of every street, edge to
+  edge, and every junction has a crossing over each of its four legs, beside the through green
+  of the street it runs along, with its length from kerb to kerb; the level gives the lane width,
+  3.6 m, and the sidewalk's, 3.0 m, which only walkers read. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at c25895a and 1032cc4, and its test
+  the_starter_city_s_walkway_crosses_every_leg_of_every_junction_and_no_wall.
+  **Where they run.** Walkers move by [the social force model](../component/sim-core-social-force.yml)
+  on micro's step while the lens is on, routed by [sim-core::walkway](../component/sim-core-walkway.yml),
+  draw from their own seed, and leave above the lens's top speed, coming back below it.
+  Game::new has none; Game::load puts them on the level. [verified] Source: the game crate at
+  1032cc4, and its tests walkers_leave_above_the_lens_s_speed_and_come_back_below_it and
+  the_frame_rate_does_not_change_the_city, which now compares walkers too. They run on the
+  lens alone because the meso and macro tiers carry no walkers to hand them to. [inference]
+  **Apart from vehicles.** Nothing a vehicle does sees a walker, nor a walker a vehicle, and a
+  test holds every vehicle the same with walkers on and off. [verified] Source: the game crate
+  at 1032cc4, and its test walkers_change_nothing_vehicles_do. So a turning vehicle does not
+  give way to a walker on the crossing it turns over: the timing keeps walkers and the
+  conflicting through traffic apart, and nothing keeps them apart from the turns. That is a
+  gap in the game, kept open until the engine has a corpus model of a turn yielding to a
+  walker to fill it with. [inference]
+  **Timing.** A crossing shows WALK from the start of its green for the
+  [walk interval](../engine-choice/pedestrian-walk-interval.yml), and the game refuses a level
+  whose greens leave no room for the walk and the
+  [clearance](../engine-choice/pedestrian-clearance-speed.yml) before the conflicting traffic
+  is released. [verified] Source: the game crate at 1032cc4, and its tests
+  walkers_come_in_step_off_only_on_walk_and_leave and a_green_too_short_to_cross_in_is_refused.
+  **What a run shows.** Over the starter city's first hour 1,452 walkers came in and 1,216
+  left; 3,786 crossings took 16.0 s at the median and 29.3 at the 99th percentile; none started
+  outside WALK; 27 ended after the conflicting traffic's release, and 4 took over a minute, the
+  longest 348.9 s. [verified] Source: [the walk probe](../../catalog/ce-walk-probe.md) at e0e5656.
+  Before 915a287 a walker pushed off its way headed straight for its waypoint, across the road;
+  that run had 94 late and 321 walkers left on the walkway, and the way-back rule cut them.
+  [verified] Source: the same. The longest crossing is two walkers meeting at right angles at a
+  kerb, 0.3 to 0.5 m apart, each turning back and forth under 1 m/s for minutes; replayed alone
+  on the pack's 1995 set at the game's step they crept about 1 m in 10 s. [verified] Source:
+  the same. So two walkers can all but lock each other under the 1995 push at its 2 s ellipse
+  step, which the model's fluctuations would break. [inference] The corpus gives those
+  fluctuations no amplitude or distribution, "and the simulations used none", and the engine
+  leaves them out and has asked traffic-design for one. [verified] Source:
+  [the social force draft](../../catalog/oq-td-social-force-units.md). The stall is evidence
+  about the engine running the 1995 set without them, not about walkers; the engine invents no
+  noise and no bound on the push to clear it (see [walls held](walkers-hold-walls.yml)).
+  [inference] The walkers' volumes stay sparse, at most 261 on the walkway, and dense crowds
+  stay out of the game while their reading is [open]. [inference]
+properties:
+  status: decided
+  decided_at: "1032cc4"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-walkway.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: walkers-hold-walls.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

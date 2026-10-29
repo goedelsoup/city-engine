@@ -19,7 +19,11 @@ description: |
   [verified] Source: [the game crate](../../catalog/ce-game.md) and
   [binding](../../catalog/ce-binding.md), at e5bc612. From 9a7d4ae the scale example steps it
   too, beside the lens, still outside the game loop. [verified] Source:
-  [the scale runs](../../catalog/ce-scale.md).
+  [the scale runs](../../catalog/ce-scale.md). From 1032cc4 the game loop runs it: the starter
+  city's walkers move by it on micro's step while the lens is on, routed by
+  [sim-core::walkway](sim-core-walkway.yml) (see
+  [walkers apart from vehicles](../design-decision/walkers-apart-from-vehicles.yml)).
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at 1032cc4.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/social_force.rs

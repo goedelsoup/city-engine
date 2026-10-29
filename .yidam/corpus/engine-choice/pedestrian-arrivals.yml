@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another"
+description: |
+  A gameplay default, not a corpus claim: walkers come in at each end of every sidewalk at the
+  starter city's edge as a Poisson process at 60 an hour, the same in every hour, and each walks
+  to another end drawn uniformly. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 0fd3144, and
+  [sim-core](../../catalog/ce-sim-core.md) at a211149.
+  "traffic-design holds no pedestrian volume the engine could load a generic city with": its
+  node on daily pedestrians gives means by place and records no volume for a generic
+  intersection, and no arrival pattern. [verified] Source: gameplay defaults at 0fd3144. So the
+  rate, its steadiness and the draw of ends are gameplay values. [inference]
+  Over the starter city's first hour 1,452 walkers came in and at most 261 were on the walkway,
+  well inside the engine's sizing target of 5k in a lens. [verified] Source:
+  [the walk probe](../../catalog/ce-walk-probe.md) at e0e5656.
+properties:
+  choice_kind: gameplay-default
+  key: pedestrian-arrivals
+links:
+  - target: ../component/sim-core-walkway.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
