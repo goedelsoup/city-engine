@@ -27,3 +27,22 @@ longest crossing ended the same way, in the middle of the road: at 800 s its wal
 north, stood 0.38 m from one heading east, at about (449.8, 200.2). Replayed with those two
 alone in an empty crowd on the pack's 1995 set, at the game's step, they crept about 1 m in
 10 s. "A probe; output is evidence about the engine, never about cities or crowds."
+
+At c8cbfbc the probe also runs the city without walkers alongside, "how many crossed the end of
+a lane, how many of them drove over a crossing in use as they could no longer stop, and their
+legs' mean speed, metres over seconds summed", and the share of the time a crossing has anyone on
+it. Over 60 minutes the walkers' lines are unchanged, and it printed "share of the time a
+crossing is in use: 0.175 at the median, 0.295 at the most, 0.188 over all"; "micro with walkers:
+8902 lane ends crossed, 47 over a crossing in use, 2838 legs at 3.33 m/s", "at the end, 162
+vehicles on micro, 106 of them standing"; and "micro with none: 9072 lane ends crossed, 0 over a
+crossing in use, 2918 legs at 6.17 m/s", "at the end, 82 vehicles on micro, 61 of them standing".
+Over 15, 30 and 120 minutes the legs ran at 5.17, 3.68 and 2.88 m/s with walkers, against 6.27,
+6.18 and 6.10 without; at 120 minutes 278 vehicles were on micro, 200 standing, against 107 and
+81.
+
+Before c8cbfbc's rule, the same probe ran three others on working trees not committed. With the
+whole crossing in use while anyone was on it, corner to corner: 26 over a crossing in use and
+2691 legs at 2.50 m/s over 60 minutes, falling from 6.82 at 5 minutes, 4.95 at 15 and 3.30 at
+30. With only the half someone was on in the road, kerb to the line between the links' lanes:
+435 over and 2900 legs at 5.52 m/s. With that half from the corner: 259 over and 2888 legs at
+4.46 m/s.

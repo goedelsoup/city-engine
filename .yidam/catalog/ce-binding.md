@@ -134,3 +134,6 @@ pedestrian-clearance-speed in SI, each "must be positive", and game_walker_arriv
 pedestrian-arrivals an hour as a rate a second and refuses pedestrian-signal-compliance other
 than walk-only and pedestrian-route-choice other than shortest: "sim-core's walkers run only"
 those.
+
+At 8836487 binding adds game_vehicle_yielding, which refuses vehicle-yielding-to-walkers other
+than own-half-or-heading: "the game's vehicles give way only own-half-or-heading".
