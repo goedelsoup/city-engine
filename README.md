@@ -61,7 +61,9 @@ slice of traffic:
   new lane as its follower there. A route may ask for a lane change to reach a turn; a vehicle
   off course moves toward it whenever MOBIL's safety criterion allows, a gameplay default, since
   MOBIL puts route-driven changes outside it, and one that reaches its lane's end off course
-  misses the turn and goes on where its lane leads.
+  misses the turn and goes on where its lane leads. A lane is on course if it leads on to the
+  link the route takes next, onto a lane there that leads on to the link after, so a vehicle
+  going straight on may take any lane that goes straight on.
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it.
   `meso` loads the same lane graph as a cell transmission model, counting vehicles by cell
   rather than following them. Its flow–density curve is the uniform equilibrium of the
@@ -214,20 +216,20 @@ slice of traffic:
   a minute. In the longest, 349 s, two walkers meeting at right angles at a corner stall
   against each other's push, which the 1995 set leaves unbounded near the ellipse's axis and which no
   fluctuation shakes loose, since the formulation's fluctuations are left out and the corpus
-  gives them no amplitude. Over that hour 47 of micro's 8,902 vehicles reaching a lane's end
-  drove over a crossing in use, unable to stop; legs ran at 3.33 m/s against 6.17 without
-  walkers, and 162 vehicles were on micro at the end, 106 of them standing, against 82 and 61.
-  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 90% of
+  gives them no amplitude. Over that hour 44 of micro's 8,944 vehicles reaching a lane's end
+  drove over a crossing in use, unable to stop; legs ran at 4.15 m/s against 6.19 without
+  walkers, and 135 vehicles were on micro at the end, 91 of them standing, against 82 and 61.
+  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 88% of
   the time a vehicle was held for them fell on right turns from the kerb lane, and through
-  vehicles stood behind those turners. None of them could change lane: the lens draws a path
-  lane by lane, so a through vehicle in the kerb lane is routed into the next link's kerb lane,
-  and micro moves no vehicle farther off course, whatever MOBIL would allow. Holds and the queues behind them were a quarter of the
-  extra time micro's vehicles stood. Over half was the kerb lane standing at red, from 77,735 to
-  201,188 vehicle-seconds, as a turn held through its green leaves a queue. Through vehicles in
-  the other lanes stood at red no longer. Left-turn pockets stood at red 45,747 against 25,566:
-  a left turner giving way to the oncoming right-turners walkers hold is held by the same
-  walkers, though micro counts it as giving way. Left turns on the permissive green fell from
-  1,004 to 651, and more waited for the next arrow. A draft question asks traffic-design what pedestrians cost a
+  vehicles stood behind those turners, 6,790 vehicle-seconds. Until micro took a vehicle's
+  course by link they could not change lane at all, as the lens draws a path lane by lane, and
+  stood 16,929; with walkers the city's vehicles then stood 223,342 vehicle-seconds more than
+  without, and now 129,079. Nearly half of what is left is the kerb lane standing at red, from
+  73,752 to 133,746 vehicle-seconds, as a turn held through its green leaves a queue.
+  Left-turn pockets stood at red 41,523 against 25,584: a left turner giving way to the
+  oncoming right-turners walkers hold is held by the same walkers, though micro counts it as
+  giving way. Left turns on the permissive green fell from 1,004 to 717, and more waited for
+  the next arrow. A draft question asks traffic-design what pedestrians cost a
   turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
   Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in

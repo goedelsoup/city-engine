@@ -5,8 +5,8 @@ never writes to a corpus.
 **Read against:** traffic-design at `b3f596a7`, the engine's pin:
 `maneuver/turn-across-crosswalk.yml`, `interaction/turning-vehicle-pedestrian-conflict.yml`,
 `mechanism/pedestrian-head-start.yml` and `behavior/driver-yielding.yml`; city-engine at
-`62b8668` and `b067b38` for the instrumentation, `9418a58` and `0422764` for the probe, and `bdaddd7` for
-the lane test.
+`62b8668` and `b067b38` for the instrumentation, `9418a58`, `0422764` and
+`9aca85f` for the probe, and `dfcefb5` for a vehicle's course by link.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
 ---
@@ -18,19 +18,19 @@ changes a turn. The turn-across-a-crosswalk node holds it as `[open]`, and the d
 node gives rates only at uncontrolled crossings. So the rule is a gameplay default
 (`vehicle-yielding-to-walkers`): every driver yields, fully, as long as anyone is there.
 
-Its runs are evidence about the engine, not about any street. Over the first hour, 90% of the
+Its runs are evidence about the engine, not about any street. Over the first hour, 88% of the
 time a vehicle was held for walkers fell on right turns from the kerb lane. Of the vehicles
-standing behind a held one, 38% were going straight on. In all, holds and the queues behind
-them were about a quarter of the extra time the city's vehicles stood. More than half was
-standing at red in the kerb lane: turners held through their green leave a queue, and the queue
-waits through the red. Through vehicles in the other lanes stood at red no longer than without
-walkers. Permissive left turns lost about a third of what they discharged on their green, and
-those left over waited for the next arrow. The through vehicles behind a held turner never
-changed lane, but only because the engine routes a through vehicle in the kerb lane on into the
-next link's kerb lane and never moves it off that course; that says nothing about real drivers.
-So in the engine, what a walker costs traffic is set
-almost wholly by how much of a turn's green it takes, which is the quantity the pack does not
-hold.
+standing behind a held one, 22% were going straight on. In all, holds and the queues behind
+them were about a third of the extra time the city's vehicles stood. Nearly half was standing
+at red in the kerb lane: turners held through their green leave a queue, and the queue waits
+through the red. Through vehicles in the other lanes stood at red no longer than without
+walkers. Permissive left turns lost over a quarter of what they discharged on their green, and
+those left over waited for the next arrow. The through vehicles behind a held turner may change
+into any lane that goes straight on; until the engine allowed that, they stood behind the turner
+more than twice as long, and the extra standing walkers caused was 223,342 vehicle-seconds
+against 129,079 now. Neither
+says anything about real drivers. So in the engine, what a walker costs traffic is set almost
+wholly by how much of a turn's green it takes, which is the quantity the pack does not hold.
 
 The corpus comes close. The head-start node reports, from Tel Aviv, that the first turning
 vehicle yielded to all the pedestrians starting out in 73–99% of cycles, and that over the whole
