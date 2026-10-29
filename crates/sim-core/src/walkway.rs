@@ -20,6 +20,14 @@ fn dist(a: V2, b: V2) -> f64 {
     (a[0] - b[0]).hypot(a[1] - b[1])
 }
 
+/// The point of the segment from `a` to `b` nearest `x`.
+fn nearest(x: V2, a: V2, b: V2) -> V2 {
+    let ab = [b[0] - a[0], b[1] - a[1]];
+    let l2 = ab[0] * ab[0] + ab[1] * ab[1];
+    let t = if l2 > 0.0 { (((x[0] - a[0]) * ab[0] + (x[1] - a[1]) * ab[1]) / l2).clamp(0.0, 1.0) } else { 0.0 };
+    [a[0] + t * ab[0], a[1] + t * ab[1]]
+}
+
 /// A way out of a waypoint: where it goes, how long it is, and the crossing it is, if it is
 /// one.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -136,9 +144,10 @@ pub struct Walkers {
     rate: f64,
     /// For each end, every waypoint's distance to it.
     to_end: Vec<Vec<f64>>,
-    /// For each walker: the waypoint it heads for, the end it walks to, the crossing it is on
-    /// and when it stepped onto it, and whether it is waiting.
+    /// For each walker: the waypoint it heads for and the one it set out from, the end it walks
+    /// to, the crossing it is on and when it stepped onto it, and whether it is waiting.
     toward: Vec<usize>,
+    from: Vec<usize>,
     end: Vec<usize>,
     on: Vec<Option<(usize, f64)>>,
     waiting: Vec<bool>,
@@ -155,7 +164,15 @@ impl Walkers {
     /// No walkers yet on `way`, in `crowd`, which takes the walkway's walls. Walkers draw their
     /// desired speeds from `desired`, arrive within `reach` of a waypoint, come in up to
     /// `spread` either side of their first way, and come in at `rate` a second at each end.
-    pub fn new(mut crowd: Crowd, way: Walkway, desired: DesiredSpeed, reach: f64, spread: f64, rate: f64, seed: u64) -> Result<Self, String> {
+    pub fn new(
+        mut crowd: Crowd,
+        way: Walkway,
+        desired: DesiredSpeed,
+        reach: f64,
+        spread: f64,
+        rate: f64,
+        seed: u64,
+    ) -> Result<Self, String> {
         if way.ends.len() < 2 {
             return Err("a walkway needs two ends for walkers to walk between".into());
         }
@@ -181,6 +198,7 @@ impl Walkers {
             spread,
             rate,
             toward: Vec::new(),
+            from: Vec::new(),
             end: Vec::new(),
             on: Vec::new(),
             waiting: Vec::new(),
@@ -207,11 +225,7 @@ impl Walkers {
     /// The ways out of `node` on a shortest path to end `end` that are open, by `open`.
     fn onward(&self, node: usize, end: usize, open: &impl Fn(usize) -> bool) -> Vec<Way> {
         let d = &self.to_end[end];
-        self.way.ways[node]
-            .iter()
-            .filter(|w| d[w.to] + w.length <= d[node] + 1e-6 && w.crossing.is_none_or(open))
-            .copied()
-            .collect()
+        self.way.ways[node].iter().filter(|w| d[w.to] + w.length <= d[node] + 1e-6 && w.crossing.is_none_or(open)).copied().collect()
     }
 
     /// A walker at end `e`, walking to another drawn uniformly.
@@ -227,6 +241,7 @@ impl Walkers {
         let speed = self.desired.draw(&mut self.rng);
         self.crowd.add_walker([a[0] + s * across[0], a[1] + s * across[1]], speed, b);
         self.toward.push(w.to);
+        self.from.push(node);
         self.end.push(to);
         self.on.push(None);
         self.waiting.push(false);
@@ -236,6 +251,7 @@ impl Walkers {
     fn leave(&mut self, i: usize) {
         self.crowd.remove(i);
         self.toward.swap_remove(i);
+        self.from.swap_remove(i);
         self.end.swap_remove(i);
         self.on.swap_remove(i);
         self.waiting.swap_remove(i);
@@ -262,6 +278,13 @@ impl Walkers {
             let x = self.crowd.position(i);
             let arrived = dist(x, self.way.nodes[node]) <= self.reach || queued[node].iter().any(|&q| dist(x, q) <= self.reach);
             if !arrived {
+                // A walker pushed further than its reach off its way goes back to the nearest
+                // point of it before going on, rather than straight for the waypoint across
+                // whatever lies between, a road among them.
+                if !self.waiting[i] {
+                    let near = nearest(x, self.way.nodes[self.from[i]], self.way.nodes[node]);
+                    self.crowd.set_goal(i, if dist(x, near) > self.reach { near } else { self.way.nodes[node] });
+                }
                 i += 1;
                 continue;
             }
@@ -279,6 +302,7 @@ impl Walkers {
                 self.crowd.set_goal(i, x);
             } else {
                 let w = ways[(self.rng.uniform(0.0, ways.len() as f64) as usize).min(ways.len() - 1)];
+                self.from[i] = node;
                 self.toward[i] = w.to;
                 self.crowd.set_goal(i, self.way.nodes[w.to]);
                 self.on[i] = w.crossing.map(|c| (c, self.time));
@@ -295,6 +319,12 @@ impl Walkers {
             self.leave(self.crowd.len() - 1);
         }
         self.restart();
+    }
+
+    /// Takes every walker off, and starts again at `time`, s, with the arrivals drawn from then.
+    pub fn restart_at(&mut self, time: f64) {
+        self.time = time;
+        self.clear();
     }
 
     /// Draws each end's next walker from now.
@@ -440,6 +470,29 @@ mod tests {
             (0..w.crowd().len()).map(|i| w.crowd().position(i)).collect::<Vec<_>>()
         };
         assert_eq!(run(), run());
+    }
+
+    #[test]
+    fn a_walker_off_its_way_goes_back_to_it_before_going_on() {
+        let mut w = Walkway::new();
+        let (a, b) = (w.add_node([0.0, 0.0]), w.add_node([100.0, 0.0]));
+        w.add_sidewalk(a, b);
+        w.add_end(a);
+        w.add_end(b);
+        // Walkers come in up to 5 m off the sidewalk, beyond their reach of 1 m.
+        let mut w = Walkers::new(Crowd::new(P, 0.05), w, SPEED, 1.0, 5.0, 0.02, 9).unwrap();
+        let mut off = 0;
+        for _ in 0..4000 {
+            w.step(|_| true);
+            for i in 0..w.crowd().len() {
+                let x = w.crowd().position(i);
+                if x[1].abs() > 1.1 {
+                    off += 1;
+                    assert!(x[0].abs().min((100.0 - x[0]).abs()) < 0.5, "walker {i} at {x:?} walks along while off its way");
+                }
+            }
+        }
+        assert!(off > 0 && w.left() > 1, "{off} steps off the way, {} left", w.left());
     }
 
     #[test]
