@@ -569,3 +569,10 @@ use as what is ahead of them, summed over vehicles." Both are instrumentation: t
 lines are as at c8cbfbc. The test
 only_the_vehicle_whose_lane_end_is_ahead_is_held_for_walkers_and_never_at_red passes, with the
 crate's 151 tests.
+
+At b067b38 MicroSim::giving_way gives "The vehicles the last step found waiting at a lane's end
+to give way, with no leader before it and the line, if any, green, as each saw it before
+changing lane; and whether a crossing in use would hold each there too, which a vehicle giving
+way does not ask." Instrumentation: the walk probe's lines are as at c8cbfbc. The test
+a_vehicle_giving_way_is_named_with_whether_walkers_would_hold_it_too passes, with the crate's
+152 tests.

@@ -31,3 +31,15 @@ Over 60 minutes it printed, in vehicle-seconds as right / through / left / leavi
 - With none, standing "for a line not green: 50963 / 60274 / 25566 / 0 = 136803", "of it in the
   link's first lane: 50639 / 27069 / 27 / 0 = 77735"; "for neither: 1070 / 1067 / 824 / 0 =
   2961", 1801 in the first lane.
+
+At 9418a58 the probe also gives, for both games, "the vehicles that crossed the end of a
+left-turn lane, by when in the cycle: on the arrow, on the permissive green after it, or on
+amber or red", and the vehicle-seconds vehicles "waited at their lane's end to give way, by
+movement, split by whether a crossing in use would hold them there too, which a vehicle giving
+way does not ask. Only left-turn lanes give way, and a vehicle bound for an empty one waits at
+its end from the lane before, so is counted by its movement there, through." Over 60 minutes,
+its other lines unchanged, it printed "vehicles crossing the end of a left-turn lane, on the
+arrow / on the permissive green / on amber or red: with walkers 1979 / 651 / 75, with none 1697
+/ 1004 / 57". Giving way with walkers: "with no walker to hold it: 0 / 437 / 4717 / 0 = 5154",
+"with a crossing in use that would hold it too: 0 / 822 / 6536 / 0 = 7358"; with none: "with
+no walker to hold it: 0 / 1236 / 6401 / 0 = 7637", and 0 with a crossing in use.
