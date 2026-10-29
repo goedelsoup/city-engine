@@ -29,6 +29,17 @@ description: |
   Urging the change whatever its gain is a pick for the game, not a model of how far ahead
   drivers prepare for a turn; a rule that weighs the distance left to the turn would be
   another. [inference]
+  **One lane for a course.** The lens draws a path lane by lane, taking on each link the lane
+  that needs the fewest changes from the last, and a vehicle's course is the lanes that lead to
+  its path's next lane. So a vehicle going straight on keeps its lane, and is never let into a
+  lane beside it that leads straight on as well. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at bdaddd7, with the test
+  a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one. In the
+  starter city no through vehicle standing behind a turner held for walkers could change lane
+  over the first hour. [verified] Source: [the held probe](../../catalog/ce-held-probe.md) at
+  0422764. The rule was written for a vehicle that has to reach a turn, and ties it to one lane
+  where several would do; that is a consequence of how paths are drawn, not a choice made for
+  it. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
@@ -49,5 +60,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: td-mobil-lane-changing
+  - target: vehicle-yielding-to-walkers.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

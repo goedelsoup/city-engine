@@ -66,6 +66,17 @@ description: |
   right-turners they would hold the left too, and the left giving way to a held oncoming
   right-turner, which micro takes as about to go while its line is green, stands in for that
   hold. [inference]
+  **Why the queue stays.** None of the vehicles standing behind a held one going straight on had
+  a lane beside it that led to its route's next lane; 75 vehicle-seconds of right-turners did.
+  [verified] Source: the held probe at 0422764, on sim-core at bdaddd7. The lens draws a path
+  lane by lane, and a through vehicle in the kerb lane is routed on into the next link's kerb
+  lane, so the lane beside is farther off course, and micro never moves a vehicle there.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at bdaddd7, with the test
+  a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one. So
+  MOBIL's gaps and incentive never come into it: the through vehicles stay behind a held turner
+  because their path names the kerb lane ahead, not because no gap opens beside them.
+  [inference] Real drivers going straight on are not bound to a lane two links ahead, so what
+  the queue costs here is the engine's and not a measure of how many would wait. [inference]
   **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
   not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.

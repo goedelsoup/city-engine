@@ -43,3 +43,8 @@ arrow / on the permissive green / on amber or red: with walkers 1979 / 651 / 75,
 / 1004 / 57". Giving way with walkers: "with no walker to hold it: 0 / 437 / 4717 / 0 = 5154",
 "with a crossing in use that would hold it too: 0 / 822 / 6536 / 0 = 7358"; with none: "with
 no walker to hold it: 0 / 1236 / 6401 / 0 = 7637", and 0 with a crossing in use.
+
+At 0422764 the probe counts a vehicle standing behind a held one again "if a lane beside it
+leads to its route's next lane, as micro moves no vehicle farther off course". Over 60 minutes,
+its other lines unchanged, it printed "of it with a lane beside that leads where its route goes
+next: 75 / 0 / 0 / 0 = 75".
