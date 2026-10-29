@@ -51,6 +51,12 @@ description: |
   take a lane two links short of a turn that leaves it a change to make on the next, which is
   where the extra misses come from, and a change by MOBIL bounds the new follower's braking,
   not its gap. [inference]
+  Most of those changes were a queue's head on its free start changing lane and back each step,
+  which a lane change judged by two different a's caused (see
+  [the queue's head](../design-decision/queue-head-moves-off-with-free-start-a.yml)); with both
+  judged by the set's a, the hour made 3,195 lane changes, 1,768 for routes, and missed 17
+  turns, still 0.047 from meso's, and the smallest gap over ten minutes was 2.65 m. [verified]
+  Source: the turns probe and the headless example on sim-core at e750323.
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
@@ -72,6 +78,8 @@ links:
     claim_tag: verified
     source: td-mobil-lane-changing
   - target: vehicle-yielding-to-walkers.yml
+    relationship: related-to
+  - target: ../design-decision/queue-head-moves-off-with-free-start-a.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
