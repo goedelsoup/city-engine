@@ -183,6 +183,16 @@ impl Crowd {
         self.pos.len() - 1
     }
 
+    /// Takes walker `i` out of the crowd. The last walker takes its index, as
+    /// `Vec::swap_remove` moves it.
+    pub fn remove(&mut self, i: usize) {
+        self.pos.swap_remove(i);
+        self.w.swap_remove(i);
+        self.v.swap_remove(i);
+        self.desired.swap_remove(i);
+        self.goal.swap_remove(i);
+    }
+
     pub fn len(&self) -> usize {
         self.pos.len()
     }
@@ -508,6 +518,20 @@ mod tests {
                 assert!(x[1] > 0.0, "{i} at {x:?}");
             }
         }
+    }
+
+    #[test]
+    fn a_removed_walker_s_index_goes_to_the_last() {
+        let mut c = Crowd::new(P, 0.05);
+        for x in 0..3 {
+            c.add_walker([x as f64 * 5.0, 0.0], 1.0 + x as f64, [x as f64 * 5.0, 50.0]);
+        }
+        c.step();
+        let last = (c.position(2), c.velocity(2), c.goal(2));
+        c.remove(0);
+        assert_eq!(c.len(), 2);
+        assert_eq!((c.position(0), c.velocity(0), c.goal(0)), last);
+        c.step();
     }
 
     #[test]
