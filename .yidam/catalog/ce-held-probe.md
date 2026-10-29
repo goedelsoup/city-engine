@@ -69,3 +69,11 @@ standing with walkers "for walkers: 37174 / 6861 / 934 / 0 = 44969", "for a line
 101830 / 69390 / 41859 / 0 = 213079", "of it in the link's first lane: 100689 / 33171 / 0 / 0 =
 133860", "for neither: 4039 / 1735 / 5438 / 0 = 11212"; with none "for a line not green: 50928 /
 60157 / 25528 / 0 = 136613", "for neither: 985 / 707 / 784 / 0 = 2476".
+
+At 3370a17, on sim-core at 5233803, the probe splits "of it with a lane beside that leads to the
+link its route takes next: 25 / 6538 / 0 / 0 = 6563" by micro's kept_lanes, over 60 minutes:
+"kept by nothing: not weighed, or just moved there: 0 / 6074 / 0 / 0 = 6074", "kept by no room:
+25 / 413 / 0 / 0 = 438", "kept by the new follower's braking: 0 / 24 / 0 / 0 = 24", "kept by
+incentive not above 0: 0 / 28 / 0 / 0 = 28", and none by a neighbour having moved, its own
+braking or braking across the junction; "of it not weighed, that lane leading onto none that
+goes on to the link after, by the movement at the junction after: 6042 / 0 / 32 / 0 = 6074".
