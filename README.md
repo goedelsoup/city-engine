@@ -219,7 +219,9 @@ slice of traffic:
   walkers, and 162 vehicles were on micro at the end, 106 of them standing, against 82 and 61.
   `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 90% of
   the time a vehicle was held for them fell on right turns from the kerb lane, and through
-  vehicles stood behind those turners. Holds and the queues behind them were a quarter of the
+  vehicles stood behind those turners. None of them could change lane: the lens draws a path
+  lane by lane, so a through vehicle in the kerb lane is routed into the next link's kerb lane,
+  and micro moves no vehicle farther off course, whatever MOBIL would allow. Holds and the queues behind them were a quarter of the
   extra time micro's vehicles stood. Over half was the kerb lane standing at red, from 77,735 to
   201,188 vehicle-seconds, as a turn held through its green leaves a queue. Through vehicles in
   the other lanes stood at red no longer. Left-turn pockets stood at red 45,747 against 25,566:
