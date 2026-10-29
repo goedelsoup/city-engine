@@ -202,16 +202,24 @@ slice of traffic:
   defaults quoting them. 60 walkers an hour come in at each end of a sidewalk at the city's
   edge and walk a shortest way to another end drawn at random, keeping only to WALK; no corpus
   holds any of that, so it is gameplay values. They run on the social force kernel at micro's
-  step while the lens is on, from a seed of their own, and leave above speed 20. Walkers and
-  vehicles do not see each other: a turning vehicle does not give way to a walker on its
-  crossing, which is a gap in the game, not a claim. `--example walk-probe -- [minutes]`
-  reports them. Over the first hour 1,452 came in and 1,216 left, with at most 261 on the
+  step while the lens is on, from a seed of their own, and leave above speed 20. A micro
+  vehicle at the end of its lane holds there, if it can still stop, while anyone on a crossing
+  it would drive over, over its own link's end or the next link's start, is on the half beside
+  that link's lanes or heading for it; meso's vehicles and every walker see nothing of the
+  other. traffic-design holds how a pedestrian changes a turn as `[open]`, so the rule is a
+  gameplay default, `vehicle-yielding-to-walkers`. `--example walk-probe -- [minutes]`
+  reports them, beside the same city run without walkers. Over the first hour 1,452 came in and 1,216 left, with at most 261 on the
   walkway; of 3,786 crossings none started outside WALK, the median took 16.0 s and the 99th
   percentile 29.3 s, and 27 ended after the conflicting traffic was released. Four took over
   a minute. In the longest, 349 s, two walkers meeting at right angles at a corner stall
   against each other's push, which the 1995 set leaves unbounded near the ellipse's axis and which no
   fluctuation shakes loose, since the formulation's fluctuations are left out and the corpus
-  gives them no amplitude. Drive it with
+  gives them no amplitude. Over that hour 47 of micro's 8,902 vehicles reaching a lane's end
+  drove over a crossing in use, unable to stop; legs ran at 3.33 m/s against 6.17 without
+  walkers, and 162 vehicles were on micro at the end, 106 of them standing, against 82 and 61.
+  Walkers step off at the start of the green a crossing's turners share with it, so the likely
+  cause is turners giving way through much of it, with those behind them in the kerb lane
+  waiting too; the probe does not separate them. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
   routed as in a given hour; `--example meso -- [minutes]` runs the lens with the whole
