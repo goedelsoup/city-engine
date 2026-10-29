@@ -276,7 +276,10 @@ slice of traffic:
   at d329f93's prices, against 92.62 for the routes d329f93 finds itself. But they are 3.5% from
   equilibrium, since each driver gains by leaving a platoon whose loss falls on the others, and
   assigning from them moves them to within 0.093 of d329f93's own. At main's prices they cost
-  94.10 against 91.07. The meso example ends with
+  94.10 against 91.07. `--example gap-probe` routes each hour's trips as the game does, from
+  nothing and again from those routes: at every hour the relative gap at the capacities and
+  waits the routes' own flows give is below the 1e-4 target, at most 9e-5, at 08:00 and 15:00,
+  so the 0.0038 d329f93's own routes stood at was that trial's. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
@@ -473,9 +476,9 @@ units, on the Lankershim queue's head and the road past its lines, and on the de
 movement that gives way below its capacity. That last is answered in the corpus, with
 Troutbeck's and Brilon's forms, but not in the pack. One newer draft, to travel-demand, on
 the scale of Model 26W's employment density and whether its travel time counts time out of
-the vehicle, has not been carried over; read again on 2026-10-25 at the pin and at
-travel-demand's main, it is not answered there. The engine has ten open questions, and each waits on a claim a
-corpus holds open, a value its pack omits, or the travel-demand draft. At b3f596a7 one closed,
+the vehicle, is answered at `e6b5260`, the pin, but for the pack's unit, which still reads
+employees a square mile. The engine has eleven open questions, and each waits on a claim a
+corpus holds open or a value its pack omits. At b3f596a7 one closed,
 whether the on-ramp run had a least time between one vehicle's changes, and one opened:
 whether the game's dense crowds can be read as the social force model's while traffic-design
 holds crowds above 0.3 a square metre open.
@@ -560,7 +563,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**134 nodes** · 11 open · 73 sources · claims 909v / 346i / 12o · edges 250v / 1i / 0o · genesis 2026-10-18
+**134 nodes** · 11 open · 74 sources · claims 911v / 347i / 12o · edges 250v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
