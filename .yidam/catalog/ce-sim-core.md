@@ -535,3 +535,16 @@ At d329f93, a trial, arcs_at gives each arc arrival_wait: "A driver from a movem
 line keeps `m`'s cycle crosses it at a moment drawn at random from the time it is open, and
 one from a movement with no line or another cycle arrives at random, as do all if no flow
 comes in. The mean over the drivers, by flow." 257813b reverts it, back to red_wait.
+
+At 8b1e8ce Crowd::remove "Takes walker `i` out of the crowd. The last walker takes its index,
+as `Vec::swap_remove` moves it." At a211149 a module walkway: "Walkers on a network of
+walkways, for the micro tier: sidewalks between waypoints, and crossings a signal opens and
+closes. Walkers move by the social force model in `social_force`; this module only gives each
+one the waypoint it heads for." A walker takes "a next way on a shortest path to its end, by
+length, drawn uniformly among those open"; "While none is open the walker waits, standing where
+it is. A walker on a crossing finishes it whatever the signal does." It has arrived "within a
+reach of it, or within a reach of a walker waiting there, so a crowd waiting at a kerb queues
+back from it and starts across together." "These rules are the engine's, not a model's." At
+915a287 "A walker pushed further than its reach off its way goes back to the nearest point of it
+before going on", tested by a_walker_off_its_way_goes_back_to_it_before_going_on, which fails
+without it; e0e5656 names the rule in the module's doc. The crate's 148 tests pass.
