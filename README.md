@@ -222,8 +222,10 @@ slice of traffic:
   vehicles stood behind those turners. Holds and the queues behind them were a quarter of the
   extra time micro's vehicles stood. Over half was the kerb lane standing at red, from 77,735 to
   201,188 vehicle-seconds, as a turn held through its green leaves a queue. Through vehicles in
-  the other lanes stood at red no longer. Left-turn pockets stood at red 45,747 against 25,566,
-  which the probe does not explain. A draft question asks traffic-design what pedestrians cost a
+  the other lanes stood at red no longer. Left-turn pockets stood at red 45,747 against 25,566:
+  a left turner giving way to the oncoming right-turners walkers hold is held by the same
+  walkers, though micro counts it as giving way. Left turns on the permissive green fell from
+  1,004 to 651, and more waited for the next arrow. A draft question asks traffic-design what pedestrians cost a
   turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
   Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
