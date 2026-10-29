@@ -222,6 +222,11 @@ impl Crowd {
         self.held
     }
 
+    /// The step, s.
+    pub fn dt(&self) -> f64 {
+        self.dt
+    }
+
     pub fn params(&self) -> &SocialForce {
         &self.p
     }
