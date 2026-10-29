@@ -583,6 +583,21 @@ impl Game {
                         at >= start && at < start + *walk
                     });
                 }
+                // The lens's vehicles give way, on its next step, to anyone on a crossing beside
+                // the lanes they drive on or heading for them; with no one on the walkway, none.
+                let mut in_use = vec![[false; 2]; crossings.len()];
+                for i in 0..walkers.crowd().len() {
+                    if let Some(c) = walkers.crossing(i) {
+                        let crowd = walkers.crowd();
+                        for x in [crowd.position(i), crowd.goal(i)] {
+                            in_use[c][usize::from(crossings[c].half(x) == crossings[c].out)] = true;
+                        }
+                    }
+                }
+                for (c, &[into, out]) in crossings.iter().zip(&in_use) {
+                    self.lens.set_crossing_in_use(c.into, true, into);
+                    self.lens.set_crossing_in_use(c.out, false, out);
+                }
             }
             if hour_of_day(self.time_of_day()) != self.hour {
                 self.hour = hour_of_day(self.time_of_day());
@@ -720,8 +735,10 @@ impl Game {
     }
 
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
-    /// walk on micro's step while the lens is on, beside the vehicles but apart from them:
-    /// nothing a vehicle does sees a walker, nor a walker a vehicle. Refused if the city's
+    /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
+    /// vehicle on micro that can still stop holds at its lane's end while anyone is on a crossing
+    /// it would drive over, and nothing else a vehicle does sees a walker, nor anything a walker
+    /// does a vehicle. Refused if the city's
     /// signals leave a crossing too little time to clear, by [`PedestrianDefaults::check`].
     pub fn set_walkers(&mut self, p: &PedestrianDefaults) -> Result<(), String> {
         p.check(&self.city)?;
@@ -1279,6 +1296,49 @@ mod tests {
     }
 
     #[test]
+    fn each_crossing_lies_over_the_end_of_its_leg_s_link_in_and_the_start_of_its_link_out() {
+        let game = game();
+        let (city, g) = (game.city(), game.lens().micro().graph());
+        let (way, crossings) = city.walkway();
+        let o = city.grid.street_width() / 2.0 + city.grid.sidewalk / 2.0;
+        let mut seen = std::collections::HashSet::new();
+        for n in 0..way.node_count() {
+            for w in way.ways(n).iter().filter(|w| w.crossing.is_some()) {
+                let c = crossings[w.crossing.unwrap()];
+                let (a, b) = (way.node(n), way.node(w.to));
+                let mid = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0];
+                let (into, out) = (g.link(c.into), g.link(c.out));
+                assert_eq!(into.to, out.from);
+                let j = g.junction(out.from).position;
+                let to = g.junction(out.to).position;
+                // A unit step along the leg, out of the junction.
+                let d = [(to[0] - j[0]) / out.length, (to[1] - j[1]) / out.length];
+                assert_eq!(
+                    g.junction(into.from).position,
+                    [j[0] + d[0] * out.length, j[1] + d[1] * out.length],
+                    "the links run along one leg"
+                );
+                assert!(
+                    (mid[0] - j[0] - d[0] * o).abs() < 1e-9 && (mid[1] - j[1] - d[1] * o).abs() < 1e-9,
+                    "crossing {a:?} to {b:?} is not on the leg {d:?} out of {j:?}"
+                );
+                assert_eq!((c.junction, c.leg), (j, d));
+                // Its halves lie over each link's lanes, with traffic keeping right: the through
+                // lanes out, and the through lanes in with the left-turn lane beside them.
+                let w = city.grid.lane_width;
+                assert!((c.length / 2.0 - c.median - city.grid.lanes as f64 * w).abs() < 1e-9);
+                assert!((c.length / 2.0 + c.median - into.lanes.len() as f64 * w).abs() < 1e-9);
+                let right = [d[1], -d[0]];
+                let at = |u: f64| [mid[0] + right[0] * u, mid[1] + right[1] * u];
+                assert_eq!([c.half(at(c.median + 0.01)), c.half(at(c.median - 0.01))], [c.out, c.into]);
+                assert_eq!([c.half(b), c.half(a)].iter().filter(|&&l| l == c.out).count(), 1, "one corner beside each link");
+                seen.insert((c.into, c.out));
+            }
+        }
+        assert_eq!(seen.len(), crossings.len(), "each crossing over its own leg");
+    }
+
+    #[test]
     fn walkers_come_in_step_off_only_on_walk_and_leave() {
         let mut g = game();
         g.set_speed(LENS_MAX_SPEED);
@@ -1303,14 +1363,15 @@ mod tests {
     }
 
     #[test]
-    fn walkers_change_nothing_vehicles_do() {
+    fn vehicles_give_way_to_walkers_and_only_walkers_change_what_they_do() {
         let root = pack::repo_root().unwrap();
         let city = game().city().clone();
         let (micro, meso, macro_) =
             (MicroDefaults::load(&root).unwrap(), MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
-        let mut alone = Game::new(&city, micro, &meso, &macro_);
+        let mut alone = Game::new(&city, micro.clone(), &meso, &macro_);
+        let mut twin = Game::new(&city, micro, &meso, &macro_);
         let mut with = game();
-        for g in [&mut alone, &mut with] {
+        for g in [&mut alone, &mut twin, &mut with] {
             g.set_speed(LENS_MAX_SPEED);
             while g.lens().time() < 300.0 {
                 g.frame(1.0);
@@ -1318,8 +1379,9 @@ mod tests {
         }
         assert!(alone.walkers().is_none() && !with.walkers().unwrap().0.crowd().is_empty());
         let state = |g: &Game| -> Vec<(u64, f64, f64)> { g.lens().micro().vehicles().iter().map(|v| (v.id, v.s, v.v)).collect() };
-        assert_eq!(state(&alone), state(&with));
-        assert_eq!(alone.link_metres(), with.link_metres());
+        assert_eq!(state(&alone), state(&twin), "with no walkers, nothing holds a vehicle");
+        assert_eq!(alone.lens().micro().log().over_walkers, 0);
+        assert_ne!(state(&alone), state(&with), "vehicles hold for walkers");
     }
 
     #[test]
