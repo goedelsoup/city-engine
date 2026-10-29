@@ -5,7 +5,7 @@ never writes to a corpus.
 **Read against:** traffic-design at `b3f596a7`, the engine's pin:
 `maneuver/turn-across-crosswalk.yml`, `interaction/turning-vehicle-pedestrian-conflict.yml`,
 `mechanism/pedestrian-head-start.yml` and `behavior/driver-yielding.yml`; city-engine at
-`62b8668` for the instrumentation and `7ab8fb0` for the probe.
+`62b8668` and `b067b38` for the instrumentation and `9418a58` for the probe.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
 ---
@@ -23,9 +23,10 @@ standing behind a held one, 38% were going straight on. In all, holds and the qu
 them were about a quarter of the extra time the city's vehicles stood. More than half was
 standing at red in the kerb lane: turners held through their green leave a queue, and the queue
 waits through the red. Through vehicles in the other lanes stood at red no longer than without
-walkers. So in the engine, what a walker costs
-traffic is set almost wholly by how much of a turn's green it takes, which is the quantity the
-pack does not hold.
+walkers. Permissive left turns lost about a third of what they discharged on their green, and
+those left over waited for the next arrow. So in the engine, what a walker costs traffic is set
+almost wholly by how much of a turn's green it takes, which is the quantity the pack does not
+hold.
 
 The corpus comes close. The head-start node reports, from Tel Aviv, that the first turning
 vehicle yielded to all the pedestrians starting out in 73–99% of cycles, and that over the whole

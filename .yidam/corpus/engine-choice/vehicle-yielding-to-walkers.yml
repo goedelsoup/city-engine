@@ -53,8 +53,19 @@ description: |
   other lanes loses nothing at red. [inference] So what walkers cost the city rests on how
   much of a turn's green they take, which traffic-design does not hold. A draft question asks
   it for a model, such as the HCM's pedestrian adjustment to a turn's saturation flow.
-  [inference] Left-turn pockets also stood longer at red, 45,747 against 25,566, though walkers
-  held their vehicles little; the probe does not say why. [open]
+  [inference] Left-turn pockets also stood longer at red, 45,747 against 25,566.
+  **Left turns.** Walkers hold left-turners more than the held count shows. A vehicle giving way
+  never asks about walkers, and with walkers vehicles gave way 7,358 vehicle-seconds while a
+  crossing in use would have held them too, against none without. Giving way with no walker
+  there fell from 7,637 to 5,154. Of the vehicles crossing the end of a left-turn lane, 651 went
+  on the permissive green against 1,004 without walkers, and 1,979 on the arrow against 1,697.
+  [verified] Source: the held probe at 9418a58, on sim-core at b067b38.
+  So walkers take the permissive green from left turns, and the turners left over wait at red
+  for the next arrow. [inference] A permissive left turns into the link the oncoming
+  right-turners turn into, across the same half of the same crossing. While walkers hold those
+  right-turners they would hold the left too, and the left giving way to a held oncoming
+  right-turner, which micro takes as about to go while its line is green, stands in for that
+  hold. [inference]
   **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
   not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.

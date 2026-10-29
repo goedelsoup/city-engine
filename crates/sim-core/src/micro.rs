@@ -400,6 +400,9 @@ struct Ahead {
     /// Whether what is ahead is a lane's end it stops at for a crossing in use, with no leader
     /// before it and the line, if any, green.
     for_walkers: bool,
+    /// Whether what is ahead is a lane's end it waits at to give way, with no leader before it
+    /// and the line, if any, green; and if so, whether a crossing in use would hold it there too.
+    giving_way: Option<bool>,
 }
 
 pub struct MicroSim {
@@ -437,6 +440,9 @@ pub struct MicroSim {
     walked: Vec<[bool; 2]>,
     /// The vehicles the last step found stopping at a lane's end for a crossing in use, by id.
     held: Vec<u64>,
+    /// The vehicles the last step found waiting at a lane's end to give way, by id, and whether
+    /// a crossing in use would hold each there too.
+    giving_way: Vec<(u64, bool)>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -507,6 +513,7 @@ impl MicroSim {
             yields,
             walked: vec![[false; 2]; link_count],
             held: Vec::new(),
+            giving_way: Vec::new(),
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -540,6 +547,13 @@ impl MicroSim {
     /// may be braking toward it or standing at it.
     pub fn held_for_walkers(&self) -> &[u64] {
         &self.held
+    }
+
+    /// The vehicles the last step found waiting at a lane's end to give way, with no leader
+    /// before it and the line, if any, green, as each saw it before changing lane; and whether a
+    /// crossing in use would hold each there too, which a vehicle giving way does not ask.
+    pub fn giving_way(&self) -> &[(u64, bool)] {
+        &self.giving_way
     }
 
     /// Vehicle `id`, if it is on the network.
@@ -1019,6 +1033,7 @@ impl MicroSim {
             release: false,
             line_behind_leader: None,
             for_walkers: false,
+            giving_way: None,
         };
         let mut dist = self.graph.lane_length(lane) - s;
         if let Some(j) = next {
@@ -1028,6 +1043,7 @@ impl MicroSim {
                 out.line_behind_leader = Some(dist);
             }
             out.for_walkers = false;
+            out.giving_way = None;
             let lead = &self.vehicles[j];
             out.gap = lead.s - s - lead.driver.length;
             out.v_lead = lead.v;
@@ -1101,6 +1117,7 @@ impl MicroSim {
             out.release |= stopping_for == Some(cur);
         }
         if self.gives_way(cur, dist, v, leader) {
+            out.giving_way = Some(self.crossing_in_use(cur, || self.next_lane(route, leg, cur, k)));
             return true;
         }
         out.for_walkers = self.crossing_in_use(cur, || self.next_lane(route, leg, cur, k)) && self.stop.stopping_distance(v) <= dist;
@@ -1239,6 +1256,7 @@ impl MicroSim {
         // the yields it notes are read only by vehicles, and noted afresh each step.
         if self.vehicles.is_empty() {
             self.held.clear();
+            self.giving_way.clear();
             self.steps += 1;
             self.feed(self.time());
             return;
@@ -1254,6 +1272,7 @@ impl MicroSim {
         let mut heads = vec![false; n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
         self.held.clear();
+        self.giving_way.clear();
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
                 let veh = &self.vehicles[i];
@@ -1275,6 +1294,9 @@ impl MicroSim {
                 }
                 if a.for_walkers {
                     self.held.push(veh.id);
+                }
+                if let Some(w) = a.giving_way {
+                    self.giving_way.push((veh.id, w));
                 }
                 latches[i] = a.latch;
                 releases[i] = a.release;
@@ -2506,6 +2528,19 @@ mod tests {
         let held =
             sim.vehicles().iter().filter(|v| v.lane == south).map(|v| sim.graph().lane_length(south) - v.s).fold(f64::INFINITY, f64::min);
         assert!(held < sim.idm().s0 + 0.5, "the first south vehicle stands {held:.1} m short of the point");
+    }
+
+    #[test]
+    fn a_vehicle_giving_way_is_named_with_whether_walkers_would_hold_it_too() {
+        let (mut sim, west, south) = crossing_streets(3.0, 0.0);
+        sim.set_yield(south, &[west], FAMBRO);
+        sim.run_until(300.0);
+        let first = |sim: &MicroSim| sim.vehicles().iter().filter(|v| v.lane == south).max_by(|a, b| a.s.total_cmp(&b.s)).unwrap().id;
+        assert_eq!(sim.giving_way(), [(first(&sim), false)]);
+        sim.set_crossing_in_use(sim.graph().lane(south).link, true, true);
+        sim.step();
+        assert_eq!(sim.giving_way(), [(first(&sim), true)]);
+        assert!(sim.held_for_walkers().is_empty(), "giving way is what holds it");
     }
 
     #[test]
