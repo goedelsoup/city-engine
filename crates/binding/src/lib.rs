@@ -295,6 +295,17 @@ pub fn game_walker_arrivals(defaults: &ChoicesFile) -> Result<f64, String> {
     }
 }
 
+/// Checks the gameplay default `vehicle-yielding-to-walkers`: the game holds a micro vehicle for
+/// anyone on a crossing it would drive over who is on the half beside its link's lanes or
+/// heading for it, so the default must say so.
+pub fn game_vehicle_yielding(defaults: &ChoicesFile) -> Result<(), String> {
+    let id = "vehicle-yielding-to-walkers";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("own-half-or-heading") => Ok(()),
+        other => Err(format!("{id} is {other:?}; the game's vehicles give way only own-half-or-heading")),
+    }
+}
+
 /// Model 26W's coefficients from `set`, in SI, with `income_bike`, which the pack omits, given.
 /// Each mode's terms are read by its suffix: `shared_ride_2`, `shared_ride_3plus`, `transit`,
 /// `bike` and `walk`; vehicles per worker is one term for both shared rides, and the shared

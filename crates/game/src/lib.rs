@@ -188,6 +188,7 @@ impl PedestrianDefaults {
         let (set, p, speed) = binding::game_social_force(&td, &defaults)?;
         let (walk, clearance_speed) = binding::game_walk_signals(&defaults)?;
         let arrivals = binding::game_walker_arrivals(&defaults)?;
+        binding::game_vehicle_yielding(&defaults)?;
         Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed, walk, clearance_speed, arrivals })
     }
 
@@ -736,10 +737,11 @@ impl Game {
 
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
-    /// vehicle on micro that can still stop holds at its lane's end while anyone is on a crossing
-    /// it would drive over, and nothing else a vehicle does sees a walker, nor anything a walker
-    /// does a vehicle. Refused if the city's
-    /// signals leave a crossing too little time to clear, by [`PedestrianDefaults::check`].
+    /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it
+    /// would drive over is on the half beside its lanes or heading for it, by the gameplay
+    /// default `vehicle-yielding-to-walkers`, and nothing else a vehicle does sees a walker, nor
+    /// anything a walker does a vehicle. Refused if the city's signals leave a crossing too
+    /// little time to clear, by [`PedestrianDefaults::check`].
     pub fn set_walkers(&mut self, p: &PedestrianDefaults) -> Result<(), String> {
         p.check(&self.city)?;
         let (way, crossings) = self.city.walkway();
