@@ -224,7 +224,11 @@ slice of traffic:
   walkers, and 135 vehicles were on micro at the end, 91 of them standing, against 82 and 61.
   `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 88% of
   the time a vehicle was held for them fell on right turns from the kerb lane, and through
-  vehicles stood behind those turners, 6,790 vehicle-seconds. Until micro took a vehicle's
+  vehicles stood behind those turners, 6,538 vehicle-seconds. Micro records why it kept each
+  from the lane beside (`MicroSim::kept_lanes`): MOBIL refused that lane for 490 of them, and
+  for 6,042 never weighed it, since the vehicle turns right at the junction after and the lane
+  beside leads only onto lanes of the next link that do not, and a lane is on course only if it
+  leads on two links ahead. Until micro took a vehicle's
   course by link they could not change lane at all, as the lens draws a path lane by lane, and
   stood 16,929; with walkers the city's vehicles then stood 223,342 vehicle-seconds more than
   without, and now 129,079. Nearly half of what is left is the kerb lane standing at red, from
