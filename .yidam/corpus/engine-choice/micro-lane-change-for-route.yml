@@ -29,17 +29,28 @@ description: |
   Urging the change whatever its gain is a pick for the game, not a model of how far ahead
   drivers prepare for a turn; a rule that weighs the distance left to the turn would be
   another. [inference]
-  **One lane for a course.** The lens draws a path lane by lane, taking on each link the lane
-  that needs the fewest changes from the last, and a vehicle's course is the lanes that lead to
-  its path's next lane. So a vehicle going straight on keeps its lane, and is never let into a
-  lane beside it that leads straight on as well. [verified] Source:
-  [sim-core](../../catalog/ce-sim-core.md) at bdaddd7, with the test
-  a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one. In the
-  starter city no through vehicle standing behind a turner held for walkers could change lane
-  over the first hour. [verified] Source: [the held probe](../../catalog/ce-held-probe.md) at
-  0422764. The rule was written for a vehicle that has to reach a turn, and ties it to one lane
-  where several would do; that is a consequence of how paths are drawn, not a choice made for
-  it. [inference]
+  **Course by link.** Until dfcefb5 a vehicle's course was the lanes leading to its path's next
+  lane, which the lens draws lane by lane, so a vehicle going straight on kept its lane and was
+  never let into another that went straight on as well; over the starter city's first hour no
+  through vehicle standing behind a turner held for walkers could change lane. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) at bdaddd7 and
+  [the held probe](../../catalog/ce-held-probe.md) at 0422764. That followed from how paths are
+  drawn, not from a choice. [inference] Now a lane is on course if it leads on to the link the
+  route takes next, onto a lane there that leads on to the link after, and a vehicle entering
+  another lane of a link than its path named goes on along its path from there. [verified]
+  Source: sim-core at dfcefb5, with the test
+  a_vehicle_moves_past_a_stopped_one_onto_any_lane_that_leads_to_its_next_link, and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at b85f7a0. It was chosen because a
+  route names movements, link to link, as meso's turning shares do, and not by what it does to
+  speeds. [inference]
+  Over an hour of the starter city lane changes rose from 55,784 to 71,220, made for routes from
+  1,692 to 1,778 and missed turns from 14 to 20; micro's turns stayed 0.047 from meso's.
+  [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at 487c62a and
+  dfcefb5. Over ten minutes at speed 10 the smallest gap fell from 2.98 m, s0, to 2.70 m.
+  [verified] Source: [the headless example](../../catalog/ce-headless.md). A vehicle may now
+  take a lane two links short of a turn that leaves it a change to make on the next, which is
+  where the extra misses come from, and a change by MOBIL bounds the new follower's braking,
+  not its gap. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
