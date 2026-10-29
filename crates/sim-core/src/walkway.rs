@@ -8,8 +8,9 @@
 //! always open, a crossing only while the caller says so. While none is open the walker waits,
 //! standing where it is. A walker on a crossing finishes it whatever the signal does. A walker
 //! has arrived at a waypoint within a reach of it, or within a reach of a walker waiting there,
-//! so a crowd waiting at a kerb queues back from it and starts across together. One that arrives
-//! at its end leaves. These rules are the engine's, not a model's.
+//! so a crowd waiting at a kerb queues back from it and starts across together. A walker pushed
+//! further than a reach off the way it walks goes back to the nearest point of it before going
+//! on. One that arrives at its end leaves. These rules are the engine's, not a model's.
 
 use crate::rng::SplitMix64;
 use crate::social_force::{Crowd, DesiredSpeed};
