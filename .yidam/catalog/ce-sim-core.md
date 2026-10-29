@@ -598,3 +598,11 @@ the crate's 153 tests: on a path into the next link's kerb lane a vehicle moves 
 stopped in the kerb lane to the open lane and on into that link's other lane, missing nothing;
 on a path into a side street only the kerb lane leads to, it stays. The conformance outcomes and
 their values are as before.
+
+At e750323 MicroSim::step keeps beside each vehicle's acceleration its acceleration "by its own
+set, as a lane change is judged", and change_lanes says "`acc` is what each vehicle drives by and
+`judged` what it would by its own set: a change compares `judged` before with the set's a after,
+so a queue's head on its free start is not drawn to every lane beside it by its own lower a."
+The test a_queue_s_head_on_its_free_start_is_judged_by_its_set_s_a_and_keeps_its_lane, which
+made 171 lane changes with the old judging, passes with the crate's 154 tests. The conformance
+outcomes and their values are as before.

@@ -53,7 +53,10 @@ slice of traffic:
   line may have an amber after its green. A queue's head moves off with the pack's free-start
   a, 1.9 m/s² on the Lankershim set, until a vehicle comes within 60 m ahead, the finding's
   figure, which the pack names only in a note and so enters as a gameplay default; every other
-  vehicle drives by the set's a. Where two lanes' paths cross in a junction, the log
+  vehicle drives by the set's a. A lane change is judged by the set's a, a head's own lane as
+  well as the one beside it; judged by what it drove, a head saw every lane beside it as better
+  and changed lane and back each step, which was over nine in ten of micro's lane changes in the
+  starter city until that was fixed. Where two lanes' paths cross in a junction, the log
   records the post-encroachment time between the streams; nothing steers by it. Where a run allows
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
   politeness p a gameplay default. sim-core also has MOBIL's asymmetric, keep-right rules on
@@ -333,7 +336,9 @@ slice of traffic:
   arrow, permissive green and amber, its oncoming flow against Drew's capacity, and the
   vehicle-seconds spent on it in each state.
   `--example link-probe`
-  breaks the two tiers down link by link, `--example turns-probe` counts the lens's lane
+  breaks the two tiers down link by link, `--example churn-probe -- [minutes]` counts micro's
+  lane changes step by step, the changes back to the lane left and those by a head on its free
+  start, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
@@ -605,7 +610,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 13 open · 77 sources · claims 958v / 380i / 15o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 13 open · 78 sources · claims 963v / 381i / 15o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -29,6 +29,10 @@ description: |
   From cfc82c9 a vehicle also changes lane to reach the turn its route asks for, by its own
   default (see [the lane change for a route](micro-lane-change-for-route.yml)), and at 1712b00 the game
   makes 332 lane changes in ten game minutes. [verified] Source: the same.
+  By e412d84 it made 19,082, nearly all of them a queue's head on its free start changing lane
+  and back, since micro judged a head's own lane by the free-start a and the lane beside by the
+  set's; judged both by the set's a, from e750323, it makes 689. [verified] Source: the headless
+  runs and [the churn probe](../../catalog/ce-churn-probe.md).
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]

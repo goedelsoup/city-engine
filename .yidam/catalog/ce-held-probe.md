@@ -62,3 +62,10 @@ not green: 50882 / 60170 / 25584 / 0 = 136637", "of it in the link's first lane:
 / 105 / 0 = 73752"; "for neither: 983 / 704 / 767 / 0 = 2454". Giving way with walkers: "with
 no walker to hold it: 0 / 385 / 4534 / 0 = 4918", "with a crossing in use that would hold it
 too: 0 / 843 / 6325 / 0 = 7168"; with none, "0 / 1100 / 6134 / 0 = 7234".
+
+At 9aca85f, on sim-core at e750323, over 60 minutes: "held for walkers: 14958 / 489 / 1491 / 0 =
+16938"; "standing behind a held vehicle, by its own movement: 23856 / 6538 / 424 / 0 = 30818";
+standing with walkers "for walkers: 37174 / 6861 / 934 / 0 = 44969", "for a line not green:
+101830 / 69390 / 41859 / 0 = 213079", "of it in the link's first lane: 100689 / 33171 / 0 / 0 =
+133860", "for neither: 4039 / 1735 / 5438 / 0 = 11212"; with none "for a line not green: 50928 /
+60157 / 25528 / 0 = 136613", "for neither: 985 / 707 / 784 / 0 = 2476".

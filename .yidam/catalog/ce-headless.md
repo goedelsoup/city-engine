@@ -96,3 +96,8 @@ Run as `-- 10 10` at main 487c62a and on sim-core at dfcefb5, minute 10: "113.1 
 city, 114 on micro; entered 500.1, left 387.0", "lane changes 15455; smallest gap 2.98 m",
 against "105.1 vehicles in the city, 106 on micro; entered 500.1, left 395.0", "lane changes
 19082; smallest gap 2.70 m"; left turns 414 against 416, 76 against 88 under SSAM's 5.0 s screen.
+
+Run as `-- 10 10` on sim-core at e750323, minute 10: "110.1 vehicles in the city, 111 on micro;
+entered 500.1, left 390.0", "lane changes  689; smallest gap 2.65 m", against main e412d84's
+"lane changes 19082; smallest gap 2.70 m"; left turns 416 against 416, 89 against 88 under
+SSAM's 5.0 s screen.

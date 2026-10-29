@@ -28,6 +28,21 @@ description: |
   against a follower's, and a vehicle on another set keeps its own. [inference] Meso's start-up
   reckons a start at the free-start a from 9658a63, as micro's heads move off on an empty road.
   [verified] Source: [meso's start-up](../engine-choice/meso-start-up.yml).
+  **Judged by the set's a.** Until e750323 that held only for the lane a vehicle would move to:
+  micro judged its own lane by what it drove, the free-start a for a head, against the lane
+  beside by the set's a, so to a head on its free start every lane beside it looked better, and
+  it changed lane, and back, step after step. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at e750323, with the test
+  a_queue_s_head_on_its_free_start_is_judged_by_its_set_s_a_and_keeps_its_lane, in which a lone
+  head beside an empty lane made 171 changes with the old judging and none now. Over the
+  starter city's first hour micro logged 121,125 lane changes, 116,240 of them by a head on its
+  free start, and 115,523 went back to the lane left within 10 s, at the median after one step;
+  judging both lanes by the set's a, 4,885, 2,737 and 227. [verified] Source:
+  [the churn probe](../../catalog/ce-churn-probe.md) at 191bf1d, on main e412d84 and on
+  sim-core at e750323. So nearly all of micro's lane changes since d547824 were that one
+  mismatch, not MOBIL weighing a real gain. [inference] Legs ran at 4.12 m/s with walkers and
+  6.15 without, against 4.15 and 6.19, and conformance's values are unchanged. [verified]
+  Source: [the walk probe](../../catalog/ce-walk-probe.md) and sim-core at e750323.
 properties:
   status: decided
   decided_at: 144025d
@@ -36,5 +51,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-sim-core
+  - target: ../engine-choice/micro-lane-change-rules.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
