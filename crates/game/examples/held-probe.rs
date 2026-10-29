@@ -8,12 +8,20 @@
 //! beside the same city's with no walkers, run alongside, by what it stands for: walkers, held
 //! or queued behind a held vehicle; a line that is not green, at it or queued on its lane; or
 //! neither, which is a queue moving off, a turn giving way, or a queue backed up from the next
-//! link. Each is given too for a link's first lane, its kerb lane. A probe; output is evidence about the engine, never about cities.
+//! link. Each is given too for a link's first lane, its kerb lane. Last, for both, the vehicles
+//! that crossed the end of a left-turn lane, by when in the cycle: on the arrow, on the
+//! permissive green after it, or on amber or red; and the vehicle-seconds left-turners stood on
+//! that green with their lane's line open and no walker ahead. And for both, the vehicle-seconds
+//! micro's vehicles waited at their lane's end to give way, by movement, split by whether a
+//! crossing in use would hold them there too, which a vehicle giving way does not ask. Only
+//! left-turn lanes give way, and a vehicle bound for an empty one waits at its end from the lane
+//! before, so is counted by its movement there, through. A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example held-probe -- [minutes]
 
 use std::collections::HashMap;
 
+use game::city::Phase;
 use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::micro::{MicroSim, Route, Vehicle};
 use sim_core::network::{LaneGraph, LaneId};
@@ -67,12 +75,19 @@ fn main() -> Result<(), String> {
     let mut kerb_heads = [0.0; 4];
     let mut standing = [[[0.0; 4]; 3]; 2];
     let mut standing_kerb = [[[0.0; 4]; 3]; 2];
+    // Giving way, by movement: with walkers holding it too and without, in each game.
+    let mut yielding = [[[0.0; 4]; 2]; 2];
     while g.lens().time() < minutes * 60.0 - 1e-9 {
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
         alone.frame(MICRO_STEP / LENS_MAX_SPEED);
-        for ((game, sum), kerb) in [&g, &alone].into_iter().zip(&mut standing).zip(&mut standing_kerb) {
+        for (((game, sum), kerb), yielding) in [&g, &alone].into_iter().zip(&mut standing).zip(&mut standing_kerb).zip(&mut yielding) {
             let m = game.lens().micro();
             let t = m.time();
+            for &(id, walkers) in m.giving_way() {
+                if let Some(v) = m.vehicle(id) {
+                    yielding[usize::from(walkers)][movement(m, v)] += MICRO_STEP;
+                }
+            }
             let held_at: HashMap<LaneId, f64> =
                 m.held_for_walkers().iter().filter_map(|id| m.vehicle(*id)).map(|h| (h.lane, h.s)).collect();
             for v in m.vehicles().iter().filter(|v| v.v < STANDING) {
@@ -113,6 +128,31 @@ fn main() -> Result<(), String> {
         }
     }
     let log = g.lens().micro().log();
+    let lefts = |game: &Game| {
+        let (m, s) = (game.lens().micro(), &game.city().signals);
+        let mut by_when = [0usize; 3];
+        for c in &m.log().crossings {
+            let p = game.city().phase_of(m.graph(), c.lane);
+            if !matches!(p, Phase::EastWestLeft | Phase::NorthSouthLeft) {
+                continue;
+            }
+            let at = (c.t - MICRO_STEP).rem_euclid(s.cycle);
+            let start = s.green(p).0;
+            by_when[if c.on_amber || c.on_red {
+                2
+            } else if at >= start && at < start + s.left_arrow {
+                0
+            } else {
+                1
+            }] += 1;
+        }
+        by_when
+    };
+    let (lw, ln) = (lefts(&g), lefts(&alone));
+    println!(
+        "vehicles crossing the end of a left-turn lane, on the arrow / on the permissive green / on amber or red: with walkers {} / {} / {}, with none {} / {} / {}",
+        lw[0], lw[1], lw[2], ln[0], ln[1], ln[2]
+    );
     println!("{minutes} min, vehicle-seconds by movement at the lane's end: {}", MOVES.join(" / "));
     let row = |name: &str, x: &[f64; 4]| {
         let t: f64 = x.iter().sum();
@@ -124,6 +164,11 @@ fn main() -> Result<(), String> {
     row("  of it in the link's first lane", &kerb_heads);
     row("standing behind a held vehicle, by its own movement", &behind);
     row("  by the held vehicle's movement", &behind_by_head);
+    for (name, y) in [("with walkers", &yielding[0]), ("with none", &yielding[1])] {
+        println!("giving way on micro {name}:");
+        row("  with no walker to hold it", &y[0]);
+        row("  with a crossing in use that would hold it too", &y[1]);
+    }
     for (name, s, k) in [("with walkers", &standing[0], &standing_kerb[0]), ("with none", &standing[1], &standing_kerb[1])] {
         println!("standing on micro {name}:");
         for (why, s, k) in [("for walkers", &s[0], &k[0]), ("for a line not green", &s[1], &k[1]), ("for neither", &s[2], &k[2])] {
