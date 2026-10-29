@@ -86,9 +86,22 @@ description: |
   ran at 4.15 m/s against 3.33, and 6.19 without walkers; 44 vehicles drove over a crossing in
   use. [verified] Source: the walk probe on sim-core at dfcefb5. So the extra standing walkers
   cause fell from 223,342 vehicle-seconds to 129,079: about two fifths of it was the engine
-  pinning through vehicles to the kerb lane, and what is left is
-  the turns themselves and the through vehicles that still find no gap or incentive to change.
+  pinning through vehicles to the kerb lane, and what is left is mostly the turns themselves.
   [inference]
+  **Why the rest stay.** It was inferred that the through vehicles still behind a held turner
+  found no gap or incentive beside them. Micro's record of why it kept each says otherwise. Of
+  6,538 vehicle-seconds, by sim-core at e750323, MOBIL weighed the lane beside and refused it for
+  490: no room 438, the new follower's braking 24, no incentive 28. For the other 6,074 it never
+  weighed the lane, and for 6,042 of those the vehicle turns right at the junction after the
+  next, and the lane beside leads only onto a lane of the next link that does not go on to that
+  right turn. [verified] Source: [the held probe](../../catalog/ce-held-probe.md) at 3370a17, on
+  [sim-core](../../catalog/ce-sim-core.md) at 5233803. Micro takes a lane as on course only if
+  it leads onto a lane of the next link that goes on to the link after, so to such a vehicle the
+  lane beside is off course. [verified] Source:
+  [the lane change for a route](micro-lane-change-for-route.yml). So these vehicles stay behind
+  the turner because the course rule looks two links ahead, not because no gap opens beside
+  them; a driver with the length of the next link to move back in might pass. [inference] Which
+  rule is right is the course rule's question, not this default's. [inference]
   **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
   not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.
