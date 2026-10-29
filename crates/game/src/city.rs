@@ -13,6 +13,7 @@ use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
 use sim_core::trips::Intensity;
+use sim_core::walkway::Walkway;
 use sim_core::yielding::GapAcceptance;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -32,6 +33,11 @@ pub struct Grid {
     pub edge: f64,
     /// Through lanes in each direction; an approach to a junction has a left-turn lane besides.
     pub lanes: usize,
+    /// Metres a lane takes across the plan. Only walkers read it: it sets how wide a street is
+    /// to cross.
+    pub lane_width: f64,
+    /// Metres from a street's kerb to the buildings, on either side of every street.
+    pub sidewalk: f64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -141,6 +147,22 @@ pub struct Gate {
     pub street: usize,
 }
 
+/// A crossing over a street at a junction: the phase whose through green it runs beside, as
+/// walkers cross parallel to that traffic, and its length from kerb to kerb, m.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Crossing {
+    pub phase: Phase,
+    pub length: f64,
+}
+
+impl Grid {
+    /// A street's width from kerb to kerb: its through lanes each way, and one lane between
+    /// them that is a left-turn lane on each approach to a junction.
+    pub fn street_width(&self) -> f64 {
+        (2 * self.lanes + 1) as f64 * self.lane_width
+    }
+}
+
 /// One direction of one street, from the city's edge to the opposite edge.
 struct Street {
     links: Vec<LinkId>,
@@ -177,8 +199,11 @@ impl StarterCity {
             return Err(format!("signals: a {} s cycle leaves no north–south green", s.cycle));
         }
         let g = &city.grid;
-        if g.columns == 0 || g.rows == 0 || g.lanes == 0 || g.block <= 0.0 || g.edge <= 0.0 {
+        if g.columns == 0 || g.rows == 0 || g.lanes == 0 || g.block <= 0.0 || g.edge <= 0.0 || g.lane_width <= 0.0 || g.sidewalk <= 0.0 {
             return Err("grid: every count and length must be positive".into());
+        }
+        if g.street_width() + 2.0 * g.sidewalk >= g.block.min(g.edge) {
+            return Err("grid: streets and their sidewalks leave no room for a block between them".into());
         }
         for site in &city.demand.sites {
             let streets = match site.side {
@@ -239,7 +264,7 @@ impl StarterCity {
     /// turns are permissive, each left-turn lane gives way to the oncoming approach's through
     /// lanes, the kerb lane's right turns among them.
     fn plan(&self) -> Plan {
-        let Grid { columns, rows, block, edge, lanes } = self.grid;
+        let Grid { columns, rows, block, edge, lanes, .. } = self.grid;
         let mut g = LaneGraph::new();
         let width = 2.0 * edge + (columns - 1) as f64 * block;
         let height = 2.0 * edge + (rows - 1) as f64 * block;
@@ -385,6 +410,95 @@ impl StarterCity {
             sim.set_yield(lane, &to, left_turn);
         }
         sim
+    }
+
+    /// The city's sidewalks and crossings, laid out on the plan, with the crossings in the order
+    /// the walkway numbers them.
+    ///
+    /// A sidewalk runs along either side of every street, edge to edge, its waypoints on its
+    /// middle line: at each end, where walkers come and go, and at each corner of a junction,
+    /// shared by the two sidewalks that meet there. Every junction has a crossing over each of
+    /// its four legs, joining two corners, in line with the sidewalks. The buildings of each
+    /// block stand back from its kerbs by the sidewalk, and walls run along them and along the
+    /// kerbs, leaving each kerb open where a crossing meets it.
+    pub fn walkway(&self) -> (Walkway, Vec<Crossing>) {
+        let Grid { columns, rows, block, edge, sidewalk: s, .. } = self.grid;
+        let (width, height) = (2.0 * edge + (columns - 1) as f64 * block, 2.0 * edge + (rows - 1) as f64 * block);
+        let xs: Vec<f64> = (0..columns).map(|c| edge + c as f64 * block).collect();
+        let ys: Vec<f64> = (0..rows).map(|r| edge + r as f64 * block).collect();
+        let h = self.grid.street_width() / 2.0;
+        let o = h + s / 2.0;
+        let mut w = Walkway::new();
+        let mut crossings = Vec::new();
+        // Each junction's corners, by column, row and side: [south-west, south-east, north-west,
+        // north-east].
+        let corners: Vec<Vec<[usize; 4]>> = xs
+            .iter()
+            .map(|&x| ys.iter().map(|&y| [[-o, -o], [o, -o], [-o, o], [o, o]].map(|[dx, dy]| w.add_node([x + dx, y + dy]))).collect())
+            .collect();
+        // A sidewalk from one edge to the other, through the corners it passes, crossing the
+        // street it meets at each junction beside `phase`'s green.
+        let mut lay = |w: &mut Walkway, from: [f64; 2], to: [f64; 2], corners: Vec<(usize, usize)>, phase: Phase| {
+            let (a, b) = (w.add_node(from), w.add_node(to));
+            w.add_end(a);
+            w.add_end(b);
+            let mut last = a;
+            for (near, far) in corners {
+                w.add_sidewalk(last, near);
+                w.add_crossing(near, far, crossings.len());
+                crossings.push(Crossing { phase, length: 2.0 * h });
+                last = far;
+            }
+            w.add_sidewalk(last, b);
+        };
+        for (r, &y) in ys.iter().enumerate() {
+            // South side, then north: west corner to east corner at each junction.
+            for (sw, se) in [(0, 1), (2, 3)] {
+                let dy = if sw == 0 { -o } else { o };
+                let chain = (0..columns).map(|c| (corners[c][r][sw], corners[c][r][se])).collect();
+                lay(&mut w, [0.0, y + dy], [width, y + dy], chain, Phase::EastWest);
+            }
+        }
+        for (c, &x) in xs.iter().enumerate() {
+            // West side, then east: south corner to north corner at each junction.
+            for (sw, nw) in [(0, 2), (1, 3)] {
+                let dx = if sw == 0 { -o } else { o };
+                let chain = (0..rows).map(|r| (corners[c][r][sw], corners[c][r][nw])).collect();
+                lay(&mut w, [x + dx, 0.0], [x + dx, height], chain, Phase::NorthSouth);
+            }
+        }
+        // Blocks between the streets, and the city's edge: each bound, and whether a street,
+        // rather than the edge, lies beyond it.
+        let spans = |at: &[f64], to: f64| -> Vec<(f64, f64, bool, bool)> {
+            let mut b = vec![(0.0, at[0] - h, false, true)];
+            b.extend(at.windows(2).map(|p| (p[0] + h, p[1] - h, true, true)));
+            b.push((at[at.len() - 1] + h, to, true, false));
+            b
+        };
+        for &(x0, x1, west, east) in &spans(&xs, width) {
+            for &(y0, y1, south, north) in &spans(&ys, height) {
+                let inset = |street: bool| if street { s } else { 0.0 };
+                let (bx0, bx1, by0, by1) = (x0 + inset(west), x1 - inset(east), y0 + inset(south), y1 - inset(north));
+                for (a, b) in [([bx0, by0], [bx1, by0]), ([bx1, by0], [bx1, by1]), ([bx1, by1], [bx0, by1]), ([bx0, by1], [bx0, by0])] {
+                    w.add_wall(a, b);
+                }
+                // Kerbs, open for a sidewalk's width at each end that meets a junction.
+                let (kx0, kx1, ky0, ky1) = (x0 + inset(west), x1 - inset(east), y0 + inset(south), y1 - inset(north));
+                if south {
+                    w.add_wall([kx0, y0], [kx1, y0]);
+                }
+                if north {
+                    w.add_wall([kx0, y1], [kx1, y1]);
+                }
+                if west {
+                    w.add_wall([x0, ky0], [x0, ky1]);
+                }
+                if east {
+                    w.add_wall([x1, ky0], [x1, ky1]);
+                }
+            }
+        }
+        (w, crossings)
     }
 
     /// The city's gates.
