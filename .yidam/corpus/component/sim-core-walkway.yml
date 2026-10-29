@@ -1,0 +1,30 @@
+class: component
+label: sim-core::walkway — the micro tier's walkers' routes
+description: |
+  Walkers on a network of walkways: sidewalks between waypoints, and crossings a signal opens
+  and closes. Walkers move by the social force model; this module only gives each one the
+  waypoint it heads for. [verified] Source: crates/sim-core/src/walkway.rs, and
+  [sim-core](../../catalog/ce-sim-core.md), at a211149.
+  At each waypoint a walker takes a next way on a shortest path to its end, by length, drawn
+  uniformly among those open (see [route choice](../engine-choice/pedestrian-route-choice.yml));
+  while none is open it waits where it stands, and a walker on a crossing finishes it whatever
+  the signal does (see [compliance](../engine-choice/pedestrian-signal-compliance.yml)). It has
+  arrived within a reach of its waypoint or of a walker waiting there, so a crowd at a kerb
+  queues back from it and starts across together. [verified] Source: the same. From 915a287 a
+  walker pushed further than its reach off its way goes back to the nearest point of it before
+  going on. [verified] Source: the same, at 915a287, and its test
+  a_walker_off_its_way_goes_back_to_it_before_going_on, which fails without the rule. These
+  rules are the engine's, not a model's. [verified] Source: the same.
+  From 1032cc4 the game loop runs it on the starter city's sidewalks and crossings (see
+  [walkers apart from vehicles](../design-decision/walkers-apart-from-vehicles.yml)).
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at 1032cc4.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/walkway.rs
+links:
+  - target: sim-core-social-force.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component.ont.yml
+    relationship: instance-of

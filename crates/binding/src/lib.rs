@@ -256,6 +256,45 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
     Ok((set_id.to_owned(), p, speed))
 }
 
+/// When the game's crossings let walkers start, and how fast a crossing's clearance is timed
+/// at: the walk, s, from the gameplay default `pedestrian-walk-interval`, and the clearance
+/// speed, m/s, from `pedestrian-clearance-speed`. Both figures are traffic-design's nodes',
+/// which its pack omits; that walkers step off only on WALK is
+/// `pedestrian-signal-compliance`, read by [`game_walker_arrivals`].
+pub fn game_walk_signals(defaults: &ChoicesFile) -> Result<(f64, f64), String> {
+    let si = |id: &str| -> Result<f64, String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+        let v = c.unit.map_or(v, |u| u.to_si(v));
+        if v > 0.0 {
+            Ok(v)
+        } else {
+            Err(format!("{id} must be positive"))
+        }
+    };
+    Ok((si("pedestrian-walk-interval")?, si("pedestrian-clearance-speed")?))
+}
+
+/// How many walkers come in at each end of the game's walkway, a second: the gameplay default
+/// `pedestrian-arrivals`, given an hour. sim-core's walkers cross only at crossings and only on
+/// WALK, and take a shortest way, so the defaults `pedestrian-signal-compliance` and
+/// `pedestrian-route-choice` must say so.
+pub fn game_walker_arrivals(defaults: &ChoicesFile) -> Result<f64, String> {
+    for (id, rule) in [("pedestrian-signal-compliance", "walk-only"), ("pedestrian-route-choice", "shortest")] {
+        match defaults.get(id).and_then(|c| c.as_str()) {
+            Some(v) if v == rule => {}
+            other => return Err(format!("{id} is {other:?}; sim-core's walkers run only {rule}")),
+        }
+    }
+    let id = "pedestrian-arrivals";
+    let rate = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if rate >= 0.0 {
+        Ok(rate / 3600.0)
+    } else {
+        Err(format!("{id} must be at least 0"))
+    }
+}
+
 /// Model 26W's coefficients from `set`, in SI, with `income_bike`, which the pack omits, given.
 /// Each mode's terms are read by its suffix: `shared_ride_2`, `shared_ride_3plus`, `transit`,
 /// `bike` and `walk`; vehicles per worker is one term for both shared rides, and the shared

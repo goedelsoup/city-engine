@@ -128,3 +128,9 @@ charges what meso does."
 
 At ba9e70e game_assignment also checks macro-red-wait: arcs "each charged a lone driver's
 mean wait at its red, as `macro-red-wait` names".
+
+At 0fd3144 binding adds game_walk_signals, which reads pedestrian-walk-interval and
+pedestrian-clearance-speed in SI, each "must be positive", and game_walker_arrivals, which reads
+pedestrian-arrivals an hour as a rate a second and refuses pedestrian-signal-compliance other
+than walk-only and pedestrian-route-choice other than shortest: "sim-core's walkers run only"
+those.

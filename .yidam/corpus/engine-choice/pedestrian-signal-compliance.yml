@@ -1,0 +1,30 @@
+class: engine-choice
+label: "Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK"
+description: |
+  A gameplay default, not a corpus claim: walkers cross a street only at a crossing and step off
+  only while it shows WALK, and one already on a crossing finishes it whatever the signal does.
+  binding refuses any other value, since sim-core's walkers do only this. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 0fd3144, and
+  [sim-core](../../catalog/ce-sim-core.md) at a211149.
+  traffic-design holds measured shares of pedestrians crossing against the signal or away from
+  the crossing, at particular busy crossings, and "exports no model of when or where a walker
+  does so". [verified] Source: gameplay defaults at 0fd3144. So the timing's intent, that nobody
+  starts in the change interval, is taken as every walker's behaviour, a gameplay rule.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: pedestrian-signal-compliance
+links:
+  - target: ../component/sim-core-walkway.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: pedestrian-walk-interval.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

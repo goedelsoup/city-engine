@@ -276,3 +276,19 @@ micro 83.3 with the wait in the assignment, a gap of 5.6% within the unchanged b
 At f710947 the game's assignments charge the wait at red, and its 23 tests pass. At 47a4a95
 the tiers test's comment gives micro 95.4 s and meso 94.2, "so the gap falls to 1.3%. The bound
 below holds meso to within 6% faster and no slower."
+
+At c25895a starter-city.toml's grid gains lane_width, 3.6 m, and sidewalk, 3.0 m, "Only
+walkers read it". StarterCity::walkway: "A sidewalk runs along either side of every street, edge
+to edge", and "Every junction has a crossing over each of its four legs", each a Crossing with
+"the phase whose through green it runs beside" and "its length from kerb to kerb". At 1032cc4
+Game::load puts walkers on it through set_walkers: "They walk on micro's step while the lens is
+on, beside the vehicles but apart from them: nothing a vehicle does sees a walker, nor a walker
+a vehicle." A crossing is open from the start of its phase's green for the walk interval.
+PedestrianDefaults::check refuses a city unless each crossing's "WALK from the start of the
+green it runs beside, and its clearance to the end of that green's amber and all-red" fit.
+Walkers draw from WALKER_SEED, apart from the lens's, and leave above LENS_MAX_SPEED.
+WALKER_REACH, 1.5 m, is "an engine setting of the walkers' routing". The tests
+walkers_change_nothing_vehicles_do, walkers_come_in_step_off_only_on_walk_and_leave,
+walkers_leave_above_the_lens_s_speed_and_come_back_below_it, a_green_too_short_to_cross_in_is_refused
+and the_starter_city_s_walkway_crosses_every_leg_of_every_junction_and_no_wall pass, and
+the_frame_rate_does_not_change_the_city now compares walkers too. The crate's 28 tests pass.

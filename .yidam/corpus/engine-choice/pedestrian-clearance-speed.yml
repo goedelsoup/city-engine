@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s"
+description: |
+  A gameplay default, not a corpus claim: the game refuses a level unless each crossing's walk,
+  and its length at 1.07 m/s, end by the end of the amber and all-red that follow the green it
+  runs beside, so a walker leaving the kerb as WALK ends reaches the far side at that speed
+  before the conflicting traffic is released. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 0fd3144, and
+  [the game crate](../../catalog/ce-game.md) at 1032cc4, whose test
+  a_green_too_short_to_cross_in_is_refused refuses a 15 s east–west green.
+  The figure is traffic-design's MUTCD walking speed node's, "at 3.5 ft/s (about 1.07 m/s)",
+  held [verified] there, which its pack at b3f596a7 omits. [verified] Source: gameplay defaults
+  at 0fd3144. On the starter city a crossing is 18 m, so its walk and clearance need 23.8 s of
+  the 31 s each through phase's green, amber and all-red give. [inference]
+  The check bounds the level, not the walkers: they walk at their own drawn speeds and push,
+  and over the first hour 27 of 3,786 crossings ended after the conflicting traffic's release.
+  Walkers and vehicles do not see each other, so those walkers meet no one. [verified] Source:
+  [the walk probe](../../catalog/ce-walk-probe.md) at e0e5656.
+properties:
+  choice_kind: gameplay-default
+  key: pedestrian-clearance-speed
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: pedestrian-walk-interval.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -15,6 +15,11 @@ edge = 200.0
 # Through lanes in each direction on every street. Each approach to a junction also has a
 # left-turn lane, which runs the whole block.
 lanes = 2
+# Metres a lane takes across the plan, which sets how far a walker crosses: a street is its
+# through lanes each way and one lane between them, five lanes or 18 m. Only walkers read it.
+lane_width = 3.6
+# Metres from each kerb to the buildings, on both sides of every street.
+sidewalk = 3.0
 
 [signals]
 # The city drives on the right. Every junction runs the same fixed-time plan of four phases:

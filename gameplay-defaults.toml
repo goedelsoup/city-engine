@@ -255,6 +255,64 @@ rationale = "A potential only repels, and a crowd pressing on a walker can push 
 used_by = "binding::game_social_force, which refuses any other value; sim_core::social_force::Crowd::step always holds walls."
 
 [[entry]]
+id = "pedestrian-walk-interval"
+not_a_corpus_claim = true
+value = 7
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "design-parameter/walk-interval-duration.yml"
+span = "The MUTCD's guidance is at least 7 s. [verified]"
+tier = "verified"
+gap = "traffic-design's pack at b3f596a7 exports no pedestrian signal timing. Its walk interval node holds the MUTCD's floor and FHWA's ranges by pedestrian volume, 4 to 15 s, in prose."
+rationale = "The game's crossings show WALK for the guidance's floor from the start of the through green that runs beside them. The node holds that the floor usually governs [inference]; taking it, rather than a longer walk the phase would leave room for, is the engine's choice. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_walk_signals, through game::PedestrianDefaults::load. The game loop opens each crossing for it, and game::PedestrianDefaults::check, which game::Game::set_walkers runs, refuses a level whose phases leave no room for it and the clearance."
+
+[[entry]]
+id = "pedestrian-clearance-speed"
+not_a_corpus_claim = true
+value = 1.07
+unit = "m/s"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "design-standard/mutcd-pedestrian-walking-speed.yml"
+span = "The pedestrian clearance time should let a pedestrian who leaves the curb at the end of WALK reach the far side, or a median wide enough to wait in, at 3.5 ft/s (about 1.07 m/s). Where slower pedestrians or wheelchair users routinely cross, a lower speed should be considered. Up to 4 ft/s may be used where an extended push-button press gives slower pedestrians a longer clearance time. [verified]"
+tier = "verified"
+gap = "traffic-design's pack at b3f596a7 exports no pedestrian signal timing. Its MUTCD walking speed node holds the speed a crossing's clearance is timed at in prose, in ft/s with the node's own conversion."
+rationale = "The game checks that each crossing's walk and its clearance, the crossing's length at this speed, end before the next phase's green, so a walker who leaves the kerb as WALK ends reaches the far side at it before conflicting traffic is released. The figure is the node's, in its own conversion to m/s; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_walk_signals, through game::PedestrianDefaults::load; game::PedestrianDefaults::check, which game::Game::set_walkers runs, refuses a level whose phases leave no room for a crossing's walk and clearance."
+
+[[entry]]
+id = "pedestrian-arrivals"
+not_a_corpus_claim = true
+value = 60
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design holds no pedestrian volume the engine could load a generic city with. Its node on daily pedestrians at signalised intersections gives means from 52 to 14,282 a day by place, and at b3f596a7 says a volume for \"a signalised intersection\" means little without the place; this node records none. No arrival pattern is recorded."
+rationale = "Walkers come in at each end of every sidewalk at the city's edge, 60 an hour each as a Poisson process, the same in every hour, and walk to another end drawn uniformly. That keeps a few hundred walkers in the starter city, well inside the engine's sizing target of 5k in a lens. The rate, its steadiness and the uniform draw of ends are gameplay values, not claims about how many people walk."
+used_by = "binding::game_walker_arrivals, through game::PedestrianDefaults::load. The game loop lets walkers in at it."
+
+[[entry]]
+id = "pedestrian-signal-compliance"
+not_a_corpus_claim = true
+value = "walk-only"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design holds measured shares of pedestrians who cross against the signal or away from the crossing, at busy crossings in particular places, Brisbane's CBD among them, and exports no model of when or where a walker does so."
+rationale = "Walkers cross a street only at its crossings and step off only while WALK shows; one already crossing finishes whatever the signal does. The pedestrian change interval node holds that nobody should start in it [verified], so this is the timing's intent taken as every walker's behaviour, a gameplay rule and not a claim about walkers."
+used_by = "binding::game_walker_arrivals, which refuses any other value; sim_core::walkway::Walkers holds a walker at a closed crossing."
+
+[[entry]]
+id = "pedestrian-route-choice"
+not_a_corpus_claim = true
+value = "shortest"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design exports no model of the route a pedestrian takes through a street grid. At b3f596a7 its route choice nodes are for micromobility riders and for children walking to school, and the second holds that a design assuming the road network's shortest path may put its crossing where the children are not [inference]."
+rationale = "At each waypoint a walker takes a next way on a shortest path to its end, by length, drawn uniformly among those open, so walkers spread over the grid's many equal ways and take a crossing that is open over one that is not. It is a gameplay rule, not a claim about walkers."
+used_by = "binding::game_walker_arrivals, which refuses any other value; sim_core::walkway::Walkers routes every walker so."
+
+[[entry]]
 id = "macro-work-mode-choice"
 not_a_corpus_claim = true
 value = "koppelman-bhat-2006/table-9-3-model-26w"

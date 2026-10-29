@@ -1,0 +1,31 @@
+class: engine-choice
+label: "Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor"
+description: |
+  A gameplay default, not a corpus claim: each of the game's crossings lets walkers step off
+  for 7 s from the start of the through green it runs beside, and no other time. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 0fd3144, and
+  [the game crate](../../catalog/ce-game.md) at 1032cc4.
+  The figure is traffic-design's walk interval node's, "The MUTCD's guidance is at least 7 s.",
+  held [verified] there, which its pack at b3f596a7 omits, so the default quotes the node and
+  stands until the pack carries it. [verified] Source: gameplay defaults at 0fd3144. Taking the
+  floor rather than a longer walk the phases would leave room for is the engine's choice; the
+  node holds that the floor usually governs only at [inference]. [inference]
+  Over the starter city's first hour none of 3,786 crossings started outside it. [verified]
+  Source: [the walk probe](../../catalog/ce-walk-probe.md) at e0e5656.
+properties:
+  choice_kind: gameplay-default
+  key: pedestrian-walk-interval
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: pedestrian-clearance-speed.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

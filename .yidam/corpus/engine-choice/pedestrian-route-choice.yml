@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Pedestrian route choice: a shortest way, drawn among those open"
+description: |
+  A gameplay default, not a corpus claim: at each waypoint a walker takes a next way on a
+  shortest path to its end, by length, drawn uniformly among those open, so walkers spread over
+  the grid's equal ways and take an open crossing over a closed one. binding refuses any other
+  value. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 0fd3144, and
+  [sim-core](../../catalog/ce-sim-core.md) at a211149, whose test
+  walkers_take_every_shortest_way_and_no_longer_one holds it.
+  traffic-design "exports no model of the route a pedestrian takes through a street grid"; its
+  route choice nodes at b3f596a7 are for micromobility riders and children walking to school,
+  and the second holds at [inference] that a design assuming the shortest path may put its
+  crossing where the children are not. [verified] Source: gameplay defaults at 0fd3144. So
+  the shortest way is a gameplay rule, not a claim about walkers. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: pedestrian-route-choice
+links:
+  - target: ../component/sim-core-walkway.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -198,3 +198,14 @@ At ba9e70e a default macro-red-wait, value lone-driver-uniform-arrival, gap kind
 Webster's uniform delay at no flow, and the lone driver's wait at red as meso-giving-way-delay
 charges the lone driver's wait for a gap", and "That a lone driver's wait stands for every
 driver's is the engine's assumption, not a corpus finding".
+
+At 0fd3144 five pedestrian defaults. pedestrian-walk-interval, value 7 s, and
+pedestrian-clearance-speed, value 1.07 m/s, are gap kind unexported, quoting traffic-design's
+walk interval node, "The MUTCD's guidance is at least 7 s. [verified]", and its MUTCD walking
+speed node, "at 3.5 ft/s (about 1.07 m/s)", both [verified]. pedestrian-arrivals, value 60,
+pedestrian-signal-compliance, value walk-only, and pedestrian-route-choice, value shortest, are
+gap kind absent: "traffic-design holds no pedestrian volume the engine could load a generic city
+with", it "exports no model of when or where a walker" crosses against the signal, and it
+"exports no model of the route a pedestrian takes through a street grid". The arrivals'
+rationale: "The rate, its steadiness and the uniform draw of ends are gameplay values, not
+claims about how many people walk."

@@ -114,8 +114,12 @@ slice of traffic:
   traffic-design's node now reads the paper. The push grows without bound near the ellipse's
   axis, and at 2 s dense crowds press walkers into the walls: a 5,000-walker corridor at 3 a
   square metre stops 1.2 million steps at a wall, where at 0.25 s it stopped none. Walls hold
-  whatever the step, by an engine rule, and no walker ends outside. Nothing in the game runs
-  walkers yet.
+  whatever the step, by an engine rule, and no walker ends outside. `walkway` routes walkers
+  over a graph of sidewalks and signalled crossings: each comes in at an end, walks a shortest
+  way to another, waits at a kerb while its crossing is closed, joining the walkers already
+  waiting there, and steps off only while it is open. A walker pushed further than its reach
+  off its way goes back to it before going on. The routing is the engine's; no corpus holds
+  how walkers choose a way.
   `mode_choice` runs a nested logit over any tree of nests, each nest's θ on the root's scale,
   and on it a work-trip choice among drive alone, two shared rides, transit, bike and walk of
   Koppelman and Bhat's Model 26W, on travel-demand's set. The pick between the pack's two
@@ -189,7 +193,25 @@ slice of traffic:
   until those capacities settle, and adds the wait meso charges a vehicle crossing on it, if
   meso charges one. Right turns go only on green.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
-  speed. Drive it with
+  speed. Walkers walk a sidewalk along each side of every street and cross at the junctions,
+  four crossings at each, 18 m kerb to kerb over a street's five lanes; the lane and sidewalk
+  widths are level content. A crossing lets walkers step off only in the first 7 s of the
+  through green it runs beside, and its clearance is timed at 1.07 m/s, so the game refuses a
+  level whose green, amber and all-red leave a crossing less than its walk and clearance. Both
+  figures are the MUTCD's in traffic-design's nodes, which its pack omits, so they are gameplay
+  defaults quoting them. 60 walkers an hour come in at each end of a sidewalk at the city's
+  edge and walk a shortest way to another end drawn at random, keeping only to WALK; no corpus
+  holds any of that, so it is gameplay values. They run on the social force kernel at micro's
+  step while the lens is on, from a seed of their own, and leave above speed 20. Walkers and
+  vehicles do not see each other: a turning vehicle does not give way to a walker on its
+  crossing, which is a gap in the game, not a claim. `--example walk-probe -- [minutes]`
+  reports them. Over the first hour 1,452 came in and 1,216 left, with at most 261 on the
+  walkway; of 3,786 crossings none started outside WALK, the median took 16.0 s and the 99th
+  percentile 29.3 s, and 27 ended after the conflicting traffic was released. Four took over
+  a minute. In the longest, 349 s, two walkers meeting at right angles at a corner stall
+  against each other's push, which the 1995 set leaves unbounded near the ellipse's axis and which no
+  fluctuation shakes loose, since the formulation's fluctuations are left out and the corpus
+  gives them no amplitude. Drive it with
   `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
   routed as in a given hour; `--example meso -- [minutes]` runs the lens with the whole
@@ -563,7 +585,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**134 nodes** · 11 open · 74 sources · claims 911v / 347i / 12o · edges 250v / 1i / 0o · genesis 2026-10-18
+**141 nodes** · 12 open · 75 sources · claims 941v / 359i / 13o · edges 264v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

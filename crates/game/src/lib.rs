@@ -37,11 +37,12 @@ use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
-use sim_core::social_force::{DesiredSpeed, SocialForce};
+use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
+use sim_core::walkway::Walkers;
 use sim_core::yielding::GapAcceptance;
 
-pub use city::StarterCity;
+pub use city::{Crossing, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -87,6 +88,15 @@ pub const ASSIGNMENT_ROUNDS: usize = 10;
 
 /// Seeds the lens's draws of routes for vehicles entering it.
 const LENS_SEED: u64 = 1;
+
+/// Seeds the walkers' arrivals, destinations and desired speeds, apart from the lens's draws,
+/// so walkers change nothing vehicles do.
+const WALKER_SEED: u64 = 2;
+
+/// How near a walker comes to a waypoint, m, before it counts as there and takes its next way,
+/// or waits there for a closed crossing: an engine setting of the walkers' routing, as
+/// [`ASSIGNMENT_CONVERGENCE`] is of the assignment's, not a claim about how people walk.
+pub const WALKER_REACH: f64 = 1.5;
 
 /// The micro defaults the game drives with, each with the id of the set it came from.
 #[derive(Debug, Clone)]
@@ -158,11 +168,16 @@ impl MesoDefaults {
 }
 
 /// How walkers move on the micro tier, with the id of the social force set the values are read
-/// from, and the desired speeds walkers draw.
+/// from, and the desired speeds walkers draw; how long a crossing shows WALK, s, and the speed
+/// its clearance is timed at, m/s; and how many walkers come in at each end of the walkway, a
+/// second.
 #[derive(Debug, Clone)]
 pub struct PedestrianDefaults {
     pub social_force: (String, SocialForce),
     pub desired_speed: DesiredSpeed,
+    pub walk: f64,
+    pub clearance_speed: f64,
+    pub arrivals: f64,
 }
 
 impl PedestrianDefaults {
@@ -171,7 +186,29 @@ impl PedestrianDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         let (set, p, speed) = binding::game_social_force(&td, &defaults)?;
-        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed })
+        let (walk, clearance_speed) = binding::game_walk_signals(&defaults)?;
+        let arrivals = binding::game_walker_arrivals(&defaults)?;
+        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed, walk, clearance_speed, arrivals })
+    }
+
+    /// Whether `city`'s signals give each crossing its WALK and then time to clear it at the
+    /// clearance speed before the conflicting traffic is released: WALK from the start of the
+    /// green it runs beside, and its clearance to the end of that green's amber and all-red.
+    pub fn check(&self, city: &StarterCity) -> Result<(), String> {
+        let s = &city.signals;
+        let (_, crossings) = city.walkway();
+        for c in crossings {
+            let (start, end) = s.green(c.phase);
+            let need = self.walk + c.length / self.clearance_speed;
+            let given = end + s.amber + s.all_red - start;
+            if need > given + 1e-9 {
+                return Err(format!(
+                    "a crossing of {:.1} m beside {:?} needs {need:.1} s for its walk and clearance, and its green, amber and all-red give {given:.1}",
+                    c.length, c.phase
+                ));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -459,6 +496,9 @@ pub struct Game {
     view: View,
     defaults: MicroDefaults,
     city: StarterCity,
+    /// The city's walkers, on its sidewalks and crossings, with each crossing and how long it
+    /// shows WALK, s; none until [`set_walkers`](Self::set_walkers).
+    walkers: Option<(Walkers, Vec<Crossing>, f64)>,
 }
 
 impl Game {
@@ -468,7 +508,9 @@ impl Game {
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
         let macro_ = MacroDefaults::load(root)?;
         macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
-        Ok(Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?, &macro_))
+        let mut game = Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?, &macro_);
+        game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
+        Ok(game)
     }
 
     /// `city` on the lens, with the whole city in view, at speed 1, its trips assigned.
@@ -510,6 +552,7 @@ impl Game {
             view,
             defaults,
             city: city.clone(),
+            walkers: None,
         };
         game.set_sources();
         let routes = route(game.lens.meso(), &game.hours[hour].1, game.bpr);
@@ -524,7 +567,23 @@ impl Game {
     pub fn frame(&mut self, real_dt: f64) -> Frame {
         let tick = self.clock.tick(real_dt);
         for _ in 0..tick.steps {
+            let t = self.lens.time();
             self.lens.step();
+            if let Some((walkers, crossings, walk)) = &mut self.walkers {
+                if self.clock.speed() <= LENS_MAX_SPEED {
+                    // Back from above the lens's speed, with none on the walkway, they start
+                    // again at the lens's time.
+                    if (walkers.time() - t).abs() > MICRO_STEP / 2.0 {
+                        walkers.restart_at(t);
+                    }
+                    let s = &self.city.signals;
+                    let at = t.rem_euclid(s.cycle);
+                    walkers.step(|c| {
+                        let (start, _) = s.green(crossings[c].phase);
+                        at >= start && at < start + *walk
+                    });
+                }
+            }
             if hour_of_day(self.time_of_day()) != self.hour {
                 self.hour = hour_of_day(self.time_of_day());
                 self.set_sources();
@@ -642,11 +701,14 @@ impl Game {
         self.view
     }
 
-    /// The links in view, or none above the lens's speed.
+    /// The links in view, or none above the lens's speed, when the walkers leave too.
     fn place_lens(&mut self) {
         let mut inside = self.view.links(self.lens.micro().graph());
         if self.speed() > LENS_MAX_SPEED {
             inside.fill(false);
+            if let Some((walkers, _, _)) = &mut self.walkers {
+                walkers.clear();
+            }
         }
         if inside.iter().enumerate().any(|(l, &now)| now != self.lens.is_inside(LinkId(l))) {
             self.lens.set_inside(&inside);
@@ -655,6 +717,28 @@ impl Game {
 
     pub fn lens(&self) -> &Lens {
         &self.lens
+    }
+
+    /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
+    /// walk on micro's step while the lens is on, beside the vehicles but apart from them:
+    /// nothing a vehicle does sees a walker, nor a walker a vehicle. Refused if the city's
+    /// signals leave a crossing too little time to clear, by [`PedestrianDefaults::check`].
+    pub fn set_walkers(&mut self, p: &PedestrianDefaults) -> Result<(), String> {
+        p.check(&self.city)?;
+        let (way, crossings) = self.city.walkway();
+        let crowd = Crowd::new(p.social_force.1, MICRO_STEP);
+        // Walkers come in over the middle half of a sidewalk.
+        let spread = self.city.grid.sidewalk / 4.0;
+        let mut walkers = Walkers::new(crowd, way, p.desired_speed, WALKER_REACH, spread, p.arrivals, WALKER_SEED)?;
+        // Their clock runs from the lens's time, so a crossing's WALK follows the signals.
+        walkers.restart_at(self.lens.time());
+        self.walkers = Some((walkers, crossings, p.walk));
+        Ok(())
+    }
+
+    /// The city's walkers and its crossings, in the walkway's order, if it has any.
+    pub fn walkers(&self) -> Option<(&Walkers, &[Crossing])> {
+        self.walkers.as_ref().map(|(w, c, _)| (w, c.as_slice()))
     }
 
     /// Metres driven on each link so far, summed over vehicles and over both of the lens's
@@ -1152,10 +1236,118 @@ mod tests {
                 g.frame(1.0 / fps);
             }
             let v: Vec<(u64, f64, f64)> = g.lens().micro().vehicles().iter().map(|v| (v.id, v.s, v.v)).collect();
-            (g.lens().time(), v)
+            let (w, _) = g.walkers().unwrap();
+            let walkers: Vec<[f64; 2]> = (0..w.crowd().len()).map(|i| w.crowd().position(i)).collect();
+            (g.lens().time(), v, walkers)
         };
         let (a, b) = (run(30.0), run(60.0));
         assert!((a.0 - 120.0).abs() < 1e-6, "game time {}", a.0);
+        assert!(!a.2.is_empty());
         assert_eq!(a, b);
+    }
+
+    /// Whether the segments from `a` to `b` and from `c` to `d` cross, each passing strictly
+    /// between the other's ends.
+    fn cross(a: [f64; 2], b: [f64; 2], c: [f64; 2], d: [f64; 2]) -> bool {
+        let side = |p: [f64; 2], q: [f64; 2], r: [f64; 2]| (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+        side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0
+    }
+
+    #[test]
+    fn the_starter_city_s_walkway_crosses_every_leg_of_every_junction_and_no_wall() {
+        let city = game().city().clone();
+        let (way, crossings) = city.walkway();
+        let junctions = city.grid.columns * city.grid.rows;
+        assert_eq!(crossings.len(), 4 * junctions);
+        assert_eq!(way.ends().len(), 4 * (city.grid.columns + city.grid.rows));
+        assert!(crossings.iter().all(|c| (c.length - 18.0).abs() < 1e-9), "five lanes of 3.6 m");
+        for phase in [city::Phase::EastWest, city::Phase::NorthSouth] {
+            assert_eq!(crossings.iter().filter(|c| c.phase == phase).count(), 2 * junctions);
+        }
+        for n in 0..way.node_count() {
+            for w in way.ways(n) {
+                for &(c, d) in way.walls() {
+                    assert!(
+                        !cross(way.node(n), way.node(w.to), c, d),
+                        "the way from {:?} to {:?} crosses a wall",
+                        way.node(n),
+                        way.node(w.to)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn walkers_come_in_step_off_only_on_walk_and_leave() {
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        while g.lens().time() < 600.0 {
+            g.frame(1.0);
+        }
+        let walk = PedestrianDefaults::load(&pack::repo_root().unwrap()).unwrap().walk;
+        let s = g.city().signals.clone();
+        let (w, crossings) = g.walkers().unwrap();
+        assert!(
+            w.entered() > 100 && w.left() > 0 && w.log().len() > 100,
+            "{} in, {} out, {} crossed",
+            w.entered(),
+            w.left(),
+            w.log().len()
+        );
+        for c in w.log() {
+            let (start, _) = s.green(crossings[c.crossing].phase);
+            let at = c.start.rem_euclid(s.cycle);
+            assert!(at > start - 1e-6 && at < start + walk + 1e-6, "{c:?} stepped off {at:.2} s into the cycle");
+        }
+    }
+
+    #[test]
+    fn walkers_change_nothing_vehicles_do() {
+        let root = pack::repo_root().unwrap();
+        let city = game().city().clone();
+        let (micro, meso, macro_) =
+            (MicroDefaults::load(&root).unwrap(), MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let mut alone = Game::new(&city, micro, &meso, &macro_);
+        let mut with = game();
+        for g in [&mut alone, &mut with] {
+            g.set_speed(LENS_MAX_SPEED);
+            while g.lens().time() < 300.0 {
+                g.frame(1.0);
+            }
+        }
+        assert!(alone.walkers().is_none() && !with.walkers().unwrap().0.crowd().is_empty());
+        let state = |g: &Game| -> Vec<(u64, f64, f64)> { g.lens().micro().vehicles().iter().map(|v| (v.id, v.s, v.v)).collect() };
+        assert_eq!(state(&alone), state(&with));
+        assert_eq!(alone.link_metres(), with.link_metres());
+    }
+
+    #[test]
+    fn walkers_leave_above_the_lens_s_speed_and_come_back_below_it() {
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        g.frame(10.0);
+        assert!(!g.walkers().unwrap().0.crowd().is_empty());
+        g.set_speed(2.0 * LENS_MAX_SPEED);
+        assert_eq!(g.walkers().unwrap().0.crowd().len(), 0);
+        g.frame(1.0);
+        assert_eq!(g.walkers().unwrap().0.crowd().len(), 0);
+        g.set_speed(LENS_MAX_SPEED);
+        g.frame(10.0);
+        let w = g.walkers().unwrap().0;
+        assert!(!w.crowd().is_empty());
+        assert!((w.time() - g.lens().time()).abs() < 1e-6, "walkers at {}, the lens at {}", w.time(), g.lens().time());
+    }
+
+    #[test]
+    fn a_green_too_short_to_cross_in_is_refused() {
+        let root = pack::repo_root().unwrap();
+        let p = PedestrianDefaults::load(&root).unwrap();
+        let mut city = game().city().clone();
+        assert!(p.check(&city).is_ok());
+        // 7 s of WALK and 18 m at 1.07 m/s need 23.8 s; a 15 s green, its amber and all-red give 21.
+        city.signals.east_west_green = 15.0;
+        let e = p.check(&city).unwrap_err();
+        assert!(e.contains("EastWest"), "{e}");
     }
 }
