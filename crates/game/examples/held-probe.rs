@@ -4,7 +4,9 @@
 //! its line, if any, green; it is queued behind a held vehicle while it stands on the same lane
 //! further back, and is counted again if a lane beside it leads on to the link its route takes
 //! next, as micro moves no vehicle off its course; those are split again by why micro kept them
-//! from each lane beside that leads on, as its last step weighed it. Each is split by its movement at that lane's end: right, left or through by
+//! from each lane beside that leads on, as its last step weighed it, and where it did not weigh
+//! the lane, whether that lane leads onto none that goes on to the link after, by the vehicle's
+//! movement at the junction after. Each is split by its movement at that lane's end: right, left or through by
 //! the turn from its lane's link to the next lane's on its route, or leaving where its route
 //! ends there. A vehicle stands below 0.1 m/s. Then every vehicle-second standing on micro,
 //! beside the same city's with no walkers, run alongside, by what it stands for: walkers, held
@@ -96,6 +98,33 @@ fn may_change(m: &MicroSim, v: &Vehicle) -> Vec<LaneId> {
         .collect()
 }
 
+/// Whether `beside` leads onto no lane of the link after `v`'s lane's that goes on to the link
+/// its route takes after that, and if so the vehicle's movement, by index into `MOVES`, from
+/// that next link to the one after. None where its route ends on the next link.
+fn dead_end_beside(m: &MicroSim, v: &Vehicle, beside: LaneId) -> Option<usize> {
+    let g = m.graph();
+    let Route::Path(p) = v.route() else { return None };
+    let (&next, &after) = (p.get(v.leg() + 1)?, p.get(v.leg() + 2)?);
+    let (next_link, after_link) = (g.lane(next).link, g.lane(after).link);
+    let leads_on = g
+        .successors(beside)
+        .iter()
+        .filter(|&&l| g.lane(l).link == next_link)
+        .any(|&l| g.successors(l).iter().any(|&a| g.lane(a).link == after_link));
+    if leads_on {
+        return None;
+    }
+    let (a, b) = (heading(g, next), heading(g, after));
+    let turn = a[0] * b[1] - a[1] * b[0];
+    Some(if turn < -0.5 {
+        0
+    } else if turn > 0.5 {
+        2
+    } else {
+        1
+    })
+}
+
 /// Whether `lane` is its link's first, the kerb lane.
 fn first_lane(m: &MicroSim, lane: LaneId) -> bool {
     m.graph().link(m.graph().lane(lane).link).lanes.first() == Some(&lane)
@@ -116,6 +145,9 @@ fn main() -> Result<(), String> {
     // Of those with a lane beside that leads on, the vehicle-seconds by why micro kept them from
     // it, a lane at a time, by movement.
     let mut behind_kept = [[0.0; 4]; 7];
+    // Of those not weighed, the vehicle-seconds whose lane beside leads onto none that goes on
+    // to the link after, by the movement at the junction after.
+    let mut unweighed_dead_end = [0.0; 4];
     let mut standing = [[[0.0; 4]; 3]; 2];
     let mut standing_kerb = [[[0.0; 4]; 3]; 2];
     // Giving way, by movement: with walkers holding it too and without, in each game.
@@ -171,7 +203,11 @@ fn main() -> Result<(), String> {
                     behind_free[movement(m, f)] += MICRO_STEP;
                 }
                 for l in beside {
-                    behind_kept[kept_why(m, f.id, l)][movement(m, f)] += MICRO_STEP;
+                    let why = kept_why(m, f.id, l);
+                    behind_kept[why][movement(m, f)] += MICRO_STEP;
+                    if let Some(turn) = dead_end_beside(m, f, l).filter(|_| why == 0) {
+                        unweighed_dead_end[turn] += MICRO_STEP;
+                    }
                 }
                 behind_by_head[hm] += MICRO_STEP;
             }
@@ -217,6 +253,10 @@ fn main() -> Result<(), String> {
     for (why, k) in KEPT.iter().zip(&behind_kept) {
         row(&format!("    from a lane beside, kept by {why}"), k);
     }
+    row(
+        "      of it not weighed, that lane leading onto none that goes on to the link after, by the movement at the junction after",
+        &unweighed_dead_end,
+    );
     row("  by the held vehicle's movement", &behind_by_head);
     for (name, y) in [("with walkers", &yielding[0]), ("with none", &yielding[1])] {
         println!("giving way on micro {name}:");
