@@ -91,3 +91,8 @@ and the busiest movement at v/c 0.39. At speed 10 over ten minutes, 567.4 entere
 left, none waited at the edge, 53 crossings came on amber and none on red, 332 lane changes, the
 smallest gap 2.98 m; 305 left turns, 9 on amber, none on red; latest crossing on amber 4.50 s
 into the 5 s amber; least post-encroachment time 2.55 s, 36 under SSAM's 5.0 s screen.
+
+Run as `-- 10 10` at main 487c62a and on sim-core at dfcefb5, minute 10: "113.1 vehicles in the
+city, 114 on micro; entered 500.1, left 387.0", "lane changes 15455; smallest gap 2.98 m",
+against "105.1 vehicles in the city, 106 on micro; entered 500.1, left 395.0", "lane changes
+19082; smallest gap 2.70 m"; left turns 414 against 416, 76 against 88 under SSAM's 5.0 s screen.

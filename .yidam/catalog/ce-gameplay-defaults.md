@@ -218,3 +218,8 @@ crossings". The rationale: "Splitting the crossing at the line between the leg's
 follows the corpus's turning vehicle–pedestrian conflict node, which locates the conflict where
 the turning path crosses the crosswalk [inference]", and "Every vehicle yields, at once and
 fully: a gameplay rule, not a claim about drivers."
+
+At b85f7a0 micro-lane-change-for-route, value still mobil-safety, adds to its rationale: "A lane
+is on course if it leads on to the link its route takes next, onto a lane there that leads on to
+the link after, so a vehicle going straight on may take any lane that goes straight on; one that
+enters another lane of a link than its route named goes on along its route from there."
