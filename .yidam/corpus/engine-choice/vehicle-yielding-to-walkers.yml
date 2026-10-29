@@ -36,10 +36,25 @@ description: |
   walkers. At the hour's end 162 vehicles were on micro, 106 of them standing, against 82 and 61.
   Lane ends crossed fell from 9,072 to 8,902. Over 15, 30 and 120 minutes legs ran at 5.17,
   3.68 and 2.88 m/s against 6.27, 6.18 and 6.10. [verified] Source: the walk probe at c8cbfbc.
-  So queues on micro grow over the run while traffic still flows. [inference] Walkers step off
-  at the start of the green that a crossing's turners share, and a turner held in the kerb lane
-  holds the through vehicles behind it. That is the likely cause, but the probe does not
-  separate the two. [inference]
+  So queues on micro grow over the run while traffic still flows. [inference]
+  **Who is held.** Over that hour vehicles were held for walkers 16,302 vehicle-seconds, 14,688
+  of them on right turns, all from the kerb lane, and 1,189 on left turns. Vehicles stood
+  45,072 vehicle-seconds on a lane behind a held one, 16,929 of them going straight on. With
+  walkers micro's vehicles stood 363,106 vehicle-seconds against 139,764 without. Of that,
+  58,539 stood for walkers, held or behind a held vehicle; 281,869 for a line not green, against
+  136,803; and 22,698 for neither, against 2,961. Standing at red in the kerb lane rose from
+  77,735 to 201,188, and through vehicles in other lanes stood at red 32,966 against 33,205.
+  [verified] Source: [the held probe](../../catalog/ce-held-probe.md) at 7ab8fb0, on
+  [sim-core](../../catalog/ce-sim-core.md) at 62b8668.
+  So walkers hold right-turners, and a held turner holds the through vehicles behind it in the
+  kerb lane, as was inferred. [inference] But the hold itself is about a quarter of the extra
+  standing. Over half is the kerb lane's queue at the next red: a turn held through its green
+  does not clear, and what is left waits through the red. [inference] Through traffic in the
+  other lanes loses nothing at red. [inference] So what walkers cost the city rests on how
+  much of a turn's green they take, which traffic-design does not hold. A draft question asks
+  it for a model, such as the HCM's pedestrian adjustment to a turn's saturation flow.
+  [inference] Left-turn pockets also stood longer at red, 45,747 against 25,566, though walkers
+  held their vehicles little; the probe does not say why. [open]
   **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
   not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.
