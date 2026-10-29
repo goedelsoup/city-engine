@@ -118,6 +118,12 @@ description: |
   while the lens is on and apart from the vehicles, and refuses a level whose greens leave no
   room to cross (see [walkers apart from vehicles](../design-decision/walkers-apart-from-vehicles.yml)).
   [verified] Source: [the game crate](../../catalog/ce-game.md) at 1032cc4.
+  From c8cbfbc each crossing knows the links into and out of its junction on the leg it lies
+  over, and where the line between their lanes runs. Each step the game marks a half in use for
+  anyone on it or heading for it, and the lens's micro vehicles hold for it (see
+  [vehicle yielding to walkers](../engine-choice/vehicle-yielding-to-walkers.yml)).
+  [verified] Source: the game crate at c8cbfbc, and its test
+  each_crossing_lies_over_the_end_of_its_leg_s_link_in_and_the_start_of_its_link_out.
 properties:
   crate: game
   source_path: crates/game

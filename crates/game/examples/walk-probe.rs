@@ -2,27 +2,40 @@
 //! pedestrian defaults, at the lens's top speed: how many came in and left, how many crossings
 //! they finished, how long they stood waiting at a kerb, how long a crossing took, and how many
 //! stepped off, or reached the far kerb, against their crossing's signal. A crossing is late
-//! when it ends after its green's amber and all-red, when the conflicting traffic is released;
-//! walkers and vehicles do not see each other, so a late walker meets no one. A probe; output is
-//! evidence about the engine, never about cities or crowds.
+//! when it ends after its green's amber and all-red, when the conflicting traffic is released.
+//! Then the lens's micro vehicles beside the same city's with no walkers, run alongside: how many
+//! crossed the end of a lane, how many of them drove over a crossing in use as they could no
+//! longer stop, and their legs' mean speed, metres over seconds summed. A walker sees no vehicle.
+//! A probe; output is evidence about the engine, never about cities or crowds.
 //!
 //!     cargo run --release -p game --example walk-probe -- [minutes]
 
-use game::{Game, PedestrianDefaults, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, LENS_MAX_SPEED, MICRO_STEP};
 
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(60.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
     let mut g = Game::load(&root)?;
     g.set_speed(LENS_MAX_SPEED);
+    let mut alone = Game::new(g.city(), MicroDefaults::load(&root)?, &MesoDefaults::load(&root)?, &MacroDefaults::load(&root)?);
+    alone.set_speed(LENS_MAX_SPEED);
     let s = g.city().signals.clone();
     let (mut most, mut waiting_s) = (0usize, 0.0);
+    let mut in_use_s = vec![0.0; g.walkers().ok_or("the game has no walkers")?.1.len()];
     while g.lens().time() < minutes * 60.0 - 1e-9 {
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
+        alone.frame(MICRO_STEP / LENS_MAX_SPEED);
         let (w, _) = g.walkers().ok_or("the game has no walkers")?;
         most = most.max(w.crowd().len());
         let n = (0..w.crowd().len()).filter(|&i| w.is_waiting(i)).count();
         waiting_s += n as f64 * MICRO_STEP;
+        let mut on = vec![false; in_use_s.len()];
+        for c in (0..w.crowd().len()).filter_map(|i| w.crossing(i)) {
+            on[c] = true;
+        }
+        for (s, _) in in_use_s.iter_mut().zip(&on).filter(|(_, &o)| o) {
+            *s += MICRO_STEP;
+        }
     }
     let (w, crossings) = g.walkers().unwrap();
     println!(
@@ -55,5 +68,26 @@ fn main() -> Result<(), String> {
     println!(
         "stepped off outside WALK: {early}; finished after the conflicting traffic's release: {late}; longest crossing {longest:.1} s"
     );
+    let mut share: Vec<f64> = in_use_s.iter().map(|s| s / (minutes * 60.0)).collect();
+    share.sort_by(f64::total_cmp);
+    println!(
+        "share of the time a crossing is in use: {:.3} at the median, {:.3} at the most, {:.3} over all",
+        share[share.len() / 2],
+        share[share.len() - 1],
+        share.iter().sum::<f64>() / share.len() as f64
+    );
+    for (name, g) in [("with walkers", &g), ("with none", &alone)] {
+        let log = g.lens().micro().log();
+        let (m, t) = log.legs.iter().fold((0.0, 0.0), |(m, t), l| (m + l.metres, t + l.seconds));
+        println!(
+            "micro {name}: {} lane ends crossed, {} over a crossing in use, {} legs at {:.2} m/s",
+            log.crossings.len(),
+            log.over_walkers,
+            log.legs.len(),
+            m / t
+        );
+        let v = g.lens().micro().vehicles();
+        println!("  at the end, {} vehicles on micro, {} of them standing", v.len(), v.iter().filter(|v| v.v < 0.1).count());
+    }
     Ok(())
 }

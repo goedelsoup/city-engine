@@ -1,0 +1,68 @@
+class: engine-choice
+label: "Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it"
+description: |
+  A gameplay default, not a corpus claim: a micro vehicle at the end of its lane holds there, if
+  it can still stop short of it, while anyone on the crossing over its own link's end or over the
+  start of the link it goes on to is on the half beside that link's lanes or heading for that
+  half. One that can no longer stop goes, and the log counts it. Every vehicle yields, at once
+  and fully, judging again each step. binding refuses any other value. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 8836487,
+  [sim-core](../../catalog/ce-sim-core.md) at 6f04bf6 and
+  [the game crate](../../catalog/ce-game.md) at c8cbfbc.
+  **Why a default.** traffic-design exports no model of a vehicle giving way to a walker at a
+  signalled crossing. Its turn across a crosswalk node holds how a pedestrian on the receiving
+  leg's crosswalk changes the turn as [open], and its driver yielding node gives rates only at
+  uncontrolled crossings. [verified] Source: gameplay defaults at 8836487.
+  **Why halves.** Each crossing is split at the line between its leg's two links, the through
+  lanes out on one side and the through and left-turn lanes in on the other, with traffic
+  keeping right. That follows the corpus's turning vehicle–pedestrian conflict node, which
+  locates the conflict where the turning path crosses the crosswalk [inference]. Counting a
+  walker heading for a half keeps a vehicle from turning in front of one about to reach it.
+  [inference]
+  **What the trials showed.** Three other rules were run on the same city over its first hour,
+  none committed:
+  - With the whole crossing in use while anyone was on it, 26 vehicles drove over one in use,
+    and legs ran at 2.50 m/s.
+  - With only the half someone was on in the road, 435 drove over one in use, at 5.52 m/s.
+  - With that half from the corner, 259 drove over, at 4.46 m/s.
+  The rule chosen gave 47 and 3.33 m/s. The city without walkers ran at 6.17 m/s. [verified]
+  Source: [the walk probe](../../catalog/ce-walk-probe.md) at c8cbfbc. A rule by the half alone
+  lets walkers coming from the far half cross the median in front of a turner already
+  committed, and the whole crossing holds turners for walkers nowhere near their path.
+  [inference] The rule was chosen on what the vehicle drives over, not on the speeds; choosing
+  by speed would fit the rule to the probe. [inference]
+  **What it does.** Over the first hour micro's legs ran at 3.33 m/s against 6.17 without
+  walkers. At the hour's end 162 vehicles were on micro, 106 of them standing, against 82 and 61.
+  Lane ends crossed fell from 9,072 to 8,902. Over 15, 30 and 120 minutes legs ran at 5.17,
+  3.68 and 2.88 m/s against 6.27, 6.18 and 6.10. [verified] Source: the walk probe at c8cbfbc.
+  So queues on micro grow over the run while traffic still flows. [inference] Walkers step off
+  at the start of the green that a crossing's turners share, and a turner held in the kerb lane
+  holds the through vehicles behind it. That is the likely cause, but the probe does not
+  separate the two. [inference]
+  **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
+  not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
+  waits, and whether drivers yield every time, is the corpus's to say and is not here.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: vehicle-yielding-to-walkers
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: pedestrian-signal-compliance.yml
+    relationship: related-to
+  - target: ../design-decision/walkers-apart-from-vehicles.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

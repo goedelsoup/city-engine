@@ -548,3 +548,15 @@ back from it and starts across together." "These rules are the engine's, not a m
 915a287 "A walker pushed further than its reach off its way goes back to the nearest point of it
 before going on", tested by a_walker_off_its_way_goes_back_to_it_before_going_on, which fails
 without it; e0e5656 names the rule in the module's doc. The crate's 148 tests pass.
+
+At 6f04bf6 MicroSim::set_crossing_in_use "Marks the crossing over `link` at the junction it
+ends at, if `at_end`, or starts from, as in use or not. A vehicle at the end of a lane gives way
+to anyone on the crossing over its own link's end or over the start of the link it goes on to:
+while one is in use it holds at the lane's end if it can still stop short of it. Not latched: it
+judges again each step." The log's over_walkers counts "Vehicles that crossed a lane's end while
+a crossing they drove over was in use, as they could no longer stop short of it." Lens passes
+set_crossing_in_use through to micro; "Meso's vehicles do not see it." The tests
+a_vehicle_holds_for_a_crossing_in_use_at_either_side_of_the_junction_and_goes_once_it_clears, which
+fails with the hold taken out, and
+a_vehicle_that_can_no_longer_stop_drives_over_a_crossing_in_use_and_is_counted pass. The crate's
+150 tests pass.

@@ -140,6 +140,16 @@ description: |
   lens among them, matched. [verified] Source: [the scale runs](../../catalog/ce-scale.md), on
   one machine. What is left of that step is spread over spawning, the acceleration pass, lane
   changes, yields and carrying routes on, none above about 0.5 ms of it. [inference]
+  From 6f04bf6 a crossing over a link's end or start can be marked in use. A vehicle at the end
+  of a lane holds there, if it can still stop short of it, while the crossing over its own
+  link's end or over the start of the link it goes on to is in use. It judges again each step,
+  and the log counts one that could no longer stop. The lens passes the mark through to micro
+  alone. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 6f04bf6, and the tests
+  a_vehicle_holds_for_a_crossing_in_use_at_either_side_of_the_junction_and_goes_once_it_clears,
+  which fails with the hold taken out, and
+  a_vehicle_that_can_no_longer_stop_drives_over_a_crossing_in_use_and_is_counted. When a
+  crossing is in use is the game's to say (see
+  [vehicle yielding to walkers](../engine-choice/vehicle-yielding-to-walkers.yml)). [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs

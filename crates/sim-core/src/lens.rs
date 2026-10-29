@@ -129,6 +129,12 @@ impl Lens {
         self.meso.set_source_rate(link, rate);
     }
 
+    /// Marks a crossing over `link` as in use or not, for micro's vehicles to give way to; see
+    /// [`MicroSim::set_crossing_in_use`]. Meso's vehicles do not see it.
+    pub fn set_crossing_in_use(&mut self, link: LinkId, at_end: bool, in_use: bool) {
+        self.micro.set_crossing_in_use(link, at_end, in_use);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);

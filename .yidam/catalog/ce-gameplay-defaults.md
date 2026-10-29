@@ -209,3 +209,12 @@ with", it "exports no model of when or where a walker" crosses against the signa
 "exports no model of the route a pedestrian takes through a street grid". The arrivals'
 rationale: "The rate, its steadiness and the uniform draw of ends are gameplay values, not
 claims about how many people walk."
+
+At 8836487 vehicle-yielding-to-walkers, value own-half-or-heading, gap kind open on
+traffic-design's maneuver/turn-across-crosswalk.yml: it "exports no model of a vehicle giving way
+to a walker at a signalled crossing", the node holding that "how a pedestrian there changes the
+choice is [open]", and its driver yielding node "gives yielding rates only at uncontrolled
+crossings". The rationale: "Splitting the crossing at the line between the leg's two links
+follows the corpus's turning vehicle–pedestrian conflict node, which locates the conflict where
+the turning path crosses the crosswalk [inference]", and "Every vehicle yields, at once and
+fully: a gameplay rule, not a claim about drivers."

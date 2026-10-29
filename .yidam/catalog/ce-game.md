@@ -292,3 +292,21 @@ walkers_change_nothing_vehicles_do, walkers_come_in_step_off_only_on_walk_and_le
 walkers_leave_above_the_lens_s_speed_and_come_back_below_it, a_green_too_short_to_cross_in_is_refused
 and the_starter_city_s_walkway_crosses_every_leg_of_every_junction_and_no_wall pass, and
 the_frame_rate_does_not_change_the_city now compares walkers too. The crate's 28 tests pass.
+
+At c8cbfbc each Crossing also carries "the two links of the leg it lies over, the one into the
+junction, whose end it is over, and the one out of it, whose start it is over", the junction,
+the leg's direction, and median, "how far right of the junction, looking along `leg`, the line
+between the lanes into the junction and the lanes out of it runs", half a lane. Crossing::half
+gives "Whose lanes `x`, on the crossing or at a corner it joins, is beside: the link out of the
+junction's, as traffic keeps right, or the link into it's, its left-turn lane among them." Each
+step with walkers on, Game::frame marks a half in use for "anyone on a crossing beside the lanes
+they drive on or heading for them", by the walker's position and its goal, and sets the lens's
+crossings from it. walkers_change_nothing_vehicles_do gives way to
+vehicles_give_way_to_walkers_and_only_walkers_change_what_they_do, in which two games without
+walkers agree and log no over_walkers and the game with them differs; and
+each_crossing_lies_over_the_end_of_its_leg_s_link_in_and_the_start_of_its_link_out checks each
+crossing's links, its place on the leg and that its halves lie over the through lanes out and the
+through and left-turn lanes in. At 8836487 set_walkers says a micro vehicle that can still stop
+holds "while anyone on a crossing it would drive over is on the half beside its lanes or heading
+for it, by the gameplay default `vehicle-yielding-to-walkers`", and PedestrianDefaults::load runs
+binding::game_vehicle_yielding. The crate's 29 tests pass.

@@ -44,7 +44,7 @@
 //! judged by the set's a.
 
 use crate::idm::IdmParams;
-use crate::network::{LaneGraph, LaneId};
+use crate::network::{LaneGraph, LaneId, LinkId};
 use crate::yielding::GapAcceptance;
 
 /// The lanes a vehicle drives.
@@ -340,6 +340,9 @@ pub struct Log {
     pub missed: usize,
     /// Every arrival at a conflict point by the other stream, in order.
     pub conflicts: Vec<Conflict>,
+    /// Vehicles that crossed a lane's end while a crossing they drove over was in use, as they
+    /// could no longer stop short of it.
+    pub over_walkers: usize,
     /// Metres driven on each link, summed over vehicles, by link id.
     pub link_metres: Vec<f64>,
     /// Each vehicle that has left the run, at its end, by hand-off or taken off: its metres and
@@ -424,6 +427,8 @@ pub struct MicroSim {
     stop_lines: Vec<Option<StopLine>>,
     ends: Vec<Option<End>>,
     yields: Vec<Option<Yield>>,
+    /// Whether someone is on the crossing over each link, at its start and at its end.
+    walked: Vec<[bool; 2]>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -492,6 +497,7 @@ impl MicroSim {
             stop_lines,
             ends,
             yields,
+            walked: vec![[false; 2]; link_count],
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -658,6 +664,15 @@ impl MicroSim {
             assert!(self.graph.link_of(o).to == self.graph.link_of(lane).to, "a lane gives way only within its junction");
         }
         self.yields[lane.0] = Some(Yield { to: to.to_vec(), gap, last_went: f64::NEG_INFINITY, now: f64::INFINITY });
+    }
+
+    /// Marks the crossing over `link` at the junction it ends at, if `at_end`, or starts from,
+    /// as in use or not. A vehicle at the end of a lane gives way to anyone on the crossing over
+    /// its own link's end or over the start of the link it goes on to: while one is in use it
+    /// holds at the lane's end if it can still stop short of it. Not latched: it judges again
+    /// each step.
+    pub fn set_crossing_in_use(&mut self, link: LinkId, at_end: bool, in_use: bool) {
+        self.walked[link.0][usize::from(at_end)] = in_use;
     }
 
     /// The lanes vehicles at the end of `lane` give way to, and by what, if they give way.
@@ -992,7 +1007,7 @@ impl MicroSim {
         if let Some(j) = next {
             // The decision at this lane's line is taken now, behind a leader too, so that a
             // follower does not first meet the line when its leader goes through at red.
-            if self.stops_at(lane, dist, v, stopping_for, Some(j), &mut out) {
+            if self.stops_at(lane, dist, v, stopping_for, Some(j), (route, leg, 0), &mut out) {
                 out.line_behind_leader = Some(dist);
             }
             let lead = &self.vehicles[j];
@@ -1004,7 +1019,7 @@ impl MicroSim {
         }
         let mut cur = lane;
         for k in 0.. {
-            if self.stops_at(cur, dist, v, stopping_for, None, &mut out) {
+            if self.stops_at(cur, dist, v, stopping_for, None, (route, leg, k), &mut out) {
                 out.gap = dist;
                 out.v_lead = 0.0;
                 return out;
@@ -1041,8 +1056,19 @@ impl MicroSim {
     /// that is not green it stops if it either decided to before or can still stop short of it
     /// by the run's `StopDecision`; a new decision, or a decision a green releases, goes in
     /// `out`. Where the line is green, or there is none, it stops if it gives way, behind the
-    /// vehicle `leader` on the same lane if there is one.
-    fn stops_at(&self, cur: LaneId, dist: f64, v: f64, stopping_for: Option<LaneId>, leader: Option<usize>, out: &mut Ahead) -> bool {
+    /// vehicle `leader` on the same lane if there is one, or to someone on a crossing it would
+    /// drive over, the lane after `cur` being `k` on from `leg` of `route`.
+    #[allow(clippy::too_many_arguments)]
+    fn stops_at(
+        &self,
+        cur: LaneId,
+        dist: f64,
+        v: f64,
+        stopping_for: Option<LaneId>,
+        leader: Option<usize>,
+        (route, leg, k): (&Route, usize, usize),
+        out: &mut Ahead,
+    ) -> bool {
         if let Some(line) = self.stop_lines[cur.0] {
             if !line.is_green(self.time()) {
                 if stopping_for == Some(cur) {
@@ -1057,6 +1083,13 @@ impl MicroSim {
             out.release |= stopping_for == Some(cur);
         }
         self.gives_way(cur, dist, v, leader)
+            || (self.crossing_in_use(cur, || self.next_lane(route, leg, cur, k)) && self.stop.stopping_distance(v) <= dist)
+    }
+
+    /// Whether a crossing a vehicle drives over at the end of `cur` is in use: the one over
+    /// `cur`'s link's end, or over the start of the link of the lane `next` gives.
+    fn crossing_in_use(&self, cur: LaneId, next: impl FnOnce() -> Option<LaneId>) -> bool {
+        self.walked[self.graph.lane(cur).link.0][1] || next().is_some_and(|n| self.walked[self.graph.lane(n).link.0][0])
     }
 
     /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, waits there for a gap:
@@ -1286,6 +1319,9 @@ impl MicroSim {
                     arrivals.push((lane, veh.id));
                 }
                 let nxt = self.next_lane(&veh.route, veh.leg, lane, 0);
+                if self.crossing_in_use(lane, || nxt) {
+                    self.log.over_walkers += 1;
+                }
                 let missed = match (&veh.route, nxt) {
                     (Route::Path(path), Some(nxt)) => path.get(veh.leg + 1) != Some(&nxt),
                     _ => false,
@@ -1744,6 +1780,46 @@ mod tests {
         sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end, amber: 0.0 });
         sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
         (sim, inl)
+    }
+
+    /// An approach and an exit through an unsignalled junction, and the two links' ids.
+    fn through() -> (MicroSim, LaneId, LinkId, LinkId) {
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let approach = g.add_link(a, b, 400.0, 1);
+        let exit = g.add_link(b, c, 300.0, 1);
+        let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
+        g.connect(inl, out);
+        let sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        (sim, inl, approach, exit)
+    }
+
+    #[test]
+    fn a_vehicle_holds_for_a_crossing_in_use_at_either_side_of_the_junction_and_goes_once_it_clears() {
+        for near in [true, false] {
+            let (mut sim, inl, approach, exit) = through();
+            let id = sim.place(inl, 200.0, 0.0, Route::Follow);
+            let (link, at_end) = if near { (approach, true) } else { (exit, false) };
+            sim.set_crossing_in_use(link, at_end, true);
+            sim.run_until(60.0);
+            let v = sim.vehicle(id).expect("it holds on the approach");
+            assert_eq!(v.lane, inl);
+            assert!(v.v < 0.2 && sim.graph().lane_length(inl) - v.s < lankershim().s0 + 0.5, "at {} m and {} m/s", v.s, v.v);
+            sim.set_crossing_in_use(link, at_end, false);
+            sim.run_until(120.0);
+            assert_eq!(sim.log().exited, 1);
+            assert_eq!(sim.log().over_walkers, 0);
+        }
+    }
+
+    #[test]
+    fn a_vehicle_that_can_no_longer_stop_drives_over_a_crossing_in_use_and_is_counted() {
+        let (mut sim, inl, _, exit) = through();
+        sim.place(inl, 398.0, 14.0, Route::Follow);
+        sim.set_crossing_in_use(exit, false, true);
+        sim.run_until(1.0);
+        assert_eq!(sim.log().over_walkers, 1);
+        assert_eq!(sim.vehicles()[0].lane, sim.graph().link(exit).lanes[0]);
     }
 
     #[test]

@@ -148,11 +148,33 @@ pub struct Gate {
 }
 
 /// A crossing over a street at a junction: the phase whose through green it runs beside, as
-/// walkers cross parallel to that traffic, and its length from kerb to kerb, m.
+/// walkers cross parallel to that traffic, its length from kerb to kerb, m, and the two links of
+/// the leg it lies over, the one into the junction, whose end it is over, and the one out of it,
+/// whose start it is over. It lies across the leg out of the junction at `junction` the way the
+/// unit vector `leg` points, and `median` is how far right of the junction, looking along `leg`,
+/// the line between the lanes into the junction and the lanes out of it runs, m.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Crossing {
     pub phase: Phase,
     pub length: f64,
+    pub into: LinkId,
+    pub out: LinkId,
+    pub junction: [f64; 2],
+    pub leg: [f64; 2],
+    pub median: f64,
+}
+
+impl Crossing {
+    /// Whose lanes `x`, on the crossing or at a corner it joins, is beside: the link out of the
+    /// junction's, as traffic keeps right, or the link into it's, its left-turn lane among them.
+    pub fn half(&self, x: [f64; 2]) -> LinkId {
+        let u = (x[0] - self.junction[0]) * self.leg[1] - (x[1] - self.junction[1]) * self.leg[0];
+        if u > self.median {
+            self.out
+        } else {
+            self.into
+        }
+    }
 }
 
 impl Grid {
@@ -428,6 +450,19 @@ impl StarterCity {
         let ys: Vec<f64> = (0..rows).map(|r| edge + r as f64 * block).collect();
         let h = self.grid.street_width() / 2.0;
         let o = h + s / 2.0;
+        let g = self.plan().graph;
+        let median = self.grid.lane_width / 2.0;
+        // The crossing beside `phase` over the leg out of the junction at column `c` and row `r`
+        // the way `d` points.
+        let leg = |c: usize, r: usize, d: [i32; 2], phase: Phase| {
+            let at = |j: JunctionId| g.junction(j).position == [xs[c], ys[r]];
+            let find = |f: &dyn Fn(LinkId) -> bool| {
+                (0..g.link_count()).map(LinkId).find(|&l| f(l)).expect("every junction inside the grid has four legs")
+            };
+            let into = find(&|l| at(g.link(l).to) && heading(&g, l) == [-d[0], -d[1]]);
+            let out = find(&|l| at(g.link(l).from) && heading(&g, l) == d);
+            Crossing { phase, length: 2.0 * h, into, out, junction: [xs[c], ys[r]], leg: [d[0] as f64, d[1] as f64], median }
+        };
         let mut w = Walkway::new();
         let mut crossings = Vec::new();
         // Each junction's corners, by column, row and side: [south-west, south-east, north-west,
@@ -437,16 +472,16 @@ impl StarterCity {
             .map(|&x| ys.iter().map(|&y| [[-o, -o], [o, -o], [-o, o], [o, o]].map(|[dx, dy]| w.add_node([x + dx, y + dy]))).collect())
             .collect();
         // A sidewalk from one edge to the other, through the corners it passes, crossing the
-        // street it meets at each junction beside `phase`'s green.
-        let mut lay = |w: &mut Walkway, from: [f64; 2], to: [f64; 2], corners: Vec<(usize, usize)>, phase: Phase| {
+        // street it meets at each junction on the crossing given with the corners.
+        let mut lay = |w: &mut Walkway, from: [f64; 2], to: [f64; 2], corners: Vec<(usize, usize, Crossing)>| {
             let (a, b) = (w.add_node(from), w.add_node(to));
             w.add_end(a);
             w.add_end(b);
             let mut last = a;
-            for (near, far) in corners {
+            for (near, far, crossing) in corners {
                 w.add_sidewalk(last, near);
                 w.add_crossing(near, far, crossings.len());
-                crossings.push(Crossing { phase, length: 2.0 * h });
+                crossings.push(crossing);
                 last = far;
             }
             w.add_sidewalk(last, b);
@@ -455,16 +490,20 @@ impl StarterCity {
             // South side, then north: west corner to east corner at each junction.
             for (sw, se) in [(0, 1), (2, 3)] {
                 let dy = if sw == 0 { -o } else { o };
-                let chain = (0..columns).map(|c| (corners[c][r][sw], corners[c][r][se])).collect();
-                lay(&mut w, [0.0, y + dy], [width, y + dy], chain, Phase::EastWest);
+                let chain = (0..columns)
+                    .map(|c| (corners[c][r][sw], corners[c][r][se], leg(c, r, [0, if sw == 0 { -1 } else { 1 }], Phase::EastWest)))
+                    .collect();
+                lay(&mut w, [0.0, y + dy], [width, y + dy], chain);
             }
         }
         for (c, &x) in xs.iter().enumerate() {
             // West side, then east: south corner to north corner at each junction.
             for (sw, nw) in [(0, 2), (1, 3)] {
                 let dx = if sw == 0 { -o } else { o };
-                let chain = (0..rows).map(|r| (corners[c][r][sw], corners[c][r][nw])).collect();
-                lay(&mut w, [x + dx, 0.0], [x + dx, height], chain, Phase::NorthSouth);
+                let chain = (0..rows)
+                    .map(|r| (corners[c][r][sw], corners[c][r][nw], leg(c, r, [if sw == 0 { -1 } else { 1 }, 0], Phase::NorthSouth)))
+                    .collect();
+                lay(&mut w, [x + dx, 0.0], [x + dx, height], chain);
             }
         }
         // Blocks between the streets, and the city's edge: each bound, and whether a street,
