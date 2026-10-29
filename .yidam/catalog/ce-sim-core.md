@@ -576,3 +576,12 @@ changing lane; and whether a crossing in use would hold each there too, which a 
 way does not ask." Instrumentation: the walk probe's lines are as at c8cbfbc. The test
 a_vehicle_giving_way_is_named_with_whether_walkers_would_hold_it_too passes, with the crate's
 152 tests.
+
+At bdaddd7 the lens draws each vehicle's path lane by lane: on each link after the first it
+takes "The fewest lane changes from `prev` to a lane of its link that connects to `next`", and
+MicroSim's course for a vehicle is "The lanes of `lane`'s link that connect to the next lane of a
+vehicle on leg `leg` of `route`". change_lanes lets a vehicle move only to lanes "none farther
+off course". The test
+a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one passes, with
+the crate's 153 tests: a vehicle following the graph moves past one stopped at a red in the kerb
+lane, and one whose path goes on into the next link's kerb lane does not.
