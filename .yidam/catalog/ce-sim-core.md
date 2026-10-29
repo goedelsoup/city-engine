@@ -585,3 +585,16 @@ off course". The test
 a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one passes, with
 the crate's 153 tests: a vehicle following the graph moves past one stopped at a red in the kerb
 lane, and one whose path goes on into the next link's kerb lane does not.
+
+At dfcefb5 MicroSim::onward gives "The lane `lane` goes on to along leg `at` of `path`, `lane`
+being on that leg's link: the path's next lane, if `lane` leads to it; else a lane `lane` leads
+to on that lane's link which leads on to the link after it, or any there where the path ends,
+the nearest the path's lane across the link." A vehicle's course is now "The lanes of `lane`'s
+link that go on along leg `leg` of `route` by [`MicroSim::onward`]", next_lane reads it, and a
+vehicle "Onto another lane of the link its path names next, it goes on along its path from
+there." The test of bdaddd7 is replaced by
+a_vehicle_moves_past_a_stopped_one_onto_any_lane_that_leads_to_its_next_link, which passes with
+the crate's 153 tests: on a path into the next link's kerb lane a vehicle moves past one
+stopped in the kerb lane to the open lane and on into that link's other lane, missing nothing;
+on a path into a side street only the kerb lane leads to, it stays. The conformance outcomes and
+their values are as before.

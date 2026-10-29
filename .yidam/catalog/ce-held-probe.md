@@ -48,3 +48,17 @@ At 0422764 the probe counts a vehicle standing behind a held one again "if a lan
 leads to its route's next lane, as micro moves no vehicle farther off course". Over 60 minutes,
 its other lines unchanged, it printed "of it with a lane beside that leads where its route goes
 next: 75 / 0 / 0 / 0 = 75".
+
+At 9aca85f, on sim-core at dfcefb5, the probe asks instead whether "a lane beside the vehicle's
+on its link leads on to the link its route takes next". Over 60 minutes it printed: "vehicles
+crossing the end of a left-turn lane, on the arrow / on the permissive green / on amber or red:
+with walkers 1912 / 717 / 91, with none 1692 / 1004 / 54"; "held for walkers: 14922 / 482 /
+1486 / 0 = 16890"; "standing behind a held vehicle, by its own movement: 23210 / 6790 / 478 / 0
+= 30478", "of it with a lane beside that leads to the link its route takes next: 25 / 6790 / 0
+/ 0 = 6815". Standing with walkers "for walkers: 36453 / 7090 / 1042 / 0 = 44585"; "for a line
+not green: 101247 / 69792 / 41523 / 0 = 212562", "of it in the link's first lane: 100001 /
+33733 / 11 / 0 = 133746"; "for neither: 4006 / 1814 / 5203 / 0 = 11023". With none, "for a line
+not green: 50882 / 60170 / 25584 / 0 = 136637", "of it in the link's first lane: 50562 / 23085
+/ 105 / 0 = 73752"; "for neither: 983 / 704 / 767 / 0 = 2454". Giving way with walkers: "with
+no walker to hold it: 0 / 385 / 4534 / 0 = 4918", "with a crossing in use that would hold it
+too: 0 / 843 / 6325 / 0 = 7168"; with none, "0 / 1100 / 6134 / 0 = 7234".

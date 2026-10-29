@@ -46,3 +46,8 @@ whole crossing in use while anyone was on it, corner to corner: 26 over a crossi
 30. With only the half someone was on in the road, kerb to the line between the links' lanes:
 435 over and 2900 legs at 5.52 m/s. With that half from the corner: 259 over and 2888 legs at
 4.46 m/s.
+
+On sim-core at dfcefb5, over 60 minutes: "micro with walkers: 8944 lane ends crossed, 44 over a
+crossing in use, 2865 legs at 4.15 m/s", "at the end, 135 vehicles on micro, 91 of them
+standing"; "micro with none: 9069 lane ends crossed, 0 over a crossing in use, 2918 legs at 6.19
+m/s", "at the end, 82 vehicles on micro, 61 of them standing".

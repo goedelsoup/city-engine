@@ -973,15 +973,16 @@ impl MicroSim {
     fn next_lane(&self, route: &Route, leg: usize, lane: LaneId, k: usize) -> Option<LaneId> {
         match route {
             Route::Path(path) => {
-                let off = if k == 0 {
-                    path.get(leg + 1).is_some_and(|n| !self.graph.successors(lane).contains(n))
+                let at = leg + k;
+                // On the link its path names, on the path's lane there or, from its own lane,
+                // on any; further on, on another lane of that link only while the path goes on.
+                let on_link = path.get(at).is_some_and(|&p| self.graph.lane(p).link == self.graph.lane(lane).link);
+                if (k > 0 && path.get(at) == Some(&lane)) || (k == 0 && path.get(at + 1).is_none()) {
+                    path.get(at + 1).copied()
+                } else if on_link && path.get(at + 1).is_some() {
+                    self.onward(path, at, lane).or_else(|| self.graph.successors(lane).first().copied())
                 } else {
-                    path.get(leg + k) != Some(&lane)
-                };
-                if off {
                     self.graph.successors(lane).first().copied()
-                } else {
-                    path.get(leg + k + 1).copied()
                 }
             }
             Route::Follow => match self.graph.successors(lane) {
@@ -1371,6 +1372,15 @@ impl MicroSim {
                 if self.crossing_in_use(lane, || nxt) {
                     self.log.over_walkers += 1;
                 }
+                // Onto another lane of the link its path names next, it goes on along its path
+                // from there.
+                let leg = self.vehicles[i].leg;
+                if let (Route::Path(path), Some(nxt)) = (&mut self.vehicles[i].route, nxt) {
+                    if path.get(leg + 1).is_some_and(|&p| self.graph.lane(p).link == self.graph.lane(nxt).link) {
+                        path[leg + 1] = nxt;
+                    }
+                }
+                let veh = &self.vehicles[i];
                 let missed = match (&veh.route, nxt) {
                     (Route::Path(path), Some(nxt)) => path.get(veh.leg + 1) != Some(&nxt),
                     _ => false,
@@ -1472,16 +1482,36 @@ impl MicroSim {
         [index.checked_sub(1), Some(index + 1)].into_iter().flatten().filter_map(|k| lanes.get(k).copied())
     }
 
-    /// The lanes of `lane`'s link that connect to the next lane of a vehicle on leg `leg` of
-    /// `route`, as a mask over their indices across the link: none if nothing follows.
+    /// The lane `lane` goes on to along leg `at` of `path`, `lane` being on that leg's link: the
+    /// path's next lane, if `lane` leads to it; else a lane `lane` leads to on that lane's link
+    /// which leads on to the link after it, or any there where the path ends, the nearest the
+    /// path's lane across the link. None if `lane` leads to no such lane, or the path ends at
+    /// `at`.
+    fn onward(&self, path: &[LaneId], at: usize, lane: LaneId) -> Option<LaneId> {
+        let &next = path.get(at + 1)?;
+        let successors = self.graph.successors(lane);
+        if successors.contains(&next) {
+            return Some(next);
+        }
+        let (link, index) = (self.graph.lane(next).link, self.graph.lane(next).index);
+        let after = path.get(at + 2).map(|&l| self.graph.lane(l).link);
+        let leads_on = |l: LaneId| after.is_none_or(|a| self.graph.successors(l).iter().any(|&m| self.graph.lane(m).link == a));
+        successors
+            .iter()
+            .copied()
+            .filter(|&l| self.graph.lane(l).link == link && leads_on(l))
+            .min_by_key(|&l| self.graph.lane(l).index.abs_diff(index))
+    }
+
+    /// The lanes of `lane`'s link that go on along leg `leg` of `route` by
+    /// [`MicroSim::onward`], as a mask over their indices across the link: none if nothing
+    /// follows.
     fn course(&self, route: &Route, leg: usize, lane: LaneId) -> u64 {
         let Route::Path(path) = route else { return 0 };
-        let Some(next) = path.get(leg + 1) else { return 0 };
-        // Those that lead to it are the lanes before it on this link.
-        let link = self.graph.lane(lane).link;
-        self.predecessors[next.0].iter().map(|&p| self.graph.lane(p)).filter(|p| p.link == link).fold(0, |m, p| {
-            assert!(p.index < 64, "a link has fewer than 64 lanes");
-            m | 1 << p.index
+        self.graph.link_of(lane).lanes.iter().filter(|&&l| self.onward(path, leg, l).is_some()).fold(0, |m, &l| {
+            let index = self.graph.lane(l).index;
+            assert!(index < 64, "a link has fewer than 64 lanes");
+            m | 1 << index
         })
     }
 
@@ -2259,35 +2289,40 @@ mod tests {
     }
 
     #[test]
-    fn a_vehicle_whose_path_names_its_own_lane_on_the_next_link_stays_behind_a_stopped_one() {
-        // Two lanes, each leading to the same lane on the next link, the kerb lane red. A vehicle
-        // stands at the kerb lane's end, and another comes up behind it. Following the graph it
-        // moves to the open lane; on a path into the next link's kerb lane, the open lane leads
-        // only to the next link's other lane, farther off course, so it stays.
+    fn a_vehicle_moves_past_a_stopped_one_onto_any_lane_that_leads_to_its_next_link() {
+        // Two lanes, each leading to the same lane on the next link, and the kerb lane to a side
+        // street too; the kerb lane red. A vehicle stands at the kerb lane's end, and another
+        // comes up behind it. On a path into the next link's kerb lane it moves to the open lane,
+        // which leads to that link as well, and goes on in its other lane, missing nothing; on a
+        // path into the side street, which only the kerb lane leads to, it stays.
         let mut g = LaneGraph::new();
         let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
-        let (approach, exit) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2));
-        let (ins, outs) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone());
+        let d = g.add_junction([400.0, -300.0]);
+        let (approach, exit, side) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2), g.add_link(b, d, 300.0, 1));
+        let (ins, outs, side) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone(), g.link(side).lanes[0]);
         for (&i, &o) in ins.iter().zip(&outs) {
             g.connect(i, o);
         }
-        let moves = |route: Route| {
+        g.connect(ins[0], side);
+        let run = |route: Route| {
             let mut sim = MicroSim::new(g.clone(), lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
             sim.add_stop_line(StopLine { lane: ins[0], cycle: 1000.0, offset: 0.0, green_start: 900.0, green_end: 1000.0, amber: 0.0 });
             sim.set_lane_changes(mobil(1.0));
             sim.set_route_lane_changes();
             sim.place(ins[0], 390.0, 0.0, Route::Path(vec![ins[0], outs[0]]));
             let id = sim.place(ins[0], 250.0, 10.0, route);
-            // Whether it is ever on the open lane.
-            let mut moved = false;
-            while sim.time() < 30.0 {
+            // The lanes it is ever on.
+            let mut on = Vec::new();
+            while sim.time() < 60.0 {
                 sim.step();
-                moved |= sim.vehicle(id).is_some_and(|v| v.lane == ins[1]);
+                if let Some(v) = sim.vehicle(id).filter(|v| on.last() != Some(&v.lane)) {
+                    on.push(v.lane);
+                }
             }
-            moved
+            (on, sim.log().missed)
         };
-        assert!(moves(Route::Follow));
-        assert!(!moves(Route::Path(vec![ins[0], outs[0]])));
+        assert_eq!(run(Route::Path(vec![ins[0], outs[0]])), (vec![ins[0], ins[1], outs[1]], 0));
+        assert_eq!(run(Route::Path(vec![ins[0], side])).0, vec![ins[0]]);
     }
 
     #[test]

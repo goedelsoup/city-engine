@@ -76,7 +76,19 @@ description: |
   MOBIL's gaps and incentive never come into it: the through vehicles stay behind a held turner
   because their path names the kerb lane ahead, not because no gap opens beside them.
   [inference] Real drivers going straight on are not bound to a lane two links ahead, so what
-  the queue costs here is the engine's and not a measure of how many would wait. [inference]
+  the queue cost there was the engine's and not a measure of how many would wait. [inference]
+  **With a course by link.** Since micro takes a vehicle's course by link, through vehicles stood
+  behind a held turner 6,790 vehicle-seconds over the first hour against 16,929, every one with a
+  lane beside leading on to the link it takes next. With walkers micro's vehicles stood 268,170
+  vehicle-seconds against 363,106 before, and 139,091 without; standing at red in the kerb lane
+  was 133,746 against 201,188, and 73,752 without. Permissive left turns were 717 against 651,
+  and 1,004 without. [verified] Source: the held probe at 9aca85f, on sim-core at dfcefb5. Legs
+  ran at 4.15 m/s against 3.33, and 6.19 without walkers; 44 vehicles drove over a crossing in
+  use. [verified] Source: the walk probe on sim-core at dfcefb5. So the extra standing walkers
+  cause fell from 223,342 vehicle-seconds to 129,079: about two fifths of it was the engine
+  pinning through vehicles to the kerb lane, and what is left is
+  the turns themselves and the through vehicles that still find no gap or incentive to change.
+  [inference]
   **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
   not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.
