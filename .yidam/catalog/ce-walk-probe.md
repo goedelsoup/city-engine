@@ -62,3 +62,8 @@ over 60 minutes: A "micro with walkers: 8832 lane ends crossed, 87 over a crossi
 legs at 4.83 m/s", "micro with none: 8957 lane ends crossed, 0 over a crossing in use, 2919 legs
 at 6.30 m/s"; B "8833 lane ends crossed, 52 over a crossing in use, 2880 legs at 4.70 m/s",
 "9042 lane ends crossed, 0 over a crossing in use, 2911 legs at 6.19 m/s".
+On sim-core at 73b90df, with the trial of a lane change asking s0 of room described in
+[the close probe](ce-close-probe.md), over 60 minutes: "micro with walkers: 9018 lane ends
+crossed, 51 over a crossing in use, 2869 legs at 4.30 m/s", against "9004 lane ends crossed, 47
+over a crossing in use, 2871 legs at 4.12 m/s" as committed; "micro with none: 9071 lane ends
+crossed, 0 over a crossing in use, 2918 legs at 6.15 m/s" in both.

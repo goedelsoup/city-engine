@@ -49,8 +49,10 @@ description: |
   dfcefb5. Over ten minutes at speed 10 the smallest gap fell from 2.98 m, s0, to 2.70 m.
   [verified] Source: [the headless example](../../catalog/ce-headless.md). A vehicle may now
   take a lane two links short of a turn that leaves it a change to make on the next, which is
-  where the extra misses come from, and a change by MOBIL bounds the new follower's braking,
-  not its gap. [inference]
+  where the extra misses come from. [inference] A change by MOBIL bounds braking, not gaps;
+  most gaps inside s0 follow a vehicle's change in behind its new leader, more of them made for
+  a route than by MOBIL alone (see [the lane change rules](micro-lane-change-rules.yml)).
+  [verified] Source: [the close probe](../../catalog/ce-close-probe.md) at 62ab46f.
   Most of those changes were a queue's head on its free start changing lane and back each step,
   which a lane change judged by two different a's caused (see
   [the queue's head](../design-decision/queue-head-moves-off-with-free-start-a.yml)); with both
@@ -109,6 +111,8 @@ links:
     claim_tag: verified
     source: td-mobil-lane-changing
   - target: vehicle-yielding-to-walkers.yml
+    relationship: related-to
+  - target: micro-lane-change-rules.yml
     relationship: related-to
   - target: ../design-decision/queue-head-moves-off-with-free-start-a.yml
     relationship: related-to

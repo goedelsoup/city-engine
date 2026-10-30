@@ -27,3 +27,8 @@ onto a lane of the next link beside one that leads on. Over 60 minutes the probe
 missed turns 118; micro's turns differ from meso's by 0.055" and "lane changes 3584, for routes
 1898, missed turns 76; micro's turns differ from meso's by 0.049", against "3195, for routes
 1768, missed turns 17" and 0.047 as committed.
+
+On sim-core at 73b90df, with the trial of a lane change asking s0 of room described in
+[the close probe](ce-close-probe.md), over 60 minutes: "lane changes 3223, for routes 1873,
+missed turns 17; micro's turns differ from meso's by 0.043", against "3195, for routes 1768,
+missed turns 17" and 0.047 as committed.
