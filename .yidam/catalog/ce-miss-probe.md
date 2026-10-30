@@ -53,3 +53,17 @@ was "93:33/2 40:14/1 72:26/0 65:23/1"; it stood at link 14's red line in lane 40
 "NoRoom" and from 247.25 s "OwnBraking", with vehicles 144 and 153 in it slowing to a stand
 ahead of it, then on link 42 kept from lane 116 by "OwnBraking" and "NoRoom" beside four
 and then five vehicles standing there on green, at 15 to 18 m/s.
+
+At 48c7089 the probe takes START, an hour of the day to start the city at, and NOWALK, which
+runs it without walkers, as the turns probe does; with neither it prints as at ca4d65d. Over 60
+minutes: from 07:00 without walkers "60 min: micro logged 17 missed turns", "never stood; none
+stood beside, its line green: 8 …", "stood; vehicles stood beside, its line not green: 9, the
+median most 3 and at 3.32 m/s"; from 17:00 with walkers "60 min: micro logged 135 missed
+turns", "never stood; vehicles stood beside, its line green: 38, the median most 6 and at 19.70
+m/s", "stood; vehicles stood beside, its line not green: 91, the median most 8 and at 3.32
+m/s", and 3, 1 and 2 more of other kinds, with "came on off course; on course on the link
+before: 52" and "came on to micro on the link off course: 19"; from 17:00 without walkers "60
+min: micro logged 43 missed turns", "never stood; none stood beside, its line green: 16 …",
+"stood; vehicles stood beside, its line not green: 27, the median most 6 and at 3.32 m/s". From
+17:00 without walkers over 30 minutes: "30 min: micro logged 17 missed turns". Without walkers
+no miss passed vehicles standing beside it on green.

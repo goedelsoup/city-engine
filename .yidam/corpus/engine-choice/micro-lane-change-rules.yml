@@ -55,8 +55,9 @@ description: |
   short of the end of the follower's lane, which the follower stopped short of. [inference]
   **A trial of s0 of room.** With a change asking s0 of room on both sides instead of no
   overlap, uncommitted, the hour left one pair more than 0.01 m inside s0, a leader on the lane
-  ahead at 2.45 m. Lane changes were 3,223 against 3,195, and for routes 1,873 against 1,768.
-  Missed turns stayed at 17, and micro's turns were 0.043 from meso's against 0.047. Through
+  ahead at 2.45 m. Over the turns probe's 30 minutes from 17:00 without walkers, lane changes
+  were 3,223 against 3,195, and for routes 1,873 against 1,768; missed turns stayed at 17, and
+  micro's turns were 0.043 from meso's against 0.047. Over the first hour from 07:00, through
   vehicles stood behind a turner held for walkers 5,416 vehicle-seconds against 6,538, and legs
   ran at 4.30 m/s against 4.12. [verified] Source: the close probe,
   [the turns probe](../../catalog/ce-turns-probe.md),

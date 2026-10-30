@@ -10,14 +10,15 @@
 //! micro kept it from a lane nearer its course, by why, there and on the link before. Last, each
 //! miss's record on the link it missed from and the link before: where it was first off course
 //! and by how many lanes, when its plan changed, its changes for its route, why it was kept, and
-//! its speed as it crossed its line. A probe; output is evidence about the engine, never about
-//! cities.
+//! its speed as it crossed its line. START, if set, starts the city at that hour of the day
+//! rather than the game's, and NOWALK, if set, runs it without walkers, as the turns probe does.
+//! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example miss-probe -- [minutes]
 
 use std::collections::{BTreeMap, HashMap};
 
-use game::{Game, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::micro::{Kept, MicroSim, Route, Vehicle};
 use sim_core::network::{LaneGraph, LaneId, LinkId};
 
@@ -134,7 +135,15 @@ fn start(m: &MicroSim, v: &Vehicle, new: bool) -> OnLink {
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
-    let mut g = Game::load(&root)?;
+    let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+    let mut city = StarterCity::parse(&text)?;
+    if let Ok(x) = std::env::var("START") {
+        city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
+    }
+    let mut g = Game::new(&city, MicroDefaults::load(&root)?, &MesoDefaults::load(&root)?, &MacroDefaults::load(&root)?);
+    if std::env::var("NOWALK").is_err() {
+        g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+    }
     g.set_speed(LENS_MAX_SPEED);
     let mut on: HashMap<u64, OnLink> = HashMap::new();
     // Each miss: the vehicle, its record on the link it missed from, and the link it went on to.
