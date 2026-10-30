@@ -67,3 +67,21 @@ min: micro logged 43 missed turns", "never stood; none stood beside, its line gr
 "stood; vehicles stood beside, its line not green: 27, the median most 6 and at 3.32 m/s". From
 17:00 without walkers over 30 minutes: "30 min: micro logged 17 missed turns". Without walkers
 no miss passed vehicles standing beside it on green.
+
+Until 15b2118 a vehicle's record after a miss held no link before, so the probe read a
+vehicle's second miss as one by a vehicle new to micro: the "came on new to micro, missed a
+right turn, 1 lanes off: 1" and "came on to micro on the link off course: 1" above at ca4d65d
+were vehicle 911's second miss, and of the 19 from 17:00 with walkers at 48c7089, 10 were
+second misses, as were both from 17:00 without walkers. At 15b2118 those are "came on after a
+miss" and "came on off course, having missed its turn on the link before", and the probe
+tallies the vehicles new to micro. Over 60 minutes from 07:00, with walkers and without, and
+from 17:00 without, every vehicle new to micro came on on course: "came on to micro on course on
+a link of 200 m, and made it: 2959", 2972 and 3813. From 17:00 with walkers: "came on to micro
+on course on a link of 200 m, and made it: 3770"; "came on to micro off course on a link of 200
+m, and made it: 5"; "came on to micro off course on a link of 200 m, and missed its turn: 9";
+"came on to micro off course: 14, the most room on a lane on course least 0.33 m, median 1.27
+m, most 1.27 m"; "came on after a miss, missed a right turn, 1 lanes off: 9", and 1 a left;
+"came on to micro on the link off course: 9; steps kept from a lane nearer its course there: no
+room 11146, own braking 256, the new follower's braking 51". All 9 came on to link 4 and
+missed the turn to link 41 from it, between 1047 s and 2898 s. Every other line was as at
+48c7089.
