@@ -43,8 +43,9 @@ description: |
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at b85f7a0. It was chosen because a
   route names movements, link to link, as meso's turning shares do, and not by what it does to
   speeds. [inference]
-  Over an hour of the starter city lane changes rose from 55,784 to 71,220, made for routes from
-  1,692 to 1,778 and missed turns from 14 to 20; micro's turns stayed 0.047 from meso's.
+  Over 30 minutes of the starter city from its busiest hour, without walkers, lane changes rose
+  from 55,784 to 71,220, made for routes from 1,692 to 1,778 and missed turns from 14 to 20;
+  micro's turns stayed 0.047 from meso's.
   [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at 487c62a and
   dfcefb5. Over ten minutes at speed 10 the smallest gap fell from 2.98 m, s0, to 2.70 m.
   [verified] Source: [the headless example](../../catalog/ce-headless.md). A vehicle may now
@@ -56,8 +57,8 @@ description: |
   Most of those changes were a queue's head on its free start changing lane and back each step,
   which a lane change judged by two different a's caused (see
   [the queue's head](../design-decision/queue-head-moves-off-with-free-start-a.yml)); with both
-  judged by the set's a, the hour made 3,195 lane changes, 1,768 for routes, and missed 17
-  turns, still 0.047 from meso's, and the smallest gap over ten minutes was 2.65 m. [verified]
+  judged by the set's a, those 30 minutes made 3,195 lane changes, 1,768 for routes, and missed
+  17 turns, still 0.047 from meso's, and the smallest gap over ten minutes was 2.65 m. [verified]
   Source: the turns probe and the headless example on sim-core at e750323.
   **Two links ahead.** That a lane must lead on to the link after the next keeps a vehicle out of
   a lane beside it whenever that lane reaches the next link only on lanes that do not go on to
@@ -68,9 +69,11 @@ description: |
   [sim-core](../../catalog/ce-sim-core.md) at 5233803, with its kept_lanes record. The look two
   links ahead was not weighed, when the course was taken by link, against what it holds a
   vehicle to. [inference]
-  **What the look ahead buys.** Two other courses were tried over the first hour, uncommitted.
-  Looking one link ahead, any lane leading to the next link, the through vehicles stood behind a
-  held turner 782 vehicle-seconds and 118 turns were missed. Allowing one change back, a lane
+  **What the look ahead buys.** Two other courses were tried, uncommitted, over the first hour
+  from 07:00 with walkers for standing and crossings and over the turns probe's 30 minutes from
+  17:00 without walkers for missed turns and micro's turns. Looking one link ahead, any lane
+  leading to the next link, the through vehicles stood behind a held turner 782
+  vehicle-seconds and 118 turns were missed. Allowing one change back, a lane
   also on course if it leads onto a lane of the next link beside one that leads on, they stood
   413 and 76 turns were missed. The committed rule gave 6,538 and 17. Micro's turns were 0.055
   and 0.049 from meso's against 0.047, and 87 and 52 vehicles drove over a crossing in use
@@ -90,10 +93,9 @@ description: |
   So such a rule would rest on a gameplay value for a city street, and none is set here.
   [inference] What the look ahead costs is the engine's: real drivers bound for a turn two
   links on are not shown here to wait behind a stopped vehicle rather than pass it. [inference]
-  **Turns missed.** Over the game's first hour from 07:00, micro missed 52 turns, against the
-  turns probe's 17 from the city's busiest hour. Every one came on to the link it missed from
-  already off course, all such links 120 m with 3 lanes; 2,073 vehicles came on to a link off
-  course and 52 of them missed, 29 of those by a left turn and 23 otherwise. [verified] Source:
+  **Turns missed.** Over the game's first hour from 07:00, micro missed 52 turns. Every one
+  came on to the link it missed from already off course, all such links 120 m with 3 lanes;
+  2,073 vehicles came on to a link off course and 52 of them missed, 29 of those by a left turn and 23 otherwise. [verified] Source:
   [the miss probe](../../catalog/ce-miss-probe.md) at ca4d65d, on sim-core at 3e87e5c. A left
   turn lands on the next link's middle lane and a right turn leaves from the kerb lane, so 28
   misses were a left turn then a right, a lane off, and 19 straight on then a right. [verified]
@@ -111,6 +113,20 @@ description: |
   [its exit diverge node](../../catalog/td-motorway-exit-diverge.md). So no rule was changed:
   the misses are what 120 m links, queues in the needed lane and this rule give together.
   [inference]
+  **By hour and walkers.** The turns probe's 17 missed turns, which the trials above were
+  weighed against, are of 30 minutes from 17:00 without walkers; it has run so since 9721d23, so
+  every count of it this node gives is of 30 minutes, though two were recorded as of an hour.
+  Over an hour from 17:00 without walkers it gives 6,398 lane changes, 3,606 for routes, 43
+  missed turns and micro's turns 0.052 from meso's. One link ahead, trial A, gives its recorded
+  118 missed turns over 30 minutes and 260 over the hour, still about six times the committed
+  rule's. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at 48c7089, on
+  sim-core at 3e87e5c, with trial A re-run. Over an hour, micro missed 17 turns from 07:00
+  without walkers and 52 with them, and 43 from 17:00 without walkers and 135 with them. Without
+  walkers none passed vehicles standing beside it on green, against 18 and 38 with them, and
+  those that stood at red beside a queue were 9 and 27 against 33 and 91. [verified] Source:
+  [the miss probe](../../catalog/ce-miss-probe.md) at 48c7089. So walkers about triple the
+  misses at either hour, both by right-turners they hold on green and by longer queues at red,
+  and the busiest hour gives between two and three times the misses of 07:00. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
