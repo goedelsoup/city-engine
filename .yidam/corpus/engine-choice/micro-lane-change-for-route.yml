@@ -90,6 +90,27 @@ description: |
   So such a rule would rest on a gameplay value for a city street, and none is set here.
   [inference] What the look ahead costs is the engine's: real drivers bound for a turn two
   links on are not shown here to wait behind a stopped vehicle rather than pass it. [inference]
+  **Turns missed.** Over the game's first hour from 07:00, micro missed 52 turns, against the
+  turns probe's 17 from the city's busiest hour. Every one came on to the link it missed from
+  already off course, all such links 120 m with 3 lanes; 2,073 vehicles came on to a link off
+  course and 52 of them missed, 29 of those by a left turn and 23 otherwise. [verified] Source:
+  [the miss probe](../../catalog/ce-miss-probe.md) at ca4d65d, on sim-core at 3e87e5c. A left
+  turn lands on the next link's middle lane and a right turn leaves from the kerb lane, so 28
+  misses were a left turn then a right, a lane off, and 19 straight on then a right. [verified]
+  Source: the miss probe, with the lane connections it traced. 33 stood at their own red line
+  beside a queue of a median 6 in the lane they needed, kept by no room there, and crossed at
+  about 3.3 m/s; 18 never stood, passing at about 19.8 m/s on green beside a median 5 standing
+  in the kerb lane, kept by no room and their own braking. [verified] Source: the miss probe.
+  The vehicles standing on green are right-turners held for walkers. [inference] 37 were off
+  course on the link before from the start of their plan; 14 were on course there and landed
+  off course, because the lane their path named on the next link does not lead on to the turn
+  after it. [verified] Source: the miss probe. A rule that slowed a vehicle to merge would
+  need a value for how drivers slow or stop to reach a turn lane on a city street, and no
+  corpus here holds one; MOBIL's node leaves route-driven behaviour outside MOBIL. [verified]
+  Source: [traffic-design's MOBIL node](../../catalog/td-mobil-lane-changing.md) and
+  [its exit diverge node](../../catalog/td-motorway-exit-diverge.md). So no rule was changed:
+  the misses are what 120 m links, queues in the needed lane and this rule give together.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
