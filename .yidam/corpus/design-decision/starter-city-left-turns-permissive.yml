@@ -29,7 +29,31 @@ description: |
   [the answered draft](../../catalog/oq-td-permissive-left-gap.md).
   With the whole city in view for five minutes, 63 of 156 left turns crossed after their
   arrow's amber, and the least post-encroachment time stayed at or above the all-red.
-  [verified] Source: the game crate at 4d28028. Over twelve seeds both tiers ran faster than
+  [verified] Source: the game crate at 4d28028.
+  **What it did to the least PET.** Over ten minutes of the headless run the least
+  post-encroachment time fell from 2.65 s at 1ba0f86 to 1.30 s at 4d28028, the first commit
+  below 2 s between 1712b00 and e89e4cf; at e89e4cf it is 1.25 s. [verified] Source:
+  [the headless runs](../../catalog/ce-headless.md), bisected. Over the starter city's first
+  hour 544 arrivals at a conflict point came under SSAM's 5.0 s screen, 379 of them a
+  permissive left turn following an oncoming vehicle that went straight on or turned right on
+  green, at as little as 1.25 s. Every arrival under 2.60 s was a left turn following an
+  oncoming vehicle that had a green, the turn on its permissive green or on its amber after
+  it. Left turns on their arrow came no closer than 2.60 s,
+  and vehicles following a permissive left turn no closer than 4.00 s. [verified] Source:
+  [the PET probe](../../catalog/ce-pet-probe.md) at f0e943c, on e89e4cf.
+  As the oncoming vehicle was last on the point, 169 of the 379 turners stood there, as near as
+  2.17 m to their lane's end, and came no closer than 1.30 s; the 210 still moving include the
+  1.25 s ones, all at under 1 m/s and about 3 to 3.5 m from their lane's end. [verified]
+  Source: the same. The time a turner standing s0 short of its lane's end takes to reach it at
+  the set's a is √(2 s0 / a), 1.251 s. [verified] Source: the same. So the least PET is a
+  turner creeping or standing about s0 short of the point and moving off as soon as the
+  oncoming vehicle's rear clears it, and is set by s0 and a, not by the signals. [inference]
+  The game's test holds it at or above the all-red of 1 s, which it meets because √(2 s0 / a)
+  happens to be longer; a permissive left turn following an oncoming vehicle on the same green
+  has no all-red between them. [inference] Since a junction has no width, the point is the
+  turner's own lane's end, where it waits about s0 short; a real turner waits inside the
+  junction, nearer the oncoming path or farther from it, and what PET that gives is not here.
+  [inference] Over twelve seeds both tiers ran faster than
   with protected-only turns, micro 86.8 s a vehicle over ten minutes against 103.1, meso 84.8
   against 101.4, and micro's lead over meso grew from 1.7% to 2.4% over ten minutes and from
   2.2% to 3.2% over thirty. [verified] Source: [the meso example](../../catalog/ce-meso-example.md)
