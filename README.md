@@ -357,7 +357,11 @@ slice of traffic:
   breaks the two tiers down link by link, `--example churn-probe -- [minutes]` counts micro's
   lane changes step by step, the changes back to the lane left and those by a head on its free
   start, `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
-  how each was made and what the vehicles around did, `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
+  how each was made and what the vehicles around did, `--example miss-probe -- [minutes]`
+  splits each turn micro missed by how it came on to the link it missed from and what kept it
+  from the lane it needed (over the first hour from 07:00, 52, every one having come on to a
+  120 m link off course, 33 standing at red beside a queue in that lane and 18 passing on
+  green beside right-turners held for walkers), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
   screen by the two movements and how each crossed its line, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
   what came just before, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
