@@ -622,3 +622,11 @@ start" (close_gaps). The test
 a_vehicle_closer_behind_its_leader_than_its_s0_is_recorded_with_the_gap passes with the crate's
 156 tests: of three standing vehicles 2 m and 4 m apart, only the one 2 m behind is recorded.
 Nothing steers by the record.
+At 3e87e5c micro records "the lane changes the last step made, by id, each with the lane left,
+the lane taken, and whether it was made for the vehicle's route rather than by MOBIL's
+incentive" (changed_lanes). The test
+a_lane_change_is_recorded_with_the_lanes_and_whether_it_was_for_the_route passes with the
+crate's 157 tests: with the kerb lane red for good, a vehicle with no route moves out by MOBIL
+and is recorded so, and one in the outer lane bound on through the kerb lane moves in for its
+route and is recorded so, each for the step that made it and no other. Nothing steers by the
+record.
