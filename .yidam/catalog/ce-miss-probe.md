@@ -1,0 +1,55 @@
+---
+name: city-engine miss probe
+description: An example that runs the starter city on the lens and splits each turn a micro vehicle missed by how it came on to the link it missed from, what stood on the lane it needed there, and why micro kept it from that lane, there and on the link before.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/miss-probe.rs
+---
+
+Run with `cargo run --release -p game --example miss-probe -- [minutes]`. "A vehicle misses its
+turn when it crosses from a link on to one its route did not take next. A lane is on course as
+micro finds it: it leads to the route's next lane, or to a lane of that lane's link that leads
+on to the link after." "A probe; output is evidence about the engine, never about cities." It
+reads micro's changed_lanes and kept_lanes records, sim-core at 3e87e5c, and runs from the
+game's start at 07:00, where the turns probe starts at the city's busiest hour.
+
+At ca4d65d, over 60 minutes: "60 min: micro logged 52 missed turns; the probe saw 52 of them
+cross on to a link in micro"; "came on to a link off course otherwise, and made it: 848"; "came
+on to a link off course by a left turn, and made it: 1173"; "came on to a link off course
+otherwise, and missed its turn: 23"; "came on to a link off course by a left turn, and missed
+its turn: 29". By how each came on to the link it missed from: "came on left, missed a left
+turn, 1 lanes off: 1"; "came on left, missed a right turn, 1 lanes off: 28"; "came on new to
+micro, missed a right turn, 1 lanes off: 1"; "came on right, missed a left turn, 2 lanes off:
+3"; "came on straight, missed a right turn, 1 lanes off: 19". By whether it stood: "never
+stood; none stood beside, its line green: 1, the median most 0 and at 19.99 m/s"; "never stood;
+vehicles stood beside, its line green: 18, the median most 5 and at 19.79 m/s"; "stood;
+vehicles stood beside, its line not green: 33, the median most 6 and at 3.32 m/s". By why: "came
+on off course; off course on the link before from the start of its plan: 37; steps kept from a
+lane nearer its course there: a neighbour had moved 4, no room 22378, own braking 2804, the new
+follower's braking 119; on the link before: no room 1984, own braking 1132, braking across the
+junction 10"; "came on off course; on course on the link before: 14; steps kept from a lane
+nearer its course there: no room 9713, own braking 1312, the new follower's braking 200; on the
+link before: none"; "came on to micro on the link off course: 1 …". Every link a miss was made
+from is 120 m with 3 lanes. Two of them: "161 to link 43: link 42 (120 m, 3 lanes) from 250.9 s,
+came on off course: off course by 1 at 250.9 s 119.9 m short; 0 for its route; kept: no room 43,
+own braking 81; next Some(19) on lane Some(0), after None; last at 19.80 m/s 0.5 m short", the
+link before "link 41 … off course by 1 at 240.8 s 119.9 m short; 0 for its route; kept: no room
+141, own braking 59"; and "294 to link 15: link 14 (120 m, 3 lanes) from 409.7 s, came on off
+course: off course by 1 … kept: no room 1006, own braking 116; next Some(26) on lane Some(0),
+after Some(23); last at 3.32 m/s 0.1 m short". Over 10 minutes: "10 min: micro logged 3 missed
+turns", two of them never standing beside vehicles standing on green, one standing.
+
+Traced on sim-core at 3e87e5c, uncommitted, by printing each step's lane, position, speed and path
+of chosen vehicles and the lanes micro kept them from with what was in them. The starter city's
+lanes as the graph connects them, for link 14: "lane 39:14/0 -> 42:15/0 72:26/0", "lane 40:14/1
+-> 43:15/1", "lane 41:14/2 -> 84:30/1"; for link 26: "lane 72:26/0 -> 75:27/0 47:17/0", "lane
+73:26/1 -> 76:27/1", "lane 74:26/2 -> 65:23/1"; for link 38: "lane 107:38/2 -> 7:2/1"; for
+link 2: "lane 6:2/0 -> 9:3/0 130:47/0", "lane 7:2/1 -> 10:3/1". So a left turn lands on a
+link's middle lane, and a right turn leaves from its kerb lane. Vehicle 294's path on link 33
+was "93:33/2 40:14/1 72:26/0 65:23/1"; it stood at link 14's red line in lane 40 from about
+425 s to 464 s and crossed into lane 43 of link 15 at 465.80 s at 3.42 m/s. Vehicle 161 in lane
+114 of link 41 at 241 to 251 s was kept from kerb lane 113, its line green throughout, by
+"NoRoom" and from 247.25 s "OwnBraking", with vehicles 144 and 153 in it slowing to a stand
+ahead of it, then on link 42 kept from lane 116 by "OwnBraking" and "NoRoom" beside four
+and then five vehicles standing there on green, at 15 to 18 m/s.
