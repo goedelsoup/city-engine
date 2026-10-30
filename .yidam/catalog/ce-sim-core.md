@@ -616,3 +616,9 @@ a_vehicle_that_keeps_its_lane_is_recorded_with_why passes with the crate's 155 t
 standing at a red with one coming at 15 m/s just behind it in the lane beside is kept by
 Kept::Follower, and with none moves over. Nothing steers by the record; the held probe's totals
 are as on e750323.
+At 73b90df micro records "the vehicles the last step found closer behind another vehicle than
+their own s0, by id, each with its leader's id and the gap between them, m, as of the step's
+start" (close_gaps). The test
+a_vehicle_closer_behind_its_leader_than_its_s0_is_recorded_with_the_gap passes with the crate's
+156 tests: of three standing vehicles 2 m and 4 m apart, only the one 2 m behind is recorded.
+Nothing steers by the record.

@@ -83,3 +83,6 @@ At 3370a17, with the two trials of the course rule described in
 own movement: 19080 / 782 / 464 / 0 = 20326" for A and "21683 / 413 / 440 / 0 = 22536" for B,
 against "23856 / 6538 / 424 / 0 = 30818"; not weighed "0 / 1 / 0 / 0 = 1" and "0 / 91 / 0 / 0 = 91";
 kept by no room "11 / 662 / 0 / 0 = 673" and "0 / 262 / 0 / 0 = 262".
+On sim-core at 73b90df, with the trial of a lane change asking s0 of room described in
+[the close probe](ce-close-probe.md), over 60 minutes: "standing behind a held vehicle, by its
+own movement: 21906 / 5416 / 429 / 0 = 27752", against "23856 / 6538 / 424 / 0 = 30818".
