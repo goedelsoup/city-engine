@@ -31,6 +31,13 @@ description: |
   [the headless runs](../../catalog/ce-headless.md), and
   [the protected turns](starter-city-left-turns-protected-only.yml). The rule is a conflict
   matrix for this grid, not a general one, and the builder states it. [inference]
+  From 4d28028, which makes the starter city's left turns permissive, the least PET is a
+  permissive left turn moving off from about s0 short of its lane's end as the oncoming vehicle
+  clears the point, 1.25 s at e89e4cf, against 2.65 s before. [verified] Source:
+  [the permissive turns](starter-city-left-turns-permissive.yml), with the headless runs and
+  [the PET probe](../../catalog/ce-pet-probe.md). So the measured times can be shorter than
+  the junction's width would allow too, not only longer: a turner reaches its point in the time
+  it takes to cover its standing distance, with no junction to cross before it. [inference]
   With no signals, two crossing streams in sim-core's test met
   on the point. [verified] Source: the same, and the tests
   crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point and
@@ -47,5 +54,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-game
+  - target: starter-city-left-turns-permissive.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

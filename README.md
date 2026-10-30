@@ -57,7 +57,9 @@ slice of traffic:
   well as the one beside it; judged by what it drove, a head saw every lane beside it as better
   and changed lane and back each step, which was over nine in ten of micro's lane changes in the
   starter city until that was fixed. Where two lanes' paths cross in a junction, the log
-  records the post-encroachment time between the streams; nothing steers by it. Where a run allows
+  records the post-encroachment time between the streams; nothing steers by it. Its least, 1.25 s
+  in the starter city, is a permissive left turn moving off from about s0 short of its lane's
+  end as the oncoming vehicle clears the point, so s0 and a set it, not the all-red. Where a run allows
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
   politeness p a gameplay default. sim-core also has MOBIL's asymmetric, keep-right rules on
   the pack's Δa_bias; only a probe runs them. A lane change counts a vehicle about to cross into the
@@ -349,7 +351,8 @@ slice of traffic:
   `--example link-probe`
   breaks the two tiers down link by link, `--example churn-probe -- [minutes]` counts micro's
   lane changes step by step, the changes back to the lane left and those by a head on its free
-  start, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
+  start, `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
+  screen by the two movements and how each crossed its line, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
   what came just before, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
@@ -622,7 +625,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 80 sources · claims 973v / 392i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 81 sources · claims 978v / 396i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
