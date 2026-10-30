@@ -73,7 +73,12 @@ slice of traffic:
   in closer behind its new leader than s0: over the starter city's first hour that put 15 pairs
   inside s0, down to 2.42 m, while vehicles that only followed stayed at s0. Asking s0 of room
   would be the engine's own bound, which traffic-design does not hold, so it was tried and not
-  kept (`MicroSim::close_gaps` records each pair inside s0).
+  kept (`MicroSim::close_gaps` records each pair inside s0). Of the hour's 237 changes back to
+  the lane left within 10 s, all are MOBIL's: some a vehicle moving aside for a follower that
+  its route then brings in behind it, most MOBIL's weighing turning as speeds change, since a
+  change is instant and nothing holds a vehicle in its new lane; leaving the bound follower out
+  changed nothing in the run but the count, so it was not kept (`MicroSim::changed_lanes`
+  records each change and whether it was for the route).
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it.
   `meso` loads the same lane graph as a cell transmission model, counting vehicles by cell
   rather than following them. Its flow–density curve is the uniform equilibrium of the
@@ -351,7 +356,8 @@ slice of traffic:
   `--example link-probe`
   breaks the two tiers down link by link, `--example churn-probe -- [minutes]` counts micro's
   lane changes step by step, the changes back to the lane left and those by a head on its free
-  start, `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
+  start, `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
+  how each was made and what the vehicles around did, `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
   screen by the two movements and how each crossed its line, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
   what came just before, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
@@ -625,7 +631,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 81 sources · claims 978v / 396i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 82 sources · claims 983v / 400i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
