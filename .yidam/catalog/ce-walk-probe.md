@@ -56,3 +56,9 @@ On sim-core at e750323, over 60 minutes: "micro with walkers: 9004 lane ends cro
 crossing in use, 2871 legs at 4.12 m/s", "at the end, 129 vehicles on micro, 86 of them
 standing"; "micro with none: 9071 lane ends crossed, 0 over a crossing in use, 2918 legs at 6.15
 m/s".
+
+With the two trials of the course rule described in [the turns probe](ce-turns-probe.md),
+over 60 minutes: A "micro with walkers: 8832 lane ends crossed, 87 over a crossing in use, 2880
+legs at 4.83 m/s", "micro with none: 8957 lane ends crossed, 0 over a crossing in use, 2919 legs
+at 6.30 m/s"; B "8833 lane ends crossed, 52 over a crossing in use, 2880 legs at 4.70 m/s",
+"9042 lane ends crossed, 0 over a crossing in use, 2911 legs at 6.19 m/s".

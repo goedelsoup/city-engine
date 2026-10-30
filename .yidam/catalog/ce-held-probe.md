@@ -77,3 +77,9 @@ link its route takes next: 25 / 6538 / 0 / 0 = 6563" by micro's kept_lanes, over
 incentive not above 0: 0 / 28 / 0 / 0 = 28", and none by a neighbour having moved, its own
 braking or braking across the junction; "of it not weighed, that lane leading onto none that
 goes on to the link after, by the movement at the junction after: 6042 / 0 / 32 / 0 = 6074".
+
+At 3370a17, with the two trials of the course rule described in
+[the turns probe](ce-turns-probe.md), over 60 minutes: "standing behind a held vehicle, by its
+own movement: 19080 / 782 / 464 / 0 = 20326" for A and "21683 / 413 / 440 / 0 = 22536" for B,
+against "23856 / 6538 / 424 / 0 = 30818"; not weighed "0 / 1 / 0 / 0 = 1" and "0 / 91 / 0 / 0 = 91";
+kept by no room "11 / 662 / 0 / 0 = 673" and "0 / 262 / 0 / 0 = 262".
