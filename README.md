@@ -66,7 +66,12 @@ slice of traffic:
   MOBIL puts route-driven changes outside it, and one that reaches its lane's end off course
   misses the turn and goes on where its lane leads. A lane is on course if it leads on to the
   link the route takes next, onto a lane there that leads on to the link after, so a vehicle
-  going straight on may take any lane that goes straight on.
+  going straight on may take any lane that goes straight on. A change asks only that neither
+  new neighbour overlap the vehicle, and MOBIL bounds braking, not gaps, so a vehicle may change
+  in closer behind its new leader than s0: over the starter city's first hour that put 15 pairs
+  inside s0, down to 2.42 m, while vehicles that only followed stayed at s0. Asking s0 of room
+  would be the engine's own bound, which traffic-design does not hold, so it was tried and not
+  kept (`MicroSim::close_gaps` records each pair inside s0).
   `discharge` measures queue discharge at a line, as the Lankershim finding counts it.
   `meso` loads the same lane graph as a cell transmission model, counting vehicles by cell
   rather than following them. Its flow–density curve is the uniform equilibrium of the
@@ -344,7 +349,8 @@ slice of traffic:
   `--example link-probe`
   breaks the two tiers down link by link, `--example churn-probe -- [minutes]` counts micro's
   lane changes step by step, the changes back to the lane left and those by a head on its free
-  start, `--example turns-probe` counts the lens's lane
+  start, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
+  what came just before, `--example turns-probe` counts the lens's lane
   changes and missed turns, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
