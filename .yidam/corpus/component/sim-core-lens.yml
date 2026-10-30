@@ -138,6 +138,19 @@ description: |
   where most links take arrivals with none to spawn. [verified] Source: the same. So where a
   value is costly and changes at the meso rate, it is found when first read after a change.
   [inference]
+  **Spawned off course.** A vehicle spawns on the lane with most room of those with room that
+  its route can use without a lane change, or, where none of them has room, of all with room,
+  so it can come on off course. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  Lens::spawn and Lens::route_for. Over an hour of the starter city from 07:00, with walkers
+  and without, and from 17:00 without, none did, of about 3,000 to 3,800. From 17:00 with
+  walkers 14 of 3,784 did, with no lane on course having more than 1.27 m of room at its start,
+  and 9 of them missed their turn, all on link 4 for the turn to link 41, of the hour's 135
+  misses. [verified] Source: [the miss probe](../../catalog/ce-miss-probe.md) at 15b2118, on
+  sim-core at 3e87e5c. So a vehicle comes on off course only where the queue in the lane it
+  needs reaches back to the cordon, and it is a small share of the misses. [inference] Holding
+  it back until a lane on course has room would keep it on its route but hold meso's count at
+  the cordon; drawing its route again would move the lens's turns from meso's shares. Neither
+  was tried. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
