@@ -101,3 +101,10 @@ Run as `-- 10 10` on sim-core at e750323, minute 10: "110.1 vehicles in the city
 entered 500.1, left 390.0", "lane changes  689; smallest gap 2.65 m", against main e412d84's
 "lane changes 19082; smallest gap 2.70 m"; left turns 416 against 416, 89 against 88 under
 SSAM's 5.0 s screen.
+
+Run as `-- 10 10` at main e89e4cf: "post-encroachment time least 1.25 s, median 32.85 s; 89
+under SSAM's 5.0 s screen". Bisected between 1712b00 and e89e4cf on whether the least
+post-encroachment time falls below 2.0 s, each commit built and run as `-- 10 10`: 1ba0f86,
+09ba6db and 944a531 gave 2.65 s; 4d28028, 76d5dd1, d413924, 88cc2db, 94f67fe, b087244 and
+21217f3 gave 1.30 s. The first below is 4d28028, "game: the starter city's left turns are
+permissive, giving way by Fambro's headways", whose parent is 1ba0f86.
