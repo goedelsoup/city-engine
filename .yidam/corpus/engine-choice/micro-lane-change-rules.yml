@@ -33,6 +33,39 @@ description: |
   and back, since micro judged a head's own lane by the free-start a and the lane beside by the
   set's; judged both by the set's a, from e750323, it makes 689. [verified] Source: the headless
   runs and [the churn probe](../../catalog/ce-churn-probe.md).
+  **Gaps inside s0.** A change asks only that neither new neighbour overlap the vehicle. MOBIL's
+  safety criterion bounds the new follower's braking, and a change for a route checks the
+  changer's own too; neither bounds a gap. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 73b90df, the room check in change_lanes. The
+  pack's MOBIL node states the criterion by braking alone and names no gap a change must leave.
+  [verified] Source: [traffic-design's MOBIL node](../../catalog/td-mobil-lane-changing.md) at
+  b3f596a7. Over the starter city's first hour the
+  smallest gap between two vehicles was 2.42 m, against the set's s0 of 2.983 m. Micro found 21
+  pairs more than 0.01 m inside the follower's s0:
+  - 15 just after the follower changed lane in behind its new leader, 10 of those changes made
+    for its route and 5 by MOBIL alone, the closest with the follower standing;
+  - 2 just after the leader changed lane in front of its new follower;
+  - 4 with the leader on the lane ahead and the follower standing.
+  Vehicles that only followed came no closer than 2.9824 m. [verified] Source:
+  [the close probe](../../catalog/ce-close-probe.md) at 62ab46f, on sim-core at 73b90df, with
+  its close_gaps record. So the gaps inside s0 are mostly the changer's own gap to its new
+  leader, not the new follower's gap, which was inferred before. A vehicle standing or slow
+  beside a gap shorter than s0 brakes for it at well under b_safe, so neither check refuses it.
+  [inference] The cases with the leader on the lane ahead are a leader whose tail is still
+  short of the end of the follower's lane, which the follower stopped short of. [inference]
+  **A trial of s0 of room.** With a change asking s0 of room on both sides instead of no
+  overlap, uncommitted, the hour left one pair more than 0.01 m inside s0, a leader on the lane
+  ahead at 2.45 m. Lane changes were 3,223 against 3,195, and for routes 1,873 against 1,768.
+  Missed turns stayed at 17, and micro's turns were 0.043 from meso's against 0.047. Through
+  vehicles stood behind a turner held for walkers 5,416 vehicle-seconds against 6,538, and legs
+  ran at 4.30 m/s against 4.12. [verified] Source: the close probe,
+  [the turns probe](../../catalog/ce-turns-probe.md),
+  [the held probe](../../catalog/ce-held-probe.md) and
+  [the walk probe](../../catalog/ce-walk-probe.md), on sim-core at 73b90df. It was not
+  committed. s0 as a bound on a change is the engine's own and not the corpus's, and the pack
+  holds no gap a change must leave. [inference] Real drivers may accept a gap shorter than
+  their jam distance and then open it; MOBIL's change is instantaneous and says nothing on that.
+  [inference]
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
