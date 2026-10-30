@@ -65,8 +65,29 @@ description: |
   [verified] Source: [the held probe](../../catalog/ce-held-probe.md) at 3370a17, on
   [sim-core](../../catalog/ce-sim-core.md) at 5233803, with its kept_lanes record. The look two
   links ahead was not weighed, when the course was taken by link, against what it holds a
-  vehicle to; a course that counts the length left to change back in would be another rule.
-  [inference]
+  vehicle to. [inference]
+  **What the look ahead buys.** Two other courses were tried over the first hour, uncommitted.
+  Looking one link ahead, any lane leading to the next link, the through vehicles stood behind a
+  held turner 782 vehicle-seconds and 118 turns were missed. Allowing one change back, a lane
+  also on course if it leads onto a lane of the next link beside one that leads on, they stood
+  413 and 76 turns were missed. The committed rule gave 6,538 and 17. Micro's turns were 0.055
+  and 0.049 from meso's against 0.047, and 87 and 52 vehicles drove over a crossing in use
+  against 47. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md),
+  [the held probe](../../catalog/ce-held-probe.md) and
+  [the walk probe](../../catalog/ce-walk-probe.md) on sim-core at 5233803, with each trial's
+  code. The look two links ahead stays: it is what keeps a vehicle on its route, which is its
+  purpose, and either other rule misses four to seven times the turns. [inference] It was kept
+  on the misses, not on the speeds, which both trials raised; choosing by speed would fit the
+  rule to the probe. [inference]
+  A course that counts the length left on the next link would need the distance a driver takes
+  to change lane, or how far ahead drivers prepare for a turn at a city junction. traffic-design
+  holds that only for motorway off-ramps, where most exiting drivers are in the outside lane
+  before the ramp and its zone of raised lane changing runs 400–600 m upstream, and holds a lane
+  change's duration as [open]. [verified] Source:
+  [traffic-design's exit diverge node](../../catalog/td-motorway-exit-diverge.md) at b3f596a7.
+  So such a rule would rest on a gameplay value for a city street, and none is set here.
+  [inference] What the look ahead costs is the engine's: real drivers bound for a turn two
+  links on are not shown here to wait behind a stopped vehicle rather than pass it. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
