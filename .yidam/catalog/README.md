@@ -17,6 +17,7 @@ Sorted by: type, then slug.
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
 | [ce-arrow-probe.md](ce-arrow-probe.md) | report | An example that runs the starter city on the lens and on meso alone and follows each left arrow cycle by cycle, micro's arrivals for it, what it serves, and what each tier has queued for it at its green and at its amber's end. | yes | — | 1 | 0 |
+| [ce-back-probe.md](ce-back-probe.md) | report | An example that runs the starter city on the lens and splits each micro lane change that went back to the lane left within 10 s by how its two changes were made and what the vehicles around it did. | yes | — | 1 | 0 |
 | [ce-binding.md](ce-binding.md) | document | The crate that turns pack values and gameplay defaults into the SI parameters sim-core runs on. | yes | — | 33 | 0 |
 | [ce-churn-probe.md](ce-churn-probe.md) | report | An example that runs the starter city on the lens and counts micro's lane changes as seen step by step, how many go back to the lane left, and how many a queue's head makes on its free start. | yes | — | 2 | 0 |
 | [ce-close-probe.md](ce-close-probe.md) | report | An example that runs the starter city on the lens and puts each pair of micro vehicles found closer than the follower's s0 down to what happened to the pair just before. | yes | — | 2 | 0 |
