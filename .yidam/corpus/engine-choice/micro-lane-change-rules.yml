@@ -66,6 +66,41 @@ description: |
   holds no gap a change must leave. [inference] Real drivers may accept a gap shorter than
   their jam distance and then open it; MOBIL's change is instantaneous and says nothing on that.
   [inference]
+  **Changes that go back.** Over the starter city's first hour micro made 4,885 lane changes,
+  2,632 for routes, and 237 went back to the lane left within 10 s. Both changes of every one
+  were MOBIL's, none for a route, and 213 went back with the same vehicles ahead in each lane as
+  when they left. [verified] Source: [the back probe](../../catalog/ce-back-probe.md) at
+  ec2a911, on [sim-core](../../catalog/ce-sim-core.md) at 3e87e5c, with its changed_lanes
+  record. They are of two kinds.
+  - 47, back after 0.30 s at the median, were a vehicle moving aside for the one behind it, then
+    back. The vehicle gained nothing itself; p times its follower's gain, about 0.33 m/s², was
+    above Δa_th. The follower was off course and its route took it into that same lane on the
+    next step, which put it behind the vehicle again, and the vehicle moved back for it as
+    before. [verified] Source: the back probe, with MOBIL's terms printed for two of them.
+    Politeness weighs what a follower gains in its own lane, and a follower about to change lane
+    for its route gains nothing there; MOBIL leaves route-driven changes outside it, so its
+    incentive has no term for them. [inference] Source:
+    [traffic-design's MOBIL node](../../catalog/td-mobil-lane-changing.md) at b3f596a7.
+  - Most of the rest, 111 into a lane whose line was green and back after 0.75 s at the median,
+    and 49 into one not green after 2.65 s, had no vehicle behind. One traced was a vehicle
+    accelerating at about 3 m/s² between a faster leader 15 m ahead in its lane and a slower one
+    30 m ahead in the lane beside: it moved for an incentive of 0.038 m/s² and back 0.5 s later,
+    the two leaders the same, for 0.003. [verified] Source: the back probe. So these are MOBIL's
+    own weighing, which can change sides within a second as speeds change, since Δa_th is 0.1
+    m/s² and a change is instantaneous, with nothing to hold a vehicle in a lane it has just
+    taken. [inference] The pack holds no rate at which real drivers change back; the MOBIL node
+    reports that on a section with ramps in Milan 27.1% of vehicles changed lane more than once,
+    in shares of vehicles, which the engine's counts are not. [verified] Source: the MOBIL node.
+  Leaving out of a vehicle's incentive a follower whose route would move it into the target
+  lane, as a trial, uncommitted, removed the 47 and 6 more, 99 changes in the hour, and nothing
+  else: the turns probe's turns, misses and times, the headless run's crossings and
+  post-encroachment times, and the walk probe's lane ends and legs were the same to the last
+  digit. [verified] Source: the back probe, with the trial's code,
+  [the turns probe](../../catalog/ce-turns-probe.md), [the walk probe](../../catalog/ce-walk-probe.md)
+  and [the headless runs](../../catalog/ce-headless.md). Each such pair of changes leaves both
+  vehicles where the follower's change alone would have, so it costs the run nothing but its
+  count of lane changes. [inference] The rule would be the engine's own, outside MOBIL, kept
+  only to tidy a count, and it was not committed. [inference]
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
@@ -85,5 +120,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: micro-lane-change-for-route.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
