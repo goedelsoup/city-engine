@@ -17,3 +17,13 @@ differ from meso's by 0.047". On sim-core at dfcefb5, "lane changes 71220, for r
 missed turns 20; micro's turns differ from meso's by 0.047".
 On sim-core at e750323, "lane changes 3195, for routes 1768, missed turns 17; micro's turns
 differ from meso's by 0.047".
+
+On sim-core at 5233803 the course rule was tried two other ways, uncommitted, in
+MicroSim::onward. Trial A, one link: `leads_on` replaced by `|_l: LaneId| true`, so a lane is
+on course if it leads to the link the route takes next at all. Trial B, one change back:
+`let direct = |l: LaneId| after.is_none_or(...)` as `leads_on` was, and `leads_on` replaced by
+`|l: LaneId| direct(l) || self.beside(l).any(direct)`, so a lane is on course too if it leads
+onto a lane of the next link beside one that leads on. Over 60 minutes the probe printed, for A then B: "lane changes 4317, for routes 2195,
+missed turns 118; micro's turns differ from meso's by 0.055" and "lane changes 3584, for routes
+1898, missed turns 76; micro's turns differ from meso's by 0.049", against "3195, for routes
+1768, missed turns 17" and 0.047 as committed.
