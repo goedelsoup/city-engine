@@ -57,6 +57,16 @@ description: |
   judged by the set's a, the hour made 3,195 lane changes, 1,768 for routes, and missed 17
   turns, still 0.047 from meso's, and the smallest gap over ten minutes was 2.65 m. [verified]
   Source: the turns probe and the headless example on sim-core at e750323.
+  **Two links ahead.** That a lane must lead on to the link after the next keeps a vehicle out of
+  a lane beside it whenever that lane reaches the next link only on lanes that do not go on to
+  its turn there, however long the next link. Over the starter city's first hour, through
+  vehicles standing behind a turner held for walkers were kept so 6,042 vehicle-seconds, each
+  bound for a right turn at the junction after, against 490 that MOBIL weighed and refused.
+  [verified] Source: [the held probe](../../catalog/ce-held-probe.md) at 3370a17, on
+  [sim-core](../../catalog/ce-sim-core.md) at 5233803, with its kept_lanes record. The look two
+  links ahead was not weighed, when the course was taken by link, against what it holds a
+  vehicle to; a course that counts the length left to change back in would be another rule.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route

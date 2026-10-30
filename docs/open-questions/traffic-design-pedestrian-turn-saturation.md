@@ -6,7 +6,8 @@ never writes to a corpus.
 `maneuver/turn-across-crosswalk.yml`, `interaction/turning-vehicle-pedestrian-conflict.yml`,
 `mechanism/pedestrian-head-start.yml` and `behavior/driver-yielding.yml`; city-engine at
 `62b8668` and `b067b38` for the instrumentation, `9418a58`, `0422764` and
-`9aca85f` for the probe, and `dfcefb5` for a vehicle's course by link.
+`9aca85f` and `3370a17` for the probe, `dfcefb5` for a vehicle's course by link, and
+`5233803` for why a vehicle keeps its lane.
 **Status:** draft, not yet carried over. Nothing has been written to traffic-design.
 
 ---
@@ -26,8 +27,8 @@ at red in the kerb lane: turners held through their green leave a queue, and the
 through the red. Through vehicles in the other lanes stood at red no longer than without
 walkers. Permissive left turns lost over a quarter of what they discharged on their green, and
 those left over waited for the next arrow. The through vehicles behind a held turner may change
-into any lane that goes straight on; until the engine allowed that, they stood behind the turner
-more than twice as long, and the extra standing walkers caused was 223,342 vehicle-seconds
+into any lane that goes straight on and leads on to their next turn; until the engine allowed
+that, they stood behind the turner more than twice as long, and the extra standing walkers caused was 223,342 vehicle-seconds
 against 129,079 now. Neither
 says anything about real drivers. So in the engine, what a walker costs traffic is set almost
 wholly by how much of a turn's green it takes, which is the quantity the pack does not hold.

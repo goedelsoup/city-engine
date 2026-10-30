@@ -606,3 +606,13 @@ so a queue's head on its free start is not drawn to every lane beside it by its 
 The test a_queue_s_head_on_its_free_start_is_judged_by_its_set_s_a_and_keeps_its_lane, which
 made 171 lane changes with the old judging, passes with the crate's 154 tests. The conformance
 outcomes and their values are as before.
+
+At 5233803 MicroSim::kept_lanes gives "The vehicles the last step weighed a lane change for and
+that kept their lane, by id, each with a lane beside it MOBIL weighed and why it did not move
+there", a Kept of Busy, NoRoom, OwnBraking, Follower, Across or Incentive. "Lanes farther off its
+course, or closed to changes, are never weighed, nor any lane for a vehicle whose leader or
+follower moved in or out earlier in the step." The test
+a_vehicle_that_keeps_its_lane_is_recorded_with_why passes with the crate's 155 tests: a vehicle
+standing at a red with one coming at 15 m/s just behind it in the lane beside is kept by
+Kept::Follower, and with none moves over. Nothing steers by the record; the held probe's totals
+are as on e750323.

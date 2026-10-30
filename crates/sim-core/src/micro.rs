@@ -177,6 +177,27 @@ pub struct KeepRight {
     pub v_crit: f64,
 }
 
+/// Why a vehicle kept its lane rather than move to one beside it, as MOBIL weighed that lane in
+/// the last step. Lanes farther off its course, or closed to changes, are never weighed, nor
+/// any lane for a vehicle whose leader or follower moved in or out earlier in the step.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Kept {
+    /// A vehicle it would move between, or its old leader or follower, had already moved in or
+    /// out this step.
+    Busy,
+    /// It would overlap the vehicle ahead or behind there, or one about to cross into the lane.
+    NoRoom,
+    /// Moving toward its course, it would itself brake harder than b_safe there.
+    OwnBraking,
+    /// Its new follower there would brake harder than b_safe.
+    Follower,
+    /// A vehicle about to cross into the lane from the junction behind would brake harder than
+    /// b_safe.
+    Across,
+    /// The change was safe, and its incentive, m/s², was not above 0.
+    Incentive(f64),
+}
+
 /// A fixed-time signal at the downstream end of one lane. Within each cycle, which starts at
 /// `offset`, the line is green from `green_start` to `green_end` seconds; a window may wrap
 /// past the cycle's end. Amber follows for `amber` seconds, then red. Once the line is not
@@ -443,6 +464,9 @@ pub struct MicroSim {
     /// The vehicles the last step found waiting at a lane's end to give way, by id, and whether
     /// a crossing in use would hold each there too.
     giving_way: Vec<(u64, bool)>,
+    /// The vehicles the last step weighed a lane change for and that kept their lane: by id, the
+    /// lane weighed and why.
+    kept: Vec<(u64, LaneId, Kept)>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -514,6 +538,7 @@ impl MicroSim {
             walked: vec![[false; 2]; link_count],
             held: Vec::new(),
             giving_way: Vec::new(),
+            kept: Vec::new(),
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -554,6 +579,13 @@ impl MicroSim {
     /// crossing in use would hold each there too, which a vehicle giving way does not ask.
     pub fn giving_way(&self) -> &[(u64, bool)] {
         &self.giving_way
+    }
+
+    /// The vehicles the last step weighed a lane change for and that kept their lane, by id,
+    /// each with a lane beside it MOBIL weighed and why it did not move there. Empty where the
+    /// run allows no lane changes.
+    pub fn kept_lanes(&self) -> &[(u64, LaneId, Kept)] {
+        &self.kept
     }
 
     /// Vehicle `id`, if it is on the network.
@@ -1258,6 +1290,7 @@ impl MicroSim {
         if self.vehicles.is_empty() {
             self.held.clear();
             self.giving_way.clear();
+            self.kept.clear();
             self.steps += 1;
             self.feed(self.time());
             return;
@@ -1276,6 +1309,7 @@ impl MicroSim {
         let firsts = |l: LaneId| lanes[l.0].first().copied();
         self.held.clear();
         self.giving_way.clear();
+        self.kept.clear();
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
                 let veh = &self.vehicles[i];
@@ -1602,6 +1636,9 @@ impl MicroSim {
             // follower and leader.
             type Candidate = (f64, LaneId, Ahead, Vec<usize>);
             let mut best: Option<Candidate> = None;
+            // Each lane weighed and refused, and the lanes worth moving to.
+            let mut refused: Vec<(LaneId, Kept)> = Vec::new();
+            let mut worth: Vec<LaneId> = Vec::new();
             let politeness = self.politeness_out[veh.lane.0].unwrap_or(rule.politeness);
             // What is ahead of c in its own lane, which the keep-right rules read when c would
             // move right.
@@ -1620,6 +1657,7 @@ impl MicroSim {
                 };
                 let near: Vec<usize> = [new_follower, new_leader].into_iter().flatten().chain(across.iter().map(|a| a.0)).collect();
                 if near.iter().any(|&j| touched[j]) {
+                    refused.push((target, Kept::Busy));
                     continue;
                 }
                 // Room: neither neighbour may overlap it.
@@ -1627,6 +1665,7 @@ impl MicroSim {
                     || new_follower.is_some_and(|j| veh.s - self.vehicles[j].s - veh.driver.length <= 0.0)
                     || across.iter().any(|&(_, gap)| gap <= 0.0)
                 {
+                    refused.push((target, Kept::NoRoom));
                     continue;
                 }
                 let stopping = red(target).then_some(target);
@@ -1636,6 +1675,7 @@ impl MicroSim {
                     a_c_new = a_c_new.min(idm(&veh.driver, veh.v, d, 0.0));
                 }
                 if urged && a_c_new < -rule.b_safe {
+                    refused.push((target, Kept::OwnBraking));
                     continue;
                 }
                 let (mut gain_n, mut gain_o) = (0.0, 0.0);
@@ -1647,6 +1687,7 @@ impl MicroSim {
                     let behind = self.ahead(&firsts, f.lane, f.s, f.v, &f.route, f.leg, f.stopping_for, Some(c));
                     let mut a_n_new = idm(&f.driver, f.v, behind.gap, behind.v_lead);
                     if a_n_new < -rule.b_safe {
+                        refused.push((target, Kept::Follower));
                         continue;
                     }
                     if let Some(d) = behind.line_behind_leader {
@@ -1664,6 +1705,7 @@ impl MicroSim {
                     gain_n += a_n_new - judged[j];
                 }
                 if unsafe_across {
+                    refused.push((target, Kept::Across));
                     continue;
                 }
                 if let Some(j) = old_follower {
@@ -1696,12 +1738,23 @@ impl MicroSim {
                     }
                 };
                 let score = if urged { f64::INFINITY } else { incentive };
-                if (urged || incentive > 0.0) && best.as_ref().is_none_or(|b| score > b.0) {
-                    best = Some((score, target, ahead, near));
+                if !(urged || incentive > 0.0) {
+                    refused.push((target, Kept::Incentive(incentive)));
+                } else {
+                    worth.push(target);
+                    if best.as_ref().is_none_or(|b| score > b.0) {
+                        best = Some((score, target, ahead, near));
+                    }
                 }
             }
-            let Some((score, target, ahead, new)) = best else { continue };
+            let id = veh.id;
+            let Some((score, target, ahead, new)) = best else {
+                self.kept.extend(refused.into_iter().map(|(l, k)| (id, l, k)));
+                continue;
+            };
             if [old_follower, old_leader].iter().flatten().any(|&j| touched[j]) {
+                self.kept.extend(refused.into_iter().map(|(l, k)| (id, l, k)));
+                self.kept.extend(worth.into_iter().map(|l| (id, l, Kept::Busy)));
                 continue;
             }
             for j in [Some(c), old_follower, old_leader].into_iter().flatten().chain(new) {
@@ -2331,6 +2384,44 @@ mod tests {
         };
         assert_eq!(run(Route::Path(vec![ins[0], outs[0]])), (vec![ins[0], ins[1], outs[1]], 0));
         assert_eq!(run(Route::Path(vec![ins[0], side])).0, vec![ins[0]]);
+    }
+
+    #[test]
+    fn a_vehicle_that_keeps_its_lane_is_recorded_with_why() {
+        // Two lanes, the kerb lane's line red throughout, two vehicles standing at it; the other
+        // lane has no line. The first is bound for a side street only the kerb lane leads to, so
+        // has no lane to move to. With a vehicle coming fast just behind it in the other lane, the
+        // second stays for that follower; with none, it moves over.
+        let run = |follower: bool| {
+            let mut g = LaneGraph::new();
+            let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+            let d = g.add_junction([400.0, -300.0]);
+            let (approach, exit) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2));
+            let side = g.add_link(b, d, 300.0, 1);
+            let (ins, outs) = (g.link(approach).lanes.clone(), g.link(exit).lanes.clone());
+            for (&i, &o) in ins.iter().zip(&outs) {
+                g.connect(i, o);
+            }
+            let side = g.link(side).lanes[0];
+            g.connect(ins[0], side);
+            let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+            sim.add_stop_line(StopLine { lane: ins[0], cycle: 1000.0, offset: 0.0, green_start: 999.0, green_end: 1000.0, amber: 0.0 });
+            sim.set_lane_changes(mobil(0.5));
+            sim.place(ins[0], 399.0, 0.0, Route::Path(vec![ins[0], side]));
+            let id = sim.place(ins[0], 390.0, 0.0, Route::Path(vec![ins[0], outs[0]]));
+            if follower {
+                sim.place(ins[1], 375.0, 15.0, Route::Path(vec![ins[1], outs[1]]));
+            }
+            sim.step();
+            let kept: Vec<(LaneId, Kept)> = sim.kept_lanes().iter().filter(|k| k.0 == id).map(|k| (k.1, k.2)).collect();
+            (kept, sim.vehicle(id).unwrap().lane, ins)
+        };
+        let (kept, lane, ins) = run(true);
+        assert_eq!(kept, vec![(ins[1], Kept::Follower)]);
+        assert_eq!(lane, ins[0]);
+        let (kept, lane, ins) = run(false);
+        assert!(kept.is_empty(), "{kept:?}");
+        assert_eq!(lane, ins[1]);
     }
 
     #[test]
