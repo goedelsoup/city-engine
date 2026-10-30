@@ -408,6 +408,8 @@ struct Ahead {
     v_lead: f64,
     /// Whether what is ahead is another vehicle, rather than a stop line or open road.
     vehicle: bool,
+    /// That vehicle, by index, if it is one.
+    leader: Option<usize>,
     /// Front bumper to the front bumper of a vehicle ahead, the run's or one a boundary shows
     /// (taken at the run's length), m; infinite if none is in sight.
     headway: f64,
@@ -467,6 +469,9 @@ pub struct MicroSim {
     /// The vehicles the last step weighed a lane change for and that kept their lane: by id, the
     /// lane weighed and why.
     kept: Vec<(u64, LaneId, Kept)>,
+    /// The vehicles the last step found closer behind another vehicle than their s0: by id,
+    /// the leader's id and the gap, m.
+    close: Vec<(u64, u64, f64)>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -539,6 +544,7 @@ impl MicroSim {
             held: Vec::new(),
             giving_way: Vec::new(),
             kept: Vec::new(),
+            close: Vec::new(),
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -586,6 +592,12 @@ impl MicroSim {
     /// run allows no lane changes.
     pub fn kept_lanes(&self) -> &[(u64, LaneId, Kept)] {
         &self.kept
+    }
+
+    /// The vehicles the last step found closer behind another vehicle than their own s0, by
+    /// id, each with its leader's id and the gap between them, m, as of the step's start.
+    pub fn close_gaps(&self) -> &[(u64, u64, f64)] {
+        &self.close
     }
 
     /// Vehicle `id`, if it is on the network.
@@ -1061,6 +1073,7 @@ impl MicroSim {
             gap: f64::INFINITY,
             v_lead: self.p.v0,
             vehicle: false,
+            leader: None,
             headway: f64::INFINITY,
             latch: None,
             release: false,
@@ -1081,6 +1094,7 @@ impl MicroSim {
             out.gap = lead.s - s - lead.driver.length;
             out.v_lead = lead.v;
             out.vehicle = true;
+            out.leader = Some(j);
             out.headway = lead.s - s;
             return out;
         }
@@ -1110,6 +1124,7 @@ impl MicroSim {
                 out.gap = dist + lead.s - lead.driver.length;
                 out.v_lead = lead.v;
                 out.vehicle = true;
+                out.leader = Some(j);
                 out.headway = dist + lead.s;
                 return out;
             }
@@ -1291,6 +1306,7 @@ impl MicroSim {
             self.held.clear();
             self.giving_way.clear();
             self.kept.clear();
+            self.close.clear();
             self.steps += 1;
             self.feed(self.time());
             return;
@@ -1310,12 +1326,16 @@ impl MicroSim {
         self.held.clear();
         self.giving_way.clear();
         self.kept.clear();
+        self.close.clear();
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
                 let veh = &self.vehicles[i];
                 let a = self.ahead(&firsts, veh.lane, veh.s, veh.v, &veh.route, veh.leg, veh.stopping_for, lane.get(pos + 1).copied());
                 if a.vehicle {
                     self.log.min_gap = self.log.min_gap.min(a.gap);
+                }
+                if let Some(j) = a.leader.filter(|_| a.gap < veh.driver.s0) {
+                    self.close.push((veh.id, self.vehicles[j].id, a.gap));
                 }
                 heads[i] = self.free_start.is_some_and(|(_, clear)| a.headway > clear)
                     && (veh.free_start || veh.stopping_for.is_some() || a.latch.is_some())
@@ -2384,6 +2404,26 @@ mod tests {
         };
         assert_eq!(run(Route::Path(vec![ins[0], outs[0]])), (vec![ins[0], ins[1], outs[1]], 0));
         assert_eq!(run(Route::Path(vec![ins[0], side])).0, vec![ins[0]]);
+    }
+
+    #[test]
+    fn a_vehicle_closer_behind_its_leader_than_its_s0_is_recorded_with_the_gap() {
+        // One lane, three vehicles standing: the second 2 m behind the first, inside s0, and the
+        // third 4 m behind the second, outside it. Only the second is recorded.
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]));
+        let link = g.add_link(a, b, 400.0, 1);
+        let lane = g.link(link).lanes[0];
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let route = || Route::Path(vec![lane]);
+        let first = sim.place(lane, 200.0, 0.0, route());
+        let second = sim.place(lane, 193.0, 0.0, route());
+        sim.place(lane, 184.0, 0.0, route());
+        sim.step();
+        let close = sim.close_gaps();
+        assert_eq!(close.len(), 1, "{close:?}");
+        assert_eq!((close[0].0, close[0].1), (second, first));
+        assert!((close[0].2 - 2.0).abs() < 1e-9, "{close:?}");
     }
 
     #[test]
