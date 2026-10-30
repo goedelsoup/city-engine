@@ -472,6 +472,9 @@ pub struct MicroSim {
     /// The vehicles the last step found closer behind another vehicle than their s0: by id,
     /// the leader's id and the gap, m.
     close: Vec<(u64, u64, f64)>,
+    /// The lane changes the last step made: by id, the lane left, the lane taken, and whether
+    /// the change was made for the vehicle's route.
+    changed: Vec<(u64, LaneId, LaneId, bool)>,
     /// Lanes that connect to each lane across its upstream junction.
     predecessors: Vec<Vec<LaneId>>,
     feeds: Vec<Feed>,
@@ -545,6 +548,7 @@ impl MicroSim {
             giving_way: Vec::new(),
             kept: Vec::new(),
             close: Vec::new(),
+            changed: Vec::new(),
             predecessors,
             feeds: Vec::new(),
             outside,
@@ -598,6 +602,12 @@ impl MicroSim {
     /// id, each with its leader's id and the gap between them, m, as of the step's start.
     pub fn close_gaps(&self) -> &[(u64, u64, f64)] {
         &self.close
+    }
+
+    /// The lane changes the last step made, by id, each with the lane left, the lane taken, and
+    /// whether it was made for the vehicle's route rather than by MOBIL's incentive.
+    pub fn changed_lanes(&self) -> &[(u64, LaneId, LaneId, bool)] {
+        &self.changed
     }
 
     /// Vehicle `id`, if it is on the network.
@@ -1307,6 +1317,7 @@ impl MicroSim {
             self.giving_way.clear();
             self.kept.clear();
             self.close.clear();
+            self.changed.clear();
             self.steps += 1;
             self.feed(self.time());
             return;
@@ -1327,6 +1338,7 @@ impl MicroSim {
         self.giving_way.clear();
         self.kept.clear();
         self.close.clear();
+        self.changed.clear();
         for lane in &lanes {
             for (pos, &i) in lane.iter().enumerate() {
                 let veh = &self.vehicles[i];
@@ -1798,6 +1810,7 @@ impl MicroSim {
         for (c, target, urged) in moves {
             let stopping = self.stop_lines[target.0].is_some_and(|l| !l.is_green(t));
             let veh = &mut self.vehicles[c];
+            self.changed.push((veh.id, veh.lane, target, urged));
             veh.stopping_for = stopping.then_some(target);
             veh.lane = target;
             if let Route::Path(path) = &mut veh.route {
@@ -2424,6 +2437,34 @@ mod tests {
         assert_eq!(close.len(), 1, "{close:?}");
         assert_eq!((close[0].0, close[0].1), (second, first));
         assert!((close[0].2 - 2.0).abs() < 1e-9, "{close:?}");
+    }
+
+    #[test]
+    fn a_lane_change_is_recorded_with_the_lanes_and_whether_it_was_for_the_route() {
+        // The kerb lane red for good. With both lanes leading on, a vehicle with no route behind
+        // the line moves out by MOBIL's incentive; with only the kerb lane leading on, one in the
+        // outer lane bound on moves into the kerb lane for its route. Each change is recorded
+        // for the step that made it and no other.
+        let first = |outer_connects: bool, lane: fn(LaneId, LaneId) -> LaneId, route: fn(LaneId, LaneId) -> Route| {
+            let (mut sim, kerb, outer, out) = blocked_kerb_lane(outer_connects);
+            sim.set_lane_changes(mobil(0.5));
+            sim.set_route_lane_changes();
+            let id = sim.place(lane(kerb, outer), 300.0, 5.0, route(outer, out));
+            while sim.time() < 60.0 {
+                sim.step();
+                if let [c] = sim.changed_lanes() {
+                    let c = *c;
+                    sim.step();
+                    assert!(sim.changed_lanes().is_empty(), "{:?}", sim.changed_lanes());
+                    return (c, id, kerb, outer);
+                }
+            }
+            panic!("no change");
+        };
+        let (c, id, kerb, outer) = first(true, |kerb, _| kerb, |_, _| Route::Follow);
+        assert_eq!(c, (id, kerb, outer, false));
+        let (c, id, kerb, outer) = first(false, |_, outer| outer, |outer, out| Route::Path(vec![outer, out]));
+        assert_eq!(c, (id, outer, kerb, true));
     }
 
     #[test]
