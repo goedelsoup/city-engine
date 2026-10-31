@@ -34,7 +34,10 @@
 //! vehicle ahead on its lane and was last at a stand, and what was ahead of it then: a hold for
 //! walkers, giving way with a crossing in use or with none, a vehicle on its lane, a vehicle on the next lane, that lane outside
 //! micro, or none of those. The next lane is the one its route takes from its lane, or, where
-//! the route goes nowhere from it, the lane's first successor, which is where micro looks. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! the route goes nowhere from it, the lane's first successor, which is where micro looks. Last,
+//! how long before its own line's last green step the lines of the lanes its lane gives way to
+//! last were green, the latest of them, with how many gave way to none or to lanes with no line,
+//! and its distance to its line at its last stand, for those that stood last on the line's lane. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -98,9 +101,13 @@ fn main() -> Result<(), String> {
     // Then how long before the line's last green step they last had a vehicle ahead on their lane
     // and were last at a stand, each never if not since they came into micro.
     // And what was ahead of them at that last stand, by index into the list printed.
-    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<usize>);
+    // And how long before the line's last green step the lanes it gives way to last had green:
+    // NaN where it gives way to none, infinite where none of those lanes has a line.
+    // And its distance to the line at that last stand, NaN where it stood last on another lane.
+    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<usize>, Vec<f64>, Vec<f64>);
     let (mut last_led, mut last_stood): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
     let mut stood_by: HashMap<u64, usize> = HashMap::new();
+    let mut stood_at: HashMap<u64, (LaneId, f64)> = HashMap::new();
     let mut near_why: BTreeMap<(usize, bool), Released> = BTreeMap::new();
     // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
     let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
@@ -241,6 +248,7 @@ fn main() -> Result<(), String> {
                     6
                 };
                 stood_by.insert(v.id, by);
+                stood_at.insert(v.id, (v.lane, gr.lane_length(v.lane) - v.s));
             }
         }
         let within = |at: Option<&f64>| at.is_some_and(|&at| t - at <= AFTER_CHANGE + 1e-9);
@@ -308,6 +316,16 @@ fn main() -> Result<(), String> {
                                     e.5.push(last_led.get(&v.id).map_or(f64::NAN, |&at| last_green[l.0] - at));
                                     e.6.push(last_stood.get(&v.id).map_or(f64::NAN, |&at| last_green[l.0] - at));
                                     e.7.push(stood_by.get(&v.id).copied().unwrap_or(7));
+                                    e.9.push(stood_at.get(&v.id).filter(|x| x.0 == l).map_or(f64::NAN, |x| x.1));
+                                    e.8.push(m.yields_to(l).map_or(f64::NAN, |(to, _)| {
+                                        let lined: Vec<f64> =
+                                            to.iter().filter(|o| m.stop_line(**o).is_some()).map(|o| last_green[o.0]).collect();
+                                        if lined.is_empty() {
+                                            f64::INFINITY
+                                        } else {
+                                            last_green[l.0] - lined.iter().copied().fold(f64::NEG_INFINITY, f64::max)
+                                        }
+                                    }));
                                 }
                             }
                         }
@@ -422,7 +440,7 @@ fn main() -> Result<(), String> {
             off.last().copied().unwrap_or(f64::NAN)
         );
     }
-    for ((why, to_end), (n, d, was, held, into, led, stood, by)) in near_why {
+    for ((why, to_end), (n, d, was, held, into, led, stood, by, to, at)) in near_why {
         let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
         println!(
             "        within s0, {} since the line turned green{}: {n}; braking most {:.2} m/s², at a speed before of {:.2} m/s",
@@ -465,6 +483,25 @@ fn main() -> Result<(), String> {
             count(5),
             count(6),
             count(7)
+        );
+        let none = to.iter().filter(|x| x.is_nan()).count();
+        let unlined = to.iter().filter(|x| x.is_infinite()).count();
+        let to: Vec<f64> = to.into_iter().filter(|x| x.is_finite()).collect();
+        println!(
+            "          the lanes its lane gives way to last green before its own line's last green step by {}; giving way to none {none}, to lanes with no line {unlined}",
+            if to.is_empty() { "none".to_owned() } else { spread(to) }
+        );
+        let elsewhere = at.iter().filter(|x| x.is_nan()).count();
+        let mut at: Vec<f64> = at.into_iter().filter(|x| !x.is_nan()).collect();
+        at.sort_by(f64::total_cmp);
+        println!(
+            "          at its last stand on its line's lane, {} of them, short of the line by {}; not on that lane or never at a stand {elsewhere}",
+            at.len(),
+            if at.is_empty() {
+                "none".to_owned()
+            } else {
+                format!("a median of {:.3} m, least {:.3}, most {:.3}", at[at.len() / 2], at[0], at[at.len() - 1])
+            }
         );
     }
     println!(
