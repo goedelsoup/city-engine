@@ -1,0 +1,40 @@
+---
+name: city-engine braking probe
+description: An example that runs the starter city on the lens, reads each micro vehicle's braking step by step from its speed, and splits the steps braking harder than the stop decision's deceleration by what held the vehicle.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/brake-probe.rs
+---
+
+Run with `cargo run --release -p game --example brake-probe -- [minutes]`. "A vehicle's braking
+in a step is the speed it lost over the step's length, read from its speed the step before;
+micro's log keeps the hardest acceleration the IDM asked for, which a vehicle that comes to a
+stop in the step does not wholly apply, and that is printed beside it." It counts the steps
+braking above the IDM set's b, 1.086 m/s², and calls a step hard above the stop decision's
+deceleration, 3.07 m/s², both as the game loads them; each hard step is put in the first that
+held of "a vehicle changed on to its lane ahead of it" or "it changed lane", each within the
+last 1 s, a window the probe chose, "held for walkers", "giving way", "stopping at a line", "its
+leader within s0", and "none of those". "A probe; output is evidence about the engine, never
+about cities." It reads micro's changed_lanes, held_for_walkers, giving_way and close_gaps
+records, sim-core as at 553193a.
+
+At 49648e6, over 60 minutes with SEED 1 to 36, summed over the seeds: from 17:00 with walkers,
+504,627,757 vehicle-steps, 53,260,197 above b (10.6%), 52,296 hard (1.04 in 10,000); "stopping
+at a line" 38,524 of them, "it changed lane" 4,585, "held for walkers" 4,134, "none of those"
+4,065, "giving way" 690, "a vehicle changed on to its lane ahead of it" 298. From 07:00 with
+walkers, 345,489,350, 40,724,676 above b (11.8%), 40,568 hard (1.17 in 10,000); "stopping at a
+line" 30,937, "held for walkers" 3,795, "it changed lane" 2,968, "none of those" 1,754, "giving
+way" 839, the cut-in 275. From 17:00 with NOWALK, 296,764,394, 47,450,918 above b (16.0%), 44,345
+hard (1.49 in 10,000); "stopping at a line" 38,694, "it changed lane" 3,047, "giving way" 1,404,
+"none of those" 827, the cut-in 373. At SEED 1 from 17:00 with walkers the median speed the step
+before was 17.59 m/s for "stopping at a line" and 0.82 m/s for "held for walkers".
+
+The hardest braking in a draw, over the 36: from 17:00 with walkers a median of 19.05 and at
+most 26.67 m/s², the hardest the IDM asked for a median of 26.61 and at most 29.64, above the
+braking applied at 22 seeds; held at 21 seeds by "held for walkers" and 15 by "stopping at a
+line", whose own hardest had a median of 19.05 and 17.68 m/s². From 07:00 with walkers a median
+of 19.05 and at most 26.67, the IDM's a median of 26.01 and at most 29.64, above at 21 seeds;
+held at 17 by walkers, 18 by a line and 1 by "none of those", their own medians 17.08 and 15.31.
+From 17:00 with NOWALK a median of 7.77 and at most 14.84 m/s², the IDM's the same at every seed;
+held at 35 by a line and 1 by "giving way".
