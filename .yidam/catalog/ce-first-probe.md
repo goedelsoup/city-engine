@@ -43,3 +43,14 @@ still on it at the end. First change on a later link for its route: of the first
 64, 44, 56, 53, 50, 49, 56, 46, 49, 50, 53 and 69, 639 of 1,017 in all, 54.9% to 70.4% a seed;
 of the vehicles that made no change in their first step 1141, 1214, 1183, 1199, 1227, 1187,
 1252, 1204, 1254, 1159, 1181 and 1159, 39.4% to 43.0%.
+
+At 3d4e63b the probe tests too whether each lane "leads on through the rest of `veh`'s path
+without a lane change, as the lens judges a start lane: back from the path's end, the lanes of
+each link that lead on to a lane so judged on the next link, or all its lanes where none does".
+The other lines were unchanged at all twelve seeds, and seed 1 printed what the game's own run
+prints. Over 60 minutes with SEED 1 to 12, "through the whole drawn path: from the lane left"
+105, 69, 89, 86, 91, 81, 87, 81, 75, 73, 82 and 98, every first-step change; "from the lane
+taken" 45, 25, 32, 32, 39, 32, 28, 26, 27, 24, 20 and 21, 351 in all; "from the lane left but not
+the one taken" 60, 44, 57, 54, 52, 49, 59, 55, 48, 49, 62 and 77, 666 in all, "of which first
+change on a later link for its route" 43, 29, 42, 36, 34, 35, 44, 34, 34, 36, 45 and 60, 472 in
+all, 70.9%; so of the 351 that took a lane through the whole path, 167, 47.6%.

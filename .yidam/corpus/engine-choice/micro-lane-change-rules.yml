@@ -133,12 +133,14 @@ description: |
   same state each time. 10 to 31 a draw changed back on that link, none for a route; the rest left
   it. Their first change on a later link was for their route 55% to 70% of the time a draw, 639
   of 1,017, against 39% to 43% for the vehicles that made no change in their first step.
-  [verified] Source: [the first probe](../../catalog/ce-first-probe.md) at e44c4ea. So MOBIL
-  weighs the speed of the vehicle ahead, which the lens's choice of lane does not, and moves a
-  vehicle off a lane behind a standing queue in its first step. The lane it takes leads on to the
-  next link but more often not to the turn after, which the lens's lane, chosen over the whole
-  drawn route, did; the probe tests only the next link, so this rests on the later changes for a
-  route and not on the lanes themselves. [inference]
+  [verified] Source: [the first probe](../../catalog/ce-first-probe.md) at e44c4ea. Tested as the
+  lens tests a start lane, every lane left led on through the whole drawn path without a lane
+  change, as the lens's choice must, and 351 of the lanes taken did; the other 666 led on only
+  part of the way. Of those 666 vehicles, 472 made their first change on a later link for their
+  route, 70.9%; of the 351, 167, 47.6%. [verified] Source: the first probe at 3d4e63b. So MOBIL
+  weighs the speed of the vehicle ahead, which the lens's choice of lane does not, and in its
+  first step moves a vehicle off a lane behind a standing queue, two times in three to a lane
+  that leaves it a change for its route to make later. [inference]
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
