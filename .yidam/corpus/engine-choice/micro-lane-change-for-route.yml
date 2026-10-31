@@ -216,7 +216,14 @@ description: |
   together, and those misses are seven to eight in ten of the misses that share a cycle at every
   setting. The misses beside right-turners held for walkers clump too, but less, about 1.5 times
   independent misses' sharing at both hours against 1.9 and 2.8 times for those held at red; a
-  miss with none standing beside does not clump. [inference]
+  miss with none standing beside does not clump. [inference] With the lens holding at the cordon
+  a vehicle whose start lane does not lead on along its path, tried uncommitted over the same 36
+  draws, 07:00 was unchanged at every draw, and from 17:00 with walkers the misses fell by 15.2 a
+  draw (se 3.5) while 44% still shared a cycle against 25% for independent misses, above at all
+  36, and those held at red beside a queue 48% against 26%. [verified] Source: [the miss
+  probe](../../catalog/ce-miss-probe.md)'s trial. So the clumps are not the off-course spawns':
+  with none spawned off course the misses clump about as much as with them, and the queue at red
+  that the vehicles turning on to a link come up beside makes them. [inference]
   **Shares at the hour.** That hour's run put micro's turns 0.052 from meso's, but the game sets
   the next hour's shares at the hour turn, so its last frame set 18:00's and the probe weighed an
   hour of 17:00's turns against them. Against the shares in force as each vehicle left its link
