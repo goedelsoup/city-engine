@@ -80,8 +80,12 @@ description: |
   against 47. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md),
   [the held probe](../../catalog/ce-held-probe.md) and
   [the walk probe](../../catalog/ce-walk-probe.md) on sim-core at 5233803, with each trial's
-  code. The look two links ahead stays: it is what keeps a vehicle on its route, which is its
-  purpose, and either other rule misses four to seven times the turns. [inference] It was kept
+  code. Over eight draws of routes, those 30 minutes missed 12 to 20 turns under the committed
+  rule, a mean of 15.8, 118 to 137 under the look one link ahead, 127.3, and 54 to 76 allowing
+  one change back, 66.3; micro's turns were a mean of 0.042, 0.050 and 0.045 from the shares in
+  force. [verified] Source: the turns probe at 357a9ca, with both trials re-applied. The look two
+  links ahead stays: it is what keeps a vehicle on its route, which is its purpose, and the
+  other rules miss about eight and four times the turns in every draw. [inference] It was kept
   on the misses, not on the speeds, which both trials raised; choosing by speed would fit the
   rule to the probe. [inference]
   A course that counts the length left on the next link would need the distance a driver takes
@@ -165,7 +169,8 @@ description: |
   ran high by chance. [inference] A trial's turns
   can be weighed against the committed rule's only beyond that band: the s0 of room trial's
   0.043 and trial B's 0.049 against 0.047 lie within it or at its edge, and trial A's 0.055
-  beyond it. [inference]
+  beyond it. [inference] Over eight draws trial A's mean of 0.050 stands clear of the committed
+  rule's 0.042, and trial B's 0.045 barely. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
