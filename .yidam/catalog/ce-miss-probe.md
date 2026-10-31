@@ -85,3 +85,10 @@ m, most 1.27 m"; "came on after a miss, missed a right turn, 1 lanes off: 9", an
 room 11146, own braking 256, the new follower's braking 51". All 9 came on to link 4 and
 missed the turn to link 41 from it, between 1047 s and 2898 s. Every other line was as at
 48c7089.
+
+At 08ab65e the probe takes SEED, drawing the lens's routes from another seed than the game's; seed 1
+gives the game's own run. Its first line, "60 min: micro logged … missed turns", over 60
+minutes with SEED 1 to 8, gave from 07:00 without walkers 17, 19, 23, 14, 17, 17, 14 and 19;
+from 07:00 with walkers 52, 70, 62, 60, 63, 71, 63 and 68; from 17:00 without walkers 43, 41,
+22, 29, 35, 19, 40 and 30; and from 17:00 with walkers 135, 179, 163, 215, 138, 174, 169 and
+176: means of 17.5, 63.6, 32.4 and 168.6.
