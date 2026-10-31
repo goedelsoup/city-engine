@@ -8,7 +8,8 @@
 //! lane, and whether each lane's line was green; then what the vehicle did next on that link:
 //! changed back to the lane it came on, changed to another, or left the link without changing
 //! again; and how its first change on a later link was made, beside the same for every vehicle
-//! that made no change in its first step. Last, a few of them. With `SEED` set, the lens draws its
+//! that made no change in its first step, and the same for whether it missed a turn in micro, a
+//! miss being a crossing from a link to one other than its path's next. Last, a few of them. With `SEED` set, the lens draws its
 //! routes from that seed rather than the game's; seed 1 gives the game's own run. A probe; output
 //! is evidence about the engine, never about cities.
 //!
@@ -109,6 +110,9 @@ fn main() -> Result<(), String> {
     // was for its route.
     let mut first_link: HashMap<u64, LinkId> = HashMap::new();
     let mut later: HashMap<u64, bool> = HashMap::new();
+    // Each vehicle's link the step before and the link its path took next, and its misses seen.
+    let mut ahead: HashMap<u64, (LinkId, Option<LinkId>)> = HashMap::new();
+    let mut missed: HashMap<u64, usize> = HashMap::new();
     let mut firsts: Vec<First> = Vec::new();
     // The first-step change each vehicle still being watched made, by index, and its link.
     let mut watch: HashMap<u64, (usize, LinkId)> = HashMap::new();
@@ -121,6 +125,17 @@ fn main() -> Result<(), String> {
         let gr = m.graph();
         let green = |l: LaneId| m.stop_line(l).is_none_or(|s| s.is_green(t));
         for v in m.vehicles() {
+            let link = gr.lane(v.lane).link;
+            if let Some(&(was, next)) = ahead.get(&v.id) {
+                if link != was && Some(link) != next {
+                    *missed.entry(v.id).or_insert(0) += 1;
+                }
+            }
+            let next = match v.route() {
+                Route::Path(p) => p.get(v.leg() + 1).map(|&n| gr.lane(n).link),
+                Route::Follow => None,
+            };
+            ahead.insert(v.id, (link, next));
             seen.entry(v.id).or_insert(t);
             first_link.entry(v.id).or_insert(gr.lane(v.lane).link);
         }
@@ -166,6 +181,7 @@ fn main() -> Result<(), String> {
             here
         });
     }
+    let log = g.lens().micro().log().missed;
     let urged = firsts.iter().filter(|f| f.urged).count();
     println!(
         "{minutes} min: {} vehicles came on to micro; {} changed lane in their first step, {urged} for their route",
@@ -233,6 +249,22 @@ fn main() -> Result<(), String> {
         "  first change on a later link: of those by MOBIL alone, {}; of every vehicle that made no change in its first step, {}",
         onward(&mut mobil.iter().map(|f| f.id)),
         onward(&mut seen.keys().copied().filter(|id| !changed.contains(id)))
+    );
+    let misses = |ids: &mut dyn Iterator<Item = u64>| {
+        let (mut n, mut any) = (0, 0);
+        for id in ids {
+            n += 1;
+            any += usize::from(missed.contains_key(&id));
+        }
+        format!("{any} of {n}")
+    };
+    println!(
+        "  missed a turn in micro, of {} seen, micro's log {}: of those by MOBIL alone through the whole path from the lane taken {}, from the lane left only {}; of every vehicle that made no change in its first step {}",
+        missed.values().sum::<usize>(),
+        log,
+        misses(&mut mobil.iter().filter(|f| f.whole.1).map(|f| f.id)),
+        misses(&mut mobil.iter().filter(|f| f.whole.0 && !f.whole.1).map(|f| f.id)),
+        misses(&mut seen.keys().copied().filter(|id| !changed.contains(id)))
     );
     let back: Vec<f64> = mobil.iter().filter_map(|f| if let Next::Back { after, .. } = f.next { Some(after) } else { None }).collect();
     println!(
