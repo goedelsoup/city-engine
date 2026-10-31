@@ -136,11 +136,19 @@ description: |
   the game's. Over eight, the hour's misses were 14 to 23 from 07:00 without walkers, a mean of
   17.5, and 52 to 71 with them, 63.6; from 17:00, 19 to 43 without walkers, 32.4, and 135 to 215
   with them, 168.6; the game's own draw gave the fewest with walkers at both hours. [verified]
-  Source: the miss probe at 08ab65e. So walkers multiply the misses by about three and a half
-  from 07:00 and five from 17:00, both by right-turners they hold on green and by longer queues
-  at red, and the busiest hour gives about twice the misses of 07:00 without walkers and nearly
-  three times with them; one draw's count of misses is good to about a third either way.
-  [inference]
+  Source: the miss probe at 08ab65e. Over the same eight, walkers left the vehicles come on off
+  course nearly as they were, a mean of 2,215 against 2,203 from 07:00 and 2,846 against 2,814
+  from 17:00. The misses past vehicles standing beside on green went from none to 18.2 from
+  07:00 and 34.6 from 17:00; those standing at red beside a queue from 9.5 to 41.9 and from 20.4
+  to 126.1; and the median of that queue's most from 2 to 6 by seed to 6 to 9, and from 6 at
+  every seed to 8 to 10. [verified] Source: [the miss probe](../../catalog/ce-miss-probe.md),
+  re-run at 91a41e6. So walkers do not put more vehicles off course; they make each one that is
+  likelier to miss, by about three and a half from 07:00 and five from 17:00. Of the misses they
+  add, 32 of 46 from 07:00 and 106 of 136 from 17:00 stood at red beside a queue, and those grew
+  about four and a half times and six times, so it is the queues at red, longer at the busier
+  hour, more than the right-turners held on green, that set the hours apart. The busiest hour
+  gives about twice the misses of 07:00 without walkers and nearly three times with them; one
+  draw's count of misses is good to about a third either way. [inference]
   **Shares at the hour.** That hour's run put micro's turns 0.052 from meso's, but the game sets
   the next hour's shares at the hour turn, so its last frame set 18:00's and the probe weighed an
   hour of 17:00's turns against them. Against the shares in force as each vehicle left its link
