@@ -136,3 +136,17 @@ stood; none stood beside, its line green" gave from 17:00 with walkers 140, shar
 17:00 with NOWALK 424, sharing 45 (11%) against 18.7 (4%), at 16 of 36. The other kinds held 149
 misses from 17:00 with walkers, 33 from 07:00 and 3 without walkers; among them "never stood;
 vehicles stood beside, its line not green" from 17:00 with walkers, 47, sharing 45 against 12.6.
+
+Tried at b7b1b5c, the probe as at 3ead20c, with the lens's hold applied uncommitted as in [the
+first-vehicle probe](ce-first-probe.md)'s record: in `spawn`, before `insert`, "if path.len() >
+1 && !self.micro.graph().successors(path[0]).contains(&path[1]) { continue; }". Over 60 minutes
+with SEED 1 to 36, from 07:00 with walkers every line at every seed was as without it. From 17:00
+with walkers: misses 5,368 in all, against 5,916 without, a cut of 15.2 a draw (se 3.5); sharing
+a cycle 2,369 (44%), against 2,757, a cut of 10.8 a draw (se 2.9); independent misses would leave
+1,360.1 (25%), and sharing was above that at all 36 draws. No line "came on to micro off course
+… and missed its turn" was printed. "stood; vehicles stood beside, its line not green" gave
+4,006, sharing 1,941 (48%) against independent 1,023.8 (26%); "never stood; vehicles stood
+beside, its line green" 1,145, sharing 362 (32%) against 288.5 (25%); "never stood; none stood
+beside, its line green" 151, sharing 28 against 29.0; "stood; vehicles stood beside, its line
+green" 61, sharing 37 against 17.9; and "never stood; vehicles stood beside, its line not green",
+47 without the hold, was not printed.
