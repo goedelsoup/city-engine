@@ -3,16 +3,18 @@
 //! The lens puts each vehicle on the start lane with the most room among those its route can use
 //! without a lane change. Each change in a vehicle's first step is taken from micro's own record,
 //! with whether it was made for the vehicle's route, whether the vehicle was on course in the lane
-//! it left and in the lane it took, whether each lane leads on through the whole of its drawn path
-//! without a lane change as the lens judges a start lane, its speed, the gap to and speed of the vehicle ahead in each
-//! lane, and whether each lane's line was green; then what the vehicle did next on that link:
-//! changed back to the lane it came on, changed to another, or left the link without changing
-//! again; and how its first change on a later link was made, beside the same for every vehicle
-//! that made no change in its first step, and the same for whether it missed a turn in micro, a
-//! miss being a crossing from a link to one other than its path's next. Last, a few of them. START, if set, starts the city at that hour of the day rather than the
-//! game's. With `SEED` set, the lens draws its
-//! routes from that seed rather than the game's; seed 1 gives the game's own run. A probe; output
-//! is evidence about the engine, never about cities.
+//! it left and in the lane it took, whether each lane leads on through the whole of its drawn
+//! path without a lane change as the lens judges a start lane, its speed, the gap to and speed of
+//! the vehicle ahead in each lane, and whether each lane's line was green; then what the vehicle
+//! did next on that link: changed back to the lane it came on, changed to another, or left the
+//! link without changing again. For the changes for a route and for those by MOBIL alone, split
+//! by whether the lane taken leads through the whole path, and for every vehicle that made no
+//! change in its first step: how its first change on a later link was made, and whether it
+//! missed a turn in micro, a miss being a crossing from a link to one other than its path's next.
+//! Last, a few of them. START, if set, starts the city at that hour of the day rather than the
+//! game's. With `SEED` set, the lens draws its routes from that seed rather than the game's;
+//! seed 1 gives the game's own run. A probe; output is evidence about the engine, never about
+//! cities.
 //!
 //!     [START=h] [SEED=n] cargo run --release -p game --example first-probe -- [minutes]
 
@@ -189,6 +191,19 @@ fn main() -> Result<(), String> {
         seen.len(),
         firsts.len()
     );
+    let route: Vec<&First> = firsts.iter().filter(|f| f.urged).collect();
+    if !route.is_empty() {
+        let n = |p: &dyn Fn(&First) -> bool| route.iter().filter(|f| p(f)).count();
+        println!(
+            "  of those for their route, {}: on course in the lane left {}, in the lane taken {}; through the whole drawn path from the lane left {}, from the lane taken {}; missed a turn in micro {}",
+            route.len(),
+            n(&|f| f.on_course.0),
+            n(&|f| f.on_course.1),
+            n(&|f| f.whole.0),
+            n(&|f| f.whole.1),
+            n(&|f| missed.contains_key(&f.id))
+        );
+    }
     let mobil: Vec<&First> = firsts.iter().filter(|f| !f.urged).collect();
     let count = |p: &dyn Fn(&First) -> bool| mobil.iter().filter(|f| p(f)).count();
     println!(
