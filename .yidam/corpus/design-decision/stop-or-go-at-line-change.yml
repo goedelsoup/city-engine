@@ -68,21 +68,19 @@ description: |
   not through a held vehicle ahead but in a few lone stops at amber a draw, the IDM braking hard
   for a line it is near when it decides; what puts a vehicle near its line then is not shown
   here. [inference]
-  Split by when each decided, more than nine in ten of those lone amber stops decided at the
-  first step of the amber micro could read, nearly all on the line's own lane and then at a
-  median of 1.14 to 1.22 times x_c in a draw and never under 1.02; 6 to 9 in a hundred had
-  decided before their line was last green and kept that decision into the next amber; 15 in
-  108 draws decided later. A draw's hardest such stop, above 10 m/s² at every draw with walkers,
-  came each time at under 2 m/s the step before, and at 10 draws without walkers at under
-  3.4 m/s; at high speed the hardest was below 10. [verified] Source:
-  [the braking probe](../../catalog/ce-brake-probe.md) at be84d07. So the decision itself is
-  taken where the rule puts it, just beyond x_c at the amber's start, and the tail is not a
+  Split by when each decided, all but 15 of those lone amber stops in 108 draws decided at the
+  first step of the amber micro could read, none as it changed lane, nearly all on the line's
+  own lane and then at a median of 1.14 to 1.20 times x_c in a draw and never under 1.02; no
+  vehicle kept a decision to stop while its line was green past the step micro releases it.
+  [verified] Source: [the braking probe](../../catalog/ce-brake-probe.md) at d4e851f, which
+  voids a group of decisions kept from before the last green that its earlier record made. A
+  draw's hardest such stop, above 10 m/s² at every draw with walkers, came each time at under
+  2 m/s the step before, and at 10 draws without walkers at under 3.4 m/s; at high speed the
+  hardest was below 10. [verified] Source: [the braking probe](../../catalog/ce-brake-probe.md)
+  at be84d07 and d4e851f. So the decision itself is taken where the rule puts it, just beyond x_c at the amber's start, and the tail is not a
   fast vehicle caught near its line but a slow one a couple of metres short of it, whose x_c is
   then about as short, braking within s0 of the line; walkers make that tail at every draw
-  because they leave vehicles creeping at a line through the green. A decision that outlasts a
-  green fits micro's walk ahead, which looks to a line on a later lane only while the lanes
-  before it are empty and so cannot release a decision once a vehicle comes between, though the
-  probe does not trace it. [inference]
+  because they leave vehicles creeping at a line through the green. [inference]
   Split by what micro did with each since its line last turned green, the vehicles it neither
   held for walkers nor had give way made eight in ten of those lone amber stops with walkers
   and nine in ten without, and their
