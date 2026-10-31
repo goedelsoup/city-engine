@@ -372,7 +372,7 @@ slice of traffic:
   the queue in the lane they needed reached the cordon), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
   screen by the two movements and how each crossed its line, and counts the permissive left turns that came on to their lane inside their stopping distance (23 of 15,168 over 24 seeds' first hours, the only ones under the 1 s all-red) and the arrivals after a vehicle on amber that was still on the point at the next green, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to what came just before (over twelve seeds the game's draw has the widest smallest gap, 2.42 m against 2.13 m at the least),
   `--example turns-probe` counts the lens's lane
-  changes and missed turns over 30 minutes from the busiest hour, without walkers unless WALKERS is set, weighs micro's turns against the shares in force as each vehicle left its link (a run crossing an hour ends on the next hour's) and the routes it drew against meso's shares, beside how far sampling alone would leave them, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
+  changes and missed turns over 30 minutes from the busiest hour, without walkers unless WALKERS is set, weighs micro's turns, and those its vehicles meant to take, against the shares in force as each vehicle left its link (a run crossing an hour ends on the next hour's) and the routes it drew against meso's shares, beside how far sampling alone would leave them, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
   micro's heads at the set's a, SETSTART charging meso's starts at the set's a, NOLAG running meso
@@ -643,7 +643,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 84 sources · claims 1028v / 427i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 84 sources · claims 1029v / 428i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

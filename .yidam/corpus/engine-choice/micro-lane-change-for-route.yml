@@ -225,7 +225,14 @@ description: |
   with them, and the draws a mean chi-square of 77.3 and 68.7 on 72. [verified] Source: [the
   turns probe](../../catalog/ce-turns-probe.md) at 6e0b5f3. So with walkers what micro adds
   does show: their misses put micro's turns beyond what sampling leaves, while the lens still
-  draws by meso's shares. [inference]
+  draws by meso's shares. [inference] Over 36 seeds, the turns micro's vehicles meant to take,
+  their paths' next links as they left each link, were a mean of 0.029 from the shares in force
+  with walkers, none above sampling's 95th percentile, as without them, 0.029, against 0.036
+  for the turns they took with walkers, 24 of the 36 above it; sampling alone leaves 0.029 or
+  0.030. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at 7a0b346. So the
+  whole of what walkers add to the distance between the tiers' turns is micro's misses: up to
+  the turn itself, vehicles keep to the routes drawn by meso's shares as closely as sampling
+  allows. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route

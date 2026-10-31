@@ -148,3 +148,12 @@ the shares in force, 0.0005; and 5.3 in chi-square, 3.3. Pooled with SEED 1 to 1
 36: −15.3 missed turns, with a standard error of 3.5, fewer at 29 seeds and more at 5; 0.0008
 against the shares in force, 0.0005; 6.2 in chi-square on a mean of 69.2 without the hold,
 2.7.
+
+At 7a0b346 it prints too how far the turns micro's vehicles meant to take, their paths' next
+links as they left each link, are from the shares in force as they left it, as "the turns they
+meant to take against the same"; the other lines are unchanged. Over 59 minutes with SEED 1 to
+36, without walkers, against the shares in force 0.032, 0.029, 0.038, 0.029, 0.031, 0.035, 0.027, 0.026, 0.022, 0.028, 0.033, 0.033, 0.030, 0.028, 0.027, 0.028, 0.031, 0.030, 0.027, 0.035, 0.030, 0.028, 0.029, 0.028, 0.034, 0.025, 0.026, 0.028, 0.027, 0.034, 0.025, 0.032, 0.030, 0.029, 0.027, 0.028, a mean of 0.029; the turns meant
+0.031, 0.031, 0.038, 0.030, 0.031, 0.035, 0.027, 0.027, 0.022, 0.027, 0.031, 0.032, 0.031, 0.028, 0.027, 0.028, 0.030, 0.029, 0.028, 0.035, 0.029, 0.028, 0.029, 0.029, 0.034, 0.025, 0.025, 0.029, 0.027, 0.033, 0.025, 0.031, 0.029, 0.027, 0.028, 0.028, a mean of 0.029; missed turns a mean of 31.9. With WALKERS, against the shares in
+force 0.037, 0.035, 0.035, 0.040, 0.037, 0.035, 0.040, 0.033, 0.036, 0.034, 0.040, 0.037, 0.031, 0.035, 0.037, 0.034, 0.039, 0.035, 0.043, 0.039, 0.040, 0.037, 0.032, 0.034, 0.038, 0.037, 0.036, 0.033, 0.030, 0.036, 0.036, 0.039, 0.030, 0.035, 0.040, 0.034, a mean of 0.036, 24 of the 36 above the 95th percentile it printed by
+sampling alone, 0.034 or 0.035; the turns meant 0.030, 0.031, 0.027, 0.034, 0.032, 0.028, 0.032, 0.028, 0.029, 0.027, 0.031, 0.030, 0.027, 0.030, 0.030, 0.029, 0.033, 0.024, 0.034, 0.030, 0.031, 0.028, 0.027, 0.030, 0.034, 0.028, 0.030, 0.028, 0.026, 0.029, 0.029, 0.027, 0.023, 0.033, 0.032, 0.027, a mean of 0.029, none above it;
+missed turns a mean of 162.3. By sampling alone it printed 0.029 or 0.030 at every seed.
