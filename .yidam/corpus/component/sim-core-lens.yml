@@ -180,9 +180,15 @@ description: |
   [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at 21f7f24, with the
   trial re-applied. So at the busiest hour no vehicle comes on off course unless walkers are
   crossing, and the queues back to the cordon that leave a start link no lane on course with
-  room are of their making. Whether drawing a held vehicle's route again moves the lens's turns
-  from meso's shares is still untested, since the probe that measures turns never holds one.
-  [inference]
+  room are of their making. [inference] With walkers, over twelve draws of 59 minutes from
+  17:00, the hold moved micro's turns from the shares in force by 0.0008 on a mean of 0.037,
+  with a standard error of 0.0011, and the drawn routes' chi-square from meso's shares by 7.9 on
+  a mean of 68.7, with a standard error of 5.1, and cut the misses by 21.3 an hour, with a
+  standard error of 7.3. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md)
+  at 6e0b5f3, with the trial re-applied. So drawing a held vehicle's route again moves neither
+  the turns nor the draws by more than twelve draws can see, and the cut in misses stands at
+  about three standard errors, more than the off-course spawns' own misses; how much of it
+  comes from the redrawn draw rather than the hold the draws still cannot say. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
