@@ -194,7 +194,16 @@ description: |
   below without; the busiest hour gives 2.6 times 07:00's misses with walkers. From 07:00 the
   spread is about what independent misses would give, the square root of the mean; from 17:00
   with walkers it is about 1.7 times that, so there the misses come in clumps, perhaps a draw that
-  builds a long queue at red adding many at once. [inference]
+  builds a long queue at red adding many at once. [inference] Over 36 draws each, the misses that
+  shared a 90 s signal cycle with another on the link they missed from were 47% from 17:00 with
+  walkers, 28% from 07:00 with them and 16% from 17:00 without, against 26%, 12% and 5% for as
+  many independent misses spread evenly over the hour's cycles, and above it at every draw with
+  walkers and 32 of 36 without; the most in one cycle on one link was 8, 6 and 4. [verified]
+  Source: [the miss probe](../../catalog/ce-miss-probe.md) at 63cab3b. So misses come in clumps
+  at every hour, a cycle's queue on a link sending several at once, not at the busy hour alone;
+  the clumps share about half the misses from 17:00 with walkers against about a quarter from
+  07:00, and that larger part is where a draw's count spreads past independent misses', while
+  07:00's smaller clumps leave its spread within what 36 draws can tell from theirs. [inference]
   **Shares at the hour.** That hour's run put micro's turns 0.052 from meso's, but the game sets
   the next hour's shares at the hour turn, so its last frame set 18:00's and the probe weighed an
   hour of 17:00's turns against them. Against the shares in force as each vehicle left its link
