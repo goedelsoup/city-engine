@@ -93,6 +93,15 @@ description: |
   finds rolling off a couple of metres short; walkers lengthen giving way and add their own
   holds, which makes it every draw's, and the earlier reading that walkers leave vehicles
   creeping at a line holds only in that sense, mostly through giving way. [inference]
+  Split by distance to the line the step before, every draw's hardest of those lone amber stops
+  with walkers was within the IDM set's s0 of the line, at a median of about 2.5 to 2.7 m and
+  0.75 m/s, and above 10 m/s²; without walkers such steps came at 13 draws only and held 9 of the
+  10 draws above 10. Beyond s0 a draw's hardest passed 10 m/s² at 6 of 108 draws and at most
+  12.85. [verified] Source: [the braking probe](../../catalog/ce-brake-probe.md) at b0b10bc. So
+  the tail is the IDM's own term for a standing obstacle closer than its jam distance, met by a
+  vehicle that the amber finds rolling off its line, not anything in the stop decision; how hard
+  it is follows from the IDM set and the line being treated as a standing vehicle at the line.
+  [inference]
 properties:
   status: decided
   decided_at: c366fdf
