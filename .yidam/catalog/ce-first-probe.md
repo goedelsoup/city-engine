@@ -66,3 +66,21 @@ of 27, 3 of 24, 1 of 20 and 0 of 21, 18 of 351 in all, 5.1%; "from the lane left
 and 13 of 77, 112 of 666, 16.8%; of every vehicle that made no change in its first step 42 of
 2895, 56 of 2931, 49 of 2911, 48 of 2914, 53 of 2909, 57 of 2919, 51 of 2913, 50 of 2919, 50 of
 2925, 46 of 2927, 51 of 2918 and 51 of 2902, 604 of 35,083, 1.7%.
+
+At 78a160d the probe takes START, which "starts the city at that hour of the day rather than the
+game's"; without it, seed 1 and seed 3 printed what they had. Over 60 minutes from 17:00 with
+SEED 1 to 12, 3849 vehicles came on to micro at every seed; changes in the first step 155, 146,
+130, 173, 131, 155, 158, 115, 145, 149, 151 and 155, 1,763 in all, of them for a route 12, 4, 22,
+26, 0, 9, 7, 11, 13, 18, 2 and 10, 134 in all; of those by MOBIL alone, every one on course in
+both lanes and through the whole drawn path from the lane left; from the lane taken 51, 67, 45,
+61, 50, 73, 63, 40, 64, 58, 74 and 60, 706 in all; from the lane left only 92, 75, 63, 86, 81,
+73, 88, 64, 68, 73, 75 and 85, 923 in all, of which first change on a later link for its route
+530, 57.4%, against 238 of the 706, 33.7%. The vehicle ahead in the lane left standing 67 to 116
+a seed at a median gap of 183.0 to 191.0 m; in the lane taken, where there was one, its speed
+median 7.40 to 8.98 m/s. Misses seen 135, 179, 163, 215, 138, 174, 169, 176, 189, 162, 146 and
+168, each equal to micro's log; the vehicles that missed, of the first-step changes through the
+whole path from the lane taken, 0, 6, 2, 5, 6, 5, 4, 5, 6, 3, 5 and 2, 49 of 706, 6.9%; from the
+lane left only 20, 16, 15, 26, 15, 18, 23, 20, 17, 18, 20 and 24, 232 of 923, 25.1%; of every
+vehicle that made no change in its first step 96, 147, 122, 148, 114, 134, 131, 136, 144, 120,
+113 and 132, 1,537 of 44,425, 3.5%. Back to the lane it came on, 28 to 64 a seed, none for a
+route, the median after 3.75 to 6.95 s.
