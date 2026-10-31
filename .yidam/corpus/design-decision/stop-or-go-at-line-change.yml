@@ -58,6 +58,16 @@ description: |
   are what take the starter city's hardest braking near 20 m/s² and beyond: a vehicle met by a
   walker stepping on to a crossing, and line stops harder by a way the probe does not show; the
   log's 29.64 overstates the braking a vehicle applies. [inference]
+  Split again over the same draws, nine in ten of the hard line stops with walkers, and all but
+  61 of 38,694 without, were a vehicle with none ahead on its lane braking for its line at amber;
+  none was behind a vehicle held for walkers, and those behind any vehicle braked at most
+  6.89 m/s² in a draw. That group's median speed the step before and median braking were the
+  same with and without walkers, about 17.6 to 18.1 m/s and 3.8 m/s², and only its hardest
+  differed, above 10 m/s² at every draw with walkers and at 10 of 36 without. [verified] Source:
+  [the braking probe](../../catalog/ce-brake-probe.md) at c6e12d0. So walkers harden line stops
+  not through a held vehicle ahead but in a few lone stops at amber a draw, the IDM braking hard
+  for a line it is near when it decides; what puts a vehicle near its line then is not shown
+  here. [inference]
 properties:
   status: decided
   decided_at: c366fdf
