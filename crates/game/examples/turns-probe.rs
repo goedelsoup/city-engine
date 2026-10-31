@@ -2,7 +2,8 @@
 //! changes and the turns they miss, and how far their turning shares are from meso's, both
 //! the shares in force at the run's end and those in force as each vehicle left its link, which
 //! differ once a run crosses an hour, when the next hour's shares are set, and how far the
-//! routes the lens drew are from meso's shares; then
+//! routes the lens drew are from meso's shares, and how far sampling alone would leave the same
+//! vehicles from the shares in force; then
 //! runs meso twice: on its own turning shares and on the shares micro's vehicles took. A probe; output is
 //! evidence about the engine, never about cities. LANES, if set, replaces the city's through
 //! lanes, and LEFT its left arrow, s, taking the difference from the north–south green. ACCEL,
@@ -109,6 +110,9 @@ fn main() -> Result<(), String> {
     let (mut far, mut out) = (0.0, 0.0);
     // The same against the shares in force as each vehicle left its link.
     let mut far_then = 0.0;
+    // Each link's vehicles and the shares in force as they left it, normalized, for the
+    // distance sampling alone would give.
+    let mut sampled = Vec::<(usize, Vec<f64>)>::new();
     let mut kinds = [(0.0, 0.0, 0.0, 0.0); 3];
     // How far the drawn routes are from meso's shares, as Pearson's chi-square over each link's
     // movements, with its degrees of freedom.
@@ -126,6 +130,7 @@ fn main() -> Result<(), String> {
         let then: Vec<f64> = tos.iter().map(|t| in_force.get(&(l, *t)).copied().unwrap_or(0.0)).collect();
         let total: f64 = then.iter().sum();
         if total > 0.0 {
+            sampled.push((n as usize, then.iter().map(|e| e / total).collect()));
             far_then +=
                 0.5 * tos.iter().zip(&then).map(|(t, e)| (moves.get(&(l, *t)).copied().unwrap_or(0.0) - e / total * n).abs()).sum::<f64>();
         }
@@ -180,6 +185,38 @@ fn main() -> Result<(), String> {
         far / out
     );
     println!("  against the shares in force as each vehicle left its link: {:.3}", far_then / out);
+    // As far as the same vehicles would be from those shares had each link's turns been drawn
+    // by them and nothing else: over REPEATS draws of every link, the mean and the 5th and 95th
+    // percentiles.
+    const REPEATS: usize = 400;
+    let mut rng = sim_core::rng::SplitMix64::new(1);
+    let mut floor: Vec<f64> = (0..REPEATS)
+        .map(|_| {
+            let far: f64 = sampled
+                .iter()
+                .map(|(n, p)| {
+                    let mut counts = vec![0.0; p.len()];
+                    for _ in 0..*n {
+                        let mut x = rng.uniform(0.0, 1.0);
+                        let j = p.iter().position(|&w| {
+                            x -= w;
+                            x < 0.0
+                        });
+                        counts[j.unwrap_or(p.len() - 1)] += 1.0;
+                    }
+                    0.5 * counts.iter().zip(p).map(|(c, w)| (c - w * *n as f64).abs()).sum::<f64>()
+                })
+                .sum();
+            far / out
+        })
+        .collect();
+    floor.sort_by(f64::total_cmp);
+    println!(
+        "  by sampling alone: {:.3}, 5th to 95th percentile {:.3} to {:.3}",
+        floor.iter().sum::<f64>() / REPEATS as f64,
+        floor[REPEATS / 20],
+        floor[REPEATS - 1 - REPEATS / 20]
+    );
     println!(
         "{minutes} min: micro {:.1} s; meso on its own shares {:.1} s, on micro's {:.1} s",
         micro_vs / game.lens().entered(),

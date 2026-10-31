@@ -48,8 +48,12 @@ description: |
   Over 30 game minutes of the starter city from its busiest hour, the turns micro's vehicles
   took differ from meso's shares by 0.036, against 0.094 before, and at link 33 both turn left
   at 0.215. [verified] Source: [the meso example](../../catalog/ce-meso-example.md), re-run at
-  1712b00. Most of what is left is left turns still queued when the run ends: of the 559 turns
-  drawn and not yet taken, 191 are left. [inference]
+  1712b00. Of the 559 turns drawn and not yet taken when the run ends, 191 are left. [verified]
+  Source: the same. That was taken for most of what is left, but sampling alone leaves the
+  turns of 30 minutes 0.036 to 0.048 from the shares they were drawn by, between the 5th and
+  95th percentiles. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at
+  5188514. So what is left is mostly sampling, not left turns still queued (see
+  [the lane change for a route](../engine-choice/micro-lane-change-for-route.yml)). [inference]
   From 98d4d11 a route is drawn until it leaves the lens or runs two of micro's lookaheads,
   about 2.5 km, past the link it starts on, and once less than one and a half are left ahead
   of its vehicle inside the lens it is carried on to two again, the lanes of its links from

@@ -73,3 +73,11 @@ the six seeds summed to 166.8 on 144 for the first movement, 292.3 on 240 for th
 drawn and thrown away when MicroSim::insert found no room, gave "spawns kept, discarded:
 (3786, 0)" with SEED 1, 2 and 3. Taking each link's expected draws from the shares in force
 when each route was drawn, rather than at the run's end, left every chi-square as it was.
+
+At 5188514 the probe draws each link's vehicles again by the shares in force as they left it,
+400 times, and prints the distance "by sampling alone" with its 5th and 95th percentiles. Over
+30 minutes: "against the shares in force as each vehicle left its link: 0.047" and "by sampling
+alone: 0.042, 5th to 95th percentile 0.036 to 0.048". Over 60: 0.032 and "0.029, 5th to 95th
+percentile 0.025 to 0.034". Over 59 with SEED 1 to 6, against the shares in force, 0.032,
+0.029, 0.038, 0.029, 0.031 and 0.035, and by sampling alone 0.030, 0.029, 0.029, 0.029, 0.029
+and 0.030, each "5th to 95th percentile 0.025 to 0.034".

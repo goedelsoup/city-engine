@@ -50,7 +50,7 @@ Sorted by: type, then slug.
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 25 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 57 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 7 | 0 |
-| [ce-turns-probe.md](ce-turns-probe.md) | report | An example that runs the starter city on the lens and counts the turns micro's vehicles take, their lane changes and missed turns, and how far their turning shares are from meso's. | yes | — | 2 | 0 |
+| [ce-turns-probe.md](ce-turns-probe.md) | report | An example that runs the starter city on the lens and counts the turns micro's vehicles take, their lane changes and missed turns, and how far their turning shares are from meso's. | yes | — | 3 | 0 |
 | [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes, and at p 0 and 1 as probes. | yes | — | 3 | 0 |
 | [ce-walk-probe.md](ce-walk-probe.md) | report | An example that runs the starter city's walkers for a stretch of game time and prints how many came and went, how long crossings took, and how many started or ended against their signal. | yes | — | 8 | 0 |
 | [ce-yidam-overlay.md](ce-yidam-overlay.md) | document | The proposal to overlay yidam onto city-engine so check-diff flags engine names no corpus ontology declares. | yes | — | 1 | 0 |
