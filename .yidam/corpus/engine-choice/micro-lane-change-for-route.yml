@@ -133,9 +133,18 @@ description: |
   they are 0.032 over 60 minutes, as over 59, and 0.047 over 30; over 59 minutes with three other
   seeds, 0.029, 0.038 and 0.029. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md)
   at 7b8e678. So the tiers' turns grow closer over a longer run, as a sampled share would, and
-  the 0.052 was the probe's, not micro's. [inference] Why the routes the lens draws go straight on
-  more often than meso's shares send, by 83 to 252 of about 4,200 over 59 minutes by seed, is
-  not settled. [open]
+  the 0.052 was the probe's, not micro's. [inference]
+  **The draws.** The routes the lens drew seemed to go straight on more than meso's shares send,
+  by 83 to 252 of about 4,200 over 59 minutes by seed, but that set them beside meso's shares of
+  what micro turned, which weights each link by the vehicles turned out of it. Beside meso's
+  shares of what was drawn, the excess straight on over six seeds is 161, 0, 26, 7, −37 and −9;
+  pooled over the six, the draws are a chi-square of 69.1 from meso's shares on 72 degrees of
+  freedom; and spawn threw away none of 3,786 routes for want of room. [verified] Source:
+  [the turns probe](../../catalog/ce-turns-probe.md) at 53a5af9, with its uncommitted trials. So
+  the lens draws routes by meso's shares, with no lean to straight on, and none of the gap
+  between the tiers' turns comes from how it draws. [inference] Each seed's own chi-square is
+  77.3 to 111.1 on 72, a mean of 89, about the same for a route's first, second and third
+  movement; whether that is more than chance, given the pooled 69.1, is not settled. [open]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
