@@ -10,7 +10,8 @@
 //! micro kept it from a lane nearer its course, by why, there and on the link before. Last, each
 //! miss's record on the link it missed from and the link before: where it was first off course
 //! and by how many lanes, when its plan changed, its changes for its route, why it was kept, and
-//! its speed as it crossed its line. START, if set, starts the city at that hour of the day
+//! its speed as it crossed its line. Beside the count of misses, how many shared a signal cycle
+//! with another on the same link, against what independent misses would. START, if set, starts the city at that hour of the day
 //! rather than the game's, NOWALK, if set, runs it without walkers, as the turns probe does, and
 //! SEED, if set, draws the lens's routes from another seed than the game's.
 //! A probe; output is evidence about the engine, never about cities.
@@ -154,6 +155,8 @@ fn main() -> Result<(), String> {
     let mut on: HashMap<u64, OnLink> = HashMap::new();
     // Each miss: the vehicle, its record on the link it missed from, and the link it went on to.
     let mut misses: Vec<(u64, OnLink, LinkId)> = Vec::new();
+    // Each miss's link missed from and when it crossed off it.
+    let mut when: Vec<(LinkId, f64)> = Vec::new();
     let mut logged = 0usize;
     // Vehicles that left a link they came on to off course, by whether they missed, and whether
     // they came on by a left turn.
@@ -214,6 +217,7 @@ fn main() -> Result<(), String> {
                         let mut kept = old.clone();
                         kept.before = None;
                         o.before = Some(Box::new(kept));
+                        when.push((old.link, t));
                         misses.push((v.id, old, link));
                     } else {
                         old.before = None;
@@ -271,6 +275,22 @@ fn main() -> Result<(), String> {
     let m = g.lens().micro();
     let gr = m.graph();
     println!("{minutes} min: micro logged {logged} missed turns; the probe saw {} of them cross on to a link in micro", misses.len());
+    // The misses by the link missed from and the signal cycle they crossed in, counted from the
+    // run's start, against what as many independent misses on each link, spread evenly over the
+    // run's cycles, would leave sharing a cycle.
+    let cycles = (minutes * 60.0 / city.signals.cycle).ceil();
+    let (mut by, mut per_link) = (HashMap::<(LinkId, u64), usize>::new(), HashMap::<LinkId, usize>::new());
+    for &(l, t) in &when {
+        *by.entry((l, (t / city.signals.cycle) as u64)).or_default() += 1;
+        *per_link.entry(l).or_default() += 1;
+    }
+    let shared: usize = by.values().filter(|&&n| n > 1).sum();
+    let independent: f64 = per_link.values().map(|&n| n as f64 * (1.0 - (1.0 - 1.0 / cycles).powi(n as i32 - 1))).sum();
+    println!(
+        "  on {} links; sharing a cycle with another on the same link {shared}, the most in one {}; as many independent misses spread evenly over the {cycles} cycles would leave {independent:.1} sharing",
+        per_link.len(),
+        by.values().max().copied().unwrap_or(0)
+    );
     // Why it was off course where it missed, read from the link before: it came on to micro
     // there; the plan there did not yet hold the link it missed until it was some way along;
     // it was off course there; or it was on course there.
