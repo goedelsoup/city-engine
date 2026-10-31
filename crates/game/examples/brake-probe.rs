@@ -23,7 +23,9 @@
 //! vehicle for walkers since its line last turned green, or else it gave way since then while a
 //! crossing it would drive over was in use, or else it gave way with none in use, or neither.
 //! Those are split as well by whether the vehicle was within the IDM set's s0 of its line the
-//! step before, with the median distance then. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! step before, with the median distance then, how many came to a stand in the step, which a
+//! vehicle does by losing all its speed within the step's length, and the hardest of those that
+//! did not. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -329,20 +331,26 @@ fn main() -> Result<(), String> {
             was[hardest]
         );
     }
+    let dt = g.lens().micro().dt();
     for (within, (n, d, was, gap)) in near {
         let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
+        // A vehicle that came to a stand lost its whole speed the step before over the step.
+        let stood = |i: usize| (was[i] - d[i] * dt).abs() < 1e-9;
+        let moving = (0..n).filter(|&i| !stood(i)).map(|i| d[i]).fold(f64::NAN, f64::max);
         let median = |mut x: Vec<f64>| {
             x.sort_by(f64::total_cmp);
             x[x.len() / 2]
         };
         println!(
-            "      none ahead at an amber on its lane, {} s0 = {s0} m of the line the step before: {n}; distance then median {:.2} m; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s",
+            "      none ahead at an amber on its lane, {} s0 = {s0} m of the line the step before: {n}, of which came to a stand {}; distance then median {:.2} m; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s, {}; the most of those that did not come to a stand {moving:.2} m/s²",
             if within { "within" } else { "beyond" },
+            (0..n).filter(|&i| stood(i)).count(),
             median(gap.clone()),
             median(was.clone()),
             median(d.clone()),
             d[hardest],
-            was[hardest]
+            was[hardest],
+            if stood(hardest) { "coming to a stand" } else { "not coming to a stand" }
         );
     }
     println!(
