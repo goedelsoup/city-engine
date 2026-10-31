@@ -359,7 +359,8 @@ slice of traffic:
   `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
   how each was made and what the vehicles around did (216 to 255 an hour over twelve seeds, every one MOBIL's both ways), `--example first-probe -- [minutes]` reads the lane changes
   vehicles make in the step they come on to micro (69 to 105 an hour over twelve seeds, every one
-  MOBIL's, most away from a standing queue, two in three off a lane through the whole path), `--example miss-probe -- [minutes]`
+  MOBIL's, most away from a standing queue, two in three off a lane through the whole path, and
+  how often each group misses a turn), `--example miss-probe -- [minutes]`
   splits each turn micro missed by how it came on to the link it missed from and what kept it
   from the lane it needed (over the first hour from 07:00, 52, every one having come on to a
   120 m link off course, 33 standing at red beside a queue in that lane and 18 passing on
