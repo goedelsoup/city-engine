@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: e8b08865765f63df41271d9131be366a30f2b99607f14c118388647a0d1edca5
+input_state: 47395e224b688f4679f8230126efdefec9550700a3dd2f2cc0e93a7ecd0af2a5
 input:
-  commit: 6d5897a89fd1e6832d8732aacc7ab772dbac869f
+  commit: 2b694cd88bd063edcbb8f2ceba6f6c11d5d442b6
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -99,7 +99,7 @@ input:
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/pet-probe.rs
-    sha256: 57ab5b96c32226a05bd1ab0f0ad60b283e034f5b5124b44da760b7a86aa65992
+    sha256: e96e9a3dad8bea8909da0ded23fcd144c0cd0541b094d3c61a284b55471cfe1a
   - path: crates/game/examples/platoon-probe.rs
     sha256: 6adf3325cd73d1dedab1c9629719a1b4c36dcb727368e8bde1f93eaef5abdfc0
   - path: crates/game/examples/red-probe.rs
@@ -204,4 +204,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: c7a4df04996e3cfec36feb726cd247eb1402e1937e2b702423b6f24644f6a05d
+  sha256: 88a4b561810d0e6a1893595c868c05c953c0b28406b0573b9ea6c3f8673f5f01
