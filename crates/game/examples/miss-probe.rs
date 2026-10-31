@@ -32,6 +32,7 @@ const KEPT: [&str; 6] = [
 ];
 
 /// A vehicle's time on one link.
+#[derive(Clone)]
 struct OnLink {
     link: LinkId,
     since: f64,
@@ -152,6 +153,12 @@ fn main() -> Result<(), String> {
     // Vehicles that left a link they came on to off course, by whether they missed, and whether
     // they came on by a left turn.
     let mut came_off: BTreeMap<(bool, bool), usize> = BTreeMap::new();
+    // Vehicles new to micro that left the link they came on to, by whether they came on off
+    // course and whether they missed, with the length of that link.
+    let mut spawned: BTreeMap<(bool, bool, u64), usize> = BTreeMap::new();
+    // For each vehicle that came on to micro off course, the most room behind the rear of the
+    // last vehicle on any lane on course as it came on, m, and whether its own lane had more.
+    let mut spawn_room: HashMap<u64, (f64, bool)> = HashMap::new();
     while g.lens().time() < minutes * 60.0 - 1e-9 {
         let before = g.lens().micro().time();
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
@@ -165,18 +172,46 @@ fn main() -> Result<(), String> {
             let link = gr.lane(v.lane).link;
             match on.get_mut(&v.id) {
                 None => {
-                    on.insert(v.id, start(m, v, true));
+                    let o = start(m, v, true);
+                    if let Some(next) = o.lane.filter(|_| o.came_off) {
+                        // From the lane's start to the rear of the last vehicle on it but this one.
+                        let rear = |l: LaneId| {
+                            m.vehicles()
+                                .iter()
+                                .filter(|w| w.lane == l && w.id != v.id)
+                                .map(|w| w.s - m.vehicle_length())
+                                .fold(gr.lane_length(l), f64::min)
+                        };
+                        let room = gr
+                            .link_of(v.lane)
+                            .lanes
+                            .iter()
+                            .filter(|&&l| on_course(gr, l, next, o.after))
+                            .map(|&l| rear(l))
+                            .fold(f64::NEG_INFINITY, f64::max);
+                        spawn_room.insert(v.id, (room, rear(v.lane) > room));
+                    }
+                    on.insert(v.id, o);
                 }
                 Some(o) if o.link != link => {
                     let mut old = std::mem::replace(o, start(m, v, false));
+                    if old.new {
+                        *spawned
+                            .entry((old.came_off, old.next.is_some_and(|n| n != link), gr.link(old.link).length.round() as u64))
+                            .or_default() += 1;
+                    }
                     if old.came_off {
                         *came_off.entry((old.next.is_some_and(|n| n != link), old.left)).or_default() += 1;
                     }
+                    o.left = is_left(gr, old.link, link);
                     if old.next.is_some_and(|n| n != link) {
+                        // The next record keeps the link missed from as its link before.
+                        let mut kept = old.clone();
+                        kept.before = None;
+                        o.before = Some(Box::new(kept));
                         misses.push((v.id, old, link));
                     } else {
                         old.before = None;
-                        o.left = is_left(gr, old.link, link);
                         o.before = Some(Box::new(old));
                     }
                 }
@@ -247,6 +282,9 @@ fn main() -> Result<(), String> {
             };
         }
         let Some(b) = &o.before else { return "came on to micro on the link off course" };
+        if b.next != Some(o.link) {
+            return "came on off course, having missed its turn on the link before";
+        }
         if b.after != o.next {
             "came on off course; the link before's plan never held the next link"
         } else if b.replanned.is_empty() {
@@ -280,7 +318,7 @@ fn main() -> Result<(), String> {
     };
     let mut moves: BTreeMap<(&str, &str, usize), usize> = BTreeMap::new();
     for (_, o, _) in &misses {
-        let came = o.before.as_ref().map_or("new to micro", |b| turn(b.link, o.link));
+        let came = o.before.as_ref().map_or("new to micro", |b| if b.next != Some(o.link) { "after a miss" } else { turn(b.link, o.link) });
         let off = o.off.map_or(0, |e| e.2);
         *moves.entry((came, o.next.map_or("?", |n| turn(o.link, n)), off)).or_default() += 1;
     }
@@ -289,6 +327,25 @@ fn main() -> Result<(), String> {
             "  came on to a link off course{}, and {}: {n}",
             if *left { " by a left turn" } else { " otherwise" },
             if *missed { "missed its turn" } else { "made it" }
+        );
+    }
+    for ((off, missed, length), n) in &spawned {
+        println!(
+            "  came on to micro {} on a link of {length} m, and {}: {n}",
+            if *off { "off course" } else { "on course" },
+            if *missed { "missed its turn" } else { "made it" }
+        );
+    }
+    let mut rooms: Vec<(f64, bool)> = spawn_room.values().copied().collect();
+    rooms.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if !rooms.is_empty() {
+        println!(
+            "  came on to micro off course: {}, the most room on a lane on course least {:.2} m, median {:.2} m, most {:.2} m; {} with more on its own lane",
+            rooms.len(),
+            rooms[0].0,
+            rooms[rooms.len() / 2].0,
+            rooms[rooms.len() - 1].0,
+            rooms.iter().filter(|r| r.1).count()
         );
     }
     println!("  by how it came on to the link it missed from, the turn it missed, and how many lanes off it came on:");

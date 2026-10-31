@@ -362,7 +362,9 @@ slice of traffic:
   from the lane it needed (over the first hour from 07:00, 52, every one having come on to a
   120 m link off course, 33 standing at red beside a queue in that lane and 18 passing on
   green beside right-turners held for walkers; START and NOWALK set the hour and leave walkers
-  out, and walkers about triple the misses at 07:00 and at 17:00 alike), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
+  out, and walkers about triple the misses at 07:00 and at 17:00 alike; it counts too the
+  vehicles that came on to micro off course, which only 17:00 with walkers has, 14 of them where
+  the queue in the lane they needed reached the cordon), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
   screen by the two movements and how each crossed its line, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
   what came just before, `--example turns-probe` counts the lens's lane
   changes and missed turns over 30 minutes from the busiest hour without walkers, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
@@ -636,7 +638,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 83 sources · claims 990v / 403i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 83 sources · claims 992v / 405i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
