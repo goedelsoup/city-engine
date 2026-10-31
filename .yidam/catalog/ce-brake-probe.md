@@ -192,3 +192,16 @@ That voids a reading of the lines at 6d8242d and 7b48b27. Their time "last held"
 the last time of that split's own hold, so for those that had given way with a crossing in use
 it is the last time a crossing was in use as they gave way, not the last time they gave way.
 Those times are as printed; they do not say the vehicles had stopped giving way.
+
+At 653e3b9, under each split of the stops within s0 by what held them, two lines time the lanes
+the vehicle's lane gives way to and place its last stand. The other lines are unchanged, as at
+SEED 5 in all three settings. Over 60 minutes with SEED 1 to 36, in every split and setting,
+the lanes given way to that have a stop line were last green on the same step as the vehicle's
+own line, 0.00 s before it in every draw; none gave way only to lanes with no line. Of those held
+for walkers, 356 of 452 from 17:00 and 363 of 439 from 07:00 were on lanes that give way to
+none. At their last stand on their line's lane, those held for walkers, 446 and 436 of them,
+stood 1.969 to 2.983 m short of the line, and those that had given way with a crossing in use,
+1,048 of 1,085 and 698 of 744, 2.122 to 2.982 m short; the rest stood last on another lane or
+never. The draws' medians of the time from the last stand to the line's last green step were
+0.25 to 0.50 s for both groups in all 36 draws from 17:00 and 0.25 to 0.60 s from 07:00; for
+those that had given way with none in use, 0.30 to 24.95 s, 8 of 24 draws within 1.25 s.
