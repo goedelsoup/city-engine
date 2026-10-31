@@ -152,3 +152,13 @@ Without walkers all 49 gave way with none in use, at 13 draws, above 10 at 9. In
 no draw did a hold last to the line's last green step: every one had ended while the line was
 still green. Both times are the end of the step on the same clock, and a hold going on into the
 amber would have counted as lasting.
+
+At 6d8242d, under each split of the stops within s0 by what held them, a line gives how long
+before the line's last green step the vehicle was last held or giving way, and how far into the
+amber it braked that hard, each as a median, least and most. The other lines are unchanged, as
+at SEED 5 in all three settings. Over 60 minutes with SEED 1 to 36: held for walkers, a draw's
+median was 0.25 to 0.50 s at 71 of 72 draws with walkers and 12.75 s at the other, least 0.20 and
+most 30.70 s; giving way with a crossing in use, draws' medians of 4.75 to 10.25 s from 17:00
+and 3.10 to 9.95 s from 07:00, least 2.20 and most 18.60 s; giving way with none in use, draws'
+medians of 0.15 to 0.60 s in every setting. In every split and setting the hard step came 0.10 to
+0.25 s into the amber, the draws' medians 0.10 to 0.20 s.
