@@ -4,14 +4,15 @@
 //! on that link takes it back to the lane it left, and that within 10 s. Changes are split by
 //! the vehicle's speed, standing below 0.1 m/s, by whether its lane's line was green, and by
 //! whether it was a queue's head on its free start the step before. Last,
-//! the vehicles that changed most. A probe; output is evidence about the engine, never about
-//! cities.
+//! the vehicles that changed most. With `SEED` set, the lens draws its routes from that seed
+//! rather than the game's; seed 1 gives the game's own run. A probe; output is evidence about
+//! the engine, never about cities.
 //!
-//!     cargo run --release -p game --example churn-probe -- [minutes]
+//!     [SEED=n] cargo run --release -p game --example churn-probe -- [minutes]
 
 use std::collections::HashMap;
 
-use game::{Game, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::network::LaneId;
 
 const STANDING: f64 = 0.1;
@@ -20,7 +21,17 @@ const BACK: f64 = 10.0;
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
-    let mut g = Game::load(&root)?;
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => {
+            let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+            let city = StarterCity::parse(&text)?;
+            let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+            let mut g = Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?);
+            g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+            g
+        }
+        Err(_) => Game::load(&root)?,
+    };
     g.set_speed(LENS_MAX_SPEED);
     // Each vehicle's lane the step before, and its last change: from, to, when.
     let mut last: HashMap<u64, LaneId> = HashMap::new();
