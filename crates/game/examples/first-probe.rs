@@ -19,6 +19,9 @@ use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults,
 use sim_core::micro::{MicroSim, Route, Vehicle};
 use sim_core::network::{LaneId, LinkId};
 
+/// The gap to the vehicle ahead in a lane and that vehicle's speed, if there is one.
+type Gap = Option<(f64, f64)>;
+
 /// A change in a vehicle's first step: when, the lane left and taken, whether for the route,
 /// whether on course in each, its speed, the gap ahead in each lane, whether each lane's line
 /// was green, and what came next.
@@ -30,7 +33,7 @@ struct First {
     urged: bool,
     on_course: (bool, bool),
     v: f64,
-    gaps: (Option<(f64, f64)>, Option<(f64, f64)>),
+    gaps: (Gap, Gap),
     green: (bool, bool),
     next: Next,
 }
@@ -54,7 +57,7 @@ fn on_course(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> bool {
 }
 
 /// The gap from `veh` to the first vehicle ahead of it on `lane`, and that vehicle's speed, if any.
-fn gap_ahead(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> Option<(f64, f64)> {
+fn gap_ahead(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> Gap {
     m.vehicles()
         .iter()
         .filter(|o| o.lane == lane && o.s > veh.s)
@@ -159,7 +162,7 @@ fn main() -> Result<(), String> {
         count(&|f| f.on_course.1),
         count(&|f| f.on_course.0 && !f.on_course.1)
     );
-    let gaps = |side: fn(&First) -> Option<(f64, f64)>| {
+    let gaps = |side: fn(&First) -> Gap| {
         let known: Vec<(f64, f64)> = mobil.iter().filter_map(|f| side(f)).collect();
         format!(
             "median {:.1} m, the one ahead's speed median {:.2} m/s, standing {}, nothing ahead {}",
@@ -217,7 +220,7 @@ fn main() -> Result<(), String> {
         count(&|f| f.next == Next::Watching)
     );
     let show = |f: &First| {
-        let gap = |g: Option<(f64, f64)>| g.map_or("nothing ahead".to_string(), |(g, v)| format!("{g:.1} m to one at {v:.2} m/s"));
+        let gap = |g: Gap| g.map_or("nothing ahead".to_string(), |(g, v)| format!("{g:.1} m to one at {v:.2} m/s"));
         let next = match f.next {
             Next::Back { urged, after } => format!("back after {after:.2} s{}", if urged { " for its route" } else { " by MOBIL" }),
             Next::Other { urged } => format!("to another lane{}", if urged { " for its route" } else { " by MOBIL" }),
