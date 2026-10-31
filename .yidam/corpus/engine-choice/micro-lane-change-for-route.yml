@@ -204,6 +204,19 @@ description: |
   the clumps share about half the misses from 17:00 with walkers against about a quarter from
   07:00, and that larger part is where a draw's count spreads past independent misses', while
   07:00's smaller clumps leave its spread within what 36 draws can tell from theirs. [inference]
+  Set each against the sharing its own misses would show were all on their links independent,
+  the misses that stood at red beside vehicles standing on the lane they needed shared a cycle
+  50% of the time against 26% from 17:00 with walkers, 29% against 10% from 07:00 and 20% against
+  5% from 17:00 without, above at every draw with walkers and 30 of 36 without; those that passed
+  on green beside vehicles standing shared 37% against 24% from 17:00 and 26% against 17% from
+  07:00, above at 30 and 27 of 36; and those with none standing beside shared about as
+  independent ones would with walkers, 27 against 25.4 and 9 against 9.4. [verified] Source:
+  [the miss probe](../../catalog/ce-miss-probe.md) at 3ead20c. So the clumps are chiefly a red
+  phase's queue: several vehicles that come on beside it off course in the same red miss
+  together, and those misses are seven to eight in ten of the misses that share a cycle at every
+  setting. The misses beside right-turners held for walkers clump too, but less, about 1.5 times
+  independent misses' sharing at both hours against 1.9 and 2.8 times for those held at red; a
+  miss with none standing beside does not clump. [inference]
   **Shares at the hour.** That hour's run put micro's turns 0.052 from meso's, but the game sets
   the next hour's shares at the hour turn, so its last frame set 18:00's and the probe weighed an
   hour of 17:00's turns against them. Against the shares in force as each vehicle left its link

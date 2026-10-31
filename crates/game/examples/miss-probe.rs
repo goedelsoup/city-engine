@@ -11,7 +11,8 @@
 //! miss's record on the link it missed from and the link before: where it was first off course
 //! and by how many lanes, when its plan changed, its changes for its route, why it was kept, and
 //! its speed as it crossed its line. Beside the count of misses, how many shared a signal cycle
-//! with another on the same link, against what independent misses would. START, if set, starts the city at that hour of the day
+//! with another on the same link, against what independent misses would, and the same for each
+//! kind by whether it stood. START, if set, starts the city at that hour of the day
 //! rather than the game's, NOWALK, if set, runs it without walkers, as the turns probe does, and
 //! SEED, if set, draws the lens's routes from another seed than the game's.
 //! A probe; output is evidence about the engine, never about cities.
@@ -291,6 +292,24 @@ fn main() -> Result<(), String> {
         per_link.len(),
         by.values().max().copied().unwrap_or(0)
     );
+    // The same by whether each stood while off course, whether any stood beside, and that lane's
+    // line, as split below, with the chance each would share were all on its link independent.
+    let mut share: BTreeMap<(bool, bool, bool), (usize, usize, f64)> = BTreeMap::new();
+    for (&(l, t), (_, o, _)) in when.iter().zip(&misses) {
+        let (standing, green) = o.beside.unwrap_or((0, true));
+        let e = share.entry((o.stood, standing > 0, green)).or_default();
+        e.0 += 1;
+        e.1 += usize::from(by[&(l, (t / city.signals.cycle) as u64)] > 1);
+        e.2 += 1.0 - (1.0 - 1.0 / cycles).powi(per_link[&l] as i32 - 1);
+    }
+    for ((stood, standing, green), (n, k, i)) in share {
+        println!(
+            "    {}; {}, its line {}: {n}, sharing a cycle {k}, independent {i:.1}",
+            if stood { "stood" } else { "never stood" },
+            if standing { "vehicles stood beside" } else { "none stood beside" },
+            if green { "green" } else { "not green" }
+        );
+    }
     // Why it was off course where it missed, read from the link before: it came on to micro
     // there; the plan there did not yet hold the link it missed until it was some way along;
     // it was off course there; or it was on course there.

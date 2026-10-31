@@ -119,3 +119,20 @@ links; sharing 48, 91, 78, 115, 64, 83, 74, 87, 87, 62, 56, 78, 67, 68, 59, 73, 
 43, 41, 22, 29, 35, 19, 40, 30, 32, 37, 32, 35, 45, 17, 34, 40, 30, 42, 30, 27, 39, 42, 34, 29, 33, 22, 28, 37, 24, 33, 28, 31, 32, 36, 33, 28, 1,169 in all; on 18, 17, 11, 13, 19, 11, 20, 14, 14, 18, 17, 17, 14, 8, 16, 19, 15, 17, 18, 14, 16, 17, 16, 14, 16, 13, 13, 16, 14, 14, 13, 16, 16, 16, 14, 14 links; sharing 16, 5, 6, 4, 4, 3, 10, 6, 0, 4, 2, 2, 16, 2, 6, 14, 0, 6, 2, 6, 4, 8, 8, 8, 6, 0, 2, 4, 2, 2, 7, 6, 0, 9, 4, 6, 190 in all, 16%;
 independent 2.6, 2.4, 0.8, 1.3, 1.2, 0.7, 1.4, 1.2, 1.4, 1.5, 1.1, 1.2, 6.9, 0.8, 1.6, 1.6, 1.1, 2.1, 0.8, 1.3, 2.0, 2.6, 1.5, 1.5, 1.3, 0.5, 1.1, 1.7, 0.7, 1.6, 1.3, 1.5, 1.1, 1.8, 1.7, 1.0, 55.9 in all, 5%; the most in one 4, 3, 2, 2, 2, 3, 2, 2, 1, 2, 2, 2, 3, 2, 2, 4, 1, 2, 2, 3, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 3, 2, 1, 3, 2, 2. Sharing was above
 independent at every draw with walkers and at 32 of 36 without.
+
+At 3ead20c it prints too, under that line, each kind of miss by whether it stood while off
+course, whether any stood beside and that lane's line, with how many of it were "sharing a
+cycle" and "independent", the sum over its misses of the chance each would share were all the
+misses on its link independent; the kinds' independent figures sum to the line above's, and the
+other lines are unchanged. Over 60 minutes with SEED 1 to 36, the totals as at 63cab3b, "stood;
+vehicles stood beside, its line not green" gave from 17:00 with walkers 4,300 misses, sharing
+2,129 (50%) against independent 1,131.4 (26%), above it at all 36 draws; from 07:00 with them
+1,516, sharing 436 (29%) against 155.5 (10%), at all 36; from 17:00 with NOWALK 735, sharing 144
+(20%) against 36.2 (5%), at 30 of 36. "never stood; vehicles stood beside, its line green" gave
+from 17:00 with walkers 1,327, sharing 485 (37%) against 322.7 (24%), above at 30 of 36; from
+07:00 609, sharing 157 (26%) against 101.1 (17%), at 27 of 36; and 7 without walkers. "never
+stood; none stood beside, its line green" gave from 17:00 with walkers 140, sharing 27 against
+25.4, above at 16 of 36; from 07:00 85, sharing 9 against 9.4, at 7 of 30 that had any; from
+17:00 with NOWALK 424, sharing 45 (11%) against 18.7 (4%), at 16 of 36. The other kinds held 149
+misses from 17:00 with walkers, 33 from 07:00 and 3 without walkers; among them "never stood;
+vehicles stood beside, its line not green" from 17:00 with walkers, 47, sharing 45 against 12.6.
