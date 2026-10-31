@@ -151,7 +151,15 @@ description: |
   and 9 of them missed their turn, all on link 4 for the turn to link 41, of the hour's 135
   misses. [verified] Source: [the miss probe](../../catalog/ce-miss-probe.md) at 15b2118, on
   sim-core at 3e87e5c. So a vehicle comes on off course only where the queue in the lane it
-  needs reaches back to the cordon, and it is a small share of the misses. [inference] Holding
+  needs reaches back to the cordon, and it is a small share of the misses. [inference]
+  That is one draw. Over twelve, judged as the lens judges a start lane, none came on off course
+  from 07:00 with walkers; from 17:00, 0 to 22 an hour by draw, 130 of 46,188, and 106 of them
+  missed a turn, 81.5%, against 4.0% of the rest; 122 of the 130 changed lane for their route in
+  their first step. [verified] Source: [the first probe](../../catalog/ce-first-probe.md) at
+  00a94b2, on sim-core as at 3177444; the miss probe, re-run there on the game's draw, still gives 14
+  and 9, by micro's own test of on course. So the draws agree with the game's: off-course spawns
+  are of the busy hour alone, four in five of them miss, and they are about one vehicle in
+  eighteen of those that miss. [inference] Holding
   it back until a lane on course has room would keep it on its route but hold meso's count at
   the cordon; drawing its route again would move the lens's turns from meso's shares. Neither
   was tried. [inference]
