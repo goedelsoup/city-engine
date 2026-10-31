@@ -109,3 +109,23 @@ vehicle whose start lane does not lead on to the next lane of its drawn path, th
 [first probe](ce-first-probe.md)'s entry records, re-applied uncommitted to sim-core's `spawn`,
 every line was the same at every seed. The same build gave the first probe, which has walkers,
 "off course 0" from 17:00 with SEED 4, against 22 without the trial.
+
+At 6e0b5f3 it takes WALKERS, which puts walkers on the lens's crossings as the game does; without
+it the output is as before. Over 59 minutes with SEED 1 to 12 it printed, without walkers, "drawn
+routes against meso's shares: chi-square" 86.6, 84.6, 111.1, 77.3, 82.8, 91.4, 66.9, 57.0, 43.2,
+65.5, 76.2 and 85.4, a mean of 77.3; against the shares in force 0.032, 0.029, 0.038, 0.029,
+0.031, 0.035, 0.027, 0.026, 0.022, 0.028, 0.033 and 0.033, a mean of 0.030; and 40, 40, 21, 29,
+33, 19, 40, 29, 32, 34, 31 and 35 missed turns. With WALKERS, chi-square 61.4, 77.4, 58.6, 83.3,
+66.1, 68.0, 81.7, 65.7, 74.6, 51.8, 69.4 and 65.8, a mean of 68.7; against the shares in force
+0.037, 0.035, 0.035, 0.040, 0.037, 0.035, 0.040, 0.033, 0.036, 0.034, 0.040 and 0.037, a mean of
+0.037; and 132, 175, 162, 213, 137, 173, 169, 171, 186, 160, 145 and 165 missed turns. By sampling
+alone it printed 0.029 or 0.030 at every seed with walkers or without, with the 5th to 95th
+percentile 0.024 to 0.026 and 0.034 to 0.035. With WALKERS and the hold re-applied uncommitted,
+as above, chi-square 64.8, 92.5, 94.2, 63.6, 66.1, 66.3, 78.9, 103.6, 67.2, 53.7, 73.9 and 94.1,
+a mean of 76.6; against the shares in force 0.039, 0.039, 0.039, 0.035, 0.037, 0.035, 0.034,
+0.038, 0.034, 0.035, 0.042 and 0.042, a mean of 0.037; and 133, 171, 131, 147, 137, 136, 163,
+165, 113, 143, 134 and 159 missed turns. Seed by seed, the hold less the run without it is a
+mean of 7.9 in chi-square, with a standard error of 5.1, 0.0008 against the shares in force,
+with a standard error of 0.0011, and −21.3 missed turns, with a standard error of 7.3. Over 60
+minutes from 17:00 the probe weighs the run against 18:00's shares, which the game sets at the
+hour turn; over 59 its two distances are the same.
