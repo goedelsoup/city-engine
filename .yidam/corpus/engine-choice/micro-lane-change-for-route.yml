@@ -147,10 +147,15 @@ description: |
   crates/sim-core/src/lens.rs, route_for, at 8c48adc. Of the 134 first-step changes for a route
   from 17:00, every lane left was off course to the next link, and 110 of the 134 vehicles, 82.1%,
   went on to miss a turn; 41 took a lane on course. [verified] Source: the first probe at 041256f.
+  Twelve of those lanes left counted through the whole path though off course, each on a link
+  where no lane led through it, so that the test took every lane; the drawn path there asks a
+  lane change on a later link whichever lane a vehicle starts on. [verified] Source: the first
+  probe at 4c6de69.
   So from 17:00 the lanes that lead through are at times full at the start of a link, the lens
   puts the vehicle on one that does not, and four in five of those miss, about one vehicle that
   misses in seventeen. With the first-step changes by MOBIL off the lens's lane, a vehicle's
-  first lane on micro lies behind about one miss in five from 17:00. [inference]
+  first lane on micro lies behind about one miss in six from 17:00, 342 of some 1,930 vehicles
+  that missed. [inference]
   **By hour and walkers.** The turns probe's 17 missed turns, which the trials above were
   weighed against, are of 30 minutes from 17:00 without walkers; it has run so since 9721d23, so
   every count of it this node gives is of 30 minutes, though two were recorded as of an hour.
