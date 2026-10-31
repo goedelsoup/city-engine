@@ -11,6 +11,7 @@
 //! by whether the lane taken leads through the whole path, and for every vehicle that made no
 //! change in its first step: how its first change on a later link was made, and whether it
 //! missed a turn in micro, a miss being a crossing from a link to one other than its path's next.
+//! Then every vehicle by the lane it came on to micro on, and how many of each missed a turn.
 //! Last, a few of them. START, if set, starts the city at that hour of the day rather than the
 //! game's. With `SEED` set, the lens draws its routes from that seed rather than the game's;
 //! seed 1 gives the game's own run. A probe; output is evidence about the engine, never about
@@ -114,6 +115,8 @@ fn main() -> Result<(), String> {
     g.set_speed(LENS_MAX_SPEED);
     // When each vehicle was first seen on micro.
     let mut seen: HashMap<u64, f64> = HashMap::new();
+    // Whether the lane each vehicle came on to micro on was on course and through its whole path.
+    let mut start: HashMap<u64, (bool, bool)> = HashMap::new();
     // The link each vehicle came on to micro on, and whether its first change on a later link
     // was for its route.
     let mut first_link: HashMap<u64, LinkId> = HashMap::new();
@@ -144,6 +147,9 @@ fn main() -> Result<(), String> {
                 Route::Follow => None,
             };
             ahead.insert(v.id, (link, next));
+            if !seen.contains_key(&v.id) {
+                start.insert(v.id, (on_course(m, v, v.lane), through(m, v).0.contains(&v.lane)));
+            }
             seen.entry(v.id).or_insert(t);
             first_link.entry(v.id).or_insert(gr.lane(v.lane).link);
         }
@@ -294,6 +300,20 @@ fn main() -> Result<(), String> {
         misses(&mut mobil.iter().filter(|f| f.whole.1).map(|f| f.id)),
         misses(&mut mobil.iter().filter(|f| f.whole.0 && !f.whole.1).map(|f| f.id)),
         misses(&mut seen.keys().copied().filter(|id| !changed.contains(id)))
+    );
+    // A vehicle that changed lane in its first step came on to micro on the lane it left.
+    for f in &firsts {
+        start.insert(f.id, (f.on_course.0, f.whole.0));
+    }
+    let starts = |p: fn((bool, bool)) -> bool| {
+        let ids: Vec<u64> = start.iter().filter(|(_, &s)| p(s)).map(|(&id, _)| id).collect();
+        format!("{}, of which missed a turn {}", ids.len(), ids.iter().filter(|id| missed.contains_key(id)).count())
+    };
+    println!(
+        "  came on to micro on a lane through the whole path {}; on course but not through it {}; off course {}",
+        starts(|s| s.1),
+        starts(|s| s.0 && !s.1),
+        starts(|s| !s.0 && !s.1)
     );
     let back: Vec<f64> = mobil.iter().filter_map(|f| if let Next::Back { after, .. } = f.next { Some(after) } else { None }).collect();
     println!(
