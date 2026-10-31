@@ -1,0 +1,127 @@
+//! How hard micro's vehicles in the starter city brake over its first `minutes` of game time
+//! (default 10), on the game's defaults at the lens's top speed. A vehicle's braking in a step is
+//! the speed it lost over the step's length, read from its speed the step before; micro's log
+//! keeps the hardest acceleration the IDM asked for, which a vehicle that comes to a stop in the
+//! step does not wholly apply, and that is printed beside it. Steps braking above the IDM set's
+//! comfortable deceleration b are counted; a step is hard when the braking is above the
+//! deceleration of the game's stop decision, the most a driver deciding to stop at an amber is
+//! taken to use. Each hard step is put in the first of these
+//! that held: a vehicle changed lane on to its lane ahead of it within the last second, it changed
+//! lane itself within the last second, micro held it for walkers, it was giving way, it had
+//! decided to stop at a line, its leader was within its s0, or none of those. With each, how many
+//! came to a stand in the step, its median speed the step before, and the hardest. START, if set, starts the city at that hour of
+//! the day rather than the game's, NOWALK, if set, runs it without walkers, and SEED, if set,
+//! draws the lens's routes from another seed than the game's.
+//! A probe; output is evidence about the engine, never about cities.
+//!
+//!     cargo run --release -p game --example brake-probe -- [minutes]
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
+
+/// How long after a lane change a vehicle's braking is put down to it, s.
+const AFTER_CHANGE: f64 = 1.0;
+
+const WHY: [&str; 7] = [
+    "a vehicle changed on to its lane ahead of it",
+    "it changed lane",
+    "held for walkers",
+    "giving way",
+    "stopping at a line",
+    "its leader within s0",
+    "none of those",
+];
+
+fn main() -> Result<(), String> {
+    let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
+    let root = pack::repo_root()?;
+    let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+    let mut city = StarterCity::parse(&text)?;
+    if let Ok(x) = std::env::var("START") {
+        city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
+    }
+    let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let (b, hard_at) = (micro.idm.1.b, micro.stop.1.deceleration);
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => Game::new(&city, micro, &meso, &macro_),
+    };
+    if std::env::var("NOWALK").is_err() {
+        g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+    }
+    g.set_speed(LENS_MAX_SPEED);
+    // Each vehicle's speed the step before.
+    let mut speed: HashMap<u64, f64> = HashMap::new();
+    // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
+    let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
+    let (mut steps, mut over_b, mut hardest) = (0usize, 0usize, 0.0f64);
+    // By why: hard steps, of which came to a stand, their braking, and their speed the step before.
+    let mut by: BTreeMap<usize, (usize, usize, Vec<f64>, Vec<f64>)> = BTreeMap::new();
+    while g.lens().time() < minutes * 60.0 - 1e-9 {
+        let before = g.lens().micro().time();
+        g.frame(MICRO_STEP / LENS_MAX_SPEED);
+        let m = g.lens().micro();
+        assert!(m.time() - before <= MICRO_STEP * 1.5, "a frame ran more than one step; the probe reads only the last");
+        let t = m.time();
+        for &(id, _, to, _) in m.changed_lanes() {
+            changed.insert(id, t);
+            let Some(v) = m.vehicle(id) else { continue };
+            // The new follower: the nearest behind it on the lane it changed on to.
+            let behind = m.vehicles().iter().filter(|w| w.lane == to && w.id != id && w.s < v.s).max_by(|a, b| a.s.total_cmp(&b.s));
+            if let Some(w) = behind {
+                cut.insert(w.id, t);
+            }
+        }
+        let held: HashSet<u64> = m.held_for_walkers().iter().copied().collect();
+        let giving: HashSet<u64> = m.giving_way().iter().map(|&(id, _)| id).collect();
+        let close: HashSet<u64> = m.close_gaps().iter().map(|&(id, _, _)| id).collect();
+        let within = |at: Option<&f64>| at.is_some_and(|&at| t - at <= AFTER_CHANGE + 1e-9);
+        for v in m.vehicles() {
+            if let Some(&was) = speed.get(&v.id) {
+                steps += 1;
+                let d = (was - v.v) / m.dt();
+                hardest = hardest.max(d);
+                over_b += usize::from(d > b);
+                if d > hard_at {
+                    let why = [
+                        within(cut.get(&v.id)),
+                        within(changed.get(&v.id)),
+                        held.contains(&v.id),
+                        giving.contains(&v.id),
+                        v.stopping_for().is_some(),
+                        close.contains(&v.id),
+                        true,
+                    ]
+                    .iter()
+                    .position(|&x| x)
+                    .unwrap_or(6);
+                    let e = by.entry(why).or_default();
+                    e.0 += 1;
+                    e.1 += usize::from(v.v == 0.0);
+                    e.2.push(d);
+                    e.3.push(was);
+                }
+            }
+        }
+        speed = m.vehicles().iter().map(|v| (v.id, v.v)).collect();
+    }
+    let log = g.lens().micro().log();
+    let hard: usize = by.values().map(|e| e.0).sum();
+    println!(
+        "{minutes} min: {steps} vehicle-steps; braking above b = {b} m/s² in {over_b}, above the stop decision's {hard_at} m/s² in {hard}; the hardest braking {hardest:.2} m/s², the hardest the IDM asked for {:.2} m/s²",
+        log.max_braking
+    );
+    for (why, (n, stood, mut d, mut v)) in by {
+        d.sort_by(f64::total_cmp);
+        v.sort_by(f64::total_cmp);
+        println!(
+            "  {}: {n}, of which came to a stand {stood}; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s²",
+            WHY[why],
+            v[v.len() / 2],
+            d[d.len() / 2],
+            d[d.len() - 1]
+        );
+    }
+    Ok(())
+}
