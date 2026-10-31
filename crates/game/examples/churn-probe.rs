@@ -3,7 +3,8 @@
 //! lane of the same link than the step before. It is a reversal when the vehicle's next change
 //! on that link takes it back to the lane it left, and that within 10 s. Changes are split by
 //! the vehicle's speed, standing below 0.1 m/s, by whether its lane's line was green, and by
-//! whether it was a queue's head on its free start the step before. Last,
+//! whether it was a queue's head on its free start the step before, and those last by whether
+//! micro's own record of the step has the change made for the vehicle's route. Last,
 //! the vehicles that changed most. With `SEED` set, the lens draws its routes from that seed
 //! rather than the game's; seed 1 gives the game's own run. A probe; output is evidence about
 //! the engine, never about cities.
@@ -38,6 +39,8 @@ fn main() -> Result<(), String> {
     // Whether each vehicle was a queue's head on its free start the step before.
     let mut was_free: HashMap<u64, bool> = HashMap::new();
     let mut free_changes = 0usize;
+    // Changes seen, and those by a head on its free start, that micro made for a route.
+    let (mut for_route, mut free_for_route) = (0usize, 0usize);
     let mut change: HashMap<u64, (LaneId, LaneId, f64)> = HashMap::new();
     let mut per_vehicle: HashMap<u64, usize> = HashMap::new();
     let (mut changes, mut reversals, mut standing, mut not_green) = (0usize, 0usize, 0usize, 0usize);
@@ -47,12 +50,16 @@ fn main() -> Result<(), String> {
         let m = g.lens().micro();
         let t = m.time();
         let gr = m.graph();
+        let urged: HashMap<u64, bool> = m.changed_lanes().iter().map(|&(id, _, _, u)| (id, u)).collect();
         for v in m.vehicles() {
             if let Some(&before) = last.get(&v.id) {
                 if before != v.lane && gr.lane(before).link == gr.lane(v.lane).link {
                     changes += 1;
+                    let route = urged.get(&v.id) == Some(&true);
+                    for_route += usize::from(route);
                     if was_free.get(&v.id) == Some(&true) {
                         free_changes += 1;
+                        free_for_route += usize::from(route);
                     }
                     *per_vehicle.entry(v.id).or_default() += 1;
                     if v.v < STANDING {
@@ -86,6 +93,7 @@ fn main() -> Result<(), String> {
         per_vehicle.len()
     );
     println!("  standing {standing}, on a lane whose line is not green {not_green}, by a queue's head on its free start {free_changes}");
+    println!("  for a route {for_route} of those seen, {free_for_route} of those by a queue's head on its free start");
     println!("  back to the lane left: {} in all, {reversals} within {BACK} s, the median after {median:.2} s", gaps.len());
     let mut most: Vec<(u64, usize)> = per_vehicle.into_iter().collect();
     most.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
