@@ -183,7 +183,18 @@ description: |
   about four and a half times and six times, so it is the queues at red, longer at the busier
   hour, more than the right-turners held on green, that set the hours apart. The busiest hour
   gives about twice the misses of 07:00 without walkers and nearly three times with them; one
-  draw's count of misses is good to about a third either way. [inference]
+  draw's count of misses is good to about a third either way. [inference] Over 36 draws an hour's
+  misses were 47 to 84 from 07:00 with walkers, a mean of 62.3 with a standard deviation of 8.4,
+  and 127 to 215 from 17:00 with them, 164.3 and 21.6; and over 59 minutes from 17:00 without
+  walkers, 17 to 45, 31.9 and 6.6. [verified] Source: [the first
+  probe](../../catalog/ce-first-probe.md) at 737fb4c and 8467a5c; [the turns
+  probe](../../catalog/ce-turns-probe.md) at 7a0b346. So one draw's count is good to about a
+  seventh, one standard deviation, with walkers and a fifth without, and the third is how far
+  the extremes of 36 draws reach, a quarter below to a third above with walkers and nearly half
+  below without; the busiest hour gives 2.6 times 07:00's misses with walkers. From 07:00 the
+  spread is about what independent misses would give, the square root of the mean; from 17:00
+  with walkers it is about 1.7 times that, so there the misses come in clumps, perhaps a draw that
+  builds a long queue at red adding many at once. [inference]
   **Shares at the hour.** That hour's run put micro's turns 0.052 from meso's, but the game sets
   the next hour's shares at the hour turn, so its last frame set 18:00's and the probe weighed an
   hour of 17:00's turns against them. Against the shares in force as each vehicle left its link
