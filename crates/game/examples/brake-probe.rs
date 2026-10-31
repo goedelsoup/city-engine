@@ -9,7 +9,10 @@
 //! that held: a vehicle changed lane on to its lane ahead of it within the last second, it changed
 //! lane itself within the last second, micro held it for walkers, it was giving way, it had
 //! decided to stop at a line, its leader was within its s0, or none of those. With each, how many
-//! came to a stand in the step, its median speed the step before, and the hardest. START, if set, starts the city at that hour of
+//! came to a stand in the step, its median speed the step before, and the hardest. Those
+//! stopping at a line are split again by whether that line is on its own lane, whether a vehicle
+//! is ahead of it there and whether micro held that one for walkers, and whether the line is
+//! amber. START, if set, starts the city at that hour of
 //! the day rather than the game's, NOWALK, if set, runs it without walkers, and SEED, if set,
 //! draws the lens's routes from another seed than the game's.
 //! A probe; output is evidence about the engine, never about cities.
@@ -58,6 +61,10 @@ fn main() -> Result<(), String> {
     let (mut steps, mut over_b, mut hardest) = (0usize, 0usize, 0.0f64);
     // By why: hard steps, of which came to a stand, their braking, and their speed the step before.
     let mut by: BTreeMap<usize, (usize, usize, Vec<f64>, Vec<f64>)> = BTreeMap::new();
+    // The hard steps stopping at a line, by what was ahead and whether the line was amber: how
+    // many, their braking, and their speed the step before.
+    type Steps = (usize, Vec<f64>, Vec<f64>);
+    let mut at_line: BTreeMap<(&str, bool), Steps> = BTreeMap::new();
     while g.lens().time() < minutes * 60.0 - 1e-9 {
         let before = g.lens().micro().time();
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
@@ -101,6 +108,19 @@ fn main() -> Result<(), String> {
                     e.1 += usize::from(v.v == 0.0);
                     e.2.push(d);
                     e.3.push(was);
+                    if let Some(l) = v.stopping_for().filter(|_| why == 4) {
+                        let leader = m.vehicles().iter().filter(|w| w.lane == v.lane && w.s > v.s).min_by(|a, b| a.s.total_cmp(&b.s));
+                        let ahead = match leader {
+                            _ if l != v.lane => "its line on a lane ahead",
+                            None => "none ahead on its lane",
+                            Some(w) if held.contains(&w.id) => "one ahead on its lane held for walkers",
+                            Some(_) => "one ahead on its lane not held for walkers",
+                        };
+                        let e = at_line.entry((ahead, m.stop_line(l).is_some_and(|x| x.is_amber(t)))).or_default();
+                        e.0 += 1;
+                        e.1.push(d);
+                        e.2.push(was);
+                    }
                 }
             }
         }
@@ -118,6 +138,17 @@ fn main() -> Result<(), String> {
         println!(
             "  {}: {n}, of which came to a stand {stood}; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s²",
             WHY[why],
+            v[v.len() / 2],
+            d[d.len() / 2],
+            d[d.len() - 1]
+        );
+    }
+    for ((ahead, amber), (n, mut d, mut v)) in at_line {
+        d.sort_by(f64::total_cmp);
+        v.sort_by(f64::total_cmp);
+        println!(
+            "    stopping at a line, {ahead}, the line {}: {n}; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s²",
+            if amber { "amber" } else { "not amber" },
             v[v.len() / 2],
             d[d.len() / 2],
             d[d.len() - 1]
