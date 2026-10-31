@@ -43,6 +43,14 @@ description: |
   mismatch, not MOBIL weighing a real gain. [inference] Legs ran at 4.12 m/s with walkers and
   6.15 without, against 4.15 and 6.19, and conformance's values are unchanged. [verified]
   Source: [the walk probe](../../catalog/ce-walk-probe.md) and sim-core at e750323.
+  That hour is the game's draw of routes. Over twelve draws a head on its free start made 57%
+  to 59% of the lane changes seen step by step, 2,737 to 3,001 an hour, and 63% to 66% of those
+  micro made for the head's route; the rest, 957 to 1,045 a draw, were 46% to 49% of the changes
+  not for a route. [verified] Source: [the churn probe](../../catalog/ce-churn-probe.md) at
+  1acd2e7. So with both lanes judged by the set's a the heads still make most changes, but
+  two thirds are for their route, as a vehicle that stood off course at a red moves off; the
+  third by MOBIL alone is a head weighing the lane beside as it starts, which the probe does not
+  split further. [inference]
 properties:
   status: decided
   decided_at: 144025d
