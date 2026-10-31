@@ -121,3 +121,12 @@ in the group was within s0 at all 36 draws in both settings with walkers, every 
 10 m/s²; without walkers at 11 draws, 9 of them above 10, and beyond s0 at 25, 1 of them above
 10. Beyond s0 a draw's hardest was above 10 m/s² at 3, 1 and 2 draws and at most 12.85, 10.74
 and 10.22 m/s².
+
+At a896754 the split by distance to the line against s0 also gives how many came to a stand in
+the step, whether the hardest did, and the most of those that did not; a vehicle that came to a
+stand lost all its speed the step before over the step's length, so its braking is that speed
+over the step. The other lines are unchanged, as at SEED 5 in all three settings. Over 60
+minutes with SEED 1 to 36: within s0, of 1,617 from 17:00 with walkers 22 came to a stand, of
+1,189 from 07:00 11, of 49 without walkers none; beyond s0 none in any setting. At no draw in any
+setting did the hardest come to a stand, so a draw's most among those that did not was its
+hardest: within s0 a median of 17.51, 15.31 and 12.17 m/s² and at most 19.22, 21.75 and 14.84.
