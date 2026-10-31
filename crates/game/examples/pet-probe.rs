@@ -5,7 +5,11 @@
 //! each crossed its line: on green, on amber, on red, or with no line. A left turn on green is
 //! on its arrow if every lane it gives way to is red then, else permissive. For the permissive
 //! ones, whether the turner stood or was moving as the first vehicle was last on the point, and
-//! how far it was from its lane's end. Last, the shortest. With `SEED` set, the lens draws its
+//! how far it was from its lane's end. Then, of every left turn that crossed on its permissive
+//! green, how it came on to its lane, from the link before or from the lane beside, and whether
+//! it came on nearer the lane's end than the stop set's stopping distance at its speed, which
+//! micro does not ask to give way; for those, their speeds as they crossed and their PETs under
+//! the screen. Last, the shortest. With `SEED` set, the lens draws its
 //! routes from that seed rather than the game's; seed 1 gives the game's own run.
 //! A probe; output is evidence about the engine, never about cities.
 //!
@@ -43,15 +47,23 @@ fn main() -> Result<(), String> {
     // Each vehicle on a lane that gives way, each step's end: its speed and metres to the lane's
     // end, by step.
     let mut on_yield: HashMap<(u64, LaneId), Track> = HashMap::new();
+    // Each vehicle on a lane that gives way, as it came on: whether from the lane beside, and
+    // its speed and metres to the lane's end.
+    let mut came: HashMap<(u64, LaneId), (bool, f64, f64)> = HashMap::new();
+    let stop = MicroDefaults::load(&root)?.stop.1;
     while g.lens().time() < minutes * 60.0 - 1e-9 {
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
         let m = g.lens().micro();
         let gr = m.graph();
         for v in m.vehicles() {
+            let beside = last.get(&v.id).is_some_and(|&before| before != v.lane && gr.lane(before).link == gr.lane(v.lane).link);
             if let Some(&before) = last.get(&v.id) {
                 if gr.lane(before).link != gr.lane(v.lane).link {
                     onto.insert((v.id, before), gr.lane(v.lane).link);
                 }
+            }
+            if m.yields_to(v.lane).is_some() {
+                came.entry((v.id, v.lane)).or_insert((beside, v.v, gr.lane_length(v.lane) - v.s));
             }
             last.insert(v.id, v.lane);
             if m.yields_to(v.lane).is_some() {
@@ -163,6 +175,38 @@ fn main() -> Result<(), String> {
     rolling.sort_by(|a, b| a.0.total_cmp(&b.0));
     let shown: Vec<String> = rolling.iter().take(8).map(|(pet, v, d)| format!("{pet:.2} s from {v:.2} m/s {d:.2} m short")).collect();
     println!("  the moving turners' shortest: {}", shown.join("; "));
+    // Every left turn that crossed on its permissive green, by how it came on to its lane, and
+    // whether it came on inside its stopping distance.
+    let mut ways: BTreeMap<(bool, bool), Vec<f64>> = BTreeMap::new();
+    let mut inside: Vec<(u64, LaneId)> = Vec::new();
+    for c in log.crossings.iter().filter(|c| m.yields_to(c.lane).is_some() && how(c.vehicle, c.lane) == "permissive") {
+        let Some(&(beside, v, d)) = came.get(&(c.vehicle, c.lane)) else { continue };
+        let committed = stop.stopping_distance(v) > d;
+        ways.entry((beside, committed)).or_default().push(c.v);
+        if committed {
+            inside.push((c.vehicle, c.lane));
+        }
+    }
+    let median = |x: &mut Vec<f64>| {
+        x.sort_by(f64::total_cmp);
+        x.get(x.len() / 2).copied().unwrap_or(f64::NAN)
+    };
+    println!("  left turns that crossed on their permissive green, by how they came on to their lane:");
+    for ((beside, committed), speeds) in &mut ways {
+        let from = if *beside { "from the lane beside" } else { "from the link before" };
+        let within = if *committed { "inside" } else { "outside" };
+        println!("    {from}, {within} their stopping distance: {}, crossing at a median {:.2} m/s", speeds.len(), median(speeds));
+    }
+    let theirs: Vec<_> =
+        short.iter().filter(|c| inside.contains(&(c.first, c.lanes.0)) || inside.contains(&(c.second, c.lanes.1))).collect();
+    let shown: Vec<String> = theirs.iter().take(8).map(|c| format!("{:.2} s", c.pet)).collect();
+    println!(
+        "  of those inside, {} in an arrival under {SCREEN} s, first {}, second {}: {}",
+        theirs.len(),
+        theirs.iter().filter(|c| inside.contains(&(c.first, c.lanes.0))).count(),
+        theirs.iter().filter(|c| inside.contains(&(c.second, c.lanes.1))).count(),
+        shown.join(", ")
+    );
     println!("  the shortest:");
     for c in short.iter().take(10) {
         let (first, _) = describe(c.first, c.lanes.0);
