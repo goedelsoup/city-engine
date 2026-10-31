@@ -102,3 +102,15 @@ over inflows 100 and 1,800 an hour and lane printed δ 4 and s1 0 m.
 
 At ac0a4f5 onramp-reference keeps its road and vehicles written out, and "the IDM's values
 are the pack's `mobil-onramp-p0` scenario's, δ and s1 among them".
+
+At c3be68c `--interval=<per km and lane>` and `--min-cells=<n>` replace the harness rules
+`onramp-density-interval`, 2, and `onramp-min-cells`, 5, each as a probe of the measure.
+Without them the run is as before: at p 0 on the rules' seed it peaks at 1,726, as conformance
+does. On seeds 1, 101, 201 and 301, at widths of 1, 2, 3, 4 and 6 and least cells of 1, 5, 20
+and 50, the runs printed the same inflows to the digit, the binning changing only the pooled
+intervals. The p 0 peaks were 1,708–1,977 at width 1, 1,631–1,794 at 2, 1,665–1,774 at 3,
+1,606–1,721 at 4 and 1,578–1,660 at 6; the p 1 peaks 833–849, 794–825, 767–813, 754–797 and
+738–785. At widths 2 to 6 the least cells changed nothing up to 50; at width 1 it changed
+nothing up to 20. At width 1 and 50, where the intervals from 9 to 17 a km and lane held 25 to
+55 cells each, most of them were left out and the peaks fell to 727–1,708 at p 0 and 499–786
+at p 1, at densities from 4 to 12, wherever a single interval reached 50 cells.
