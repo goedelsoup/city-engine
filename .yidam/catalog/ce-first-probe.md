@@ -116,3 +116,21 @@ game's draw, printed "came on to micro off course: 14", of 3,784 it saw leave th
 them missing, against this probe's 11 of 3,849 came on, 7 missing: the miss probe judges on
 course as micro does, to the route's next lane or to one of its link leading on to the link
 after, and counts a vehicle when it leaves its link.
+
+Tried at 00a94b2 on sim-core at 3177444, uncommitted, with the lens holding back a vehicle
+whose start lane does not lead on to the next lane of its drawn path: in `spawn`,
+before `insert`, "if path.len() > 1 && !self.micro.graph().successors(path[0]).contains(&path[1])
+{ continue; }", so it stays pending at the cordon and has its route drawn again at the next
+step; and with this probe printing meso's count pending at the cordon at the end, the vehicle-
+seconds held there over the run, and micro's count of vehicles inserted. The tests passed with
+it. Over 60 minutes with SEED 1 to 12 from 07:00 every line was unchanged at every seed, held
+14 vehicle-seconds a seed. From 17:00, inserted 3849 and pending at the end 1.0 at every seed
+with and without it; held 21 vehicle-seconds at every seed without it, and with it 24, 25, 22,
+22, 21, 24, 24, 27, 25, 23, 25 and 29; off course 0 at every seed, and no first-step change for
+a route; "missed a turn in micro" 135, 172, 134, 147, 138, 139, 163, 170, 117, 147, 136 and 162,
+1,760 in all, against 135, 179, 163, 215, 138, 174, 169, 176, 189, 162, 146 and 168 without it,
+2,014; of vehicles that came on through the whole path, missing 131, 168, 125, 146, 135, 132,
+160, 165, 111, 139, 132 and 159, 1,703, against 1,822 without it. Seed 5, which had no vehicle
+off course, was unchanged in every line. At the other seeds a held vehicle's route is drawn
+again, which moves the draw on, so each run after the first hold is a different draw from the
+run without it.
