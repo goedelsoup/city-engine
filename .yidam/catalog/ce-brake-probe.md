@@ -108,3 +108,16 @@ at the first step on the line's lane were then at a median of 1.14 to 1.20 x_c i
 least 1.02. A draw's hardest in the group was above 10 m/s² at all 36 draws in both settings
 with walkers and at 10 without, every one at the first-step decisions and at a speed the step
 before of at most 1.91 m/s with walkers and 2.85 m/s without.
+
+At b0b10bc it splits "none ahead on its lane, the line amber" again by whether the vehicle was
+within the IDM set's s0, 2.983 m, of its line the step before, with the median distance then; a
+vehicle on another lane the step before is left out. The other lines are unchanged, as at SEED
+5 in all three settings. Over 60 minutes with SEED 1 to 36, summed: from 17:00 with walkers, of
+33,411, within s0 1,617 and beyond 31,648, 146 left out; from 07:00, of 28,187, 1,189 and 26,816,
+182 left out; from 17:00 with NOWALK, of 38,633, 49 in 13 draws and 38,361, 223 left out. Within
+s0 the draws' median distance was 2.49 to 2.98 m and the mean of their median speeds the step
+before 0.75, 0.75 and 0.99 m/s; beyond it 78.5 to 91.1 m and 17.7 to 18.1 m/s. A draw's hardest
+in the group was within s0 at all 36 draws in both settings with walkers, every one above
+10 m/s²; without walkers at 11 draws, 9 of them above 10, and beyond s0 at 25, 1 of them above
+10. Beyond s0 a draw's hardest was above 10 m/s² at 3, 1 and 2 draws and at most 12.85, 10.74
+and 10.22 m/s².
