@@ -88,15 +88,18 @@ fn main() -> Result<(), String> {
             changes += 1;
             urged += usize::from(by_route);
             let Some(veh) = m.vehicle(id) else { continue };
+            // A vehicle may change lane and leave the link in the same step; it is read as it
+            // was on the lane it took, past that lane's end.
+            let gone = veh.lane != to;
+            let (leg, s) = if gone { (veh.leg() - 1, gr.lane_length(to) + veh.s) } else { (veh.leg(), veh.s) };
             let onward = match veh.route() {
-                Route::Path(p) => p.iter().skip(veh.leg() + 1).map(|&l| gr.lane(l).link).collect(),
+                Route::Path(p) => p.iter().skip(leg + 1).map(|&l| gr.lane(l).link).collect(),
                 _ => Vec::new(),
             };
-            let first_ahead =
-                |lane: LaneId| m.vehicles().iter().filter(|o| o.lane == lane && o.s > veh.s).min_by(|a, b| a.s.total_cmp(&b.s));
-            let ahead = first_ahead(to).map(|o| (o.s - veh.s - m.vehicle_length(), o.v));
+            let first_ahead = |lane: LaneId| m.vehicles().iter().filter(|o| o.lane == lane && o.s > s).min_by(|a, b| a.s.total_cmp(&b.s));
+            let ahead = first_ahead(to).map(|o| (o.s - s - m.vehicle_length(), o.v));
             let leaders = (first_ahead(to).map(|o| o.id), first_ahead(from).map(|o| o.id));
-            let behind = m.vehicles().iter().filter(|o| o.lane == from && o.s < veh.s).max_by(|a, b| a.s.total_cmp(&b.s)).map(|o| o.id);
+            let behind = m.vehicles().iter().filter(|o| o.lane == from && o.s < s).max_by(|a, b| a.s.total_cmp(&b.s)).map(|o| o.id);
             let green = m.stop_line(to).is_none_or(|l| l.is_green(t));
             let c = Change { t, from, to, urged: by_route, onward, v: veh.v, green, ahead, behind, leaders };
             if let Some(p) = last.get(&id) {
