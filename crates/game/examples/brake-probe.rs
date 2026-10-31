@@ -30,7 +30,8 @@
 //! the line then: the median and the largest gap between the two, m/s². Those within s0 are
 //! split again by what held them since the line turned green, as above, and whether that hold
 //! lasted to the last step the line was green, and how long before that step the vehicle was last
-//! held and how far into the amber it braked so hard. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! held and how far into the amber it braked so hard, and how long before that step it last had a
+//! vehicle ahead on its lane and was last at a stand. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -90,7 +91,10 @@ fn main() -> Result<(), String> {
     // Those within s0, by what held them since the line turned green and whether the hold lasted
     // to the line's last green step: how many, their braking, their speed the step before, how
     // long before the line's last green step they were last held, and how far into the amber.
-    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
+    // Then how long before the line's last green step they last had a vehicle ahead on their lane
+    // and were last at a stand, each never if not since they came into micro.
+    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
+    let (mut last_led, mut last_stood): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
     let mut near_why: BTreeMap<(usize, bool), Released> = BTreeMap::new();
     // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
     let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
@@ -197,6 +201,19 @@ fn main() -> Result<(), String> {
         for &(id, walked) in m.giving_way() {
             last_gave[usize::from(!walked)].insert(id, t);
         }
+        let mut front: HashMap<LaneId, f64> = HashMap::new();
+        for v in m.vehicles() {
+            let f = front.entry(v.lane).or_insert(f64::NEG_INFINITY);
+            *f = f.max(v.s);
+        }
+        for v in m.vehicles() {
+            if v.s < front[&v.lane] {
+                last_led.insert(v.id, t);
+            }
+            if v.v == 0.0 {
+                last_stood.insert(v.id, t);
+            }
+        }
         let within = |at: Option<&f64>| at.is_some_and(|&at| t - at <= AFTER_CHANGE + 1e-9);
         for v in m.vehicles() {
             if let Some(&was) = speed.get(&v.id) {
@@ -259,6 +276,8 @@ fn main() -> Result<(), String> {
                                     e.2.push(was);
                                     e.3.push(holds[why].map_or(f64::NAN, |&at| last_green[l.0] - at));
                                     e.4.push(t - last_green[l.0]);
+                                    e.5.push(last_led.get(&v.id).map_or(f64::NAN, |&at| last_green[l.0] - at));
+                                    e.6.push(last_stood.get(&v.id).map_or(f64::NAN, |&at| last_green[l.0] - at));
                                 }
                             }
                         }
@@ -373,7 +392,7 @@ fn main() -> Result<(), String> {
             off.last().copied().unwrap_or(f64::NAN)
         );
     }
-    for ((why, to_end), (n, d, was, held, into)) in near_why {
+    for ((why, to_end), (n, d, was, held, into, led, stood)) in near_why {
         let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
         println!(
             "        within s0, {} since the line turned green{}: {n}; braking most {:.2} m/s², at a speed before of {:.2} m/s",
@@ -394,6 +413,16 @@ fn main() -> Result<(), String> {
             "          {}braking that hard into the amber by {}",
             if why < 3 { format!("last held before the line's last green step by {}; ", spread(held)) } else { String::new() },
             spread(into)
+        );
+        let since = |x: Vec<f64>| {
+            let never = x.iter().filter(|a| a.is_nan()).count();
+            let x: Vec<f64> = x.into_iter().filter(|a| !a.is_nan()).collect();
+            format!("{}, never {never}", if x.is_empty() { "none".to_owned() } else { spread(x) })
+        };
+        println!(
+            "          last with a vehicle ahead on its lane before the line's last green step by {}; last at a stand before it by {}",
+            since(led),
+            since(stood)
         );
     }
     println!(
