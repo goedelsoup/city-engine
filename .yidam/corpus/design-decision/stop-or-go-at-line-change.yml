@@ -117,6 +117,16 @@ description: |
   closer to the line than s0 plus what its speed adds; at 1.81 m/s that ratio gives 18.28 m/s² at
   2.41 m. Making the tail softer would be a choice about how micro treats a line it stops at, or
   about the set, not a fix to the stop decision, which decides where its rule says. [inference]
+  Of the hard lone amber stops within s0 with walkers, 1,159 of 1,617 from 17:00 and 750 of
+  1,189 from 07:00 had given way since the line turned green, most with a crossing in use, and
+  452 and 439 had been held for walkers; held for walkers, the draw's hardest passed 10 m/s² at
+  26 and 20 of 36 draws, against 35 and 34 for giving way with a crossing in use. Without walkers
+  all 49 had given way with none in use. In no draw had any of those holds lasted to the line's
+  last green step. [verified] Source: [the braking probe](../../catalog/ce-brake-probe.md) at
+  dfb860e. So walkers reach the tail both by lengthening giving way, about two steps in three,
+  and by holding vehicles themselves, about one in three, not mostly through giving way alone;
+  and the vehicle the amber catches within s0 is one released from that hold while the line was
+  green and rolling off toward the line when the amber came. [inference]
 properties:
   status: decided
   decided_at: c366fdf
