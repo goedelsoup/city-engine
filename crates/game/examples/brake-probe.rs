@@ -29,7 +29,8 @@
 //! IDM set asks at their speed the step before toward a standing obstacle at their distance to
 //! the line then: the median and the largest gap between the two, m/s². Those within s0 are
 //! split again by what held them since the line turned green, as above, and whether that hold
-//! lasted to the last step the line was green. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! lasted to the last step the line was green, and how long before that step the vehicle was last
+//! held and how far into the amber it braked so hard. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -87,8 +88,10 @@ fn main() -> Result<(), String> {
     type Near = (usize, Vec<f64>, Vec<f64>, Vec<f64>);
     let mut near: BTreeMap<bool, Near> = BTreeMap::new();
     // Those within s0, by what held them since the line turned green and whether the hold lasted
-    // to the line's last green step: how many, their braking, and their speed the step before.
-    let mut near_why: BTreeMap<(usize, bool), Steps> = BTreeMap::new();
+    // to the line's last green step: how many, their braking, their speed the step before, how
+    // long before the line's last green step they were last held, and how far into the amber.
+    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
+    let mut near_why: BTreeMap<(usize, bool), Released> = BTreeMap::new();
     // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
     let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
     let (mut steps, mut over_b, mut hardest) = (0usize, 0usize, 0.0f64);
@@ -254,6 +257,8 @@ fn main() -> Result<(), String> {
                                     e.0 += 1;
                                     e.1.push(d);
                                     e.2.push(was);
+                                    e.3.push(holds[why].map_or(f64::NAN, |&at| last_green[l.0] - at));
+                                    e.4.push(t - last_green[l.0]);
                                 }
                             }
                         }
@@ -368,7 +373,7 @@ fn main() -> Result<(), String> {
             off.last().copied().unwrap_or(f64::NAN)
         );
     }
-    for ((why, to_end), (n, d, was)) in near_why {
+    for ((why, to_end), (n, d, was, held, into)) in near_why {
         let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
         println!(
             "        within s0, {} since the line turned green{}: {n}; braking most {:.2} m/s², at a speed before of {:.2} m/s",
@@ -380,6 +385,15 @@ fn main() -> Result<(), String> {
             },
             d[hardest],
             was[hardest]
+        );
+        let spread = |mut x: Vec<f64>| {
+            x.sort_by(f64::total_cmp);
+            format!("a median of {:.2} s, least {:.2}, most {:.2}", x[x.len() / 2], x[0], x[x.len() - 1])
+        };
+        println!(
+            "          {}braking that hard into the amber by {}",
+            if why < 3 { format!("last held before the line's last green step by {}; ", spread(held)) } else { String::new() },
+            spread(into)
         );
     }
     println!(
