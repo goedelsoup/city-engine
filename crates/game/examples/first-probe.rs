@@ -9,11 +9,12 @@
 //! changed back to the lane it came on, changed to another, or left the link without changing
 //! again; and how its first change on a later link was made, beside the same for every vehicle
 //! that made no change in its first step, and the same for whether it missed a turn in micro, a
-//! miss being a crossing from a link to one other than its path's next. Last, a few of them. With `SEED` set, the lens draws its
+//! miss being a crossing from a link to one other than its path's next. Last, a few of them. START, if set, starts the city at that hour of the day rather than the
+//! game's. With `SEED` set, the lens draws its
 //! routes from that seed rather than the game's; seed 1 gives the game's own run. A probe; output
 //! is evidence about the engine, never about cities.
 //!
-//!     [SEED=n] cargo run --release -p game --example first-probe -- [minutes]
+//!     [START=h] [SEED=n] cargo run --release -p game --example first-probe -- [minutes]
 
 use std::collections::HashMap;
 
@@ -92,17 +93,17 @@ fn median(mut xs: Vec<f64>) -> f64 {
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
+    let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+    let mut city = StarterCity::parse(&text)?;
+    if let Ok(x) = std::env::var("START") {
+        city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
+    }
+    let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
     let mut g = match std::env::var("SEED") {
-        Ok(s) => {
-            let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
-            let city = StarterCity::parse(&text)?;
-            let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-            let mut g = Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?);
-            g.set_walkers(&PedestrianDefaults::load(&root)?)?;
-            g
-        }
-        Err(_) => Game::load(&root)?,
+        Ok(s) => Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => Game::new(&city, micro, &meso, &macro_),
     };
+    g.set_walkers(&PedestrianDefaults::load(&root)?)?;
     g.set_speed(LENS_MAX_SPEED);
     // When each vehicle was first seen on micro.
     let mut seen: HashMap<u64, f64> = HashMap::new();

@@ -132,6 +132,15 @@ description: |
   through their path missed three times as often as the rest; leaving the lens's lane trebles
   that again. About one vehicle that misses in seven has left the lens's lane so, on which its drawn path
   needed no lane change. [inference]
+  From 17:00, over the same twelve draws, 923 such changes off the lens's lane missed a turn
+  25.1% of the time, 232; the 706 first-step changes by MOBIL that kept a lane through the path,
+  6.9%, 49; the 44,425 vehicles that made no change in their first step, 3.5%, 1,537. A first-step
+  change was for a route 134 times, against none from 07:00. [verified] Source: the first probe,
+  with START, at 78a160d. So the busier hour raises every group's rate and keeps their
+  order, the rest's about twice and the first-step changers' by a third to a half; leaving the
+  lens's lane in the first step still more than trebles the rate of a first-step change that
+  keeps it, and these vehicles are about an eighth of those that miss.
+  [inference]
   **By hour and walkers.** The turns probe's 17 missed turns, which the trials above were
   weighed against, are of 30 minutes from 17:00 without walkers; it has run so since 9721d23, so
   every count of it this node gives is of 30 minutes, though two were recorded as of an hour.
