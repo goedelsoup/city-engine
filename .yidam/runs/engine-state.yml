@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 34565c6efb8d7310aece58dc537b696edae85012fe357878883e7fb06f6925f5
+input_state: 4897981045f53f35563b9ebfbff3f933fb6a65491c42ce121def68f5a8c16c8f
 input:
-  commit: 820d627feb7c5c045b17444256653a2e5316d566
+  commit: 6662ba9a04822bfce614f167123baddad9d8038f
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -113,7 +113,7 @@ input:
   - path: crates/game/examples/shared/plaza.rs
     sha256: b5ac0d054746d7e9c6c384d8e73e84c40a720d16ccedbcae0fb0c2c408952eb9
   - path: crates/game/examples/turns-probe.rs
-    sha256: 2408702c7449859118115d6a60bdeb5e80ee568e4a435cb0ead75a3c22547d4f
+    sha256: cb9ef1d7a0170460c43d1a621fcca5fbf8cb6e5c8b9422bd15adac3731725d5e
   - path: crates/game/examples/walk-probe.rs
     sha256: b5baff30e7f6d47831330b8a770597565232eec558e2f163f840a5ded5d0cf49
   - path: crates/game/src/city.rs
@@ -206,4 +206,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 2495af6c55b6f5ac6f36db21dd46dcce5840a7c7a84d6d294e49ca17095086c4
+  sha256: 9468d791b464ed5f0d4b8dbbdd99deef6d5ada46a77b666fa36bc36c0ab370b6
