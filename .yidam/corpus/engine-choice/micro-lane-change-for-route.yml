@@ -218,6 +218,14 @@ description: |
   0.043 and trial B's 0.049 against 0.047 lie within it or at its edge, and trial A's 0.055
   beyond it. [inference] Over eight draws trial A's mean of 0.050 stands clear of the committed
   rule's 0.042, and trial B's 0.045 barely. [inference]
+  **With walkers.** Those runs had none. Over 59 minutes from 17:00 with twelve seeds, micro's
+  turns were 0.022 to 0.038 from the shares in force without walkers, a mean of 0.030, and 0.033
+  to 0.040 with them, a mean of 0.037, ten of the twelve above the 95th percentile that sampling
+  alone leaves, 0.034 or 0.035; the misses were 19 to 40 an hour without walkers and 132 to 213
+  with them, and the draws a mean chi-square of 77.3 and 68.7 on 72. [verified] Source: [the
+  turns probe](../../catalog/ce-turns-probe.md) at 6e0b5f3. So with walkers what micro adds
+  does show: their misses put micro's turns beyond what sampling leaves, while the lens still
+  draws by meso's shares. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
