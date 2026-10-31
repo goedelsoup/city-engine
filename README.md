@@ -360,7 +360,8 @@ slice of traffic:
   how each was made and what the vehicles around did (216 to 255 an hour over twelve seeds, every one MOBIL's both ways), `--example first-probe -- [minutes]` reads the lane changes
   vehicles make in the step they come on to micro (69 to 105 an hour over twelve seeds, every one
   MOBIL's, most away from a standing queue, two in three off a lane through the whole path, and
-  how often each group misses a turn, those the lens starts off course among them; `START` as on
+  how often each group misses a turn, those the lens starts off course among them, and
+  every vehicle by the lane it came on on; `START` as on
   the miss probe), `--example miss-probe -- [minutes]`
   splits each turn micro missed by how it came on to the link it missed from and what kept it
   from the lane it needed (over the first hour from 07:00, 52, every one having come on to a
@@ -642,7 +643,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 84 sources · claims 1021v / 423i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 84 sources · claims 1022v / 424i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
