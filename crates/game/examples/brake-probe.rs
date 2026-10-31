@@ -31,7 +31,10 @@
 //! split again by what held them since the line turned green, as above, and whether that hold
 //! lasted to the last step the line was green, and how long before that step the vehicle was last
 //! held and how far into the amber it braked so hard, and how long before that step it last had a
-//! vehicle ahead on its lane and was last at a stand. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! vehicle ahead on its lane and was last at a stand, and what was ahead of it then: a hold for
+//! walkers, giving way with a crossing in use or with none, a vehicle on its lane, a vehicle on the next lane, that lane outside
+//! micro, or none of those. The next lane is the one its route takes from its lane, or, where
+//! the route goes nowhere from it, the lane's first successor, which is where micro looks. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -44,6 +47,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use sim_core::micro::Route;
 use sim_core::network::LaneId;
 
 use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
@@ -93,8 +97,10 @@ fn main() -> Result<(), String> {
     // long before the line's last green step they were last held, and how far into the amber.
     // Then how long before the line's last green step they last had a vehicle ahead on their lane
     // and were last at a stand, each never if not since they came into micro.
-    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
+    // And what was ahead of them at that last stand, by index into the list printed.
+    type Released = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<usize>);
     let (mut last_led, mut last_stood): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
+    let mut stood_by: HashMap<u64, usize> = HashMap::new();
     let mut near_why: BTreeMap<(usize, bool), Released> = BTreeMap::new();
     // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
     let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
@@ -212,6 +218,29 @@ fn main() -> Result<(), String> {
             }
             if v.v == 0.0 {
                 last_stood.insert(v.id, t);
+                let succ = gr.successors(v.lane);
+                let next = match v.route() {
+                    Route::Path(p) => p.get(v.leg() + 1).filter(|n| succ.contains(n)).or(succ.first()).copied(),
+                    Route::Follow => succ.first().copied(),
+                };
+                let by = if held.contains(&v.id) {
+                    0
+                } else if let Some(&(_, walked)) = m.giving_way().iter().find(|g| g.0 == v.id) {
+                    if walked {
+                        1
+                    } else {
+                        2
+                    }
+                } else if v.s < front[&v.lane] {
+                    3
+                } else if next.is_some_and(|n| front.contains_key(&n)) {
+                    4
+                } else if next.is_some_and(|n| m.is_outside(n)) {
+                    5
+                } else {
+                    6
+                };
+                stood_by.insert(v.id, by);
             }
         }
         let within = |at: Option<&f64>| at.is_some_and(|&at| t - at <= AFTER_CHANGE + 1e-9);
@@ -278,6 +307,7 @@ fn main() -> Result<(), String> {
                                     e.4.push(t - last_green[l.0]);
                                     e.5.push(last_led.get(&v.id).map_or(f64::NAN, |&at| last_green[l.0] - at));
                                     e.6.push(last_stood.get(&v.id).map_or(f64::NAN, |&at| last_green[l.0] - at));
+                                    e.7.push(stood_by.get(&v.id).copied().unwrap_or(7));
                                 }
                             }
                         }
@@ -392,7 +422,7 @@ fn main() -> Result<(), String> {
             off.last().copied().unwrap_or(f64::NAN)
         );
     }
-    for ((why, to_end), (n, d, was, held, into, led, stood)) in near_why {
+    for ((why, to_end), (n, d, was, held, into, led, stood, by)) in near_why {
         let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
         println!(
             "        within s0, {} since the line turned green{}: {n}; braking most {:.2} m/s², at a speed before of {:.2} m/s",
@@ -423,6 +453,18 @@ fn main() -> Result<(), String> {
             "          last with a vehicle ahead on its lane before the line's last green step by {}; last at a stand before it by {}",
             since(led),
             since(stood)
+        );
+        let count = |k: usize| by.iter().filter(|&&x| x == k).count();
+        println!(
+            "          at its last stand: held for walkers {}, giving way with a crossing in use {}, with none in use {}, behind a vehicle on its lane {}, behind a vehicle on the next lane {}, the next lane outside micro {}, none of those {}, never at a stand {}",
+            count(0),
+            count(1),
+            count(2),
+            count(3),
+            count(4),
+            count(5),
+            count(6),
+            count(7)
         );
     }
     println!(
