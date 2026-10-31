@@ -9,7 +9,8 @@
 //! green, how it came on to its lane, from the link before or from the lane beside, and whether
 //! it came on nearer the lane's end than the stop set's stopping distance at its speed, which
 //! micro does not ask to give way; for those, their speeds as they crossed and their PETs under
-//! the screen. Last, the shortest. With `SEED` set, the lens draws its
+//! the screen. Then, of the arrivals after a vehicle that crossed on amber, those where it was
+//! still on the point when the second vehicle's line turned green. Last, the shortest. With `SEED` set, the lens draws its
 //! routes from that seed rather than the game's; seed 1 gives the game's own run.
 //! A probe; output is evidence about the engine, never about cities.
 //!
@@ -205,6 +206,25 @@ fn main() -> Result<(), String> {
         theirs.len(),
         theirs.iter().filter(|c| inside.contains(&(c.first, c.lanes.0))).count(),
         theirs.iter().filter(|c| inside.contains(&(c.second, c.lanes.1))).count(),
+        shown.join(", ")
+    );
+    // Arrivals after a vehicle that crossed on amber, and those where it was still on the point
+    // as the second's line turned green: the all-red was spent before it left.
+    let after_amber: Vec<_> = log.conflicts.iter().filter(|c| how(c.first, c.lanes.0) == "amber").collect();
+    let mut overstayed: Vec<f64> = after_amber
+        .iter()
+        .filter(|c| {
+            let went = crossed.get(&(c.first, c.lanes.0)).map_or(f64::NAN, |e| e.0);
+            m.stop_line(c.lanes.1).is_some_and(|l| !l.is_green(went) && l.is_green(c.t - c.pet))
+        })
+        .map(|c| c.pet)
+        .collect();
+    overstayed.sort_by(f64::total_cmp);
+    let shown: Vec<String> = overstayed.iter().take(8).map(|p| format!("{p:.2} s")).collect();
+    println!(
+        "  of {} arrivals after a vehicle that crossed on amber, {} had it still on the point as their line turned green: {}",
+        after_amber.len(),
+        overstayed.len(),
         shown.join(", ")
     );
     println!("  the shortest:");
