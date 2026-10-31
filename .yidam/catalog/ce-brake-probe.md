@@ -130,3 +130,12 @@ minutes with SEED 1 to 36: within s0, of 1,617 from 17:00 with walkers 22 came t
 1,189 from 07:00 11, of 49 without walkers none; beyond s0 none in any setting. At no draw in any
 setting did the hardest come to a stand, so a draw's most among those that did not was its
 hardest: within s0 a median of 17.51, 15.31 and 12.17 m/s² and at most 19.22, 21.75 and 14.84.
+
+At 31c3c4f, over the hard lone amber stops that did not come to a stand, on either side of s0,
+it gives the median and largest gap between the braking applied and the deceleration the
+game's IDM set asks at the vehicle's speed the step before toward a standing obstacle at its
+distance to the line then, to four places. The other lines are unchanged, as at SEED 5 in all
+three settings. Over 60 minutes with SEED 1 to 36 every one of the 193 lines printed, 72 from
+17:00 with walkers, 72 from 07:00 and 49 without walkers, gave a median and a largest gap of
+0.0000 m/s². The game's IDM set, read at the probe's start, was v0 19.99 m/s, T 1.114 s, a
+3.814 m/s², b 1.086 m/s², δ 4, s0 2.983 m, s1 0 and length 5 m, "lankershim-2005-pooled-fit".

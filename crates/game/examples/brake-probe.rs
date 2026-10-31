@@ -25,7 +25,9 @@
 //! Those are split as well by whether the vehicle was within the IDM set's s0 of its line the
 //! step before, with the median distance then, how many came to a stand in the step, which a
 //! vehicle does by losing all its speed within the step's length, and the hardest of those that
-//! did not. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! did not, and, over those that did not, how far their braking was from the deceleration the
+//! IDM set asks at their speed the step before toward a standing obstacle at their distance to
+//! the line then: the median and the largest gap between the two, m/s². Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -64,7 +66,7 @@ fn main() -> Result<(), String> {
         city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
     }
     let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-    let (b, hard_at, stop, s0) = (micro.idm.1.b, micro.stop.1.deceleration, micro.stop.1, micro.idm.1.s0);
+    let (b, hard_at, stop, s0, idm) = (micro.idm.1.b, micro.stop.1.deceleration, micro.stop.1, micro.idm.1.s0, micro.idm.1);
     let mut g = match std::env::var("SEED") {
         Ok(s) => Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro, &meso, &macro_),
@@ -337,12 +339,16 @@ fn main() -> Result<(), String> {
         // A vehicle that came to a stand lost its whole speed the step before over the step.
         let stood = |i: usize| (was[i] - d[i] * dt).abs() < 1e-9;
         let moving = (0..n).filter(|&i| !stood(i)).map(|i| d[i]).fold(f64::NAN, f64::max);
+        // How far each braking that did not end at a stand is from the IDM set's toward the line.
+        let mut off: Vec<f64> =
+            (0..n).filter(|&i| !stood(i)).map(|i| (d[i] + idm.acceleration(was[i], gap[i].max(1e-3), 0.0)).abs()).collect();
+        off.sort_by(f64::total_cmp);
         let median = |mut x: Vec<f64>| {
             x.sort_by(f64::total_cmp);
             x[x.len() / 2]
         };
         println!(
-            "      none ahead at an amber on its lane, {} s0 = {s0} m of the line the step before: {n}, of which came to a stand {}; distance then median {:.2} m; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s, {}; the most of those that did not come to a stand {moving:.2} m/s²",
+            "      none ahead at an amber on its lane, {} s0 = {s0} m of the line the step before: {n}, of which came to a stand {}; distance then median {:.2} m; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s, {}; the most of those that did not come to a stand {moving:.2} m/s², from the IDM set's toward the line by a median of {:.4} and at most {:.4} m/s²",
             if within { "within" } else { "beyond" },
             (0..n).filter(|&i| stood(i)).count(),
             median(gap.clone()),
@@ -350,7 +356,9 @@ fn main() -> Result<(), String> {
             median(d.clone()),
             d[hardest],
             was[hardest],
-            if stood(hardest) { "coming to a stand" } else { "not coming to a stand" }
+            if stood(hardest) { "coming to a stand" } else { "not coming to a stand" },
+            off.get(off.len() / 2).copied().unwrap_or(f64::NAN),
+            off.last().copied().unwrap_or(f64::NAN)
         );
     }
     println!(

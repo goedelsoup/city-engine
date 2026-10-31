@@ -108,6 +108,15 @@ description: |
   [the braking probe](../../catalog/ce-brake-probe.md) at a896754. So the tail does not come from
   the step length clamping a stop, and would not shrink with a shorter step on that account.
   [inference]
+  Every hard lone amber stop that did not come to a stand, near the line or far from it, braked
+  by what the game's IDM set asks at the vehicle's speed the step before toward a standing
+  obstacle at its distance to the line, to within 0.0001 m/s² at all 108 draws. [verified]
+  Source: [the braking probe](../../catalog/ce-brake-probe.md) at 31c3c4f. So the tail's size is
+  fixed by [the IDM set](../engine-choice/micro-idm-parameter-set.yml), its a of 3.814 m/s²
+  multiplying a squared ratio of desired gap to distance that passes 1 once a vehicle is
+  closer to the line than s0 plus what its speed adds; at 1.81 m/s that ratio gives 18.28 m/s² at
+  2.41 m. Making the tail softer would be a choice about how micro treats a line it stops at, or
+  about the set, not a fix to the stop decision, which decides where its rule says. [inference]
 properties:
   status: decided
   decided_at: c366fdf
