@@ -92,3 +92,17 @@ minutes with SEED 1 to 8, gave from 07:00 without walkers 17, 19, 23, 14, 17, 17
 from 07:00 with walkers 52, 70, 62, 60, 63, 71, 63 and 68; from 17:00 without walkers 43, 41,
 22, 29, 35, 19, 40 and 30; and from 17:00 with walkers 135, 179, 163, 215, 138, 174, 169 and
 176: means of 17.5, 63.6, 32.4 and 168.6.
+
+Re-run at 91a41e6, the probe and sim-core as at 08ab65e, over 60 minutes with SEED 1 to 8,
+its lines "came on to a link off course otherwise, and made it", "… by a left turn, and made
+it", "… otherwise, and missed its turn" and "… by a left turn, and missed its turn" summed to a
+mean of 2,215.4 vehicles come on off course from 07:00 without walkers, 2,202.9 with them,
+2,846.1 from 17:00 without and 2,814.2 with. "never stood; vehicles stood beside, its line
+green" gave none without walkers at either hour; with them, from 07:00, 18, 23, 19, 14, 18, 19,
+17 and 18, a mean of 18.2, and from 17:00 38, 27, 32, 41, 27, 34, 37 and 41, 34.6. "stood;
+vehicles stood beside, its line not green" gave from 07:00 without walkers 9, 8, 13, 7, 9, 12, 5
+and 13, a mean of 9.5, and with them 33, 45, 38, 42, 42, 49, 40 and 46, 41.9; from 17:00
+without 27, 30, 14, 18, 21, 15, 20 and 18, 20.4, and with them 91, 142, 125, 158, 108, 133, 122
+and 130, 126.1. That line's "the median most" was from 07:00 without walkers 3, 4, 4, 3, 2, 6,
+5 and 6, with them 6, 7, 7, 9, 8, 9, 6 and 7; from 17:00 without 6 at every seed, with them 8,
+10, 8, 10, 8, 9, 9 and 9. The misses of other kinds were a mean of 8.0, 3.5, 12.0 and 7.9.
