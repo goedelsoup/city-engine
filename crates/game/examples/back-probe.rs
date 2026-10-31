@@ -7,14 +7,15 @@
 //! lane it left changed into the lane it took before it went back, and how; with, for each
 //! change, the vehicle's speed and the gap to and speed of what was ahead of it in the lane it
 //! took, how many first changed within 10 s of coming on to micro, and how many went back with
-//! the same vehicles ahead in each lane as when they left. Last, the quickest. A probe; output
-//! is evidence about the engine, never about cities.
+//! the same vehicles ahead in each lane as when they left. Last, the quickest. With `SEED` set,
+//! the lens draws its routes from that seed rather than the game's; seed 1 gives the game's own
+//! run. A probe; output is evidence about the engine, never about cities.
 //!
-//!     cargo run --release -p game --example back-probe -- [minutes]
+//!     [SEED=n] cargo run --release -p game --example back-probe -- [minutes]
 
 use std::collections::{BTreeMap, HashMap};
 
-use game::{Game, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::micro::Route;
 use sim_core::network::{LaneId, LinkId};
 
@@ -52,7 +53,17 @@ struct Tally {
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
-    let mut g = Game::load(&root)?;
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => {
+            let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+            let city = StarterCity::parse(&text)?;
+            let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+            let mut g = Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?);
+            g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+            g
+        }
+        Err(_) => Game::load(&root)?,
+    };
     g.set_speed(LENS_MAX_SPEED);
     let mut last: HashMap<u64, Change> = HashMap::new();
     // Every change each vehicle made.
@@ -77,15 +88,18 @@ fn main() -> Result<(), String> {
             changes += 1;
             urged += usize::from(by_route);
             let Some(veh) = m.vehicle(id) else { continue };
+            // A vehicle may change lane and leave the link in the same step; it is read as it
+            // was on the lane it took, past that lane's end.
+            let gone = veh.lane != to;
+            let (leg, s) = if gone { (veh.leg() - 1, gr.lane_length(to) + veh.s) } else { (veh.leg(), veh.s) };
             let onward = match veh.route() {
-                Route::Path(p) => p.iter().skip(veh.leg() + 1).map(|&l| gr.lane(l).link).collect(),
+                Route::Path(p) => p.iter().skip(leg + 1).map(|&l| gr.lane(l).link).collect(),
                 _ => Vec::new(),
             };
-            let first_ahead =
-                |lane: LaneId| m.vehicles().iter().filter(|o| o.lane == lane && o.s > veh.s).min_by(|a, b| a.s.total_cmp(&b.s));
-            let ahead = first_ahead(to).map(|o| (o.s - veh.s - m.vehicle_length(), o.v));
+            let first_ahead = |lane: LaneId| m.vehicles().iter().filter(|o| o.lane == lane && o.s > s).min_by(|a, b| a.s.total_cmp(&b.s));
+            let ahead = first_ahead(to).map(|o| (o.s - s - m.vehicle_length(), o.v));
             let leaders = (first_ahead(to).map(|o| o.id), first_ahead(from).map(|o| o.id));
-            let behind = m.vehicles().iter().filter(|o| o.lane == from && o.s < veh.s).max_by(|a, b| a.s.total_cmp(&b.s)).map(|o| o.id);
+            let behind = m.vehicles().iter().filter(|o| o.lane == from && o.s < s).max_by(|a, b| a.s.total_cmp(&b.s)).map(|o| o.id);
             let green = m.stop_line(to).is_none_or(|l| l.is_green(t));
             let c = Change { t, from, to, urged: by_route, onward, v: veh.v, green, ahead, behind, leaders };
             if let Some(p) = last.get(&id) {

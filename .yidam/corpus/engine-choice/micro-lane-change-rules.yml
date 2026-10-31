@@ -103,6 +103,14 @@ description: |
     taken. [inference] The pack holds no rate at which real drivers change back; the MOBIL node
     reports that on a section with ramps in Milan 27.1% of vehicles changed lane more than once,
     in shares of vehicles, which the engine's counts are not. [verified] Source: the MOBIL node.
+  That hour is the game's draw of routes. Over twelve draws, 216 to 255 changes an hour went
+  back within 10 s, 2,866 in all, both changes of every one MOBIL's, and none with a route that
+  changed between them once the probe read a change made as a vehicle left its link from the
+  lane it took. Moving aside for a follower bound into that lane for its route and back came to
+  43 to 57 a draw, back after 0.25 to 0.30 s at the median, always with the same vehicles ahead;
+  with no vehicle behind, 102 to 131 into a lane green and 33 to 50 into one not green.
+  [verified] Source: the back probe at 198c4ab. So the two kinds are the draws' and not one
+  draw's, in about the same shares, a fifth and two thirds. [inference]
   Leaving out of a vehicle's incentive a follower whose route would move it into the target
   lane, as a trial, uncommitted, removed the 47 and 6 more, 99 changes in the hour, and nothing
   else: the turns probe's turns, misses and times, the headless run's crossings and

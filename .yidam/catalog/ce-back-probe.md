@@ -60,3 +60,25 @@ gave "lane changes 3111, for routes 1768, missed turns 17; micro's turns differ 
 0.047" against 3195 committed, and every other line of it the same; the headless run's last
 four lines over 10 minutes but its timing, and the walk probe's last four over 60, were the same
 as committed to the last digit.
+
+At 42c5766 the probe takes SEED, drawing the lens's routes from that seed rather than the
+game's, with the game's walkers; seed 1 printed what the game's own run prints over 10 minutes,
+on sim-core as at d65ebc7: "10 min: 689 lane changes, 411 for routes; 26 went back within 10 s".
+Over 60 minutes with SEED 1 to 12 the first lines gave 237, 216, 237, 223, 255, 248, 253, 243,
+233, 243, 250 and 228 reversals, 2,866 in all, every one "MOBIL …, then MOBIL …". Five, at seeds
+6, 7, 8 and 10, were split as "route changed". On them an uncommitted copy of the probe printed
+the vehicle's onward links at each change, and an uncommitted example printed its lane, leg and
+path each step: seed 10's vehicle 1311 at "1905.75 lane 39@14 s 119.9/120.0 … leg 3" after
+"change 40->39", then at "1905.80 lane 43@15 s 0.1/200.0 v 3.61 leg 4" with "change 39->40" in
+the same step, and the other four likewise left their link in the step of their second change,
+3.1 m or less from the lane's end. The probe had read such a change from where the vehicle
+ended the step, a leg on; at 198c4ab it reads it as on the lane taken, past that lane's end.
+Then no reversal at any seed was "route changed"; seeds 1 to 5, 9, 11 and 12 printed as before,
+and the five went to the kinds without, seed 10's 1311 now "MOBIL back at 3.61 m/s, nothing
+ahead". Summed over the twelve at 198c4ab: "MOBIL into a lane green, then MOBIL into a lane
+green; none behind" 1,404 (102 to 131 a seed, medians 0.60 to 0.75 s); "MOBIL into a lane not
+green, then MOBIL into a lane not green; the one behind followed for its route" 595 (41 to 57,
+medians 0.25 to 0.30 s, every one with the same vehicles ahead) and the same into lanes green 17
+(0 to 3); not green, none behind, 512 (33 to 50, medians 1.90 to 2.90 s); not green, "the one
+behind stayed", 174; green, "the one behind stayed", 122 (medians 5.00 to 5.80 s); and 47 of
+four other kinds. 2,614 of the 2,866 went back "with the same vehicles ahead".
