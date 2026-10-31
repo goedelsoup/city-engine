@@ -369,7 +369,8 @@ slice of traffic:
   green beside right-turners held for walkers; START and NOWALK set the hour and leave walkers
   out, and walkers about triple the misses at 07:00 and at 17:00 alike; it counts too the
   vehicles that came on to micro off course, which only 17:00 with walkers has, 14 of them where
-  the queue in the lane they needed reached the cordon), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
+  the queue in the lane they needed reached the cordon, and how many misses share a 90 s
+  signal cycle with another on the same link against as many independent ones), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
   screen by the two movements and how each crossed its line, and counts the permissive left turns that came on to their lane inside their stopping distance (23 of 15,168 over 24 seeds' first hours, the only ones under the 1 s all-red) and the arrivals after a vehicle on amber that was still on the point at the next green, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to what came just before (over twelve seeds the game's draw has the widest smallest gap, 2.42 m against 2.13 m at the least),
   `--example turns-probe` counts the lens's lane
   changes and missed turns over 30 minutes from the busiest hour, without walkers unless WALKERS is set, weighs micro's turns, and those its vehicles meant to take, against the shares in force as each vehicle left its link (a run crossing an hour ends on the next hour's) and the routes it drew against meso's shares, beside how far sampling alone would leave them, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
