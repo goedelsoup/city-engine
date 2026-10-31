@@ -98,3 +98,14 @@ re-applied uncommitted to MicroSim::onward as described above, printed missed tu
 force they printed 0.047, 0.037, 0.047, 0.039, 0.041, 0.044, 0.042 and 0.040 as committed; 0.055,
 0.049, 0.045, 0.045, 0.051, 0.054, 0.056 and 0.045 with A; and 0.049, 0.042, 0.043, 0.044, 0.050,
 0.047, 0.047 and 0.041 with B, means of 0.042, 0.050 and 0.045.
+
+At 21f7f24, over 60 minutes with SEED 1 to 12, it printed "drawn routes against meso's shares:
+chi-square" 307.6, 365.2, 336.2, 292.0, 263.9, 321.7, 280.5, 283.4, 313.5, 281.2, 300.6 and
+213.1 on 72 degrees of freedom; "missed turns" 43, 41, 22, 29, 35, 19, 40, 30, 32, 37, 32 and
+35; "micro's turns differ from meso's by" 0.052, 0.055, 0.059, 0.050, 0.048, 0.057, 0.053,
+0.049, 0.051, 0.050, 0.053 and 0.047, and against the shares in force 0.032, 0.028, 0.038,
+0.030, 0.031, 0.035, 0.027, 0.026, 0.023, 0.028, 0.033 and 0.032. With the lens holding back a
+vehicle whose start lane does not lead on to the next lane of its drawn path, the trial the
+[first probe](ce-first-probe.md)'s entry records, re-applied uncommitted to sim-core's `spawn`,
+every line was the same at every seed. The same build gave the first probe, which has walkers,
+"off course 0" from 17:00 with SEED 4, against 22 without the trial.
