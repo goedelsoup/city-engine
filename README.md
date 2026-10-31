@@ -346,7 +346,7 @@ slice of traffic:
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
-  `SEED` on the meso example, turns-probe and `--example arrow-probe` draw the lens's routes from another
+  `SEED` on the meso example, turns-probe, miss-probe and `--example arrow-probe` draw the lens's routes from another
   seed; arrow-probe makes the left turns protected-only, follows each arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
   `CRITICAL_GAP` sets the left turns' critical gap on both tiers of the meso example, and
