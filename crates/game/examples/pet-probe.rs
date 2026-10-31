@@ -5,14 +5,15 @@
 //! each crossed its line: on green, on amber, on red, or with no line. A left turn on green is
 //! on its arrow if every lane it gives way to is red then, else permissive. For the permissive
 //! ones, whether the turner stood or was moving as the first vehicle was last on the point, and
-//! how far it was from its lane's end. Last, the shortest.
+//! how far it was from its lane's end. Last, the shortest. With `SEED` set, the lens draws its
+//! routes from that seed rather than the game's; seed 1 gives the game's own run.
 //! A probe; output is evidence about the engine, never about cities.
 //!
-//!     cargo run --release -p game --example pet-probe -- [minutes]
+//!     [SEED=n] cargo run --release -p game --example pet-probe -- [minutes]
 
 use std::collections::{BTreeMap, HashMap};
 
-use game::{Game, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::network::{LaneId, LinkId};
 
 /// A vehicle's speed and metres to its lane's end at the end of each step, by step.
@@ -24,7 +25,17 @@ const MOVES: [&str; 3] = ["left", "straight", "right"];
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
-    let mut g = Game::load(&root)?;
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => {
+            let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+            let city = StarterCity::parse(&text)?;
+            let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+            let mut g = Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?);
+            g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+            g
+        }
+        Err(_) => Game::load(&root)?,
+    };
     g.set_speed(LENS_MAX_SPEED);
     // Each vehicle's lane the step before, and the link each went on to from each lane's end.
     let mut last: HashMap<u64, LaneId> = HashMap::new();

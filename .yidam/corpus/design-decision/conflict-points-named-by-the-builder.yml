@@ -38,6 +38,11 @@ description: |
   [the PET probe](../../catalog/ce-pet-probe.md). So the measured times can be shorter than
   the junction's width would allow too, not only longer: a turner reaches its point in the time
   it takes to cover its standing distance, with no junction to cross before it. [inference]
+  That 1.25 s is the game's draw of routes; over the first hour with 24 seeds the least was 1.25
+  s at 18 and 1.00 to 1.20 s at four, and 0.45 s and 0.20 s at two, a permissive left turn and
+  then an oncoming right turn onto one link. [verified] Source: the PET probe at 9972149. Why
+  is in [the permissive turns](starter-city-left-turns-permissive.yml): a turner that came into
+  its lane nearer the end than it could stop. [inference]
   With no signals, two crossing streams in sim-core's test met
   on the point. [verified] Source: the same, and the tests
   crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point and

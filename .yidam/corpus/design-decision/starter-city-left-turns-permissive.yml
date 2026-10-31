@@ -53,7 +53,27 @@ description: |
   has no all-red between them. [inference] Since a junction has no width, the point is the
   turner's own lane's end, where it waits about s0 short; a real turner waits inside the
   junction, nearer the oncoming path or farther from it, and what PET that gives is not here.
-  [inference] Over twelve seeds both tiers ran faster than
+  [inference]
+  **Over other draws.** All of that is the game's draw of routes. Over the first hour with
+  seeds 1 to 24, the least PET was 1.25 s at 18 seeds, 1.20 s at two, 1.05 s and 1.00 s at one
+  each, and 0.45 s and 0.20 s at seeds 7 and 11. The 1.00 to 1.20 s at seeds 10, 18 and 22 are
+  left turns on their arrow after an oncoming vehicle on amber, as is a 1.10 s at seed 7, against
+  the 2.60 s the game's draw gave such turns. Both arrivals under 1 s run the other way round:
+  a permissive left turn first, then an oncoming right turn on green onto the same link.
+  [verified] Source: [the PET probe](../../catalog/ce-pet-probe.md) at 9972149. In both, the
+  turner changed into its left-turn lane at speed, 42.8 m short of the lane's end at 19.06 m/s
+  and 59.3 m short at 18.34 m/s, and turned at 17.18 and 19.45 m/s without slowing; the right
+  turner at seed 7 had stood at the head of its lane on green for six seconds or more and moved
+  off as the turner came, and the one at seed 11 came at 19.98 m/s. [verified] Source: the PET
+  probe's catalog entry, an uncommitted trace. A vehicle on a lane that gives way does not give
+  way once the stop set's stopping distance at its speed is longer than its distance to the
+  lane's end, and that set's reaction of 1.0 s and deceleration of 3.07 m/s² give 78.2 m and
+  73.1 m at those speeds. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/micro.rs, and the trace. So a turner that comes into its turn lane nearer
+  the end than it could stop never judges its gap, and goes across whatever is oncoming; the
+  least PET is set by s0 and a on most draws, but on these two by where a lane change for the
+  route put the turner, and the game's test, on the game's draw, does not see it. [inference]
+  Over twelve seeds both tiers ran faster than
   with protected-only turns, micro 86.8 s a vehicle over ten minutes against 103.1, meso 84.8
   against 101.4, and micro's lead over meso grew from 1.7% to 2.4% over ten minutes and from
   2.2% to 3.2% over thirty. [verified] Source: [the meso example](../../catalog/ce-meso-example.md)
