@@ -91,3 +91,20 @@ at 7, 29 and none, every one above 10; without walkers from giving way at 17 dra
 those above 10 among them, and from neither at 19, none above 10. Over the 108 draws a draw's
 hardest in "neither held nor giving way" was above 10 m/s² once, 18.63 m/s² from 17:00 with
 walkers, and otherwise at most 8.00.
+
+The split by when a vehicle decided, at be84d07 and f7137e8, kept the first decision a vehicle
+took until it saw that vehicle's decision cleared, so a vehicle whose decision moved from one
+line to another without the probe seeing it cleared between was dated by the first; that is what made the group
+"before the line was last green" above, and its counts are void. At d4e851f the probe records a
+decision afresh whenever its line changes, counts those taken in a step the vehicle changed lane,
+and prints the vehicle-steps at which a vehicle kept a decision to stop while its line was green
+past the step it turned, micro reading a line at a step's start and so releasing one a step
+late. The lines before the split are unchanged, as at SEED 5 in all three settings. Over 60
+minutes with SEED 1 to 36: no vehicle-step kept a decision through a green past that step, in
+any setting. Of "none ahead on its lane, the line amber", from 17:00 with walkers 33,397 of
+33,411 decided at the amber's first step and 14 later; from 07:00 28,186 of 28,187 and 1; from
+17:00 with NOWALK all 38,633 at the first step. None decided as it changed lane. Those deciding
+at the first step on the line's lane were then at a median of 1.14 to 1.20 x_c in a draw and at
+least 1.02. A draw's hardest in the group was above 10 m/s² at all 36 draws in both settings
+with walkers and at 10 without, every one at the first-step decisions and at a speed the step
+before of at most 1.91 m/s with walkers and 2.85 m/s without.
