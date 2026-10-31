@@ -145,6 +145,16 @@ description: |
   between the tiers' turns comes from how it draws. [inference] Each seed's own chi-square is
   77.3 to 111.1 on 72, a mean of 89, about the same for a route's first, second and third
   movement; whether that is more than chance, given the pooled 69.1, is not settled. [open]
+  **What sampling leaves.** Had each link's vehicles turned by the shares in force and nothing
+  else, the same vehicles would be 0.042 from those shares over 30 minutes, 0.036 to 0.048
+  between the 5th and 95th percentiles, and 0.029 to 0.030 over 59 or 60, 0.025 to 0.034; micro's
+  were 0.047, and 0.029 to 0.038 over six seeds of 59 minutes, a mean of 0.032. [verified]
+  Source: [the turns probe](../../catalog/ce-turns-probe.md) at 5188514. So about nine tenths of
+  the distance between the tiers' turns is what drawing a few hundred vehicles a link leaves, and
+  what micro adds, its misses among it, is some three thousandths. [inference] A trial's turns
+  can be weighed against the committed rule's only beyond that band: the s0 of room trial's
+  0.043 and trial B's 0.049 against 0.047 lie within it or at its edge, and trial A's 0.055
+  beyond it. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
