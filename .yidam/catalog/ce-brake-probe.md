@@ -74,3 +74,20 @@ before at 14 draws, among them all 10 at which it was above 10 m/s², and at 19.
 below 10, at the other 22.
 Of the decisions from before the line was last green a draw's hardest was at most 18.02 and
 18.38 m/s² with walkers and 7.99 without; the 14 later decisions at most 4.99.
+
+At f7137e8 it splits "none ahead on its lane, the line amber" once more by whether micro held
+the vehicle for walkers at any step since its line last turned green ("held for walkers"), or
+else it gave way since then with a crossing it would drive over in use, as micro's giving_way
+record says, or else with none in use, or "neither held nor giving way"; the steps since include
+the amber's. The other lines are unchanged, as at SEED 5 in all three settings. Over 60 minutes
+with SEED 1 to 36, summed: from 17:00 with walkers, of 33,411, held for walkers 1,020, giving way
+with a crossing in use 2,034, with none 3,119, neither 27,238; from 07:00, of 28,187, 1,144,
+1,424, 2,451, 23,168; from 17:00 with NOWALK, of 38,633, giving way 3,990 and neither 34,643. The
+mean over the draws of the median speed the step before was about 10 m/s held for walkers, 6.8
+and 7.3 m/s giving way with a crossing in use, and 16.8 to 18.1 m/s in the other groups. A
+draw's hardest in the whole group came from 17:00 with walkers from held for walkers at 9 draws,
+giving way with a crossing in use at 25 and with none at 2, every one above 10 m/s²; from 07:00
+at 7, 29 and none, every one above 10; without walkers from giving way at 17 draws, all 10 of
+those above 10 among them, and from neither at 19, none above 10. Over the 108 draws a draw's
+hardest in "neither held nor giving way" was above 10 m/s² once, 18.63 m/s² from 17:00 with
+walkers, and otherwise at most 8.00.

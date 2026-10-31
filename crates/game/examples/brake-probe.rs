@@ -17,6 +17,9 @@
 //! it, with their speed and, for those that decided on the line's own lane, their distance to the
 //! line then over the stop decision's x_c at their speed. Micro reads a line at the time a step
 //! starts, so a decision on the amber's first step shows two steps after the line was last green.
+//! Those with none ahead at an amber on their own lane are split too by whether micro held the
+//! vehicle for walkers since its line last turned green, or else it gave way since then while a
+//! crossing it would drive over was in use, or else it gave way with none in use, or neither.
 //! START, if set, starts the city at that hour of
 //! the day rather than the game's, NOWALK, if set, runs it without walkers, and SEED, if set,
 //! draws the lens's routes from another seed than the game's.
@@ -72,8 +75,16 @@ fn main() -> Result<(), String> {
     // many, their braking, and their speed the step before.
     type Steps = (usize, Vec<f64>, Vec<f64>);
     let mut at_line: BTreeMap<(&str, bool), Steps> = BTreeMap::new();
-    // When each lane's line was last green.
-    let mut last_green: Vec<f64> = Vec::new();
+    // When each lane's line was last green, and when it last turned green.
+    let (mut last_green, mut green_from): (Vec<f64>, Vec<f64>) = (Vec::new(), Vec::new());
+    // When micro last held each vehicle for walkers, and when it last gave way with a crossing in
+    // use and with none.
+    let (mut last_held, mut last_gave): (HashMap<u64, f64>, [HashMap<u64, f64>; 2]) = (HashMap::new(), Default::default());
+    // The hard steps with none ahead at an amber on their own lane, by whether the vehicle was held
+    // for walkers since the line turned green, or else gave way with a crossing in use, or else
+    // with none, or neither: how many, their
+    // braking, and their speed the step before.
+    let mut since_green: BTreeMap<usize, Steps> = BTreeMap::new();
     // Each vehicle that has decided to stop: when, its speed then, and its distance to the line
     // over x_c at that speed if the line was on its lane.
     let mut decided: HashMap<u64, (f64, f64, Option<f64>)> = HashMap::new();
@@ -99,8 +110,12 @@ fn main() -> Result<(), String> {
         }
         let gr = m.graph();
         last_green.resize(gr.lane_count(), f64::NEG_INFINITY);
+        green_from.resize(gr.lane_count(), f64::NEG_INFINITY);
         for (i, at) in last_green.iter_mut().enumerate() {
             if m.stop_line(LaneId(i)).is_some_and(|x| x.is_green(t)) {
+                if *at < t - 1.5 * m.dt() {
+                    green_from[i] = t;
+                }
                 *at = t;
             }
         }
@@ -119,6 +134,12 @@ fn main() -> Result<(), String> {
         let held: HashSet<u64> = m.held_for_walkers().iter().copied().collect();
         let giving: HashSet<u64> = m.giving_way().iter().map(|&(id, _)| id).collect();
         let close: HashSet<u64> = m.close_gaps().iter().map(|&(id, _, _)| id).collect();
+        for &id in &held {
+            last_held.insert(id, t);
+        }
+        for &(id, walked) in m.giving_way() {
+            last_gave[usize::from(!walked)].insert(id, t);
+        }
         let within = |at: Option<&f64>| at.is_some_and(|&at| t - at <= AFTER_CHANGE + 1e-9);
         for v in m.vehicles() {
             if let Some(&was) = speed.get(&v.id) {
@@ -157,6 +178,21 @@ fn main() -> Result<(), String> {
                         e.0 += 1;
                         e.1.push(d);
                         e.2.push(was);
+                        if amber && leader.is_none() && l == v.lane {
+                            let from = green_from[l.0];
+                            let since = |at: Option<&f64>| at.is_some_and(|&at| at >= from);
+                            let e = since_green
+                                .entry(
+                                    [since(last_held.get(&v.id)), since(last_gave[0].get(&v.id)), since(last_gave[1].get(&v.id)), true]
+                                        .iter()
+                                        .position(|&x| x)
+                                        .unwrap_or(3),
+                                )
+                                .or_default();
+                            e.0 += 1;
+                            e.1.push(d);
+                            e.2.push(was);
+                        }
                         if let Some(&(at, speed, over)) = decided.get(&v.id).filter(|_| amber && leader.is_none() && l == v.lane) {
                             let when = match at - last_green[l.0] {
                                 x if x < 0.0 => 0,
@@ -219,6 +255,20 @@ fn main() -> Result<(), String> {
             over.get(over.len() / 2).map_or(f64::NAN, |&x| x),
             over.first().map_or(f64::NAN, |&x| x),
             median(d.clone()),
+            d[hardest],
+            was[hardest]
+        );
+    }
+    for (why, (n, d, was)) in since_green {
+        let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
+        let (mut sd, mut sw) = (d.clone(), was.clone());
+        sd.sort_by(f64::total_cmp);
+        sw.sort_by(f64::total_cmp);
+        println!(
+            "      none ahead at an amber on its lane, {} since the line turned green: {n}; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s",
+            ["held for walkers", "giving way with a crossing in use", "giving way with none in use", "neither held nor giving way"][why],
+            sw[n / 2],
+            sd[n / 2],
             d[hardest],
             was[hardest]
         );
