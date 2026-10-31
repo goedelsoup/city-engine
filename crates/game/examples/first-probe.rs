@@ -3,7 +3,8 @@
 //! The lens puts each vehicle on the start lane with the most room among those its route can use
 //! without a lane change. Each change in a vehicle's first step is taken from micro's own record,
 //! with whether it was made for the vehicle's route, whether the vehicle was on course in the lane
-//! it left and in the lane it took, its speed, the gap to and speed of the vehicle ahead in each
+//! it left and in the lane it took, whether each lane leads on through the whole of its drawn path
+//! without a lane change as the lens judges a start lane, its speed, the gap to and speed of the vehicle ahead in each
 //! lane, and whether each lane's line was green; then what the vehicle did next on that link:
 //! changed back to the lane it came on, changed to another, or left the link without changing
 //! again; and how its first change on a later link was made, beside the same for every vehicle
@@ -32,6 +33,7 @@ struct First {
     to: LaneId,
     urged: bool,
     on_course: (bool, bool),
+    whole: (bool, bool),
     v: f64,
     gaps: (Gap, Gap),
     green: (bool, bool),
@@ -54,6 +56,22 @@ fn on_course(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> bool {
         Route::Path(p) => p.get(veh.leg() + 1).is_none_or(|&n| gr.successors(lane).iter().any(|&s| gr.lane(s).link == gr.lane(n).link)),
         Route::Follow => true,
     }
+}
+
+/// Whether `lane` leads on through the rest of `veh`'s path without a lane change, as the lens
+/// judges a start lane: back from the path's end, the lanes of each link that lead on to a lane
+/// so judged on the next link, or all its lanes where none does.
+fn whole_route(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> bool {
+    let gr = m.graph();
+    let Route::Path(p) = veh.route() else { return true };
+    let links: Vec<LinkId> = p[veh.leg()..].iter().map(|&l| gr.lane(l).link).collect();
+    let mut valid: Vec<LaneId> = gr.link(links[links.len() - 1]).lanes.clone();
+    for &link in links[..links.len() - 1].iter().rev() {
+        let lanes = &gr.link(link).lanes;
+        let on: Vec<LaneId> = lanes.iter().copied().filter(|&l| gr.successors(l).iter().any(|s| valid.contains(s))).collect();
+        valid = if on.is_empty() { lanes.clone() } else { on };
+    }
+    valid.contains(&lane)
 }
 
 /// The gap from `veh` to the first vehicle ahead of it on `lane`, and that vehicle's speed, if any.
@@ -133,6 +151,7 @@ fn main() -> Result<(), String> {
                 to,
                 urged,
                 on_course: (on_course(m, veh, from), on_course(m, veh, to)),
+                whole: (whole_route(m, veh, from), whole_route(m, veh, to)),
                 v: veh.v,
                 gaps: (gap_ahead(m, veh, from), gap_ahead(m, veh, to)),
                 green: (green(from), green(to)),
@@ -161,6 +180,13 @@ fn main() -> Result<(), String> {
         count(&|f| f.on_course.0),
         count(&|f| f.on_course.1),
         count(&|f| f.on_course.0 && !f.on_course.1)
+    );
+    println!(
+        "  through the whole drawn path: from the lane left {}, from the lane taken {}; from the lane left but not the one taken {}, of which first change on a later link for its route {}",
+        count(&|f| f.whole.0),
+        count(&|f| f.whole.1),
+        count(&|f| f.whole.0 && !f.whole.1),
+        count(&|f| f.whole.0 && !f.whole.1 && later.get(&f.id) == Some(&true))
     );
     let gaps = |side: fn(&First) -> Gap| {
         let known: Vec<(f64, f64)> = mobil.iter().filter_map(|f| side(f)).collect();
