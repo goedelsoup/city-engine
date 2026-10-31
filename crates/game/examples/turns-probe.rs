@@ -122,7 +122,8 @@ fn main() -> Result<(), String> {
         let then: Vec<f64> = tos.iter().map(|t| in_force.get(&(l, *t)).copied().unwrap_or(0.0)).collect();
         let total: f64 = then.iter().sum();
         if total > 0.0 {
-            far_then += 0.5 * tos.iter().zip(&then).map(|(t, e)| (moves.get(&(l, *t)).copied().unwrap_or(0.0) - e / total * n).abs()).sum::<f64>();
+            far_then +=
+                0.5 * tos.iter().zip(&then).map(|(t, e)| (moves.get(&(l, *t)).copied().unwrap_or(0.0) - e / total * n).abs()).sum::<f64>();
         }
         let dir = |k: usize| {
             let lk = gm.link(LinkId(k));
