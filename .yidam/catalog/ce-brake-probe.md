@@ -38,3 +38,19 @@ of 19.05 and at most 26.67, the IDM's a median of 26.01 and at most 29.64, above
 held at 17 by walkers, 18 by a line and 1 by "none of those", their own medians 17.08 and 15.31.
 From 17:00 with NOWALK a median of 7.77 and at most 14.84 m/s², the IDM's the same at every seed;
 held at 35 by a line and 1 by "giving way".
+
+At c6e12d0 it splits the hard steps "stopping at a line" again, by whether the line is on the
+vehicle's own lane ("its line on a lane ahead" if not), whether a vehicle is ahead of it on its
+lane and whether micro held that one for walkers, and whether the line is amber; the other lines
+are unchanged, as at SEED 5 from 17:00 with and without walkers. Over 60 minutes with SEED 1 to
+36, summed: from 17:00 with walkers, of 38,524, "none ahead on its lane, the line amber" 33,411,
+"one ahead on its lane not held for walkers, the line amber" 4,632, the same with "the line not
+amber" 355, "its line on a lane ahead, the line amber" 126; from 07:00 with walkers, of 30,937,
+28,187, 2,562, 30 and 154, with "its line on a lane ahead, the line not amber" 4; from 17:00 with
+NOWALK, of 38,694, 38,633, 3, none and 58. No line "one ahead on its lane held for walkers" was
+printed. A draw's hardest in "none ahead on its lane, the line amber" had a median of 17.68 and
+at most 19.22 m/s² from 17:00 with walkers, above 10 at all 36 seeds; 15.31 and 21.75 from 07:00,
+above 10 at all 36; 7.77 and 14.84 without walkers, above 10 at 10. In every other group a
+draw's hardest was at most 6.89 m/s² but for one draw's 10.46 from 07:00. The mean over the
+seeds of that group's median speed the step before was 17.60, 17.88 and 18.12 m/s, and of its
+median braking 3.81, 3.75 and 3.82 m/s².
