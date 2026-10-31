@@ -12,7 +12,12 @@
 //! came to a stand in the step, its median speed the step before, and the hardest. Those
 //! stopping at a line are split again by whether that line is on its own lane, whether a vehicle
 //! is ahead of it there and whether micro held that one for walkers, and whether the line is
-//! amber. START, if set, starts the city at that hour of
+//! amber; and those with none ahead at an amber on their own lane by when they decided to stop:
+//! before the line was last green, at the first step of this amber micro could read, or later in
+//! it, with their speed and, for those that decided on the line's own lane, their distance to the
+//! line then over the stop decision's x_c at their speed. Micro reads a line at the time a step
+//! starts, so a decision on the amber's first step shows two steps after the line was last green.
+//! START, if set, starts the city at that hour of
 //! the day rather than the game's, NOWALK, if set, runs it without walkers, and SEED, if set,
 //! draws the lens's routes from another seed than the game's.
 //! A probe; output is evidence about the engine, never about cities.
@@ -20,6 +25,8 @@
 //!     cargo run --release -p game --example brake-probe -- [minutes]
 
 use std::collections::{BTreeMap, HashMap, HashSet};
+
+use sim_core::network::LaneId;
 
 use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 
@@ -45,7 +52,7 @@ fn main() -> Result<(), String> {
         city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
     }
     let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-    let (b, hard_at) = (micro.idm.1.b, micro.stop.1.deceleration);
+    let (b, hard_at, stop) = (micro.idm.1.b, micro.stop.1.deceleration, micro.stop.1);
     let mut g = match std::env::var("SEED") {
         Ok(s) => Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro, &meso, &macro_),
@@ -65,6 +72,16 @@ fn main() -> Result<(), String> {
     // many, their braking, and their speed the step before.
     type Steps = (usize, Vec<f64>, Vec<f64>);
     let mut at_line: BTreeMap<(&str, bool), Steps> = BTreeMap::new();
+    // When each lane's line was last green.
+    let mut last_green: Vec<f64> = Vec::new();
+    // Each vehicle that has decided to stop: when, its speed then, and its distance to the line
+    // over x_c at that speed if the line was on its lane.
+    let mut decided: HashMap<u64, (f64, f64, Option<f64>)> = HashMap::new();
+    // The hard steps with none ahead at an amber on their own lane, by when the vehicle decided:
+    // how many, their braking, their speed the step before, their speed as they decided, and
+    // their distance over x_c as they decided where the line was on their lane.
+    type Lone = (usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>);
+    let mut lone: BTreeMap<usize, Lone> = BTreeMap::new();
     while g.lens().time() < minutes * 60.0 - 1e-9 {
         let before = g.lens().micro().time();
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
@@ -78,6 +95,25 @@ fn main() -> Result<(), String> {
             let behind = m.vehicles().iter().filter(|w| w.lane == to && w.id != id && w.s < v.s).max_by(|a, b| a.s.total_cmp(&b.s));
             if let Some(w) = behind {
                 cut.insert(w.id, t);
+            }
+        }
+        let gr = m.graph();
+        last_green.resize(gr.lane_count(), f64::NEG_INFINITY);
+        for (i, at) in last_green.iter_mut().enumerate() {
+            if m.stop_line(LaneId(i)).is_some_and(|x| x.is_green(t)) {
+                *at = t;
+            }
+        }
+        for v in m.vehicles() {
+            match v.stopping_for() {
+                None => {
+                    decided.remove(&v.id);
+                }
+                Some(l) if !decided.contains_key(&v.id) => {
+                    let over = (l == v.lane).then(|| (gr.lane_length(l) - v.s) / stop.stopping_distance(v.v));
+                    decided.insert(v.id, (t, v.v, over));
+                }
+                Some(_) => {}
             }
         }
         let held: HashSet<u64> = m.held_for_walkers().iter().copied().collect();
@@ -116,10 +152,24 @@ fn main() -> Result<(), String> {
                             Some(w) if held.contains(&w.id) => "one ahead on its lane held for walkers",
                             Some(_) => "one ahead on its lane not held for walkers",
                         };
-                        let e = at_line.entry((ahead, m.stop_line(l).is_some_and(|x| x.is_amber(t)))).or_default();
+                        let amber = m.stop_line(l).is_some_and(|x| x.is_amber(t));
+                        let e = at_line.entry((ahead, amber)).or_default();
                         e.0 += 1;
                         e.1.push(d);
                         e.2.push(was);
+                        if let Some(&(at, speed, over)) = decided.get(&v.id).filter(|_| amber && leader.is_none() && l == v.lane) {
+                            let when = match at - last_green[l.0] {
+                                x if x < 0.0 => 0,
+                                x if x <= 2.0 * m.dt() + 1e-9 => 1,
+                                _ => 2,
+                            };
+                            let e = lone.entry(when).or_default();
+                            e.0 += 1;
+                            e.1.push(d);
+                            e.2.push(was);
+                            e.3.push(speed);
+                            e.4.extend(over);
+                        }
                     }
                 }
             }
@@ -152,6 +202,25 @@ fn main() -> Result<(), String> {
             v[v.len() / 2],
             d[d.len() / 2],
             d[d.len() - 1]
+        );
+    }
+    for (when, (n, d, was, speed, mut over)) in lone {
+        let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
+        let median = |mut x: Vec<f64>| {
+            x.sort_by(f64::total_cmp);
+            x.get(x.len() / 2).map_or(f64::NAN, |&x| x)
+        };
+        over.sort_by(f64::total_cmp);
+        println!(
+            "      none ahead at an amber on its lane, deciding {}: {n}; speed as it decided median {:.2} m/s; on the line's lane as it decided {}, distance over x_c then median {:.2}, least {:.2}; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s",
+            ["before the line was last green", "at the amber's first step", "later in the amber"][when],
+            median(speed.clone()),
+            over.len(),
+            over.get(over.len() / 2).map_or(f64::NAN, |&x| x),
+            over.first().map_or(f64::NAN, |&x| x),
+            median(d.clone()),
+            d[hardest],
+            was[hardest]
         );
     }
     Ok(())

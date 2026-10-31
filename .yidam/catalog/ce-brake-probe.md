@@ -54,3 +54,23 @@ above 10 at all 36; 7.77 and 14.84 without walkers, above 10 at 10. In every oth
 draw's hardest was at most 6.89 m/s² but for one draw's 10.46 from 07:00. The mean over the
 seeds of that group's median speed the step before was 17.60, 17.88 and 18.12 m/s, and of its
 median braking 3.81, 3.75 and 3.82 m/s².
+
+At be84d07 it splits "none ahead on its lane, the line amber" again by when the vehicle decided
+to stop: "before the line was last green", "at the amber's first step" (micro reads a line at the
+time a step starts, so that decision shows two steps after the line was last green), or "later
+in the amber", with the median speed as it decided, how many decided on the line's own lane and
+their distance to the line then over the stop decision's x_c, and the braking and speed before of
+the group's hardest step. The other lines are unchanged, as at SEED 5 in all three settings.
+Over 60 minutes with SEED 1 to 36, summed: from 17:00 with walkers, of 33,411, at the first step
+31,531 (31,358 on the line's lane), before the line was last green 1,866 (72), later 14 in 5
+draws; from 07:00 with walkers, of 28,187, 25,645 (25,510), 2,541 (76), 1; from 17:00 with
+NOWALK, of 38,633, 36,048 (35,913), 2,585 (none), none. Those deciding at the first step on the
+line's lane were then at a median of 1.14 to 1.22 x_c in a draw and at least 1.02, at a mean of
+the draws' median speeds of 18.6 to 18.9 m/s. A draw's hardest step in the whole group was above
+10 m/s² at all 36 draws with walkers from 17:00 and from 07:00, and every one at a speed the step
+before of 1.04 to 1.91 m/s; held by the first-step decisions at 33 and 29 draws, by those from
+before the line was last green at 3 and 7. Without walkers it came at 1.33 to 3.34 m/s the step
+before at 14 draws, among them all 10 at which it was above 10 m/s², and at 19.35 to 19.98 m/s,
+below 10, at the other 22.
+Of the decisions from before the line was last green a draw's hardest was at most 18.02 and
+18.38 m/s² with walkers and 7.99 without; the 14 later decisions at most 4.99.
