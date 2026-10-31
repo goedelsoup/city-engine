@@ -90,3 +90,11 @@ the shares in force, 0.027, 0.026, 0.022, 0.028, 0.033, 0.033, 0.030, 0.028, 0.0
 sampling alone 0.029 for all but one, 0.030, with the 5th to 95th percentile 0.025 to 0.034 for
 sixteen; and 40, 29, 32, 34, 31, 35, 45, 17, 34, 39, 30, 41, 30, 27, 38, 42, 34, 29, 33 and 21
 missed turns.
+
+At 357a9ca, over 30 minutes with SEED 1 to 8, the committed course rule and trials A and B,
+re-applied uncommitted to MicroSim::onward as described above, printed missed turns of 17, 16,
+13, 16, 20, 13, 19 and 12 as committed; 118, 120, 133, 134, 119, 133, 124 and 137 with A; and
+76, 68, 68, 65, 69, 54, 62 and 68 with B, means of 15.8, 127.3 and 66.3. Against the shares in
+force they printed 0.047, 0.037, 0.047, 0.039, 0.041, 0.044, 0.042 and 0.040 as committed; 0.055,
+0.049, 0.045, 0.045, 0.051, 0.054, 0.056 and 0.045 with A; and 0.049, 0.042, 0.043, 0.044, 0.050,
+0.047, 0.047 and 0.041 with B, means of 0.042, 0.050 and 0.045.
