@@ -139,3 +139,16 @@ three settings. Over 60 minutes with SEED 1 to 36 every one of the 193 lines pri
 17:00 with walkers, 72 from 07:00 and 49 without walkers, gave a median and a largest gap of
 0.0000 m/s². The game's IDM set, read at the probe's start, was v0 19.99 m/s, T 1.114 s, a
 3.814 m/s², b 1.086 m/s², δ 4, s0 2.983 m, s1 0 and length 5 m, "lankershim-2005-pooled-fit".
+
+At dfb860e the hard lone amber stops within s0 of the line the step before are split again by
+what held them since the line turned green, by the same order as the since-green split, and by
+whether that hold lasted to the line's last green step or after it, with the hardest of each.
+The other lines are unchanged, as at SEED 5 in all three settings. Over 60 minutes with SEED 1
+to 36, from 17:00 with walkers, of 1,617: giving way with a crossing in use 1,085 at all 36
+draws, the draw's hardest in it above 10 m/s² at 35; held for walkers 452 at all 36, above 10 at
+26; giving way with none in use 74 at 21, above 10 at 10; neither 6 at 3. From 07:00, of 1,189:
+744 at 36, above 10 at 34; 439 at 36, above 10 at 20; 6 at 2, none above 10; neither none.
+Without walkers all 49 gave way with none in use, at 13 draws, above 10 at 9. In no setting and
+no draw did a hold last to the line's last green step: every one had ended while the line was
+still green. Both times are the end of the step on the same clock, and a hold going on into the
+amber would have counted as lasting.
