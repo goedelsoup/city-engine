@@ -67,3 +67,11 @@ On sim-core at 73b90df, with the trial of a lane change asking s0 of room descri
 crossed, 51 over a crossing in use, 2869 legs at 4.30 m/s", against "9004 lane ends crossed, 47
 over a crossing in use, 2871 legs at 4.12 m/s" as committed; "micro with none: 9071 lane ends
 crossed, 0 over a crossing in use, 2918 legs at 6.15 m/s" in both.
+
+At 3c136dd the probe takes SEED; seed 1 prints the game's own run, byte for byte. Over 60 minutes
+with SEED 1 to 8, "micro with walkers" drove "over a crossing in use" 47, 50, 59, 61, 55, 50, 55
+and 65 times, a mean of 55.3, its legs at 4.12, 4.01, 3.96, 3.79, 4.01, 3.85, 4.15 and 3.85 m/s,
+and with none at 6.15, 6.08, 6.05, 6.06, 6.07, 6.09, 6.04 and 6.04. With trial A of the course
+re-applied uncommitted (see [the turns probe](ce-turns-probe.md)), 87, 80, 88, 89, 82, 86, 83 and
+91 over a crossing in use, a mean of 85.8, legs 4.51 to 4.87 m/s; with trial B, 52, 55, 70, 75,
+65, 67, 64 and 59, a mean of 63.4, legs 4.45 to 4.79.

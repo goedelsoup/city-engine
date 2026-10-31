@@ -86,3 +86,10 @@ kept by no room "11 / 662 / 0 / 0 = 673" and "0 / 262 / 0 / 0 = 262".
 On sim-core at 73b90df, with the trial of a lane change asking s0 of room described in
 [the close probe](ce-close-probe.md), over 60 minutes: "standing behind a held vehicle, by its
 own movement: 21906 / 5416 / 429 / 0 = 27752", against "23856 / 6538 / 424 / 0 = 30818".
+
+At 3c136dd the probe takes SEED; seed 1 prints the game's own run, byte for byte. Over 60 minutes
+with SEED 1 to 8, "held for walkers" totalled 16938, 17012, 17041, 17012, 17077, 16997, 16829 and
+17284, and "standing behind a held vehicle, by its own movement" through 6538, 6293, 6390, 8098,
+6527, 7953, 5559 and 7286, a mean of 6831. With trial A of the course re-applied uncommitted
+(see [the turns probe](ce-turns-probe.md)), that through was 782, 540, 480, 1310, 646, 549, 655
+and 922, a mean of 735; with trial B, 413, 634, 811, 810, 763, 485, 611 and 1002, a mean of 691.

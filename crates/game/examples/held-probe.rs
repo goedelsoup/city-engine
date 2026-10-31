@@ -19,14 +19,16 @@
 //! micro's vehicles waited at their lane's end to give way, by movement, split by whether a
 //! crossing in use would hold them there too, which a vehicle giving way does not ask. Only
 //! left-turn lanes give way, and a vehicle bound for an empty one waits at its end from the lane
-//! before, so is counted by its movement there, through. A probe; output is evidence about the engine, never about cities.
+//! before, so is counted by its movement there, through. SEED, if set, draws the lens's routes,
+//! in both cities, from another seed than the game's; the walkers keep theirs. A probe; output is
+//! evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example held-probe -- [minutes]
 
 use std::collections::HashMap;
 
 use game::city::Phase;
-use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::micro::{Kept, MicroSim, Route, Vehicle};
 use sim_core::network::{LaneGraph, LaneId};
 
@@ -133,9 +135,28 @@ fn first_lane(m: &MicroSim, lane: LaneId) -> bool {
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(60.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
-    let mut g = Game::load(&root)?;
+    let seed = match std::env::var("SEED") {
+        Ok(s) => Some(s.parse::<u64>().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => None,
+    };
+    let build = |city: &StarterCity| -> Result<Game, String> {
+        let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+        Ok(match seed {
+            Some(s) => Game::with_seed(city, micro, &meso, &macro_, s),
+            None => Game::new(city, micro, &meso, &macro_),
+        })
+    };
+    let mut g = match seed {
+        Some(_) => {
+            let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+            let mut g = build(&StarterCity::parse(&text)?)?;
+            g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+            g
+        }
+        None => Game::load(&root)?,
+    };
     g.set_speed(LENS_MAX_SPEED);
-    let mut alone = Game::new(g.city(), MicroDefaults::load(&root)?, &MesoDefaults::load(&root)?, &MacroDefaults::load(&root)?);
+    let mut alone = build(g.city())?;
     alone.set_speed(LENS_MAX_SPEED);
     // Vehicle-seconds: held, of them standing, in a link's first lane, queued behind a held
     // vehicle by its own movement and by the held one's; and standing on micro by what for and

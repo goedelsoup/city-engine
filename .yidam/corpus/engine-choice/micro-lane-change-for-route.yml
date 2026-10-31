@@ -80,7 +80,11 @@ description: |
   against 47. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md),
   [the held probe](../../catalog/ce-held-probe.md) and
   [the walk probe](../../catalog/ce-walk-probe.md) on sim-core at 5233803, with each trial's
-  code. Over eight draws of routes, those 30 minutes missed 12 to 20 turns under the committed
+  code. Over eight draws of routes, the through vehicles stood behind a held turner a mean of
+  735 and 691 vehicle-seconds against the committed rule's 6,831, which ranged from 5,559 to
+  8,098, and 85.8 and 63.4 vehicles drove over a crossing in use against 55.3, which ranged from
+  47 to 65, trial B more than the committed rule in seven draws of eight. [verified] Source: the
+  held probe and the walk probe at 3c136dd, with both trials re-applied. Over eight draws, those 30 minutes missed 12 to 20 turns under the committed
   rule, a mean of 15.8, 118 to 137 under the look one link ahead, 127.3, and 54 to 76 allowing
   one change back, 66.3; micro's turns were a mean of 0.042, 0.050 and 0.045 from the shares in
   force. [verified] Source: the turns probe at 357a9ca, with both trials re-applied. The look two
