@@ -82,3 +82,26 @@ m/s; the first line's medians ran from 8.02 to 9.57 m/s, and the second's were 4
 m/s. Those inside were in arrivals under 5 s at seeds 7 (0.45 s, 1.90 s), 8 (4.30 s), 11
 (0.20 s, 2.05 s, 4.80 s), 14 (3.25 s), 15 (3.20 s, 4.50 s), 16 (2.90 s) and 21 (2.05 s, 2.95
 s), 12 in all, of 13,323 arrivals under 5 s over the 24 seeds.
+
+At 43a5516 the probe also prints, of the arrivals after a vehicle that crossed on amber, those
+where that vehicle was still on the point when the second's line turned green: its line not
+green as the first crossed, and green as the first was last on the point. Every earlier line
+is as at 4d5745a. Over 60 minutes at SEED 22: "of 2725 arrivals after a vehicle that crossed
+on amber, 2 had it still on the point as their line turned green: 1.00 s, 1.50 s". Over SEED 1
+to 24 the arrivals after a vehicle on amber summed to 64,341, and the count was 0 at every seed
+but 7 (1: 1.10 s), 10 (2: 1.05 s, 1.55 s), 11 (2: 1.10 s, 1.55 s), 15 (2: 1.25 s, 1.60 s), 18
+(2: 1.20 s, 1.70 s) and 22 (2: 1.00 s, 1.50 s), 11 in all.
+
+The uncommitted trace was run again at that commit, with its lanes given by LANES, on the
+shortest arrival after a vehicle on amber at seeds 22, 10, 18 and 7. At seed 22, vehicle 1423
+was on lane 11 at "1749.00 … s 193.20/200.00 v 4.11" as lane 11 turned amber, on lane 113 at
+"1751.10 … s 0.07/120.00 v 2.45", at "1755.30 … s 4.99/120.00 v 0.27" and "1755.40 … s
+5.02/120.00 v 0.25"; lane 11 was red from 1754.00 s and lane 112 green from 1755.00 s, and
+vehicle 1430, standing on lane 112 at "s 197.02/200.00 v 0.00", first moved at 1755.10 s and
+was on lane 15 at "1756.30 … s 0.23/120.00 v 4.93". At seed 10, vehicle 1209 came on to lane
+113 at 1481.8 s at 3.02 m/s and its front was 5 m into it at 1485.25 s at 0.32 m/s, lane 112
+green from 1485.00 s; at seed 18, vehicle 1233 came on to lane 3 at 1616.6 s at 3.02 m/s and
+was 5 m into it at 1620.1 s at 0.32 m/s, lane 2 green from 1620.00 s; at seed 7, vehicle 1112
+came on to lane 113 at 1347.5 s at 3.42 m/s and was 5 m into it at 1350.25 s at 0.69 m/s,
+lane 8 green from 1350.00 s. Each second vehicle stood on its lane at 197.02 m until its green
+and crossed its lane's end at 4.93 m/s.
