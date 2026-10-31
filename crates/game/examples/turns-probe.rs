@@ -1,7 +1,8 @@
 //! Runs the starter city on the lens, counting the turns micro's vehicles take, their lane
 //! changes and the turns they miss, and how far their turning shares are from meso's, both
 //! the shares in force at the run's end and those in force as each vehicle left its link, which
-//! differ once a run crosses an hour, when the next hour's shares are set; then
+//! differ once a run crosses an hour, when the next hour's shares are set, and how far the
+//! routes the lens drew are from meso's shares; then
 //! runs meso twice: on its own turning shares and on the shares micro's vehicles took. A probe; output is
 //! evidence about the engine, never about cities. LANES, if set, replaces the city's through
 //! lanes, and LEFT its left arrow, s, taking the difference from the north–south green. ACCEL,
@@ -108,7 +109,10 @@ fn main() -> Result<(), String> {
     let (mut far, mut out) = (0.0, 0.0);
     // The same against the shares in force as each vehicle left its link.
     let mut far_then = 0.0;
-    let mut kinds = [(0.0, 0.0, 0.0); 3];
+    let mut kinds = [(0.0, 0.0, 0.0, 0.0); 3];
+    // How far the drawn routes are from meso's shares, as Pearson's chi-square over each link's
+    // movements, with its degrees of freedom.
+    let (mut chi, mut df) = (0.0, 0usize);
     let meso_now = game.lens().meso();
     for l in 0..gm.link_count() {
         let tos: Vec<usize> = meso_now.movements(LinkId(l)).iter().map(|m| m.to.0).collect();
@@ -130,6 +134,17 @@ fn main() -> Result<(), String> {
             let (a, b) = (gm.junction(lk.from).position, gm.junction(lk.to).position);
             [b[0] - a[0], b[1] - a[1]]
         };
+        let dn: f64 = tos.iter().map(|t| drawn.get(&(l, *t)).copied().unwrap_or(0.0)).sum();
+        if dn > 0.0 {
+            for (m, t) in tos.iter().enumerate() {
+                let e = dn * turns[m];
+                if e > 0.0 {
+                    chi += (drawn.get(&(l, *t)).copied().unwrap_or(0.0) - e).powi(2) / e;
+                    df += 1;
+                }
+            }
+            df -= 1;
+        }
         for (m, t) in tos.iter().enumerate() {
             let (u, w) = (dir(l), dir(*t));
             let cross = u[0] * w[1] - u[1] * w[0];
@@ -143,6 +158,7 @@ fn main() -> Result<(), String> {
             kinds[kind].0 += moves.get(&(l, *t)).copied().unwrap_or(0.0);
             kinds[kind].1 += n * turns[m];
             kinds[kind].2 += drawn.get(&(l, *t)).copied().unwrap_or(0.0);
+            kinds[kind].3 += dn * turns[m];
         }
         if std::env::var("DETAIL").is_ok() && 0.5 * d * n > 8.0 {
             let ms: Vec<String> = tos
@@ -154,7 +170,8 @@ fn main() -> Result<(), String> {
         }
         out += n;
     }
-    eprintln!("left/straight/right, micro took, meso's shares of what micro turned, and drawn: {kinds:?}");
+    eprintln!("left/straight/right, micro took, meso's shares of what micro turned, drawn, and meso's shares of what was drawn: {kinds:?}");
+    eprintln!("drawn routes against meso's shares: chi-square {chi:.1} on {df} degrees of freedom");
     println!(
         "lane changes {}, for routes {}, missed turns {}; micro's turns differ from meso's by {:.3}",
         log.lane_changes,
