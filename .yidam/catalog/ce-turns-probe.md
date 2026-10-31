@@ -81,3 +81,12 @@ alone: 0.042, 5th to 95th percentile 0.036 to 0.048". Over 60: 0.032 and "0.029,
 percentile 0.025 to 0.034". Over 59 with SEED 1 to 6, against the shares in force, 0.032,
 0.029, 0.038, 0.029, 0.031 and 0.035, and by sampling alone 0.030, 0.029, 0.029, 0.029, 0.029
 and 0.030, each "5th to 95th percentile 0.025 to 0.034".
+
+At 5188514, over 59 minutes with SEED 7 to 26: "drawn routes against meso's shares:
+chi-square" 66.9, 57.0, 43.2, 65.5, 76.2, 85.4, 80.8, 69.2, 67.5, 70.7, 70.6, 76.8, 61.6, 90.1,
+64.3, 62.7, 70.9, 73.5, 85.5 and 59.1, each on 72 degrees of freedom, a mean of 69.9; against
+the shares in force, 0.027, 0.026, 0.022, 0.028, 0.033, 0.033, 0.030, 0.028, 0.027, 0.028,
+0.031, 0.030, 0.027, 0.035, 0.030, 0.028, 0.029, 0.028, 0.034 and 0.025, a mean of 0.029; by
+sampling alone 0.029 for all but one, 0.030, with the 5th to 95th percentile 0.025 to 0.034 for
+sixteen; and 40, 29, 32, 34, 31, 35, 45, 17, 34, 39, 30, 41, 30, 27, 38, 42, 34, 29, 33 and 21
+missed turns.
