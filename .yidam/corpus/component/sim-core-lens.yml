@@ -161,8 +161,19 @@ description: |
   are of the busy hour alone, four in five of them miss, and they are about one vehicle in
   eighteen of those that miss. [inference] Holding
   it back until a lane on course has room would keep it on its route but hold meso's count at
-  the cordon; drawing its route again would move the lens's turns from meso's shares. Neither
-  was tried. [inference]
+  the cordon; drawing its route again would move the lens's turns from meso's shares.
+  Holding was tried, uncommitted, the held vehicle's route drawn again at each step it waits:
+  over twelve draws from 17:00 none came on off course, micro inserted 3849 and meso's count
+  pending at the cordon ended at 1.0 at every draw, with and without it, and the vehicle-seconds
+  held at the cordon went from 21 an hour at every draw to 21 to 29; from 07:00 nothing changed.
+  Misses fell from 2,014 to 1,760 over the twelve, and among vehicles that came on through the
+  whole path from 1,822 to 1,703. [verified] Source: [the first
+  probe](../../catalog/ce-first-probe.md) at 00a94b2, on sim-core at 3177444 with the trial. So
+  holding costs the cordon a few vehicle-seconds an hour and ends off-course spawns. How much of
+  the fall in misses it causes the draws cannot say: a redrawn route moves the draw on, so each
+  run after the first hold is a different draw, and the fall among vehicles that came on through
+  the whole path is of the size of the draw's own spread. The trial is not committed: the rule
+  would be the engine's own, with no corpus value behind it. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
