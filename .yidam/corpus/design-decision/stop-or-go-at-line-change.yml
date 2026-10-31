@@ -84,7 +84,8 @@ description: |
   before it are empty and so cannot release a decision once a vehicle comes between, though the
   probe does not trace it. [inference]
   Split by what micro did with each since its line last turned green, the vehicles it neither
-  held for walkers nor had give way made eight in ten of those lone amber stops, and their
+  held for walkers nor had give way made eight in ten of those lone amber stops with walkers
+  and nine in ten without, and their
   hardest in a draw passed 10 m/s² once in 108 draws and was otherwise at most 8.00. Every
   draw's hardest above 10 was a vehicle micro had held: with walkers, by giving way while a
   crossing it would drive over was in use at 25 and 29 of 36 draws, for walkers at 9 and 7, and
