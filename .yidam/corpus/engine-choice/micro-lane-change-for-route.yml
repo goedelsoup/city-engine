@@ -121,6 +121,17 @@ description: |
   [its exit diverge node](../../catalog/td-motorway-exit-diverge.md). So no rule was changed:
   the misses are what 120 m links, queues in the needed lane and this rule give together.
   [inference]
+  **After a first-step change.** Over twelve draws of that hour, 666 of the 36,000 vehicles that
+  came on to micro, 1.9%, changed lane by MOBIL in their first step from the lens's lane to one that does not lead through their drawn path, and 112 of them, 16.8%,
+  went on to miss a turn; of the 351 whose first-step change kept them on a lane through it, 18,
+  5.1%; of the 35,083 that made no change in their first step, 604, 1.7%. Those 1,017 changers
+  were 130 of the 734 vehicles that missed. [verified] Source:
+  [the first probe](../../catalog/ce-first-probe.md) at 0d0bea9, its misses equal to micro's log
+  at every draw; the lanes and changes as in [the lane-change rules](micro-lane-change-rules.yml).
+  A first-step change comes from behind a standing queue, so even the changers that kept a lane
+  through their path missed three times as often as the rest; leaving the lens's lane trebles
+  that again. About one vehicle that misses in seven has left the lens's lane so, on which its drawn path
+  needed no lane change. [inference]
   **By hour and walkers.** The turns probe's 17 missed turns, which the trials above were
   weighed against, are of 30 minutes from 17:00 without walkers; it has run so since 9721d23, so
   every count of it this node gives is of 30 minutes, though two were recorded as of an hour.
