@@ -1,5 +1,7 @@
 //! Runs the starter city on the lens, counting the turns micro's vehicles take, their lane
-//! changes and the turns they miss, and how far their turning shares are from meso's; then
+//! changes and the turns they miss, and how far their turning shares are from meso's, both
+//! the shares in force at the run's end and those in force as each vehicle left its link, which
+//! differ once a run crosses an hour, when the next hour's shares are set; then
 //! runs meso twice: on its own turning shares and on the shares micro's vehicles took. A probe; output is
 //! evidence about the engine, never about cities. LANES, if set, replaces the city's through
 //! lanes, and LEFT its left arrow, s, taking the difference from the north–south green. ACCEL,
@@ -56,6 +58,9 @@ fn main() -> Result<(), String> {
     let gm = game.lens().micro().graph().clone();
     let (mut last, mut moves) = (HashMap::<u64, usize>::new(), HashMap::<(usize, usize), f64>::new());
     let mut micro_vs = 0.0;
+    // For each link, what meso's shares in force as each vehicle left it would have sent to each
+    // movement, summed over the vehicles micro turned out of it.
+    let mut in_force = HashMap::<(usize, usize), f64>::new();
     let (mut seen, mut drawn) = (std::collections::HashSet::new(), HashMap::<(usize, usize), f64>::new());
     let end = minutes * 60.0;
     while game.lens().time() + 1e-9 < end {
@@ -74,6 +79,10 @@ fn main() -> Result<(), String> {
             if let Some(p) = last.insert(v.id, l) {
                 if p != l {
                     *moves.entry((p, l)).or_default() += 1.0;
+                    let meso = game.lens().meso();
+                    for (m, share) in meso.movements(LinkId(p)).iter().zip(meso.turns(LinkId(p))) {
+                        *in_force.entry((p, m.to.0)).or_default() += share;
+                    }
                 }
             }
         }
@@ -97,6 +106,8 @@ fn main() -> Result<(), String> {
     // How far micro's turns are from meso's: half the summed share differences out of each
     // link, weighted by the vehicles micro turned out of it.
     let (mut far, mut out) = (0.0, 0.0);
+    // The same against the shares in force as each vehicle left its link.
+    let mut far_then = 0.0;
     let mut kinds = [(0.0, 0.0, 0.0); 3];
     let meso_now = game.lens().meso();
     for l in 0..gm.link_count() {
@@ -108,6 +119,12 @@ fn main() -> Result<(), String> {
         let turns = meso_now.turns(LinkId(l));
         let d: f64 = tos.iter().enumerate().map(|(m, t)| (moves.get(&(l, *t)).copied().unwrap_or(0.0) / n - turns[m]).abs()).sum();
         far += 0.5 * d * n;
+        let then: Vec<f64> = tos.iter().map(|t| in_force.get(&(l, *t)).copied().unwrap_or(0.0)).collect();
+        let total: f64 = then.iter().sum();
+        if total > 0.0 {
+            far_then +=
+                0.5 * tos.iter().zip(&then).map(|(t, e)| (moves.get(&(l, *t)).copied().unwrap_or(0.0) - e / total * n).abs()).sum::<f64>();
+        }
         let dir = |k: usize| {
             let lk = gm.link(LinkId(k));
             let (a, b) = (gm.junction(lk.from).position, gm.junction(lk.to).position);
@@ -145,6 +162,7 @@ fn main() -> Result<(), String> {
         log.missed,
         far / out
     );
+    println!("  against the shares in force as each vehicle left its link: {:.3}", far_then / out);
     println!(
         "{minutes} min: micro {:.1} s; meso on its own shares {:.1} s, on micro's {:.1} s",
         micro_vs / game.lens().entered(),
