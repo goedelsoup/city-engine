@@ -189,13 +189,17 @@ description: |
   the hold cut the misses by 15.3 an hour, with a standard error of 3.5, fewer at 29 draws and
   more at 5; moved micro's turns from the shares in force by 0.0008, with a standard error of
   0.0005; and moved the drawn routes' chi-square by 6.2 on a mean of 69.2, with a standard error
-  of 2.7. [verified] Source: the turns probe at 8640509, with the trial re-applied. So holding
-  cuts the misses at the busiest hour by about one in eleven, over one and a half times the nine an hour the
-  off-course spawns themselves missed, and a redrawn route's own draw does not account for a cut
-  so steady across draws; the rest perhaps comes from the first-step changes for a route that
-  off-course spawns make at the cordon, and the vehicles they cut across. Redrawing leans the
-  draws a little from meso's shares, at about two standard errors, as foreseen, and the turns
-  by less than 36 draws can see. [inference]
+  of 2.7. [verified] Source: the turns probe at 8640509, with the trial re-applied. The nine an
+  hour set beside that cut were vehicles that missed, not misses, and from twelve draws. Over
+  the first probe's 36 draws from 17:00, the off-course spawns, 477, made 472 misses, 13.1 a
+  draw; the hold cut misses by 15.2 a draw, with a standard error of 3.5, and among vehicles that
+  came on through the whole path by 2.1, with a standard error of 3.0, fewer at 17 draws and
+  more at 16. [verified] Source: [the first probe](../../catalog/ce-first-probe.md) at 8467a5c,
+  with the trial re-applied. So holding cuts the misses at the busiest hour by about one in
+  eleven, and the cut is the off-course spawns' own misses: the other vehicles miss no less by
+  as much as 36 draws can see, and no cost to others from their first-step changes at the
+  cordon shows. Redrawing leans the draws a little from meso's shares, at about two
+  standard errors, as foreseen, and the turns by less than 36 draws can see. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs

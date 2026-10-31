@@ -134,3 +134,15 @@ a route; "missed a turn in micro" 135, 172, 134, 147, 138, 139, 163, 170, 117, 1
 off course, was unchanged in every line. At the other seeds a held vehicle's route is drawn
 again, which moves the draw on, so each run after the first hold is a different draw from the
 run without it.
+
+At 8467a5c it prints too, beside how many of each start class "missed a turn", how many misses
+they made, since a vehicle can miss more than once; the other lines are unchanged. Over 60
+minutes from 17:00 with SEED 1 to 36, "missed a turn in micro, of" 135, 179, 163, 215, 138, 174, 169, 176, 189, 162, 146, 168, 150, 140, 147, 176, 127, 178, 173, 166, 192, 169, 191, 176, 140, 154, 153, 190, 131, 178, 184, 195, 129, 173, 137, 153 seen, 5,916 in
+all; of vehicles that came on through the whole path, misses 127, 175, 146, 189, 138, 165, 160, 163, 176, 149, 143, 158, 133, 128, 139, 165, 126, 154, 159, 158, 151, 159, 162, 160, 135, 146, 139, 174, 124, 162, 162, 156, 120, 169, 137, 135, 5,442 in all, by
+5,260 vehicles; on course but not through it, 2 misses by 2 vehicles; off course 11, 4, 20, 22, 0, 7, 8, 13, 13, 16, 3, 13, 19, 15, 9, 11, 4, 21, 17, 11, 41, 11, 30, 15, 5, 8, 14, 12, 7, 17, 20, 29, 8, 5, 0, 18
+vehicles, 477 in all, of which missed a turn 7, 3, 16, 20, 0, 7, 8, 12, 11, 11, 3, 8, 13, 11, 7, 8, 1, 18, 13, 6, 34, 9, 22, 13, 4, 6, 10, 10, 5, 14, 18, 24, 5, 4, 0, 16, 377 in all, making 8, 4, 17, 26, 0, 9, 9, 13, 13, 13, 3, 10, 17, 12, 8, 11, 1, 24, 14, 8, 41, 10, 29, 16, 5, 8, 13, 16, 7, 16, 22, 39, 9, 4, 0, 17 misses,
+472 in all. With the hold re-applied uncommitted, as above: no vehicle off course or on course
+but not through at any seed, and misses 135, 172, 134, 147, 138, 139, 163, 170, 117, 147, 136, 162, 171, 137, 138, 153, 147, 147, 138, 141, 146, 178, 172, 165, 135, 140, 140, 179, 121, 173, 174, 145, 138, 144, 137, 149, 5,368 in all, every one by a vehicle that
+came on through the whole path, by 5,201 vehicles. Seed by seed, the hold less the run without it is
+−15.2 misses, with a standard error of 3.5, and among vehicles that came on through the whole
+path −2.1, with a standard error of 3.0, fewer at 17 seeds and more at 16.

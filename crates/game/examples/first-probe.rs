@@ -307,7 +307,8 @@ fn main() -> Result<(), String> {
     }
     let starts = |p: fn((bool, bool)) -> bool| {
         let ids: Vec<u64> = start.iter().filter(|(_, &s)| p(s)).map(|(&id, _)| id).collect();
-        format!("{}, of which missed a turn {}", ids.len(), ids.iter().filter(|id| missed.contains_key(id)).count())
+        let n: usize = ids.iter().filter_map(|id| missed.get(id)).sum();
+        format!("{}, of which missed a turn {} ({n} misses)", ids.len(), ids.iter().filter(|id| missed.contains_key(id)).count())
     };
     println!(
         "  came on to micro on a lane through the whole path {}; on course but not through it {}; off course {}",
