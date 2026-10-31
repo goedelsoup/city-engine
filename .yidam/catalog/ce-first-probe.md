@@ -84,3 +84,13 @@ lane left only 20, 16, 15, 26, 15, 18, 23, 20, 17, 18, 20 and 24, 232 of 923, 25
 vehicle that made no change in its first step 96, 147, 122, 148, 114, 134, 131, 136, 144, 120,
 113 and 132, 1,537 of 44,425, 3.5%. Back to the lane it came on, 28 to 64 a seed, none for a
 route, the median after 3.75 to 6.95 s.
+
+At 041256f it prints, where there are any, "of those for their route": how many were on course in
+the lane left and taken, through the whole drawn path from each, and "missed a turn in micro".
+The other lines were unchanged at all twelve seeds from 07:00, where there are none, and from
+17:00. Over 60 minutes from 17:00 with SEED 1 to 12, of the 134: "on course in the lane left" 0
+at every seed; "in the lane taken" 4, 2, 6, 5, none at seed 5, 1, 3, 4, 7, 4, 1 and 4, 41 in
+all; "through the whole drawn path from the lane left" 12 in all, "from the lane taken" 35;
+"missed a turn in micro" 8 of 12, 3 of 4, 18 of 22, 24 of 26, 9 of 9, 7 of 7, 10 of 11, 11 of
+13, 13 of 18, 2 of 2 and 5 of 10, 110 of 134, 82.1%. The 12 counted through the whole path from
+a lane left off course were not traced.
