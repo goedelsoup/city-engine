@@ -129,3 +129,22 @@ mean of 7.9 in chi-square, with a standard error of 5.1, 0.0008 against the shar
 with a standard error of 0.0011, and −21.3 missed turns, with a standard error of 7.3. Over 60
 minutes from 17:00 the probe weighs the run against 18:00's shares, which the game sets at the
 hour turn; over 59 its two distances are the same.
+
+At 8640509, over 59 minutes with WALKERS and SEED 13 to 36, it printed missed turns of 147, 138,
+145, 176, 125, 176, 172, 163, 190, 167, 190, 175, 137, 154, 148, 188, 127, 178, 182, 188, 128,
+173, 135 and 152, a mean of 160.6; against the shares in force 0.031, 0.035, 0.037, 0.034,
+0.039, 0.035, 0.043, 0.039, 0.040, 0.037, 0.032, 0.034, 0.038, 0.037, 0.036, 0.033, 0.030,
+0.036, 0.036, 0.039, 0.030, 0.035, 0.040 and 0.034; and "drawn routes against meso's shares:
+chi-square" 71.4, 73.7, 79.4, 57.6, 70.4, 52.4, 94.3, 63.3, 71.4, 76.4, 62.9, 80.9, 80.0, 65.4,
+65.3, 66.0, 70.4, 76.3, 65.2, 60.4, 43.2, 76.6, 79.3 and 63.7. With the hold re-applied
+uncommitted, as above: missed turns 169, 136, 135, 150, 146, 145, 136, 139, 146, 176, 170, 160,
+132, 140, 138, 172, 120, 173, 173, 141, 138, 143, 135 and 148, a mean of 148.4; against the
+shares in force 0.034, 0.037, 0.040, 0.032, 0.041, 0.040, 0.042, 0.035, 0.036, 0.040, 0.034,
+0.032, 0.037, 0.036, 0.036, 0.040, 0.030, 0.035, 0.039, 0.041, 0.030, 0.035, 0.040 and 0.036;
+chi-square 70.7, 64.0, 93.1, 64.2, 86.8, 83.3, 103.1, 63.7, 65.6, 84.7, 72.9, 69.1, 64.3, 58.1,
+83.8, 102.2, 53.4, 67.8, 84.0, 100.7, 52.5, 59.4, 79.3 and 67.0. Seed by seed over these 24, the
+hold less the run without it is −12.2 missed turns, with a standard error of 3.7; 0.0008 against
+the shares in force, 0.0005; and 5.3 in chi-square, 3.3. Pooled with SEED 1 to 12 above, over
+36: −15.3 missed turns, with a standard error of 3.5, fewer at 29 seeds and more at 5; 0.0008
+against the shares in force, 0.0005; 6.2 in chi-square on a mean of 69.2 without the hold,
+2.7.

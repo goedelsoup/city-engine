@@ -185,10 +185,17 @@ description: |
   with a standard error of 0.0011, and the drawn routes' chi-square from meso's shares by 7.9 on
   a mean of 68.7, with a standard error of 5.1, and cut the misses by 21.3 an hour, with a
   standard error of 7.3. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md)
-  at 6e0b5f3, with the trial re-applied. So drawing a held vehicle's route again moves neither
-  the turns nor the draws by more than twelve draws can see, and the cut in misses stands at
-  about three standard errors, more than the off-course spawns' own misses; how much of it
-  comes from the redrawn draw rather than the hold the draws still cannot say. [inference]
+  at 6e0b5f3, with the trial re-applied. Over 24 more draws and the twelve pooled, 36 in all,
+  the hold cut the misses by 15.3 an hour, with a standard error of 3.5, fewer at 29 draws and
+  more at 5; moved micro's turns from the shares in force by 0.0008, with a standard error of
+  0.0005; and moved the drawn routes' chi-square by 6.2 on a mean of 69.2, with a standard error
+  of 2.7. [verified] Source: the turns probe at 8640509, with the trial re-applied. So holding
+  cuts the misses at the busiest hour by about one in eleven, over one and a half times the nine an hour the
+  off-course spawns themselves missed, and a redrawn route's own draw does not account for a cut
+  so steady across draws; the rest perhaps comes from the first-step changes for a route that
+  off-course spawns make at the cordon, and the vehicles they cut across. Redrawing leans the
+  draws a little from meso's shares, at about two standard errors, as foreseen, and the turns
+  by less than 36 draws can see. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
