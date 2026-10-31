@@ -27,7 +27,9 @@
 //! vehicle does by losing all its speed within the step's length, and the hardest of those that
 //! did not, and, over those that did not, how far their braking was from the deceleration the
 //! IDM set asks at their speed the step before toward a standing obstacle at their distance to
-//! the line then: the median and the largest gap between the two, m/s². Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! the line then: the median and the largest gap between the two, m/s². Those within s0 are
+//! split again by what held them since the line turned green, as above, and whether that hold
+//! lasted to the last step the line was green. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -84,6 +86,9 @@ fn main() -> Result<(), String> {
     // before, and their distance to the line then.
     type Near = (usize, Vec<f64>, Vec<f64>, Vec<f64>);
     let mut near: BTreeMap<bool, Near> = BTreeMap::new();
+    // Those within s0, by what held them since the line turned green and whether the hold lasted
+    // to the line's last green step: how many, their braking, and their speed the step before.
+    let mut near_why: BTreeMap<(usize, bool), Steps> = BTreeMap::new();
     // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
     let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
     let (mut steps, mut over_b, mut hardest) = (0usize, 0usize, 0.0f64);
@@ -230,14 +235,9 @@ fn main() -> Result<(), String> {
                         if amber && leader.is_none() && l == v.lane {
                             let from = green_from[l.0];
                             let since = |at: Option<&f64>| at.is_some_and(|&at| at >= from);
-                            let e = since_green
-                                .entry(
-                                    [since(last_held.get(&v.id)), since(last_gave[0].get(&v.id)), since(last_gave[1].get(&v.id)), true]
-                                        .iter()
-                                        .position(|&x| x)
-                                        .unwrap_or(3),
-                                )
-                                .or_default();
+                            let holds = [last_held.get(&v.id), last_gave[0].get(&v.id), last_gave[1].get(&v.id), None];
+                            let why = holds.iter().position(|&at| since(at)).unwrap_or(3);
+                            let e = since_green.entry(why).or_default();
                             e.0 += 1;
                             e.1.push(d);
                             e.2.push(was);
@@ -248,6 +248,13 @@ fn main() -> Result<(), String> {
                                 e.1.push(d);
                                 e.2.push(was);
                                 e.3.push(gap);
+                                if gap <= s0 {
+                                    let to_end = holds[why].is_some_and(|&at| at >= last_green[l.0] - 1e-9);
+                                    let e = near_why.entry((why, to_end)).or_default();
+                                    e.0 += 1;
+                                    e.1.push(d);
+                                    e.2.push(was);
+                                }
                             }
                         }
                         if let Some(&(_, at, change, speed, over)) = decided.get(&v.id).filter(|_| amber && leader.is_none() && l == v.lane)
@@ -359,6 +366,20 @@ fn main() -> Result<(), String> {
             if stood(hardest) { "coming to a stand" } else { "not coming to a stand" },
             off.get(off.len() / 2).copied().unwrap_or(f64::NAN),
             off.last().copied().unwrap_or(f64::NAN)
+        );
+    }
+    for ((why, to_end), (n, d, was)) in near_why {
+        let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
+        println!(
+            "        within s0, {} since the line turned green{}: {n}; braking most {:.2} m/s², at a speed before of {:.2} m/s",
+            ["held for walkers", "giving way with a crossing in use", "giving way with none in use", "neither held nor giving way"][why],
+            match (why, to_end) {
+                (3, _) => "",
+                (_, true) => ", to its last green step",
+                _ => ", not to its last green step",
+            },
+            d[hardest],
+            was[hardest]
         );
     }
     println!(
