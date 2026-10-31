@@ -1,7 +1,8 @@
 //! Runs the starter city on the lens, counting the turns micro's vehicles take, their lane
 //! changes and the turns they miss, and how far their turning shares are from meso's, both
 //! the shares in force at the run's end and those in force as each vehicle left its link, which
-//! differ once a run crosses an hour, when the next hour's shares are set, and how far the
+//! differ once a run crosses an hour, when the next hour's shares are set, and the turns they
+//! meant to take, their paths' next links, against the latter, and how far the
 //! routes the lens drew are from meso's shares, and how far sampling alone would leave the same
 //! vehicles from the shares in force; then
 //! runs meso twice: on its own turning shares and on the shares micro's vehicles took. A probe; output is
@@ -68,6 +69,8 @@ fn main() -> Result<(), String> {
     // movement, summed over the vehicles micro turned out of it.
     let mut in_force = HashMap::<(usize, usize), f64>::new();
     let (mut seen, mut drawn) = (std::collections::HashSet::new(), HashMap::<(usize, usize), f64>::new());
+    // The link each vehicle's path took next, and the turns they meant to take as they left a link.
+    let (mut next_of, mut meant) = (HashMap::<u64, usize>::new(), HashMap::<(usize, usize), f64>::new());
     let end = minutes * 60.0;
     while game.lens().time() + 1e-9 < end {
         let before = game.lens().time();
@@ -85,10 +88,21 @@ fn main() -> Result<(), String> {
             if let Some(p) = last.insert(v.id, l) {
                 if p != l {
                     *moves.entry((p, l)).or_default() += 1.0;
+                    if let Some(&q) = next_of.get(&v.id) {
+                        *meant.entry((p, q)).or_default() += 1.0;
+                    }
                     let meso = game.lens().meso();
                     for (m, share) in meso.movements(LinkId(p)).iter().zip(meso.turns(LinkId(p))) {
                         *in_force.entry((p, m.to.0)).or_default() += share;
                     }
+                }
+            }
+            match v.route() {
+                sim_core::micro::Route::Path(path) if v.leg() + 1 < path.len() => {
+                    next_of.insert(v.id, gm.lane(path[v.leg() + 1]).link.0);
+                }
+                _ => {
+                    next_of.remove(&v.id);
                 }
             }
         }
@@ -114,6 +128,8 @@ fn main() -> Result<(), String> {
     let (mut far, mut out) = (0.0, 0.0);
     // The same against the shares in force as each vehicle left its link.
     let mut far_then = 0.0;
+    // The same for the turns each vehicle meant to take.
+    let mut far_meant = 0.0;
     // Each link's vehicles and the shares in force as they left it, normalized, for the
     // distance sampling alone would give.
     let mut sampled = Vec::<(usize, Vec<f64>)>::new();
@@ -135,6 +151,9 @@ fn main() -> Result<(), String> {
         let total: f64 = then.iter().sum();
         if total > 0.0 {
             sampled.push((n as usize, then.iter().map(|e| e / total).collect()));
+            let nm: f64 = tos.iter().map(|t| meant.get(&(l, *t)).copied().unwrap_or(0.0)).sum();
+            far_meant +=
+                0.5 * tos.iter().zip(&then).map(|(t, e)| (meant.get(&(l, *t)).copied().unwrap_or(0.0) - e / total * nm).abs()).sum::<f64>();
             far_then +=
                 0.5 * tos.iter().zip(&then).map(|(t, e)| (moves.get(&(l, *t)).copied().unwrap_or(0.0) - e / total * n).abs()).sum::<f64>();
         }
@@ -189,6 +208,7 @@ fn main() -> Result<(), String> {
         far / out
     );
     println!("  against the shares in force as each vehicle left its link: {:.3}", far_then / out);
+    println!("    the turns they meant to take against the same: {:.3}", far_meant / out);
     // As far as the same vehicles would be from those shares had each link's turns been drawn
     // by them and nothing else: over REPEATS draws of every link, the mean and the 5th and 95th
     // percentiles.
