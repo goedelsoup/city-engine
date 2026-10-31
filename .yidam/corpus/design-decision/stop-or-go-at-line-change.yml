@@ -156,6 +156,15 @@ description: |
   at the line, giving way or for walkers, until the last half second of green, which moved off
   as it let them go and met the amber a step or two later; walkers lengthen that hold, by a
   crossing in use earlier in the green or by holding the vehicle themselves. [inference]
+  The lanes those vehicles' lanes give way to were last green on the same step as their own
+  line in every draw, and most of those held for walkers were on lanes that give way to none;
+  at their last stand on their line's lane they stood 1.969 to 2.983 m short of it. [verified]
+  Source: [the braking probe](../../catalog/ce-brake-probe.md) at 653e3b9. So the release in the
+  last half second is not the lanes given way to losing green first. [verified] A vehicle moving
+  off from rest at the IDM set's a of 3.814 m/s² covers its s0 of 2.983 m in about 1.25 s, so one
+  released earlier in the green would have reached the line before the amber; the stops within
+  s0 select the vehicles micro happened to release in the last 1.25 s of green, and the half
+  second is that window, not a sign of anything ending the holds as green ends. [inference]
 properties:
   status: decided
   decided_at: c366fdf
