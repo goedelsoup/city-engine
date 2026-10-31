@@ -20,6 +20,17 @@ description: |
   From cfc82c9 a vehicle also changes lane to reach the turn its route asks for, by its own
   default (see [the lane change for a route](micro-lane-change-for-route.yml)), and at 1712b00 the game
   makes 332 lane changes in ten game minutes. [verified] Source: the same.
+  **What the default carries.** Over 36 draws of the first hour from 17:00 and from 07:00 with
+  walkers, p from 0 to 1 took the lane changes from 6,234 to 6,862 and from 4,723 to 5,235,
+  rising at every step, while the changes for a route moved by 1% or less; the missed turns
+  stayed within 5.3 of the default's 164 from 17:00, and from 07:00 p = 0 gave 3.0 ± 0.5 fewer
+  than its 62; the vehicles that left moved by under 4 of some 3,640 and 2,860, their mean speed
+  by under 0.05 m/s, and the smallest gap and hardest braking by little. [verified] Source:
+  [the politeness probe](../../catalog/ce-polite-probe.md) at ebdd87d. So in the starter city the
+  default sets how often vehicles change lane by their own choice, about a tenth across the
+  range its sources swept, and leaves the turns they make, the vehicles micro moves and their
+  speed almost as they are at any p; a level that leaned on how vehicles weave would lean on
+  this default, and the starter city's throughput does not. [inference]
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
