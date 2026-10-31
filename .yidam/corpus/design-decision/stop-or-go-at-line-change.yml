@@ -102,6 +102,12 @@ description: |
   vehicle that the amber finds rolling off its line, not anything in the stop decision; how hard
   it is follows from the IDM set and the line being treated as a standing vehicle at the line.
   [inference]
+  Of those steps within s0, 33 of 2,855 over the draws came to a stand within the step, and no
+  draw's hardest did, so that braking is what the IDM asked for applied over a whole step, not a
+  speed cut to nothing in a step's length. [verified] Source:
+  [the braking probe](../../catalog/ce-brake-probe.md) at a896754. So the tail does not come from
+  the step length clamping a stop, and would not shrink with a shorter step on that account.
+  [inference]
 properties:
   status: decided
   decided_at: c366fdf
