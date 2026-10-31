@@ -22,7 +22,8 @@
 //! Those with none ahead at an amber on their own lane are split too by whether micro held the
 //! vehicle for walkers since its line last turned green, or else it gave way since then while a
 //! crossing it would drive over was in use, or else it gave way with none in use, or neither.
-//! Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
+//! Those are split as well by whether the vehicle was within the IDM set's s0 of its line the
+//! step before, with the median distance then. Last, the vehicle-steps at which a vehicle kept a decision to stop at a line while that line
 //! was green, past the step it turned green: how many, at how many of them the line was on a lane ahead and a vehicle was ahead
 //! on its own lane, the vehicles that did, the longest a decision lasted through a green, and
 //! how many of those vehicles still kept it when the line was next not green.
@@ -61,7 +62,7 @@ fn main() -> Result<(), String> {
         city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
     }
     let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
-    let (b, hard_at, stop) = (micro.idm.1.b, micro.stop.1.deceleration, micro.stop.1);
+    let (b, hard_at, stop, s0) = (micro.idm.1.b, micro.stop.1.deceleration, micro.stop.1, micro.idm.1.s0);
     let mut g = match std::env::var("SEED") {
         Ok(s) => Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro, &meso, &macro_),
@@ -72,6 +73,13 @@ fn main() -> Result<(), String> {
     g.set_speed(LENS_MAX_SPEED);
     // Each vehicle's speed the step before.
     let mut speed: HashMap<u64, f64> = HashMap::new();
+    // Each vehicle's lane and place on it the step before.
+    let mut place: HashMap<u64, (LaneId, f64)> = HashMap::new();
+    // The hard steps with none ahead at an amber on their own lane, by whether the vehicle was
+    // within s0 of the line the step before: how many, their braking, their speed the step
+    // before, and their distance to the line then.
+    type Near = (usize, Vec<f64>, Vec<f64>, Vec<f64>);
+    let mut near: BTreeMap<bool, Near> = BTreeMap::new();
     // When each vehicle last changed lane, and when one last changed on to its lane ahead of it.
     let (mut changed, mut cut): (HashMap<u64, f64>, HashMap<u64, f64>) = (HashMap::new(), HashMap::new());
     let (mut steps, mut over_b, mut hardest) = (0usize, 0usize, 0.0f64);
@@ -229,6 +237,14 @@ fn main() -> Result<(), String> {
                             e.0 += 1;
                             e.1.push(d);
                             e.2.push(was);
+                            if let Some(&(_, s)) = place.get(&v.id).filter(|p| p.0 == l) {
+                                let gap = gr.lane_length(l) - s;
+                                let e = near.entry(gap <= s0).or_default();
+                                e.0 += 1;
+                                e.1.push(d);
+                                e.2.push(was);
+                                e.3.push(gap);
+                            }
                         }
                         if let Some(&(_, at, change, speed, over)) = decided.get(&v.id).filter(|_| amber && leader.is_none() && l == v.lane)
                         {
@@ -250,6 +266,7 @@ fn main() -> Result<(), String> {
             }
         }
         speed = m.vehicles().iter().map(|v| (v.id, v.v)).collect();
+        place = m.vehicles().iter().map(|v| (v.id, (v.lane, v.s))).collect();
     }
     let log = g.lens().micro().log();
     let hard: usize = by.values().map(|e| e.0).sum();
@@ -308,6 +325,22 @@ fn main() -> Result<(), String> {
             ["held for walkers", "giving way with a crossing in use", "giving way with none in use", "neither held nor giving way"][why],
             sw[n / 2],
             sd[n / 2],
+            d[hardest],
+            was[hardest]
+        );
+    }
+    for (within, (n, d, was, gap)) in near {
+        let hardest = (0..n).max_by(|&i, &j| d[i].total_cmp(&d[j])).unwrap_or(0);
+        let median = |mut x: Vec<f64>| {
+            x.sort_by(f64::total_cmp);
+            x[x.len() / 2]
+        };
+        println!(
+            "      none ahead at an amber on its lane, {} s0 = {s0} m of the line the step before: {n}; distance then median {:.2} m; speed before median {:.2} m/s; braking median {:.2}, most {:.2} m/s², at a speed before of {:.2} m/s",
+            if within { "within" } else { "beyond" },
+            median(gap.clone()),
+            median(was.clone()),
+            median(d.clone()),
             d[hardest],
             was[hardest]
         );
