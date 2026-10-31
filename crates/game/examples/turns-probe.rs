@@ -11,8 +11,9 @@
 //! IDM's equilibrium does not depend on a. SEED, if set, draws the lens's routes from another
 //! seed than the game's. GRID, if set, makes the grid GRID junctions across and up and gives
 //! every street's gate the sites the first street on its side has, as the scale example does.
+//! WALKERS, if set, puts walkers on the lens's crossings, as the game does.
 use game::city::{Side, Site};
-use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
+use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity};
 use sim_core::network::LinkId;
 use std::collections::HashMap;
 
@@ -56,6 +57,9 @@ fn main() -> Result<(), String> {
         Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
     };
+    if std::env::var("WALKERS").is_ok() {
+        game.set_walkers(&PedestrianDefaults::load(&root)?)?;
+    }
     game.set_speed(game::LENS_MAX_SPEED);
     let gm = game.lens().micro().graph().clone();
     let (mut last, mut moves) = (HashMap::<u64, usize>::new(), HashMap::<(usize, usize), f64>::new());
