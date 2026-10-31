@@ -101,3 +101,18 @@ unchanged at all twelve seeds from 07:00 and 17:00. Over 60 minutes with SEED 1 
 the changes by MOBIL at either hour; of the changes for a route from 17:00, 2, 0, 2, 4, none at
 seed 5, 2, 0, 0, 0, 2, 0 and 0, 12 in all, and "of those off course in the lane left and through
 it" the same 12, every one of those the entry at 041256f left untraced.
+
+At 00a94b2 it prints every vehicle by whether it "came on to micro on a lane through the whole path",
+"on course but not through it" or "off course", a vehicle that changed lane in its first step
+counted by the lane it left, with how many of each "missed a turn". The other lines were
+unchanged at all twelve seeds from 07:00 and 17:00. Over 60 minutes with SEED 1 to 12 from
+07:00, every vehicle came on through the whole path, 3000 a seed. From 17:00, off course 11, 4,
+20, 22, 0, 7, 8, 13, 13, 16, 3 and 13, 130 in all, of which missed a turn 7, 3, 16, 20, 0, 7, 8,
+12, 11, 11, 3 and 8, 106 in all, 81.5%; on course but not through 1 at seeds 4 and 11, neither
+missing; the rest through, missing 117, 169, 141, 183, 135, 159, 157, 159, 167, 143, 137 and 155.
+Of the 130 off course, 122 changed lane for their route in their first step, the 134 such less
+the 12 on links with no lane through. The miss probe at the same commit, from 17:00 on the
+game's draw, printed "came on to micro off course: 14", of 3,784 it saw leave their link, 9 of
+them missing, against this probe's 11 of 3,849 came on, 7 missing: the miss probe judges on
+course as micro does, to the route's next lane or to one of its link leading on to the link
+after, and counts a vehicle when it leaves its link.
