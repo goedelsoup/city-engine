@@ -120,7 +120,7 @@ Sorted by: kind, then alphabetically.
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |
 | [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
-| [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 37v / 24i / 1o | 4v / 0i / 0o | 263 |
+| [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 38v / 25i / 1o | 4v / 0i / 0o | 274 |
 | [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 4 | 6v / 1i / 1o | 3v / 0i / 0o | 43 |
 | [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 5 | 23v / 12i / 0o | 3v / 0i / 0o | 166 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
