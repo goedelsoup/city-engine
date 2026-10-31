@@ -53,6 +53,17 @@ description: |
   beside a gap shorter than s0 brakes for it at well under b_safe, so neither check refuses it.
   [inference] The cases with the leader on the lane ahead are a leader whose tail is still
   short of the end of the follower's lane, which the follower stopped short of. [inference]
+  That hour is the game's draw of routes, and on sim-core at 2c6301a it prints the same. Over
+  twelve draws, the smallest gap was 2.13 to 2.17 m at nine and 2.40 to 2.42 m at the game's
+  and one other, and 15 to 30 pairs came more than 0.01 m inside s0, 281 in all: 184 after the
+  follower changed lane in behind, 115 of those for its route, 64 by MOBIL alone and 5 untold;
+  51 after the leader changed lane in front; 46 with the leader on the lane ahead. Vehicles that
+  only followed came no closer than 2.9824 m at any. At ten of the twelve the closest was a
+  standing vehicle changing lane for its route in behind one creeping at 0.75 to 0.87 m/s.
+  [verified] Source: the close probe at ee22704. So the kinds hold over draws, about two thirds
+  the changer's own gap, and the closest gaps are a standing vehicle's change for its route,
+  which asks only that it not overlap; the game's draw has the widest smallest gap of the
+  twelve. [inference]
   **A trial of s0 of room.** With a change asking s0 of room on both sides instead of no
   overlap, uncommitted, the hour left one pair more than 0.01 m inside s0, a leader on the lane
   ahead at 2.45 m. Over the turns probe's 30 minutes from 17:00 without walkers, lane changes
