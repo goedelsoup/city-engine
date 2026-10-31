@@ -94,3 +94,10 @@ all; "through the whole drawn path from the lane left" 12 in all, "from the lane
 "missed a turn in micro" 8 of 12, 3 of 4, 18 of 22, 24 of 26, 9 of 9, 7 of 7, 10 of 11, 11 of
 13, 13 of 18, 2 of 2 and 5 of 10, 110 of 134, 82.1%. The 12 counted through the whole path from
 a lane left off course were not traced.
+
+At 4c6de69 it prints too, for each group, how many changes were on a link where "no lane of the
+link" led "through the whole path", so that the test took every lane. The other lines were
+unchanged at all twelve seeds from 07:00 and 17:00. Over 60 minutes with SEED 1 to 12, none of
+the changes by MOBIL at either hour; of the changes for a route from 17:00, 2, 0, 2, 4, none at
+seed 5, 2, 0, 0, 0, 2, 0 and 0, 12 in all, and "of those off course in the lane left and through
+it" the same 12, every one of those the entry at 041256f left untraced.

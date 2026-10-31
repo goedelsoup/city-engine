@@ -38,6 +38,8 @@ struct First {
     urged: bool,
     on_course: (bool, bool),
     whole: (bool, bool),
+    // Whether no lane of its link led on through the whole path, so that every lane counted.
+    none_through: bool,
     v: f64,
     gaps: (Gap, Gap),
     green: (bool, bool),
@@ -62,20 +64,23 @@ fn on_course(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> bool {
     }
 }
 
-/// Whether `lane` leads on through the rest of `veh`'s path without a lane change, as the lens
-/// judges a start lane: back from the path's end, the lanes of each link that lead on to a lane
-/// so judged on the next link, or all its lanes where none does.
-fn whole_route(m: &MicroSim, veh: &Vehicle, lane: LaneId) -> bool {
+/// The lanes of `veh`'s link that lead on through the rest of its path without a lane change, as
+/// the lens judges a start lane: back from the path's end, the lanes of each link that lead on to
+/// a lane so judged on the next link, or all its lanes where none does; and whether none did on
+/// `veh`'s own link.
+fn through(m: &MicroSim, veh: &Vehicle) -> (Vec<LaneId>, bool) {
     let gr = m.graph();
-    let Route::Path(p) = veh.route() else { return true };
+    let Route::Path(p) = veh.route() else { return (gr.link(gr.lane(veh.lane).link).lanes.clone(), false) };
     let links: Vec<LinkId> = p[veh.leg()..].iter().map(|&l| gr.lane(l).link).collect();
     let mut valid: Vec<LaneId> = gr.link(links[links.len() - 1]).lanes.clone();
+    let mut none = false;
     for &link in links[..links.len() - 1].iter().rev() {
         let lanes = &gr.link(link).lanes;
         let on: Vec<LaneId> = lanes.iter().copied().filter(|&l| gr.successors(l).iter().any(|s| valid.contains(s))).collect();
-        valid = if on.is_empty() { lanes.clone() } else { on };
+        none = on.is_empty();
+        valid = if none { lanes.clone() } else { on };
     }
-    valid.contains(&lane)
+    (valid, none)
 }
 
 /// The gap from `veh` to the first vehicle ahead of it on `lane`, and that vehicle's speed, if any.
@@ -162,6 +167,7 @@ fn main() -> Result<(), String> {
                 continue;
             }
             watch.insert(id, (firsts.len(), gr.lane(to).link));
+            let (valid, none_through) = through(m, veh);
             firsts.push(First {
                 id,
                 t,
@@ -169,7 +175,8 @@ fn main() -> Result<(), String> {
                 to,
                 urged,
                 on_course: (on_course(m, veh, from), on_course(m, veh, to)),
-                whole: (whole_route(m, veh, from), whole_route(m, veh, to)),
+                whole: (valid.contains(&from), valid.contains(&to)),
+                none_through,
                 v: veh.v,
                 gaps: (gap_ahead(m, veh, from), gap_ahead(m, veh, to)),
                 green: (green(from), green(to)),
@@ -203,6 +210,11 @@ fn main() -> Result<(), String> {
             n(&|f| f.whole.1),
             n(&|f| missed.contains_key(&f.id))
         );
+        println!(
+            "    no lane of the link through the whole path {}, of those off course in the lane left and through it {}",
+            n(&|f| f.none_through),
+            n(&|f| f.none_through && !f.on_course.0 && f.whole.0)
+        );
     }
     let mobil: Vec<&First> = firsts.iter().filter(|f| !f.urged).collect();
     let count = |p: &dyn Fn(&First) -> bool| mobil.iter().filter(|f| p(f)).count();
@@ -220,6 +232,7 @@ fn main() -> Result<(), String> {
         count(&|f| f.whole.0 && !f.whole.1),
         count(&|f| f.whole.0 && !f.whole.1 && later.get(&f.id) == Some(&true))
     );
+    println!("    no lane of the link through the whole path {}", count(&|f| f.none_through));
     let gaps = |side: fn(&First) -> Gap| {
         let known: Vec<(f64, f64)> = mobil.iter().filter_map(|f| side(f)).collect();
         format!(
