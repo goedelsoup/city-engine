@@ -367,7 +367,7 @@ slice of traffic:
   the queue in the lane they needed reached the cordon), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
   screen by the two movements and how each crossed its line, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to
   what came just before, `--example turns-probe` counts the lens's lane
-  changes and missed turns over 30 minutes from the busiest hour without walkers, weighs micro's turns against the shares in force as each vehicle left its link (a run crossing an hour ends on the next hour's) and the routes it drew against meso's shares, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
+  changes and missed turns over 30 minutes from the busiest hour without walkers, weighs micro's turns against the shares in force as each vehicle left its link (a run crossing an hour ends on the next hour's) and the routes it drew against meso's shares, beside how far sampling alone would leave them, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
   micro's heads at the set's a, SETSTART charging meso's starts at the set's a, NOLAG running meso
