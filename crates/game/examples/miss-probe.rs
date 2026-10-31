@@ -11,7 +11,8 @@
 //! miss's record on the link it missed from and the link before: where it was first off course
 //! and by how many lanes, when its plan changed, its changes for its route, why it was kept, and
 //! its speed as it crossed its line. START, if set, starts the city at that hour of the day
-//! rather than the game's, and NOWALK, if set, runs it without walkers, as the turns probe does.
+//! rather than the game's, NOWALK, if set, runs it without walkers, as the turns probe does, and
+//! SEED, if set, draws the lens's routes from another seed than the game's.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example miss-probe -- [minutes]
@@ -141,7 +142,11 @@ fn main() -> Result<(), String> {
     if let Ok(x) = std::env::var("START") {
         city.demand.starts_at = x.parse().map_err(|_| format!("not an hour: {x}"))?;
     }
-    let mut g = Game::new(&city, MicroDefaults::load(&root)?, &MesoDefaults::load(&root)?, &MacroDefaults::load(&root)?);
+    let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => Game::new(&city, micro, &meso, &macro_),
+    };
     if std::env::var("NOWALK").is_err() {
         g.set_walkers(&PedestrianDefaults::load(&root)?)?;
     }
