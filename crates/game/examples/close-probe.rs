@@ -6,14 +6,15 @@
 //! front of it, the leader came onto the follower's lane from a lane other than the follower's
 //! own at a lane's end, the leader is on a lane ahead of the follower's, or none of those. Last,
 //! the pairs ever more than `DEEP` inside s0, closest first, with whether a follower's change was
-//! for its route where the step's counts tell. A probe; output is evidence about the engine,
+//! for its route where the step's counts tell. With `SEED` set, the lens draws its routes from
+//! that seed rather than the game's; seed 1 gives the game's own run. A probe; output is evidence about the engine,
 //! never about cities.
 //!
-//!     cargo run --release -p game --example close-probe -- [minutes]
+//!     [SEED=n] cargo run --release -p game --example close-probe -- [minutes]
 
 use std::collections::HashMap;
 
-use game::{Game, LENS_MAX_SPEED, MICRO_STEP};
+use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use sim_core::network::LaneId;
 
 const WINDOW: f64 = 5.0;
@@ -51,7 +52,17 @@ const KINDS: [&str; 5] = [
 fn main() -> Result<(), String> {
     let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
-    let mut g = Game::load(&root)?;
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => {
+            let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+            let city = StarterCity::parse(&text)?;
+            let (micro, meso, macro_) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+            let mut g = Game::with_seed(&city, micro, &meso, &macro_, s.parse().map_err(|_| format!("not a seed: {s}"))?);
+            g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+            g
+        }
+        Err(_) => Game::load(&root)?,
+    };
     g.set_speed(LENS_MAX_SPEED);
     let mut lane: HashMap<u64, LaneId> = HashMap::new();
     let mut moved: HashMap<u64, Moved> = HashMap::new();
