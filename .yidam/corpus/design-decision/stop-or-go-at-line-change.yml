@@ -127,6 +127,15 @@ description: |
   and by holding vehicles themselves, about one in three, not mostly through giving way alone;
   and the vehicle the amber catches within s0 is one released from that hold while the line was
   green and rolling off toward the line when the amber came. [inference]
+  Timed, every one of those hard steps came 0.10 to 0.25 s into the amber, on the first steps
+  micro can read it. Held for walkers, the vehicle was last held 0.25 to 0.50 s before the line's
+  last green step at 71 of 72 draws with walkers, and giving way with none in use 0.15 to 0.60 s;
+  giving way with a crossing in use, it had last given way a median of 3 to 10 s before, and at
+  least 2.20 s. [verified] Source: [the braking probe](../../catalog/ce-brake-probe.md) at
+  6d8242d. So the reading above holds for the vehicles held for walkers, released a few steps
+  before the amber and caught as they move off, but not for the larger group that had given way
+  with a crossing in use: they stopped giving way seconds before and were still within s0 of the
+  line, slow, when the amber came, which their giving way alone does not explain. [inference]
 properties:
   status: decided
   decided_at: c366fdf
