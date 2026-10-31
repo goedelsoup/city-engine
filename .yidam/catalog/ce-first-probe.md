@@ -146,3 +146,7 @@ but not through at any seed, and misses 135, 172, 134, 147, 138, 139, 163, 170, 
 came on through the whole path, by 5,201 vehicles. Seed by seed, the hold less the run without it is
 −15.2 misses, with a standard error of 3.5, and among vehicles that came on through the whole
 path −2.1, with a standard error of 3.0, fewer at 17 seeds and more at 16.
+
+At 737fb4c, over 60 minutes from 07:00 with SEED 1 to 36, "missed a turn in micro, of" 52, 70,
+62, 60, 63, 71, 63, 68, 56, 61, 71, 66, 66, 49, 56, 72, 62, 58, 51, 52, 73, 84, 67, 70, 55, 60,
+53, 64, 74, 53, 71, 59, 71, 56, 47 and 57 seen, a mean of 62.3, with a standard deviation of 8.4.
