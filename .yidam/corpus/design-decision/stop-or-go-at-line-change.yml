@@ -43,6 +43,21 @@ description: |
   10.37 m/s². [verified] Source: the same. Before the leader rule, on an uncommitted draft, it
   was over 20 m/s². [verified] Source: commit 5cfd56f's message. The pack exports no bounded variant of the
   IDM, so the bound is left to a later decision. [inference]
+  In the starter city over 36 draws of the first hour, braking above the decision's 3.07 m/s²
+  came in 1.0 to 1.5 of every 10,000 vehicle-steps, from 17:00 and 07:00 with walkers and 17:00
+  without, and three in four of those steps with walkers, seven in eight without, were vehicles
+  stopping at a line; at one draw their median speed the step before was 17.6 m/s. Without
+  walkers a draw's hardest braking had a median of 7.77 m/s² and was at most 14.84; with them a
+  median of 19.05 and at most 26.67, held about as often by a vehicle micro held for walkers,
+  at a median 0.8 m/s the step before at that draw, as by one stopping at a line, whose own
+  hardest rose to a median of 17.68 from 17:00. The log's hardest braking is what the IDM asked
+  for, up to 29.64 m/s², above what any vehicle applied at 21 or 22 of the 36 draws with walkers,
+  since a vehicle that comes to a stand within a step stops there. [verified] Source:
+  [the braking probe](../../catalog/ce-brake-probe.md) at 49648e6. So the decision's own stops
+  brake past its deceleration only rarely and below about 15 m/s² without walkers, and walkers
+  are what take the starter city's hardest braking near 20 m/s² and beyond: a vehicle met by a
+  walker stepping on to a crossing, and line stops harder by a way the probe does not show; the
+  log's 29.64 overstates the braking a vehicle applies. [inference]
 properties:
   status: decided
   decided_at: c366fdf
