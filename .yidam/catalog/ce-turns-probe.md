@@ -56,3 +56,20 @@ vehicle left its link: 0.032". Over 59 minutes with SEED 2, 3 and 4 it printed 0
 gives micro took, meso's shares of what micro turned, and drawn; over 59 minutes, seed 1,
 "(3592.0, 3675.41…, 3699.0), (4307.0, 4110.95…, 4363.0), (3540.0, 3652.63…, 3639.0)", and with
 seeds 2 to 4 drawn straight on exceeded meso's shares by 83, 113 and 87, against 252.
+
+The drawn column above sat beside meso's shares of what micro turned, which weights each link
+by the vehicles micro turned out of it, not by the routes drawn through it. At 53a5af9 the probe
+also prints "meso's shares of what was drawn" and "drawn routes against meso's shares:
+chi-square", Pearson's over each link's movements. Over 59 minutes with SEED 1 to 6, drawn
+straight on against meso's shares of what was drawn was 4363 against 4202.5, 4265 against
+4265.1, 4227 against 4200.9, 4251 against 4244.3, 4222 against 4258.9 and 4172 against 4180.8,
+and the chi-square 86.6, 84.6, 111.1, 77.3, 82.8 and 91.4, each "on 72 degrees of freedom";
+over 30 minutes, 89.8 on 72.
+
+Trials, uncommitted, on the same runs. The draws pooled over the six seeds, with each seed's
+expected counts summed, gave a chi-square of 69.1 on 72. Split by a draw's place in its path,
+the six seeds summed to 166.8 on 144 for the first movement, 292.3 on 240 for the second and
+333.8 on 288 for the third. A count added to Lens::spawn, of routes inserted and of routes
+drawn and thrown away when MicroSim::insert found no room, gave "spawns kept, discarded:
+(3786, 0)" with SEED 1, 2 and 3. Taking each link's expected draws from the shares in force
+when each route was drawn, rather than at the run's end, left every chi-square as it was.
