@@ -73,6 +73,17 @@ description: |
   the end than it could stop never judges its gap, and goes across whatever is oncoming; the
   least PET is set by s0 and a on most draws, but on these two by where a lane change for the
   route put the turner, and the game's test, on the game's draw, does not see it. [inference]
+  Such turners are few. Of 15,168 left turns that crossed on their permissive green over the
+  24 seeds' first hours, 14,267 came on to their lane from the link before and 901 from the
+  lane beside, and 23 of those 901, at 14 seeds, came on inside their stopping distance; none
+  from the link before did. Those 23 crossed at medians of 15.50 to 19.86 m/s, against 8.02 to
+  9.57 m/s for those from the link before, and were in 12 of the 13,323 arrivals under 5 s,
+  among them both under 1 s and four more under 3 s. [verified] Source: the PET probe at
+  4d5745a. A left-turn lane runs the whole 120 m block, longer than the stopping distance at
+  any speed up to v0, so only a lane change can put a turner inside it. [inference] So about
+  one permissive turn in 650 goes across oncoming traffic at near its full speed without
+  judging a gap, and it gives the city's shortest PETs on the draws where an oncoming vehicle
+  is there. [inference]
   Over twelve seeds both tiers ran faster than
   with protected-only turns, micro 86.8 s a vehicle over ten minutes against 103.1, meso 84.8
   against 101.4, and micro's lead over meso grew from 1.7% to 2.4% over ten minutes and from
