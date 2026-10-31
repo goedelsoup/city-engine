@@ -43,6 +43,10 @@ description: |
   then an oncoming right turn onto one link. [verified] Source: the PET probe at 9972149. Why
   is in [the permissive turns](starter-city-left-turns-permissive.yml): a turner that came into
   its lane nearer the end than it could stop. [inference]
+  The all-red holds the times above it only while a vehicle that went on amber can leave the
+  point: over the same hours, 11 of 64,341 arrivals after one came when it was still on the
+  point at the next green, having crept into a lane queued back to its start. [verified]
+  Source: the PET probe at 43a5516.
   With no signals, two crossing streams in sim-core's test met
   on the point. [verified] Source: the same, and the tests
   crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point and

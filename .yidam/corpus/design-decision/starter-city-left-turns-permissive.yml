@@ -84,6 +84,17 @@ description: |
   one permissive turn in 650 goes across oncoming traffic at near its full speed without
   judging a gap, and it gives the city's shortest PETs on the draws where an oncoming vehicle
   is there. [inference]
+  The arrow turns at 1.00 to 1.20 s came after an oncoming vehicle that went on amber at about
+  4 to 10 m/s, crossed its line at 2.45 to 3.42 m/s into a lane whose queue reached its start, and
+  crept there with its front under a vehicle length in, so that it was still on the point when
+  the arrow turned green, and left it 0.10 to 0.40 s later; the turner, standing about s0
+  short, reached the point some 1.3 s after its green. Over the 24 seeds' first hours, 11 of
+  64,341 arrivals after a vehicle on amber had it still on the point at the second's green, at
+  six seeds, at 1.00 to 1.70 s. [verified] Source: the PET probe at 43a5516, and its catalog
+  entry's trace. So the all-red holds the arrow turns apart only while the vehicle that went on
+  amber can leave the junction; with the receiving lane queued back to it, the turner's own
+  start from s0 is all that holds them apart, and the 1.00 s at seed 22 meets the all-red by
+  chance. [inference]
   Over twelve seeds both tiers ran faster than
   with protected-only turns, micro 86.8 s a vehicle over ten minutes against 103.1, meso 84.8
   against 101.4, and micro's lead over meso grew from 1.7% to 2.4% over ten minutes and from
