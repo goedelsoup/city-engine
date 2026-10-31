@@ -28,7 +28,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
-| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 29v / 13i / 0o | 4v / 0i / 0o | 187 |
+| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 30v / 13i / 0o | 4v / 0i / 0o | 198 |
 | [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 21v / 2i / 0o | 3v / 0i / 0o | 106 |
 | [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 27v / 9i / 0o | 2v / 0i / 0o | 166 |
 | [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 12v / 4i / 0o | — | 73 |
