@@ -43,3 +43,16 @@ micro's 102.8 s". Trial A re-run there, uncommitted, gave "lane changes 4317, fo
 missed turns 118; micro's turns differ from meso's by 0.055" over 30 minutes, as recorded, and
 "lane changes 8675, for routes 4393, missed turns 260; micro's turns differ from meso's by
 0.061" over 60.
+
+At 7b8e678 the probe also prints how far micro's turns are "against the shares in force as each
+vehicle left its link", for the game sets the next hour's shares at the hour turn, so a run of
+60 minutes from 17:00 ends on 18:00's. Over 30 minutes it printed "micro's turns differ from
+meso's by 0.047" and "against the shares in force as each vehicle left its link: 0.047"; over
+59, "lane changes 6300, for routes 3550, missed turns 40; micro's turns differ from meso's by
+0.032" and 0.032 against those in force; over 60, "lane changes 6398, for routes 3606, missed
+turns 43; micro's turns differ from meso's by 0.052" and "against the shares in force as each
+vehicle left its link: 0.032". Over 59 minutes with SEED 2, 3 and 4 it printed 0.029, 0.038 and
+0.029, both ways, and 40, 21 and 29 missed turns. Its first line, by left, straight and right,
+gives micro took, meso's shares of what micro turned, and drawn; over 59 minutes, seed 1,
+"(3592.0, 3675.41…, 3699.0), (4307.0, 4110.95…, 4363.0), (3540.0, 3652.63…, 3639.0)", and with
+seeds 2 to 4 drawn straight on exceeded meso's shares by 83, 113 and 87, against 252.
