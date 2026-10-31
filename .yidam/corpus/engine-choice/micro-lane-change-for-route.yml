@@ -116,8 +116,8 @@ description: |
   **By hour and walkers.** The turns probe's 17 missed turns, which the trials above were
   weighed against, are of 30 minutes from 17:00 without walkers; it has run so since 9721d23, so
   every count of it this node gives is of 30 minutes, though two were recorded as of an hour.
-  Over an hour from 17:00 without walkers it gives 6,398 lane changes, 3,606 for routes, 43
-  missed turns and micro's turns 0.052 from meso's. One link ahead, trial A, gives its recorded
+  Over an hour from 17:00 without walkers it gives 6,398 lane changes, 3,606 for routes and 43
+  missed turns. One link ahead, trial A, gives its recorded
   118 missed turns over 30 minutes and 260 over the hour, still about six times the committed
   rule's. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md) at 48c7089, on
   sim-core at 3e87e5c, with trial A re-run. Over an hour, micro missed 17 turns from 07:00
@@ -127,6 +127,15 @@ description: |
   [the miss probe](../../catalog/ce-miss-probe.md) at 48c7089. So walkers about triple the
   misses at either hour, both by right-turners they hold on green and by longer queues at red,
   and the busiest hour gives between two and three times the misses of 07:00. [inference]
+  **Shares at the hour.** That hour's run put micro's turns 0.052 from meso's, but the game sets
+  the next hour's shares at the hour turn, so its last frame set 18:00's and the probe weighed an
+  hour of 17:00's turns against them. Against the shares in force as each vehicle left its link
+  they are 0.032 over 60 minutes, as over 59, and 0.047 over 30; over 59 minutes with three other
+  seeds, 0.029, 0.038 and 0.029. [verified] Source: [the turns probe](../../catalog/ce-turns-probe.md)
+  at 7b8e678. So the tiers' turns grow closer over a longer run, as a sampled share would, and
+  the 0.052 was the probe's, not micro's. [inference] Why the routes the lens draws go straight on
+  more often than meso's shares send, by 83 to 252 of about 4,200 over 59 minutes by seed, is
+  not settled. [open]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-for-route
