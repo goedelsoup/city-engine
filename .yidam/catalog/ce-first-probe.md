@@ -54,3 +54,15 @@ taken" 45, 25, 32, 32, 39, 32, 28, 26, 27, 24, 20 and 21, 351 in all; "from the 
 the one taken" 60, 44, 57, 54, 52, 49, 59, 55, 48, 49, 62 and 77, 666 in all, "of which first
 change on a later link for its route" 43, 29, 42, 36, 34, 35, 44, 34, 34, 36, 45 and 60, 472 in
 all, 70.9%; so of the 351 that took a lane through the whole path, 167, 47.6%.
+
+At 0d0bea9 it counts too whether each vehicle "missed a turn in micro, a miss being a crossing
+from a link to one other than its path's next", read step by step. The other lines were
+unchanged at all twelve seeds, and seed 1 printed what the game's own run prints. Over 60
+minutes with SEED 1 to 12, misses seen 52, 70, 62, 60, 63, 71, 63, 68, 56, 61, 71 and 66, each
+equal to "micro's log"; of the first-step changes through the whole path from the lane taken, the
+vehicles that missed 0 of 45, 4 of 25, 3 of 32, 1 of 32, 1 of 39, 3 of 32, 0 of 28, 2 of 26, 0
+of 27, 3 of 24, 1 of 20 and 0 of 21, 18 of 351 in all, 5.1%; "from the lane left only" 9 of 60,
+7 of 44, 7 of 57, 10 of 54, 6 of 52, 9 of 49, 10 of 59, 14 of 55, 5 of 48, 10 of 49, 12 of 62
+and 13 of 77, 112 of 666, 16.8%; of every vehicle that made no change in its first step 42 of
+2895, 56 of 2931, 49 of 2911, 48 of 2914, 53 of 2909, 57 of 2919, 51 of 2913, 50 of 2919, 50 of
+2925, 46 of 2927, 51 of 2918 and 51 of 2902, 604 of 35,083, 1.7%.
