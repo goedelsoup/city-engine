@@ -1,0 +1,45 @@
+---
+name: city-engine first probe
+description: An example that runs the starter city on the lens and reads, from micro's own record, the lane changes vehicles make in the step they come on to micro, the gaps ahead in each lane, what the vehicle did next on that link, and how its first change on a later link was made.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/first-probe.rs
+---
+
+Run with `[SEED=n] cargo run --release -p game --example first-probe -- [minutes]`. It takes
+"the lane changes micro's vehicles make in the starter city in their first step on micro", each
+"from micro's own record, with whether it was made for the vehicle's route, whether the vehicle
+was on course in the lane it left and in the lane it took, its speed, the gap to and speed of the
+vehicle ahead in each lane, and whether each lane's line was green; then what the vehicle did
+next on that link", and "how its first change on a later link was made, beside the same for
+every vehicle that made no change in its first step". On course means a lane leads on to the
+link of the next lane of the vehicle's path; the lens's own test of a start lane looks over the
+whole drawn route. With `SEED` set "the lens draws its routes from that seed rather than the
+game's; seed 1 gives the game's own run". "A probe; output is evidence about the engine, never
+about cities."
+
+At e44c4ea, on sim-core as at a71d4dd, seed 1 over 60 minutes printed what the game's own run
+prints: "60 min: 3000 vehicles came on to micro; 105 changed lane in their first step, 0 for
+their route"; "on course in the lane left 105, in the lane taken 105"; "gap ahead in the lane
+left median 191.0 m, the one ahead's speed median 0.00 m/s, standing 67, nothing ahead 21; in
+the lane taken median 183.1 m, the one ahead's speed median 2.99 m/s, standing 2, nothing ahead
+60; nothing ahead in either 21; speed median 19.84 m/s"; "from a lane not green to one not green
+63, from a lane green to one green 42"; "first change on a later link: of those by MOBIL alone,
+for its route 64, by MOBIL 16, none 25; of every vehicle that made no change in its first step,
+for its route 1141, by MOBIL 872, none 882"; "back to the lane it came on 28, 0 for its route,
+the median after 15.25 s; to another lane 0 … left the link 77; still on it 0".
+
+Over 60 minutes with SEED 1 to 12, 3000 vehicles came on to micro at every seed; changes in the
+first step 105, 69, 89, 86, 91, 81, 87, 81, 75, 73, 82 and 98, 1,017 in all, none for a route
+and every one on course in both lanes; the vehicle ahead in the lane left standing 67, 38, 55,
+52, 58, 53, 50, 48, 44, 44, 47 and 52, at a median gap of 183.0 to 191.0 m; nothing ahead in the
+lane taken 60, 52, 55, 53, 45, 49, 57, 44, 45, 47, 53 and 67, and where there was, its speed
+median 2.22 to 5.46 m/s; nothing ahead in either lane 11 to 26; every change between lanes whose
+lines were both green or both not; the speed median 19.84 m/s at every seed. Next on that link,
+back to the lane it came on 28, 17, 17, 18, 31, 15, 19, 18, 15, 17, 10 and 15, none for a route,
+the median after 3.60 to 17.60 s; to another lane none; the rest left the link but for up to two
+still on it at the end. First change on a later link for its route: of the first-step changers
+64, 44, 56, 53, 50, 49, 56, 46, 49, 50, 53 and 69, 639 of 1,017 in all, 54.9% to 70.4% a seed;
+of the vehicles that made no change in their first step 1141, 1214, 1183, 1199, 1227, 1187,
+1252, 1204, 1254, 1159, 1181 and 1159, 39.4% to 43.0%.

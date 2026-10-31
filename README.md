@@ -346,7 +346,7 @@ slice of traffic:
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
-  `SEED` on the meso example, turns-probe, miss-probe, held-probe, walk-probe, pet-probe, close-probe, back-probe, churn-probe and `--example arrow-probe` draw the lens's routes from another
+  `SEED` on the meso example, turns-probe, miss-probe, held-probe, walk-probe, pet-probe, close-probe, back-probe, churn-probe, first-probe and `--example arrow-probe` draw the lens's routes from another
   seed; arrow-probe makes the left turns protected-only, follows each arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
   `CRITICAL_GAP` sets the left turns' critical gap on both tiers of the meso example, and
@@ -357,7 +357,9 @@ slice of traffic:
   breaks the two tiers down link by link, `--example churn-probe -- [minutes]` counts micro's
   lane changes step by step, the changes back to the lane left and those by a head on its free start and how many of those were for its route (two thirds over twelve seeds),
   `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
-  how each was made and what the vehicles around did (216 to 255 an hour over twelve seeds, every one MOBIL's both ways), `--example miss-probe -- [minutes]`
+  how each was made and what the vehicles around did (216 to 255 an hour over twelve seeds, every one MOBIL's both ways), `--example first-probe -- [minutes]` reads the lane changes
+  vehicles make in the step they come on to micro (69 to 105 an hour over twelve seeds, every one
+  MOBIL's, most away from a standing queue), `--example miss-probe -- [minutes]`
   splits each turn micro missed by how it came on to the link it missed from and what kept it
   from the lane it needed (over the first hour from 07:00, 52, every one having come on to a
   120 m link off course, 33 standing at red beside a queue in that lane and 18 passing on
@@ -638,7 +640,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 83 sources · claims 1013v / 419i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 84 sources · claims 1015v / 420i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

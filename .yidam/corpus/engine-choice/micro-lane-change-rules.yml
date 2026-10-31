@@ -121,6 +121,24 @@ description: |
   vehicles where the follower's change alone would have, so it costs the run nothing but its
   count of lane changes. [inference] The rule would be the engine's own, outside MOBIL, kept
   only to tidy a count, and it was not committed. [inference]
+  **Changes in a vehicle's first step.** The lens puts a vehicle on the start lane with the most
+  room, the rear of the last vehicle on it, among those its route can use without a lane change;
+  room ahead is a position, not a speed. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  crates/sim-core/src/lens.rs, spawn and route, at a71d4dd. Over twelve draws of the starter
+  city's first hour, of 3,000 vehicles a draw 69 to 105 changed lane in the step they came on to
+  micro, 1,017 in all, every one by MOBIL and none for a route, and in every one both lanes led on
+  to the next link of the vehicle's path. In the lane left the vehicle ahead was most often
+  standing, at a median gap of 183 to 191 m; in the lane taken there was most often nothing ahead,
+  and where there was, it moved at 2.2 to 5.5 m/s at the median. Both lanes' lines were in the
+  same state each time. 10 to 31 a draw changed back on that link, none for a route; the rest left
+  it. Their first change on a later link was for their route 55% to 70% of the time a draw, 639
+  of 1,017, against 39% to 43% for the vehicles that made no change in their first step.
+  [verified] Source: [the first probe](../../catalog/ce-first-probe.md) at e44c4ea. So MOBIL
+  weighs the speed of the vehicle ahead, which the lens's choice of lane does not, and moves a
+  vehicle off a lane behind a standing queue in its first step. The lane it takes leads on to the
+  next link but more often not to the turn after, which the lens's lane, chosen over the whole
+  drawn route, did; the probe tests only the next link, so this rests on the later changes for a
+  route and not on the lanes themselves. [inference]
   No fixture in the pack runs MOBIL, so nothing checks this choice against the corpus; [the
   draft question](../../catalog/oq-mobil-fixture.md) asks traffic-design for one from the
   source's on-ramp run. [verified]
