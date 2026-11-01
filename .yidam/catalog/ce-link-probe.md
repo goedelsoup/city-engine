@@ -30,3 +30,15 @@ stopped 0.566 times a vehicle on the links from a gate (0.552 to 0.588), 1.180 b
 and none on the links to a gate, so they lost 10.06 s slowing a stop on the links from a gate
 (9.79 to 10.31) and 8.44 between signals (8.35 to 8.50); the other figures are as at 88382ad.
 Its output is evidence about the engine, never about cities.
+
+At 23ebf69 it also splits each tier's time on the links into a signal by the vehicle's next turn,
+read from the links' directions on the plan, with micro's on the link's outermost lane and
+meso's vehicles reaching speed, which are bound for no movement yet, apart. Over the same
+twelve seeds and 10 minutes, on the links from a gate: turning left micro 9.024 s a vehicle,
+all on the outermost lane, meso 7.832, micro the slower by 1.192 (0.148 to 2.189); straight
+on 12.095 against 11.472, by 0.623 (-0.188 to 1.626); turning right 8.946 against 8.350, by
+0.596 (-0.218 to 1.270). Between signals: left 13.854 (13.555 on the outermost lane) against
+12.218, by 1.636 (0.620 to 2.938); straight on 21.344 against 19.711, by 1.633 (0.393 to
+3.193); right 20.570 against 19.750, by 0.820 (-0.589 to 1.576); and meso 4.438 reaching
+speed. Micro's figures by turn mix how many of the seed's routes turn each way with how long
+each takes. Its output is evidence about the engine, never about cities.
