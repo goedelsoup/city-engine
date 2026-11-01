@@ -226,6 +226,9 @@ slice of traffic:
   other. The tiers' times below are compared without walkers. With them on the lens, micro's
   vehicles take 105.0 s a vehicle over ten minutes on eleven seeds, against 95.8 without and
   meso's 94.2, and those entering in minutes 40 to 60 take about 183 s against meso's 107.
+  Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
+  136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
+  of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
   traffic-design holds how a pedestrian changes a turn as `[open]`, so the rule is a
   gameplay default, `vehicle-yielding-to-walkers`. `--example walk-probe -- [minutes]`
   reports them, beside the same city run without walkers. Over the first hour 1,452 came in and 1,216 left, with at most 261 on the
