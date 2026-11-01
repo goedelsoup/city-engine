@@ -42,3 +42,8 @@ held 2.815 s a vehicle on the link before its first cell, and lost 26.159 s on t
 25.707 without it, 5.880 on the lane after against 6.249, 32.039 in all against 31.956 and
 micro's 33.207; on 120 m 25.930, 5.964 and 31.894, the same in all as without it, against
 27.709. The other runs are as before.
+
+Its micro source sends a vehicle every 10 s from the run's start and its line's cycle is 90 s, so
+micro's vehicles arrive at the same seconds of every cycle, where meso's fluid source spreads its
+arrivals over the cycle. At 5d904d8 the discharge probe runs the same road with micro's first vehicle
+sent 0 to 9 s into the run, on the mean (see ce-discharge-probe).
