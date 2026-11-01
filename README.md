@@ -232,6 +232,8 @@ slice of traffic:
   again from a stand each time walkers clear, which meso does not charge; charging meso's head
   lag from then, a sim-core trial off in the game, brings meso to about 173 s, but past micro
   between signals and hardly changed on the links from a gate (`--example turn-release-probe`).
+  Where walkers clear, its test of a queue mostly fires where micro's head stands, so that is
+  not what misplaces it (`--example lag-restart-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
