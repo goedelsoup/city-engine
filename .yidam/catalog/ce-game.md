@@ -310,3 +310,7 @@ through and left-turn lanes in. At 8836487 set_walkers says a micro vehicle that
 holds "while anyone on a crossing it would drive over is on the half beside its lanes or heading
 for it, by the gameplay default `vehicle-yielding-to-walkers`", and PedestrianDefaults::load runs
 binding::game_vehicle_yielding. The crate's 29 tests pass.
+
+At 202555f PedestrianDefaults carries `yield_heading`, from binding::game_vehicle_yielding, and
+Game::frame marks a walker's goal half of its crossing in use only when it is set, as it is by
+the game's value; a walker's own half is marked either way. The crate's 29 tests pass.

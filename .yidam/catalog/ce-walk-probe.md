@@ -75,3 +75,12 @@ and with none at 6.15, 6.08, 6.05, 6.06, 6.07, 6.09, 6.04 and 6.04. With trial A
 re-applied uncommitted (see [the turns probe](ce-turns-probe.md)), 87, 80, 88, 89, 82, 86, 83 and
 91 over a crossing in use, a mean of 85.8, legs 4.51 to 4.87 m/s; with trial B, 52, 55, 70, 75,
 65, 67, 64 and 59, a mean of 63.4, legs 4.45 to 4.79.
+
+At 202555f, by a trial with vehicle-yielding-to-walkers set to own-half, uncommitted, so that a
+vehicle holds only for anyone on the half beside its lanes and not for anyone heading for it:
+over 60 minutes with SEED 1 to 8, "micro with walkers" drove "over a crossing in use" 266, 261,
+259, 264, 292, 267, 273 and 280 times, a mean of 270.3, its legs at 4.91, 4.86, 4.95, 4.94, 4.94,
+5.00, 5.03 and 4.83 m/s; on seed 1, 9,023 lane ends crossed against 9,004 by the default, which
+gives 47 over a crossing in use and legs at 4.12 m/s on that seed, as at 3c136dd. A crossing in
+use under own-half is one with a walker on the half, which the default's count includes. Its
+output is evidence about the engine, never about cities or crowds.
