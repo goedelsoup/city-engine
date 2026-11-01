@@ -9,22 +9,30 @@
 //! movement yet, shared among the movements by the link's turn shares; and the vehicles each tier
 //! sent over the line in each of those 5 s, micro's a vehicle seen on the link one step and off
 //! it the next, in the bin it was in when last seen there, meso's by its movements' log, with the
-//! seconds each spent on the link for each sent. SEED, if set, draws the lens's routes from another seed than the game's. A probe;
-//! output is evidence about the engine, never about cities.
+//! seconds each spent on the link for each sent; and in each of the green's first 20 s the
+//! vehicles each tier sent over a lane of the line in a green, over the lanes of the movements
+//! and the greens begun in the run, beside the curve's capacity and the rate at which a queue of
+//! micro's IDM set released standing s0 apart, its head at the line on the free-start a, sends
+//! its cars over. SEED, if set, draws the lens's routes from another seed than the game's. A
+//! probe; output is evidence about the engine, never about cities.
 //!
 //!     [SEED=n] cargo run --release -p game --example line-probe -- [minutes]
 
 use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use std::collections::HashMap;
 
+use sim_core::meso::released_queue;
 use sim_core::micro::{Route, StopLine};
 use sim_core::network::LinkId;
 
 /// The width of a bin of the cycle, s.
 const BIN: f64 = 5.0;
 
-/// The kind of link, the way and the bin of the cycle a vehicle is bound for.
-type Bound = (usize, usize, usize);
+/// The kind of link, the way and the bin of the cycle a vehicle is bound for, and the seconds
+/// since its line's green began.
+type Bound = (usize, usize, usize, f64);
+/// The green's first seconds read one by one.
+const FIRST: usize = 20;
 
 /// Seconds since `line`'s green began at `t`.
 fn into_green(line: &StopLine, t: f64) -> f64 {
@@ -39,11 +47,13 @@ fn main() -> Result<(), String> {
     let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
     let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
+    let free_a = micro_d.free_start.map(|f| f.0);
     let mut g = match std::env::var("SEED") {
         Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
     };
     g.set_speed(LENS_MAX_SPEED);
+    let idm = *g.lens().micro().idm();
     let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
     let n = meso.graph().link_count();
     if g.lens().micro().graph().link_count() != n {
@@ -79,6 +89,7 @@ fn main() -> Result<(), String> {
     let mut held = vec![vec![vec![vec![0.0; bins]; 2]; 2]; 2];
     let mut up = held.clone();
     let mut sent = held.clone();
+    let mut first = vec![vec![vec![vec![0.0; FIRST]; 2]; 2]; 2];
     // Each micro vehicle's link the step before, and the kind, way and bin it was bound for.
     let mut was: HashMap<u64, (LinkId, Option<Bound>)> = HashMap::new();
     for minute in 1..=minutes as usize {
@@ -92,9 +103,12 @@ fn main() -> Result<(), String> {
             let mut seen = HashMap::new();
             for v in m.vehicles() {
                 let l = m.graph().lane(v.lane).link;
-                if let Some(&(before, Some((k, lt, b)))) = was.get(&v.id) {
+                if let Some(&(before, Some((k, lt, b, u)))) = was.get(&v.id) {
                     if before != l {
                         sent[0][k][lt][b] += 1.0;
+                        if (u as usize) < FIRST {
+                            first[0][k][lt][u as usize] += 1.0;
+                        }
                     }
                 }
                 seen.insert(v.id, (l, None));
@@ -110,7 +124,7 @@ fn main() -> Result<(), String> {
                     continue;
                 };
                 let b = ((into_green(&line, now) / BIN) as usize).min(bins - 1);
-                seen.insert(v.id, (l, Some((k, lt, b))));
+                seen.insert(v.id, (l, Some((k, lt, b, into_green(&line, now)))));
                 let length = m.graph().link(l).length;
                 if v.s >= length - cells[l.0] {
                     held[0][k][lt][b] += dt;
@@ -138,7 +152,12 @@ fn main() -> Result<(), String> {
                     let ahead: f64 = (0..last).map(|c| meso.cell_vehicles(link, c)[i]).sum();
                     let share = meso.turns(link).get(i).copied().unwrap_or(0.0);
                     up[1][k][lt][b] += (ahead + meso.starting(link) * share) * meso.dt();
-                    sent[1][k][lt][b] += meso.log().movement_sent[l][i] - before[l].get(i).copied().unwrap_or(0.0);
+                    let out = meso.log().movement_sent[l][i] - before[l].get(i).copied().unwrap_or(0.0);
+                    sent[1][k][lt][b] += out;
+                    let u = into_green(&line, at) as usize;
+                    if u < FIRST {
+                        first[1][k][lt][u] += out;
+                    }
                 }
             }
         }
@@ -180,6 +199,40 @@ fn main() -> Result<(), String> {
                     "{name}, {way}, {who}: sent {n:.0}, {:.2} s on the link for each, by 5 s from green {}",
                     (held[tier][k][lt].iter().sum::<f64>() + up[tier][k][lt].iter().sum::<f64>()) / n,
                     s.join(" ")
+                );
+            }
+        }
+    }
+    // Lane-greens: each movement's lanes for each green its line began in the run.
+    let end = minutes * 60.0;
+    let mut lane_greens = vec![vec![0.0; 2]; 2];
+    for (l, ms) in moves.iter().enumerate() {
+        if kinds[l] == 2 {
+            continue;
+        }
+        for (i, &(_, lt, line)) in ms.iter().enumerate() {
+            if let Some(s) = line {
+                let start = (s.offset + s.green_start).rem_euclid(s.cycle);
+                lane_greens[kinds[l]][lt] += meso.movements(LinkId(l))[i].lanes as f64 * ((end - start) / s.cycle).ceil();
+            }
+        }
+    }
+    let crossed = released_queue(&idm, free_a.unwrap_or(idm.a), 60, MICRO_STEP);
+    let released: Vec<String> =
+        (0..FIRST).map(|u| format!("{:.2}", crossed.iter().filter(|&&c| c >= u as f64 && c < u as f64 + 1.0).count())).collect();
+    println!(
+        "capacity {:.3} a lane a second; a released queue sends, by 1 s from its moving off: {}",
+        meso.flow_density().capacity(),
+        released.join(" ")
+    );
+    for (k, name) in ["from a gate to a signal", "between signals"].iter().enumerate() {
+        for (lt, way) in ["through or right", "left"].iter().enumerate() {
+            for (tier, who) in [(0, "micro"), (1, "meso")] {
+                let r: Vec<String> = first[tier][k][lt].iter().map(|x| format!("{:.2}", x / lane_greens[k][lt])).collect();
+                println!(
+                    "{name}, {way}, {who}: sent a lane a green, by 1 s from green, over {:.0} lane-greens: {}",
+                    lane_greens[k][lt],
+                    r.join(" ")
                 );
             }
         }
