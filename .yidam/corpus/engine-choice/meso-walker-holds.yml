@@ -178,6 +178,19 @@ description: |
   its last cell. Whether that is because micro's right-turners discharge from one lane while
   meso's take a share of two is not tested.
   [inference]
+  **How a green lets them out.** Meso caps each movement at its own lanes' capacity and gives a
+  right turn one lane, as micro's kerb lane is one. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at adef28f. From a gate, a right turn's green of
+  25.0 s sent on 2.117 vehicles a green on micro and 2.149 on meso: 0.758 and 0.823 in its first
+  15 s, while walkers held it for 0.79, 0.77 and 0.61 of each 5 s; 1.881 and 1.894 by its end;
+  and 0.235 and 0.254 in the amber. Between signals micro sent 2.557 and meso 2.790, 2.228 and
+  2.462 by the green's end. [verified] Source: [the discharge profile
+  probe](../../catalog/ce-discharge-profile-probe.md) at 4ec67b5. So from a gate meso does not
+  let right-turners out faster: the two tiers send as many a green, spread over it alike, held
+  back by walkers for most of its first 15 s. [inference] Micro's right-turners take longer
+  there because more of them are on the link at the same rate of leaving, not because they
+  leave more slowly; between signals meso's movement does send about a tenth more a green.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
