@@ -225,6 +225,16 @@ description: |
   way is open, little of their 36.0 s; it takes room near the line more than it takes their
   time, and a right-turner held for walkers costs the through traffic behind it more. [inference]
   Where micro's 0.8 more right-turners come from is still not found. [inference]
+  **When they come on.** Right-turners came on to a link from a gate at 2.175 a cycle on micro
+  and 2.166 on meso, spread over it: micro's 0.075 to 0.171 in each 5 s after the right turn's
+  green started, alternating, and meso's 0.119 to 0.122. Micro's that came on in the green's
+  first 10 s spent 67.7 and 38.3 s on the link, and those that came on later 64.0 to 115.5 s.
+  Between signals both tiers' right-turners came on in platoons, meso's peaks about 5 s after
+  micro's. [verified] Source: [the arrival probe](../../catalog/ce-arrival-probe.md) at
+  eb57428. So from a gate the two tiers take right-turners in at the same steady rate through
+  the cycle, and when they come on does not explain micro's 0.8 more. [inference] Between
+  signals meso's later peaks are its vehicles reaching speed before they are bound for a
+  movement. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
