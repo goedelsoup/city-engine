@@ -125,13 +125,20 @@ description: |
   23ebf69. So where the tiers part is not the cut-off's doing. [inference]
   Placed by meso's cells, six of 20 m to a link between signals, the tiers are level there for
   being apart both ways: upstream of the line's cell micro takes 3.28 s a vehicle more than meso
-  with meso's 4.44 reaching speed counted, its start, its slowing, and its queue standing back
-  into the two cells before the line's, and in the line's cell meso takes 3.66 more, over 10
+  with meso's 4.44 reaching speed counted, and in the line's cell meso takes 3.66 more, over 10
   minutes; over 30, 3.61 and 3.63. [verified] Source:
   [the link probe](../../catalog/ce-link-probe.md) at ed85d1b. So between signals meso's
-  start-up does not make up micro's slowing, as this node had it; micro's queue reaches back
-  up the link and meso's holds its vehicles in the last 20 m, longer by about what micro
-  loses upstream. [inference]
+  start-up does not make up micro's slowing, as this node had it. [inference]
+  Micro's queue there stands inside the line's cell: of the 29.3 s a vehicle micro stands on
+  those links, summed over its three lanes, 27.1 are in the last 20 m, and while a lane has a
+  vehicle stood its queue reaches back 7.1 to 11.8 m on the mean, one or two vehicles; and it
+  stands at s0, 2.984 m behind the vehicle ahead on every seed against an s0 of 2.983, the
+  spacing meso's jam density is built from, over 10 minutes with SEED 1 to 12. [verified]
+  Source: [the stand probe](../../catalog/ce-stand-probe.md) at 63d8ea5. So micro's extra
+  upstream of the line's cell is its slowing and its start, not a queue standing back up the
+  link, as this node had it; and meso holds longer in the line's cell than micro, not for
+  packing its vehicles closer than micro stands them. What does hold them there longer is
+  [open].
 properties:
   status: decided
   decided_at: f189d15

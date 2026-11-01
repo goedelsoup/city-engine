@@ -55,6 +55,7 @@ Sorted by: type, then slug.
 | [ce-scale.md](ce-scale.md) | report | The game crate's scale example timing the starter city's grid, made larger, against the multi-rate clocks' sizing targets. | yes | — | 9 | 0 |
 | [ce-scenario-kinds.md](ce-scenario-kinds.md) | document | The scenario kinds city-engine's conformance harness runs, the inputs each reads and the measures it gives. | yes | — | 25 | 0 |
 | [ce-sim-core.md](ce-sim-core.md) | document | The simulation core's crate root, whose module comment names each model module and the fidelity tier it serves. | yes | — | 57 | 0 |
+| [ce-stand-probe.md](ce-stand-probe.md) | report | An example that runs the link probe's whole-city lens at the busiest hour and reads micro's vehicles stood on the links into a signal, by lane and by meso's cells back from the line, their gaps against s0 and how far back each lane's queue reaches. | yes | — | 1 | 0 |
 | [ce-starter-city.md](ce-starter-city.md) | document | The player's starting city, as level content — a grid of signalized two-way streets. | yes | — | 7 | 0 |
 | [ce-turns-probe.md](ce-turns-probe.md) | report | An example that runs the starter city on the lens and counts the turns micro's vehicles take, their lane changes and missed turns, and how far their turning shares are from meso's. | yes | — | 3 | 0 |
 | [ce-two-lane.md](ce-two-lane.md) | report | An example that runs one unbalanced two-lane signalized approach on the game's micro defaults, with and without MOBIL lane changes, and at p 0 and 1 as probes. | yes | — | 3 | 0 |
