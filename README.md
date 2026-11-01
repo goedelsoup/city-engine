@@ -378,7 +378,8 @@ slice of traffic:
   last change, back or on, and how soon,
   `--example line-probe -- [minutes]` sums each tier's vehicle-seconds in the line's cell of
   the links into a signal on the link probe's run, by the next turn and by 5 s of the turn's
-  cycle from its green, and the same upstream of it,
+  cycle from its green, and the same upstream of it, with the vehicles each tier sent over the
+  line in each 5 s and its seconds on the link for each,
   `--example stand-probe -- [minutes]` reads micro's vehicles stood on the links into a signal
   on the same run, by lane and by meso's cells back from the line, the gap each stands behind
   another and how far back each lane's queue reaches,

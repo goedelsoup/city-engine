@@ -6,17 +6,25 @@
 //! are along the link, by the way each vehicle turns next, through or left, and by where its
 //! movement's line is in its cycle, in 5 s from the start of its green, with each way's green and
 //! amber; and the same upstream of the line's cell, meso's vehicles reaching speed, bound for no
-//! movement yet, shared among the movements by the link's turn shares. SEED, if set, draws the lens's routes from another seed than the game's. A probe;
+//! movement yet, shared among the movements by the link's turn shares; and the vehicles each tier
+//! sent over the line in each of those 5 s, micro's a vehicle seen on the link one step and off
+//! it the next, in the bin it was in when last seen there, meso's by its movements' log, with the
+//! seconds each spent on the link for each sent. SEED, if set, draws the lens's routes from another seed than the game's. A probe;
 //! output is evidence about the engine, never about cities.
 //!
 //!     [SEED=n] cargo run --release -p game --example line-probe -- [minutes]
 
 use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
+use std::collections::HashMap;
+
 use sim_core::micro::{Route, StopLine};
 use sim_core::network::LinkId;
 
 /// The width of a bin of the cycle, s.
 const BIN: f64 = 5.0;
+
+/// The kind of link, the way and the bin of the cycle a vehicle is bound for.
+type Bound = (usize, usize, usize);
 
 /// Seconds since `line`'s green began at `t`.
 fn into_green(line: &StopLine, t: f64) -> f64 {
@@ -70,6 +78,9 @@ fn main() -> Result<(), String> {
     // [tier][kind][left][bin]: vehicle-seconds in the line's cell, and upstream of it.
     let mut held = vec![vec![vec![vec![0.0; bins]; 2]; 2]; 2];
     let mut up = held.clone();
+    let mut sent = held.clone();
+    // Each micro vehicle's link the step before, and the kind, way and bin it was bound for.
+    let mut was: HashMap<u64, (LinkId, Option<Bound>)> = HashMap::new();
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
@@ -78,8 +89,15 @@ fn main() -> Result<(), String> {
             let dt = g.lens().time() - before;
             let m = g.lens().micro();
             let now = m.time();
+            let mut seen = HashMap::new();
             for v in m.vehicles() {
                 let l = m.graph().lane(v.lane).link;
+                if let Some(&(before, Some((k, lt, b)))) = was.get(&v.id) {
+                    if before != l {
+                        sent[0][k][lt][b] += 1.0;
+                    }
+                }
+                seen.insert(v.id, (l, None));
                 let k = kinds[l.0];
                 if k == 2 {
                     continue;
@@ -92,6 +110,7 @@ fn main() -> Result<(), String> {
                     continue;
                 };
                 let b = ((into_green(&line, now) / BIN) as usize).min(bins - 1);
+                seen.insert(v.id, (l, Some((k, lt, b))));
                 let length = m.graph().link(l).length;
                 if v.s >= length - cells[l.0] {
                     held[0][k][lt][b] += dt;
@@ -99,9 +118,11 @@ fn main() -> Result<(), String> {
                     up[0][k][lt][b] += dt;
                 }
             }
+            was = seen;
         }
         while meso.time() + 1e-9 < t {
             let at = meso.time();
+            let before = meso.log().movement_sent.clone();
             meso.step();
             for l in 0..n {
                 let k = kinds[l];
@@ -114,9 +135,10 @@ fn main() -> Result<(), String> {
                     let Some(line) = line else { continue };
                     let b = ((into_green(&line, at) / BIN) as usize).min(bins - 1);
                     held[1][k][lt][b] += meso.cell_vehicles(link, last)[i] * meso.dt();
-                    let before: f64 = (0..last).map(|c| meso.cell_vehicles(link, c)[i]).sum();
+                    let ahead: f64 = (0..last).map(|c| meso.cell_vehicles(link, c)[i]).sum();
                     let share = meso.turns(link).get(i).copied().unwrap_or(0.0);
-                    up[1][k][lt][b] += (before + meso.starting(link) * share) * meso.dt();
+                    up[1][k][lt][b] += (ahead + meso.starting(link) * share) * meso.dt();
+                    sent[1][k][lt][b] += meso.log().movement_sent[l][i] - before[l].get(i).copied().unwrap_or(0.0);
                 }
             }
         }
@@ -151,6 +173,13 @@ fn main() -> Result<(), String> {
                     "{name}, {way}, {who}: upstream of it {:.3} s a vehicle, by 5 s from green {}",
                     up[tier][k][lt].iter().sum::<f64>() / entered,
                     u.join(" ")
+                );
+                let s: Vec<String> = sent[tier][k][lt].iter().map(|x| format!("{x:.0}")).collect();
+                let n = sent[tier][k][lt].iter().sum::<f64>();
+                println!(
+                    "{name}, {way}, {who}: sent {n:.0}, {:.2} s on the link for each, by 5 s from green {}",
+                    (held[tier][k][lt].iter().sum::<f64>() + up[tier][k][lt].iter().sum::<f64>()) / n,
+                    s.join(" ")
                 );
             }
         }
