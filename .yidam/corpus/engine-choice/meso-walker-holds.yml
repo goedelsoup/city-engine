@@ -202,6 +202,16 @@ description: |
   where meso's pass at near their free speed and wait in its last cell. [inference] Whether
   meso's last cell, shared by a group of two lanes, holds right-turners that micro's one kerb
   lane stacks back up the link is not tested. [inference]
+  **What the last 20 m holds.** As a right turn's green started from a gate, micro had 1.39
+  right-turners within 20 m of the line and meso 1.53 in its last cell; micro's kerb lane there
+  was 0.86 full of jam, a vehicle every 7.98 m, and meso's group of two lanes 0.70. Farther back
+  micro had 1.33 and meso 0.40, 2.72 and 1.93 in all. Between signals micro had 1.76 within 20 m
+  and meso 2.01, and 2.91 and 2.67 in all. [verified] Source: [the storage
+  probe](../../catalog/ce-storage-probe.md) at b354329. So meso does not store in its last cell
+  the right-turners micro stacks back up the link: it holds about as many near the line, and has
+  about 0.8 fewer on the link at all. [inference] Micro's kerb lane holds about 2.2 vehicles in
+  its last 20 m, near its 2.5 at jam, about 0.8 of them bound straight on, so its line of
+  right-turners has no room near the line to close into. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
