@@ -13,7 +13,8 @@
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
-//! time on the links into a signal by the way its vehicles turn next; and the links
+//! time on the links into a signal by the way its vehicles turn next, and the vehicles leaving
+//! them by each turn with each tier's time on the link for each; and the links
 //! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
 //! game's. WALKERS, if set, puts walkers on the lens's crossings, as the game does; meso alone
 //! is handed the crossings they have in use as it steps if meso-walker-holds is live-crossings,
@@ -75,6 +76,8 @@ fn main() -> Result<(), String> {
     // and micro's on the link's outermost lane.
     let (mut micro_turn, mut meso_turn) = (vec![[0.0; 4]; n], vec![[0.0; 4]; n]);
     let mut outer = vec![[0.0; 4]; n];
+    // And micro's vehicles leaving each link by the way they turn, onto another of its links.
+    let mut micro_turned = vec![[0.0; 4]; n];
     // Meso's vehicle-seconds on each link reaching speed, not yet in its cells.
     let mut reaching = vec![0.0; n];
     // Each tier's vehicle-seconds in each of meso's cells of each link, from upstream, micro's by
@@ -122,6 +125,12 @@ fn main() -> Result<(), String> {
                         outer[l][k] += dt;
                     }
                     let before = was.get(&v.id);
+                    if let Some(&(w, _)) = before {
+                        let from = m.graph().lane(w).link;
+                        if from.0 != l {
+                            micro_turned[from.0][turn(m.graph(), from, LinkId(l))] += 1.0;
+                        }
+                    }
                     if v.v < STOOD {
                         stood[l] += dt;
                         if before.is_some_and(|b| b.1 >= STOOD) {
@@ -242,6 +251,24 @@ fn main() -> Result<(), String> {
             })
             .collect();
         println!("{name}, by the next turn: {}", line.join("; "));
+        let meso_turned = |t: usize| {
+            ls.iter()
+                .map(|&l| {
+                    let ms = meso.movements(LinkId(l));
+                    let sent = &meso.log().movement_sent[l];
+                    ms.iter().zip(sent).filter(|(mv, _)| turn(meso.graph(), LinkId(l), mv.to) == t).map(|(_, x)| x).sum::<f64>()
+                })
+                .sum::<f64>()
+        };
+        let line: Vec<String> = ["left", "through", "right"]
+            .iter()
+            .enumerate()
+            .map(|(t, w)| {
+                let (a, b) = (sum(&micro_turned, t), meso_turned(t));
+                format!("{w} micro {a:.0} ({:.3} s each), meso {b:.1} ({:.3} s each)", sum(&micro_turn, t) / a, sum(&meso_turn, t) / b)
+            })
+            .collect();
+        println!("{name}, vehicles leaving by each turn: {}", line.join("; "));
     }
     // Each kind of link, cell by cell from upstream, where its links have the same cells.
     for (k, name) in [(0, "from a gate to a signal"), (1, "between signals"), (2, "from a signal to a gate")] {
