@@ -277,6 +277,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              values are the pack's).\n",
             match defaults.get("meso-start-up").and_then(|c| c.as_str()) {
                 Some("micro-idm-free-start-acceleration") => "the free-start a a queue's head moves off with",
+                Some("micro-idm-free-acceleration-with-slowing") => "the set's a, with what it loses slowing from v0 to that speed",
                 _ => "the set's a",
             },
             start.lost(0.0),
