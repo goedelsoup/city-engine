@@ -7,7 +7,7 @@
 //! link, from a gate to a signal, between signals, from a signal to a gate, with meso's time
 //! reaching speed, each tier's lost time, its vehicle-seconds less the metres it logged over v0,
 //! and micro's
-//! time by meso's cells along the links from a gate and to one, with micro's time stood and lost
+//! time by meso's cells along each kind of link, with micro's time stood and lost
 //! slowing and not and its lane changes in each and meso's lost at its curve's speed, q(k)/k for
 //! the cell's density, and micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
@@ -217,9 +217,8 @@ fn main() -> Result<(), String> {
             .collect();
         println!("{name}, by the next turn: {}", line.join("; "));
     }
-    // The links from a gate and to one, cell by cell from upstream, where they have the same
-    // cells.
-    for (k, name) in [(0, "from a gate to a signal"), (2, "from a signal to a gate")] {
+    // Each kind of link, cell by cell from upstream, where its links have the same cells.
+    for (k, name) in [(0, "from a gate to a signal"), (1, "between signals"), (2, "from a signal to a gate")] {
         let ls: Vec<usize> = (0..n).filter(|&l| kind(l) == k).collect();
         let Some(&first) = ls.first() else { continue };
         if ls.iter().any(|&l| micro_cell[l].len() != micro_cell[first].len()) {
