@@ -183,6 +183,28 @@ description: |
   probe's lane, and it prices meso as far over micro as this default is under. The slow probe's
   sum, stands times a lone car's slowing, is not what a table charges, and a slowing charge
   that matched it would have to be charged on the stands alone. This default stays. [inference]
+  **The slowing charged to a stood queue, tried and not taken.** Offered as the gameplay default
+  meso-stood-slowing, none by default, it charges each vehicle the line sends while the queue
+  that stood at it when it turned green lasts the set's slowing to a stand, 9.827 s, beside this
+  default's start; a vehicle crossing behind one charged is held until that one has reached
+  speed. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 2f8b014 and [the binding
+  entry](../../catalog/ce-binding.md) at 5d6625b. In a trial meso took 106.448 s a vehicle in the
+  city over 10 minutes against micro's 95.867; from a signal to a gate 16.688 against 9.904;
+  on the slow probe's 200 m lane 41.635 against 33.207, its start-up 13.588 s a vehicle against
+  4.124, 0.963 of a slowing for each vehicle sent where 0.663 of micro's vehicles stood; over the
+  queue-start probe's 3000 m 31.606 against 18.236. The headless run all on meso held 96.2
+  vehicles in the city on the mean against 85.1. Conformance's outcomes were unchanged.
+  [verified] Source: [the link probe](../../catalog/ce-link-probe.md), [the slow
+  probe](../../catalog/ce-slow-probe.md) and [the queue-start
+  probe](../../catalog/ce-queue-start-probe.md) at 5d6625b and d891d08. Charged on the stands
+  alone, the slowing overshoots further than the pair, so the passage before is wrong that a
+  charge on the stands is what would match: meso's stood queue, with those held behind it,
+  takes nearly every vehicle on that lane where micro stands two in three, and every charge at
+  the crossing lands on the link beyond the line, where this default's start already loses
+  6.249 s against micro's 3.079, while meso's link into the line loses 25.707 against micro's
+  30.128. What meso lacks of micro's slowing it lacks in the cells before the line, and no
+  charge taken at the crossing puts it there. This default stays, and meso-stood-slowing stays
+  none. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
