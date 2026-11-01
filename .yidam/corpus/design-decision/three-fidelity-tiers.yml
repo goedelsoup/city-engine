@@ -80,6 +80,17 @@ description: |
   the tiers on one seed measures that draw as much as the tiers (see
   [meso's counts](meso-counts-vehicles-by-movement.yml)). [inference] No pedestrian lens exists
   yet. [verified] Source: [sim-core](../../catalog/ce-sim-core.md).
+  Since then the assignment charges a permissive turn's wait and a lone driver's wait at red
+  (see [the red wait](../engine-choice/macro-red-wait.yml)), and over the same twelve seeds at
+  f710947 micro was 1.27% slower than meso over 10 minutes and 1.30% over 30. [verified]
+  Source: [the meso example](../../catalog/ce-meso-example.md). At eede6e3 it is 1.65% and
+  1.56%, micro 95.76 and 104.41 s against meso's unchanged 94.20 and 102.80. Of the two changes
+  to micro in between that act without walkers, taking a vehicle's course by link made micro
+  faster, to 0.98% and 0.81%, and judging a lane change by the set's a rather than the
+  free-start a made it slower on every seed, to where it is now. [verified] Source: the same,
+  on builds at 487c62a, e412d84 and 75c24ac. So the tiers still agree within about 2%, and the
+  lane changes that judging by the free-start a let queue heads make had been carrying micro's
+  vehicles faster, not slowing them. [inference]
 properties:
   status: decided
   decided_at: f189d15

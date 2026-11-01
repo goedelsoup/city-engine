@@ -204,3 +204,13 @@ Run at d329f93 over twelve seeds, with drivers charged by when they crossed the 
 micro 94.02 s and meso 91.20 over ten minutes, so micro is 3.09% slower, and 102.70 and 99.50
 over thirty, 3.22%; with micro's critical gap at 0, 2.08% and 0.46%. Its output is evidence
 about the engine, never about cities.
+
+Run over seeds 1 to 12 at eede6e3, the example's mean time in the city at 10 minutes was
+micro 95.76 s and meso 94.20, micro the slower by 1.65% (per seed -0.74% to 3.82%); at 30
+minutes micro 104.41 and meso 102.80, 1.56% (0.19% to 3.11%). With CRITICAL_GAP 0, 1.83% and
+1.51%. The same seeds on the example built, uncommitted, at earlier commits and run on the
+same data: at 487c62a, before micro took a vehicle's course by link, micro 95.39 and 104.13,
+as at f710947; at e412d84, with the course by link, 95.12 and 103.63, 0.98% and 0.81%, faster
+on 11 of 12 seeds at 10 minutes; at 75c24ac, judging a lane change by the set's a, 95.76 and
+104.41, slower than at e412d84 on all 12 seeds at both lengths. Meso gave 94.20 and 102.80 at
+every build. Its output is evidence about the engine, never about cities.
