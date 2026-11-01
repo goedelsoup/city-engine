@@ -241,9 +241,26 @@ impl StartUp {
     /// the creep after is standing, which the cells charge. A start charged from it charges
     /// too the slowing that came before the car stood or slowed to that speed.
     pub fn with_slowing(mut self, p: &IdmParams) -> Self {
-        // (speed, seconds lost until then) along the run down from v0, then read off by speed.
-        let ahead = p.desired_gap(p.v0, p.v0) / 1e-3;
         let n = self.lost.len();
+        let run = Self::slowing(p, n);
+        for (i, l) in self.lost.iter_mut().enumerate() {
+            let v = p.v0 * i as f64 / (n - 1) as f64;
+            // The first moment the car is down to v.
+            *l += run[run.partition_point(|r| r.0 > v).min(run.len() - 1)].1;
+        }
+        self
+    }
+
+    /// What IDM set `p` loses against v0 slowing to a stand, as [`with_slowing`](Self::with_slowing)
+    /// charges a start from rest on top of the start.
+    pub fn slowing_to_a_stand(p: &IdmParams) -> f64 {
+        Self::slowing(p, Self::SAMPLES).last().unwrap().1
+    }
+
+    /// (speed, seconds lost until then) along the run down from v0 behind a stand, to the first
+    /// speed above rest of a table of `n` samples, stepped as the table is.
+    fn slowing(p: &IdmParams, n: usize) -> Vec<(f64, f64)> {
+        let ahead = p.desired_gap(p.v0, p.v0) / 1e-3;
         let (mut v, mut x, mut lost) = (p.v0, 0.0, 0.0);
         let mut run = vec![(v, 0.0)];
         while v > p.v0 / (n - 1) as f64 {
@@ -252,12 +269,7 @@ impl StartUp {
             lost += (1.0 - v / p.v0) * Self::STEP;
             run.push((v, lost));
         }
-        for (i, l) in self.lost.iter_mut().enumerate() {
-            let v = p.v0 * i as f64 / (n - 1) as f64;
-            // The first moment the car is down to v.
-            *l += run[run.partition_point(|r| r.0 > v).min(run.len() - 1)].1;
-        }
-        self
+        run
     }
 
     /// Seconds lost accelerating from `v` to the desired speed.
@@ -536,6 +548,9 @@ pub struct MesoSim {
     /// What a queue's head moving off slower than the cars behind it costs the queue; none,
     /// and nothing.
     head_lag: Option<HeadLag>,
+    /// Seconds charged, beside its start, each vehicle that stood queued at a red line as it
+    /// crosses on.
+    stood_slowing: f64,
     /// Whether a vehicle crossing on a movement that gives way is charged Adams' delay at the
     /// opposing flow it crosses.
     giving_way_delay: bool,
@@ -776,6 +791,7 @@ impl MesoSim {
             stop: None,
             start_up: None,
             head_lag: None,
+            stood_slowing: 0.0,
             giving_way_delay: false,
             leaving_amber: Vec::new(),
             lines_added: true,
@@ -836,6 +852,15 @@ impl MesoSim {
         self.head_lag = Some(lag);
         self.leaving_amber.clear();
         self.lines_added = true;
+        self.restart();
+    }
+
+    /// Charges each vehicle that stood queued at a red line, as it crosses on, `seconds` beside
+    /// its start, taken off the cells as a start-up is: what slowing to the stand lost, which
+    /// the cells, a fluid, do not charge a vehicle coming to rest in them. Vehicles that slowed
+    /// in the cells without standing at the line are not charged; zero charges none.
+    pub fn set_stood_slowing(&mut self, seconds: f64) {
+        self.stood_slowing = seconds;
         self.restart();
     }
 
@@ -1333,6 +1358,7 @@ impl MesoSim {
             stop: self.stop,
             start_up: self.start_up.as_ref(),
             head_lag: self.head_lag.as_ref(),
+            stood_slowing: self.stood_slowing,
             giving_way_delay: self.giving_way_delay,
             leaving_amber: &self.leaving_amber,
             feeds: self.feeds.as_ref().unwrap(),
@@ -1369,6 +1395,7 @@ struct Inputs<'a> {
     stop: Option<StopDecision>,
     start_up: Option<&'a StartUp>,
     head_lag: Option<&'a HeadLag>,
+    stood_slowing: f64,
     giving_way_delay: bool,
     leaving_amber: &'a [(f64, f64)],
     feeds: &'a Feeds,
@@ -1515,7 +1542,9 @@ impl Inputs<'_> {
                 }
             };
             if offer > 0.0 {
-                offers.push((f, (From::Link(work[i].last_density, v, wait), offer)));
+                // The share of the offer that stood queued at the line, which goes first.
+                let stood = (work[i].queued.get(m).copied().unwrap_or(0.0) / offer).min(1.0);
+                offers.push((f, (From::Link(work[i].last_density, v, wait, stood), offer)));
             }
         }
         for &k in &feeds.sources[j] {
@@ -1539,25 +1568,28 @@ impl Inputs<'_> {
         for &(f, (from, offer)) in offers.iter() {
             let flow = offer * scale;
             match from {
-                From::Link(_, v, wait) if !l.held && (self.start_up.is_some() || wait > 0.0) => {
+                From::Link(_, v, wait, stood) if !l.held && (self.start_up.is_some() || wait > 0.0 || stood * self.stood_slowing > 0.0) => {
                     // Whole steps of waiting, split between the two either side of the lag
                     // so that the mean wait is the lag. A vehicle giving way crosses once its
                     // wait is over, and none has reached speed before one that crossed ahead
-                    // of it.
+                    // of it; those that stood queued cross first.
                     let start = self.start_up.map_or(0.0, |st| (st.lost(v) - st.lost(work[j].entry_speed)).max(0.0));
-                    let lag = (start + wait) / dt;
                     let crossed = t + wait;
-                    let since = tail(crossed, lagged);
-                    for (steps, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
-                        if n > 0.0 {
-                            lagged.push(((t + steps * dt).max(since), n, crossed));
+                    let stood = if self.stood_slowing > 0.0 { stood } else { 0.0 };
+                    for (part, slowing) in [(flow * stood, self.stood_slowing), (flow * (1.0 - stood), 0.0)] {
+                        let lag = (start + wait + slowing) / dt;
+                        let since = tail(crossed, lagged);
+                        for (steps, n) in [(lag.floor(), part * (1.0 - lag.fract())), (lag.floor() + 1.0, part * lag.fract())] {
+                            if n > 0.0 {
+                                lagged.push(((t + steps * dt).max(since), n, crossed));
+                            }
                         }
                     }
                 }
                 _ => *arriving += flow,
             }
             let k = match from {
-                From::Link(k, _, _) => {
+                From::Link(k, _, _, _) => {
                     flows[f] = flow;
                     k
                 }
@@ -1809,11 +1841,12 @@ fn lane_groups(serves: &[Vec<usize>], movements: usize) -> Vec<Group> {
 }
 
 /// Where flow offered into a link's first cell comes from: a link, with its last cell's density,
-/// the speed the offering movement's group there runs at and the seconds a vehicle giving way
-/// waits for its gap; the link's sources; or vehicles handed back onto it.
+/// the speed the offering movement's group there runs at, the seconds a vehicle giving way
+/// waits for its gap and the share of the offer that stood queued at the line; the link's
+/// sources; or vehicles handed back onto it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum From {
-    Link(f64, f64, f64),
+    Link(f64, f64, f64, f64),
     Sources,
     Inbound,
 }
@@ -2475,6 +2508,61 @@ mod tests {
             s.run_until(3600.0);
         }
         assert!((time(&charged) / time(&free) - 1.0).abs() < 0.01, "{:.2} s against {:.2} s", time(&charged), time(&free));
+    }
+
+    #[test]
+    fn a_slowing_charged_to_a_stood_queue_falls_only_on_vehicles_that_stood() {
+        let time = |s: &MesoSim| s.log().vehicle_seconds / s.log().entered;
+        let slowing = StartUp::slowing_to_a_stand(&P);
+        assert_eq!(slowing, StartUp::from_idm(&P).with_slowing(&P).lost(0.0) - StartUp::from_idm(&P).lost(0.0));
+        // Each pair run fed until `feed` and on until `end`, the road then empty; the vehicles
+        // that stood are those the line sent while its stood queue lasted. Each is charged the
+        // slowing, and one crossing behind it is held until it has reached speed, so is charged
+        // no more than the slowing; each to within a step, the whole steps a lag is taken in and
+        // the first cell's gate.
+        let check = |mut plain: MesoSim, mut charged: MesoSim, link: LinkId, feed: f64, end: f64| {
+            charged.set_stood_slowing(slowing);
+            let mut stood = 0.0;
+            for s in [&mut plain, &mut charged] {
+                while s.time() < end - 1e-9 {
+                    let before = s.now[link.0].queued[0];
+                    s.step();
+                    stood += (before - s.now[link.0].queued[0]).max(0.0) * f64::from(s.stood_slowing > 0.0);
+                    if s.time() >= feed - 1e-9 {
+                        s.set_source_rate(link, 0.0);
+                    }
+                }
+            }
+            let (extra, sent) = (charged.log().vehicle_seconds - plain.log().vehicle_seconds, charged.log().movement_sent[link.0][0]);
+            assert!(
+                stood > 0.0 && extra >= (slowing - charged.dt) * stood && extra <= (slowing + charged.dt) * sent,
+                "{extra:.3} s more, {stood:.3} stood of {sent:.3}"
+            );
+            assert!(balance(&charged).abs() < 1e-9, "{:?}", charged.log());
+        };
+        let (plain, links) = signalized(1, 20.0, true);
+        check(plain, signalized(1, 20.0, true).0, links[0], 3300.0, 3600.0);
+        // A queue fed at a red and released at a green, which all but the fluid's thin tail stood in.
+        let (g, links) = road(2, 200.0, 1);
+        let lane = g.link(links[0]).lanes[0];
+        let released = || {
+            let mut s = sim(g.clone(), &links);
+            s.set_start_up(StartUp::from_idm(&P));
+            s.add_stop_line(StopLine { lane, cycle: 1e5, offset: 0.0, green_start: 200.0, green_end: 9e4, amber: 0.0 });
+            s.add_source(Source { link: links[0], headway: 3.0, start: 0.0 });
+            s
+        };
+        check(released(), released(), links[0], 60.0, 1000.0);
+        // With no line, none stands and none is charged.
+        let (g, links) = road(3, 200.0, 1);
+        let (mut plain, mut charged) = (sim(g.clone(), &links), sim(g, &links));
+        charged.set_stood_slowing(slowing);
+        for s in [&mut plain, &mut charged] {
+            s.set_start_up(StartUp::from_idm(&P));
+            s.add_source(Source { link: links[0], headway: 3.0, start: 0.0 });
+            s.run_until(3600.0);
+        }
+        assert_eq!(time(&charged), time(&plain));
     }
 
     #[test]
