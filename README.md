@@ -415,15 +415,17 @@ slice of traffic:
   against v0 beyond the line, by each 500 m of 3000 m, beside what a lone car loses from its speed
   at the line, and each tier's seconds lost per vehicle beyond the line on 3000 m and on a city
   block, meso with its start-up as the game charges it, at the set's a, with none, and as the
-  game charges it with the set's slowing to a stand charged each vehicle that stood queued;
+  game charges it with the set's slowing to a stand charged each vehicle that stood queued, and
+  with the set's slowing back from a stand charged each vehicle crossing on behind a queue;
   `--example slow-probe` runs one lane from a gate into a signal on both tiers and prints what
   micro's vehicles lose there stood, slowing and not and on the lane after, what the IDM set
   loses slowing to a stand on an empty road, and meso's loss on both lanes with its start-up as
   the game charges it and at the set's a, beside what a slowing charge from the set would add,
-  and as the game charges it with that slowing charged each vehicle that stood queued at the line.
+  and as the game charges it with that slowing charged each vehicle that stood queued at the line
+  and with the set's slowing back from a stand charged each vehicle crossing on behind a queue.
   `--example approach-probe` runs the slow probe's road and prints, by meso's cells back from the
   line, what micro's vehicles lose there stood, slowing and not and what meso's cells lose at
-  their curve's speed, then micro's moving loss by the gap to the stand ahead beside a lone car
+  their curve's speed, plain and with that slowing back from a stand, then micro's moving loss by the gap to the stand ahead beside a lone car
   of the IDM set slowing to a stand.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
