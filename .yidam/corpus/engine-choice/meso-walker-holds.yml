@@ -81,6 +81,20 @@ description: |
   the trial moved right turns from 14.0 s to 14.8 against micro's 23.3. Nor does it account for
   the overshoot between signals. [inference] What misplaces the trial lies in what a restart
   costs, or in what follows it, not in where meso finds a queue. [inference]
+  **What a restart costs.** On micro's right-turn restarts, followed until the movement shuts or
+  20 s pass, micro let through 2.192 vehicles a lane a restart from a gate and 2.643 between
+  signals. Meso without the lag let through 2.151 and 2.828, and with it 2.091 and 2.655. Micro's
+  first vehicle crosses in the second second at about one a lane, and then about 0.3 to 0.4 a
+  lane a second. Meso starts at about 0.52 without the lag, 0.41 to 0.43 with it, and falls away
+  sooner. Where walkers cleared with no head standing on micro, micro let through 0.457 a lane
+  on right turns from a gate and 0.324 between signals, against meso's 1.086 and 1.467 without
+  the lag. [verified] Source: [the restart cost probe](../../catalog/ce-restart-cost-probe.md)
+  at 037194d. So a restart costs micro about what meso without the lag already charges it. From
+  a gate meso lets through less than micro, and between signals the lag takes meso's to
+  micro's, not past it. [inference] What the trial takes away at each restart is small, 0.06 and
+  0.17 vehicles a lane. If its time between signals passes micro's, the likeliest place is what
+  follows: queues built from that lost flow, not tested. [inference] And where walkers clear with no head
+  standing, meso lets through two to four times what micro does. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
