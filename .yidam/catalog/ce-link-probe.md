@@ -229,3 +229,13 @@ meso 9.545, through 18.700 and 13.881, right 23.322 and 14.828; between signals:
 and 15.720, through 28.144 and 33.655, right 52.801 and 56.741. Without LAGWALK it gives what
 it gave at a0b73b3, meso 144.527 at 60 minutes. Its output is evidence about the engine, never
 about cities.
+
+At 5cba7ce it also counts the vehicles leaving each kind of link by each turn, micro's by a
+vehicle's link changing and meso's from the vehicles each movement sent on, and gives each
+tier's seconds on the link by the next turn for each. On the game's defaults with WALKERS set
+over 60 minutes on the game's seed, from a gate to a signal: left micro 1292 at 39.043 s each,
+meso 1322.6 at 27.561; through 1476 at 48.778 and 1443.7 at 36.126; right 1016 at 88.376 and
+1031.4 at 52.378. Between signals: left 2269 at 42.997 and 2420.7 at 25.081; through 2944 at
+36.806 and 2750.7 at 38.594; right 2455 at 82.805 and 2678.6 at 65.392. Meso's seconds by turn
+leave out its vehicles reaching speed, 0.000 s a vehicle on the links from a gate and 5.613
+between signals. Its output is evidence about the engine, never about cities.
