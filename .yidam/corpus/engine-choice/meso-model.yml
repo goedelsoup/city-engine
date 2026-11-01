@@ -58,6 +58,23 @@ description: |
   s a vehicle in all against 3.02 by this default, nearer micro into a signal and further over it
   between signals, so the city's figure comes nearer by errors that cancel and not by a truer
   charge. This default stays. [inference]
+  **How fast each tier lets its queue go.** The slow probe's micro source sends a vehicle every
+  10 s into a 90 s cycle, so its vehicles cross the line in the same seconds of every cycle; with
+  its first vehicle sent 0 to 9 s into the run, on the mean, micro loses 26.330 s a vehicle on the
+  200 m lane and 2.884 on the lane after, against 30.177 and 3.079 as the slow probe sends them
+  and meso's 25.707 and 6.249, and its mean crossing falls 10.931 s into the cycle against
+  meso's 10.638. Released from a stand of 18, micro puts the 1st over 1.77 s after the green and
+  the rest 1.781 s apart on the mean, meso the 1st at 2.53 and the rest 1.916 s apart, where its
+  curve's capacity alone would put them 1.867 s apart. [verified] Source: [the discharge
+  probe](../../catalog/ce-discharge-probe.md) at 5d904d8. So most of the 4.4 s more micro lost
+  on the slow probe's link, which the passages before this one read as slowing meso does not
+  charge and as the start charged where the tiers differ, is the probe sending micro's vehicles
+  in step with the cycle and meso's spread over it: spread, micro loses 0.6 s more on the link
+  and meso 2.7 s more on the road, most of it the start charged on the lane after. Where a queue
+  goes at the curve's capacity meso lets it go slower than micro, by 1.916 s a vehicle against
+  1.781, 8% longer, the curve's peak, an equilibrium of the IDM set, lying below the rate the
+  set's queue discharges at; that is where a long queue's vehicles would differ, as on links from
+  a gate to a signal, and the slow probe's lane, whose queue is short, does not show it. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-model
