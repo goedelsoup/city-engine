@@ -163,6 +163,26 @@ description: |
   micro's vehicles come on at the gate already near the queue and lose less slowing there, so
   that link does not stand for a block inside the city, whose slowing begins on the link
   before. [inference]
+  **The slowing charged with the start, tried and not taken.** Built as a table of the set's a
+  with, at each speed, what the set loses slowing from v0 to it behind a stand, ending at the
+  table's first speed above rest, 0.05 m/s, it charges 12.79 s from rest and 2.88 s from the
+  curve's 13.0 m/s at capacity, against 5.95 and 1.22 by this default; where it ends sets it,
+  9.38 s of slowing to 0.1 m/s against 9.83 to 0.05. [verified] Source: [the binding
+  entry](../../catalog/ce-binding.md) and [sim-core](../../catalog/ce-sim-core.md) at 6a0b85e.
+  Set as the default in a trial, meso took 97.578 s a vehicle in the city over 10 minutes
+  against micro's 95.867, where this default takes 94.217; from a signal to a gate 12.711
+  against 9.904, where this default takes 10.445; on the slow probe's lane 38.664 against
+  33.207, and over the queue-start probe's 3000 m 28.620 against 18.236. The headless run all
+  on meso held 88.5 vehicles in the city on the mean over 30 minutes against 85.1. Conformance's
+  outcomes were unchanged. [verified] Source: [the link
+  probe](../../catalog/ce-link-probe.md), [the slow probe](../../catalog/ce-slow-probe.md) and
+  [the queue-start probe](../../catalog/ce-queue-start-probe.md) at 6a0b85e. So charged at the
+  crossing from the speed a vehicle leaves at, the slowing is charged to every vehicle leaving
+  below v0, those that pass on green at the curve's speed among them, whose slower speed the
+  cells already charge; the stands its starts amount to rise from 0.53 to 0.83 on the slow
+  probe's lane, and it prices meso as far over micro as this default is under. The slow probe's
+  sum, stands times a lone car's slowing, is not what a table charges, and a slowing charge
+  that matched it would have to be charged on the stands alone. This default stays. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
