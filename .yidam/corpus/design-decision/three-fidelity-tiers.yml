@@ -108,6 +108,15 @@ description: |
   free-start head's loss. [inference] Free of the free start on both tiers micro still takes
   about 1.5 s longer (see [the queue head](queue-head-moves-off-with-free-start-a.yml)), so the
   free start is not where they part. [inference]
+  By the turn a vehicle makes next, micro is the slower on the links from a gate for each:
+  1.19 s a vehicle for those turning left, 0.62 straight on and 0.60 right, on the mean of the
+  twelve seeds, left-turners holding about half the gap on under a third of the time; between
+  signals it is the slower for each turn too, by 1.64, 1.63 and 0.82 s, and meso's 4.44 s a
+  vehicle reaching speed, which is bound for no movement, brings the two level there.
+  [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at 23ebf69. So no one
+  movement parts the tiers; at every signal micro's vehicles take longer to come to the line
+  and stand, and meso makes it up where it charges a start, everywhere but on the links from a
+  gate, whose vehicles have no start to pay before them. [inference]
 properties:
   status: decided
   decided_at: f189d15
