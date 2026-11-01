@@ -113,3 +113,16 @@ stops; between signals lost 50.222 against 50.141, 1.333 stops, 1.248 lane chang
 1.881 against 2.675, 0.316 lane changes; by cells upstream of the last micro the slower by
 3.488 (3.348 to 3.653), and in the last the faster by 0.997 (0.859 to 1.105). Its output is
 evidence about the engine, never about cities.
+
+At b43664f it also prints each tier's time by meso's cells on the links from a signal to a
+gate, micro's time lost not slowing in each cell, and meso's seconds lost in each cell against
+v0 at its curve's speed for the cell's density, q(k)/k. Meso is the same on every seed. Over 10
+minutes, per vehicle that entered, on the links to a gate meso took 1.874 s reaching speed and
+lost 0.338 at its curve's speed in its cells, 0.061 in the first falling to 0.022 in the last;
+its whole loss there against v0 was 2.225. Micro lost 1.650 not slowing there on the mean of
+SEED 1 to 12, 0.810 in the first cell and 1.428 in the first four, and changed lane 0.214 times
+a vehicle in the first cell. Over 30 minutes meso took 2.262 reaching speed and lost 0.412 at
+its curve's speed, 0.073 in the first cell falling to 0.028, against a whole loss of 2.675;
+micro lost 1.885 not slowing, 1.628 in the first four cells. On the links from a gate meso lost
+8.731 s at its curve's speed in the last cell over 10 minutes and 9.166 over 30, and none to
+speak of upstream of it. Its output is evidence about the engine, never about cities.
