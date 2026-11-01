@@ -295,14 +295,16 @@ pub fn game_walker_arrivals(defaults: &ChoicesFile) -> Result<f64, String> {
     }
 }
 
-/// Checks the gameplay default `vehicle-yielding-to-walkers`: the game holds a micro vehicle for
-/// anyone on a crossing it would drive over who is on the half beside its link's lanes or
-/// heading for it, so the default must say so.
-pub fn game_vehicle_yielding(defaults: &ChoicesFile) -> Result<(), String> {
+/// Whether, by the gameplay default `vehicle-yielding-to-walkers`, the game holds a micro vehicle
+/// for anyone on a crossing it would drive over who is heading for the half beside its link's
+/// lanes as well as anyone on it: `own-half-or-heading`, the game's, or `own-half`, offered for a
+/// trial, on it only.
+pub fn game_vehicle_yielding(defaults: &ChoicesFile) -> Result<bool, String> {
     let id = "vehicle-yielding-to-walkers";
     match defaults.get(id).and_then(|c| c.as_str()) {
-        Some("own-half-or-heading") => Ok(()),
-        other => Err(format!("{id} is {other:?}; the game's vehicles give way only own-half-or-heading")),
+        Some("own-half-or-heading") => Ok(true),
+        Some("own-half") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's vehicles give way only own-half-or-heading or own-half")),
     }
 }
 
