@@ -17,9 +17,11 @@
 //! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
 //! game's. WALKERS, if set, puts walkers on the lens's crossings, as the game does; meso alone
 //! is handed the crossings they have in use as it steps if meso-walker-holds is live-crossings,
-//! and otherwise has none. A probe; output is evidence about the engine, never about cities.
+//! and otherwise has none; with LAGWALK set too, a queue it holds for them is held back by the
+//! head lag once they clear, as from a green's start. A probe; output is evidence about the
+//! engine, never about cities.
 //!
-//!     [SEED=n] [WALKERS=1] cargo run --release -p game --example link-probe -- [minutes]
+//!     [SEED=n] [WALKERS=1 [LAGWALK=1]] cargo run --release -p game --example link-probe -- [minutes]
 
 use game::{
     busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP,
@@ -54,6 +56,7 @@ fn main() -> Result<(), String> {
     }
     g.set_speed(LENS_MAX_SPEED);
     let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
+    meso.set_lag_after_walkers(holds && std::env::var("LAGWALK").is_ok());
     let n = meso.graph().link_count();
     if g.lens().micro().graph().link_count() != n {
         return Err("the tiers' graphs differ".into());
