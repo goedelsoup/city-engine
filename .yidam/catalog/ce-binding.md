@@ -168,3 +168,6 @@ half beside its lanes: true for own-half-or-heading, the game's value, false for
 At 7751150 game_meso_walker_holds returns whether meso's movements are held for the walkers'
 crossings: false for none, the game's value, true for live-crossings, "offered for a trial", and
 it refuses any other value.
+
+At 2c2cc0e game_meso_walker_holds names live-crossings the game's value and none "offered for a
+trial".

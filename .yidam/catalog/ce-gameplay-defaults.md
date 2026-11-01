@@ -229,3 +229,7 @@ vehicle is held for one on the lens and not off it. `live-crossings`, offered fo
 the game's, has the lens send meso each crossing half's in-use flag as the walkers set it", and
 "Being a flow, meso holds the whole movement at once, where micro lets go a vehicle that can no
 longer stop. Above the lens's speed there are no walkers, and meso holds nothing."
+
+At 2c2cc0e meso-walker-holds is live-crossings, whose rationale now says "so a vehicle is held for
+a walker off the lens as on it", that "The assignment prices no walker", and that "`none`, meso's
+vehicles seeing no walkers as until this default, is offered for a trial and is not the game's."
