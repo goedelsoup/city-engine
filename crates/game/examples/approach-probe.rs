@@ -8,7 +8,9 @@
 //! By meso's cells back from the line, for each vehicle that left the link: micro's seconds
 //! lost against v0, ∫(1 − v/v0) dt, stood (below 0.1 m/s), slowing (slower than the step
 //! before) and not; meso's lost at its curve's speed for each cell's density, its start and head
-//! lag as the game charges them. Then micro's slowing and not by the gap to the stand ahead in
+//! lag as the game charges them, and again with the set's slowing back from a stand, until
+//! within a cell of it, charged each vehicle crossing on while a queue stands ahead of the
+//! link's first cell, beside it what that charges on the link before the first cell. Then micro's slowing and not by the gap to the stand ahead in
 //! 20 m bins, the stand the nearest stood vehicle ahead in the lane, or the line while it is not
 //! green and none stands before it, or none; beside what the set loses slowing from v0 behind a
 //! stand 1000 m ahead on an empty road, by its gap to the stand in the same bins, until it is
@@ -45,32 +47,41 @@ fn main() -> Result<(), String> {
         g.connect(g.link(l[0]).lanes[0], g.link(l[1]).lanes[0]);
         let line = StopLine { lane: g.link(l[0]).lanes[0], cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0 };
 
-        let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
-        meso.set_stop_decision(meso_d.amber.1);
-        meso.set_start_up(meso_d.start_up.1.clone());
-        if let Some((_, lag)) = &meso_d.head_lag {
-            meso.set_head_lag(lag.clone());
-        }
-        meso.add_stop_line(line);
-        meso.set_turns(l[0], &[(l[1], 1.0)]);
-        meso.add_source(MesoSource { link: l[0], headway: HEADWAY, start: 0.0 });
-        let cell = meso.cell_length(l[0]);
-        let cells = (length / cell).round() as usize;
-        let mut curve = vec![0.0; cells];
-        while meso.time() < END {
-            meso.step();
-            if meso.time() >= FEED - 1e-9 {
-                meso.set_source_rate(l[0], 0.0);
+        // Meso's loss by cell back from the line, the seconds it holds vehicles before the first
+        // cell, and what it sent over the line; plain and with the approach slowing.
+        let run = |approach: Option<&IdmParams>| {
+            let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
+            meso.set_stop_decision(meso_d.amber.1);
+            meso.set_start_up(meso_d.start_up.1.clone());
+            if let Some((_, lag)) = &meso_d.head_lag {
+                meso.set_head_lag(lag.clone());
             }
-            let fd = meso.flow_density();
-            // The densities run from upstream, `curve` back from the line.
-            for (c, &k) in meso.densities(l[0]).iter().enumerate() {
-                if k > 0.0 {
-                    curve[cells - 1 - c] += k * cell * (1.0 - fd.flow(k) / (k * fd.free_speed())) * MESO_STEP;
+            meso.set_approach_slowing(approach);
+            meso.add_stop_line(line);
+            meso.set_turns(l[0], &[(l[1], 1.0)]);
+            meso.add_source(MesoSource { link: l[0], headway: HEADWAY, start: 0.0 });
+            let cell = meso.cell_length(l[0]);
+            let cells = (length / cell).round() as usize;
+            let (mut curve, mut held) = (vec![0.0; cells], 0.0);
+            while meso.time() < END {
+                meso.step();
+                if meso.time() >= FEED - 1e-9 {
+                    meso.set_source_rate(l[0], 0.0);
                 }
+                let fd = meso.flow_density();
+                // The densities run from upstream, `curve` back from the line.
+                for (c, &k) in meso.densities(l[0]).iter().enumerate() {
+                    if k > 0.0 {
+                        curve[cells - 1 - c] += k * cell * (1.0 - fd.flow(k) / (k * fd.free_speed())) * MESO_STEP;
+                    }
+                }
+                held += meso.starting(l[0]) * MESO_STEP;
             }
-        }
-        let sent = meso.log().movement_sent[l[0].0][0];
+            (cell, curve, held, meso.log().movement_sent[l[0].0][0])
+        };
+        let (cell, curve, _, sent) = run(None);
+        let (_, charged, held, charged_sent) = run(Some(&p));
+        let cells = curve.len();
 
         let mut micro = MicroSim::new(g.clone(), p, MICRO_STEP, micro_d.stop.1);
         if let Some((a, clear)) = micro_d.free_start {
@@ -118,18 +129,25 @@ fn main() -> Result<(), String> {
             .map(|c| {
                 let [s, w, o] = by_cell[c];
                 format!(
-                    "{c}: micro {:.3} ({:.3} stood, {:.3} slowing, {:.3} not), meso {:.3}",
+                    "{c}: micro {:.3} ({:.3} stood, {:.3} slowing, {:.3} not), meso {:.3}, charged {:.3}",
                     (s + w + o) / nf,
                     s / nf,
                     w / nf,
                     o / nf,
-                    curve[c] / sent
+                    curve[c] / sent,
+                    charged[c] / charged_sent
                 )
             })
             .collect();
         println!("{length} m into the line, micro {n} vehicles, meso {sent:.1}; lost by {cell} m cells back from the line, s a vehicle:");
         println!("  {}", row.join("\n  "));
-        println!("  in all micro {:.3}, meso {:.3}", by_cell.iter().flatten().sum::<f64>() / nf, curve.iter().sum::<f64>() / sent);
+        println!(
+            "  in all micro {:.3}, meso {:.3}, charged {:.3} in the cells and {:.3} before the first",
+            by_cell.iter().flatten().sum::<f64>() / nf,
+            curve.iter().sum::<f64>() / sent,
+            charged.iter().sum::<f64>() / charged_sent,
+            held / charged_sent
+        );
         let gap: Vec<String> = (0..BINS + 2)
             .map(|b| {
                 let at = match b {

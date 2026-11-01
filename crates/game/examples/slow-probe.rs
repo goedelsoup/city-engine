@@ -15,8 +15,10 @@
 //! charged it there; that start-up over what a start from a stand charges is the stands meso's
 //! starts amount to, and those stands times the set's loss slowing to a stand at the link's
 //! length is what a slowing charge derived from the set would add; with the stood slowing the
-//! start-up includes it, and the stands are not reckoned. A probe; output is evidence
-//! about the engine, never about cities.
+//! start-up includes it, and the stands are not reckoned. And as the game charges it with the
+//! set's slowing back from a stand, until within a cell of it, charged each vehicle crossing on
+//! while a queue stands ahead of the link's first cell, which the start-up then includes too. A
+//! probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example slow-probe
 
@@ -98,22 +100,24 @@ fn main() -> Result<(), String> {
         );
 
         let stand = StartUp::slowing_to_a_stand(&p);
-        for (name, start, slowing) in [
-            ("as the game charges it", free.clone(), 0.0),
-            ("at the set's a", StartUp::from_idm(&p), 0.0),
-            ("as the game charges it with the stood slowing", free.clone(), stand),
+        for (name, start, slowing, approach) in [
+            ("as the game charges it", free.clone(), 0.0, None),
+            ("at the set's a", StartUp::from_idm(&p), 0.0, None),
+            ("as the game charges it with the stood slowing", free.clone(), stand, None),
+            ("as the game charges it with the approach slowing", free.clone(), 0.0, Some(&p)),
         ] {
             let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
             meso.set_stop_decision(meso_d.amber.1);
             meso.set_start_up(start.clone());
             meso.set_stood_slowing(slowing);
+            meso.set_approach_slowing(approach);
             if let Some((_, lag)) = &meso_d.head_lag {
                 meso.set_head_lag(lag.clone());
             }
             meso.add_stop_line(line);
             meso.set_turns(l[0], &[(l[1], 1.0)]);
             meso.add_source(MesoSource { link: l[0], headway: HEADWAY, start: 0.0 });
-            let (mut vs, mut beyond, mut starting) = (0.0, 0.0, 0.0);
+            let (mut vs, mut beyond, mut starting, mut on_link) = (0.0, 0.0, 0.0, 0.0);
             while meso.time() < END {
                 meso.step();
                 if meso.time() >= FEED - 1e-9 {
@@ -122,11 +126,18 @@ fn main() -> Result<(), String> {
                 vs += meso.link_vehicles(l[0]) * MESO_STEP;
                 beyond += meso.link_vehicles(l[1]) * MESO_STEP;
                 starting += meso.starting(l[1]) * MESO_STEP;
+                on_link += meso.starting(l[0]) * MESO_STEP;
             }
             let sent = meso.log().movement_sent[l[0].0][0];
             let stands = starting / start.lost(0.0) / sent;
             let charge = if slowing > 0.0 {
                 format!("the set's slowing to a stand, {slowing:.3} s, charged each that stood")
+            } else if approach.is_some() {
+                format!(
+                    "the set's slowing back from a stand, {:.3} s, charged each crossing on behind a queue, {:.3} s each on the link",
+                    StartUp::slowing_back_from(&p, meso.cell_length(l[0])),
+                    on_link / sent
+                )
             } else {
                 format!("{stands:.3} stands; a slowing charge from the set would add {:.3} s each", stands * to_line)
             };
