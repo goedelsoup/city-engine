@@ -45,10 +45,14 @@ description: |
   micro's 0.71 to 0.76 by seed; by 20 s the two are near, 1.52 against 1.40 to 1.53. A released
   queue of micro's set, its head at the line when it moves off, sends a car in its first second
   and the next in its fourth. [verified] Source: [the line probe](../../catalog/ce-line-probe.md)
-  at 4c72805. So micro's queues at the city's lines leave about as the released queue does a
-  second or so later, their heads standing back from the line, and the lag tabulated here from a
-  head at the line does not hold meso's line back for that second; at the green meso sends
-  first and micro catches it up by about 20 s. [inference]
+  at 4c72805. Micro's head of a queue stands with its front s0, 2.982 m, short of the line at
+  every quartile on every seed, and a head stood at the green moves off 0.1 s after it at the
+  median and crosses the line 1.8 s after it, 1.59 to 1.69 s on the mean by seed and kind of
+  link. [verified] Source: [the stand probe](../../catalog/ce-stand-probe.md) at bf97321. So
+  micro's queues at the city's lines leave as the released queue does with its head s0 back,
+  the second it spends closing that gap being the second micro sends nothing, and the lag
+  tabulated here from a head at the line does not hold meso's line back for it; at the green
+  meso sends first and micro catches it up by about 20 s. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-head-lag
