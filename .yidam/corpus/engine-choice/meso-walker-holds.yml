@@ -244,6 +244,16 @@ description: |
   probe](../../catalog/ce-greens-waited-probe.md) at 4c37e89. So micro's extra time from a gate
   is both: about 0.11 more of its right-turners miss one green, and about 0.08 more miss two or
   more, which, at a 90 s cycle a green waited, weigh at least as much in seconds. [inference]
+  **What a green leaves behind.** As a right turn's green ends on a link from a gate, micro has
+  1.319 right-turners left on the link and meso 0.511, 0.211 of them in its last cell. Of
+  micro's, 0.925 are still moving, spread from the line to beyond 100 m; 0.223 stand behind
+  another right-turner and 0.096 stand within 20 m of the line with none ahead. Of the 480
+  greens, micro ends 253 with none left and 35 with five to 23, which hold 320 of the 633 left.
+  Walkers held the right turn for 0.508 of the green's seconds on greens micro ended with some
+  left, and 0.399 on those with none. [verified] Source: [the left-behind
+  probe](../../catalog/ce-left-behind-probe.md) at f49b48c. So most of micro's right-turners
+  that miss a green had not reached the line when it ended, and half of them miss it on a few
+  greens that end with many still coming; a green held longer by walkers leaves more. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

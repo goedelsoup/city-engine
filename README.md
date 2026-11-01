@@ -251,7 +251,8 @@ slice of traffic:
   in the kerb lane costs them under a second each once their way is open
   (`--example kerb-lane-probe`), and both tiers take them in at the same steady rate through the
   cycle (`--example arrival-probe`); micro's miss a green more often, and two or more
-  more often too (`--example greens-waited-probe`).
+  more often too (`--example greens-waited-probe`), most still coming as the green
+  ends, half of them on a few greens that end with many (`--example left-behind-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -730,7 +731,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 110 sources · claims 1118v / 522i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 111 sources · claims 1119v / 523i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
