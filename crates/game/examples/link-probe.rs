@@ -1,151 +1,146 @@
-//! Runs the starter city on the lens, the whole city in view, and on meso alone, from its
-//! busiest hour, and prints each link's mean vehicles over minutes 10 to 40 on both, most
-//! different first. Links named in WATCH (comma-separated ids) are broken down: vehicles by
-//! meso cell, micro's by lane, meso's by movement, and each movement's share of the vehicles
-//! leaving the link, with micro's hourly flow, as micro's vehicles took it, as their routes were drawn when they spawned,
-//! and as meso's turning shares give it; and the routes drawn onto it, by the link they came
-//! from and the link they go on to. LANES, if set, replaces the city's through lanes.
+//! Where the starter city's time goes on each tier, link by link, on the meso example's run: the
+//! lens with the whole city in view and meso alone, from empty at the busiest hour, no walkers,
+//! over `minutes` of game time (default 10), stepped as that example steps them. For each tier
+//! it sums the vehicle-seconds on each link, micro's vehicles on any of its lanes and meso's in
+//! its cells or reaching speed, and prints them over the vehicles that entered: by the kind of
+//! link, from a gate to a signal, between signals, from a signal to a gate, with micro's
+//! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
+//! while slowing and while not, and its lane changes there, and then the links
+//! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
+//! game's. A probe; output is evidence about the engine, never about cities.
 //!
-//!     WATCH=33,0 cargo run --release -p game --example link-probe
-//!
-//! A probe; output is evidence about the engine, never about cities.
+//!     [SEED=n] cargo run --release -p game --example link-probe -- [minutes]
 
-use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity};
-use sim_core::network::LinkId;
+use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED};
+use std::collections::HashMap;
+
+use sim_core::network::{LaneGraph, LaneId, LinkId};
+
+/// Below this speed a micro vehicle counts as stood, m/s.
+const STOOD: f64 = 0.1;
 
 fn main() -> Result<(), String> {
+    let minutes: f64 = std::env::args().nth(1).map_or(Ok(10.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
     let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
     let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
-    if let Ok(x) = std::env::var("LANES") {
-        city.grid.lanes = x.parse().unwrap();
-    }
-    let mut game = Game::new(&city, micro_d, &meso_d, &macro_d);
-    game.set_speed(game::LENS_MAX_SPEED);
+    let mut g = match std::env::var("SEED") {
+        Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
+        Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
+    };
+    g.set_speed(LENS_MAX_SPEED);
     let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
-    let g = meso.graph().clone();
-    let gm = game.lens().micro().graph().clone();
-    assert_eq!(g.link_count(), gm.link_count());
-    let n = g.link_count();
-    let (mut occ_micro, mut occ_meso) = (vec![0.0; n], vec![0.0; n]);
-    let (warm, end) = (600.0, 2400.0);
-    let watch: Vec<usize> = std::env::var("WATCH").map(|w| w.split(',').map(|x| x.parse().unwrap()).collect()).unwrap_or_default();
-    let mut prof_micro: Vec<Vec<f64>> = watch.iter().map(|&l| vec![0.0; meso.densities(LinkId(l)).len()]).collect();
-    let mut prof_meso = prof_micro.clone();
-    let mut mv_meso: Vec<Vec<f64>> = watch.iter().map(|&l| vec![0.0; meso.movements(LinkId(l)).len().max(1)]).collect();
-    let mut drawn_seen = std::collections::HashSet::new();
-    let mut drawn: std::collections::HashMap<(usize, usize), f64> = Default::default();
-    let mut via: std::collections::HashMap<(usize, usize, usize), f64> = Default::default();
-    let mut last_link: std::collections::HashMap<u64, usize> = Default::default();
-    let mut moves: std::collections::HashMap<(usize, usize), f64> = Default::default();
-    let mut lane_micro: Vec<Vec<f64>> = watch.iter().map(|&l| vec![0.0; gm.link(LinkId(l)).lanes.len()]).collect();
-    while game.lens().time() + 1e-9 < end {
-        let before = game.lens().time();
-        game.frame(1.0 / 60.0);
-        for v in game.lens().micro().vehicles() {
-            if drawn_seen.insert(v.id) {
-                if let sim_core::micro::Route::Path(path) = v.route() {
-                    let ls: Vec<usize> = path.iter().map(|&x| gm.lane(x).link.0).collect();
-                    for w in ls.windows(2) {
-                        *drawn.entry((w[0], w[1])).or_default() += 1.0;
-                    }
-                    for w in ls.windows(3) {
-                        if watch.contains(&w[1]) {
-                            *via.entry((w[1], w[0], w[2])).or_default() += 1.0;
-                        }
-                    }
+    let n = meso.graph().link_count();
+    if g.lens().micro().graph().link_count() != n {
+        return Err("the tiers' graphs differ".into());
+    }
+    let (mut micro_vs, mut meso_vs) = (vec![0.0; n], vec![0.0; n]);
+    let mut lens_vs = 0.0;
+    // Micro's vehicle-seconds stood on each link, below STOOD, and its lane changes there, a
+    // change being a vehicle on another lane of the same link than the frame before.
+    let (mut stood, mut changes) = (vec![0.0; n], vec![0u64; n]);
+    // And the seconds it lost on each link against driving at v0, ∫(1 − v/v0)dt, while moving
+    // and slowing, and while moving and not, slowing being slower than the frame before.
+    let (mut slowing, mut not_slowing) = (vec![0.0; n], vec![0.0; n]);
+    let v0 = g.lens().micro().idm().v0;
+    let mut was: HashMap<u64, (LaneId, f64)> = HashMap::new();
+    for minute in 1..=minutes as usize {
+        let t = minute as f64 * 60.0;
+        while g.lens().time() + 1e-9 < t {
+            let before = g.lens().time();
+            g.frame(1.0 / 60.0);
+            let dt = g.lens().time() - before;
+            lens_vs += g.lens().in_city() * dt;
+            let m = g.lens().micro();
+            let mut now = HashMap::new();
+            for v in m.vehicles() {
+                let l = m.graph().lane(v.lane).link.0;
+                micro_vs[l] += dt;
+                let before = was.get(&v.id);
+                if v.v < STOOD {
+                    stood[l] += dt;
+                } else if before.is_some_and(|b| v.v < b.1) {
+                    slowing[l] += (1.0 - v.v / v0) * dt;
+                } else {
+                    not_slowing[l] += (1.0 - v.v / v0) * dt;
                 }
+                if before.is_some_and(|&(w, _)| w != v.lane && m.graph().lane(w).link.0 == l) {
+                    changes[l] += 1;
+                }
+                now.insert(v.id, (v.lane, v.v));
             }
+            was = now;
         }
-        let dt = game.lens().time() - before;
-        if before >= warm {
-            for v in game.lens().micro().vehicles() {
-                let l = gm.lane(v.lane).link;
-                if let Some(p) = last_link.insert(v.id, l.0) {
-                    if p != l.0 {
-                        *moves.entry((p, l.0)).or_default() += 1.0;
-                    }
-                }
-                occ_micro[l.0] += dt;
-                if let Some(w) = watch.iter().position(|&x| x == l.0) {
-                    let cl = meso.cell_length(l);
-                    let c = ((v.s / cl) as usize).min(prof_micro[w].len() - 1);
-                    prof_micro[w][c] += dt;
-                    let i = gm.link(l).lanes.iter().position(|&x| x == v.lane).unwrap();
-                    lane_micro[w][i] += dt;
-                }
-            }
-        }
-        while meso.time() + 1e-9 < game.lens().time() {
+        while meso.time() + 1e-9 < t {
             meso.step();
-            if meso.time() > warm {
-                for (l, occ) in occ_meso.iter_mut().enumerate() {
-                    *occ += meso.link_vehicles(LinkId(l)) * meso.dt();
-                }
-                for (w, &l) in watch.iter().enumerate() {
-                    for (m, x) in meso.movement_vehicles(LinkId(l)).iter().enumerate() {
-                        mv_meso[w][m] += x * meso.dt();
-                    }
-                    let (cl, lanes) = (meso.cell_length(LinkId(l)), g.link(LinkId(l)).lanes.len() as f64);
-                    for (c, k) in meso.densities(LinkId(l)).iter().enumerate() {
-                        prof_meso[w][c] += k * cl * lanes * meso.dt();
-                    }
-                }
+            for (l, vs) in meso_vs.iter_mut().enumerate() {
+                *vs += meso.link_vehicles(LinkId(l)) * meso.dt();
             }
         }
     }
-    let span = end - warm;
-    let mut rows: Vec<(usize, f64, f64)> = (0..n).map(|l| (l, occ_micro[l] / span, occ_meso[l] / span)).collect();
-    let (tm, ts): (f64, f64) = (rows.iter().map(|r| r.1).sum(), rows.iter().map(|r| r.2).sum());
-    println!("mean vehicles in the city, minutes 10-40: micro {tm:.1}, meso {ts:.1}");
-    rows.sort_by(|a, b| (b.2 - b.1).abs().total_cmp(&(a.2 - a.1).abs()));
-    for (l, a, b) in rows.iter().take(40) {
-        let link = g.link(LinkId(*l));
-        let (from, to) = (g.junction(link.from).position, g.junction(link.to).position);
-        let mv = meso.movements(LinkId(*l)).len();
+    let (micro_in, meso_in) = (g.lens().entered(), meso.log().entered);
+    let gr = meso.graph();
+    // A gate lies at the city's edge, beyond every junction of the grid.
+    let edge = |j| {
+        let p = gr.junction(j).position;
+        p[0].min(p[1]) < city.grid.edge - 1e-6
+            || p[0].max(p[1]) > city.grid.edge + (city.grid.columns.max(city.grid.rows) - 1) as f64 * city.grid.block + 1e-6
+    };
+    let kind = |l: usize| -> usize {
+        let link = gr.link(LinkId(l));
+        if edge(link.from) {
+            0
+        } else if edge(link.to) {
+            2
+        } else {
+            1
+        }
+    };
+    println!(
+        "{minutes} min, entered: micro {micro_in:.1}, meso {meso_in:.1}; time in the city: micro {:.3} s on its links, {:.3} by the lens; meso {:.3} on its links, {:.3} by its log",
+        micro_vs.iter().sum::<f64>() / micro_in,
+        lens_vs / micro_in,
+        meso_vs.iter().sum::<f64>() / meso_in,
+        meso.log().vehicle_seconds / meso_in
+    );
+    for (k, name) in ["from a gate to a signal", "between signals", "from a signal to a gate"].iter().enumerate() {
+        let ls: Vec<usize> = (0..n).filter(|&l| kind(l) == k).collect();
+        let (a, b) = ls.iter().fold((0.0, 0.0), |(a, b), &l| (a + micro_vs[l], b + meso_vs[l]));
+        let (st, ch) = ls.iter().fold((0.0, 0), |(s, c), &l| (s + stood[l], c + changes[l]));
+        let (sl, ns) = ls.iter().fold((0.0, 0.0), |(a, b), &l| (a + slowing[l], b + not_slowing[l]));
         println!(
-            "link {l:>3} {:>6.0},{:<6.0} -> {:>6.0},{:<6.0} {:>4.0} m {} lanes {mv} mv | micro {a:6.2} meso {b:6.2} | diff {:+6.2}",
-            from[0],
-            from[1],
-            to[0],
-            to[1],
-            link.length,
-            link.lanes.len(),
-            b - a
+            "{name}, {} links: micro {:.3} s, meso {:.3} s a vehicle; micro stood {:.3} s, lost moving {:.3} s slowing and {:.3} s not, lane changes {:.3} a vehicle",
+            ls.len(),
+            a / micro_in,
+            b / meso_in,
+            st / micro_in,
+            sl / micro_in,
+            ns / micro_in,
+            ch as f64 / micro_in
         );
     }
-    let mut keys: Vec<_> = via.iter().collect();
-    keys.sort_by_key(|k| k.0);
-    for ((l, a, b), n) in keys {
-        println!("routes drawn onto link {l} from {a} and on to {b}: {n}");
-    }
-    for (w, &l) in watch.iter().enumerate() {
-        let f = |v: &Vec<f64>| v.iter().map(|x| format!("{:5.2}", x / span)).collect::<Vec<_>>().join(" ");
-        println!("link {l} cells ({:.1} m) micro: {}", meso.cell_length(LinkId(l)), f(&prof_micro[w]));
-        println!("link {l} cells ({:.1} m) meso:  {}", meso.cell_length(LinkId(l)), f(&prof_meso[w]));
-        println!("link {l} micro by lane: {}", f(&lane_micro[w]));
-        let out: f64 = moves.iter().filter(|(k, _)| k.0 == l).map(|(_, v)| v).sum();
-        let turns = meso.turns(LinkId(l)).to_vec();
-        for (i, m) in meso.movements(LinkId(l)).iter().enumerate() {
-            print!(
-                "  share micro {:.3} ({:.0} per hour) meso {:.3} | ",
-                moves.get(&(l, m.to.0)).copied().unwrap_or(0.0) / out,
-                moves.get(&(l, m.to.0)).copied().unwrap_or(0.0) * 3600.0 / span,
-                turns.get(i).copied().unwrap_or(0.0)
-            );
-            let dout: f64 = drawn.iter().filter(|(k, _)| k.0 == l).map(|(_, v)| v).sum();
-            print!("drawn {:.3} | ", drawn.get(&(l, m.to.0)).copied().unwrap_or(0.0) / dout);
-            print!("meso {:5.2} ", mv_meso[w][i] / span);
-            println!(
-                "movement to {:?} lanes {} signal {:?}",
-                m.to,
-                m.lanes,
-                m.signal.map(|s| (s.cycle, s.offset, s.green_start, s.green_end, s.amber))
-            );
-        }
+    let mut by: Vec<usize> = (0..n).collect();
+    by.sort_by(|&a, &b| {
+        let d = |l: usize| (micro_vs[l] / micro_in - meso_vs[l] / meso_in).abs();
+        d(b).total_cmp(&d(a))
+    });
+    for &l in by.iter().take(12) {
+        println!(
+            "link {l} {}: micro {:.3} s, meso {:.3} s a vehicle",
+            describe(gr, LinkId(l)),
+            micro_vs[l] / micro_in,
+            meso_vs[l] / meso_in
+        );
     }
     Ok(())
+}
+
+/// A link's ends on the plan, and its length and lanes.
+fn describe(g: &LaneGraph, l: LinkId) -> String {
+    let link = g.link(l);
+    let (a, b) = (g.junction(link.from).position, g.junction(link.to).position);
+    format!("({:.0},{:.0})→({:.0},{:.0}) {:.0} m, {} lanes", a[0], a[1], b[0], b[1], link.length, link.lanes.len())
 }
