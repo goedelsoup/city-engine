@@ -88,9 +88,17 @@ description: |
   [the link probe](../../catalog/ce-link-probe.md) at e3a41f8. So micro's slowing to its first
   line is about what IDM loses slowing from v0, and meso, which brakes only for the amber's
   stop decision, prices a stop at its start alone; the start-up is then the smaller half of
-  what a stop costs micro's vehicles. [inference] That meso's whole time on those links falls
-  short of micro's by 2.4 s, not the 5.7 s micro loses slowing there, says its queues hold
-  more of the time some other way. [inference]
+  what a stop costs micro's vehicles. [inference] Counted as time lost against v0, the
+  vehicle-seconds less the metres each tier logged over v0, the tiers part on each kind of link
+  by what their vehicle-seconds part by: on the links from a gate micro loses 20.17 s a vehicle
+  and meso 17.78 over 10 minutes, 2.39 apart, and 20.70 against 18.35 over 30, 2.35 apart;
+  micro's 20.17 is 13.15 stood, 5.69 lost slowing and 1.48 lost moving and not slowing.
+  [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at 04b9358. So the tiers
+  drive the same metres there and the gap is all lost time, not the run at speed or the
+  cut-off; and meso, with no slowing charge and no start on those links, loses 3.1 s a vehicle
+  more than micro stands and loses not slowing, about half of micro's 5.7 s slowing, in its
+  cells' queues, which hold a vehicle back of the line longer than micro's queue does.
+  [inference]
   **On the way out.** The links from a signal out to a gate end in no line, so what the tiers
   take there is a start and a run at speed. With this default at the free-start a meso takes
   10.445 s a vehicle on them over 10 minutes, 1.874 of it reaching speed, against micro's

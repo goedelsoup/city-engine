@@ -4,7 +4,8 @@
 //! it sums the vehicle-seconds on each link, micro's vehicles on any of its lanes and meso's in
 //! its cells or reaching speed, and prints them over the vehicles that entered: by the kind of
 //! link, from a gate to a signal, between signals, from a signal to a gate, with meso's time
-//! reaching speed and micro's
+//! reaching speed, each tier's lost time, its vehicle-seconds less the metres it logged over v0,
+//! and micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
@@ -145,13 +146,19 @@ fn main() -> Result<(), String> {
         let (sl, ns) = ls.iter().fold((0.0, 0.0), |(a, b), &l| (a + slowing[l], b + not_slowing[l]));
         let sp = ls.iter().map(|&l| stops[l]).sum::<u64>() as f64;
         let re = ls.iter().map(|&l| reaching[l]).sum::<f64>();
+        // Each tier's lost time, its vehicle-seconds less the metres it logged over v0.
+        let lost = |vs: f64, metres: &[f64], v0: f64| vs - ls.iter().map(|&l| metres[l]).sum::<f64>() / v0;
+        let (micro_lost, meso_lost) =
+            (lost(a, &g.lens().micro().log().link_metres, v0), lost(b, &meso.log().link_metres, meso.flow_density().free_speed()));
         println!(
-            "{name}, {} links: micro {:.3} s, meso {:.3} s ({:.3} reaching speed) a vehicle; micro stood {:.3} s, lost moving {:.3} s \
+            "{name}, {} links: micro {:.3} s, meso {:.3} s ({:.3} reaching speed) a vehicle, of it lost against v0 micro {:.3} s, meso {:.3} s; micro stood {:.3} s, lost moving {:.3} s \
              slowing and {:.3} s not, stops {:.3}, lane changes {:.3} a vehicle",
             ls.len(),
             a / micro_in,
             b / meso_in,
             re / meso_in,
+            micro_lost / micro_in,
+            meso_lost / meso_in,
             st / micro_in,
             sl / micro_in,
             ns / micro_in,

@@ -368,9 +368,8 @@ slice of traffic:
   hour and counts the vehicle-steps on a queue head's free start and the lane changes made from
   it, with `NOFREE` running micro without the free start,
   `--example link-probe -- [minutes]` runs the same lens beside meso alone and sums each tier's
-  vehicle-seconds link by link, by the kind of link, with meso's time reaching speed and micro's
-  time stood, its time lost
-  slowing and not against v0, its stops and its lane changes, then what IDM loses slowing from
+  vehicle-seconds link by link, by the kind of link, with meso's time reaching speed, each
+  tier's lost time against v0 and micro's time stood, its time lost slowing and not against v0, its stops and its lane changes, then what IDM loses slowing from
   v0 to a stand on an empty road, each tier's time on the links into a signal by the next turn,
   and the links where the tiers differ most,
   `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
@@ -661,7 +660,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 88 sources · claims 1063v / 457i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 88 sources · claims 1064v / 457i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

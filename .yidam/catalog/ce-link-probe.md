@@ -65,3 +65,14 @@ and 27.654 from a gate as before, 92.645 in all; over 30 minutes 10.818 (1.043) 
 11.322, 61.763 (2.190) against 61.159, and 28.305, 100.885 in all. Micro took 103.176 on the
 game's seed over 30 minutes at both settings. Its output is evidence about the engine, never
 about cities.
+
+At 04b9358 it also prints each tier's lost time on each kind of link, its vehicle-seconds less
+the metres it logged there over v0, micro's metres logged as its vehicles move and meso's a
+cell's length as a vehicle leaves a cell. With SEED 1 to 12, per vehicle that entered, over 10
+minutes: from a gate to a signal micro lost 20.168 s (19.750 to 20.839) and meso 17.777, micro
+the greater by 2.391; between signals 44.742 against 44.972, by -0.230; from a signal to a gate
+1.646 against 2.225, by -0.579. Over 30 minutes 20.695 against 18.345, by 2.350; 50.243
+against 50.141, by 0.102; 1.876 against 2.675, by -0.799. The vehicle-seconds and the parts of
+micro's time are as at 23ebf69 over 30 minutes; over 10 minutes from a gate micro stood 13.154,
+lost 5.692 slowing and 1.478 not, and meso took 27.654 with none of it reaching speed. Its
+output is evidence about the engine, never about cities.
