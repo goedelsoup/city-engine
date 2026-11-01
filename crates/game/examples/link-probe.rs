@@ -1,12 +1,14 @@
 //! Where the starter city's time goes on each tier, link by link, on the meso example's run: the
 //! lens with the whole city in view and meso alone, from empty at the busiest hour, no walkers,
-//! over `minutes` of game time (default 10), stepped as that example steps them. For each tier
+//! over `minutes` of game time (default 10), the lens read after each of its steps and meso
+//! stepped to each minute after it, as that example steps it. For each tier
 //! it sums the vehicle-seconds on each link, micro's vehicles on any of its lanes and meso's in
 //! its cells or reaching speed, and prints them over the vehicles that entered: by the kind of
 //! link, from a gate to a signal, between signals, from a signal to a gate, with meso's time
 //! reaching speed, each tier's lost time, its vehicle-seconds less the metres it logged over v0,
 //! and micro's
-//! time by meso's cells along the links from a gate, and micro's
+//! time by meso's cells along the links from a gate, with micro's time stood and lost slowing and
+//! its lane changes in each, and micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
@@ -67,11 +69,14 @@ fn main() -> Result<(), String> {
     let (mut micro_cell, mut meso_cell): (Vec<Vec<f64>>, Vec<Vec<f64>>) =
         ((0..n).map(|l| vec![0.0; count(l)]).collect(), (0..n).map(|l| vec![0.0; count(l)]).collect());
     let mut stood_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
+    // And micro's time lost slowing there, and its lane changes there.
+    let mut slowing_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
+    let mut changes_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
             let before = g.lens().time();
-            g.frame(1.0 / 60.0);
+            g.frame(MICRO_STEP / LENS_MAX_SPEED);
             let dt = g.lens().time() - before;
             lens_vs += g.lens().in_city() * dt;
             let m = g.lens().micro();
@@ -101,11 +106,13 @@ fn main() -> Result<(), String> {
                     }
                 } else if before.is_some_and(|b| v.v < b.1) {
                     slowing[l] += (1.0 - v.v / v0) * dt;
+                    slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
                 } else {
                     not_slowing[l] += (1.0 - v.v / v0) * dt;
                 }
                 if before.is_some_and(|&(w, _)| w != v.lane && m.graph().lane(w).link.0 == l) {
                     changes[l] += 1;
+                    changes_cell[l][c] += 1.0;
                 }
                 now.insert(v.id, (v.lane, v.v));
             }
@@ -208,9 +215,11 @@ fn main() -> Result<(), String> {
                 .map(|c| {
                     let sum = |x: &Vec<Vec<f64>>| gates.iter().map(|&l| x[l][c]).sum::<f64>();
                     format!(
-                        "{c} micro {:.3} s ({:.3} stood), meso {:.3} s",
+                        "{c} micro {:.3} s ({:.3} stood, {:.3} lost slowing, {:.3} lane changes), meso {:.3} s",
                         sum(&micro_cell) / micro_in,
                         sum(&stood_cell) / micro_in,
+                        sum(&slowing_cell) / micro_in,
+                        sum(&changes_cell) / micro_in,
                         sum(&meso_cell) / meso_in
                     )
                 })

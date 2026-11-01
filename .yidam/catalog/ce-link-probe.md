@@ -89,3 +89,27 @@ cell 1.228 against 0.999, the ninth 2.776 (0.333) against 1.082, the last 18.285
 against 19.230, micro the faster by 0.945 (0.808 to 1.056), and upstream of it 12.381 against
 9.075, by 3.306 (3.166 to 3.469). Its output is evidence about the engine, never about
 cities.
+
+Until 5ad1306 it read the lens once a frame of 1/60 s, a third of a game second at the lens's
+top speed, so it counted time in each 20 m cell in thirds of a second, and lane changes made
+within a frame of another went uncounted: on the game's seed over 10 minutes micro's own log
+holds 965 lane changes read either way, the probe counted 488 on its links read once a frame
+and 936 read after every step. The run is the same either way. From 5ad1306 it reads the lens
+after each of its steps, and prints micro's time lost slowing and lane changes in each cell.
+With SEED 1 to 12, per vehicle that entered, over 10 minutes: micro 95.812 s on its links
+(95.863 by the lens), meso 94.217. From a gate to a signal micro 30.191 and meso 27.654, lost
+against v0 20.293 (19.878 to 20.969) against 17.777, 2.516 apart; micro stood 13.160, lost
+5.653 slowing and 1.506 not, stopped 0.566 times and changed lane 0.052 times. Between signals
+55.739 against 56.117, lost 44.713 against 44.972; stood 29.323, lost 10.018 slowing and 5.377
+not, 1.181 stops, 1.116 lane changes. To a gate 9.883 against 10.445, lost 1.646 against
+2.225; 1.649 lost not slowing, 0.262 lane changes. By meso's cells from a gate, micro against
+meso: 1.002 against 1.001; then 1.079, 1.084, 1.127, 1.166, 1.236, 1.363 and 1.604 against
+0.999 to 0.989, micro losing 0.068 to 0.581 slowing in each and apart by 0.080 to 0.615 on
+every seed; 2.739 (0.300 stood, 1.267 lost slowing) against 1.067; and the last cell 17.792
+(12.856 stood, 2.720 lost slowing) against 18.626, micro the faster by 0.834 (0.085 to 1.233).
+Upstream of the last cell micro the slower by 3.371 (3.206 to 3.658). Over 30 minutes: micro
+104.488 (104.506), meso 102.796; from a gate lost 20.827 against 18.345, 2.482 apart, 0.577
+stops; between signals lost 50.222 against 50.141, 1.333 stops, 1.248 lane changes; to a gate
+1.881 against 2.675, 0.316 lane changes; by cells upstream of the last micro the slower by
+3.488 (3.348 to 3.653), and in the last the faster by 0.997 (0.859 to 1.105). Its output is
+evidence about the engine, never about cities.
