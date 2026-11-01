@@ -1040,6 +1040,12 @@ impl MesoSim {
         (0..s.cells.first().map_or(0, |c| c.len())).map(|m| s.cells.iter().map(|c| c[m]).sum()).collect()
     }
 
+    /// Vehicles in `link`'s cell `c`, from upstream, bound for each of its movements, in the
+    /// order of [`movements`](Self::movements); one figure when the link has no way on.
+    pub fn cell_vehicles(&self, link: LinkId, c: usize) -> &[f64] {
+        &self.now[link.0].cells[c]
+    }
+
     /// Density of each cell of `link`, from upstream, in vehicles per metre per lane.
     pub fn densities(&self, link: LinkId) -> Vec<f64> {
         (0..self.now[link.0].cells.len()).map(|c| self.density(link, c)).collect()
