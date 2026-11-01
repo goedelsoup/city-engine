@@ -3,7 +3,8 @@
 //! over `minutes` of game time (default 10), stepped as that example steps them. For each tier
 //! it sums the vehicle-seconds on each link, micro's vehicles on any of its lanes and meso's in
 //! its cells or reaching speed, and prints them over the vehicles that entered: by the kind of
-//! link, from a gate to a signal, between signals, from a signal to a gate, with micro's
+//! link, from a gate to a signal, between signals, from a signal to a gate, with meso's time
+//! reaching speed and micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
@@ -55,6 +56,8 @@ fn main() -> Result<(), String> {
     // and micro's on the link's outermost lane.
     let (mut micro_turn, mut meso_turn) = (vec![[0.0; 4]; n], vec![[0.0; 4]; n]);
     let mut outer = vec![[0.0; 4]; n];
+    // Meso's vehicle-seconds on each link reaching speed, not yet in its cells.
+    let mut reaching = vec![0.0; n];
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
@@ -106,6 +109,7 @@ fn main() -> Result<(), String> {
                     meso_turn[l][k] += x * meso.dt();
                 }
                 meso_turn[l][3] += meso.starting(link) * meso.dt();
+                reaching[l] += meso.starting(link) * meso.dt();
             }
         }
     }
@@ -140,12 +144,14 @@ fn main() -> Result<(), String> {
         let (st, ch) = ls.iter().fold((0.0, 0), |(s, c), &l| (s + stood[l], c + changes[l]));
         let (sl, ns) = ls.iter().fold((0.0, 0.0), |(a, b), &l| (a + slowing[l], b + not_slowing[l]));
         let sp = ls.iter().map(|&l| stops[l]).sum::<u64>() as f64;
+        let re = ls.iter().map(|&l| reaching[l]).sum::<f64>();
         println!(
-            "{name}, {} links: micro {:.3} s, meso {:.3} s a vehicle; micro stood {:.3} s, lost moving {:.3} s slowing and {:.3} s not, \
-             stops {:.3}, lane changes {:.3} a vehicle",
+            "{name}, {} links: micro {:.3} s, meso {:.3} s ({:.3} reaching speed) a vehicle; micro stood {:.3} s, lost moving {:.3} s \
+             slowing and {:.3} s not, stops {:.3}, lane changes {:.3} a vehicle",
             ls.len(),
             a / micro_in,
             b / meso_in,
+            re / meso_in,
             st / micro_in,
             sl / micro_in,
             ns / micro_in,
