@@ -138,3 +138,12 @@ micro took 3.278 more than meso with that counted (2.300 to 4.104), standing 2.2
 30 minutes upstream micro took 3.611 more (2.701 to 4.299), standing 2.603 there, and in the
 last cell meso 3.626 more (2.804 to 4.268). Its output is evidence about the engine, never
 about cities.
+
+At 6a0b85e, over 10 minutes on the game's seed, by the default and by a trial with
+meso-start-up set to micro-idm-free-acceleration-with-slowing, uncommitted: time in the city
+micro 95.867 s a vehicle, meso 94.217 and 97.578; from a gate to a signal meso 27.654 and
+27.655 against micro's 29.991; between signals 56.117 (4.438 reaching speed) and 57.212
+(10.252) against 55.973; from a signal to a gate 10.445 (1.874) and 12.711 (4.138) against
+9.904, lost against v0 there 2.225 and 4.564 against micro's 1.625. The headless run at speed
+100 over 30 minutes, all on meso, held 85.1 vehicles in the city on the mean by the default and
+88.5 by the trial. Its output is evidence about the engine, never about cities.

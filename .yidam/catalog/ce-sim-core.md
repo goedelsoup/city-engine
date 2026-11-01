@@ -644,3 +644,12 @@ pass with the crate's 159 tests: a saturated line with the standing lag serves w
 it serves with that lag's rising form, at 27 and 8 s greens. The game's head lag never exceeds
 the green so far, so held_by leaves it as it was; the headless run and the conformance outcomes
 are unchanged.
+
+At 46fed9a, which adds StartUp::with_slowing, "what IDM set `p` loses against v0 slowing from v0
+to that speed on an empty road behind something standing ... IDM only creeps up to a stand, so
+the run ends at the table's first speed above rest": the test
+slowing_adds_the_time_idm_loses_coming_down_to_a_speed_behind_a_stand passes with the crate's 160
+tests. On the game's IDM set the slowing down to 1 m/s loses 7.33 s, to 0.1 m/s 9.38, to the
+table's first speed, 0.05 m/s, 9.83, and to 2e-5 m/s 11.66, the creep up to the stand losing
+nearly a second a second; from 2 km back rather than from where the stand first slows the car
+by 1e-6 of a, about 0.1 s less. Nothing uses it by default.

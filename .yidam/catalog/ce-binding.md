@@ -137,3 +137,9 @@ those.
 
 At 8836487 binding adds game_vehicle_yielding, which refuses vehicle-yielding-to-walkers other
 than own-half-or-heading: "the game's vehicles give way only own-half-or-heading".
+
+At 6a0b85e, game_meso_start_up offers `micro-idm-free-acceleration-with-slowing`, the start-up
+table at the set's a with StartUp::with_slowing, for a trial; the default stays
+`micro-idm-free-start-acceleration`. Set to it, uncommitted, conformance reports "12.79 s from
+rest, 2.88 s from the curve's 13.0 m/s at capacity", against 5.95 and 1.22 by the default, and
+20 of 39 outcomes pass, all matching the baseline.
