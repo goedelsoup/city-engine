@@ -371,8 +371,8 @@ slice of traffic:
   vehicle-seconds link by link, by the kind of link, with meso's time reaching speed, each
   tier's lost time against v0 and micro's time stood, its time lost slowing and not against v0, its stops and its lane changes, then what IDM loses slowing from
   v0 to a stand on an empty road, each tier's time on the links into a signal by the next turn,
-  each tier's time by meso's cells along the links from a gate, and the links where the tiers
-  differ most,
+  each tier's time by meso's cells along the links from a gate and to one, with meso's time lost
+  there at its curve's speed, and the links where the tiers differ most,
   `--example pair-probe -- [minutes]` splits each of micro's lane changes on the same run by
   whether it came within a third of a second of the vehicle's coming on to the link or of its
   last change, back or on, and how soon,
