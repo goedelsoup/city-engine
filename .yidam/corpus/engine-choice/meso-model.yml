@@ -14,6 +14,24 @@ description: |
   on it beside the loop, from db5ef7e. [verified] Source: the entry's used_by,
   [sim-core](../../catalog/ce-sim-core.md) and [the game crate](../../catalog/ce-game.md).
   Pedestrians are not loaded on it. [verified] Source: the same.
+  **Where micro slows before a queue and the cells do not.** On the slow probe's 200 m lane into
+  a signal, by meso's 20 m cells back from the line, micro's vehicles lose 28.881 s a vehicle in
+  the three cells by the line, 20.200 of it stood, 4.905 slowing and 3.776 not, and meso's
+  cells 23.375 at their curve's speed; in the seven cells behind those micro loses 1.871, all
+  but 0.030 of it slowing, and meso's cells 0.028. Micro's slowing behind a stand, by the gap to
+  it, falls as the IDM set's lone car's slowing to a stand does, 0.662 of it within 20 m of the
+  stand against the lone car's 0.652 of what it loses within 200 m. [verified] Source: [the
+  approach probe](../../catalog/ce-approach-probe.md) at 9a870f5. A cell transmission model
+  runs a cell at the curve's free speed until the queue's density reaches it, and passes from
+  free flow to the queue in a cell, where a car-following vehicle slows over the set's braking
+  from well behind the stand; so what micro's vehicles lose slowing ahead of their queue meso
+  does not charge at all, about 1.8 s a vehicle on this lane. Of the 5.5 s more micro loses in
+  the cells by the line, 3.8 is micro's vehicles moving off toward the line, which meso charges
+  as the start on the link beyond (see [the meso start-up](meso-start-up.yml)); so the link
+  probe's gap on a link into a signal is in the most part where the tiers charge the start,
+  and what meso lacks outright is the slowing before its queue. On 120 m, where micro's
+  vehicles come on from the gate near the queue, the slowing ahead of it is 1.301 s, and this
+  does not say how a block inside the city, whose vehicles come on at speed, divides. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-model
