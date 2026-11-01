@@ -126,3 +126,15 @@ its curve's speed, 0.073 in the first cell falling to 0.028, against a whole los
 micro lost 1.885 not slowing, 1.628 in the first four cells. On the links from a gate meso lost
 8.731 s at its curve's speed in the last cell over 10 minutes and 9.166 over 30, and none to
 speak of upstream of it. Its output is evidence about the engine, never about cities.
+
+At ed85d1b it also prints each tier's time by meso's cells on the links between signals, six
+cells of 20.0 m to a link. With SEED 1 to 12, per vehicle that entered, over 10 minutes, from
+upstream, micro against meso: 3.385 (1.454 lost not slowing, 0.936 lane changes) against
+2.053; 2.677 against 1.975; 2.692 against 1.955; 3.442 (0.265 stood) against 1.944; 6.917
+(1.943 stood, 2.653 lost slowing) against 3.470; and in the last cell, up to the line, 36.626
+(27.111 stood) against 40.282 (25.014 lost at its curve's speed), micro the faster by 3.656
+(2.721 to 4.761). Meso took 4.438 reaching speed before its cells; upstream of the last cell
+micro took 3.278 more than meso with that counted (2.300 to 4.104), standing 2.212 there. Over
+30 minutes upstream micro took 3.611 more (2.701 to 4.299), standing 2.603 there, and in the
+last cell meso 3.626 more (2.804 to 4.268). Its output is evidence about the engine, never
+about cities.
