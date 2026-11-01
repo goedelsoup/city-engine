@@ -176,3 +176,19 @@ before in both, least 0.20 and 0.15 and most 0.65 and 0.90 s, and 0 and 3 never 
 vehicle ahead at least 8.80 and 13.15 s before, 61 and 115 never. Giving way with none in use,
 the last stand came a draw's median of 0.30 to 24.95 s before in all three settings, and the
 last vehicle ahead at least 5.15 s before.
+
+At 4cd58ae, under each split of the stops within s0 by what held them, a line counts what was
+ahead of each vehicle at its last stand. The other lines are unchanged, as at SEED 5 in all
+three settings. Over 60 minutes with SEED 1 to 36, of those that had given way with a crossing
+in use, 1,085 from 17:00 and 744 from 07:00: giving way with none in use 1,032 and 686, a vehicle
+on the next lane 15 and 9, a vehicle on their own lane 8 and 4, none of those 1 and 3, never at a
+stand 29 and 42; held for walkers or giving way with a crossing in use at that stand, none.
+Held for walkers, of 452 and 439: still held 351 and 377, giving way with none in use 84 and 56,
+a vehicle on the next lane 13 and 3, otherwise 4 and 3. Giving way with none in use, of 74, 6 and
+49: still giving way 21, 0 and 14, a vehicle on their own lane 38, 4 and 13, never at a stand 14,
+2 and 22. No vehicle in any split had the next lane outside micro.
+
+That voids a reading of the lines at 6d8242d and 7b48b27. Their time "last held" for a split is
+the last time of that split's own hold, so for those that had given way with a crossing in use
+it is the last time a crossing was in use as they gave way, not the last time they gave way.
+Those times are as printed; they do not say the vehicles had stopped giving way.

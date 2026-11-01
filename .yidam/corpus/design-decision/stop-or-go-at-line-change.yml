@@ -144,6 +144,18 @@ description: |
   line in the last half second of green; for those that had given way with a crossing in use,
   what held them standing after they stopped giving way was neither a hold the probe reads nor a
   vehicle on their own lane. [inference]
+  At their last stand, 1,032 of the 1,085 from 17:00 and 686 of the 744 from 07:00 that had given
+  way with a crossing in use were still giving way, with none in use by then, and 15 and 9 were
+  behind a vehicle on the next lane; of those held for walkers, 351 of 452 and 377 of 439 were
+  still held, and 84 and 56 giving way with none in use. [verified] Source:
+  [the braking probe](../../catalog/ce-brake-probe.md) at 4cd58ae. The times above for the
+  crossing-in-use group were of the last step a crossing was in use as they gave way, not of
+  their last giving way, so the two readings drawn from them, that they had stopped giving way
+  seconds before and that no hold the probe reads kept them standing, are withdrawn. [verified]
+  Source: the same. So nearly all of the hard amber stops within s0 are vehicles that micro held
+  at the line, giving way or for walkers, until the last half second of green, which moved off
+  as it let them go and met the amber a step or two later; walkers lengthen that hold, by a
+  crossing in use earlier in the green or by holding the vehicle themselves. [inference]
 properties:
   status: decided
   decided_at: c366fdf
