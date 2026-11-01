@@ -147,9 +147,19 @@ description: |
   [the line probe](../../catalog/ce-line-probe.md) at c1254be. So a vehicle that comes up in
   red waits for the green on either tier; micro spends part of that wait slowing upstream and
   meso, carrying it at its curve's speed into the last cell, stands it all there; and at the
-  green meso's line's cell empties sooner than micro's queue. [inference] Whether meso's whole
-  link holding more in red is its own or comes of the tiers sending different shares through
-  and left is [open].
+  green meso's line's cell empties sooner than micro's queue. [inference]
+  Counted by what each tier sends over the line, the tiers send the same shares through and
+  left, 68.5% through between signals for micro and 68.3% for meso; and between signals a
+  vehicle sent through takes 35.20 s on the link in micro and 35.00 in meso, apart by −1.56 to
+  1.05 by seed, a left turn 1.26 s less in meso on every seed. Meso sends 59.5% of what it sends
+  through between signals in the green's first 5 s, micro 46.2% to 50.8% by seed, and from a
+  gate 66.3% against 50.1% to 56.2%, over 10 minutes with SEED 1 to 12. [verified] Source:
+  [the line probe](../../catalog/ce-line-probe.md) at 68d052a. So meso's whole link holding
+  more during red, by the vehicle that entered the city, is not the turns' shares: by the
+  vehicle sent, a through movement between signals is level across the tiers, red and green
+  together. Meso's line's cell sends at capacity from the green's first step where micro's
+  queue takes its start, and meso carries the arrivals of red up to the line sooner; the two
+  come out level for a through movement between signals, and not for a left turn. [inference]
 properties:
   status: decided
   decided_at: f189d15
