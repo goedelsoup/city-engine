@@ -506,8 +506,10 @@ pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile) -> Result<(String
 /// What the game's meso tier charges a queue that stood at a red line for its head moving off
 /// slower than the cars behind it, as the gameplay default `meso-head-lag` names, not a corpus
 /// claim: `micro-idm-free-start-head` holds it back as a released queue of the micro IDM set
-/// falls behind when its head moves off by the set's free-start a; `none` charges nothing.
-/// The IDM values come from the pack, through `micro-idm-parameter-set`.
+/// falls behind when its head moves off by the set's free-start a;
+/// `micro-idm-free-start-head-against-capacity` as that queue falls behind one leaving at the
+/// capacity of the curve `meso-vehicle-flow-density` names, carried past capacity as it falls;
+/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`.
 pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, HeadLag)>, String> {
     let id = "meso-head-lag";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -519,8 +521,15 @@ pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<
                 game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
             Ok(Some((set, HeadLag::from_idm(&p, a))))
         }
+        "micro-idm-free-start-head-against-capacity" => {
+            let (set, p) = game_micro_idm(pack, defaults)?;
+            let (a, _) =
+                game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
+            let (_, fd) = game_meso_flow_density(pack, defaults)?;
+            Ok(Some((set, HeadLag::against_capacity(&p, a, fd.capacity()))))
+        }
         _ => {
-            Err(format!("{id} is {choice}; sim-core's meso holds a queue back only for the micro IDM set's free-start head, or not at all"))
+            Err(format!("{id} is {choice}; sim-core's meso holds a queue back only for the micro IDM set's free-start head, against its set's a or the curve's capacity, or not at all"))
         }
     }
 }
