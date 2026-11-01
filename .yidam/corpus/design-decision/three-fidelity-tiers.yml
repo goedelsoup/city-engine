@@ -91,6 +91,23 @@ description: |
   on builds at 487c62a, e412d84 and 75c24ac. So the tiers still agree within about 2%, and the
   lane changes that judging by the free-start a let queue heads make had been carrying micro's
   vehicles faster, not slowing them. [inference]
+  **Where the tiers part.** Split link by link over the same twelve seeds and 10 minutes, the
+  gap lies on the twelve links from a gate to the first signal, where micro takes 30.07 s a
+  vehicle to meso's 27.65, the slower on every seed by 2.0 to 3.1 s; between signals micro is
+  0.35 s faster on the mean, either way by seed, and on the links out to a gate 0.56 s faster on
+  every seed. On the links from a gate micro's vehicles lose 5.69 s a vehicle against v0 while
+  moving and slowing, and change lane 0.05 times a vehicle. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at 88382ad. Meso charges a vehicle for
+  reaching speed and a queue for its head (see [the start-up](../engine-choice/meso-start-up.yml)),
+  but nothing for slowing to a stand; its only braking is the amber's stop decision. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/meso.rs. The links from
+  a gate are where vehicles come to a red at v0, about 20 m/s, from which IDM's comfortable
+  deceleration of 1.086 m/s² takes some 184 m to a stand, nearly the whole 200 m link; so the
+  likeliest source of micro's extra time is its slowing to the first line, which meso does not
+  price, and the links out to a gate give some of it back, where meso charges every vehicle the
+  free-start head's loss. [inference] Free of the free start on both tiers micro still takes
+  about 1.5 s longer (see [the queue head](queue-head-moves-off-with-free-start-a.yml)), so the
+  free start is not where they part. [inference]
 properties:
   status: decided
   decided_at: f189d15
@@ -123,5 +140,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-decisions
+  - target: ../engine-choice/meso-start-up.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
