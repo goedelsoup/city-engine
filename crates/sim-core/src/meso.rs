@@ -591,6 +591,10 @@ pub struct MesoSim {
     /// Whether the crossing over each link's start and over its end is in use; a movement
     /// over one in use is held.
     walked: Vec<[bool; 2]>,
+    /// When each of those crossings last ceased to be in use, and whether a queue standing at
+    /// a line is held back by the head lag from then, as from a green's start.
+    walk_cleared: Vec<[f64; 2]>,
+    lag_after_walkers: bool,
     /// Seconds of amber a queue leaving at the start of a green of each length uses.
     leaving_amber: Vec<(f64, f64)>,
     /// Whether a line has been added since the last step, whose green's length may be new.
@@ -836,6 +840,8 @@ impl MesoSim {
             approach_slowing: Vec::new(),
             giving_way_delay: false,
             walked: vec![[false; 2]; link_count],
+            walk_cleared: vec![[f64::NEG_INFINITY; 2]; link_count],
+            lag_after_walkers: false,
             leaving_amber: Vec::new(),
             lines_added: true,
             feeds: None,
@@ -942,6 +948,9 @@ impl MesoSim {
             return;
         }
         *flag = in_use;
+        if !in_use {
+            self.walk_cleared[link.0][usize::from(at_end)] = self.time;
+        }
         if at_end {
             self.touch(link.0, CHANGED_STATE);
         } else {
@@ -951,6 +960,16 @@ impl MesoSim {
                 }
             }
         }
+    }
+
+    /// With a [head lag](Self::set_head_lag), holds back a queue standing at a line when the
+    /// crossings holding its movement cease to be in use, with its line green, as from the
+    /// green's start: a queue is there while the group's density in the last cell is past the
+    /// critical, and the lag runs from the latest crossing over the movement to clear. Off, the
+    /// head lag runs from the green's start alone.
+    pub fn set_lag_after_walkers(&mut self, on: bool) {
+        self.lag_after_walkers = on;
+        self.restart();
     }
 
     /// Whether the crossing over `link` at its end, if `at_end`, or its start is in use; see
@@ -1449,6 +1468,7 @@ impl MesoSim {
             approach_slowing: &self.approach_slowing,
             giving_way_delay: self.giving_way_delay,
             walked: &self.walked,
+            walk_cleared: if self.lag_after_walkers { Some(&self.walk_cleared) } else { None },
             leaving_amber: &self.leaving_amber,
             feeds: self.feeds.as_ref().unwrap(),
             sources: &self.sources,
@@ -1488,6 +1508,7 @@ struct Inputs<'a> {
     approach_slowing: &'a [f64],
     giving_way_delay: bool,
     walked: &'a [[bool; 2]],
+    walk_cleared: Option<&'a [[f64; 2]]>,
     leaving_amber: &'a [(f64, f64)],
     feeds: &'a Feeds,
     sources: &'a [(Source, f64)],
@@ -1589,10 +1610,16 @@ impl Inputs<'_> {
                     let g = (s.green_end - s.green_start).rem_euclid(s.cycle);
                     leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
                 };
-                // While vehicles that stood queued remain, a slower head holds back the green.
+                // While vehicles that stood queued remain, a slower head holds back the green;
+                // and, with the lag after walkers, a queue at the line once they clear.
                 let held = |s: &StopLine| {
                     let (g, tau) = ((s.green_end - s.green_start).rem_euclid(s.cycle), (w.phase[m].0 - s.green_start).rem_euclid(s.cycle));
+                    let cleared = self.walk_cleared.map_or(f64::NEG_INFINITY, |c| c[i][1].max(c[mv.to.0][0]));
                     match head_lag {
+                        Some(h) if t - cleared < tau && tau < g && kg > critical => {
+                            let since = t - cleared;
+                            h.held_by((since + dt).min(g)) - h.held_by(since)
+                        }
                         Some(h) if w.queued[m] > 1e-9 && tau < g => h.held_by((tau + dt).min(g)) - h.held_by(tau),
                         _ => 0.0,
                     }
@@ -2852,6 +2879,35 @@ mod tests {
         s.run_until(300.0);
         assert!(sent(&s, off) > before.1 + 1.0);
         assert!(balance(&s).abs() < 1e-9, "{:?}", s.log());
+    }
+
+    #[test]
+    fn with_the_lag_after_walkers_a_queue_held_for_a_crossing_starts_as_at_a_green() {
+        let lag = HeadLag::from_standing_idm(&P, 1.9).rising();
+        // Vehicles a saturated line green for 40 s of each 60 s cycle serves over ten cycles,
+        // its crossing in use from 10 s to 20 s into each green.
+        let served = |after: bool| {
+            let (g, links) = road(2, 200.0, 1);
+            let lane = g.link(links[0]).lanes[0];
+            let mut s = sim(g, &links);
+            s.set_head_lag(lag.clone());
+            s.set_lag_after_walkers(after);
+            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 40.0, amber: 0.0 });
+            s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
+            s.run_until(600.0);
+            let before = s.log().exited + s.link_vehicles(links[1]);
+            for k in 10..20 {
+                s.run_until(k as f64 * 60.0 + 10.0);
+                s.set_crossing_in_use(links[0], true, true);
+                s.run_until(k as f64 * 60.0 + 20.0);
+                s.set_crossing_in_use(links[0], true, false);
+                s.run_until(k as f64 * 60.0 + 60.0);
+            }
+            (s.log().exited + s.link_vehicles(links[1]) - before) / 10.0
+        };
+        let (off, on) = (served(false), served(true));
+        let expect = FlowDensity::from_idm(&P).capacity() * lag.held_by(20.0);
+        assert!(((off - on) - expect).abs() < 0.1 * expect, "{off:.3} against {on:.3} a cycle; the lag holds back {expect:.3}");
     }
 
     /// The west's link and the south's both feed one to the east, the south's giving way to the
