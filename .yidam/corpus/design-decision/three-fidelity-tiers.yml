@@ -117,6 +117,12 @@ description: |
   movement parts the tiers; at every signal micro's vehicles take longer to come to the line
   and stand, and meso makes it up where it charges a start, everywhere but on the links from a
   gate, whose vehicles have no start to pay before them. [inference]
+  The run starts from empty and is cut at 10 minutes, when the slower tier has fewer vehicles
+  out on the links to a gate; at 30 minutes the split holds and the links to a gate part the
+  tiers more, not less: micro the slower by 2.36 s a vehicle from a gate on every seed, level
+  between signals at 0.01, and the faster by 0.79 to a gate on every seed, 104.37 s against
+  102.80 in all. [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at
+  23ebf69. So where the tiers part is not the cut-off's doing. [inference]
 properties:
   status: decided
   decided_at: f189d15

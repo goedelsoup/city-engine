@@ -42,3 +42,15 @@ on 12.095 against 11.472, by 0.623 (-0.188 to 1.626); turning right 8.946 agains
 3.193); right 20.570 against 19.750, by 0.820 (-0.589 to 1.576); and meso 4.438 reaching
 speed. Micro's figures by turn mix how many of the seed's routes turn each way with how long
 each takes. Its output is evidence about the engine, never about cities.
+
+At 23ebf69 over 30 minutes with SEED 1 to 12, per vehicle that entered: micro 104.373 s on its
+links (104.391 by the lens), meso 102.796. From a gate to a signal micro 30.665 and meso
+28.305, micro the slower by 2.361 (2.138 to 2.613, on every seed); between signals 62.371
+against 62.365, by 0.006 (-1.452 to 1.446); from a signal to a gate 11.336 against 12.126, by
+-0.790 (-0.852 to -0.700, on every seed). On the links from a gate micro's vehicles stood
+13.506 s a vehicle, lost 5.790 slowing and 1.559 not, and stopped 0.576 times, 10.06 s lost
+slowing a stop; between signals 33.020, 11.014, 6.217 and 1.330, 8.28 s a stop; to a gate
+lost 1.866 not slowing. By next turn on the links from a gate: left 9.171 against 8.020, by
+1.151 (0.613 to 1.685); straight on 12.230 against 11.745, by 0.485; right 9.265 against
+8.539, by 0.726. Between signals: left by 1.940, straight on by 1.885, right by 1.195, and
+meso 5.014 reaching speed. Its output is evidence about the engine, never about cities.
