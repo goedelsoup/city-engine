@@ -33,6 +33,31 @@ description: |
   vehicles come on from the gate near the queue, micro loses 1.301 s in the cells behind the
   three by the line, 1.235 of it slowing, against meso's 0.012, and this
   does not say how a block inside the city, whose vehicles come on at speed, divides. [inference]
+  **The slowing behind a queue, tried and not taken.** Offered as the gameplay default
+  meso-approach-slowing, none by default, it charges each vehicle crossing onto a link, from a
+  link or a source, while a cell past the first is past the critical density and the first is
+  not, what the set loses slowing to a stand until it is within one cell of it, 3.874 s of the
+  9.827 on a 20 m cell, beside the start. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+  at b7665d4 and [the binding entry](../../catalog/ce-binding.md) at 9a8038a. On the slow probe's
+  200 m lane it held 2.815 s a vehicle before the first cell, and the cells by the line gave back
+  2.336 of it, 23.405 s in the cells falling to 21.069; the lane in all went from 31.956 to
+  32.039 against micro's 33.207, and on 120 m it stayed at 31.894; over the queue-start probe's
+  lanes nothing changed. [verified] Source: [the approach probe](../../catalog/ce-approach-probe.md),
+  [the slow probe](../../catalog/ce-slow-probe.md) and [the queue-start
+  probe](../../catalog/ce-queue-start-probe.md) at 08080c0. In a trial meso took 95.018 s a
+  vehicle in the city over 10 minutes against micro's 95.867 and 94.217 by this default; from a
+  gate to a signal 28.066 against 29.991 and 27.654; between signals 56.540 against 55.973 and
+  56.117; from a signal to a gate 10.411 against 9.904 and 10.445. The headless run all on meso
+  held 85.6 vehicles in the city on the mean against 85.1. Conformance's outcomes were
+  unchanged. [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at 9a8038a. A
+  vehicle a red line holds leaves when the line lets it, so a vehicle held behind the queue
+  reaches it later and stands the less: the charge moves the loss up the link rather than adding
+  to it, and the passage before is wrong that what meso lacks outright is the slowing before its
+  queue; behind a line, the two tiers' totals differ by how fast each lets its queue go, not by
+  where its vehicles slow. The city's gap closes by half, but the three kinds of link err by 3.00
+  s a vehicle in all against 3.02 by this default, nearer micro into a signal and further over it
+  between signals, so the city's figure comes nearer by errors that cancel and not by a truer
+  charge. This default stays. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-model
