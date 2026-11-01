@@ -663,3 +663,12 @@ signalized road fed every 20 s the extra was 1258.6 vehicle-seconds against 9.82
 that stood, 891.8, and the 165 sent, 1621.5; on a queue fed at a red and released at a green the
 20 vehicles were all counted as stood, and the extra was 196.14 against 196.54. Off, as by
 default, it charges nothing.
+
+At b7665d4, which adds MesoSim::set_approach_slowing, "Charges each vehicle crossing onto a link,
+beside its start, what IDM set `p` loses slowing to a stand until it is within one of the link's
+cells of it, while a cell of the link past the first is past the critical density and the first
+is not", and StartUp::slowing_back_from, the run's slowing until within a gap of the stand: the
+test a_slowing_charged_behind_a_queue_falls_only_on_vehicles_crossing_on_while_one_stands passes
+with the crate's 162 tests. On the game's IDM set and a 20 m cell it charges 3.874 s of the
+9.827 the run loses down to a stand. Sources' vehicles are charged as a link's are. Off, as by
+default, it charges nothing.

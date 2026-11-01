@@ -31,3 +31,8 @@ uncommitted, meso with its start-up as the game charges it lost 28.620 s for eac
 At d891d08, meso with the start as the game charges it and the set's slowing to a stand charged
 each vehicle that stood queued at the line lost 31.606 s for each of the 18 on 3000 m against
 micro's 18.236, and 16.363 on 120 m against 2.078. The other runs are as before.
+
+At 08080c0, meso with the start as the game charges it and the set's slowing back from a stand
+charged each vehicle crossing on while a queue stands ahead of a link's first cell lost 21.824 s
+for each of the 18 on 3000 m and 6.502 on 120 m, the same as without it. The other runs are as
+before.

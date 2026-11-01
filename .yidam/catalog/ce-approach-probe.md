@@ -1,6 +1,6 @@
 ---
 name: city-engine approach probe
-description: An example that runs the slow probe's road on both tiers and prints, by meso's cells back from the line, micro's loss against v0 stood, slowing and not beside meso's loss at its curve's speed, and micro's moving loss by the gap to the stand ahead beside the IDM set's lone car slowing to a stand.
+description: An example that runs the slow probe's road on both tiers and prints, by meso's cells back from the line, micro's loss against v0 stood, slowing and not beside meso's loss at its curve's speed, plain and with the approach slowing, and micro's moving loss by the gap to the stand ahead beside the IDM set's lone car slowing to a stand.
 type: report
 location:
   - kind: file
@@ -27,3 +27,10 @@ those bins and 0.645 beyond 200 m. On 120 m: cells 0 to 5 micro 15.526, 6.443, 2
 0.378, 0.267, meso 14.294, 7.808, 1.226, 0.004, 0.004, 0.004; in all micro 25.382, meso 23.341;
 micro's slowing by the gap 3.724, 0.835, 0.347, 0.323, 0.156, 0.049 and none past 120 m. Its
 output is evidence about the engine, never about cities.
+
+At 08080c0, meso run again with the set's slowing back from a stand, 3.874 s, charged each
+vehicle crossing on while a queue stands ahead of the link's first cell: on 200 m its cells lost
+13.822, 6.689, 0.521 in cells 0 to 2 against 14.296, 7.853, 1.226 without it, and 0.005 each
+behind them; 21.069 in its cells and 2.815 held before the first cell, against 23.405 in its
+cells without it. On 120 m 13.583, 6.649, 0.520 against 14.294, 7.808, 1.226; 20.769 in its
+cells and 2.815 before the first against 23.341. The micro figures are as before.

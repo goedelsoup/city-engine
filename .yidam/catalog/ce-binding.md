@@ -149,3 +149,8 @@ default, and `micro-idm-slowing-to-a-stand` charges each vehicle that stood queu
 StartUp::slowing_to_a_stand on the game's set. Set to it, uncommitted, conformance reports "9.83
 s (gameplay default `meso-stood-slowing`, not a corpus claim; the IDM values are the pack's)", and
 20 of 39 outcomes pass, all matching the baseline.
+
+At 9a8038a, game_meso_approach_slowing reads the gameplay default `meso-approach-slowing`, `none`
+by default, and `micro-idm-slowing-back-from-a-stand` sets MesoSim::set_approach_slowing on the
+game's set. Set to it, uncommitted, conformance names it in its report and 20 of 39 outcomes
+pass, all matching the baseline.

@@ -35,3 +35,10 @@ against 4.124 without it, 0.963 of a slowing for each vehicle sent where 0.663 o
 it lost 15.928 on the lane after, 41.635 in all against micro's 33.207; on 120 m 13.570, 15.907,
 41.560 against 27.709. The probe does not part the vehicles charged as stood from those held
 behind them. The other runs are as before.
+
+At 08080c0, meso with the start as the game charges it and the set's slowing back from a stand,
+3.874 s, charged each vehicle crossing on while a queue stands ahead of the link's first cell
+held 2.815 s a vehicle on the link before its first cell, and lost 26.159 s on the link against
+25.707 without it, 5.880 on the lane after against 6.249, 32.039 in all against 31.956 and
+micro's 33.207; on 120 m 25.930, 5.964 and 31.894, the same in all as without it, against
+27.709. The other runs are as before.
