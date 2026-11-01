@@ -1234,6 +1234,16 @@ impl MesoSim {
         cell_density(&self.links[link.0], &self.now[link.0].cells[c])
     }
 
+    /// The density, in vehicles per metre per lane, of the vehicles in `link`'s last cell of
+    /// the lane group serving its movement `m`, over that group's lanes: what the
+    /// [lag after walkers](Self::set_lag_after_walkers) takes as a queue standing at the line
+    /// while it is past the critical density.
+    pub fn last_group_density(&self, link: LinkId, m: usize) -> f64 {
+        let (l, s) = (&self.links[link.0], &self.now[link.0]);
+        let last = s.cells.last().unwrap();
+        l.groups.iter().find(|g| g.classes.contains(&m)).map_or(0.0, |g| held_in(g, last) / (l.cell_length * g.lanes))
+    }
+
     /// Vehicles waiting off the network for room on their source's link.
     pub fn waiting(&self) -> f64 {
         self.sources.iter().map(|s| s.1).sum()
