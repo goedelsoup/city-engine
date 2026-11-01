@@ -1,5 +1,5 @@
 //! Where the starter city's time goes on each tier, link by link, on the meso example's run: the
-//! lens with the whole city in view and meso alone, from empty at the busiest hour, no walkers,
+//! lens with the whole city in view and meso alone, from empty at the busiest hour, without walkers unless WALKERS is set,
 //! over `minutes` of game time (default 10), the lens read after each of its steps and meso
 //! stepped to each minute after it, as that example steps it. For each tier
 //! it sums the vehicle-seconds on each link, micro's vehicles on any of its lanes and meso's in
@@ -15,11 +15,14 @@
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
 //! time on the links into a signal by the way its vehicles turn next; and the links
 //! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
-//! game's. A probe; output is evidence about the engine, never about cities.
+//! game's. WALKERS, if set, puts walkers on the lens's crossings, as the game does; meso has
+//! none. A probe; output is evidence about the engine, never about cities.
 //!
-//!     [SEED=n] cargo run --release -p game --example link-probe -- [minutes]
+//!     [SEED=n] [WALKERS=1] cargo run --release -p game --example link-probe -- [minutes]
 
-use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
+use game::{
+    busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP,
+};
 use std::collections::HashMap;
 
 use sim_core::idm::IdmParams;
@@ -41,6 +44,9 @@ fn main() -> Result<(), String> {
         Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
     };
+    if std::env::var("WALKERS").is_ok() {
+        g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+    }
     g.set_speed(LENS_MAX_SPEED);
     let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
     let n = meso.graph().link_count();
