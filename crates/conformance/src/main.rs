@@ -277,6 +277,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              values are the pack's).\n",
             match defaults.get("meso-start-up").and_then(|c| c.as_str()) {
                 Some("micro-idm-free-start-acceleration") => "the free-start a a queue's head moves off with",
+                Some("micro-idm-free-acceleration-with-slowing") => "the set's a, with what it loses slowing from v0 to that speed",
                 _ => "the set's a",
             },
             start.lost(0.0),
@@ -293,6 +294,23 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                 h.at(3.0),
                 h.at(8.0),
                 h.at(25.0)
+            );
+        }
+        if let Some((set, slowing)) = binding::game_meso_stood_slowing(pack, defaults)? {
+            let _ = writeln!(
+                report,
+                "Game meso tier charges each vehicle that stood queued at a red line, beside its start, what IDM set \
+                 `{set}` loses slowing from v0 to a stand on an empty road: {slowing:.2} s (gameplay default \
+                 `meso-stood-slowing`, not a corpus claim; the IDM values are the pack's).\n"
+            );
+        }
+        if let Some((set, _)) = binding::game_meso_approach_slowing(pack, defaults)? {
+            let _ = writeln!(
+                report,
+                "Game meso tier charges each vehicle crossing onto a link while a queue stands in its cells ahead of \
+                 the first, beside its start, what IDM set `{set}` loses slowing from v0 to a stand on an empty road \
+                 until it is within one of the link's cells of it (gameplay default `meso-approach-slowing`, not a \
+                 corpus claim; the IDM values are the pack's).\n"
             );
         }
         if binding::game_meso_giving_way_delay(defaults)? {

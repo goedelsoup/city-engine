@@ -410,7 +410,29 @@ slice of traffic:
   without its head lag, `HEADLAG=standing` holding meso's queues back from a head standing s0
   short of the line and `HEADLAG=rising` that lag never falling, and SWEEP
   stepping the green from 5 to 14 s; `--example release-probe` releases a standing queue on the
-  IDM set and prints how far it runs ahead of meso's line, SETA moving its head on the set's a.
+  IDM set and prints how far it runs ahead of meso's line, SETA moving its head on the set's a;
+  `--example queue-start-probe` releases a queue of 18 on micro and prints what each car loses
+  against v0 beyond the line, by each 500 m of 3000 m, beside what a lone car loses from its speed
+  at the line, and each tier's seconds lost per vehicle beyond the line on 3000 m and on a city
+  block, meso with its start-up as the game charges it, at the set's a, with none, and as the
+  game charges it with the set's slowing to a stand charged each vehicle that stood queued, and
+  with the set's slowing back from a stand charged each vehicle crossing on behind a queue;
+  `--example slow-probe` runs one lane from a gate into a signal on both tiers and prints what
+  micro's vehicles lose there stood, slowing and not and on the lane after, what the IDM set
+  loses slowing to a stand on an empty road, and meso's loss on both lanes with its start-up as
+  the game charges it and at the set's a, beside what a slowing charge from the set would add,
+  and as the game charges it with that slowing charged each vehicle that stood queued at the line
+  and with the set's slowing back from a stand charged each vehicle crossing on behind a queue.
+  `--example approach-probe` runs the slow probe's road and prints, by meso's cells back from the
+  line, what micro's vehicles lose there stood, slowing and not and what meso's cells lose at
+  their curve's speed, plain and with that slowing back from a stand, then micro's moving loss by the gap to the stand ahead beside a lone car
+  of the IDM set slowing to a stand.
+  `--example discharge-probe` prints each tier's crossings of the slow probe's line by second
+  into the cycle and the seconds lost on the link and the lane after, micro also on the mean
+  over its arrivals' phase in the cycle, and when each tier puts each of a released queue of 18
+  over the line, with their mean headway beside meso's at capacity; meso runs each time also
+  with the set's free-start head lag taken against its curve's capacity and carried past it,
+  which `--example queue-start-probe` runs too.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
@@ -675,7 +697,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 91 sources · claims 1077v / 466i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 95 sources · claims 1089v / 474i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

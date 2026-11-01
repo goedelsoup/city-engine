@@ -131,6 +131,80 @@ description: |
   then charges again for the platoon its start leaves dense, at the curve's speed: its start is
   priced twice, once by this default and once by the curve, and the curve's half is not a
   default. [inference]
+  **A released queue.** On one lane, 18 cars stood at a red released on to 3000 m: the head
+  crossed the line at 3.42 m/s and lost 4.32 s against v0, a lone car from that speed at the
+  free-start a 4.308; the followers crossed at 6.44 to 12.40 m/s and lost 4.50 to 9.24 s by
+  500 m beyond the line, against 1.35 to 3.10 s for a lone car from their speeds, and 7.17 to
+  27.20 s by 3000 m, still growing there. For each of the 18 beyond the line, micro lost
+  18.236 s on 3000 m and meso 21.824 with this default, 18.848 at the set's a and 16.100 with
+  no start charge; on a block of 120 m, micro 2.078 and meso 6.502, 3.566 and 1.636. [verified]
+  Source: [the queue-start probe](../../catalog/ce-queue-start-probe.md) at 9dba467. So the
+  head's loss is this default's lone-car loss, but a follower's is not a start and a following
+  that part: it goes on growing as the queue draws out, and the part beyond a lone car's is what
+  meso's curve carries in its cells' speeds. Taken over the whole run, this default prices a
+  released queue 3.6 s a vehicle over micro and the set's a 0.6 over, where no charge is 2.1
+  under. On a block meso charges the whole start on the link it leaves the line by, where micro
+  carries most of its loss on to the links after, so a block alone overstates every charge; what
+  a charge should match is a queue's whole trip, not one link. [inference]
+  **Slowing beside it.** On one lane from a gate, 200 m into a line on the starter city's
+  through timing with a vehicle every 10 s, micro lost 33.207 s a vehicle against v0 on the link
+  and the lane after, 6.600 of it slowing on the link, 0.663 of its vehicles standing, 9.956 s
+  slowing for each that stood; the IDM set slowing from v0 to a stand 200 m ahead on an empty
+  road loses 8.647 s. Meso lost 31.956 s with this default and 29.234 with its start at the
+  set's a; its starts amounted to 0.693 and 0.528 stands, so a slowing charge from the set's
+  loss to a stand would add 5.990 and 4.563 s, taking meso to 37.946 and 33.797. On a link of
+  120 m micro lost 27.709 s and meso 31.894 and 29.175. [verified] Source: [the slow
+  probe](../../catalog/ce-slow-probe.md) at 613e4dc. So micro's slowing into a queue is about a
+  lone car's slowing to a stand, as its head's start is a lone car's start. Meso already loses
+  on the link 4.4 s of micro's 6.6 s of slowing in its cells' queue, so a full charge from the
+  set would price part of the slowing twice, as the start is priced twice. On this lane the
+  start at the set's a with a slowing charge comes nearest micro, 0.6 s over; this default
+  alone is 1.3 under, with a slowing charge 4.7 over, and the set's a alone 4.0 under. On 120 m
+  micro's vehicles come on at the gate already near the queue and lose less slowing there, so
+  that link does not stand for a block inside the city, whose slowing begins on the link
+  before. [inference]
+  **The slowing charged with the start, tried and not taken.** Built as a table of the set's a
+  with, at each speed, what the set loses slowing from v0 to it behind a stand, ending at the
+  table's first speed above rest, 0.05 m/s, it charges 12.79 s from rest and 2.88 s from the
+  curve's 13.0 m/s at capacity, against 5.95 and 1.22 by this default; where it ends sets it,
+  9.38 s of slowing to 0.1 m/s against 9.83 to 0.05. [verified] Source: [the binding
+  entry](../../catalog/ce-binding.md) and [sim-core](../../catalog/ce-sim-core.md) at 6a0b85e.
+  Set as the default in a trial, meso took 97.578 s a vehicle in the city over 10 minutes
+  against micro's 95.867, where this default takes 94.217; from a signal to a gate 12.711
+  against 9.904, where this default takes 10.445; on the slow probe's lane 38.664 against
+  33.207, and over the queue-start probe's 3000 m 28.620 against 18.236. The headless run all
+  on meso held 88.5 vehicles in the city on the mean over 30 minutes against 85.1. Conformance's
+  outcomes were unchanged. [verified] Source: [the link
+  probe](../../catalog/ce-link-probe.md), [the slow probe](../../catalog/ce-slow-probe.md) and
+  [the queue-start probe](../../catalog/ce-queue-start-probe.md) at 6a0b85e. So charged at the
+  crossing from the speed a vehicle leaves at, the slowing is charged to every vehicle leaving
+  below v0, those that pass on green at the curve's speed among them, whose slower speed the
+  cells already charge; the stands its starts amount to rise from 0.53 to 0.83 on the slow
+  probe's lane, and it prices meso as far over micro as this default is under. The slow probe's
+  sum, stands times a lone car's slowing, is not what a table charges, and a slowing charge
+  that matched it would have to be charged on the stands alone. This default stays. [inference]
+  **The slowing charged to a stood queue, tried and not taken.** Offered as the gameplay default
+  meso-stood-slowing, none by default, it charges each vehicle the line sends while the queue
+  that stood at it when it turned green lasts the set's slowing to a stand, 9.827 s, beside this
+  default's start; a vehicle crossing behind one charged is held until that one has reached
+  speed. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 2f8b014 and [the binding
+  entry](../../catalog/ce-binding.md) at 5d6625b. In a trial meso took 106.448 s a vehicle in the
+  city over 10 minutes against micro's 95.867; from a signal to a gate 16.688 against 9.904;
+  on the slow probe's 200 m lane 41.635 against 33.207, its start-up 13.588 s a vehicle against
+  4.124, 0.963 of a slowing for each vehicle sent where 0.663 of micro's vehicles stood; over the
+  queue-start probe's 3000 m 31.606 against 18.236. The headless run all on meso held 96.2
+  vehicles in the city on the mean against 85.1. Conformance's outcomes were unchanged.
+  [verified] Source: [the link probe](../../catalog/ce-link-probe.md), [the slow
+  probe](../../catalog/ce-slow-probe.md) and [the queue-start
+  probe](../../catalog/ce-queue-start-probe.md) at 5d6625b and d891d08. Charged on the stands
+  alone, the slowing overshoots further than the pair, so the passage before is wrong that a
+  charge on the stands is what would match: meso's stood queue, with those held behind it,
+  takes nearly every vehicle on that lane where micro stands two in three, and every charge at
+  the crossing lands on the link beyond the line, where this default's start already loses
+  6.249 s against micro's 3.079, while meso's link into the line loses 25.707 against micro's
+  30.128. What meso lacks of micro's slowing it lacks in the cells before the line, and no
+  charge taken at the crossing puts it there. This default stays, and meso-stood-slowing stays
+  none. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up

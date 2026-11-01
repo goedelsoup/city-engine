@@ -14,6 +14,93 @@ description: |
   on it beside the loop, from db5ef7e. [verified] Source: the entry's used_by,
   [sim-core](../../catalog/ce-sim-core.md) and [the game crate](../../catalog/ce-game.md).
   Pedestrians are not loaded on it. [verified] Source: the same.
+  **Where micro slows before a queue and the cells do not.** On the slow probe's 200 m lane into
+  a signal, by meso's 20 m cells back from the line, micro's vehicles lose 28.881 s a vehicle in
+  the three cells by the line, 20.200 of it stood, 4.905 slowing and 3.776 not, and meso's
+  cells 23.375 at their curve's speed; in the seven cells behind those micro loses 1.871, all
+  but 0.030 of it slowing, and meso's cells 0.028. Micro's slowing behind a stand, by the gap to
+  it, falls as the IDM set's lone car's slowing to a stand does, 0.662 of it within 20 m of the
+  stand against the lone car's 0.652 of what it loses within 200 m. [verified] Source: [the
+  approach probe](../../catalog/ce-approach-probe.md) at 9a870f5. A cell transmission model
+  runs a cell at the curve's free speed until the queue's density reaches it, and passes from
+  free flow to the queue in a cell, where a car-following vehicle slows over the set's braking
+  from well behind the stand; so what micro's vehicles lose slowing ahead of their queue meso
+  does not charge at all, about 1.8 s a vehicle on this lane. Of the 5.5 s more micro loses in
+  the cells by the line, 3.8 is micro's vehicles moving off toward the line, which meso charges
+  as the start on the link beyond (see [the meso start-up](meso-start-up.yml)); so the link
+  probe's gap on a link into a signal is in the most part where the tiers charge the start,
+  and what meso lacks outright is the slowing before its queue. On 120 m, where micro's
+  vehicles come on from the gate near the queue, micro loses 1.301 s in the cells behind the
+  three by the line, 1.235 of it slowing, against meso's 0.012, and this
+  does not say how a block inside the city, whose vehicles come on at speed, divides. [inference]
+  **The slowing behind a queue, tried and not taken.** Offered as the gameplay default
+  meso-approach-slowing, none by default, it charges each vehicle crossing onto a link, from a
+  link or a source, while a cell past the first is past the critical density and the first is
+  not, what the set loses slowing to a stand until it is within one cell of it, 3.874 s of the
+  9.827 on a 20 m cell, beside the start. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+  at b7665d4 and [the binding entry](../../catalog/ce-binding.md) at 9a8038a. On the slow probe's
+  200 m lane it held 2.815 s a vehicle before the first cell, and the cells by the line gave back
+  2.336 of it, 23.405 s in the cells falling to 21.069; the lane in all went from 31.956 to
+  32.039 against micro's 33.207, and on 120 m it stayed at 31.894; over the queue-start probe's
+  lanes nothing changed. [verified] Source: [the approach probe](../../catalog/ce-approach-probe.md),
+  [the slow probe](../../catalog/ce-slow-probe.md) and [the queue-start
+  probe](../../catalog/ce-queue-start-probe.md) at 08080c0. In a trial meso took 95.018 s a
+  vehicle in the city over 10 minutes against micro's 95.867 and 94.217 by this default; from a
+  gate to a signal 28.066 against 29.991 and 27.654; between signals 56.540 against 55.973 and
+  56.117; from a signal to a gate 10.411 against 9.904 and 10.445. The headless run all on meso
+  held 85.6 vehicles in the city on the mean against 85.1. Conformance's outcomes were
+  unchanged. [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at 9a8038a. A
+  vehicle a red line holds leaves when the line lets it, so a vehicle held behind the queue
+  reaches it later and stands the less: the charge moves the loss up the link rather than adding
+  to it, and the passage before is wrong that what meso lacks outright is the slowing before its
+  queue; behind a line, the two tiers' totals differ by how fast each lets its queue go, not by
+  where its vehicles slow. The city's gap closes by half, but the three kinds of link err by 3.00
+  s a vehicle in all against 3.02 by this default, nearer micro into a signal and further over it
+  between signals, so the city's figure comes nearer by errors that cancel and not by a truer
+  charge. This default stays. [inference]
+  **How fast each tier lets its queue go.** The slow probe's micro source sends a vehicle every
+  10 s into a 90 s cycle, so its vehicles cross the line in the same seconds of every cycle; with
+  its first vehicle sent 0 to 9 s into the run, on the mean, micro loses 26.330 s a vehicle on the
+  200 m lane and 2.884 on the lane after, against 30.177 and 3.079 as the slow probe sends them
+  and meso's 25.707 and 6.249, and its mean crossing falls 10.931 s into the cycle against
+  meso's 10.638. Released from a stand of 18, micro puts the 1st over 1.77 s after the green and
+  the rest 1.781 s apart on the mean, meso the 1st at 2.53 and the rest 1.916 s apart, where its
+  curve's capacity alone would put them 1.867 s apart. [verified] Source: [the discharge
+  probe](../../catalog/ce-discharge-probe.md) at 5d904d8. So most of the 4.4 s more micro lost
+  on the slow probe's link, which the passages before this one read as slowing meso does not
+  charge and as the start charged where the tiers differ, is the probe sending micro's vehicles
+  in step with the cycle and meso's spread over it: spread, micro loses 0.6 s more on the link
+  and meso 2.7 s more on the road, most of it the start charged on the lane after. Where a queue
+  goes at the curve's capacity meso lets it go slower than micro, by 1.916 s a vehicle against
+  1.781, 8% longer, the curve's peak, an equilibrium of the IDM set, lying below the rate the
+  set's queue discharges at; that is where a long queue's vehicles would differ, as on links from
+  a gate to a signal, and the slow probe's lane, whose queue is short, does not show it. [inference]
+
+  **A head lag against capacity, tried and not taken.** The IDM set's released queue crosses
+  1.663 to 1.843 s apart from its 4th car to its 60th, closer than the curve's capacity of 1.867
+  s, so a slow-headed queue's lag taken against a queue leaving at capacity, its k-th car crossing
+  once k have, peaks at 2.411 s and then falls. Carried past capacity while it falls, meso lets
+  the released queue of 18 go 1.767 s apart against micro's 1.781, but puts the 1st over 4.23 s
+  after the green against 2.53 by the default; on the slow probe's road it loses 26.533 s a
+  vehicle on the link and 7.329 on the lane after, against 25.707 and 6.249; beyond the
+  queue-start probe's line, 23.686 s on 3000 m and 8.365 on 120 m against 21.824 and 6.502; and
+  over 10 minutes of the starter city, 95.690 s a vehicle against micro's 95.867 and 94.217 by the
+  default, from a gate to a signal 28.738 against 29.991 and 27.654, between signals 56.440
+  against 55.973 and 56.117, from a signal to a gate 10.512 against 9.904 and 10.445. [verified]
+  Source: [ce-sim-core](../../catalog/ce-sim-core.md) at deac6c2, [the discharge
+  probe](../../catalog/ce-discharge-probe.md) and [the queue-start
+  probe](../../catalog/ce-queue-start-probe.md) at 768699b, and [the link
+  probe](../../catalog/ce-link-probe.md) at 962c84b. So meso can let a released queue go at
+  micro's rate, but only behind a larger hold at its head. The short queues of the slow road and
+  the city feel the hold and seldom reach the fall, and what crosses past capacity waits on the
+  lane after, whose cells take no more than capacity; so meso loses more on every probe road, and
+  the city figure nears micro's by that hold, not by queues leaving faster. On links from a gate
+  to a signal meso already lost less than micro, so a queue leaving faster there would widen the
+  gap, against what the passage before this one expected. The table also rests on pairing a fluid
+  count of k with the k-th car's crossing; counting a micro vehicle on a link by its front, equal
+  vehicle-seconds would pair it with k and a half, which lowers the whole lag by half a capacity
+  headway, 0.93 s, and the engine has no ground for either but the result, which is not a
+  ground. The default stays. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-model

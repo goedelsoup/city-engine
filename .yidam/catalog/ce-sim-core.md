@@ -644,3 +644,44 @@ pass with the crate's 159 tests: a saturated line with the standing lag serves w
 it serves with that lag's rising form, at 27 and 8 s greens. The game's head lag never exceeds
 the green so far, so held_by leaves it as it was; the headless run and the conformance outcomes
 are unchanged.
+
+At 46fed9a, which adds StartUp::with_slowing, "what IDM set `p` loses against v0 slowing from v0
+to that speed on an empty road behind something standing ... IDM only creeps up to a stand, so
+the run ends at the table's first speed above rest": the test
+slowing_adds_the_time_idm_loses_coming_down_to_a_speed_behind_a_stand passes with the crate's 160
+tests. On the game's IDM set the slowing down to 1 m/s loses 7.33 s, to 0.1 m/s 9.38, to the
+table's first speed, 0.05 m/s, 9.83, and to 2e-5 m/s 11.66, the creep up to the stand losing
+nearly a second a second; from 2 km back rather than from where the stand first slows the car
+by 1e-6 of a, about 0.1 s less. Nothing uses it by default.
+
+At 2f8b014, which adds MesoSim::set_stood_slowing, "Charges each vehicle that stood queued at a
+red line, as it crosses on, `seconds` beside its start", and StartUp::slowing_to_a_stand, what
+with_slowing adds to a start from rest, 9.827 s on the game's IDM set: the test
+a_slowing_charged_to_a_stood_queue_falls_only_on_vehicles_that_stood passes with the crate's 161
+tests. A vehicle crossing behind one charged is held until that one has reached speed, so on a
+signalized road fed every 20 s the extra was 1258.6 vehicle-seconds against 9.827 times the 90.75
+that stood, 891.8, and the 165 sent, 1621.5; on a queue fed at a red and released at a green the
+20 vehicles were all counted as stood, and the extra was 196.14 against 196.54. Off, as by
+default, it charges nothing.
+
+At b7665d4, which adds MesoSim::set_approach_slowing, "Charges each vehicle crossing onto a link,
+beside its start, what IDM set `p` loses slowing to a stand until it is within one of the link's
+cells of it, while a cell of the link past the first is past the critical density and the first
+is not", and StartUp::slowing_back_from, the run's slowing until within a gap of the stand: the
+test a_slowing_charged_behind_a_queue_falls_only_on_vehicles_crossing_on_while_one_stands passes
+with the crate's 162 tests. On the game's IDM set and a 20 m cell it charges 3.874 s of the
+9.827 the run loses down to a stand. Sources' vehicles are charged as a link's are. Off, as by
+default, it charges nothing.
+
+At deac6c2, which adds HeadLag::against_capacity, "A released queue whose head moves off by
+`free_a`, against a queue leaving at `capacity`, vehicles a second, from when it began to leave,
+its k-th car crossing once k have", and lets MesoSim carry such a lag past capacity: while it
+falls, the line passes more than capacity, the stood queue leaves its congested cells by as much,
+and what crosses beyond the next link's capacity waits off its cells as a start does. The tests
+a_lag_against_capacity_rises_with_the_head_then_falls_as_the_queue_closes_up and
+a_line_carries_a_lag_against_capacity_past_capacity_while_it_falls pass with the crate's 164
+tests; on the test set with a free-start a of 1.9 the lag peaks at 2.411 s, is 0.619 s 40 s into
+the green, and a line green 40 s of 60 served 0.3489 vehicles a second against 0.3515 by the lag
+and 0.3355 with the lag held at its peak. The released queue of the game's set crosses 1.663 to
+1.843 s apart from its 4th car to its 60th, closer than the curve's capacity of 1.867 s, so the
+lag falls once the head is away. A lag taken against the set's a is held as before.

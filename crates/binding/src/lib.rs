@@ -483,19 +483,22 @@ pub fn game_meso_amber(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, S
 /// seconds the micro IDM set loses accelerating on an empty road, as the gameplay default
 /// `meso-start-up` names, not a corpus claim. `micro-idm-free-acceleration` accelerates by the
 /// set's a; `micro-idm-free-start-acceleration` by its free-start a, as micro's queue heads
-/// move off. The IDM values come from the pack, through `micro-idm-parameter-set`.
+/// move off; `micro-idm-free-acceleration-with-slowing` by the set's a, and charges too what
+/// the set loses slowing from v0 to the speed the vehicle leaves at behind a stand. The IDM
+/// values come from the pack, through `micro-idm-parameter-set`.
 pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StartUp), String> {
     let id = "meso-start-up";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     let (set, p) = game_micro_idm(pack, defaults)?;
     match choice {
         "micro-idm-free-acceleration" => Ok((set, StartUp::from_idm(&p))),
+        "micro-idm-free-acceleration-with-slowing" => Ok((set, StartUp::from_idm(&p).with_slowing(&p))),
         "micro-idm-free-start-acceleration" => {
             let (a, _) = game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
             Ok((set, StartUp::from_idm(&IdmParams { a, ..p })))
         }
         _ => Err(format!(
-            "{id} is {choice}; sim-core's meso charges a start only by the micro IDM set's free acceleration, from its a or its free-start a"
+            "{id} is {choice}; sim-core's meso charges a start only by the micro IDM set's free acceleration, from its a or its free-start a, the first with its slowing"
         )),
     }
 }
@@ -503,8 +506,10 @@ pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile) -> Result<(String
 /// What the game's meso tier charges a queue that stood at a red line for its head moving off
 /// slower than the cars behind it, as the gameplay default `meso-head-lag` names, not a corpus
 /// claim: `micro-idm-free-start-head` holds it back as a released queue of the micro IDM set
-/// falls behind when its head moves off by the set's free-start a; `none` charges nothing.
-/// The IDM values come from the pack, through `micro-idm-parameter-set`.
+/// falls behind when its head moves off by the set's free-start a;
+/// `micro-idm-free-start-head-against-capacity` as that queue falls behind one leaving at the
+/// capacity of the curve `meso-vehicle-flow-density` names, carried past capacity as it falls;
+/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`.
 pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, HeadLag)>, String> {
     let id = "meso-head-lag";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -516,9 +521,54 @@ pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<
                 game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
             Ok(Some((set, HeadLag::from_idm(&p, a))))
         }
-        _ => {
-            Err(format!("{id} is {choice}; sim-core's meso holds a queue back only for the micro IDM set's free-start head, or not at all"))
+        "micro-idm-free-start-head-against-capacity" => {
+            let (set, p) = game_micro_idm(pack, defaults)?;
+            let (a, _) =
+                game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
+            let (_, fd) = game_meso_flow_density(pack, defaults)?;
+            Ok(Some((set, HeadLag::against_capacity(&p, a, fd.capacity()))))
         }
+        _ => {
+            Err(format!("{id} is {choice}; sim-core's meso holds a queue back only for the micro IDM set's free-start head, against its set's a or the curve's capacity, or not at all"))
+        }
+    }
+}
+
+/// What the game's meso tier charges each vehicle that stood queued at a red line, beside its
+/// start, as the gameplay default `meso-stood-slowing` names, not a corpus claim:
+/// `micro-idm-slowing-to-a-stand` charges what the micro IDM set loses slowing from v0 to a
+/// stand on an empty road, as `StartUp::slowing_to_a_stand` reckons it; `none` charges nothing.
+/// The IDM values come from the pack, through `micro-idm-parameter-set`.
+pub fn game_meso_stood_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, f64)>, String> {
+    let id = "meso-stood-slowing";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    match choice {
+        "none" => Ok(None),
+        "micro-idm-slowing-to-a-stand" => {
+            let (set, p) = game_micro_idm(pack, defaults)?;
+            Ok(Some((set, StartUp::slowing_to_a_stand(&p))))
+        }
+        _ => {
+            Err(format!("{id} is {choice}; sim-core's meso charges a stood queue only the micro IDM set's slowing to a stand, or nothing"))
+        }
+    }
+}
+
+/// The IDM set whose slowing behind a queue the game's meso tier charges each vehicle crossing
+/// onto a link while a queue stands in its cells ahead of the first, as the gameplay default
+/// `meso-approach-slowing` names, not a corpus claim: `micro-idm-slowing-back-from-a-stand`
+/// charges what the micro IDM set loses slowing from v0 to a stand on an empty road until it is
+/// within one of the link's cells of the stand, as `MesoSim::set_approach_slowing` reckons it;
+/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`.
+pub fn game_meso_approach_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, IdmParams)>, String> {
+    let id = "meso-approach-slowing";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    match choice {
+        "none" => Ok(None),
+        "micro-idm-slowing-back-from-a-stand" => game_micro_idm(pack, defaults).map(Some),
+        _ => Err(format!(
+            "{id} is {choice}; sim-core's meso charges a slowing behind a queue only from the micro IDM set's slowing back from a stand, or nothing"
+        )),
     }
 }
 

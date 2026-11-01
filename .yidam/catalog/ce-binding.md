@@ -137,3 +137,26 @@ those.
 
 At 8836487 binding adds game_vehicle_yielding, which refuses vehicle-yielding-to-walkers other
 than own-half-or-heading: "the game's vehicles give way only own-half-or-heading".
+
+At 6a0b85e, game_meso_start_up offers `micro-idm-free-acceleration-with-slowing`, the start-up
+table at the set's a with StartUp::with_slowing, for a trial; the default stays
+`micro-idm-free-start-acceleration`. Set to it, uncommitted, conformance reports "12.79 s from
+rest, 2.88 s from the curve's 13.0 m/s at capacity", against 5.95 and 1.22 by the default, and
+20 of 39 outcomes pass, all matching the baseline.
+
+At 5d6625b, game_meso_stood_slowing reads the gameplay default `meso-stood-slowing`, `none` by
+default, and `micro-idm-slowing-to-a-stand` charges each vehicle that stood queued at a red line
+StartUp::slowing_to_a_stand on the game's set. Set to it, uncommitted, conformance reports "9.83
+s (gameplay default `meso-stood-slowing`, not a corpus claim; the IDM values are the pack's)", and
+20 of 39 outcomes pass, all matching the baseline.
+
+At 9a8038a, game_meso_approach_slowing reads the gameplay default `meso-approach-slowing`, `none`
+by default, and `micro-idm-slowing-back-from-a-stand` sets MesoSim::set_approach_slowing on the
+game's set. Set to it, uncommitted, conformance names it in its report and 20 of 39 outcomes
+pass, all matching the baseline.
+
+At 962c84b, game_meso_head_lag also reads `micro-idm-free-start-head-against-capacity` for the
+gameplay default `meso-head-lag`, whose value stays `micro-idm-free-start-head`; it sets
+HeadLag::against_capacity on the game's set, its free-start a and the capacity of the curve
+`meso-vehicle-flow-density` names. Set to it, uncommitted, 20 of 39 outcomes pass, all matching
+the baseline.
