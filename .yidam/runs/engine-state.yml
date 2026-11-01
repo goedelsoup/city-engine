@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: dab4f86ef0ef82e79ef2ab521c32731602ef0a89ce24952eb24251354899521d
+input_state: 6ced21d167e02e0188a12aca3a6506ce1be7aa5494a8789f189540ffb5790d09
 input:
-  commit: c77f7cc20860e926e7478a682f8a7036e6985320
+  commit: 25bb68d8719dc9489d0184f91f5faf8ce275f229
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -95,7 +95,7 @@ input:
   - path: crates/game/examples/left-probe.rs
     sha256: 7c2f0225e089182e2415caf9896b1baf3d3f4febb5ce23c8c35dfbb5356877a8
   - path: crates/game/examples/line-probe.rs
-    sha256: 38f07f3e73c5d798c0d4e4e74a7cbed6a7c53552125bfbff88f09830d3709512
+    sha256: 078619560d612b39ac0bb9efe7657a55cf1e36757145ecf0d92ce10f6426c281
   - path: crates/game/examples/link-probe.rs
     sha256: 688175a923941ec87e56f6cdb14aa0b6b969ee0dbcc5f26c63070a34b4365626
   - path: crates/game/examples/meso.rs
@@ -218,4 +218,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: accc983f3f38cdbee97f0160749d7ab5ea2d3504dda2b824d5e1159ea651c6b3
+  sha256: 7946aa4408e73bcaed126792eac1c9729acc41f392c687c01c75de055506a6ef
