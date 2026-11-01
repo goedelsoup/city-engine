@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: ca96664d49aebdf765d598a75a77533c7a2ca1fee0570e754562b7e70ef5eda6
+input_state: 23639fdb17f6b0f80c5673c8c51459e36aef0d08973f477f3d82c08e6aee2056
 input:
-  commit: 52b6c1587674c2d1c5cdc5b1966ec0e21e1f6f31
+  commit: e2bc7ca76427b4534ea60de6d4ee1998a240394c
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -51,7 +51,7 @@ input:
   - path: crates/conformance/examples/onramp-reference.rs
     sha256: cc597f9bc3ab5274ec605beb6d1e413f42a4bf797d41754fa1d7402c2d821080
   - path: crates/conformance/examples/onramp.rs
-    sha256: 7e1dfdcd4a4da67a5d4a7b6b8974fabea2ed3bd83d27064d12b7384eb454f9e5
+    sha256: 04b3ebd55a99728a066f5bc0c86bd6f2e7d039721914d840a097ec4b3d9d5774
   - path: crates/conformance/examples/ring-seeds.rs
     sha256: b8e030a6e69335218ae05c8b72a890afc7b4647c97b86fb0314ef4dc53df53f1
   - path: crates/conformance/examples/two-lane.rs
@@ -210,4 +210,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: b6dcde633ad8e093fd4b201bbc6fda45e61e185dd3f1599d9c3e03f7c9a3166f
+  sha256: b3019973d42dc13596152ecc290ecf7aa8be18585f695cfe8e16a5181a5cb86f

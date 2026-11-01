@@ -28,6 +28,11 @@
 //! which: `--euler` runs forward Euler in place of the engine's ballistic update, and
 //! `--dt=<s>` replaces the step, which the source reports moving its rates only marginally.
 //!
+//! Two more probe the measure. The fixtures' notes leave the width of the density intervals
+//! unstated, the harness's 2 a km and lane being inferred from the plot's markers, and the least
+//! number of cells an interval needs is a harness rule from no source: `--interval=<per km and
+//! lane>` and `--min-cells=<n>` replace `onramp-density-interval` and `onramp-min-cells`.
+//!
 //! `--changes` is a diagnostic, not a probe: under each inflow it also prints who changed
 //! lane on the main road before the ramp, and how soon a vehicle changed back.
 
@@ -120,7 +125,7 @@ fn main() -> Result<(), String> {
             .transpose()
     };
     let (delta, s1, dt) = (valued("--delta=")?, valued("--s1=")?, valued("--dt=")?);
-    const VALUED: [&str; 3] = ["--delta=", "--s1=", "--dt="];
+    const VALUED: [&str; 5] = ["--delta=", "--s1=", "--dt=", "--interval=", "--min-cells="];
     let args: Vec<f64> = std::env::args()
         .skip(1)
         .filter(|a| !FLAGS.contains(&a.as_str()) && !VALUED.iter().any(|v| a.starts_with(v)))
@@ -130,6 +135,8 @@ fn main() -> Result<(), String> {
     let corpora = corpora_names(&root.join("corpora.toml"))?;
     let known: Vec<&str> = corpora.iter().map(String::as_str).collect();
     let rules = load_choices(&root.join("conformance/harness.toml"), &known)?;
+    let width = valued("--interval=")?.map_or(rule(&rules, "onramp-density-interval"), |w| Ok(w / 1000.0))?;
+    let min_cells = valued("--min-cells=")?.map_or(rule(&rules, "onramp-min-cells"), Ok)? as usize;
     let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
     let model = td.models.iter().find(|m| m.node == binding::MOBIL_NODE).ok_or("pack has no MOBIL model")?;
     let set = model.parameter_set("kesting-treiber-helbing-2007").ok_or("MOBIL has no kesting-treiber-helbing-2007 set")?;
@@ -216,12 +223,12 @@ fn main() -> Result<(), String> {
         cells.extend(out.cells);
         k += 1;
     }
-    let pooled = intervals(&cells, rule(&rules, "onramp-density-interval")?, rule(&rules, "onramp-min-cells")? as usize);
+    let pooled = intervals(&cells, width, min_cells);
     for i in &pooled {
         println!(
             "density {:>4.0}–{:<4.0} {:>4} cells  rate {:6.0}",
             i.density * 1000.0,
-            (i.density + rule(&rules, "onramp-density-interval")?) * 1000.0,
+            (i.density + width) * 1000.0,
             i.cells,
             i.rate * 3.6e6
         );

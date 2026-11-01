@@ -93,6 +93,16 @@ description: |
   floor may account for much of the p 1 excess and none of the p 0. [inference] The engine
   keeps its floored IDM, since every micro run uses it, and is not tuned towards the bands.
   [inference]
+  **The binning.** The harness pools the cells into density intervals 2 a km and lane wide,
+  inferred from the plot's markers, and leaves out any with fewer than 5 cells, a rule from no
+  source. [verified] Source: conformance/harness.toml, rules onramp-density-interval and
+  onramp-min-cells. Replaced as probes on four seeds, widths of 1 to 6 a km and lane gave p 0
+  peaks from 1,578 to 1,977 and p 1 peaks from 738 to 849, lower as the intervals widen, and least
+  cells up to 20 changed none of them; only at width 1 and 50 cells, where most intervals near
+  the peak were left out, did the peaks fall, to wherever a single interval held 50 cells.
+  [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at c3be68c. So the
+  peak sits on a plateau of rates that the binning shaves by about a tenth at most, and the
+  measure's binning is not the excess either. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md
