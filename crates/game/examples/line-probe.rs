@@ -13,10 +13,11 @@
 //! vehicles each tier sent over a lane of the line in a green, over the lanes of the movements
 //! and the greens begun in the run, beside the curve's capacity and the rate at which a queue of
 //! micro's IDM set released standing s0 apart, its head at the line on the free-start a, sends
-//! its cars over. SEED, if set, draws the lens's routes from another seed than the game's. A
+//! its cars over. HEADLAG=standing or rising runs meso's head lag as the probes' head-lag switch
+//! has it. SEED, if set, draws the lens's routes from another seed than the game's. A
 //! probe; output is evidence about the engine, never about cities.
 //!
-//!     [SEED=n] cargo run --release -p game --example line-probe -- [minutes]
+//!     [SEED=n] [HEADLAG=standing|rising] cargo run --release -p game --example line-probe -- [minutes]
 
 use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use std::collections::HashMap;
@@ -24,6 +25,9 @@ use std::collections::HashMap;
 use sim_core::meso::released_queue;
 use sim_core::micro::{Route, StopLine};
 use sim_core::network::LinkId;
+
+#[path = "shared/head_lag.rs"]
+mod head_lag;
 
 /// The width of a bin of the cycle, s.
 const BIN: f64 = 5.0;
@@ -44,7 +48,8 @@ fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
-    let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let (micro_d, mut meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    println!("head lag: {}", head_lag::apply(&micro_d, &mut meso_d)?);
     let peak = busiest_hour(&city, &macro_d);
     city.demand.starts_at = peak as f64;
     let free_a = micro_d.free_start.map(|f| f.0);

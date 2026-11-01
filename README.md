@@ -380,7 +380,8 @@ slice of traffic:
   the links into a signal on the link probe's run, by the next turn and by 5 s of the turn's
   cycle from its green, and the same upstream of it, with the vehicles each tier sent over the
   line in each 5 s and its seconds on the link for each, and what each sends a lane a green in
-  each of the green's first 20 s beside the curve's capacity and a released queue,
+  each of the green's first 20 s beside the curve's capacity and a released queue, `HEADLAG`
+  as on green-probe,
   `--example stand-probe -- [minutes]` reads micro's vehicles stood on the links into a signal
   on the same run, by lane and by meso's cells back from the line, the gap each stands behind
   another and how far back each lane's queue reaches, where the head stands and, for a head stood
@@ -406,7 +407,8 @@ slice of traffic:
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
   lane on both tiers, NOSTART running meso without its start-up charge, NOFREE starting
   micro's heads at the set's a, SETSTART charging meso's starts at the set's a, NOLAG running meso
-  without its head lag and SWEEP
+  without its head lag, `HEADLAG=standing` holding meso's queues back from a head standing s0
+  short of the line and `HEADLAG=rising` that lag never falling, and SWEEP
   stepping the green from 5 to 14 s; `--example release-probe` releases a standing queue on the
   IDM set and prints how far it runs ahead of meso's line, SETA moving its head on the set's a.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the

@@ -10,16 +10,20 @@
 //! game's do; NOFREE runs every vehicle on the set's a. Meso charges each start by the game's
 //! default, the time micro's IDM set loses reaching speed; SETSTART reckons it at the set's a, and
 //! NOSTART runs it without. Meso holds a queue back for its slower head by the game's default;
-//! NOLAG runs it without. SWEEP prints only the vehicles per
+//! NOLAG runs it without, and HEADLAG=standing or rising as the probes' head-lag switch has it.
+//! SWEEP prints only the vehicles per
 //! cycle, for greens from 5 to 14 s by half seconds, with the mean of micro's shortfall. A
 //! probe; output is evidence about the engine, never about cities.
 //!
-//!     cargo run --release -p game --example green-probe
+//!     [HEADLAG=standing|rising] cargo run --release -p game --example green-probe
 
 use game::{MesoDefaults, MicroDefaults, MESO_STEP, MICRO_STEP};
 use sim_core::meso::{MesoSim, Source as MesoSource, StartUp};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::{LaneGraph, LinkId};
+
+#[path = "shared/head_lag.rs"]
+mod head_lag;
 
 const CYCLE: f64 = 90.0;
 const AMBER: f64 = 5.0;
@@ -130,7 +134,8 @@ fn delay(green: f64, headway: f64, micro_d: &MicroDefaults, meso_d: &MesoDefault
 
 fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
-    let (micro_d, meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
+    let (micro_d, mut meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
+    println!("head lag: {}", head_lag::apply(&micro_d, &mut meso_d)?);
     let fd = &meso_d.flow_density.1;
     println!("meso capacity {:.3} veh/s per lane at {:.1} m/s", fd.capacity(), fd.capacity() / fd.critical());
     if std::env::var("SWEEP").is_ok() {
