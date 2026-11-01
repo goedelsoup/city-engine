@@ -588,6 +588,9 @@ pub struct MesoSim {
     /// Whether a vehicle crossing on a movement that gives way is charged Adams' delay at the
     /// opposing flow it crosses.
     giving_way_delay: bool,
+    /// Whether the crossing over each link's start and over its end is in use; a movement
+    /// over one in use is held.
+    walked: Vec<[bool; 2]>,
     /// Seconds of amber a queue leaving at the start of a green of each length uses.
     leaving_amber: Vec<(f64, f64)>,
     /// Whether a line has been added since the last step, whose green's length may be new.
@@ -832,6 +835,7 @@ impl MesoSim {
             stood_slowing: 0.0,
             approach_slowing: Vec::new(),
             giving_way_delay: false,
+            walked: vec![[false; 2]; link_count],
             leaving_amber: Vec::new(),
             lines_added: true,
             feeds: None,
@@ -924,6 +928,35 @@ impl MesoSim {
     /// [`set_giving_way_delay`](Self::set_giving_way_delay).
     pub fn giving_way_delay(&self) -> bool {
         self.giving_way_delay
+    }
+
+    /// Marks the crossing over `link` at the junction it ends at, if `at_end`, or starts from,
+    /// as in use or not. A movement out of a link over whose end, or into a link over whose
+    /// start, a crossing is in use sends nothing while it is, as a micro vehicle that can still
+    /// stop holds for it; see [`MicroSim::set_crossing_in_use`](crate::micro::MicroSim::set_crossing_in_use).
+    /// Being a flow, meso holds the whole movement at once, and has no vehicle that can no
+    /// longer stop.
+    pub fn set_crossing_in_use(&mut self, link: LinkId, at_end: bool, in_use: bool) {
+        let flag = &mut self.walked[link.0][usize::from(at_end)];
+        if *flag == in_use {
+            return;
+        }
+        *flag = in_use;
+        if at_end {
+            self.touch(link.0, CHANGED_STATE);
+        } else {
+            for i in 0..self.links.len() {
+                if self.links[i].movements.iter().any(|m| m.to == link) {
+                    self.touch(i, CHANGED_STATE);
+                }
+            }
+        }
+    }
+
+    /// Whether the crossing over `link` at its end, if `at_end`, or its start is in use; see
+    /// [`set_crossing_in_use`](Self::set_crossing_in_use).
+    pub fn crossing_walked(&self, link: LinkId, at_end: bool) -> bool {
+        self.walked[link.0][usize::from(at_end)]
     }
 
     /// Vehicles on `link` reaching speed, not yet in its cells.
@@ -1415,6 +1448,7 @@ impl MesoSim {
             stood_slowing: self.stood_slowing,
             approach_slowing: &self.approach_slowing,
             giving_way_delay: self.giving_way_delay,
+            walked: &self.walked,
             leaving_amber: &self.leaving_amber,
             feeds: self.feeds.as_ref().unwrap(),
             sources: &self.sources,
@@ -1453,6 +1487,7 @@ struct Inputs<'a> {
     stood_slowing: f64,
     approach_slowing: &'a [f64],
     giving_way_delay: bool,
+    walked: &'a [[bool; 2]],
     leaving_amber: &'a [(f64, f64)],
     feeds: &'a Feeds,
     sources: &'a [(Source, f64)],
@@ -1562,7 +1597,11 @@ impl Inputs<'_> {
                         _ => 0.0,
                     }
                 };
-                let open = mv.signal.map_or(1.0, |s| (open_within(&s, amber(&s), w.phase[m].0, dt) - held(&s)).max(0.0) / dt);
+                let open = if self.walked[i][1] || self.walked[mv.to.0][0] {
+                    0.0
+                } else {
+                    mv.signal.map_or(1.0, |s| (open_within(&s, amber(&s), w.phase[m].0, dt) - held(&s)).max(0.0) / dt)
+                };
                 // A lag carried past capacity draws the queue in the last cell past it too.
                 let lift = if head_lag.is_some_and(HeadLag::past_capacity) && w.queued[m] > 1e-9 { open.max(1.0) } else { 1.0 };
                 w.lift[g] = w.lift[g].max(lift);
@@ -2461,6 +2500,8 @@ mod tests {
                         (3, 1) => s.hand_in(links[1], 0.4),
                         (9, 4) => s.set_turns(links[2], &[(links[3], 0.5 + (k % 3) as f64 * 0.2), (off, 0.3)]),
                         (15, 3) => s.set_demand(0.5 + (k % 3) as f64 * 0.4),
+                        (12, 2) | (18, 2) => s.set_crossing_in_use(links[2], true, k % 40 == 12),
+                        (5, 3) | (24, 0) => s.set_crossing_in_use(off, false, k % 40 == 5),
                         (20, 4) if !s.is_held(links[3]) => _ = s.hold(links[3]),
                         (33, 1) if s.is_held(links[3]) => {
                             taken.push(s.take_arrivals(links[3]));
@@ -2786,6 +2827,31 @@ mod tests {
             assert!((extra - expect).abs() < 0.03 * expect, "{extra:.3} s a vehicle against {expect:.3} with the west every {west} s");
             assert!(balance(&charged).abs() < 1e-9, "{:?}", charged.log());
         }
+    }
+
+    #[test]
+    fn a_crossing_in_use_holds_every_movement_over_it_until_it_clears() {
+        let (mut s, into, on, off) = fork();
+        s.set_turns(into, &[(on, 0.5), (off, 0.5)]);
+        s.add_source(Source { link: into, headway: 2.0, start: 0.0 });
+        // What each movement out of the link in has sent, in the order of its movements.
+        let to = |s: &MesoSim, link| s.movements(into).iter().position(|m| m.to == link).unwrap();
+        let sent = |s: &MesoSim, link| s.log().movement_sent[into.0][to(s, link)];
+        s.run_until(120.0);
+        // Over the end of the link in: neither movement sends.
+        s.set_crossing_in_use(into, true, true);
+        let before = (sent(&s, on), sent(&s, off));
+        s.run_until(180.0);
+        assert!(before.0 > 0.0 && before == (sent(&s, on), sent(&s, off)), "{before:?} to {:?}", (sent(&s, on), sent(&s, off)));
+        // Over the start of the link off only: the movement on goes again.
+        s.set_crossing_in_use(into, true, false);
+        s.set_crossing_in_use(off, false, true);
+        s.run_until(240.0);
+        assert!(sent(&s, on) > before.0 + 1.0 && sent(&s, off) == before.1, "on {} off {}", sent(&s, on), sent(&s, off));
+        s.set_crossing_in_use(off, false, false);
+        s.run_until(300.0);
+        assert!(sent(&s, off) > before.1 + 1.0);
+        assert!(balance(&s).abs() < 1e-9, "{:?}", s.log());
     }
 
     /// The west's link and the south's both feed one to the east, the south's giving way to the

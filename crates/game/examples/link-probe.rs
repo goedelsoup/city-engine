@@ -15,8 +15,9 @@
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
 //! time on the links into a signal by the way its vehicles turn next; and the links
 //! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
-//! game's. WALKERS, if set, puts walkers on the lens's crossings, as the game does; meso has
-//! none. A probe; output is evidence about the engine, never about cities.
+//! game's. WALKERS, if set, puts walkers on the lens's crossings, as the game does; meso alone
+//! is handed the crossings they have in use as it steps if meso-walker-holds is live-crossings,
+//! and otherwise has none. A probe; output is evidence about the engine, never about cities.
 //!
 //!     [SEED=n] [WALKERS=1] cargo run --release -p game --example link-probe -- [minutes]
 
@@ -44,8 +45,12 @@ fn main() -> Result<(), String> {
         Ok(s) => Game::with_seed(&city, micro_d, &meso_d, &macro_d, s.parse().map_err(|_| format!("not a seed: {s}"))?),
         Err(_) => Game::new(&city, micro_d, &meso_d, &macro_d),
     };
+    // Whether meso alone is held for the walkers' crossings, by meso-walker-holds.
+    let mut holds = false;
     if std::env::var("WALKERS").is_ok() {
-        g.set_walkers(&PedestrianDefaults::load(&root)?)?;
+        let p = PedestrianDefaults::load(&root)?;
+        holds = p.meso_holds;
+        g.set_walkers(&p)?;
     }
     g.set_speed(LENS_MAX_SPEED);
     let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
@@ -85,70 +90,82 @@ fn main() -> Result<(), String> {
     let mut curve_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
-        while g.lens().time() + 1e-9 < t {
-            let before = g.lens().time();
-            g.frame(MICRO_STEP / LENS_MAX_SPEED);
-            let dt = g.lens().time() - before;
-            lens_vs += g.lens().in_city() * dt;
-            let m = g.lens().micro();
-            let mut now = HashMap::new();
-            for v in m.vehicles() {
-                let l = m.graph().lane(v.lane).link.0;
-                micro_vs[l] += dt;
-                let c = ((v.s / cells[l]).floor().max(0.0) as usize).min(micro_cell[l].len() - 1);
-                micro_cell[l][c] += dt;
-                if v.v < STOOD {
-                    stood_cell[l][c] += dt;
-                }
-                let next = match v.route() {
-                    Route::Path(path) => path.get(v.leg() + 1).map(|&n| m.graph().lane(n).link),
-                    _ => None,
-                };
-                let k = next.map_or(3, |to| turn(m.graph(), LinkId(l), to));
-                micro_turn[l][k] += dt;
-                if m.graph().lane(v.lane).index + 1 == m.graph().link(LinkId(l)).lanes.len() {
-                    outer[l][k] += dt;
-                }
-                let before = was.get(&v.id);
-                if v.v < STOOD {
-                    stood[l] += dt;
-                    if before.is_some_and(|b| b.1 >= STOOD) {
-                        stops[l] += 1;
+        // Micro runs until it is past meso, then meso steps, so that meso alone can be handed
+        // the crossings the walkers have in use as it steps; walkers never wait for vehicles,
+        // so they are the same on both runs.
+        while g.lens().time() + 1e-9 < t || meso.time() + 1e-9 < t {
+            if g.lens().time() + 1e-9 < t && g.lens().time() <= meso.time() + 1e-9 {
+                let before = g.lens().time();
+                g.frame(MICRO_STEP / LENS_MAX_SPEED);
+                let dt = g.lens().time() - before;
+                lens_vs += g.lens().in_city() * dt;
+                let m = g.lens().micro();
+                let mut now = HashMap::new();
+                for v in m.vehicles() {
+                    let l = m.graph().lane(v.lane).link.0;
+                    micro_vs[l] += dt;
+                    let c = ((v.s / cells[l]).floor().max(0.0) as usize).min(micro_cell[l].len() - 1);
+                    micro_cell[l][c] += dt;
+                    if v.v < STOOD {
+                        stood_cell[l][c] += dt;
                     }
-                } else if before.is_some_and(|b| v.v < b.1) {
-                    slowing[l] += (1.0 - v.v / v0) * dt;
-                    slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
-                } else {
-                    not_slowing[l] += (1.0 - v.v / v0) * dt;
-                    not_slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
+                    let next = match v.route() {
+                        Route::Path(path) => path.get(v.leg() + 1).map(|&n| m.graph().lane(n).link),
+                        _ => None,
+                    };
+                    let k = next.map_or(3, |to| turn(m.graph(), LinkId(l), to));
+                    micro_turn[l][k] += dt;
+                    if m.graph().lane(v.lane).index + 1 == m.graph().link(LinkId(l)).lanes.len() {
+                        outer[l][k] += dt;
+                    }
+                    let before = was.get(&v.id);
+                    if v.v < STOOD {
+                        stood[l] += dt;
+                        if before.is_some_and(|b| b.1 >= STOOD) {
+                            stops[l] += 1;
+                        }
+                    } else if before.is_some_and(|b| v.v < b.1) {
+                        slowing[l] += (1.0 - v.v / v0) * dt;
+                        slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
+                    } else {
+                        not_slowing[l] += (1.0 - v.v / v0) * dt;
+                        not_slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
+                    }
+                    if before.is_some_and(|&(w, _)| w != v.lane && m.graph().lane(w).link.0 == l) {
+                        changes[l] += 1;
+                        changes_cell[l][c] += 1.0;
+                    }
+                    now.insert(v.id, (v.lane, v.v));
                 }
-                if before.is_some_and(|&(w, _)| w != v.lane && m.graph().lane(w).link.0 == l) {
-                    changes[l] += 1;
-                    changes_cell[l][c] += 1.0;
+                was = now;
+            } else {
+                if holds {
+                    let m = g.lens().micro();
+                    for l in (0..n).map(LinkId) {
+                        for at_end in [false, true] {
+                            meso.set_crossing_in_use(l, at_end, m.crossing_walked(l, at_end));
+                        }
+                    }
                 }
-                now.insert(v.id, (v.lane, v.v));
-            }
-            was = now;
-        }
-        while meso.time() + 1e-9 < t {
-            meso.step();
-            for (l, vs) in meso_vs.iter_mut().enumerate() {
-                let link = LinkId(l);
-                *vs += meso.link_vehicles(link) * meso.dt();
-                let by = meso.movement_vehicles(link);
-                let ms = meso.movements(link);
-                for (i, x) in by.iter().enumerate() {
-                    let k = ms.get(i).map_or(3, |mv| turn(meso.graph(), link, mv.to));
-                    meso_turn[l][k] += x * meso.dt();
-                }
-                meso_turn[l][3] += meso.starting(link) * meso.dt();
-                reaching[l] += meso.starting(link) * meso.dt();
-                let lanes = meso.graph().link(link).lanes.len() as f64;
-                let fd = meso.flow_density();
-                for (c, &k) in meso.densities(link).iter().enumerate() {
-                    meso_cell[l][c] += k * cells[l] * lanes * meso.dt();
-                    if k > 0.0 {
-                        curve_cell[l][c] += k * cells[l] * lanes * (1.0 - fd.flow(k) / (k * fd.free_speed())) * meso.dt();
+                meso.step();
+                for (l, vs) in meso_vs.iter_mut().enumerate() {
+                    let link = LinkId(l);
+                    *vs += meso.link_vehicles(link) * meso.dt();
+                    let by = meso.movement_vehicles(link);
+                    let ms = meso.movements(link);
+                    for (i, x) in by.iter().enumerate() {
+                        let k = ms.get(i).map_or(3, |mv| turn(meso.graph(), link, mv.to));
+                        meso_turn[l][k] += x * meso.dt();
+                    }
+                    meso_turn[l][3] += meso.starting(link) * meso.dt();
+                    reaching[l] += meso.starting(link) * meso.dt();
+                    let lanes = meso.graph().link(link).lanes.len() as f64;
+                    let fd = meso.flow_density();
+                    for (c, &k) in meso.densities(link).iter().enumerate() {
+                        meso_cell[l][c] += k * cells[l] * lanes * meso.dt();
+                        if k > 0.0 {
+                            curve_cell[l][c] += k * cells[l] * lanes * (1.0 - fd.flow(k) / (k * fd.free_speed())) * meso.dt();
+                        }
                     }
                 }
             }

@@ -1,0 +1,60 @@
+class: engine-choice
+label: "Meso walker holds: meso holds every movement over a crossing half the walkers have in use"
+description: |
+  A gameplay default, not a corpus claim: the lens sends meso each crossing half's in-use flag
+  as the walkers set it, the same flags [vehicle yielding to walkers](vehicle-yielding-to-walkers.yml)
+  sets for micro, and a meso movement out over a half in use at its link's end, or in over one at
+  the next link's start, sends nothing while it is. Being a flow, meso holds the whole movement
+  at once, where micro lets go a vehicle that can no longer stop. Above the lens's speed there
+  are no walkers and meso holds nothing. The value is live-crossings; none, meso seeing no
+  walkers as before it, is offered for a trial. binding refuses any other value. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 2c2cc0e,
+  [sim-core](../../catalog/ce-sim-core.md) at b1a3138 and
+  [the game crate](../../catalog/ce-game.md) at a60e2ed.
+  **Why a default.** traffic-design exports no model of a vehicle giving way to a walker at a
+  signalled crossing, and so none of how much of a movement's flow walkers take. [verified]
+  Source: gameplay defaults at 2c2cc0e. The value was taken so that a vehicle is held for a
+  walker off the lens as on it, by the rule micro already follows, not for the times it gives;
+  the user chose it after the trial below. [inference]
+  **What it does.** With walkers, over 10 minutes, meso charges 98.292 s a vehicle in the city
+  against 94.217 with none, and micro's vehicles take 104.965 on the mean of eleven seeds. Over
+  the game's seed's hour meso charges the vehicles entering between minutes 40 and 60 144.5 s,
+  against 107.1 with none and micro's 183.1, and those entering between 20 and 40 165.8 against
+  micro's 197.5. At 60 minutes, from a gate to a signal, micro takes 55.124 s against meso's
+  37.047, and between signals 106.286 against 94.453. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at c2fcf23. So holding meso for the same
+  crossings closes about two fifths of the gap between the tiers over 10 minutes and about half
+  of it once the city is full, and most of what is left is on the links from a gate, where
+  micro's queues back up from the first signal. [inference] Meso holds harder than micro at each
+  hold and still charges less, so what is left is not the hold itself but what follows it on
+  micro, such as a held turner standing in a lane others share, which meso, sending each
+  movement of a lane group its own share of the group's flow, does not carry. [inference]
+  **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
+  crossing were ever in use. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: meso-walker-holds
+links:
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: vehicle-yielding-to-walkers.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

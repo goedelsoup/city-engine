@@ -759,6 +759,12 @@ impl MicroSim {
         self.walked[link.0][usize::from(at_end)] = in_use;
     }
 
+    /// Whether the crossing over `link` at its end, if `at_end`, or its start is in use; see
+    /// [`set_crossing_in_use`](Self::set_crossing_in_use).
+    pub fn crossing_walked(&self, link: LinkId, at_end: bool) -> bool {
+        self.walked[link.0][usize::from(at_end)]
+    }
+
     /// The lanes vehicles at the end of `lane` give way to, and by what, if they give way.
     pub fn yields_to(&self, lane: LaneId) -> Option<(&[LaneId], GapAcceptance)> {
         self.yields[lane.0].as_ref().map(|y| (y.to.as_slice(), y.gap))

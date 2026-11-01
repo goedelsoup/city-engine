@@ -102,8 +102,9 @@ description: |
   the turner because the course rule looks two links ahead, not because no gap opens beside
   them; a driver with the length of the next link to move back in might pass. [inference] Which
   rule is right is the course rule's question, not this default's. [inference]
-  **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
-  not off it, and the assignment prices no walker. [inference]
+  **What it leaves out.** Meso's vehicles saw no walkers, so a vehicle was held on the lens and
+  not off it; since [meso walker holds](meso-walker-holds.yml) the lens sends meso the same
+  crossings. The assignment prices no walker. [inference]
   **What that costs between the tiers.** Every comparison of the tiers' times had run without
   walkers. With them on the lens, over 10 minutes on eleven seeds, micro's vehicles take 104.965
   s a vehicle in the city against 95.841 without, the walkers adding 5.7 to 10.5 s on every
@@ -131,8 +132,9 @@ description: |
   sets off while the half is empty can no longer stop when the walker reaches it, which is what
   the default's rationale says counting the walker heading for it keeps from happening.
   [inference] So the reach is most of the cost, it does the work it is there for, and the default
-  keeps it. What is left between the tiers is meso's, which charges no walker at all.
-  [inference] How far into a turn a real driver
+  keeps it. What was left between the tiers was meso's, which then charged no walker at all.
+  [inference] Holding meso for the same crossings closes about half of it once the city is full;
+  see [meso walker holds](meso-walker-holds.yml). [inference] How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.
   [inference]
 properties:
@@ -154,6 +156,8 @@ links:
   - target: pedestrian-signal-compliance.yml
     relationship: related-to
   - target: ../design-decision/walkers-apart-from-vehicles.yml
+    relationship: related-to
+  - target: meso-walker-holds.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

@@ -685,3 +685,13 @@ the green, and a line green 40 s of 60 served 0.3489 vehicles a second against 0
 and 0.3355 with the lag held at its peak. The released queue of the game's set crosses 1.663 to
 1.843 s apart from its 4th car to its 60th, closer than the curve's capacity of 1.867 s, so the
 lag falls once the head is away. A lag taken against the set's a is held as before.
+
+At b1a3138 MesoSim::set_crossing_in_use marks a crossing over a link's start or end in use, and a
+movement "out of a link over whose end, or into a link over whose start, a crossing is in use
+sends nothing while it is"; "Being a flow, meso holds the whole movement at once, and has no
+vehicle that can no longer stop." Lens::set_crossing_in_use forwards to meso only once
+set_meso_walker_holds is on, and turning it off clears meso's crossings. The tests
+a_crossing_in_use_holds_every_movement_over_it_until_it_clears and
+meso_sees_a_crossing_in_use_only_with_its_walker_holds_on pass, and
+a_step_worked_out_ahead_ends_the_same_whatever_changes_between, now changing crossings between
+parts, fails with the touch on a crossing change taken out; the crate's 166 tests pass.

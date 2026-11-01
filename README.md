@@ -222,10 +222,13 @@ slice of traffic:
   step while the lens is on, from a seed of their own, and leave above speed 20. A micro
   vehicle at the end of its lane holds there, if it can still stop, while anyone on a crossing
   it would drive over, over its own link's end or the next link's start, is on the half beside
-  that link's lanes or heading for it; meso's vehicles and every walker see nothing of the
-  other. The tiers' times below are compared without walkers. With them on the lens, micro's
-  vehicles take 105.0 s a vehicle over ten minutes on eleven seeds, against 95.8 without and
-  meso's 94.2, and those entering in minutes 40 to 60 take about 183 s against meso's 107.
+  that link's lanes or heading for it, and the lens sends meso the same crossings, which holds
+  every movement over one in use while it is, so a vehicle is held off the lens as on it
+  (gameplay default `meso-walker-holds`; `none`, meso seeing no walkers, is offered for a
+  trial). No walker sees a vehicle. The tiers' times below are compared without walkers. With
+  them, micro's vehicles take 105.0 s a vehicle over ten minutes on eleven seeds, against 95.8
+  without, and meso's 98.3 against 94.2; those entering in minutes 40 to 60 take about 183 s on
+  micro and 145 on meso, against 107 when meso saw no walkers.
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -704,7 +707,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 95 sources · claims 1093v / 478i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 95 sources · claims 1096v / 483i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

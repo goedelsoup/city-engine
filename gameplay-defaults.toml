@@ -344,6 +344,17 @@ rationale = "A micro vehicle at the end of its lane holds there, if it can still
 used_by = "binding::game_vehicle_yielding, which takes own-half-or-heading or own-half and refuses any other value, through game::PedestrianDefaults::load; game::Game::frame marks each crossing's halves in use and sim_core::micro::MicroSim holds vehicles for them."
 
 [[entry]]
+id = "meso-walker-holds"
+not_a_corpus_claim = true
+value = "live-crossings"
+corpus = "traffic-design"
+gap_kind = "open"
+open_node = "maneuver/turn-across-crosswalk.yml"
+gap = "traffic-design exports no model of a vehicle giving way to a walker at a signalled crossing, and so none of how much of a movement's flow walkers take; its turn across a crosswalk node holds how a pedestrian on the receiving leg's crosswalk changes the turn as [open]."
+rationale = "The lens sends meso each crossing half's in-use flag as the walkers set it, as vehicle-yielding-to-walkers marks it for micro, and meso sends nothing on a movement out over a half in use at its link's end or in over one at the next link's start while it is, so a vehicle is held for a walker off the lens as on it. Being a flow, meso holds the whole movement at once, where micro lets go a vehicle that can no longer stop. Above the lens's speed there are no walkers, and meso holds nothing. The assignment prices no walker. `none`, meso's vehicles seeing no walkers as until this default, is offered for a trial and is not the game's."
+used_by = "binding::game_meso_walker_holds, which takes none or live-crossings and refuses any other value, through game::PedestrianDefaults::load; game::Game::set_walkers turns sim_core::lens::Lens::set_meso_walker_holds on with live-crossings, and sim_core::meso::MesoSim holds movements for the crossings it is sent."
+
+[[entry]]
 id = "macro-work-mode-choice"
 not_a_corpus_claim = true
 value = "koppelman-bhat-2006/table-9-3-model-26w"

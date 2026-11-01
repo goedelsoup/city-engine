@@ -308,6 +308,18 @@ pub fn game_vehicle_yielding(defaults: &ChoicesFile) -> Result<bool, String> {
     }
 }
 
+/// Whether, by the gameplay default `meso-walker-holds`, the game holds meso's movements for the
+/// crossings its walkers have in use: `live-crossings`, the game's, or `none`, offered for a
+/// trial.
+pub fn game_meso_walker_holds(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "meso-walker-holds";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("live-crossings") => Ok(true),
+        Some("none") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's meso holds for walkers only live-crossings or none")),
+    }
+}
+
 /// Model 26W's coefficients from `set`, in SI, with `income_bike`, which the pack omits, given.
 /// Each mode's terms are read by its suffix: `shared_ride_2`, `shared_ride_3plus`, `transit`,
 /// `bike` and `walk`; vehicles per worker is one term for both shared rides, and the shared

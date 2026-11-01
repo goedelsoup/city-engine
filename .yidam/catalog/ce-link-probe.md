@@ -193,3 +193,18 @@ and 104.943 and micro's 104.191 and 105.646 without walkers. So the vehicles ent
 minutes 40 and 60 take 136.4 s on micro with own-half, 183.1 by the default and 108.6 without
 walkers. The default's value gives 105.264 on the game's seed at 10 minutes, as at 4c900b2. Its
 output is evidence about the engine, never about cities.
+
+At c2fcf23 the probe steps micro until it is past meso and then meso, and with WALKERS set and
+meso-walker-holds live-crossings hands meso alone the crossings the walkers have in use, read from
+micro, as it steps; by the default it gives what it gave at 4c900b2, micro 95.867 s a vehicle
+without walkers, 105.264 with them, and meso 94.217, over 10 minutes on the game's seed. By a
+trial with meso-walker-holds set to live-crossings, uncommitted, with WALKERS set: over 10
+minutes on seeds 1 to 11, time in the city meso 98.292 s a vehicle on each, against micro's
+104.965 on the mean and meso's 94.217 without holds; the seed draws only the lens's routes, and
+the walkers are the same on every seed. On the game's seed, micro against meso, a vehicle over
+the run: 20 minutes 138.185 and 123.310, 30 158.744 and 141.593, 40 167.822 and 144.539, 60
+172.921 and 144.527. So the vehicles entering between minutes 40 and 60 take 183.1 s on micro
+and 144.5 on meso, against 107.1 without holds, and those entering between 20 and 40 197.5 and
+165.8. At 60 minutes, from a gate to a signal micro 55.124 s against meso's 37.047, between
+signals 106.286 against 94.453, and from a signal to a gate 11.511 against 13.028. Its output is
+evidence about the engine, never about cities.

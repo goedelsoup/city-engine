@@ -314,3 +314,7 @@ binding::game_vehicle_yielding. The crate's 29 tests pass.
 At 202555f PedestrianDefaults carries `yield_heading`, from binding::game_vehicle_yielding, and
 Game::frame marks a walker's goal half of its crossing in use only when it is set, as it is by
 the game's value; a walker's own half is marked either way. The crate's 29 tests pass.
+
+At a60e2ed PedestrianDefaults carries `meso_holds`, from binding::game_meso_walker_holds, and
+Game::set_walkers sets it on the lens with Lens::set_meso_walker_holds, so with live-crossings the
+crossings Game::frame marks reach meso too. The crate's 29 tests pass.
