@@ -120,6 +120,17 @@ description: |
   as micro's heads start on the one and its followers on the other; the city-wide figures in
   this node's passage above are the sum of that and of a slowing neither value prices.
   [inference]
+  Meso's loss on the way out is its start-up and its cells' speed. A cell moves at its curve's
+  q(k)/k, IDM's equilibrium speed for its density, below v0 at any density; on the links to a
+  gate meso lost 0.338 s a vehicle against v0 at that speed in its cells over 10 minutes, falling
+  from 0.061 in the first cell to 0.022 in the last, and 0.412 over 30, beside 1.874 and 2.262
+  reaching speed, against whole losses there of 2.225 and 2.675. Micro lost 1.650 and 1.885
+  moving and not slowing there, 1.428 and 1.628 of it in the first 80 m. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at b43664f. So the start-up alone, at the
+  free-start a, charges 0.23 to 0.38 s a vehicle more than micro loses getting away, and meso
+  then charges again for the platoon its start leaves dense, at the curve's speed: its start is
+  priced twice, once by this default and once by the curve, and the curve's half is not a
+  default. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
