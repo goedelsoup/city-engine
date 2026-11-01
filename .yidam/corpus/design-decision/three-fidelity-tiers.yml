@@ -137,8 +137,19 @@ description: |
   Source: [the stand probe](../../catalog/ce-stand-probe.md) at 63d8ea5. So micro's extra
   upstream of the line's cell is its slowing and its start, not a queue standing back up the
   link, as this node had it; and meso holds longer in the line's cell than micro, not for
-  packing its vehicles closer than micro stands them. What does hold them there longer is
-  [open].
+  packing its vehicles closer than micro stands them. [inference]
+  By the cycle, meso's extra in the line's cell is red's: between signals, for the through and
+  right movements, meso holds 4.23 s a vehicle more there than micro during red and 2.33 less
+  upstream of it in the same red, and 0.97 less there during green and amber, 0.72 of it in the
+  green's first 5 s, on every seed; the left turns the same way, smaller. Over the whole link
+  meso holds less than micro during green and amber on every seed and kind of link, 1.23 s
+  between signals for the through movements, and more during red, 1.89. [verified] Source:
+  [the line probe](../../catalog/ce-line-probe.md) at c1254be. So a vehicle that comes up in
+  red waits for the green on either tier; micro spends part of that wait slowing upstream and
+  meso, carrying it at its curve's speed into the last cell, stands it all there; and at the
+  green meso's line's cell empties sooner than micro's queue. [inference] Whether meso's whole
+  link holding more in red is its own or comes of the tiers sending different shares through
+  and left is [open].
 properties:
   status: decided
   decided_at: f189d15
