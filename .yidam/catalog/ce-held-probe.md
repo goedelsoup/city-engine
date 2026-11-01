@@ -93,3 +93,11 @@ with SEED 1 to 8, "held for walkers" totalled 16938, 17012, 17041, 17012, 17077,
 6527, 7953, 5559 and 7286, a mean of 6831. With trial A of the course re-applied uncommitted
 (see [the turns probe](ce-turns-probe.md)), that through was 782, 540, 480, 1310, 646, 549, 655
 and 922, a mean of 735; with trial B, 413, 634, 811, 810, 763, 485, 611 and 1002, a mean of 691.
+
+At a0b73b3, over 60 minutes on the game's defaults, as at 3c136dd on the game's seed: held for
+walkers 16938 vehicle-seconds; standing behind a held vehicle, by its own movement, right 23856,
+through 6538, left 424. Standing on micro with walkers, right / through / left: for walkers
+37174 / 6861 / 934, for a line not green 101830 / 69390 / 41859, of it in the link's first lane
+100689 / 33171 / 0, for neither 4039 / 1735 / 5438; with none, for a line not green 50928 /
+60157 / 25528, of it in the first lane 50607 / 22919 / 0, for neither 985 / 707 / 784. Its
+output is evidence about the engine, never about cities.
