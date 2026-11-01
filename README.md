@@ -223,7 +223,10 @@ slice of traffic:
   vehicle at the end of its lane holds there, if it can still stop, while anyone on a crossing
   it would drive over, over its own link's end or the next link's start, is on the half beside
   that link's lanes or heading for it; meso's vehicles and every walker see nothing of the
-  other. traffic-design holds how a pedestrian changes a turn as `[open]`, so the rule is a
+  other. The tiers' times below are compared without walkers. With them on the lens, micro's
+  vehicles take 105.0 s a vehicle over ten minutes on eleven seeds, against 95.8 without and
+  meso's 94.2, and those entering in minutes 40 to 60 take about 183 s against meso's 107.
+  traffic-design holds how a pedestrian changes a turn as `[open]`, so the rule is a
   gameplay default, `vehicle-yielding-to-walkers`. `--example walk-probe -- [minutes]`
   reports them, beside the same city run without walkers. Over the first hour 1,452 came in and 1,216 left, with at most 261 on the
   walkway; of 3,786 crossings none started outside WALK, the median took 16.0 s and the 99th
@@ -372,7 +375,8 @@ slice of traffic:
   tier's lost time against v0 and micro's time stood, its time lost slowing and not against v0, its stops and its lane changes, then what IDM loses slowing from
   v0 to a stand on an empty road, each tier's time on the links into a signal by the next turn,
   each tier's time by meso's cells along each kind of link, with meso's time lost
-  there at its curve's speed, and the links where the tiers differ most,
+  there at its curve's speed, and the links where the tiers differ most, with walkers on the
+  lens if `WALKERS` is set, which meso has none of,
   `--example pair-probe -- [minutes]` splits each of micro's lane changes on the same run by
   whether it came within a third of a second of the vehicle's coming on to the link or of its
   last change, back or on, and how soon,
