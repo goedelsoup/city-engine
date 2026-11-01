@@ -29,6 +29,17 @@ description: |
   Urging the change whatever its gain is a pick for the game, not a model of how far ahead
   drivers prepare for a turn; a rule that weighs the distance left to the turn would be
   another. [inference]
+  **Where on the link.** On the link probe's run, the whole city from its busiest hour without
+  walkers, over 10 minutes and twelve seeds, micro makes 543 changes a run for routes: 376 in
+  the step after the vehicle comes on to the link, 121 in the step after another, from the
+  middle lane of three into the outermost, and 46 later. [verified] Source:
+  [the pair probe](../../catalog/ce-pair-probe.md) at e552128. So this rule puts a vehicle on
+  its course at the mouth of each link, two lanes in a tenth of a second where it must, not
+  along the link; that follows from urging the change whenever the safety criterion holds,
+  which it mostly does as a vehicle comes on. [inference] Read once a frame of 1/60 s at the
+  lens's top speed, a probe misses about half of micro's changes, which come within a frame of
+  coming on to a link or of another change. [verified] Source: the same, and
+  [the link probe](../../catalog/ce-link-probe.md) at 5ad1306.
   **Course by link.** Until dfcefb5 a vehicle's course was the lanes leading to its path's next
   lane, which the lens draws lane by lane, so a vehicle going straight on kept its lane and was
   never let into another that went straight on as well; over the starter city's first hour no
