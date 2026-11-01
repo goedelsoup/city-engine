@@ -309,7 +309,7 @@ pub fn game_vehicle_yielding(defaults: &ChoicesFile) -> Result<bool, String> {
 }
 
 /// Whether, by the gameplay default `meso-walker-holds`, the game holds meso's movements for the
-/// crossings its walkers have in use: `none`, the game's, or `live-crossings`, offered for a
+/// crossings its walkers have in use: `live-crossings`, the game's, or `none`, offered for a
 /// trial.
 pub fn game_meso_walker_holds(defaults: &ChoicesFile) -> Result<bool, String> {
     let id = "meso-walker-holds";
