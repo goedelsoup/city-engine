@@ -235,6 +235,15 @@ description: |
   the cycle, and when they come on does not explain micro's 0.8 more. [inference] Between
   signals meso's later peaks are its vehicles reaching speed before they are bound for a
   movement. [inference]
+  **How many greens they wait through.** Of right-turners leaving a link from a gate, 0.627 on
+  micro waited through none of the right turn's greens, 0.259 one, 0.055 two and 0.059 three or
+  more, over a mean 86.3 s on the link; on meso 0.815, 0.154, 0.020 and 0.011 over 51.8 s, its
+  vehicles taken to leave in the order they came on. Between signals micro's 0.686, 0.233, 0.042
+  and 0.039 against meso's 0.804, 0.133, 0.033 and 0.029; left-turners from a gate 0.730 and
+  0.268 on micro against 0.853 and 0.147 on meso. [verified] Source: [the greens-waited
+  probe](../../catalog/ce-greens-waited-probe.md) at 4c37e89. So micro's extra time from a gate
+  is both: about 0.11 more of its right-turners miss one green, and about 0.08 more miss two or
+  more, which, at a 90 s cycle a green waited, weigh at least as much in seconds. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
