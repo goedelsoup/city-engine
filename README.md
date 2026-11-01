@@ -410,7 +410,11 @@ slice of traffic:
   without its head lag, `HEADLAG=standing` holding meso's queues back from a head standing s0
   short of the line and `HEADLAG=rising` that lag never falling, and SWEEP
   stepping the green from 5 to 14 s; `--example release-probe` releases a standing queue on the
-  IDM set and prints how far it runs ahead of meso's line, SETA moving its head on the set's a.
+  IDM set and prints how far it runs ahead of meso's line, SETA moving its head on the set's a;
+  `--example queue-start-probe` releases a queue of 18 on micro and prints what each car loses
+  against v0 beyond the line, by each 500 m of 3000 m, beside what a lone car loses from its speed
+  at the line, and each tier's seconds lost per vehicle beyond the line on 3000 m and on a city
+  block, meso with its start-up as the game charges it, at the set's a and with none.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
