@@ -54,3 +54,14 @@ lost 1.866 not slowing. By next turn on the links from a gate: left 9.171 agains
 1.151 (0.613 to 1.685); straight on 12.230 against 11.745, by 0.485; right 9.265 against
 8.539, by 0.726. Between signals: left by 1.940, straight on by 1.885, right by 1.195, and
 meso 5.014 reaching speed. Its output is evidence about the engine, never about cities.
+
+At 82965b0 it also prints meso's time reaching speed on each kind of link. On the game's seed, per
+vehicle that entered, over 10 minutes: none on the links from a gate, 4.438 s between signals
+and 1.874 on the links to a gate, where micro lost 1.612 moving and not slowing; over 30
+minutes 0, 5.014 and 2.262. With `meso-start-up` set to `micro-idm-free-acceleration` in
+gameplay-defaults.toml, uncommitted, over 10 minutes meso took 9.391 s on the links to a gate
+(0.867 reaching speed) against micro's 9.905, 55.599 between signals (1.950) against 55.998,
+and 27.654 from a gate as before, 92.645 in all; over 30 minutes 10.818 (1.043) against
+11.322, 61.763 (2.190) against 61.159, and 28.305, 100.885 in all. Micro took 103.176 on the
+game's seed over 30 minutes at both settings. Its output is evidence about the engine, never
+about cities.

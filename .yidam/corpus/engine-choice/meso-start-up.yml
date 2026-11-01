@@ -91,6 +91,16 @@ description: |
   what a stop costs micro's vehicles. [inference] That meso's whole time on those links falls
   short of micro's by 2.4 s, not the 5.7 s micro loses slowing there, says its queues hold
   more of the time some other way. [inference]
+  **On the way out.** The links from a signal out to a gate end in no line, so what the tiers
+  take there is a start and a run at speed. With this default at the free-start a meso takes
+  10.445 s a vehicle on them over 10 minutes, 1.874 of it reaching speed, against micro's
+  9.905, and 12.126 against 11.322 over 30; at the set's a, 9.391 and 10.818, micro then the
+  slower. [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at 82965b0, the
+  second by a trial with the default changed, uncommitted. So the two values bracket micro on
+  the way out, the free-start a by 0.5 to 0.8 s a vehicle over and the set's a by 0.5 under,
+  as micro's heads start on the one and its followers on the other; the city-wide figures in
+  this node's passage above are the sum of that and of a slowing neither value prices.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
