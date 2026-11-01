@@ -95,6 +95,21 @@ description: |
   0.17 vehicles a lane. If its time between signals passes micro's, the likeliest place is what
   follows: queues built from that lost flow, not tested. [inference] And where walkers clear with no head
   standing, meso lets through two to four times what micro does. [inference]
+  **Where no turner stands.** Of the right-turn releases with no head standing on micro, 55 of
+  94 from a gate and 120 of 179 between signals found no vehicle on the link bound for the turn,
+  where meso held 0.90 and 1.35, 0.81 and 1.23 of them in its last cell. Most of the rest found
+  one still moving toward the line. At micro's restarts micro held 4.10 vehicles on the link
+  bound for the right turn from a gate against meso's 2.57, and 4.20 between signals against
+  4.01. For left turns it held 2.51 against 1.48 from a gate, and 2.82 against 1.46 between
+  signals. [verified] Source: [the no-turner probe](../../catalog/ce-no-turner-probe.md) at
+  f545649. So where meso lets through more than micro with no head standing, it is mostly
+  letting through a fraction of a turner that micro, holding whole vehicles, does not have.
+  That is the fluid's granularity, not a cost meso fails to charge. [inference] But micro's
+  right-turn queues on the links from a gate stand about three fifths longer than meso's when
+  walkers clear, and between signals about as long. That matches where micro's right turns
+  take most longer than meso's, 23.3 s against 14.0 from a gate. [inference] Why micro's queue
+  there is longer, when a restart lets through about as many on each tier, is not tested.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

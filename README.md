@@ -235,7 +235,8 @@ slice of traffic:
   Where walkers clear, its test of a queue mostly fires where micro's head stands, so that is
   not what misplaces it (`--example lag-restart-probe`); nor is what a restart costs, since meso
   without the lag already lets through about what micro does a lane (`--example
-  restart-cost-probe`).
+  restart-cost-probe`). Micro's right-turn queues from a gate stand about three fifths longer
+  than meso's when walkers clear (`--example no-turner-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -714,7 +715,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 98 sources · claims 1102v / 494i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 99 sources · claims 1103v / 497i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
