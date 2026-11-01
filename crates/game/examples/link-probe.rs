@@ -5,15 +5,17 @@
 //! its cells or reaching speed, and prints them over the vehicles that entered: by the kind of
 //! link, from a gate to a signal, between signals, from a signal to a gate, with micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
-//! while slowing and while not, and its lane changes there, and then the links
+//! while slowing and while not, its stops and its lane changes there; then what IDM loses
+//! slowing from v0 to a stand on an empty road, as a link from a gate is long and far, and the links
 //! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
 //! game's. A probe; output is evidence about the engine, never about cities.
 //!
 //!     [SEED=n] cargo run --release -p game --example link-probe -- [minutes]
 
-use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED};
+use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, StarterCity, LENS_MAX_SPEED, MICRO_STEP};
 use std::collections::HashMap;
 
+use sim_core::idm::IdmParams;
 use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 /// Below this speed a micro vehicle counts as stood, m/s.
@@ -41,7 +43,7 @@ fn main() -> Result<(), String> {
     let mut lens_vs = 0.0;
     // Micro's vehicle-seconds stood on each link, below STOOD, and its lane changes there, a
     // change being a vehicle on another lane of the same link than the frame before.
-    let (mut stood, mut changes) = (vec![0.0; n], vec![0u64; n]);
+    let (mut stood, mut changes, mut stops) = (vec![0.0; n], vec![0u64; n], vec![0u64; n]);
     // And the seconds it lost on each link against driving at v0, ∫(1 − v/v0)dt, while moving
     // and slowing, and while moving and not, slowing being slower than the frame before.
     let (mut slowing, mut not_slowing) = (vec![0.0; n], vec![0.0; n]);
@@ -62,6 +64,9 @@ fn main() -> Result<(), String> {
                 let before = was.get(&v.id);
                 if v.v < STOOD {
                     stood[l] += dt;
+                    if before.is_some_and(|b| b.1 >= STOOD) {
+                        stops[l] += 1;
+                    }
                 } else if before.is_some_and(|b| v.v < b.1) {
                     slowing[l] += (1.0 - v.v / v0) * dt;
                 } else {
@@ -111,16 +116,24 @@ fn main() -> Result<(), String> {
         let (a, b) = ls.iter().fold((0.0, 0.0), |(a, b), &l| (a + micro_vs[l], b + meso_vs[l]));
         let (st, ch) = ls.iter().fold((0.0, 0), |(s, c), &l| (s + stood[l], c + changes[l]));
         let (sl, ns) = ls.iter().fold((0.0, 0.0), |(a, b), &l| (a + slowing[l], b + not_slowing[l]));
+        let sp = ls.iter().map(|&l| stops[l]).sum::<u64>() as f64;
         println!(
-            "{name}, {} links: micro {:.3} s, meso {:.3} s a vehicle; micro stood {:.3} s, lost moving {:.3} s slowing and {:.3} s not, lane changes {:.3} a vehicle",
+            "{name}, {} links: micro {:.3} s, meso {:.3} s a vehicle; micro stood {:.3} s, lost moving {:.3} s slowing and {:.3} s not, \
+             stops {:.3}, lane changes {:.3} a vehicle",
             ls.len(),
             a / micro_in,
             b / meso_in,
             st / micro_in,
             sl / micro_in,
             ns / micro_in,
+            sp / micro_in,
             ch as f64 / micro_in
         );
+    }
+    let p = g.lens().micro().idm();
+    for ahead in [city.grid.edge, 1000.0] {
+        let (lost, short) = slowing_to_a_stand(p, ahead);
+        println!("IDM from v0 with a stand {ahead:.0} m ahead loses {lost:.3} s moving, against v0, until below {STOOD} m/s, {short:.2} m short of it");
     }
     let mut by: Vec<usize> = (0..n).collect();
     by.sort_by(|&a, &b| {
@@ -136,6 +149,19 @@ fn main() -> Result<(), String> {
         );
     }
     Ok(())
+}
+
+/// The seconds a vehicle of set `p` loses against v0 slowing from v0 to below STOOD behind
+/// something standing `ahead` metres off on an empty road, stepped at MICRO_STEP, and how far
+/// short of it it ends.
+fn slowing_to_a_stand(p: &IdmParams, ahead: f64) -> (f64, f64) {
+    let (mut v, mut x, mut lost) = (p.v0, 0.0, 0.0);
+    while v >= STOOD {
+        v = (v + p.acceleration(v, ahead - x, 0.0) * MICRO_STEP).max(0.0);
+        x += v * MICRO_STEP;
+        lost += (1.0 - v / p.v0) * MICRO_STEP;
+    }
+    (lost, ahead - x)
 }
 
 /// A link's ends on the plan, and its length and lanes.

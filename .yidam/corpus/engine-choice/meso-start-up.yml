@@ -79,6 +79,18 @@ description: |
   crossing into a link and micro only its heads, and micro's extra 1.5 s or so over meso is
   there with the free start off on both tiers too; it does not come from this default.
   [inference]
+  **The stop's other half.** This default charges a start and nothing charges the slowing
+  before it: the game's IDM set, on an empty road, loses 8.6 s against v0 slowing from v0 to a
+  stand 200 m ahead and 9.4 s with it 1000 m ahead, more than the 6.0 s it loses starting from
+  rest at the free-start a. On the whole-city run micro's vehicles stop 0.57 times a vehicle on
+  the links from a gate and lose 10.06 s slowing a stop there, 9.79 to 10.31 by seed, and 1.18
+  times between signals at 8.44 s a stop. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at e3a41f8. So micro's slowing to its first
+  line is about what IDM loses slowing from v0, and meso, which brakes only for the amber's
+  stop decision, prices a stop at its start alone; the start-up is then the smaller half of
+  what a stop costs micro's vehicles. [inference] That meso's whole time on those links falls
+  short of micro's by 2.4 s, not the 5.7 s micro loses slowing there, says its queues hold
+  more of the time some other way. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
