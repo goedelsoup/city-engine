@@ -17,7 +17,8 @@ about the engine, never about cities."
 
 At 5d904d8, on the slow probe's 200 m lane, a vehicle every 10 s in a 90 s cycle, 9.000 vehicles a
 cycle crossed on each tier over cycles 3 to 36. Micro as the slow probe sends them crossed at
-the same seconds of every cycle, 1, 4, 6, 8, 10, 11, 13, 15 and 20 s into it; the mean second
+the same seconds of every cycle, in the seconds beginning 1, 4, 6, 8, 10, 11, 13, 15 and 20 s
+into it; the mean second
 into the cycle a vehicle crossed was 10.294 for it, 10.931 with its arrivals spread and 10.638
 for meso. Lost against v0, s a vehicle, on the link and on the lane after: micro 30.177 and
 3.079, with its arrivals spread 26.330 and 2.884, meso 25.707 and 6.249. On the queue of 18
