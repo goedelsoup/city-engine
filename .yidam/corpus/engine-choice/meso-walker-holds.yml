@@ -110,6 +110,29 @@ description: |
   take most longer than meso's, 23.3 s against 14.0 from a gate. [inference] Why micro's queue
   there is longer, when a restart lets through about as many on each tier, is not tested.
   [inference]
+  **Where a gate's right-turners lose their time.** Over the hour, from a gate to a signal, 1,016
+  vehicles left by a right turn on micro at 88.376 s each on the link and 1,031.4 on meso at
+  52.378; between signals 2,455 at 82.805 against 2,678.6 at 65.392, meso's leaving out its 5.613
+  s a vehicle reaching speed. [verified] Source: [the link probe](../../catalog/ce-link-probe.md)
+  at 5cba7ce. Each of micro's right-turners from a gate spent 61.02 s there while its line was not
+  green, 44.32 of it standing, 14.94 standing for walkers, and 12.41 with the line green and its
+  way open; between signals 57.43, 44.11 of it standing, 15.48 and 9.89. [verified] Source:
+  [the turner time probe](../../catalog/ce-turner-time-probe.md) at b3930cc. Meso's spent 35.19
+  s while the line was not green, 25.16 of it in the last cell, 12.88 held for walkers and 4.30
+  open from a gate; between signals 43.38, 29.44 in the last cell, 16.67 and 5.33. [verified]
+  Source: [the meso turner time probe](../../catalog/ce-meso-turner-time-probe.md) at 0d9482a.
+  Micro's standing queues crossed their lines at 1.692 s a right-turner from the fourth queued on
+  from a gate with no walkers and 1.746 with them, 1.662 and 1.653 between signals, against
+  meso's capacity's 1.867. [verified] Source: [the saturation probe](../../catalog/ce-saturation-probe.md)
+  at bbbd50d. So the tiers send on about as many right-turners, micro's queues discharge at least
+  as fast as meso's, and walkers hold each tier's right-turners about as long. [inference] Of
+  the 36.0 s a right-turner from a gate takes longer on micro, 25.8 come while its line is not
+  green and 8.1 while it is green and open, and 2.1 while walkers hold it; between signals, of
+  17.4, 14.0, 4.6 and -1.2. [inference] And micro's right-turners stand at red about as long on
+  each kind of link, while meso's charge less from a gate than between signals, so the
+  difference between the kinds of link lies in meso. [inference] Standing 44 s at red for each
+  vehicle suggests micro's right-turn queues often last past a green into the next red, where
+  meso's clear; not tested. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
