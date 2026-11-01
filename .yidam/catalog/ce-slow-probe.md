@@ -24,3 +24,7 @@ link (15.867, 5.704, 3.300), 2.839 after, 27.709 in all, 0.661 stood, 8.629 s sl
 the set to a stand 120 m ahead 8.149; meso 25.653 on the link, 31.894 in all and 5.637 added as
 the game charges its start, 29.175 and 4.294 at the set's a. Its output is evidence about the
 engine, never about cities.
+
+At 6a0b85e, by a trial with meso-start-up set to micro-idm-free-acceleration-with-slowing,
+uncommitted, meso's start-up as the game charges it charged 10.615 s a vehicle on the lane after
+on 200 m, 38.664 in all against micro's 33.207, and 10.601, 38.593 against 27.709 on 120 m.

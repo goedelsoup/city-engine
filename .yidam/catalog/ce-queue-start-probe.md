@@ -23,3 +23,7 @@ for each of the 18, the vehicle-seconds less the length at v0: on 3000 m micro 1
 with its start-up as the game charges it 21.824, at the set's a 18.848 and with none 16.100;
 on 120 m micro 2.078, meso 6.502, 3.566 and 1.636. Its output is evidence about the engine,
 never about cities.
+
+At 6a0b85e, by a trial with meso-start-up set to micro-idm-free-acceleration-with-slowing,
+uncommitted, meso with its start-up as the game charges it lost 28.620 s for each of the 18 on
+3000 m against micro's 18.236, and 13.372 on 120 m against 2.078.
