@@ -228,7 +228,10 @@ slice of traffic:
   trial). No walker sees a vehicle. The tiers' times below are compared without walkers. With
   them, micro's vehicles take 105.0 s a vehicle over ten minutes on eleven seeds, against 95.8
   without, and meso's 98.3 against 94.2; those entering in minutes 40 to 60 take about 183 s on
-  micro and 145 on meso, against 107 when meso saw no walkers.
+  micro and 145 on meso, against 107 when meso saw no walkers. Micro's queue head moves off
+  again from a stand each time walkers clear, which meso does not charge; charging meso's head
+  lag from then, a sim-core trial off in the game, brings meso to about 173 s, but past micro
+  between signals and hardly changed on the links from a gate (`--example turn-release-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -707,7 +710,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 95 sources · claims 1098v / 483i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 96 sources · claims 1100v / 488i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

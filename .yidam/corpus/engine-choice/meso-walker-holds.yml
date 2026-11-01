@@ -45,6 +45,30 @@ description: |
   2.6 times what meso adds on the links from a gate and 1.3 times between signals, and a
   permissive left turn on micro gives way to a held oncoming right-turner that meso, finding
   nothing offered against it, does not. [inference]
+  **Why right turns cost micro more.** On micro, a right turn opening on a standing right-turner
+  as walkers clear makes its turns as at a green's start: 0.000, 1.002 and 0.000 a second open in
+  its first three seconds, against 0.000, 1.003 and 0.000 at a green's start without walkers.
+  Meso charges its [head lag](meso-head-lag.yml) from a green's start alone, and lets 0.536 a
+  second through from the moment walkers clear, against 0.395 in a green's first seconds. Over
+  the hour walkers held the right turns for most of their green: they were open about 16,440 s
+  against 36,000 without, and opened 852 times as walkers cleared on a standing right-turner.
+  [verified] Source: [the turn release probe](../../catalog/ce-turn-release-probe.md) at 97153e2.
+  So each time walkers clear, micro's queue head moves off again from a stand, and meso charges
+  it nothing. [inference] Meso charging the head lag from then too, while a queue stands in its
+  last cell, a trial option of [sim-core](../../catalog/ce-sim-core.md) at 2037464, off in the
+  game, gives meso 98.511 s a vehicle over 10 minutes against 98.292 without it and micro's
+  105.264, and 163.001 over the hour against 144.527 and micro's 172.921, so that the vehicles
+  entering between minutes 40 and 60 take about 172.9 s against 144.5 and micro's 183.1. But on
+  the links from a gate meso's right turns take 14.828 s against 14.032 without it and micro's
+  23.322, and between signals they take 56.741, through vehicles 33.655, and those links 111.833
+  in all, against micro's 52.801, 28.144 and 106.286. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at 97153e2. So a queue moving off again after
+  walkers is most of what is left between the tiers once the city is full, and almost none of it
+  over the first 10 minutes. [inference] But the trial puts it between signals, past micro, and
+  hardly at all on the links from a gate, where micro's right turns lose most against meso's.
+  [inference] One difference that may be why, not tested: its test of a queue is the last cell
+  past the critical density, not micro's, a head standing at the line. [inference] It is offered
+  for a trial, not chosen. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
@@ -67,6 +91,8 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: meso-head-lag.yml
+    relationship: related-to
   - target: vehicle-yielding-to-walkers.yml
     relationship: depends-on
     claim_tag: verified
