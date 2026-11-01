@@ -8,12 +8,14 @@
 //! ∫(1 − v/v0) dt, stood (below 0.1 m/s), slowing (slower than the step before) and not, then
 //! on the lane after, and the share of them that stood; and what the set loses slowing from v0
 //! to below 0.1 m/s behind a stand at the link's length and 1000 m ahead on an empty road. On
-//! meso, with its head lag as the game charges it and its start-up as the game charges it and
-//! reckoned at the set's a, the seconds a vehicle sent over the line lost on the link and on the
+//! meso, with its head lag as the game charges it and its start-up as the game charges it,
+//! reckoned at the set's a, and as the game charges it with the set's slowing to a stand charged
+//! each vehicle that stood queued at the line, the seconds a vehicle sent over the line lost on the link and on the
 //! lane after, its vehicle-seconds there less the length at v0, with the seconds of start-up
 //! charged it there; that start-up over what a start from a stand charges is the stands meso's
 //! starts amount to, and those stands times the set's loss slowing to a stand at the link's
-//! length is what a slowing charge derived from the set would add. A probe; output is evidence
+//! length is what a slowing charge derived from the set would add; with the stood slowing the
+//! start-up includes it, and the stands are not reckoned. A probe; output is evidence
 //! about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example slow-probe
@@ -95,10 +97,16 @@ fn main() -> Result<(), String> {
             left[1] / stopped.max(1) as f64
         );
 
-        for (name, start) in [("as the game charges it", free.clone()), ("at the set's a", StartUp::from_idm(&p))] {
+        let stand = StartUp::slowing_to_a_stand(&p);
+        for (name, start, slowing) in [
+            ("as the game charges it", free.clone(), 0.0),
+            ("at the set's a", StartUp::from_idm(&p), 0.0),
+            ("as the game charges it with the stood slowing", free.clone(), stand),
+        ] {
             let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
             meso.set_stop_decision(meso_d.amber.1);
             meso.set_start_up(start.clone());
+            meso.set_stood_slowing(slowing);
             if let Some((_, lag)) = &meso_d.head_lag {
                 meso.set_head_lag(lag.clone());
             }
@@ -117,13 +125,17 @@ fn main() -> Result<(), String> {
             }
             let sent = meso.log().movement_sent[l[0].0][0];
             let stands = starting / start.lost(0.0) / sent;
+            let charge = if slowing > 0.0 {
+                format!("the set's slowing to a stand, {slowing:.3} s, charged each that stood")
+            } else {
+                format!("{stands:.3} stands; a slowing charge from the set would add {:.3} s each", stands * to_line)
+            };
             println!(
-                "  meso, its start-up {name}, {sent:.1} vehicles, lost {:.3} s each on the link and {:.3} on the lane after, {:.3} of it start-up, {:.3} in all, {stands:.3} stands; a slowing charge from the set would add {:.3} s each",
+                "  meso, its start-up {name}, {sent:.1} vehicles, lost {:.3} s each on the link and {:.3} on the lane after, {:.3} of it start-up, {:.3} in all, {charge}",
                 vs / sent - length / p.v0,
                 beyond / sent - 200.0 / p.v0,
                 starting / sent,
-                (vs + beyond) / sent - (length + 200.0) / p.v0,
-                stands * to_line
+                (vs + beyond) / sent - (length + 200.0) / p.v0
             );
         }
     }

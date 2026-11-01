@@ -14,7 +14,8 @@
 //! start-up as the game charges it, and by the set's a. Then, on each length, each tier's
 //! vehicle-seconds on the lane beyond the line for each vehicle that crossed it, run until the
 //! lane is empty, less its length at v0: micro's, and meso's with its start-up as the game
-//! charges it, reckoned at the set's a, and with none. A probe; output is evidence about the
+//! charges it, reckoned at the set's a, with none, and as the game charges it with the set's
+//! slowing to a stand charged each vehicle that stood queued at the line. A probe; output is evidence about the
 //! engine, never about cities.
 //!
 //!     cargo run --release -p game --example queue-start-probe
@@ -103,13 +104,18 @@ fn main() -> Result<(), String> {
         }
         let n = crossed.len() as f64;
         let mut row = vec![format!("micro {:.3}", vs / n - beyond / p.v0)];
-        for (name, start) in [("meso as the game charges", Some(free.clone())), ("at the set's a", Some(set.clone())), ("with none", None)]
-        {
+        for (name, start, slowing) in [
+            ("meso as the game charges", Some(free.clone()), 0.0),
+            ("at the set's a", Some(set.clone()), 0.0),
+            ("with none", None, 0.0),
+            ("as the game charges with the stood slowing", Some(free.clone()), StartUp::slowing_to_a_stand(&p)),
+        ] {
             let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
             meso.set_stop_decision(meso_d.amber.1);
             if let Some(st) = start {
                 meso.set_start_up(st);
             }
+            meso.set_stood_slowing(slowing);
             if let Some((_, lag)) = &meso_d.head_lag {
                 meso.set_head_lag(lag.clone());
             }
