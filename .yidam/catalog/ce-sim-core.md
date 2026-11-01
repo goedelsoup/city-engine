@@ -653,3 +653,13 @@ tests. On the game's IDM set the slowing down to 1 m/s loses 7.33 s, to 0.1 m/s 
 table's first speed, 0.05 m/s, 9.83, and to 2e-5 m/s 11.66, the creep up to the stand losing
 nearly a second a second; from 2 km back rather than from where the stand first slows the car
 by 1e-6 of a, about 0.1 s less. Nothing uses it by default.
+
+At 2f8b014, which adds MesoSim::set_stood_slowing, "Charges each vehicle that stood queued at a
+red line, as it crosses on, `seconds` beside its start", and StartUp::slowing_to_a_stand, what
+with_slowing adds to a start from rest, 9.827 s on the game's IDM set: the test
+a_slowing_charged_to_a_stood_queue_falls_only_on_vehicles_that_stood passes with the crate's 161
+tests. A vehicle crossing behind one charged is held until that one has reached speed, so on a
+signalized road fed every 20 s the extra was 1258.6 vehicle-seconds against 9.827 times the 90.75
+that stood, 891.8, and the 165 sent, 1621.5; on a queue fed at a red and released at a green the
+20 vehicles were all counted as stood, and the extra was 196.14 against 196.54. Off, as by
+default, it charges nothing.

@@ -147,3 +147,12 @@ micro 95.867 s a vehicle, meso 94.217 and 97.578; from a gate to a signal meso 2
 9.904, lost against v0 there 2.225 and 4.564 against micro's 1.625. The headless run at speed
 100 over 30 minutes, all on meso, held 85.1 vehicles in the city on the mean by the default and
 88.5 by the trial. Its output is evidence about the engine, never about cities.
+
+At 5d6625b, over 10 minutes on the game's seed, by a trial with meso-stood-slowing set to
+micro-idm-slowing-to-a-stand, uncommitted, the start as the game charges it: time in the city
+meso 106.448 s a vehicle against micro's 95.867 and 94.217 by the default; from a gate to a
+signal meso 27.658 against micro's 29.991; between signals 62.102 (17.532 reaching speed)
+against 55.973; from a signal to a gate 16.688 (8.245) against 9.904, lost against v0 there
+8.673 against micro's 1.625. The headless run at speed 100 over 30 minutes, all on meso, held
+96.2 vehicles in the city on the mean against 85.1 by the default. Its output is evidence about
+the engine, never about cities.

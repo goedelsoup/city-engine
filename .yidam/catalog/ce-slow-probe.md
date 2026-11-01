@@ -28,3 +28,10 @@ engine, never about cities.
 At 6a0b85e, by a trial with meso-start-up set to micro-idm-free-acceleration-with-slowing,
 uncommitted, meso's start-up as the game charges it charged 10.615 s a vehicle on the lane after
 on 200 m, 38.664 in all against micro's 33.207, and 10.601, 38.593 against 27.709 on 120 m.
+
+At d891d08, meso with the start as the game charges it and the set's slowing to a stand, 9.827 s,
+charged each vehicle that stood queued at the line charged 13.588 s of start-up a vehicle on 200 m
+against 4.124 without it, 0.963 of a slowing for each vehicle sent where 0.663 of micro's stood;
+it lost 15.928 on the lane after, 41.635 in all against micro's 33.207; on 120 m 13.570, 15.907,
+41.560 against 27.709. The probe does not part the vehicles charged as stood from those held
+behind them. The other runs are as before.
