@@ -346,7 +346,7 @@ slice of traffic:
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
-  `SEED` on the meso example, turns-probe, miss-probe, polite-probe, free-probe, link-probe, pair-probe, stand-probe, brake-probe, held-probe, walk-probe, pet-probe, close-probe, back-probe, churn-probe, first-probe and `--example arrow-probe` draw the lens's routes from another
+  `SEED` on the meso example, turns-probe, miss-probe, polite-probe, free-probe, link-probe, pair-probe, stand-probe, line-probe, brake-probe, held-probe, walk-probe, pet-probe, close-probe, back-probe, churn-probe, first-probe and `--example arrow-probe` draw the lens's routes from another
   seed; arrow-probe makes the left turns protected-only, follows each arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
   `CRITICAL_GAP` sets the left turns' critical gap on both tiers of the meso example, and
@@ -376,6 +376,9 @@ slice of traffic:
   `--example pair-probe -- [minutes]` splits each of micro's lane changes on the same run by
   whether it came within a third of a second of the vehicle's coming on to the link or of its
   last change, back or on, and how soon,
+  `--example line-probe -- [minutes]` sums each tier's vehicle-seconds in the line's cell of
+  the links into a signal on the link probe's run, by the next turn and by 5 s of the turn's
+  cycle from its green,
   `--example stand-probe -- [minutes]` reads micro's vehicles stood on the links into a signal
   on the same run, by lane and by meso's cells back from the line, the gap each stands behind
   another and how far back each lane's queue reaches,
