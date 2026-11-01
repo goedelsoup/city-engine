@@ -69,6 +69,18 @@ description: |
   [inference] One difference that may be why, not tested: its test of a queue is the last cell
   past the critical density, not micro's, a head standing at the line. [inference] It is offered
   for a trial, not chosen. [inference]
+  **Where the trial's queue test fires.** Over the hour with the trial on, of the right-turn
+  releases on a green, micro's head stood at the line on 279 from a gate and meso's last cell was
+  past the critical density on 193 of those and on 18 others; between signals micro's stood on
+  599, and meso's test fired on 518 of those and on 69 others. On left turns micro's stood on 133
+  from a gate and 169 between signals, and meso's fired on 69 and 83 of those and on 27 and 51
+  others. [verified] Source: [the lag restart probe](../../catalog/ce-lag-restart-probe.md) at
+  437bf3d. So the two tests mostly agree. Meso restarts about three quarters as many right-turn
+  queues as micro on the links from a gate, and about as many between signals. [inference] The
+  queue test may account for some of the shortfall from a gate, but not for most of it: there
+  the trial moved right turns from 14.0 s to 14.8 against micro's 23.3. Nor does it account for
+  the overshoot between signals. [inference] What misplaces the trial lies in what a restart
+  costs, or in what follows it, not in where meso finds a queue. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
