@@ -185,6 +185,8 @@ pub struct PedestrianDefaults {
     /// Whether a vehicle gives way to a walker heading for the half of a crossing beside its
     /// link's lanes as well as to one on it.
     pub yield_heading: bool,
+    /// Whether meso's movements are held for crossings in use too.
+    pub meso_holds: bool,
 }
 
 impl PedestrianDefaults {
@@ -196,7 +198,8 @@ impl PedestrianDefaults {
         let (walk, clearance_speed) = binding::game_walk_signals(&defaults)?;
         let arrivals = binding::game_walker_arrivals(&defaults)?;
         let yield_heading = binding::game_vehicle_yielding(&defaults)?;
-        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed, walk, clearance_speed, arrivals, yield_heading })
+        let meso_holds = binding::game_meso_walker_holds(&defaults)?;
+        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed, walk, clearance_speed, arrivals, yield_heading, meso_holds })
     }
 
     /// Whether `city`'s signals give each crossing its WALK and then time to clear it at the
@@ -765,6 +768,7 @@ impl Game {
         let mut walkers = Walkers::new(crowd, way, p.desired_speed, WALKER_REACH, spread, p.arrivals, WALKER_SEED)?;
         // Their clock runs from the lens's time, so a crossing's WALK follows the signals.
         walkers.restart_at(self.lens.time());
+        self.lens.set_meso_walker_holds(p.meso_holds);
         self.walkers = Some((walkers, crossings, p.walk, p.yield_heading));
         Ok(())
     }
