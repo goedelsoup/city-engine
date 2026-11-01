@@ -51,6 +51,18 @@ description: |
   two thirds are for their route, as a vehicle that stood off course at a red moves off; the
   third by MOBIL alone is a head weighing the lane beside as it starts, which the probe does not
   split further. [inference]
+  **What the churn carried.** A vehicle that changes lane drives that step by its set's a toward
+  what lies ahead in the new lane, a head on its free start too. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, change_lanes. On the
+  meso example's whole-city run at the busiest hour, over twelve seeds and 10 minutes, the
+  free start costs micro 1.87 s a vehicle, 93.99 s without it against 95.86 with it; built at
+  e412d84, before the judging was fixed, 1.23 s, from 240,592 lane changes made from the free
+  start against 6,534 now, of which 1,118 and 1,000 were off it the step after. [verified]
+  Source: [the free-start probe](../../catalog/ce-free-probe.md) at e7fd75d. So the heads that
+  flipped lanes kept their free start but drove each flip by the set's a, and that hid a third
+  of the free start's cost; the fix put it back, which is why micro slowed on every seed
+  against meso (see [the tiers](three-fidelity-tiers.yml)). [inference] The free start's cost
+  is larger than micro's whole lead over meso, 1.56 s at 10 minutes. [inference]
 properties:
   status: decided
   decided_at: 144025d
@@ -60,6 +72,8 @@ links:
     claim_tag: verified
     source: ce-sim-core
   - target: ../engine-choice/micro-lane-change-rules.yml
+    relationship: related-to
+  - target: three-fidelity-tiers.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

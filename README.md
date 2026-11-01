@@ -346,7 +346,7 @@ slice of traffic:
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
-  `SEED` on the meso example, turns-probe, miss-probe, polite-probe, brake-probe, held-probe, walk-probe, pet-probe, close-probe, back-probe, churn-probe, first-probe and `--example arrow-probe` draw the lens's routes from another
+  `SEED` on the meso example, turns-probe, miss-probe, polite-probe, free-probe, brake-probe, held-probe, walk-probe, pet-probe, close-probe, back-probe, churn-probe, first-probe and `--example arrow-probe` draw the lens's routes from another
   seed; arrow-probe makes the left turns protected-only, follows each arrow cycle by cycle, tests its arrivals against
   independent draws, and prints what they would hold over an arrow of CAPS a cycle.
   `CRITICAL_GAP` sets the left turns' critical gap on both tiers of the meso example, and
@@ -364,6 +364,9 @@ slice of traffic:
   `P`, taking `START`, `NOWALK` and `SEED` as the miss probe does, and prints the vehicles taken
   on and left, the lane changes, those for a route, the misses, the smallest gap, the hardest
   braking and the mean speed (from p = 0 to 1, about a tenth more lane changes and little else),
+  `--example free-probe -- [minutes]` runs the meso example's whole-city lens at the busiest
+  hour and counts the vehicle-steps on a queue head's free start and the lane changes made from
+  it, with `NOFREE` running micro without the free start,
   `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
   how each was made and what the vehicles around did (216 to 255 an hour over twelve seeds, every one MOBIL's both ways), `--example first-probe -- [minutes]` reads the lane changes
   vehicles make in the step they come on to micro (69 to 105 an hour over twelve seeds, every one
@@ -652,7 +655,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 86 sources · claims 1053v / 447i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 87 sources · claims 1055v / 449i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
