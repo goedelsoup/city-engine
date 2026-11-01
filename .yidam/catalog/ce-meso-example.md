@@ -214,3 +214,12 @@ as at f710947; at e412d84, with the course by link, 95.12 and 103.63, 0.98% and 
 on 11 of 12 seeds at 10 minutes; at 75c24ac, judging a lane change by the set's a, 95.76 and
 104.41, slower than at e412d84 on all 12 seeds at both lengths. Meso gave 94.20 and 102.80 at
 every build. Its output is evidence about the engine, never about cities.
+
+At 3f16612, built uncommitted to print time in the city to three decimals, over 10 minutes:
+meso took 94.217 s a vehicle on the game's defaults; 94.183 with `meso-head-lag` set to
+`none` in gameplay-defaults.toml, uncommitted; 92.645 with `meso-start-up` set to
+`micro-idm-free-acceleration`; 92.558 with both. Micro took 95.825 on the game's seed and
+95.767 on the mean of SEED 1 to 12 (93.535 to 97.847), at every setting, since neither
+default reaches micro. The example frames 1/60 s of real time, and the free-start probe one
+micro step, so its micro figures differ from that probe's by about 0.1 s. Its output is
+evidence about the engine, never about cities.
