@@ -414,7 +414,11 @@ slice of traffic:
   `--example queue-start-probe` releases a queue of 18 on micro and prints what each car loses
   against v0 beyond the line, by each 500 m of 3000 m, beside what a lone car loses from its speed
   at the line, and each tier's seconds lost per vehicle beyond the line on 3000 m and on a city
-  block, meso with its start-up as the game charges it, at the set's a and with none.
+  block, meso with its start-up as the game charges it, at the set's a and with none;
+  `--example slow-probe` runs one lane from a gate into a signal on both tiers and prints what
+  micro's vehicles lose there stood, slowing and not and on the lane after, what the IDM set
+  loses slowing to a stand on an empty road, and meso's loss on both lanes with its start-up as
+  the game charges it and at the set's a, beside what a slowing charge from the set would add.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
