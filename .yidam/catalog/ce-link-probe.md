@@ -21,3 +21,12 @@ vehicles stood, below 0.1 m/s, 13.154 s a vehicle, lost against v0 5.692 s while
 slowing (5.605 to 5.887) and 1.478 while moving and not, and changed lane 0.051 times a
 vehicle; between signals 29.384, 9.955, 5.409 and 0.546; to a gate 0, 0, 1.633 and 0.176.
 Its output is evidence about the engine, never about cities.
+
+At e3a41f8 it also counts micro's stops, a vehicle falling below 0.1 m/s, and prints what the
+game's IDM set loses against v0 slowing from v0 to below 0.1 m/s behind something standing on
+an empty road, stepped at the micro step: 8.647 s with it 200 m ahead and 9.377 s with it
+1000 m ahead, ending 3.04 m short. Over the same twelve seeds and 10 minutes, micro's vehicles
+stopped 0.566 times a vehicle on the links from a gate (0.552 to 0.588), 1.180 between signals
+and none on the links to a gate, so they lost 10.06 s slowing a stop on the links from a gate
+(9.79 to 10.31) and 8.44 between signals (8.35 to 8.50); the other figures are as at 88382ad.
+Its output is evidence about the engine, never about cities.
