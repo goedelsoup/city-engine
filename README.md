@@ -249,7 +249,8 @@ slice of traffic:
   100 m from the line, where meso's pass near their free speed (`--example approach-probe`);
   meso holds about as many near the line, not more (`--example storage-probe`). Through traffic
   in the kerb lane costs them under a second each once their way is open
-  (`--example kerb-lane-probe`).
+  (`--example kerb-lane-probe`), and both tiers take them in at the same steady rate through the
+  cycle (`--example arrival-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
