@@ -61,3 +61,12 @@ NOLAG. Micro is short by 0.69 and 1.20 s of meso's capacity at 6 and 8 s greens 
 set's a, micro lets out 4, 5, 7, 8, 10, 16 and 24 against meso's 4.17, 5.56, 6.74, 7.85, 9.51,
 14.94 and 23.02, ahead by 0.92, 1.98 and 1.84 s at 15, 25 and 40 s. The mean seconds a
 vehicle move by 0.1 s at most.
+
+Run again at eca0d98, which adds "HEADLAG=standing or rising as the probes' head-lag switch has
+it". The game's lag gives the counts recorded at 22f364d. HEADLAG=standing: meso lets out 3.05 a
+cycle at a 6 s green, 4.36 at 8, 5.69 at 10, 6.78 at 12, 8.41 at 15, 13.80 at 25 and 21.85 at 40,
+micro short by 0.10 and 0.68 s of meso's capacity at 6 and 8 s and ahead by 0.59, 0.40, 1.10,
+2.24 and 2.15 s at 10, 12, 15, 25 and 40 s; SWEEP gives a mean shortfall of −0.117 vehicles a
+cycle over 19 greens. HEADLAG=rising: 2.94, 4.33, 5.72, 6.86, 8.49, 13.88 and 21.93, SWEEP
+−0.120. At a 25 s green with one vehicle every 8.3 s meso takes 54.6 s a vehicle under standing
+against 53.6 under the game's lag, micro 51.0.

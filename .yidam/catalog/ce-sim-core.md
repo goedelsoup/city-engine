@@ -630,3 +630,17 @@ crate's 157 tests: with the kerb lane red for good, a vehicle with no route move
 and is recorded so, and one in the outer lane bound on through the kerb lane moves in for its
 route and is recorded so, each for the step that made it and no other. Nothing steers by the
 record.
+
+At 52b0f2d, HeadLag::from_standing_idm: "the queue whose head moves off by `free_a` stands as
+micro's does at a red line, its head's front s0 short of it, against one at the line whose head
+moves off by the set's a; the head's own lag is the time it takes to reach the line, and the
+lag can fall while the cars behind it close up"; rising(), "the lag never falling"; and
+held_by, "the lag, or all of it while the lag is longer than the green so far", which the line,
+its leaving amber and its open share now charge in place of the lag itself. The tests
+a_head_standing_s0_back_lags_by_its_way_to_the_line_and_the_lag_dips_as_the_queue_closes,
+a_saturated_line_with_a_head_lag_serves_capacity_for_its_green_less_the_lag, run now on the game's
+lag and on the standing lag's rising form, and a_line_does_not_carry_a_head_lag_s_dip_past_capacity
+pass with the crate's 159 tests: a saturated line with the standing lag serves within 1% of what
+it serves with that lag's rising form, at 27 and 8 s greens. The game's head lag never exceeds
+the green so far, so held_by leaves it as it was; the headless run and the conformance outcomes
+are unchanged.

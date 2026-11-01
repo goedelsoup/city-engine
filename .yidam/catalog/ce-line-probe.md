@@ -76,3 +76,12 @@ second 0.467 against 0.26, first 5 s 0.801 against 1.03, first 20 s 1.359 agains
 0.000 against 0.35, 0.640 against 0.25, 1.074 against 1.21, 1.777 against 1.87. On the game's
 seed over 30 minutes the same: micro 0.00 in the first second of every way and kind, 0.53 to
 0.67 in the second.
+
+Run again at eca0d98 with SEED 1 to 12 over 10 minutes, under the game's lag and under
+HEADLAG=standing; micro's figures are the same under both. Between signals, through, meso sends
+0.02 a lane a green in the green's first second under standing against 0.28 under the game's
+lag, micro 0.000; 0.85 in the first 5 s against 0.93, micro 0.73; 1.45 in the first 20 s against
+1.52, micro 1.40 to 1.53. Left, 0.10 against 0.36 in the first second. From a gate, through, 0.01
+against 0.32. Seconds on the link for each vehicle sent, meso under standing against the game's
+lag, micro: between signals through 35.59 against 35.00, 35.18; left 24.18 against 24.10,
+25.36; from a gate through 33.64 against 32.43, 35.19; left 23.69 against 23.26, 26.99.
