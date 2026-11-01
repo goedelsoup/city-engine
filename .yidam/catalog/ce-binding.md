@@ -154,3 +154,9 @@ At 9a8038a, game_meso_approach_slowing reads the gameplay default `meso-approach
 by default, and `micro-idm-slowing-back-from-a-stand` sets MesoSim::set_approach_slowing on the
 game's set. Set to it, uncommitted, conformance names it in its report and 20 of 39 outcomes
 pass, all matching the baseline.
+
+At 962c84b, game_meso_head_lag also reads `micro-idm-free-start-head-against-capacity` for the
+gameplay default `meso-head-lag`, whose value stays `micro-idm-free-start-head`; it sets
+HeadLag::against_capacity on the game's set, its free-start a and the capacity of the curve
+`meso-vehicle-flow-density` names. Set to it, uncommitted, 20 of 39 outcomes pass, all matching
+the baseline.

@@ -672,3 +672,16 @@ test a_slowing_charged_behind_a_queue_falls_only_on_vehicles_crossing_on_while_o
 with the crate's 162 tests. On the game's IDM set and a 20 m cell it charges 3.874 s of the
 9.827 the run loses down to a stand. Sources' vehicles are charged as a link's are. Off, as by
 default, it charges nothing.
+
+At deac6c2, which adds HeadLag::against_capacity, "A released queue whose head moves off by
+`free_a`, against a queue leaving at `capacity`, vehicles a second, from when it began to leave,
+its k-th car crossing once k have", and lets MesoSim carry such a lag past capacity: while it
+falls, the line passes more than capacity, the stood queue leaves its congested cells by as much,
+and what crosses beyond the next link's capacity waits off its cells as a start does. The tests
+a_lag_against_capacity_rises_with_the_head_then_falls_as_the_queue_closes_up and
+a_line_carries_a_lag_against_capacity_past_capacity_while_it_falls pass with the crate's 164
+tests; on the test set with a free-start a of 1.9 the lag peaks at 2.411 s, is 0.619 s 40 s into
+the green, and a line green 40 s of 60 served 0.3489 vehicles a second against 0.3515 by the lag
+and 0.3355 with the lag held at its peak. The released queue of the game's set crosses 1.663 to
+1.843 s apart from its 4th car to its 60th, closer than the curve's capacity of 1.867 s, so the
+lag falls once the head is away. A lag taken against the set's a is held as before.

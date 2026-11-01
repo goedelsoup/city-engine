@@ -26,3 +26,9 @@ released at 90 s, micro put the 1st over 1.77 s after the green, the 9th 17.02 a
 32.90; meso 2.53, 18.46 and 39.00; the mean headway from the 2nd to the 17th micro 1.781 s, meso
 1.916 s, and meso's curve at capacity 1.867 s. Its output is evidence about the engine, never
 about cities.
+
+At 768699b, meso again with the set's free-start head lag taken against its curve's capacity and
+carried past it: on the slow probe's road the mean second into the cycle a vehicle crossed was
+11.462, and it lost 26.533 s a vehicle on the link and 7.329 on the lane after; on the queue of
+18 it put the 1st over 4.23 s after the green, the 9th 18.41, the 17th 32.63 and the 18th 38.00,
+the mean headway from the 2nd to the 17th 1.767 s. The other runs are as before.

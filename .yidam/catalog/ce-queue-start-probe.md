@@ -36,3 +36,8 @@ At 08080c0, meso with the start as the game charges it and the set's slowing bac
 charged each vehicle crossing on while a queue stands ahead of a link's first cell lost 21.824 s
 for each of the 18 on 3000 m and 6.502 on 120 m, the same as without it. The other runs are as
 before.
+
+At 768699b, meso with the start as the game charges it and the set's free-start head lag taken
+against the curve's capacity and carried past it lost 23.686 s for each of the 18 on 3000 m and
+8.365 on 120 m, against 21.824 and 6.502 with the lag as the game charges it. The other runs are
+as before.
