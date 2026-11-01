@@ -6,7 +6,8 @@
 //! link, from a gate to a signal, between signals, from a signal to a gate, with micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
-//! slowing from v0 to a stand on an empty road, as a link from a gate is long and far, and the links
+//! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
+//! time on the links into a signal by the way its vehicles turn next; and the links
 //! where the tiers differ most. SEED, if set, draws the lens's routes from another seed than the
 //! game's. A probe; output is evidence about the engine, never about cities.
 //!
@@ -16,6 +17,7 @@ use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefa
 use std::collections::HashMap;
 
 use sim_core::idm::IdmParams;
+use sim_core::micro::Route;
 use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 /// Below this speed a micro vehicle counts as stood, m/s.
@@ -49,6 +51,10 @@ fn main() -> Result<(), String> {
     let (mut slowing, mut not_slowing) = (vec![0.0; n], vec![0.0; n]);
     let v0 = g.lens().micro().idm().v0;
     let mut was: HashMap<u64, (LaneId, f64)> = HashMap::new();
+    // Each tier's vehicle-seconds on each link by the way it turns next, as `turn` numbers them,
+    // and micro's on the link's outermost lane.
+    let (mut micro_turn, mut meso_turn) = (vec![[0.0; 4]; n], vec![[0.0; 4]; n]);
+    let mut outer = vec![[0.0; 4]; n];
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
@@ -61,6 +67,15 @@ fn main() -> Result<(), String> {
             for v in m.vehicles() {
                 let l = m.graph().lane(v.lane).link.0;
                 micro_vs[l] += dt;
+                let next = match v.route() {
+                    Route::Path(path) => path.get(v.leg() + 1).map(|&n| m.graph().lane(n).link),
+                    _ => None,
+                };
+                let k = next.map_or(3, |to| turn(m.graph(), LinkId(l), to));
+                micro_turn[l][k] += dt;
+                if m.graph().lane(v.lane).index + 1 == m.graph().link(LinkId(l)).lanes.len() {
+                    outer[l][k] += dt;
+                }
                 let before = was.get(&v.id);
                 if v.v < STOOD {
                     stood[l] += dt;
@@ -82,7 +97,15 @@ fn main() -> Result<(), String> {
         while meso.time() + 1e-9 < t {
             meso.step();
             for (l, vs) in meso_vs.iter_mut().enumerate() {
-                *vs += meso.link_vehicles(LinkId(l)) * meso.dt();
+                let link = LinkId(l);
+                *vs += meso.link_vehicles(link) * meso.dt();
+                let by = meso.movement_vehicles(link);
+                let ms = meso.movements(link);
+                for (i, x) in by.iter().enumerate() {
+                    let k = ms.get(i).map_or(3, |mv| turn(meso.graph(), link, mv.to));
+                    meso_turn[l][k] += x * meso.dt();
+                }
+                meso_turn[l][3] += meso.starting(link) * meso.dt();
             }
         }
     }
@@ -130,6 +153,23 @@ fn main() -> Result<(), String> {
             ch as f64 / micro_in
         );
     }
+    for (k, name) in ["from a gate to a signal", "between signals"].iter().enumerate() {
+        let ls: Vec<usize> = (0..n).filter(|&l| kind(l) == k).collect();
+        let sum = |x: &Vec<[f64; 4]>, t: usize| ls.iter().map(|&l| x[l][t]).sum::<f64>();
+        let line: Vec<String> = ["left", "through", "right", "none or reaching speed"]
+            .iter()
+            .enumerate()
+            .map(|(t, w)| {
+                format!(
+                    "{w} micro {:.3} s ({:.3} on the outermost lane), meso {:.3} s",
+                    sum(&micro_turn, t) / micro_in,
+                    sum(&outer, t) / micro_in,
+                    sum(&meso_turn, t) / meso_in
+                )
+            })
+            .collect();
+        println!("{name}, by the next turn: {}", line.join("; "));
+    }
     let p = g.lens().micro().idm();
     for ahead in [city.grid.edge, 1000.0] {
         let (lost, short) = slowing_to_a_stand(p, ahead);
@@ -162,6 +202,25 @@ fn slowing_to_a_stand(p: &IdmParams, ahead: f64) -> (f64, f64) {
         lost += (1.0 - v / p.v0) * MICRO_STEP;
     }
     (lost, ahead - x)
+}
+
+/// How a vehicle turns from `from` onto `to`, by their directions on the plan: 0 left, 1 straight
+/// on, 2 right, the city driving on the right with y north.
+fn turn(g: &LaneGraph, from: LinkId, to: LinkId) -> usize {
+    let dir = |l: LinkId| {
+        let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
+        [b[0] - a[0], b[1] - a[1]]
+    };
+    let (d, e) = (dir(from), dir(to));
+    let cross = d[0] * e[1] - d[1] * e[0];
+    let dot = d[0] * e[0] + d[1] * e[1];
+    if cross.abs() < 1e-6 * dot.abs() && dot > 0.0 {
+        1
+    } else if cross > 0.0 {
+        0
+    } else {
+        2
+    }
 }
 
 /// A link's ends on the plan, and its length and lanes.
