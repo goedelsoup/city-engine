@@ -17,6 +17,7 @@ Sorted by: type, then slug.
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
 | [ce-approach-probe.md](ce-approach-probe.md) | report | An example that counts each tier's seconds on the links into a signal in meso's 20 m cells back from the line, micro's standing or moving, by the turn each vehicle makes next, for each vehicle sent on. | yes | — | 2 | 0 |
+| [ce-arrival-probe.md](ce-arrival-probe.md) | report | An example that counts each tier's vehicles coming on to a signalled movement's link in 5 s bins after its green starts, with micro's seconds on the link by the bin each came on in, by link kind and turn. | yes | — | 1 | 0 |
 | [ce-arrow-probe.md](ce-arrow-probe.md) | report | An example that runs the starter city on the lens and on meso alone and follows each left arrow cycle by cycle, micro's arrivals for it, what it serves, and what each tier has queued for it at its green and at its amber's end. | yes | — | 1 | 0 |
 | [ce-back-probe.md](ce-back-probe.md) | report | An example that runs the starter city on the lens and splits each micro lane change that went back to the lane left within 10 s by how its two changes were made and what the vehicles around it did. | yes | — | 1 | 0 |
 | [ce-behind-probe.md](ce-behind-probe.md) | report | An example that names what is just ahead of micro's vehicles more than 20 m from a line as its green ends and still on the link at the next green, with their speed and gap, by link kind and turn. | yes | — | 1 | 0 |
