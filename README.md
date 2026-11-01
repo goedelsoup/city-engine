@@ -430,7 +430,9 @@ slice of traffic:
   `--example discharge-probe` prints each tier's crossings of the slow probe's line by second
   into the cycle and the seconds lost on the link and the lane after, micro also on the mean
   over its arrivals' phase in the cycle, and when each tier puts each of a released queue of 18
-  over the line, with their mean headway beside meso's at capacity.
+  over the line, with their mean headway beside meso's at capacity; meso runs each time also
+  with the set's free-start head lag taken against its curve's capacity and carried past it,
+  which `--example queue-start-probe` runs too.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
