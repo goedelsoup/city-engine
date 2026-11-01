@@ -52,7 +52,10 @@
 //! than the cars behind it (see [`HeadLag`]): while vehicles that stood there remain, the line
 //! passes less than capacity, so that the queue falls behind as a released queue of the
 //! car-following model does behind such a head; macro's share of the cycle a movement is open
-//! falls by the same.
+//! falls by the same. A lag taken against a queue leaving at capacity falls once the cars behind
+//! the head cross closer than capacity, and is carried past it: while it falls, the queue leaves
+//! its congested cells and crosses the line that much faster than capacity, and what crosses
+//! beyond the next link's capacity waits off its cells as a start does.
 //!
 //! A link may be held: the run does not load it, because another tier drives it. A held link
 //! takes in what its caller says it has room for, and what it takes is kept for the caller to
@@ -327,12 +330,15 @@ pub fn released_queue_from(p: &IdmParams, head_a: f64, cars: usize, step: f64, b
 
 /// What a queue's head moving off slower than the cars behind it costs a released queue: how
 /// much later each car crosses the line than when every car moves off by the set's a, against
-/// when it crosses in that run, tabulated.
+/// when it crosses in that run, tabulated; or, [against capacity](Self::against_capacity), than
+/// a queue leaving at the curve's capacity.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HeadLag {
     /// (seconds after the queue began to leave that a car crosses when every car moves off by
     /// the set's a, seconds later it crosses when the head moves off by the slower a).
     lags: Vec<(f64, f64)>,
+    /// Whether a line carries the lag's fall past capacity.
+    past_capacity: bool,
 }
 
 impl HeadLag {
@@ -343,7 +349,7 @@ impl HeadLag {
     /// head moves off by the set's a.
     pub fn from_idm(p: &IdmParams, free_a: f64) -> Self {
         let (slow, set) = (released_queue(p, free_a, Self::CARS, Self::STEP), released_queue(p, p.a, Self::CARS, Self::STEP));
-        HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect() }
+        HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect(), past_capacity: false }
     }
 
     /// As [`from_idm`](Self::from_idm), but the queue whose head moves off by `free_a` stands
@@ -353,7 +359,25 @@ impl HeadLag {
     pub fn from_standing_idm(p: &IdmParams, free_a: f64) -> Self {
         let slow = released_queue_from(p, free_a, Self::CARS, Self::STEP, p.s0);
         let set = released_queue(p, p.a, Self::CARS, Self::STEP);
-        HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect() }
+        HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect(), past_capacity: false }
+    }
+
+    /// A [released queue](released_queue) whose head moves off by `free_a`, against a queue
+    /// leaving at `capacity`, vehicles a second, from when it began to leave, its k-th car
+    /// crossing once k have: what a slower head and the cars behind it closing up put on a queue
+    /// against the curve's capacity, which a curve of equilibria lets a queue leave at. The lag
+    /// rises while the head gathers speed and falls while the cars behind it cross closer than
+    /// capacity, and a line carries its fall past capacity.
+    pub fn against_capacity(p: &IdmParams, free_a: f64, capacity: f64) -> Self {
+        let slow = released_queue(p, free_a, Self::CARS, Self::STEP);
+        let lags = slow.iter().enumerate().map(|(k, &f)| (k as f64 / capacity, f - k as f64 / capacity)).collect();
+        HeadLag { lags, past_capacity: true }
+    }
+
+    /// Whether a line carries the lag's fall past capacity, as one taken
+    /// [against capacity](Self::against_capacity) is carried.
+    pub fn past_capacity(&self) -> bool {
+        self.past_capacity
     }
 
     /// The lag never falling: at each car, the most any car up to it lags.
@@ -697,6 +721,8 @@ struct LinkScratch {
     offered: Vec<f64>,
     offering: Vec<(f64, f64)>,
     last_density: f64,
+    /// By how much each group's queue leaves past capacity, for a head lag carried past it.
+    lift: Vec<f64>,
     /// What each movement sends on.
     sent: Vec<f64>,
     /// Flows between cells.
@@ -860,7 +886,11 @@ impl MesoSim {
     /// Holds back a queue that stood at a red line as `lag` says a slower head holds back the
     /// cars behind it: from the green's start, while vehicles that stood queued remain, the line
     /// passes the movement's capacity less the rate at which the lag grows, so that by τ s
-    /// into the green it has passed what it would have by τ less the lag.
+    /// into the green it has passed what it would have by τ less the lag. A lag that is carried
+    /// [past capacity](HeadLag::past_capacity) also passes more than capacity while it falls:
+    /// the last cell sends that much more of what stood there, and the link it crosses onto
+    /// takes the excess beside what its first cell can, to wait off the cells as a start does
+    /// and enter them no faster than its lanes' capacity.
     pub fn set_head_lag(&mut self, lag: HeadLag) {
         self.head_lag = Some(lag);
         self.leaving_amber.clear();
@@ -1498,6 +1528,8 @@ impl Inputs<'_> {
         zero(&mut w.offered, l.movements.len());
         w.offering.clear();
         w.offering.resize(l.movements.len(), (0.0, 0.0));
+        w.lift.clear();
+        w.lift.resize(l.groups.len(), 1.0);
         let last = s.cells.last().unwrap();
         if l.movements.is_empty() {
             w.leaving = w.demand[cells - 1];
@@ -1531,7 +1563,10 @@ impl Inputs<'_> {
                     }
                 };
                 let open = mv.signal.map_or(1.0, |s| (open_within(&s, amber(&s), w.phase[m].0, dt) - held(&s)).max(0.0) / dt);
-                let offer = (d * last[m] / total).min(mv.lanes as f64 * fd.capacity * dt * open);
+                // A lag carried past capacity draws the queue in the last cell past it too.
+                let lift = if head_lag.is_some_and(HeadLag::past_capacity) && w.queued[m] > 1e-9 { open.max(1.0) } else { 1.0 };
+                w.lift[g] = w.lift[g].max(lift);
+                let offer = (d * last[m] / total * lift).min(last[m]).min(mv.lanes as f64 * fd.capacity * dt * open);
                 w.offered[m] += offer;
                 w.offering[m] = (v, open);
             }
@@ -1569,9 +1604,12 @@ impl Inputs<'_> {
                 }
             };
             if offer > 0.0 {
-                // The share of the offer that stood queued at the line, which goes first.
+                // The share of the offer that stood queued at the line, which goes first, and
+                // what a lag carried past capacity sends beyond it.
                 let stood = (work[i].queued.get(m).copied().unwrap_or(0.0) / offer).min(1.0);
-                offers.push((f, (From::Link(work[i].last_density, v, wait, stood), offer)));
+                let over =
+                    if self.head_lag.is_some_and(HeadLag::past_capacity) && !l.held { offer * (1.0 - 1.0 / open.max(1.0)) } else { 0.0 };
+                offers.push((f, (From::Link(work[i].last_density, v, wait, stood, over), offer)));
             }
         }
         for &k in &feeds.sources[j] {
@@ -1583,7 +1621,10 @@ impl Inputs<'_> {
             offers.push((usize::MAX, (From::Inbound, s.inbound)));
         }
         let asked: f64 = offers.iter().map(|o| o.1 .1).sum();
-        let scale = if asked > work[j].intake { work[j].intake / asked } else { 1.0 };
+        // What crosses past capacity waits off the cells, so the first cell need not have room.
+        let over: f64 = offers.iter().map(|o| if let From::Link(.., x) = o.1 .0 { x } else { 0.0 }).sum();
+        let room = work[j].intake + over;
+        let scale = if asked > room { room / asked } else { 1.0 };
         zero(flows, feeds.into[j].len());
         *arriving = 0.0;
         *from_sources = 0.0;
@@ -1605,8 +1646,9 @@ impl Inputs<'_> {
                         }
                     }
                 }
-                From::Link(_, v, wait, stood)
-                    if !l.held && (self.start_up.is_some() || wait > 0.0 || stood * self.stood_slowing > 0.0 || approach > 0.0) =>
+                From::Link(_, v, wait, stood, over)
+                    if !l.held
+                        && (self.start_up.is_some() || wait > 0.0 || stood * self.stood_slowing > 0.0 || approach > 0.0 || over > 0.0) =>
                 {
                     // Whole steps of waiting, split between the two either side of the lag
                     // so that the mean wait is the lag. A vehicle giving way crosses once its
@@ -1628,7 +1670,7 @@ impl Inputs<'_> {
                 _ => *arriving += flow,
             }
             let k = match from {
-                From::Link(k, _, _, _) => {
+                From::Link(k, ..) => {
                     flows[f] = flow;
                     k
                 }
@@ -1679,7 +1721,14 @@ impl Inputs<'_> {
             for (g, group) in l.groups.iter().enumerate() {
                 let total = held_in(group, &s.cells[c]);
                 if total > 0.0 {
-                    let flow = w.demand[g * n + c].min(w.supply[g * n + c + 1]);
+                    // A queue a head lag carries past capacity leaves each congested cell as
+                    // much faster as it crosses the line, as far as the next cell has room.
+                    let lift = match w.lift.get(g) {
+                        Some(&x) if x > 1.0 && total / (l.cell_length * group.lanes) > fd.critical => x,
+                        _ => 1.0,
+                    };
+                    let room = jam * l.cell_length * group.lanes - held_in(group, &s.cells[c + 1]);
+                    let flow = (w.demand[g * n + c].min(w.supply[g * n + c + 1]) * lift).min(room.max(0.0));
                     for &m in &group.classes {
                         y[m] = flow * s.cells[c][m] / total;
                     }
@@ -1881,11 +1930,12 @@ fn lane_groups(serves: &[Vec<usize>], movements: usize) -> Vec<Group> {
 
 /// Where flow offered into a link's first cell comes from: a link, with its last cell's density,
 /// the speed the offering movement's group there runs at, the seconds a vehicle giving way
-/// waits for its gap and the share of the offer that stood queued at the line; the link's
-/// sources; or vehicles handed back onto it.
+/// waits for its gap, the share of the offer that stood queued at the line and what of it a
+/// head lag carried past capacity sends beyond the link's capacity; the link's sources; or
+/// vehicles handed back onto it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum From {
-    Link(f64, f64, f64, f64),
+    Link(f64, f64, f64, f64, f64),
     Sources,
     Inbound,
 }
@@ -2180,6 +2230,32 @@ mod tests {
             let (rising, _) = served_with(standing.rising(), green);
             assert!((dipping - rising).abs() < 0.01 * rising, "green {green}: {dipping:.4} against {rising:.4}");
         }
+    }
+
+    #[test]
+    fn a_lag_against_capacity_rises_with_the_head_then_falls_as_the_queue_closes_up() {
+        let capacity = FlowDensity::from_idm(&P).capacity();
+        let h = HeadLag::against_capacity(&P, 1.9, capacity);
+        assert!(h.past_capacity() && !HeadLag::from_idm(&P, 1.9).past_capacity());
+        assert_eq!(h.at(0.0), 0.0, "the head crosses as the queue begins to leave");
+        let lags: Vec<f64> = (0..120).map(|i| h.at(i as f64)).collect();
+        let peak = lags.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+        assert!(peak > HeadLag::from_idm(&P, 1.9).at(5.0), "{peak:.3}");
+        assert!(lags[119] < peak - 1.0, "{:.3} against a peak of {peak:.3}", lags[119]);
+    }
+
+    #[test]
+    fn a_line_carries_a_lag_against_capacity_past_capacity_while_it_falls() {
+        let capacity = FlowDensity::from_idm(&P).capacity();
+        let lag = HeadLag::against_capacity(&P, 1.9, capacity);
+        let green = 40.0;
+        let open = (green - lag.held_by(green)) / 60.0;
+        let (served, priced) = served_with(lag.clone(), green);
+        assert!((priced - open).abs() < 1e-12, "macro prices the lag too");
+        let expect = capacity * open;
+        assert!((served - expect).abs() < 0.02 * expect, "{served:.4} veh/s against {expect:.4}");
+        let (held, _) = served_with(lag.rising(), green);
+        assert!(served > held * 1.02, "{served:.4} carried against {held:.4} held at its peak");
     }
 
     #[test]
