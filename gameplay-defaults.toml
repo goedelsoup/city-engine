@@ -134,6 +134,16 @@ rationale = "Micro's queue heads move off with the free-start a of the set micro
 used_by = "binding::game_meso_head_lag, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
 
 [[entry]]
+id = "meso-stood-slowing"
+not_a_corpus_claim = true
+value = "none"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A cell transmission model on a curve of equilibria brings a vehicle to rest in a queue at the curve's speeds, and charges nothing for the slowing a car-following vehicle loses coming down to a stand. traffic-design exports no deceleration lost time, and its IDM sets give acceleration, not the seconds slowing costs."
+rationale = "none charges nothing beyond the start, as the engine does. micro-idm-slowing-to-a-stand charges each vehicle the line sends while the queue that stood at it when it turned green lasts what the IDM set micro-idm-parameter-set names loses slowing from v0 to a stand on an empty road, down to the first speed above rest of meso-start-up's table, beside the start meso-start-up charges; vehicles that slowed in the cells without standing at the line are not charged. It is offered for a trial, not chosen. That a vehicle standing in a meso queue lost what a lone car slowing to a stand loses is the engine's assumption."
+used_by = "binding::game_meso_stood_slowing, named in conformance/report.md when charged, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
+
+[[entry]]
 id = "meso-giving-way-delay"
 not_a_corpus_claim = true
 value = "adams-lone-driver"

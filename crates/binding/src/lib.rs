@@ -525,6 +525,26 @@ pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<
     }
 }
 
+/// What the game's meso tier charges each vehicle that stood queued at a red line, beside its
+/// start, as the gameplay default `meso-stood-slowing` names, not a corpus claim:
+/// `micro-idm-slowing-to-a-stand` charges what the micro IDM set loses slowing from v0 to a
+/// stand on an empty road, as `StartUp::slowing_to_a_stand` reckons it; `none` charges nothing.
+/// The IDM values come from the pack, through `micro-idm-parameter-set`.
+pub fn game_meso_stood_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, f64)>, String> {
+    let id = "meso-stood-slowing";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    match choice {
+        "none" => Ok(None),
+        "micro-idm-slowing-to-a-stand" => {
+            let (set, p) = game_micro_idm(pack, defaults)?;
+            Ok(Some((set, StartUp::slowing_to_a_stand(&p))))
+        }
+        _ => {
+            Err(format!("{id} is {choice}; sim-core's meso charges a stood queue only the micro IDM set's slowing to a stand, or nothing"))
+        }
+    }
+}
+
 /// Whether the game's meso tier charges a vehicle crossing on a movement that gives way the
 /// wait for its gap, as the gameplay default `meso-giving-way-delay` names, not a corpus claim:
 /// `adams-lone-driver` charges Adams' delay for a driver with no one queued ahead at the flow it
