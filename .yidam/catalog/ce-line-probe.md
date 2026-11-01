@@ -12,8 +12,11 @@ links into a signal, from a gate and between signals, it sums each tier's vehicl
 last of meso's cells, micro's by where its vehicles are along the link, by the way each vehicle
 turns next, through or left, and by where its movement's line is in its cycle, in 5 s from the
 start of its green ... and the same upstream of the line's cell, meso's vehicles reaching speed,
-bound for no movement yet, shared among the movements by the link's turn shares. ... A probe;
-output is evidence about the engine, never about cities."
+bound for no movement yet, shared among the movements by the link's turn shares; and the
+vehicles each tier sent over the line in each of those 5 s, micro's a vehicle seen on the link
+one step and off it the next, in the bin it was in when last seen there, meso's by its
+movements' log, with the seconds each spent on the link for each sent. A probe; output is
+evidence about the engine, never about cities."
 
 At c1254be the cycle is 90 s, the through and right movements green 25 s and the left 39 s,
 each with 5 s of amber; green and amber are taken as the first 30 s and 44 s from green. Over
@@ -38,3 +41,20 @@ during green and amber and +5.04 during red, upstream −0.35 and −1.96, the w
 +3.08. Micro's vehicles are split by the next link of their own routes and meso's by its
 movements, so the two tiers' shares through and left need not be the same. Its output is
 evidence about the engine, never about cities.
+
+At 68d052a, over 10 minutes with SEED 1 to 12, the mean and the least and most by seed; meso's run
+is the same on every seed. Between signals the through and right movements took 68.5% of what
+micro sent over those lines (66.0% to 70.3%) and 68.3% of meso's, the left the rest; from a
+gate 64.1% (60.5% to 67.3%) and 64.5%. Its seconds on the link for each vehicle sent, every
+vehicle-second on the link over every vehicle sent from it, those still on it when the run
+ends counted in the first and not the second alike for both tiers: between signals through or
+right micro 35.20 (33.95 to 36.56), meso 35.00, meso less micro −0.20 (−1.56 to 1.05); left
+micro 25.36, meso 24.10, −1.26 (−2.16 to −0.31); from a gate through or right micro 35.19,
+meso 32.43, −2.76 (−3.59 to −2.13); left micro 26.99, meso 23.26, −3.73 (−5.07 to −2.43). Of
+what each sent, the share in the green's first 5 s: between signals through or right micro
+48.2% (46.2% to 50.8%), meso 59.5%; left 46.5% (44.7% to 48.3%) and 53.3%; from a gate through
+or right 52.6% (50.1% to 56.2%) and 66.3%, left 42.0% (38.4% to 45.5%) and 47.2%. In its first
+10 s: between signals through or right 63.6% (62.5% to 66.8%) and 70.4%. Meso sent 780 a run
+through or right between signals, micro 763.8 (733 to 799). On the game's seed over 30 minutes
+between signals through or right micro sent 2,644 at 33.14 s each, 1,264 in the first 5 s, and
+meso 2,676 at 33.94, 1,601 in the first 5 s.
