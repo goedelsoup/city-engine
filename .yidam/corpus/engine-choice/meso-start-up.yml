@@ -69,10 +69,22 @@ description: |
   From 22f364d a second default, [the head lag](meso-head-lag.yml), holds a queue at a red line
   back for its slower head, and micro's shortfall falls to 0.15 vehicles a cycle. [verified]
   Source: [the green probe](../../catalog/ce-green-probe.md) at 22f364d.
+  **Against micro's free start, city-wide.** On the meso example's whole-city run at the
+  busiest hour over 10 minutes, this default at the free-start a costs meso 1.57 s a vehicle,
+  94.217 s against 92.645 at the set's a, and with the head lag also off 1.66 s, 92.558.
+  [verified] Source: [the meso example](../../catalog/ce-meso-example.md) at 3f16612. On the
+  same run micro's free start costs it 1.87 s on the mean of twelve seeds. [verified] Source:
+  [the free-start probe](../../catalog/ce-free-probe.md) at e7fd75d. So the tiers price the
+  free start city-wide within about 0.2 s of each other, though meso charges every vehicle
+  crossing into a link and micro only its heads, and micro's extra 1.5 s or so over meso is
+  there with the free start off on both tiers too; it does not come from this default.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
 links:
+  - target: ../design-decision/queue-head-moves-off-with-free-start-a.yml
+    relationship: related-to
   - target: ../component/sim-core-meso.yml
     relationship: constrains
     claim_tag: verified
