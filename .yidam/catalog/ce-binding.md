@@ -164,3 +164,7 @@ the baseline.
 At 22077d6 game_vehicle_yielding returns whether a vehicle gives way to a walker heading for the
 half beside its lanes: true for own-half-or-heading, the game's value, false for own-half,
 "offered for a trial", and it refuses any other value.
+
+At 7751150 game_meso_walker_holds returns whether meso's movements are held for the walkers'
+crossings: false for none, the game's value, true for live-crossings, "offered for a trial", and
+it refuses any other value.
