@@ -245,8 +245,9 @@ slice of traffic:
   standing at it (`--example green-end-probe`), mostly in a line of right-turners still drawing
   up in their one lane (`--example behind-probe`). From a gate both tiers send as many
   right-turners a green, spread over it alike, so micro holds more at the same rate of leaving
-  (`--example discharge-profile-probe`). Micro's spend most of their extra time standing 20 to 100 m
-  from the line, where meso's pass near their free speed (`--example approach-probe`).
+  (`--example discharge-profile-probe`). Micro's spend most of their extra time standing 20 to
+  100 m from the line, where meso's pass near their free speed (`--example approach-probe`);
+  meso holds about as many near the line, not more (`--example storage-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -725,7 +726,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 106 sources · claims 1114v / 515i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 107 sources · claims 1115v / 517i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
