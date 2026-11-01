@@ -5,7 +5,8 @@
 //! it sums each tier's vehicle-seconds in the last of meso's cells, micro's by where its vehicles
 //! are along the link, by the way each vehicle turns next, through or left, and by where its
 //! movement's line is in its cycle, in 5 s from the start of its green, with each way's green and
-//! amber. SEED, if set, draws the lens's routes from another seed than the game's. A probe;
+//! amber; and the same upstream of the line's cell, meso's vehicles reaching speed, bound for no
+//! movement yet, shared among the movements by the link's turn shares. SEED, if set, draws the lens's routes from another seed than the game's. A probe;
 //! output is evidence about the engine, never about cities.
 //!
 //!     [SEED=n] cargo run --release -p game --example line-probe -- [minutes]
@@ -66,8 +67,9 @@ fn main() -> Result<(), String> {
         (0..n).map(|l| meso.movements(LinkId(l)).iter().map(|mv| (mv.to, left(&gr, LinkId(l), mv.to), mv.signal)).collect()).collect();
     let cycle = moves.iter().flatten().find_map(|m| m.2.map(|s| s.cycle)).ok_or("no signal")?;
     let bins = (cycle / BIN).ceil() as usize;
-    // [tier][kind][left][bin]: vehicle-seconds in the line's cell.
+    // [tier][kind][left][bin]: vehicle-seconds in the line's cell, and upstream of it.
     let mut held = vec![vec![vec![vec![0.0; bins]; 2]; 2]; 2];
+    let mut up = held.clone();
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
@@ -93,6 +95,8 @@ fn main() -> Result<(), String> {
                 let length = m.graph().link(l).length;
                 if v.s >= length - cells[l.0] {
                     held[0][k][lt][b] += dt;
+                } else {
+                    up[0][k][lt][b] += dt;
                 }
             }
         }
@@ -110,6 +114,9 @@ fn main() -> Result<(), String> {
                     let Some(line) = line else { continue };
                     let b = ((into_green(&line, at) / BIN) as usize).min(bins - 1);
                     held[1][k][lt][b] += meso.cell_vehicles(link, last)[i] * meso.dt();
+                    let before: f64 = (0..last).map(|c| meso.cell_vehicles(link, c)[i]).sum();
+                    let share = meso.turns(link).get(i).copied().unwrap_or(0.0);
+                    up[1][k][lt][b] += (before + meso.starting(link) * share) * meso.dt();
                 }
             }
         }
@@ -138,6 +145,12 @@ fn main() -> Result<(), String> {
                     "{name}, {way}, {who}: in the line's cell {:.3} s a vehicle, by 5 s from green {}",
                     held[tier][k][lt].iter().sum::<f64>() / entered,
                     h.join(" ")
+                );
+                let u: Vec<String> = up[tier][k][lt].iter().map(|x| format!("{:.2}", x / entered)).collect();
+                println!(
+                    "{name}, {way}, {who}: upstream of it {:.3} s a vehicle, by 5 s from green {}",
+                    up[tier][k][lt].iter().sum::<f64>() / entered,
+                    u.join(" ")
                 );
             }
         }
