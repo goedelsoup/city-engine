@@ -7,8 +7,9 @@
 //! link, from a gate to a signal, between signals, from a signal to a gate, with meso's time
 //! reaching speed, each tier's lost time, its vehicle-seconds less the metres it logged over v0,
 //! and micro's
-//! time by meso's cells along the links from a gate, with micro's time stood and lost slowing and
-//! its lane changes in each, and micro's
+//! time by meso's cells along the links from a gate and to one, with micro's time stood and lost
+//! slowing and not and its lane changes in each and meso's lost at its curve's speed, q(k)/k for
+//! the cell's density, and micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
@@ -72,6 +73,10 @@ fn main() -> Result<(), String> {
     // And micro's time lost slowing there, and its lane changes there.
     let mut slowing_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
     let mut changes_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
+    let mut not_slowing_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
+    // Meso's seconds lost in each cell against v0 at its curve's speed for the cell's density,
+    // q(k)/k.
+    let mut curve_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
@@ -109,6 +114,7 @@ fn main() -> Result<(), String> {
                     slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
                 } else {
                     not_slowing[l] += (1.0 - v.v / v0) * dt;
+                    not_slowing_cell[l][c] += (1.0 - v.v / v0) * dt;
                 }
                 if before.is_some_and(|&(w, _)| w != v.lane && m.graph().lane(w).link.0 == l) {
                     changes[l] += 1;
@@ -132,8 +138,12 @@ fn main() -> Result<(), String> {
                 meso_turn[l][3] += meso.starting(link) * meso.dt();
                 reaching[l] += meso.starting(link) * meso.dt();
                 let lanes = meso.graph().link(link).lanes.len() as f64;
-                for (c, k) in meso.densities(link).iter().enumerate() {
+                let fd = meso.flow_density();
+                for (c, &k) in meso.densities(link).iter().enumerate() {
                     meso_cell[l][c] += k * cells[l] * lanes * meso.dt();
+                    if k > 0.0 {
+                        curve_cell[l][c] += k * cells[l] * lanes * (1.0 - fd.flow(k) / (k * fd.free_speed())) * meso.dt();
+                    }
                 }
             }
         }
@@ -207,25 +217,36 @@ fn main() -> Result<(), String> {
             .collect();
         println!("{name}, by the next turn: {}", line.join("; "));
     }
-    // The links from a gate, cell by cell from upstream, where they have the same cells.
-    let gates: Vec<usize> = (0..n).filter(|&l| kind(l) == 0).collect();
-    if let Some(&first) = gates.first() {
-        if gates.iter().all(|&l| micro_cell[l].len() == micro_cell[first].len()) {
-            let line: Vec<String> = (0..micro_cell[first].len())
-                .map(|c| {
-                    let sum = |x: &Vec<Vec<f64>>| gates.iter().map(|&l| x[l][c]).sum::<f64>();
-                    format!(
-                        "{c} micro {:.3} s ({:.3} stood, {:.3} lost slowing, {:.3} lane changes), meso {:.3} s",
-                        sum(&micro_cell) / micro_in,
-                        sum(&stood_cell) / micro_in,
-                        sum(&slowing_cell) / micro_in,
-                        sum(&changes_cell) / micro_in,
-                        sum(&meso_cell) / meso_in
-                    )
-                })
-                .collect();
-            println!("from a gate to a signal, by meso's cells of {:.1} m from upstream: {}", cells[first], line.join("; "));
+    // The links from a gate and to one, cell by cell from upstream, where they have the same
+    // cells.
+    for (k, name) in [(0, "from a gate to a signal"), (2, "from a signal to a gate")] {
+        let ls: Vec<usize> = (0..n).filter(|&l| kind(l) == k).collect();
+        let Some(&first) = ls.first() else { continue };
+        if ls.iter().any(|&l| micro_cell[l].len() != micro_cell[first].len()) {
+            continue;
         }
+        let line: Vec<String> = (0..micro_cell[first].len())
+            .map(|c| {
+                let sum = |x: &Vec<Vec<f64>>| ls.iter().map(|&l| x[l][c]).sum::<f64>();
+                format!(
+                    "{c} micro {:.3} s ({:.3} stood, {:.3} lost slowing, {:.3} not, {:.3} lane changes), meso {:.3} s ({:.3} lost at its curve's speed)",
+                    sum(&micro_cell) / micro_in,
+                    sum(&stood_cell) / micro_in,
+                    sum(&slowing_cell) / micro_in,
+                    sum(&not_slowing_cell) / micro_in,
+                    sum(&changes_cell) / micro_in,
+                    sum(&meso_cell) / meso_in,
+                    sum(&curve_cell) / meso_in
+                )
+            })
+            .collect();
+        let re = ls.iter().map(|&l| reaching[l]).sum::<f64>();
+        println!(
+            "{name}, by meso's cells of {:.1} m from upstream, meso {:.3} s reaching speed before them: {}",
+            cells[first],
+            re / meso_in,
+            line.join("; ")
+        );
     }
     let p = g.lens().micro().idm();
     for ahead in [city.grid.edge, 1000.0] {
