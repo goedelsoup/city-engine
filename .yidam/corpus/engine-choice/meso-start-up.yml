@@ -98,7 +98,15 @@ description: |
   cut-off; and meso, with no slowing charge and no start on those links, loses 3.1 s a vehicle
   more than micro stands and loses not slowing, about half of micro's 5.7 s slowing, in its
   cells' queues, which hold a vehicle back of the line longer than micro's queue does.
-  [inference]
+  [inference] By meso's cells, 20 m long and ten to each of those links, meso takes about 1.0 s
+  in each of the nine cells upstream of the line's, as at v0, and micro 3.19 s more over them
+  in all, 3.03 to 3.48 by seed, from 60 m in, over 10 minutes; in the last 20 m, where both
+  tiers stand, meso takes 18.63 s against micro's 17.85, 0.78 more, and over 30 minutes 3.31
+  upstream and 0.95 in the last cell. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at 44daa30. So meso's queue does hold a
+  vehicle at the line longer, by under a second, but the gap is mostly upstream: meso drives
+  at v0 into its last cell, and micro slows over the 120 m before it, which meso does not
+  price anywhere. [inference]
   **On the way out.** The links from a signal out to a gate end in no line, so what the tiers
   take there is a start and a run at speed. With this default at the free-start a meso takes
   10.445 s a vehicle on them over 10 minutes, 1.874 of it reaching speed, against micro's

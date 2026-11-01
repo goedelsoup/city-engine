@@ -6,6 +6,7 @@
 //! link, from a gate to a signal, between signals, from a signal to a gate, with meso's time
 //! reaching speed, each tier's lost time, its vehicle-seconds less the metres it logged over v0,
 //! and micro's
+//! time by meso's cells along the links from a gate, and micro's
 //! vehicle-seconds stood, below 0.1 m/s, the seconds it lost moving against driving at v0
 //! while slowing and while not, its stops and its lane changes there; then what IDM loses
 //! slowing from v0 to a stand on an empty road, as a link from a gate is long and far; each tier's
@@ -59,6 +60,13 @@ fn main() -> Result<(), String> {
     let mut outer = vec![[0.0; 4]; n];
     // Meso's vehicle-seconds on each link reaching speed, not yet in its cells.
     let mut reaching = vec![0.0; n];
+    // Each tier's vehicle-seconds in each of meso's cells of each link, from upstream, micro's by
+    // where its vehicles are along the link, and micro's stood there.
+    let cells: Vec<f64> = (0..n).map(|l| meso.cell_length(LinkId(l))).collect();
+    let count = |l: usize| (meso.graph().link(LinkId(l)).length / cells[l]).round() as usize;
+    let (mut micro_cell, mut meso_cell): (Vec<Vec<f64>>, Vec<Vec<f64>>) =
+        ((0..n).map(|l| vec![0.0; count(l)]).collect(), (0..n).map(|l| vec![0.0; count(l)]).collect());
+    let mut stood_cell: Vec<Vec<f64>> = (0..n).map(|l| vec![0.0; count(l)]).collect();
     for minute in 1..=minutes as usize {
         let t = minute as f64 * 60.0;
         while g.lens().time() + 1e-9 < t {
@@ -71,6 +79,11 @@ fn main() -> Result<(), String> {
             for v in m.vehicles() {
                 let l = m.graph().lane(v.lane).link.0;
                 micro_vs[l] += dt;
+                let c = ((v.s / cells[l]).floor().max(0.0) as usize).min(micro_cell[l].len() - 1);
+                micro_cell[l][c] += dt;
+                if v.v < STOOD {
+                    stood_cell[l][c] += dt;
+                }
                 let next = match v.route() {
                     Route::Path(path) => path.get(v.leg() + 1).map(|&n| m.graph().lane(n).link),
                     _ => None,
@@ -111,6 +124,10 @@ fn main() -> Result<(), String> {
                 }
                 meso_turn[l][3] += meso.starting(link) * meso.dt();
                 reaching[l] += meso.starting(link) * meso.dt();
+                let lanes = meso.graph().link(link).lanes.len() as f64;
+                for (c, k) in meso.densities(link).iter().enumerate() {
+                    meso_cell[l][c] += k * cells[l] * lanes * meso.dt();
+                }
             }
         }
     }
@@ -182,6 +199,24 @@ fn main() -> Result<(), String> {
             })
             .collect();
         println!("{name}, by the next turn: {}", line.join("; "));
+    }
+    // The links from a gate, cell by cell from upstream, where they have the same cells.
+    let gates: Vec<usize> = (0..n).filter(|&l| kind(l) == 0).collect();
+    if let Some(&first) = gates.first() {
+        if gates.iter().all(|&l| micro_cell[l].len() == micro_cell[first].len()) {
+            let line: Vec<String> = (0..micro_cell[first].len())
+                .map(|c| {
+                    let sum = |x: &Vec<Vec<f64>>| gates.iter().map(|&l| x[l][c]).sum::<f64>();
+                    format!(
+                        "{c} micro {:.3} s ({:.3} stood), meso {:.3} s",
+                        sum(&micro_cell) / micro_in,
+                        sum(&stood_cell) / micro_in,
+                        sum(&meso_cell) / meso_in
+                    )
+                })
+                .collect();
+            println!("from a gate to a signal, by meso's cells of {:.1} m from upstream: {}", cells[first], line.join("; "));
+        }
     }
     let p = g.lens().micro().idm();
     for ahead in [city.grid.edge, 1000.0] {
