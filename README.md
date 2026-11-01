@@ -242,7 +242,8 @@ slice of traffic:
   `saturation-probe`). Most right-turn queues clear in a green on both tiers, but micro carries
   about 0.8 more right-turners on each link from a gate through the cycle, most still moving as
   the green ends (`--example residual-queue-probe`), 20 m or more back from the line rather than
-  standing at it (`--example green-end-probe`).
+  standing at it (`--example green-end-probe`), mostly in a line of right-turners still drawing
+  up in their one lane (`--example behind-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -721,7 +722,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 104 sources · claims 1110v / 508i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 105 sources · claims 1111v / 511i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

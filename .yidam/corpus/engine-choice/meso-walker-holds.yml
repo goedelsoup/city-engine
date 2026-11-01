@@ -163,6 +163,21 @@ description: |
   as though micro's right-turners take longer to reach the line, where meso holds half of its
   own in the last 20 m. Whether they slow for the turn, or stop and go behind vehicles bound
   elsewhere in the kerb lane, is not tested. [inference]
+  **What holds them back.** Of micro's right-turners more than 20 m from the line as a right
+  turn's green ended from a gate, 0.940 a green were still on the link at the next green: 0.100
+  with none ahead, moving at 19.17 m/s; 0.248 standing behind a right-turner standing 10.7 m
+  ahead; 0.356 moving at 5.22 m/s behind one moving 26.8 m ahead; and 0.096 and 0.140 behind a
+  vehicle bound elsewhere, standing or moving. Between signals 0.894: 0.053 with none ahead,
+  0.260 and 0.469 behind a right-turner, and 0.043 and 0.069 behind one bound elsewhere.
+  [verified] Source: [the behind probe](../../catalog/ce-behind-probe.md) at c71fbf2. So they
+  do not slow for the turn: with none ahead they come on near their free speed. [inference]
+  About two thirds are in a line of right-turners, closing up on or creeping behind one another
+  as the green ends, and about a quarter wait behind a through vehicle in the lane they share.
+  [inference] Micro's right-turn queue is still drawing up in its one lane when the green ends,
+  where meso, sending each movement a share of its lane group's flow, holds half of its own in
+  its last cell. Whether that is because micro's right-turners discharge from one lane while
+  meso's take a share of two is not tested.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
