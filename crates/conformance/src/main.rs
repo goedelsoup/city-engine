@@ -304,6 +304,15 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                  `meso-stood-slowing`, not a corpus claim; the IDM values are the pack's).\n"
             );
         }
+        if let Some((set, _)) = binding::game_meso_approach_slowing(pack, defaults)? {
+            let _ = writeln!(
+                report,
+                "Game meso tier charges each vehicle crossing onto a link while a queue stands in its cells ahead of \
+                 the first, beside its start, what IDM set `{set}` loses slowing from v0 to a stand on an empty road \
+                 until it is within one of the link's cells of it (gameplay default `meso-approach-slowing`, not a \
+                 corpus claim; the IDM values are the pack's).\n"
+            );
+        }
         if binding::game_meso_giving_way_delay(defaults)? {
             let (set, gap) = binding::left_turn_gap(pack, true)?;
             let _ = writeln!(

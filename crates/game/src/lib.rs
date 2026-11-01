@@ -148,6 +148,7 @@ pub struct MesoDefaults {
     pub start_up: (String, StartUp),
     pub head_lag: Option<(String, HeadLag)>,
     pub stood_slowing: Option<(String, f64)>,
+    pub approach_slowing: Option<(String, IdmParams)>,
     pub left_turn: (String, GapAcceptance),
     pub giving_way_delay: bool,
 }
@@ -163,6 +164,7 @@ impl MesoDefaults {
             start_up: binding::game_meso_start_up(&td, &defaults)?,
             head_lag: binding::game_meso_head_lag(&td, &defaults)?,
             stood_slowing: binding::game_meso_stood_slowing(&td, &defaults)?,
+            approach_slowing: binding::game_meso_approach_slowing(&td, &defaults)?,
             left_turn: starter_city_left_turn(&td)?,
             giving_way_delay: binding::game_meso_giving_way_delay(&defaults)?,
         })
@@ -412,6 +414,7 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             if let Some((_, slowing)) = meso.stood_slowing {
                 sim.set_stood_slowing(slowing);
             }
+            sim.set_approach_slowing(meso.approach_slowing.as_ref().map(|a| &a.1));
             sim.set_giving_way_delay(meso.giving_way_delay);
             sim
         },

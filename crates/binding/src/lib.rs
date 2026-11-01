@@ -545,6 +545,24 @@ pub fn game_meso_stood_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Op
     }
 }
 
+/// The IDM set whose slowing behind a queue the game's meso tier charges each vehicle crossing
+/// onto a link while a queue stands in its cells ahead of the first, as the gameplay default
+/// `meso-approach-slowing` names, not a corpus claim: `micro-idm-slowing-back-from-a-stand`
+/// charges what the micro IDM set loses slowing from v0 to a stand on an empty road until it is
+/// within one of the link's cells of the stand, as `MesoSim::set_approach_slowing` reckons it;
+/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`.
+pub fn game_meso_approach_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, IdmParams)>, String> {
+    let id = "meso-approach-slowing";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    match choice {
+        "none" => Ok(None),
+        "micro-idm-slowing-back-from-a-stand" => game_micro_idm(pack, defaults).map(Some),
+        _ => Err(format!(
+            "{id} is {choice}; sim-core's meso charges a slowing behind a queue only from the micro IDM set's slowing back from a stand, or nothing"
+        )),
+    }
+}
+
 /// Whether the game's meso tier charges a vehicle crossing on a movement that gives way the
 /// wait for its gap, as the gameplay default `meso-giving-way-delay` names, not a corpus claim:
 /// `adams-lone-driver` charges Adams' delay for a driver with no one queued ahead at the flow it
