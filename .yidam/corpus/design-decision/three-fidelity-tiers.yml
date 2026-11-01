@@ -123,6 +123,15 @@ description: |
   between signals at 0.01, and the faster by 0.79 to a gate on every seed, 104.37 s against
   102.80 in all. [verified] Source: [the link probe](../../catalog/ce-link-probe.md) at
   23ebf69. So where the tiers part is not the cut-off's doing. [inference]
+  Placed by meso's cells, six of 20 m to a link between signals, the tiers are level there for
+  being apart both ways: upstream of the line's cell micro takes 3.28 s a vehicle more than meso
+  with meso's 4.44 reaching speed counted, its start, its slowing, and its queue standing back
+  into the two cells before the line's, and in the line's cell meso takes 3.66 more, over 10
+  minutes; over 30, 3.61 and 3.63. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at ed85d1b. So between signals meso's
+  start-up does not make up micro's slowing, as this node had it; micro's queue reaches back
+  up the link and meso's holds its vehicles in the last 20 m, longer by about what micro
+  loses upstream. [inference]
 properties:
   status: decided
   decided_at: f189d15
