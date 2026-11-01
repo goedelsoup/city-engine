@@ -76,3 +76,16 @@ against 50.141, by 0.102; 1.876 against 2.675, by -0.799. The vehicle-seconds an
 micro's time are as at 23ebf69 over 30 minutes; over 10 minutes from a gate micro stood 13.154,
 lost 5.692 slowing and 1.478 not, and meso took 27.654 with none of it reaching speed. Its
 output is evidence about the engine, never about cities.
+
+At 44daa30 it also prints each tier's time on the links from a gate by meso's cells, 20.0 m
+long and ten to a link, micro's by where its vehicles are along the link. With SEED 1 to 12,
+per vehicle that entered, over 10 minutes, from upstream, micro against meso: 1.001, 1.001,
+1.002 against 1.001, 0.999, 0.998; then 1.213 against 0.996, 0.215 to 0.221 apart by seed;
+1.046 against 0.994; 1.273, 1.390 and 1.611 against 0.993, 0.991 and 0.989; 2.682 (0.303
+stood) against 1.067; and in the last cell, up to the line, 17.845 (12.847 stood) against
+18.626, micro the faster by 0.781 (0.035 to 1.178). Upstream of the last cell micro took
+12.220 and meso 9.028, micro the slower by 3.192 (3.030 to 3.480). Over 30 minutes the fourth
+cell 1.228 against 0.999, the ninth 2.776 (0.333) against 1.082, the last 18.285 (13.168)
+against 19.230, micro the faster by 0.945 (0.808 to 1.056), and upstream of it 12.381 against
+9.075, by 3.306 (3.166 to 3.469). Its output is evidence about the engine, never about
+cities.
