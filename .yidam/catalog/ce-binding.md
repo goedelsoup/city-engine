@@ -160,3 +160,7 @@ gameplay default `meso-head-lag`, whose value stays `micro-idm-free-start-head`;
 HeadLag::against_capacity on the game's set, its free-start a and the capacity of the curve
 `meso-vehicle-flow-density` names. Set to it, uncommitted, 20 of 39 outcomes pass, all matching
 the baseline.
+
+At 22077d6 game_vehicle_yielding returns whether a vehicle gives way to a walker heading for the
+half beside its lanes: true for own-half-or-heading, the game's value, false for own-half,
+"offered for a trial", and it refuses any other value.

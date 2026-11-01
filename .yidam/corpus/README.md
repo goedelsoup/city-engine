@@ -150,7 +150,7 @@ Sorted by: kind, then alphabetically.
 | [signal-discharge-stop-decision-set.yml](engine-choice/signal-discharge-stop-decision-set.yml) | engine-choice | Signal discharge stop decision set: nchrp-731-first-to-stop | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
-| [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 6 | 14v / 19i / 1o | 3v / 0i / 0o | 144 |
+| [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 6 | 16v / 22i / 1o | 3v / 0i / 0o | 159 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [active-travel-volume.yml](scenario-kind/active-travel-volume.yml) | scenario-kind | active-travel-volume | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [idm-ring.yml](scenario-kind/idm-ring.yml) | scenario-kind | idm-ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |

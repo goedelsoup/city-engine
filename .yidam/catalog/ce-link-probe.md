@@ -184,3 +184,12 @@ meso, a vehicle over the run: 5 minutes 86.379 and 81.693, 10 minutes 105.264 an
 167.822 and 103.872, 60 172.921 and 104.943; without walkers at 30 minutes, 103.289 and 102.796.
 So the vehicles entering between minutes 40 and 60 take 183.1 s on micro and 107.1 on meso.
 Its output is evidence about the engine, never about cities.
+
+At 202555f, with WALKERS set, by a trial with vehicle-yielding-to-walkers set to own-half,
+uncommitted: over 10 minutes on seeds 1 to 11, time in the city micro 100.500, 100.392, 101.103,
+100.264, 98.347, 98.282, 99.479, 100.400, 102.901, 101.088 and 100.624 s a vehicle, against meso's
+94.217; on the game's seed micro 133.818 at 40 minutes and 134.686 at 60, against meso's 103.872
+and 104.943 and micro's 104.191 and 105.646 without walkers. So the vehicles entering between
+minutes 40 and 60 take 136.4 s on micro with own-half, 183.1 by the default and 108.6 without
+walkers. The default's value gives 105.264 on the game's seed at 10 minutes, as at 4c900b2. Its
+output is evidence about the engine, never about cities.
