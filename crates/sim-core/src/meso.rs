@@ -245,8 +245,13 @@ impl StartUp {
 /// standing s0 apart, the head's front at the line: the head by `head_a` on an empty road and
 /// each car behind following the one ahead by `p`, stepped by `step` s as micro steps, ballistic.
 pub fn released_queue(p: &IdmParams, head_a: f64, cars: usize, step: f64) -> Vec<f64> {
+    released_queue_from(p, head_a, cars, step, 0.0)
+}
+
+/// A [released queue](released_queue) whose head's front stands `back` m short of the line.
+pub fn released_queue_from(p: &IdmParams, head_a: f64, cars: usize, step: f64, back: f64) -> Vec<f64> {
     let n = cars;
-    let mut x: Vec<f64> = (0..n).map(|i| -(i as f64) * (p.s0 + p.length)).collect();
+    let mut x: Vec<f64> = (0..n).map(|i| -back - (i as f64) * (p.s0 + p.length)).collect();
     let (mut v, mut acc) = (vec![0.0; n], vec![0.0; n]);
     let mut crossed = vec![0.0; n];
     let mut t = 0.0;
@@ -295,6 +300,26 @@ impl HeadLag {
         HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect() }
     }
 
+    /// As [`from_idm`](Self::from_idm), but the queue whose head moves off by `free_a` stands
+    /// as micro's does at a red line, its head's front s0 short of it, against one at the line
+    /// whose head moves off by the set's a; the head's own lag is the time it takes to reach
+    /// the line, and the lag can fall while the cars behind it close up.
+    pub fn from_standing_idm(p: &IdmParams, free_a: f64) -> Self {
+        let slow = released_queue_from(p, free_a, Self::CARS, Self::STEP, p.s0);
+        let set = released_queue(p, p.a, Self::CARS, Self::STEP);
+        HeadLag { lags: set.iter().zip(&slow).map(|(&s, &f)| (s, f - s)).collect() }
+    }
+
+    /// The lag never falling: at each car, the most any car up to it lags.
+    pub fn rising(mut self) -> Self {
+        let mut most = f64::NEG_INFINITY;
+        for l in &mut self.lags {
+            most = most.max(l.1);
+            l.1 = most;
+        }
+        self
+    }
+
     /// Seconds later than when every car moves off by the set's a that the car crossing `t` s
     /// after the queue began to leave crosses; past the last car tabulated, the last car's.
     pub fn at(&self, t: f64) -> f64 {
@@ -307,6 +332,12 @@ impl HeadLag {
                 l0 + (t - t0) / (t1 - t0) * (l1 - l0)
             }
         }
+    }
+
+    /// Seconds of a green `t` s old that the lag has taken from it: the lag, or all of it while
+    /// the lag is longer than the green so far.
+    pub fn held_by(&self, t: f64) -> f64 {
+        t.min(self.at(t))
     }
 }
 
@@ -824,7 +855,7 @@ impl MesoSim {
         };
         let fd = &self.fd;
         let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
-        let g = g - self.head_lag.as_ref().map_or(0.0, |h| h.at(g));
+        let g = g - self.head_lag.as_ref().map_or(0.0, |h| h.held_by(g));
         fd.leaving_queue_amber(&stop, g.max(0.0)).min(self.amber_used(line, fd.capacity() / fd.critical()))
     }
 
@@ -833,7 +864,7 @@ impl MesoSim {
     /// head costs over the green with a head lag; 1 if it has no line.
     pub fn open_share(&self, movement: &Movement) -> f64 {
         movement.signal.map_or(1.0, |s| {
-            let lag = self.head_lag.as_ref().map_or(0.0, |h| h.at((s.green_end - s.green_start).rem_euclid(s.cycle)));
+            let lag = self.head_lag.as_ref().map_or(0.0, |h| h.held_by((s.green_end - s.green_start).rem_euclid(s.cycle)));
             s.green_share() + (self.amber_used(&s, self.fd.capacity() / self.fd.critical()) - lag) / s.cycle
         })
     }
@@ -1414,7 +1445,7 @@ impl Inputs<'_> {
                 let held = |s: &StopLine| {
                     let (g, tau) = ((s.green_end - s.green_start).rem_euclid(s.cycle), (w.phase[m].0 - s.green_start).rem_euclid(s.cycle));
                     match head_lag {
-                        Some(h) if w.queued[m] > 1e-9 && tau < g => h.at((tau + dt).min(g)) - h.at(tau),
+                        Some(h) if w.queued[m] > 1e-9 && tau < g => h.held_by((tau + dt).min(g)) - h.held_by(tau),
                         _ => 0.0,
                     }
                 };
@@ -1997,24 +2028,58 @@ mod tests {
     }
 
     #[test]
+    fn a_head_standing_s0_back_lags_by_its_way_to_the_line_and_the_lag_dips_as_the_queue_closes() {
+        let at_line = HeadLag::from_idm(&P, 1.9);
+        let h = HeadLag::from_standing_idm(&P, 1.9);
+        // The head covers s0 from rest at no more than 1.9 m/s².
+        let least = (2.0 * P.s0 / 1.9).sqrt();
+        assert!(h.at(0.0) >= least && h.at(0.0) < 2.0 * least, "{:.3}", h.at(0.0));
+        assert!(h.at(3.0) < h.at(0.0), "the next car closes on a head that started back");
+        assert!((0..60).all(|i| h.at(i as f64 * 5.0) > at_line.at(i as f64 * 5.0)));
+        assert_eq!(h.held_by(1.0), 1.0, "the line is shut until the head arrives");
+        let r = h.clone().rising();
+        let lags: Vec<f64> = (0..200).map(|i| r.at(i as f64)).collect();
+        assert!(lags.windows(2).all(|w| w[1] >= w[0] - 1e-12));
+        assert_eq!(r.at(0.0), h.at(0.0));
+        assert_eq!(r.at(500.0), h.at(500.0));
+    }
+
+    /// Vehicles a second a saturated line green for `green` of a 60 s cycle serves with `lag`,
+    /// and the share of the cycle macro prices it open for.
+    fn served_with(lag: HeadLag, green: f64) -> (f64, f64) {
+        let (g, links) = road(2, 200.0, 1);
+        let lane = g.link(links[0]).lanes[0];
+        let mut s = sim(g, &links);
+        s.set_head_lag(lag);
+        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0 });
+        s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
+        s.run_until(600.0);
+        let before = s.log().exited + s.link_vehicles(links[1]);
+        s.run_until(1200.0);
+        let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
+        (served, s.open_share(&s.movements(links[0])[0]))
+    }
+
+    #[test]
     fn a_saturated_line_with_a_head_lag_serves_capacity_for_its_green_less_the_lag() {
-        for green in [27.0, 8.0] {
-            let (g, links) = road(2, 200.0, 1);
-            let lane = g.link(links[0]).lanes[0];
-            let mut s = sim(g, &links);
-            let lag = HeadLag::from_idm(&P, 1.9);
-            let held = lag.at(green);
-            s.set_head_lag(lag);
-            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0 });
-            s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
-            s.run_until(600.0);
-            let before = s.log().exited + s.link_vehicles(links[1]);
-            s.run_until(1200.0);
-            let served = (s.log().exited + s.link_vehicles(links[1]) - before) / 600.0;
-            let open = (green - held) / 60.0;
-            assert!((s.open_share(&s.movements(links[0])[0]) - open).abs() < 1e-12, "green {green}: macro prices the lag too");
-            let expect = s.flow_density().capacity() * open;
+        let capacity = FlowDensity::from_idm(&P).capacity();
+        for (green, standing) in [(27.0, false), (8.0, false), (27.0, true), (8.0, true)] {
+            let lag = if standing { HeadLag::from_standing_idm(&P, 1.9).rising() } else { HeadLag::from_idm(&P, 1.9) };
+            let open = (green - lag.held_by(green)) / 60.0;
+            let (served, priced) = served_with(lag, green);
+            assert!((priced - open).abs() < 1e-12, "green {green}: macro prices the lag too");
+            let expect = capacity * open;
             assert!((served - expect).abs() < 0.02 * expect, "green {green}: {served:.4} veh/s against {expect:.4}");
+        }
+    }
+
+    #[test]
+    fn a_line_does_not_carry_a_head_lag_s_dip_past_capacity() {
+        for green in [27.0, 8.0] {
+            let standing = HeadLag::from_standing_idm(&P, 1.9);
+            let (dipping, _) = served_with(standing.clone(), green);
+            let (rising, _) = served_with(standing.rising(), green);
+            assert!((dipping - rising).abs() < 0.01 * rising, "green {green}: {dipping:.4} against {rising:.4}");
         }
     }
 

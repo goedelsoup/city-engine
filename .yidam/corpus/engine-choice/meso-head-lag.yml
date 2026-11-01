@@ -53,6 +53,26 @@ description: |
   the second it spends closing that gap being the second micro sends nothing, and the lag
   tabulated here from a head at the line does not hold meso's line back for it; at the green
   meso sends first and micro catches it up by about 20 s. [inference]
+  **From where the head stands, tried and not taken.** The engine can tabulate the lag with the
+  slow-headed queue standing as micro's does, its head's front s0 short of the line, against
+  the queue at the line: the head then lags by its way to the line, about 1.8 s, and the lag dips
+  as the next cars close up before it grows to 2.10 s, against 1.86. A line does not carry that
+  dip past capacity, serving within 1% of what the lag's never-falling form serves. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) at 52b0f2d. Run so, meso sends 0.02 a lane a
+  green in the city's greens' first second between signals through, against 0.28 on this
+  default and micro's 0.000, and 1.45 in the first 20 s against 1.52 and micro's 1.40 to 1.53;
+  but its seconds on the link for each vehicle sent there go from 35.00 to 35.59 against
+  micro's 35.18. [verified] Source: [the line probe](../../catalog/ce-line-probe.md) at
+  eca0d98. On one oversaturated lane meso's mean lead over micro at greens from 5 to 14 s goes
+  from +0.146 vehicles a cycle to −0.117, and at 15, 25 and 40 s greens, where micro already
+  lets out about one a cycle more, micro's lead grows by 0.2 to 0.4 s of meso's capacity.
+  [verified] Source: [the green probe](../../catalog/ce-green-probe.md) at eca0d98. So a lag
+  from where the head stands gives meso micro's first second but takes from each green more
+  than micro loses: micro makes up its head's way to the line once moving, as a released
+  queue runs ahead of the curve's capacity, which meso's line does not carry. The engine keeps
+  this default, from a head at the line. What is left at the green is the line's capacity, not
+  the head's lag; see [the line's capacity](../design-decision/meso-line-passes-the-curve-capacity.yml).
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-head-lag
