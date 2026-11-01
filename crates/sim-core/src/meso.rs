@@ -233,6 +233,33 @@ impl StartUp {
         StartUp { v0: p.v0, lost }
     }
 
+    /// This table with, at each speed, what IDM set `p` loses against v0 slowing from v0 to that
+    /// speed on an empty road behind something standing, from so far back that the stand slows
+    /// it by less than 1e-6 of a at first: the time lost from v0 is ∫(1 − v(t)/v0) dt up to the
+    /// moment the car comes down to v. IDM only creeps up to a stand, so the run ends at the
+    /// table's first speed above rest, and a stand is charged what reaching that speed loses;
+    /// the creep after is standing, which the cells charge. A start charged from it charges
+    /// too the slowing that came before the car stood or slowed to that speed.
+    pub fn with_slowing(mut self, p: &IdmParams) -> Self {
+        // (speed, seconds lost until then) along the run down from v0, then read off by speed.
+        let ahead = p.desired_gap(p.v0, p.v0) / 1e-3;
+        let n = self.lost.len();
+        let (mut v, mut x, mut lost) = (p.v0, 0.0, 0.0);
+        let mut run = vec![(v, 0.0)];
+        while v > p.v0 / (n - 1) as f64 {
+            v = (v + p.acceleration(v, ahead - x, 0.0) * Self::STEP).max(0.0);
+            x += v * Self::STEP;
+            lost += (1.0 - v / p.v0) * Self::STEP;
+            run.push((v, lost));
+        }
+        for (i, l) in self.lost.iter_mut().enumerate() {
+            let v = p.v0 * i as f64 / (n - 1) as f64;
+            // The first moment the car is down to v.
+            *l += run[run.partition_point(|r| r.0 > v).min(run.len() - 1)].1;
+        }
+        self
+    }
+
     /// Seconds lost accelerating from `v` to the desired speed.
     pub fn lost(&self, v: f64) -> f64 {
         let x = (v / self.v0).clamp(0.0, 1.0) * (self.lost.len() - 1) as f64;
@@ -2379,6 +2406,28 @@ mod tests {
         assert_eq!(s.lost(P.v0), 0.0);
         let by_speed: Vec<f64> = (0..=20).map(|v| s.lost(v as f64)).collect();
         assert!(by_speed.windows(2).all(|w| w[1] <= w[0]), "{by_speed:?}");
+    }
+
+    #[test]
+    fn slowing_adds_the_time_idm_loses_coming_down_to_a_speed_behind_a_stand() {
+        let (start, both) = (StartUp::from_idm(&P), StartUp::from_idm(&P).with_slowing(&P));
+        // Down to 1 m/s and to the table's first speed above rest from as far back, stepped
+        // coarser.
+        let ahead = P.desired_gap(P.v0, P.v0) / 1e-3;
+        let (mut v, mut x, mut lost) = (P.v0, 0.0, 0.0);
+        for to in [1.0, P.v0 / 400.0] {
+            while v > to {
+                v = (v + P.acceleration(v, ahead - x, 0.0) * 0.002).max(0.0);
+                x += v * 0.002;
+                lost += (1.0 - v / P.v0) * 0.002;
+            }
+            let slowing = both.lost(to) - start.lost(to);
+            assert!((slowing - lost).abs() < 0.02, "down to {to}: {slowing} against {lost}");
+        }
+        assert_eq!(both.lost(0.0) - start.lost(0.0), both.lost(P.v0 / 400.0) - start.lost(P.v0 / 400.0));
+        assert_eq!(both.lost(P.v0), 0.0);
+        let added: Vec<f64> = (0..=20).map(|v| both.lost(v as f64) - start.lost(v as f64)).collect();
+        assert!(added.windows(2).all(|w| w[1] <= w[0] + 1e-12) && added.iter().all(|&a| a >= 0.0), "{added:?}");
     }
 
     /// The signalized road of a saturated line, its lanes green 27 s of 60 with a 3 s amber.
