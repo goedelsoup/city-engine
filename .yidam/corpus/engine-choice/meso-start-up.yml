@@ -146,6 +146,23 @@ description: |
   under. On a block meso charges the whole start on the link it leaves the line by, where micro
   carries most of its loss on to the links after, so a block alone overstates every charge; what
   a charge should match is a queue's whole trip, not one link. [inference]
+  **Slowing beside it.** On one lane from a gate, 200 m into a line on the starter city's
+  through timing with a vehicle every 10 s, micro lost 33.207 s a vehicle against v0 on the link
+  and the lane after, 6.600 of it slowing on the link, 0.663 of its vehicles standing, 9.956 s
+  slowing for each that stood; the IDM set slowing from v0 to a stand 200 m ahead on an empty
+  road loses 8.647 s. Meso lost 31.956 s with this default and 29.234 with its start at the
+  set's a; its starts amounted to 0.693 and 0.528 stands, so a slowing charge from the set's
+  loss to a stand would add 5.990 and 4.563 s, taking meso to 37.946 and 33.797. On a link of
+  120 m micro lost 27.709 s and meso 31.894 and 29.175. [verified] Source: [the slow
+  probe](../../catalog/ce-slow-probe.md) at 613e4dc. So micro's slowing into a queue is about a
+  lone car's slowing to a stand, as its head's start is a lone car's start. Meso already loses
+  on the link 4.4 s of micro's 6.6 s of slowing in its cells' queue, so a full charge from the
+  set would price part of the slowing twice, as the start is priced twice. On this lane the
+  start at the set's a with a slowing charge comes nearest micro, 0.6 s over; this default
+  alone is 1.3 under, with a slowing charge 4.7 over, and the set's a alone 4.0 under. On 120 m
+  micro's vehicles come on at the gate already near the queue and lose less slowing there, so
+  that link does not stand for a block inside the city, whose slowing begins on the link
+  before. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
