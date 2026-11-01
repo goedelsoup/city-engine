@@ -30,7 +30,8 @@ description: |
   as the start on the link beyond (see [the meso start-up](meso-start-up.yml)); so the link
   probe's gap on a link into a signal is in the most part where the tiers charge the start,
   and what meso lacks outright is the slowing before its queue. On 120 m, where micro's
-  vehicles come on from the gate near the queue, the slowing ahead of it is 1.301 s, and this
+  vehicles come on from the gate near the queue, micro loses 1.301 s in the cells behind the
+  three by the line, 1.235 of it slowing, against meso's 0.012, and this
   does not say how a block inside the city, whose vehicles come on at speed, divides. [inference]
 properties:
   choice_kind: gameplay-default
