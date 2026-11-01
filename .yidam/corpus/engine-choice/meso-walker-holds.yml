@@ -133,6 +133,22 @@ description: |
   difference between the kinds of link lies in meso. [inference] Standing 44 s at red for each
   vehicle suggests micro's right-turn queues often last past a green into the next red, where
   meso's clear; not tested. [inference]
+  **What a green leaves.** Over the hour, of 480 right-turn greens from a gate, 13.5 in a hundred
+  ended with a right-turner standing on micro, and 11.1 of 960 between signals. As a right turn's
+  green ended, micro had 1.44 vehicles on the link bound for it from a gate, 0.47 of them
+  standing, against meso's 0.64, 0.33 in its last cell; between signals 1.49, 0.47 standing,
+  against 1.14 and 0.70. As one started, micro had 2.72 from a gate, 2.39 standing, against
+  meso's 1.93 and 1.53; between signals 2.91, all standing, against 2.67 and 2.01. [verified]
+  Source: [the residual queue probe](../../catalog/ce-residual-queue-probe.md) at 804bb7b. The
+  cycle is 90 s. [verified] Source: [the starter city](../../catalog/ce-starter-city.md). So the
+  inference was mostly wrong: most of micro's right-turn queues clear in a green. [inference] But
+  between a green's end and the next one's start each tier gains about as many right-turners,
+  1.28 and 1.29 from a gate, so micro carries about 0.8 more right-turners on each such link
+  through the cycle than meso, most of them still moving as the green ends. [inference] With
+  about 2.12 right-turners leaving a movement a cycle, that is about 34 s each by Little's law,
+  near all of the 36.0 s micro's right-turners from a gate take longer; between signals the
+  offset is 0.24 to 0.35, about 8 to 12 s. [inference] Why micro has more right-turners still on
+  their way to the line as a green ends is not tested. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

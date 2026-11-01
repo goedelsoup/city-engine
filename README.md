@@ -239,7 +239,9 @@ slice of traffic:
   than meso's when walkers clear (`--example no-turner-probe`). The tiers send on about as many
   right-turners, micro's queues discharge at least as fast, and walkers hold them about as long;
   the gap lies mostly at red (`--example turner-time-probe`, `meso-turner-time-probe`,
-  `saturation-probe`).
+  `saturation-probe`). Most right-turn queues clear in a green on both tiers, but micro carries
+  about 0.8 more right-turners on each link from a gate through the cycle, most still moving as
+  the green ends (`--example residual-queue-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -718,7 +720,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 102 sources · claims 1107v / 501i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 103 sources · claims 1109v / 505i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
