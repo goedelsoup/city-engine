@@ -383,7 +383,8 @@ slice of traffic:
   each of the green's first 20 s beside the curve's capacity and a released queue,
   `--example stand-probe -- [minutes]` reads micro's vehicles stood on the links into a signal
   on the same run, by lane and by meso's cells back from the line, the gap each stands behind
-  another and how far back each lane's queue reaches,
+  another and how far back each lane's queue reaches, where the head stands and, for a head stood
+  when its line turns green, how soon it moves off and crosses,
   `--example back-probe -- [minutes]` splits the changes that go back within 10 s by
   how each was made and what the vehicles around did (216 to 255 an hour over twelve seeds, every one MOBIL's both ways), `--example first-probe -- [minutes]` reads the lane changes
   vehicles make in the step they come on to micro (69 to 105 an hour over twelve seeds, every one
