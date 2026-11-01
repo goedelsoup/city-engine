@@ -52,6 +52,8 @@ pub struct Lens {
     ratio: u64,
     /// Whether any link is inside the lens.
     open: bool,
+    /// Whether meso's movements are held for crossings in use too.
+    meso_walker_holds: bool,
     steps: u64,
     rng: SplitMix64,
     vehicle_seconds: f64,
@@ -99,6 +101,7 @@ impl Lens {
             from_speed: vec![empty; links],
             ratio: ratio.round() as u64,
             open: false,
+            meso_walker_holds: false,
             steps: 0,
             rng: SplitMix64::new(seed),
             vehicle_seconds: 0.0,
@@ -130,9 +133,26 @@ impl Lens {
     }
 
     /// Marks a crossing over `link` as in use or not, for micro's vehicles to give way to; see
-    /// [`MicroSim::set_crossing_in_use`]. Meso's vehicles do not see it.
+    /// [`MicroSim::set_crossing_in_use`]. Meso's movements are held for it too if
+    /// [`set_meso_walker_holds`](Self::set_meso_walker_holds) is on, and otherwise do not see it.
     pub fn set_crossing_in_use(&mut self, link: LinkId, at_end: bool, in_use: bool) {
         self.micro.set_crossing_in_use(link, at_end, in_use);
+        if self.meso_walker_holds {
+            self.meso.set_crossing_in_use(link, at_end, in_use);
+        }
+    }
+
+    /// Whether meso's movements are held for crossings in use, as [`MesoSim::set_crossing_in_use`]
+    /// holds them; off, meso's vehicles see no crossing. Turning it off clears meso's crossings.
+    pub fn set_meso_walker_holds(&mut self, on: bool) {
+        if self.meso_walker_holds && !on {
+            for l in 0..self.meso.graph().link_count() {
+                for at_end in [false, true] {
+                    self.meso.set_crossing_in_use(LinkId(l), at_end, false);
+                }
+            }
+        }
+        self.meso_walker_holds = on;
     }
 
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
@@ -729,6 +749,18 @@ mod tests {
             on(right),
             on(left)
         );
+    }
+
+    #[test]
+    fn meso_sees_a_crossing_in_use_only_with_its_walker_holds_on() {
+        let (mut lens, links) = road(2, 1, 2.0);
+        lens.set_crossing_in_use(links[0], true, true);
+        assert!(lens.micro().crossing_walked(links[0], true) && !lens.meso().crossing_walked(links[0], true));
+        lens.set_meso_walker_holds(true);
+        lens.set_crossing_in_use(links[1], false, true);
+        assert!(lens.micro().crossing_walked(links[1], false) && lens.meso().crossing_walked(links[1], false));
+        lens.set_meso_walker_holds(false);
+        assert!(!lens.meso().crossing_walked(links[1], false) && lens.micro().crossing_walked(links[1], false));
     }
 
     #[test]
