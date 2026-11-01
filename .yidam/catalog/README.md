@@ -16,7 +16,7 @@ Sorted by: type, then slug.
 -->
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
-| [ce-approach-probe.md](ce-approach-probe.md) | report | An example that runs the slow probe's road on both tiers and prints, by meso's cells back from the line, micro's loss against v0 stood, slowing and not beside meso's loss at its curve's speed, plain and with the approach slowing, and micro's moving loss by the gap to the stand ahead beside the IDM set's lone car slowing to a stand. | yes | — | 1 | 0 |
+| [ce-approach-probe.md](ce-approach-probe.md) | report | An example that counts each tier's seconds on the links into a signal in meso's 20 m cells back from the line, micro's standing or moving, by the turn each vehicle makes next, for each vehicle sent on. | yes | — | 2 | 0 |
 | [ce-arrow-probe.md](ce-arrow-probe.md) | report | An example that runs the starter city on the lens and on meso alone and follows each left arrow cycle by cycle, micro's arrivals for it, what it serves, and what each tier has queued for it at its green and at its amber's end. | yes | — | 1 | 0 |
 | [ce-back-probe.md](ce-back-probe.md) | report | An example that runs the starter city on the lens and splits each micro lane change that went back to the lane left within 10 s by how its two changes were made and what the vehicles around it did. | yes | — | 1 | 0 |
 | [ce-behind-probe.md](ce-behind-probe.md) | report | An example that names what is just ahead of micro's vehicles more than 20 m from a line as its green ends and still on the link at the next green, with their speed and gap, by link kind and turn. | yes | — | 1 | 0 |
