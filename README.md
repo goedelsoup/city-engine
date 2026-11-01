@@ -379,7 +379,8 @@ slice of traffic:
   `--example line-probe -- [minutes]` sums each tier's vehicle-seconds in the line's cell of
   the links into a signal on the link probe's run, by the next turn and by 5 s of the turn's
   cycle from its green, and the same upstream of it, with the vehicles each tier sent over the
-  line in each 5 s and its seconds on the link for each,
+  line in each 5 s and its seconds on the link for each, and what each sends a lane a green in
+  each of the green's first 20 s beside the curve's capacity and a released queue,
   `--example stand-probe -- [minutes]` reads micro's vehicles stood on the links into a signal
   on the same run, by lane and by meso's cells back from the line, the gap each stands behind
   another and how far back each lane's queue reaches,
@@ -671,7 +672,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**142 nodes** · 14 open · 91 sources · claims 1072v / 464i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
+**142 nodes** · 14 open · 91 sources · claims 1073v / 465i / 16o · edges 267v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -114,7 +114,7 @@ Sorted by: kind, then alphabetically.
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 13v / 8i / 0o | 2v / 0i / 0o | 82 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
-| [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 5v / 4i / 0o | 3v / 0i / 0o | 57 |
+| [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 69 |
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [meso-start-up.yml](engine-choice/meso-start-up.yml) | engine-choice | Meso start-up: each start charged the time micro's IDM set loses reaching speed, at its free-start a | 4 | 20v / 15i / 0o | 2v / 0i / 0o | 149 |
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |

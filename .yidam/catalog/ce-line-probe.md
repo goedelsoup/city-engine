@@ -15,8 +15,12 @@ start of its green ... and the same upstream of the line's cell, meso's vehicles
 bound for no movement yet, shared among the movements by the link's turn shares; and the
 vehicles each tier sent over the line in each of those 5 s, micro's a vehicle seen on the link
 one step and off it the next, in the bin it was in when last seen there, meso's by its
-movements' log, with the seconds each spent on the link for each sent. A probe; output is
-evidence about the engine, never about cities."
+movements' log, with the seconds each spent on the link for each sent; and in each of the
+green's first 20 s the vehicles each tier sent over a lane of the line in a green, over the
+lanes of the movements and the greens begun in the run, beside the curve's capacity and the
+rate at which a queue of micro's IDM set released standing s0 apart, its head at the line on
+the free-start a, sends its cars over. ... A probe; output is evidence about the engine, never
+about cities."
 
 At c1254be the cycle is 90 s, the through and right movements green 25 s and the left 39 s,
 each with 5 s of amber; green and amber are taken as the first 30 s and 44 s from green. Over
@@ -58,3 +62,17 @@ or right 52.6% (50.1% to 56.2%) and 66.3%, left 42.0% (38.4% to 45.5%) and 47.2%
 through or right between signals, micro 763.8 (733 to 799). On the game's seed over 30 minutes
 between signals through or right micro sent 2,644 at 33.14 s each, 1,264 in the first 5 s, and
 meso 2,676 at 33.94, 1,601 in the first 5 s.
+
+At 4c72805 the curve's capacity is 0.536 vehicles a lane a second, and the released queue sends
+its cars over, by the second from its moving off, 1 0 0 1 0 0 1 0 1 1 0 1 0 1 0 1 1 0 1 0.
+Over 10 minutes with SEED 1 to 12, vehicles sent a lane a green, micro's mean and its least and
+most by seed against meso's: between signals through or right, in the green's first second
+micro 0.000 on every seed, meso 0.28; in its second micro 0.449 (0.43 to 0.47), meso 0.23; in
+its third micro 0.000, meso 0.20; in its first 5 s micro 0.728 (0.71 to 0.76), meso 0.93; in
+its first 20 s micro 1.471 (1.40 to 1.53), meso 1.52. Between signals left: first second
+0.000 against 0.36, second 0.594 (0.54 to 0.65) against 0.28, first 5 s 0.969 against 1.15,
+first 20 s 1.364 against 1.42. From a gate through or right: first second 0.000 against 0.32,
+second 0.467 against 0.26, first 5 s 0.801 against 1.03, first 20 s 1.359 against 1.40; left
+0.000 against 0.35, 0.640 against 0.25, 1.074 against 1.21, 1.777 against 1.87. On the game's
+seed over 30 minutes the same: micro 0.00 in the first second of every way and kind, 0.53 to
+0.67 in the second.
