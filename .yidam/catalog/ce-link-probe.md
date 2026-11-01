@@ -172,3 +172,15 @@ micro's 29.991 and 27.654 by the default; between signals 56.440 (4.707 reaching
 55.973 and 56.117; from a signal to a gate 10.512 (1.951) against 9.904 and 10.445. The headless
 run at speed 100 over 30 minutes, all on meso, held 87.8 vehicles in the city on the mean against
 85.1 by the default. Its output is evidence about the engine, never about cities.
+
+At 4c900b2, with WALKERS set so the lens has walkers and meso none, on the game's defaults:
+over 10 minutes on seeds 1 to 11, time in the city micro 95.841 s a vehicle on the mean without
+walkers and 104.965 with them, the walkers adding 5.749 to 10.456 s on every seed; meso 94.217
+on each. On seed 1, the game's: from a gate to a signal micro 33.252 s with walkers against
+29.991 without and meso's 27.654; between signals 62.312 against 55.973 and 56.117; from a
+signal to a gate 9.701 against 9.904 and 10.445. On the same seed with walkers, micro against
+meso, a vehicle over the run: 5 minutes 86.379 and 81.693, 10 minutes 105.264 and 94.217, 15
+120.864 and 98.501, 20 138.185 and 100.723, 25 149.716 and 101.941, 30 158.744 and 102.796, 40
+167.822 and 103.872, 60 172.921 and 104.943; without walkers at 30 minutes, 103.289 and 102.796.
+So the vehicles entering between minutes 40 and 60 take 183.1 s on micro and 107.1 on meso.
+Its output is evidence about the engine, never about cities.

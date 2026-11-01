@@ -103,7 +103,21 @@ description: |
   them; a driver with the length of the next link to move back in might pass. [inference] Which
   rule is right is the course rule's question, not this default's. [inference]
   **What it leaves out.** Meso's vehicles see no walkers, so a vehicle is held on the lens and
-  not off it, and the assignment prices no walker. [inference] How far into a turn a real driver
+  not off it, and the assignment prices no walker. [inference]
+  **What that costs between the tiers.** Every comparison of the tiers' times had run without
+  walkers. With them on the lens, over 10 minutes on eleven seeds, micro's vehicles take 104.965
+  s a vehicle in the city against 95.841 without, the walkers adding 5.7 to 10.5 s on every
+  seed, and meso's 94.217. On the game's seed they add 3.3 s on links from a gate to a signal
+  and 6.3 s between signals, and none from a signal to a gate. Micro's mean then climbs with
+  the run, to 158.744 against meso's 102.796 at 30 minutes and 172.921 against 104.943 at 60,
+  where without walkers it is 103.289 against 102.796 at 30. Vehicles entering between minutes
+  40 and 60 take 183.1 s on micro and 107.1 on meso. [verified] Source:
+  [the link probe](../../catalog/ce-link-probe.md) at 4c900b2. So with walkers, as the game runs,
+  a vehicle on the lens takes about 1.7 times what meso charges once the city is full, against a
+  difference of under 2% without them, and the gap the earlier phases worked on is a small part
+  of what a vehicle meets crossing the lens's edge. [inference] It levels off rather than
+  growing without end, since the vehicles entering after 40 minutes take less than those
+  entering between 20 and 40, 197.5 s. [verified] Source: the same. How far into a turn a real driver
   waits, and whether drivers yield every time, is the corpus's to say and is not here.
   [inference]
 properties:
