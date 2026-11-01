@@ -182,6 +182,9 @@ pub struct PedestrianDefaults {
     pub walk: f64,
     pub clearance_speed: f64,
     pub arrivals: f64,
+    /// Whether a vehicle gives way to a walker heading for the half of a crossing beside its
+    /// link's lanes as well as to one on it.
+    pub yield_heading: bool,
 }
 
 impl PedestrianDefaults {
@@ -192,8 +195,8 @@ impl PedestrianDefaults {
         let (set, p, speed) = binding::game_social_force(&td, &defaults)?;
         let (walk, clearance_speed) = binding::game_walk_signals(&defaults)?;
         let arrivals = binding::game_walker_arrivals(&defaults)?;
-        binding::game_vehicle_yielding(&defaults)?;
-        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed, walk, clearance_speed, arrivals })
+        let yield_heading = binding::game_vehicle_yielding(&defaults)?;
+        Ok(PedestrianDefaults { social_force: (set, p), desired_speed: speed, walk, clearance_speed, arrivals, yield_heading })
     }
 
     /// Whether `city`'s signals give each crossing its WALK and then time to clear it at the
@@ -506,8 +509,9 @@ pub struct Game {
     defaults: MicroDefaults,
     city: StarterCity,
     /// The city's walkers, on its sidewalks and crossings, with each crossing and how long it
-    /// shows WALK, s; none until [`set_walkers`](Self::set_walkers).
-    walkers: Option<(Walkers, Vec<Crossing>, f64)>,
+    /// shows WALK, s, and whether a vehicle gives way to a walker heading for its half; none
+    /// until [`set_walkers`](Self::set_walkers).
+    walkers: Option<(Walkers, Vec<Crossing>, f64, bool)>,
 }
 
 impl Game {
@@ -578,7 +582,7 @@ impl Game {
         for _ in 0..tick.steps {
             let t = self.lens.time();
             self.lens.step();
-            if let Some((walkers, crossings, walk)) = &mut self.walkers {
+            if let Some((walkers, crossings, walk, heading)) = &mut self.walkers {
                 if self.clock.speed() <= LENS_MAX_SPEED {
                     // Back from above the lens's speed, with none on the walkway, they start
                     // again at the lens's time.
@@ -593,12 +597,14 @@ impl Game {
                     });
                 }
                 // The lens's vehicles give way, on its next step, to anyone on a crossing beside
-                // the lanes they drive on or heading for them; with no one on the walkway, none.
+                // the lanes they drive on, or heading for them if `heading`; with no one on the
+                // walkway, none.
                 let mut in_use = vec![[false; 2]; crossings.len()];
                 for i in 0..walkers.crowd().len() {
                     if let Some(c) = walkers.crossing(i) {
                         let crowd = walkers.crowd();
-                        for x in [crowd.position(i), crowd.goal(i)] {
+                        let goal = heading.then(|| crowd.goal(i));
+                        for x in std::iter::once(crowd.position(i)).chain(goal) {
                             in_use[c][usize::from(crossings[c].half(x) == crossings[c].out)] = true;
                         }
                     }
@@ -730,7 +736,7 @@ impl Game {
         let mut inside = self.view.links(self.lens.micro().graph());
         if self.speed() > LENS_MAX_SPEED {
             inside.fill(false);
-            if let Some((walkers, _, _)) = &mut self.walkers {
+            if let Some((walkers, _, _, _)) = &mut self.walkers {
                 walkers.clear();
             }
         }
@@ -759,13 +765,13 @@ impl Game {
         let mut walkers = Walkers::new(crowd, way, p.desired_speed, WALKER_REACH, spread, p.arrivals, WALKER_SEED)?;
         // Their clock runs from the lens's time, so a crossing's WALK follows the signals.
         walkers.restart_at(self.lens.time());
-        self.walkers = Some((walkers, crossings, p.walk));
+        self.walkers = Some((walkers, crossings, p.walk, p.yield_heading));
         Ok(())
     }
 
     /// The city's walkers and its crossings, in the walkway's order, if it has any.
     pub fn walkers(&self) -> Option<(&Walkers, &[Crossing])> {
-        self.walkers.as_ref().map(|(w, c, _)| (w, c.as_slice()))
+        self.walkers.as_ref().map(|(w, c, _, _)| (w, c.as_slice()))
     }
 
     /// Metres driven on each link so far, summed over vehicles and over both of the lens's
