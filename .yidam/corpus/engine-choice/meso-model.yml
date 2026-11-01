@@ -75,6 +75,32 @@ description: |
   1.781, 8% longer, the curve's peak, an equilibrium of the IDM set, lying below the rate the
   set's queue discharges at; that is where a long queue's vehicles would differ, as on links from
   a gate to a signal, and the slow probe's lane, whose queue is short, does not show it. [inference]
+
+  **A head lag against capacity, tried and not taken.** The IDM set's released queue crosses
+  1.663 to 1.843 s apart from its 4th car to its 60th, closer than the curve's capacity of 1.867
+  s, so a slow-headed queue's lag taken against a queue leaving at capacity, its k-th car crossing
+  once k have, peaks at 2.411 s and then falls. Carried past capacity while it falls, meso lets
+  the released queue of 18 go 1.767 s apart against micro's 1.781, but puts the 1st over 4.23 s
+  after the green against 2.53 by the default; on the slow probe's road it loses 26.533 s a
+  vehicle on the link and 7.329 on the lane after, against 25.707 and 6.249; beyond the
+  queue-start probe's line, 23.686 s on 3000 m and 8.365 on 120 m against 21.824 and 6.502; and
+  over 10 minutes of the starter city, 95.690 s a vehicle against micro's 95.867 and 94.217 by the
+  default, from a gate to a signal 28.738 against 29.991 and 27.654, between signals 56.440
+  against 55.973 and 56.117, from a signal to a gate 10.512 against 9.904 and 10.445. [verified]
+  Source: [ce-sim-core](../../catalog/ce-sim-core.md) at deac6c2, [the discharge
+  probe](../../catalog/ce-discharge-probe.md) and [the queue-start
+  probe](../../catalog/ce-queue-start-probe.md) at 768699b, and [the link
+  probe](../../catalog/ce-link-probe.md) at 962c84b. So meso can let a released queue go at
+  micro's rate, but only behind a larger hold at its head. The short queues of the slow road and
+  the city feel the hold and seldom reach the fall, and what crosses past capacity waits on the
+  lane after, whose cells take no more than capacity; so meso loses more on every probe road, and
+  the city figure nears micro's by that hold, not by queues leaving faster. On links from a gate
+  to a signal meso already lost less than micro, so a queue leaving faster there would widen the
+  gap, against what the passage before this one expected. The table also rests on pairing a fluid
+  count of k with the k-th car's crossing; counting a micro vehicle on a link by its front, equal
+  vehicle-seconds would pair it with k and a half, which lowers the whole lag by half a capacity
+  headway, 0.93 s, and the engine has no ground for either but the result, which is not a
+  ground. The default stays. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-model
