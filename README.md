@@ -421,6 +421,10 @@ slice of traffic:
   loses slowing to a stand on an empty road, and meso's loss on both lanes with its start-up as
   the game charges it and at the set's a, beside what a slowing charge from the set would add,
   and as the game charges it with that slowing charged each vehicle that stood queued at the line.
+  `--example approach-probe` runs the slow probe's road and prints, by meso's cells back from the
+  line, what micro's vehicles lose there stood, slowing and not and what meso's cells lose at
+  their curve's speed, then micro's moving loss by the gap to the stand ahead beside a lone car
+  of the IDM set slowing to a stand.
   `--example scale -- [junctions [lens-blocks [warm-up [minutes [demand]]]]]` times the
   starter city's grid at a larger size, each street's gate given the first street's sites, and
   splits the frames in which an assignment's routes took effect from the rest; it times the
