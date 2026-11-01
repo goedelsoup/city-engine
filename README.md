@@ -245,9 +245,9 @@ slice of traffic:
   standing at it (`--example green-end-probe`), mostly in a line of right-turners still drawing
   up in their one lane (`--example behind-probe`). From a gate both tiers send as many
   right-turners a green, spread over it alike, so micro holds more at the same rate of leaving
-  (`--example discharge-profile-probe`). Micro's spend most of their extra time standing 20 to 100 m
-  from the line, where meso's pass near their free speed (`--example approach-probe`). Meso holds about as many near the line,
-  not more (`--example storage-probe`).
+  (`--example discharge-profile-probe`). Micro's spend most of their extra time standing 20 to
+  100 m from the line, where meso's pass near their free speed (`--example approach-probe`);
+  meso holds about as many near the line, not more (`--example storage-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
