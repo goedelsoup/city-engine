@@ -162,3 +162,17 @@ most 30.70 s; giving way with a crossing in use, draws' medians of 4.75 to 10.25
 and 3.10 to 9.95 s from 07:00, least 2.20 and most 18.60 s; giving way with none in use, draws'
 medians of 0.15 to 0.60 s in every setting. In every split and setting the hard step came 0.10 to
 0.25 s into the amber, the draws' medians 0.10 to 0.20 s.
+
+At 7b48b27, under each split of the stops within s0 by what held them, a line gives how long
+before the line's last green step the vehicle last had a vehicle ahead on its own lane and was
+last at a stand, as a median, least and most over those that had, and how many never had. The
+other lines are unchanged, as at SEED 5 in all three settings. Over 60 minutes with SEED 1 to
+36: giving way with a crossing in use, of 1,085 from 17:00 and 744 from 07:00, the last at a
+stand came a draw's median of 0.25 to 0.50 and 0.30 to 0.60 s before, least 0.15 and most 24.90
+and 24.25 s, and 25 and 36 never stood; the last with a vehicle ahead on the lane a draw's median
+of 23.20 to 59.40 and 23.20 to 168.80 s before, least 12.00 and 13.45 s, and 414 and 335 never
+had one. Held for walkers, of 452 and 439, the last stand came a draw's median of 0.25 to 0.45 s
+before in both, least 0.20 and 0.15 and most 0.65 and 0.90 s, and 0 and 3 never stood; the last
+vehicle ahead at least 8.80 and 13.15 s before, 61 and 115 never. Giving way with none in use,
+the last stand came a draw's median of 0.30 to 24.95 s before in all three settings, and the
+last vehicle ahead at least 5.15 s before.

@@ -136,6 +136,14 @@ description: |
   before the amber and caught as they move off, but not for the larger group that had given way
   with a crossing in use: they stopped giving way seconds before and were still within s0 of the
   line, slow, when the amber came, which their giving way alone does not explain. [inference]
+  Those that had given way with a crossing in use were mostly standing until a draw's median of
+  0.25 to 0.60 s before the line's last green step, and had had no vehicle ahead on their own
+  lane for at least 12 s; those held for walkers were standing until 0.15 to 0.90 s before.
+  [verified] Source: [the braking probe](../../catalog/ce-brake-probe.md) at 7b48b27. So in
+  both groups the vehicle the amber catches within s0 is one that moved off from a stand at the
+  line in the last half second of green; for those that had given way with a crossing in use,
+  what held them standing after they stopped giving way was neither a hold the probe reads nor a
+  vehicle on their own lane. [inference]
 properties:
   status: decided
   decided_at: c366fdf
