@@ -191,6 +191,17 @@ description: |
   there because more of them are on the link at the same rate of leaving, not because they
   leave more slowly; between signals meso's movement does send about a tenth more a green.
   [inference]
+  **Where on the link.** From a gate, micro's right-turners spent 41.23 s each within 20 m of
+  the line, 34.85 of them standing, against meso's 38.14 in its last cell; and 47.12 s in the
+  180 m before, 27.13 of them standing and 21.36 of those between 20 and 100 m back, against
+  meso's 14.23, near 1.02 s a 20 m cell beyond 100 m. Between signals micro spent 43.78 s within
+  20 m against meso's 45.00, and 39.03 in the 100 m before, 24.09 standing, against 20.38.
+  [verified] Source: [the approach probe](../../catalog/ce-approach-probe.md) at 8df4ee4. So
+  nearly all of micro's extra 36.0 s on a gate's right turn is spent more than 20 m from the
+  line, most of it standing: its line of right-turners reaches back up the link,
+  where meso's pass at near their free speed and wait in its last cell. [inference] Whether
+  meso's last cell, shared by a group of two lanes, holds right-turners that micro's one kerb
+  lane stacks back up the link is not tested. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
