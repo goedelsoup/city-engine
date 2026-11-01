@@ -243,7 +243,9 @@ slice of traffic:
   about 0.8 more right-turners on each link from a gate through the cycle, most still moving as
   the green ends (`--example residual-queue-probe`), 20 m or more back from the line rather than
   standing at it (`--example green-end-probe`), mostly in a line of right-turners still drawing
-  up in their one lane (`--example behind-probe`).
+  up in their one lane (`--example behind-probe`). From a gate both tiers send as many
+  right-turners a green, spread over it alike, so micro holds more at the same rate of leaving
+  (`--example discharge-profile-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
