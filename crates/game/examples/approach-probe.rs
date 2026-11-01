@@ -1,179 +1,184 @@
-//! Where micro's vehicles slow on a link into a signal, against where meso's cells charge a
-//! loss and where a lone car of the IDM set slowing to a stand loses it. The slow probe's road:
-//! one lane from a gate, `length` m, a link from a gate (200 m) and a city block (120 m), ends at
-//! a line on the starter city's east–west through timing, 25 s green and 5 s amber in 90, and
-//! leads on to a lane of 200 m; a vehicle comes on one every 10 s for 3300 s and the run goes on
-//! to 3600.
+//! Where on a link into a signal each tier's vehicles spend their time, by the way they turn
+//! next, in the starter city from empty at the busiest hour over `minutes` of game time (default
+//! 60): the lens with walkers and meso alone held for the crossings it has in use, stepped as the
+//! link probe steps them. The links from a gate to a signal and between signals are cut into
+//! meso's 20 m cells, counted back from the line. Each step, micro's vehicles on such a link are
+//! counted in the cell their distance to their lane's end falls in, standing below 0.1 m/s or
+//! moving, by the turn their next leg makes; meso's vehicles bound for each movement are counted
+//! in each of its cells. It prints, by the kind of link and the turn, each tier's seconds in each
+//! cell for each vehicle it sends on by that turn. Meso's vehicles still reaching speed are bound
+//! for no movement and are not counted. A probe; output is evidence about the engine, never
+//! about cities.
 //!
-//! By meso's cells back from the line, for each vehicle that left the link: micro's seconds
-//! lost against v0, ∫(1 − v/v0) dt, stood (below 0.1 m/s), slowing (slower than the step
-//! before) and not; meso's lost at its curve's speed for each cell's density, its start and head
-//! lag as the game charges them, and again with the set's slowing back from a stand, until
-//! within a cell of it, charged each vehicle crossing on while a queue stands ahead of the
-//! link's first cell, beside it what that charges on the link before the first cell. Then micro's slowing and not by the gap to the stand ahead in
-//! 20 m bins, the stand the nearest stood vehicle ahead in the lane, or the line while it is not
-//! green and none stands before it, or none; beside what the set loses slowing from v0 behind a
-//! stand 1000 m ahead on an empty road, by its gap to the stand in the same bins, until it is
-//! below 0.1 m/s. A probe; output is evidence about the engine, never about cities.
-//!
-//!     cargo run --release -p game --example approach-probe
+//!     cargo run --release -p game --example approach-probe -- [minutes]
 
 use std::collections::HashMap;
 
-use game::{MesoDefaults, MicroDefaults, MESO_STEP, MICRO_STEP};
-use sim_core::idm::IdmParams;
-use sim_core::meso::{MesoSim, Source as MesoSource};
-use sim_core::micro::{MicroSim, Route, Source, StopLine};
-use sim_core::network::LaneGraph;
+use game::{
+    busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity, LENS_MAX_SPEED, MESO_STEP,
+    MICRO_STEP,
+};
+use sim_core::micro::Route;
+use sim_core::network::{LaneGraph, LinkId};
 
-/// Below this speed a micro vehicle counts as stood, m/s.
 const STOOD: f64 = 0.1;
-const HEADWAY: f64 = 10.0;
-const FEED: f64 = 3300.0;
-const END: f64 = 3600.0;
-/// The bins of the gap to a stand, m; past the last, and with none ahead, are their own.
-const BIN: f64 = 20.0;
-const BINS: usize = 10;
+const CELL: f64 = 20.0;
+const CELLS: usize = 10;
+const KINDS: [&str; 2] = ["from a gate to a signal", "between signals"];
+const TURNS: [&str; 3] = ["left", "straight on", "right"];
 
-fn main() -> Result<(), String> {
-    let root = pack::repo_root()?;
-    let (micro_d, meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
-    let p = micro_d.idm.1;
-    let lone = lone_by_gap(&p, 1000.0);
-    for length in [200.0, 120.0] {
-        let mut g = LaneGraph::new();
-        let j: Vec<_> = [0.0, length, length + 200.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
-        let l = [g.add_link(j[0], j[1], length, 1), g.add_link(j[1], j[2], 200.0, 1)];
-        g.connect(g.link(l[0]).lanes[0], g.link(l[1]).lanes[0]);
-        let line = StopLine { lane: g.link(l[0]).lanes[0], cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0 };
-
-        // Meso's loss by cell back from the line, the seconds it holds vehicles before the first
-        // cell, and what it sent over the line; plain and with the approach slowing.
-        let run = |approach: Option<&IdmParams>| {
-            let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
-            meso.set_stop_decision(meso_d.amber.1);
-            meso.set_start_up(meso_d.start_up.1.clone());
-            if let Some((_, lag)) = &meso_d.head_lag {
-                meso.set_head_lag(lag.clone());
-            }
-            meso.set_approach_slowing(approach);
-            meso.add_stop_line(line);
-            meso.set_turns(l[0], &[(l[1], 1.0)]);
-            meso.add_source(MesoSource { link: l[0], headway: HEADWAY, start: 0.0 });
-            let cell = meso.cell_length(l[0]);
-            let cells = (length / cell).round() as usize;
-            let (mut curve, mut held) = (vec![0.0; cells], 0.0);
-            while meso.time() < END {
-                meso.step();
-                if meso.time() >= FEED - 1e-9 {
-                    meso.set_source_rate(l[0], 0.0);
-                }
-                let fd = meso.flow_density();
-                // The densities run from upstream, `curve` back from the line.
-                for (c, &k) in meso.densities(l[0]).iter().enumerate() {
-                    if k > 0.0 {
-                        curve[cells - 1 - c] += k * cell * (1.0 - fd.flow(k) / (k * fd.free_speed())) * MESO_STEP;
-                    }
-                }
-                held += meso.starting(l[0]) * MESO_STEP;
-            }
-            (cell, curve, held, meso.log().movement_sent[l[0].0][0])
-        };
-        let (cell, curve, _, sent) = run(None);
-        let (_, charged, held, charged_sent) = run(Some(&p));
-        let cells = curve.len();
-
-        let mut micro = MicroSim::new(g.clone(), p, MICRO_STEP, micro_d.stop.1);
-        if let Some((a, clear)) = micro_d.free_start {
-            micro.set_free_start(a, clear);
-        }
-        micro.add_stop_line(line);
-        micro.add_source(Source { lane: g.link(l[0]).lanes[0], headway: HEADWAY, start: 0.0, route: Route::Follow });
-        // By cell back from the line: stood, slowing, not. By gap to the stand ahead: slowing and
-        // not, bins then past them then none ahead.
-        let (mut by_cell, mut by_gap) = (vec![[0.0; 3]; cells], vec![[0.0; 2]; BINS + 2]);
-        let mut was = HashMap::<u64, f64>::new();
-        let mut n = 0usize;
-        let car = micro.vehicle_length();
-        while micro.time() < END {
-            micro.step();
-            let (dt, t, gr) = (micro.dt(), micro.time(), micro.graph());
-            let green = line.is_green(t);
-            let mut on: Vec<_> = micro.vehicles().iter().filter(|v| gr.lane(v.lane).link == l[0]).collect();
-            on.sort_by(|a, b| b.s.total_cmp(&a.s));
-            let mut now = HashMap::new();
-            // The back of the nearest stand ahead, m from the lane's start.
-            let mut stand = if green { None } else { Some(length) };
-            for v in on {
-                let before = was.get(&v.id).copied();
-                let lost = (1.0 - v.v / p.v0) * dt;
-                let c = (((length - v.s) / cell).floor().max(0.0) as usize).min(cells - 1);
-                let b = stand.map_or(BINS + 1, |x: f64| (((x - v.s) / BIN).floor().max(0.0) as usize).min(BINS));
-                if v.v < STOOD {
-                    by_cell[c][0] += lost;
-                } else {
-                    let k = usize::from(!before.is_some_and(|w| v.v < w));
-                    by_cell[c][k + 1] += lost;
-                    by_gap[b][k] += lost;
-                }
-                if v.v < STOOD {
-                    stand = Some(v.s - car);
-                }
-                now.insert(v.id, v.v);
-            }
-            n += was.keys().filter(|id| !now.contains_key(id)).count();
-            was = now;
-        }
-        let nf = n as f64;
-        let row: Vec<String> = (0..cells)
-            .map(|c| {
-                let [s, w, o] = by_cell[c];
-                format!(
-                    "{c}: micro {:.3} ({:.3} stood, {:.3} slowing, {:.3} not), meso {:.3}, charged {:.3}",
-                    (s + w + o) / nf,
-                    s / nf,
-                    w / nf,
-                    o / nf,
-                    curve[c] / sent,
-                    charged[c] / charged_sent
-                )
-            })
-            .collect();
-        println!("{length} m into the line, micro {n} vehicles, meso {sent:.1}; lost by {cell} m cells back from the line, s a vehicle:");
-        println!("  {}", row.join("\n  "));
-        println!(
-            "  in all micro {:.3}, meso {:.3}, charged {:.3} in the cells and {:.3} before the first",
-            by_cell.iter().flatten().sum::<f64>() / nf,
-            curve.iter().sum::<f64>() / sent,
-            charged.iter().sum::<f64>() / charged_sent,
-            held / charged_sent
-        );
-        let gap: Vec<String> = (0..BINS + 2)
-            .map(|b| {
-                let at = match b {
-                    b if b < BINS => format!("{}–{} m", b as f64 * BIN, (b + 1) as f64 * BIN),
-                    BINS => format!("{} m on", BINS as f64 * BIN),
-                    _ => "none ahead".to_string(),
-                };
-                let lone = lone.get(b).map_or(String::new(), |x| format!(", the lone car {x:.3} a stand"));
-                format!("{at}: micro slowing {:.3}, not {:.3}{lone}", by_gap[b][0] / nf, by_gap[b][1] / nf)
-            })
-            .collect();
-        println!("  micro's moving loss by the gap to the stand ahead, s a vehicle:\n  {}", gap.join("\n  "));
+/// How a vehicle turns from `from` onto `to`, as the link probe numbers them: 0 left, 1 straight
+/// on, 2 right.
+fn turn(g: &LaneGraph, from: LinkId, to: LinkId) -> usize {
+    let dir = |l: LinkId| {
+        let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
+        [b[0] - a[0], b[1] - a[1]]
+    };
+    let (d, e) = (dir(from), dir(to));
+    let cross = d[0] * e[1] - d[1] * e[0];
+    let dot = d[0] * e[0] + d[1] * e[1];
+    if cross.abs() < 1e-6 * dot.abs() && dot > 0.0 {
+        1
+    } else if cross > 0.0 {
+        0
+    } else {
+        2
     }
-    Ok(())
 }
 
-/// What a vehicle of set `p` loses against v0 slowing from v0 behind a stand `ahead` m off on
-/// an empty road, by its gap to the stand in BIN bins and one past them, until below STOOD,
-/// stepped at MICRO_STEP.
-fn lone_by_gap(p: &IdmParams, ahead: f64) -> Vec<f64> {
-    let mut by = vec![0.0; BINS + 1];
-    let (mut v, mut x) = (p.v0, 0.0);
-    while v >= STOOD {
-        v = (v + p.acceleration(v, ahead - x, 0.0) * MICRO_STEP).max(0.0);
-        x += v * MICRO_STEP;
-        by[(((ahead - x) / BIN).floor().max(0.0) as usize).min(BINS)] += (1.0 - v / p.v0) * MICRO_STEP;
+/// By link kind and turn: each tier's vehicles sent, micro's seconds standing and moving and
+/// meso's seconds, by cell back from the line.
+#[derive(Default)]
+struct Tally {
+    micro_sent: [[f64; 3]; 2],
+    meso_sent: [[f64; 3]; 2],
+    stood: [[[f64; CELLS]; 3]; 2],
+    moving: [[[f64; CELLS]; 3]; 2],
+    meso: [[[f64; CELLS]; 3]; 2],
+    cells: [usize; 2],
+}
+
+fn main() -> Result<(), String> {
+    let minutes: f64 = std::env::args().nth(1).map_or(Ok(60.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
+    let root = pack::repo_root()?;
+    let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+    let mut city = StarterCity::parse(&text)?;
+    let (micro_d, meso_d, macro_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let peak = busiest_hour(&city, &macro_d);
+    city.demand.starts_at = peak as f64;
+    let mut g = Game::new(&city, micro_d, &meso_d, &macro_d);
+    let p = PedestrianDefaults::load(&root)?;
+    if !p.meso_holds {
+        return Err("meso-walker-holds does not hand meso the crossings".into());
     }
-    by
+    g.set_walkers(&p)?;
+    g.set_speed(LENS_MAX_SPEED);
+    let mut meso = meso_city(&city, &meso_d, &macro_d, peak);
+    let n = meso.graph().link_count();
+    let gr = meso.graph().clone();
+    let edge = |j| {
+        let q = gr.junction(j).position;
+        q[0].min(q[1]) < city.grid.edge - 1e-6
+            || q[0].max(q[1]) > city.grid.edge + (city.grid.columns.max(city.grid.rows) - 1) as f64 * city.grid.block + 1e-6
+    };
+    let kind: Vec<Option<usize>> = (0..n)
+        .map(|l| {
+            let link = gr.link(LinkId(l));
+            if edge(link.to) {
+                None
+            } else if edge(link.from) {
+                Some(0)
+            } else {
+                Some(1)
+            }
+        })
+        .collect();
+    let turns: Vec<Vec<usize>> = (0..n).map(|l| meso.movements(LinkId(l)).iter().map(|mv| turn(&gr, LinkId(l), mv.to)).collect()).collect();
+    let mut tally = Tally::default();
+    for (l, k) in kind.iter().enumerate() {
+        if let Some(k) = *k {
+            tally.cells[k] = tally.cells[k].max(meso.densities(LinkId(l)).len());
+        }
+    }
+    let mut sent: Vec<Vec<f64>> = turns.iter().map(|t| vec![0.0; t.len()]).collect();
+    let mut on: HashMap<u64, LinkId> = HashMap::new();
+    for minute in 1..=minutes as usize {
+        let t = minute as f64 * 60.0;
+        while g.lens().time() + 1e-9 < t || meso.time() + 1e-9 < t {
+            if g.lens().time() + 1e-9 < t && g.lens().time() <= meso.time() + 1e-9 {
+                g.frame(MICRO_STEP / LENS_MAX_SPEED);
+                let m = g.lens().micro();
+                let mg = m.graph();
+                let mut next = HashMap::new();
+                for v in m.vehicles() {
+                    let l = mg.lane(v.lane).link;
+                    next.insert(v.id, l);
+                    if let Some(&from) = on.get(&v.id) {
+                        if from != l {
+                            if let Some(k) = kind[from.0] {
+                                tally.micro_sent[k][turn(&gr, from, l)] += 1.0;
+                            }
+                        }
+                    }
+                    let Some(k) = kind[l.0] else { continue };
+                    let Route::Path(path) = v.route() else { continue };
+                    let Some(to) = path.get(v.leg() + 1).map(|&x| mg.lane(x).link) else { continue };
+                    let r = turn(&gr, l, to);
+                    let c = (((mg.lane_length(v.lane) - v.s).max(0.0) / CELL) as usize).min(CELLS - 1);
+                    if v.v < STOOD {
+                        tally.stood[k][r][c] += MICRO_STEP;
+                    } else {
+                        tally.moving[k][r][c] += MICRO_STEP;
+                    }
+                }
+                on = next;
+                continue;
+            }
+            let m = g.lens().micro();
+            for l in 0..n {
+                for at_end in [false, true] {
+                    meso.set_crossing_in_use(LinkId(l), at_end, m.crossing_walked(LinkId(l), at_end));
+                }
+            }
+            for (l, k) in kind.iter().enumerate() {
+                let Some(k) = *k else { continue };
+                let cells = meso.densities(LinkId(l)).len();
+                for c in 0..cells {
+                    for (mi, x) in meso.cell_vehicles(LinkId(l), c).iter().enumerate() {
+                        tally.meso[k][turns[l][mi]][(cells - 1 - c).min(CELLS - 1)] += x * MESO_STEP;
+                    }
+                }
+            }
+            meso.step();
+            for (l, k) in kind.iter().enumerate() {
+                let Some(k) = *k else { continue };
+                for (mi, s) in sent[l].iter_mut().enumerate() {
+                    let now = meso.log().movement_sent[l][mi];
+                    tally.meso_sent[k][turns[l][mi]] += now - *s;
+                    *s = now;
+                }
+            }
+        }
+    }
+    println!("{minutes} min; each tier's seconds in each {CELL} m cell back from the line for each vehicle it sends on by the turn:");
+    for (k, kn) in KINDS.iter().enumerate() {
+        let cells = tally.cells[k];
+        for (r, rn) in TURNS.iter().enumerate() {
+            let (ms, es) = (tally.micro_sent[k][r], tally.meso_sent[k][r]);
+            if ms < 1.0 || es < 1.0 {
+                continue;
+            }
+            let row = |x: &[f64; CELLS], d: f64| x[..cells].iter().map(|v| format!("{:.2}", v / d)).collect::<Vec<_>>().join(" ");
+            let all = |x: &[f64; CELLS]| x.iter().sum::<f64>();
+            println!(
+                "  {kn}, {rn}: micro {ms:.0} sent, {:.2} s each; meso {es:.1} sent, {:.2} s each",
+                (all(&tally.stood[k][r]) + all(&tally.moving[k][r])) / ms,
+                all(&tally.meso[k][r]) / es
+            );
+            println!("    micro standing {}", row(&tally.stood[k][r], ms));
+            println!("    micro moving   {}", row(&tally.moving[k][r], ms));
+            println!("    meso           {}", row(&tally.meso[k][r], es));
+        }
+    }
+    Ok(())
 }
