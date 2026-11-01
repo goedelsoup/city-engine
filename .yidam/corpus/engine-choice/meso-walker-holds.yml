@@ -254,6 +254,19 @@ description: |
   probe](../../catalog/ce-left-behind-probe.md) at f49b48c. So most of micro's right-turners
   that miss a green had not reached the line when it ended, and half of them miss it on a few
   greens that end with many still coming; a green held longer by walkers leaves more. [inference]
+  **What the heavy greens have about them.** Of the 35 right-turn greens from a gate that micro
+  ends with five or more right-turners left, 29 are out of two of the twelve links, 21 out of
+  one, and they come through the hour from its second ten minutes. On them walkers held the
+  turn for 0.647 of the green's seconds, against 0.399 on greens micro ends with none left; the
+  green before had ended with 8.17 left, against 0.36; micro's head stood at the line with its
+  way open for 1.62 s; the next link held 18.2 vehicles a kilometre of lane, against 9.2; and
+  meso had 2.81 left on the same greens, against 0.20. Between signals the 94 such greens,
+  walkers holding 0.734 of them, leave meso 4.87. [verified] Source: [the heavy-green
+  probe](../../catalog/ce-heavy-green-probe.md) at 2198242. So a heavy green comes after
+  another, on a link where walkers hold the right turn long, and meso has more left on it
+  too; neither a vehicle unable to get on to the next link nor a full next link makes it. From
+  a gate micro carries what a heavy green leaves into the next far more than meso does, while
+  between signals the two leave about as many on such greens. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
