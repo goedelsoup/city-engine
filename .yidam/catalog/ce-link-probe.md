@@ -218,3 +218,14 @@ WALKERS set and without. From a gate to a signal: left 13.102 and 9.468 with wal
 5.158. The outermost lane the probe names is each link's left-turn lane, not its kerb lane. Time
 in the city micro 172.921 and meso 144.527 with walkers, 105.646 and 104.943 without. Its output
 is evidence about the engine, never about cities.
+
+At 97153e2 LAGWALK, with WALKERS set, turns on meso alone's head lag after walkers, a trial
+option of sim-core's meso off in the game. With it, on the game's defaults and seed, time in the
+city meso 98.511 s a vehicle at 10 minutes, 126.275 at 20, 158.059 at 40 and 163.001 at 60,
+against micro's 105.264, 138.185, 167.822 and 172.921. Over 60 minutes, from a gate to a signal
+micro 55.124 s against meso's 38.254, between signals 106.286 against 111.833, from a signal to
+a gate 11.511 against 12.914. By the next turn, from a gate to a signal: left micro 13.102 and
+meso 9.545, through 18.700 and 13.881, right 23.322 and 14.828; between signals: left 25.340
+and 15.720, through 28.144 and 33.655, right 52.801 and 56.741. Without LAGWALK it gives what
+it gave at a0b73b3, meso 144.527 at 60 minutes. Its output is evidence about the engine, never
+about cities.
