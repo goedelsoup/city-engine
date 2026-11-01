@@ -208,3 +208,13 @@ and 144.5 on meso, against 107.1 without holds, and those entering between 20 an
 165.8. At 60 minutes, from a gate to a signal micro 55.124 s against meso's 37.047, between
 signals 106.286 against 94.453, and from a signal to a gate 11.511 against 13.028. Its output is
 evidence about the engine, never about cities.
+
+At a0b73b3, on the game's defaults, meso-walker-holds live-crossings, over 60 minutes on the
+game's seed, each tier's time a vehicle by the way it turns next, micro against meso, with
+WALKERS set and without. From a gate to a signal: left 13.102 and 9.468 with walkers, 9.054 and
+8.054 without; through 18.700 and 13.547, 12.570 and 11.829; right 23.322 and 14.032, 9.328 and
+8.601. Between signals: left 25.340 and 15.770, 15.989 and 13.927; through 28.144 and 27.574,
+24.371 and 22.440; right 52.801 and 45.496, 22.672 and 22.413; meso reaching speed 5.613 and
+5.158. The outermost lane the probe names is each link's left-turn lane, not its kerb lane. Time
+in the city micro 172.921 and meso 144.527 with walkers, 105.646 and 104.943 without. Its output
+is evidence about the engine, never about cities.
