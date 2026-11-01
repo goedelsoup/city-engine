@@ -212,6 +212,19 @@ description: |
   about 0.8 fewer on the link at all. [inference] Micro's kerb lane holds about 2.2 vehicles in
   its last 20 m, near its 2.5 at jam, about 0.8 of them bound straight on, so its line of
   right-turners has no room near the line to close into. [inference]
+  **What the kerb lane's through traffic costs.** On micro's links from a gate, 0.60 of the
+  through traffic's vehicle-seconds were in the kerb lane the right turn leads from, 0.42
+  between signals. With their way open, the right-turners from a gate stood 0.79 s each behind
+  a vehicle bound straight on and 1.87 s behind another right-turner; between signals 0.22 and
+  1.64. As a right turn's green started from a gate, 1.42 of the 2.70 right-turners in the kerb
+  lane had one bound straight on ahead of them, and within 20 m of the line were 1.39 bound right
+  and 0.77 straight on, against 1.53 and 1.97 in meso's last cell. The through traffic stood
+  1.40 s each behind a right-turner with the turn open and 6.41 s while walkers held it.
+  [verified] Source: [the kerb lane probe](../../catalog/ce-kerb-lane-probe.md) at dad176e. So
+  through traffic ahead costs micro's right-turners from a gate under a second each once their
+  way is open, little of their 36.0 s; it takes room near the line more than it takes their
+  time, and a right-turner held for walkers costs the through traffic behind it more. [inference]
+  Where micro's 0.8 more right-turners come from is still not found. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

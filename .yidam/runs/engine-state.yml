@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 3014e6522ad517ddac6f2b438f9285510be48a3f721294de7c0abbeed5508231
+input_state: 2251d8f25665fe9aa96af76eabbd804937b73daa81b77c397bd02b4851e74297
 input:
-  commit: 00094a660db2b966016710cb454f0e9ee0359193
+  commit: fa11056aab06b42918d06d73efedc07e19cf239c
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -102,6 +102,8 @@ input:
     sha256: 7963e6d48a1b70572e406eb780079a3d0dbdb793b0df177a1c63cb87c1bf638e
   - path: crates/game/examples/held-probe.rs
     sha256: e2e68037d995f037b64fa45d148aa2b4c43ea731e45ef3676f3df1a6e5d7a591
+  - path: crates/game/examples/kerb-lane-probe.rs
+    sha256: 2c588ba98a1fa9028aa8c3fa30ab1275df6eed4c5a321c092e582fa995f03238
   - path: crates/game/examples/lag-restart-probe.rs
     sha256: 65266eac7e82f9d263f0157ef9095f138757cbd59be4158a20a38cbea873b055
   - path: crates/game/examples/left-probe.rs
@@ -252,4 +254,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 9b6ba49ac2edd0433e7b9c78678d99d8aea3730e3dc6d4506bb0ca4f35368f1d
+  sha256: 12dc1ec302d5b5c9c4316a033d5bf3ac8cd302dfc00911a9a0449327456f9f9f
