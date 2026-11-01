@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: ca5e84e7a39a59b98cdbdca0a607476fa3c18d7320a6e7cc8254d7c12f43cdb4
+input_state: 918dcacc95af2a7fb89c04273c71d9da940f05016d508adf5824fab69ef5395e
 input:
-  commit: d06268a5c883bc40f0bb03bb27529b7927259529
+  commit: 67969a21f7f814a6ce85939147649dd2fa2dce6f
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -101,7 +101,7 @@ input:
   - path: crates/game/examples/line-probe.rs
     sha256: 9d38cfe80c5a2f55032b2bbee12ade956fca2dac515615159c694ee59a458900
   - path: crates/game/examples/link-probe.rs
-    sha256: 23897378c790a9b00bfefe0b72795b6f6739eb4bf402296d584e55cc55d00614
+    sha256: 5534ae393bca2411649fede611da479ce00776dd059c9e92087774edb16dfbd5
   - path: crates/game/examples/meso.rs
     sha256: 7bef837b485b40e3380c99fc11b25b2db48fc0b20c715db17a476a5626470cf1
   - path: crates/game/examples/miss-probe.rs
@@ -134,6 +134,8 @@ input:
     sha256: e93948e542f6ed4f8e9b4a7c12c4169597dd00f4777a2ac0dc963681fbfc9372
   - path: crates/game/examples/stand-probe.rs
     sha256: 6e3290345a183df91796c957b64d0cfc14ee9d354b095f7e0f7453d0a6104888
+  - path: crates/game/examples/turn-release-probe.rs
+    sha256: 8e3a3d9b6cf27967c7a28fd31cf01d441c00d17ba636d5d22a222edf062068f4
   - path: crates/game/examples/turns-probe.rs
     sha256: 256dfab625b53cd3f503e050052fef244f15fb2fdd610e1ce4a8c6db98ec80e4
   - path: crates/game/examples/walk-probe.rs
@@ -187,7 +189,7 @@ input:
   - path: crates/sim-core/src/lib.rs
     sha256: 44f6537bcc56300b3a723f1aebf86e575500cb59e31e2e91669b3ef0f6ae5a45
   - path: crates/sim-core/src/meso.rs
-    sha256: 9adff47856dc76078b306a49e479896e56fd6335e9bbc2bccb85ef19589de949
+    sha256: 8d572e9f55baf938b879c74320a21b17f19cb0cdd58296a4ea5d1acaeb446895
   - path: crates/sim-core/src/micro.rs
     sha256: 190027c9b90f8de34fed98ed7ce957172a4c9f2b34875dcd9a8e4e0892982c9a
   - path: crates/sim-core/src/mode_choice.rs
@@ -228,4 +230,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: e14e0e1259108bc44e619cfc6467d9cfb4ec0e0b1793d7e5250f81a948f860a7
+  sha256: 85708338d2c9086ad539dbfb62d5894eb03c83d24b276b32079a02b8360813a1
