@@ -131,6 +131,21 @@ description: |
   then charges again for the platoon its start leaves dense, at the curve's speed: its start is
   priced twice, once by this default and once by the curve, and the curve's half is not a
   default. [inference]
+  **A released queue.** On one lane, 18 cars stood at a red released on to 3000 m: the head
+  crossed the line at 3.42 m/s and lost 4.32 s against v0, a lone car from that speed at the
+  free-start a 4.308; the followers crossed at 6.44 to 12.40 m/s and lost 4.50 to 9.24 s by
+  500 m beyond the line, against 1.35 to 3.10 s for a lone car from their speeds, and 7.17 to
+  27.20 s by 3000 m, still growing there. For each of the 18 beyond the line, micro lost
+  18.236 s on 3000 m and meso 21.824 with this default, 18.848 at the set's a and 16.100 with
+  no start charge; on a block of 120 m, micro 2.078 and meso 6.502, 3.566 and 1.636. [verified]
+  Source: [the queue-start probe](../../catalog/ce-queue-start-probe.md) at 9dba467. So the
+  head's loss is this default's lone-car loss, but a follower's is not a start and a following
+  that part: it goes on growing as the queue draws out, and the part beyond a lone car's is what
+  meso's curve carries in its cells' speeds. Taken over the whole run, this default prices a
+  released queue 3.6 s a vehicle over micro and the set's a 0.6 over, where no charge is 2.1
+  under. On a block meso charges the whole start on the link it leaves the line by, where micro
+  carries most of its loss on to the links after, so a block alone overstates every charge; what
+  a charge should match is a queue's whole trip, not one link. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-start-up
