@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 8507c0fc815f62ff919d93b071904ef33902d87271bca1afe702eabb97a4c3bb
+input_state: 760715f5ed1dd55493b4384d5b17d11b3d60a86a1c2c71c8a2b8d86cd2f025a8
 input:
-  commit: 73a9e14f69bc58a87baf367871b3babc9a6c9a70
+  commit: 0520753dd7f5930b4c7189b2b13a92664338bcba
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -102,6 +102,8 @@ input:
     sha256: a35562137e6df5d7ee71466fae00919fc8167b77e913006e8ad54b12784277d8
   - path: crates/game/examples/mode-probe.rs
     sha256: 79afafaab7427346c6fb0a74f5bda5a2b46e31808e085bfc113040f40e2753d0
+  - path: crates/game/examples/pair-probe.rs
+    sha256: 75fcf8b26de6bfed09c50e099bc121b99d04172498b1b477e4041fd1188df7e5
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/pet-probe.rs
@@ -212,4 +214,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 6994d6c909d2fe41b68c235eb3fc3b412bc0c75cf2b0d2c24abbb953248be245
+  sha256: eae0cdc82f001523b609c1759fa1c097ec1b2b4f277a00ac29f885d7d861c976
