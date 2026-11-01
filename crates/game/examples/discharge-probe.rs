@@ -11,7 +11,9 @@
 //! step, at the step's middle. Then the queue-start probe's queue of 18, standing at a red until
 //! 90 s and green after: the seconds after the green each tier has put 1, 2, … 18 over, meso a
 //! fluid read where its count passes each whole vehicle, and the mean headway between the second
-//! and the last but one beside the headway at meso's curve's capacity. A probe; output is evidence about the
+//! and the last but one beside the headway at meso's curve's capacity. Meso runs each time with
+//! its head lag as the game charges it, and again with the set's free-start head lag taken
+//! against its curve's capacity and carried past it. A probe; output is evidence about the
 //! engine, never about cities.
 //!
 //!     cargo run --release -p game --example discharge-probe
@@ -19,7 +21,7 @@
 use std::collections::{HashMap, HashSet};
 
 use game::{MesoDefaults, MicroDefaults, MESO_STEP, MICRO_STEP};
-use sim_core::meso::{MesoSim, Source as MesoSource};
+use sim_core::meso::{HeadLag, MesoSim, Source as MesoSource};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::{LaneGraph, LinkId};
 
@@ -37,6 +39,9 @@ fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let (micro_d, meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
     let p = micro_d.idm.1;
+    let free_a = micro_d.free_start.map_or(p.a, |f| f.0);
+    let against = HeadLag::against_capacity(&p, free_a, meso_d.flow_density.1.capacity());
+    let lags = [meso_d.head_lag.as_ref().map(|h| &h.1), Some(&against)];
 
     let mut g = LaneGraph::new();
     let j: Vec<_> = [0.0, 200.0, 400.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
@@ -88,45 +93,61 @@ fn main() -> Result<(), String> {
         spread_after += after / starts.len() as f64;
     }
 
-    let mut meso_at = vec![0.0; bins];
-    let mut meso = meso_sim(&g, &meso_d, line, l[0], l[1]);
-    meso.add_source(MesoSource { link: l[0], headway: HEADWAY, start: 0.0 });
-    let (mut sent, mut vs, mut beyond) = (0.0, 0.0, 0.0);
-    while meso.time() < END {
-        meso.step();
-        if meso.time() >= FEED - 1e-9 {
-            meso.set_source_rate(l[0], 0.0);
+    // Meso's crossings, what it sent, and its vehicle-seconds on the link and the lane after.
+    let meso_run = |lag: Option<&HeadLag>| {
+        let mut meso_at = vec![0.0; bins];
+        let mut meso = meso_sim(&g, &meso_d, lag, line, l[0], l[1]);
+        meso.add_source(MesoSource { link: l[0], headway: HEADWAY, start: 0.0 });
+        let (mut sent, mut vs, mut beyond) = (0.0, 0.0, 0.0);
+        while meso.time() < END {
+            meso.step();
+            if meso.time() >= FEED - 1e-9 {
+                meso.set_source_rate(l[0], 0.0);
+            }
+            vs += meso.link_vehicles(l[0]) * MESO_STEP;
+            beyond += meso.link_vehicles(l[1]) * MESO_STEP;
+            let now = meso.log().movement_sent[l[0].0][0];
+            tally(&mut meso_at, meso.time() - MESO_STEP / 2.0, now - sent);
+            sent = now;
         }
-        vs += meso.link_vehicles(l[0]) * MESO_STEP;
-        beyond += meso.link_vehicles(l[1]) * MESO_STEP;
-        let now = meso.log().movement_sent[l[0].0][0];
-        tally(&mut meso_at, meso.time() - MESO_STEP / 2.0, now - sent);
-        sent = now;
-    }
+        (meso_at, sent, vs, beyond)
+    };
+    let (meso_at, sent, vs, beyond) = meso_run(lags[0]);
+    let (cap_at, cap_sent, cap_vs, cap_beyond) = meso_run(lags[1]);
 
     let cycles = (LAST - FIRST) as f64;
     println!("200 m into the line, a vehicle every {HEADWAY} s; over the line by each second into the cycle, a cycle, on the mean over cycles {} to {LAST}:", FIRST + 1);
     let cum = |at: &[f64], s: usize| at[..s * 10].iter().sum::<f64>() / cycles;
     for s in (1..=SHOWN).step_by(1) {
-        println!("  {s:2} s: micro {:.3}, its arrivals spread {:.3}, meso {:.3}", cum(&micro_at, s), cum(&spread_at, s), cum(&meso_at, s));
+        println!(
+            "  {s:2} s: micro {:.3}, its arrivals spread {:.3}, meso {:.3}, its lag against capacity {:.3}",
+            cum(&micro_at, s),
+            cum(&spread_at, s),
+            cum(&meso_at, s),
+            cum(&cap_at, s)
+        );
     }
     let mean = |at: &[f64]| at.iter().enumerate().map(|(i, n)| (i as f64 + 0.5) / 10.0 * n).sum::<f64>() / at.iter().sum::<f64>();
     println!(
-        "  a cycle in all micro {:.3}, spread {:.3}, meso {:.3}; the mean second into the cycle a vehicle crosses micro {:.3}, spread {:.3}, meso {:.3}",
+        "  a cycle in all micro {:.3}, spread {:.3}, meso {:.3}, against capacity {:.3}; the mean second into the cycle a vehicle crosses micro {:.3}, spread {:.3}, meso {:.3}, against capacity {:.3}",
         micro_at.iter().sum::<f64>() / cycles,
         spread_at.iter().sum::<f64>() / cycles,
         meso_at.iter().sum::<f64>() / cycles,
+        cap_at.iter().sum::<f64>() / cycles,
         mean(&micro_at),
         mean(&spread_at),
-        mean(&meso_at)
+        mean(&meso_at),
+        mean(&cap_at)
     );
     println!(
-        "  lost against v0, s a vehicle, on the link and on the lane after: micro {micro_lost:.3} and {micro_after:.3}, its arrivals spread {spread_lost:.3} and {spread_after:.3}, meso {:.3} and {:.3}",
+        "  lost against v0, s a vehicle, on the link and on the lane after: micro {micro_lost:.3} and {micro_after:.3}, its arrivals spread {spread_lost:.3} and {spread_after:.3}, meso {:.3} and {:.3}, its lag against capacity {:.3} and {:.3}",
         vs / sent - 200.0 / p.v0,
-        beyond / sent - 200.0 / p.v0
+        beyond / sent - 200.0 / p.v0,
+        cap_vs / cap_sent - 200.0 / p.v0,
+        cap_beyond / cap_sent - 200.0 / p.v0
     );
 
-    released(&p, &micro_d, &meso_d)
+    released(&p, &micro_d, &meso_d, lags)
 }
 
 /// Adds `n` crossings at time `t` to `at`, by tenth of a second into the cycle, if `t` falls in
@@ -138,11 +159,11 @@ fn tally(at: &mut [f64], t: f64, n: f64) {
     }
 }
 
-fn meso_sim(g: &LaneGraph, meso_d: &MesoDefaults, line: StopLine, from: LinkId, to: LinkId) -> MesoSim {
+fn meso_sim(g: &LaneGraph, meso_d: &MesoDefaults, lag: Option<&HeadLag>, line: StopLine, from: LinkId, to: LinkId) -> MesoSim {
     let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
     meso.set_stop_decision(meso_d.amber.1);
     meso.set_start_up(meso_d.start_up.1.clone());
-    if let Some((_, lag)) = &meso_d.head_lag {
+    if let Some(lag) = lag {
         meso.set_head_lag(lag.clone());
     }
     meso.add_stop_line(line);
@@ -152,7 +173,12 @@ fn meso_sim(g: &LaneGraph, meso_d: &MesoDefaults, line: StopLine, from: LinkId, 
 
 /// The queue-start probe's queue: a feeder lane of 200 m lets through one every 3 s for 60 s,
 /// they stand on the 200 m lane beyond it at a line red until 90 s, and leave on to 3000 m.
-fn released(p: &sim_core::idm::IdmParams, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> Result<(), String> {
+fn released(
+    p: &sim_core::idm::IdmParams,
+    micro_d: &MicroDefaults,
+    meso_d: &MesoDefaults,
+    lags: [Option<&HeadLag>; 2],
+) -> Result<(), String> {
     const RED: f64 = 90.0;
     let mut g = LaneGraph::new();
     let j: Vec<_> = [0.0, 200.0, 400.0, 3400.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
@@ -182,28 +208,34 @@ fn released(p: &sim_core::idm::IdmParams, micro_d: &MicroDefaults, meso_d: &Meso
     micro_t.sort_by(f64::total_cmp);
     let n = micro_t.len();
 
-    let mut meso = meso_sim(&g, meso_d, line, l[1], l[2]);
-    meso.set_turns(l[0], &[(l[1], 1.0)]);
-    meso.add_source(MesoSource { link: l[0], headway: 3.0, start: 0.0 });
-    let (mut meso_t, mut sent) = (Vec::new(), 0.0);
-    while meso.time() < 400.0 {
-        meso.step();
-        if meso.log().entered >= n as f64 - 1e-9 {
-            meso.set_source_rate(l[0], 0.0);
+    let meso_run = |lag: Option<&HeadLag>| {
+        let mut meso = meso_sim(&g, meso_d, lag, line, l[1], l[2]);
+        meso.set_turns(l[0], &[(l[1], 1.0)]);
+        meso.add_source(MesoSource { link: l[0], headway: 3.0, start: 0.0 });
+        let (mut meso_t, mut sent) = (Vec::new(), 0.0);
+        while meso.time() < 400.0 {
+            meso.step();
+            if meso.log().entered >= n as f64 - 1e-9 {
+                meso.set_source_rate(l[0], 0.0);
+            }
+            let now = meso.log().movement_sent[l[1].0][0];
+            // Where the count passes each whole vehicle, between the step's start and end.
+            while (meso_t.len() as f64 + 1.0) <= now + 1e-9 && meso_t.len() < n {
+                let k = meso_t.len() as f64 + 1.0;
+                meso_t.push(meso.time() - MESO_STEP * (now - k) / (now - sent).max(1e-12) - RED);
+            }
+            sent = now;
         }
-        let now = meso.log().movement_sent[l[1].0][0];
-        // Where the count passes each whole vehicle, between the step's start and end.
-        while (meso_t.len() as f64 + 1.0) <= now + 1e-9 && meso_t.len() < n {
-            let k = meso_t.len() as f64 + 1.0;
-            meso_t.push(meso.time() - MESO_STEP * (now - k) / (now - sent).max(1e-12) - RED);
-        }
-        sent = now;
-    }
+        (meso_t, meso.flow_density().capacity())
+    };
+    let ((meso_t, capacity), (cap_t, _)) = (meso_run(lags[0]), meso_run(lags[1]));
+    let shown = |t: Option<&f64>| t.map_or("-".to_string(), |b| format!("{b:6.2}"));
     let row: Vec<String> = micro_t
         .iter()
-        .zip(meso_t.iter().map(Some).chain(std::iter::repeat(None)))
         .enumerate()
-        .map(|(k, (a, b))| format!("{:2}: micro {a:6.2}, meso {}", k + 1, b.map_or("-".to_string(), |b| format!("{b:6.2}"))))
+        .map(|(k, a)| {
+            format!("{:2}: micro {a:6.2}, meso {}, its lag against capacity {}", k + 1, shown(meso_t.get(k)), shown(cap_t.get(k)))
+        })
         .collect();
     println!(
         "a queue of {n} standing at a red until {RED} s; seconds after the green each tier has put that many over:\n  {}",
@@ -211,11 +243,12 @@ fn released(p: &sim_core::idm::IdmParams, micro_d: &MicroDefaults, meso_d: &Meso
     );
     let headway = |t: &[f64]| (t[t.len() - 2] - t[1]) / (t.len() - 3) as f64;
     println!(
-        "  mean headway from the 2nd to the {}th over: micro {:.3} s, meso {:.3} s; meso's curve at capacity {:.3} s",
+        "  mean headway from the 2nd to the {}th over: micro {:.3} s, meso {:.3} s, its lag against capacity {:.3} s; meso's curve at capacity {:.3} s",
         n - 1,
         headway(&micro_t),
         headway(&meso_t),
-        1.0 / meso.flow_density().capacity()
+        headway(&cap_t),
+        1.0 / capacity
     );
     Ok(())
 }

@@ -17,14 +17,16 @@
 //! charges it, reckoned at the set's a, with none, and as the game charges it with the set's
 //! slowing to a stand charged each vehicle that stood queued at the line, and with the set's
 //! slowing back from a stand charged each vehicle crossing on while a queue stands ahead of a
-//! link's first cell. A probe; output is evidence about the engine, never about cities.
+//! link's first cell, and as the game charges it with the set's free-start head lag taken
+//! against the curve's capacity and carried past it. A probe; output is evidence about the
+//! engine, never about cities.
 //!
 //!     cargo run --release -p game --example queue-start-probe
 
 use std::collections::HashMap;
 
 use game::{MesoDefaults, MicroDefaults, MESO_STEP, MICRO_STEP};
-use sim_core::meso::{MesoSim, Source as MesoSource, StartUp};
+use sim_core::meso::{HeadLag, MesoSim, Source as MesoSource, StartUp};
 use sim_core::micro::{MicroSim, Route, Source, StopLine};
 use sim_core::network::{LaneGraph, LinkId};
 
@@ -50,6 +52,8 @@ fn main() -> Result<(), String> {
     let (micro_d, meso_d) = (MicroDefaults::load(&root)?, MesoDefaults::load(&root)?);
     let p = micro_d.idm.1;
     let (free, set) = (&meso_d.start_up.1, StartUp::from_idm(&p));
+    let against = HeadLag::against_capacity(&p, micro_d.free_start.map_or(p.a, |f| f.0), meso_d.flow_density.1.capacity());
+    let lag = meso_d.head_lag.as_ref().map(|h| &h.1);
     println!("set: a {:.3}, free-start a {:.3}, v0 {:.2} m/s", p.a, micro_d.free_start.map_or(p.a, |f| f.0), p.v0);
     for beyond in [3000.0, 120.0] {
         let (g, l, lines) = road(beyond);
@@ -105,12 +109,13 @@ fn main() -> Result<(), String> {
         }
         let n = crossed.len() as f64;
         let mut row = vec![format!("micro {:.3}", vs / n - beyond / p.v0)];
-        for (name, start, slowing, approach) in [
-            ("meso as the game charges", Some(free.clone()), 0.0, None),
-            ("at the set's a", Some(set.clone()), 0.0, None),
-            ("with none", None, 0.0, None),
-            ("as the game charges with the stood slowing", Some(free.clone()), StartUp::slowing_to_a_stand(&p), None),
-            ("as the game charges with the approach slowing", Some(free.clone()), 0.0, Some(&p)),
+        for (name, start, slowing, approach, lag) in [
+            ("meso as the game charges", Some(free.clone()), 0.0, None, lag),
+            ("at the set's a", Some(set.clone()), 0.0, None, lag),
+            ("with none", None, 0.0, None, lag),
+            ("as the game charges with the stood slowing", Some(free.clone()), StartUp::slowing_to_a_stand(&p), None, lag),
+            ("as the game charges with the approach slowing", Some(free.clone()), 0.0, Some(&p), lag),
+            ("as the game charges with the head lag against capacity", Some(free.clone()), 0.0, None, Some(&against)),
         ] {
             let mut meso = MesoSim::new(g.clone(), meso_d.flow_density.1.clone(), MESO_STEP);
             meso.set_stop_decision(meso_d.amber.1);
@@ -119,7 +124,7 @@ fn main() -> Result<(), String> {
             }
             meso.set_stood_slowing(slowing);
             meso.set_approach_slowing(approach);
-            if let Some((_, lag)) = &meso_d.head_lag {
+            if let Some(lag) = lag {
                 meso.set_head_lag(lag.clone());
             }
             meso.add_stop_line(lines[1]);
