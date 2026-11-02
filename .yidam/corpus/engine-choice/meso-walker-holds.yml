@@ -755,8 +755,29 @@ description: |
   slower than meso's: it sends more than meso in the arrow's first 8 s. But it sends almost none
   in the arrow's last two seconds, where meso still sends a few, so those from the back of the
   queue are still moving up to the line as the arrow ends. Why micro sends almost none of its
-  left-turners in the arrow's last two seconds, whether those behind cannot reach the line by then
-  or do not start the turn so near the arrow's end, is not settled. [open]
+  left-turners in the arrow's last seconds is taken up below. **Why micro's arrow ends early.**
+  With under 4 s of the arrow left micro sends 0.008 left-turners an arrow from a gate and 0.007
+  between signals, meso 0.144 and 0.063; with 4 to 6 s left micro 0.146 and 0.118, meso 0.087 and
+  0.086. [verified] With under 4 s left, micro's first left-turner on a lane leading on to the
+  turn, where there is one, is giving way 92 to 100% of the time from a gate and 91 to 100%
+  between signals, on each of eight route seeds; from a gate it gives way at a mean 56 to 80 m
+  from its lane's end, between signals 4 to 10 m. The left turn's critical gap is 4.50 s.
+  [verified] Source: [the arrow-end probe](../../catalog/ce-arrow-end-probe.md) at fb13fd5.
+  Micro's driver giving way goes when the soonest opposing arrival is at least the critical gap
+  off, and reckons a vehicle held at an opposing line that is not green to arrive no sooner than
+  its line turns green; meso's movement that gives way is held to Drew's capacity only while a
+  line it gives way to is not red. [verified] Source: [the sim-core
+  crate](../../catalog/ce-sim-core.md) at 1ba0f86. [inference] Micro's arrow ends early by its own
+  rule, not because its left-turners cannot reach the line. In the arrow every opposing line is
+  red, so micro reckons the first opposing vehicle waiting there to arrive as its line turns
+  green, as the arrow ends; once that is less than the 4.5 s critical gap off, micro's first
+  left-turner gives way, between signals near the line and from a gate still well back and braking
+  for it. Meso, its opposing lines all red, sends to the arrow's last second. Micro's arrow is in
+  effect some 4 s shorter than meso's: it sends more than meso before then, but those from the
+  back of the queue, still coming up, wait round. This corrects the two seconds inferred above:
+  micro sends almost none in the arrow's last four. Whether meso's left movement should stop
+  sending a critical gap before its opposing lines turn green, as micro's does, or micro's
+  left-turners should take the arrow to its end, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
