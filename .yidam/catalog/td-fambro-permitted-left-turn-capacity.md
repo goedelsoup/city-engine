@@ -19,3 +19,9 @@ the turner's path." Its mechanism node, mechanism/opposing-flow-limits-permitted
 says the turner "cannot start until the opposing queue that built up during red has cleared".
 Neither node says how a driver treats an opposing queue still held at red. This corpus cites the
 node for where its critical gap is meant to apply.
+Re-read at the same pin for what the model gives a permissive left turn at its green's end: its
+formulation, verified to Eqs. 1–4, puts "Q_L = (T_A/C)·Q_L-H, vehicles/h; at least
+1.6·3,600/C" and "T_A = G + Y − L1 − L2 − Tq, the seconds per cycle open to turning", with "L1
+the unused yellow". So the yellow, less what is left unused of it, is counted open to turning,
+and capacity has a floor of 1.6 turns a cycle; the pack exports the first of these spans. The
+node does not say what turns make up the floor, nor how much of the yellow goes unused.
