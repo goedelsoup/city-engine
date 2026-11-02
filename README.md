@@ -278,6 +278,8 @@ slice of traffic:
   at its lines (`--example turn-account-probe`).
   Over route seeds micro's links between signals take on 135 fewer vehicles than meso's, mostly
   on hops between signals (`--example interior-entry-probe`).
+  Missed turns, which send vehicles to a gate sooner, cost it at most 45 of those hops
+  (`--example miss-route-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
