@@ -283,6 +283,8 @@ slice of traffic:
   The lens's route draws give meso's turning shares (`--example share-draw-probe`), and meso
   sends in them (`--example meso-share-probe`): most of the shortfall is micro's vehicles still on
   its links at the end, which would have gone on and on again.
+  Micro keeps a vehicle on a link between signals 57 s to meso's 46 all hour, and its
+  right-turners about 86 s (`--example link-time-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -761,7 +763,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 128 sources · claims 1136v / 540i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 129 sources · claims 1137v / 541i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

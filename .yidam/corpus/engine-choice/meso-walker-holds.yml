@@ -499,8 +499,23 @@ description: |
   signals. The other 28 or so are of the size of the 22 the lens's route draws fall short of the
   shares on the mean. [inference] This replaces the counts above of 84 hops the hold at the end
   leaves unaccounted and of the 45 of them missed turns cover, which took the hold one for one.
-  Why micro holds 37.5 more vehicles on its links between signals at the end is not settled.
-  [open]
+  Why micro holds 37.5 more vehicles on its links between signals at the end is taken up below.
+
+  **How long each tier keeps a vehicle on a link.** Over lens route seeds 1 to 8 and the busiest
+  hour, micro's vehicle-seconds on links between signals over the vehicles it sent on from them
+  came to 57.10 s each on the mean, 53.36 to 59.86 by seed, against meso's 46.32; on links from a
+  gate 57.47 s, 54.10 to 62.34, against 37.56. Micro held more vehicles than meso on links from a
+  gate at every ten minutes, and on links between signals at every ten minutes from the
+  thirtieth: 148.6, 125.4, 126.4 and 138.8 on the mean against 119.0, 104.5, 106.5 and 101.3.
+  Timed from coming on to leaving, micro's vehicles turning right off a link between signals took
+  85.80 s on the mean, 79.62 to 92.70 by seed, against 43.87 s turning left and 39.34 s going
+  straight on; off a link from a gate 86.41 s against 39.81 and 50.14. [verified] Source: [the
+  link-time probe](../../catalog/ce-link-time-probe.md) at 3616662. So micro's greater hold at the end
+  is not built late in the hour: it keeps each vehicle on its links a fifth longer than meso
+  between signals and half as long again from a gate throughout, and its right-turners, held for
+  walkers on their own lanes and holding the straight-on vehicles behind them as the straight-hold
+  probe has it, take about twice as long as its others. [inference] How long meso keeps its
+  right-turners, to set against micro's, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
