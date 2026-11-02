@@ -465,7 +465,21 @@ description: |
   micro's vehicles to a gate sooner, but they cost it at most 45 of the 84 or so hops between
   signals its hold at the end leaves unaccounted: worth counts every hop to come, and a vehicle
   that misses late in the hour does not make them before it ends. [inference] The other 40 or
-  more, which neither the hold at the end nor the missed turns cover, are not settled. [open]
+  more, which neither the hold at the end nor the missed turns cover, are taken up below.
+
+  **Whether the lens's route draws give meso's shares.** Over lens route seeds 1 to 8 and the
+  busiest hour, every micro vehicle coming on to a link from a gate or between signals had its
+  next link drawn, and no plan changed on a link. Coming on to a link from a gate, 3849 in every
+  seed, they drew left, straight on and right 0.348, 0.378 and 0.274 of the time on the mean,
+  against 0.347, 0.380 and 0.273 owed by meso's turning shares; coming on between signals,
+  7815.9, they drew 0.307, 0.352 and 0.341 against 0.308, 0.350 and 0.343. Costed in hops on to
+  links between signals as the miss-route probe costs them, the draws gave 8169.2 against
+  8163.0 owed from a gate, −75.1 to +48.9 by seed, and 7856.7 against 7885.2 between signals,
+  −119.1 to +97.5. [verified] Source: [the share-draw probe](../../catalog/ce-share-draw-probe.md)
+  at 929d54f. So the lens's draws give meso's shares: they cost micro 22 hops on the mean, well
+  inside the spread of one seed's draw, and do not account for the 40 or more. [inference]
+  Whether meso's own vehicles make more hops between signals than its shares give, as its
+  movements send them, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
