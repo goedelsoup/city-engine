@@ -317,6 +317,8 @@ slice of traffic:
   Followed cycle by cycle, the left-turners micro's arrow leaves are mostly still moving up to
   the line as it ends; half or more wait round to the next arrow, and between signals about as
   many are left on a lane not leading on as miss the turn (`--example arrow-leftover-probe`).
+  They are the back of its queue, not late arrivals: micro sends more than meso early in the
+  arrow but almost none in its last two seconds (`--example arrow-stock-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
