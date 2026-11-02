@@ -255,7 +255,8 @@ slice of traffic:
   ends, half of them on a few greens that end with many (`--example left-behind-probe`),
   mostly on two links, one after another, where walkers hold the turn long
   (`--example heavy-green-probe`). Micro's longest run there begins on a green walkers did
-  not hold and its right-turners did not use (`--example green-run-probe`).
+  not hold and its right-turners did not use (`--example green-run-probe`): walkers two links
+  on fill the kerb lanes back to the one they turn into (`--example link-snapshot-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -734,7 +735,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 14 open · 113 sources · claims 1121v / 525i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 14 open · 114 sources · claims 1122v / 526i / 16o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
