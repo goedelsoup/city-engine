@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 8603324056a07bb6f4237eff353ce5fa9c9988b1953382020856e5143e516c38
+input_state: 745a9bf46b0d2c69af4fb0613917c422f3ffdfd790f20556791f066f807f7e42
 input:
-  commit: 51a9ff4c71cdbbc7a4e60c519d23ecf5f4607cb6
+  commit: 0f1185ab953538ba3ce08076eaf9f025a8c1180f
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -116,6 +116,8 @@ input:
     sha256: 3ec69a5777823f9220dee4bc8a63a69f50ac03da9c91e293156cb0d5f92ec9bc
   - path: crates/game/examples/held-probe.rs
     sha256: e2e68037d995f037b64fa45d148aa2b4c43ea731e45ef3676f3df1a6e5d7a591
+  - path: crates/game/examples/interior-entry-probe.rs
+    sha256: 4cfa2ca3d3d41d4d2963e0a480e1ec4e5b2075ea718e588a8413d3e2db5edc92
   - path: crates/game/examples/kerb-lane-change-probe.rs
     sha256: 54a0e4f1dc6afb12231acb4423a03181517cbe319986ffb4ea2e0d5cfc15129c
   - path: crates/game/examples/kerb-lane-probe.rs
@@ -286,4 +288,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 97ed873ece7dd70beb2dbf582d122473f76573efad58ed1dab53937084cec240
+  sha256: 19d64acca80052c2fcbfefc8c3806c8723d4b871b87e7b0ccc7b798fe21f3188
