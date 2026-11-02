@@ -289,6 +289,8 @@ slice of traffic:
   its right (`--example turn-time-probe`).
   Meso's left-turners are quick because their line is green for 0.43 of the hour to 0.28 for
   straight on, while micro's queue longer than its straight-on vehicles (`--example queue-time-probe`).
+  Micro's left-turners queue mostly at red, near twice what an even arrival would wait there, as
+  though their queues do not clear in their green (`--example queue-place-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -767,7 +769,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 131 sources · claims 1139v / 543i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 132 sources · claims 1140v / 544i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
