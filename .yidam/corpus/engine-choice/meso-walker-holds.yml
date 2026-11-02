@@ -395,6 +395,21 @@ description: |
   and right movements using the amber about as meso does, which fits micro's head giving way
   stopping at its own line when the amber comes. Meso's flow, spread over almost every amber, is
   not to be read as a vehicle per green, only as a rate. [inference]
+  **Who uses a left green once the walkers clear.** Between signals over the busiest hour, in the
+  160 left greens no crossing held, micro sent 1.856 left-turners a green and meso 1.837. In the
+  greens a crossing held, before it last held them micro sent 1598 left-turners and meso 1528;
+  after it, micro 621 and meso 744. In the 273 greens with 5 to 10 s left once clear, micro sent
+  0.370 left-turners a green after and meso 0.682, while the oncoming straight-on movement sent
+  0.579 in micro and 0.250 in meso, and the oncoming right 1.828 and 2.209. Over every green,
+  after the walkers last held the left movement, the oncoming straight-on movement sent 1001
+  vehicles in micro and 711 in meso, and the oncoming right 1962 and 2049. [verified] Source:
+  [the left-clear probe](../../catalog/ce-left-clear-probe.md) at 158c452. So the 53
+  left-turners meso sends in the green beyond micro come from the greens the walkers hold, and
+  from the time after they clear: micro sends 70 more before it, and meso 123 more after, most of
+  them where 5 to 10 s are left. Without walkers the tiers agree. What fills micro's clear seconds
+  instead is the oncoming straight-on traffic, which goes later in micro's green than in meso's.
+  [inference] Why micro's oncoming straight-on traffic goes after the walkers clear when meso's
+  has gone before is not yet measured. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
