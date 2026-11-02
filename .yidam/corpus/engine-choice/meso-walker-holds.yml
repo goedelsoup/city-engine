@@ -293,6 +293,20 @@ description: |
   link 41's kerb lane cannot send its through vehicles on to it and fills in turn; and link 4's
   right-turners, who can turn only into that lane, wait at an open green. Meso, which does not
   give a link's kerb lane its own room, keeps link 41 open to them. [inference]
+  **Why through vehicles keep the kerb lane.** Over the hour, micro's straight-on vehicles stood
+  5878 s in a kerb lane from a gate on its green behind a standing right-turner, 22.10 s each of
+  the 266 that did, and 5584 s between signals, 18.25 s each of 306. For 5843 and 5326 of those
+  seconds the lane beside was off the vehicle's course, so MOBIL did not weigh it, and in exactly
+  those seconds the vehicle turned right at the next link's end; for no more than 26 and 198 s
+  did a vehicle overlap it there. On links 4, 41 and 21 lane 1 leads only to the next link's
+  lanes 1 and 2, so only the kerb lane reaches the next link's kerb lane, from which alone the
+  right turn there goes. Straight-on vehicles changed out of a kerb lane into a signal 978 times
+  by MOBIL's incentive and 103 for their route. [verified] Source: [the kerb-lane-change
+  probe](../../catalog/ce-kerb-lane-change-probe.md) at fdd8954. So the through vehicles that
+  stand behind right-turners are nearly all going to turn right one junction on; the lane
+  connections give them no other way to the next link's kerb lane, and micro's course rule, which
+  never moves a vehicle farther off course, keeps them in the kerb lane with the right-turners.
+  The lane-change rule does not fail them; the lanes leave them nowhere else to be. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
