@@ -803,7 +803,23 @@ description: |
   freely through seconds the manual shows as yellow. A stop line has one green a cycle, so the
   plan cannot show the left line its arrow's amber and then green again for the permissive turn.
   Whether the starter city's left line should show its arrow's amber and all-red before its
-  permissive green, as the manual's sequence does, is not settled. [open]
+  permissive green, as the manual's sequence does, is taken up below.
+  **With the arrow's own amber.** Built with its left turns protected only, so the left line shows
+  the arrow's amber and then red, micro's left-turners waiting as an arrow begins exceed meso's by
+  0.056 a left turn a cycle from a gate and 0.029 between signals, at 1.641 against 1.585 and
+  1.762 against 1.733; with them permissive too, as the level has them, by 0.434 and 0.443, at
+  2.249 against 1.815 and 2.331 against 1.888. Seed by seed micro's excess runs from −0.020 to
+  0.121 and −0.054 to 0.098 protected only, and from 0.281 to 0.610 and 0.327 to 0.562 permissive
+  too. Protected only, the tiers send 1.566 and 1.560 a left turn a cycle from a gate and 1.676
+  and 1.680 between signals, and none after the amber. [verified] Source: [the protected-only
+  probe](../../catalog/ce-protected-only-probe.md) at f84d33a. [inference] So nearly all of
+  micro's larger left stock comes from the 6 s after the arrow in which the permissive left's line
+  stays green with oncoming traffic held: where those seconds are the arrow's own amber and
+  all-red, both tiers stop the turn in them and their stocks nearly agree. The tiers' discharge
+  within the arrow is not what parts them. The comparison is across two plans, whose routes and
+  left-turn demand differ, so it shows where the split lies, not what either tier should do in
+  those seconds. Whether the starter city's left line should show its arrow's amber and all-red
+  before its permissive green, as the manual's sequence does, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
