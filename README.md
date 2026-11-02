@@ -325,6 +325,9 @@ slice of traffic:
   permissive left's line stays green through its 8 s arrow's amber and all-red; traffic-design's
   reading of the manual puts a yellow arrow there, and bounds its critical gap to arrivals once
   the opposing queue has cleared, so neither tier's rule for those 6 s rests on the corpus.
+  Built with left turns protected only, so the arrow ends in its own amber, the tiers' left
+  stocks nearly agree: micro's exceeds meso's by 0.03 to 0.06 a left turn a cycle, against
+  0.43 to 0.44 as the level has them (`--example protected-only-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -803,7 +806,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 146 sources · claims 1175v / 559i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 147 sources · claims 1176v / 560i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
