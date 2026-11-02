@@ -276,6 +276,8 @@ slice of traffic:
   each between signals, where meso's straight-on queue is its own (`--example straight-hold-probe`).
   Micro still sends more straight on, but 126 of those are missed turns and meso loses none
   at its lines (`--example turn-account-probe`).
+  Over route seeds micro's links between signals take on 135 fewer vehicles than meso's, mostly
+  on hops between signals (`--example interior-entry-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
