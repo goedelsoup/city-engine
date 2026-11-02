@@ -268,6 +268,8 @@ slice of traffic:
   meso passes at a reduced rate and micro not at all until a gap (`--example green-end-hold-probe`).
   More than half of a losing wait is walkers on the crossing into the street it turns into, and
   when the amber opens a gap it stops at its own line instead (`--example give-way-wait-probe`).
+  Meso sends three times as many left-turners in the amber, 149 an hour against 50, while the
+  straight and right movements use it alike (`--example amber-pass-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
