@@ -285,6 +285,8 @@ slice of traffic:
   its links at the end, which would have gone on and on again.
   Micro keeps a vehicle on a link between signals 57 s to meso's 46 all hour, and its
   right-turners about 86 s (`--example link-time-probe`).
+  Meso's right-turners take 65 s, and micro's extra time is as much in its left-turners as in
+  its right (`--example turn-time-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
