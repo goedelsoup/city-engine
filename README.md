@@ -311,6 +311,9 @@ slice of traffic:
   By the part of their own line's cycle, micro sends more left-turners than meso in the arrow
   and fewer on amber, where its standing left-turner stops; over the cycle the tiers send as
   many from a gate (`--example left-when-probe`).
+  Micro's larger arrow is its larger stock: it holds 0.2 to 0.6 more left-bound vehicles than
+  meso as every part of the cycle begins, and still sends a smaller share of those waiting as
+  the arrow begins (`--example left-carry-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
