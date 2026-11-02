@@ -279,6 +279,20 @@ description: |
   can build both tiers up, and both clear it at about the same pace; but micro's longer run
   starts without them, on a green its right-turners did not use, and once it has started micro
   sends no faster than vehicles come on, so it does not drain. [inference]
+  **What stops them on an open green.** Through link 4's right-turn green that ended at 2294 s,
+  no crossing held the turn, and its first right-turner stood 2 m from the line from 2272 s on.
+  Link 4's kerb lane leads right only on to link 41's kerb lane, and that lane held 14 or 15
+  vehicles standing from 3 to 114 m from its end from 2200 to 2300 s, four of them in its first
+  30 m, while its other lanes held at most one each. Its first, bound straight on, did not move
+  through link 41's green from 2219 to 2244 s; it leads straight on only to link 42's kerb lane,
+  which held four standing in its first 30 m. Link 42's kerb lane held 15 right-turners, and the
+  crossing over the start of the link they turn on to was in use for 19 s of its 25 s green, three
+  of them leaving. [verified] Source: [the link-snapshot
+  probe](../../catalog/ce-link-snapshot-probe.md) at db20f26. So micro's longest run on link 4
+  starts with walkers two links on: they hold link 42's right-turners, which fill its kerb lane;
+  link 41's kerb lane cannot send its through vehicles on to it and fills in turn; and link 4's
+  right-turners, who can turn only into that lane, wait at an open green. Meso, which does not
+  give a link's kerb lane its own room, keeps link 41 open to them. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
