@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: e552d498eba282e044a1e3caaf0b4ff38aab4ce3187864e4d5d7e1b6dfe0703b
+input_state: 1a6d32c1ce4af3340eb5dd1fb63e44e8c576d2b1ff17d50521145dd5272d08aa
 input:
-  commit: 69b00b7d3adb8d96f3ff586cd1d5c0b3d64a24fb
+  commit: af1a407ba198f976c142243167d42851ef61db68
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -124,6 +124,8 @@ input:
     sha256: 2c588ba98a1fa9028aa8c3fa30ab1275df6eed4c5a321c092e582fa995f03238
   - path: crates/game/examples/lag-restart-probe.rs
     sha256: 65266eac7e82f9d263f0157ef9095f138757cbd59be4158a20a38cbea873b055
+  - path: crates/game/examples/left-at-red-probe.rs
+    sha256: 824714c547e3e194995460e4b75fde8bfb9d01fee5eb97544f8aa9c8ff1f2653
   - path: crates/game/examples/left-behind-probe.rs
     sha256: eefff22246e284b9a6713c5b6bd595ec120f06e71c20618e39db3c69cfbd48a5
   - path: crates/game/examples/left-clear-probe.rs
@@ -167,7 +169,7 @@ input:
   - path: crates/game/examples/queue-arrival-probe.rs
     sha256: 275c1901bf6e98378dcc815ae01f42ce020f8e50416b7e4e14c1db27f6cea641
   - path: crates/game/examples/queue-place-probe.rs
-    sha256: 10439fc984babb703fc338fa660e5f604d42d331271aff66830ca2e371fb7865
+    sha256: 1f4605d2ff5b80c07ccfd82e0921600ed6d1d9e953eef91bfc10c2a13844a970
   - path: crates/game/examples/queue-start-probe.rs
     sha256: 53042daa1e575a7a2a27539bdd030ffd3cbf2f14265c1330306f68612836290e
   - path: crates/game/examples/queue-time-probe.rs
@@ -304,4 +306,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 1d0642a86aebcd65f96d9e01b3a5558ab83fcb642b5007fcb39a251f0cc3dcbd
+  sha256: 7a29172adfc7a60ab08bac5e6c21ed3dac7bb855d50865d584eaf86114197142

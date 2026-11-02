@@ -294,6 +294,8 @@ slice of traffic:
   A quarter of micro's left-turners between signals wait through a red, against a sixteenth
   going straight on, and micro leaves three times meso's left-turners at each red
   (`--example reds-waited-probe`).
+  Micro sends on more left-turners than meso in the arrow and a third fewer in the permissive
+  green, so what it leaves at a red waited for a gap (`--example left-at-red-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -772,7 +774,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 133 sources · claims 1141v / 545i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 134 sources · claims 1142v / 546i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

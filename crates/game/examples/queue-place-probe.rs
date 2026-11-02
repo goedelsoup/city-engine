@@ -2,15 +2,15 @@
 //! they turn off it, over route seeds, in the starter city from empty at the busiest hour over
 //! `minutes` of game time (default 60): for each of `seeds` lens route seeds from 1 (default 6),
 //! the lens with walkers and meso alone held for the crossings it has in use, stepped as the link
-//! probe steps them. A vehicle is queued on a step while its speed is below 2 m/s, as the queue-
-//! time probe counts it, and its queued seconds are summed by the way it turns off its link, by the
-//! next leg its route takes, into where it is: off course, on a lane that does not lead to its next
-//! link; on course at a line that is red; on course and named by micro's log as waiting to give
-//! way; on course and named as held for walkers; or on course with its line green or amber and none
-//! of these, behind others. Each is over the vehicles sent on by that turn, counted as the turn-
-//! time probe counts them. It prints, for each seed and on the mean over them, the seconds each by
-//! the kind of link and turn and where they were queued. A probe; output is evidence about the
-//! engine, never about cities.
+//! probe steps them. A vehicle is queued on a step while its speed is below 2 m/s, as the
+//! queue-time probe counts it, and its queued seconds are summed by the way it turns off its link,
+//! by the next leg its route takes, into where it is: off course, on a lane that does not lead to
+//! its next link; on course at a line that is red; on course and named by micro's log as waiting to
+//! give way; on course and named as held for walkers; or on course with its line green or amber and
+//! none of these, behind others. Each is over the vehicles sent on by that turn, counted as the
+//! turn-time probe counts them. It prints, for each seed and on the mean over them, the seconds
+//! each by the kind of link and turn and where they were queued. A probe; output is evidence about
+//! the engine, never about cities.
 //!
 //!     cargo run --release -p game --example queue-place-probe -- [minutes] [seeds]
 
