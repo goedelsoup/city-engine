@@ -254,7 +254,8 @@ slice of traffic:
   more often too (`--example greens-waited-probe`), most still coming as the green
   ends, half of them on a few greens that end with many (`--example left-behind-probe`),
   mostly on two links, one after another, where walkers hold the turn long
-  (`--example heavy-green-probe`).
+  (`--example heavy-green-probe`). Micro's longest run there begins on a green walkers did
+  not hold and its right-turners did not use (`--example green-run-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
