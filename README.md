@@ -298,6 +298,8 @@ slice of traffic:
   green, so what it leaves at a red waited for a gap (`--example left-at-red-probe`).
   Yet both tiers' left-turners face nearly the same oncoming stream when permissive, with gaps
   enough for nine to fourteen times what either sends on (`--example permissive-gap-probe`).
+  Two-thirds of micro's waiting left-turners wait for an oncoming vehicle that comes within the
+  critical gap, and near a third let go a gap that turns out wide (`--example gaps-let-go-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
