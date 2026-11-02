@@ -267,6 +267,18 @@ description: |
   too; neither a vehicle unable to get on to the next link nor a full next link makes it. From
   a gate micro carries what a heavy green leaves into the next far more than meso does, while
   between signals the two leave about as many on such greens. [inference]
+  **How a run goes.** On link 4's right turn, four greens ending 854 to 1124 s that walkers held
+  for 28.0 to 30.0 of their 30 s built both tiers up, micro from 3 left to 23 and meso from 0.43
+  to 15.02. On the five greens after, meso sent 9.76, 6.47, 4.12, 5.88 and 7.90 and was back to
+  0.43; micro sent 8, 6, 4, 5 and 11 and was down to 1. A second run began on micro at 2294 s,
+  on a green walkers did not hold at all, when micro sent none of the right-turners it had and
+  left 5; micro then left 4 to 19 on each of 13 greens, sending 3.38 a green while 3.77 came on,
+  and meso, under the same holds, sent 3.91 and left 0.43 on eleven of them. Over the hour on
+  link 4 micro sent 3.27 a green and meso 3.79; on link 24 3.90 and 3.84. [verified] Source:
+  [the green-run probe](../../catalog/ce-green-run-probe.md) at d0ba6c2. So walkers held long
+  can build both tiers up, and both clear it at about the same pace; but micro's longer run
+  starts without them, on a green its right-turners did not use, and once it has started micro
+  sends no faster than vehicles come on, so it does not drain. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
