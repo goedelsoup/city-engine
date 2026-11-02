@@ -289,6 +289,8 @@ slice of traffic:
   its right (`--example turn-time-probe`).
   Meso's left-turners are quick because their line is green for 0.43 of the hour to 0.28 for
   straight on, while micro's queue longer than its straight-on vehicles (`--example queue-time-probe`).
+  Micro's left-turners queue mostly at red, near twice what an even arrival would wait there, as
+  though their queues do not clear in their green (`--example queue-place-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
