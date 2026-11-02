@@ -408,8 +408,20 @@ description: |
   from the time after they clear: micro sends 70 more before it, and meso 123 more after, most of
   them where 5 to 10 s are left. Without walkers the tiers agree. What fills micro's clear seconds
   instead is the oncoming straight-on traffic, which goes later in micro's green than in meso's.
-  [inference] Why micro's oncoming straight-on traffic goes after the walkers clear when meso's
-  has gone before is not yet measured. [open]
+  [inference]
+  **What holds micro's straight-on traffic in its green.** Between signals, 24 of the 48 lanes
+  carrying straight-on vehicles also carry right-turners, and from a gate 12 of 24. Through its
+  green, each straight-on vehicle between signals spends 5.27 s moving, 1.55 s standing behind a
+  right-turner at its lane's head held for a crossing over its turn, 0.12 s standing for a
+  crossing over its own turn, 0.10 s behind a standing straight-on head and 0.58 s behind a
+  moving one; from a gate, 6.40, 3.02, 0.44, 0.05 and 0.93 s. Meso holds its straight-on
+  movement for a crossing 0.22 s a green between signals and 0.34 s from a gate. [verified]
+  Source: [the straight-hold probe](../../catalog/ce-straight-hold-probe.md) at 3b84b75. So micro's
+  oncoming straight-on traffic goes late because it shares a lane with right-turners: a
+  right-turner held for walkers on the crossing into the street it turns into holds the
+  straight-on vehicles behind it until the walkers clear, and they then go in the seconds the
+  left-turner could have used. Meso's movements each have their own queue, so its straight-on
+  traffic is held only for the crossing it drives over and has gone by then. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
