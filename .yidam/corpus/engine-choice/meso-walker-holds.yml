@@ -323,6 +323,19 @@ description: |
   only from above, and what they cost the right-turners queued with them is not counted here.
   [inference] Why micro holds so many more left-turners between signals than meso is not yet
   known. [open]
+  **Why the left-turners are more.** Between signals over the hour micro sent 2269 left-turners
+  to meso's 2420.7, yet held 27.12 on the mean to meso's 16.86: 43.03 s each on the link against
+  25.07. Its straight-on vehicles took 36.74 s against 38.58, and its right-turners 82.77 against
+  65.37. Of a left-turner's seconds on micro, 21.12 were standing at a line not green, 18.02
+  moving, 2.17 standing for walkers and 0.52 giving way; a straight-on vehicle stood 19.55 at a
+  line not green. Lines serving a left turn are green 0.433 of the cycle on both tiers, and those
+  serving straight on or right 0.278. [verified] Source: [the left-surplus
+  probe](../../catalog/ce-left-surplus-probe.md) at a7b5344. So micro holds more left-turners
+  because each stays longer, not because more come, and not because oncoming traffic holds them:
+  meso's left-turners pass faster than its straight-on vehicles, as their longer green would
+  have it, while micro's stand at a red longer than its straight-on vehicles do, as though the
+  longer green did them no good. [inference] Why micro's left-turners wait at a red as long as
+  they do, on a line green for more of the cycle, is not yet known. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
