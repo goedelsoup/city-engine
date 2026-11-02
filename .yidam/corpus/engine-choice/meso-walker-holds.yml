@@ -422,6 +422,19 @@ description: |
   straight-on vehicles behind it until the walkers clear, and they then go in the seconds the
   left-turner could have used. Meso's movements each have their own queue, so its straight-on
   traffic is held only for the crossing it drives over and has gone by then. [inference]
+  **Where micro's extra straight-on vehicles come from.** Between signals over the busiest hour,
+  by the turn planned as they came on, micro's vehicles bound straight on came 2855 against
+  meso's 2779.4, a share of 0.365 of those coming on against 0.350; micro sent 2818 of them and
+  meso 2750.7, holding 37 and 28.7 at the end. Of micro's vehicles planned to turn, 45 bound left
+  and 81 bound right went straight on, so by the turn taken micro sent 2944 straight on, 2269
+  left and 2455 right; by the turn planned, 2314 left and 2536 right, against meso's 2420.7 and
+  2678.6. Micro's links between signals took on 7813 vehicles and meso's 7951.4. From a gate the
+  tiers took on 3849 and 3850.0 and only 9 of micro's turned other than planned. [verified]
+  Source: [the turn-account probe](../../catalog/ce-turn-account-probe.md) at 7c592fe. So meso loses
+  no straight-on vehicles at its lines: its 193 fewer than micro are 126 of micro's missed turns,
+  which go straight on, and 67 more of micro's vehicles bound straight on to begin with. The same
+  missed turns are 45 of the 152 left-turners micro sends fewer than meso by the turn taken: by
+  the turn planned it sends 107 fewer. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
