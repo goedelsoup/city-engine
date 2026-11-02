@@ -450,9 +450,22 @@ description: |
   route seeds' common lot, not one seed's, and nearly all of it is on hops from one link between
   signals to the next. From a gate, the 16.3 more vehicles micro still holds on links from a gate
   at the end cover its 14.4 fewer; between signals, the 37.5 more it holds cover 37.5 of its
-  121.0 fewer. [inference] What becomes of the other 84 or so, whether micro's missed turns send
-  vehicles to a gate sooner or its vehicles take more time on the links than the hold at the end
-  shows, is not settled. [open]
+  121.0 fewer. [inference] What becomes of the other 84 or so is taken up below.
+
+  **What micro's missed turns cost in hops.** Valued link by link from meso's turning shares, as
+  the lens draws a route after a miss, a vehicle on a link from a gate makes 2.120 hops on to
+  links between signals on the mean, one between signals 0.978 more, one to a gate none. Over
+  lens route seeds 1 to 8 and the busiest hour, micro missed 168.6 turns on the mean, all of them
+  counted: planning a link between signals it took another 42.5 times and one to a gate 18.2;
+  planning one to a gate it took one between signals 6.1 times and another to a gate 101.8. No
+  miss planned or took a link from a gate. Costed as the planned link's worth, with one for
+  coming on to it if between signals, less the taken link's, they cost 12.1 hops on the next
+  link and 32.5 from there on, 44.6 in all, 27.1 to 59.2 by seed. [verified] Source: [the
+  miss-route probe](../../catalog/ce-miss-route-probe.md) at e230289. So missed turns send
+  micro's vehicles to a gate sooner, but they cost it at most 45 of the 84 or so hops between
+  signals its hold at the end leaves unaccounted: worth counts every hop to come, and a vehicle
+  that misses late in the hour does not make them before it ends. [inference] The other 40 or
+  more, which neither the hold at the end nor the missed turns cover, are not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
