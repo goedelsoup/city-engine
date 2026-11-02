@@ -707,8 +707,32 @@ description: |
   and grows by 0.13 from a gate and 0.06 between signals by the time the red does. Nor does
   sending more in the arrow leave micro fewer for the green after it, as inferred above: micro
   still holds more than meso as the permissive green begins. Why micro holds 0.2 to 0.6 more
-  left-bound vehicles than meso through the whole cycle, and why an eighth to a fifth of those on
-  the link as the arrow begins are not sent in it, are not settled. [open]
+  left-bound vehicles than meso through the whole cycle is not settled. [open] Why some of those
+  on the link as the arrow begins are not sent in it is taken up below. **Where the arrow's
+  leftovers are.** Followed cycle by cycle from the arrow's start to the red's, micro has on the
+  link bound for the left turn as the arrow begins 2.244 from a gate, sends 2.018 of them in it
+  and leaves 0.226; between signals 2.332, 1.923 and 0.409; none of them miss the turn in the
+  arrow or leave the lens. [verified] Of those left, from a gate 0.170 are moving, 0.146 of them
+  within 60 m of their lane's end, 0.035 stand behind a vehicle bound for the turn and 0.022 stand
+  with none ahead; between signals 0.273 are moving, 0.248 within 60 m, 0.076 are on a lane that
+  does not lead on to the turn, 0.045 stand behind a vehicle bound for it and 0.016 with none
+  ahead. [verified] Of them, from a gate 0.107 are sent on in the permissive part, 0.008 on amber,
+  and 0.111 are still on the link bound for the turn as the red begins; between signals 0.100,
+  0.009, 0.071 miss the turn, and 0.228. [verified] As the arrow ends meso holds 0.356 of the
+  movement's vehicles on the link from a gate and 0.090 between signals, where micro holds 0.634
+  and 0.409 bound for it with those come on in the arrow; a crossing of the left turn is in use on
+  micro 0.41 s of the arrow's 13.95 from a gate and 0.12 between signals. [verified] Source: [the
+  arrow-leftover probe](../../catalog/ce-arrow-leftover-probe.md) at ab0541c. [inference] Followed
+  cycle by cycle, micro leaves a tenth of those waiting as the arrow begins from a gate and nearly
+  a fifth between signals, a little less than the eighth to a fifth the per-green and per-start
+  means above gave. Most of them are not standing but still moving up to the line, about nine in
+  ten of those within 60 m of it, as the opposing green ends the arrow, and must then give way;
+  half of them from a gate and over half between signals are still waiting as the red begins, and
+  are carried round to the next arrow. Between signals the turns micro misses, 0.071 a cycle and
+  nearly all of its 0.072 a green, are about as many as are left on a lane that does not lead on
+  to the turn, 0.076. Walkers barely hold the arrow. Why micro's left-turners are still moving up
+  to the line as the arrow ends, so that micro carries more round the cycle than meso, is not
+  settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
