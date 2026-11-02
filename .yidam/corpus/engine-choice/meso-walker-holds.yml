@@ -674,7 +674,23 @@ description: |
   sends well short of its capacity: there both tiers are short of left-turners rather than of
   gaps, and micro has fewer to send. Whether fewer of micro's left-turners reach the line in the
   permissive part, from fewer bound left, turns missed, or more of them going while the left
-  turn's arrow alone is green, is not settled. [open]
+  turn's arrow alone is green, is taken up below. **When the left-turners go.** By the part of
+  their own line's cycle, each green between signals micro sends 1.876 left-turners in the arrow,
+  0.431 in the permissive green, 0.051 on amber and none on red, 2.358 in all, and meso 1.764,
+  0.529, 0.186 and 0.012, 2.490 in all; from a gate micro sends 1.971, 0.637, 0.111 and none,
+  2.719 in all, and meso 1.808, 0.635, 0.249 and 0.029, 2.721 in all. [verified] Of micro's 2.466
+  left-bound vehicles coming on to a link between signals each green, 0.072 miss the turn; from a
+  gate none of 2.758 do. [verified] Source: [the left-when
+  probe](../../catalog/ce-left-when-probe.md) at c049a48. [inference] The third fewer micro sends
+  when permissive is not fewer left-turners over the cycle: micro sends 0.11 to 0.16 more in the
+  arrow, so fewer are left for the green after it, and 0.13 to 0.14 fewer on amber, which is all
+  of the shortfall from a gate and over half of it between signals. Micro's left-turner standing
+  at its line can always stop, so it holds there on amber, while meso's movement goes on through
+  as much of the amber as its stop decision gives at its last cell's speed, whether or not its
+  left-turners stand waiting for a gap. Over the whole cycle micro sends 0.13 fewer between
+  signals, about half of them the turns it misses, and from a gate as many as meso. Why micro's
+  arrow sends more than meso's, and whether meso's left movement should go on through the amber
+  while its left-turners stand waiting, are not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
