@@ -487,6 +487,9 @@ pub struct MicroSim {
     politeness_out: Vec<Option<f64>>,
     /// Whether the IDM's desired gap is floored, as [`IdmParams::desired_gap_with`].
     gap_floor: bool,
+    /// Whether a vehicle giving way counts one bound across that walkers hold, and those
+    /// behind it, as not arriving.
+    walker_holds_reckoned: bool,
     /// The a a queue's head moves off with, and the distance ahead, front to front, within
     /// which a vehicle makes it led, if the run gives it one.
     free_start: Option<(f64, f64)>,
@@ -555,6 +558,7 @@ impl MicroSim {
             closed,
             politeness_out,
             gap_floor: true,
+            walker_holds_reckoned: false,
             free_start: None,
             update: Update::Ballistic,
             handoffs: Vec::new(),
@@ -671,6 +675,15 @@ impl MicroSim {
     /// [`IdmParams::desired_gap_with`]. Floored by default.
     pub fn set_desired_gap_floor(&mut self, floor: bool) {
         self.gap_floor = floor;
+    }
+
+    /// Lets a vehicle giving way count one bound across that a crossing in use holds, as
+    /// [`held_for_walkers`](Self::held_for_walkers) names one, and every vehicle behind it, as
+    /// not arriving while the crossing is in use, as one held at a line that is not green is
+    /// counted no sooner than its green. Off by default: a vehicle held for walkers is counted
+    /// at the soonest it could reach the point.
+    pub fn set_walker_holds_reckoned(&mut self, on: bool) {
+        self.walker_holds_reckoned = on;
     }
 
     /// Sets how every vehicle's speed and position advance over a step. Ballistic by default.
@@ -1297,9 +1310,21 @@ impl MicroSim {
                 free
             }
         };
+        // With walker holds reckoned, one that walkers hold at `o`'s end, if it can still stop
+        // short of it, arrives while they are there, and so do all behind it.
+        let walked = |i: usize, d: f64, from: LaneId, k: usize| {
+            let veh = &self.vehicles[i];
+            self.walker_holds_reckoned
+                && self.crossing_in_use(o, || self.next_lane(&veh.route, veh.leg, from, k))
+                && self.stop.stopping_distance(veh.v) <= d
+        };
         let len = self.graph.lane_length(o);
-        for &i in &lanes[o.0] {
-            first = first.min(arrives(i, len - self.vehicles[i].s));
+        for &i in lanes[o.0].iter().rev() {
+            let d = len - self.vehicles[i].s;
+            if walked(i, d, o, 0) {
+                return first;
+            }
+            first = first.min(arrives(i, d));
         }
         for &p in &self.predecessors[o.0] {
             for &i in &lanes[p.0] {
@@ -1307,7 +1332,11 @@ impl MicroSim {
                 if veh.stopping_for == Some(p) || self.next_lane(&veh.route, veh.leg, p, 0) != Some(o) {
                     continue;
                 }
-                first = first.min(arrives(i, self.graph.lane_length(p) - veh.s + len));
+                let d = self.graph.lane_length(p) - veh.s + len;
+                if walked(i, d, o, 1) {
+                    continue;
+                }
+                first = first.min(arrives(i, d));
             }
         }
         first
@@ -2822,6 +2851,24 @@ mod tests {
         sim.step();
         assert_eq!(sim.giving_way(), [(first(&sim), true)]);
         assert!(sim.held_for_walkers().is_empty(), "giving way is what holds it");
+    }
+
+    #[test]
+    fn with_walker_holds_reckoned_a_lane_that_gives_way_goes_while_walkers_hold_the_stream() {
+        // The south waits out the west's 3 s gaps; then walkers hold the west at its end.
+        let went = |reckoned: bool| {
+            let (mut sim, west, south) = crossing_streets(3.0, 0.0);
+            sim.set_yield(south, &[west], FAMBRO);
+            sim.set_walker_holds_reckoned(reckoned);
+            sim.run_until(300.0);
+            let north = sim.graph().lane(sim.graph().successors(south)[0]).link;
+            assert_eq!(sim.log().link_metres[north.0], 0.0, "a south vehicle took a gap of 3 s");
+            sim.set_crossing_in_use(sim.graph().lane(west).link, true, true);
+            sim.run_until(360.0);
+            sim.log().link_metres[north.0]
+        };
+        assert_eq!(went(false), 0.0, "off, the held west is counted as arriving");
+        assert!(went(true) > 0.0, "on, no south vehicle went while walkers held the west");
     }
 
     #[test]

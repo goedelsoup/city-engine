@@ -155,6 +155,12 @@ impl Lens {
         self.meso_walker_holds = on;
     }
 
+    /// Whether micro's vehicles giving way count one held for walkers, and those behind it, as
+    /// not arriving; see [`MicroSim::set_walker_holds_reckoned`]. Off by default.
+    pub fn set_walker_holds_reckoned(&mut self, on: bool) {
+        self.micro.set_walker_holds_reckoned(on);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);
