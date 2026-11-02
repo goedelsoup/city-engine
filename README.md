@@ -305,6 +305,9 @@ slice of traffic:
   A trial that lets micro's drivers count such a held vehicle as not arriving
   (`MicroSim::set_walker_holds_reckoned`, off) sends hardly any more, since the same walkers then
   hold the left-turner, and brings close conflicts (`--example walker-reckoning-trial-probe`).
+  Neither tier sends a left-turner while its own crossings are in use; micro's third fewer falls
+  while they are free, when it mostly has no left-turner waiting and meso sends well short of
+  capacity (`--example left-held-or-free-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -783,7 +786,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 138 sources · claims 1153v / 551i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 139 sources · claims 1155v / 552i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
