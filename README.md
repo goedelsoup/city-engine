@@ -315,8 +315,8 @@ slice of traffic:
   meso as every part of the cycle begins, and still sends a smaller share of those waiting as
   the arrow begins (`--example left-carry-probe`).
   Followed cycle by cycle, the left-turners micro's arrow leaves are mostly still moving up to
-  the line as it ends; half or more wait round to the next arrow, and between signals those
-  left on a lane not leading on account for its missed turns (`--example arrow-leftover-probe`).
+  the line as it ends; half or more wait round to the next arrow, and between signals about as
+  many are left on a lane not leading on as miss the turn (`--example arrow-leftover-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
