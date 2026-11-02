@@ -515,7 +515,19 @@ description: |
   between signals and half as long again from a gate throughout, and its right-turners, held for
   walkers on their own lanes and holding the straight-on vehicles behind them as the straight-hold
   probe has it, take about twice as long as its others. [inference] How long meso keeps its
-  right-turners, to set against micro's, is not settled. [open]
+  right-turners, to set against micro's, is taken up below.
+
+  **How long each tier keeps a vehicle on a link by its turn.** Over lens route seeds 1 to 8 and
+  the busiest hour, by vehicle-seconds on a link between signals over the vehicles sent on from
+  it, by the way they turn off it, micro's vehicles took 44.35 s turning left, 40.34 going
+  straight on and 86.18 turning right on the mean, against meso's 25.08, 38.59 and 65.39; by
+  seed micro's took 42.16 to 46.96, 37.39 to 42.40 and 80.16 to 92.30. On links from a gate
+  micro's took 40.46, 51.14 and 88.17 against meso's 27.56, 36.13 and 52.38. [verified] Source:
+  [the turn-time probe](../../catalog/ce-turn-time-probe.md) at 4d3c7e0. So meso's right-turners too
+  take longest, and between signals micro's extra time is not in its right-turners alone: they
+  take 20.8 s more than meso's and its left-turners 19.3 s more, while its vehicles going
+  straight on take 1.8 s more. [inference] Why meso's left-turners between signals take 25.08 s,
+  less than its vehicles going straight on, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
