@@ -34,7 +34,7 @@ fn main() -> Result<(), String> {
     let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
     g.connect(inl, out);
     let mut sim = MicroSim::new(g, p, 0.05, stop);
-    sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0 });
+    sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0, hold: None });
     sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
 
     let mut queue_max = 0;

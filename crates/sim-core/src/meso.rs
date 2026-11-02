@@ -995,24 +995,31 @@ impl MesoSim {
     /// of a queue leaving go, counted as capacity flow. Nearer the line those vehicles are
     /// slower, the more so the shorter the green, so it is no more than
     /// [`amber_used`](Self::amber_used) at the curve's speed at capacity. None without a stop
-    /// decision.
+    /// decision. With a hold, it is the amber after the line's last green.
     pub fn leaving_queue_amber(&self, line: &StopLine) -> f64 {
+        let g = line.greens().last().map_or(0.0, |(a, b)| (b - a).rem_euclid(line.cycle));
+        self.leaving_queue_amber_after(line, g)
+    }
+
+    /// Seconds of `line`'s amber a queue that stood at it when it turned green uses, after a
+    /// green of `g` seconds, as in [`leaving_queue_amber`](Self::leaving_queue_amber).
+    fn leaving_queue_amber_after(&self, line: &StopLine, g: f64) -> f64 {
         let Some(stop) = self.stop else {
             return 0.0;
         };
         let fd = &self.fd;
-        let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
         let g = g - self.head_lag.as_ref().map_or(0.0, |h| h.held_by(g));
         fd.leaving_queue_amber(&stop, g.max(0.0)).min(self.amber_used(line, fd.capacity() / fd.critical()))
     }
 
     /// The share of the cycle a movement passes flow when its vehicles arrive at the curve's
-    /// speed at capacity: its green and the amber it uses at that speed, less what a queue's
-    /// head costs over the green with a head lag; 1 if it has no line.
+    /// speed at capacity: its greens and the amber it uses after each at that speed, less what
+    /// a queue's head costs over each green with a head lag; 1 if it has no line.
     pub fn open_share(&self, movement: &Movement) -> f64 {
         movement.signal.map_or(1.0, |s| {
-            let lag = self.head_lag.as_ref().map_or(0.0, |h| h.held_by((s.green_end - s.green_start).rem_euclid(s.cycle)));
-            s.green_share() + (self.amber_used(&s, self.fd.capacity() / self.fd.critical()) - lag) / s.cycle
+            let used = self.amber_used(&s, self.fd.capacity() / self.fd.critical());
+            let lag = |g: f64| self.head_lag.as_ref().map_or(0.0, |h| h.held_by(g));
+            s.green_share() + s.greens().map(|(a, b)| used - lag((b - a).rem_euclid(s.cycle))).sum::<f64>() / s.cycle
         })
     }
 
@@ -1415,10 +1422,12 @@ impl MesoSim {
                     let Some(line) = self.links[i].movements[m].signal else {
                         continue;
                     };
-                    let g = (line.green_end - line.green_start).rem_euclid(line.cycle);
-                    if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
-                        let a = self.leaving_queue_amber(&line);
-                        self.leaving_amber.push((g, a));
+                    for (a, b) in line.greens() {
+                        let g = (b - a).rem_euclid(line.cycle);
+                        if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
+                            let a = self.leaving_queue_amber_after(&line, g);
+                            self.leaving_amber.push((g, a));
+                        }
                     }
                 }
             }
@@ -1617,13 +1626,14 @@ impl Inputs<'_> {
                     if w.queued[m] <= 1e-9 {
                         return used;
                     }
-                    let g = (s.green_end - s.green_start).rem_euclid(s.cycle);
+                    let g = s.green_before(w.phase[m].0).1;
                     leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
                 };
                 // While vehicles that stood queued remain, a slower head holds back the green;
                 // and, with the lag after walkers, a queue at the line once they clear.
                 let held = |s: &StopLine| {
-                    let (g, tau) = ((s.green_end - s.green_start).rem_euclid(s.cycle), (w.phase[m].0 - s.green_start).rem_euclid(s.cycle));
+                    let (start, g) = s.green_before(w.phase[m].0);
+                    let tau = (w.phase[m].0 - start).rem_euclid(s.cycle);
                     let cleared = self.walk_cleared.map_or(f64::NEG_INFINITY, |c| c[i][1].max(c[mv.to.0][0]));
                     match head_lag {
                         Some(h) if t - cleared < tau && tau < g && kg > critical => {
@@ -2020,20 +2030,17 @@ enum From {
 type Offer = (From, f64);
 
 /// Seconds of the step from `u` seconds into `line`'s cycle during which it is green or in the
-/// first `amber` seconds of its amber; `dt` is at most one cycle.
+/// first `amber` seconds of an amber; `dt` is at most one cycle.
 fn open_within(line: &StopLine, amber: f64, u: f64, dt: f64) -> f64 {
     let c = line.cycle;
-    let end = line.green_end + amber;
-    let greens: &[(f64, f64)] = &if line.green_start <= line.green_end {
-        [(line.green_start, end.min(c)), (0.0, (end - c).max(0.0))]
-    } else {
-        [(line.green_start, c), (0.0, end)]
-    };
     let window = [(u, (u + dt).min(c)), (0.0, (u + dt - c).max(0.0))];
     let mut green = 0.0;
-    for &(a, b) in &window {
-        for &(g0, g1) in greens {
-            green += (b.min(g1) - a.max(g0)).max(0.0);
+    for (g0, g1) in line.greens() {
+        let end = g0 + (g1 - g0).rem_euclid(c) + amber;
+        for &(a, b) in &window {
+            for (o0, o1) in [(g0, end.min(c)), (0.0, (end - c).max(0.0))] {
+                green += (b.min(o1) - a.max(o0)).max(0.0);
+            }
         }
     }
     green
@@ -2188,7 +2195,7 @@ mod tests {
         let (g, links) = road(2, 200.0, 1);
         let lane = g.link(links[0]).lanes[0];
         let mut s = sim(g, &links);
-        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
         s.add_source(Source { link: links[0], headway: 2.0, start: 0.0 });
         s.run_until(600.0);
         let jam = s.flow_density().jam();
@@ -2205,7 +2212,7 @@ mod tests {
         let (a, b) = (lane(0), lane(1));
         let mut s = sim(g, &links);
         for lane in [a, b] {
-            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0 });
+            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0, hold: None });
         }
         s.add_source(Source { link: links[0], headway: 0.5, start: 0.0 });
         s.run_until(600.0);
@@ -2225,7 +2232,7 @@ mod tests {
             let lane = g.link(links[0]).lanes[0];
             let mut s = sim(g, &links);
             s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
-            let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 5.0 };
+            let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 5.0, hold: None };
             s.add_stop_line(line);
             s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
             s.run_until(600.0);
@@ -2276,7 +2283,7 @@ mod tests {
         let lane = g.link(links[0]).lanes[0];
         let mut s = sim(g, &links);
         s.set_head_lag(lag);
-        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0 });
+        s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0, hold: None });
         s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
         s.run_until(600.0);
         let before = s.log().exited + s.link_vehicles(links[1]);
@@ -2350,7 +2357,7 @@ mod tests {
         let (g, links) = road(2, 200.0, 1);
         let lane = g.link(links[0]).lanes[0];
         let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
-        let line = |green: f64| StopLine { lane, cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 5.0 };
+        let line = |green: f64| StopLine { lane, cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: green, amber: 5.0, hold: None };
         assert_eq!(s.leaving_queue_amber(&line(8.0)), 0.0);
         s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
         let at_capacity = s.amber_used(&line(8.0), s.flow_density().capacity() / s.flow_density().critical());
@@ -2375,7 +2382,7 @@ mod tests {
     fn a_held_movement_lets_the_others_go_until_its_vehicles_fill_the_cell() {
         let (mut s, into, on, off) = fork();
         let l1 = s.graph().link(into).lanes[1];
-        s.add_stop_line(StopLine { lane: l1, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        s.add_stop_line(StopLine { lane: l1, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
         s.set_turns(into, &[(on, 9.0), (off, 1.0)]);
         s.add_source(Source { link: into, headway: 4.0, start: 0.0 });
         s.run_until(120.0);
@@ -2420,7 +2427,7 @@ mod tests {
             let (mut s, into, on, off) = fork();
             if hold {
                 let l1 = s.graph().link(into).lanes[1];
-                s.add_stop_line(StopLine { lane: l1, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+                s.add_stop_line(StopLine { lane: l1, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
             }
             s.set_turns(into, &[(on, 1.0), (off, 1.0)]);
             s.add_source(Source { link: into, headway: 1.0, start: 0.0 });
@@ -2508,7 +2515,7 @@ mod tests {
         plain.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
         for l in [links[0], links[2]] {
             let lane = plain.graph().link(l).lanes[0];
-            plain.add_stop_line(StopLine { lane, cycle: 40.0, offset: 0.0, green_start: 0.0, green_end: 22.0, amber: 3.0 });
+            plain.add_stop_line(StopLine { lane, cycle: 40.0, offset: 0.0, green_start: 0.0, green_end: 22.0, amber: 3.0, hold: None });
         }
         let mut ahead = plain.clone();
         let parts = 5;
@@ -2595,7 +2602,15 @@ mod tests {
 
     #[test]
     fn open_within_a_step_counts_the_green_seconds_and_the_amber_used() {
-        let line = StopLine { lane: crate::network::LaneId(0), cycle: 60.0, offset: 0.0, green_start: 10.0, green_end: 20.0, amber: 3.0 };
+        let line = StopLine {
+            lane: crate::network::LaneId(0),
+            cycle: 60.0,
+            offset: 0.0,
+            green_start: 10.0,
+            green_end: 20.0,
+            amber: 3.0,
+            hold: None,
+        };
         assert_eq!(open_within(&line, 0.0, line.position(9.5), 1.0), 0.5);
         assert_eq!(open_within(&line, 0.0, line.position(12.0), 1.0), 1.0);
         assert_eq!(open_within(&line, 0.0, line.position(19.75), 1.0), 0.25);
@@ -2609,6 +2624,11 @@ mod tests {
         let ends_at_the_cycle = StopLine { green_start: 50.0, green_end: 59.0, ..line };
         assert_eq!(open_within(&ends_at_the_cycle, 2.0, ends_at_the_cycle.position(0.0), 1.0), 1.0);
         assert_eq!(open_within(&ends_at_the_cycle, 2.0, ends_at_the_cycle.position(1.0), 1.0), 0.0);
+        let held = StopLine { green_start: 0.0, green_end: 39.0, hold: Some((8.0, 14.0)), ..line };
+        assert_eq!(open_within(&held, 2.0, held.position(9.5), 1.0), 0.5);
+        assert_eq!(open_within(&held, 2.0, held.position(12.0), 1.0), 0.0);
+        assert_eq!(open_within(&held, 2.0, held.position(13.5), 1.0), 0.5);
+        assert_eq!(open_within(&held, 2.0, held.position(40.5), 1.0), 0.5);
     }
 
     #[test]
@@ -2616,7 +2636,7 @@ mod tests {
         let (g, links) = road(2, 200.0, 1);
         let lane = g.link(links[0]).lanes[0];
         let mut s = MesoSim::new(g, FlowDensity::from_idm(&P), 1.0);
-        let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0 };
+        let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0, hold: None };
         assert_eq!(s.amber_used(&line, 20.0), 0.0);
         s.set_stop_decision(StopDecision { reaction: 1.0, deceleration: 3.07 });
         // δ + v/(2a): 1 s at a standstill, 3 s at 12.28 m/s and above, the whole amber.
@@ -2665,7 +2685,7 @@ mod tests {
             s.set_start_up(StartUp::from_idm(&P));
         }
         for lane in lanes {
-            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0 });
+            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 27.0, amber: 3.0, hold: None });
         }
         s.add_source(Source { link: links[0], headway, start: 0.0 });
         (s, links)
@@ -2741,7 +2761,7 @@ mod tests {
         let released = || {
             let mut s = sim(g.clone(), &links);
             s.set_start_up(StartUp::from_idm(&P));
-            s.add_stop_line(StopLine { lane, cycle: 1e5, offset: 0.0, green_start: 200.0, green_end: 9e4, amber: 0.0 });
+            s.add_stop_line(StopLine { lane, cycle: 1e5, offset: 0.0, green_start: 200.0, green_end: 9e4, amber: 0.0, hold: None });
             s.add_source(Source { link: links[0], headway: 3.0, start: 0.0 });
             s
         };
@@ -2902,7 +2922,7 @@ mod tests {
             let mut s = sim(g, &links);
             s.set_head_lag(lag.clone());
             s.set_lag_after_walkers(after);
-            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 40.0, amber: 0.0 });
+            s.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 40.0, amber: 0.0, hold: None });
             s.add_source(Source { link: links[0], headway: 1.0, start: 0.0 });
             s.run_until(600.0);
             let before = s.log().exited + s.link_vehicles(links[1]);

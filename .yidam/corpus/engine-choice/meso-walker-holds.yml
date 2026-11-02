@@ -800,9 +800,9 @@ description: |
   [inference] So the corpus settles neither tier's reading. In its sequence those 6 s are a yellow
   and perhaps a red for the turn, where a driver decides whether to stop, not whether a gap is
   long enough. Micro applies its critical gap where its source does not reach, and meso sends
-  freely through seconds the manual shows as yellow. A stop line has one green a cycle, so the
-  plan cannot show the left line its arrow's amber and then green again for the permissive turn.
-  Whether the starter city's left line should show its arrow's amber and all-red before its
+  freely through seconds the manual shows as yellow. A stop line then had one green a cycle, so
+  the plan could not show the left line its arrow's amber and then green again for the permissive
+  turn. Whether the starter city's left line should show its arrow's amber and all-red before its
   permissive green, as the manual's sequence does, is taken up below.
   **With the arrow's own amber.** Built with its left turns protected only, so the left line shows
   the arrow's amber and then red, micro's left-turners waiting as an arrow begins exceed meso's by
@@ -812,14 +812,29 @@ description: |
   0.121 and −0.054 to 0.098 protected only, and from 0.281 to 0.610 and 0.327 to 0.562 permissive
   too. Protected only, the tiers send 1.566 and 1.560 a left turn a cycle from a gate and 1.676
   and 1.680 between signals, and none after the amber. [verified] Source: [the protected-only
-  probe](../../catalog/ce-protected-only-probe.md) at f84d33a. [inference] So nearly all of
-  micro's larger left stock comes from the 6 s after the arrow in which the permissive left's line
-  stays green with oncoming traffic held: where those seconds are the arrow's own amber and
-  all-red, both tiers stop the turn in them and their stocks nearly agree. The tiers' discharge
-  within the arrow is not what parts them. The comparison is across two plans, whose routes and
-  left-turn demand differ, so it shows where the split lies, not what either tier should do in
-  those seconds. Whether the starter city's left line should show its arrow's amber and all-red
-  before its permissive green, as the manual's sequence does, is not settled. [open]
+  probe](../../catalog/ce-protected-only-probe.md) at f84d33a. [inference] So micro's larger left
+  stock goes with the permissive turn: where the left turns are protected only, the stocks nearly
+  agree, and the tiers' discharge within the arrow is not what parts them. The comparison is
+  across two plans, whose routes and left-turn demand differ. Which part of the permissive turn
+  parts the tiers, the 6 s after the arrow in which the left line stays green with oncoming
+  traffic held or the permissive green itself, it does not tell apart; the trial below does.
+  **With the arrow's amber on the permissive left.** With the arrow-amber trial on, a stop line
+  may hold within its green, and a permissive left's line shows its arrow's amber and all-red,
+  green again with its street's through green. Built so, micro's left-turners waiting as an arrow
+  begins exceed meso's by 0.389 a left turn a cycle from a gate and 0.368 between signals, at
+  2.171 against 1.782 and 2.340 against 1.972, seed by seed from 0.301 to 0.543 and from 0.234 to
+  0.497; as the level has them, by 0.434 and 0.443. In the 6 s after the arrow micro sends 0.142 a
+  left turn a cycle from a gate and 0.217 between signals, and meso 0.170 and 0.094; from 14 s on,
+  the permissive green and after, micro sends 0.733 and 0.509, meso 0.904 and 0.835, where as the
+  level has them micro sends 0.757 and 0.488 and meso 0.890 and 0.728. [verified] Source: [the
+  arrow-amber probe](../../catalog/ce-arrow-amber-probe.md) at e08b0a9. [inference] So the 6 s
+  after the arrow are not where most of the tiers' split lies, as the protected-only comparison
+  was read: showing the left line its arrow's amber there takes about a tenth of micro's excess
+  off from a gate and a sixth between signals. The rest goes with the permissive green, in which
+  meso sends about a quarter more than micro from a gate and two thirds more between signals, so
+  micro leaves more of its left queue standing for the next arrow. The trial stays off, and the
+  level's plan is unchanged. Why micro's permissive left-turners clear fewer than meso's in the
+  permissive green, on the same critical gap, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

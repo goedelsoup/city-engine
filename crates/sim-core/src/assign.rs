@@ -197,7 +197,7 @@ pub fn red_wait(meso: &MesoSim, m: &Movement) -> f64 {
     let dt = s.cycle / N as f64;
     let open = |k: usize| {
         let t = (k as f64 + 0.5) * dt;
-        s.is_green(t) || (s.is_amber(t) && (t - s.offset - s.green_end).rem_euclid(s.cycle) < used)
+        s.is_green(t) || (s.is_amber(t) && s.since_green_end(t) < used)
     };
     let Some(first) = (0..N).find(|&k| open(k)) else {
         return f64::INFINITY;
@@ -228,7 +228,7 @@ fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
     const N: usize = 1000;
     for k in 0..N {
         let t = (k as f64 + 0.5) * cycle / N as f64;
-        let open = m.signal.is_none_or(|s| s.is_green(t) || (s.is_amber(t) && (t - s.offset - s.green_end).rem_euclid(cycle) < used));
+        let open = m.signal.is_none_or(|s| s.is_green(t) || (s.is_amber(t) && s.since_green_end(t) < used));
         if !open {
             continue;
         }
@@ -647,7 +647,7 @@ mod tests {
         let fd = FlowDensity::from_idm(&p);
         let mut meso = MesoSim::new(g, fd.clone(), 1.0);
         for lane in lanes {
-            meso.add_stop_line(StopLine { lane, cycle: 90.0, offset: 0.0, green_start: 60.0, green_end: 0.0, amber: 3.0 });
+            meso.add_stop_line(StopLine { lane, cycle: 90.0, offset: 0.0, green_start: 60.0, green_end: 0.0, amber: 3.0, hold: None });
         }
         let arcs = arcs(&meso);
         assert_eq!(arcs.len(), 2);
@@ -697,6 +697,7 @@ mod tests {
                 green_start: 0.0,
                 green_end: if lane == west_lane { 20.0 } else { 40.0 },
                 amber: 0.0,
+                hold: None,
             });
         }
         let arcs = arcs_at(&meso, &a.flows);
@@ -743,6 +744,7 @@ mod tests {
                 green_start: 0.0,
                 green_end: if lane == west_lane { 20.0 } else { 40.0 },
                 amber: 0.0,
+                hold: None,
             });
         }
         let arcs = arcs_at(&meso, &a.flows);

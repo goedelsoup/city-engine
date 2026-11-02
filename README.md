@@ -328,6 +328,9 @@ slice of traffic:
   Built with left turns protected only, so the arrow ends in its own amber, the tiers' left
   stocks nearly agree: micro's exceeds meso's by 0.03 to 0.06 a left turn a cycle, against
   0.43 to 0.44 as the level has them (`--example protected-only-probe`).
+  Those 6 s are not where most of the split lies: a trial that shows a permissive left's line
+  its arrow's amber and all-red there (`Signals::arrow_amber`, off) leaves micro's excess at 0.37
+  to 0.39, and meso sends more than micro in the permissive green (`--example arrow-amber-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -806,7 +809,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 147 sources · claims 1176v / 560i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 148 sources · claims 1177v / 561i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

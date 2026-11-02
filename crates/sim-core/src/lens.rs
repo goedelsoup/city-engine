@@ -806,7 +806,7 @@ mod tests {
         let (mut lens, links) = road(4, 1, 2.0);
         // The third link's end is red throughout, so it fills, then the lens behind it.
         let lane = lens.meso.graph().link(links[2]).lanes[0];
-        lens.meso.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        lens.meso.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
         lens.set_inside(&only(4, &[1]));
         run(&mut lens, 900.0);
         // Nothing leaves; the lens is full and standing, and the queue reaches the first link.
@@ -843,7 +843,7 @@ mod tests {
         let (mut lens, links) = road(3, 2, 1.5);
         // Green for the first half of each minute, then red.
         for lane in lens.micro.graph().link(links[1]).lanes.clone() {
-            let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0 };
+            let line = StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0, hold: None };
             lens.micro.add_stop_line(line);
             lens.meso.add_stop_line(line);
         }

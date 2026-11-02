@@ -143,6 +143,7 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
                 green_start: 0.0,
                 green_end: rule(rules, "signal-discharge-green")?,
                 amber: 0.0,
+                hold: None,
             });
             let headway = rule(rules, "signal-discharge-arrival-headway")?;
             sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });

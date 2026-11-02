@@ -46,7 +46,8 @@ fn main() -> Result<(), String> {
         let j: Vec<_> = [0.0, length, length + 200.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
         let l = [g.add_link(j[0], j[1], length, 1), g.add_link(j[1], j[2], 200.0, 1)];
         g.connect(g.link(l[0]).lanes[0], g.link(l[1]).lanes[0]);
-        let line = StopLine { lane: g.link(l[0]).lanes[0], cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0 };
+        let line =
+            StopLine { lane: g.link(l[0]).lanes[0], cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0, hold: None };
 
         let mut micro = MicroSim::new(g.clone(), p, MICRO_STEP, micro_d.stop.1);
         if let Some((a, clear)) = micro_d.free_start {

@@ -42,8 +42,8 @@ fn road(beyond: f64) -> (LaneGraph, [LinkId; 3], [StopLine; 2]) {
     let l = [g.add_link(j[0], j[1], 200.0, 1), g.add_link(j[1], j[2], 200.0, 1), g.add_link(j[2], j[3], beyond, 1)];
     g.connect(g.link(l[0]).lanes[0], g.link(l[1]).lanes[0]);
     g.connect(g.link(l[1]).lanes[0], g.link(l[2]).lanes[0]);
-    let feed = StopLine { lane: g.link(l[0]).lanes[0], cycle: 1e5, offset: 0.0, green_start: 0.0, green_end: FEED, amber: 0.0 };
-    let line = StopLine { lane: g.link(l[1]).lanes[0], cycle: 1e5, offset: 0.0, green_start: RED, green_end: 9e4, amber: 0.0 };
+    let feed = StopLine { lane: g.link(l[0]).lanes[0], cycle: 1e5, offset: 0.0, green_start: 0.0, green_end: FEED, amber: 0.0, hold: None };
+    let line = StopLine { lane: g.link(l[1]).lanes[0], cycle: 1e5, offset: 0.0, green_start: RED, green_end: 9e4, amber: 0.0, hold: None };
     (g, l, [feed, line])
 }
 

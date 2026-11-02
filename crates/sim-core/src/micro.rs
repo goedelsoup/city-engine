@@ -200,9 +200,11 @@ pub enum Kept {
 
 /// A fixed-time signal at the downstream end of one lane. Within each cycle, which starts at
 /// `offset`, the line is green from `green_start` to `green_end` seconds; a window may wrap
-/// past the cycle's end. Amber follows for `amber` seconds, then red. Once the line is not
-/// green, amber or red, a vehicle stops for it if the run's `StopDecision` says it can, and
-/// otherwise goes through; going through on amber is lawful, on red it is not.
+/// past the cycle's end. Amber follows for `amber` seconds, then red. A `hold`, from and to
+/// seconds into the cycle within the green, splits it in two: the line is not green then, amber
+/// for `amber` seconds from its start and red after. Once the line is not green, amber or red, a
+/// vehicle stops for it if the run's `StopDecision` says it can, and otherwise goes through;
+/// going through on amber is lawful, on red it is not.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StopLine {
     pub lane: LaneId,
@@ -211,6 +213,17 @@ pub struct StopLine {
     pub green_start: f64,
     pub green_end: f64,
     pub amber: f64,
+    pub hold: Option<(f64, f64)>,
+}
+
+/// Whether `u` lies from `a` to `b` seconds into a cycle, the window wrapping past its end if
+/// `b` is before `a`.
+fn within(a: f64, b: f64, u: f64) -> bool {
+    if a <= b {
+        u >= a && u < b
+    } else {
+        u >= a || u < b
+    }
 }
 
 impl StopLine {
@@ -223,13 +236,27 @@ impl StopLine {
         (t - self.offset).rem_euclid(self.cycle)
     }
 
+    /// The line's greens within its cycle, each from and to seconds into it, in order: its
+    /// green, or the two a hold leaves of it.
+    pub fn greens(&self) -> impl Iterator<Item = (f64, f64)> {
+        let (a, b) = self.hold.unwrap_or((self.green_end, self.green_start));
+        let n = if self.hold.is_some() { 2 } else { 1 };
+        [(self.green_start, a), (b, self.green_end)].into_iter().take(n)
+    }
+
+    /// The green `u` seconds into the cycle falls in, or the last to begin before it: its start
+    /// and length.
+    pub fn green_before(&self, u: f64) -> (f64, f64) {
+        let c = self.cycle;
+        self.greens()
+            .map(|(a, b)| (a, (b - a).rem_euclid(c)))
+            .min_by(|x, y| (u - x.0).rem_euclid(c).total_cmp(&(u - y.0).rem_euclid(c)))
+            .expect("a line has a green")
+    }
+
     /// Whether the line is green `u` seconds into its cycle.
     pub(crate) fn green_at(&self, u: f64) -> bool {
-        if self.green_start <= self.green_end {
-            u >= self.green_start && u < self.green_end
-        } else {
-            u >= self.green_start || u < self.green_end
-        }
+        self.greens().any(|(a, b)| within(a, b, u))
     }
 
     /// Seconds from `t` until the line next turns green; 0 while it is green.
@@ -237,8 +264,15 @@ impl StopLine {
         if self.is_green(t) {
             0.0
         } else {
-            (self.green_start - (t - self.offset).rem_euclid(self.cycle)).rem_euclid(self.cycle)
+            let u = self.position(t);
+            self.greens().map(|(a, _)| (a - u).rem_euclid(self.cycle)).fold(f64::INFINITY, f64::min)
         }
+    }
+
+    /// Seconds since one of the line's greens last ended, at `t`, green or not.
+    pub fn since_green_end(&self, t: f64) -> f64 {
+        let u = self.position(t);
+        self.greens().map(|(_, b)| (u - b).rem_euclid(self.cycle)).fold(f64::INFINITY, f64::min)
     }
 
     pub fn is_amber(&self, t: f64) -> bool {
@@ -249,14 +283,14 @@ impl StopLine {
         !self.is_green(t) && !self.in_amber(t)
     }
 
-    /// Whether `t` falls within `amber` seconds of the green's end, green or not.
+    /// Whether `t` falls within `amber` seconds of a green's end, green or not.
     pub(crate) fn in_amber(&self, t: f64) -> bool {
-        (t - self.offset - self.green_end).rem_euclid(self.cycle) < self.amber
+        self.since_green_end(t) < self.amber
     }
 
     /// The share of the cycle the line is green; amber is not counted.
     pub fn green_share(&self) -> f64 {
-        (self.green_end - self.green_start).rem_euclid(self.cycle) / self.cycle
+        self.greens().map(|(a, b)| (b - a).rem_euclid(self.cycle)).sum::<f64>() / self.cycle
     }
 }
 
@@ -732,6 +766,10 @@ impl MicroSim {
         assert!(line.cycle > 0.0, "a signal cycle needs a positive length");
         let green = (line.green_end - line.green_start).rem_euclid(line.cycle);
         assert!(line.amber >= 0.0 && green + line.amber <= line.cycle, "an amber is at least 0 and fits in the cycle with the green");
+        if let Some((a, b)) = line.hold {
+            let into = |x: f64| (x - line.green_start).rem_euclid(line.cycle);
+            assert!(0.0 < into(a) && into(a) < into(b) && into(b) < green, "a hold lies within the green");
+        }
         self.stop_lines[line.lane.0] = Some(line);
     }
 
@@ -1985,7 +2023,7 @@ mod tests {
         g.connect(inl, out);
         // NCHRP 731's means, as traffic-design exports them; here only a test input.
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end, amber: 0.0, hold: None });
         sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
         (sim, inl)
     }
@@ -2232,7 +2270,7 @@ mod tests {
         let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
         g.connect(inl, out);
         let mut sim = MicroSim::new(g, lankershim(), 0.05, stop);
-        sim.add_stop_line(StopLine { lane: inl, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 1.0, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: inl, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 1.0, amber: 0.0, hold: None });
         sim.place(inl, 400.0 - 75.0 - 20.0, 20.0, Route::Path(vec![inl, out]));
         sim.run_until(30.0);
         sim.log().exited == 0
@@ -2265,7 +2303,7 @@ mod tests {
             g.connect(outer, out);
         }
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
         (sim, kerb, outer, out)
     }
 
@@ -2364,7 +2402,7 @@ mod tests {
             g.connect(a, b);
         }
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
         sim.set_lane_changes(mobil(0.5));
         let id = sim.place(feed, 0.0, 10.0, Route::Path(vec![feed, kerb, out]));
         while sim.vehicles()[0].lane != outer {
@@ -2435,7 +2473,15 @@ mod tests {
         g.connect(ins[0], side);
         let run = |route: Route| {
             let mut sim = MicroSim::new(g.clone(), lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-            sim.add_stop_line(StopLine { lane: ins[0], cycle: 1000.0, offset: 0.0, green_start: 900.0, green_end: 1000.0, amber: 0.0 });
+            sim.add_stop_line(StopLine {
+                lane: ins[0],
+                cycle: 1000.0,
+                offset: 0.0,
+                green_start: 900.0,
+                green_end: 1000.0,
+                amber: 0.0,
+                hold: None,
+            });
             sim.set_lane_changes(mobil(1.0));
             sim.set_route_lane_changes();
             sim.place(ins[0], 390.0, 0.0, Route::Path(vec![ins[0], outs[0]]));
@@ -2521,7 +2567,15 @@ mod tests {
             let side = g.link(side).lanes[0];
             g.connect(ins[0], side);
             let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-            sim.add_stop_line(StopLine { lane: ins[0], cycle: 1000.0, offset: 0.0, green_start: 999.0, green_end: 1000.0, amber: 0.0 });
+            sim.add_stop_line(StopLine {
+                lane: ins[0],
+                cycle: 1000.0,
+                offset: 0.0,
+                green_start: 999.0,
+                green_end: 1000.0,
+                amber: 0.0,
+                hold: None,
+            });
             sim.set_lane_changes(mobil(0.5));
             sim.place(ins[0], 399.0, 0.0, Route::Path(vec![ins[0], side]));
             let id = sim.place(ins[0], 390.0, 0.0, Route::Path(vec![ins[0], outs[0]]));
@@ -2554,7 +2608,7 @@ mod tests {
         }
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
         for &lane in &ins {
-            sim.add_stop_line(StopLine { lane, cycle: 1000.0, offset: 0.0, green_start: 10.0, green_end: 1000.0, amber: 0.0 });
+            sim.add_stop_line(StopLine { lane, cycle: 1000.0, offset: 0.0, green_start: 10.0, green_end: 1000.0, amber: 0.0, hold: None });
         }
         sim.set_lane_changes(mobil(0.5));
         sim.set_free_start(1.9, 60.0);
@@ -2582,7 +2636,7 @@ mod tests {
         }
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
         for &lane in &ins {
-            sim.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0 });
+            sim.add_stop_line(StopLine { lane, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0, hold: None });
         }
         sim.add_source(Source { lane: ins[0], headway: 2.5, start: 0.0, route: Route::Follow });
         sim.add_source(Source { lane: ins[1], headway: 10.0, start: 0.0, route: Route::Follow });
@@ -2725,7 +2779,7 @@ mod tests {
         }
         g.connect(side, outs[1]);
         let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: side, cycle: 60.0, offset: 0.0, green_start: 30.0, green_end: 60.0, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: side, cycle: 60.0, offset: 0.0, green_start: 30.0, green_end: 60.0, amber: 0.0, hold: None });
         sim.place(outs[0], 12.0, 0.0, Route::Path(vec![outs[0]]));
         sim.place(outs[0], 1.0, 0.0, Route::Path(vec![outs[0]]));
         sim.place(ins[1], 400.0 - 4.5, 15.0, Route::Path(vec![ins[1], outs[1]]));
@@ -2737,7 +2791,7 @@ mod tests {
 
     #[test]
     fn a_stop_line_window_may_wrap_past_the_end_of_its_cycle() {
-        let l = StopLine { lane: LaneId(0), cycle: 60.0, offset: 10.0, green_start: 50.0, green_end: 20.0, amber: 4.0 };
+        let l = StopLine { lane: LaneId(0), cycle: 60.0, offset: 10.0, green_start: 50.0, green_end: 20.0, amber: 4.0, hold: None };
         assert!(l.is_green(5.0)); // 55 s into the cycle
         assert!(l.is_green(25.0)); // 15 s
         assert!(l.is_amber(32.0)); // 22 s
@@ -2749,6 +2803,25 @@ mod tests {
     }
 
     #[test]
+    fn a_hold_splits_a_stop_line_s_green_with_an_amber_and_a_red() {
+        let l =
+            StopLine { lane: LaneId(0), cycle: 90.0, offset: 0.0, green_start: 0.0, green_end: 39.0, amber: 5.0, hold: Some((8.0, 14.0)) };
+        assert!(l.is_green(7.5));
+        assert!(l.is_amber(8.5));
+        assert!(l.is_red(13.5));
+        assert!(l.is_green(14.5));
+        assert!(l.is_amber(40.0));
+        assert_eq!(l.until_green(10.0), 4.0);
+        assert_eq!(l.until_green(50.0), 40.0);
+        assert_eq!(l.green_before(20.0), (14.0, 25.0));
+        assert_eq!(l.green_before(10.0), (0.0, 8.0));
+        assert_eq!(l.green_share(), 33.0 / 90.0);
+        let open = StopLine { hold: None, ..l };
+        assert_eq!(open.green_before(20.0), (0.0, 39.0));
+        assert_eq!(open.until_green(50.0), 40.0);
+    }
+
+    #[test]
     fn an_amber_as_long_as_gazis_herman_and_maradudin_ask_leaves_no_one_crossing_on_red() {
         let stop = StopDecision { reaction: 1.0, deceleration: 3.07 };
         let p = lankershim();
@@ -2756,7 +2829,7 @@ mod tests {
         // δ + v/(2a) + L/v at v0, the fastest any vehicle drives.
         assert!((amber - (1.0 + 19.99 / 6.14 + 5.0 / 19.99)).abs() < 1e-9);
         let (mut sim, inl) = junction(60.0, 30.0, 2.5);
-        sim.add_stop_line(StopLine { lane: inl, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber });
+        sim.add_stop_line(StopLine { lane: inl, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber, hold: None });
         sim.run_until(900.0);
         let log = sim.log();
         assert!(log.crossings.iter().any(|c| c.on_amber), "no one went on amber");
@@ -2809,8 +2882,8 @@ mod tests {
         let amber = stop.dilemma_free_amber(lankershim().v0, lankershim().length).ceil();
         let all_red = 2.0;
         let green = 30.0 - amber - all_red;
-        sim.add_stop_line(StopLine { lane: west, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber });
-        sim.add_stop_line(StopLine { lane: south, cycle: 60.0, offset: 30.0, green_start: 0.0, green_end: green, amber });
+        sim.add_stop_line(StopLine { lane: west, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: green, amber, hold: None });
+        sim.add_stop_line(StopLine { lane: south, cycle: 60.0, offset: 30.0, green_start: 0.0, green_end: green, amber, hold: None });
         sim.run_until(900.0);
         let log = sim.log();
         // About one switch each way per cycle, so about 30 in 900 s.
@@ -2890,7 +2963,7 @@ mod tests {
         // The west queues at red while the south, with no line, gives way to it; when the west
         // turns green the south's last vehicle has long cleared the point.
         let (mut sim, west, south) = crossing_streets_fed(2.0, 3.0, 0.0);
-        sim.add_stop_line(StopLine { lane: west, cycle: 60.0, offset: 0.0, green_start: 30.0, green_end: 55.0, amber: 5.0 });
+        sim.add_stop_line(StopLine { lane: west, cycle: 60.0, offset: 0.0, green_start: 30.0, green_end: 55.0, amber: 5.0, hold: None });
         sim.set_yield(south, &[west], FAMBRO);
         sim.run_until(900.0);
         let log = sim.log();

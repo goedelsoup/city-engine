@@ -264,9 +264,9 @@ mod tests {
         let (inl, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
         g.connect(inl, out);
         let mut sim = MicroSim::new(g, p, 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
-        sim.add_stop_line(StopLine { lane: inl, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: inl, cycle: 60.0, offset: 0.0, green_start: 0.0, green_end: 30.0, amber: 0.0, hold: None });
         if exit_blocked {
-            sim.add_stop_line(StopLine { lane: out, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0 });
+            sim.add_stop_line(StopLine { lane: out, cycle: 1e9, offset: 0.0, green_start: 0.0, green_end: 0.0, amber: 0.0, hold: None });
         }
         sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
         let mut obs = DischargeObserver::new(&sim, inl, out, rules());

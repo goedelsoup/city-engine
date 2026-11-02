@@ -65,7 +65,7 @@ fn run(
     }
     let mut sim = MicroSim::new(g, p, 0.05, stop);
     for &lane in &ins {
-        sim.add_stop_line(StopLine { lane, cycle, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane, cycle, offset: 0.0, green_start: 0.0, green_end: green, amber: 0.0, hold: None });
     }
     sim.add_source(Source { lane: ins[0], headway: kerb_headway, start: 0.0, route: Route::Follow });
     sim.add_source(Source { lane: ins[1], headway: outer_headway, start: 0.0, route: Route::Follow });

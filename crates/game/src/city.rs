@@ -47,6 +47,10 @@ pub struct Signals {
     pub left_arrow: f64,
     /// Whether a left turn may go on its street's through green too, giving way.
     pub permissive_left: bool,
+    /// Whether a permissive left's line shows its arrow's amber and all-red before its
+    /// permissive green, as a trial: off unless set, and the level does not set it.
+    #[serde(default)]
+    pub arrow_amber: bool,
     pub east_west_green: f64,
     pub amber: f64,
     pub all_red: f64,
@@ -133,6 +137,20 @@ impl Signals {
             Phase::EastWest => (l + c, l + c + g),
             Phase::NorthSouthLeft => (l + g + 2.0 * c, 2.0 * l + g + 2.0 * c),
             Phase::NorthSouth => (2.0 * l + g + 3.0 * c, self.cycle - c),
+        }
+    }
+
+    /// When `phase`'s line holds within its green, s: start and end. With the arrow-amber trial,
+    /// a permissive left's line holds from its arrow's end through the amber and all-red that
+    /// follow it, until its street's through green begins; otherwise no line holds.
+    pub fn hold(&self, phase: Phase) -> Option<(f64, f64)> {
+        let arrow = |p| {
+            let start = self.green(p).0;
+            (start + self.left_arrow, start + self.left_arrow + self.amber + self.all_red)
+        };
+        match phase {
+            Phase::EastWestLeft | Phase::NorthSouthLeft if self.permissive_left && self.arrow_amber => Some(arrow(phase)),
+            _ => None,
         }
     }
 }
@@ -372,7 +390,7 @@ impl StarterCity {
                 for &lane in &g.link(link).lanes {
                     let phase = self.phase_of(&g, lane);
                     let (green_start, green_end) = self.signals.green(phase);
-                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end, amber });
+                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end, amber, hold: self.signals.hold(phase) });
                     into[g.link(link).to.0].push((lane, link, phase));
                 }
             }

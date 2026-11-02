@@ -66,12 +66,12 @@ fn build(x: Inputs) -> (MicroSim, LaneId, LaneId) {
         path.push(lane);
     }
     let mut sim = MicroSim::new(g, x.p, x.dt, x.stop);
-    sim.add_stop_line(StopLine { lane: inl, cycle: x.cycle, offset: 0.0, green_start: 0.0, green_end: x.green, amber: 0.0 });
+    sim.add_stop_line(StopLine { lane: inl, cycle: x.cycle, offset: 0.0, green_start: 0.0, green_end: x.green, amber: 0.0, hold: None });
     if let Some(offset) = x.exit_line_offset {
-        sim.add_stop_line(StopLine { lane: out, cycle: x.cycle, offset, green_start: 0.0, green_end: x.green, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: out, cycle: x.cycle, offset, green_start: 0.0, green_end: x.green, amber: 0.0, hold: None });
     }
     if let Some((_, offset, green)) = x.near_exit_line {
-        sim.add_stop_line(StopLine { lane: out, cycle: x.cycle, offset, green_start: 0.0, green_end: green, amber: 0.0 });
+        sim.add_stop_line(StopLine { lane: out, cycle: x.cycle, offset, green_start: 0.0, green_end: green, amber: 0.0, hold: None });
     }
     if let Some((delay, standing)) = x.start_delay {
         sim.set_start_delay(delay, standing);
