@@ -151,7 +151,7 @@ fn main() -> Result<(), String> {
             meso.step();
             for &(l, mi, k, r, line) in &watched {
                 mesoc[k][r].seconds += meso.movement_vehicles(LinkId(l)).get(mi).copied().unwrap_or(0.0) * meso.dt();
-                if seed == 1 && line.is_some_and(|s| s.is_green(t)) {
+                if line.is_some_and(|s| s.is_green(t)) {
                     shape[k][r].3 += meso.dt();
                 }
             }
