@@ -300,6 +300,8 @@ slice of traffic:
   enough for nine to fourteen times what either sends on (`--example permissive-gap-probe`).
   Two-thirds of micro's waiting left-turners wait for an oncoming vehicle that comes within the
   critical gap, and near a third let go a gap that turns out wide (`--example gaps-let-go-probe`).
+  Those gaps are let go for an oncoming right-turner held for walkers, which micro's left-turner
+  reckons as about to cross (`--example reckoned-arrival-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
