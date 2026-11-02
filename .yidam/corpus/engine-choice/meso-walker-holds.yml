@@ -688,9 +688,27 @@ description: |
   at its line can always stop, so it holds there on amber, while meso's movement goes on through
   as much of the amber as its stop decision gives at its last cell's speed, whether or not its
   left-turners stand waiting for a gap. Over the whole cycle micro sends 0.13 fewer between
-  signals, about half of them the turns it misses, and from a gate as many as meso. Why micro's
-  arrow sends more than meso's, and whether meso's left movement should go on through the amber
-  while its left-turners stand waiting, are not settled. [open]
+  signals, about half of them the turns it misses, and from a gate as many as meso. Whether meso's
+  left movement should go on through the amber while its left-turners stand waiting is not
+  settled. [open] Why micro's arrow sends more than meso's is taken up below. **What the
+  left-turners carry.** As each part of the left turn's own cycle begins, micro holds on the link
+  more vehicles bound for the turn than meso: from a gate 2.249 against 1.815 as the arrow begins,
+  0.631 against 0.356 as the permissive green does, 0.777 against 0.472 as the amber does and
+  0.826 against 0.395 as the red does; between signals 2.331 against 1.888, 0.404 against 0.090,
+  0.766 against 0.339 and 0.736 against 0.246; micro more in every part on each of eight route
+  seeds, by 0.18 to 0.61. [verified] Of micro's left-turners sent on in the arrow, 1.968 a green
+  from a gate and 1.876 between signals were on the link as it began, all or all but 0.003 of
+  them. [verified] Source: [the left-carry probe](../../catalog/ce-left-carry-probe.md) at
+  7b9be6c. [inference] Micro's larger arrow is its larger stock, not a faster discharge: it begins
+  the arrow holding 0.43 to 0.44 more than meso and sends 0.11 to 0.16 more, so it leaves more of
+  those waiting unsent, 0.28 a green from a gate and 0.46 between signals, where meso sends within
+  0.01 of what it holds from a gate and 0.12 short of it between signals. The surplus is not
+  mainly the left-turners micro stops on amber: it is already 0.31 to 0.43 as the amber begins,
+  and grows by 0.13 from a gate and 0.06 between signals by the time the red does. Nor does
+  sending more in the arrow leave micro fewer for the green after it, as inferred above: micro
+  still holds more than meso as the permissive green begins. Why micro holds 0.2 to 0.6 more
+  left-bound vehicles than meso through the whole cycle, and why an eighth to a fifth of those on
+  the link as the arrow begins are not sent in it, are not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
