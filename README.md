@@ -258,7 +258,9 @@ slice of traffic:
   not hold and its right-turners did not use (`--example green-run-probe`): walkers two links
   on fill the kerb lanes back to the one they turn into (`--example link-snapshot-probe`).
   Through vehicles stand in those lanes because they turn right one junction on, and only the
-  kerb lane leads there (`--example kerb-lane-change-probe`).
+  kerb lane leads there (`--example kerb-lane-change-probe`). Summed, micro's surplus over meso
+  on a link is mostly turners, right from a gate and left between signals
+  (`--example surplus-split-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
