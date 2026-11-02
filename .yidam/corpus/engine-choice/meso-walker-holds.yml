@@ -572,8 +572,8 @@ description: |
   it had 0.83 bound for the turn at each red against meso's 0.39. [verified] Source: [the
   reds-waited probe](../../catalog/ce-reds-waited-probe.md) at eee7cab. So micro's left-turn
   queues do not clear in their green about three times as often as its straight-on queues do,
-  and as often again as meso's left-turn queues: at least 0.29 reds waited a left-turner against
-  0.09 going straight on. A red waited through costs about a whole red, 46 s for a left turn and
+  and leave near three times meso's left-turners behind them: at least 0.29 reds waited a
+  left-turner against 0.09 going straight on. A red waited through costs about a whole red, 46 s for a left turn and
   60 s straight on, and adding it to an even arrival's 11.8 s and 20.0 s gives about 25 s each,
   2 to 4 s above what micro's vehicles wait at red; that much lies in vehicles still driving up
   to the queue when the line turns. [inference] Why micro's left-turn lane leaves near three
