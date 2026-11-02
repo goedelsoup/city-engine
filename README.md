@@ -302,6 +302,9 @@ slice of traffic:
   critical gap, and near a third let go a gap that turns out wide (`--example gaps-let-go-probe`).
   Those gaps are let go for an oncoming right-turner held for walkers, which micro's left-turner
   reckons as about to cross (`--example reckoned-arrival-probe`).
+  A trial that lets micro's drivers count such a held vehicle as not arriving
+  (`MicroSim::set_walker_holds_reckoned`, off) sends hardly any more, since the same walkers then
+  hold the left-turner, and brings close conflicts (`--example walker-reckoning-trial-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
