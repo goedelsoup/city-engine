@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 0197b0c3a16d0c1b359cc806fd66e163b191939c2f786e1f9ffc546fdbf3d6b6
+input_state: 377a14cba58505bfa3c8ddcb0c5c6831208f261fcb6de8242f19fcea76a56ec2
 input:
-  commit: c0c3fda9aaf15785bee5938f4d3026dbedfd923d
+  commit: c4ca58cac790273bb6368bbfb97c8b0dd799081d
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -166,6 +166,8 @@ input:
     sha256: b139bd478f6881e1212cdc4c52691105343059345dade1f5f2f3e3f672429179
   - path: crates/game/examples/queue-arrival-probe.rs
     sha256: 275c1901bf6e98378dcc815ae01f42ce020f8e50416b7e4e14c1db27f6cea641
+  - path: crates/game/examples/queue-place-probe.rs
+    sha256: 10439fc984babb703fc338fa660e5f604d42d331271aff66830ca2e371fb7865
   - path: crates/game/examples/queue-start-probe.rs
     sha256: 53042daa1e575a7a2a27539bdd030ffd3cbf2f14265c1330306f68612836290e
   - path: crates/game/examples/queue-time-probe.rs
@@ -300,4 +302,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 0ca5125d058e41ce0490b2a84da41019edec5d3eed682a787c3c53a3e472af50
+  sha256: b685bf42ac68128500f3c1352f7d4abe8ad941f720a07abdced0c6735b408ecc
