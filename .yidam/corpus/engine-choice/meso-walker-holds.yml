@@ -643,7 +643,24 @@ description: |
   right turn held for walkers holds the left turn across from it too, until the walkers clear,
   while meso's intake gives a movement whose crossing is in use no offer, so its held right turn
   adds nothing to the stream meso's left turn gives way to. Whether that hold is the third fewer
-  left-turners micro sends when permissive is not settled. [open]
+  left-turners micro sends when permissive is taken up below. **Reckoning walker holds, as a
+  trial.** With micro's vehicles giving way counting one bound across that walkers hold, and every
+  vehicle behind it, as not arriving while the crossing is in use, micro's left-turners sent on in
+  each green's permissive part go from 0.482 to 0.486 between signals, against meso's 0.715, and
+  from 0.748 to 0.751 from a gate, against 0.884; its seconds with a left-turner giving way fall
+  from 8.48 to 5.16 and from 9.87 to 7.45, those with walkers holding it there too from 5.44 to
+  2.14 and from 6.08 to 3.67, and those with one held for walkers rise from 0.74 to 4.00 and from
+  0.72 to 3.11. [verified] Conflicts under 1 s with a left-turner first and a vehicle it gives way
+  to second come to 1.8 a run with the trial on against 0.1 off, in 7 of 8 seeds against 1.
+  [verified] Source: [the walker-reckoning trial
+  probe](../../catalog/ce-walker-reckoning-trial-probe.md) at 37bca9e. [inference] The trial frees
+  the left-turner from giving way only to have the same walkers hold it: a left turn and the right
+  turn across from it go on to the same link, over the crossing at its start, so the crossing that
+  holds the right-turner holds the left-turner too once it would go, as meso holds a movement
+  whose crossing over the start of the link it goes to is in use. The reckoning of walker holds is
+  not the third fewer left-turners micro sends when permissive, and costs close conflicts as a
+  held right-turner moves off behind a left-turner; it stays a trial, off. Where the third fewer
+  comes from, now that neither the reckoning nor the hold accounts for it, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
