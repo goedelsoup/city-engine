@@ -291,6 +291,9 @@ slice of traffic:
   straight on, while micro's queue longer than its straight-on vehicles (`--example queue-time-probe`).
   Micro's left-turners queue mostly at red, near twice what an even arrival would wait there, as
   though their queues do not clear in their green (`--example queue-place-probe`).
+  A quarter of micro's left-turners between signals wait through a red, against a sixteenth
+  going straight on, and micro leaves three times meso's left-turners at each red
+  (`--example reds-waited-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
