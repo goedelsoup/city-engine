@@ -318,7 +318,10 @@ slice of traffic:
   the line as it ends; half or more wait round to the next arrow, and between signals about as
   many are left on a lane not leading on as miss the turn (`--example arrow-leftover-probe`).
   They are the back of its queue, not late arrivals: micro sends more than meso early in the
-  arrow but almost none in its last two seconds (`--example arrow-stock-probe`).
+  arrow but almost none in its last seconds (`--example arrow-stock-probe`). That is micro's own
+  rule: it reckons an opposing vehicle held at red to arrive as its line turns green, so its
+  first left-turner gives way once less than the 4.5 s critical gap of the arrow is left, while
+  meso sends to the arrow's end (`--example arrow-end-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
