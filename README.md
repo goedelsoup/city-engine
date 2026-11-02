@@ -331,6 +331,9 @@ slice of traffic:
   Those 6 s are not where most of the split lies: a trial that shows a permissive left's line
   its arrow's amber and all-red there (`Signals::arrow_amber`, off) leaves micro's excess at 0.37
   to 0.39, and meso sends more than micro in the permissive green (`--example arrow-amber-probe`).
+  In that green neither tier sends much while the oncoming queue discharges; meso sends about
+  twice micro's in the amber from a gate, and more mid-green between signals as walkers clear,
+  both far below the gaps' capacity (`--example permissive-green-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
