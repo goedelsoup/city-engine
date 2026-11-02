@@ -527,7 +527,25 @@ description: |
   take longest, and between signals micro's extra time is not in its right-turners alone: they
   take 20.8 s more than meso's and its left-turners 19.3 s more, while its vehicles going
   straight on take 1.8 s more. [inference] Why meso's left-turners between signals take 25.08 s,
-  less than its vehicles going straight on, is not settled. [open]
+  less than its vehicles going straight on, is taken up below.
+  **Where the time goes, moving or queued.** Split into time moving and time queued, meso's
+  vehicles between signals spend the same 6.00 s moving whatever their turn, their link's length
+  at free speed, and queue 19.08 s turning left, 32.59 s going straight on and 59.39 s turning
+  right; micro's, counted queued below 2 m/s, queue 30.50 s, 28.45 s and 71.96 s. Every one of
+  meso's left-turning movements has a lane of its own and gives way, and its line is green for
+  0.433 of the run against 0.278 for straight on and right, though each of its lanes sends on
+  100.9 vehicles in the hour against 57.3 for straight on. From a gate the order is the same:
+  meso queues 17.56 s, 26.12 s and 42.37 s, micro 24.19 s, 35.24 s and 69.71 s. [verified]
+  Source: [the queue-time probe](../../catalog/ce-queue-time-probe.md) at 3ac3b56.
+  Meso's left-turners are quick because their line is open longer: the arrow and the permissive
+  green together give them over half again the green of straight on, in a lane no other
+  movement holds back. Micro's left-turners, with the same signals, queue 2.0 s longer than its
+  vehicles going straight on between signals, so micro takes less from that longer green than
+  meso does: 11.4 s of its left-turners' 19.3 s more than meso's is queued, against 4.1 s
+  less queued going straight on, and the other 7.9 s is time micro counts as moving, which
+  takes in driving slowed below free speed that meso does not charge. [inference] Why
+  micro's left-turners between signals queue longer than its vehicles going straight on, under
+  a green that is open longer, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
