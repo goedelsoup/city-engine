@@ -272,6 +272,8 @@ slice of traffic:
   straight and right movements use it alike (`--example amber-pass-probe`).
   In the green, meso's extra left-turners go once the walkers clear, where micro's oncoming
   straight-on traffic fills more of the time (`--example left-clear-probe`).
+  That traffic shares a lane with right-turners and waits behind one held for walkers, 1.55 s
+  each between signals, where meso's straight-on queue is its own (`--example straight-hold-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
