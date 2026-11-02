@@ -834,7 +834,32 @@ description: |
   meso sends about a quarter more than micro from a gate and two thirds more between signals, so
   micro leaves more of its left queue standing for the next arrow. The trial stays off, and the
   level's plan is unchanged. Why micro's permissive left-turners clear fewer than meso's in the
-  permissive green, on the same critical gap, is not settled. [open]
+  permissive green, on the same critical gap, is taken up below.
+  **Where in the permissive green.** Followed through its green by 3 s bins of the seconds since
+  its arrow began, in the level's plan, micro's left-turners sent on exceed meso's in the arrow,
+  from 0 to 12 s, at 1.990 against 1.796 a left turn a cycle from a gate and 1.897 against 1.775
+  between signals. From 15 to 21 s, while the oncoming queue discharges, micro sends 0.037 and
+  0.005 and meso 0.040 and 0.001. From 21 to 36 s micro sends 0.408 and 0.311, meso 0.451 and
+  0.431; from 36 to 39 s micro 0.199 and 0.118, meso 0.164 and 0.142; and from 39 to 45 s, its
+  amber and all-red, micro 0.111 and 0.051, meso 0.231 and 0.155. From 12 s on micro sends 0.762
+  and 0.487, seed by seed from 0.728 to 0.806 and from 0.452 to 0.515, and meso 0.959 and 0.748.
+  The gap acceptance's capacity at the mean oncoming flow from 21 to 36 s is 3.529 a left turn a
+  cycle for micro and 3.536 for meso from a gate, 3.800 and 3.828 between signals. The crossing
+  the left turn goes over is in use 0.825 and 0.842 of the time in the bins from 15 to 21 s from a
+  gate, 0.402 from 30 to 33 s and 0.103 from 36 to 39 s, and between signals 0.803, 0.819, 0.401
+  and 0.097. From 24 to 33 s micro's left-turners waiting are from 0.920 to 0.999 from a gate and
+  from 0.980 to 1.036 between signals, meso's from 0.599 to 0.634 and from 0.582 to 0.642.
+  [verified] Source: [the permissive-green probe](../../catalog/ce-permissive-green-probe.md) at
+  e2f6a16. [inference] So the tiers do not part while the oncoming queue discharges: neither sends
+  much then, and meso's flow passing left-turners through a saturated oncoming stream is not where
+  meso gains. From a gate they part mostly at the green's end, in its amber and all-red, where
+  meso sends about twice what micro does; between signals they part there and also in the middle
+  of the green, from 21 to 36 s, as the walkers clear the crossing. Both tiers send far below the
+  capacity the gaps in their oncoming flow allow, with the crossing in use through much of that
+  span, so the walkers, not the gaps, are what holds both. Micro's larger standing queue in the
+  permissive green does not make up for it. Whether a permissive left-turner still waiting at its
+  line when its green ends should go on the amber, as meso's flow lets it, or stop, as micro's
+  does, is not settled [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
