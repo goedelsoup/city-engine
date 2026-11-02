@@ -24,3 +24,9 @@ Read again at b06775a9, the engine's pin, with `git show` and nothing written. I
 "Whether protected-only phasing, kept apart from protected/permissive, reduces pedestrian
 crashes is still [open] here." The starter city's turns have been protected/permissive since
 4d28028, so this corpus now cites the node for that question on the permissive decision.
+
+Read again at b3f596a7, the engine's pin, with `yidam query` and nothing written, for the
+arrow's end. It holds, verified to the manual, "A red clearance after the protected arrow is
+permitted but not required." Of what drivers do as the arrow ends it gives only the authors'
+guess, "pedestrians crossing against the signal during the arrow, or drivers turning fast as the
+arrow ends", and "Neither is observed. [open]".

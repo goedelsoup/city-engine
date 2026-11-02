@@ -777,7 +777,33 @@ description: |
   back of the queue, still coming up, wait round. This corrects the two seconds inferred above:
   micro sends almost none in the arrow's last four. Whether meso's left movement should stop
   sending a critical gap before its opposing lines turn green, as micro's does, or micro's
-  left-turners should take the arrow to its end, is not settled. [open]
+  left-turners should take the arrow to its end, is taken up below.
+  **What traffic-design says of the arrow's end.** The arrow these probes count, while the left
+  line is green and every line it gives way to is red, lasts 14.0 s on every route seed and kind
+  of link. [verified] Source: [the arrow-end probe](../../catalog/ce-arrow-end-probe.md) at
+  fb13fd5. The starter city's left arrow is 8 s, followed by a 5 s amber and a 1 s all-red, and
+  its left turns are permissive too, their green running on through their street's through green.
+  [verified] Source: [the starter city](../../catalog/ce-starter-city.md). [inference] So the left
+  line stays green through the 6 s of its own arrow's amber and all-red, oncoming traffic still
+  held, and those are the seconds in which the tiers part: micro gives way once the opposing green
+  is less than its 4.5 s critical gap off, about 9.5 s into the 14, and meso sends to the end. In
+  traffic-design's reading of the US manual, the protected green arrow is followed by a steady
+  yellow arrow and then an optional red clearance before the permissive turn; at one site with a
+  red clearance 0.127 turners entered per second of yellow, and at one without 0.674, a difference
+  the node says may be the sites'. [verified] Source: [traffic-design's flashing yellow
+  arrow](../../catalog/td-flashing-yellow-arrow.md) at b3f596a7. The critical gap the engine takes
+  from traffic-design is bounded to opposing arrivals random once the opposing queue has cleared,
+  and nothing there says how a driver treats a queue still held at red. [verified] Source:
+  [traffic-design's Fambro model](../../catalog/td-fambro-permitted-left-turn-capacity.md) at
+  b3f596a7. What drivers do as the arrow ends, it holds as unobserved. [verified] Source:
+  [traffic-design's protected phasing](../../catalog/td-protected-left-turn-phasing.md).
+  [inference] So the corpus settles neither tier's reading. In its sequence those 6 s are a yellow
+  and perhaps a red for the turn, where a driver decides whether to stop, not whether a gap is
+  long enough. Micro applies its critical gap where its source does not reach, and meso sends
+  freely through seconds the manual shows as yellow. A stop line has one green a cycle, so the
+  plan cannot show the left line its arrow's amber and then green again for the permissive turn.
+  Whether the starter city's left line should show its arrow's amber and all-red before its
+  permissive green, as the manual's sequence does, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

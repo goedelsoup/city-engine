@@ -321,7 +321,10 @@ slice of traffic:
   arrow but almost none in its last seconds (`--example arrow-stock-probe`). That is micro's own
   rule: it reckons an opposing vehicle held at red to arrive as its line turns green, so its
   first left-turner gives way once less than the 4.5 s critical gap of the arrow is left, while
-  meso sends to the arrow's end (`--example arrow-end-probe`).
+  meso sends to the arrow's end (`--example arrow-end-probe`). That arrow is 14 s, because a
+  permissive left's line stays green through its 8 s arrow's amber and all-red; traffic-design's
+  reading of the manual puts a yellow arrow there, and bounds its critical gap to arrivals once
+  the opposing queue has cleared, so neither tier's rule for those 6 s rests on the corpus.
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -800,7 +803,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 144 sources · claims 1170v / 557i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 146 sources · claims 1175v / 559i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
