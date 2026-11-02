@@ -307,6 +307,22 @@ description: |
   connections give them no other way to the next link's kerb lane, and micro's course rule, which
   never moves a vehicle farther off course, keeps them in the kerb lane with the right-turners.
   The lane-change rule does not fail them; the lanes leave them nowhere else to be. [inference]
+  **Whose the surplus is.** Over the hour, summed over the 12 links from a gate to a signal,
+  micro held 59.46 vehicles on the mean against meso's 39.61, 19.86 more: 10.08 more bound right,
+  5.69 straight on and 4.10 left. Over the 24 between signals it held 113.61 against 94.98, 18.63
+  more: 7.80 right, 0.57 straight on and 10.26 left. Of micro's straight-on vehicles, 11.04 from
+  a gate and 8.60 between signals turned right at the next link's end from the kerb lane, and
+  0.07 and 0.24 from another lane. On each of the five links where micro held the most beyond
+  meso, 4, 41, 1, 21 and 40, those in the kerb lane, 3.25, 2.45, 1.55, 1.85 and 1.72, were more
+  than micro's straight-on vehicles beyond meso's, 1.60, 2.00, 1.25, 1.40 and 1.54. [verified]
+  Source: [the surplus-split probe](../../catalog/ce-surplus-split-probe.md) at 7f679e7. So
+  micro's next-junction right-turners are not most of its surplus in themselves: summed, it is
+  mostly turners, right from a gate and left between signals. Where they matter is the heaviest
+  links, where micro's straight-on surplus is no larger than they are. Meso does not say which of
+  its straight-on vehicles turn right next, so how much of that surplus they make is bounded
+  only from above, and what they cost the right-turners queued with them is not counted here.
+  [inference] Why micro holds so many more left-turners between signals than meso is not yet
+  known. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

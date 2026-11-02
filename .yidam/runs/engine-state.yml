@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 0b1a9047ff06aa26c538f50df2f5c1b4c52a584021e8e66bf6838f089487cd2e
+input_state: 48ca56e7fbb38dd79c6620651b0b171dff6e5fa0fa184aefa0c6b0ba8cf0e395
 input:
-  commit: 3bcb6f8591962697f46ee66431381bc5db1ab6ea
+  commit: 210ad920482d4bdb664332a42afa3c7275b0985b
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -170,6 +170,8 @@ input:
     sha256: 6e3290345a183df91796c957b64d0cfc14ee9d354b095f7e0f7453d0a6104888
   - path: crates/game/examples/storage-probe.rs
     sha256: 53445c1071cd9ba449190d1bf9835d49268333f64ea8a41789b69cfe3b101652
+  - path: crates/game/examples/surplus-split-probe.rs
+    sha256: 8db11ae5ef1e998b561a80049ed18a529a1b428cc280ef09abc8caa383dca4fc
   - path: crates/game/examples/turn-release-probe.rs
     sha256: 8e3a3d9b6cf27967c7a28fd31cf01d441c00d17ba636d5d22a222edf062068f4
   - path: crates/game/examples/turner-time-probe.rs
@@ -268,4 +270,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: bcdd0f3916ca06ac536b2754eef3e7565f353a03986523b8ac1a08b13e08eafb
+  sha256: def93d6ee972cf2669e2051498eb2e58c3c8e4a5b0a1627bd13d6e5d35f1d0a3
