@@ -660,7 +660,21 @@ description: |
   whose crossing over the start of the link it goes to is in use. The reckoning of walker holds is
   not the third fewer left-turners micro sends when permissive, and costs close conflicts as a
   held right-turner moves off behind a left-turner; it stays a trial, off. Where the third fewer
-  comes from, now that neither the reckoning nor the hold accounts for it, is not settled. [open]
+  comes from, now that neither the reckoning nor the hold accounts for it, is taken up below.
+  **With the crossings free and in use.** Splitting each green's permissive part between signals
+  by whether the crossing over the left turn's link end or over the start of the link it goes to
+  is in use, micro sends 0.479 left-turners in the 16.15 s with them free and 0.003 in the 13.48 s
+  with one in use, and meso 0.715 and none; with them free micro has a left-turner named waiting
+  to give way for 3.06 s, and meso's gap acceptance gives a capacity of 4.160 at the flow meso
+  sent step by step. [verified] From a gate the same green sends 0.740 and 0.884 with the
+  crossings free, 0.008 and none with one in use, with 3.79 s giving way and a capacity of 3.871.
+  [verified] Source: [the left-held-or-free probe](../../catalog/ce-left-held-or-free-probe.md) at
+  227af3c. [inference] All of micro's third fewer falls in the seconds the left turn's crossings
+  are free, and in four-fifths of those micro names no left-turner waiting at the line while meso
+  sends well short of its capacity: there both tiers are short of left-turners rather than of
+  gaps, and micro has fewer to send. Whether fewer of micro's left-turners reach the line in the
+  permissive part, from fewer bound left, turns missed, or more of them going while the left
+  turn's arrow alone is green, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
