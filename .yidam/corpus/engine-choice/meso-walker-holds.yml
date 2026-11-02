@@ -561,7 +561,24 @@ description: |
   through a further red. Giving way, waiting behind others on a green and finding the lane late
   add 4.2 s more than straight on, less the 2.2 s less waited at red: that is the left-turners'
   2.0 s more queued. [inference] Whether micro's left-turners between signals wait through more
-  reds than its vehicles going straight on, and by how many, is not settled. [open]
+  reds than its vehicles going straight on, and by how many, is taken up below.
+  **The reds they wait through.** Over eight route seeds, of micro's left-turners leaving a link
+  between signals by the movement they came on bound for, 0.745 waited through none of its
+  line's reds, 0.229 one, 0.016 two and 0.010 three or more; of its vehicles going straight on,
+  0.937, 0.042, 0.011 and 0.010; the shares that waited through none run 0.703 to 0.766 and 0.928
+  to 0.955 over the seeds. As a left turn's line turned red, micro had 0.74 vehicles still on the
+  link bound for it, 0.67 to 0.85 over the seeds, and meso 0.25; as a straight-on line did,
+  micro had 0.31 and meso 0.37. From a gate micro's left-turners waited through none 0.724, and
+  it had 0.83 bound for the turn at each red against meso's 0.39. [verified] Source: [the
+  reds-waited probe](../../catalog/ce-reds-waited-probe.md) at eee7cab. So micro's left-turn
+  queues do not clear in their green about three times as often as its straight-on queues do,
+  and leave near three times meso's left-turners behind them: at least 0.29 reds waited a
+  left-turner against 0.09 going straight on. A red waited through costs about a whole red, 46 s for a left turn and
+  60 s straight on, and adding it to an even arrival's 11.8 s and 20.0 s gives about 25 s each,
+  2 to 4 s above what micro's vehicles wait at red; that much lies in vehicles still driving up
+  to the queue when the line turns. [inference] Why micro's left-turn lane leaves near three
+  times meso's vehicles at each red, with the same green and the same vehicles to send on, is
+  not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
