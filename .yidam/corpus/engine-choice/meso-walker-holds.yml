@@ -879,6 +879,26 @@ description: |
   that is no test of either tier. The level's plan and both tiers' rules are unchanged. How much
   of the yellow a permissive left-turner waiting at its line uses, and how many such turners go,
   is not in the corpus; a micro rule for it would rest on a gameplay default. [open]
+  **With micro's yield on amber.** With a trial on that lets a micro vehicle on a lane that gives
+  way judge a line in its amber by its gap for the first δ + v/(2a) seconds of the amber, the
+  amber meso's flow is open for, δ 1.00 s and a 3.07 m/s² on the run's stop decision, micro's
+  left-turners waiting as an arrow begins exceed meso's by 0.210 a left turn a cycle from a gate
+  and 0.253 between signals, seed by seed from 0.120 to 0.318 and from 0.128 to 0.384, against
+  0.434 and 0.443 as the level has them. From 39 to 45 s since the arrow began micro then sends
+  0.269 and 0.181 a left turn a cycle, meso 0.231 and 0.155, where as the level has them micro
+  sends 0.111 and 0.051; from 45 s on, after the all-red, micro sends 0.046 and 0.012 and meso
+  none. From 12 to 39 s micro sends 0.623 and 0.421, meso 0.728 and 0.593. [verified] Source: [the
+  amber-yield probe](../../catalog/ce-amber-yield-probe.md) at 787e7ab, the trial at 65e01e3.
+  [inference] So going on the amber, as meso's flow does, takes about half of micro's excess off
+  from a gate and about two fifths between signals, more than any other change tried here. It
+  overshoots meso in the amber, and some of micro's left-turners who decide early in it reach
+  their line only after the all-red, as the next arrow begins, which meso's flow, open only while
+  the amber it counts lasts, does not let happen. What is left of the split lies in the middle of
+  the permissive green, most of it between signals. The trial stays off, and the level's plan and
+  both tiers' defaults are unchanged; turning it on would make the rule a gameplay default for a
+  span the corpus holds as [open]. Why micro's left-turners between signals send less than meso's
+  in the middle of the permissive green, with the crossing as much in use for both, is not
+  settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

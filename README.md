@@ -334,6 +334,9 @@ slice of traffic:
   In that green neither tier sends much while the oncoming queue discharges; meso sends about
   twice micro's in the amber from a gate, and more mid-green between signals as walkers clear,
   both far below the gaps' capacity (`--example permissive-green-probe`).
+  Letting micro's left-turner giving way go early in the amber, as meso's flow does
+  (`MicroSim::set_yield_on_amber`, off), cuts micro's excess from 0.43 to 0.44 to 0.21 to 0.25,
+  though a few then reach their line after the all-red (`--example amber-yield-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -812,7 +815,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 150 sources · claims 1180v / 563i / 21o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 151 sources · claims 1181v / 564i / 23o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

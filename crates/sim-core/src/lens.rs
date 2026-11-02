@@ -161,6 +161,12 @@ impl Lens {
         self.micro.set_walker_holds_reckoned(on);
     }
 
+    /// Whether micro's vehicles giving way judge a line early in its amber by their gap; see
+    /// [`MicroSim::set_yield_on_amber`]. Off by default.
+    pub fn set_yield_on_amber(&mut self, on: bool) {
+        self.micro.set_yield_on_amber(on);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);
