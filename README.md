@@ -266,6 +266,8 @@ slice of traffic:
   head held by walkers or giving way miss it and wait out the red (`--example queue-arrival-probe`).
   Walkers at a green's end cost meso as much; what splits the tiers is a head giving way, which
   meso passes at a reduced rate and micro not at all until a gap (`--example green-end-hold-probe`).
+  More than half of a losing wait is walkers on the crossing into the street it turns into, and
+  when the amber opens a gap it stops at its own line instead (`--example give-way-wait-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -744,7 +746,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 119 sources · claims 1127v / 531i / 18o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 120 sources · claims 1128v / 532i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
