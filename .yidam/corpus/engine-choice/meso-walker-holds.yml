@@ -380,8 +380,21 @@ description: |
   against the gap, but the waiting vehicle stands at its own line, which is no longer green, and
   can stop, so it stops. Meso holds the movement for the same walkers but passes it at Drew's
   capacity while its line is open, which is for as much of the amber as its stop decision gives.
-  [inference] Whether meso passes left-turners in the amber that micro holds is not yet measured.
-  [open]
+  [inference]
+  **What each tier sends in the amber.** Between signals over the busiest hour, micro sent 0.051
+  left-turners a green in the amber, 50 in all, and meso 0.155, 149; in the green, micro 2.283 and
+  meso 2.367, so 2269 left-turners in all against meso's 2421. Straight on, micro sent 0.091 a
+  green in the amber and meso 0.106; turning right, both 0.329. From a gate, the left amber is
+  0.107 against 0.232, straight on 0.167 against 0.180 and right 0.235 against 0.254. Neither
+  tier sent any vehicle on red. Meso's stop decision uses 3.11 s of the amber at the curve's speed
+  at capacity, and meso sent some vehicles in the amber of 0.96 of its left greens against
+  micro's 0.051. [verified] Source: [the amber-pass
+  probe](../../catalog/ce-amber-pass-probe.md) at fbf4547. So meso passes in the amber the
+  left-turners micro holds: 99 of the 152 left-turners meso sends between signals beyond micro go
+  in the amber, and the rest in the green. The amber gap is the left turn's alone, the straight
+  and right movements using the amber about as meso does, which fits micro's head giving way
+  stopping at its own line when the amber comes. Meso's flow, spread over almost every amber, is
+  not to be read as a vehicle per green, only as a rate. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

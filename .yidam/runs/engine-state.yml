@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 422757c576ce869079cc19afe33a627f32a1a75278d9fc4fd806c4c531438097
+input_state: abac969fc75cbcf18bf885df1b78202b799f60d207ff217c471bfe24417d0328
 input:
-  commit: acabefb0e2dfe6e7484805a73b44f394a0caffd5
+  commit: 418673b280d17180e661a542cb254378d980ff9d
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -66,6 +66,8 @@ input:
     sha256: 969bf3a3e633f62564f4d617e0f5a90f1f9c8277f2a53decc3d14cf14c884877
   - path: crates/game/Cargo.toml
     sha256: e8ddca88aed2ad9dcf89ad5a7f32cd96f330eab5ddbd179116479aa9011d60f3
+  - path: crates/game/examples/amber-pass-probe.rs
+    sha256: f19f891f84ef092811d0db3f94eaff9ebd6bbf2ca468743e2655d772bc24d46e
   - path: crates/game/examples/approach-probe.rs
     sha256: 4c475a0788f5dfd022aa0d8953dbe3c83633badd3bce4a83b39a112642632631
   - path: crates/game/examples/arrival-probe.rs
@@ -278,4 +280,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 8c4a26362b7ba27729cf212b86c360e0e59e52437f8fbc50f6d7b0170a9f8ce6
+  sha256: 11f3946139d34a489818756f15eace76f5af49a19dd453394844c135e1d6b794
