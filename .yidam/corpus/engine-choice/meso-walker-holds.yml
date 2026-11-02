@@ -627,8 +627,23 @@ description: |
   first vehicle bound across at the soonest it could reach the point, and one slowed behind others
   or braking arrives later than that, so the reckoning can refuse a gap that turns out wide.
   Whether the gaps let go are refused because an oncoming vehicle is reckoned at its soonest while
-  it arrives later, and whether taking them would close micro's third fewer on meso, is not
-  settled. [open]
+  it arrives later, and whether taking them would close micro's third fewer on meso, is taken up
+  below. **The oncoming vehicle reckoned.** Reckoning the first oncoming vehicle bound across as
+  micro's drivers do, in the 1.82 s of each green's permissive part between signals that a
+  left-turner lets a gap go, it waits for one reckoned to reach the point 1.11 s before it could
+  itself reach its line, on the mean, that crosses 14.62 s after; 0.943 of those steps find that
+  vehicle named by micro's log as held for walkers, 0.958 bound to turn right, 0.897 below 2 m/s
+  and 0.986 on the lane given way to, with none ahead of it in 0.993. [verified] In the 5.58 s an
+  oncoming vehicle does cross within the critical gap, the vehicle reckoned is held for walkers in
+  0.379 of the steps; from a gate, 0.833 of the steps with a gap let go find it so. [verified]
+  Source: [the reckoned-arrival probe](../../catalog/ce-reckoned-arrival-probe.md) at 2a7c1ad.
+  [inference] Micro's left-turner takes a right-turner stopped for walkers at the head of the
+  oncoming kerb lane to be about to cross, since its reckoning puts every vehicle at the soonest
+  it could reach the point and holds back only one stopping at a line that is not green; so a
+  right turn held for walkers holds the left turn across from it too, until the walkers clear,
+  while meso's intake gives a movement whose crossing is in use no offer, so its held right turn
+  adds nothing to the stream meso's left turn gives way to. Whether that hold is the third fewer
+  left-turners micro sends when permissive is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
