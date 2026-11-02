@@ -432,9 +432,27 @@ description: |
   tiers took on 3849 and 3850.0 and only 9 of micro's turned other than planned. [verified]
   Source: [the turn-account probe](../../catalog/ce-turn-account-probe.md) at 7c592fe. So meso loses
   no straight-on vehicles at its lines: its 193 fewer than micro are 126 of micro's missed turns,
-  which go straight on, and 67 more of micro's vehicles bound straight on to begin with. The same
+  which go straight on, and 67 more of micro's vehicles bound straight on to begin with, in the
+  one route seed this probe runs; over eight seeds that excess goes, as below. The same
   missed turns are 45 of the 152 left-turners micro sends fewer than meso by the turn taken: by
   the turn planned it sends 107 fewer. [inference]
+
+  **Where micro's links between signals lose vehicles.** Over lens route seeds 1 to 8 and the
+  busiest hour, micro's links between signals took on 7755 to 7854 vehicles, 7815.9 on the mean,
+  against meso's 7951.4 in every seed: 3552.9 from a link from a gate against 3567.3, and 4263.0
+  from a link between signals against 4384.0. Micro's share of them bound straight on was 0.344
+  to 0.365, 0.352 on the mean, against meso's 0.350; seed 1's 0.365 is the highest of the eight.
+  At the end micro held 68.6 vehicles on links from a gate and 138.8 on links between signals,
+  against meso's 52.3 and 101.3; it missed 135 to 215 turns. [verified] Source: [the
+  interior-entry probe](../../catalog/ce-interior-entry-probe.md) at f073835. So micro's
+  vehicles bound straight on are no more than meso's to begin with: the 67 the turn-account probe
+  counted are route seed 1's draw, and on the mean micro plans 28 fewer. Micro's shortfall is the
+  route seeds' common lot, not one seed's, and nearly all of it is on hops from one link between
+  signals to the next. From a gate, the 16.3 more vehicles micro still holds on links from a gate
+  at the end cover its 14.4 fewer; between signals, the 37.5 more it holds cover 37.5 of its
+  121.0 fewer. [inference] What becomes of the other 84 or so, whether micro's missed turns send
+  vehicles to a gate sooner or its vehicles take more time on the links than the hold at the end
+  shows, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
