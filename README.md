@@ -278,6 +278,8 @@ slice of traffic:
   at its lines (`--example turn-account-probe`).
   Over route seeds micro's links between signals take on 135 fewer vehicles than meso's, mostly
   on hops between signals (`--example interior-entry-probe`).
+  Missed turns, which send vehicles to a gate sooner, cost it at most 45 of those hops
+  (`--example miss-route-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -756,7 +758,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 125 sources · claims 1133v / 537i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 126 sources · claims 1134v / 538i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
