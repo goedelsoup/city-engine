@@ -479,7 +479,28 @@ description: |
   at 929d54f. So the lens's draws give meso's shares: they cost micro 22 hops on the mean, well
   inside the spread of one seed's draw, and do not account for the 40 or more. [inference]
   Whether meso's own vehicles make more hops between signals than its shares give, as its
-  movements send them, is not settled. [open]
+  movements send them, is taken up below.
+
+  **How micro's hops between signals fall short.** Over the busiest hour, meso's vehicles bound
+  for each movement out of a link from a gate or between signals, sent and left in the link's
+  cells at the end, were what its turning shares give to 0.1 by each way they turn: 3617.5
+  bound on to links between signals from a gate and 4435.1 from between signals, of which it
+  sent 3567.3 and 4384.0, 0.558 of the 7850.0 it sent on from links between signals. Meso took
+  in 3850.0 vehicles at the gates and micro 3849, and micro's came on to links from a gate 3849
+  times. [verified] Source: [the meso-share
+  probe](../../catalog/ce-meso-share-probe.md) at 0c24e64. So meso sends in its shares, as it
+  splits each vehicle by them as it comes on, and both tiers take in the same vehicles. The
+  hold at the end does not cover micro's shortfall one for one, as the accounting above has it: a
+  vehicle still on a link between signals at the end has not gone on, and 0.558 of those that
+  would have gone on to another link between signals and so again, so that each hop micro
+  does not make from it costs 1 / (1 − 0.558), 2.26, in all. Micro's 14.4 fewer coming on from a
+  gate's links and 37.5 more held between signals at the end, at 0.558, with the 12.1 hops its
+  missed turns cost on the next link, so carried on, come to 93 of its 121.0 fewer hops between
+  signals. The other 28 or so are of the size of the 22 the lens's route draws fall short of the
+  shares on the mean. [inference] This replaces the counts above of 84 hops the hold at the end
+  leaves unaccounted and of the 45 of them missed turns cover, which took the hold one for one.
+  Why micro holds 37.5 more vehicles on its links between signals at the end is not settled.
+  [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
