@@ -47,7 +47,8 @@ fn main() -> Result<(), String> {
     let j: Vec<_> = [0.0, 200.0, 400.0].iter().map(|&x| g.add_junction([x, 0.0])).collect();
     let l = [g.add_link(j[0], j[1], 200.0, 1), g.add_link(j[1], j[2], 200.0, 1)];
     g.connect(g.link(l[0]).lanes[0], g.link(l[1]).lanes[0]);
-    let line = StopLine { lane: g.link(l[0]).lanes[0], cycle: CYCLE, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0 };
+    let line =
+        StopLine { lane: g.link(l[0]).lanes[0], cycle: CYCLE, offset: 0.0, green_start: 0.0, green_end: 25.0, amber: 5.0, hold: None };
 
     // Crossings by tenth of a second into the cycle, over the cycles counted, and the seconds
     // lost on the link against v0 by each vehicle that left it, on the mean; micro's source
@@ -185,8 +186,8 @@ fn released(
     let l = [g.add_link(j[0], j[1], 200.0, 1), g.add_link(j[1], j[2], 200.0, 1), g.add_link(j[2], j[3], 3000.0, 1)];
     g.connect(g.link(l[0]).lanes[0], g.link(l[1]).lanes[0]);
     g.connect(g.link(l[1]).lanes[0], g.link(l[2]).lanes[0]);
-    let feed = StopLine { lane: g.link(l[0]).lanes[0], cycle: 1e5, offset: 0.0, green_start: 0.0, green_end: 60.0, amber: 0.0 };
-    let line = StopLine { lane: g.link(l[1]).lanes[0], cycle: 1e5, offset: 0.0, green_start: RED, green_end: 9e4, amber: 0.0 };
+    let feed = StopLine { lane: g.link(l[0]).lanes[0], cycle: 1e5, offset: 0.0, green_start: 0.0, green_end: 60.0, amber: 0.0, hold: None };
+    let line = StopLine { lane: g.link(l[1]).lanes[0], cycle: 1e5, offset: 0.0, green_start: RED, green_end: 9e4, amber: 0.0, hold: None };
 
     let mut micro = MicroSim::new(g.clone(), *p, MICRO_STEP, micro_d.stop.1);
     if let Some((a, clear)) = micro_d.free_start {

@@ -61,7 +61,7 @@ fn start_up(micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> StartUp {
 fn run(green: f64, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> (f64, f64, f64) {
     let g = graph();
     let lane = g.link(LinkId(0)).lanes[0];
-    let line = StopLine { lane, cycle: CYCLE, offset: 0.0, green_start: 45.0, green_end: 45.0 + green, amber: AMBER };
+    let line = StopLine { lane, cycle: CYCLE, offset: 0.0, green_start: 45.0, green_end: 45.0 + green, amber: AMBER, hold: None };
     let mut micro = micro_sim(g.clone(), micro_d);
     micro.add_stop_line(line);
     micro.add_source(Source { lane, headway: 1.0, start: 0.0, route: Route::Follow });
@@ -105,7 +105,7 @@ fn run(green: f64, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> (f64, f64,
 fn delay(green: f64, headway: f64, micro_d: &MicroDefaults, meso_d: &MesoDefaults) -> (f64, f64) {
     let g = graph();
     let lane = g.link(LinkId(0)).lanes[0];
-    let line = StopLine { lane, cycle: CYCLE, offset: 0.0, green_start: 45.0, green_end: 45.0 + green, amber: AMBER };
+    let line = StopLine { lane, cycle: CYCLE, offset: 0.0, green_start: 45.0, green_end: 45.0 + green, amber: AMBER, hold: None };
     let mut micro = micro_sim(g.clone(), micro_d);
     let mut meso = MesoSim::new(g, meso_d.flow_density.1.clone(), MESO_STEP);
     meso.set_stop_decision(meso_d.amber.1);

@@ -372,7 +372,7 @@ impl StarterCity {
                 for &lane in &g.link(link).lanes {
                     let phase = self.phase_of(&g, lane);
                     let (green_start, green_end) = self.signals.green(phase);
-                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end, amber });
+                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end, amber, hold: None });
                     into[g.link(link).to.0].push((lane, link, phase));
                 }
             }
