@@ -1262,6 +1262,23 @@ mod tests {
     }
 
     #[test]
+    fn with_the_arrow_amber_trial_a_permissive_left_holds_until_its_through_green() {
+        use city::Phase::*;
+        let g = game();
+        let s = &g.city().signals;
+        assert!(!s.arrow_amber);
+        assert!([EastWestLeft, EastWest, NorthSouthLeft, NorthSouth].iter().all(|&p| s.hold(p).is_none()));
+        let s = &city::Signals { arrow_amber: true, ..s.clone() };
+        for (left, through) in [(EastWestLeft, EastWest), (NorthSouthLeft, NorthSouth)] {
+            let (start, end) = s.hold(left).unwrap();
+            assert_eq!(start, s.green(left).0 + s.left_arrow);
+            assert_eq!(end, s.green(through).0);
+            assert!(end - start >= s.amber);
+        }
+        assert!(city::Signals { permissive_left: false, ..s.clone() }.hold(EastWestLeft).is_none());
+    }
+
+    #[test]
     fn the_starter_city_amber_leaves_no_dilemma_zone() {
         // At v0 no vehicle drives faster, and in the engine a junction has no width, so its
         // rear clears one vehicle length past the line.
