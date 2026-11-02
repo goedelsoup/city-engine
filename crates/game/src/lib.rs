@@ -759,6 +759,13 @@ impl Game {
         self.lens.set_walker_holds_reckoned(on);
     }
 
+    /// Lets the lens's vehicles giving way judge a line early in its amber by their gap, as a
+    /// trial; see [`Lens::set_yield_on_amber`]. Off by default, and nothing in the game turns
+    /// it on.
+    pub fn set_yield_on_amber(&mut self, on: bool) {
+        self.lens.set_yield_on_amber(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it

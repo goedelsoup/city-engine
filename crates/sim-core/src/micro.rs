@@ -524,6 +524,8 @@ pub struct MicroSim {
     /// Whether a vehicle giving way counts one bound across that walkers hold, and those
     /// behind it, as not arriving.
     walker_holds_reckoned: bool,
+    /// Whether a vehicle on a lane that gives way judges a line early in its amber by its gap.
+    yield_on_amber: bool,
     /// The a a queue's head moves off with, and the distance ahead, front to front, within
     /// which a vehicle makes it led, if the run gives it one.
     free_start: Option<(f64, f64)>,
@@ -593,6 +595,7 @@ impl MicroSim {
             politeness_out,
             gap_floor: true,
             walker_holds_reckoned: false,
+            yield_on_amber: false,
             free_start: None,
             update: Update::Ballistic,
             handoffs: Vec::new(),
@@ -718,6 +721,14 @@ impl MicroSim {
     /// at the soonest it could reach the point.
     pub fn set_walker_holds_reckoned(&mut self, on: bool) {
         self.walker_holds_reckoned = on;
+    }
+
+    /// Lets a vehicle on a lane that gives way, at a line in its amber, judge it as it would a
+    /// green one, by its gap, for the first δ + v/(2a) seconds of the amber on the run's
+    /// `StopDecision`: the amber meso's flow is open for at the speed v, δ at a standstill.
+    /// Off by default: such a vehicle stops at the line if it still can, as any other does.
+    pub fn set_yield_on_amber(&mut self, on: bool) {
+        self.yield_on_amber = on;
     }
 
     /// Sets how every vehicle's speed and position advance over a step. Ballistic by default.
@@ -1206,7 +1217,8 @@ impl MicroSim {
     /// by the run's `StopDecision`; a new decision, or a decision a green releases, goes in
     /// `out`. Where the line is green, or there is none, it stops if it gives way, behind the
     /// vehicle `leader` on the same lane if there is one, or to someone on a crossing it would
-    /// drive over, the lane after `cur` being `k` on from `leg` of `route`.
+    /// drive over, the lane after `cur` being `k` on from `leg` of `route`. With yield on amber, a
+    /// line early in its amber is judged as a green one on a lane that gives way.
     #[allow(clippy::too_many_arguments)]
     fn stops_at(
         &self,
@@ -1219,7 +1231,14 @@ impl MicroSim {
         out: &mut Ahead,
     ) -> bool {
         if let Some(line) = self.stop_lines[cur.0] {
-            if !line.is_green(self.time()) {
+            let t = self.time();
+            // With yield on amber, one giving way early in the amber judges its gap instead.
+            let judged = self.yield_on_amber
+                && self.yields[cur.0].is_some()
+                && stopping_for != Some(cur)
+                && line.in_amber(t)
+                && line.since_green_end(t) < self.stop.reaction + v / (2.0 * self.stop.deceleration);
+            if !line.is_green(t) && !judged {
                 if stopping_for == Some(cur) {
                     return true;
                 }
@@ -2924,6 +2943,35 @@ mod tests {
         sim.step();
         assert_eq!(sim.giving_way(), [(first(&sim), true)]);
         assert!(sim.held_for_walkers().is_empty(), "giving way is what holds it");
+    }
+
+    #[test]
+    fn with_yield_on_amber_a_vehicle_giving_way_goes_early_in_the_amber() {
+        // Walkers hold the south's head at its line through its green and clear as it ends.
+        let went = |on: bool| {
+            let (mut sim, west, south) = crossing_streets_fed(f64::INFINITY, 4.0, 0.0);
+            sim.set_yield(south, &[west], FAMBRO);
+            sim.set_yield_on_amber(on);
+            sim.add_stop_line(StopLine {
+                lane: south,
+                cycle: 200.0,
+                offset: 0.0,
+                green_start: 0.0,
+                green_end: 100.0,
+                amber: 5.0,
+                hold: None,
+            });
+            let link = sim.graph().lane(south).link;
+            sim.set_crossing_in_use(link, true, true);
+            sim.run_until(100.0);
+            let north = sim.graph().lane(sim.graph().successors(south)[0]).link;
+            assert_eq!(sim.log().link_metres[north.0], 0.0, "a south vehicle went past the walkers");
+            sim.set_crossing_in_use(link, true, false);
+            sim.run_until(105.0);
+            sim.log().link_metres[north.0]
+        };
+        assert_eq!(went(false), 0.0, "off, the south's head went on the amber");
+        assert!(went(true) > 0.0, "on, the south's head stopped for the amber");
     }
 
     #[test]
