@@ -578,7 +578,20 @@ description: |
   2 to 4 s above what micro's vehicles wait at red; that much lies in vehicles still driving up
   to the queue when the line turns. [inference] Why micro's left-turn lane leaves near three
   times meso's vehicles at each red, with the same green and the same vehicles to send on, is
-  not settled. [open]
+  taken up below.
+  **The left lane at red.** Of the 0.736 vehicles micro had bound for a left turn between
+  signals as its line turned red, 0.298 had been named by its log as waiting to give way in that
+  green, 0.389 were queued and 0.048 still driving up; none was off course. In each green of the
+  line, micro sent on 1.876 left-turners in the arrow, with every line they give way to red, and
+  0.482 in the permissive green after it; meso 1.776 and 0.715. Over the seeds micro's ran 1.832
+  to 1.947 and 0.447 to 0.508. From a gate micro sent on 1.971 and 0.748, meso 1.838 and 0.884.
+  [verified] Source: [the left-at-red probe](../../catalog/ce-left-at-red-probe.md) at cce710a.
+  So micro's left-turn lane falls behind meso's in the permissive green alone: there it sends on
+  a third fewer, while in the arrow it sends on more, and what it leaves at the red is a vehicle
+  that waited for a gap and the queue behind it. Meso passes a lane giving way at Drew's capacity
+  to the stream the opposed movements offer; micro's drivers take gaps one by one in the stream
+  that comes. [inference] Why micro's left-turners take a third fewer gaps in the permissive
+  green than meso's capacity for a lane giving way passes is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
