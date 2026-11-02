@@ -731,8 +731,32 @@ description: |
   are carried round to the next arrow. Between signals the turns micro misses, 0.071 a cycle and
   nearly all of its 0.072 a green, are about as many as are left on a lane that does not lead on
   to the turn, 0.076. Walkers barely hold the arrow. Why micro's left-turners are still moving up
-  to the line as the arrow ends, so that micro carries more round the cycle than meso, is not
-  settled. [open]
+  to the line as the arrow ends is taken up below. **When the arrow's stock came.** Of micro's
+  left-bound vehicles waiting as the arrow begins, from a gate 0.122 had come on to the link
+  within 5 s, 0.524 5 to 20 s before, 0.766 20 to 45 s before and 0.833 longer; between signals
+  0.063, 0.799, 0.744 and 0.727. Of those it leaves as the arrow ends, from a gate 0.041, 0.057,
+  0.053 and 0.076 came on in those spans, and between signals 0.018, 0.179, 0.088 and 0.123.
+  [verified] Of those standing within 20 m of their lane's end as the arrow begins, 1.472 from a
+  gate and 1.300 between signals, micro sends 1.432 and 1.240 in it; of the 0.690 and 0.858
+  farther back it sends 0.506 and 0.526, and none of those standing 60 m or more back; of those it
+  leaves, 73 to 88% from a gate and 75 to 83% between signals were more than 20 m back as the
+  arrow began, on each of eight route seeds. [verified] In the arrow's first 8 s micro sends 1.867
+  left-turners from a gate and 1.799 between signals, meso 1.656 and 1.668, micro more on every
+  seed; from 8 to 12 s micro 0.149 and 0.122, meso 0.161 and 0.129; after 12 s micro 0.004 and
+  0.002, and no more than 0.008 on any seed, meso 0.070 and 0.019. [verified] As meso steps into
+  the arrow it holds 1.811 of the movement's vehicles on the link from a gate and 1.896 between
+  signals, 1.416 and 1.266 in its last cell. [verified] Source: [the arrow-stock
+  probe](../../catalog/ce-arrow-stock-probe.md) at 2026af7. [inference] The arrow's leftovers are
+  not late arrivals: under a fifth of them from a gate and under one in twenty between signals
+  came on to the link within 5 s of the arrow's start, and over half had been on it 20 s or
+  longer. They are the back of the queue: four in five were more than 20 m from the line as the
+  arrow began, where micro sends about three in four from a gate and three in five between
+  signals, against nineteen in twenty of those standing at the front. Nor is micro's discharge
+  slower than meso's: it sends more than meso in the arrow's first 8 s. But it sends almost none
+  in the arrow's last two seconds, where meso still sends a few, so those from the back of the
+  queue are still moving up to the line as the arrow ends. Why micro sends almost none of its
+  left-turners in the arrow's last two seconds, whether those behind cannot reach the line by then
+  or do not start the turn so near the arrow's end, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
