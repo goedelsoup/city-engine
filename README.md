@@ -328,6 +328,9 @@ slice of traffic:
   Built with left turns protected only, so the arrow ends in its own amber, the tiers' left
   stocks nearly agree: micro's exceeds meso's by 0.03 to 0.06 a left turn a cycle, against
   0.43 to 0.44 as the level has them (`--example protected-only-probe`).
+  Those 6 s are not where most of the split lies: a trial that shows a permissive left's line
+  its arrow's amber and all-red there (`Signals::arrow_amber`, off) leaves micro's excess at 0.37
+  to 0.39, and meso sends more than micro in the permissive green (`--example arrow-amber-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
