@@ -100,7 +100,7 @@ impl Left {
 
 /// One seed's sums by kind of link: greens, permissive seconds, left-turners sent on in them,
 /// seconds named waiting by what holds them, the lag summed over gaps let go, seconds below
-/// the queued speed, and seconds named waiting in the arrow.
+/// the queued speed, and seconds named waiting outside the permissive part while the line is green.
 #[derive(Default, Clone, Copy)]
 struct Row {
     greens: f64,
@@ -110,7 +110,7 @@ struct Row {
     lag: f64,
     own: f64,
     slow: f64,
-    arrow: f64,
+    outside: f64,
 }
 
 fn main() -> Result<(), String> {
@@ -203,7 +203,7 @@ fn main() -> Result<(), String> {
                     let r = &mut rows[x.kind];
                     if !perm[w] {
                         if open(&x.line, now) {
-                            r.arrow += MICRO_STEP;
+                            r.outside += MICRO_STEP;
                         }
                         continue;
                     }
@@ -283,7 +283,7 @@ fn main() -> Result<(), String> {
                 x.own / (named - x.held[0]).max(1e-9),
                 x.lag / x.held[4].max(1e-9),
                 x.slow / named.max(1e-9),
-                x.arrow / gs
+                x.outside / gs
             );
         }
     };
@@ -304,7 +304,7 @@ fn main() -> Result<(), String> {
             a.lag += b.lag / r;
             a.own += b.own / r;
             a.slow += b.slow / r;
-            a.arrow += b.arrow / r;
+            a.outside += b.outside / r;
         }
     }
     println!("  mean:");
