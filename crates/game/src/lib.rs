@@ -752,6 +752,13 @@ impl Game {
         &self.lens
     }
 
+    /// Lets the lens's vehicles giving way count one held for walkers, and those behind it, as
+    /// not arriving, as a trial; see [`Lens::set_walker_holds_reckoned`]. Off by default, and
+    /// nothing in the game turns it on.
+    pub fn set_walker_holds_reckoned(&mut self, on: bool) {
+        self.lens.set_walker_holds_reckoned(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it
