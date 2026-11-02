@@ -311,6 +311,9 @@ slice of traffic:
   By the part of their own line's cycle, micro sends more left-turners than meso in the arrow
   and fewer on amber, where its standing left-turner stops; over the cycle the tiers send as
   many from a gate (`--example left-when-probe`).
+  Micro's larger arrow is its larger stock: it holds 0.2 to 0.6 more left-bound vehicles than
+  meso as every part of the cycle begins, and still sends a smaller share of those waiting as
+  the arrow begins (`--example left-carry-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -789,7 +792,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 140 sources · claims 1157v / 553i / 19o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 141 sources · claims 1159v / 554i / 20o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
