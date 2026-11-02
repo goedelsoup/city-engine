@@ -611,7 +611,24 @@ description: |
   capacity at the mean flow because a step that sends no oncoming vehicle gives the full one per
   turn headway. [inference] Whether micro's left-turner giving way for 8.48 s a green waits while
   a gap at or above the critical gap is open, or arrives while the oncoming stream is dense, is
-  not settled. [open]
+  taken up below. **What holds a waiting left-turner.** Of the 8.46 s in each green's permissive
+  part between signals that micro has a left-turner named waiting to give way, 5.59 s have an
+  oncoming vehicle cross within the critical gap of when the left-turner could at the soonest have
+  reached the line, 0.22 s fall within a turn headway of the last left-turner to go, and 0.06 s
+  have the permissive spell end within the critical gap; in 1.84 s the next oncoming vehicle
+  crosses at or beyond the critical gap, 8.76 s beyond that soonest reach on the mean, and in 0.75
+  s none crosses before a spell that ends after it. [verified] From a gate the same green has 9.86
+  s named, 7.34 s with the stream too close and 1.40 s with a gap let go. [verified] Of the
+  seconds named between signals 0.458 find the left-turner below 2 m/s, and its soonest reach of
+  the line is 2.58 s on the mean. [verified] Source: [the gaps-let-go
+  probe](../../catalog/ce-gaps-let-go-probe.md) at a6fb7f5. [inference] Two-thirds of micro's
+  waiting is for an oncoming vehicle that does come within the critical gap, and near a third,
+  2.59 s a green, lets go a gap that by hindsight was long enough; micro's drivers reckon the
+  first vehicle bound across at the soonest it could reach the point, and one slowed behind others
+  or braking arrives later than that, so the reckoning can refuse a gap that turns out wide.
+  Whether the gaps let go are refused because an oncoming vehicle is reckoned at its soonest while
+  it arrives later, and whether taking them would close micro's third fewer on meso, is not
+  settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

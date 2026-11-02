@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: f9edf35c91411d1cd040155ed978569bd508a3f2033ef35caefe3eecf0ebd31e
+input_state: adf9b579a3d292bb96579f7324b93ab4235479fab95784e551f3d4d7e45cd851
 input:
-  commit: 82bd37b7d4089c0547efd8361949911e376edf1f
+  commit: 269ce2da3f6e4ce8547e03c5abef7c2a0e024916
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -98,6 +98,8 @@ input:
     sha256: f18cf40aafd52e91d29293b1843835b341c7fd5075d05a1c14d71e6dea19da7d
   - path: crates/game/examples/gap-probe.rs
     sha256: 36cbe9e281a492337bccd93cf110b139bffd2b00e4c80b4781c80e6f4c899a5a
+  - path: crates/game/examples/gaps-let-go-probe.rs
+    sha256: 3dce6824979bbe152f69f6bd79f113734b067d2220bbf060d8dfb414254ef18b
   - path: crates/game/examples/give-way-wait-probe.rs
     sha256: 0e8d9e64acf8ed3d273f2b20213a432133c110b622e14704c7ddb1d86b66944c
   - path: crates/game/examples/green-end-hold-probe.rs
@@ -308,4 +310,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 12b3c40fc16a46ec00258c479f2fc63089699bde339c4893e3c0ff4a6640807f
+  sha256: 3a00525042e4fdd45be1d2148cbaf6cee0d64be4db3dcab24247d744955adbf7
