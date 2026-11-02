@@ -347,9 +347,21 @@ description: |
   Source: [the queue-arrival probe](../../catalog/ce-queue-arrival-probe.md) at 5ad6f53. So the
   left-turners do not arrive badly. What costs them is the green's end: a head held by walkers or
   by oncoming traffic, for only a few seconds, keeps those behind it from the line until the
-  green is out, and they wait nearly the whole red, some 7.8 s on every left-turner. Meso, which
-  takes the same holds off a movement's flow rather than off whole vehicles, loses only the
-  seconds held. [inference]
+  green is out, and they wait nearly the whole red, some 7.8 s on every left-turner. [inference]
+  **What a held green's end costs each tier.** Of 960 left greens between signals, 57 ended, on
+  micro's last green step, with a crossing in use over the turn, and there micro left 1.754
+  left-turners on the link and meso 1.527; 227 ended with a micro vehicle bound for the turn
+  giving way, and there micro left 2.088 and meso 0.431, having sent 2.674 in the green against
+  meso's 3.376; 676 ended with neither, and micro left 0.108 and meso 0.075. Every left movement
+  into a signal gives way on meso. Over the seconds walkers held a left green, meso's lanes for
+  it would pass 6 to 16 vehicles at capacity, where either tier sent 2 to 3. [verified] Source:
+  [the green-end-hold probe](../../catalog/ce-green-end-hold-probe.md) at f376e5e. So walkers
+  holding a green's end cost meso about what they cost micro: it loses the vehicles behind the
+  hold, not only the seconds held, and its capacity over those seconds is not what binds. The
+  greens ending on a vehicle giving way make 0.39 of the 0.43 left-turners a green micro leaves
+  beyond meso. Meso passes a movement that gives way at Drew's capacity for a lane giving way,
+  which is never nought while the line is open, where micro's head waits whole for a gap, and the
+  vehicles behind it wait with it until the green is out. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
