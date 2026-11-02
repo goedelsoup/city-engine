@@ -336,6 +336,20 @@ description: |
   have it, while micro's stand at a red longer than its straight-on vehicles do, as though the
   longer green did them no good. [inference] Why micro's left-turners wait at a red as long as
   they do, on a line green for more of the cycle, is not yet known. [open]
+  **When the left-turners come to the queue.** Between signals micro's left-turners came to their
+  line or its queue while it was not green 0.507 of the time, against a red share of 0.570, and
+  met 11.33 s to green on the mean, against 14.62 for a uniform arrival; yet they stood 20.31 s
+  at a line not green, where straight-on vehicles met 17.28 s and stood 20.04. Of all
+  left-turners, 0.091 came standing on a green to a queue whose head a crossing in use held, and
+  then stood 48.6 s at a line not green; 0.082 came to one whose head waited to give way, and
+  stood 38.2 s; 0.020 to one whose head was moving, and stood 15.4 s. Those coming 27 to 36 s
+  into the cycle, late in the left line's green, were 0.230 of them and stood 28.4 s. [verified]
+  Source: [the queue-arrival probe](../../catalog/ce-queue-arrival-probe.md) at 5ad6f53. So the
+  left-turners do not arrive badly. What costs them is the green's end: a head held by walkers or
+  by oncoming traffic, for only a few seconds, keeps those behind it from the line until the
+  green is out, and they wait nearly the whole red, some 7.8 s on every left-turner. Meso, which
+  takes the same holds off a movement's flow rather than off whole vehicles, loses only the
+  seconds held. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
