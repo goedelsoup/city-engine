@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: adf9b579a3d292bb96579f7324b93ab4235479fab95784e551f3d4d7e45cd851
+input_state: d177bf75958ec4b9c5623738f20ee123f36cda835bfff5420fcdd95369957ae2
 input:
-  commit: 269ce2da3f6e4ce8547e03c5abef7c2a0e024916
+  commit: 8f3beb67e6355c3d8108f7c9be38a1888ca7c331
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -178,6 +178,8 @@ input:
     sha256: 53042daa1e575a7a2a27539bdd030ffd3cbf2f14265c1330306f68612836290e
   - path: crates/game/examples/queue-time-probe.rs
     sha256: c83e131a9ef34b4fdaec5a04eda8383bcbc76de9a54712ca89ca552cc51332ac
+  - path: crates/game/examples/reckoned-arrival-probe.rs
+    sha256: 4dd7b04f39001dcc7739283eb36a74316720660ab9470472f15f956d124062bb
   - path: crates/game/examples/red-probe.rs
     sha256: 27387de9a1bc5d0ae35133c16f7b27222fda0fd13deb3a0ef7cb5677d6eb7551
   - path: crates/game/examples/reds-waited-probe.rs
@@ -310,4 +312,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 3a00525042e4fdd45be1d2148cbaf6cee0d64be4db3dcab24247d744955adbf7
+  sha256: 5a8d167e18ebb53a36fd9397396042955f54c55686fd1e146018aefc4774c735
