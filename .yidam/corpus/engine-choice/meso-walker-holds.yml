@@ -545,7 +545,23 @@ description: |
   less queued going straight on, and the other 7.9 s is time micro counts as moving, which
   takes in driving slowed below free speed that meso does not charge. [inference] Why
   micro's left-turners between signals queue longer than its vehicles going straight on, under
-  a green that is open longer, is not settled. [open]
+  a green that is open longer, is taken up below.
+  **Where micro's vehicles queue.** Of the 30.50 s micro's left-turners between signals queue,
+  21.52 s is at a red line, 6.19 s behind others on a green, 1.71 s giving way, 0.91 s off
+  course on a lane that does not lead to their next link and 0.17 s held for walkers; its
+  vehicles going straight on queue 23.73 s at red, 4.60 s behind others and almost nothing
+  elsewhere, and its right-turners 48.52 s at red, 18.49 s behind others and 4.01 s held for
+  walkers. From a gate its left-turners queue 18.32 s at red against 27.83 s going straight on.
+  [verified] Source: [the queue-place probe](../../catalog/ce-queue-place-probe.md) at 90c8984.
+  The left-turners' red is the shorter, about 46 s of the 90 s cycle against 60 s, yet they wait
+  at it within 2.2 s as long. Were every vehicle to arrive evenly and every queue to clear in
+  its green, a red of r s would keep a vehicle r²/(2·90) s on the mean, 11.8 s for a
+  left-turner and 20.0 s going straight on: straight on comes near that, and left-turners wait
+  at red near twice it. So micro's left-turn queues do not clear in their green and wait
+  through a further red. Giving way, waiting behind others on a green and finding the lane late
+  add 4.2 s more than straight on, less the 2.2 s less waited at red: that is the left-turners'
+  2.0 s more queued. [inference] Whether micro's left-turners between signals wait through more
+  reds than its vehicles going straight on, and by how many, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
