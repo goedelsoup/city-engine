@@ -859,7 +859,26 @@ description: |
   span, so the walkers, not the gaps, are what holds both. Micro's larger standing queue in the
   permissive green does not make up for it. Whether a permissive left-turner still waiting at its
   line when its green ends should go on the amber, as meso's flow lets it, or stop, as micro's
-  does, is not settled [open]
+  does, is taken up below.
+  **What traffic-design says of the permissive amber.** Fambro's model, whose critical gap both
+  tiers take, counts the yellow less what is left unused of it as open to turning, "T_A = G + Y −
+  L1 − L2 − Tq, the seconds per cycle open to turning", with "L1 the unused yellow", and puts a
+  floor under capacity, "at least 1.6·3,600/C", 1.6 turns a cycle. It does not say what turns make
+  up the floor, nor how much of the yellow goes unused. [verified] Source: [Fambro's permitted
+  left-turn capacity](../../catalog/td-fambro-permitted-left-turn-capacity.md), re-read at
+  traffic-design b3f596a7. Its maneuver of proceeding through on yellow is a through movement,
+  "Drivers close to the stop line nearly all proceed", drawn from drivers approaching the line,
+  and says nothing of a left-turner already waiting there for a gap. [verified] Source:
+  [proceeding through on yellow](../../catalog/td-proceed-through-on-yellow.md). [inference] So
+  traffic-design leans towards meso's reading: the model the engine's gap comes from counts a
+  permissive left's yellow, less an unused part, as time to turn in, where micro's left-turner
+  stops at its line. It does not settle how much: it gives no unused yellow and no count of
+  waiting turners who go. Both tiers' permissive sends, 0.762 and 0.959 a left turn a cycle from a
+  gate and 0.487 and 0.748 between signals from 12 s on, lie under the floor, but the floor is a
+  capacity with no pedestrians in the turner's path and the sends are bounded by demand too, so
+  that is no test of either tier. The level's plan and both tiers' rules are unchanged. How much
+  of the yellow a permissive left-turner waiting at its line uses, and how many such turners go,
+  is not in the corpus; a micro rule for it would rest on a gameplay default. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
