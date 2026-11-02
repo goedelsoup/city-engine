@@ -591,7 +591,27 @@ description: |
   that waited for a gap and the queue behind it. Meso passes a lane giving way at Drew's capacity
   to the stream the opposed movements offer; micro's drivers take gaps one by one in the stream
   that comes. [inference] Why micro's left-turners take a third fewer gaps in the permissive
-  green than meso's capacity for a lane giving way passes is not settled. [open]
+  green than meso's capacity for a lane giving way passes is taken up below. **The oncoming stream
+  when permissive.** In each green's permissive part, 29.63 s in both tiers, micro's left-turners
+  between signals face 5.161 oncoming vehicles, 0.1742 a second, and meso's 5.226, 0.1764 a
+  second; from a gate they face 5.473 and 5.716. [verified] Meso's gap acceptance gives a stream
+  at those mean flows between signals a capacity of 6.676 left-turners a green in micro and 6.627
+  in meso, and micro's own gaps, each passing one left-turner at the critical gap and one more for
+  every turn headway beyond it, could pass 6.325, though only 1.861 of them a green are at or
+  above the critical gap. [verified] Between signals micro sends on 0.482 left-turners a green and
+  meso 0.715; meso's capacity taken step by step, at the flow its log sent each step, is 8.124.
+  [verified] Micro has a left-turner named waiting to give way for 8.48 s of each green's
+  permissive 29.63 s between signals and for 9.87 s from a gate. [verified] Source: [the
+  permissive-gap probe](../../catalog/ce-permissive-gap-probe.md) at 5ed56bf. [inference] Neither
+  tier's permissive left-turners are held to the capacity of the stream they face: the two streams
+  differ by about 1% between signals, and the capacity at either is nine to fourteen times what
+  either tier sends on, so micro's third fewer lies neither in the stream nor in meso's formula
+  for it but in how many left-turners reach the head of the lane in that part of the green and
+  whether micro's take the gaps that open there. Meso's capacity step by step runs above its
+  capacity at the mean flow because a step that sends no oncoming vehicle gives the full one per
+  turn headway. [inference] Whether micro's left-turner giving way for 8.48 s a green waits while
+  a gap at or above the critical gap is open, or arrives while the oncoming stream is dense, is
+  not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
