@@ -1471,6 +1471,16 @@ description: |
   more misses than letting in and close about two fifths of the right turn's shortfall between
   signals, but the turns now meet in lanes they did not share, and the close conflicts they bring
   want tracing before the trial can be weighed as a default. [inference]
+  **Where any-lane turns' close conflicts come from.** Seven of the eight conflicts under 1 s that
+  any-lane turns bring over eight seeds pair a left turn into the kerb lane with a straight-on
+  vehicle of the cross street; in six the left-turner is first, all but standing 4.6 to 5.2 m into
+  its new link as the other reaches the point, four of them at 0.00 s. Its gaps under 2 m all lie
+  across a junction, to a vehicle on another lane, as [the close-call
+  probe](../../catalog/ce-close-call-probe.md) shows. [verified] A left-turner entering the kerb
+  lane finds it standing back to the junction and stops with its rear still in the junction, where
+  the cross street's green then meets it; micro lets a vehicle cross its line with no room beyond
+  it, and the kerb lane, where right turns wait for walkers, fills back further than the inner
+  lane did. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
