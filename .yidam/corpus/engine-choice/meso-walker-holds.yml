@@ -952,6 +952,23 @@ description: |
   Whether meso's gap acceptance should give a left turn less than Drew's capacity while the stream
   it gives way to is a queue just released, and what traffic-design says of gaps in such a stream,
   is not settled. [open]
+  **What traffic-design says of turning across a released queue.** Fambro's model, whose critical
+  gap both tiers take, puts in the opposing stream "the opposing through and right-turning flow",
+  takes off the time open to turning "Tq = P·Q1·(L1 + R + L2)/(S1 − P·Q1), the time for the
+  longest opposing lane to clear, with S1 = 1,750 per lane-hour", and applies Drew's capacity only
+  under its bound "opposing arrivals random once the queue has cleared". [verified] Its bounds
+  also put "no pedestrians in the turner's path", and it says nothing of an opposing queue held
+  and released within the green. [verified] Source: [Fambro's permitted left-turn
+  capacity](../../catalog/td-fambro-permitted-left-turn-capacity.md), re-read at traffic-design
+  b3f596a7. [inference] So the model counts no turning while an opposing queue discharges, at a
+  saturation headway of about 2.06 s a lane, under its critical gap, and Drew's capacity only once
+  arrivals are random again. The right-turners the walkers hold across from a left turn are such a
+  queue, built up while their crossing was in use rather than while their line was red; the
+  model's bounds leave walkers out, so it does not settle them, but read by its own shape it leans
+  towards micro, whose left-turner waits the released queue out, and away from meso, which gives
+  Drew's capacity at that queue's flow from the step it is released. A meso rule that gives a left
+  turn nothing while a stream it gives way to discharges a standing queue would follow the model's
+  shape into a span outside its bounds, so it is for a trial, off, and not a default. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
