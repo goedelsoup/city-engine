@@ -969,6 +969,24 @@ description: |
   Drew's capacity at that queue's flow from the step it is released. A meso rule that gives a left
   turn nothing while a stream it gives way to discharges a standing queue would follow the model's
   shape into a span outside its bounds, so it is for a trial, off, and not a default. [open]
+  **Waiting out the released queue in meso.** An off-by-default trial gives meso's yielding
+  movement nothing while a movement it gives way to sends on with its group in the last cell past
+  the critical density, after the shape of Fambro's model. Over 60 minutes of the starter city and
+  route seeds 1 to 8, it takes meso's left-turners sent in the first 3 s after a clear from 0.276
+  to 0.179 from a gate and from 0.230 to 0.156 between signals, where micro sends 0.086 and 0.065;
+  in the first 6 s from 0.516 to 0.409 and from 0.529 to 0.455, where micro sends 0.239 and 0.179.
+  [verified] Over the whole run its left sends are 1,322.6 either way from a gate and 2,420.7
+  against 2,420.2 between signals, with micro's 2,291.5 on the mean; what it holds back meso sends
+  later in the part, 0.168 a part at 27-30 s since it began against 0.130 from a gate, where micro
+  sends 0.033. Source: [the clears-first probe](../../catalog/ce-clears-first-probe.md).
+  [verified] So the trial closes about half the tiers' gap in the first 3 s after a clear, a fifth
+  to two fifths of it in the first 6 s, and none of the whole run's between signals: meso's left
+  movement is not short of capacity over the part, so a hold only moves its sends later, towards
+  the part's end, where micro sends least. [inference] The hold lasts only while the opposing
+  group's last cell is past the critical density, and meso still sends 0.028 and 0.019 in the
+  first second after a clear, where micro sends none, so it ends sooner than micro's left-turner
+  waits; what in micro keeps its left-turner from going late in the part, where meso with the
+  trial sends most, is not settled, and the trial stays off. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
