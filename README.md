@@ -432,6 +432,9 @@ slice of traffic:
   conflicts (`--example any-lane-probe`).
   Those are left-turners stopped in the junction, the kerb lane they enter standing back to it
   (`--example close-call-probe`).
+  Keeping a junction clear, `set_keep_clear` on micro, a trial off unless set, holds a vehicle
+  that can still stop at its line while the lane past it is full to its start; with any-lane turns
+  it brings their close conflicts from eight over eight seeds to three (`--example keep-clear-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
