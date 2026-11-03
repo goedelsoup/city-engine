@@ -383,6 +383,8 @@ slice of traffic:
   have some 5 s more of that (`--example left-green-head-probe`).
   Meso's is held alike; micro's falls short of meso's only in its permissive part with the
   crossings free, some two thirds of meso's rate between signals (`--example left-part-sends-probe`).
+  There it has a left-turner waiting a quarter of the time and, while one waits, sends some 0.72
+  of meso's rate between signals and about meso's from a gate (`--example left-head-rate-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -861,7 +863,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 173 sources · claims 1217v / 591i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 174 sources · claims 1218v / 592i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
