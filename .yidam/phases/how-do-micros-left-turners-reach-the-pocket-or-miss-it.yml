@@ -1,0 +1,9 @@
+format_version: 1
+phase: how-do-micros-left-turners-reach-the-pocket-or-miss-it
+type: Investigation
+input:
+  commit: 70abe28d1f0013145646db2cb267b8de50aab188
+  manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
+  config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
+  kuten: inquiry
+  kuten_revision: 2
