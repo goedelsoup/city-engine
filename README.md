@@ -413,6 +413,8 @@ slice of traffic:
   Between signals, over the hour, more than half of what micro's left turn sends short of meso's
   is left-turners who came on bound for it and went some other way (`--example left-hour-account-probe`).
   Every one of those goes straight on from a lane that does not lead left (`--example left-gone-probe`).
+  They came on by a turn outside the pocket and stood beside it, refused for want of room
+  (`--example left-lane-miss-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
