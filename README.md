@@ -337,6 +337,9 @@ slice of traffic:
   Letting micro's left-turner giving way go early in the amber, as meso's flow does
   (`MicroSim::set_yield_on_amber`, off), cuts micro's excess from 0.43 to 0.44 to 0.21 to 0.25,
   though a few then reach their line after the all-red (`--example amber-yield-probe`).
+  Mid-green micro is not short of left-turners at its line: most of its surplus over meso stands
+  there behind one giving way, and its shortfall is in how often that one goes, mostly while
+  walkers clear (`--example mid-green-stock-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
