@@ -1181,6 +1181,15 @@ description: |
   on to a city block while their left is green do not reach the line before it ends and wait out
   the red; the mean between signals is held up by them and by a tail of more than a cycle, not by
   every left-turner waiting a little longer. [inference]
+  **Whether micro's left-turners make a green they could reach.** Over the same run, as the level
+  has it, of micro's left-turners that came on to a link between signals with the pocket's line
+  green and could have reached the line at their v0 with 5 s or more of it to spare, 0.474 go in
+  that green, 0.361 to 0.547 seed by seed by the margin, and those that do not spend a mean of
+  87.72 to 88.42 s on the link; from a gate, 0.678 go. Source: [the left-catch
+  probe](../../catalog/ce-left-catch-probe.md). [verified] So it is not the length of the block
+  that keeps more than half of those coming on in green from their green but what is ahead of them
+  at the line, the queue and the opposing vehicles their turn gives way to, and each that misses
+  it waits out a cycle. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
