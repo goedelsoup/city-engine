@@ -401,6 +401,8 @@ slice of traffic:
   leaves it (`--example amber-head-window-probe`).
   Yet nearly every such head's gap clears within the amber, most by 3 s
   (`--example amber-gap-clears-probe`).
+  With the stoppable trial such a head mostly starts on its gap and stops again when its 1 s
+  is up (`--example amber-restart-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
