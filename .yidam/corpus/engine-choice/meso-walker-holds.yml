@@ -1387,6 +1387,16 @@ description: |
   more than with the trials off. The vehicles that gain from a   longer window are those that
   cannot stop once moving, so a stoppable rule takes back exactly   what the window gives.
   [inference]
+  **How micro's left-turners reach the pocket or miss it.** Between signals a left-turner that
+  comes on straight on is already in the pocket and never misses; one that comes on by a left
+  turn, in the inner lane, misses 0.79 of 27.01 a left turn, and one that comes on by a right
+  turn, in the kerb lane, 2.02 of 37.18. Those that miss never reach the pocket: 0.966 of them
+  stand outside it, and micro keeps each from a lane nearer its course for 573.1 steps, 28.7 s,
+  for want of room, against 10.1 steps for those that reach it, as   [the left-lane-miss
+  probe](../../catalog/ce-left-lane-miss-probe.md) shows. [verified] They   stand beside a
+  standing queue whose gaps are shorter than a vehicle, and nothing in micro opens   one, so they
+  wait there until their lane carries them over the line; meso, which has no lanes   on a link,
+  loses none this way. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
