@@ -1367,6 +1367,16 @@ description: |
   miss the turn for want of the left lane, not for want of a gap, so the larger part of the
   hour's shortfall between signals lies in reaching the lane on a short link, not in the left
   turn's service. [inference]
+  **Why judging to reach crosses on red.** The reach trial's 6.62 crossings on red an hour (1 to
+  11 over the seeds), against none with trials off, all come on lanes that give way and all
+  within the all-red, 0.14 s after the amber on the mean, at 13.78 m/s. Every one had its reach
+  window close in the amber with the line within its stopping distance, 23.03 m out at 13.35 m/s
+  on the mean, as [the amber-reach-red probe](../../catalog/ce-amber-reach-red-probe.md) shows.
+  [verified] The soonest arrival accelerates at a all the way, which a vehicle following the IDM
+  near its desired speed does not, so the window shuts a moment late, when the vehicle can no
+  longer stop and it goes on unjudged into the all-red. Asking that it still be stoppable when
+  its window shuts, as the stoppable trial asks of its own window, would keep it out of the
+  all-red. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
