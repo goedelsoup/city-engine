@@ -373,6 +373,8 @@ slice of traffic:
   Between signals they hardly reach their speed on the link, losing some 12 s a send moving
   (`--example left-move-probe`).
   Most of that is lost within 60 m of the line, on green and not (`--example left-loss-probe`).
+  Between signals, more than half of those that come on while their left is green wait out
+  the red, a median 61 s on the link (`--example left-spread-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
