@@ -1359,6 +1359,14 @@ description: |
   probe](../../catalog/ce-left-hour-account-probe.md) shows. [verified]   The largest share is not
   a slower left turn but left-turners who give it up, most likely   taking another way after a
   missed lane or a re-planned route; which of these it is is not yet   shown. [inference]
+  **Where micro's left-turners that give up the left turn go.** Between signals the 2.91 a left
+  turn (1.88 to 3.71 over the seeds) that come on bound left and leave the link some other way
+  are all taken straight on, every one from a lane that does not lead on to the left turn's link;
+  none is planned afresh on the link, taken right, or taken off the run, and from a gate there
+  are none, as [the left-gone probe](../../catalog/ce-left-gone-probe.md) shows. [verified] They
+  miss the turn for want of the left lane, not for want of a gap, so the larger part of the
+  hour's shortfall between signals lies in reaching the lane on a short link, not in the left
+  turn's service. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
