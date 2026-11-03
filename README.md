@@ -348,6 +348,9 @@ slice of traffic:
   none of the hour's: meso sends what it holds later in the green (`--example clears-first-probe`).
   With both trials on, micro's excess is 0.17 to 0.24, nearly all of the cut micro's own
   (`--example paired-trials-probe`).
+  Micro's left-turners spend 40 to 46 s on their link against meso's 25 to 28, standing about
+  twice as long, though meso charges its start-up and slowing beyond the line
+  (`--example left-time-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
