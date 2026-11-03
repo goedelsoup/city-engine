@@ -766,6 +766,13 @@ impl Game {
         self.lens.set_yield_on_amber(on);
     }
 
+    /// Lets the lens's vehicles judge a line in its amber, with yield on amber, only while they
+    /// could still stop, as a trial; see [`Lens::set_yield_on_amber_stoppable`]. Off by
+    /// default, and nothing in the game turns it on.
+    pub fn set_yield_on_amber_stoppable(&mut self, on: bool) {
+        self.lens.set_yield_on_amber_stoppable(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it
