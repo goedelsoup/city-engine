@@ -1115,6 +1115,24 @@ description: |
   its own amber guessed at above is not it. [inference] The probe sorts line states only where one
   vehicle turns left, so which of the two was on amber, and whether the second goes at the start
   of its own green, is not settled. [open]
+  **When the left-turners in yield on amber's close conflicts cross.** Over the same run, every
+  one of the 33.9 close conflicts an hour between two left-turners with yield on amber has one
+  that crossed its line on red, 6 s or more after its green ended, at 17.1 m/s on the mean, and
+  one from the cross street that crossed on green, 1 to 2 s after its green began in 33.0 of them,
+  at 4.9 m/s; none has one that crossed on amber. The one on red crossed 0.30 s before the other
+  on the mean and was first on the point in 22.9 of them. Source: [the amber-left-pair
+  probe](../../catalog/ce-amber-left-pair-probe.md). [verified] The starter city's 5 s amber is
+  sized so that a driver who decides at its start and cannot stop is off the junction by red, and
+  the cross street's left arrow begins at the end of the 1 s all-red. Yield on amber has a
+  left-turner judge its gap instead for the first δ + v/(2a) of the amber, 3.79 s at 17.1 m/s on
+  micro's 1.0 s and 3.07 m/s², and one still at that speed when it ends is too near to stop and
+  has as long again to cover its 64.7 m stopping distance, so it crosses up to 7.6 s after its
+  green ended, into the cross street's arrow. So the trial, as built, sends left-turners over
+  their line on red at near full speed, which the level's amber is sized to exclude, and its close
+  conflicts are those; the second left-turner going at the start of its own green, left unsettled
+  above, is it. [inference] Whether a yield on amber that judges a gap only while the vehicle
+  could still stop by the window's end keeps what the trial closes of the time on the link without
+  them is not tried. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
