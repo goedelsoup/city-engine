@@ -430,6 +430,8 @@ slice of traffic:
   Letting a turn enter any through lane of the street it turns onto, `any_lane_turns` on the
   grid, offered for a trial and off unless set, spares 30% of the misses but brings close
   conflicts (`--example any-lane-probe`).
+  Those are left-turners stopped in the junction, the kerb lane they enter standing back to it
+  (`--example close-call-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -908,7 +910,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 196 sources · claims 1242v / 616i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 197 sources · claims 1243v / 617i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
