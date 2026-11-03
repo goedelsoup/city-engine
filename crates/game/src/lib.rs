@@ -787,6 +787,12 @@ impl Game {
         self.lens.set_wait_for_course(on);
     }
 
+    /// Lets the lens's vehicles hold back to let in a vehicle off course beside them ahead, as a
+    /// trial; see [`Lens::set_let_in`]. Off by default, and nothing in the game turns it on.
+    pub fn set_let_in(&mut self, on: bool) {
+        self.lens.set_let_in(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it

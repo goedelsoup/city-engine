@@ -417,6 +417,8 @@ slice of traffic:
   (`--example left-lane-miss-probe`).
   Letting such a vehicle wait at its lane's end for a gap, an off-by-default trial, ends the
   misses but cuts what micro sends over the hour by a quarter (`--example wait-course-probe`).
+  Letting such a vehicle in instead, another, spares a quarter of the misses and costs the hour
+  nothing (`--example let-in-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -895,7 +897,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 190 sources · claims 1236v / 610i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 191 sources · claims 1237v / 611i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

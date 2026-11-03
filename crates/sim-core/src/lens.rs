@@ -186,6 +186,12 @@ impl Lens {
         self.micro.set_wait_for_course(on);
     }
 
+    /// Whether micro's vehicles hold back to let in a vehicle off course beside them ahead; see
+    /// [`MicroSim::set_let_in`]. Off by default.
+    pub fn set_let_in(&mut self, on: bool) {
+        self.micro.set_let_in(on);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);
