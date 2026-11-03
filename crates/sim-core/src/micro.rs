@@ -832,6 +832,18 @@ impl MicroSim {
         self.yields[lane.0].as_ref().map(|y| (y.to.as_slice(), y.gap))
     }
 
+    /// For a vehicle at speed `v`, `dist` short of the end of `lane`, if the lane gives way:
+    /// how many seconds after it would reach the point the first vehicle bound across does, as
+    /// the last step noted that vehicle, to set against the critical gap, infinite if none is
+    /// bound across; and how many seconds after the last vehicle to cross the lane's end it
+    /// would reach it, to set against the turn headway. These are what a vehicle at the head of
+    /// the lane judges in waiting for a gap. Nothing is changed.
+    pub fn yield_margins(&self, lane: LaneId, dist: f64, v: f64) -> Option<(f64, f64)> {
+        let y = self.yields[lane.0].as_ref()?;
+        let own = self.reach_time(dist, v);
+        Some((y.now - own, self.time() + own - y.last_went))
+    }
+
     /// The line at the end of `lane`, if it has one.
     pub fn stop_line(&self, lane: LaneId) -> Option<&StopLine> {
         self.stop_lines[lane.0].as_ref()
@@ -2930,6 +2942,10 @@ mod tests {
         let held =
             sim.vehicles().iter().filter(|v| v.lane == south).map(|v| sim.graph().lane_length(south) - v.s).fold(f64::INFINITY, f64::min);
         assert!(held < sim.idm().s0 + 0.5, "the first south vehicle stands {held:.1} m short of the point");
+        // What it judges: the west's next vehicle comes sooner than the critical gap.
+        let (gap, _) = sim.yield_margins(south, held, 0.0).unwrap();
+        assert!(gap < FAMBRO.critical_gap, "a gap of {gap:.2} s in hand");
+        assert!(sim.yield_margins(west, 10.0, 0.0).is_none());
     }
 
     #[test]
