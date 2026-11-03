@@ -1144,9 +1144,9 @@ description: |
   distance from the line, so it reaches the line in the time to judge only if it slows little and
   starts near it; what yield on amber closes of the time on the link goes, near all of it, with
   the left-turners its bound turns away, those that could not stop when their time was up and went
-  on late in the amber or into the red. [inference] So no yield on amber kept off the red closes
-  much of micro's longer left turn, and the gap to meso is not in micro's amber rule as it can
-  stand. [inference]
+  on late in the amber or into the red. [inference] So micro's amber rule closes much of its
+  longer left turn only by sending left-turners over on red, which the level's amber is sized to
+  exclude. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
