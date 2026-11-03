@@ -1133,6 +1133,20 @@ description: |
   above, is it. [inference] Whether a yield on amber that judges a gap only while the vehicle
   could still stop by the window's end keeps what the trial closes of the time on the link without
   them is not tried. [open]
+  **What yield on amber keeps when kept stoppable.** Over the same run, with yield on amber kept
+  stoppable, judging its gap in the amber only while it could still stop at the line when its time
+  to judge is up, micro's left-turners spend 40.14 s a send on the link from a gate and 45.13 s
+  between signals, 0.32 and 0.57 s less than as the level has it, where yield on amber alone is
+  4.34 and 6.60 s less; no vehicle crosses a line on red, against 53.5 an hour with yield on
+  amber, and conflicts under 1 s run 0.2 an hour. Source: [the amber-stoppable
+  probe](../../catalog/ce-amber-stoppable-probe.md). [verified] Held at its speed, a vehicle that
+  may judge while it could still stop when its time is up is then still at least its stopping
+  distance from the line, so it reaches the line in the time to judge only if it slows little and
+  starts near it; what yield on amber closes of the time on the link goes, near all of it, with
+  the left-turners its bound turns away, those that could not stop when their time was up and went
+  on late in the amber or into the red. [inference] So micro's amber rule closes much of its
+  longer left turn only by sending left-turners over on red, which the level's amber is sized to
+  exclude. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

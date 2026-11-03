@@ -167,6 +167,12 @@ impl Lens {
         self.micro.set_yield_on_amber(on);
     }
 
+    /// Whether micro's vehicles judging a line in its amber do so only while they could still
+    /// stop; see [`MicroSim::set_yield_on_amber_stoppable`]. Off by default.
+    pub fn set_yield_on_amber_stoppable(&mut self, on: bool) {
+        self.micro.set_yield_on_amber_stoppable(on);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);
