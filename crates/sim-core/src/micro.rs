@@ -478,6 +478,9 @@ pub struct MicroSim {
     /// Whether a vehicle off course stops at its lane's end, if it still can, rather than miss
     /// its turn.
     wait_for_course: bool,
+    /// Whether a vehicle holds back, as it comfortably can, behind the rear of a vehicle off
+    /// course beside it ahead that was refused its lane last step.
+    let_in: bool,
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -583,6 +586,7 @@ impl MicroSim {
             mobil: None,
             for_route: false,
             wait_for_course: false,
+            let_in: false,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -798,6 +802,16 @@ impl MicroSim {
     /// driver who cannot reach the lane its turn needs. Off by default.
     pub fn set_wait_for_course(&mut self, on: bool) {
         self.wait_for_course = on;
+    }
+
+    /// With [`set_route_lane_changes`](Self::set_route_lane_changes), lets a vehicle off course
+    /// that was refused a lane nearer its course be let in: the nearest vehicle in that lane wholly behind its rear holds back from that rear,
+    /// as it would from a leader, or stands if it stands, while it would brake no harder than
+    /// b_safe for it, so the room opens as that lane moves on. One already too near goes on as
+    /// before, for holding it would never open the room. A gameplay default, as a trial: traffic-design holds no rule
+    /// for letting a driver in. Off by default.
+    pub fn set_let_in(&mut self, on: bool) {
+        self.let_in = on;
     }
 
     /// The fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop
@@ -1495,6 +1509,7 @@ impl MicroSim {
         // Each vehicle's acceleration by its own set, as a lane change is judged.
         let mut judged = vec![0.0; n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
+        let letting = if self.let_in && self.for_route { self.letting(&lanes) } else { Vec::new() };
         self.held.clear();
         self.giving_way.clear();
         self.kept.clear();
@@ -1524,6 +1539,13 @@ impl MicroSim {
                 };
                 acc[i] = by(&driver);
                 judged[i] = by(&veh.driver);
+                if let (Some(&Some(c)), Some(rule)) = (letting.get(i), self.mobil) {
+                    let c = &self.vehicles[c];
+                    let a_let = veh.driver.acceleration_with(veh.v, (c.s - c.driver.length - veh.s).max(1e-3), c.v, self.gap_floor);
+                    if a_let >= -rule.b_safe {
+                        acc[i] = acc[i].min(if veh.v <= 0.0 { a_let.max(0.0) } else { a_let });
+                    }
+                }
                 if a.for_walkers {
                     self.held.push(veh.id);
                 }
@@ -1756,6 +1778,32 @@ impl MicroSim {
             rest &= rest - 1;
         }
         nearest.unwrap_or(0)
+    }
+
+    /// For each vehicle, the vehicle off course it lets in, if any: of those refused last step a
+    /// lane of their link nearer their course, the rearmost whose rear the vehicle, the nearest
+    /// in that lane wholly behind it, is behind.
+    fn letting(&self, lanes: &[Vec<usize>]) -> Vec<Option<usize>> {
+        let index: std::collections::HashMap<u64, usize> = self.vehicles.iter().enumerate().map(|(i, v)| (v.id, i)).collect();
+        let mut out: Vec<Option<usize>> = vec![None; self.vehicles.len()];
+        for &(id, target, why) in &self.kept {
+            let Some(&c) = index.get(&id).filter(|_| !matches!(why, Kept::Incentive(_))) else { continue };
+            let veh = &self.vehicles[c];
+            if self.graph.lane(target).link != self.graph.lane(veh.lane).link {
+                continue;
+            }
+            let course = self.course(&veh.route, veh.leg, veh.lane);
+            if Self::off_course(course, self.graph.lane(target).index) >= Self::off_course(course, self.graph.lane(veh.lane).index) {
+                continue;
+            }
+            let rear = veh.s - veh.driver.length;
+            let into = &lanes[target.0];
+            let Some(&n) = into.partition_point(|&i| self.vehicles[i].s <= rear).checked_sub(1).map(|k| &into[k]) else { continue };
+            if out[n].is_none_or(|o| rear < self.vehicles[o].s - self.vehicles[o].driver.length) {
+                out[n] = Some(c);
+            }
+        }
+        out
     }
 
     /// On each lane before `lane`, the vehicle nearest its end if its route goes on into
@@ -2582,6 +2630,45 @@ mod tests {
         assert!(missed == 1 && !turned && straight_on, "{missed} missed");
         let (missed, turned, straight_on) = run(true);
         assert!(missed == 0 && turned && !straight_on, "{missed} missed");
+    }
+
+    #[test]
+    fn let_in_a_vehicle_standing_at_its_lane_end_beside_a_queue_moving_off_gets_its_lane() {
+        // The fork's approach, its outer lane a standing queue to its red line until 20 s, and a
+        // vehicle at the kerb lane's red line, beside that queue's head, bound for the outer lane's
+        // exit. When the queue moves off it changes lane sooner if those behind let it in.
+        let run = |let_in: bool| {
+            let mut g = LaneGraph::new();
+            let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]));
+            let (c, d) = (g.add_junction([700.0, 0.0]), g.add_junction([400.0, 300.0]));
+            let approach = g.add_link(a, b, 400.0, 2);
+            let (ahead, left) = (g.add_link(b, c, 300.0, 1), g.add_link(b, d, 300.0, 1));
+            let (kerb, outer) = (g.link(approach).lanes[0], g.link(approach).lanes[1]);
+            let (straight, turn) = (g.link(ahead).lanes[0], g.link(left).lanes[0]);
+            g.connect(kerb, straight);
+            g.connect(outer, turn);
+            let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+            sim.add_stop_line(StopLine { lane: outer, cycle: 1e9, offset: 0.0, green_start: 20.0, green_end: 1e9, amber: 0.0, hold: None });
+            sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 1e9, green_end: 1e9, amber: 0.0, hold: None });
+            sim.set_lane_changes(mobil(0.5));
+            sim.set_route_lane_changes();
+            sim.set_let_in(let_in);
+            let mut s = 399.0;
+            while s > 250.0 {
+                sim.place(outer, s, 0.0, Route::Path(vec![outer, turn]));
+                s -= 7.0;
+            }
+            let id = sim.place(kerb, 397.0, 0.0, Route::Path(vec![kerb, turn]));
+            while sim.time() < 200.0 {
+                sim.step();
+                if sim.vehicle(id).is_none_or(|v| v.lane != kerb) {
+                    return sim.time();
+                }
+            }
+            f64::INFINITY
+        };
+        let (without, with) = (run(false), run(true));
+        assert!(with < 30.0 && without > 50.0, "let in at {with}, not at {without}");
     }
 
     #[test]
