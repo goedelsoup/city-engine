@@ -366,6 +366,8 @@ slice of traffic:
   (`--example amber-conflict-probe`).
   Each has one crossing its line on red at near full speed, its stop decision put off past
   where it could stop, into the cross street's arrow (`--example amber-left-pair-probe`).
+  Kept to judging only while it could still stop, it sends none over on red and closes
+  almost none of the gap (`--example amber-stoppable-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
