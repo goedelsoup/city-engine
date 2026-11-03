@@ -406,6 +406,8 @@ slice of traffic:
   Judging instead while it could still reach its line, an off-by-default trial, sends more than
   meso's in the amber, taken from the arrow; from a gate micro's left turn already sends
   meso's hour (`--example amber-reach-sends-probe`).
+  Its crossings on red all fall early in the all-red, each by a left-turner whose window shut once it
+  could no longer stop (`--example amber-reach-red-probe`).
   Between signals, over the hour, more than half of what micro's left turn sends short of meso's
   is left-turners who came on bound for it and went some other way (`--example left-hour-account-probe`).
   Every one of those goes straight on from a lane that does not lead left (`--example left-gone-probe`).
