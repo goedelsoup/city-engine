@@ -397,6 +397,8 @@ slice of traffic:
   (`--example left-amber-sends-probe`).
   Micro's yield-on-amber trial closes that only by crossing on red; kept to vehicles that could
   still stop, it closes almost none (`--example amber-trial-sends-probe`).
+  A head standing at its line as the amber comes on seldom has its gap clear in the 1 s that
+  leaves it (`--example amber-head-window-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
