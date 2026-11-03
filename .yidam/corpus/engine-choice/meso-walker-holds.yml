@@ -987,6 +987,22 @@ description: |
   first second after a clear, where micro sends none, so it ends sooner than micro's left-turner
   waits; what in micro keeps its left-turner from going late in the part, where meso with the
   trial sends most, is not settled, and the trial stays off. [open]
+  **The two left-turn trials together.** With micro's yield on amber and meso's queue clearing
+  first both on, micro's left-turners waiting as an arrow begins exceed meso's by 0.173 a left
+  turn a cycle from a gate and 0.239 between signals, against 0.434 and 0.443 with neither, 0.210
+  and 0.253 with micro's alone, and 0.397 and 0.429 with meso's alone, over 60 minutes of the
+  starter city and route seeds 1 to 8; between signals micro sends 2.423 left-turners a cycle
+  against meso's 2.521. Source: [the paired-trials
+  probe](../../catalog/ce-paired-trials-probe.md). [verified] Micro's trial takes 0.224 and 0.190
+  off the excess and meso's 0.037 and 0.014; meso is handed the crossings micro's walkers use,
+  which neither trial changes, and takes no route seed, so its figures are the same under either
+  of micro's plans and the pair's reduction is the sum of the two by construction, not a sign that
+  they do not interact. Most of what the pair closes is micro's left-turner going early in the
+  amber, and meso's hold, which only moves its sends later in the green, adds little to the stock
+  either tier carries into the next arrow. [inference] Even with both, about two fifths of the
+  excess remains from a gate and over half between signals, and what in the mid-green, where
+  micro's left-turner goes less often while walkers clear, accounts for it is not settled; neither
+  trial is put forward as a default here. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
