@@ -1171,6 +1171,16 @@ description: |
   [the left-loss probe](../../catalog/ce-left-loss-probe.md). [verified] So micro's loss moving is
   not one slow stretch but the queue's own: easing up to it and creeping up it while the line is
   not green, and pulling away from it while it is. [inference]
+  **How micro's left-turners' times spread.** Over the same run, as the level has it, the median
+  time on a link between signals of micro's left-turners that came on with the pocket's line green
+  is 61.0 s, 55.4 to 66.0 s seed by seed, and 0.557 of them spend more than 45 s there, against a
+  median of 30.5 s and 0.279 for those that came on with it not green; from a gate the medians are
+  31.1 and 33.2 s. Between 0.025 and 0.102 of a seed's left-turners, by the kind of link and the
+  line, spend more than a cycle, 90 s, on the link. Source: [the left-spread
+  probe](../../catalog/ce-left-spread-probe.md). [verified] So more than half of those that come
+  on to a city block while their left is green do not reach the line before it ends and wait out
+  the red; the mean between signals is held up by them and by a tail of more than a cycle, not by
+  every left-turner waiting a little longer. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
