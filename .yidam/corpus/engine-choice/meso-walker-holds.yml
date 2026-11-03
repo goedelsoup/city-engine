@@ -1147,6 +1147,13 @@ description: |
   on late in the amber or into the red. [inference] So micro's amber rule closes much of its
   longer left turn only by sending left-turners over on red, which the level's amber is sized to
   exclude. [inference]
+  **Where on the link micro's left-turners spend their time.** Over the same run, as the level has
+  it, micro's left-turners on a link from a gate all come on in the pocket and spend their 40.46 s
+  a send there; between signals 1463.4 of 2291.5 sends come on in the kerb or inner lane, reach
+  the pocket 0.84 s later on the mean, and a send spends 44.08 of its 45.70 s in the pocket, 26.29
+  s of it standing. Source: [the left-lane probe](../../catalog/ce-left-lane-probe.md). [verified]
+  So micro's longer left turn is spent in the pocket, not in reaching it, and the gap to meso is
+  in how the pocket discharges and queues, not in the lanes before it. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

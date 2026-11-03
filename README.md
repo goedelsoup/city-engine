@@ -368,6 +368,8 @@ slice of traffic:
   where it could stop, into the cross street's arrow (`--example amber-left-pair-probe`).
   Kept to judging only while it could still stop, it sends none over on red and closes
   almost none of the gap (`--example amber-stoppable-probe`).
+  As the level has it, nearly all its left-turners' time on the link is spent in the pocket,
+  not in reaching it (`--example left-lane-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -846,7 +848,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 165 sources · claims 1209v / 583i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 166 sources · claims 1210v / 584i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
