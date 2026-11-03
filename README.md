@@ -340,6 +340,9 @@ slice of traffic:
   Mid-green micro is not short of left-turners at its line: most of its surplus over meso stands
   there behind one giving way, and its shortfall is in how often that one goes, mostly while
   walkers clear (`--example mid-green-stock-probe`).
+  The tiers part in the first 6 s after the crossing clears: micro's left-turner waits out the
+  right-turners the same walkers held, released close together, while meso sends near Drew's
+  capacity, which takes the stream's gaps as random (`--example since-clear-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -818,7 +821,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 152 sources · claims 1185v / 565i / 24o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 153 sources · claims 1189v / 566i / 25o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

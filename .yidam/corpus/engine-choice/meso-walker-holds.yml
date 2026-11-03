@@ -924,6 +924,34 @@ description: |
   gate over four fifths of it does. Whether micro's left-turner at its line goes later than meso's
   movement once the crossing clears, held by the oncoming stream or by its reckoning of it, is not
   settled. [open]
+  **Once the crossing clears.** Counted by the seconds since a left turn's crossings last cleared
+  in the permissive part of its green, from a gate micro sends 0.086 left-turners a clear in the
+  first 3 s, seed by seed from 0.066 to 0.102, and meso 0.276, where meso's gap acceptance gives a
+  capacity step by step of 0.336; between signals micro 0.065, from 0.053 to 0.070, meso 0.230 and
+  a capacity of 0.300. [verified] Over the first 6 s micro sends 0.239 and 0.179, meso 0.516 and
+  0.529; from 6 to 12 s micro 0.251 and 0.202, meso 0.223 and 0.185, micro within 0.005 of meso or
+  above on every seed; over the whole clear micro 0.616 and 0.446, meso 0.846 and 0.753.
+  [verified] In the first 3 s the movements the left turn gives way to send on 0.673 right-turners
+  a clear from a gate and 0.769 between signals on micro, nearly all from 1 to 2 s after the
+  clear, and 1.169 and 1.312 on meso, spread over the three seconds; over the first 6 s micro's
+  oncoming straight-on sends are 0.292 and 0.442, meso's 0.347 and 0.266. [verified] As a clear
+  begins micro has a left-turner named giving way in 0.460 of them from a gate and 0.412 between
+  signals, and meso holds 0.529 and 0.547 of its left movement in its last cell. [verified]
+  Source: [the since-clear probe](../../catalog/ce-since-clear-probe.md) at 940893e; meso's
+  capacity is Drew's, for an opposing stream "arriving at random", per `GapAcceptance::capacity`.
+  [inference] So the tiers part in the first seconds after the walkers clear the crossing, and
+  more than wholly there: in the first 6 s meso sends 0.28 more left-turners a clear from a gate
+  and 0.35 more between signals, more than its lead over the whole clear, and after that micro
+  sends a little more. As the crossing clears, the right-turners across from the left turn that
+  the same walkers held move off at once, and between signals, where micro's oncoming straight-on
+  sends after a clear exceed meso's, micro's vehicles bound straight on queued behind them follow;
+  that released stream crosses at headways under the critical gap, so micro's left-turner at its
+  line waits until it has passed. Meso's left movement sends close to the capacity Drew's formula
+  gives at the flow of that stream, a fraction of a vehicle each step, since the formula takes the
+  stream's gaps as random, where a queue just released has none as long as the critical gap.
+  Whether meso's gap acceptance should give a left turn less than Drew's capacity while the stream
+  it gives way to is a queue just released, and what traffic-design says of gaps in such a stream,
+  is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
