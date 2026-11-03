@@ -340,6 +340,9 @@ slice of traffic:
   Mid-green micro is not short of left-turners at its line: most of its surplus over meso stands
   there behind one giving way, and its shortfall is in how often that one goes, mostly while
   walkers clear (`--example mid-green-stock-probe`).
+  The tiers part in the first 6 s after the crossing clears: micro's left-turner waits out the
+  right-turners the same walkers held, released close together, while meso sends near Drew's
+  capacity, which takes the stream's gaps as random (`--example since-clear-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
