@@ -1273,6 +1273,16 @@ description: |
   amber with its gap clear, some 36 s a left turn over the hour against 26 s from a gate. On
   green, what is slower there is its pull-away: more often on the free start, it gains speed more
   slowly. Neither is anything beyond the margins its gap acceptance is judged by. [inference]
+  **What each tier's left turn sends in its own amber.** Over the same run, permissive with both
+  crossings free, with its own line amber micro's left turn sends 4.48 left-turners a left turn
+  over the hour from a gate and 2.05 between signals, against meso's 9.27 and 6.19. It sends 1.41
+  and 0.64 a minute, 0.58 to 0.69 seed by seed between signals, against meso's 2.94 and 1.93. With
+  its own line green it sends 25.49 and 17.35 against meso's 26.34 and 22.91. Source: [the
+  left-amber-sends probe](../../catalog/ce-left-amber-sends-probe.md). [verified] So most of what
+  micro's left turn falls short of meso's in that part from a gate, 4.79 of 5.64 left-turners, is
+  in its own amber, where micro's waiting head stops for the line and meso's keeps sending.
+  Between signals the amber is 4.14 of 9.70, and the rest is on green, where its head pulls away
+  more slowly. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
