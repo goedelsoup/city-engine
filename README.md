@@ -377,6 +377,8 @@ slice of traffic:
   the red, a median 61 s on the link (`--example left-spread-probe`).
   More than half of them could have reached the line in that green at their own speed
   (`--example left-catch-probe`).
+  A green that leaves a queue in the pocket sends no more than one that leaves none, two or
+  three (`--example left-per-green-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
