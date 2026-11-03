@@ -1088,6 +1088,22 @@ description: |
   permissive surplus at the head is its left-turner letting opposing vehicles that would reach the
   point first go by, not the size of its critical gap or the turn headway; a smaller critical gap
   would shorten it little. [inference]
+  **What micro's trials close of the time on the link.** Over the same run, micro's left-turners
+  spend 40.46 s a send on the link from a gate and 45.70 s between signals as the level has it,
+  36.12 and 39.10 s with yield on amber, 39.54 and 45.27 s with walker holds reckoned, and 34.88
+  and 38.37 s with both. Yield on amber takes the lens from 194.4 vehicle-hours to 186.8, and from
+  0.1 conflicts with a post-encroachment time under 1 s an hour to 34.2, 28 to 44 seed by seed;
+  walker holds reckoned takes it to 1.9. Source: [the left-trials
+  probe](../../catalog/ce-left-trials-probe.md). [verified] Against meso's 30.17 and 27.54 s
+  counted in, from the left-charge probe, yield on amber closes 4.34 s of the 10.29 s gap from a
+  gate and 6.60 s of the 18.16 s between signals, about two fifths and a third, walker holds
+  reckoned 0.92 and 0.43 s, and both 5.58 and 7.33 s, about half and two fifths, leaving 4.71 and
+  10.83 s. [verified] So no trial on micro's side closes most of the gap between signals, and the
+  one that closes most brings close conflicts the level has almost none of; as micro's left-turner
+  going early in the amber is the change, those are likely it meeting an opposing vehicle that
+  goes on through its own amber, but which vehicles meet is not settled. [inference] Turning
+  either trial on stays a default change for a span the corpus holds as [open], and is not put
+  forward here. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
