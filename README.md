@@ -406,6 +406,8 @@ slice of traffic:
   Judging instead while it could still reach its line, an off-by-default trial, sends more than
   meso's in the amber, taken from the arrow; from a gate micro's left turn already sends
   meso's hour (`--example amber-reach-sends-probe`).
+  Between signals, over the hour, more than half of what micro's left turn sends short of meso's
+  is left-turners who came on bound for it and went some other way (`--example left-hour-account-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -884,7 +886,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 184 sources · claims 1230v / 604i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 185 sources · claims 1231v / 605i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
