@@ -1154,6 +1154,16 @@ description: |
   s of it standing. Source: [the left-lane probe](../../catalog/ce-left-lane-probe.md). [verified]
   So micro's longer left turn is spent in the pocket, not in reaching it, and the gap to meso is
   in how the pocket discharges and queues, not in the lanes before it. [inference]
+  **How micro's left-turners spend their moving time.** Over the same run, as the level has it, of
+  the 19.90 s a send micro's left-turners move on a link from a gate and the 18.66 s between
+  signals, 10.10 and 6.26 s are what they would take at their v0 to drive as far, and 9.79 and
+  12.39 s are lost moving; between signals they move 0.58 s a send at three quarters of their v0
+  or more and 8.04 s below a quarter of it, and a send stops after moving on the link 0.804 times
+  from a gate and 0.868 between signals. Source: [the left-move
+  probe](../../catalog/ce-left-move-probe.md). [verified] So between signals micro's left-turner
+  hardly reaches its speed on the link at all, coming on by a turn or over a line slow and slowing
+  again for the pocket's queue, and the time it loses moving is near the whole of meso's moving
+  time there. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
