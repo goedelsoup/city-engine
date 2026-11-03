@@ -1440,6 +1440,17 @@ description: |
   left-turners who had gone straight on; the braking its holders ask is held to b_safe, so a
   harder stop in a run comes from a vehicle the trial affects only through them, and wants
   finding before the trial can be a default. [inference]
+  **Where micro's hard stops come from, letting in.** Counting a vehicle's braking as the speed it
+  loses in a step, letting in brakes past 8 m/s² 20.9 vehicle-steps an hour against 21.2 with the
+  trials off, fewer on four of eight seeds, and past 15 m/s² 2.8 against 2.2; none of those past 8
+  m/s² under either plan came from a vehicle that had just changed lane or one cut in on, and
+  about half were stopping for a line. The hardest braking seen is 21.75 m/s² on the seed where
+  micro's log holds 41.04, and the log holds more than any vehicle realised on two further seeds
+  under both plans, as [the hard-stop probe](../../catalog/ce-hard-stop-probe.md) shows.
+  [verified] The log's hardest braking counts the deceleration asked of a vehicle that is at a
+  stand or comes to one inside the step, so it overstates a run's hardest stop and is not a
+  measure of letting in; by the speed lost, letting in brakes no harder than the trials off do,
+  within the spread of seeds, and its holders cause no stop past 8 m/s². [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
