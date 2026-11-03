@@ -780,6 +780,13 @@ impl Game {
         self.lens.set_yield_on_amber_reach(on);
     }
 
+    /// Lets the lens's vehicles off course stop at their lane's end and wait to change toward
+    /// their route rather than miss their turn, as a trial; see [`Lens::set_wait_for_course`].
+    /// Off by default, and nothing in the game turns it on.
+    pub fn set_wait_for_course(&mut self, on: bool) {
+        self.lens.set_wait_for_course(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it

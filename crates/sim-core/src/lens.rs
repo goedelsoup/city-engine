@@ -179,6 +179,13 @@ impl Lens {
         self.micro.set_yield_on_amber_reach(on);
     }
 
+    /// Whether micro's vehicles off course stop at their lane's end and wait to change toward
+    /// their route rather than miss their turn; see [`MicroSim::set_wait_for_course`]. Off by
+    /// default.
+    pub fn set_wait_for_course(&mut self, on: bool) {
+        self.micro.set_wait_for_course(on);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);
