@@ -1309,8 +1309,19 @@ description: |
   probe](../../catalog/ce-amber-head-window-probe.md). [verified] So the stoppable trial closes so
   little because a standing head's gap is seldom clear as its amber comes on, and the trial gives
   it only about 1 s, where meso's flow is open for about 3 s. In that 1 s, vehicles the other way
-  that cannot stop are still coming through their own amber. [inference] Whether its gap clears
-  later in the amber, once those vehicles have gone, is not yet shown. [open]
+  that cannot stop are still coming through their own amber. [inference] Its gap does clear
+  later in the amber, once those vehicles have gone, as [the amber-gap-clears
+  probe](../../catalog/ce-amber-gap-clears-probe.md) shows. [verified]
+  **When micro's standing left-turn head's gap clears in its own amber.** Over the same run, with
+  the trials off, the gap of a head standing 3.05 m short of its line as its own amber comes on
+  first clears within δ, 1.00 s, of the green's end in 0.379 of those ambers from a gate and 0.424
+  between signals. It first clears from δ to 3 s in 0.555 and 0.495 and later in the amber in
+  0.066 and 0.076, and almost never after it. Source: [the amber-gap-clears
+  probe](../../catalog/ce-amber-gap-clears-probe.md). [verified] So nearly every standing head's
+  gap clears within the amber, most by 3 s, as meso's flow would let it go. Yet with the stoppable
+  trial the head goes in only 0.010 and 0.030 of its ambers, though its gap clears within δ in
+  some four in ten of them. A plausible reason is that a head that starts in that 1 s is still
+  slow enough to stop when its time to judge runs out, so it stops again for the line. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
