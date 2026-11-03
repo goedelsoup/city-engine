@@ -1313,6 +1313,44 @@ mod tests {
     }
 
     #[test]
+    fn with_the_any_lane_turns_trial_a_turn_may_enter_any_through_lane_and_meso_sees_the_same_movements() {
+        use sim_core::network::LaneId;
+        let g = game();
+        assert!(!g.city().grid.any_lane_turns);
+        let lanes = g.city().grid.lanes;
+        let mut any = g.city().clone();
+        any.grid.any_lane_turns = true;
+        let root = pack::repo_root().unwrap();
+        let (meso_d, macro_d) = (MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let (before, after) = (meso_city(g.city(), &meso_d, &macro_d, 8), meso_city(&any, &meso_d, &macro_d, 8));
+        let (gb, ga) = (before.graph(), after.graph());
+        // The lanes of `to` a vehicle on `lane` may enter.
+        let into = |gr: &LaneGraph, lane: LaneId, to: LinkId| gr.successors(lane).iter().filter(|&&n| gr.lane(n).link == to).count();
+        let (mut lefts, mut rights) = (0, 0);
+        for l in 0..gb.link_count() {
+            let (mb, ma) = (before.movements(LinkId(l)), after.movements(LinkId(l)));
+            assert_eq!(mb.iter().map(|m| (m.to, m.lanes)).collect::<Vec<_>>(), ma.iter().map(|m| (m.to, m.lanes)).collect::<Vec<_>>());
+            for &lane in &gb.link(LinkId(l)).lanes {
+                for m in mb {
+                    let (b, a) = (into(gb, lane, m.to), into(ga, lane, m.to));
+                    if a == b {
+                        continue;
+                    }
+                    let index = gb.lane(lane).index;
+                    assert!(index == lanes || index == 0, "lane {index} gained a way into a link");
+                    assert_eq!((b, a), (1, lanes));
+                    if index == lanes {
+                        lefts += 1;
+                    } else {
+                        rights += 1;
+                    }
+                }
+            }
+        }
+        assert!(lefts > 0 && rights > 0, "{lefts} left turns, {rights} right turns");
+    }
+
+    #[test]
     fn the_starter_city_amber_leaves_no_dilemma_zone() {
         // At v0 no vehicle drives faster, and in the engine a junction has no width, so its
         // rear clears one vehicle length past the line.
