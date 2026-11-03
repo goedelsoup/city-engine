@@ -1451,6 +1451,16 @@ description: |
   stand or comes to one inside the step, so it overstates a run's hardest stop and is not a
   measure of letting in; by the speed lost, letting in brakes no harder than the trials off do,
   within the spread of seeds, and its holders cause no stop past 8 m/s². [inference]
+  **Which lane micro's missed turners came on in.** Between signals every right-turner micro
+  misses began the link in the inner lane, on every seed under both plans, 90.00 an hour with the
+  trials off and 82.75 letting in, against none of the 1618 a run that began in the kerb lane;
+  about half came on by a left turn, which only enters the inner lane, and the rest straight on.
+  The left-turners it misses began mostly in the kerb lane, 48.50 of 69.88 having come on by a
+  right turn, which only enters the kerb lane, as [the miss-origin
+  probe](../../catalog/ce-miss-origin-probe.md) shows. [verified] The misses that letting in
+  leaves are those of a vehicle that must cross the whole road in one 120 m block because the turn
+  before put it on the far side; a turn that could enter the lane its route needs next would spare
+  them without asking any vehicle to be let in. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
