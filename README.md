@@ -432,6 +432,9 @@ slice of traffic:
   conflicts (`--example any-lane-probe`).
   Those are left-turners stopped in the junction, the kerb lane they enter standing back to it
   (`--example close-call-probe`).
+  Keeping a junction clear, `set_keep_clear` on micro, a trial off unless set, holds a vehicle
+  that can still stop at its line while the lane past it is full to its start; with any-lane turns
+  it brings their close conflicts from eight over eight seeds to three (`--example keep-clear-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -910,7 +913,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 197 sources · claims 1243v / 617i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 198 sources · claims 1244v / 618i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

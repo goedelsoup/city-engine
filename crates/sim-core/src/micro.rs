@@ -47,6 +47,11 @@ use crate::idm::IdmParams;
 use crate::network::{LaneGraph, LaneId, LinkId};
 use crate::yielding::GapAcceptance;
 
+/// The speed under which a vehicle at the start of a lane counts as all but standing, for
+/// keeping a junction clear, m/s. A gameplay default: traffic-design holds no rule for keeping a
+/// junction clear.
+const KEEP_CLEAR_MOVING: f64 = 1.0;
+
 /// The lanes a vehicle drives.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Route {
@@ -481,6 +486,9 @@ pub struct MicroSim {
     /// Whether a vehicle holds back, as it comfortably can, behind the rear of a vehicle off
     /// course beside it ahead that was refused its lane last step.
     let_in: bool,
+    /// Whether a vehicle that can still stop comfortably holds at its lane's end while the lane
+    /// past it has no room for it.
+    keep_clear: bool,
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -587,6 +595,7 @@ impl MicroSim {
             for_route: false,
             wait_for_course: false,
             let_in: false,
+            keep_clear: false,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -812,6 +821,15 @@ impl MicroSim {
     /// for letting a driver in. Off by default.
     pub fn set_let_in(&mut self, on: bool) {
         self.let_in = on;
+    }
+
+    /// Lets a vehicle keep the junction clear: one that can still stop at its lane's end by the
+    /// run's `StopDecision` stops there while the lane past it has no room for it, its rearmost
+    /// vehicle's rear nearer the start than the IDM set's length and s0 and that vehicle all but
+    /// standing. One that can no longer stop goes on as before. A gameplay default, as a trial:
+    /// traffic-design holds no rule for keeping a junction clear. Off by default.
+    pub fn set_keep_clear(&mut self, on: bool) {
+        self.keep_clear = on;
     }
 
     /// The fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop
@@ -1256,6 +1274,11 @@ impl MicroSim {
             let Some(nxt) = self.next_lane(route, leg, cur, k) else {
                 return out;
             };
+            if k == 0 && self.keep_clear && self.stop.stopping_distance(v) <= dist && self.no_room(first, nxt) {
+                out.gap = dist;
+                out.v_lead = 0.0;
+                return out;
+            }
             if let Some(boundary) = self.outside[nxt.0] {
                 if let Some((gap, v)) = boundary {
                     out.gap = dist + gap;
@@ -1277,6 +1300,16 @@ impl MicroSim {
             cur = nxt;
         }
         unreachable!()
+    }
+
+    /// Whether `lane`, in the lens, has no room at its start: its rearmost vehicle's rear is
+    /// nearer the start than the IDM set's length and s0, and that vehicle is all but standing.
+    fn no_room(&self, first: &dyn Fn(LaneId) -> Option<usize>, lane: LaneId) -> bool {
+        self.outside[lane.0].is_none()
+            && first(lane).is_some_and(|j| {
+                let r = &self.vehicles[j];
+                r.s - r.driver.length < self.p.length + self.p.s0 && r.v < KEEP_CLEAR_MOVING
+            })
     }
 
     /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, stops there. At a line
@@ -2630,6 +2663,35 @@ mod tests {
         assert!(missed == 1 && !turned && straight_on, "{missed} missed");
         let (missed, turned, straight_on) = run(true);
         assert!(missed == 0 && turned && !straight_on, "{missed} missed");
+    }
+
+    #[test]
+    fn keep_clear_a_vehicle_holds_at_its_line_while_the_lane_past_it_is_full_to_its_start() {
+        // A short exit full to its start, standing at its red line until 60 s, and a vehicle
+        // coming up to the junction on green. Keeping clear it stands at its own line until the
+        // exit moves; else it drives onto the junction behind the exit's last vehicle.
+        let run = |keep: bool| {
+            let mut g = LaneGraph::new();
+            let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([430.0, 0.0]));
+            let (approach, exit) = (g.add_link(a, b, 400.0, 1), g.add_link(b, c, 30.0, 1));
+            let (ins, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
+            g.connect(ins, out);
+            let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+            sim.add_stop_line(StopLine { lane: out, cycle: 1e9, offset: 0.0, green_start: 60.0, green_end: 1e9, amber: 0.0, hold: None });
+            sim.set_keep_clear(keep);
+            let mut s = 29.0;
+            while s > 5.0 {
+                sim.place(out, s, 0.0, Route::Path(vec![out]));
+                s -= 7.0;
+            }
+            let id = sim.place(ins, 300.0, 10.0, Route::Path(vec![ins, out]));
+            while sim.time() < 55.0 {
+                sim.step();
+            }
+            sim.vehicle(id).map(|v| v.lane == ins)
+        };
+        assert_eq!(run(true), Some(true));
+        assert_eq!(run(false), Some(false));
     }
 
     #[test]
