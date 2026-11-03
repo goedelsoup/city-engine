@@ -393,6 +393,8 @@ slice of traffic:
   against 1.63 s (`--example left-clear-head-probe`).
   Those spells are mostly its own amber, more often between signals, and on green a pull-away
   more often on the free start (`--example left-spell-end-probe`).
+  In its own amber micro's sends about half of meso's, most of its shortfall from a gate
+  (`--example left-amber-sends-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
