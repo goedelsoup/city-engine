@@ -358,6 +358,8 @@ slice of traffic:
   Most of it is at red, not waiting for a gap (`--example left-head-probe`).
   Meso's critical-density count hides some of its own standing at red; counted all against all,
   micro still holds 6 to 11 s a send more near the line (`--example left-cell-probe`).
+  Its permissive surplus is its left-turner letting opposing vehicles due first go by, not the
+  size of its critical gap (`--example left-margin-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
