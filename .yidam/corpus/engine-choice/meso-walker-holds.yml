@@ -1298,6 +1298,19 @@ description: |
   little is not yet shown. A plausible reason is that a waiting head standing at the line has a
   judging window of only its reaction time once the amber begins, so it has almost no amber left
   to judge in, though it could stop. [inference]
+  **What micro's left-turner at the head judges by as its own amber comes on.** Over the same run,
+  with the trials off, in 0.741 of the ambers that come on with micro's left turn permissive and
+  its crossings free from a gate, and 0.710 between signals, no left-turner is within meso's last
+  cell. A head stands there in 0.141 and 0.210 of them, with 1.02 and 1.03 s to judge by the stop
+  decision. Its gap is clear as the amber comes on in only 0.072 and 0.059, and it goes in that
+  amber in none and 0.008. A moving head, in 0.118 and 0.080, goes in 0.583 and 0.523. With yield
+  on amber kept stoppable, the standing head goes in 0.010 and 0.030. Meso's amber used by a queue
+  leaving is 2.96 s. Source: [the amber-head-window
+  probe](../../catalog/ce-amber-head-window-probe.md). [verified] So the stoppable trial closes so
+  little because a standing head's gap is seldom clear as its amber comes on, and the trial gives
+  it only about 1 s, where meso's flow is open for about 3 s. In that 1 s, vehicles the other way
+  that cannot stop are still coming through their own amber. [inference] Whether its gap clears
+  later in the amber, once those vehicles have gone, is not yet shown. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
