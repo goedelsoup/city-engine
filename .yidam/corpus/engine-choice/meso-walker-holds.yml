@@ -1164,6 +1164,13 @@ description: |
   hardly reaches its speed on the link at all, coming on by a turn or over a line slow and slowing
   again for the pocket's queue, and the time it loses moving is near the whole of meso's moving
   time there. [inference]
+  **Where micro's left-turners lose time moving.** Over the same run, as the level has it, 8.04 of
+  the 9.79 s a send micro's left-turners lose moving on a link from a gate, and 9.80 of the 12.39
+  s between signals, are lost within 60 m of the line, and 4.86 and 5.27 s within 20 m; 4.94 and
+  6.91 s are lost with the pocket's line green, and 4.85 and 5.48 s with it not green. Source:
+  [the left-loss probe](../../catalog/ce-left-loss-probe.md). [verified] So micro's loss moving is
+  not one slow stretch but the queue's own: easing up to it and creeping up it while the line is
+  not green, and pulling away from it while it is. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
