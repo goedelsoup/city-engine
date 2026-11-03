@@ -419,6 +419,8 @@ slice of traffic:
   misses but cuts what micro sends over the hour by a quarter (`--example wait-course-probe`).
   Letting such a vehicle in instead, another, spares a quarter of the misses and costs the hour
   nothing (`--example let-in-probe`).
+  What it spares are left turns; right turns still miss, kept from their lane the length of the
+  link beside a standing queue (`--example let-in-miss-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
