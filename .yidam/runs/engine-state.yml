@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: dce64544f2c58ee7231e080ceea23cac90764c1472881dcef27a8e34dcb5e03f
+input_state: a3dd519260c4aca4bd8a5bdb238f420dfe11938ca4c8585011610dc272fb3ceb
 input:
-  commit: 804be07df5c889945f5fadf81876e578d7303fbf
+  commit: 828e792160bb168b9f823de601af52c13b3391e8
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -180,6 +180,8 @@ input:
     sha256: ce7f7fbf9fc216ecac71de66812fc8f31e38799c7905ca3ac3226c9305f031b3
   - path: crates/game/examples/pair-probe.rs
     sha256: 75fcf8b26de6bfed09c50e099bc121b99d04172498b1b477e4041fd1188df7e5
+  - path: crates/game/examples/paired-trials-probe.rs
+    sha256: 0f971a4cd68989e58fb23a67e5567128fba06a055d509610905f69f63738e367
   - path: crates/game/examples/peak-probe.rs
     sha256: 93c8336540695dd8808c232f4d09d394c25bbe1522b8814a2446802fb6af2598
   - path: crates/game/examples/permissive-gap-probe.rs
@@ -340,4 +342,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: aa312a8f4501d7057a91fbea146e74b2b36221657eeca355e614e9aaf42446d9
+  sha256: 70c1e62a019f51af49b840ad398642098da0ba81ab69b604dc9c696f0a4cb6f2

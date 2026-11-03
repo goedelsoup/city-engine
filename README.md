@@ -346,6 +346,8 @@ slice of traffic:
   Holding meso's left turn while the queue it gives way to discharges, after Fambro's model
   (`MesoSim::set_queue_clears_first`, off), takes about half that gap out of the first 3 s but
   none of the hour's: meso sends what it holds later in the green (`--example clears-first-probe`).
+  With both trials on, micro's excess is 0.17 to 0.24, nearly all of the cut micro's own
+  (`--example paired-trials-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -824,7 +826,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 154 sources · claims 1193v / 568i / 27o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 155 sources · claims 1194v / 569i / 28o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
