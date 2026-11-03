@@ -1252,6 +1252,16 @@ description: |
   from a gate, and with the most room it is slowest and most often near a standstill. What holds
   it lies at or behind the line, in how its left-turner comes to the head and pulls away from it
   there. [inference]
+  **Where the left-turner stands with its gap clear.** Over the same run, for the time micro's
+  head left-turner waits with neither its gap nor its headway short, permissive with both
+  crossings free, it stands 2 m to 8 m from its line below 2 m/s for 0.473 of that time from a
+  gate and 0.614 between signals. Its spells standing within 8 m with the gap clear last 1.63 s
+  and 2.32 s on the mean, 2.24 to 2.38 seed by seed between signals. Of them, 0.258 and 0.435 last
+  3 s or longer. Source: [the left-clear-head probe](../../catalog/ce-left-clear-head-probe.md).
+  [verified] So micro's left-turner between signals stands at its line longer once its gap is
+  clear. Something beyond the margins its gap acceptance is judged by holds it there, or it is
+  slower to start, and the difference between the kinds of link lies in those standing seconds.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
