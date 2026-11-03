@@ -1228,6 +1228,19 @@ description: |
   there for a quarter of the part and, while it does, sends some 0.72 of meso's rate. From a gate
   it sends about meso's rate. What slows micro's head between signals lies in how its waiting
   left-turner takes its gaps there, not in the vehicles reaching it. [inference]
+  **What holds micro's left-turner at the head with the crossings free.** Over the same run, for
+  the time micro's left turn has a left-turner within meso's last cell of its line, permissive
+  with both crossings free, its yield margins put the first vehicle bound across within the
+  critical gap for 0.560 of that time from a gate and 0.542 between signals. The last to go is
+  within the turn headway for 0.043 and 0.047, and neither is short for 0.396 and 0.410. Where
+  neither is short it sends 24.44 left-turners a minute from a gate and 16.73 between signals,
+  15.67 to 17.71 seed by seed, with the head below 2 m/s for 0.474 and 0.616 of that time. Source:
+  [the left-head-hold probe](../../catalog/ce-left-head-hold-probe.md). [verified] So micro's
+  slower head between signals is not a denser oncoming stream, which holds it for the same share
+  of the time on both kinds of link. It is a head that, once its gap is clear, sends at some 0.68
+  of the rate from a gate and is more often near a standstill doing so: something past the gap
+  holds it or slows its start, whether a vehicle ahead of it beyond the line or its own pull-away.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
