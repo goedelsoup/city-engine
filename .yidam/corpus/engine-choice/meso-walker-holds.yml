@@ -1419,6 +1419,16 @@ description: |
   of them find it before their lane's end at no cost to the hour, and the rest come up beside a
   queue that does not move before they reach the end, which waiting serves only by stopping a
   lane. [inference]
+  **Why micro's vehicles still miss when let in.** Between signals letting in spares left   turns,
+  whose misses fall from 69.88 a run to 39.25, fewer on every seed, but hardly right   turns,
+  90.00 to 82.75, more on one seed; no straight-on movement misses under either plan.   Every
+  vehicle that misses is kept from a lane nearer its course from 118.9 m out, as it comes on   to
+  its 120 m link, to 0.2 m out; at its last step kept the lane beside it stands in about three
+  of four, and the reason is want of room in about nine of ten, as   [the let-in-miss
+  probe](../../catalog/ce-let-in-miss-probe.md) shows. [verified] Letting in   opens room only
+  where the lane wanted moves while the vehicle is beside it; a right-turner   that comes on
+  beside a kerb queue standing for its red passes along it, through a link one   block long,
+  before that queue moves, so nobody behind it has room to leave. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
