@@ -381,6 +381,8 @@ slice of traffic:
   three (`--example left-per-green-probe`).
   It sends none while walkers are on a crossing of its turn, and greens that leave a queue
   have some 5 s more of that (`--example left-green-head-probe`).
+  Meso's is held alike; micro's falls short of meso's only in its permissive part with the
+  crossings free, some two thirds of meso's rate between signals (`--example left-part-sends-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
