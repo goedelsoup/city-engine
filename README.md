@@ -427,6 +427,9 @@ slice of traffic:
   letting in brakes no harder, and no hard stop comes from a lane change (`--example hard-stop-probe`).
   The misses left are turners the turn before put on the far side of the road: every right-turn
   miss between signals began in the inner lane (`--example miss-origin-probe`).
+  Letting a turn enter any through lane of the street it turns onto, `any_lane_turns` on the
+  grid, offered for a trial and off unless set, spares 30% of the misses but brings close
+  conflicts (`--example any-lane-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
