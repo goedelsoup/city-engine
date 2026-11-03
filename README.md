@@ -397,6 +397,8 @@ slice of traffic:
   (`--example left-amber-sends-probe`).
   Micro's yield-on-amber trial closes that only by crossing on red; kept to vehicles that could
   still stop, it closes almost none (`--example amber-trial-sends-probe`).
+  A head standing at its line as the amber comes on seldom has its gap clear in the 1 s that
+  leaves it (`--example amber-head-window-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -875,7 +877,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 180 sources · claims 1224v / 599i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 181 sources · claims 1225v / 600i / 35o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
