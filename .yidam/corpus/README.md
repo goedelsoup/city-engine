@@ -118,7 +118,7 @@ Sorted by: kind, then alphabetically.
 | [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 3 | 11v / 5i / 0o | 2v / 0i / 0o | 117 |
 | [meso-start-up.yml](engine-choice/meso-start-up.yml) | engine-choice | Meso start-up: each start charged the time micro's IDM set loses reaching speed, at its free-start a | 4 | 26v / 19i / 0o | 2v / 0i / 0o | 223 |
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |
-| [meso-walker-holds.yml](engine-choice/meso-walker-holds.yml) | engine-choice | Meso walker holds: meso holds every movement over a crossing half the walkers have in use | 7 | 125v / 113i / 18o | 5v / 0i / 0o | 1260 |
+| [meso-walker-holds.yml](engine-choice/meso-walker-holds.yml) | engine-choice | Meso walker holds: meso holds every movement over a crossing half the walkers have in use | 7 | 126v / 114i / 18o | 5v / 0i / 0o | 1273 |
 | [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
 | [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 43v / 29i / 1o | 4v / 0i / 0o | 314 |
