@@ -1,6 +1,6 @@
 ---
 name: city-engine left-move-probe probe
-description: How micro's left-turners spend their moving time on the link to their left turn: by speed against v0, at v0 and lost, and their stops.
+description: How micro's left-turners spend their moving time on the link to their left turn, by speed against v0, at v0 and lost, and their stops.
 type: report
 location:
   - kind: file
