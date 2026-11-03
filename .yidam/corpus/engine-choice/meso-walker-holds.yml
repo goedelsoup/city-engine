@@ -1429,6 +1429,17 @@ description: |
   where the lane wanted moves while the vehicle is beside it; a right-turner   that comes on
   beside a kerb queue standing for its red passes along it, through a link one   block long,
   before that queue moves, so nobody behind it has room to leave. [inference]
+  **How letting in changes micro's left turn's hour.** Between signals micro's left turn sends
+  97.35 a left turn letting in, against 95.48 with the trials off and meso's 100.86, more on
+  seven of eight seeds, and its left-turners gone otherwise fall from 2.82 to 1.53, fewer on every
+  seed; from a gate it sends 108.89 against 110.12, with 110.69 come on against 111.72. Close
+  conflicts and the smallest gap barely move, but the hardest braking of a run, the same within
+  0.4 m/s² on six seeds, is 19.17 against 15.17 on one and 41.04 against 18.07 on another, as
+  [the let-in-hour probe](../../catalog/ce-let-in-hour-probe.md) shows. [verified] Letting in
+  closes about a third of the left turn's shortfall between signals, and what it closes is
+  left-turners who had gone straight on; the braking its holders ask is held to b_safe, so a
+  harder stop in a run comes from a vehicle the trial affects only through them, and wants
+  finding before the trial can be a default. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
