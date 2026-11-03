@@ -1461,6 +1461,16 @@ description: |
   leaves are those of a vehicle that must cross the whole road in one 120 m block because the turn
   before put it on the far side; a turn that could enter the lane its route needs next would spare
   them without asking any vehicle to be let in. [inference]
+  **What any-lane turns do to micro's hour.** Letting a turn enter any through lane of the street
+  it turns onto, an off-by-default city trial, cuts micro's missed turns from 168.6 to 118.8 an
+  hour, fewer on every seed, and to 92.8 with letting in as well; between signals its right turn
+  sends 107.53 a movement against 104.55 and meso's 111.61, more on every seed, while meso's sends
+  do not change. But its conflicts under 1 s rise from one over eight seeds to eight, on six
+  seeds, and its smallest gap falls from 2.14 m to 1.93 m on the mean and 1.56 m on two seeds, as
+  [the any-lane probe](../../catalog/ce-any-lane-probe.md) shows. [verified] Any-lane turns spare
+  more misses than letting in and close about two fifths of the right turn's shortfall between
+  signals, but the turns now meet in lanes they did not share, and the close conflicts they bring
+  want tracing before the trial can be weighed as a default. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

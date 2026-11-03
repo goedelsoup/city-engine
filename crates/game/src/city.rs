@@ -38,6 +38,11 @@ pub struct Grid {
     pub lane_width: f64,
     /// Metres from a street's kerb to the buildings, on either side of every street.
     pub sidewalk: f64,
+    /// Whether a turn may enter any through lane of the street it turns onto, not only the
+    /// nearest, as a trial: off unless set, and the level does not set it. A gameplay default:
+    /// traffic-design holds no rule for which lane a turn enters.
+    #[serde(default)]
+    pub any_lane_turns: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -292,7 +297,8 @@ impl StarterCity {
     /// left-turn lane lies outside them, entered from the inner through lane at the junction
     /// before, or from the city's edge; it runs the whole block. A left turn goes from that lane
     /// to the inner through lane of the street to the left, and a right turn from the kerb lane
-    /// to the kerb lane of the street to the right. Every lane into a junction has its phase's
+    /// to the kerb lane of the street to the right; with the grid's any-lane-turns trial, either
+    /// may enter any through lane of that street. Every lane into a junction has its phase's
     /// signal.
     ///
     /// Each street meets the city's edge at a gate at either end, where vehicles enter on its
@@ -376,8 +382,15 @@ impl StarterCity {
             for &link in &street.links[..street.links.len() - 1] {
                 let ((ls, lk), (rs, rk)) = turns(&g, link);
                 let into = g.link(link).lanes.clone();
-                g.connect(into[lanes], g.link(streets[ls].links[lk]).lanes[lanes - 1]);
-                g.connect(into[0], g.link(streets[rs].links[rk]).lanes[0]);
+                let (left, right) = (g.link(streets[ls].links[lk]).lanes.clone(), g.link(streets[rs].links[rk]).lanes.clone());
+                g.connect(into[lanes], left[lanes - 1]);
+                g.connect(into[0], right[0]);
+                if self.grid.any_lane_turns {
+                    for i in 0..lanes {
+                        g.connect(into[lanes], left[i]);
+                        g.connect(into[0], right[i]);
+                    }
+                }
             }
         }
 

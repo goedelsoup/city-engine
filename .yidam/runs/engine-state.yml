@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: b3280a670b84374a2019969082a9e359e4a21fe02ab622a264024b09de577ca6
+input_state: 6d24b930b421d0fa34e4934b1b864fae265a0727c22f29fb9d456095fd2fcadb
 input:
-  commit: bc089e7fd49161e52f42f1f4ba490d9502e1ac76
+  commit: 298e9471a841eecc287569b4c8f4647c6e5fb098
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -90,6 +90,8 @@ input:
     sha256: d533bd525ee090dc32ee699b912209bfd8e776f53876ef47051bf40d05ee5c99
   - path: crates/game/examples/amber-yield-probe.rs
     sha256: d6d7bb960a794ec281179efb16204620257ba0368a391524bf4c3fd04636f18d
+  - path: crates/game/examples/any-lane-probe.rs
+    sha256: 5d4245847ddd793c39a1b84151e417c67e2c2b3ee583b755f3d5a9a13b7a4e0d
   - path: crates/game/examples/approach-probe.rs
     sha256: 4c475a0788f5dfd022aa0d8953dbe3c83633badd3bce4a83b39a112642632631
   - path: crates/game/examples/arrival-probe.rs
@@ -333,11 +335,11 @@ input:
   - path: crates/game/examples/walker-reckoning-trial-probe.rs
     sha256: cda832b50ae5ba0287d92ff3b740790fb4f8d377db4e700625c6a999aa4e6641
   - path: crates/game/src/city.rs
-    sha256: fd381d911c1550c7834fcb453732ff02ceb6137c60fedf3fac21b94f28b6d291
+    sha256: 4d28822d71c9624569b7be78f4b667dab61990d728bfc69eb69ff46b83c0fc39
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 88869f49e823b80f7fde9a2be24f2018d5740d4566cc01cf184f259ac14dd567
+    sha256: b8282e638c17ee8c3f907403c3bdb788023c6dc4b447bdfd55dc7a947c59f152
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -422,4 +424,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 6239713f8cd523bcdba0df769f61338c0d02be41c509c5a91218184749459dcc
+  sha256: de5ac05085e7bc22e1ca88584c75fd107f1bc6cd32ccfd85f44d477c06f3257f
