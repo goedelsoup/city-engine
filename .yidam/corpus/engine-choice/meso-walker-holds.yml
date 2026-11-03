@@ -1199,6 +1199,17 @@ description: |
   left-turners queued has not run out of the time to send them; what holds them is at the head of
   the pocket, the opposing vehicles a permissive left gives way to, which earlier phases found
   make micro's permissive surplus. [inference]
+  **What holds micro's left turn in a green that ends with a queue.** Over the same run, as the
+  level has it, micro's left turn sends 0.00 to 0.03 left-turners a green, seed by seed, while it
+  is permissive with a crossing in use, and 0.20 to 0.73 on the mean while permissive with both
+  crossings free; a green that ends with a queue in the pocket spends 18.79 s from a gate and
+  18.74 s between signals permissive with a crossing in use, against 13.70 and 13.15 s for one
+  that ends with none, and 6.20 and 6.25 s with both free, against 11.29 and 11.83 s, while each
+  sends some 2 on its arrow. Source: [the left-green-head
+  probe](../../catalog/ce-left-green-head-probe.md). [verified] So what leaves micro's
+  left-turners queued at a green's end is walkers on a crossing of their turn, which stop it
+  outright, more than the opposing vehicles of its permissive part, which let it send a few.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
