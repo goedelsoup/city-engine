@@ -356,6 +356,8 @@ slice of traffic:
   Two thirds of micro's surplus standing is within 20 m of the line, about 11 s a send of it
   within 8 m (`--example left-stand-probe`).
   Most of it is at red, not waiting for a gap (`--example left-head-probe`).
+  Meso's critical-density count hides some of its own standing at red; counted all against all,
+  micro still holds 6 to 11 s a send more near the line (`--example left-cell-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -834,7 +836,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 159 sources · claims 1201v / 575i / 30o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 160 sources · claims 1203v / 576i / 30o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

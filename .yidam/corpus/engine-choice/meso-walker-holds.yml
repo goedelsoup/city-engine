@@ -1057,6 +1057,21 @@ description: |
   only while its cell is past the critical density, and at red a cell holding a few left-turners
   and little else may not be, so some of the red surplus may be meso's count, not its vehicles;
   how much is not settled. [open]
+  **Meso's left-turners at the head, all counted.** Over the same run, counting every left-turner
+  in the first cell back from the line, not only those standing or past the critical density,
+  micro's come to 16.71 s a send at red from a gate against meso's 13.54, and 18.23 s against
+  11.89 between signals, where meso counted past the critical density only 9.30 and 8.52 s; its
+  last cell holds half a left-turner or more without being past that density for 367 s of a left
+  turn's 1,840 s at red from a gate and 278 s between signals. Over all states micro's come to
+  23.45 s a send in the first cell against meso's 17.71 from a gate, and 26.69 s against 15.82
+  between signals. Source: [the left-cell probe](../../catalog/ce-left-cell-probe.md). [verified]
+  So meso's critical-density test leaves out 4.24 s a send of its left-turners' time at the head
+  at red from a gate and 3.37 s between signals, and the red surplus the left-head probe read,
+  5.26 and 7.75 s, is 3.17 and 6.34 s counted all against all. [verified] Micro still holds more
+  of its left-turners near the line at red, and over all states 5.74 s a send more from a gate and
+  10.87 s between signals, so the gap at the head is real, not meso's count, though smaller at red
+  than the standing figures made it; meso's standing-and-moving split, read by that test,
+  understates its standing throughout. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
