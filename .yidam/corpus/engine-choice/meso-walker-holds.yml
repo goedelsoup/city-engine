@@ -1104,6 +1104,17 @@ description: |
   goes on through its own amber, but which vehicles meet is not settled. [inference] Turning
   either trial on stays a default change for a span the corpus holds as [open], and is not put
   forward here. [open]
+  **Which vehicles meet in yield on amber's close conflicts.** Over the same run, micro's 34.2
+  close conflicts an hour with yield on amber are, sorted by the turn each vehicle makes, 33.9 a
+  left-turner first and a left-turner second, 28 to 41 seed by seed, and 0.3 a left-turner and a
+  vehicle going straight on; none has a vehicle turning right. Left-turners cross their line on
+  amber 279.2 times an hour with it against 99.5 as the level has it. Source: [the amber-conflict
+  probe](../../catalog/ce-amber-conflict-probe.md). [verified] The plan names a conflict point
+  only between lanes into a junction on different phases, and opposing left lanes share theirs, so
+  the left-turner a left-turner meets is one from the cross street; the vehicle going on through
+  its own amber guessed at above is not it. [inference] The probe sorts line states only where one
+  vehicle turns left, so which of the two was on amber, and whether the second goes at the start
+  of its own green, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:

@@ -362,6 +362,8 @@ slice of traffic:
   size of its critical gap (`--example left-margin-probe`).
   Micro's trials close at most half that gap from a gate and two fifths between signals, and
   yield on amber brings some 34 close conflicts an hour (`--example left-trials-probe`).
+  Nearly all of those are its left-turners meeting left-turners from the cross street
+  (`--example amber-conflict-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -840,7 +842,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 162 sources · claims 1206v / 579i / 32o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 163 sources · claims 1207v / 580i / 33o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
