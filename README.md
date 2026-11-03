@@ -417,6 +417,8 @@ slice of traffic:
   (`--example left-lane-miss-probe`).
   Letting such a vehicle wait at its lane's end for a gap, an off-by-default trial, ends the
   misses but cuts what micro sends over the hour by a quarter (`--example wait-course-probe`).
+  Letting such a vehicle in instead, another, spares a quarter of the misses and costs the hour
+  nothing (`--example let-in-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
