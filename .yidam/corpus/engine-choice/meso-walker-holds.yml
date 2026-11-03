@@ -1322,6 +1322,16 @@ description: |
   trial the head goes in only 0.010 and 0.030 of its ambers, though its gap clears within δ in
   some four in ten of them. A plausible reason is that a head that starts in that 1 s is still
   slow enough to stop when its time to judge runs out, so it stops again for the line. [inference]
+  **What becomes of micro's standing left-turn head in its own amber.** Over the same run, with
+  yield on amber kept stoppable, a head standing at its line as its own amber comes on starts and
+  stands again in 0.436 of those ambers from a gate and 0.428 between signals. It reaches 1.50 and
+  1.47 m/s and stands again 1.14 and 1.18 s after the green's end. It goes in that amber in only
+  0.010 and 0.030. With the trials off it starts and stands again in 0.090 and 0.120 and goes in
+  none and 0.008. Source: [the amber-restart probe](../../catalog/ce-amber-restart-probe.md).
+  [verified] So a head the stoppable trial lets start on its gap, in the 1.00 s it has to judge,
+  mostly stops again for its line once that time is up. At some 1.5 m/s and 3 m short of the line
+  it can still stop. The trial's window, sized for a vehicle at speed, ends before a head starting
+  from rest can reach its line. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
