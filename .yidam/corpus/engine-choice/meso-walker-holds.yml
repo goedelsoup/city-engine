@@ -1397,6 +1397,17 @@ description: |
   standing queue whose gaps are shorter than a vehicle, and nothing in micro opens   one, so they
   wait there until their lane carries them over the line; meso, which has no lanes   on a link,
   loses none this way. [inference]
+  **What waiting for course does to micro's sends.** Letting a vehicle off course stop at its
+  lane's end and wait to change toward its route, an off-by-default trial, ends micro's missed
+  turns, 168.6 a run with the trials off, but cuts the vehicles it sends out of the city from
+  3633.6 to 2750.0, and every signalled movement then sends fewer than meso's on every seed, by
+  14.03 to 30.06 a movement from a gate and 22.53 to 42.82 between signals; left turns between
+  signals fall from 95.48 to 73.65 against meso's 100.86, as   [the wait-course
+  probe](../../catalog/ce-wait-course-probe.md) shows. [verified] A waiter   stands at the head of
+  a lane that leads elsewhere and holds everything behind it until a gap   opens beside it; the
+  gap it waits for is the one phase 105 found micro does not open, so the   queue it holds grows
+  back across the junctions behind, and the trial trades a few misses for   much of the hour's
+  flow. It is no candidate for a default. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
