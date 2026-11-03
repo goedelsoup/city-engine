@@ -1017,6 +1017,19 @@ description: |
   vehicles reaching speed beyond the line, which the probe does not count as on the link, while
   micro's vehicle spends all of that on it. How much of the 13 to 21 s gap those charges hold, and
   how much is micro's left-turner standing longer at its line, is not settled. [open]
+  **Meso's charge beyond the line.** Over the same run, meso charges its left-turners 2.61 s a
+  send beyond the line, reaching speed on the link they turn on to, from a gate and 2.46 s between
+  signals, 0.080 and 0.069 on a link on the mean; counted as time on the link, meso's left-turners
+  spend 30.17 s a send against micro's 40.46 from a gate, and 27.54 s against 45.70 between
+  signals. Source: [the left-charge probe](../../catalog/ce-left-charge-probe.md). [verified] So
+  the charge holds 2.61 s of the 12.90 s gap from a gate and 2.46 s of the 20.62 s gap between
+  signals, and 10.29 and 18.16 s are left. [verified] Even were all of the charge time standing,
+  micro's left-turners would stand 6.58 s longer a send from a gate and 11.55 s longer between
+  signals, and they also pass the link 3.71 s and 6.62 s slower moving; so the gap is mostly
+  micro's left-turner taking longer at and up to its line, not meso's charges left out of the
+  count. [inference] Micro's own speeding up past the line, on the link turned on to, is left out
+  of its count as meso's is now let in, so the account leans if anything towards narrowing the
+  gap. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
