@@ -351,6 +351,8 @@ slice of traffic:
   Micro's left-turners spend 40 to 46 s on their link against meso's 25 to 28, standing about
   twice as long, though meso charges its start-up and slowing beyond the line
   (`--example left-time-probe`).
+  That charge is only 2.5 s a send; counted in, micro's left-turners still take 10 to 18 s
+  longer (`--example left-charge-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -829,7 +831,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 156 sources · claims 1195v / 570i / 29o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 157 sources · claims 1197v / 572i / 29o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
