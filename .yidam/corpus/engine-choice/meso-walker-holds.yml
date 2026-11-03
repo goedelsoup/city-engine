@@ -1218,6 +1218,16 @@ description: |
   left-turners queued hold meso's alike, and where micro's left turn falls short of meso's is its
   permissive part with the crossings free, where it sends some two thirds of meso's rate between
   signals. [inference]
+  **What each tier's left turn sends while a left-turner waits at its head.** Over the same run,
+  permissive with both crossings free, micro's left turn has a left-turner held within meso's last
+  cell of its line for 0.291 of that time from a gate and 0.259 between signals. While one is, it
+  sends 9.68 a minute from a gate and 6.87 between signals, 6.25 to 7.40 seed by seed. Meso's
+  sends 10.01 and 9.55 a minute while a whole vehicle of its left movement is in its last cell.
+  Source: [the left-head-rate probe](../../catalog/ce-left-head-rate-probe.md). [verified] So
+  between signals, micro's shortfall in that part is not an emptier head: a left-turner waits
+  there for a quarter of the part and, while it does, sends some 0.72 of meso's rate. From a gate
+  it sends about meso's rate. What slows micro's head between signals lies in how its waiting
+  left-turner takes its gaps there, not in the vehicles reaching it. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
