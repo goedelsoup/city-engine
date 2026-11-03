@@ -1,6 +1,6 @@
 ---
 name: city-engine let-in-miss probe
-description: Why micro's vehicles still miss their turn when let in: misses by turn, and for those kept from a lane nearer their course, where and why they were last kept and whether the lane beside stood.
+description: Why micro's vehicles still miss their turn when let in, by turn, and for those kept from a lane nearer their course, where and why they were last kept and whether the lane beside stood.
 type: report
 location:
   - kind: file
