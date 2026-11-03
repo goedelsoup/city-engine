@@ -25,3 +25,12 @@ formulation, verified to Eqs. 1–4, puts "Q_L = (T_A/C)·Q_L-H, vehicles/h; at 
 the unused yellow". So the yellow, less what is left unused of it, is counted open to turning,
 and capacity has a floor of 1.6 turns a cycle; the pack exports the first of these spans. The
 node does not say what turns make up the floor, nor how much of the yellow goes unused.
+Re-read at the same pin for what the model gives while an opposing queue discharges: its
+formulation, verified to Eqs. 1–4 and 20, takes "Q1 is the opposing through and
+right-turning flow (automobiles/h)", and removes from the time open to turning "Tq =
+P·Q1·(L1 + R + L2)/(S1 − P·Q1), the time for the longest opposing lane to clear, with S1 =
+1,750 per lane-hour"; Drew's capacity is applied only to what is left, under its bound
+"opposing arrivals random once the queue has cleared". So the model counts no turning while
+the opposing queue built up during red discharges, at a saturation flow whose headway, about
+2.06 s a lane, is under its 4.5 s critical gap. The node says nothing of an opposing queue held
+and released within the green; its bounds put "no pedestrians in the turner's path".
