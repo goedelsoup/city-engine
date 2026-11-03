@@ -421,6 +421,8 @@ slice of traffic:
   nothing (`--example let-in-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
+  Over the hour it closes about a third of the left turn's shortfall between signals, though one
+  seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
