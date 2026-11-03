@@ -1283,6 +1283,21 @@ description: |
   in its own amber, where micro's waiting head stops for the line and meso's keeps sending.
   Between signals the amber is 4.14 of 9.70, and the rest is on green, where its head pulls away
   more slowly. [inference]
+  **What micro's yield-on-amber trials do to its left turn's sends in its own amber.** Over the
+  same run, with yield on amber micro's left turn sends 9.92 left-turners a left turn over the
+  hour in its own amber from a gate and 6.77 between signals, against 4.48 and 2.05 with the
+  trials off and meso's 9.27 and 6.19. It also sends 2.67 and 0.95 on red. Its log holds 34.2
+  conflicts under 1 s and 53.5 crossings on red over the hour, against 0.1 and none with the
+  trials off. With yield on amber kept to vehicles that could still stop, it sends 4.47 and 2.31
+  in that amber, with 0.2 conflicts under 1 s and no crossing on red. Source: [the
+  amber-trial-sends probe](../../catalog/ce-amber-trial-sends-probe.md). [verified] So the plain
+  trial closes all of micro's amber shortfall and a little more, 5.44 left-turners against a 4.79
+  shortfall from a gate and 4.72 against 4.14 between signals, but only by letting vehicles that
+  cannot stop clear the line on red. The stoppable trial is safe but closes none of the shortfall
+  from a gate and 0.26 of 4.14 between signals. [inference] Why the stoppable trial closes so
+  little is not yet shown. A plausible reason is that a waiting head standing at the line has a
+  judging window of only its reaction time once the amber begins, so it has almost no amber left
+  to judge in, though it could stop. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
