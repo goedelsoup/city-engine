@@ -362,6 +362,8 @@ slice of traffic:
   size of its critical gap (`--example left-margin-probe`).
   Micro's trials close at most half that gap from a gate and two fifths between signals, and
   yield on amber brings some 34 close conflicts an hour (`--example left-trials-probe`).
+  Nearly all of those are its left-turners meeting left-turners from the cross street
+  (`--example amber-conflict-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
