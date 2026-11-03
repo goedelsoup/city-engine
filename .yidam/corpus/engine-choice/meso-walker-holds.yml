@@ -1350,6 +1350,15 @@ description: |
   sends from the arrow into the amber and leaves the hour's total where it was. [inference]
   Between signals micro's left turn sends 5.38 fewer than meso's over the hour, and judging to
   reach closes 1.92 of those. [verified]
+  **Where micro's left turn between signals falls short of meso's hour.** Accounting for each
+  tier's left-turners over the hour, micro's left turn between signals sends 95.48 a left turn
+  against meso's 100.86. Of that 5.38, 1.96 never come on to the link bound for the left turn
+  (99.80 against 101.76), 0.60 more are still on the link at the end (1.49 against 0.89), and
+  2.82 (1.58 to 3.71 over the seeds) came on bound for it and left the link some other way. From
+  a gate the tiers account alike and none goes some other way, as   [the left-hour-account
+  probe](../../catalog/ce-left-hour-account-probe.md) shows. [verified]   The largest share is not
+  a slower left turn but left-turners who give it up, most likely   taking another way after a
+  missed lane or a re-planned route; which of these it is is not yet   shown. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
