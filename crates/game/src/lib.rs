@@ -793,6 +793,13 @@ impl Game {
         self.lens.set_let_in(on);
     }
 
+    /// Lets the lens's vehicles keep a junction clear, holding at their line while the lane past
+    /// it has no room, as a trial; see [`Lens::set_keep_clear`]. Off by default, and nothing in
+    /// the game turns it on.
+    pub fn set_keep_clear(&mut self, on: bool) {
+        self.lens.set_keep_clear(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it
