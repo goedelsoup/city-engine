@@ -353,6 +353,8 @@ slice of traffic:
   (`--example left-time-probe`).
   That charge is only 2.5 s a send; counted in, micro's left-turners still take 10 to 18 s
   longer (`--example left-charge-probe`).
+  Two thirds of micro's surplus standing is within 20 m of the line, about 11 s a send of it
+  within 8 m (`--example left-stand-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
