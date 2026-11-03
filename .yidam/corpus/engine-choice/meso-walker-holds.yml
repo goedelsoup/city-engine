@@ -1241,6 +1241,17 @@ description: |
   of the rate from a gate and is more often near a standstill doing so: something past the gap
   holds it or slows its start, whether a vehicle ahead of it beyond the line or its own pull-away.
   [inference]
+  **What room the left-turner finds on the link it goes to.** Over the same run, for the time
+  micro's head left-turner waits with neither its gap nor its headway short, permissive with both
+  crossings free, the link it goes to has a vehicle's rear within 10 m of its start for 0.084 of
+  that time from a gate and 0.079 between signals. It has 10 to 40 m for 0.159 and 0.169, and 40 m
+  or more for 0.154 and 0.161. With 40 m or more it sends 28.90 left-turners a minute from a gate
+  and 16.01 between signals, 15.33 to 19.21 seed by seed, the head below 2 m/s for 0.482 and 0.714
+  of that time. Source: [the left-exit-room probe](../../catalog/ce-left-exit-room-probe.md).
+  [verified] So the room ahead does not slow micro's head between signals: it has as much room as
+  from a gate, and with the most room it is slowest and most often near a standstill. What holds
+  it lies at or behind the line, in how its left-turner comes to the head and pulls away from it
+  there. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
