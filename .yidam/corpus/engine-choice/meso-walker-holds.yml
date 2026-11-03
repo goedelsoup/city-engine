@@ -1030,6 +1030,18 @@ description: |
   count. [inference] Micro's own speeding up past the line, on the link turned on to, is left out
   of its count as meso's is now let in, so the account leans if anything towards narrowing the
   gap. [inference]
+  **Where left-turners stand.** Over the same run, in meso's 20 m cells, micro's left-turners
+  stand 17.59 s a send in the first cell back from the line from a gate against meso's 11.26, and
+  2.96 s beyond it against 0.11; between signals 20.38 s against 10.92 in the first cell, and 6.67
+  s beyond it against 2.11. Micro's stand 10.77 s a send within 8 m of the line from a gate and
+  11.28 s between signals. Source: [the left-stand probe](../../catalog/ce-left-stand-probe.md).
+  [verified] So of micro's surplus standing, 9.19 s a send from a gate and 14.01 s between
+  signals, 6.33 s and 9.46 s are in the first 20 m, and 2.85 s and 4.56 s further back. [verified]
+  Micro's left-turner stands about as long at the line alone, 10.77 and 11.28 s, as meso's does
+  anywhere on the link, 11.37 and 13.04 s, and stands again behind it on the way up; the queue it
+  stands in is short, a few vehicles, and the surplus is the time each waits there in turn, which
+  points to the gap micro's head left-turner waits for rather than a longer queue. [inference]
+  Meso's cell is too coarse to say where in its first 20 m its own left-turners stand. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
