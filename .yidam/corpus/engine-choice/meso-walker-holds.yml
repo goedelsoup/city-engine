@@ -1481,6 +1481,18 @@ description: |
   the cross street's green then meets it; micro lets a vehicle cross its line with no room beyond
   it, and the kerb lane, where right turns wait for walkers, fills back further than the inner
   lane did. [inference]
+  **What keeping the junction clear does to any-lane turns.** Keeping clear, an off-by-default
+  micro trial in which a vehicle that can still stop comfortably holds at its line while the lane
+  past it has no room at its start, brings any-lane turns' conflicts under 1 s from eight over
+  eight seeds to three, on two seeds, against one with both trials off; their smallest gap from
+  1.93 m on the mean to 2.14 m, its least 2.13 m; and their vehicle-steps standing on a junction
+  from 1174.1 to 958.5, fewer on every seed, while misses (116.5 against 118.8) and sends barely
+  move. Alone it barely moves micro, as [the keep-clear
+  probe](../../catalog/ce-keep-clear-probe.md) shows. [verified] Most of any-lane turns' close
+  conflicts came from left-turners entering a kerb lane with no room, as the close-call probe
+  traced them, and keeping clear stops those that could still stop; the three left are likely from
+  vehicles too near the line to stop, so any-lane turns with keeping clear are nearly clean but
+  not quite as clean as the trials off. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
