@@ -1003,6 +1003,20 @@ description: |
   excess remains from a gate and over half between signals, and what in the mid-green, where
   micro's left-turner goes less often while walkers clear, accounts for it is not settled; neither
   trial is put forward as a default here. [open]
+  **How long left-turners spend on their link.** Over 60 minutes of the starter city and route
+  seeds 1 to 8, from a gate the tiers send within 1.1 left-turners of each other over the hour,
+  yet micro has 1.238 left-turners on a link on the mean against meso's 0.844, and between signals
+  1.212 against 0.702; by Little's law micro's spend 40.46 s on the link a send from a gate
+  against meso's 27.56, and 45.70 s between signals against 25.08, standing 20.56 against 11.37
+  and 27.05 against 13.04, and moving 19.90 against 16.19 and 18.66 against 12.04. Source: [the
+  left-time probe](../../catalog/ce-left-time-probe.md). [verified] So from a gate, where the
+  tiers send alike, micro's surplus at the line is time, not turns: its left-turners take about 13
+  s longer to pass the link, and the 0.394 more on a link on the mean is near the 0.434 more it
+  has waiting as an arrow begins. [inference] The figures are not like for like: meso charges a
+  start-up, the slowing to a stand and its approach, and a giving-way wait off the cells, on
+  vehicles reaching speed beyond the line, which the probe does not count as on the link, while
+  micro's vehicle spends all of that on it. How much of the 13 to 21 s gap those charges hold, and
+  how much is micro's left-turner standing longer at its line, is not settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
