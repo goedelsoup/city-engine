@@ -595,6 +595,9 @@ pub struct MesoSim {
     /// a line is held back by the head lag from then, as from a green's start.
     walk_cleared: Vec<[f64; 2]>,
     lag_after_walkers: bool,
+    /// Whether a movement that gives way passes nothing while a movement it gives way to
+    /// discharges a queue.
+    queue_clears_first: bool,
     /// Seconds of amber a queue leaving at the start of a green of each length uses.
     leaving_amber: Vec<(f64, f64)>,
     /// Whether a line has been added since the last step, whose green's length may be new.
@@ -728,6 +731,8 @@ struct LinkScratch {
     offered: Vec<f64>,
     offering: Vec<(f64, f64)>,
     last_density: f64,
+    /// Whether each movement's group in the last cell is past the critical density.
+    discharging: Vec<bool>,
     /// By how much each group's queue leaves past capacity, for a head lag carried past it.
     lift: Vec<f64>,
     /// What each movement sends on.
@@ -842,6 +847,7 @@ impl MesoSim {
             walked: vec![[false; 2]; link_count],
             walk_cleared: vec![[f64::NEG_INFINITY; 2]; link_count],
             lag_after_walkers: false,
+            queue_clears_first: false,
             leaving_amber: Vec::new(),
             lines_added: true,
             feeds: None,
@@ -969,6 +975,16 @@ impl MesoSim {
     /// head lag runs from the green's start alone.
     pub fn set_lag_after_walkers(&mut self, on: bool) {
         self.lag_after_walkers = on;
+        self.restart();
+    }
+
+    /// Gives a movement that gives way no capacity while any movement it gives way to sends on
+    /// with its group in the last cell past the critical density: while a queue, standing at a
+    /// red line or held for a crossing, discharges across it. Once the queue is through, the
+    /// movement passes its gap acceptance's capacity at the flow offered, which that capacity
+    /// takes as random. Off, the capacity is given from the step the queue is released.
+    pub fn set_queue_clears_first(&mut self, on: bool) {
+        self.queue_clears_first = on;
         self.restart();
     }
 
@@ -1488,6 +1504,7 @@ impl MesoSim {
             giving_way_delay: self.giving_way_delay,
             walked: &self.walked,
             walk_cleared: if self.lag_after_walkers { Some(&self.walk_cleared) } else { None },
+            queue_clears_first: self.queue_clears_first,
             leaving_amber: &self.leaving_amber,
             feeds: self.feeds.as_ref().unwrap(),
             sources: &self.sources,
@@ -1528,6 +1545,7 @@ struct Inputs<'a> {
     giving_way_delay: bool,
     walked: &'a [[bool; 2]],
     walk_cleared: Option<&'a [[f64; 2]]>,
+    queue_clears_first: bool,
     leaving_amber: &'a [(f64, f64)],
     feeds: &'a Feeds,
     sources: &'a [(Source, f64)],
@@ -1603,6 +1621,8 @@ impl Inputs<'_> {
         zero(&mut w.offered, l.movements.len());
         w.offering.clear();
         w.offering.resize(l.movements.len(), (0.0, 0.0));
+        w.discharging.clear();
+        w.discharging.resize(l.movements.len(), false);
         w.lift.clear();
         w.lift.resize(l.groups.len(), 1.0);
         let last = s.cells.last().unwrap();
@@ -1620,6 +1640,7 @@ impl Inputs<'_> {
             let kg = total / (l.cell_length * group.lanes);
             let v = if kg > 0.0 { fd.flow(kg) / kg } else { fd.free_speed() };
             for &m in &group.classes {
+                w.discharging[m] = kg > critical;
                 let mv = &l.movements[m];
                 let amber = |s: &StopLine| {
                     let used = amber_used(stop, s, v);
@@ -1677,7 +1698,10 @@ impl Inputs<'_> {
                 None => (offer, 0.0),
                 Some(y) => {
                     let opposed = &feeds.opposed[j][f];
-                    if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
+                    let queue = |&(o, n): &(usize, usize)| work[o].offered[n] > 0.0 && work[o].discharging[n];
+                    if self.queue_clears_first && opposed.iter().any(queue) {
+                        (0.0, 0.0)
+                    } else if opposed.iter().any(|&(o, n)| !work[o].phase[n].1) {
                         let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
                         // A movement its capacity holds back has a queue in its cells, and a
                         // vehicle in a queue is not a lone driver.
@@ -2867,6 +2891,33 @@ mod tests {
             let expect = gap.capacity(if west.is_finite() { 1.0 / west } else { 0.0 });
             assert!((served - expect).abs() < 0.01 * expect, "{served:.4} veh/s against {expect:.4} with the west every {west} s");
         }
+    }
+
+    #[test]
+    fn with_the_queue_clearing_first_a_movement_giving_way_waits_out_a_queue_released() {
+        let sent = |s: &MesoSim, link: usize| s.log().movement_sent[link][0];
+        let ((mut off, _), (mut on, _)) = (giving_way(6.0, 0.5), giving_way(6.0, 0.5));
+        on.set_queue_clears_first(true);
+        // A stream with no queue: the same capacity either way.
+        for s in [&mut off, &mut on] {
+            s.run_until(600.0);
+        }
+        assert!((sent(&on, 2) - sent(&off, 2)).abs() < 1e-6, "{} against {}", sent(&on, 2), sent(&off, 2));
+        // The west held for a crossing builds a queue, released at 660 s.
+        for s in [&mut off, &mut on] {
+            s.set_crossing_in_use(LinkId(0), true, true);
+            s.run_until(660.0);
+            s.set_crossing_in_use(LinkId(0), true, false);
+        }
+        let (before, west) = ((sent(&off, 2), sent(&on, 2)), sent(&on, 0));
+        on.run_until(670.0);
+        off.run_until(670.0);
+        assert!(sent(&on, 0) > west + 2.0, "the west's queue does not leave");
+        assert!(sent(&on, 2) == before.1 && sent(&off, 2) > before.0, "on {} off {}", sent(&on, 2) - before.1, sent(&off, 2) - before.0);
+        // Once the queue is through, the south goes again.
+        on.run_until(900.0);
+        assert!(sent(&on, 2) > before.1 + 1.0);
+        assert!(balance(&on).abs() < 1e-9, "{:?}", on.log());
     }
 
     #[test]
