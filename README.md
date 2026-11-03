@@ -408,6 +408,8 @@ slice of traffic:
   meso's hour (`--example amber-reach-sends-probe`).
   Its crossings on red all fall early in the all-red, each by a left-turner whose window shut once it
   could no longer stop (`--example amber-reach-red-probe`).
+  Kept to vehicles that could still stop, it all but ends those and sends no more in the amber
+  than with the trials off (`--example amber-reach-stoppable-probe`).
   Between signals, over the hour, more than half of what micro's left turn sends short of meso's
   is left-turners who came on bound for it and went some other way (`--example left-hour-account-probe`).
   Every one of those goes straight on from a lane that does not lead left (`--example left-gone-probe`).
@@ -889,7 +891,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 187 sources · claims 1233v / 607i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 188 sources · claims 1234v / 608i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -1377,6 +1377,16 @@ description: |
   longer stop and it goes on unjudged into the all-red. Asking that it still be stoppable when
   its window shuts, as the stoppable trial asks of its own window, would keep it out of the
   all-red. [inference]
+  **Judging to reach, kept stoppable.** Asking that a vehicle judging to reach could still stop
+  when its window shuts all but ends the trial's crossings on red, 0.4 an hour (0 to 1 over the
+  seeds) against 6.6, and its conflicts under 1 s, 0.1 against 1.4; but its left turn then sends
+  in the amber 4.36 a left turn from a gate and 2.12 between signals, against the trials off's
+  4.48 and 2.05 and meso's 9.27 and 6.19, as   [the amber-reach-stoppable
+  probe](../../catalog/ce-amber-reach-stoppable-probe.md) shows.   [verified] Every yield-on-amber
+  rule tried so far either sends meso's amber with crossings on   red or keeps safe and sends no
+  more than with the trials off. The vehicles that gain from a   longer window are those that
+  cannot stop once moving, so a stoppable rule takes back exactly   what the window gives.
+  [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
