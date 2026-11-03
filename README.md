@@ -358,6 +358,8 @@ slice of traffic:
   Most of it is at red, not waiting for a gap (`--example left-head-probe`).
   Meso's critical-density count hides some of its own standing at red; counted all against all,
   micro still holds 6 to 11 s a send more near the line (`--example left-cell-probe`).
+  Its permissive surplus is its left-turner letting opposing vehicles due first go by, not the
+  size of its critical gap (`--example left-margin-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -836,7 +838,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 160 sources · claims 1203v / 576i / 30o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 161 sources · claims 1204v / 578i / 30o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

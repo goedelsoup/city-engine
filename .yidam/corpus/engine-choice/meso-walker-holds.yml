@@ -1072,6 +1072,22 @@ description: |
   10.87 s between signals, so the gap at the head is real, not meso's count, though smaller at red
   than the standing figures made it; meso's standing-and-moving split, read by that test,
   understates its standing throughout. [inference]
+  **What micro's left-turner waits on.** Over the same run, micro's left-turners within 8 m of
+  their lane's end give way 224.8 vehicle-seconds a left turn in the permissive part from a gate
+  and 168.7 between signals, 9.8 and 15.0 on the arrow, nearly all with under 2 s in hand as it
+  ends, and never at red. Almost all of it is on the gap: in the permissive part 162.1 and 128.1
+  of those have the first vehicle bound across due at the point before the left-turner would be,
+  50.5 and 35.9 have 0 to 2 s in hand, and only 11.5 and 4.1 have 2 s up to the critical gap of
+  4.5 s; the turn headway alone holds under 1. Farther back, left-turners still able to stop give
+  way while moving, at 5.2 to 14.7 m/s on the mean. Source: [the left-margin
+  probe](../../catalog/ce-left-margin-probe.md). [verified] Over the sends the left-charge probe
+  counted on the same seeds, giving way at the line in the permissive part comes to 2.04 s a send
+  from a gate and 1.77 s between signals, near the 2.07 and 2.41 s of surplus the left-head probe
+  found standing there, and the gaps of 2 s up to the critical gap to 0.10 and 0.04 s of it.
+  Source: [the left-charge probe](../../catalog/ce-left-charge-probe.md). [inference] So micro's
+  permissive surplus at the head is its left-turner letting opposing vehicles that would reach the
+  point first go by, not the size of its critical gap or the turn headway; a smaller critical gap
+  would shorten it little. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
