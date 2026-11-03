@@ -348,6 +348,9 @@ slice of traffic:
   none of the hour's: meso sends what it holds later in the green (`--example clears-first-probe`).
   With both trials on, micro's excess is 0.17 to 0.24, nearly all of the cut micro's own
   (`--example paired-trials-probe`).
+  Micro's left-turners spend 40 to 46 s on their link against meso's 25 to 28, standing about
+  twice as long, though meso charges its start-up and slowing beyond the line
+  (`--example left-time-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -826,7 +829,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 155 sources · claims 1194v / 569i / 28o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 156 sources · claims 1195v / 570i / 29o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
