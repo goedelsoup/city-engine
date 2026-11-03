@@ -391,6 +391,8 @@ slice of traffic:
   (`--example left-exit-room-probe`).
   Between signals its head stands at its line longer once its gap is clear, 2.32 s a spell
   against 1.63 s (`--example left-clear-head-probe`).
+  Those spells are mostly its own amber, more often between signals, and on green a pull-away
+  more often on the free start (`--example left-spell-end-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -869,7 +871,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 177 sources · claims 1221v / 595i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 178 sources · claims 1222v / 596i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
