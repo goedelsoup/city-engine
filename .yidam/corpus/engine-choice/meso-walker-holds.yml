@@ -899,6 +899,31 @@ description: |
   span the corpus holds as [open]. Why micro's left-turners between signals send less than meso's
   in the middle of the permissive green, with the crossing as much in use for both, is not
   settled. [open]
+  **Where micro's left-turners stand in the middle of the green.** From 21 to 36 s since the arrow
+  began, as the level has them, micro holds on the link 0.971 vehicles bound for the left turn
+  between signals on the mean, seed by seed from 0.898 to 1.075, and meso 0.581 of its left
+  movement, 0.309 of them in its last cell; from a gate micro 0.941 and meso 0.600 and 0.315.
+  [verified] Of micro's between signals, 0.368 are named by its log as giving way, 0.038 as held
+  for walkers, 0.082 move within 20 m of their lane's end, 0.263 move farther back, 0.219 stand
+  behind one bound for the turn and 0.002 are on a lane that does not lead on to it; from a gate
+  0.410, 0.036, 0.083, 0.283, 0.130 and none. [verified] In every 3 s bin from 12 to 39 s on every
+  seed, micro has no more than 0.001 left-turners standing with none ahead unnamed, and none
+  standing behind a vehicle bound elsewhere. [verified] Of the 0.311 left-turners micro sends from
+  21 to 36 s between signals, against meso's 0.431, 0.102 go from 21 to 30 s, against 0.178, while
+  a crossing of the turn is in use on micro 0.745 of the time falling to 0.540, and 0.209 from 30
+  to 36 s, against 0.253; from a gate 0.137 against 0.173 and 0.271 against 0.278. [verified]
+  Source: [the mid-green stock probe](../../catalog/ce-mid-green-stock-probe.md) at 66f055e.
+  [inference] So micro is not short of left-turners at its line in the middle of the green, and
+  none of them is kept from it by a vehicle bound elsewhere or by the wrong lane: taking meso's
+  last cell as its vehicles at the line, micro's moving up to it, 0.35 and 0.37, run 0.07 and 0.08
+  above meso's outside that cell, and about four fifths of micro's surplus, 0.32 of 0.39 between
+  signals and 0.26 of 0.34 from a gate, stands at the line: the left-turner giving way or held
+  there and the queue behind it. What holds micro's sends below meso's there is how often the
+  left-turner at the head of that queue goes, not how many reach it; nearly two thirds of the
+  shortfall between signals falls from 21 to 30 s, as the walkers clear the crossing, and from a
+  gate over four fifths of it does. Whether micro's left-turner at its line goes later than meso's
+  movement once the crossing clears, held by the oncoming stream or by its reckoning of it, is not
+  settled. [open]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
