@@ -693,9 +693,10 @@ struct Intake {
     /// What each movement into the link sends, by its place in [`Feeds::into`].
     flows: Vec<f64>,
     /// What enters the first cell, and what crosses onto the link on a run that charges for
-    /// reaching speed or giving way, when it has reached speed and when it crosses.
+    /// reaching speed or giving way, when it has reached speed and when it crosses, with the
+    /// place in [`Feeds::into`] of the movement it came by, or `usize::MAX` from a source.
     arriving: f64,
-    lagged: Vec<(f64, f64, f64)>,
+    lagged: Vec<(f64, f64, f64, usize)>,
     /// What its sources offered, and what it took of them.
     asked_of_sources: f64,
     from_sources: f64,
@@ -750,8 +751,9 @@ struct Moved {
     /// have not yet crossed it.
     queued: Vec<f64>,
     /// Vehicles crossed onto the link, or giving way to cross it, and not yet in its first
-    /// cell, in the order they reach speed: when each batch has, and when it crosses.
-    starting: Vec<(f64, f64, f64)>,
+    /// cell, in the order they reach speed: when each batch has, and when it crosses, with the
+    /// place in [`Feeds::into`] of the movement it came by, or `usize::MAX` from a source.
+    starting: Vec<(f64, f64, f64, usize)>,
     /// Vehicles handed back onto the link, waiting to enter its first cell.
     inbound: f64,
     /// Vehicles a held link has taken since they were last collected, and those vehicles
@@ -997,6 +999,16 @@ impl MesoSim {
     /// Vehicles on `link` reaching speed, not yet in its cells.
     pub fn starting(&self, link: LinkId) -> f64 {
         self.now[link.0].starting.iter().map(|s| s.1).sum()
+    }
+
+    /// Vehicles on `link` reaching speed, not yet in its cells, that crossed onto it from
+    /// `from`: those charged beyond the line for a start, slowing or giving way on the way in.
+    pub fn starting_from(&self, link: LinkId, from: LinkId) -> f64 {
+        let Some(feeds) = self.feeds.as_ref() else {
+            return 0.0;
+        };
+        let into = &feeds.into[link.0];
+        self.now[link.0].starting.iter().filter(|s| into.get(s.3).is_some_and(|&(i, _)| i == from.0)).map(|s| s.1).sum()
     }
 
     /// Seconds of `line`'s amber that vehicles arriving at speed `v` go through: those within
@@ -1741,8 +1753,9 @@ impl Inputs<'_> {
         lagged.clear();
         let (mut inbound, mut density, mut handed_in) = (s.inbound, s.arrived.1, None);
         // The latest any vehicle crossing onto the link by `c` reaches speed, or now.
-        let tail =
-            |c: f64, lagged: &[(f64, f64, f64)]| s.starting.iter().chain(lagged).filter(|b| b.2 <= c + 1e-9).map(|b| b.0).fold(t, f64::max);
+        let tail = |c: f64, lagged: &[(f64, f64, f64, usize)]| {
+            s.starting.iter().chain(lagged).filter(|b| b.2 <= c + 1e-9).map(|b| b.0).fold(t, f64::max)
+        };
         // What a vehicle crossing on now slows behind the queue ahead that the cells do not charge.
         let approach = if work[j].approached { self.approach_slowing.get(j).copied().unwrap_or(0.0) } else { 0.0 };
         for &(f, (from, offer)) in offers.iter() {
@@ -1752,7 +1765,7 @@ impl Inputs<'_> {
                     let (lag, since) = (approach / dt, tail(t, lagged));
                     for (steps, n) in [(lag.floor(), flow * (1.0 - lag.fract())), (lag.floor() + 1.0, flow * lag.fract())] {
                         if n > 0.0 {
-                            lagged.push(((t + steps * dt).max(since), n, t));
+                            lagged.push(((t + steps * dt).max(since), n, t, usize::MAX));
                         }
                     }
                 }
@@ -1772,7 +1785,7 @@ impl Inputs<'_> {
                         let since = tail(crossed, lagged);
                         for (steps, n) in [(lag.floor(), part * (1.0 - lag.fract())), (lag.floor() + 1.0, part * lag.fract())] {
                             if n > 0.0 {
-                                lagged.push(((t + steps * dt).max(since), n, crossed));
+                                lagged.push(((t + steps * dt).max(since), n, crossed, f));
                             }
                         }
                     }
@@ -2847,6 +2860,9 @@ mod tests {
         s.run_until(62.0);
         let (on, starting) = (s.link_vehicles(links[1]), s.starting(links[1]));
         assert!(starting > 0.0, "none reaching speed");
+        // All of them came by the one movement from the link before.
+        assert!((s.starting_from(links[1], links[0]) - starting).abs() < 1e-12);
+        assert_eq!(s.starting_from(links[1], links[1]), 0.0);
         let held = s.hold(links[1]);
         assert!((held.iter().sum::<f64>() - on).abs() < 1e-9);
         assert_eq!(s.starting(links[1]), 0.0);
