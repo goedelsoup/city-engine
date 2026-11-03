@@ -1332,6 +1332,24 @@ description: |
   mostly stops again for its line once that time is up. At some 1.5 m/s and 3 m short of the line
   it can still stop. The trial's window, sized for a vehicle at speed, ends before a head starting
   from rest can reach its line. [inference]
+  **What judging to reach does to micro's left turn's sends in its own amber.** Over the same run,
+  micro's yield on amber judged while a vehicle could still reach its line within the amber, at
+  the soonest it could arrive, is an off-by-default trial. With it, micro's left turn sends 15.40
+  left-turners a left turn over the hour in its own amber from a gate and 14.21 between signals.
+  With the trials off it sends 4.48 and 2.05, and meso's sends 9.27 and 6.19. Its sends on the
+  arrow fall from 79.83 to 70.15 and from 75.97 to 66.66. Its log holds 1.4 conflicts under 1 s
+  and 6.6 crossings on red over the hour, against 0.1 and none with the trials off. Summed over
+  every state, micro's left turn sends 110.12 a left turn from a gate with the trials off and
+  110.28 judged to reach, against meso's 110.22. Between signals it sends 95.48 and 97.40 against
+  100.86. Source: [the amber-reach-sends probe](../../catalog/ce-amber-reach-sends-probe.md).
+  [verified] So judging to reach overshoots meso's amber sends, by 6.13 and 8.02 a left turn, and
+  it does not keep every vehicle off the line at red. A vehicle's soonest arrival is sooner than
+  its arrival behind a leader or slowing for its turn. [inference] From a gate, micro's left turn
+  already sends what meso's does over the hour. Its amber shortfall is a matter of when the
+  left-turners go, not how many: those it holds at its amber go on the next arrow. The trial moves
+  sends from the arrow into the amber and leaves the hour's total where it was. [inference]
+  Between signals micro's left turn sends 5.38 fewer than meso's over the hour, and judging to
+  reach closes 1.92 of those. [verified]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
