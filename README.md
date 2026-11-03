@@ -406,6 +406,8 @@ slice of traffic:
   Judging instead while it could still reach its line, an off-by-default trial, sends more than
   meso's in the amber, taken from the arrow; from a gate micro's left turn already sends
   meso's hour (`--example amber-reach-sends-probe`).
+  Between signals, over the hour, more than half of what micro's left turn sends short of meso's
+  is left-turners who came on bound for it and went some other way (`--example left-hour-account-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
