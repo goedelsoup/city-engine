@@ -1408,6 +1408,17 @@ description: |
   gap it waits for is the one phase 105 found micro does not open, so the   queue it holds grows
   back across the junctions behind, and the trial trades a few misses for   much of the hour's
   flow. It is no candidate for a default. [inference]
+  **Whether letting micro's vehicles in spares their turns.** Letting in, an off-by-default
+  trial in which the nearest vehicle wholly behind one refused a lane nearer its course holds
+  back from its rear while it comfortably can, cuts micro's missed turns from 168.6 a run to
+  127.6 and leaves what it sends out of the city at 3625.4 against 3633.6; left turns between
+  signals send 97.35 a movement against 95.48 and meso's 100.86. With waiting for course it
+  misses none and sends out 3342.0, more than waiting alone's 2750.0 on every seed but fewer than
+  the trials off on every seed, as [the let-in probe](../../catalog/ce-let-in-probe.md) shows.
+  [verified] The room the missed turns lacked is room nobody behind left: given that, a quarter
+  of them find it before their lane's end at no cost to the hour, and the rest come up beside a
+  queue that does not move before they reach the end, which waiting serves only by stopping a
+  lane. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
