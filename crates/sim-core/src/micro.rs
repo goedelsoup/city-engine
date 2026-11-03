@@ -529,6 +529,9 @@ pub struct MicroSim {
     /// Whether, with yield on amber, it judges its gap only while it could still stop at the
     /// line when its time to judge is up.
     yield_on_amber_stoppable: bool,
+    /// Whether, with yield on amber, it judges its gap while it could still reach the line
+    /// within the amber, rather than for δ + v/(2a).
+    yield_on_amber_reach: bool,
     /// The a a queue's head moves off with, and the distance ahead, front to front, within
     /// which a vehicle makes it led, if the run gives it one.
     free_start: Option<(f64, f64)>,
@@ -600,6 +603,7 @@ impl MicroSim {
             walker_holds_reckoned: false,
             yield_on_amber: false,
             yield_on_amber_stoppable: false,
+            yield_on_amber_reach: false,
             free_start: None,
             update: Update::Ballistic,
             handoffs: Vec::new(),
@@ -742,6 +746,16 @@ impl MicroSim {
     /// judging at speed when its time is up may be too near to stop, and goes on into the red.
     pub fn set_yield_on_amber_stoppable(&mut self, on: bool) {
         self.yield_on_amber_stoppable = on;
+    }
+
+    /// With [`set_yield_on_amber`](Self::set_yield_on_amber), lets a vehicle judge its gap in
+    /// the amber while, at the soonest it could arrive from its speed, it would reach the line
+    /// before the amber ends, in place of the first δ + v/(2a) seconds. A vehicle standing
+    /// short of its line, which has δ at a standstill, may then judge for as long as it could
+    /// still cross on amber, and one that moves off on its gap goes on judging as it nears the
+    /// line. Off by default.
+    pub fn set_yield_on_amber_reach(&mut self, on: bool) {
+        self.yield_on_amber_reach = on;
     }
 
     /// Sets how every vehicle's speed and position advance over a step. Ballistic by default.
@@ -1258,8 +1272,13 @@ impl MicroSim {
         if let Some(line) = self.stop_lines[cur.0] {
             let t = self.time();
             // With yield on amber, one giving way early in the amber judges its gap instead, and,
-            // if it must stay stoppable, only while it could still stop when its time is up.
-            let left = self.stop.reaction + v / (2.0 * self.stop.deceleration) - line.since_green_end(t);
+            // if it must stay stoppable, only while it could still stop when its time is up. With
+            // reach, its time is what it would have left of the amber at the line.
+            let left = if self.yield_on_amber_reach {
+                line.amber - line.since_green_end(t) - self.reach_time(dist, v)
+            } else {
+                self.stop.reaction + v / (2.0 * self.stop.deceleration) - line.since_green_end(t)
+            };
             let judged = self.yield_on_amber
                 && self.yields[cur.0].is_some()
                 && stopping_for != Some(cur)
@@ -3034,6 +3053,35 @@ mod tests {
         let (red, amber) = on_red(true);
         assert_eq!(red, 0, "stoppable, a vehicle crossed on red");
         assert!(amber > 0, "stoppable, none crossed on amber");
+    }
+
+    #[test]
+    fn with_yield_on_amber_reach_a_vehicle_giving_way_crosses_on_amber_not_red() {
+        // As above, the south comes up to its line through amber after amber, the west empty.
+        let crossed = |reach: bool| {
+            let (mut sim, west, south) = crossing_streets_fed(f64::INFINITY, 4.7, 0.0);
+            sim.set_yield(south, &[west], FAMBRO);
+            sim.set_yield_on_amber(true);
+            sim.set_yield_on_amber_reach(reach);
+            sim.add_stop_line(StopLine {
+                lane: south,
+                cycle: 60.0,
+                offset: 0.0,
+                green_start: 0.0,
+                green_end: 30.0,
+                amber: 5.0,
+                hold: None,
+            });
+            sim.run_until(1200.0);
+            let log = sim.log();
+            let amber = log.crossings.iter().filter(|c| c.lane == south && c.on_amber && !c.on_red).count();
+            (log.crossings.iter().filter(|c| c.lane == south && c.on_red).count(), amber)
+        };
+        let (red, _) = crossed(false);
+        assert!(red > 0, "yield on amber alone sent none over on red");
+        let (red, amber) = crossed(true);
+        assert_eq!(red, 0, "with reach, a vehicle crossed on red");
+        assert!(amber > 0, "with reach, none crossed on amber");
     }
 
     #[test]
