@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   travel-demand at b85c1cc (.yidam/corpus/assignment.ont.yml)
+#   travel-demand at e6b5260 (.yidam/corpus/assignment.ont.yml)
 class: assignment
 label: Assignment Method (mirrored)
 description: The class `assignment` as travel-demand declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
