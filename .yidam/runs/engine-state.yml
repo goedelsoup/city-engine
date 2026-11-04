@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: cc75757177cc6add352f05893bea7f861533344cb1d6ae6d70bf6368c1119600
+input_state: 1ffbb2e2d78d7de8f1aa013de828e868ee851efc99807c82ae3923315e97b333
 input:
-  commit: 0048e8ccd15e5f4f47c84a8334b3e93e28e01038
+  commit: 9a8d07b351316373be81ed53b47126c485c07d95
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -350,6 +350,8 @@ input:
     sha256: 53445c1071cd9ba449190d1bf9835d49268333f64ea8a41789b69cfe3b101652
   - path: crates/game/examples/straight-hold-probe.rs
     sha256: 163cbe6cbda83055a34dd057262f2b232e91767b9eee62099126c5bd6578f4b5
+  - path: crates/game/examples/street-design-probe.rs
+    sha256: 0d6497342b073c139c79eff4267b8a25900fdc65db7a578fd7b7ef0f3405113b
   - path: crates/game/examples/surplus-split-probe.rs
     sha256: 8db11ae5ef1e998b561a80049ed18a529a1b428cc280ef09abc8caa383dca4fc
   - path: crates/game/examples/trials-together-probe.rs
@@ -429,7 +431,7 @@ input:
   - path: crates/sim-core/src/onramp.rs
     sha256: 8cdec61eb6336bc8e37fc96be9569d60d1705e1f8a2b0bee63b3ed62b7afee31
   - path: crates/sim-core/src/pavement.rs
-    sha256: 4ab72d794e708cae7bc7a034ceef9f17e37e0a037258a1caf763bc5f9f07a92d
+    sha256: 58bfaf80ce77dbe232ee63eca2bf35a0baefc2aa952df5ed1124ddd5b2c5a36a
   - path: crates/sim-core/src/pedestrian.rs
     sha256: b8f573bf0b68f1a60b625ef7948b5b9e06c1fe88e6eb3105d989669473c40eb6
   - path: crates/sim-core/src/rng.rs
@@ -472,4 +474,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 1b90e1cd594ea42262996d2d6f48231a905c581bbfcd189f595d2e1f93070878
+  sha256: 25ce118d9951c75e53d9aff837f4e1b262fc3a2c505634d8fc5621d7f3875d18
