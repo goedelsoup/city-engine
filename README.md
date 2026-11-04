@@ -434,6 +434,8 @@ slice of traffic:
   more go on in their lane than get in (`--example holding-back-probe`).
   About three-quarters of the time between signals is vehicles bound left standing longer in their
   queue, with hardly more left turns made (`--example let-in-turn-probe`).
+  Even with the vehicles standing behind the holders while they hold, the holding comes to only a
+  fourteenth of what letting in adds (`--example behind-holder-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
