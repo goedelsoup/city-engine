@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 5f0af16faac06dbe93e335d2ebc3a54d0a071056ca5f7c5bfd330d6b456ad10d
+input_state: 1649a0c13aed732b0e7a4804a4164b2ba5b5cc1481baf6b0874465773b78a216
 input:
-  commit: f7e5150c1adfa001fc5c57d1ab6d495265e84730
+  commit: d1c1664ca64e776bfda651e024825225b78d9560
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -158,6 +158,8 @@ input:
     sha256: 3ec69a5777823f9220dee4bc8a63a69f50ac03da9c91e293156cb0d5f92ec9bc
   - path: crates/game/examples/held-probe.rs
     sha256: e2e68037d995f037b64fa45d148aa2b4c43ea731e45ef3676f3df1a6e5d7a591
+  - path: crates/game/examples/holding-back-probe.rs
+    sha256: 3cedf6ffceb00c252f568ca6171fdd57970cf440b4b1150b8d019310e46fcaec
   - path: crates/game/examples/interior-entry-probe.rs
     sha256: 4cfa2ca3d3d41d4d2963e0a480e1ec4e5b2075ea718e588a8413d3e2db5edc92
   - path: crates/game/examples/keep-clear-probe.rs
@@ -401,7 +403,7 @@ input:
   - path: crates/sim-core/src/meso.rs
     sha256: bd3222aca63bd6cb3055da9d6158cddb3447f79b027f2f838b391d7e7b81eff8
   - path: crates/sim-core/src/micro.rs
-    sha256: 023774d366542a65eb2a571cbdcea6cf0ab660bf144deadef58685c809ed4f99
+    sha256: beb78ffad84207b0567d62fd43fc8899644c2ecb2ce2c9783282bf23e66c6778
   - path: crates/sim-core/src/mode_choice.rs
     sha256: 691f92155710f50007412b782020a1ce0727d1dc253c0f69d571d48c635a437f
   - path: crates/sim-core/src/network.rs
@@ -440,4 +442,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 1478c14c239ec10df1991924c35cdca704514f78a4d7cc2e966a7ee6b9ce9f2b
+  sha256: 60db0f0bd6277e5bbfa069c4693e84ca6b3f161543090e154240723fc137ce2c
