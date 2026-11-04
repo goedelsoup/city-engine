@@ -200,3 +200,8 @@ to 1. game_esals_per_vehicle now reads civic-infrastructure's design-ESAL model,
 vehicle's the factor the gameplay default `pavement-esal-heavy-factor` names, and a car's its
 set's one factor for light vehicles or passenger cars. The pick is the engine's; the factors
 are the pack's." Both return the `<set>/<parameter>` each value came from, as a Picked.
+
+At f08e97f game_pavement returns a Design rather than one Pavement. It no longer reads
+pavement-structural-number, and reads pavement-design-period-years and
+pavement-design-growth-factor, refusing either at 0 or below, as it refuses a Z_R other than
+0.

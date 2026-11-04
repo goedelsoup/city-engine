@@ -25,3 +25,8 @@ exports neither. Nothing is fitted. It printed:
     years SN now would last at the day's ESALs: least 92.8753, quartiles 177.0625 / 262.2263 / 354.3849, most 2157.5588
 
 The run took under 3 s.
+
+At f08e97f the probe runs the game's own design, Game::esals_a_day and the design from
+PavementDefaults, with `years` overriding the design period, and no longer prints the one
+pavement, which the game no longer has. At 20 years it printed the same ESALs a day, design
+ESALs and structural numbers as at f0380aa, least 2.1537 and most 3.6286.

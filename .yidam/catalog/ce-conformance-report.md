@@ -125,3 +125,9 @@ now reads "A heavy vehicle brings 1.09 ESAL (`nhi-05-037-main-highway-2006/tf_cl
 car 0.0008 (`nhi-05-037-main-highway-2006/tf_light_vehicles`) each time it drives a street's
 length, the design-ESAL model's truck factors", naming pavement-esal-heavy-factor among the
 defaults.
+
+Regenerated at f08e97f with the same outcomes. The pavement line now reads "each street's
+pavement is designed for its own weekday ESALs over 20 years at growth factor 1, its structural
+number the one the equation gives for them on a 7500 psi subgrade", and names
+pavement-design-period-years and pavement-design-growth-factor among the defaults in place of
+pavement-structural-number.

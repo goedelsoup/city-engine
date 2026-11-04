@@ -742,3 +742,9 @@ worn out once it has carried its life's loads. The crate's 183 tests pass.
 At f0380aa pavement gains Aashto93::structural_number, the equation solved for SN by bisection
 between 0 and 20, 0 where SN 0 already carries the loads. Its test holds that it gives back SN
 1, 3, 4.61 and 8 from the ESALs each carries.
+
+At f08e97f pavement gains Design, "How a street's pavement is designed for its traffic": its
+design ESALs are its ESALs a day times 365, the design period and the growth factor, and its
+structural number the one the equation gives for them. Its test holds that a street designed
+for 100 ESALs a day over 20 years carries 100 × 365 × 20 in its life, that ten times the
+traffic needs a higher SN, and that the growth factor scales the design ESALs.
