@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 0c733aa3619ec3a4f28e9449cd71b79bfb7e16b7a3fe0f7ae90ef61bec48d401
+input_state: 002957fe2d34fecf43853cc206f58c56efd064552a3f1f7d6062e363a6856dd3
 input:
-  commit: 207a35e59dfbd2814b113e475ac7513a19ae9bd7
+  commit: afe1d683dea502bf143357044ee74d1db9b891ff
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -132,6 +132,8 @@ input:
     sha256: b30ef9f1a6e80e8940afb082f4b922e92544c600d06f00b048e10bd68e775a7e
   - path: crates/game/examples/discharge-profile-probe.rs
     sha256: 87db9cb78b782eba23257e57b54210735541e194d102dc9533e28896d1fa6776
+  - path: crates/game/examples/fall-in-miss-probe.rs
+    sha256: f44f78e6380ccd5bcb7243f27793427708401bcac2c37c0a01bc5c31cb476be0
   - path: crates/game/examples/fall-in-probe.rs
     sha256: df776bf57f1c206b73d2863ac04ad34d71ea28894ec9e03802ed64c6ba8fbd7b
   - path: crates/game/examples/fall-in-turn-probe.rs
@@ -452,4 +454,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 4a274ce7658f7e73863d68472402e3aa6498c3b60b3063050dd1f9cb3fe7c3d4
+  sha256: d698a58ef2aa2b61676dbb6f59d010d6aecb419995bdd991ae1514d8cd6ef020
