@@ -234,7 +234,8 @@ slice of traffic:
   without, and meso's 98.3 against 94.2; those entering in minutes 40 to 60 take about 183 s on
   micro and 145 on meso, against 107 when meso saw no walkers. With letting in the game's
   default, micro's take 105.4 s and 96.1, and on the game's seed those entering in minutes 40
-  to 60 take about 207 s (`--example link-probe`). Micro's queue head moves off
+  to 60 take about 207 s (`--example link-probe`), and that rise is letting in's, not the
+  seed's (`--example late-hour-probe`). Micro's queue head moves off
   again from a stand each time walkers clear, which meso does not charge; charging meso's head
   lag from then, a sim-core trial off in the game, brings meso to about 173 s, but past micro
   between signals and hardly changed on the links from a gate (`--example turn-release-probe`).
@@ -423,8 +424,10 @@ slice of traffic:
   (`--example left-lane-miss-probe`).
   Letting such a vehicle wait at its lane's end for a gap, an off-by-default trial, ends the
   misses but cuts what micro sends over the hour by a quarter (`--example wait-course-probe`).
-  Letting such a vehicle in instead, another, spares a quarter of the misses and costs the hour
-  nothing (`--example let-in-probe`); it is now the game's, the gameplay default `micro-let-in`.
+  Letting such a vehicle in instead, another, spares a quarter of the misses and keeps what
+  leaves the city over the hour (`--example let-in-probe`); it is now the game's, the gameplay
+  default `micro-let-in`. With walkers it costs every vehicle about 5% more time in the city
+  over the hour, 190.2 s against 181.8 on the mean of eight seeds (`--example late-hour-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
