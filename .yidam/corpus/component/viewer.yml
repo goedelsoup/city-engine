@@ -1,0 +1,36 @@
+class: component
+label: viewer — the Bevy front end
+description: |
+  The front end the stack decision named: a Bevy 0.17 window over the game crate, for watching
+  and play-testing the engine. Each frame it hands Game::frame the real time the frame took and
+  Game::set_view the box the camera sees, so panning and zooming moves the lens; its keys set
+  the game's speed, 0 to pause. It draws the lanes, each stop line in its signal's colour,
+  micro's vehicles coloured by speed against the IDM set's v0, links off the lens shaded by
+  meso's vehicles on them, and the walkers. [verified] Source:
+  [the viewer crate](../../catalog/ce-viewer.md) at 3bffea3.
+  It holds no model code: every colour and size it uses is a drawing choice, and it reads the
+  simulation only through the game crate and sim-core's accessors. [verified] Source: the same.
+  What it shows is a picture of the engine, not evidence about it; a finding still comes from a
+  probe or a fixture, whose numbers can be read back. [inference]
+properties:
+  crate: viewer
+  source_path: crates/viewer
+links:
+  - target: game.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-viewer
+  - target: sim-core-micro.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-viewer
+  - target: sim-core-meso.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-viewer
+  - target: sim-core-walkway.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../component.ont.yml
+    relationship: instance-of
