@@ -121,6 +121,14 @@ description: |
   are past what any rule on the link can do: only a lane chosen on the link before, or a vehicle
   that stands at the lane's end, as waiting for course did at a quarter of what micro sends,
   could turn them. [inference]
+  Those that come on off course come by a left turn or straight on, always in the lane their path
+  named and never one that leads to their turn, nor one the lane they left could have put on
+  course: of those that miss, 44.50 by a left turn, of 909.12 so come on, and 18.12 straight on,
+  of 51.62. [verified] Source: [the came-on probe](../../catalog/ce-came-on-probe.md) at
+  fb26386. A left turn lands only in the inner through lane, as the grid connects it, so those
+  are the network's; but a vehicle straight on was off course on the link before by its path
+  alone, which could have named the kerb lane there, and those miss at some seven times the
+  rate. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
