@@ -861,9 +861,34 @@ impl Game {
     /// to now, as the trip mean speed. Meso keeps no vehicle apart from another, so its metres
     /// take the mean speed of all of them, its metres over its vehicle-seconds.
     pub fn pm25(&self, pm: &NonExhaustPm25) -> f64 {
+        self.tier_pm25(pm).iter().map(|(kg, _)| kg).sum()
+    }
+
+    /// Non-exhaust PM2.5 emitted on each link so far, kg, by link id: each tier's emission, as
+    /// [`pm25`](Self::pm25) takes it, spread over the links by the metres driven on them on that
+    /// tier, so the links sum to the city's total. Trip mean speeds are not kept by link, so a
+    /// link's share is its metres' and not its own traffic's speed.
+    pub fn link_pm25(&self, pm: &NonExhaustPm25) -> Vec<f64> {
+        let tiers = self.tier_pm25(pm);
+        let mut out = vec![0.0; tiers[0].1.len()];
+        for (kg, metres) in tiers {
+            let all: f64 = metres.iter().sum();
+            if all > 0.0 {
+                out.iter_mut().zip(metres).for_each(|(o, m)| *o += kg * m / all);
+            }
+        }
+        out
+    }
+
+    /// Each tier's non-exhaust PM2.5 so far, kg, micro then meso, with the metres it has driven
+    /// on each link.
+    fn tier_pm25(&self, pm: &NonExhaustPm25) -> [(f64, &[f64]); 2] {
         let (micro, meso, t) = (self.lens.micro(), self.lens.meso().log(), self.lens.time());
         let legs = micro.log().legs.iter().copied().chain(micro.vehicles().iter().map(|v| v.leg_at(t)));
-        legs.map(|l| pm.emitted(l.metres, l.mean_speed())).sum::<f64>() + pm.emitted(meso.link_metres.iter().sum(), meso.mean_speed())
+        [
+            (legs.map(|l| pm.emitted(l.metres, l.mean_speed())).sum(), &micro.log().link_metres),
+            (pm.emitted(meso.link_metres.iter().sum(), meso.mean_speed()), &meso.link_metres),
+        ]
     }
 
     pub fn defaults(&self) -> &MicroDefaults {
@@ -1003,6 +1028,20 @@ mod tests {
         // corrections; the rest emit less.
         assert!(slow > 0.5, "{:.0}% of metres below 40 km/h", 100.0 * slow);
         assert!(total <= at(0.0) + 1e-15 && total >= slow * at(0.0) + (1.0 - slow) * at(200.0), "{:.3} g", total * 1e3);
+    }
+
+    #[test]
+    fn each_link_s_pm25_follows_its_metres_and_the_links_sum_to_the_city_s() {
+        let (_, pm) = EnvironmentDefaults::load(&pack::repo_root().unwrap()).unwrap().pm25;
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        g.set_view(middle(&g));
+        run(&mut g, 300.0);
+        let (links, metres) = (g.link_pm25(&pm), g.link_metres());
+        let total = g.pm25(&pm);
+        assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
+        assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
+        assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
     }
 
     /// A view of the middle of the city: the junctions one block either side of its centre.
