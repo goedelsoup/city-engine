@@ -28,12 +28,16 @@ pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjus
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.yml";
+pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
 pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-nested-logit.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
+
+/// A value from a pack, with the `<set>/<parameter>` it came from.
+pub type Picked = (String, f64);
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
@@ -443,15 +447,19 @@ pub fn game_shared_ride_3plus_occupancy(defaults: &ChoicesFile) -> Result<f64, S
     Ok(n)
 }
 
-/// The share of the trip ends at an industrial park (land use 130) made by heavy vehicles: the
-/// gameplay default `fleet-heavy-share-land-use-130`, as a fraction.
-pub fn game_heavy_share_land_use_130(defaults: &ChoicesFile) -> Result<f64, String> {
-    let id = "fleet-heavy-share-land-use-130";
-    let p = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if !(0.0..=100.0).contains(&p) {
-        return Err(format!("{id} is {p}%; a share lies from 0% to 100%"));
+/// The share of the trip ends at an industrial park (land use 130) made by heavy vehicles, with
+/// the `<set>/<parameter>` it came from: land-use-activity's weekday daily truck share, ITE's
+/// truck rate over its vehicle rate. That a daily share holds in each hour of the day is the
+/// engine's reading; the share is the pack's.
+pub fn game_heavy_share_land_use_130(pack: &Pack) -> Result<Picked, String> {
+    let (set, name) = ("ite-2021", "s_130_weekday_daily");
+    let model = pack.models.iter().find(|m| m.node == ITE_NODE).ok_or("pack has no ITE average-rate method")?;
+    let ps = model.parameter_set(set).ok_or_else(|| format!("the ITE average-rate method has no parameter set {set}"))?;
+    let share = si(ps, name)?;
+    if !(0.0..=1.0).contains(&share) {
+        return Err(format!("{set}/{name} is {share}; a share lies from 0 to 1"));
     }
-    Ok(p / 100.0)
+    Ok((format!("{set}/{name}"), share))
 }
 
 /// How a heavy vehicle drives: `car`, the game's micro set, with the length of the gameplay
@@ -547,15 +555,26 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Pav
     Ok((set.id.clone(), Pavement { equation: eq, structure, initial: eq.psi_initial_ref, terminal }))
 }
 
-/// The ESALs a car and a heavy vehicle each bring to a street they drive along, the gameplay
-/// defaults `pavement-esal-per-car` and `pavement-esal-per-heavy-vehicle`.
-pub fn game_esals_per_vehicle(defaults: &ChoicesFile) -> Result<(f64, f64), String> {
-    let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
-    let (car, heavy) = (get("pavement-esal-per-car")?, get("pavement-esal-per-heavy-vehicle")?);
-    if !(car >= 0.0 && heavy > car) {
-        return Err(format!("a heavy vehicle brings more ESALs ({heavy}) than a car ({car}), and a car none or some"));
+/// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the
+/// design-ESAL model's truck factors, with the `<set>/<parameter>` of each: the heavy vehicle's
+/// the factor the gameplay default `pavement-esal-heavy-factor` names, and a car's its set's one
+/// factor for light vehicles or passenger cars. The pick is the engine's; the factors are the
+/// pack's.
+pub fn game_esals_per_vehicle(pack: &Pack, defaults: &ChoicesFile) -> Result<(Picked, Picked), String> {
+    let id = "pavement-esal-heavy-factor";
+    let pick = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let (set, heavy) = pick.split_once('/').ok_or_else(|| format!("{id}: {pick} must be <set>/<parameter>"))?;
+    let model = pack.models.iter().find(|m| m.node == DESIGN_ESAL_NODE).ok_or("pack has no design-ESAL model")?;
+    let ps = model.parameter_set(set).ok_or_else(|| format!("the design-ESAL model has no parameter set {set}"))?;
+    let car = ["tf_light_vehicles", "tf_passenger_car"]
+        .into_iter()
+        .find(|n| ps.get(n).is_some())
+        .ok_or_else(|| format!("the design-ESAL set {set} has no factor for a car"))?;
+    let (car_esals, heavy_esals) = (si(ps, car)?, si(ps, heavy)?);
+    if !(car_esals >= 0.0 && heavy_esals > car_esals) {
+        return Err(format!("a heavy vehicle brings more ESALs ({heavy_esals}) than a car ({car_esals}), and a car none or some"));
     }
-    Ok((car, heavy))
+    Ok(((format!("{set}/{car}"), car_esals), (format!("{set}/{heavy}"), heavy_esals)))
 }
 
 /// How a left turn gives way on a permissive green: Fambro, Messer and Andersen's critical

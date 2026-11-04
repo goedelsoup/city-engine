@@ -313,8 +313,8 @@ impl EnvironmentDefaults {
 }
 
 /// The game's heavy vehicles: the share of the trip ends at an industrial park (land use 130) they
-/// make, and how they drive, all gameplay defaults (`fleet-heavy-share-land-use-130`,
-/// `fleet-heavy-length`, `fleet-heavy-desired-speed-ratio`).
+/// make, land-use-activity's ITE truck share, and how they drive, gameplay defaults
+/// (`fleet-heavy-length`, `fleet-heavy-desired-speed-ratio`).
 #[derive(Debug, Clone, Copy)]
 pub struct FleetDefaults {
     pub share_130: f64,
@@ -322,12 +322,13 @@ pub struct FleetDefaults {
 }
 
 impl FleetDefaults {
-    /// Reads the game's heavy-vehicle defaults from gameplay-defaults.toml under `root`, the
-    /// heavy driver from the micro set `micro` drives by.
+    /// Reads the game's heavy vehicles from land-use-activity's pack and gameplay-defaults.toml
+    /// under `root`, the heavy driver from the micro set `micro` drives by.
     pub fn load(root: &Path, micro: &MicroDefaults) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
+        let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
         Ok(FleetDefaults {
-            share_130: binding::game_heavy_share_land_use_130(&defaults)?,
+            share_130: binding::game_heavy_share_land_use_130(&lua)?.1,
             heavy: binding::game_heavy_driver(micro.idm.1, &defaults)?,
         })
     }
@@ -335,7 +336,8 @@ impl FleetDefaults {
 
 /// How the game's streets wear: the AASHTO 1993 pavement every street has, with the id of the
 /// set its equation came from, and the ESALs a car and a heavy vehicle bring a street each time
-/// they drive its length, all but the equation's constants gameplay defaults (`pavement-*`).
+/// they drive its length, the pack's truck factors. The street and the factors' pick are
+/// gameplay defaults (`pavement-*`).
 #[derive(Debug, Clone)]
 pub struct PavementDefaults {
     pub pavement: (String, Pavement),
@@ -344,12 +346,12 @@ pub struct PavementDefaults {
 }
 
 impl PavementDefaults {
-    /// Reads the game's pavement from gameplay-defaults.toml and its equation from
-    /// civic-infrastructure's pack, under `root`.
+    /// Reads the game's pavement from gameplay-defaults.toml and its equation and truck factors
+    /// from civic-infrastructure's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
-        let (esal_car, esal_heavy) = binding::game_esals_per_vehicle(&defaults)?;
+        let ((_, esal_car), (_, esal_heavy)) = binding::game_esals_per_vehicle(&ci, &defaults)?;
         Ok(PavementDefaults { pavement: binding::game_pavement(&ci, &defaults)?, esal_car, esal_heavy })
     }
 }
@@ -432,8 +434,8 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
 
 /// The heavy vehicles among `trips`, the city's in `hour`, each trip's rate scaled by its heavy
 /// share: the larger of the shares of its gates' trip ends that are heavy, a gate's being
-/// `share_130` of the departures behind it from industrial parks (land use 130), as the gameplay
-/// default `fleet-heavy-share-land-use-130` has it.
+/// `share_130` of the departures behind it from industrial parks (land use 130), as
+/// land-use-activity's pack has it.
 pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, hour: usize, trips: &[Trips]) -> Vec<Trips> {
     let gates = city.gates();
     let shares: Vec<f64> = gates
@@ -1213,19 +1215,23 @@ mod tests {
     }
 
     #[test]
-    fn only_heavy_vehicles_wear_the_streets_and_each_link_s_esals_are_its_heavy_passes() {
+    fn heavy_vehicles_wear_the_streets_most_and_each_link_s_esals_are_its_passes_by_class() {
         let p = PavementDefaults::load(&pack::repo_root().unwrap()).unwrap();
-        assert_eq!((p.esal_car, p.esal_heavy), (0.0, 1.0));
+        assert_eq!((p.esal_car, p.esal_heavy), (0.0008, 1.09));
         let mut g = game();
         g.set_speed(LENS_MAX_SPEED);
         g.set_view(middle(&g));
         run(&mut g, 300.0);
-        let (esals, heavy) = (g.link_esals(&p), g.heavy_link_metres());
+        let (esals, heavy, all) = (g.link_esals(&p), g.heavy_link_metres(), g.link_metres());
         let graph = g.lens().micro().graph();
-        for (l, (&e, &h)) in esals.iter().zip(&heavy).enumerate() {
-            assert!((e - h / graph.link(LinkId(l)).length).abs() < 1e-12, "link {l}: {e} {h}");
+        for (l, ((&e, &h), &m)) in esals.iter().zip(&heavy).zip(&all).enumerate() {
+            let passes = (1.09 * h + 0.0008 * (m - h)) / graph.link(LinkId(l)).length;
+            assert!((e - passes).abs() < 1e-12, "link {l}: {e} {passes}");
         }
-        assert!(esals.iter().any(|&e| e > 0.0) && esals.contains(&0.0));
+        // Cars wear the links no heavy vehicle drove, but the most worn is one heavy vehicles drove.
+        assert!(esals.iter().zip(&heavy).any(|(&e, &h)| e > 0.0 && h == 0.0));
+        let worst = (0..esals.len()).max_by(|&a, &b| esals[a].total_cmp(&esals[b])).unwrap();
+        assert!(heavy[worst] > 0.0);
         // Minutes of traffic are nothing to a pavement built for millions of ESALs.
         let (_, pavement) = &p.pavement;
         let most = esals.iter().copied().fold(0.0, f64::max);

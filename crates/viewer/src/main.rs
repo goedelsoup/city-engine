@@ -6,7 +6,7 @@
 //! game's [`View`], so the links wholly in sight run on micro and the rest on meso. Space pauses,
 //! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle or a junction
 //! to inspect it, Escape to let go. `E` shades links by their non-exhaust PM2.5, `W` by the years their
-//! pavement would last at the rate trucks are wearing it now.
+//! pavement would last at the rate traffic is wearing it now.
 //!
 //!     cargo run --release -p viewer
 
@@ -318,7 +318,7 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut text: Qu
     if wear.on {
         s.push_str(&match wear.years() {
             Some((y, dt)) => format!(
-                "\npavement life if the last {:.0} min's truck loading held day and night: \
+                "\npavement life if the last {:.0} min's loading held day and night: \
                  soonest {:.0} years on a link (red {:.0} or fewer, dark {:.0} or more); {:.1} million ESALs a street",
                 dt / 60.0,
                 y.iter().copied().fold(f64::INFINITY, f64::min),

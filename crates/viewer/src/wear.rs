@@ -116,7 +116,7 @@ mod tests {
         let (years, dt) = wear.years().expect("years");
         assert!((WINDOW..WINDOW + 2.0 * SAMPLE).contains(&dt), "{dt}");
         assert!(years.iter().all(|&y| y > 0.0));
-        assert!(years.iter().any(|y| y.is_finite()) && years.iter().any(|y| y.is_infinite()));
+        assert!(years.iter().any(|y| y.is_finite()));
         assert_eq!((soonness(SOONEST / 2.0), soonness(LATEST * 2.0), soonness(f64::INFINITY)), (1.0, 0.0, 0.0));
     }
 }
