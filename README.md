@@ -438,8 +438,9 @@ slice of traffic:
   fourteenth of what letting in adds (`--example behind-holder-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
-  Every one of those between signals comes a lane off, never changes lane, and finds the kerb queue
-  reaching most of the way back along the link (`--example right-miss-probe`).
+  Every one of those between signals comes a lane off and never changes lane, and the kerb queue
+  it needs reaches on average three-quarters of the way back along the link, against two-fifths
+  for those that make the turn (`--example right-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
