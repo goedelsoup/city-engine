@@ -42,9 +42,16 @@ description: |
   pack](../../catalog/pack-civic-infrastructure.md) and [the draft](../../catalog/oq-ci-pavement-costs.md),
   which asks for them and is not yet carried over. Resurfacing waits on its answer, since a cost
   the pack does not export would otherwise be a gameplay default. [inference]
+  At the re-pin d2fbe7e2b5d9, 5b280f2 here, the pack holds 5 models: the HERS pavement
+  improvement rule joins them, with its urban deficiency and reconstruction levels and the PSR a
+  resurfacing adds, and the AASHTO set carries the layer coefficients per inch at [inference].
+  No cost is exported, so the draft is answered in part. [verified] Source: [the
+  pack](../../catalog/pack-civic-infrastructure.md) and [the draft](../../catalog/oq-ci-pavement-costs.md),
+  re-read at the re-pin. Nothing in the engine reads the new values yet. [verified] Source:
+  [binding](../../catalog/ce-binding.md) at 5b280f2.
 properties:
   corpus: civic-infrastructure
-  pack_commit: bb0f7f1151d23ca0bf952a94a061685bce804e54
+  pack_commit: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0
 links:
   - target: ../component/pack.yml
     relationship: read-by
