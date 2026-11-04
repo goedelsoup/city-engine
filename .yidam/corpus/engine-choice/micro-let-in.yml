@@ -105,6 +105,13 @@ description: |
   lane; how much of the time is that, the probe did not measure. Its braking limit is MOBIL's
   b_safe, and how drivers slow to reach a turn lane on a city street no corpus here holds, so
   the trial stays off. [inference]
+  Of the 3.588 s a vehicle the trial adds, some 2.570 fall between signals, 1.682 of them on the
+  vehicles next turning right, who stand there 44.476 s against 45.947, higher on seven seeds of
+  eight; straight on takes 0.440 and left turns 0.448, while some 15 more right turns are made
+  over the hour. [verified] Source: [the fall-in-turn probe](../../catalog/ce-fall-in-turn-probe.md)
+  at 018b55c. So the right-turners pay most of it: those that now fall in rather than pass
+  stand in the kerb queue they would have passed, and those in that queue behind a walkers'
+  crossing wait the longer for the vehicles who joined it. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
