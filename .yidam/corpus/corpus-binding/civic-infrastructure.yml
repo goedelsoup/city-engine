@@ -54,6 +54,11 @@ description: |
   and the conformance report states it. The layer coefficients are still not read. [verified]
   Source: [binding](../../catalog/ce-binding.md) and [the conformance
   report](../../catalog/ce-conformance-report.md) at c3c37e8.
+  From f609ea7 the busiest third of streets take the rule's urban minor arterial levels and the
+  rest the collector's, the classing a gameplay default for want of any rule in the corpus that
+  places a street in a class (see [the arterial share](../engine-choice/pavement-arterial-share.yml)).
+  [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md) at f609ea7.
 properties:
   corpus: civic-infrastructure
   pack_commit: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0
