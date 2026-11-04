@@ -916,6 +916,9 @@ holds crowds above 0.3 a square metre open.
 Two newer drafts, carried over on 2026-11-04, are answered at the pins: civic-infrastructure
 gives the loads each vehicle class brings a pavement at `bb0f7f11`, and land-use-activity the
 share of a land use's trips made by trucks at `5098ad42`. The game runs both.
+A third, on what building and resurfacing a pavement costs, is answered in part at
+civic-infrastructure's pin `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
+and the AASHTO layer coefficients, which the game does not run yet, and no cost.
 
 ## Commands
 
