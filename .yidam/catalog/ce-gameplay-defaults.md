@@ -275,3 +275,13 @@ borrowed from the equation's worked example. pavement-reliability-z-r, 0, is "th
 wears as the equation expects on average, not as a cautious design assumes", and
 pavement-terminal-serviceability, 2.5, is "the fall of 1.7 that the equation's worked example in
 civic-infrastructure designs for" below the reference initial 4.2.
+
+At e51a1bd fleet-heavy-share-land-use-130, pavement-esal-per-heavy-vehicle and
+pavement-esal-per-car are deleted, the corpora having filled their gaps. A new entry,
+pavement-esal-heavy-factor, "nhi-05-037-main-highway-2006/tf_class_9", fills a selection gap:
+civic-infrastructure "exports 35 truck factors ... in seven sets under its design-ESAL model ...
+and prefers none". Its rationale says NHI-05-037 "is the source of the AASHTO 1993 set the game's
+streets wear by, and its set is the one that gives both a light vehicle's factor (0.0008) and
+every FHWA truck class's", that class 9 "is the commonest truck class", and that "The game's
+heavy vehicle is 12 m long, nearer a single-unit truck than a tractor-semitrailer, so taking
+class 9's factor for it is the engine's reading."

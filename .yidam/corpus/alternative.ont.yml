@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   travel-demand at b85c1cc (.yidam/corpus/alternative.ont.yml)
+#   travel-demand at e6b5260 (.yidam/corpus/alternative.ont.yml)
 class: alternative
 label: Alternative (mirrored)
 description: The class `alternative` as travel-demand declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.

@@ -119,3 +119,9 @@ At b5cc072 civic-infrastructure's section, which has no fixtures, gains the game
 "each is a pavement of structural number 4.61 on a 7500 psi subgrade, read at the mean (Z_R 0),
 new at 4.2 and worn out at 2.5, which it reaches after 22.89 million ESALs", naming the six
 defaults. Outcomes stay 20 of 39.
+
+Regenerated at e51a1bd, with both pins moved and the same outcomes, 20 of 39. The pavement line
+now reads "A heavy vehicle brings 1.09 ESAL (`nhi-05-037-main-highway-2006/tf_class_9`) and a
+car 0.0008 (`nhi-05-037-main-highway-2006/tf_light_vehicles`) each time it drives a street's
+length, the design-ESAL model's truck factors", naming pavement-esal-heavy-factor among the
+defaults.

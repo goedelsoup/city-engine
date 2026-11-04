@@ -22,9 +22,18 @@ description: |
   Source: [binding](../../catalog/ce-binding.md) and
   [the conformance report](../../catalog/ce-conformance-report.md) at b5cc072. No fixture bears
   on it yet. [verified] Source: the same.
+  At the re-pin bb0f7f1151d2, 8b53919 here, the pack holds 4 models: the design-ESAL model
+  joins them, with 35 truck factors in seven sets, ESALs per vehicle pass at [inference] for
+  their unit. The ESAL draft is answered. [verified] Source: [the
+  pack](../../catalog/pack-civic-infrastructure.md) and [the
+  draft](../../catalog/oq-ci-esal-per-vehicle.md), re-read at the re-pin. From e51a1bd the game
+  takes a heavy vehicle's and a car's ESALs from it, NHI-05-037's class 9 and light-vehicle
+  factors, the set and class a gameplay default (see
+  [the heavy factor](../engine-choice/pavement-esal-heavy-factor.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) at e51a1bd.
 properties:
   corpus: civic-infrastructure
-  pack_commit: c1272101c64da0b3ddf032ea25bab7def35442c3
+  pack_commit: bb0f7f1151d23ca0bf952a94a061685bce804e54
 links:
   - target: ../component/pack.yml
     relationship: read-by

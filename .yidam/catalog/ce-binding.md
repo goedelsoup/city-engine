@@ -191,3 +191,12 @@ which it is worn out"; "A street starts at the equation's reference initial serv
 which is the engine's reading. The pack gives S0 only as a range, so a Z_R other than 0 is
 refused: it would need a pick of S0 as well." game_esals_per_vehicle reads the ESALs a car and a
 heavy vehicle bring, refusing a heavy vehicle that brings no more than a car.
+
+At e51a1bd game_heavy_share_land_use_130 reads land-use-activity's pack, not a gameplay default:
+"land-use-activity's weekday daily truck share, ITE's truck rate over its vehicle rate. That a
+daily share holds in each hour of the day is the engine's reading; the share is the pack's." It
+takes ite-2021/s_130_weekday_daily from the ITE average-rate method and refuses a share outside 0
+to 1. game_esals_per_vehicle now reads civic-infrastructure's design-ESAL model, "the heavy
+vehicle's the factor the gameplay default `pavement-esal-heavy-factor` names, and a car's its
+set's one factor for light vehicles or passenger cars. The pick is the engine's; the factors
+are the pack's." Both return the `<set>/<parameter>` each value came from, as a Picked.

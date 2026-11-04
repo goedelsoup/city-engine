@@ -72,9 +72,18 @@ description: |
   Only the commute probe runs it, and conformance stays 20 of 37. [verified] Source: [the
   binding crate](../../catalog/ce-binding.md) at 79cf5ea and [the conformance
   report](../../catalog/ce-conformance-report.md) at 3391887.
+  At the re-pin 5098ad42f687, 72d2155 here, ITE's set adds truck trip rates and truck shares
+  derived from them, the shares at [inference] as ratios of averages; the heavy-share draft is
+  answered, and all 6 outcomes still pass. [verified] Source: [the
+  pack](../../catalog/pack-land-use-activity.md) and [the
+  draft](../../catalog/oq-lua-heavy-vehicle-share.md), re-read at the re-pin. From e51a1bd the
+  game's heavy vehicles leave and reach its industrial parks at LU 130's weekday daily share,
+  0.17, in place of a borrowed fifth (see
+  [the retired share](../engine-choice/fleet-heavy-share-land-use-130.yml)). [verified]
+  Source: [binding](../../catalog/ce-binding.md) at e51a1bd.
 properties:
   corpus: land-use-activity
-  pack_commit: 1e4c97d0fdba15042b1ff562d935a62253f27ae8
+  pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23
 links:
   - target: ../component/pack.yml
     relationship: read-by

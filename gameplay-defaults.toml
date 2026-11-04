@@ -419,17 +419,6 @@ rationale = "Three, the fewest such a ride holds, so that turning persons back i
 used_by = "binding::game_shared_ride_3plus_occupancy, through game::PersonTripDefaults::load, read by the commute probe. The game loop does not read it."
 
 [[entry]]
-id = "fleet-heavy-share-land-use-130"
-not_a_corpus_claim = true
-value = 20
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "absent"
-gap = "land-use-activity's pack gives an industrial park's (land use 130) vehicle trips and their start times, and no share of them made by heavy vehicles; no pack holds the vehicle mix of any land use's trips."
-rationale = "A fifth of the trip ends at an industrial park are heavy vehicles, so a trip's heavy share is the larger of its two gates' shares of trip ends at land use 130 (a gate's share being 20% of the departures behind it from such sites), and the rest of the city sends none. 20% is the only heavy share in any pack, traffic-design's on-ramp scenario's (finding/mobil-onramp-lane-changing-rate.yml), which is of a freeway's traffic and was chosen for a run, so it is borrowed as a round figure, not read as a fact about industrial parks."
-used_by = "binding::game_heavy_share_land_use_130, through game::FleetDefaults::load; game::Game::set_fleet routes the heavy trips each assignment and gives the lens each link's heavy share."
-
-[[entry]]
 id = "fleet-heavy-length"
 not_a_corpus_claim = true
 value = 12
@@ -452,26 +441,14 @@ rationale = "A heavy vehicle's v0 is the game's car set's scaled by the scenario
 used_by = "binding::game_heavy_driver, through game::FleetDefaults::load, with fleet-heavy-length."
 
 [[entry]]
-id = "pavement-esal-per-heavy-vehicle"
+id = "pavement-esal-heavy-factor"
 not_a_corpus_claim = true
-value = 1.0
-unit = "1"
+value = "nhi-05-037-main-highway-2006/tf_class_9"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "civic-infrastructure counts a street's loading in 18-kip equivalent single axle loads (ESALs) and holds at [inference] that heavy vehicles dominate the total (load-condition/traffic-loading-esal.yml), but gives no vehicle's ESALs, and no pack does."
-rationale = "Each heavy vehicle that drives a street's length brings it one ESAL, the unit the loading is counted in. It is a round figure for the game, not a claim about trucks, whose ESALs turn on their axles and loads."
-used_by = "binding::game_esals_per_vehicle, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
-
-[[entry]]
-id = "pavement-esal-per-car"
-not_a_corpus_claim = true
-value = 0.0
-unit = "1"
-corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "civic-infrastructure holds at [inference] that passenger cars contribute almost nothing to a street's ESALs (load-condition/traffic-loading-esal.yml), and gives no figure; no pack gives a car's ESALs."
-rationale = "A car brings a street no ESALs, reading the corpus's \"almost nothing\" as none, so in the game only heavy vehicles wear streets."
-used_by = "binding::game_esals_per_vehicle, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
+gap_kind = "selection"
+gap = "civic-infrastructure exports 35 truck factors, ESALs per vehicle pass, in seven sets under its design-ESAL model (model/design-esal-accumulation.yml), by FHWA vehicle class or vehicle type, and prefers none; the game has one heavy vehicle and cars."
+rationale = "NHI-05-037 is the source of the AASHTO 1993 set the game's streets wear by, and its set is the one that gives both a light vehicle's factor (0.0008) and every FHWA truck class's. Class 9, the five-axle tractor-semitrailer, is the commonest truck class, and its 1.09 sits near the 1.0 the game ran on before any corpus held a figure. The game's heavy vehicle is 12 m long, nearer a single-unit truck than a tractor-semitrailer, so taking class 9's factor for it is the engine's reading. The car's factor is the set's light-vehicle one. The factors are the pack's, at [inference] for their unit."
+used_by = "binding::game_esals_per_vehicle, named in conformance/report.md, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
 
 [[entry]]
 id = "pavement-structural-number"

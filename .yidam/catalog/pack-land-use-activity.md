@@ -43,3 +43,11 @@ average-rate method gains sets `williston-2025` (`r_110_weekday_pm_peak` 0.65),
 0.24 and 0.277, walk–bike 0.134 and 0.158, occupancy 1.32 and 1.34. No scenario or fixture is
 added, and conformance is unchanged, 20 of 37. The game still runs the five rates and NTS
 shares it ran.
+
+Re-pinned at commit 72d2155, at land-use-activity 5098ad42f687. The ITE average-rate method's
+set ite-2021 gains truck trip rates and derived truck shares: t_130_weekday_daily 0.57 per
+1,000 sq ft GFA "from 3 studies" [verified], and s_130_weekday_daily 0.17 in unit `1`, whose
+tier span reads "ratio of averages and not a share measured at any site. [inference]". Shares
+are also given for 110 (PM peak 0.015), 130 (AM and PM peak 0.12), 210 (PM peak 0.032), 710
+(daily 0.0092) and 820 (daily 0.0024), and none for 215, 220 or 221. Conformance is unchanged,
+6 of 6.

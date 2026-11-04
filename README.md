@@ -114,17 +114,21 @@ slice of traffic:
   speed over all its vehicles, an engine stand-in. Tier 1 runs too. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
   and population AirQ+ would need, so it does not run AirQ+ on them. The city has heavy vehicles,
-  from its industrial parks only: a fifth of their trip ends, 12 m long, wanting two thirds of a
-  car's speed, all gameplay defaults borrowed from traffic-design's freeway on-ramp scenario,
-  since no corpus holds a vehicle mix by land use. Each link's heavy share comes from putting the
+  from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
+  land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
+  every hour by the engine's reading. They are 12 m long and want two thirds of a car's speed,
+  gameplay defaults borrowed from traffic-design's freeway on-ramp scenario. The pack gives no
+  daily share for the city's housing, so it sends none. Each link's heavy share comes from putting the
   heavy trips whole on their cheapest routes at the assignment's costs, an approximation; micro
   spawns heavy vehicles in that share and logs their metres apart, and meso's heavy metres are
-  its metres in it. Heavy vehicles wear the streets and cars do not: the game counts each link's
-18-kip equivalent single axle loads, one a heavy pass and none a car's, and reads them against
+  its metres in it. Heavy vehicles wear the streets most: the game counts each link's
+18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
+truck factors for NHI-05-037's class 9 and light vehicles, and reads them against
 civic-infrastructure's AASHTO 1993 flexible design equation on a default street, structural
 number 4.61 on a 7,500 psi subgrade at mean reliability, worn out at serviceability 2.5 after
-22.9 million. The loads per vehicle and the street are gameplay defaults: no corpus holds the
-loads by vehicle class, and the street borrows the pack's worked example's structure. Run one signalized approach with
+22.9 million. The factors are the pack's, at `[inference]` for their unit; taking class 9's
+for the game's heavy vehicle, and the street, are gameplay defaults, the street borrowing the
+pack's worked example's structure. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
@@ -838,9 +842,9 @@ overlay models anything, and their colours and sizes are drawing choices. CI ins
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
 | traffic-design | 20 | — | 30 | 108 | 27 | 1 |
-| land-use-activity | 8 | — | 26 | 490 | 6 | 6 |
+| land-use-activity | 8 | — | 27 | 507 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
-| civic-infrastructure | 3 | — | 3 | 16 | — | 2 |
+| civic-infrastructure | 4 | — | 10 | 51 | — | 2 |
 | travel-demand | 2 | — | 2 | 28 | — | 6 |
 | urban-land-markets | 1 | — | 1 | 2 | — | 4 |
 
@@ -906,9 +910,9 @@ corpus holds open or a value its pack omits. At b3f596a7 one closed,
 whether the on-ramp run had a least time between one vehicle's changes, and one opened:
 whether the game's dense crowds can be read as the social force model's while traffic-design
 holds crowds above 0.3 a square metre open.
-Two newer drafts, carried over on 2026-11-04 and not yet answered, ask for values no corpus holds: civic-infrastructure's for the loads each
-vehicle class brings a pavement, and land-use-activity's for the share of a land use's trips
-made by heavy vehicles.
+Two newer drafts, carried over on 2026-11-04, are answered at the pins: civic-infrastructure
+gives the loads each vehicle class brings a pavement at `bb0f7f11`, and land-use-activity the
+share of a land use's trips made by trucks at `5098ad42`. The game runs both.
 
 ## Commands
 
@@ -991,7 +995,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**156 nodes** · 15 open · 217 sources · claims 1314v / 646i / 34o · edges 313v / 1i / 0o · genesis 2026-10-18
+**157 nodes** · 15 open · 217 sources · claims 1329v / 650i / 34o · edges 316v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

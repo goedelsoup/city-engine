@@ -23,6 +23,10 @@ description: |
   projection of a rate, which the viewer draws and labels as one. [verified] Source:
   [the game crate](../../catalog/ce-game.md) at a5261c6 and [the viewer](../../catalog/ce-viewer.md)
   at 8f52d78.
+  From e51a1bd cars wear streets too: the ESALs each vehicle brings are civic-infrastructure's
+  truck factors, not gameplay defaults (see [the heavy factor](../engine-choice/pavement-esal-heavy-factor.yml)).
+  [verified] Source: [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md)
+  at e51a1bd.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/pavement.rs

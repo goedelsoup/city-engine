@@ -15,3 +15,6 @@ Re-read at 2298df0, after five re-pins: traffic-design c5d4d6b3495c, land-use-ac
 civic-infrastructure c1272101c64d. urban-land-markets stays at ea0ecdb47f0c.
 
 Re-read at 58e49c3, after re-pinning traffic-design: traffic-design b3f596a79646, land-use-activity 1e4c97d0fdba, travel-demand b85c1cc311cd, urban-land-markets ea0ecdb47f0c, civic-infrastructure c1272101c64d, urban-environment-health a4a940becc26.
+
+Re-read at 72d2155, after re-pinning civic-infrastructure at bb0f7f1151d2 and land-use-activity
+at 5098ad42f687; the other four pins are unchanged.

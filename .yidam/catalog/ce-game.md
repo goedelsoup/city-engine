@@ -351,3 +351,14 @@ only_heavy_vehicles_wear_the_streets_and_each_link_s_esals_are_its_heavy_passes 
 the middle of the city in view and holds that each link's ESALs are its heavy metres over its
 length, that some links carry ESALs and some none, and that the most any link carried is under a
 ten-thousandth of the pavement's life. The crate's 36 tests pass.
+
+At e51a1bd FleetDefaults takes share_130 from land-use-activity's pack and PavementDefaults its
+ESALs from civic-infrastructure's. The pavement test, renamed
+heavy_vehicles_wear_the_streets_most_and_each_link_s_esals_are_its_passes_by_class, holds that
+the ESALs a vehicle brings are 0.0008 for a car and 1.09 for a heavy vehicle, that each link's
+ESALs are its heavy metres at 1.09 and its other metres at 0.0008 over its length, that cars
+wear some link no heavy vehicle drove, and that the most worn link is one heavy vehicles drove.
+In a run of that test 48 of 48 links carried ESALs, 16 of them with no heavy vehicle, and the
+most worn carried 3.33. In heavy_vehicles_drive_from_the_industrial_parks_on_both_tiers heavy
+vehicles drove 6,728 of 132,043 m, on 46 links with a share, the highest 0.196. The crate's 36
+tests pass.

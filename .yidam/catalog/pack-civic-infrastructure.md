@@ -14,3 +14,13 @@ scenarios. The values in it are civic-infrastructure's claims; this corpus cites
 for what the engine reads from it.
 Re-pinned at commit 2298df0, at civic-infrastructure c1272101c64d. Only its `corpus_commit`
 changed.
+
+Re-pinned at commit 8b53919, at civic-infrastructure bb0f7f1151d2. It now holds 4 models: the
+design-ESAL model, model/design-esal-accumulation.yml, joins the three, with the formulation
+span "ESAL = ADT0 · T · Tf · G · D · L · 365 · Y [verified]" and 35 truck factors in seven
+sets, each in unit `1` at [inference], whose note reads "The source gives 18-kip ESALs per
+vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes
+per vehicle pass, which is the node's reading [inference]". The set nhi-05-037-main-highway-2006
+gives tf_class_4 to tf_class_13 and tf_light_vehicles 0.0008; tf_class_9 is 1.09 and tf_class_6
+1.33. fwa-ang-toh-and-goh-1993 gives tf_passenger_car 0.0004 and tf_tractor_semitrailer 2.0. No
+set is marked preferred.

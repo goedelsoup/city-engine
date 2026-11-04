@@ -4,8 +4,12 @@
 never writes to a corpus.
 **Read against:** land-use-activity at `1e4c97d0`, the engine's pin, and civic-infrastructure's
 `load-condition/traffic-loading-esal.yml` at `c1272101`.
-**Status:** carried over to land-use-activity by its maintainer on 2026-11-04, and not yet answered
-at the engine's pin. city-engine wrote nothing to land-use-activity.
+**Status:** answered at land-use-activity `5098ad42`, the engine's re-pin. The pack carries ITE's
+truck trip rates beside its vehicle rates for 110, 130, 140, 210, 710 and 820, and a derived
+truck share, their ratio, at `[inference]`. The game takes land use 130's weekday daily share,
+0.17, in place of its 0.20 default, which is deleted. No share is held for 220 or 221, and 210's
+is for the PM peak only, so the game's housing still sends no heavy vehicles. city-engine wrote
+nothing to land-use-activity.
 
 ---
 

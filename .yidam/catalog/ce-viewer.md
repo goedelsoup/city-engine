@@ -59,3 +59,8 @@ fewer, red, to 1,000 or more, dark; `W` and `E` turn each other off. Its test,
 years_come_after_two_samples_and_follow_the_window_s_esals, joins the crate's four. In that test's
 run of ten game minutes from the starter city's start, 45 of 48 links carried ESALs over the window and the
 soonest would last about 54 years.
+
+At e51a1bd the HUD's wear line reads "the last N min's loading", not "truck loading", since cars
+now bring ESALs too, and the wear test no longer holds that some link carries none. In that
+test's run all 48 links carried ESALs over the window and the soonest would last about 40
+years.

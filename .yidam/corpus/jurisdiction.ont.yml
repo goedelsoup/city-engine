@@ -1,9 +1,9 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   civic-infrastructure at c127210 (.yidam/corpus/jurisdiction.ont.yml)
-#   land-use-activity at 1e4c97d (.yidam/corpus/jurisdiction.ont.yml)
+#   civic-infrastructure at bb0f7f1 (.yidam/corpus/jurisdiction.ont.yml)
+#   land-use-activity at 5098ad4 (.yidam/corpus/jurisdiction.ont.yml)
 #   traffic-design at b3f596a (.yidam/corpus/jurisdiction.ont.yml)
-#   travel-demand at b85c1cc (.yidam/corpus/jurisdiction.ont.yml)
+#   travel-demand at e6b5260 (.yidam/corpus/jurisdiction.ont.yml)
 #   urban-environment-health at a4a940b (.yidam/corpus/jurisdiction.ont.yml)
 #   urban-land-markets at ea0ecdb (.yidam/corpus/jurisdiction.ont.yml)
 class: jurisdiction
