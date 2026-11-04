@@ -1318,13 +1318,16 @@ impl MicroSim {
     /// Whether `lane`, in the lens, has no room at its start: its rearmost vehicle's rear is
     /// nearer the start than the IDM set's length and s0, and that vehicle is all but standing;
     /// or, with [`set_keep_clear_rest`](Self::set_keep_clear_rest), its rear would come to rest
-    /// that near braking at its own b.
+    /// that near braking at its own b. Never while that rear is still short of the start: that
+    /// vehicle is a leader nearer than the line, and is followed as one.
     fn no_room(&self, first: &dyn Fn(LaneId) -> Option<usize>, lane: LaneId) -> bool {
         self.outside[lane.0].is_none()
             && first(lane).is_some_and(|j| {
                 let r = &self.vehicles[j];
                 let rear = r.s - r.driver.length;
-                if self.keep_clear_rest {
+                if rear < 0.0 {
+                    false
+                } else if self.keep_clear_rest {
                     rear + r.v * r.v / (2.0 * r.driver.b) < self.p.length + self.p.s0
                 } else {
                     rear < self.p.length + self.p.s0 && r.v < KEEP_CLEAR_MOVING
@@ -2702,6 +2705,28 @@ mod tests {
         assert!(!sim.no_room(&first, out));
         sim.set_keep_clear_rest(true);
         assert!(sim.no_room(&first, out));
+    }
+
+    #[test]
+    fn keep_clear_does_not_hide_a_leader_whose_rear_is_still_over_the_junction() {
+        // A vehicle stands 3 m short of its line; past it, one that has just crossed has its rear
+        // 4 m short of the exit's start, slowing so that it would rest within a vehicle and s0 of
+        // the start. Keeping clear by rest, the vehicle behind still sees it as its leader.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([500.0, 0.0]));
+        let (approach, exit) = (g.add_link(a, b, 400.0, 1), g.add_link(b, c, 100.0, 1));
+        let (ins, out) = (g.link(approach).lanes[0], g.link(exit).lanes[0]);
+        g.connect(ins, out);
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.set_keep_clear(true);
+        sim.set_keep_clear_rest(true);
+        sim.place(out, lankershim().length - 4.0, 2.0, Route::Path(vec![out]));
+        let id = sim.place(ins, 397.0, 0.0, Route::Path(vec![ins, out]));
+        let lanes = sim.by_lane();
+        let first = |l: LaneId| lanes[l.0].first().copied();
+        let v = sim.vehicle(id).unwrap().clone();
+        let a = sim.ahead(&first, v.lane, v.s, v.v, &v.route, v.leg, None, None);
+        assert!(a.vehicle && a.gap < 0.0, "gap {}", a.gap);
     }
 
     #[test]
