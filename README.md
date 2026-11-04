@@ -809,7 +809,10 @@ slice of traffic:
   line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0,
   meso's links shaded by how full they are, and the walkers. The camera's view is the game's
   view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
-  a corner shows the clock and counts. It models nothing, and its colours and sizes are
+  a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
+  leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
+  route drawn; clicking a junction shows each approach's signals, vehicles and queues. It
+  models nothing, and its colours and sizes are
   drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
