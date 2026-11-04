@@ -320,7 +320,7 @@ Game::set_walkers sets it on the lens with Lens::set_meso_walker_holds, so with 
 crossings Game::frame marks reach meso too. The crate's 29 tests pass.
 
 At debb640 Game::link_pm25 gives "Non-exhaust PM2.5 emitted on each link so far, kg, by link
-id: each tier's emission, as [`pm25`](Self::pm25) takes it, spread over the links by the metres
+id: each tier's emission, as `pm25` takes it (the rustdoc link dropped), spread over the links by the metres
 driven on them on that tier, so the links sum to the city's total. Trip mean speeds are not kept
 by link, so a link's share is its metres' and not its own traffic's speed." Game::pm25 now sums
 the same two tiers. each_link_s_pm25_follows_its_metres_and_the_links_sum_to_the_city_s runs
