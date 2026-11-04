@@ -15,3 +15,8 @@ the ESALs a pass of a car, a single-unit truck, a tractor-semitrailer and a bus 
 factor turns on load, and whether the pack would export them. city-engine wrote nothing to
 civic-infrastructure; its status, revised at 2026-11-04, says the maintainer carried it over
 that day and the engine's pin holds no answer.
+
+Re-read at 3321a8a. Its status now says it is answered at civic-infrastructure bb0f7f11, whose
+pack exports 35 truck factors in seven sets, and that the game takes NHI-05-037's class 9 and
+light-vehicle factors; "The empty truck's factor and the AASHTO load-equivalency equation stay
+open there."
