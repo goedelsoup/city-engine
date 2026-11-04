@@ -34,7 +34,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 12v / 4i / 0o | — | 73 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
-| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 5v / 1i / 0o | — | 35 |
+| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 7v / 1i / 0o | — | 41 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 6v / 1i / 0o | — | 32 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
@@ -146,7 +146,7 @@ Sorted by: kind, then alphabetically.
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: 0, the mean | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 30 |
-| [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
+| [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 36 |
 | [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: 2.5 | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 30 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
