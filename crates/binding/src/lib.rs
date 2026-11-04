@@ -11,7 +11,7 @@ use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
-use sim_core::pavement::{Aashto93, Design};
+use sim_core::pavement::{Aashto93, Design, Improvement};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
@@ -29,6 +29,7 @@ pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustm
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.yml";
 pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
+pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
@@ -557,6 +558,35 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Des
     }
     let design = Design { equation: eq, mr_psi, reliability: 0.0, initial: eq.psi_initial_ref, terminal, years, growth };
     Ok((set.id.clone(), design))
+}
+
+/// How the game's streets are improved, with the HERS set's id and the period in years: FHWA
+/// HERS's rule at the deficiency and reconstruction levels of the functional class the gameplay
+/// default `pavement-hers-functional-class` names, for every street, with a high-type flexible
+/// pavement's gains, checked every `pavement-improvement-period-years`. The levels and gains are
+/// the pack's; the class and the period are the engine's.
+pub fn game_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Improvement, f64), String> {
+    let model = pack.models.iter().find(|m| m.node == HERS_IMPROVEMENT_NODE).ok_or("pack has no HERS pavement improvement rule")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the HERS rule has {} sets; the game reads one", model.parameter_sets.len()));
+    };
+    let id = "pavement-hers-functional-class";
+    let class = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let rule = Improvement {
+        deficiency: si(set, &format!("dl_{class}"))?,
+        reconstruction: si(set, &format!("rl_{class}"))?,
+        resurface_gain: si(set, "psrinc_high_flexible")?,
+        resurfaced_max: si(set, "psrrmx_high_flexible")?,
+        reconstructed: si(set, "psrrec_high_flexible")?,
+    };
+    let id = "pavement-improvement-period-years";
+    let period = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if !(rule.reconstruction < rule.deficiency && rule.deficiency < rule.resurfaced_max && rule.resurface_gain > 0.0 && period > 0.0) {
+        return Err(format!(
+            "the HERS rule needs reconstruction below deficiency below the resurfaced cap, a gain and a period: {rule:?}, {period}"
+        ));
+    }
+    Ok((set.id.clone(), rule, period))
 }
 
 /// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the

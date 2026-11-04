@@ -37,7 +37,7 @@ use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
-use sim_core::pavement::{Design, Pavement};
+use sim_core::pavement::{Design, Improvement, Pavement, Treatment};
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::walkway::Walkers;
@@ -339,11 +339,16 @@ impl FleetDefaults {
 /// and a heavy vehicle bring each time they drive a street's length, from civic-infrastructure's
 /// design-ESAL model at the gameplay default `pavement-esal-heavy-factor`. The design's subgrade,
 /// reliability, worn-out serviceability, period and growth are gameplay defaults (`pavement-*`).
+/// Streets are improved by FHWA HERS's rule from the same pack, at the functional class and
+/// period of the gameplay defaults `pavement-hers-functional-class` and
+/// `pavement-improvement-period-years`.
 #[derive(Debug, Clone)]
 pub struct PavementDefaults {
     pub design: (String, Design),
     pub esal_car: f64,
     pub esal_heavy: f64,
+    /// The HERS set's id, the rule, and the years between its checks.
+    pub improvement: (String, Improvement, f64),
 }
 
 impl PavementDefaults {
@@ -353,7 +358,12 @@ impl PavementDefaults {
         let (_, defaults) = traffic_design(root)?;
         let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
         let ((_, esal_car), (_, esal_heavy)) = binding::game_esals_per_vehicle(&ci, &defaults)?;
-        Ok(PavementDefaults { design: binding::game_pavement(&ci, &defaults)?, esal_car, esal_heavy })
+        Ok(PavementDefaults {
+            design: binding::game_pavement(&ci, &defaults)?,
+            esal_car,
+            esal_heavy,
+            improvement: binding::game_improvement(&ci, &defaults)?,
+        })
     }
 }
 
@@ -1054,6 +1064,22 @@ impl Game {
         self.esals_a_day(p).into_iter().map(|a_day| p.design.1.pavement(a_day)).collect()
     }
 
+    /// The improvements each link's pavement gets over `years`, by link id, each with the years
+    /// from new at which it is done: `p`'s rule checked a period at a time, every weekday of the
+    /// year carrying the link's weekday ESALs (see [`esals_a_day`](Self::esals_a_day)).
+    pub fn improvements(&self, p: &PavementDefaults, years: f64) -> Vec<Vec<(f64, Treatment)>> {
+        let (_, rule, period) = &p.improvement;
+        let periods = (years / period).ceil() as usize;
+        self.esals_a_day(p)
+            .into_iter()
+            .map(|a_day| {
+                let pavement = p.design.1.pavement(a_day);
+                let done = rule.over(&pavement, a_day * 365.0 * period, periods);
+                done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
+            })
+            .collect()
+    }
+
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
     /// tiers. Each micro vehicle's metres take its own mean speed on micro, to when it left or
     /// to now, as the trip mean speed. Meso keeps no vehicle apart from another, so its metres
@@ -1271,6 +1297,21 @@ mod tests {
         let (quiet, busy) =
             (0..day.len()).fold((0, 0), |(q, b), l| (if day[l] < day[q] { l } else { q }, if day[l] > day[b] { l } else { b }));
         assert!(pavements[busy].structure.sn > pavements[quiet].structure.sn);
+    }
+
+    #[test]
+    fn each_street_is_resurfaced_near_its_design_period_and_none_is_reconstructed() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let p = PavementDefaults::load(&root).expect("pavement defaults");
+        let design = p.design.1.years;
+        for done in g.improvements(&p, 3.0 * design) {
+            // Designed to reach 2.5 at the design period, each falls below the collector's 2.4
+            // just after it, and is resurfaced the year before; resurfaced, it wears again.
+            let &(first, t) = done.first().expect("a street carrying ESALs is resurfaced");
+            assert!(t == Treatment::Resurface && (design - 1.0..=design + 2.0).contains(&first), "{done:?}");
+            assert!(done.len() >= 2 && done.iter().all(|&(_, t)| t == Treatment::Resurface), "{done:?}");
+        }
     }
 
     #[test]

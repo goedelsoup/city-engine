@@ -503,3 +503,24 @@ gap_kind = "absent"
 gap = "No pack gives the serviceability at which a city street is worn out."
 rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at 2.5, the fall of 1.7 that the equation's worked example in civic-infrastructure designs for. It is borrowed for the game, not read as a standard."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::PavementDefaults::life_esals and the viewer's wear overlay read it."
+
+[[entry]]
+id = "pavement-hers-functional-class"
+not_a_corpus_claim = true
+value = "urban_collector"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure's HERS pavement improvement rule (model/hers-pavement-improvement.yml) exports its urban deficiency and reconstruction levels by functional class, from a collector's to an interstate's, and the starter city's streets have no functional class."
+rationale = "Every street takes an urban collector's levels, resurfaced below PSR 2.4 and reconstructed below 1.5: the starter city is a grid of short blocks with no through route, nearer a collector than an arterial, and 2.4 sits by the game's worn-out serviceability of 2.5 (pavement-terminal-serviceability), so a street designed for its traffic is resurfaced near its design period. The levels are the pack's; the class is the engine's."
+used_by = "binding::game_improvement, through game::PavementDefaults::load; game::Game::improvements runs the rule on each link."
+
+[[entry]]
+id = "pavement-improvement-period-years"
+not_a_corpus_claim = true
+value = 1
+unit = "yr"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's HERS pavement improvement rule (model/hers-pavement-improvement.yml) decides at the start of a funding period and exports no period's length."
+rationale = "The rule is checked every year, so a street is resurfaced in the year before it would fall below its deficiency level: the finest period a pavement's yearly wear calls for, and easy to follow in play. The rule's overlay thicknesses (HERS Table 4-9) are not in the pack, so an improvement restores serviceability only and leaves the structural number as it was; the equation then wears the street from its new serviceability as from new."
+used_by = "binding::game_improvement, through game::PavementDefaults::load; game::Game::improvements runs the rule a period at a time."
