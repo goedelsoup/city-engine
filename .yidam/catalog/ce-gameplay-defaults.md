@@ -266,7 +266,8 @@ a heavy vehicle otherwise driving by the game's car set; "The ratio, not the fre
 what carries over; carrying it over is the engine's assumption."
 
 At b5cc072 six pavement entries stand in for civic-infrastructure. pavement-esal-per-heavy-vehicle,
-1, and pavement-esal-per-car, 0, fill open gaps on load-condition/traffic-loading-esal.yml; the
+1, and pavement-esal-per-car, 0, fill absent gaps: load-condition/traffic-loading-esal.yml
+holds at [inference] that heavy vehicles dominate and cars bring almost nothing, with no figure; the
 first is "a round figure for the game, not a claim about trucks", the second reads "the corpus's
 \"almost nothing\" as none". pavement-structural-number, 4.61, and
 pavement-subgrade-resilient-modulus-psi, 7500 with no unit since the engine schema lacks psi, are
