@@ -1,11 +1,11 @@
 class: engine-choice
-label: "Pavement structural number: 4.61"
+label: "Pavement structural number: 4.61 (retired)"
 description: |
-  A gameplay default, not a corpus claim: every street in the game is a flexible pavement of
+  Retired at f08e97f. It was a gameplay default, not a corpus claim: every street in the game was a flexible pavement of
   structural number 4.61. [verified] Source:
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), which no longer hold it, and
   [binding](../../catalog/ce-binding.md) at b5cc072.
-  Its gap is absent: civic-infrastructure's pack gives the AASHTO 1993 flexible equation and no
+  Its gap was absent: civic-infrastructure's pack gives the AASHTO 1993 flexible equation and no
   pavement to run it on. The value is the equation's worked example's, which designs for 6.1
   million ESALs, borrowed as a pavement for the game, not read as a fact about city streets.
   [verified] Source: the same, the entry's gap and rationale.
@@ -16,6 +16,12 @@ description: |
   traffic, and the wear overlay's years are mostly a measure of that. [inference] The 20 years
   and the absent traffic growth are the probe's; no pack holds either. [verified] Source: the
   probe, and [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md).
+  From f08e97f each street's pavement is designed for its own weekday ESALs instead, the
+  structural number the pack's equation gives for them, so no structural number is chosen; what
+  is left to the engine is the design period and growth, recorded on
+  [the design period](pavement-design-period-years.yml) and
+  [the growth factor](pavement-design-growth-factor.yml). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game crate](../../catalog/ce-game.md) at f08e97f.
 properties:
   choice_kind: gameplay-default
   key: pavement-structural-number
