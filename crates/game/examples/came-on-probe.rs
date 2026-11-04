@@ -7,7 +7,8 @@
 //! numbers them; it misses if it goes on to another link. As it comes on, the probe notes the turn
 //! it came by from the link it left, as the link probe numbers them, or none if it was not on
 //! one; whether it is off course, in no lane of the link leading to that next link; whether the
-//! lane it came on in is the one its path named; whether that named lane leads to the next link;
+//! lane it came on in is the one its path named for the link the step before, micro naming the
+//! lane a vehicle enters once it is on it; whether that named lane leads to the next link;
 //! and whether any lane it could have come on in from the lane it left leads there. It prints, for
 //! each seed and on the mean over them, for the vehicles sent and missed that came on off course,
 //! their count by the turn they came by, and the shares in the lane their path named, with a
@@ -104,7 +105,8 @@ fn main() -> Result<(), String> {
         g.set_fall_in(true);
         g.set_walkers(&p)?;
         g.set_speed(LENS_MAX_SPEED);
-        let mut was: HashMap<u64, LaneId> = HashMap::new();
+        // Each vehicle's lane last step, and the lane its path then named on the link after.
+        let mut was: HashMap<u64, (LaneId, Option<LaneId>)> = HashMap::new();
         // Each watched vehicle that came on off course: its link, the link it goes to, the turn
         // it came by, and in the lane its path named, that lane on course, could have come on on
         // course.
@@ -126,14 +128,10 @@ fn main() -> Result<(), String> {
                         r.could[e] += f64::from(u8::from(f[2]));
                     }
                 }
-                let before = was.get(&v.id).copied();
+                let (before, named) = was.get(&v.id).map_or((None, None), |&(x, n)| (Some(x), n));
                 if !seen.contains_key(&v.id) && before.map(|x| gr.lane(x).link) != Some(l) {
                     if let Some(to) = next_link(&gr, v).filter(|to| rights.contains(&(l.0, to.0))) {
                         if !leads(v.lane, to) {
-                            let named = match v.route() {
-                                Route::Path(p) => p.get(v.leg()).copied(),
-                                Route::Follow => None,
-                            };
                             let by = before.map_or(3, |x| turn(&gr, gr.lane(x).link, l));
                             let could = before.is_some_and(|x| gr.successors(x).iter().any(|&c| gr.lane(c).link == l && leads(c, to)));
                             let f = [named == Some(v.lane), named.is_some_and(|c| leads(c, to)), could];
@@ -141,7 +139,11 @@ fn main() -> Result<(), String> {
                         }
                     }
                 }
-                now_on.insert(v.id, v.lane);
+                let ahead = match v.route() {
+                    Route::Path(p) => p.get(v.leg() + 1).copied(),
+                    Route::Follow => None,
+                };
+                now_on.insert(v.id, (v.lane, ahead));
             }
             was = now_on;
         }
