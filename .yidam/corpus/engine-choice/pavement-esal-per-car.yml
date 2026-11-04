@@ -1,14 +1,19 @@
 class: engine-choice
-label: "Pavement ESALs per car: 0"
+label: "Pavement ESALs per car: 0 (retired)"
 description: |
-  A gameplay default, not a corpus claim: a car brings a street no ESALs, so in the game only
-  heavy vehicles wear streets (see [ESALs per heavy vehicle](pavement-esal-per-heavy-vehicle.yml)).
+  Retired at e51a1bd. It was a gameplay default, not a corpus claim: a car brought a street no ESALs, so in the game only
+  heavy vehicles wore streets (see [ESALs per heavy vehicle](pavement-esal-per-heavy-vehicle.yml)).
   [verified] Source:
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), which no longer hold it, and
   [binding](../../catalog/ce-binding.md) at b5cc072.
-  Its gap is absent: civic-infrastructure's traffic-loading node holds that passenger cars
+  Its gap was absent at c1272101: civic-infrastructure's traffic-loading node holds that passenger cars
   contribute almost nothing to a street's ESALs, with no figure; the default reads "almost
   nothing" as none. [verified] Source: the same, the entry's gap and rationale.
+  At bb0f7f11 the pack gives a light vehicle's factor, 0.0008 in NHI-05-037's set, and the game
+  takes it, so cars now wear every street they drive, by little. [verified] Source:
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), pinned at
+  bb0f7f11, and [the game crate](../../catalog/ce-game.md) at e51a1bd. The set is chosen on
+  [the heavy factor](pavement-esal-heavy-factor.yml). [verified] Source: the same.
 properties:
   choice_kind: gameplay-default
   key: pavement-esal-per-car

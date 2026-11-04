@@ -208,6 +208,8 @@ description: |
   a_link_s_heavy_share_of_those_entering_micro_are_heavy. Which links have a share, and how
   heavy vehicles drive, are the game's (see
   [heavy share](../engine-choice/fleet-heavy-share-land-use-130.yml)). [inference]
+  From e51a1bd that share is land-use-activity's, 0.17 at LU 130, not a gameplay default.
+  [verified] Source: [binding](../../catalog/ce-binding.md) at e51a1bd.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
