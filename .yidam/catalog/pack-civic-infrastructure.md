@@ -24,3 +24,15 @@ per vehicle pass, which is the node's reading [inference]". The set nhi-05-037-m
 gives tf_class_4 to tf_class_13 and tf_light_vehicles 0.0008; tf_class_9 is 1.09 and tf_class_6
 1.33. fwa-ang-toh-and-goh-1993 gives tf_passenger_car 0.0004 and tf_tractor_semitrailer 2.0. No
 set is marked preferred.
+
+Re-pinned at commit 5b280f2, at civic-infrastructure d2fbe7e2b5d9. It now holds 5 models: the
+HERS pavement improvement rule, model/hers-pavement-improvement.yml, joins them, with the
+formulation span "Reconstruct when PSR at the start of the period < RL; else resurface when PSR
+at the end of the period < DL [inference]" and one set, wayback-20260116150128-https-rosap-ntl-bts-gov-view-dot.
+It gives urban deficiency levels DL from 2.4 for a collector to 3.4 for an interstate and
+reconstruction levels RL from 1.5 to 2.3, all [verified]; psrinc_high_flexible 1.8,
+psrrmx_high_flexible 4.3 and psrrec_high_flexible 4.6 [verified]; and newsnc1 1.5 and newsnc2
+0.75 in `1/in` [inference]. The AASHTO set adds a1 0.44, a2 0.14, a2_base_40000_psi 0.18 and a3
+0.11, each in `1/in` at [inference], whose note reads "Per inch is the node's reading for the
+pack, so that SN is a pure number as HERS-ST gives it [inference]", and m2 1.0 [verified]. No
+cost is exported.
