@@ -112,6 +112,15 @@ description: |
   at 018b55c. So the right-turners pay most of it: those that now fall in rather than pass
   stand in the kerb queue they would have passed, and those in that queue behind a walkers'
   crossing wait the longer for the vehicles who joined it. [inference]
+  The 62.62 right turns still missed between signals with falling in all come a lane off course
+  and none changes lane; the kerb queue they need reaches back 104.5 m of the 120 m link as they
+  come on, against 51.0 m for those that make the turn, and only 0.026 of them fall in, against
+  0.192 of those that make it. [verified] Source:
+  [the fall-in-miss probe](../../catalog/ce-fall-in-miss-probe.md) at 9301c6a. Some 15 m behind
+  the tail is less than a vehicle coming on at speed needs to stop braking at b_safe, so these
+  are past what any rule on the link can do: only a lane chosen on the link before, or a vehicle
+  that stands at the lane's end, as waiting for course did at a quarter of what micro sends,
+  could turn them. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
