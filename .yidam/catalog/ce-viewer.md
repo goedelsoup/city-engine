@@ -64,3 +64,9 @@ At e51a1bd the HUD's wear line reads "the last N min's loading", not "truck load
 now bring ESALs too, and the wear test no longer holds that some link carries none. In that
 test's run all 48 links carried ESALs over the window and the soonest would last about 40
 years.
+
+At f08e97f the wear overlay reads each link's own pavement, Game::pavements, and its colours
+centre on the design period: red at a tenth of it or sooner, dark at ten times it or later, a
+link wearing out on time halfway. The HUD says each street is "built for 20 years of its
+weekday's" loading. In the wear test's run, sampled about 07:00, 39 of 48 links would wear out
+sooner than 20 years at that rate, the soonest in about 1.5 years, the median in about 12.

@@ -362,3 +362,11 @@ In a run of that test 48 of 48 links carried ESALs, 16 of them with no heavy veh
 most worn carried 3.33. In heavy_vehicles_drive_from_the_industrial_parks_on_both_tiers heavy
 vehicles drove 6,728 of 132,043 m, on 46 links with a share, the highest 0.196. The crate's 36
 tests pass.
+
+At f08e97f PavementDefaults holds a design, not a pavement. Game::esals_a_day gives "The ESALs
+each link carries in a weekday", each hour's trips assigned to equilibrium on meso's network as
+the game routes them and its heavy trips on their cheapest routes for each link's heavy share,
+and Game::pavements designs each link's pavement for them. The pavement test now holds that every
+link carries ESALs in a day, that each link's pavement carries 20 years of them in its life, that
+300 s of traffic is under a ten-thousandth of it, and that the busiest link's SN is above the
+quietest's. The crate's 36 tests pass.

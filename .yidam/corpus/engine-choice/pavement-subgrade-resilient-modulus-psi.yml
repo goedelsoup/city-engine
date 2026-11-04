@@ -9,6 +9,10 @@ description: |
   Its gap is absent: no pack gives the subgrade under a city street. The equation takes M_R in
   psi, a unit the engine schema lacks, so the entry carries no unit and names psi in its key.
   [verified] Source: the same, the entry's gap.
+  From f08e97f the structural number it was borrowed with is retired, each street's pavement
+  designed for its own traffic on this subgrade (see
+  [the design period](pavement-design-period-years.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at f08e97f.
 properties:
   choice_kind: gameplay-default
   key: pavement-subgrade-resilient-modulus-psi

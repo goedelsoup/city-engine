@@ -451,15 +451,26 @@ rationale = "NHI-05-037 is the source of the AASHTO 1993 set the game's streets 
 used_by = "binding::game_esals_per_vehicle, named in conformance/report.md, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
 
 [[entry]]
-id = "pavement-structural-number"
+id = "pavement-design-period-years"
 not_a_corpus_claim = true
-value = 4.61
+value = 20
+unit = "yr"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's design-ESAL model (model/design-esal-accumulation.yml) accumulates a pavement's ESALs over a design period Y and exports no value for it; no pack gives a city street's design period."
+rationale = "Each street's pavement is designed for its own weekday ESALs over 20 years, a round design period for a flexible pavement, chosen for the game and not read as a standard. Before, every street had the structural number 4.61 of the AASHTO 1993 equation's worked example; designed for their own traffic the starter city's streets take 2.15 to 3.63 (street-design-probe at f0380aa), so the borrowed pavement lasted centuries on most of them."
+used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
+
+[[entry]]
+id = "pavement-design-growth-factor"
+not_a_corpus_claim = true
+value = 1.0
 unit = "1"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's pack gives the AASHTO 1993 flexible equation and no pavement to run it on; nothing gives a city street's structural number."
-rationale = "Every street in the game has the structural number of the equation's worked example in civic-infrastructure (model/aashto-1993-flexible-structural-number.yml), which designs for 6.1 million ESALs. It is borrowed as a pavement for the game, not read as a fact about city streets."
-used_by = "binding::game_pavement, through game::PavementDefaults::load."
+gap = "civic-infrastructure's design-ESAL model takes a traffic growth factor G and exports no value for it; the game's traffic is the same every weekday."
+rationale = "1, no growth: the starter city's demand does not change from day to day, so a street is designed for the traffic it has."
+used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
 
 [[entry]]
 id = "pavement-subgrade-resilient-modulus-psi"
@@ -468,7 +479,7 @@ value = 7500
 corpus = "civic-infrastructure"
 gap_kind = "absent"
 gap = "No pack gives the subgrade's resilient modulus M_R under a city street; the AASHTO 1993 equation takes it in psi, a unit the engine schema lacks, so the value is in psi and carries no unit here."
-rationale = "Every street sits on the subgrade of the equation's worked example in civic-infrastructure, 7,500 psi, borrowed with its structural number."
+rationale = "Every street sits on the subgrade of the equation's worked example in civic-infrastructure, 7,500 psi, borrowed from it."
 used_by = "binding::game_pavement, through game::PavementDefaults::load."
 
 [[entry]]

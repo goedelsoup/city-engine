@@ -285,3 +285,12 @@ streets wear by, and its set is the one that gives both a light vehicle's factor
 every FHWA truck class's", that class 9 "is the commonest truck class", and that "The game's
 heavy vehicle is 12 m long, nearer a single-unit truck than a tractor-semitrailer, so taking
 class 9's factor for it is the engine's reading."
+
+At f08e97f pavement-structural-number, the worked example's 4.61, is deleted. Two entries
+replace it, both with gap_kind absent. pavement-design-period-years is 20, unit yr, its gap
+reading "civic-infrastructure's design-ESAL model (model/design-esal-accumulation.yml)
+accumulates a pavement's ESALs over a design period Y and exports no value for it", and its
+rationale calling 20 "a round design period for a flexible pavement, chosen for the game and not
+read as a standard". pavement-design-growth-factor is 1.0, "no growth: the starter city's demand
+does not change from day to day, so a street is designed for the traffic it has". The subgrade's
+rationale no longer says it is borrowed with the structural number.

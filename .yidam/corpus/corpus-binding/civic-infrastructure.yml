@@ -31,6 +31,11 @@ description: |
   factors, the set and class a gameplay default (see
   [the heavy factor](../engine-choice/pavement-esal-heavy-factor.yml)). [verified] Source:
   [binding](../../catalog/ce-binding.md) at e51a1bd.
+  From f08e97f the game designs each street's pavement for its own weekday ESALs by the AASHTO
+  1993 equation solved for SN, accumulating them as the design-ESAL model does, the period and
+  growth gameplay defaults (see [the design period](../engine-choice/pavement-design-period-years.yml)).
+  [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md) at f08e97f.
 properties:
   corpus: civic-infrastructure
   pack_commit: bb0f7f1151d23ca0bf952a94a061685bce804e54

@@ -461,18 +461,15 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let ((car_id, car), (heavy_id, heavy)) = binding::game_esals_per_vehicle(pack, defaults)?;
         let _ = writeln!(
             report,
-            "Game streets wear by the AASHTO 1993 flexible equation on set `{id}`: each is a pavement of structural number {} \
-             on a {} psi subgrade, read at the mean (Z_R 0), new at {} and worn out at {}, which it reaches after \
-             {:.2} million ESALs. A heavy vehicle brings {heavy} ESAL (`{heavy_id}`) and a car {car} (`{car_id}`) each \
-             time it drives a street's length, the design-ESAL model's truck factors (gameplay defaults \
-             `pavement-structural-number`, `pavement-subgrade-resilient-modulus-psi`, `pavement-reliability-z-r`, \
+            "Game streets wear by the AASHTO 1993 flexible equation on set `{id}`: each street's pavement is designed for \
+             its own weekday ESALs over {} years at growth factor {}, its structural number the one the equation gives \
+             for them on a {} psi subgrade, read at the mean (Z_R 0), new at {} and worn out at {}. A heavy vehicle \
+             brings {heavy} ESAL (`{heavy_id}`) and a car {car} (`{car_id}`) each time it drives a street's length, the \
+             design-ESAL model's truck factors (gameplay defaults `pavement-design-period-years`, \
+             `pavement-design-growth-factor`, `pavement-subgrade-resilient-modulus-psi`, `pavement-reliability-z-r`, \
              `pavement-terminal-serviceability` and `pavement-esal-heavy-factor`, not corpus claims; the equation's \
              constants and the factors are the pack's).\n",
-            p.structure.sn,
-            p.structure.mr_psi,
-            p.initial,
-            p.terminal,
-            p.life_esals() / 1e6
+            p.years, p.growth, p.mr_psi, p.initial, p.terminal
         );
     }
     let kinds = [

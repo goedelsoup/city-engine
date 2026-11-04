@@ -1,0 +1,33 @@
+class: engine-choice
+label: "Pavement design period: 20 years"
+description: |
+  A gameplay default, not a corpus claim: each street's pavement is designed for its own weekday
+  ESALs over 20 years, so at the day's mean rate it wears out in 20. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game crate](../../catalog/ce-game.md) at f08e97f.
+  Its gap is absent: civic-infrastructure's design-ESAL model accumulates ESALs over a design
+  period Y and exports no value for it. [verified] Source: the entry's gap, and
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). 20 is a round
+  period chosen for the game, not read as a standard. [verified] Source: the entry's rationale.
+  Designed so, the starter city's streets take SN 2.15 to 3.63, where the one borrowed pavement
+  they had was 4.61. [verified] Source: [the street design probe](../../catalog/ce-street-design-probe.md)
+  at f08e97f. The wear overlay's years now read against it: at 07:00 most streets wear faster
+  than it, as a peak hour should. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: pavement-design-period-years
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

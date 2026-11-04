@@ -33,6 +33,12 @@ description: |
   probe runs it, and the game's streets keep their one pavement (see
   [the structural number](../engine-choice/pavement-structural-number.yml)). [verified] Source:
   [the probe](../../catalog/ce-street-design-probe.md).
+  From f08e97f its Design builds each street's pavement for its traffic, the design ESALs its
+  ESALs a day times 365, the design period and the growth factor, as civic-infrastructure's
+  design-ESAL model accumulates them, and the game's streets each take their own (see
+  [the design period](../engine-choice/pavement-design-period-years.yml)). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and [the game crate](../../catalog/ce-game.md) at
+  f08e97f. Its first sentence's one pavement for every street is retired. [verified] Source: the same.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/pavement.rs

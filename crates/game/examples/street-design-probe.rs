@@ -1,21 +1,14 @@
-//! Each street of the starter city designed for its own traffic, as the AASHTO 1993 flexible
-//! equation designs a pavement: the ESALs each link carries in a weekday, from each hour's trips
-//! assigned to equilibrium and its heavy trips on their cheapest routes as the game routes them,
-//! at the game's ESALs per car and per heavy vehicle, times 365 and `years` (default 20), and the
-//! structural number that carries them on the game's subgrade, reliability and fall in
-//! serviceability. A link's ESALs all count against its one pavement, so no directional or lane
-//! factor applies, and traffic does not grow. It prints the design ESALs and structural numbers
-//! over the links that carry any, against the one pavement every street has now, and the years
-//! that pavement would last on each at its day's ESALs.
+//! Each street of the starter city designed for its own traffic, as the game designs it: the
+//! ESALs each link carries in a weekday (`Game::esals_a_day`), and the structural number that
+//! carries them over the design period, `years` if given, else the gameplay default
+//! `pavement-design-period-years`, on the game's subgrade, reliability and fall in
+//! serviceability. It prints the ESALs a day, the design ESALs and the structural numbers over
+//! the links that carry any.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example street-design-probe -- [years]
 
-use game::{
-    city_trips, heavy_shares, heavy_trips, meso_city, route, FleetDefaults, MacroDefaults, MesoDefaults, MicroDefaults, PavementDefaults,
-    StarterCity,
-};
-use sim_core::assign;
+use game::{Game, PavementDefaults};
 
 fn spread(name: &str, mut v: Vec<f64>) {
     v.sort_by(f64::total_cmp);
@@ -24,53 +17,17 @@ fn spread(name: &str, mut v: Vec<f64>) {
 }
 
 fn main() {
-    let years: f64 = std::env::args().nth(1).map_or(20.0, |a| a.parse().expect("years"));
     let root = pack::repo_root().expect("repo root");
-    let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).expect("starter city")).expect("starter city");
-    let macro_ = MacroDefaults::load(&root).expect("macro defaults");
-    let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).expect("micro defaults")).expect("fleet defaults");
-    let p = PavementDefaults::load(&root).expect("pavement defaults");
-    let net = meso_city(&city, &MesoDefaults::load(&root).expect("meso defaults"), &macro_, 0);
-    let links = net.graph().link_count();
-    let bpr = macro_.bpr.1;
-
-    let mut day = vec![0.0; links];
-    let mut heavy_day = vec![0.0; links];
-    for h in 0..24 {
-        let trips = city_trips(&city, &macro_, h);
-        let (a, _) = route(&net, &trips, bpr);
-        let shares = heavy_shares(&net, &a, &heavy_trips(&city, &macro_, fleet.share_130, h, &trips), bpr);
-        let mut flow = vec![0.0; links];
-        for (arc, &f) in assign::arcs_at(&net, &a.flows).iter().zip(&a.flows) {
-            flow[arc.link.0] += f;
-        }
-        for l in 0..links {
-            let (all, heavy) = (3600.0 * flow[l], 3600.0 * flow[l] * shares[l]);
-            day[l] += heavy * p.esal_heavy + (all - heavy) * p.esal_car;
-            heavy_day[l] += heavy;
-        }
+    let game = Game::load(&root).expect("starter city");
+    let mut p = PavementDefaults::load(&root).expect("pavement defaults");
+    if let Some(years) = std::env::args().nth(1) {
+        p.design.1.years = years.parse().expect("years");
     }
-
-    let pave = &p.pavement.1;
-    let (s, life) = (pave.structure, pave.life_esals());
-    let used: Vec<usize> = (0..links).filter(|&l| day[l] > 0.0).collect();
-    println!(
-        "{} of {links} links carry ESALs in a day; {} carry heavy vehicles",
-        used.len(),
-        used.iter().filter(|&&l| heavy_day[l] > 0.0).count()
-    );
-    spread("ESALs a day", used.iter().map(|&l| day[l]).collect());
-    spread(&format!("design ESALs over {years} years, millions"), used.iter().map(|&l| day[l] * 365.0 * years / 1e6).collect());
-    let sns: Vec<f64> = used
-        .iter()
-        .map(|&l| pave.equation.structural_number(s.mr_psi, s.reliability, pave.initial - pave.terminal, day[l] * 365.0 * years))
-        .collect();
-    spread("structural number", sns.clone());
-    println!(
-        "the one pavement now: SN {:.2}, life {:.2} million ESALs; {} links would need more",
-        s.sn,
-        life / 1e6,
-        sns.iter().filter(|&&x| x > s.sn).count()
-    );
-    spread("years SN now would last at the day's ESALs", used.iter().map(|&l| life / (day[l] * 365.0)).collect());
+    let design = p.design.1;
+    let day = game.esals_a_day(&p);
+    let used: Vec<f64> = day.iter().copied().filter(|&d| d > 0.0).collect();
+    println!("{} of {} links carry ESALs in a day; design over {} years at growth {}", used.len(), day.len(), design.years, design.growth);
+    spread("ESALs a day", used.clone());
+    spread("design ESALs, millions", used.iter().map(|&d| design.esals(d) / 1e6).collect());
+    spread("structural number", used.iter().map(|&d| design.pavement(d).structure.sn).collect());
 }

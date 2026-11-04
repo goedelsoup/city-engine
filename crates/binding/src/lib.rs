@@ -11,7 +11,7 @@ use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
-use sim_core::pavement::{Aashto93, Pavement, Structure};
+use sim_core::pavement::{Aashto93, Design};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
@@ -522,37 +522,41 @@ pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
     })
 }
 
-/// How the game's streets wear: the AASHTO 1993 equation from the pack's one set, and the
-/// structure every street has, with the serviceability at which it is worn out. The structural
-/// number, the subgrade modulus, the reliability Z_R and the terminal serviceability are gameplay
-/// defaults (`pavement-structural-number`, `pavement-subgrade-resilient-modulus-psi`,
-/// `pavement-reliability-z-r`, `pavement-terminal-serviceability`). A street starts at the
-/// equation's reference initial serviceability, which is the engine's reading. The pack gives
-/// S0 only as a range, so a Z_R other than 0 is refused: it would need a pick of S0 as well.
-pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Pavement), String> {
+/// How the game's streets are built and wear: the AASHTO 1993 equation from the pack's one set,
+/// and the design each street's pavement takes for its own traffic, with the serviceability at
+/// which it is worn out. The subgrade modulus, the reliability Z_R, the terminal serviceability,
+/// the design period and the growth factor are gameplay defaults
+/// (`pavement-subgrade-resilient-modulus-psi`, `pavement-reliability-z-r`,
+/// `pavement-terminal-serviceability`, `pavement-design-period-years`,
+/// `pavement-design-growth-factor`). A street starts at the equation's reference initial
+/// serviceability, which is the engine's reading. The pack gives S0 only as a range, so a Z_R
+/// other than 0 is refused: it would need a pick of S0 as well.
+pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Design), String> {
     let model = pack.models.iter().find(|m| m.node == AASHTO_93_NODE).ok_or("pack has no AASHTO 1993 flexible model")?;
     let [set] = model.parameter_sets.as_slice() else {
         return Err(format!("the AASHTO 1993 flexible model has {} sets; the game reads one", model.parameter_sets.len()));
     };
     let eq = aashto_93(set)?;
     let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
-    let (sn, mr_psi, z_r, terminal) = (
-        get("pavement-structural-number")?,
+    let (mr_psi, z_r, terminal, years, growth) = (
         get("pavement-subgrade-resilient-modulus-psi")?,
         get("pavement-reliability-z-r")?,
         get("pavement-terminal-serviceability")?,
+        get("pavement-design-period-years")?,
+        get("pavement-design-growth-factor")?,
     );
     if z_r != 0.0 {
         return Err(format!("pavement-reliability-z-r is {z_r}; the pack's S0 is a range, so only the mean (0) runs"));
     }
-    if !(sn > 0.0 && mr_psi > 0.0 && terminal > 0.0 && terminal < eq.psi_initial_ref) {
+    if !(mr_psi > 0.0 && terminal > 0.0 && terminal < eq.psi_initial_ref && years > 0.0 && growth > 0.0) {
         return Err(format!(
-            "a street needs a positive structural number ({sn}) and modulus ({mr_psi}), and wears out below {} ({terminal})",
+            "a street needs a positive modulus ({mr_psi}), design period ({years}) and growth factor ({growth}), and wears out \
+             below {} ({terminal})",
             eq.psi_initial_ref
         ));
     }
-    let structure = Structure { sn, mr_psi, reliability: 0.0 };
-    Ok((set.id.clone(), Pavement { equation: eq, structure, initial: eq.psi_initial_ref, terminal }))
+    let design = Design { equation: eq, mr_psi, reliability: 0.0, initial: eq.psi_initial_ref, terminal, years, growth };
+    Ok((set.id.clone(), design))
 }
 
 /// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the
