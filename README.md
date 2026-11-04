@@ -837,7 +837,7 @@ Run one signalized approach with
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
   clicking a street shows its link's pavement, the ESALs it has carried, and the years over
-  the next 60 in which HERS's rule resurfaces it, 20 and 41 for most. `E`
+  the next 60 in which HERS's rule resurfaces it. `E`
   shades each link by the non-exhaust PM2.5 the game spreads over it by metres driven, per km
   of link per hour over the last five game minutes: emission along links, not a
   concentration. `W` shades each link by the years its pavement would last if the last five game
