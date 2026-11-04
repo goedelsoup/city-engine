@@ -428,6 +428,8 @@ slice of traffic:
   leaves the city over the hour (`--example let-in-probe`); it is now the game's, the gameplay
   default `micro-let-in`. With walkers it costs every vehicle about 5% more time in the city
   over the hour, 190.2 s against 181.8 on the mean of eight seeds (`--example late-hour-probe`).
+  All of that falls on the links between signals, four-fifths of it standing
+  (`--example let-in-cost-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
@@ -932,7 +934,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**144 nodes** · 15 open · 203 sources · claims 1255v / 625i / 34o · edges 275v / 1i / 0o · genesis 2026-10-18
+**144 nodes** · 15 open · 204 sources · claims 1256v / 626i / 34o · edges 275v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
