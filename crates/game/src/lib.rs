@@ -365,6 +365,16 @@ impl PavementDefaults {
             improvement: binding::game_improvement(&ci, &defaults)?,
         })
     }
+
+    /// The improvements a street carrying `a_day` ESALs a day gets over `years` on the pavement
+    /// designed for it, each with the years from new at which it is done: the rule checked a
+    /// period at a time, every day of the year carrying `a_day`.
+    pub fn improvements(&self, a_day: f64, years: f64) -> Vec<(f64, Treatment)> {
+        let (_, rule, period) = &self.improvement;
+        let periods = (years / period).ceil() as usize;
+        let done = rule.over(&self.design.1.pavement(a_day), a_day * 365.0 * period, periods);
+        done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
+    }
 }
 
 /// How the game's workers would choose a mode for the trip to work, with the id of the set the
@@ -1065,19 +1075,10 @@ impl Game {
     }
 
     /// The improvements each link's pavement gets over `years`, by link id, each with the years
-    /// from new at which it is done: `p`'s rule checked a period at a time, every weekday of the
+    /// from new at which it is done (see [`PavementDefaults::improvements`]), every day of the
     /// year carrying the link's weekday ESALs (see [`esals_a_day`](Self::esals_a_day)).
     pub fn improvements(&self, p: &PavementDefaults, years: f64) -> Vec<Vec<(f64, Treatment)>> {
-        let (_, rule, period) = &p.improvement;
-        let periods = (years / period).ceil() as usize;
-        self.esals_a_day(p)
-            .into_iter()
-            .map(|a_day| {
-                let pavement = p.design.1.pavement(a_day);
-                let done = rule.over(&pavement, a_day * 365.0 * period, periods);
-                done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
-            })
-            .collect()
+        self.esals_a_day(p).into_iter().map(|a_day| p.improvements(a_day, years)).collect()
     }
 
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's

@@ -3,13 +3,16 @@
 //! That is a projection from a moment of the day, not a forecast. Each link's pavement is
 //! designed for its own weekday traffic, so a link wears out in its design period at the day's
 //! mean rate and the overlay shows which run ahead of it now. The ESALs and each pavement's life
-//! are the game's, from [`Game::link_esals`] and [`Game::pavements`], and the window, the
-//! sampling, the projection and the colours are drawing choices.
+//! are the game's, from [`Game::link_esals`], [`Game::esals_a_day`] and [`PavementDefaults`],
+//! and the window, the sampling, the projection and the colours are drawing choices. It also
+//! keeps what the inspect panel shows of a link's pavement: its design and when the game's
+//! improvement rule resurfaces it, over a span of years that is a drawing choice.
 
 use std::collections::VecDeque;
 
 use bevy::prelude::*;
 use game::{Game, PavementDefaults};
+use sim_core::pavement::{Pavement, Treatment};
 
 use crate::pm25::Pm25;
 use crate::City;
@@ -24,12 +27,18 @@ const YEAR: f64 = 365.25 * 86_400.0;
 /// the period over it or less is the reddest, and one that would last the period times it or
 /// more is dark.
 pub const SPAN: f64 = 10.0;
+/// Years of improvements the inspect panel lists.
+pub const HORIZON: f64 = 60.0;
 
 #[derive(Resource)]
 pub struct Wear {
-    pavement: PavementDefaults,
-    /// Each link's pavement's life, ESALs, by link id.
-    lives: Vec<f64>,
+    pub pavement: PavementDefaults,
+    /// Each link's weekday ESALs, by link id.
+    pub a_day: Vec<f64>,
+    /// Each link's pavement, by link id.
+    pub pavements: Vec<Pavement>,
+    /// Each link's improvements over [`HORIZON`], with the years from new, by link id.
+    pub plans: Vec<Vec<(f64, Treatment)>>,
     pub on: bool,
     /// Game time and each link's ESALs so far, oldest first.
     samples: VecDeque<(f64, Vec<f64>)>,
@@ -39,8 +48,10 @@ impl Wear {
     /// The overlay over `game`'s links, its pavement design read under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
         let pavement = PavementDefaults::load(root)?;
-        let lives = game.pavements(&pavement).iter().map(|p| p.life_esals()).collect();
-        Ok(Wear { pavement, lives, on: false, samples: VecDeque::new() })
+        let a_day = game.esals_a_day(&pavement);
+        let pavements = a_day.iter().map(|&a| pavement.design.1.pavement(a)).collect();
+        let plans = a_day.iter().map(|&a| pavement.improvements(a, HORIZON)).collect();
+        Ok(Wear { pavement, a_day, pavements, plans, on: false, samples: VecDeque::new() })
     }
 
     /// Takes a sample if one is due, and lets go of those older than the window needs.
@@ -66,7 +77,8 @@ impl Wear {
         if dt <= 0.0 {
             return None;
         }
-        Some((a.iter().zip(b).zip(&self.lives).map(|((a, b), life)| life / ((b - a) / dt * YEAR)).collect(), dt))
+        let lives = self.pavements.iter().map(Pavement::life_esals);
+        Some((a.iter().zip(b).zip(lives).map(|((a, b), life)| life / ((b - a) / dt * YEAR)).collect(), dt))
     }
 
     /// The years each link's pavement is designed to last.
