@@ -79,3 +79,6 @@ reconstructs it. The Wear resource keeps each link's weekday ESALs, pavement and
 computed once at load; the 60-year span is a drawing choice. Its test reads link 0, 200 m east
 with 3 lanes, SN 2.96 for 195 ESALs a weekday, resurfaced in years 20 and 41 and never
 reconstructed. The crate's 6 tests pass.
+
+At f609ea7 the link panel names the street's class, minor arterial or collector, with its
+levels, and its format strings use escapes rather than literal newlines.
