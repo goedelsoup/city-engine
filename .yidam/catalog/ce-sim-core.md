@@ -695,3 +695,10 @@ a_crossing_in_use_holds_every_movement_over_it_until_it_clears and
 meso_sees_a_crossing_in_use_only_with_its_walker_holds_on pass, and
 a_step_worked_out_ahead_ends_the_same_whatever_changes_between, now changing crossings between
 parts, fails with the touch on a crossing change taken out; the crate's 166 tests pass.
+
+At cccdf88 MicroSim::letting_in gives "The vehicles the last step held back to let a vehicle in,
+by [`set_let_in`](Self::set_let_in), by id, each with the id of the one it let in: those whose
+acceleration the holding lowered. Empty where the run lets no one in." Behaviour is unchanged;
+let_in_a_vehicle_standing_at_its_lane_end_beside_a_queue_moving_off_gets_its_lane now also checks
+that a vehicle held back for the one let in with letting in and none without, and the crate's 178
+tests pass.
