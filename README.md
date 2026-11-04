@@ -66,7 +66,11 @@ slice of traffic:
   new lane as its follower there. A route may ask for a lane change to reach a turn; a vehicle
   off course moves toward it whenever MOBIL's safety criterion allows, a gameplay default, since
   MOBIL puts route-driven changes outside it, and one that reaches its lane's end off course
-  misses the turn and goes on where its lane leads. A lane is on course if it leads on to the
+  misses the turn and goes on where its lane leads. One refused a lane nearer its turn is let
+  in: the nearest vehicle in that lane wholly behind its rear holds back from it while it would
+  brake no harder than b_safe (gameplay default `micro-let-in`; `none` is offered for a trial).
+  Figures below measured on the game before letting in became its default, at 915d272, were
+  measured without it. A lane is on course if it leads on to the
   link the route takes next, onto a lane there that leads on to the link after, so a vehicle
   going straight on may take any lane that goes straight on. A change asks only that neither
   new neighbour overlap the vehicle, and MOBIL bounds braking, not gaps, so a vehicle may change
@@ -418,7 +422,7 @@ slice of traffic:
   Letting such a vehicle wait at its lane's end for a gap, an off-by-default trial, ends the
   misses but cuts what micro sends over the hour by a quarter (`--example wait-course-probe`).
   Letting such a vehicle in instead, another, spares a quarter of the misses and costs the hour
-  nothing (`--example let-in-probe`).
+  nothing (`--example let-in-probe`); it is now the game's, the gameplay default `micro-let-in`.
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
