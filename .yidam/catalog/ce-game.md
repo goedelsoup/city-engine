@@ -318,3 +318,11 @@ the game's value; a walker's own half is marked either way. The crate's 29 tests
 At a60e2ed PedestrianDefaults carries `meso_holds`, from binding::game_meso_walker_holds, and
 Game::set_walkers sets it on the lens with Lens::set_meso_walker_holds, so with live-crossings the
 crossings Game::frame marks reach meso too. The crate's 29 tests pass.
+
+At debb640 Game::link_pm25 gives "Non-exhaust PM2.5 emitted on each link so far, kg, by link
+id: each tier's emission, as `pm25` takes it (the rustdoc link dropped), spread over the links by the metres
+driven on them on that tier, so the links sum to the city's total. Trip mean speeds are not kept
+by link, so a link's share is its metres' and not its own traffic's speed." Game::pm25 now sums
+the same two tiers. each_link_s_pm25_follows_its_metres_and_the_links_sum_to_the_city_s runs
+300 s with the middle of the city in view and holds that the links sum to Game::pm25 within
+1e-9 of it and that a link has PM2.5 exactly when it has metres. The crate's 34 tests pass.

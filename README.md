@@ -811,9 +811,10 @@ slice of traffic:
   view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
-  route drawn; clicking a junction shows each approach's signals, vehicles and queues. It
-  models nothing, and its colours and sizes are
-  drawing choices. CI installs the Linux window libraries Bevy links against.
+  route drawn; clicking a junction shows each approach's signals, vehicles and queues. `E`
+  shades each link by the non-exhaust PM2.5 the game spreads over it by metres driven, per km
+  of link per hour over the last five game minutes: emission along links, not a
+  concentration. It models nothing, and its colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -974,7 +975,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**146 nodes** · 15 open · 215 sources · claims 1275v / 638i / 34o · edges 283v / 1i / 0o · genesis 2026-10-18
+**146 nodes** · 15 open · 215 sources · claims 1279v / 639i / 34o · edges 284v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

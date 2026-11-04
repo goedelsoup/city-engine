@@ -5,7 +5,7 @@
 //! Drag with the mouse or use the arrow keys to pan, scroll to zoom: the camera's view is the
 //! game's [`View`], so the links wholly in sight run on micro and the rest on meso. Space pauses,
 //! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle or a junction
-//! to inspect it, Escape to let go.
+//! to inspect it, Escape to let go. `E` shades links by their non-exhaust PM2.5.
 //!
 //!     cargo run --release -p viewer
 
@@ -17,6 +17,7 @@ use sim_core::micro::Vehicle;
 use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 mod inspect;
+mod pm25;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
 /// [`LENS_MAX_SPEED`] leave every link to meso.
@@ -54,6 +55,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let pm = match pm25::Pm25::load(&root) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -61,7 +69,8 @@ fn main() -> AppExit {
         )
         .insert_resource(ClearColor(Color::srgb(0.11, 0.12, 0.13)))
         .insert_resource(City { game, speed, paused: false, dropped: 0.0 })
-        .add_plugins(inspect::InspectPlugin)
+        .insert_resource(pm)
+        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
         .run()
@@ -192,7 +201,7 @@ fn speed_colour(v: f64, v0: f64) -> Color {
     Color::hsl(120.0 * x, 0.85, 0.55)
 }
 
-fn draw(city: Res<City>, mut gizmos: Gizmos) {
+fn draw(city: Res<City>, pm: Res<pm25::Pm25>, mut gizmos: Gizmos) {
     let game = &city.game;
     let lens = game.lens();
     let micro = lens.micro();
@@ -200,12 +209,19 @@ fn draw(city: Res<City>, mut gizmos: Gizmos) {
     let grid = &game.city().grid;
     let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
     let t = micro.time();
+    // With the overlay on, every link is shaded by its emission instead.
+    let rates = pm.on.then(|| pm.rates(game)).flatten().map(|(r, _)| {
+        let top = r.iter().copied().fold(0.0, f64::max);
+        r.into_iter().map(|x| if top > 0.0 { x / top } else { 0.0 }).collect::<Vec<_>>()
+    });
     for l in 0..g.link_count() {
         let link = LinkId(l);
         let inside = lens.is_inside(link);
         let lanes = &g.link(link).lanes;
         // A meso link is shaded by how full it is; a micro one shows its own vehicles.
-        let shade = if inside {
+        let shade = if let Some(r) = &rates {
+            pm25::colour(r[l])
+        } else if inside {
             Color::srgb(0.32, 0.34, 0.37)
         } else {
             let room: f64 = lanes.iter().map(|&c| g.lane_length(c)).sum::<f64>() / SHADE_SPACING;
@@ -243,7 +259,7 @@ fn draw(city: Res<City>, mut gizmos: Gizmos) {
     }
 }
 
-fn hud(city: Res<City>, mut text: Query<&mut Text, With<Hud>>) {
+fn hud(city: Res<City>, pm: Res<pm25::Pm25>, mut text: Query<&mut Text, With<Hud>>) {
     let Ok(mut text) = text.single_mut() else { return };
     let game = &city.game;
     let lens = game.lens();
@@ -274,7 +290,18 @@ fn hud(city: Res<City>, mut text: Query<&mut Text, With<Hud>>) {
     if city.dropped > 0.5 {
         s.push_str(&format!("\nbehind: dropping {:.1} game s a second", city.dropped));
     }
-    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect");
+    if pm.on {
+        s.push_str(&match pm.rates(game) {
+            Some((r, dt)) => format!(
+                "\nnon-exhaust PM2.5 over the last {:.0} min: up to {:.1} g/km·h on a link; {:.1} g in all",
+                dt / 60.0,
+                r.iter().copied().fold(0.0, f64::max),
+                pm.total(game)
+            ),
+            None => format!("\nnon-exhaust PM2.5: sampling; {:.1} g in all", pm.total(game)),
+        });
+    }
+    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5");
     text.0 = s;
 }
 

@@ -38,7 +38,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 6v / 1i / 0o | — | 32 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 12v / 0i / 0o | 3v / 0i / 0o | 70 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 3v / 1i / 0o | 4v / 0i / 0o | 41 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 47 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -72,7 +72,7 @@ Sorted by: kind, then alphabetically.
 | [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 3 | 7v / 4i / 0o | 2v / 0i / 0o | 50 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
-| [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 43 |
+| [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 51 |
 | [no-currency-units-yet.yml](design-decision/no-currency-units-yet.yml) | design-decision | The pack schema carries no currency until a corpus holds a priced value with its year | 2 | 7v / 4i / 1o | 1v / 0i / 0o | 44 |
 | [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
@@ -101,7 +101,7 @@ Sorted by: kind, then alphabetically.
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 7v / 3i / 1o | 4v / 0i / 0o | 59 |
 | [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 23v / 15i / 0o | 2v / 0i / 0o | 119 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
-| [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed | 4 | 15v / 8i / 0o | 3v / 0i / 0o | 83 |
+| [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed | 4 | 16v / 9i / 0o | 3v / 0i / 0o | 88 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |

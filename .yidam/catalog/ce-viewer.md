@@ -1,6 +1,6 @@
 ---
 name: city-engine viewer crate
-description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, and from efba881 inspecting a clicked vehicle or junction.
+description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, inspecting a clicked vehicle or junction from efba881, and shading links by non-exhaust PM2.5 from debb640.
 type: document
 location:
   - kind: file
@@ -36,3 +36,14 @@ reaches; on meso, MesoSim::link_vehicles. Two tests join,
 a_vehicle_on_micro_is_described_and_one_gone_is_not and
 a_junction_inside_the_grid_lists_its_four_approaches. Run on the same machine,
 `cargo run --release -p viewer` ran 10 s with no error logged.
+
+Read again at debb640, with crates/viewer/src/pm25.rs, whose doc comment says "`E` shades each
+link by what the game says its vehicles emitted on it over the last few game minutes, per
+kilometre of link and per hour. The figures are the game's, from [`Game::link_pm25`]; the
+window, the sampling and the colours are drawing choices. It shows emission along links, not a
+concentration: the engine disperses nothing." It samples Game::link_pm25 every 30 game seconds,
+keeps up to 300 s of samples, and divides each link's grams between the oldest and newest by the
+link's length between its junctions and the hours between them; the HUD gives the highest link
+and Game::pm25 in grams. Its test, rates_come_after_two_samples_and_count_only_the_window, joins
+the crate's four. Run on the same machine, `cargo run --release -p viewer` ran 12 s with no
+error logged.
