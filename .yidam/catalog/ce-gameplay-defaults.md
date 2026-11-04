@@ -294,3 +294,11 @@ rationale calling 20 "a round design period for a flexible pavement, chosen for 
 read as a standard". pavement-design-growth-factor is 1.0, "no growth: the starter city's demand
 does not change from day to day, so a street is designed for the traffic it has". The subgrade's
 rationale no longer says it is borrowed with the structural number.
+
+At c3c37e8 two entries join. pavement-hers-functional-class is "urban_collector", a selection,
+its gap reading that the HERS rule "exports its urban deficiency and reconstruction levels by
+functional class" and "the starter city's streets have no functional class", its rationale
+that the city "is a grid of short blocks with no through route, nearer a collector than an
+arterial". pavement-improvement-period-years is 1, absent, as the rule "exports no period's
+length"; its rationale says that without HERS's overlay thicknesses "an improvement restores
+serviceability only and leaves the structural number as it was".

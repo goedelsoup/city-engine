@@ -472,6 +472,17 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             p.years, p.growth, p.mr_psi, p.initial, p.terminal
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::HERS_IMPROVEMENT_NODE) {
+        let (id, r, period) = binding::game_improvement(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game streets are improved by FHWA HERS's rule on set `{id}`, checked every {period} years: a street below {} \
+             is reconstructed to {}, and one that would fall below {} within the period is resurfaced, gaining {} up to {}; \
+             an improvement leaves the structural number as it was (gameplay defaults `pavement-hers-functional-class` and \
+             `pavement-improvement-period-years`, not corpus claims; the levels and gains are the pack's).\n",
+            r.reconstruction, r.reconstructed, r.deficiency, r.resurface_gain, r.resurfaced_max
+        );
+    }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),
         (FixtureKind::ReferenceImplementation, "Reference implementation: the engine against the corpus's own calculator"),

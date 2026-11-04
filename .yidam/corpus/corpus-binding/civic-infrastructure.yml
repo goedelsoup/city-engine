@@ -49,6 +49,11 @@ description: |
   pack](../../catalog/pack-civic-infrastructure.md) and [the draft](../../catalog/oq-ci-pavement-costs.md),
   re-read at the re-pin. Nothing in the engine reads the new values yet. [verified] Source:
   [binding](../../catalog/ce-binding.md) at 5b280f2.
+  From c3c37e8 the game runs the HERS rule on every street at the urban collector's levels,
+  checked yearly (see [the functional class](../engine-choice/pavement-hers-functional-class.yml)),
+  and the conformance report states it. The layer coefficients are still not read. [verified]
+  Source: [binding](../../catalog/ce-binding.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md) at c3c37e8.
 properties:
   corpus: civic-infrastructure
   pack_commit: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0

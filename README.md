@@ -130,7 +130,14 @@ structural number the pack's AASHTO 1993 flexible equation gives for them, on a 
 subgrade at mean reliability, worn out at serviceability 2.5. The starter city's streets take
 2.15 to 3.63 (`--example street-design-probe`). The factors are the pack's, at `[inference]`
 for their unit; taking class 9's for the game's heavy vehicle, the period, the growth and the
-subgrade are gameplay defaults. Run one signalized approach with
+subgrade are gameplay defaults. The game then improves each street by FHWA HERS's pavement
+improvement rule from the same pack, checked once a year: a street is resurfaced, 1.8 PSR up to
+4.3, when it would end the year below its deficiency level, and reconstructed to 4.6 when it is
+already below its reconstruction level, at the urban collector's levels of 2.4 and 1.5. Each
+starter street is first resurfaced in year 20 or 21 and again in years 40 to 43, and none is
+reconstructed (`--example resurfacing-probe`). The game counts improvements and prices none, for
+the pack exports no cost. The functional class and the yearly check are gameplay defaults.
+Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
@@ -918,7 +925,8 @@ gives the loads each vehicle class brings a pavement at `bb0f7f11`, and land-use
 share of a land use's trips made by trucks at `5098ad42`. The game runs both.
 A third, on what building and resurfacing a pavement costs, is answered in part at
 civic-infrastructure's pin `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
-and the AASHTO layer coefficients, which the game does not run yet, and no cost.
+and the AASHTO layer coefficients, and no cost. The game runs the HERS rule; it reads no layer
+coefficient yet.
 
 ## Commands
 
@@ -1001,7 +1009,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**159 nodes** · 15 open · 219 sources · claims 1347v / 654i / 34o · edges 322v / 1i / 0o · genesis 2026-10-18
+**161 nodes** · 15 open · 220 sources · claims 1358v / 657i / 34o · edges 328v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

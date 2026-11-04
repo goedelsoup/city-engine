@@ -142,6 +142,99 @@ impl Design {
     }
 }
 
+/// What an improvement does to a street's pavement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Treatment {
+    Resurface,
+    Reconstruct,
+}
+
+/// FHWA HERS's rule for improving a pavement, read on the serviceability the AASHTO equation
+/// wears: at the start of a period, reconstruct a street below `reconstruction`; else resurface
+/// one that would fall below `deficiency` by the period's end. Resurfacing adds `resurface_gain`
+/// up to `resurfaced_max`; reconstruction sets it to `reconstructed`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Improvement {
+    pub deficiency: f64,
+    pub reconstruction: f64,
+    pub resurface_gain: f64,
+    pub resurfaced_max: f64,
+    pub reconstructed: f64,
+}
+
+impl Improvement {
+    /// What the rule does to a street at `start` at the start of a period that, left alone, it
+    /// would end at `end`; none if it is left alone.
+    pub fn treatment(&self, start: f64, end: f64) -> Option<Treatment> {
+        if start < self.reconstruction {
+            Some(Treatment::Reconstruct)
+        } else if end < self.deficiency {
+            Some(Treatment::Resurface)
+        } else {
+            None
+        }
+    }
+
+    /// A street's serviceability once `t` is done to it at `psr`.
+    pub fn after(&self, t: Treatment, psr: f64) -> f64 {
+        match t {
+            Treatment::Resurface => (psr + self.resurface_gain).min(self.resurfaced_max).max(psr),
+            Treatment::Reconstruct => self.reconstructed,
+        }
+    }
+
+    /// The improvements a street of `pavement` carrying `esals` a period gets over `periods`
+    /// periods, each with the period it is done at the start of. An improvement leaves the
+    /// structure as it was and restores only serviceability, from which the equation wears it
+    /// again as from new.
+    pub fn over(&self, pavement: &Pavement, esals: f64, periods: usize) -> Vec<(usize, Treatment)> {
+        let mut c = Condition::new(pavement);
+        let mut done = Vec::new();
+        for period in 0..periods {
+            let start = c.serviceability();
+            let mut end = c;
+            end.carry(esals);
+            if let Some(t) = self.treatment(start, end.serviceability()) {
+                c.improve(self, t);
+                done.push((period, t));
+            }
+            c.carry(esals);
+        }
+        done
+    }
+}
+
+/// A street's pavement as it wears and is improved: its serviceability when last new or improved,
+/// and the ESALs it has carried since.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Condition {
+    pub pavement: Pavement,
+    pub since: f64,
+    pub esals: f64,
+}
+
+impl Condition {
+    /// `pavement` new.
+    pub fn new(pavement: &Pavement) -> Self {
+        Condition { pavement: *pavement, since: pavement.initial, esals: 0.0 }
+    }
+
+    /// The street's serviceability now, never below 0.
+    pub fn serviceability(&self) -> f64 {
+        (self.since - self.pavement.equation.delta_psi(&self.pavement.structure, self.esals)).max(0.0)
+    }
+
+    pub fn carry(&mut self, esals: f64) {
+        self.esals += esals;
+    }
+
+    /// Does `t` to the street by `rule`.
+    pub fn improve(&mut self, rule: &Improvement, t: Treatment) {
+        self.since = rule.after(t, self.serviceability());
+        self.esals = 0.0;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,5 +294,33 @@ mod tests {
         assert!((light.life_esals() / (100.0 * 365.0 * 20.0) - 1.0).abs() < 1e-9);
         assert!(busy.structure.sn > light.structure.sn);
         assert_eq!(Design { growth: 2.0, ..d }.esals(100.0), 2.0 * d.esals(100.0));
+    }
+
+    /// HERS's urban collector levels and high-type flexible gains, as civic-infrastructure's
+    /// pack gives them.
+    const HERS: Improvement =
+        Improvement { deficiency: 2.4, reconstruction: 1.5, resurface_gain: 1.8, resurfaced_max: 4.3, reconstructed: 4.6 };
+
+    #[test]
+    fn the_rule_reconstructs_below_its_level_and_resurfaces_what_would_fall_below_its_deficiency() {
+        assert_eq!(HERS.treatment(1.4, 1.2), Some(Treatment::Reconstruct));
+        assert_eq!(HERS.treatment(2.6, 2.3), Some(Treatment::Resurface));
+        assert_eq!(HERS.treatment(3.0, 2.5), None);
+        assert_eq!(HERS.after(Treatment::Resurface, 2.4), 4.2);
+        assert_eq!(HERS.after(Treatment::Resurface, 3.0), 4.3);
+        assert_eq!(HERS.after(Treatment::Reconstruct, 2.0), 4.6);
+    }
+
+    #[test]
+    fn a_street_designed_for_its_traffic_is_resurfaced_near_its_design_period_and_again_after() {
+        let d = Design { equation: EQ, mr_psi: 7500.0, reliability: 0.0, initial: 4.2, terminal: 2.5, years: 20.0, growth: 1.0 };
+        let p = d.pavement(500.0);
+        let done = HERS.over(&p, 500.0 * 365.0, 60);
+        // It reaches 2.5 at 20 years and 2.4 a little later, so it is first resurfaced in its
+        // twentieth year or just after, never reconstructed, and resurfaced again later.
+        assert!(matches!(done.first(), Some(&(y, Treatment::Resurface)) if (19..=22).contains(&y)), "{done:?}");
+        assert!(done.len() >= 2 && done.iter().all(|&(_, t)| t == Treatment::Resurface), "{done:?}");
+        // A street carrying nothing is never touched.
+        assert!(HERS.over(&p, 0.0, 60).is_empty());
     }
 }
