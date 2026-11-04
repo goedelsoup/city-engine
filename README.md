@@ -458,6 +458,9 @@ slice of traffic:
   stay under one a run (`--example trials-together-probe`).
   Falling in is now the game's too, the gameplay default `micro-fall-in`; in the headless run over
   ten minutes it leaves the city's counts and smallest gap as they were.
+  The left turns between signals it still misses come on off course beside a queue for the turn
+  reaching some 112 m back of 120, three in four of them held back for to no avail
+  (`--example left-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
@@ -960,7 +963,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**145 nodes** · 15 open · 213 sources · claims 1270v / 636i / 34o · edges 278v / 1i / 0o · genesis 2026-10-18
+**145 nodes** · 15 open · 214 sources · claims 1271v / 637i / 34o · edges 278v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
