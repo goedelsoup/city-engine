@@ -36,6 +36,12 @@ description: |
   growth gameplay defaults (see [the design period](../engine-choice/pavement-design-period-years.yml)).
   [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
   report](../../catalog/ce-conformance-report.md) at f08e97f.
+  The game prices no pavement. At this pin the pack exports no lifecycle cost and none of the
+  layer coefficients a1 to a3, though the corpus holds a flexible-pavement construction cost and
+  a resurfacing schedule without costs. [verified] Source: [the
+  pack](../../catalog/pack-civic-infrastructure.md) and [the draft](../../catalog/oq-ci-pavement-costs.md),
+  which asks for them and is not yet carried over. Resurfacing waits on its answer, since a cost
+  the pack does not export would otherwise be a gameplay default. [inference]
 properties:
   corpus: civic-infrastructure
   pack_commit: bb0f7f1151d23ca0bf952a94a061685bce804e54

@@ -1,0 +1,52 @@
+# Prompt for civic-infrastructure: what building and resurfacing a flexible pavement costs
+
+**For:** a session working in civic-infrastructure. Its maintainer carries this over;
+city-engine never writes to a corpus.
+**Read against:** civic-infrastructure at `bb0f7f11`, the engine's pin: its
+`lifecycle-cost/maryland-flexible-pavement-baseline-initial-construction-2002.yml`,
+`asset/flexible-asphalt-pavement.yml`, the layer-coefficient parameters
+`aashto-1993-flexible-structural-number-a1.yml` to `-a3.yml`, and the pack, which exports the
+AASHTO 1993 flexible equation's one set without the layer coefficients and no lifecycle cost.
+**Status:** drafted; not yet carried over.
+
+---
+
+city-engine designs each street of its starter city for its own weekday ESALs by the AASHTO
+1993 flexible equation, solved for the structural number, from civic-infrastructure's pack. The
+next step would let a player decide when to resurface a street and what that costs. The engine
+has no cost to run: the pack exports no lifecycle cost and no layer coefficient. Nothing here is
+a claim about pavements. It is about what the pack lets an engine run.
+
+## What the corpus already says
+
+The Maryland node prices FHWA's baseline flexible section at $180,000 a lane-mile, or $185,000 at
+rounded thicknesses, in 2002 prices [verified], and gives the layer prices behind it: $14,250 a
+lane-mile-inch of hot mix asphalt and $8,200 of graded aggregate base. It says it prices
+materials in place only, without excavation, drainage, traffic control or engineering
+[inference]. The asset node holds NCDOT's life-cycle schedule of a 1.5 in mill-and-replace at
+years 12 and 23 and a 3 in mill with added structure at year 34 [verified], as "an analysis
+assumption, not observed performance" [inference], with no cost for any of them. The
+layer-coefficient nodes hold a1, a2 and a3 with their unit unsettled between a ratio and per
+inch.
+
+## What the engine asks
+
+1. Would the pack export the Maryland node's cost, with its price year, unit and basis, so an
+   engine can price a pavement? A cost per lane-mile-inch by layer would let it price a section
+   of any structural number; a cost per lane-mile prices only the baseline's.
+2. Would the pack export the layer coefficients, once their unit is settled, so an engine can
+   turn a structural number into layer thicknesses?
+3. Can the corpus hold what a resurfacing costs: a mill-and-overlay of a stated depth, a lane-mile
+   at a stated price year, with its basis (bid tabulation, outturn or estimate)? And what a
+   resurfacing restores: the serviceability or PCI the street returns to, or the structural
+   number an overlay adds?
+4. Is the NCDOT schedule, or another, one the corpus would hold as a resurfacing policy an engine
+   can run, and at what tier?
+
+## Engine evidence
+
+Designed for its own weekday traffic over 20 years at growth factor 1 (gameplay defaults), the
+starter city's streets take structural numbers from 2.15 to 3.63, where FHWA's baseline section
+is about 4.61 (the `street-design-probe` example at `fee901c3`). So one section's cost would
+price none of them; a cost by layer and the layer coefficients would price each. That spread is
+evidence about the engine and its defaults, not about any street.
