@@ -135,6 +135,12 @@ description: |
   the same. In a 300 s run at the busiest hour heavy vehicles drove about 6% of the city's
   metres. [verified] Source: the same. That figure follows from the gameplay defaults and the
   starter city's sites, and says nothing about cities. [inference]
+  From a5261c6 PavementDefaults loads the game's pavement and Game::link_esals counts each
+  link's ESALs on both tiers, its heavy metres and other metres over its length at the ESALs a
+  vehicle brings, all against the link's one pavement however many lanes it has (see
+  [sim-core::pavement](sim-core-pavement.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at a5261c6. Counting a multi-lane link's loads against one
+  pavement wears it faster than a lane-by-lane count would. [inference]
 properties:
   crate: game
   source_path: crates/game
@@ -160,6 +166,10 @@ links:
     claim_tag: verified
     source: ce-game
   - target: sim-core-walkway.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: sim-core-pavement.yml
     relationship: depends-on
     claim_tag: verified
     source: ce-game

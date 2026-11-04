@@ -1,0 +1,30 @@
+class: engine-choice
+label: "Pavement reliability Z_R: 0, the mean"
+description: |
+  A gameplay default, not a corpus claim: the game reads the AASHTO equation at Z_R 0, so a
+  street wears as the equation expects on average, not as a cautious design assumes.
+  [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at b5cc072.
+  Its gap is absent: Z_R is a designer's choice, and nothing in civic-infrastructure picks one for
+  following a street's wear. At 0 the reliability term needs no S0, which the pack gives only as
+  a range, and the binding refuses any other Z_R. [verified] Source: the same, the entry's
+  rationale and game_pavement.
+properties:
+  choice_kind: gameplay-default
+  key: pavement-reliability-z-r
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

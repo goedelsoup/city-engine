@@ -1,0 +1,32 @@
+class: engine-choice
+label: "Pavement ESALs per heavy vehicle: 1"
+description: |
+  A gameplay default, not a corpus claim: each heavy vehicle that drives a street's length
+  brings it one 18-kip equivalent single axle load, the unit the loading is counted in.
+  [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at b5cc072.
+  Its gap is absent: civic-infrastructure's traffic-loading node holds that heavy vehicles
+  dominate a street's ESALs, by load-equivalency factors rising roughly with the fourth power of
+  axle load, but gives no vehicle's ESALs, and no pack does. It is a round figure for the
+  game, not a claim about trucks, whose ESALs turn on their axles and loads. [verified] Source:
+  the same, the entry's gap and rationale. A draft asks the corpus for the figure, and nothing has
+  been written to it. [verified] Source: [the draft](../../catalog/oq-ci-esal-per-vehicle.md).
+properties:
+  choice_kind: gameplay-default
+  key: pavement-esal-per-heavy-vehicle
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -119,7 +119,12 @@ slice of traffic:
   since no corpus holds a vehicle mix by land use. Each link's heavy share comes from putting the
   heavy trips whole on their cheapest routes at the assignment's costs, an approximation; micro
   spawns heavy vehicles in that share and logs their metres apart, and meso's heavy metres are
-  its metres in it. Nothing yet charges heavy vehicles anything different. Run one signalized approach with
+  its metres in it. Heavy vehicles wear the streets and cars do not: the game counts each link's
+18-kip equivalent single axle loads, one a heavy pass and none a car's, and reads them against
+civic-infrastructure's AASHTO 1993 flexible design equation on a default street, structural
+number 4.61 on a 7,500 psi subgrade at mean reliability, worn out at serviceability 2.5 after
+22.9 million. The loads per vehicle and the street are gameplay defaults: no corpus holds the
+loads by vehicle class, and the street borrows the pack's worked example's structure. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
@@ -820,7 +825,9 @@ slice of traffic:
   route drawn; clicking a junction shows each approach's signals, vehicles and queues. `E`
   shades each link by the non-exhaust PM2.5 the game spreads over it by metres driven, per km
   of link per hour over the last five game minutes: emission along links, not a
-  concentration. It models nothing, and its colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
+  concentration. `W` shades each link by the years its pavement would last if the last five game
+minutes' loads held day and night, a projection from a moment of the day, not a forecast. Neither
+overlay models anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -899,6 +906,9 @@ corpus holds open or a value its pack omits. At b3f596a7 one closed,
 whether the on-ramp run had a least time between one vehicle's changes, and one opened:
 whether the game's dense crowds can be read as the social force model's while traffic-design
 holds crowds above 0.3 a square metre open.
+Two newer drafts ask for values no corpus holds: civic-infrastructure's for the loads each
+vehicle class brings a pavement, and land-use-activity's for the share of a land use's trips
+made by heavy vehicles.
 
 ## Commands
 
@@ -981,7 +991,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**149 nodes** · 15 open · 215 sources · claims 1291v / 644i / 34o · edges 293v / 1i / 0o · genesis 2026-10-18
+**156 nodes** · 15 open · 217 sources · claims 1314v / 646i / 34o · edges 313v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

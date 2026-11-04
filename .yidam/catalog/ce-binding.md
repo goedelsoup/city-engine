@@ -183,3 +183,11 @@ as a fraction, refusing a share outside 0% to 100%, and game_heavy_driver gives 
 micro set, with the length of the gameplay default `fleet-heavy-length` and its v0 scaled by
 `fleet-heavy-desired-speed-ratio`", refusing a heavy vehicle no longer than a car or wanting more
 than its speed.
+
+At b5cc072 aashto_93 reads the equation's nine constants from a set of
+model/aashto-1993-flexible-structural-number.yml, and game_pavement reads them from
+civic-infrastructure's one set with "the structure every street has, with the serviceability at
+which it is worn out"; "A street starts at the equation's reference initial serviceability,
+which is the engine's reading. The pack gives S0 only as a range, so a Z_R other than 0 is
+refused: it would need a pick of S0 as well." game_esals_per_vehicle reads the ESALs a car and a
+heavy vehicle bring, refusing a heavy vehicle that brings no more than a car.

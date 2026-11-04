@@ -450,3 +450,68 @@ gap_kind = "absent"
 gap = "No corpus exports a heavy vehicle's desired speed on a city street; traffic-design's on-ramp scenario gives trucks v0 80 km/h beside cars' 120 km/h, chosen for a freeway run."
 rationale = "A heavy vehicle's v0 is the game's car set's scaled by the scenario's 80/120, so trucks keep the scenario's ratio to cars on a street whose car v0 is the Lankershim fit's. The ratio, not the freeway speeds, is what carries over; carrying it over is the engine's assumption."
 used_by = "binding::game_heavy_driver, through game::FleetDefaults::load, with fleet-heavy-length."
+
+[[entry]]
+id = "pavement-esal-per-heavy-vehicle"
+not_a_corpus_claim = true
+value = 1.0
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure counts a street's loading in 18-kip equivalent single axle loads (ESALs) and holds at [inference] that heavy vehicles dominate the total (load-condition/traffic-loading-esal.yml), but gives no vehicle's ESALs, and no pack does."
+rationale = "Each heavy vehicle that drives a street's length brings it one ESAL, the unit the loading is counted in. It is a round figure for the game, not a claim about trucks, whose ESALs turn on their axles and loads."
+used_by = "binding::game_esals_per_vehicle, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
+
+[[entry]]
+id = "pavement-esal-per-car"
+not_a_corpus_claim = true
+value = 0.0
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure holds at [inference] that passenger cars contribute almost nothing to a street's ESALs (load-condition/traffic-loading-esal.yml), and gives no figure; no pack gives a car's ESALs."
+rationale = "A car brings a street no ESALs, reading the corpus's \"almost nothing\" as none, so in the game only heavy vehicles wear streets."
+used_by = "binding::game_esals_per_vehicle, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
+
+[[entry]]
+id = "pavement-structural-number"
+not_a_corpus_claim = true
+value = 4.61
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's pack gives the AASHTO 1993 flexible equation and no pavement to run it on; nothing gives a city street's structural number."
+rationale = "Every street in the game has the structural number of the equation's worked example in civic-infrastructure (model/aashto-1993-flexible-structural-number.yml), which designs for 6.1 million ESALs. It is borrowed as a pavement for the game, not read as a fact about city streets."
+used_by = "binding::game_pavement, through game::PavementDefaults::load."
+
+[[entry]]
+id = "pavement-subgrade-resilient-modulus-psi"
+not_a_corpus_claim = true
+value = 7500
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "No pack gives the subgrade's resilient modulus M_R under a city street; the AASHTO 1993 equation takes it in psi, a unit the engine schema lacks, so the value is in psi and carries no unit here."
+rationale = "Every street sits on the subgrade of the equation's worked example in civic-infrastructure, 7,500 psi, borrowed with its structural number."
+used_by = "binding::game_pavement, through game::PavementDefaults::load."
+
+[[entry]]
+id = "pavement-reliability-z-r"
+not_a_corpus_claim = true
+value = 0.0
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "The AASHTO 1993 equation's reliability term Z_R is a designer's choice, and nothing in civic-infrastructure picks one for following a street's wear rather than designing it."
+rationale = "Zero, the mean: a street wears as the equation expects on average, not as a cautious design assumes. It also leaves out the overall standard deviation S0, which the pack gives only as a range."
+used_by = "binding::game_pavement, which refuses any other value, through game::PavementDefaults::load."
+
+[[entry]]
+id = "pavement-terminal-serviceability"
+not_a_corpus_claim = true
+value = 2.5
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "No pack gives the serviceability at which a city street is worn out."
+rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at 2.5, the fall of 1.7 that the equation's worked example in civic-infrastructure designs for. It is borrowed for the game, not read as a standard."
+used_by = "binding::game_pavement, through game::PavementDefaults::load; game::PavementDefaults::life_esals and the viewer's wear overlay read it."

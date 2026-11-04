@@ -1,0 +1,137 @@
+//! How axle loading wears a flexible pavement (macro): the AASHTO 1993 flexible design equation,
+//! read both ways. Forward, it gives the 18-kip equivalent single axle loads (ESALs) a structure
+//! carries before its serviceability falls by a given amount; backward, the fall that a given
+//! number of ESALs brings.
+
+/// The design equation's constants:
+///
+/// log10 W18 = Z_R·S0 + sn_coefficient·log10(SN + 1) + constant_term
+///           + log10(ΔPSI / (psi_initial_ref − psi_terminal_ref))
+///             / (denominator_constant + denominator_coefficient / (SN + 1)^denominator_exponent)
+///           + mr_coefficient·log10(M_R) + mr_constant
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Aashto93 {
+    pub sn_coefficient: f64,
+    pub constant_term: f64,
+    pub denominator_constant: f64,
+    pub denominator_coefficient: f64,
+    pub denominator_exponent: f64,
+    pub mr_coefficient: f64,
+    pub mr_constant: f64,
+    pub psi_initial_ref: f64,
+    pub psi_terminal_ref: f64,
+}
+
+/// A flexible pavement as the equation sees it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Structure {
+    /// The structural number SN, dimensionless.
+    pub sn: f64,
+    /// The subgrade's resilient modulus M_R, psi, as the equation takes it.
+    pub mr_psi: f64,
+    /// The reliability term Z_R·S0: 0 for the mean, negative for a design that wears out later
+    /// than most.
+    pub reliability: f64,
+}
+
+impl Aashto93 {
+    /// The serviceability-term denominator at `sn`.
+    fn denominator(&self, sn: f64) -> f64 {
+        self.denominator_constant + self.denominator_coefficient / (sn + 1.0).powf(self.denominator_exponent)
+    }
+
+    /// Every term but the serviceability term's, at `s`.
+    fn rest(&self, s: &Structure) -> f64 {
+        s.reliability
+            + self.sn_coefficient * (s.sn + 1.0).log10()
+            + self.constant_term
+            + self.mr_coefficient * s.mr_psi.log10()
+            + self.mr_constant
+    }
+
+    /// The ESALs `s` carries before its serviceability falls by `delta_psi`.
+    pub fn esals(&self, s: &Structure, delta_psi: f64) -> f64 {
+        let reference = self.psi_initial_ref - self.psi_terminal_ref;
+        10f64.powf(self.rest(s) + (delta_psi / reference).log10() / self.denominator(s.sn))
+    }
+
+    /// The fall in serviceability that `esals` bring to `s`: the equation solved for ΔPSI. None
+    /// bring none.
+    pub fn delta_psi(&self, s: &Structure, esals: f64) -> f64 {
+        if esals <= 0.0 {
+            return 0.0;
+        }
+        let reference = self.psi_initial_ref - self.psi_terminal_ref;
+        reference * 10f64.powf((esals.log10() - self.rest(s)) * self.denominator(s.sn))
+    }
+}
+
+/// A street's pavement: a structure the equation wears, from its serviceability when new to the
+/// serviceability at which it is worn out.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Pavement {
+    pub equation: Aashto93,
+    pub structure: Structure,
+    pub initial: f64,
+    pub terminal: f64,
+}
+
+impl Pavement {
+    /// The ESALs the street carries from new to worn out.
+    pub fn life_esals(&self) -> f64 {
+        self.equation.esals(&self.structure, self.initial - self.terminal)
+    }
+
+    /// The street's serviceability once it has carried `esals`, never below 0.
+    pub fn serviceability(&self, esals: f64) -> f64 {
+        (self.initial - self.equation.delta_psi(&self.structure, esals)).max(0.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The constants civic-infrastructure's pack gives, from FHWA NHI-05-037.
+    const EQ: Aashto93 = Aashto93 {
+        sn_coefficient: 9.36,
+        constant_term: -0.20,
+        denominator_constant: 0.40,
+        denominator_coefficient: 1094.0,
+        denominator_exponent: 5.19,
+        mr_coefficient: 2.32,
+        mr_constant: -8.07,
+        psi_initial_ref: 4.2,
+        psi_terminal_ref: 1.5,
+    };
+
+    #[test]
+    fn the_equation_gives_the_worked_example_s_loads_for_its_structural_number() {
+        // The node's worked example: SN 4.61 at Z_R −1.282, S0 0.45, ΔPSI 1.7, M_R 7500 psi
+        // carries 6.1 million ESALs.
+        let s = Structure { sn: 4.61, mr_psi: 7500.0, reliability: -1.282 * 0.45 };
+        let w18 = EQ.esals(&s, 1.7);
+        assert!((w18 / 6.1e6 - 1.0).abs() < 0.01, "{w18}");
+    }
+
+    #[test]
+    fn the_fall_in_serviceability_undoes_the_loads() {
+        let s = Structure { sn: 3.0, mr_psi: 5000.0, reliability: 0.0 };
+        for dp in [0.1, 0.5, 1.7, 2.7] {
+            let back = EQ.delta_psi(&s, EQ.esals(&s, dp));
+            assert!((back - dp).abs() < 1e-9, "{dp} {back}");
+        }
+        assert_eq!(EQ.delta_psi(&s, 0.0), 0.0);
+        // More loads, more wear; a stronger structure, less.
+        assert!(EQ.delta_psi(&s, 2e5) > EQ.delta_psi(&s, 1e5));
+        assert!(EQ.delta_psi(&Structure { sn: 4.0, ..s }, 1e5) < EQ.delta_psi(&s, 1e5));
+    }
+
+    #[test]
+    fn a_street_is_worn_out_once_it_has_carried_its_life_s_loads() {
+        let p = Pavement { equation: EQ, structure: Structure { sn: 4.61, mr_psi: 7500.0, reliability: 0.0 }, initial: 4.2, terminal: 2.5 };
+        assert_eq!(p.serviceability(0.0), 4.2);
+        assert!((p.serviceability(p.life_esals()) - 2.5).abs() < 1e-9);
+        assert!(p.serviceability(p.life_esals() / 2.0) > 2.5);
+    }
+}

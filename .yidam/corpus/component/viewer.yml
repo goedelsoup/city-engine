@@ -26,6 +26,11 @@ description: |
   From bbe88ee it draws heavy vehicles wider than others, at their own length, and the inspector
   names one as heavy and gives every vehicle's length. [verified] Source: [the
   viewer](../../catalog/ce-viewer.md) at bbe88ee.
+  From 8f52d78 the W key shades every link by the years its pavement would last if the ESALs it
+  carried over the last five game minutes kept coming day and night, from 10 years or fewer to
+  1,000 or more, and W and E turn each other off. It is a projection from a moment of the day,
+  labelled as one, not a forecast. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at
+  8f52d78.
 properties:
   crate: viewer
   source_path: crates/viewer

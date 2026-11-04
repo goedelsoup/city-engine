@@ -14,6 +14,14 @@ description: |
   [scenario kinds](../../catalog/ce-scenario-kinds.md), which name no civic-infrastructure kind.
   The engine once kept a draft open question for this corpus and dropped it in 9a23784, because
   the corpus had settled it. [verified] Source: that commit.
+  From b5cc072 the game runs one of its models: binding reads the AASHTO 1993 flexible
+  equation's one set into sim-core's pavement (see [sim-core::pavement](../component/sim-core-pavement.yml)),
+  every street the same pavement from gameplay defaults, and the conformance report states it.
+  The ESALs a vehicle brings, for which the corpus gives no figure, are gameplay defaults (see
+  [ESALs per heavy vehicle](../engine-choice/pavement-esal-per-heavy-vehicle.yml)). [verified]
+  Source: [binding](../../catalog/ce-binding.md) and
+  [the conformance report](../../catalog/ce-conformance-report.md) at b5cc072. No fixture bears
+  on it yet. [verified] Source: the same.
 properties:
   corpus: civic-infrastructure
   pack_commit: c1272101c64da0b3ddf032ea25bab7def35442c3
@@ -22,5 +30,9 @@ links:
     relationship: read-by
     claim_tag: verified
     source: pack-civic-infrastructure
+  - target: ../component/binding.yml
+    relationship: read-by
+    claim_tag: verified
+    source: ce-binding
   - target: ../corpus-binding.ont.yml
     relationship: instance-of

@@ -11,6 +11,7 @@ use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
+use sim_core::pavement::{Aashto93, Pavement, Structure};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
@@ -26,6 +27,7 @@ pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
 pub const HANDY_REESTIMATED_NODE: &str = "model/handy-2013-re-estimated-pm-adjustment.yml";
 pub const NCHRP_758_NODE: &str = "model/nchrp-758-person-trip-conversion-adjustment.yml";
 pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
+pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
@@ -495,6 +497,65 @@ pub fn game_non_exhaust_pm25(pack: &Pack, defaults: &ChoicesFile) -> Result<(Str
         _ => return Err(format!("{id} is {choice}; sim-core runs tier-1 and tier-2")),
     };
     Ok((choice.to_owned(), pm))
+}
+
+/// The AASHTO 1993 flexible design equation's constants, from a set of its model's.
+pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
+    Ok(Aashto93 {
+        sn_coefficient: si(set, "sn_coefficient")?,
+        constant_term: si(set, "constant_term")?,
+        denominator_constant: si(set, "denominator_constant")?,
+        denominator_coefficient: si(set, "denominator_coefficient")?,
+        denominator_exponent: si(set, "denominator_exponent")?,
+        mr_coefficient: si(set, "mr_coefficient")?,
+        mr_constant: si(set, "mr_constant")?,
+        psi_initial_ref: si(set, "psi_initial_ref")?,
+        psi_terminal_ref: si(set, "psi_terminal_ref")?,
+    })
+}
+
+/// How the game's streets wear: the AASHTO 1993 equation from the pack's one set, and the
+/// structure every street has, with the serviceability at which it is worn out. The structural
+/// number, the subgrade modulus, the reliability Z_R and the terminal serviceability are gameplay
+/// defaults (`pavement-structural-number`, `pavement-subgrade-resilient-modulus-psi`,
+/// `pavement-reliability-z-r`, `pavement-terminal-serviceability`). A street starts at the
+/// equation's reference initial serviceability, which is the engine's reading. The pack gives
+/// S0 only as a range, so a Z_R other than 0 is refused: it would need a pick of S0 as well.
+pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Pavement), String> {
+    let model = pack.models.iter().find(|m| m.node == AASHTO_93_NODE).ok_or("pack has no AASHTO 1993 flexible model")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the AASHTO 1993 flexible model has {} sets; the game reads one", model.parameter_sets.len()));
+    };
+    let eq = aashto_93(set)?;
+    let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
+    let (sn, mr_psi, z_r, terminal) = (
+        get("pavement-structural-number")?,
+        get("pavement-subgrade-resilient-modulus-psi")?,
+        get("pavement-reliability-z-r")?,
+        get("pavement-terminal-serviceability")?,
+    );
+    if z_r != 0.0 {
+        return Err(format!("pavement-reliability-z-r is {z_r}; the pack's S0 is a range, so only the mean (0) runs"));
+    }
+    if !(sn > 0.0 && mr_psi > 0.0 && terminal > 0.0 && terminal < eq.psi_initial_ref) {
+        return Err(format!(
+            "a street needs a positive structural number ({sn}) and modulus ({mr_psi}), and wears out below {} ({terminal})",
+            eq.psi_initial_ref
+        ));
+    }
+    let structure = Structure { sn, mr_psi, reliability: 0.0 };
+    Ok((set.id.clone(), Pavement { equation: eq, structure, initial: eq.psi_initial_ref, terminal }))
+}
+
+/// The ESALs a car and a heavy vehicle each bring to a street they drive along, the gameplay
+/// defaults `pavement-esal-per-car` and `pavement-esal-per-heavy-vehicle`.
+pub fn game_esals_per_vehicle(defaults: &ChoicesFile) -> Result<(f64, f64), String> {
+    let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
+    let (car, heavy) = (get("pavement-esal-per-car")?, get("pavement-esal-per-heavy-vehicle")?);
+    if !(car >= 0.0 && heavy > car) {
+        return Err(format!("a heavy vehicle brings more ESALs ({heavy}) than a car ({car}), and a car none or some"));
+    }
+    Ok((car, heavy))
 }
 
 /// How a left turn gives way on a permissive green: Fambro, Messer and Andersen's critical

@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Pavement structural number: 4.61"
+description: |
+  A gameplay default, not a corpus claim: every street in the game is a flexible pavement of
+  structural number 4.61. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at b5cc072.
+  Its gap is absent: civic-infrastructure's pack gives the AASHTO 1993 flexible equation and no
+  pavement to run it on. The value is the equation's worked example's, which designs for 6.1
+  million ESALs, borrowed as a pavement for the game, not read as a fact about city streets.
+  [verified] Source: the same, the entry's gap and rationale.
+properties:
+  choice_kind: gameplay-default
+  key: pavement-structural-number
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -85,9 +85,13 @@ impl Plugin for Pm25Plugin {
     }
 }
 
-fn sample(input: Res<ButtonInput<KeyCode>>, city: Res<City>, mut pm: ResMut<Pm25>) {
+/// `E` toggles the overlay, and turns the wear overlay off as it comes on.
+fn sample(input: Res<ButtonInput<KeyCode>>, city: Res<City>, mut pm: ResMut<Pm25>, mut wear: ResMut<crate::wear::Wear>) {
     if input.just_pressed(KeyCode::KeyE) {
         pm.on = !pm.on;
+        if pm.on {
+            wear.on = false;
+        }
     }
     pm.sample(&city.game);
 }

@@ -342,3 +342,12 @@ share, that each link's heavy metres lie within its metres, that heavy metres ar
 below half of all, and that micro's heavy vehicles drive by the heavy set. In that run heavy
 vehicles drove 7,991 of 131,632 m, 1,316 of micro's 48,438, on 46 links with a share, the highest
 0.231. The crate's 35 tests pass.
+
+At a5261c6 PavementDefaults loads the pavement and the ESALs a vehicle, and Game::link_esals gives
+"The ESALs each link has carried so far, by link id: the times heavy vehicles and cars have driven
+its length, on both of the lens's tiers, at their ESALs a time. A link's ESALs all count against
+its one pavement, however many lanes share them."
+only_heavy_vehicles_wear_the_streets_and_each_link_s_esals_are_its_heavy_passes runs 300 s with
+the middle of the city in view and holds that each link's ESALs are its heavy metres over its
+length, that some links carry ESALs and some none, and that the most any link carried is under a
+ten-thousandth of the pavement's life. The crate's 36 tests pass.
