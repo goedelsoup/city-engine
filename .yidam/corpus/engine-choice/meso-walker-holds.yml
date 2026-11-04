@@ -1527,6 +1527,16 @@ description: |
   the pocket is judged with no leader and so passes its safety check. Judged as the lane stands, a
   left-turner moving at 5.5 m/s leaves room, the leader is seen, and the change is refused.
   Keeping clear should not hide a leader nearer than the line. [inference]
+  **Whether keeping clear that sees leaders over the junction stays clean.** Once keeping clear no
+  longer hides a leader whose rear is still short of the lane's start, keeping clear judged as the
+  lane stands is unchanged on every mean and has no gap under 2.13 m on any seed, while keeping
+  clear judged by rest loses its overlaps on seeds 3 and 5 but gains deeper ones on seeds 2 and 8,
+  at -3.03 m and -3.76 m with hardest braking of 107.75 and 220.90 m/s², as [the seen-leader
+  probe](../../catalog/ce-seen-leader-probe.md) shows. [verified] Judging room by where the
+  rearmost vehicle would rest lets a vehicle commit while that vehicle is still moving, so the
+  junction can fill behind it in ways the hold does not see; the fix closed one such path and not
+  the others, and by rest is not clean enough to propose, while keeping clear judged as the lane
+  stands is. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
