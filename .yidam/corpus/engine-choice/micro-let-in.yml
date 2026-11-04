@@ -138,6 +138,15 @@ description: |
   trials-together probe](../../catalog/ce-trials-together-probe.md) at 62baa79. All three spare
   about half the misses for some 5.6% more time a vehicle; which side of that trade a player
   prefers is a gameplay choice the probe does not settle. [inference]
+  On the game with letting in and falling in, the left turns between signals still missed number
+  34.25 an hour, every one off course as it came on, two-thirds of them two lanes off. Beside
+  them the lane leading to the turn is queued 112.5 m back from its end, against 44.4 m for those
+  that make it; three-quarters were held back for by a vehicle in that lane, against 0.071 of
+  those sent, and a tenth fell in. [verified] Source: [the left-miss
+  probe](../../catalog/ce-left-miss-probe.md) at 7f2b6fc. So a vehicle is let in and room is
+  made, but the queue it would join reaches almost to the link's start, too near for it to cross
+  over before the lane's end; what is left of the left misses is the turn's queue outgrowing the
+  link, not a vehicle refused. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
