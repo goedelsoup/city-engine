@@ -41,6 +41,17 @@ description: |
   is letting in's, not the game's seed's: it spares turns and keeps what leaves the city, but every
   vehicle in it takes about 5% longer, held back for one let in. It cost nothing only in what
   leaves the city, which is what the trial measured. [inference]
+  **Where letting in's time goes.** Of the 8.364 s a vehicle entered that letting in adds over
+  the busiest hour with walkers on eight seeds, the links between signals take 8.794: standing
+  there rises from 77.135 to 84.022 s a vehicle and moving from 36.716 to 38.623, standing higher
+  on every seed, while the links from a gate to a signal lose 0.407 and those to a gate 0.023.
+  The vehicles refused a lane of their own link take about the same vehicle-seconds under both
+  plans, most standing within 20 m of their lane's end, 40892.6 off and 41106.4 with letting in.
+  [verified] Source: [the let-in-cost probe](../../catalog/ce-let-in-cost-probe.md) at b83596b.
+  So the cost is standing in the lanes between signals, and letting in shortens no refusal on the
+  whole: a vehicle refused near its lane's end in a standing queue is refused about as long, and
+  the one holding back for it stands in the lane beside. Which held-back vehicles stand, and for
+  refused vehicles how far from their lane's end, the probe did not measure. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
