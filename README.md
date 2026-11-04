@@ -34,7 +34,7 @@ urban land markets ◀───────────────────�
 ## Status
 
 The stack, fidelity tiers, space and time model are decided ([`docs/decisions.md`](docs/decisions.md)):
-a headless deterministic Rust core, with a Bevy front end still to come.
+a headless deterministic Rust core, with a thin Bevy front end, `crates/viewer`, begun.
 
 Built so far is the corpus contract's consumer side, with packs from all six corpora, plus one
 slice of traffic:
@@ -804,6 +804,13 @@ slice of traffic:
   spinning, worst 7.3 ms; the walkers' step 5.1 ms sleeping and 1.7 ms spinning. At three
   times the demand, up to 8,062 vehicles, the worst frame takes 17.5 ms sleeping and 9.4 ms
   spinning.
+- `crates/viewer` is a thin Bevy 0.17 front end over the game, for watching and play-testing
+  the engine, not for evidence about it. It draws the starter city in 2D: each lane, its stop
+  line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0,
+  meso's links shaded by how full they are, and the walkers. The camera's view is the game's
+  view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
+  a corner shows the clock and counts. It models nothing, and its colours and sizes are
+  drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -887,6 +894,7 @@ holds crowds above 0.3 a square metre open.
 
 ```sh
 cargo test --workspace                       # unit tests, loader tests
+cargo run --release -p viewer                # the starter city in a window
 cargo run --release -p conformance           # run fixtures; writes conformance/report.md;
                                              # exits 1 if any outcome differs from baseline.toml
 cargo run --release -p conformance -- --bless   # accept changed outcomes
