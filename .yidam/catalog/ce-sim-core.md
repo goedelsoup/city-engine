@@ -703,3 +703,15 @@ no one in." Behaviour is unchanged;
 let_in_a_vehicle_standing_at_its_lane_end_beside_a_queue_moving_off_gets_its_lane now also checks
 that a vehicle held back for the one let in with letting in and none without, and the crate's 178
 tests pass.
+
+At 305a6e2 MicroSim::set_fall_in, with route lane changes, "lets a vehicle off course that was
+refused a lane nearer its course fall in behind it: it slows in its own lane for the rear of that
+lane's rearmost vehicle whose front is ahead of its own rear, as it would for a leader but
+braking no harder than b_safe, or stands if it stands, while braking at b_safe would stop it s0
+short of that rear, so it comes up beside the room behind that vehicle rather than pass it. One
+already too near goes on as before. A gameplay default, as a trial: traffic-design holds no rule
+for how a driver slows to reach the lane its turn needs. Off by default." MicroSim::falling_in
+reads the vehicles whose acceleration it lowered, and Lens and Game pass the setting through,
+nothing in the game turning it on. fall_in_a_vehicle_off_course_beside_a_long_queue_reaches_its_lane
+has a vehicle at 12 m/s, a lane off, beside a kerb queue reaching to 40 m of a 120 m approach take
+the kerb lane with the trial and miss without it; the crate's 179 tests pass.

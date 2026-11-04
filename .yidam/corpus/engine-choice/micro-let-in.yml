@@ -93,6 +93,18 @@ description: |
   to fall in behind it without braking harder than b_safe, so it passes beside the queue and goes
   on; letting in cannot help it, since it never stands at its lane's end beside a queue moving
   off. [inference]
+  **Falling in, a trial.** Letting a vehicle refused a lane nearer its course slow in its own
+  lane behind that lane's rearmost vehicle ahead of its rear, braking no harder than b_safe while
+  that would stop it short, cuts the right turns missed between signals from 82.75 to 62.62 over
+  the hour on the mean of eight seeds, lower on every seed, and all of micro's misses from 127.62
+  to 103.75; but time in the city rises from 190.172 to 193.760 s a vehicle entered, higher on
+  six seeds of eight, with as many gone out. [verified] Source:
+  [the fall-in probe](../../catalog/ce-fall-in-probe.md) at d5518b1, on the trial
+  [sim-core](../../catalog/ce-sim-core.md) records at 305a6e2. A vehicle slowing in its lane to
+  fall in holds those behind it as a holder does, so the turn it spares is paid for in its own
+  lane; how much of the time is that, the probe did not measure. Its braking limit is MOBIL's
+  b_safe, and how drivers slow to reach a turn lane on a city street no corpus here holds, so
+  the trial stays off. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in

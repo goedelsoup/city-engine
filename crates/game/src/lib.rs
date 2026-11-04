@@ -798,6 +798,12 @@ impl Game {
         self.lens.set_let_in(on);
     }
 
+    /// Lets the lens's vehicles off course slow to fall in behind the lane nearer their course,
+    /// as a trial; see [`Lens::set_fall_in`]. Off by default, and nothing in the game turns it on.
+    pub fn set_fall_in(&mut self, on: bool) {
+        self.lens.set_fall_in(on);
+    }
+
     /// Lets the lens's vehicles keep a junction clear, holding at their line while the lane past
     /// it has no room, as a trial; see [`Lens::set_keep_clear`]. Off by default, and nothing in
     /// the game turns it on.
