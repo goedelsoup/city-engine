@@ -10,11 +10,13 @@ evidence about cities. A draft can show that a corpus figure depends on an unsta
 or that two of a corpus's claims disagree once they are run. It cannot show what a real
 street or crowd does.
 
-None of traffic-design, urban-environment-health, travel-demand and land-use-activity has a question class. Each tags open
+None of traffic-design, urban-environment-health, travel-demand, land-use-activity and civic-infrastructure has a question class. Each tags open
 claims inline (`… is [open].`), so each draft proposes a sentence for a named node and sets out the engine evidence behind it.
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [civic-infrastructure-esal-per-vehicle.md](civic-infrastructure-esal-per-vehicle.md) | `load-condition/traffic-loading-esal.yml`: the ESALs a pass of each vehicle class brings; the pack: those factors or the load-equivalency factors | none; the game counts ESALs by gameplay defaults from `b5cc072`, and the viewer's wear overlay at `8f52d78` |
+| [land-use-activity-heavy-vehicle-share.md](land-use-activity-heavy-vehicle-share.md) | the pack: the share of each land use's vehicle trips made by heavy vehicles, or where in travel-demand or traffic-design it belongs | none; the game runs heavy vehicles from land use 130 by a gameplay default from `81f7de8` |
 | [traffic-design-signal-delay.md](traffic-design-signal-delay.md) | the pack: a model of a driver's delay at a fixed-time signal; `model/webster-optimum-cycle-length.yml` on whether its random-arrival wait holds for a driver | none; the gameplay default `macro-red-wait` and the `left-probe` and `meso` examples at `47a4a95`, read against `b3f596a7` |
 | [traffic-design-discharge-head-and-exit.md](traffic-design-discharge-head-and-exit.md) | the pack: the free-start a beside `lankershim-2005-pooled-fit`, the `lankershim-queue-discharge` scenario's exit and cycle; `finding/lankershim-queue-discharge.yml` on what lay past the line | the six `lankershim-discharge-*` failures; engine evidence from the `discharge-causes` example at `c052127`, read against `b06775a9`; answered at `b3f596a7`, the free-start a exported and not yet run |
 | [travel-demand-employment-density-scale.md](travel-demand-employment-density-scale.md) | the five Model 26W employment density nodes: the variable's scale in the estimation; the two travel-time nodes: whether travel time counts out-of-vehicle time | answered at `e6b5260`, the engine's re-pin, but for the pack's unit, which still reads employees a square mile; the probes sweep the data's range |
