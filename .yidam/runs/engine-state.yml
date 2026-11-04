@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 559147fd2934c0658b6b475ba49ef9626de5e3a977e1cb3883f76dec7caaec2a
+input_state: c58fd5fc567c4f0e3f5ec9171a7221797e54763579b4b7930348a0bc849fbb58
 input:
-  commit: aa132fe836fea35ddf9ff7d3bcc33e61ebd5c5cc
+  commit: 97638030110b458741c4129912bc325aad0bdb99
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -41,7 +41,7 @@ input:
   - path: crates/binding/Cargo.toml
     sha256: b3d98999b99b9997cea1286dd1a680f9e43b11cad93b8ae1aba89aa1dce7eb6a
   - path: crates/binding/src/lib.rs
-    sha256: 1297a6da4468a658f174775fa4e5d134a80320f3e9eb209bef1723b350a75b38
+    sha256: 543c3c31f0f0f91c789ef4e08d758b5ce053dc8e7be7e795a369fdede759f2cd
   - path: crates/conformance/Cargo.toml
     sha256: ef22b38df9988e30e87569c7b24de53b77a0e9557003e1b1514efae214db359a
   - path: crates/conformance/examples/arterial.rs
@@ -61,7 +61,7 @@ input:
   - path: crates/conformance/src/judge.rs
     sha256: 821436186074456eb8d71c2325bd7e2c938c1225f07b7702c654533d5f8dc7b5
   - path: crates/conformance/src/main.rs
-    sha256: b665b97f3d6df3fcf61f31c8b3f7c5fcb009e9b28e931530089e1bf81e4cd44d
+    sha256: 798f4da3e55430feb015e17eda20c87e6e79766c17a54396574e1ce571e5ac65
   - path: crates/conformance/src/run.rs
     sha256: f84d072711ca82e5d50cd754986b44fb2e8951f70ca0542dce4b7e28a231632b
   - path: crates/game/Cargo.toml
@@ -375,7 +375,7 @@ input:
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: adfe25ed6aa927d9043cbd4f00c726e660abbcd968dea1e9aab09a6df1bca34e
+    sha256: 57b34e16019564fb445e7747124be006d91ea2884ed62ffa7210623b34714baa
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -417,7 +417,7 @@ input:
   - path: crates/sim-core/src/lens.rs
     sha256: 2eb728a25c2799233497cd24e02c77443b547fcaac4246687915eca33f838800
   - path: crates/sim-core/src/lib.rs
-    sha256: 44f6537bcc56300b3a723f1aebf86e575500cb59e31e2e91669b3ef0f6ae5a45
+    sha256: 85bf1861d37bb1b3d0ab23a8a5dce10c0e39452ab715905bcf6f3f1c2dfbf5a0
   - path: crates/sim-core/src/meso.rs
     sha256: bd3222aca63bd6cb3055da9d6158cddb3447f79b027f2f838b391d7e7b81eff8
   - path: crates/sim-core/src/micro.rs
@@ -428,6 +428,8 @@ input:
     sha256: c19ceb34ea848fcae36d061f8a6d5dd376b6eddfbab00cce672dc12a9ad89919
   - path: crates/sim-core/src/onramp.rs
     sha256: 8cdec61eb6336bc8e37fc96be9569d60d1705e1f8a2b0bee63b3ed62b7afee31
+  - path: crates/sim-core/src/pavement.rs
+    sha256: 4ab72d794e708cae7bc7a034ceef9f17e37e0a037258a1caf763bc5f9f07a92d
   - path: crates/sim-core/src/pedestrian.rs
     sha256: b8f573bf0b68f1a60b625ef7948b5b9e06c1fe88e6eb3105d989669473c40eb6
   - path: crates/sim-core/src/rng.rs
@@ -445,11 +447,13 @@ input:
   - path: crates/viewer/src/inspect.rs
     sha256: 30c257b211a0e44ef080cc31886abf4d0b4660d73aa3c055c95d2a9bad2da3ce
   - path: crates/viewer/src/main.rs
-    sha256: 9ab40a048c1760f72b761d1bf65caa4e91c3e4efdb4dae19798fa625219d61de
+    sha256: 9349029f4bb74576a17cecae1fdf42440b814376d87d2955d01d978bcf2db0ab
   - path: crates/viewer/src/pm25.rs
-    sha256: 46dfaa8247ec98ffcab227ab4c4eb40717fc78fa5d087813dca40130800ca999
+    sha256: 8547a2294bd28aeef79451d47688cae27ff8269a29bd6d289f8310baecee0687
+  - path: crates/viewer/src/wear.rs
+    sha256: aed9eda46113a82df3643e9295417d9bac4bb2b729723b24bb80acf2f8eca672
   - path: gameplay-defaults.toml
-    sha256: 0dc1f5cdf05fc51cc8be8516a0f3867af8e07d7f875e1a04c5177ab5bdd43b51
+    sha256: 16fee93e69566ee10a76ee048a9bb50276b800954af6c40ee1bffcdf20b1816b
   - path: packs/civic-infrastructure.json
     sha256: 87238528789c25f0104a256fcbdd7f39f9100d85d1d772c22ac6f46ac0c9ea25
   - path: packs/land-use-activity.json
@@ -468,4 +472,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 7589be07c5e330226939f1a003b45c8d87a5ed2d5137720e1e3e458f5ad6aae0
+  sha256: b272443ab32c949fd8efd84a1b65060f2b28ad866cbf4e83ae24757ccf5639a1
