@@ -12,4 +12,5 @@ the engine's heavy vehicles come from a gameplay default of a fifth of the trip 
 130, borrowed from traffic-design's on-ramp scenario. It asks whether ITE or another source the
 corpus holds gives truck trip rates or shares by land use, whether the pack could export them,
 and, since civic-infrastructure says vehicle mix comes from travel-demand and traffic-design,
-where the share belongs. Nothing in it has been written to land-use-activity.
+where the share belongs. city-engine wrote nothing to land-use-activity; its status, revised at
+2026-11-04, says the maintainer carried it over that day and the engine's pin holds no answer.

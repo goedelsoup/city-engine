@@ -12,5 +12,6 @@ vehicles dominate a pavement's ESALs and passenger cars "contribute almost nothi
 factor for any vehicle, and that the pack exports no load condition, so the engine counts a
 link's ESALs by gameplay defaults of 1 a heavy vehicle and none a car. It asks the corpus to hold
 the ESALs a pass of a car, a single-unit truck, a tractor-semitrailer and a bus brings, how a
-factor turns on load, and whether the pack would export them. Nothing in it has been written to
-civic-infrastructure.
+factor turns on load, and whether the pack would export them. city-engine wrote nothing to
+civic-infrastructure; its status, revised at 2026-11-04, says the maintainer carried it over
+that day and the engine's pin holds no answer.
