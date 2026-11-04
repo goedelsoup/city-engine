@@ -114,3 +114,10 @@ micro-let-in, minute 10: "110.1 vehicles in the city, 111 on micro; entered 500.
 "lane changes  688; smallest gap 2.52 m", against main 6fd4830's "lane changes  689; smallest
 gap 2.65 m"; "3048 arrivals after the crossing stream; post-encroachment time least 1.25 s, median
 32.85 s; 89 under SSAM's 5.0 s screen", against 3046 arrivals and the same least, median and 89.
+
+Run as `-- 10 10` at 30b8e38, where micro's vehicles fall in by the gameplay default
+micro-fall-in, minute 10: "110.1 vehicles in the city, 111 on micro; entered 500.1, left 390.0",
+"lane changes  690; smallest gap 2.52 m", against main 3803a89's "lane changes  688; smallest
+gap 2.52 m"; "3048 arrivals after the crossing stream; post-encroachment time least 1.25 s, median
+32.65 s; 89 under SSAM's 5.0 s screen", against main's same arrivals, least and 89 and a median
+of 32.85 s.

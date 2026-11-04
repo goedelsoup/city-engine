@@ -243,3 +243,13 @@ in at all, and how, are the engine's assumptions, not corpus findings; b_safe is
 that "`none`, no vehicle letting another in as until this default, is offered for a trial and is
 not the game's." It is used by "binding::game_let_in, which takes hold-back or none and refuses
 any other value, through game::MicroDefaults::load".
+
+At 30b8e38 it adds entry micro-fall-in, value fall-in, corpus traffic-design, gap_kind absent:
+"traffic-design's MOBIL node puts route-driven and preparatory behaviour outside MOBIL, and no
+corpus holds a rule for a driver dropping back to merge." Its rationale says "A vehicle off
+course, kept from the lane nearer its turn by MOBIL's safety criterion, follows that lane's
+rearmost vehicle ahead of its rear as it would a leader, braking no harder than b_safe, while it
+can still stop behind it", that "Falling in at all, and how, are the engine's assumptions, not
+corpus findings; b_safe is the pack's", and that "`none`, no vehicle falling in as until this
+default, is offered for a trial and is not the game's." It is used by "binding::game_fall_in,
+which takes fall-in or none and refuses any other value, through game::MicroDefaults::load".
