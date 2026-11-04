@@ -376,3 +376,7 @@ gives each link's improvements over a span of years, the rule checked a period a
 link's weekday ESALs. Its test holds that every street is first resurfaced within a year before
 or two after its design period, at least twice in three design periods, and never
 reconstructed. The crate's 37 tests pass.
+
+At a344c14 PavementDefaults::improvements gives one street's improvements over a span of years
+from its ESALs a day, on the pavement designed for them, and Game::improvements maps it over
+the links' weekday ESALs. The crate's 37 tests pass.

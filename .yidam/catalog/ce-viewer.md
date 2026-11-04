@@ -70,3 +70,12 @@ centre on the design period: red at a tenth of it or sooner, dark at ten times i
 link wearing out on time halfway. The HUD says each street is "built for 20 years of its
 weekday's" loading. In the wear test's run, sampled about 07:00, 39 of 48 links would wear out
 sooner than 20 years at that rate, the soonest in about 1.5 years, the median in about 12.
+
+At a344c14 a click away from any vehicle or junction selects the link with the nearest lane,
+traced in the ring colour. The panel gives its structural number, the weekday ESALs it was
+designed for over 20 years, the ESALs carried so far and its serviceability, the improvement
+rule's levels and period, and the years over the next 60 at which the rule resurfaces or
+reconstructs it. The Wear resource keeps each link's weekday ESALs, pavement and improvements,
+computed once at load; the 60-year span is a drawing choice. Its test reads link 0, 200 m east
+with 3 lanes, SN 2.96 for 195 ESALs a weekday, resurfaced in years 20 and 41 and never
+reconstructed. The crate's 6 tests pass.
