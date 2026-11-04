@@ -113,7 +113,13 @@ slice of traffic:
   take that mean speed. Meso keeps no vehicle apart from another, so its metres take its mean
   speed over all its vehicles, an engine stand-in. Tier 1 runs too. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
-  and population AirQ+ would need, so it does not run AirQ+ on them. Run one signalized approach with
+  and population AirQ+ would need, so it does not run AirQ+ on them. The city has heavy vehicles,
+  from its industrial parks only: a fifth of their trip ends, 12 m long, wanting two thirds of a
+  car's speed, all gameplay defaults borrowed from traffic-design's freeway on-ramp scenario,
+  since no corpus holds a vehicle mix by land use. Each link's heavy share comes from putting the
+  heavy trips whole on their cheapest routes at the assignment's costs, an approximation; micro
+  spawns heavy vehicles in that share and logs their metres apart, and meso's heavy metres are
+  its metres in it. Nothing yet charges heavy vehicles anything different. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
@@ -806,7 +812,7 @@ slice of traffic:
   spinning.
 - `crates/viewer` is a thin Bevy 0.17 front end over the game, for watching and play-testing
   the engine, not for evidence about it. It draws the starter city in 2D: each lane, its stop
-  line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0,
+  line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0, heavy ones drawn wider,
   meso's links shaded by how full they are, and the walkers. The camera's view is the game's
   view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
