@@ -1516,6 +1516,17 @@ description: |
   the junction whose rear still stands over it may be missed; holding more often, the refinement
   likely meets that case where judging as the lane stands did not, and the overlap wants tracing
   before either is weighed further. [inference]
+  **Where keeping clear by rest's overlaps come from.** Both overlaps keeping clear judged by rest
+  lets in, at -1.27 m on two seeds, are a vehicle standing 3.0 m short of its line on the inner
+  lane that changes lane into the pocket 0.10 s after a left-turner has left it, the left-turner
+  0.2 s into the kerb lane at 5.5 m/s with its rear still 4.0 m short of that lane's start; judged
+  as the lane stands, keeping clear lets in none, as [the overlap
+  probe](../../catalog/ce-overlap-probe.md) shows. [verified] Keeping clear holds a vehicle by
+  returning its line as the gap without looking past it, so a left-turner still over the junction
+  that would rest within a vehicle and s0 of the lane's start hides itself: the lane change into
+  the pocket is judged with no leader and so passes its safety check. Judged as the lane stands, a
+  left-turner moving at 5.5 m/s leaves room, the leader is seen, and the change is refused.
+  Keeping clear should not hide a leader nearer than the line. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
