@@ -1,0 +1,398 @@
+//! Clicking a vehicle or a junction to read what the game holds about it: a panel of its state
+//! and its route or approaches drawn over the city. Like the rest of the viewer it reads the
+//! game and models nothing.
+
+use bevy::input::mouse::AccumulatedMouseMotion;
+use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
+use sim_core::micro::{MicroSim, Route, Vehicle};
+use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
+
+use crate::{lane_ends, vehicle_place, City};
+
+/// Pixels the mouse may move between press and release for the press to count as a click,
+/// not a drag.
+const CLICK_SLOP: f32 = 5.0;
+/// Pixels from a vehicle or a junction a click may land and still pick it.
+const PICK_PIXELS: f32 = 12.0;
+/// Below this speed a vehicle counts as standing, m/s.
+const STANDING: f64 = 0.1;
+
+#[derive(Resource, Default, Clone, Copy, PartialEq)]
+pub enum Selected {
+    #[default]
+    None,
+    Vehicle(u64),
+    Junction(JunctionId),
+}
+
+/// How far the mouse has moved since the left button went down, px.
+#[derive(Resource, Default)]
+struct Drag(f32);
+
+#[derive(Component)]
+struct Panel;
+
+pub struct InspectPlugin;
+
+impl Plugin for InspectPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<Selected>()
+            .init_resource::<Drag>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, (pick, (panel, highlight).after(crate::step)));
+    }
+}
+
+fn setup(mut commands: Commands) {
+    commands.spawn((
+        Text::new(""),
+        TextFont { font_size: 14.0, ..default() },
+        TextColor(Color::srgb(0.92, 0.92, 0.92)),
+        BackgroundColor(Color::srgba(0.05, 0.06, 0.07, 0.8)),
+        Node {
+            position_type: PositionType::Absolute,
+            top: Val::Px(10.0),
+            right: Val::Px(12.0),
+            padding: UiRect::all(Val::Px(8.0)),
+            max_width: Val::Px(420.0),
+            ..default()
+        },
+        Visibility::Hidden,
+        Panel,
+    ));
+}
+
+/// A click picks the nearest vehicle on micro under the cursor, else the nearest junction, else
+/// nothing; Escape lets go.
+#[allow(clippy::too_many_arguments)]
+fn pick(
+    mouse: Res<ButtonInput<MouseButton>>,
+    keys: Res<ButtonInput<KeyCode>>,
+    motion: Res<AccumulatedMouseMotion>,
+    mut drag: ResMut<Drag>,
+    mut selected: ResMut<Selected>,
+    city: Res<City>,
+    window: Query<&Window, With<PrimaryWindow>>,
+    cam: Query<(&Camera, &GlobalTransform, &Projection)>,
+) {
+    if keys.just_pressed(KeyCode::Escape) {
+        *selected = Selected::None;
+    }
+    if mouse.just_pressed(MouseButton::Left) {
+        drag.0 = 0.0;
+    } else if mouse.pressed(MouseButton::Left) {
+        drag.0 += motion.delta.length();
+    }
+    if !mouse.just_released(MouseButton::Left) || drag.0 > CLICK_SLOP {
+        return;
+    }
+    let (Ok(w), Ok((camera, at, projection))) = (window.single(), cam.single()) else { return };
+    let Some(cursor) = w.cursor_position() else { return };
+    let Ok(p) = camera.viewport_to_world_2d(at, cursor) else { return };
+    let scale = match projection {
+        Projection::Orthographic(o) => o.scale,
+        _ => 1.0,
+    };
+    let reach = PICK_PIXELS * scale;
+    let game = &city.game;
+    let micro = game.lens().micro();
+    let g = micro.graph();
+    let grid = &game.city().grid;
+    let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
+    let near_vehicle = micro
+        .vehicles()
+        .iter()
+        .map(|v| (v.id, vehicle_centre(g, v, half, width).distance(p)))
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .filter(|&(_, d)| d <= reach.max(width as f32));
+    let near_junction = (0..g.junction_count())
+        .map(|j| (JunctionId(j), plan(g.junction(JunctionId(j)).position).distance(p)))
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .filter(|&(_, d)| d <= reach.max(half as f32));
+    *selected = match (near_vehicle, near_junction) {
+        (Some((id, _)), _) => Selected::Vehicle(id),
+        (None, Some((j, _))) => Selected::Junction(j),
+        (None, None) => Selected::None,
+    };
+}
+
+fn plan(p: [f64; 2]) -> Vec2 {
+    Vec2::new(p[0] as f32, p[1] as f32)
+}
+
+fn vehicle_centre(g: &LaneGraph, v: &Vehicle, half: f64, width: f64) -> Vec2 {
+    vehicle_place(g, v, half, width).0
+}
+
+/// The way a link runs, as a compass point.
+fn heading(g: &LaneGraph, l: LinkId) -> &'static str {
+    let link = g.link(l);
+    let d = plan(g.junction(link.to).position) - plan(g.junction(link.from).position);
+    if d.x.abs() >= d.y.abs() {
+        if d.x > 0.0 {
+            "east"
+        } else {
+            "west"
+        }
+    } else if d.y > 0.0 {
+        "north"
+    } else {
+        "south"
+    }
+}
+
+/// How a vehicle turns from `from` onto `to`.
+fn turn(g: &LaneGraph, from: LinkId, to: LinkId) -> &'static str {
+    let dir = |l: LinkId| {
+        let link = g.link(l);
+        plan(g.junction(link.to).position) - plan(g.junction(link.from).position)
+    };
+    let (d, e) = (dir(from), dir(to));
+    let cross = d.perp_dot(e);
+    if cross.abs() < 1e-6 * d.dot(e).abs() && d.dot(e) > 0.0 {
+        "straight on"
+    } else if cross > 0.0 {
+        "left"
+    } else {
+        "right"
+    }
+}
+
+/// The turns a lane leads to, as its successors' links lie from its own.
+fn turns(g: &LaneGraph, lane: LaneId) -> String {
+    let from = g.lane(lane).link;
+    let mut t: Vec<&str> = g.successors(lane).iter().map(|&c| turn(g, from, g.lane(c).link)).collect();
+    t.sort_by_key(|x| ["left", "straight on", "right"].iter().position(|y| y == x));
+    t.dedup();
+    if t.is_empty() {
+        "out of the city".into()
+    } else {
+        t.join(", ")
+    }
+}
+
+/// The line's state at `t`, and for a red or amber how long until green.
+fn signal(micro: &MicroSim, lane: LaneId, t: f64) -> String {
+    match micro.stop_line(lane) {
+        None => "no signal".into(),
+        Some(l) if l.is_green(t) => "green".into(),
+        Some(l) if l.is_amber(t) => format!("amber, green in {:.0} s", l.until_green(t)),
+        Some(l) => format!("red, green in {:.0} s", l.until_green(t)),
+    }
+}
+
+fn describe_vehicle(city: &City, id: u64) -> Option<String> {
+    let micro = city.game.lens().micro();
+    let v = micro.vehicle(id)?;
+    let g = micro.graph();
+    let t = micro.time();
+    let lane = g.lane(v.lane);
+    let n = g.link(lane.link).lanes.len();
+    let mut s = format!(
+        "vehicle {id}\n\
+         {:.1} m/s ({:.0} km/h), desired {:.1} m/s\n\
+         link {} heading {}, lane {} of {n} from the kerb ({})\n\
+         {:.0} m along {:.0} m; its line {}",
+        v.v,
+        v.v * 3.6,
+        v.driver().v0,
+        lane.link.0,
+        heading(g, lane.link),
+        lane.index + 1,
+        turns(g, v.lane),
+        v.s,
+        g.lane_length(v.lane),
+        signal(micro, v.lane, t),
+    );
+    // The vehicle ahead in its lane.
+    if let Some(a) = micro.vehicles().iter().filter(|o| o.lane == v.lane && o.s > v.s).min_by(|a, b| a.s.total_cmp(&b.s)) {
+        s.push_str(&format!("\nahead: vehicle {} at a gap of {:.1} m, {:.1} m/s", a.id, a.s - a.driver().length - v.s, a.v));
+    }
+    match v.route() {
+        Route::Path(p) => {
+            let links: Vec<LinkId> = p[v.leg()..].iter().map(|&c| g.lane(c).link).collect();
+            match p.get(v.leg() + 1) {
+                Some(&next) => {
+                    let to = g.lane(next).link;
+                    let on = g.successors(v.lane).iter().any(|&c| g.lane(c).link == to);
+                    s.push_str(&format!(
+                        "\nnext: {} onto link {}; {}\n{} links to go",
+                        turn(g, lane.link, to),
+                        to.0,
+                        if on { "on course" } else { "off course, must change lane" },
+                        links.len() - 1
+                    ));
+                }
+                None => s.push_str("\nlast link of its route"),
+            }
+        }
+        Route::Follow => s.push_str("\nfollows its lane, no path"),
+    }
+    if let Some(l) = v.stopping_for() {
+        s.push_str(&format!(
+            "\nhas decided to stop at {} red line",
+            if l == v.lane { "its lane's".into() } else { format!("lane {}'s", l.0) }
+        ));
+    }
+    for &(h, o) in micro.letting_in() {
+        if h == id {
+            s.push_str(&format!("\nholding back to let in vehicle {o}"));
+        } else if o == id {
+            s.push_str(&format!("\nbeing let in by vehicle {h}"));
+        }
+    }
+    for &(f, o) in micro.falling_in() {
+        if f == id {
+            s.push_str(&format!("\nfalling in behind vehicle {o}"));
+        }
+    }
+    let leg = v.leg_at(t);
+    s.push_str(&format!("\non micro {:.0} s, {:.0} m driven", leg.seconds, leg.metres));
+    Some(s)
+}
+
+fn describe_junction(city: &City, j: JunctionId) -> String {
+    let lens = city.game.lens();
+    let micro = lens.micro();
+    let g = micro.graph();
+    let t = micro.time();
+    let at = g.junction(j).position;
+    let mut s = format!("junction {} at ({:.0}, {:.0})", j.0, at[0], at[1]);
+    for l in (0..g.link_count()).map(LinkId).filter(|&l| g.link(l).to == j) {
+        let link = g.link(l);
+        if lens.is_inside(l) {
+            s.push_str(&format!("\nfrom the {}, link {} (micro)", opposite(heading(g, l)), l.0));
+            for &c in &link.lanes {
+                let on: Vec<&Vehicle> = micro.vehicles().iter().filter(|v| v.lane == c).collect();
+                let standing = on.iter().filter(|v| v.v < STANDING).count();
+                let queue = on.iter().filter(|v| v.v < STANDING).map(|v| v.s - v.driver().length).fold(f64::INFINITY, f64::min);
+                let queue = if queue.is_finite() { format!(", queue {:.0} m", g.lane_length(c) - queue) } else { String::new() };
+                s.push_str(&format!(
+                    "\n  lane {} ({}): {}; {} on it, {standing} standing{queue}",
+                    g.lane(c).index + 1,
+                    turns(g, c),
+                    signal(micro, c, t),
+                    on.len()
+                ));
+            }
+        } else {
+            s.push_str(&format!(
+                "\nfrom the {}, link {} (meso): {:.1} vehicles; lane 1 {}",
+                opposite(heading(g, l)),
+                l.0,
+                lens.meso().link_vehicles(l),
+                signal(micro, link.lanes[0], t)
+            ));
+        }
+    }
+    s
+}
+
+fn opposite(h: &str) -> &'static str {
+    match h {
+        "east" => "west",
+        "west" => "east",
+        "north" => "south",
+        _ => "north",
+    }
+}
+
+fn panel(city: Res<City>, selected: Res<Selected>, mut q: Query<(&mut Text, &mut Visibility), With<Panel>>) {
+    let Ok((mut text, mut vis)) = q.single_mut() else { return };
+    let body = match *selected {
+        Selected::None => None,
+        Selected::Vehicle(id) => Some(describe_vehicle(&city, id).unwrap_or_else(|| format!("vehicle {id}\nno longer on micro"))),
+        Selected::Junction(j) => Some(describe_junction(&city, j)),
+    };
+    match body {
+        Some(b) => {
+            text.0 = format!("{b}\n\nEsc to let go");
+            *vis = Visibility::Inherited;
+        }
+        None => *vis = Visibility::Hidden,
+    }
+}
+
+/// The selected vehicle ringed, its route ahead and whom it lets in or falls in behind; or the
+/// selected junction boxed.
+fn highlight(city: Res<City>, selected: Res<Selected>, mut gizmos: Gizmos) {
+    let game = &city.game;
+    let micro = game.lens().micro();
+    let g = micro.graph();
+    let grid = &game.city().grid;
+    let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
+    let ring = Color::srgb(0.3, 0.9, 1.0);
+    match *selected {
+        Selected::None => {}
+        Selected::Vehicle(id) => {
+            let Some(v) = micro.vehicle(id) else { return };
+            let (c, _, len) = vehicle_place(g, v, half, width);
+            gizmos.circle_2d(c, len.max(width as f32), ring);
+            if let Route::Path(p) = v.route() {
+                for &l in &p[v.leg()..] {
+                    let (a, b) = lane_ends(g, l, half, width);
+                    gizmos.line_2d(a, b, ring.with_alpha(0.6));
+                }
+                for w in p[v.leg()..].windows(2) {
+                    let (_, b) = lane_ends(g, w[0], half, width);
+                    let (a, _) = lane_ends(g, w[1], half, width);
+                    gizmos.line_2d(b, a, ring.with_alpha(0.35));
+                }
+            }
+            let pairs = micro.letting_in().iter().map(|&p| (p, Color::srgb(1.0, 0.5, 0.9)));
+            let pairs = pairs.chain(micro.falling_in().iter().map(|&p| (p, Color::srgb(1.0, 0.9, 0.3))));
+            for ((a, b), colour) in pairs {
+                if a == id || b == id {
+                    if let (Some(x), Some(y)) = (micro.vehicle(a), micro.vehicle(b)) {
+                        gizmos.line_2d(vehicle_centre(g, x, half, width), vehicle_centre(g, y, half, width), colour);
+                    }
+                }
+            }
+        }
+        Selected::Junction(j) => {
+            let at = plan(g.junction(j).position);
+            gizmos.rect_2d(at, Vec2::splat(2.0 * half as f32), ring);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use game::Game;
+
+    fn running(seconds: f64) -> City {
+        let mut game = Game::load(&pack::repo_root().expect("repo root")).expect("starter city");
+        game.set_speed(1.0);
+        for _ in 0..(seconds / 0.05) as usize {
+            game.frame(0.05);
+        }
+        City { speed: 1.0, paused: false, dropped: 0.0, game }
+    }
+
+    #[test]
+    fn a_vehicle_on_micro_is_described_and_one_gone_is_not() {
+        let city = running(60.0);
+        let v = &city.game.lens().micro().vehicles()[0];
+        let text = describe_vehicle(&city, v.id).expect("on micro");
+        assert!(text.starts_with(&format!("vehicle {}\n", v.id)), "{text}");
+        assert!(text.contains("m/s") && text.contains("from the kerb"), "{text}");
+        assert!(describe_vehicle(&city, u64::MAX).is_none());
+    }
+
+    #[test]
+    fn a_junction_inside_the_grid_lists_its_four_approaches() {
+        let city = running(10.0);
+        let g = city.game.lens().micro().graph();
+        let j = (0..g.junction_count())
+            .map(JunctionId)
+            .find(|&j| (0..g.link_count()).filter(|&l| g.link(LinkId(l)).to == j).count() == 4)
+            .expect("an interior junction");
+        let text = describe_junction(&city, j);
+        assert_eq!(text.matches("\nfrom the ").count(), 4, "{text}");
+        for side in ["north", "south", "east", "west"] {
+            assert!(text.contains(&format!("from the {side}")), "{text}");
+        }
+    }
+}
