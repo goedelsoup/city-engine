@@ -971,7 +971,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**145 nodes** · 15 open · 214 sources · claims 1271v / 637i / 34o · edges 278v / 1i / 0o · genesis 2026-10-18
+**146 nodes** · 15 open · 215 sources · claims 1274v / 638i / 34o · edges 283v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
@@ -1011,7 +1011,7 @@ Read off the workflow and nothing else, so it cannot disagree with what a push i
 to. A gate added to the workflow appears here on the next `mise run regen`; a table
 edited by hand is a stale block, and `regen --check` says so.
 -->
-Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 27 steps across 7 jobs, in the order they run. Every row can fail a push unless its notes say otherwise.
+Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 28 steps across 7 jobs, in the order they run. Every row can fail a push unless its notes say otherwise.
 
 | job | step | runs | notes |
 |---|---|---|---|
@@ -1033,6 +1033,7 @@ Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 27 steps 
 | corpus (graph gate) | REGEN blocks are current | `yidam regen --check` |  |
 | detect layers | check | _a 4-line script_ |  |
 | watch (it runs, and it can see) | The ledger says the watch runs and sees | _a 53-line script_ | only when `.github/watch/heartbeats.tsv` exists |
+| crates (domain computer) | sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libx11-dev libxkbcommon-dev libwayland-dev | `sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libx11-dev libxkbcommon-dev libwayland-dev` | only when `Cargo.toml` exists |
 | crates (domain computer) | cargo fmt --all -- --check | `cargo fmt --all -- --check` | only when `Cargo.toml` exists |
 | crates (domain computer) | cargo clippy --workspace --all-targets -- -D warnings | `cargo clippy --workspace --all-targets -- -D warnings` | only when `Cargo.toml` exists |
 | crates (domain computer) | cargo test --workspace | `cargo test --workspace` | only when `Cargo.toml` exists |
