@@ -205,3 +205,10 @@ At f08e97f game_pavement returns a Design rather than one Pavement. It no longer
 pavement-structural-number, and reads pavement-design-period-years and
 pavement-design-growth-factor, refusing either at 0 or below, as it refuses a Z_R other than
 0.
+
+At c3c37e8 game_improvement reads the HERS rule's one set: the deficiency and reconstruction
+levels of the functional class pavement-hers-functional-class names, the high-type flexible
+gains psrinc, psrrmx and psrrec, and the period pavement-improvement-period-years. It refuses a
+rule whose reconstruction level is not below its deficiency level, or that level not below the
+resurfaced cap, or no gain or period. "The levels and gains are the pack's; the class and the
+period are the engine's."

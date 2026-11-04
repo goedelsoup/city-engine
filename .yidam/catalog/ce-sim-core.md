@@ -748,3 +748,12 @@ design ESALs are its ESALs a day times 365, the design period and the growth fac
 structural number the one the equation gives for them. Its test holds that a street designed
 for 100 ESALs a day over 20 years carries 100 × 365 × 20 in its life, that ten times the
 traffic needs a higher SN, and that the growth factor scales the design ESALs.
+
+At c3c37e8 pavement gains Improvement, "FHWA HERS's rule for improving a pavement, read on the
+serviceability the AASHTO equation wears", with Treatment (resurface or reconstruct), and
+Condition, a street's serviceability when last new or improved and the ESALs it has carried
+since. Improvement::over runs the rule a period at a time; "An improvement leaves the structure
+as it was and restores only serviceability, from which the equation wears it again as from
+new." Its tests hold the rule's two triggers and gains, and that a street designed for 500
+ESALs a day over 20 years is first resurfaced in years 19 to 22, again later, and never
+reconstructed.

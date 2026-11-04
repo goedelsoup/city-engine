@@ -370,3 +370,9 @@ and Game::pavements designs each link's pavement for them. The pavement test now
 link carries ESALs in a day, that each link's pavement carries 20 years of them in its life, that
 300 s of traffic is under a ten-thousandth of it, and that the busiest link's SN is above the
 quietest's. The crate's 36 tests pass.
+
+At c3c37e8 PavementDefaults carries the HERS rule, its set and period, and Game::improvements
+gives each link's improvements over a span of years, the rule checked a period at a time on the
+link's weekday ESALs. Its test holds that every street is first resurfaced within a year before
+or two after its design period, at least twice in three design periods, and never
+reconstructed. The crate's 37 tests pass.

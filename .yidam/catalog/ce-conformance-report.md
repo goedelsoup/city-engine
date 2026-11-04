@@ -131,3 +131,8 @@ pavement is designed for its own weekday ESALs over 20 years at growth factor 1,
 number the one the equation gives for them on a 7500 psi subgrade", and names
 pavement-design-period-years and pavement-design-growth-factor among the defaults in place of
 pavement-structural-number.
+
+Regenerated at c3c37e8 with the same outcomes. A line joins the pavement one: "Game streets are
+improved by FHWA HERS's rule", checked every 1 years, reconstructing below 1.5 to 4.6 and
+resurfacing what would fall below 2.4, gaining 1.8 up to 4.3, naming
+pavement-hers-functional-class and pavement-improvement-period-years.
