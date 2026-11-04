@@ -33,6 +33,14 @@ description: |
   Source: [the link probe](../../catalog/ce-link-probe.md) at 8880c9e. Letting in costs the
   first ten minutes half a second a vehicle, but the late hour's rise rests on one seed, and
   whether letting in or that seed's draws make it is not yet known. [inference]
+  **What letting in costs the hour.** With walkers over the busiest hour on eight seeds, letting
+  in raises micro's vehicle-seconds in the city a vehicle entered from 181.810 to 190.172, higher
+  on every seed, and over minutes 40 to 60 from 197.653 to 209.884, higher on seven seeds of
+  eight; the vehicles gone out stay at 3625.4 against 3633.6. [verified] Source:
+  [the late-hour probe](../../catalog/ce-late-hour-probe.md) at 8206339. So the late hour's rise
+  is letting in's, not the game's seed's: it spares turns and keeps what leaves the city, but every
+  vehicle in it takes about 5% longer, held back for one let in. It cost nothing only in what
+  leaves the city, which is what the trial measured. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in

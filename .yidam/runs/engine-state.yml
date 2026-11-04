@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 3e39b3c45da54d7b38700de5db7aeadede1b9d40921ede6eb238422b6abe026b
+input_state: ace5063b77127d073aab9cef9f463f9bd371ce48d1a7612912273539284c4189
 input:
-  commit: 71f96e7095c5f0705ef33279b88c675b9bd27af0
+  commit: 91935d6c7a8c4c8055000c19a8863c14b7319469
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -168,6 +168,8 @@ input:
     sha256: 2c588ba98a1fa9028aa8c3fa30ab1275df6eed4c5a321c092e582fa995f03238
   - path: crates/game/examples/lag-restart-probe.rs
     sha256: 65266eac7e82f9d263f0157ef9095f138757cbd59be4158a20a38cbea873b055
+  - path: crates/game/examples/late-hour-probe.rs
+    sha256: 5bf89c022c28c3a2f0e56f5b86087e1bdb199ebd77c1e8c3aaf34af91c69834e
   - path: crates/game/examples/left-amber-sends-probe.rs
     sha256: 220c421bca100c54d846ef57c7304ed514dfe3dc13d243aa3d17a5d23fe1ade2
   - path: crates/game/examples/left-at-red-probe.rs
@@ -436,4 +438,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 055ca93ba291cd945d7c81e0bcb38055afc00c07f2e4f3b354951cd3bb339531
+  sha256: c1cf0aeb044afce087463fe16740ac038f48634d633b3b218354ebcc6e601ad2
