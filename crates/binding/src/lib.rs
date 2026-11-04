@@ -213,6 +213,18 @@ pub fn game_let_in(defaults: &ChoicesFile) -> Result<bool, String> {
     }
 }
 
+/// Whether, by the gameplay default `micro-fall-in`, a micro vehicle off course that was refused
+/// the lane nearer its turn slows to fall in behind that lane's rearmost vehicle ahead of its rear:
+/// `fall-in`, the game's, or `none`, offered for a trial.
+pub fn game_fall_in(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "micro-fall-in";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("fall-in") => Ok(true),
+        Some("none") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's micro falls in only fall-in or none")),
+    }
+}
+
 /// A value from a gameplay default with `gap_kind = "unexported"`, in SI: one its pack omits.
 /// Refused once `set` carries `name` itself, since the entry is then to be deleted.
 fn unexported(defaults: &ChoicesFile, id: &str, set: &ParameterSet, name: &str) -> Result<f64, String> {

@@ -111,6 +111,8 @@ pub struct MicroDefaults {
     pub for_route: String,
     /// Whether a vehicle holds back to let in a vehicle off course beside it ahead.
     pub let_in: bool,
+    /// Whether a vehicle off course refused a lane nearer its turn slows to fall in behind it.
+    pub fall_in: bool,
     /// How a permissive left turn gives way.
     pub left_turn: (String, GapAcceptance),
 }
@@ -133,6 +135,7 @@ impl MicroDefaults {
             mobil: binding::game_mobil(&td, &defaults)?,
             for_route: binding::game_route_lane_changes(&defaults)?,
             let_in: binding::game_let_in(&defaults)?,
+            fall_in: binding::game_fall_in(&defaults)?,
             left_turn: starter_city_left_turn(&td)?,
         })
     }
@@ -552,6 +555,7 @@ impl Game {
         micro.set_lane_changes(defaults.mobil.1);
         micro.set_route_lane_changes();
         micro.set_let_in(defaults.let_in);
+        micro.set_fall_in(defaults.fall_in);
         let view = View::all(micro.graph());
         let hour = hour_of_day(city.demand.starts_at * 3600.0);
         let lens = Lens::new(micro, meso_city(city, meso, macro_, hour), seed);
@@ -798,8 +802,9 @@ impl Game {
         self.lens.set_let_in(on);
     }
 
-    /// Lets the lens's vehicles off course slow to fall in behind the lane nearer their course,
-    /// as a trial; see [`Lens::set_fall_in`]. Off by default, and nothing in the game turns it on.
+    /// Lets the lens's vehicles off course slow to fall in behind the lane nearer their course;
+    /// see [`Lens::set_fall_in`]. On in the game by the gameplay default `micro-fall-in`, read into
+    /// [`MicroDefaults`]; off turns it off for a trial.
     pub fn set_fall_in(&mut self, on: bool) {
         self.lens.set_fall_in(on);
     }
@@ -939,6 +944,11 @@ mod tests {
     #[test]
     fn micro_s_vehicles_let_in_by_the_gameplay_default() {
         assert!(MicroDefaults::load(&pack::repo_root().unwrap()).unwrap().let_in);
+    }
+
+    #[test]
+    fn micro_s_vehicles_fall_in_by_the_gameplay_default() {
+        assert!(MicroDefaults::load(&pack::repo_root().unwrap()).unwrap().fall_in);
     }
 
     #[test]

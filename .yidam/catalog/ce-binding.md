@@ -174,3 +174,6 @@ trial".
 
 At 915d272 game_let_in reads the gameplay default micro-let-in: true for hold-back, "the game's",
 false for none, "offered for a trial", and it refuses any other value.
+
+At 30b8e38 game_fall_in reads the gameplay default micro-fall-in: true for fall-in, "the game's",
+false for none, "offered for a trial", and it refuses any other value.
