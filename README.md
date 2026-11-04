@@ -442,6 +442,9 @@ slice of traffic:
   seeds (`--example rest-clear-probe`).
   Each is a lane change into a pocket just left by a left-turner whose rear is still over the
   junction, which the hold hides (`--example overlap-probe`).
+  Keeping clear now never hides a leader still over the junction; as the lane stands it is
+  unchanged and keeps every seed's smallest gap above 2.1 m, but by rest still lets vehicles
+  overlap, on two other seeds (`--example seen-leader-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
