@@ -31,6 +31,10 @@ description: |
   1,000 or more, and W and E turn each other off. It is a projection from a moment of the day,
   labelled as one, not a forecast. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at
   8f52d78.
+  From a344c14 a click on a street selects its link, and the panel gives the link's pavement as
+  the game designs it, the ESALs carried so far, and the years over the next 60 in which the
+  game's improvement rule resurfaces or reconstructs it; the span is a drawing choice. [verified]
+  Source: [the viewer](../../catalog/ce-viewer.md) at a344c14.
 properties:
   crate: viewer
   source_path: crates/viewer

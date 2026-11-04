@@ -1,13 +1,15 @@
-//! Clicking a vehicle or a junction to read what the game holds about it: a panel of its state
-//! and its route or approaches drawn over the city. Like the rest of the viewer it reads the
-//! game and models nothing.
+//! Clicking a vehicle, a junction or a link to read what the game holds about it: a panel of its
+//! state, a link's pavement among it, and its route, approaches or lanes drawn over the city.
+//! Like the rest of the viewer it reads the game and models nothing.
 
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use sim_core::micro::{MicroSim, Route, Vehicle};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
+use sim_core::pavement::Treatment;
 
+use crate::wear::{Wear, HORIZON};
 use crate::{lane_ends, vehicle_place, City};
 
 /// Pixels the mouse may move between press and release for the press to count as a click,
@@ -24,6 +26,7 @@ pub enum Selected {
     None,
     Vehicle(u64),
     Junction(JunctionId),
+    Link(LinkId),
 }
 
 /// How far the mouse has moved since the left button went down, px.
@@ -64,7 +67,7 @@ fn setup(mut commands: Commands) {
 }
 
 /// A click picks the nearest vehicle on micro under the cursor, else the nearest junction, else
-/// nothing; Escape lets go.
+/// the link with the nearest lane, else nothing; Escape lets go.
 #[allow(clippy::too_many_arguments)]
 fn pick(
     mouse: Res<ButtonInput<MouseButton>>,
@@ -110,11 +113,28 @@ fn pick(
         .map(|j| (JunctionId(j), plan(g.junction(JunctionId(j)).position).distance(p)))
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .filter(|&(_, d)| d <= reach.max(half as f32));
+    let near_link = || {
+        (0..g.link_count())
+            .flat_map(|l| g.link(LinkId(l)).lanes.iter().map(move |&c| (LinkId(l), c)))
+            .map(|(l, c)| {
+                let (a, b) = lane_ends(g, c, half, width);
+                (l, segment_distance(p, a, b))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .filter(|&(_, d)| d <= reach.max(width as f32))
+    };
     *selected = match (near_vehicle, near_junction) {
         (Some((id, _)), _) => Selected::Vehicle(id),
         (None, Some((j, _))) => Selected::Junction(j),
-        (None, None) => Selected::None,
+        (None, None) => near_link().map_or(Selected::None, |(l, _)| Selected::Link(l)),
     };
+}
+
+/// How far `p` is from the segment `a` to `b`.
+fn segment_distance(p: Vec2, a: Vec2, b: Vec2) -> f32 {
+    let ab = b - a;
+    let t = if ab.length_squared() > 0.0 { ((p - a).dot(ab) / ab.length_squared()).clamp(0.0, 1.0) } else { 0.0 };
+    p.distance(a + ab * t)
 }
 
 fn plan(p: [f64; 2]) -> Vec2 {
@@ -291,6 +311,53 @@ fn describe_junction(city: &City, j: JunctionId) -> String {
     s
 }
 
+fn describe_link(city: &City, wear: &Wear, l: LinkId) -> String {
+    let lens = city.game.lens();
+    let g = lens.micro().graph();
+    let link = g.link(l);
+    let pavement = &wear.pavements[l.0];
+    let carried = city.game.link_esals(&wear.pavement)[l.0];
+    let design = &wear.pavement.design.1;
+    let mut s = format!(
+        "link {} heading {}, {:.0} m, {} lanes ({})\n\
+         pavement: SN {:.2}, built for {:.0} ESALs a weekday over {:.0} yr\n\
+         carried so far: {:.2} ESALs, serviceability {:.3} from {} (worn out at {})",
+        l.0,
+        heading(g, l),
+        link.length,
+        link.lanes.len(),
+        if lens.is_inside(l) { "micro" } else { "meso" },
+        pavement.structure.sn,
+        wear.a_day[l.0],
+        design.years,
+        carried,
+        pavement.serviceability(carried),
+        pavement.initial,
+        pavement.terminal,
+    );
+    let (_, rule, period) = &wear.pavement.improvement;
+    s.push_str(&format!(
+        "
+improvement rule, checked every {period} yr: resurface below {}, reconstruct below {}",
+        rule.deficiency, rule.reconstruction
+    ));
+    let years = |t: Treatment| {
+        let y: Vec<String> = wear.plans[l.0].iter().filter(|&&(_, d)| d == t).map(|(y, _)| format!("{y:.0}")).collect();
+        if y.is_empty() {
+            "never".to_string()
+        } else {
+            format!("in year {}", y.join(", "))
+        }
+    };
+    s.push_str(&format!(
+        "
+over {HORIZON:.0} yr: resurfaced {}; reconstructed {}",
+        years(Treatment::Resurface),
+        years(Treatment::Reconstruct)
+    ));
+    s
+}
+
 fn opposite(h: &str) -> &'static str {
     match h {
         "east" => "west",
@@ -300,12 +367,13 @@ fn opposite(h: &str) -> &'static str {
     }
 }
 
-fn panel(city: Res<City>, selected: Res<Selected>, mut q: Query<(&mut Text, &mut Visibility), With<Panel>>) {
+fn panel(city: Res<City>, wear: Res<Wear>, selected: Res<Selected>, mut q: Query<(&mut Text, &mut Visibility), With<Panel>>) {
     let Ok((mut text, mut vis)) = q.single_mut() else { return };
     let body = match *selected {
         Selected::None => None,
         Selected::Vehicle(id) => Some(describe_vehicle(&city, id).unwrap_or_else(|| format!("vehicle {id}\nno longer on micro"))),
         Selected::Junction(j) => Some(describe_junction(&city, j)),
+        Selected::Link(l) => Some(describe_link(&city, &wear, l)),
     };
     match body {
         Some(b) => {
@@ -317,7 +385,7 @@ fn panel(city: Res<City>, selected: Res<Selected>, mut q: Query<(&mut Text, &mut
 }
 
 /// The selected vehicle ringed, its route ahead and whom it lets in or falls in behind; or the
-/// selected junction boxed.
+/// selected junction boxed; or the selected link's lanes traced.
 fn highlight(city: Res<City>, selected: Res<Selected>, mut gizmos: Gizmos) {
     let game = &city.game;
     let micro = game.lens().micro();
@@ -356,6 +424,12 @@ fn highlight(city: Res<City>, selected: Res<Selected>, mut gizmos: Gizmos) {
             let at = plan(g.junction(j).position);
             gizmos.rect_2d(at, Vec2::splat(2.0 * half as f32), ring);
         }
+        Selected::Link(l) => {
+            for &c in &g.link(l).lanes {
+                let (a, b) = lane_ends(g, c, half, width);
+                gizmos.line_2d(a, b, ring);
+            }
+        }
     }
 }
 
@@ -382,6 +456,18 @@ mod tests {
         assert!(text.starts_with(&format!("{kind} {}, {:.0} m long\n", v.id, v.driver().length)), "{text}");
         assert!(text.contains("m/s") && text.contains("from the kerb"), "{text}");
         assert!(describe_vehicle(&city, u64::MAX).is_none());
+    }
+
+    #[test]
+    fn a_link_shows_its_pavement_and_when_the_rule_resurfaces_it() {
+        let city = running(10.0);
+        let wear = Wear::load(&pack::repo_root().expect("repo root"), &city.game).expect("pavement defaults");
+        let text = describe_link(&city, &wear, LinkId(0));
+        assert!(text.starts_with("link 0 heading "), "{text}");
+        assert!(text.contains("pavement: SN ") && text.contains("ESALs a weekday"), "{text}");
+        assert!(text.contains("resurfaced in year ") && text.contains("reconstructed never"), "{text}");
+        let (a, b) = (Vec2::ZERO, Vec2::new(10.0, 0.0));
+        assert_eq!((segment_distance(Vec2::new(5.0, 3.0), a, b), segment_distance(Vec2::new(-4.0, 3.0), a, b)), (3.0, 5.0));
     }
 
     #[test]

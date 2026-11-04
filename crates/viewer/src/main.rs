@@ -4,9 +4,10 @@
 //!
 //! Drag with the mouse or use the arrow keys to pan, scroll to zoom: the camera's view is the
 //! game's [`View`], so the links wholly in sight run on micro and the rest on meso. Space pauses,
-//! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle or a junction
-//! to inspect it, Escape to let go. `E` shades links by their non-exhaust PM2.5, `W` by the years their
-//! pavement would last at the rate traffic is wearing it now.
+//! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle, a junction
+//! or a link to inspect it, a link's pavement among it, Escape to let go. `E` shades links by
+//! their non-exhaust PM2.5, `W` by the years their pavement would last at the rate traffic is
+//! wearing it now.
 //!
 //!     cargo run --release -p viewer
 

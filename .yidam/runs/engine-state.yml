@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 99e6f533931d120e4dd8abce11dabe6a48fe4fdda0ab2b8d0fcc4f2d9410f42d
+input_state: 81db062837204ffb754276b7b95b7a3e7dec609062b21401bb145a0f1926d7e2
 input:
-  commit: 0dedba8a203d364783b42e936cbc3110f6bcc3c1
+  commit: 3ea6b75d0c6792ce646124b368fb7a659a57d40f
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -379,7 +379,7 @@ input:
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: f3d82152145ed5693df9d6ef7c171efa5049c18916c116e8dc588886ae9dfb2f
+    sha256: a70b2f036cca673ddba3293ad94041380ad75cc0e0c7bd8b00b4029c4cdd2c8f
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -449,13 +449,13 @@ input:
   - path: crates/viewer/Cargo.toml
     sha256: 249b2494251f51f48da1081c059522cec87b68fd33f19835d8aa2b996ef4f7d4
   - path: crates/viewer/src/inspect.rs
-    sha256: 30c257b211a0e44ef080cc31886abf4d0b4660d73aa3c055c95d2a9bad2da3ce
+    sha256: 37e26dbbaac0d358346d02681f457a5924296d583077693e57ec047927ba5129
   - path: crates/viewer/src/main.rs
-    sha256: 5e87765b2acdd81ff55ca47dfd8bbc324b9b6977f19f2b93fb3509605754c761
+    sha256: 4b23fee5566b9d3cc454c3bc7f766b1988de8c9de80e110cc51f06552e6cbfa8
   - path: crates/viewer/src/pm25.rs
     sha256: 8547a2294bd28aeef79451d47688cae27ff8269a29bd6d289f8310baecee0687
   - path: crates/viewer/src/wear.rs
-    sha256: 49fc9570ecd7014e19a7eccba1b341818221b5c254fcf5029b18b6c0791c59d9
+    sha256: 101099ea3f92f060d886a1e3e466a839bec6b869c11b3dc163995b4a97d83926
   - path: gameplay-defaults.toml
     sha256: cf693dc8835c0d75b224fffcb59449b111adac2eac6a3fc8a41f04afb929c75f
   - path: packs/civic-infrastructure.json
@@ -476,4 +476,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 65173d278b6469ad178e0d10fb3c0e12b7b71eb866a6c235f2e902efc2b838a1
+  sha256: e4e7e7d3e627be0139feb478d3132967f1985d17c51ea9ef20007bcdf850cc36
