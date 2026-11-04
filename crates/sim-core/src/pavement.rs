@@ -64,6 +64,27 @@ impl Aashto93 {
         let reference = self.psi_initial_ref - self.psi_terminal_ref;
         reference * 10f64.powf((esals.log10() - self.rest(s)) * self.denominator(s.sn))
     }
+
+    /// The structural number that carries `esals` before its serviceability falls by
+    /// `delta_psi`, on a subgrade of `mr_psi` at `reliability`: the equation solved for SN, by
+    /// bisection between 0 and 20, the loads it carries rising with SN there. 0 if `s` at SN 0
+    /// would already carry them.
+    pub fn structural_number(&self, mr_psi: f64, reliability: f64, delta_psi: f64, esals: f64) -> f64 {
+        let carries = |sn: f64| self.esals(&Structure { sn, mr_psi, reliability }, delta_psi);
+        let (mut lo, mut hi) = (0.0, 20.0);
+        if carries(lo) >= esals {
+            return 0.0;
+        }
+        for _ in 0..100 {
+            let mid = 0.5 * (lo + hi);
+            if carries(mid) < esals {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        0.5 * (lo + hi)
+    }
 }
 
 /// A street's pavement: a structure the equation wears, from its serviceability when new to the
@@ -122,6 +143,11 @@ mod tests {
             assert!((back - dp).abs() < 1e-9, "{dp} {back}");
         }
         assert_eq!(EQ.delta_psi(&s, 0.0), 0.0);
+        // Solved for SN, it gives back the structure that carries the loads.
+        for sn in [1.0, 3.0, 4.61, 8.0] {
+            let w18 = EQ.esals(&Structure { sn, ..s }, 1.7);
+            assert!((EQ.structural_number(s.mr_psi, s.reliability, 1.7, w18) - sn).abs() < 1e-9, "{sn}");
+        }
         // More loads, more wear; a stronger structure, less.
         assert!(EQ.delta_psi(&s, 2e5) > EQ.delta_psi(&s, 1e5));
         assert!(EQ.delta_psi(&Structure { sn: 4.0, ..s }, 1e5) < EQ.delta_psi(&s, 1e5));
