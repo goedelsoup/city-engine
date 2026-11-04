@@ -198,6 +198,12 @@ impl Lens {
         self.micro.set_keep_clear(on);
     }
 
+    /// Whether keeping clear judges the room by where the rearmost vehicle past the line would
+    /// come to rest; see [`MicroSim::set_keep_clear_rest`]. Off by default.
+    pub fn set_keep_clear_rest(&mut self, on: bool) {
+        self.micro.set_keep_clear_rest(on);
+    }
+
     /// Multiplies the rate of every meso source by `factor`; see [`MesoSim::set_demand`].
     pub fn set_demand(&mut self, factor: f64) {
         self.meso.set_demand(factor);

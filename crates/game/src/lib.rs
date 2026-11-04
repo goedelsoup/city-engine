@@ -800,6 +800,13 @@ impl Game {
         self.lens.set_keep_clear(on);
     }
 
+    /// Lets keeping clear judge the room by where the rearmost vehicle past the line would come
+    /// to rest, as a trial; see [`Lens::set_keep_clear_rest`]. Off by default, and nothing in the
+    /// game turns it on.
+    pub fn set_keep_clear_rest(&mut self, on: bool) {
+        self.lens.set_keep_clear_rest(on);
+    }
+
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
     /// walk on micro's step while the lens is on, beside the vehicles but apart from them: a
     /// vehicle on micro that can still stop holds at its lane's end while anyone on a crossing it

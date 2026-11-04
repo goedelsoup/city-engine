@@ -489,6 +489,9 @@ pub struct MicroSim {
     /// Whether a vehicle that can still stop comfortably holds at its lane's end while the lane
     /// past it has no room for it.
     keep_clear: bool,
+    /// Whether keeping clear judges the room by where the lane's rearmost vehicle would come to
+    /// rest braking at its own b, rather than by where it is and whether it all but stands.
+    keep_clear_rest: bool,
     steps: u64,
     /// Far enough ahead that a leader or stop line beyond it changes acceleration by under 1%
     /// of a, even when closing on a standstill at v0.
@@ -596,6 +599,7 @@ impl MicroSim {
             wait_for_course: false,
             let_in: false,
             keep_clear: false,
+            keep_clear_rest: false,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             vehicles: Vec::new(),
@@ -830,6 +834,15 @@ impl MicroSim {
     /// traffic-design holds no rule for keeping a junction clear. Off by default.
     pub fn set_keep_clear(&mut self, on: bool) {
         self.keep_clear = on;
+    }
+
+    /// With [`set_keep_clear`](Self::set_keep_clear), judges the room past the line by where
+    /// the lane's rearmost vehicle would come to rest braking at its own b from its speed now,
+    /// whatever that speed, rather than by where it is and whether it all but stands. A gameplay
+    /// default, as a trial: traffic-design holds no rule for keeping a junction clear. Off by
+    /// default.
+    pub fn set_keep_clear_rest(&mut self, on: bool) {
+        self.keep_clear_rest = on;
     }
 
     /// The fastest a vehicle `dist` short of the end of `lane` can go and still decide to stop
@@ -1303,12 +1316,19 @@ impl MicroSim {
     }
 
     /// Whether `lane`, in the lens, has no room at its start: its rearmost vehicle's rear is
-    /// nearer the start than the IDM set's length and s0, and that vehicle is all but standing.
+    /// nearer the start than the IDM set's length and s0, and that vehicle is all but standing;
+    /// or, with [`set_keep_clear_rest`](Self::set_keep_clear_rest), its rear would come to rest
+    /// that near braking at its own b.
     fn no_room(&self, first: &dyn Fn(LaneId) -> Option<usize>, lane: LaneId) -> bool {
         self.outside[lane.0].is_none()
             && first(lane).is_some_and(|j| {
                 let r = &self.vehicles[j];
-                r.s - r.driver.length < self.p.length + self.p.s0 && r.v < KEEP_CLEAR_MOVING
+                let rear = r.s - r.driver.length;
+                if self.keep_clear_rest {
+                    rear + r.v * r.v / (2.0 * r.driver.b) < self.p.length + self.p.s0
+                } else {
+                    rear < self.p.length + self.p.s0 && r.v < KEEP_CLEAR_MOVING
+                }
             })
     }
 
@@ -2663,6 +2683,25 @@ mod tests {
         assert!(missed == 1 && !turned && straight_on, "{missed} missed");
         let (missed, turned, straight_on) = run(true);
         assert!(missed == 0 && turned && !straight_on, "{missed} missed");
+    }
+
+    #[test]
+    fn keep_clear_by_rest_counts_a_slow_rearmost_vehicle_that_would_stop_near_the_start() {
+        // The rearmost vehicle on the exit has its rear 1 m in at 2 m/s: above the speed that
+        // all but stands, but it would come to rest well within a vehicle and s0 of the start.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([500.0, 0.0]));
+        let exit = g.add_link(b, c, 100.0, 1);
+        g.add_link(a, b, 400.0, 1);
+        let out = g.link(exit).lanes[0];
+        let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        sim.set_keep_clear(true);
+        sim.place(out, lankershim().length + 1.0, 2.0, Route::Path(vec![out]));
+        let lanes = sim.by_lane();
+        let first = |l: LaneId| lanes[l.0].first().copied();
+        assert!(!sim.no_room(&first, out));
+        sim.set_keep_clear_rest(true);
+        assert!(sim.no_room(&first, out));
     }
 
     #[test]

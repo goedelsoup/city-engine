@@ -1505,6 +1505,17 @@ description: |
   to have room while they could still stop, so the lane they entered most likely filled in the
   last second, its rearmost vehicle still above 1 m/s when judged: keeping clear reads the lane as
   it stands, not where its rearmost will come to rest. [inference]
+  **What judging room by where the rearmost rests does to keeping clear.** With any-lane turns,
+  keeping clear judged by where the lane's rearmost vehicle would come to rest braking at its own
+  b, an off-by-default refinement, logs no conflict under 1 s over eight seeds, against three
+  keeping clear judged as the lane stands, and cuts vehicle-steps standing on a junction to 783.1
+  an hour against 958.5, below the trials off's 806.4. But on seeds 3 and 5 its smallest gap is
+  -1.27 m, two vehicles overlapping, and its misses rise to 125.1 against 116.5, as [the
+  rest-clear probe](../../catalog/ce-rest-clear-probe.md) shows. [verified] Keeping clear holds a
+  vehicle at its line by returning the line as its gap without looking past it, so a leader across
+  the junction whose rear still stands over it may be missed; holding more often, the refinement
+  likely meets that case where judging as the lane stands did not, and the overlap wants tracing
+  before either is weighed further. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
