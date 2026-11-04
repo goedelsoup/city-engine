@@ -1,6 +1,6 @@
 ---
 name: city-engine viewer crate
-description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock.
+description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, and from efba881 inspecting a clicked vehicle or junction.
 type: document
 location:
   - kind: file
@@ -22,3 +22,17 @@ by setting speed 0; `]` and `[` step through speeds from 0.25 to 1200. Its one t
 a_kerb_lane_runs_right_of_its_street_and_short_of_the_junctions, holds the drawn geometry.
 Run on an Apple M4 Pro, `cargo run --release -p viewer` opened its window on Metal and ran
 12 s with no error logged.
+
+Read again at efba881, with crates/viewer/src/inspect.rs, whose doc comment says it is for
+"Clicking a vehicle or a junction to read what the game holds about it". A left-button press
+that moves the mouse no more than 5 px before release picks the nearest vehicle on micro
+within 12 px of the cursor, else the nearest junction, else nothing; Escape lets go. The
+vehicle panel reads Vehicle's speed, its driver's v0, its lane and the turns that lane's
+successors lead to, StopLine::until_green, the vehicle ahead on its lane, its path's next lane
+and whether its lane leads there, Vehicle::stopping_for, MicroSim::letting_in and falling_in,
+and Vehicle::leg_at. The junction panel lists each link into the junction: on micro, each
+lane's turns, signal, vehicles, those below 0.1 m/s and how far back the rearmost of those
+reaches; on meso, MesoSim::link_vehicles. Two tests join,
+a_vehicle_on_micro_is_described_and_one_gone_is_not and
+a_junction_inside_the_grid_lists_its_four_approaches. Run on the same machine,
+`cargo run --release -p viewer` ran 10 s with no error logged.

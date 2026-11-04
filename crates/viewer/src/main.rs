@@ -4,7 +4,8 @@
 //!
 //! Drag with the mouse or use the arrow keys to pan, scroll to zoom: the camera's view is the
 //! game's [`View`], so the links wholly in sight run on micro and the rest on meso. Space pauses,
-//! `]` and `[` step the speed up and down, `F` fits the whole city.
+//! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle or a junction
+//! to inspect it, Escape to let go.
 //!
 //!     cargo run --release -p viewer
 
@@ -12,7 +13,10 @@ use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseSc
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use game::{Game, View, LENS_MAX_SPEED};
+use sim_core::micro::Vehicle;
 use sim_core::network::{LaneGraph, LaneId, LinkId};
+
+mod inspect;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
 /// [`LENS_MAX_SPEED`] leave every link to meso.
@@ -57,6 +61,7 @@ fn main() -> AppExit {
         )
         .insert_resource(ClearColor(Color::srgb(0.11, 0.12, 0.13)))
         .insert_resource(City { game, speed, paused: false, dropped: 0.0 })
+        .add_plugins(inspect::InspectPlugin)
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
         .run()
@@ -173,6 +178,15 @@ fn lane_ends(g: &LaneGraph, lane: LaneId, half: f64, width: f64) -> (Vec2, Vec2)
     (a + u * trim + right, b - u * trim + right)
 }
 
+/// Where a vehicle's middle is drawn, the way it points, and its drawn length.
+fn vehicle_place(g: &LaneGraph, v: &Vehicle, half: f64, width: f64) -> (Vec2, Vec2, f32) {
+    let (a, b) = lane_ends(g, v.lane, half, width);
+    let along = (v.s / g.lane_length(v.lane)).clamp(0.0, 1.0) as f32;
+    let u = (b - a).normalize_or_zero();
+    let len = v.driver().length as f32 * (b - a).length() / g.lane_length(v.lane) as f32;
+    (a.lerp(b, along) - u * len / 2.0, u, len)
+}
+
 fn speed_colour(v: f64, v0: f64) -> Color {
     let x = (v / v0).clamp(0.0, 1.0) as f32;
     Color::hsl(120.0 * x, 0.85, 0.55)
@@ -216,11 +230,7 @@ fn draw(city: Res<City>, mut gizmos: Gizmos) {
     }
     let v0 = game.defaults().idm.1.v0;
     for v in micro.vehicles() {
-        let (a, b) = lane_ends(g, v.lane, half, width);
-        let along = (v.s / g.lane_length(v.lane)).clamp(0.0, 1.0) as f32;
-        let u = (b - a).normalize_or_zero();
-        let len = v.driver().length as f32 * (b - a).length() / g.lane_length(v.lane) as f32;
-        let centre = a.lerp(b, along) - u * len / 2.0;
+        let (centre, u, len) = vehicle_place(g, v, half, width);
         gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * 0.6), speed_colour(v.v, v0));
     }
     if let Some((walkers, _)) = game.walkers() {
@@ -264,7 +274,7 @@ fn hud(city: Res<City>, mut text: Query<&mut Text, With<Hud>>) {
     if city.dropped > 0.5 {
         s.push_str(&format!("\nbehind: dropping {:.1} game s a second", city.dropped));
     }
-    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit");
+    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect");
     text.0 = s;
 }
 

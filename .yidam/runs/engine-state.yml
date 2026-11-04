@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 7b15fa6352d2c29d2235e84fa538940ed346c0bff89556a5d62e83bf1418cd67
+input_state: e67e7a8d8e4e7fdd1bdd9b19720504cac9d5f51b6a15d49f66c50b2c013baec1
 input:
-  commit: 967d4111cae757fcee37e01f0bb729ca0b5442af
+  commit: 092b1b41d99fb5b8bbfcaab05eb6a15da19f04c3
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -442,8 +442,10 @@ input:
     sha256: 6df6450b2eb95b95467f6245d40798b605e323693411fa08f73654de260fa9f8
   - path: crates/viewer/Cargo.toml
     sha256: 249b2494251f51f48da1081c059522cec87b68fd33f19835d8aa2b996ef4f7d4
+  - path: crates/viewer/src/inspect.rs
+    sha256: 8c0f53f80c284ccece44d76d8f0eadaee4515c4495cc8ac2d341403eb53a931d
   - path: crates/viewer/src/main.rs
-    sha256: 44dbbb3252ebe6d2d4370acd9f46f40bd182667b3d76b804b8062a3715311fbf
+    sha256: 933572ba63cdf4916eca7a5b958a1f8ed2dbd88ffcac57c2d0b42fbeda0b9f6f
   - path: gameplay-defaults.toml
     sha256: 1fde9308b081c4b89fd5e7d6402e47561efc1dd097c920a25c79ae0164e0b140
   - path: packs/civic-infrastructure.json
@@ -464,4 +466,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 430a3ca6b868c9e69219f4650899802908ffc236b3d705504efd82e3fff06af1
+  sha256: 14308a45b8370f18475c42766afdfb7126195d7eb9d51007df30fe213046bd77

@@ -8,6 +8,11 @@ description: |
   micro's vehicles coloured by speed against the IDM set's v0, links off the lens shaded by
   meso's vehicles on them, and the walkers. [verified] Source:
   [the viewer crate](../../catalog/ce-viewer.md) at 3bffea3.
+  From efba881 a click selects a vehicle on micro, or failing that a junction, and a panel
+  reads what the game holds about it: for a vehicle its speed, lane, signal, leader, next turn
+  and whether it is on course, its stop decision and whom it lets in or falls in behind; for a
+  junction each approach's lanes, signals, vehicles and standing queues, or meso's count off
+  the lens. [verified] Source: the same, re-read at efba881.
   It holds no model code: every colour and size it uses is a drawing choice, and it reads the
   simulation only through the game crate and sim-core's accessors. [verified] Source: the same.
   What it shows is a picture of the engine, not evidence about it; a finding still comes from a

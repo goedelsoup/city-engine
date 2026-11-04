@@ -38,7 +38,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 6v / 1i / 0o | — | 32 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 12v / 0i / 0o | 3v / 0i / 0o | 70 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 2v / 1i / 0o | 4v / 0i / 0o | 36 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 3v / 1i / 0o | 4v / 0i / 0o | 41 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
