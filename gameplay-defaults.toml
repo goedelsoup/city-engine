@@ -417,3 +417,36 @@ gap_kind = "absent"
 gap = "travel-demand's Model 26W has a shared ride of three or more as a mode, and no node holds how many ride in one."
 rationale = "Three, the fewest such a ride holds, so that turning persons back into vehicles counts the most vehicles the mode allows and never fewer than ride. It is a gameplay value, not a claim about riders."
 used_by = "binding::game_shared_ride_3plus_occupancy, through game::PersonTripDefaults::load, read by the commute probe. The game loop does not read it."
+
+[[entry]]
+id = "fleet-heavy-share-land-use-130"
+not_a_corpus_claim = true
+value = 20
+unit = "%"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "land-use-activity's pack gives an industrial park's (land use 130) vehicle trips and their start times, and no share of them made by heavy vehicles; no pack holds the vehicle mix of any land use's trips."
+rationale = "A fifth of the trip ends at an industrial park are heavy vehicles, so a trip's heavy share is the larger of its two gates' shares of trip ends at land use 130 (a gate's share being 20% of the departures behind it from such sites), and the rest of the city sends none. 20% is the only heavy share in any pack, traffic-design's on-ramp scenario's (finding/mobil-onramp-lane-changing-rate.yml), which is of a freeway's traffic and was chosen for a run, so it is borrowed as a round figure, not read as a fact about industrial parks."
+used_by = "binding::game_heavy_share_land_use_130, through game::FleetDefaults::load; game::Game::set_fleet routes the heavy trips each assignment and gives the lens each link's heavy share."
+
+[[entry]]
+id = "fleet-heavy-length"
+not_a_corpus_claim = true
+value = 12
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's IDM sets are fitted to cars, and no corpus exports how a heavy vehicle drives on a city street; its on-ramp scenario gives trucks a length of 12 m for a run, with IDM values chosen for it rather than fitted."
+rationale = "A heavy vehicle in micro drives by the game's car set with the scenario's truck length, so it takes more room in a queue and at a spawn. Driving otherwise as a car does is the engine's assumption."
+used_by = "binding::game_heavy_driver, through game::FleetDefaults::load; game::Game::set_fleet gives it to the lens, which spawns heavy vehicles with it."
+
+[[entry]]
+id = "fleet-heavy-desired-speed-ratio"
+not_a_corpus_claim = true
+value = 0.667
+unit = "1"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "No corpus exports a heavy vehicle's desired speed on a city street; traffic-design's on-ramp scenario gives trucks v0 80 km/h beside cars' 120 km/h, chosen for a freeway run."
+rationale = "A heavy vehicle's v0 is the game's car set's scaled by the scenario's 80/120, so trucks keep the scenario's ratio to cars on a street whose car v0 is the Lankershim fit's. The ratio, not the freeway speeds, is what carries over; carrying it over is the engine's assumption."
+used_by = "binding::game_heavy_driver, through game::FleetDefaults::load, with fleet-heavy-length."

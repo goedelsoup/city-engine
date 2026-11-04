@@ -441,6 +441,28 @@ pub fn game_shared_ride_3plus_occupancy(defaults: &ChoicesFile) -> Result<f64, S
     Ok(n)
 }
 
+/// The share of the trip ends at an industrial park (land use 130) made by heavy vehicles: the
+/// gameplay default `fleet-heavy-share-land-use-130`, as a fraction.
+pub fn game_heavy_share_land_use_130(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "fleet-heavy-share-land-use-130";
+    let p = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if !(0.0..=100.0).contains(&p) {
+        return Err(format!("{id} is {p}%; a share lies from 0% to 100%"));
+    }
+    Ok(p / 100.0)
+}
+
+/// How a heavy vehicle drives: `car`, the game's micro set, with the length of the gameplay
+/// default `fleet-heavy-length` and its v0 scaled by `fleet-heavy-desired-speed-ratio`.
+pub fn game_heavy_driver(car: IdmParams, defaults: &ChoicesFile) -> Result<IdmParams, String> {
+    let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
+    let (length, ratio) = (get("fleet-heavy-length")?, get("fleet-heavy-desired-speed-ratio")?);
+    if length <= car.length || !(ratio > 0.0 && ratio <= 1.0) {
+        return Err(format!("a heavy vehicle is longer than a car ({length} m) and wants no more than its speed ({ratio})"));
+    }
+    Ok(IdmParams { length, v0: car.v0 * ratio, ..car })
+}
+
 /// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source
 /// term's set named by the gameplay default `emission-non-exhaust-pm25-set`. The pick is the
 /// engine's; the factors come from the pack. Tier 1's are a rate per distance. Tier 2's are
