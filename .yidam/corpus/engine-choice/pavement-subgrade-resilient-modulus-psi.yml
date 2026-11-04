@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Pavement subgrade resilient modulus: 7,500 psi"
+description: |
+  A gameplay default, not a corpus claim: every street sits on a subgrade of resilient modulus
+  7,500 psi, the AASHTO equation's worked example's, borrowed with its structural number (see
+  [the structural number](pavement-structural-number.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at b5cc072.
+  Its gap is absent: no pack gives the subgrade under a city street. The equation takes M_R in
+  psi, a unit the engine schema lacks, so the entry carries no unit and names psi in its key.
+  [verified] Source: the same, the entry's gap.
+properties:
+  choice_kind: gameplay-default
+  key: pavement-subgrade-resilient-modulus-psi
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

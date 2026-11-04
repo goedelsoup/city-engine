@@ -13,6 +13,9 @@ description: |
   and rationale.
   So the figure is borrowed as a round number, and the game's heavy traffic, and what follows
   from it, is a gameplay assumption until a corpus holds a mix by land use. [inference]
+  From this phase a draft asks land-use-activity for a heavy-vehicle share by land use, and
+  nothing has been written to it. [verified] Source: [the
+  draft](../../catalog/oq-lua-heavy-vehicle-share.md).
 properties:
   choice_kind: gameplay-default
   key: fleet-heavy-share-land-use-130

@@ -50,6 +50,10 @@ description: |
   vehicle trips into person trips by NCHRP 758's Eq. 1 at a baseline, and mode_choice counts the
   vehicles a split's riders drive; the module count is unchanged. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md), read again at 3896c26 and 9658abd.
+  From eddb8d3 pavement runs the AASHTO 1993 flexible equation both ways, and has a node of its
+  own (see [sim-core::pavement](sim-core-pavement.yml)); lib.rs lists nineteen modules.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at
+  eddb8d3.
 properties:
   crate: sim-core
   source_path: crates/sim-core

@@ -1,0 +1,31 @@
+class: component
+label: sim-core::pavement — the AASHTO 1993 flexible equation, both ways
+description: |
+  Aashto93 holds the AASHTO 1993 flexible design equation's constants and reads it forward, to
+  the ESALs a structure of structural number SN on a subgrade of modulus M_R (psi) carries before
+  its serviceability falls by ΔPSI, with the reliability term Z_R·S0 given whole; and backward, in
+  closed form, to the fall a number of ESALs brings. Pavement holds a structure from its
+  serviceability when new to the serviceability at which it is worn out, with the ESALs of its
+  life and its serviceability after any number of them. [verified] Source:
+  crates/sim-core/src/pavement.rs, and [sim-core](../../catalog/ce-sim-core.md), at eddb8d3.
+  Its tests reproduce the equation's worked example, SN 4.61 carrying 6.06 million ESALs where
+  the example gives 6.1 million, and hold that the inverse undoes the forward form. [verified]
+  Source: the same.
+  Binding's game_pavement fills it from civic-infrastructure's one parameter set and gameplay
+  defaults for the structure (see [the structural number](../engine-choice/pavement-structural-number.yml)),
+  and the game counts each link's ESALs from the times heavy vehicles drive its length (see
+  [ESALs per heavy vehicle](../engine-choice/pavement-esal-per-heavy-vehicle.yml)). [verified]
+  Source: [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md)
+  at b5cc072 and a5261c6. It is the engine's first model from civic-infrastructure and its first
+  edge from traffic to the wear of what traffic runs on. [inference]
+  Minutes of the game's traffic are nothing to a pavement built for millions of ESALs: over 300 s
+  the most any link carried is under a ten-thousandth of its life. So its wear shows only as a
+  projection of a rate, which the viewer draws and labels as one. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at a5261c6 and [the viewer](../../catalog/ce-viewer.md)
+  at 8f52d78.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/pavement.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of
