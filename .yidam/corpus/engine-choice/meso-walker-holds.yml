@@ -1493,6 +1493,18 @@ description: |
   traced them, and keeping clear stops those that could still stop; the three left are likely from
   vehicles too near the line to stop, so any-lane turns with keeping clear are nearly clean but
   not quite as clean as the trials off. [inference]
+  **Where the close conflicts left with keeping clear come from.** With any-lane turns and keeping
+  clear, micro logs three conflicts under 1 s over eight seeds against eight with any-lane turns
+  alone; keeping clear removes six of the seven in which a left-turner into the kerb lane stood in
+  the junction. Of the three left, two are of that kind, each left-turner last able to stop 1.05
+  and 1.60 s before it crossed its line yet standing 5.2 and 5.0 m into the kerb lane; the third
+  is a left-turner meeting a straight-on vehicle at speed, at 0.90 s, and is there without keeping
+  clear too. No vehicle-step is then less than 2 m behind the one ahead, against 12.1 on the mean
+  across a junction with any-lane turns alone, as [the clear-call
+  probe](../../catalog/ce-clear-call-probe.md) shows. [verified] The two left-turners were judged
+  to have room while they could still stop, so the lane they entered most likely filled in the
+  last second, its rearmost vehicle still above 1 m/s when judged: keeping clear reads the lane as
+  it stands, not where its rearmost will come to rest. [inference]
   **What it leaves out.** The assignment prices no walker, so routes are drawn as though no
   crossing were ever in use. [inference]
 properties:
