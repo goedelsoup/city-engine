@@ -457,9 +457,8 @@ not_a_corpus_claim = true
 value = 1.0
 unit = "1"
 corpus = "civic-infrastructure"
-gap_kind = "open"
-open_node = "load-condition/traffic-loading-esal.yml"
-gap = "civic-infrastructure counts a street's loading in 18-kip equivalent single axle loads (ESALs) and holds how many ESALs a vehicle brings as [open]; no pack gives the ESALs of any vehicle."
+gap_kind = "absent"
+gap = "civic-infrastructure counts a street's loading in 18-kip equivalent single axle loads (ESALs) and holds at [inference] that heavy vehicles dominate the total (load-condition/traffic-loading-esal.yml), but gives no vehicle's ESALs, and no pack does."
 rationale = "Each heavy vehicle that drives a street's length brings it one ESAL, the unit the loading is counted in. It is a round figure for the game, not a claim about trucks, whose ESALs turn on their axles and loads."
 used_by = "binding::game_esals_per_vehicle, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
 
@@ -469,9 +468,8 @@ not_a_corpus_claim = true
 value = 0.0
 unit = "1"
 corpus = "civic-infrastructure"
-gap_kind = "open"
-open_node = "load-condition/traffic-loading-esal.yml"
-gap = "civic-infrastructure holds that passenger cars contribute almost nothing to a street's ESALs at [inference] and their magnitude as [open]; no pack gives a car's ESALs."
+gap_kind = "absent"
+gap = "civic-infrastructure holds at [inference] that passenger cars contribute almost nothing to a street's ESALs (load-condition/traffic-loading-esal.yml), and gives no figure; no pack gives a car's ESALs."
 rationale = "A car brings a street no ESALs, reading the corpus's \"almost nothing\" as none, so in the game only heavy vehicles wear streets."
 used_by = "binding::game_esals_per_vehicle, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
 
