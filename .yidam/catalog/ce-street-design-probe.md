@@ -1,0 +1,27 @@
+---
+name: city-engine street design probe
+description: An example that designs each street of the starter city for its own weekday traffic by the AASHTO 1993 flexible equation solved for structural number, beside the one pavement every street has.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/street-design-probe.rs
+---
+
+Run with `cargo run --release -p game --example street-design-probe -- 20`, read at commit
+f0380aa. For each hour of a weekday it assigns the city's trips to equilibrium as the game
+does, puts the heavy trips on their cheapest routes for each link's heavy share, and sums each
+link's ESALs at the game's 1.09 a heavy pass and 0.0008 a car's. Times 365 and 20 years, with
+no growth and no directional or lane factor, those are the link's design ESALs, and
+Aashto93::structural_number gives the SN that carries them on the game's subgrade (7,500 psi),
+reliability (Z_R 0) and fall in serviceability (4.2 to 2.5). The 20 years and the absent growth
+are the probe's, not a corpus's; civic-infrastructure's design-ESAL node names Y and G and
+exports neither. Nothing is fitted. It printed:
+
+    48 of 48 links carry ESALs in a day; 48 carry heavy vehicles
+    ESALs a day: least 29.0670, quartiles 176.9653 / 239.7336 / 354.1903, most 675.2474
+    design ESALs over 20 years, millions: least 0.2122, quartiles 1.2918 / 1.7501 / 2.5856, most 4.9293
+    structural number: least 2.1537, quartiles 2.9101 / 3.0604 / 3.2645, most 3.6286
+    the one pavement now: SN 4.61, life 22.89 million ESALs; 0 links would need more
+    years SN now would last at the day's ESALs: least 92.8753, quartiles 177.0625 / 262.2263 / 354.3849, most 2157.5588
+
+The run took under 3 s.
