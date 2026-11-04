@@ -69,8 +69,11 @@ slice of traffic:
   misses the turn and goes on where its lane leads. One refused a lane nearer its turn is let
   in: the nearest vehicle in that lane wholly behind its rear holds back from it while it would
   brake no harder than b_safe (gameplay default `micro-let-in`; `none` is offered for a trial).
+  One still refused falls in: it follows that lane's rearmost vehicle ahead of its rear as a
+  leader, braking no harder than b_safe, while it can still stop behind it, to take the lane
+  behind the queue (gameplay default `micro-fall-in`; `none` is offered for a trial).
   Figures below measured on the game before letting in became its default, at 915d272, were
-  measured without it. A lane is on course if it leads on to the
+  measured without it, and those before falling in did, at 30b8e38, without falling in. A lane is on course if it leads on to the
   link the route takes next, onto a lane there that leads on to the link after, so a vehicle
   going straight on may take any lane that goes straight on. A change asks only that neither
   new neighbour overlap the vehicle, and MOBIL bounds braking, not gaps, so a vehicle may change
@@ -453,6 +456,8 @@ slice of traffic:
   With all three trials on, falling in, any-lane turns and keeping clear, micro misses about half
   as many turns as with letting in alone, for some 5.6% more time a vehicle, and close conflicts
   stay under one a run (`--example trials-together-probe`).
+  Falling in is now the game's too, the gameplay default `micro-fall-in`; in the headless run over
+  ten minutes it leaves the city's counts and smallest gap as they were.
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
