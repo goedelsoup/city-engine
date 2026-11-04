@@ -73,6 +73,15 @@ description: |
   likely to stand in the lanes bound left, and those behind a holder who stands while its queue
   moves off stand with it; that, not yet measured, would make the holding a fiftieth of the cost.
   [inference]
+  **What stands behind the holders.** While they hold, the vehicles standing behind the holders,
+  without a break, take 1689.2 vehicle-seconds over the hour on the mean of eight seeds, most of
+  it, 808.4, behind holders standing while the one ahead of them moves. [verified] Source:
+  [the behind-holder probe](../../catalog/ce-behind-holder-probe.md) at e7cc13a. With the holding
+  that is some 2336 vehicle-seconds, about a fourteenth of what letting in adds and an eighth of
+  what the vehicles bound left stand longer, so the queue behind a holder while it holds is not
+  where the cost lies either. It lies after: a lane already full that loses a few seconds of its
+  green carries vehicles over to the next green, and each carried over stands a cycle, which no
+  count taken while the holding lasts can see. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
