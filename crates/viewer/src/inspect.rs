@@ -335,11 +335,12 @@ fn describe_link(city: &City, wear: &Wear, l: LinkId) -> String {
         pavement.initial,
         pavement.terminal,
     );
-    let (_, rule, period) = &wear.pavement.improvement;
+    let ((class, rule), period) = (wear.pavement.rule(wear.arterials[l.0]), wear.pavement.improvement.2);
     s.push_str(&format!(
-        "
-improvement rule, checked every {period} yr: resurface below {}, reconstruct below {}",
-        rule.deficiency, rule.reconstruction
+        "\n{}, checked every {period} yr: resurface below {}, reconstruct below {}",
+        class.replace('_', " "),
+        rule.deficiency,
+        rule.reconstruction
     ));
     let years = |t: Treatment| {
         let y: Vec<String> = wear.plans[l.0].iter().filter(|&&(_, d)| d == t).map(|(y, _)| format!("{y:.0}")).collect();
@@ -350,8 +351,7 @@ improvement rule, checked every {period} yr: resurface below {}, reconstruct bel
         }
     };
     s.push_str(&format!(
-        "
-over {HORIZON:.0} yr: resurfaced {}; reconstructed {}",
+        "\nover {HORIZON:.0} yr: resurfaced {}; reconstructed {}",
         years(Treatment::Resurface),
         years(Treatment::Reconstruct)
     ));

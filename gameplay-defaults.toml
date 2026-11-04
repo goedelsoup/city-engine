@@ -511,8 +511,29 @@ value = "urban_collector"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
 gap = "civic-infrastructure's HERS pavement improvement rule (model/hers-pavement-improvement.yml) exports its urban deficiency and reconstruction levels by functional class, from a collector's to an interstate's, and the starter city's streets have no functional class."
-rationale = "Every street takes an urban collector's levels, resurfaced below PSR 2.4 and reconstructed below 1.5: the starter city is a grid of short blocks with no through route, nearer a collector than an arterial, and 2.4 sits by the game's worn-out serviceability of 2.5 (pavement-terminal-serviceability), so a street designed for its traffic is resurfaced near its design period. The levels are the pack's; the class is the engine's."
+rationale = "Every street not classed an arterial (pavement-arterial-class, pavement-arterial-share) takes an urban collector's levels, resurfaced below PSR 2.4 and reconstructed below 1.5: the starter city is a grid of short blocks with no through route, nearer a collector than an arterial, and 2.4 sits by the game's worn-out serviceability of 2.5 (pavement-terminal-serviceability), so a street designed for its traffic is resurfaced near its design period. The levels are the pack's; the class is the engine's."
 used_by = "binding::game_improvement, through game::PavementDefaults::load; game::Game::improvements runs the rule on each link."
+
+[[entry]]
+id = "pavement-arterial-class"
+not_a_corpus_claim = true
+value = "urban_minor_arterial"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure's HERS pavement improvement rule (model/hers-pavement-improvement.yml) exports urban levels by functional class, and its street right-of-way node (service-network/street-right-of-way.yml) gives the functional hierarchy, arterials for mobility and collectors between them and locals, with no traffic volume that places a street in a class."
+rationale = "The game's busiest streets (pavement-arterial-share) take an urban minor arterial's levels, resurfaced below PSR 2.6 and reconstructed below 2.0: the starter city has no through route a principal arterial would be, and a minor arterial is the class next above a collector. Its deficiency level sits above the game's worn-out serviceability of 2.5, so such a street is resurfaced a little before its design period. The levels are the pack's; the class is the engine's."
+used_by = "binding::game_arterial_improvement, through game::PavementDefaults::load; game::PavementDefaults::arterials picks the streets."
+
+[[entry]]
+id = "pavement-arterial-share"
+not_a_corpus_claim = true
+value = 0.3333
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure gives no traffic volume, share of mileage or other rule that places a street in a functional class."
+rationale = "The third of the game's links with the most weekday ESALs, rounded to the nearest whole link, are classed arterials (pavement-arterial-class) and the rest collectors (pavement-hers-functional-class). Ranking by the ESALs the pavement is designed for keeps the class with the traffic the street carries; a third is a round share that leaves most streets collectors, and is not a mileage share from any source."
+used_by = "binding::game_arterial_improvement, through game::PavementDefaults::load; game::PavementDefaults::arterials picks the streets."
 
 [[entry]]
 id = "pavement-improvement-period-years"

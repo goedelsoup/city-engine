@@ -341,14 +341,20 @@ impl FleetDefaults {
 /// reliability, worn-out serviceability, period and growth are gameplay defaults (`pavement-*`).
 /// Streets are improved by FHWA HERS's rule from the same pack, at the functional class and
 /// period of the gameplay defaults `pavement-hers-functional-class` and
-/// `pavement-improvement-period-years`.
+/// `pavement-improvement-period-years`, but for the busiest, which take the class of
+/// `pavement-arterial-class` (see [`arterials`](Self::arterials)).
 #[derive(Debug, Clone)]
 pub struct PavementDefaults {
     pub design: (String, Design),
     pub esal_car: f64,
     pub esal_heavy: f64,
-    /// The HERS set's id, the rule, and the years between its checks.
+    /// The HERS set's id, the rule for streets not classed arterials, and the years between
+    /// its checks.
     pub improvement: (String, Improvement, f64),
+    /// The functional class of streets not classed arterials.
+    pub class: String,
+    /// The arterials' functional class, their rule, and the share of streets classed arterials.
+    pub arterial: (String, Improvement, f64),
 }
 
 impl PavementDefaults {
@@ -363,14 +369,38 @@ impl PavementDefaults {
             esal_car,
             esal_heavy,
             improvement: binding::game_improvement(&ci, &defaults)?,
+            class: defaults.get("pavement-hers-functional-class").and_then(|c| c.as_str()).unwrap_or_default().to_string(),
+            arterial: binding::game_arterial_improvement(&ci, &defaults)?,
         })
     }
 
+    /// Which streets are classed arterials, by link id, from each one's ESALs a day: the
+    /// arterial share of them, rounded to a whole street, with the most ESALs, ties going to the
+    /// lower id.
+    pub fn arterials(&self, a_day: &[f64]) -> Vec<bool> {
+        let n = (self.arterial.2 * a_day.len() as f64).round() as usize;
+        let mut order: Vec<usize> = (0..a_day.len()).collect();
+        order.sort_by(|&i, &j| a_day[j].total_cmp(&a_day[i]));
+        let mut out = vec![false; a_day.len()];
+        order.into_iter().take(n).for_each(|i| out[i] = true);
+        out
+    }
+
+    /// The functional class and the improvement rule of an arterial street or another.
+    pub fn rule(&self, arterial: bool) -> (&str, &Improvement) {
+        if arterial {
+            (&self.arterial.0, &self.arterial.1)
+        } else {
+            (&self.class, &self.improvement.1)
+        }
+    }
+
     /// The improvements a street carrying `a_day` ESALs a day gets over `years` on the pavement
-    /// designed for it, each with the years from new at which it is done: the rule checked a
-    /// period at a time, every day of the year carrying `a_day`.
-    pub fn improvements(&self, a_day: f64, years: f64) -> Vec<(f64, Treatment)> {
-        let (_, rule, period) = &self.improvement;
+    /// designed for it, each with the years from new at which it is done: its class's rule,
+    /// an arterial's or another's, checked a period at a time, every day of the year carrying
+    /// `a_day`.
+    pub fn improvements(&self, a_day: f64, arterial: bool, years: f64) -> Vec<(f64, Treatment)> {
+        let ((_, rule), period) = (self.rule(arterial), self.improvement.2);
         let periods = (years / period).ceil() as usize;
         let done = rule.over(&self.design.1.pavement(a_day), a_day * 365.0 * period, periods);
         done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
@@ -1076,9 +1106,11 @@ impl Game {
 
     /// The improvements each link's pavement gets over `years`, by link id, each with the years
     /// from new at which it is done (see [`PavementDefaults::improvements`]), every day of the
-    /// year carrying the link's weekday ESALs (see [`esals_a_day`](Self::esals_a_day)).
+    /// year carrying the link's weekday ESALs (see [`esals_a_day`](Self::esals_a_day)), and the
+    /// busiest classed arterials (see [`PavementDefaults::arterials`]).
     pub fn improvements(&self, p: &PavementDefaults, years: f64) -> Vec<Vec<(f64, Treatment)>> {
-        self.esals_a_day(p).into_iter().map(|a_day| p.improvements(a_day, years)).collect()
+        let a_day = self.esals_a_day(p);
+        a_day.iter().zip(p.arterials(&a_day)).map(|(&a, arterial)| p.improvements(a, arterial, years)).collect()
     }
 
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
@@ -1306,13 +1338,25 @@ mod tests {
         let g = Game::load(&root).expect("starter city");
         let p = PavementDefaults::load(&root).expect("pavement defaults");
         let design = p.design.1.years;
-        for done in g.improvements(&p, 3.0 * design) {
-            // Designed to reach 2.5 at the design period, each falls below the collector's 2.4
-            // just after it, and is resurfaced the year before; resurfaced, it wears again.
+        let arterials = p.arterials(&g.esals_a_day(&p));
+        assert_eq!(arterials.iter().filter(|&&a| a).count(), (p.arterial.2 * arterials.len() as f64).round() as usize);
+        for (done, arterial) in g.improvements(&p, 3.0 * design).into_iter().zip(arterials) {
+            // Designed to reach 2.5 at the design period, a collector falls below its 2.4 just
+            // after it and is resurfaced the year before, and an arterial is resurfaced before
+            // it reaches its 2.6; resurfaced, each wears again.
             let &(first, t) = done.first().expect("a street carrying ESALs is resurfaced");
-            assert!(t == Treatment::Resurface && (design - 1.0..=design + 2.0).contains(&first), "{done:?}");
+            let window = if arterial { design - 5.0..=design } else { design - 1.0..=design + 2.0 };
+            assert!(t == Treatment::Resurface && window.contains(&first), "{arterial} {done:?}");
             assert!(done.len() >= 2 && done.iter().all(|&(_, t)| t == Treatment::Resurface), "{done:?}");
         }
+    }
+
+    #[test]
+    fn the_busiest_streets_are_classed_arterials() {
+        let p = PavementDefaults::load(&pack::repo_root().expect("repo root")).expect("pavement defaults");
+        let a = p.arterials(&[5.0, 1.0, 9.0, 3.0, 9.0, 0.0]);
+        assert_eq!(a, [false, false, true, false, true, false]);
+        assert!(p.rule(true).1.deficiency > p.rule(false).1.deficiency);
     }
 
     #[test]
