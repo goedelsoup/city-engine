@@ -27,6 +27,10 @@ description: |
   [the draft](../../catalog/oq-ueh-pack-requests.md), revised at 5de6029.
   The decision would be revisited if a bound corpus exports a dispersion model or the pathway's
   missing inputs. [inference]
+  From debb640 the game gives those grams link by link and the viewer shades links by them, as
+  emission per kilometre of link, still with no concentration. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) and [the viewer crate](../../catalog/ce-viewer.md),
+  at debb640.
 properties:
   status: decided
   decided_at: 5de6029
@@ -39,5 +43,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
   - target: ../design-decision.ont.yml
     relationship: instance-of
