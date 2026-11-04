@@ -123,14 +123,14 @@ slice of traffic:
   spawns heavy vehicles in that share and logs their metres apart, and meso's heavy metres are
   its metres in it. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
-truck factors for NHI-05-037's class 9 and light vehicles, and reads them against
-civic-infrastructure's AASHTO 1993 flexible design equation on a default street, structural
-number 4.61 on a 7,500 psi subgrade at mean reliability, worn out at serviceability 2.5 after
-22.9 million. The factors are the pack's, at `[inference]` for their unit; taking class 9's
-for the game's heavy vehicle, and the street, are gameplay defaults, the street borrowing the
-pack's worked example's structure. That structure is far more than the game's traffic needs:
-`--example street-design-probe` designs each street for its own weekday ESALs over 20 years, a
-period of the probe's, and gives structural numbers of 2.15 to 3.63. Run one signalized approach with
+truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for
+its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 20-year design
+period with no growth, as civic-infrastructure's design-ESAL model accumulates them, and the
+structural number the pack's AASHTO 1993 flexible equation gives for them, on a 7,500 psi
+subgrade at mean reliability, worn out at serviceability 2.5. The starter city's streets take
+2.15 to 3.63 (`--example street-design-probe`). The factors are the pack's, at `[inference]`
+for their unit; taking class 9's for the game's heavy vehicle, the period, the growth and the
+subgrade are gameplay defaults. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
@@ -832,7 +832,8 @@ period of the probe's, and gives structural numbers of 2.15 to 3.63. Run one sig
   shades each link by the non-exhaust PM2.5 the game spreads over it by metres driven, per km
   of link per hour over the last five game minutes: emission along links, not a
   concentration. `W` shades each link by the years its pavement would last if the last five game
-minutes' loads held day and night, a projection from a moment of the day, not a forecast. Neither
+minutes' loads held day and night, a projection from a moment of the day, not a forecast; its
+colours centre on the 20 years each street is built for, so a peak hour shows red. Neither
 overlay models anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
