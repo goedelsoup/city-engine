@@ -190,10 +190,12 @@ fn describe_vehicle(city: &City, id: u64) -> Option<String> {
     let lane = g.lane(v.lane);
     let n = g.link(lane.link).lanes.len();
     let mut s = format!(
-        "vehicle {id}\n\
+        "{} {id}, {:.0} m long\n\
          {:.1} m/s ({:.0} km/h), desired {:.1} m/s\n\
          link {} heading {}, lane {} of {n} from the kerb ({})\n\
          {:.0} m along {:.0} m; its line {}",
+        if v.heavy() { "heavy vehicle" } else { "vehicle" },
+        v.driver().length,
         v.v,
         v.v * 3.6,
         v.driver().v0,
@@ -376,7 +378,8 @@ mod tests {
         let city = running(60.0);
         let v = &city.game.lens().micro().vehicles()[0];
         let text = describe_vehicle(&city, v.id).expect("on micro");
-        assert!(text.starts_with(&format!("vehicle {}\n", v.id)), "{text}");
+        let kind = if v.heavy() { "heavy vehicle" } else { "vehicle" };
+        assert!(text.starts_with(&format!("{kind} {}, {:.0} m long\n", v.id, v.driver().length)), "{text}");
         assert!(text.contains("m/s") && text.contains("from the kerb"), "{text}");
         assert!(describe_vehicle(&city, u64::MAX).is_none());
     }
