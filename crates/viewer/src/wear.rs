@@ -1,7 +1,9 @@
 //! The pavement wear overlay: `W` shades each link by how many years its pavement would last if
 //! the ESALs it carried over the last few game minutes kept coming at that rate, day and night.
-//! That is a projection from a moment of the day, not a forecast; the ESALs and the pavement's
-//! life are the game's, from [`Game::link_esals`] and [`PavementDefaults`], and the window, the
+//! That is a projection from a moment of the day, not a forecast. Each link's pavement is
+//! designed for its own weekday traffic, so a link wears out in its design period at the day's
+//! mean rate and the overlay shows which run ahead of it now. The ESALs and each pavement's life
+//! are the game's, from [`Game::link_esals`] and [`Game::pavements`], and the window, the
 //! sampling, the projection and the colours are drawing choices.
 
 use std::collections::VecDeque;
@@ -18,22 +20,27 @@ const SAMPLE: f64 = 30.0;
 const WINDOW: f64 = 300.0;
 /// Seconds in a year of 365.25 days.
 const YEAR: f64 = 365.25 * 86_400.0;
-/// The years the colours run over: a link that would last this little or less is the reddest,
-/// and one that would last as long or longer is dark.
-pub const SOONEST: f64 = 10.0;
-pub const LATEST: f64 = 1000.0;
+/// The colours run over this factor either side of the design period: a link that would last
+/// the period over it or less is the reddest, and one that would last the period times it or
+/// more is dark.
+pub const SPAN: f64 = 10.0;
 
 #[derive(Resource)]
 pub struct Wear {
     pavement: PavementDefaults,
+    /// Each link's pavement's life, ESALs, by link id.
+    lives: Vec<f64>,
     pub on: bool,
     /// Game time and each link's ESALs so far, oldest first.
     samples: VecDeque<(f64, Vec<f64>)>,
 }
 
 impl Wear {
-    pub fn load(root: &std::path::Path) -> Result<Self, String> {
-        Ok(Wear { pavement: PavementDefaults::load(root)?, on: false, samples: VecDeque::new() })
+    /// The overlay over `game`'s links, its pavement design read under `root`.
+    pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
+        let pavement = PavementDefaults::load(root)?;
+        let lives = game.pavements(&pavement).iter().map(|p| p.life_esals()).collect();
+        Ok(Wear { pavement, lives, on: false, samples: VecDeque::new() })
     }
 
     /// Takes a sample if one is due, and lets go of those older than the window needs.
@@ -59,20 +66,20 @@ impl Wear {
         if dt <= 0.0 {
             return None;
         }
-        let life = self.pavement.pavement.1.life_esals();
-        Some((a.iter().zip(b).map(|(a, b)| life / ((b - a) / dt * YEAR)).collect(), dt))
+        Some((a.iter().zip(b).zip(&self.lives).map(|((a, b), life)| life / ((b - a) / dt * YEAR)).collect(), dt))
     }
 
-    /// The pavement's life, ESALs.
-    pub fn life(&self) -> f64 {
-        self.pavement.pavement.1.life_esals()
+    /// The years each link's pavement is designed to last.
+    pub fn design_years(&self) -> f64 {
+        self.pavement.design.1.years
     }
 }
 
-/// How soon a link wears out on the colours' scale: 1 at [`SOONEST`] years or sooner, 0 at
-/// [`LATEST`] or later, and between them by the logarithm of the years.
-pub fn soonness(years: f64) -> f64 {
-    ((LATEST.log10() - years.log10()) / (LATEST.log10() - SOONEST.log10())).clamp(0.0, 1.0)
+/// How soon a link wears out on the colours' scale, against `design` years: 1 at the design
+/// period over [`SPAN`] or sooner, 0 at it times [`SPAN`] or later, and between them by the
+/// logarithm of the years, a link wearing out on time at ½.
+pub fn soonness(years: f64, design: f64) -> f64 {
+    (0.5 - (years / design).log10() / (2.0 * SPAN.log10())).clamp(0.0, 1.0)
 }
 
 pub struct WearPlugin;
@@ -104,7 +111,7 @@ mod tests {
     fn years_come_after_two_samples_and_follow_the_window_s_esals() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
-        let mut wear = Wear::load(&root).expect("pavement defaults");
+        let mut wear = Wear::load(&root, &game).expect("pavement defaults");
         game.set_speed(LENS_MAX_SPEED);
         wear.sample(&game);
         assert!(wear.years().is_none());
@@ -117,6 +124,6 @@ mod tests {
         assert!((WINDOW..WINDOW + 2.0 * SAMPLE).contains(&dt), "{dt}");
         assert!(years.iter().all(|&y| y > 0.0));
         assert!(years.iter().any(|y| y.is_finite()));
-        assert_eq!((soonness(SOONEST / 2.0), soonness(LATEST * 2.0), soonness(f64::INFINITY)), (1.0, 0.0, 0.0));
+        assert_eq!((soonness(0.5, 20.0), soonness(20.0, 20.0), soonness(400.0, 20.0), soonness(f64::INFINITY, 20.0)), (1.0, 0.5, 0.0, 0.0));
     }
 }

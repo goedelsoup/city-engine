@@ -109,6 +109,39 @@ impl Pavement {
     }
 }
 
+/// How a street's pavement is designed for its traffic: the design ESALs are its ESALs a day
+/// times 365, the design period in years and the growth factor, as the design-ESAL model
+/// accumulates them, and its structural number the one the equation gives for them, on the
+/// subgrade and reliability given, from `initial` serviceability to `terminal`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Design {
+    pub equation: Aashto93,
+    pub mr_psi: f64,
+    pub reliability: f64,
+    pub initial: f64,
+    pub terminal: f64,
+    pub years: f64,
+    pub growth: f64,
+}
+
+impl Design {
+    /// The ESALs a street carrying `a_day` is designed for.
+    pub fn esals(&self, a_day: f64) -> f64 {
+        a_day * 365.0 * self.years * self.growth
+    }
+
+    /// The pavement designed for a street carrying `a_day` ESALs a day.
+    pub fn pavement(&self, a_day: f64) -> Pavement {
+        let sn = self.equation.structural_number(self.mr_psi, self.reliability, self.initial - self.terminal, self.esals(a_day));
+        Pavement {
+            equation: self.equation,
+            structure: Structure { sn, mr_psi: self.mr_psi, reliability: self.reliability },
+            initial: self.initial,
+            terminal: self.terminal,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -159,5 +192,14 @@ mod tests {
         assert_eq!(p.serviceability(0.0), 4.2);
         assert!((p.serviceability(p.life_esals()) - 2.5).abs() < 1e-9);
         assert!(p.serviceability(p.life_esals() / 2.0) > 2.5);
+    }
+
+    #[test]
+    fn a_street_designed_for_its_traffic_lasts_its_design_period_and_more_traffic_needs_more() {
+        let d = Design { equation: EQ, mr_psi: 7500.0, reliability: 0.0, initial: 4.2, terminal: 2.5, years: 20.0, growth: 1.0 };
+        let (light, busy) = (d.pavement(100.0), d.pavement(1000.0));
+        assert!((light.life_esals() / (100.0 * 365.0 * 20.0) - 1.0).abs() < 1e-9);
+        assert!(busy.structure.sn > light.structure.sn);
+        assert_eq!(Design { growth: 2.0, ..d }.esals(100.0), 2.0 * d.esals(100.0));
     }
 }

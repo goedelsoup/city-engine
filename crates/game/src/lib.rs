@@ -37,7 +37,7 @@ use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
-use sim_core::pavement::Pavement;
+use sim_core::pavement::{Design, Pavement};
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::walkway::Walkers;
@@ -334,25 +334,26 @@ impl FleetDefaults {
     }
 }
 
-/// How the game's streets wear: the AASHTO 1993 pavement every street has, with the id of the
-/// set its equation came from, and the ESALs a car and a heavy vehicle bring a street each time
-/// they drive its length, the pack's truck factors. The street and the factors' pick are
-/// gameplay defaults (`pavement-*`).
+/// How the game's streets are built and wear: the AASHTO 1993 design each street's pavement
+/// takes for its own traffic, with the id of the set the equation came from, and the ESALs a car
+/// and a heavy vehicle bring each time they drive a street's length, from civic-infrastructure's
+/// design-ESAL model at the gameplay default `pavement-esal-heavy-factor`. The design's subgrade,
+/// reliability, worn-out serviceability, period and growth are gameplay defaults (`pavement-*`).
 #[derive(Debug, Clone)]
 pub struct PavementDefaults {
-    pub pavement: (String, Pavement),
+    pub design: (String, Design),
     pub esal_car: f64,
     pub esal_heavy: f64,
 }
 
 impl PavementDefaults {
-    /// Reads the game's pavement from gameplay-defaults.toml and its equation and truck factors
+    /// Reads the game's pavement design from gameplay-defaults.toml and its equation and truck factors
     /// from civic-infrastructure's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
         let ((_, esal_car), (_, esal_heavy)) = binding::game_esals_per_vehicle(&ci, &defaults)?;
-        Ok(PavementDefaults { pavement: binding::game_pavement(&ci, &defaults)?, esal_car, esal_heavy })
+        Ok(PavementDefaults { design: binding::game_pavement(&ci, &defaults)?, esal_car, esal_heavy })
     }
 }
 
@@ -1026,6 +1027,33 @@ impl Game {
             .collect()
     }
 
+    /// The ESALs each link carries in a weekday, by link id: each hour's trips assigned to
+    /// equilibrium on meso's network as the game routes them, and its heavy trips, if the city
+    /// has any, put on their cheapest routes for each link's heavy share, at `p`'s ESALs a pass.
+    /// Every trip through a link drives its length.
+    pub fn esals_a_day(&self, p: &PavementDefaults) -> Vec<f64> {
+        let links = self.network.graph().link_count();
+        let mut day = vec![0.0; links];
+        for (h, (_, trips)) in self.hours.iter().enumerate() {
+            let (a, _) = route(&self.network, trips, self.bpr);
+            let shares = match &self.fleet {
+                Some((_, heavy)) => heavy_shares(&self.network, &a, &heavy[h], self.bpr),
+                None => vec![0.0; links],
+            };
+            for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.flows) {
+                let share = shares[arc.link.0];
+                day[arc.link.0] += 3600.0 * f * (share * p.esal_heavy + (1.0 - share) * p.esal_car);
+            }
+        }
+        day
+    }
+
+    /// Each link's pavement, by link id, designed by `p` for the ESALs it carries in a weekday
+    /// (see [`esals_a_day`](Self::esals_a_day)).
+    pub fn pavements(&self, p: &PavementDefaults) -> Vec<Pavement> {
+        self.esals_a_day(p).into_iter().map(|a_day| p.design.1.pavement(a_day)).collect()
+    }
+
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
     /// tiers. Each micro vehicle's metres take its own mean speed on micro, to when it left or
     /// to now, as the trip mean speed. Meso keeps no vehicle apart from another, so its metres
@@ -1232,10 +1260,17 @@ mod tests {
         assert!(esals.iter().zip(&heavy).any(|(&e, &h)| e > 0.0 && h == 0.0));
         let worst = (0..esals.len()).max_by(|&a, &b| esals[a].total_cmp(&esals[b])).unwrap();
         assert!(heavy[worst] > 0.0);
-        // Minutes of traffic are nothing to a pavement built for millions of ESALs.
-        let (_, pavement) = &p.pavement;
-        let most = esals.iter().copied().fold(0.0, f64::max);
-        assert!(most < 1e-4 * pavement.life_esals() && pavement.serviceability(most) > pavement.terminal);
+        // Each link's pavement is built for 20 years of its weekday ESALs, so minutes of traffic
+        // are nothing to it, and a busier link's is stronger.
+        let (day, pavements) = (g.esals_a_day(&p), g.pavements(&p));
+        assert!(day.iter().all(|&d| d > 0.0));
+        for ((&d, pave), &e) in day.iter().zip(&pavements).zip(&esals) {
+            assert!((pave.life_esals() / (d * 365.0 * 20.0) - 1.0).abs() < 1e-6);
+            assert!(e < 1e-4 * pave.life_esals() && pave.serviceability(e) > pave.terminal);
+        }
+        let (quiet, busy) =
+            (0..day.len()).fold((0, 0), |(q, b), l| (if day[l] < day[q] { l } else { q }, if day[l] > day[b] { l } else { b }));
+        assert!(pavements[busy].structure.sn > pavements[quiet].structure.sn);
     }
 
     #[test]

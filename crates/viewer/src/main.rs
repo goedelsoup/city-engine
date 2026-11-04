@@ -64,7 +64,7 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
-    let wear = match wear::Wear::load(&root) {
+    let wear = match wear::Wear::load(&root, &game) {
         Ok(w) => w,
         Err(e) => {
             eprintln!("viewer: {e}");
@@ -225,7 +225,9 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
         let top = r.iter().copied().fold(0.0, f64::max);
         r.into_iter().map(|x| if top > 0.0 { x / top } else { 0.0 }).collect::<Vec<_>>()
     });
-    let rates = rates.or_else(|| wear.on.then(|| wear.years()).flatten().map(|(y, _)| y.into_iter().map(wear::soonness).collect()));
+    let rates = rates.or_else(|| {
+        wear.on.then(|| wear.years()).flatten().map(|(y, _)| y.into_iter().map(|y| wear::soonness(y, wear.design_years())).collect())
+    });
     for l in 0..g.link_count() {
         let link = LinkId(l);
         let inside = lens.is_inside(link);
@@ -319,12 +321,12 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut text: Qu
         s.push_str(&match wear.years() {
             Some((y, dt)) => format!(
                 "\npavement life if the last {:.0} min's loading held day and night: \
-                 soonest {:.0} years on a link (red {:.0} or fewer, dark {:.0} or more); {:.1} million ESALs a street",
+                 soonest {:.0} years on a link; each built for {:.0} years of its weekday's (red {:.0} or fewer, dark {:.0} or more)",
                 dt / 60.0,
                 y.iter().copied().fold(f64::INFINITY, f64::min),
-                wear::SOONEST,
-                wear::LATEST,
-                wear.life() / 1e6
+                wear.design_years(),
+                wear.design_years() / wear::SPAN,
+                wear.design_years() * wear::SPAN
             ),
             None => "\npavement life: sampling".to_string(),
         });
