@@ -7,7 +7,15 @@ city-engine never writes to a corpus.
 `asset/flexible-asphalt-pavement.yml`, the layer-coefficient parameters
 `aashto-1993-flexible-structural-number-a1.yml` to `-a3.yml`, and the pack, which exports the
 AASHTO 1993 flexible equation's one set without the layer coefficients and no lifecycle cost.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part at civic-infrastructure `d2fbe7e2`, the engine's re-pin. The pack
+now carries the layer coefficients per inch at `[inference]`, with NHI-05-037's design a2 of 0.18
+and m2 of 1.0, and exports FHWA's HERS pavement improvement rule as a macro model: its urban
+deficiency and reconstruction levels by functional class, the PSR a resurfacing adds and caps at,
+and SN after improvement per inch of overlay. The overlay thicknesses (HERS Table 4-9) stay out
+for want of an inch unit, and the costs, Maryland's and HERS-ST's urban resurfacing and
+reconstruction among them, stay held as lifecycle-cost lines for want of a money unit and cost
+section. NCDOT's age-based schedule stays held and is not exported. city-engine wrote nothing to
+civic-infrastructure.
 
 ---
 
