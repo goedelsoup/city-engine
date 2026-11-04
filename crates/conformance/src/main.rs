@@ -456,6 +456,24 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              corpus claim; the factors are the pack's).\n"
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::AASHTO_93_NODE) {
+        let (id, p) = binding::game_pavement(pack, defaults)?;
+        let (car, heavy) = binding::game_esals_per_vehicle(defaults)?;
+        let _ = writeln!(
+            report,
+            "Game streets wear by the AASHTO 1993 flexible equation on set `{id}`: each is a pavement of structural number {} \
+             on a {} psi subgrade, read at the mean (Z_R 0), new at {} and worn out at {}, which it reaches after \
+             {:.2} million ESALs. A heavy vehicle brings {heavy} ESAL and a car {car} each time it drives a street's length \
+             (gameplay defaults `pavement-structural-number`, `pavement-subgrade-resilient-modulus-psi`, \
+             `pavement-reliability-z-r`, `pavement-terminal-serviceability`, `pavement-esal-per-heavy-vehicle` and \
+             `pavement-esal-per-car`, not corpus claims; the equation's constants are the pack's).\n",
+            p.structure.sn,
+            p.structure.mr_psi,
+            p.initial,
+            p.terminal,
+            p.life_esals() / 1e6
+        );
+    }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),
         (FixtureKind::ReferenceImplementation, "Reference implementation: the engine against the corpus's own calculator"),
