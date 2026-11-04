@@ -171,3 +171,6 @@ it refuses any other value.
 
 At 2c2cc0e game_meso_walker_holds names live-crossings the game's value and none "offered for a
 trial".
+
+At 915d272 game_let_in reads the gameplay default micro-let-in: true for hold-back, "the game's",
+false for none, "offered for a trial", and it refuses any other value.

@@ -233,3 +233,13 @@ longer stop. Above the lens's speed there are no walkers, and meso holds nothing
 At 2c2cc0e meso-walker-holds is live-crossings, whose rationale now says "so a vehicle is held for
 a walker off the lens as on it", that "The assignment prices no walker", and that "`none`, meso's
 vehicles seeing no walkers as until this default, is offered for a trial and is not the game's."
+
+At 915d272 it adds entry micro-let-in, value hold-back, corpus traffic-design, gap_kind absent:
+"traffic-design's MOBIL node puts route-driven and preparatory behaviour outside MOBIL, and no
+corpus holds a rule for letting a driver in." Its rationale says "The nearest vehicle in the lane
+refused, wholly behind the refused vehicle's rear, holds back from that rear as it would from a
+leader, or stands if it stands, while it would brake no harder than b_safe for it", that "Letting
+in at all, and how, are the engine's assumptions, not corpus findings; b_safe is the pack's", and
+that "`none`, no vehicle letting another in as until this default, is offered for a trial and is
+not the game's." It is used by "binding::game_let_in, which takes hold-back or none and refuses
+any other value, through game::MicroDefaults::load".
