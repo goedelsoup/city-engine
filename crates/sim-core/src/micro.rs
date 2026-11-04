@@ -520,6 +520,9 @@ pub struct MicroSim {
     /// The vehicles the last step weighed a lane change for and that kept their lane: by id, the
     /// lane weighed and why.
     kept: Vec<(u64, LaneId, Kept)>,
+    /// The vehicles the last step held back to let one in, by id, each with the id of the one
+    /// it let in.
+    letting_in: Vec<(u64, u64)>,
     /// The vehicles the last step found closer behind another vehicle than their s0: by id,
     /// the leader's id and the gap, m.
     close: Vec<(u64, u64, f64)>,
@@ -613,6 +616,7 @@ impl MicroSim {
             held: Vec::new(),
             giving_way: Vec::new(),
             kept: Vec::new(),
+            letting_in: Vec::new(),
             close: Vec::new(),
             changed: Vec::new(),
             predecessors,
@@ -666,6 +670,13 @@ impl MicroSim {
     /// run allows no lane changes.
     pub fn kept_lanes(&self) -> &[(u64, LaneId, Kept)] {
         &self.kept
+    }
+
+    /// The vehicles the last step held back to let a vehicle in, by
+    /// [`set_let_in`](Self::set_let_in), by id, each with the id of the one it let in: those
+    /// whose acceleration the holding lowered. Empty where the run lets no one in.
+    pub fn letting_in(&self) -> &[(u64, u64)] {
+        &self.letting_in
     }
 
     /// The vehicles the last step found closer behind another vehicle than their own s0, by
@@ -1547,6 +1558,7 @@ impl MicroSim {
             self.held.clear();
             self.giving_way.clear();
             self.kept.clear();
+            self.letting_in.clear();
             self.close.clear();
             self.changed.clear();
             self.steps += 1;
@@ -1569,6 +1581,7 @@ impl MicroSim {
         self.held.clear();
         self.giving_way.clear();
         self.kept.clear();
+        self.letting_in.clear();
         self.close.clear();
         self.changed.clear();
         for lane in &lanes {
@@ -1599,7 +1612,11 @@ impl MicroSim {
                     let c = &self.vehicles[c];
                     let a_let = veh.driver.acceleration_with(veh.v, (c.s - c.driver.length - veh.s).max(1e-3), c.v, self.gap_floor);
                     if a_let >= -rule.b_safe {
-                        acc[i] = acc[i].min(if veh.v <= 0.0 { a_let.max(0.0) } else { a_let });
+                        let held = if veh.v <= 0.0 { a_let.max(0.0) } else { a_let };
+                        if held < acc[i] {
+                            acc[i] = held;
+                            self.letting_in.push((veh.id, c.id));
+                        }
                     }
                 }
                 if a.for_walkers {
@@ -2785,16 +2802,19 @@ mod tests {
                 s -= 7.0;
             }
             let id = sim.place(kerb, 397.0, 0.0, Route::Path(vec![kerb, turn]));
+            let mut seen = false;
             while sim.time() < 200.0 {
                 sim.step();
+                seen |= sim.letting_in().iter().any(|&(_, c)| c == id);
                 if sim.vehicle(id).is_none_or(|v| v.lane != kerb) {
-                    return sim.time();
+                    return (sim.time(), seen);
                 }
             }
-            f64::INFINITY
+            (f64::INFINITY, seen)
         };
-        let (without, with) = (run(false), run(true));
+        let ((without, held_without), (with, held_with)) = (run(false), run(true));
         assert!(with < 30.0 && without > 50.0, "let in at {with}, not at {without}");
+        assert!(held_with && !held_without, "a vehicle held back for it: {held_with} with letting in, {held_without} without");
     }
 
     #[test]
