@@ -443,6 +443,8 @@ slice of traffic:
   for those that make the turn (`--example right-miss-probe`).
   Letting such a vehicle slow to fall in behind that queue, another off-by-default trial, spares
   a quarter of those misses but adds about 2% to each vehicle's time in the city (`--example fall-in-probe`).
+  Two-thirds of what it adds between signals falls on the vehicles bound right themselves
+  (`--example fall-in-turn-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
