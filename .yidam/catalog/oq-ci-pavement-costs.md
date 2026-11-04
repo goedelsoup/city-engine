@@ -14,3 +14,9 @@ cost, and that its pack exports no lifecycle cost and none of the layer coeffici
 asks the pack to export the cost and the coefficients, and the corpus to hold what a
 mill-and-overlay costs and restores. city-engine wrote nothing to civic-infrastructure; its
 status says it is drafted and not yet carried over.
+
+Re-read at 5ee21e9. Its status now says it is answered in part at civic-infrastructure d2fbe7e2:
+the pack carries the layer coefficients per inch and exports the HERS pavement improvement rule,
+while "the costs, Maryland's and HERS-ST's urban resurfacing and reconstruction among them, stay
+held as lifecycle-cost lines for want of a money unit and cost section", and HERS's overlay
+thicknesses stay out for want of an inch unit.
