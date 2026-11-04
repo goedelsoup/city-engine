@@ -201,6 +201,18 @@ pub fn game_route_lane_changes(defaults: &ChoicesFile) -> Result<String, String>
     Ok(choice.to_owned())
 }
 
+/// Whether, by the gameplay default `micro-let-in`, a micro vehicle holds back to let in a vehicle
+/// off course beside it ahead that was refused its lane: `hold-back`, the game's, or `none`,
+/// offered for a trial.
+pub fn game_let_in(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "micro-let-in";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("hold-back") => Ok(true),
+        Some("none") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's micro lets in only hold-back or none")),
+    }
+}
+
 /// A value from a gameplay default with `gap_kind = "unexported"`, in SI: one its pack omits.
 /// Refused once `set` carries `name` itself, since the entry is then to be deleted.
 fn unexported(defaults: &ChoicesFile, id: &str, set: &ParameterSet, name: &str) -> Result<f64, String> {
