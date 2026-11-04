@@ -5,7 +5,8 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure at `c1272101`, the engine's pin: its
 `load-condition/traffic-loading-esal.yml` and `model/aashto-1993-flexible-structural-number.yml`,
 and the pack's one parameter set for the model.
-**Status:** open. Nothing has been written to civic-infrastructure.
+**Status:** carried over to civic-infrastructure by its maintainer on 2026-11-04, and not yet answered
+at the engine's pin. city-engine wrote nothing to civic-infrastructure.
 
 ---
 
