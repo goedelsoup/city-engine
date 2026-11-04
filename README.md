@@ -906,7 +906,7 @@ corpus holds open or a value its pack omits. At b3f596a7 one closed,
 whether the on-ramp run had a least time between one vehicle's changes, and one opened:
 whether the game's dense crowds can be read as the social force model's while traffic-design
 holds crowds above 0.3 a square metre open.
-Two newer drafts ask for values no corpus holds: civic-infrastructure's for the loads each
+Two newer drafts, carried over on 2026-11-04 and not yet answered, ask for values no corpus holds: civic-infrastructure's for the loads each
 vehicle class brings a pavement, and land-use-activity's for the share of a land use's trips
 made by heavy vehicles.
 

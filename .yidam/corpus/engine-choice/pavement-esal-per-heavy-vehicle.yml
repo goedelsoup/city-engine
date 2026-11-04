@@ -10,8 +10,9 @@ description: |
   dominate a street's ESALs, by load-equivalency factors rising roughly with the fourth power of
   axle load, but gives no vehicle's ESALs, and no pack does. It is a round figure for the
   game, not a claim about trucks, whose ESALs turn on their axles and loads. [verified] Source:
-  the same, the entry's gap and rationale. A draft asks the corpus for the figure, and nothing has
-  been written to it. [verified] Source: [the draft](../../catalog/oq-ci-esal-per-vehicle.md).
+  the same, the entry's gap and rationale. A draft asks the corpus for the figure; its maintainer
+  carried it over on 2026-11-04, city-engine wrote nothing to it, and the engine's pin holds no
+  answer. [verified] Source: [the draft](../../catalog/oq-ci-esal-per-vehicle.md).
 properties:
   choice_kind: gameplay-default
   key: pavement-esal-per-heavy-vehicle

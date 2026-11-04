@@ -4,7 +4,8 @@
 never writes to a corpus.
 **Read against:** land-use-activity at `1e4c97d0`, the engine's pin, and civic-infrastructure's
 `load-condition/traffic-loading-esal.yml` at `c1272101`.
-**Status:** open. Nothing has been written to land-use-activity.
+**Status:** carried over to land-use-activity by its maintainer on 2026-11-04, and not yet answered
+at the engine's pin. city-engine wrote nothing to land-use-activity.
 
 ---
 
