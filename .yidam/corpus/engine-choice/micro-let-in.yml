@@ -130,6 +130,14 @@ description: |
   are the network's; those straight on miss at some seven times the rate, likely the ones whose
   path named the kerb lane but who could not reach it on the short link before, already off
   course there from a left turn. Which they are, the probe did not cross. [inference]
+  Together the trials trade time for misses. Over the hour with walkers, letting in alone takes
+  190.172 s a vehicle entered and misses 127.62 turns; with falling in, 193.760 s and 103.75;
+  with any-lane turns and keeping clear, 199.726 s and 87.50; with all three, 200.815 s and
+  67.25, fewer misses and more time than letting in alone on every seed. Close conflicts stay
+  under one a run in every plan, and none crosses a line on red. [verified] Source: [the
+  trials-together probe](../../catalog/ce-trials-together-probe.md) at 62baa79. All three spare
+  about half the misses for some 5.6% more time a vehicle; which side of that trade a player
+  prefers is a gameplay choice the probe does not settle. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
