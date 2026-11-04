@@ -430,7 +430,7 @@ slice of traffic:
   over the hour, 190.2 s against 181.8 on the mean of eight seeds (`--example late-hour-probe`).
   All of that falls on the links between signals, four-fifths of it standing
   (`--example let-in-cost-probe`).
-  The vehicles holding back stand for only a fiftieth of it, and of the vehicles held back for,
+  The holding back itself takes only a fiftieth of it, and of the vehicles held back for,
   more go on in their lane than get in (`--example holding-back-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
