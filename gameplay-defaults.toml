@@ -94,6 +94,16 @@ rationale = "The nearest vehicle in the lane refused, wholly behind the refused 
 used_by = "binding::game_let_in, which takes hold-back or none and refuses any other value, through game::MicroDefaults::load; game::Game::with_seed sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_let_in."
 
 [[entry]]
+id = "micro-fall-in"
+not_a_corpus_claim = true
+value = "fall-in"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A micro vehicle off course that was refused the lane nearer its turn, beside a queue in that lane too long to be let in, misses that turn unless it can drop back behind the queue. traffic-design's MOBIL node puts route-driven and preparatory behaviour outside MOBIL, and no corpus holds a rule for a driver dropping back to merge."
+rationale = "A vehicle off course, kept from the lane nearer its turn by MOBIL's safety criterion, follows that lane's rearmost vehicle ahead of its rear as it would a leader, braking no harder than b_safe, while it can still stop behind it, so it drops back to take the lane behind the queue; it goes on as before where it cannot. With letting in, over 60 minutes at the busiest hour on eight seeds, it cut micro's missed turns from 127.62 to 103.75 for some 1.9% more time a vehicle in the city, and close conflicts stayed under one a run. Falling in at all, and how, are the engine's assumptions, not corpus findings; b_safe is the pack's. `none`, no vehicle falling in as until this default, is offered for a trial and is not the game's."
+used_by = "binding::game_fall_in, which takes fall-in or none and refuses any other value, through game::MicroDefaults::load; game::Game::with_seed sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_fall_in."
+
+[[entry]]
 id = "meso-model"
 not_a_corpus_claim = true
 value = "cell-transmission"
