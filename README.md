@@ -434,6 +434,8 @@ slice of traffic:
   more go on in their lane than get in (`--example holding-back-probe`).
   About three-quarters of the time between signals is vehicles bound left standing longer in their
   queue, with hardly more left turns made (`--example let-in-turn-probe`).
+  Even with the vehicles standing behind the holders while they hold, the holding comes to only a
+  fourteenth of what letting in adds (`--example behind-holder-probe`).
   What it spares are left turns; right turns still miss, kept from their lane the length of the
   link beside a standing queue (`--example let-in-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
@@ -938,7 +940,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**144 nodes** · 15 open · 206 sources · claims 1258v / 628i / 34o · edges 275v / 1i / 0o · genesis 2026-10-18
+**144 nodes** · 15 open · 207 sources · claims 1259v / 629i / 34o · edges 275v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
