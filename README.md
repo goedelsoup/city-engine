@@ -445,6 +445,8 @@ slice of traffic:
   a quarter of those misses but adds about 2% to each vehicle's time in the city (`--example fall-in-probe`).
   Two-thirds of what it adds between signals falls on the vehicles bound right themselves
   (`--example fall-in-turn-probe`).
+  The misses it leaves come on with the kerb queue reaching back to within some 15 m of the
+  link's start, too little room to fall in (`--example fall-in-miss-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
