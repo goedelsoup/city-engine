@@ -52,6 +52,16 @@ description: |
   whole: a vehicle refused near its lane's end in a standing queue is refused about as long, and
   the one holding back for it stands in the lane beside. Which held-back vehicles stand, and for
   refused vehicles how far from their lane's end, the probe did not measure. [inference]
+  **Who holds back.** The vehicles held back to let one in take 646.8 vehicle-seconds over the
+  hour on the mean of eight seeds, most of it behind a vehicle within 20 m of its lane's end;
+  of the vehicles held back for, 130.4 get in and 293.6 go on in the lane they had, more going on
+  than getting in on every seed. [verified] Source:
+  [the holding-back probe](../../catalog/ce-holding-back-probe.md) at b99b23e, reading
+  MicroSim::letting_in, as [sim-core](../../catalog/ce-sim-core.md) records at cccdf88. The
+  holding itself is about a fiftieth of the some 32 thousand vehicle-seconds letting in adds, so
+  the cost is not the holders' own standing: it lies in what follows, in the queues behind them or
+  in what the vehicles let in do once in, which turn where they would have missed and gone on.
+  Which, the probe did not measure. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
