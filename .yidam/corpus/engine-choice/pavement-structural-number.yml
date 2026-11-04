@@ -9,6 +9,13 @@ description: |
   pavement to run it on. The value is the equation's worked example's, which designs for 6.1
   million ESALs, borrowed as a pavement for the game, not read as a fact about city streets.
   [verified] Source: the same, the entry's gap and rationale.
+  Designed for its own weekday traffic over 20 years, no street of the starter city would need
+  it: [the street design probe](../../catalog/ce-street-design-probe.md) gives SN 2.15 to 3.63,
+  median 3.06, and at a day's ESALs SN 4.61 would last 93 to 2,158 years, median 262. [verified]
+  Source: the probe at f0380aa. So the one pavement is built for far more than the game's
+  traffic, and the wear overlay's years are mostly a measure of that. [inference] The 20 years
+  and the absent traffic growth are the probe's; no pack holds either. [verified] Source: the
+  probe, and [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md).
 properties:
   choice_kind: gameplay-default
   key: pavement-structural-number

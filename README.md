@@ -128,7 +128,9 @@ civic-infrastructure's AASHTO 1993 flexible design equation on a default street,
 number 4.61 on a 7,500 psi subgrade at mean reliability, worn out at serviceability 2.5 after
 22.9 million. The factors are the pack's, at `[inference]` for their unit; taking class 9's
 for the game's heavy vehicle, and the street, are gameplay defaults, the street borrowing the
-pack's worked example's structure. Run one signalized approach with
+pack's worked example's structure. That structure is far more than the game's traffic needs:
+`--example street-design-probe` designs each street for its own weekday ESALs over 20 years, a
+period of the probe's, and gives structural numbers of 2.15 to 3.63. Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
   and without lane changes, and at p 0 and 1 as probes. `--example onramp` sweeps the on-ramp
@@ -995,7 +997,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**157 nodes** · 15 open · 217 sources · claims 1329v / 650i / 34o · edges 316v / 1i / 0o · genesis 2026-10-18
+**157 nodes** · 15 open · 218 sources · claims 1333v / 651i / 34o · edges 316v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

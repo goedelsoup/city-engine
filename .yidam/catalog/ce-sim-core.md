@@ -738,3 +738,7 @@ the_equation_gives_the_worked_example_s_loads_for_its_structural_number holds th
 −1.282, S0 0.45, ΔPSI 1.7 and M_R 7,500 psi carries within 1% of 6.1 million ESALs (it gives
 6.06 million); two more tests hold that the inverse undoes the forward form and that a street is
 worn out once it has carried its life's loads. The crate's 183 tests pass.
+
+At f0380aa pavement gains Aashto93::structural_number, the equation solved for SN by bisection
+between 0 and 20, 0 where SN 0 already carries the loads. Its test holds that it gives back SN
+1, 3, 4.61 and 8 from the ESALs each carries.
