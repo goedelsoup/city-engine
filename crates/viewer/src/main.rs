@@ -1,0 +1,293 @@
+//! The starter city in a window: a thin Bevy front end over [`game::Game`], drawing what the game
+//! holds and handing it the frame's real time, the camera's view and the speed the keys set. It
+//! models nothing; every colour and size below is a drawing choice, never a value of the engine.
+//!
+//! Drag with the mouse or use the arrow keys to pan, scroll to zoom: the camera's view is the
+//! game's [`View`], so the links wholly in sight run on micro and the rest on meso. Space pauses,
+//! `]` and `[` step the speed up and down, `F` fits the whole city.
+//!
+//!     cargo run --release -p viewer
+
+use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
+use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
+use game::{Game, View, LENS_MAX_SPEED};
+use sim_core::network::{LaneGraph, LaneId, LinkId};
+
+/// The speeds `]` and `[` step through, game seconds a real second. Those above
+/// [`LENS_MAX_SPEED`] leave every link to meso.
+const SPEEDS: [f64; 10] = [0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 60.0, 300.0, 1200.0];
+/// Metres of a lane a stopped vehicle takes, only to shade a meso link by how full it is.
+const SHADE_SPACING: f64 = 7.5;
+/// Pixels a line of keyboard pan moves a second, at a scale of 1.
+const PAN_RATE: f32 = 600.0;
+
+#[derive(Resource)]
+struct City {
+    game: Game,
+    /// The speed to go back to when unpaused.
+    speed: f64,
+    paused: bool,
+    /// Game seconds the clock owed and dropped a real second, smoothed over recent frames.
+    dropped: f64,
+}
+
+#[derive(Component)]
+struct Hud;
+
+fn main() -> AppExit {
+    let root = match pack::repo_root() {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
+    let game = match Game::load(&root) {
+        Ok(g) => g,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
+    let speed = game.speed();
+    App::new()
+        .add_plugins(
+            DefaultPlugins.set(WindowPlugin { primary_window: Some(Window { title: "city-engine".into(), ..default() }), ..default() }),
+        )
+        .insert_resource(ClearColor(Color::srgb(0.11, 0.12, 0.13)))
+        .insert_resource(City { game, speed, paused: false, dropped: 0.0 })
+        .add_systems(Startup, setup)
+        .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
+        .run()
+}
+
+fn setup(mut commands: Commands, city: Res<City>) {
+    let v = View::all(city.game.lens().micro().graph());
+    let centre = Vec2::new(((v.min[0] + v.max[0]) / 2.0) as f32, ((v.min[1] + v.max[1]) / 2.0) as f32);
+    commands.spawn((Camera2d, Transform::from_translation(centre.extend(0.0))));
+    commands.spawn((
+        Text::new(""),
+        TextFont { font_size: 15.0, ..default() },
+        TextColor(Color::srgb(0.9, 0.9, 0.9)),
+        Node { position_type: PositionType::Absolute, top: Val::Px(10.0), left: Val::Px(12.0), ..default() },
+        Hud,
+    ));
+}
+
+/// Pause, speed and fit.
+fn keys(
+    input: Res<ButtonInput<KeyCode>>,
+    mut city: ResMut<City>,
+    mut fit: Query<(&mut Transform, &mut Projection), With<Camera2d>>,
+    window: Query<&Window, With<PrimaryWindow>>,
+) {
+    if input.just_pressed(KeyCode::Space) {
+        city.paused = !city.paused;
+    }
+    let at = SPEEDS.iter().position(|&s| s >= city.speed).unwrap_or(SPEEDS.len() - 1);
+    if input.just_pressed(KeyCode::BracketRight) {
+        city.speed = SPEEDS[(at + 1).min(SPEEDS.len() - 1)];
+        city.paused = false;
+    }
+    if input.just_pressed(KeyCode::BracketLeft) {
+        city.speed = SPEEDS[at.saturating_sub(1)];
+        city.paused = false;
+    }
+    let want = if city.paused { 0.0 } else { city.speed };
+    if want != city.game.speed() {
+        city.game.set_speed(want);
+    }
+    if input.just_pressed(KeyCode::KeyF) {
+        let (Ok((mut t, mut p)), Ok(w)) = (fit.single_mut(), window.single()) else { return };
+        let v = View::all(city.game.lens().micro().graph());
+        let size = Vec2::new((v.max[0] - v.min[0]) as f32, (v.max[1] - v.min[1]) as f32) * 1.1;
+        t.translation = Vec3::new(((v.min[0] + v.max[0]) / 2.0) as f32, ((v.min[1] + v.max[1]) / 2.0) as f32, 0.0);
+        if let Projection::Orthographic(o) = p.as_mut() {
+            o.scale = (size.x / w.width()).max(size.y / w.height());
+        }
+    }
+}
+
+/// Pan and zoom, then hand the game what the camera sees as its view.
+#[allow(clippy::too_many_arguments)]
+fn camera(
+    input: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    motion: Res<AccumulatedMouseMotion>,
+    scroll: Res<AccumulatedMouseScroll>,
+    time: Res<Time>,
+    window: Query<&Window, With<PrimaryWindow>>,
+    mut cam: Query<(&mut Transform, &mut Projection), With<Camera2d>>,
+    mut city: ResMut<City>,
+) {
+    let (Ok((mut t, mut p)), Ok(w)) = (cam.single_mut(), window.single()) else { return };
+    let Projection::Orthographic(o) = p.as_mut() else { return };
+    if mouse.pressed(MouseButton::Left) {
+        t.translation.x -= motion.delta.x * o.scale;
+        t.translation.y += motion.delta.y * o.scale;
+    }
+    let mut d = Vec2::ZERO;
+    for (k, v) in
+        [(KeyCode::ArrowLeft, Vec2::NEG_X), (KeyCode::ArrowRight, Vec2::X), (KeyCode::ArrowDown, Vec2::NEG_Y), (KeyCode::ArrowUp, Vec2::Y)]
+    {
+        if input.pressed(k) {
+            d += v;
+        }
+    }
+    t.translation += (d * PAN_RATE * o.scale * time.delta_secs()).extend(0.0);
+    let notches = match scroll.unit {
+        MouseScrollUnit::Line => scroll.delta.y,
+        MouseScrollUnit::Pixel => scroll.delta.y / 40.0,
+    };
+    if notches != 0.0 {
+        o.scale = (o.scale * 0.9_f32.powf(notches)).clamp(0.02, 20.0);
+    }
+    let half = Vec2::new(w.width(), w.height()) * o.scale / 2.0;
+    let c = t.translation.truncate();
+    let view = View { min: [(c.x - half.x) as f64, (c.y - half.y) as f64], max: [(c.x + half.x) as f64, (c.y + half.y) as f64] };
+    if view != city.game.view() {
+        city.game.set_view(view);
+    }
+}
+
+fn step(time: Res<Time>, mut city: ResMut<City>) {
+    let dt = time.delta_secs_f64();
+    let f = city.game.frame(dt);
+    if dt > 0.0 {
+        city.dropped = 0.95 * city.dropped + 0.05 * f.tick.dropped / dt;
+    }
+}
+
+/// Where a lane runs on the plan: its start and end, short of the junction boxes, with the
+/// street's half-width taken from the city.
+fn lane_ends(g: &LaneGraph, lane: LaneId, half: f64, width: f64) -> (Vec2, Vec2) {
+    let l = g.lane(lane);
+    let link = g.link(l.link);
+    let (a, b) = (g.junction(link.from).position, g.junction(link.to).position);
+    let (a, b) = (Vec2::new(a[0] as f32, a[1] as f32), Vec2::new(b[0] as f32, b[1] as f32));
+    let u = (b - a).normalize_or_zero();
+    // Traffic keeps right, lane 0 at the kerb.
+    let right = Vec2::new(u.y, -u.x) * (half - (l.index as f64 + 0.5) * width) as f32;
+    let trim = (half as f32).min((b - a).length() / 3.0);
+    (a + u * trim + right, b - u * trim + right)
+}
+
+fn speed_colour(v: f64, v0: f64) -> Color {
+    let x = (v / v0).clamp(0.0, 1.0) as f32;
+    Color::hsl(120.0 * x, 0.85, 0.55)
+}
+
+fn draw(city: Res<City>, mut gizmos: Gizmos) {
+    let game = &city.game;
+    let lens = game.lens();
+    let micro = lens.micro();
+    let g = micro.graph();
+    let grid = &game.city().grid;
+    let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
+    let t = micro.time();
+    for l in 0..g.link_count() {
+        let link = LinkId(l);
+        let inside = lens.is_inside(link);
+        let lanes = &g.link(link).lanes;
+        // A meso link is shaded by how full it is; a micro one shows its own vehicles.
+        let shade = if inside {
+            Color::srgb(0.32, 0.34, 0.37)
+        } else {
+            let room: f64 = lanes.iter().map(|&c| g.lane_length(c)).sum::<f64>() / SHADE_SPACING;
+            let full = (lens.meso().link_vehicles(link) / room.max(1.0)).clamp(0.0, 1.0) as f32;
+            Color::hsl(120.0 * (1.0 - full), 0.6, 0.25 + 0.2 * full)
+        };
+        for &c in lanes {
+            let (a, b) = lane_ends(g, c, half, width);
+            gizmos.line_2d(a, b, shade);
+            if let Some(line) = micro.stop_line(c) {
+                let colour = if line.is_green(t) {
+                    Color::srgb(0.2, 0.85, 0.3)
+                } else if line.is_amber(t) {
+                    Color::srgb(0.95, 0.75, 0.1)
+                } else {
+                    Color::srgb(0.9, 0.15, 0.15)
+                };
+                let across = (b - a).normalize_or_zero().perp() * (width as f32 * 0.45);
+                gizmos.line_2d(b - across, b + across, colour);
+            }
+        }
+    }
+    let v0 = game.defaults().idm.1.v0;
+    for v in micro.vehicles() {
+        let (a, b) = lane_ends(g, v.lane, half, width);
+        let along = (v.s / g.lane_length(v.lane)).clamp(0.0, 1.0) as f32;
+        let u = (b - a).normalize_or_zero();
+        let len = v.driver().length as f32 * (b - a).length() / g.lane_length(v.lane) as f32;
+        let centre = a.lerp(b, along) - u * len / 2.0;
+        gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * 0.6), speed_colour(v.v, v0));
+    }
+    if let Some((walkers, _)) = game.walkers() {
+        let crowd = walkers.crowd();
+        for i in 0..crowd.len() {
+            let p = crowd.position(i);
+            let colour = if walkers.is_waiting(i) { Color::srgb(0.95, 0.6, 0.2) } else { Color::srgb(0.6, 0.8, 1.0) };
+            gizmos.circle_2d(Vec2::new(p[0] as f32, p[1] as f32), 0.5, colour);
+        }
+    }
+}
+
+fn hud(city: Res<City>, mut text: Query<&mut Text, With<Hud>>) {
+    let Ok(mut text) = text.single_mut() else { return };
+    let game = &city.game;
+    let lens = game.lens();
+    let s = game.time_of_day().rem_euclid(86_400.0);
+    let (h, m, sec) = ((s / 3600.0) as u32, (s / 60.0 % 60.0) as u32, (s % 60.0) as u32);
+    let speed = if city.paused {
+        "paused".to_string()
+    } else if game.speed() > LENS_MAX_SPEED {
+        format!("x{} (all meso)", game.speed())
+    } else {
+        format!("x{}", game.speed())
+    };
+    let inside = (0..lens.micro().graph().link_count()).filter(|&l| lens.is_inside(LinkId(l))).count();
+    let walkers = game.walkers().map_or(0, |(w, _)| w.crowd().len());
+    let mut s = format!(
+        "{h:02}:{m:02}:{sec:02}  {speed}\n\
+         demand {:.0}% of the busiest hour\n\
+         in the city {:.0}  entered {:.0}  gone out {:.0}\n\
+         micro {} vehicles on {inside} links  meso {:.1}\n\
+         walkers {walkers}",
+        game.demand() * 100.0,
+        lens.in_city(),
+        lens.entered(),
+        lens.exited(),
+        lens.micro().vehicles().len(),
+        lens.meso().vehicles(),
+    );
+    if city.dropped > 0.5 {
+        s.push_str(&format!("\nbehind: dropping {:.1} game s a second", city.dropped));
+    }
+    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit");
+    text.0 = s;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_kerb_lane_runs_right_of_its_street_and_short_of_the_junctions() {
+        let root = pack::repo_root().expect("repo root");
+        let game = Game::load(&root).expect("starter city");
+        let g = game.lens().micro().graph();
+        let grid = &game.city().grid;
+        let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
+        for l in 0..g.link_count() {
+            let link = g.link(LinkId(l));
+            let (a, b) = (g.junction(link.from).position, g.junction(link.to).position);
+            let (a, b) = (Vec2::new(a[0] as f32, a[1] as f32), Vec2::new(b[0] as f32, b[1] as f32));
+            let (s, e) = lane_ends(g, link.lanes[0], half, width);
+            let u = (b - a).normalize();
+            // Right of the line between the junctions, and inside the stretch between them.
+            assert!(u.perp_dot(s - a) < 0.0 && u.perp_dot(e - a) < 0.0);
+            assert!(u.dot(s - a) > 0.0 && u.dot(b - e) > 0.0);
+        }
+    }
+}
