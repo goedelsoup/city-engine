@@ -450,6 +450,9 @@ slice of traffic:
   Of those, two in seven came straight on, missing at some seven times the rate of those a left
   turn puts there, and a quarter had paths naming the kerb lane they never reached
   (`--example came-on-probe`).
+  With all three trials on, falling in, any-lane turns and keeping clear, micro misses about half
+  as many turns as with letting in alone, for some 5.6% more time a vehicle, and close conflicts
+  stay under one a run (`--example trials-together-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
@@ -952,7 +955,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**144 nodes** · 15 open · 212 sources · claims 1264v / 634i / 34o · edges 275v / 1i / 0o · genesis 2026-10-18
+**144 nodes** · 15 open · 213 sources · claims 1265v / 635i / 34o · edges 275v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
