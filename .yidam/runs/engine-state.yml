@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: e67e7a8d8e4e7fdd1bdd9b19720504cac9d5f51b6a15d49f66c50b2c013baec1
+input_state: 3f2df920b0f5c6e0e8d5c0cf7b238230b8792ef8e695f6ca0025799ceef11890
 input:
-  commit: 092b1b41d99fb5b8bbfcaab05eb6a15da19f04c3
+  commit: edca35c82148bc1860a1936cd81ed14b0d3f31db
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -375,7 +375,7 @@ input:
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 09ca15f9e9b53371d580aeef45b222771371f521fcaa90fcab84e7616588dad7
+    sha256: 3bf1163aa0c716e69592cdf171067fd48bd9fc9b23a61537e94f6243a05ccbeb
   - path: crates/pack/Cargo.toml
     sha256: 4be63be0e1527fb7ed3045cd66cf957668a66dbf3b6abd8c567141953b2f18d7
   - path: crates/pack/src/bin/check-spans.rs
@@ -445,9 +445,11 @@ input:
   - path: crates/viewer/src/inspect.rs
     sha256: 8c0f53f80c284ccece44d76d8f0eadaee4515c4495cc8ac2d341403eb53a931d
   - path: crates/viewer/src/main.rs
-    sha256: 933572ba63cdf4916eca7a5b958a1f8ed2dbd88ffcac57c2d0b42fbeda0b9f6f
+    sha256: 523c06497da3e51b045852f999df37738bf3b0560af33cdc9cf1184a117bc327
+  - path: crates/viewer/src/pm25.rs
+    sha256: 46dfaa8247ec98ffcab227ab4c4eb40717fc78fa5d087813dca40130800ca999
   - path: gameplay-defaults.toml
-    sha256: 1fde9308b081c4b89fd5e7d6402e47561efc1dd097c920a25c79ae0164e0b140
+    sha256: d0b7dd90dd8634ae705f81b240387160cd4ef49f08cc0e19ff1b6b36ce91b931
   - path: packs/civic-infrastructure.json
     sha256: 87238528789c25f0104a256fcbdd7f39f9100d85d1d772c22ac6f46ac0c9ea25
   - path: packs/land-use-activity.json
@@ -466,4 +468,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 14308a45b8370f18475c42766afdfb7126195d7eb9d51007df30fe213046bd77
+  sha256: 04e946d9ec6ff50a625aed6c7bb8e1321cc6c74eb1a3701b41989824781a8880
