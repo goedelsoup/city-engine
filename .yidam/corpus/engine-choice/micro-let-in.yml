@@ -82,6 +82,17 @@ description: |
   where the cost lies either. It lies after: a lane already full that loses a few seconds of its
   green carries vehicles over to the next green, and each carried over stands a cycle, which no
   count taken while the holding lasts can see. [inference]
+  **The right turns still missed.** With letting in, 82.75 vehicles bound right between signals
+  miss over the hour on the mean of eight seeds, every one having come on a lane off course and
+  none having changed lane on the link, while all 881.38 off course that made the turn changed
+  lane. As those that missed came on, the queue in the kerb lane they needed reached back 89.9 m
+  from the lane's end, against 50.1 m for those that made it, and fewer stood in their last 10 s,
+  0.613 against 0.959, leaving at 11.15 m/s against 8.46. [verified] Source:
+  [the right-miss probe](../../catalog/ce-right-miss-probe.md) at 13ac648. On links of 120 m the
+  kerb queue then leaves some 30 m behind its tail, too short for a vehicle still moving at speed
+  to fall in behind it without braking harder than b_safe, so it passes beside the queue and goes
+  on; letting in cannot help it, since it never stands at its lane's end beside a queue moving
+  off. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
