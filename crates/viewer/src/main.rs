@@ -5,7 +5,8 @@
 //! Drag with the mouse or use the arrow keys to pan, scroll to zoom: the camera's view is the
 //! game's [`View`], so the links wholly in sight run on micro and the rest on meso. Space pauses,
 //! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle or a junction
-//! to inspect it, Escape to let go. `E` shades links by their non-exhaust PM2.5.
+//! to inspect it, Escape to let go. `E` shades links by their non-exhaust PM2.5, `W` by the years their
+//! pavement would last at the rate trucks are wearing it now.
 //!
 //!     cargo run --release -p viewer
 
@@ -18,6 +19,7 @@ use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 mod inspect;
 mod pm25;
+mod wear;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
 /// [`LENS_MAX_SPEED`] leave every link to meso.
@@ -62,6 +64,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let wear = match wear::Wear::load(&root) {
+        Ok(w) => w,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -70,7 +79,8 @@ fn main() -> AppExit {
         .insert_resource(ClearColor(Color::srgb(0.11, 0.12, 0.13)))
         .insert_resource(City { game, speed, paused: false, dropped: 0.0 })
         .insert_resource(pm)
-        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin))
+        .insert_resource(wear)
+        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin, wear::WearPlugin))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
         .run()
@@ -201,7 +211,7 @@ fn speed_colour(v: f64, v0: f64) -> Color {
     Color::hsl(120.0 * x, 0.85, 0.55)
 }
 
-fn draw(city: Res<City>, pm: Res<pm25::Pm25>, mut gizmos: Gizmos) {
+fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos: Gizmos) {
     let game = &city.game;
     let lens = game.lens();
     let micro = lens.micro();
@@ -209,11 +219,13 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, mut gizmos: Gizmos) {
     let grid = &game.city().grid;
     let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
     let t = micro.time();
-    // With the overlay on, every link is shaded by its emission instead.
+    // With an overlay on, every link is shaded by its emission, or by how soon it wears out,
+    // instead.
     let rates = pm.on.then(|| pm.rates(game)).flatten().map(|(r, _)| {
         let top = r.iter().copied().fold(0.0, f64::max);
         r.into_iter().map(|x| if top > 0.0 { x / top } else { 0.0 }).collect::<Vec<_>>()
     });
+    let rates = rates.or_else(|| wear.on.then(|| wear.years()).flatten().map(|(y, _)| y.into_iter().map(wear::soonness).collect()));
     for l in 0..g.link_count() {
         let link = LinkId(l);
         let inside = lens.is_inside(link);
@@ -261,7 +273,7 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, mut gizmos: Gizmos) {
     }
 }
 
-fn hud(city: Res<City>, pm: Res<pm25::Pm25>, mut text: Query<&mut Text, With<Hud>>) {
+fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut text: Query<&mut Text, With<Hud>>) {
     let Ok(mut text) = text.single_mut() else { return };
     let game = &city.game;
     let lens = game.lens();
@@ -303,7 +315,21 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, mut text: Query<&mut Text, With<Hud
             None => format!("\nnon-exhaust PM2.5: sampling; {:.1} g in all", pm.total(game)),
         });
     }
-    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5");
+    if wear.on {
+        s.push_str(&match wear.years() {
+            Some((y, dt)) => format!(
+                "\npavement life if the last {:.0} min's truck loading held day and night: \
+                 soonest {:.0} years on a link (red {:.0} or fewer, dark {:.0} or more); {:.1} million ESALs a street",
+                dt / 60.0,
+                y.iter().copied().fold(f64::INFINITY, f64::min),
+                wear::SOONEST,
+                wear::LATEST,
+                wear.life() / 1e6
+            ),
+            None => "\npavement life: sampling".to_string(),
+        });
+    }
+    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear");
     text.0 = s;
 }
 
