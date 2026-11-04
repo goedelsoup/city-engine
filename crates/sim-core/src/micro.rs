@@ -92,6 +92,8 @@ pub struct Vehicle {
     driver: IdmParams,
     /// Whether it is a queue's head on its start, driving by the run's free-start a.
     free_start: bool,
+    /// Whether it is a heavy vehicle, whose metres the log keeps apart as well.
+    heavy: bool,
 }
 
 impl Vehicle {
@@ -112,6 +114,11 @@ impl Vehicle {
     /// Its IDM parameters and length.
     pub fn driver(&self) -> &IdmParams {
         &self.driver
+    }
+
+    /// Whether it is a heavy vehicle; see [`MicroSim::set_heavy`].
+    pub fn heavy(&self) -> bool {
+        self.heavy
     }
 
     /// Its metres and seconds on the run so far, at time `t`.
@@ -408,6 +415,8 @@ pub struct Log {
     pub held_for_walkers: f64,
     /// Metres driven on each link, summed over vehicles, by link id.
     pub link_metres: Vec<f64>,
+    /// Of those, the metres driven by heavy vehicles.
+    pub heavy_link_metres: Vec<f64>,
     /// Each vehicle that has left the run, at its end, by hand-off or taken off: its metres and
     /// seconds on it, in the order they left.
     pub legs: Vec<Leg>,
@@ -643,7 +652,12 @@ impl MicroSim {
             handoffs: Vec::new(),
             misses: Vec::new(),
             next_id: 0,
-            log: Log { min_gap: f64::INFINITY, link_metres: vec![0.0; link_count], ..Log::default() },
+            log: Log {
+                min_gap: f64::INFINITY,
+                link_metres: vec![0.0; link_count],
+                heavy_link_metres: vec![0.0; link_count],
+                ..Log::default()
+            },
         }
     }
 
@@ -1181,9 +1195,17 @@ impl MicroSim {
             since,
             driver,
             free_start: false,
+            heavy: false,
         });
         self.log.inserted += 1;
         id
+    }
+
+    /// Marks vehicle `id` as a heavy vehicle, whose metres from then on the log counts in
+    /// [`Log::heavy_link_metres`] too. Panics if there is no such vehicle.
+    pub fn set_heavy(&mut self, id: u64) {
+        let i = self.index_of(id).unwrap_or_else(|| panic!("no vehicle {id}"));
+        self.vehicles[i].heavy = true;
     }
 
     /// Adds `lanes` to the end of vehicle `id`'s path. Panics if it has no path, or if the
@@ -1707,6 +1729,9 @@ impl MicroSim {
                 veh.v = nv;
             }
             self.log.link_metres[self.graph.lane(veh.lane).link.0] += veh.s - before;
+            if veh.heavy {
+                self.log.heavy_link_metres[self.graph.lane(veh.lane).link.0] += veh.s - before;
+            }
             veh.driven += veh.s - before;
             self.log.max_braking = self.log.max_braking.max(-acc[i]);
         }
@@ -1725,6 +1750,9 @@ impl MicroSim {
                 }
                 // What it drove past the lane's end was driven on the next, or off the network.
                 self.log.link_metres[self.graph.lane(lane).link.0] -= s - len;
+                if self.vehicles[i].heavy {
+                    self.log.heavy_link_metres[self.graph.lane(lane).link.0] -= s - len;
+                }
                 if let Some(y) = self.yields[lane.0].as_mut() {
                     y.last_went = t_end;
                 }
@@ -1772,6 +1800,9 @@ impl MicroSim {
                     }
                     Some(nxt) => {
                         self.log.link_metres[self.graph.lane(nxt).link.0] += s - len;
+                        if self.vehicles[i].heavy {
+                            self.log.heavy_link_metres[self.graph.lane(nxt).link.0] += s - len;
+                        }
                         let veh = &mut self.vehicles[i];
                         veh.s -= len;
                         veh.lane = nxt;
