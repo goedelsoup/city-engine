@@ -311,6 +311,27 @@ impl EnvironmentDefaults {
     }
 }
 
+/// The game's heavy vehicles: the share of the trip ends at an industrial park (land use 130) they
+/// make, and how they drive, all gameplay defaults (`fleet-heavy-share-land-use-130`,
+/// `fleet-heavy-length`, `fleet-heavy-desired-speed-ratio`).
+#[derive(Debug, Clone, Copy)]
+pub struct FleetDefaults {
+    pub share_130: f64,
+    pub heavy: IdmParams,
+}
+
+impl FleetDefaults {
+    /// Reads the game's heavy-vehicle defaults from gameplay-defaults.toml under `root`, the
+    /// heavy driver from the micro set `micro` drives by.
+    pub fn load(root: &Path, micro: &MicroDefaults) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        Ok(FleetDefaults {
+            share_130: binding::game_heavy_share_land_use_130(&defaults)?,
+            heavy: binding::game_heavy_driver(micro.idm.1, &defaults)?,
+        })
+    }
+}
+
 /// How the game's workers would choose a mode for the trip to work, with the id of the set the
 /// coefficients came from. Nothing in the loop runs it: the game's trips are ITE vehicle trips,
 /// which count vehicles rather than people (gameplay default `macro-work-mode-choice`).
@@ -385,6 +406,61 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
     let origins: Vec<(LinkId, f64)> = gates.iter().zip(&rates).map(|(g, &r)| (g.entry, r)).collect();
     let destinations: Vec<(LinkId, f64)> = gates.iter().zip(&rates).map(|(g, &r)| (g.exit, r)).collect();
     distribute(&origins, &destinations, |o, d| !gates.iter().any(|g| g.entry == o && g.exit == d))
+}
+
+/// The heavy vehicles among `trips`, the city's in `hour`, each trip's rate scaled by its heavy
+/// share: the larger of the shares of its gates' trip ends that are heavy, a gate's being
+/// `share_130` of the departures behind it from industrial parks (land use 130), as the gameplay
+/// default `fleet-heavy-share-land-use-130` has it.
+pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, hour: usize, trips: &[Trips]) -> Vec<Trips> {
+    let gates = city.gates();
+    let shares: Vec<f64> = gates
+        .iter()
+        .map(|g| {
+            let (mut heavy, mut all) = (0.0, 0.0);
+            for site in city.sites_at(g) {
+                let n = macro_.departures_in(site, hour).expect("sites are checked on load");
+                all += n;
+                if site.land_use == "130" {
+                    heavy += share_130 * n;
+                }
+            }
+            if all > 0.0 {
+                heavy / all
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    let at = |f: &dyn Fn(&city::Gate) -> bool| gates.iter().position(f).map_or(0.0, |i| shares[i]);
+    trips
+        .iter()
+        .map(|t| {
+            let share = at(&|g| g.entry == t.origin).max(at(&|g| g.exit == t.destination));
+            Trips { rate: t.rate * share, ..*t }
+        })
+        .collect()
+}
+
+/// The share of the flow through each link that is heavy, by link id: `heavy`, the heavy trips,
+/// each put whole on its cheapest route at the costs `a`'s flows give meso's arcs, over all of
+/// `a`'s flow through the link, and no more than all of it. The heavy trips are not assigned to
+/// equilibrium with the rest, as the assignment keeps no route of any trip: this stands in for
+/// that, so a link's share is an approximation.
+pub fn heavy_shares(meso: &MesoSim, a: &Assignment, heavy: &[Trips], bpr: Bpr) -> Vec<f64> {
+    let links = meso.graph().link_count();
+    let arcs = assign::arcs_at(meso, &a.flows);
+    let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &f)| arc.time(bpr, f)).collect();
+    let (mut all, mut through) = (vec![0.0; links], vec![0.0; links]);
+    for (arc, &f) in arcs.iter().zip(&a.flows) {
+        all[arc.link.0] += f;
+    }
+    for (t, route) in heavy.iter().zip(assign::cheapest_routes(links, &arcs, heavy, &cost)) {
+        for i in route {
+            through[arcs[i].link.0] += t.rate;
+        }
+    }
+    through.iter().zip(&all).map(|(&h, &f)| if f > 0.0 { (h / f).min(1.0) } else { 0.0 }).collect()
 }
 
 /// Each link's turning shares, `(movement's link, share)`, as an assignment gives them.
@@ -521,6 +597,14 @@ pub struct Game {
     /// shows WALK, s, and whether a vehicle gives way to a walker heading for its half; none
     /// until [`set_walkers`](Self::set_walkers).
     walkers: Option<(Walkers, Vec<Crossing>, f64, bool)>,
+    /// The city's heavy vehicles, if it has any: how they drive, and its heavy trips in each
+    /// hour of the day; none until [`set_fleet`](Self::set_fleet).
+    fleet: Option<(IdmParams, Vec<Vec<Trips>>)>,
+    /// The share of the flow through each link that is heavy, as the routes in effect have it.
+    heavy_shares: Vec<f64>,
+    /// Metres meso's heavy vehicles drove on each link, at the shares then in effect, to when
+    /// the shares last changed; and meso's metres on each link at that time.
+    meso_heavy: (Vec<f64>, Vec<f64>),
 }
 
 impl Game {
@@ -530,7 +614,10 @@ impl Game {
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
         let macro_ = MacroDefaults::load(root)?;
         macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
-        let mut game = Game::new(&city, MicroDefaults::load(root)?, &MesoDefaults::load(root)?, &macro_);
+        let micro = MicroDefaults::load(root)?;
+        let fleet = FleetDefaults::load(root, &micro)?;
+        let mut game = Game::new(&city, micro, &MesoDefaults::load(root)?, &macro_);
+        game.set_fleet(&fleet, &macro_);
         game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
         Ok(game)
     }
@@ -560,6 +647,7 @@ impl Game {
         let hour = hour_of_day(city.demand.starts_at * 3600.0);
         let lens = Lens::new(micro, meso_city(city, meso, macro_, hour), seed);
         let network = Arc::new(lens.meso().clone());
+        let links = network.graph().link_count();
         let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
         let mut game = Game {
             lens,
@@ -577,6 +665,9 @@ impl Game {
             defaults,
             city: city.clone(),
             walkers: None,
+            fleet: None,
+            heavy_shares: vec![0.0; links],
+            meso_heavy: (vec![0.0; links], vec![0.0; links]),
         };
         game.set_sources();
         let routes = route(game.lens.meso(), &game.hours[hour].1, game.bpr);
@@ -697,6 +788,48 @@ impl Game {
         }
         self.assignment = a;
         self.assigned_at = self.lens.time();
+        self.set_heavy_shares();
+    }
+
+    /// Sets each link's heavy share from the heavy trips this hour and the routes in effect,
+    /// counting meso's heavy metres at the shares that were in effect up to now.
+    fn set_heavy_shares(&mut self) {
+        let Some((driver, hours)) = &self.fleet else { return };
+        let shares = heavy_shares(&self.network, &self.assignment, &hours[self.hour], self.bpr);
+        self.meso_heavy = (self.meso_heavy_metres(), self.lens.meso().log().link_metres.clone());
+        self.lens.set_heavy(*driver, &shares);
+        self.heavy_shares = shares;
+    }
+
+    /// Metres meso's heavy vehicles have driven on each link so far, by link id: meso keeps no
+    /// vehicle apart from another, so its metres on a link are heavy in the share the routes then
+    /// in effect gave the link.
+    fn meso_heavy_metres(&self) -> Vec<f64> {
+        let (heavy, then) = &self.meso_heavy;
+        let now = &self.lens.meso().log().link_metres;
+        (0..heavy.len()).map(|l| heavy[l] + (now[l] - then[l]) * self.heavy_shares[l]).collect()
+    }
+
+    /// Gives the city heavy vehicles: `fleet`'s share of the trip ends at its industrial parks,
+    /// routed with each assignment, entering micro in each link's heavy share and driving by
+    /// `fleet`'s heavy set. Their metres are kept apart on micro, and on meso, which keeps no
+    /// vehicle apart, are its metres in each link's share.
+    pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
+        let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.hours[h].1)).collect();
+        self.fleet = Some((fleet.heavy, hours));
+        self.set_heavy_shares();
+    }
+
+    /// The share of the flow through each link that is heavy, by link id, as the routes in effect
+    /// have it; all 0 without [`set_fleet`](Self::set_fleet).
+    pub fn heavy_shares(&self) -> &[f64] {
+        &self.heavy_shares
+    }
+
+    /// Metres heavy vehicles have driven on each link so far, by link id, over both of the lens's
+    /// tiers; see [`set_fleet`](Self::set_fleet).
+    pub fn heavy_link_metres(&self) -> Vec<f64> {
+        self.lens.micro().log().heavy_link_metres.iter().zip(self.meso_heavy_metres()).map(|(a, b)| a + b).collect()
     }
 
     /// Seconds past midnight on the game's clock.
@@ -1042,6 +1175,24 @@ mod tests {
         assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
         assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
         assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
+    }
+
+    #[test]
+    fn heavy_vehicles_drive_from_the_industrial_parks_on_both_tiers() {
+        let mut g = game();
+        let shares = g.heavy_shares().to_vec();
+        assert!(shares.iter().all(|s| (0.0..=1.0).contains(s)));
+        assert!(shares.iter().any(|&s| s > 0.0) && shares.contains(&0.0));
+        g.set_speed(LENS_MAX_SPEED);
+        g.set_view(middle(&g));
+        run(&mut g, 300.0);
+        let (heavy, metres) = (g.heavy_link_metres(), g.link_metres());
+        assert!(heavy.iter().zip(&metres).all(|(&h, &m)| h >= 0.0 && h <= m + 1e-9));
+        let (h, m): (f64, f64) = (heavy.iter().sum(), metres.iter().sum());
+        assert!(h > 0.0 && h < 0.5 * m, "{h:.0} of {m:.0} m heavy");
+        assert!(g.lens().micro().log().heavy_link_metres.iter().sum::<f64>() > 0.0, "no heavy vehicle drove on micro");
+        let heavy_set = g.fleet.as_ref().unwrap().0;
+        assert!(g.lens().micro().vehicles().iter().all(|v| v.heavy() == (*v.driver() == heavy_set)));
     }
 
     /// A view of the middle of the city: the junctions one block either side of its centre.
