@@ -34,7 +34,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 12v / 4i / 0o | — | 73 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
-| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 7v / 1i / 0o | — | 41 |
+| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 9v / 1i / 0o | — | 47 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 6v / 1i / 0o | — | 32 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
@@ -44,7 +44,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 9v / 1i / 0o | 2v / 0i / 0o | 47 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 10v / 1i / 0o | 2v / 0i / 0o | 52 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 22v / 2i / 0o | 3v / 0i / 0o | 101 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 17v / 2i / 0o | 2v / 0i / 0o | 89 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
@@ -142,12 +142,14 @@ Sorted by: kind, then alphabetically.
 | [onramp-ramp-merge.yml](engine-choice/onramp-ramp-merge.yml) | engine-choice | Onramp ramp merge: by-incentive-at-p0 | 2 | 5v / 2i / 0o | 1v / 0i / 0o | 21 |
 | [onramp-seed.yml](engine-choice/onramp-seed.yml) | engine-choice | Onramp seed: 1 | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-warm-up.yml](engine-choice/onramp-warm-up.yml) | engine-choice | Onramp warm-up: 900 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
+| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 28 |
+| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: 20 years | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: 0, the mean | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 30 |
-| [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 36 |
-| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
+| [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: 2.5 | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 30 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |
