@@ -1,0 +1,30 @@
+class: engine-choice
+label: "Share of streets classed arterials: a third"
+description: |
+  A gameplay default, not a corpus claim: the third of the game's links with the most weekday
+  ESALs, rounded to a whole link, are classed arterials, and the rest collectors. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at f609ea7.
+  Its gap is absent: civic-infrastructure gives no traffic volume, share of mileage or other rule
+  that places a street in a functional class. [verified] Source: the entry's gap, and
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). A third is a round
+  share that leaves most streets collectors, and is not a mileage share from any source.
+  [verified] Source: the entry's rationale.
+  In the starter city it classes 16 of 48 links. [verified] Source: [the resurfacing
+  probe](../../catalog/ce-resurfacing-probe.md) at f609ea7. Ranking by the ESALs a pavement is
+  designed for ties the class to wear rather than to a street's place in the network, which is
+  what functional classification describes. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: pavement-arterial-share
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

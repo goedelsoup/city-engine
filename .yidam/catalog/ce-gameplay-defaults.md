@@ -302,3 +302,13 @@ that the city "is a grid of short blocks with no through route, nearer a collect
 arterial". pavement-improvement-period-years is 1, absent, as the rule "exports no period's
 length"; its rationale says that without HERS's overlay thicknesses "an improvement restores
 serviceability only and leaves the structural number as it was".
+
+At f609ea7 two entries join. pavement-arterial-class is "urban_minor_arterial", a selection,
+its gap that the street right-of-way node "gives the functional hierarchy ... with no traffic
+volume that places a street in a class", its rationale that "the starter city has no through
+route a principal arterial would be, and a minor arterial is the class next above a
+collector". pavement-arterial-share is 0.3333, absent, as civic-infrastructure "gives no
+traffic volume, share of mileage or other rule that places a street in a functional class";
+its rationale says a third "is a round share that leaves most streets collectors, and is not a
+mileage share from any source". pavement-hers-functional-class now covers "every street not
+classed an arterial".

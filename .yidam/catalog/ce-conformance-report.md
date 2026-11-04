@@ -136,3 +136,7 @@ Regenerated at c3c37e8 with the same outcomes. A line joins the pavement one: "G
 improved by FHWA HERS's rule", checked every 1 years, reconstructing below 1.5 to 4.6 and
 resurfacing what would fall below 2.4, gaining 1.8 up to 4.3, naming
 pavement-hers-functional-class and pavement-improvement-period-years.
+
+At f609ea7 the HERS paragraph adds that "The 0.3333 of streets with the most weekday ESALs are
+classed `urban_minor_arterial`, reconstructed below 2 and resurfaced below 2.6", naming the
+two new gameplay defaults. All outcomes match the baseline.

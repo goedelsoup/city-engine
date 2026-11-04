@@ -380,3 +380,10 @@ reconstructed. The crate's 37 tests pass.
 At a344c14 PavementDefaults::improvements gives one street's improvements over a span of years
 from its ESALs a day, on the pavement designed for them, and Game::improvements maps it over
 the links' weekday ESALs. The crate's 37 tests pass.
+
+At f609ea7 PavementDefaults carries the base class and the arterial class, rule and share.
+PavementDefaults::arterials classes the share of links with the most weekday ESALs, rounded
+to a whole link, ties to the lower id, and ::improvements takes whether a street is an
+arterial. Its test now holds that an arterial is first resurfaced within five years before its
+design period and a collector as before, and a new test that the busiest are classed
+arterials. The crate's 38 tests pass.

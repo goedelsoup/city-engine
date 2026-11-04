@@ -20,3 +20,11 @@ civic-infrastructure's. Nothing is fitted. It printed:
     year: links improved  20:23  21:25  40:2  41:21  42:19  43:6
 
 The run took under 3 s.
+
+At f609ea7 the probe reports each class. Its output:
+
+    urban_minor_arterial (resurface below 2.6, reconstruct below 2): 16 links, first resurfaced at Some(18.0) to Some(18.0) yr
+    urban_collector (resurface below 2.4, reconstruct below 1.5): 32 links, first resurfaced at Some(20.0) to Some(21.0) yr
+    48 of 48 links resurfaced; first at Some(18.0) to Some(21.0) yr
+    improvements a link: 2 to 3; reconstructions 0
+    year: links improved  18:16  20:23  21:9  37:14  38:2  40:2  41:21  42:9  56:14  58:2

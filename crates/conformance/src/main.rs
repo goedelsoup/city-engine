@@ -474,13 +474,16 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
     }
     if pack.models.iter().any(|m| m.node == binding::HERS_IMPROVEMENT_NODE) {
         let (id, r, period) = binding::game_improvement(pack, defaults)?;
+        let (class, a, share) = binding::game_arterial_improvement(pack, defaults)?;
         let _ = writeln!(
             report,
             "Game streets are improved by FHWA HERS's rule on set `{id}`, checked every {period} years: a street below {} \
              is reconstructed to {}, and one that would fall below {} within the period is resurfaced, gaining {} up to {}; \
-             an improvement leaves the structural number as it was (gameplay defaults `pavement-hers-functional-class` and \
+             an improvement leaves the structural number as it was. The {share} of streets with the most weekday ESALs are \
+             classed `{class}`, reconstructed below {} and resurfaced below {} (gameplay defaults \
+             `pavement-hers-functional-class`, `pavement-arterial-class`, `pavement-arterial-share` and \
              `pavement-improvement-period-years`, not corpus claims; the levels and gains are the pack's).\n",
-            r.reconstruction, r.reconstructed, r.deficiency, r.resurface_gain, r.resurfaced_max
+            r.reconstruction, r.reconstructed, r.deficiency, r.resurface_gain, r.resurfaced_max, a.reconstruction, a.deficiency
         );
     }
     let kinds = [

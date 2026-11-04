@@ -37,6 +37,8 @@ pub struct Wear {
     pub a_day: Vec<f64>,
     /// Each link's pavement, by link id.
     pub pavements: Vec<Pavement>,
+    /// Whether each link is classed an arterial, by link id.
+    pub arterials: Vec<bool>,
     /// Each link's improvements over [`HORIZON`], with the years from new, by link id.
     pub plans: Vec<Vec<(f64, Treatment)>>,
     pub on: bool,
@@ -50,8 +52,9 @@ impl Wear {
         let pavement = PavementDefaults::load(root)?;
         let a_day = game.esals_a_day(&pavement);
         let pavements = a_day.iter().map(|&a| pavement.design.1.pavement(a)).collect();
-        let plans = a_day.iter().map(|&a| pavement.improvements(a, HORIZON)).collect();
-        Ok(Wear { pavement, a_day, pavements, plans, on: false, samples: VecDeque::new() })
+        let arterials = pavement.arterials(&a_day);
+        let plans = a_day.iter().zip(&arterials).map(|(&a, &arterial)| pavement.improvements(a, arterial, HORIZON)).collect();
+        Ok(Wear { pavement, a_day, pavements, arterials, plans, on: false, samples: VecDeque::new() })
     }
 
     /// Takes a sample if one is due, and lets go of those older than the window needs.

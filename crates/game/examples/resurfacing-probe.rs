@@ -1,8 +1,8 @@
 //! The starter city's streets improved over the years as the game improves them: each link's
 //! pavement designed for its weekday ESALs (`Game::pavements`), then FHWA HERS's rule checked a
-//! period at a time (`Game::improvements`), over `years` if given, else 60. It prints when the
-//! streets are first resurfaced, how often in all, any reconstruction, and the years in which
-//! any street is improved.
+//! period at a time (`Game::improvements`) at each street's class's levels, over `years` if
+//! given, else 60. It prints when the streets of each class are first resurfaced, how often in
+//! all, any reconstruction, and the years in which any street is improved.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example resurfacing-probe -- [years]
@@ -15,12 +15,24 @@ fn main() {
     let game = Game::load(&root).expect("starter city");
     let p = PavementDefaults::load(&root).expect("pavement defaults");
     let years: f64 = std::env::args().nth(1).map_or(60.0, |y| y.parse().expect("years"));
-    let (set, rule, period) = &p.improvement;
-    println!(
-        "{set}: resurface below {}, reconstruct below {}, checked every {period} yr, over {years} yr",
-        rule.deficiency, rule.reconstruction
-    );
+    let (set, _, period) = &p.improvement;
+    println!("{set}: checked every {period} yr, over {years} yr");
     let all = game.improvements(&p, years);
+    let arterials = p.arterials(&game.esals_a_day(&p));
+    for arterial in [true, false] {
+        let (class, rule) = p.rule(arterial);
+        let mut first: Vec<f64> =
+            all.iter().zip(&arterials).filter(|&(_, &a)| a == arterial).filter_map(|(d, _)| d.first().map(|&(y, _)| y)).collect();
+        first.sort_by(f64::total_cmp);
+        println!(
+            "{class} (resurface below {}, reconstruct below {}): {} links, first resurfaced at {:?} to {:?} yr",
+            rule.deficiency,
+            rule.reconstruction,
+            first.len(),
+            first.first(),
+            first.last()
+        );
+    }
     let mut first: Vec<f64> = all.iter().filter_map(|d| d.first().map(|&(y, _)| y)).collect();
     first.sort_by(f64::total_cmp);
     let counts: Vec<usize> = all.iter().map(Vec::len).collect();

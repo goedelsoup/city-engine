@@ -212,3 +212,8 @@ gains psrinc, psrrmx and psrrec, and the period pavement-improvement-period-year
 rule whose reconstruction level is not below its deficiency level, or that level not below the
 resurfaced cap, or no gain or period. "The levels and gains are the pack's; the class and the
 period are the engine's."
+
+At f609ea7 binding::game_arterial_improvement reads the HERS levels of the class
+pavement-arterial-class names and the share pavement-arterial-share gives, checked to lie from
+0 to 1. It and game_improvement share hers_set and hers_rule, which check that a class's
+reconstruction level lies below its deficiency level below the resurfaced cap.

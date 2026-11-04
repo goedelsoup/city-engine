@@ -1,7 +1,7 @@
 class: engine-choice
 label: "HERS functional class: urban collector"
 description: |
-  A gameplay default, not a corpus claim: every street of the game is improved at an urban
+  A gameplay default, not a corpus claim: every street of the game was improved at an urban
   collector's HERS levels, resurfaced when it would fall below PSR 2.4 and reconstructed below
   1.5. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
   [binding](../../catalog/ce-binding.md) at c3c37e8.
@@ -12,8 +12,11 @@ description: |
   chosen because the city is a grid of short blocks with no through route, and because its 2.4
   sits by the game's worn-out serviceability of 2.5. [verified] Source: the entry's rationale.
   So each street, designed to reach 2.5 at its design period, is first resurfaced in year 20 or
-  21. [verified] Source: [the resurfacing probe](../../catalog/ce-resurfacing-probe.md). Once the
-  city has street classes, each class would take its own levels. [inference]
+  21. [verified] Source: [the resurfacing probe](../../catalog/ce-resurfacing-probe.md).
+  From f609ea7 it covers every street not classed an arterial, 32 of 48 links, the busiest third
+  taking a minor arterial's levels (see [the arterial class](pavement-arterial-class.yml)).
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and the
+  resurfacing probe at f609ea7.
 properties:
   choice_kind: gameplay-default
   key: pavement-hers-functional-class

@@ -562,16 +562,51 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Des
 
 /// How the game's streets are improved, with the HERS set's id and the period in years: FHWA
 /// HERS's rule at the deficiency and reconstruction levels of the functional class the gameplay
-/// default `pavement-hers-functional-class` names, for every street, with a high-type flexible
-/// pavement's gains, checked every `pavement-improvement-period-years`. The levels and gains are
-/// the pack's; the class and the period are the engine's.
+/// default `pavement-hers-functional-class` names, for every street not classed an arterial
+/// (see [`game_arterial_improvement`]), with a high-type flexible pavement's gains, checked
+/// every `pavement-improvement-period-years`. The levels and gains are the pack's; the class and
+/// the period are the engine's.
 pub fn game_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Improvement, f64), String> {
+    let set = hers_set(pack)?;
+    let rule = hers_rule(set, choice_str(defaults, "pavement-hers-functional-class")?)?;
+    let id = "pavement-improvement-period-years";
+    let period = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if period <= 0.0 {
+        return Err(format!("{id} must be positive: {period}"));
+    }
+    Ok((set.id.clone(), rule, period))
+}
+
+/// The class the game's busiest streets take, the HERS rule at its levels, and the share of
+/// streets that take it: the gameplay defaults `pavement-arterial-class` and
+/// `pavement-arterial-share`. The levels are the pack's; the class and the share are the
+/// engine's.
+pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Improvement, f64), String> {
+    let class = choice_str(defaults, "pavement-arterial-class")?;
+    let rule = hers_rule(hers_set(pack)?, class)?;
+    let id = "pavement-arterial-share";
+    let share = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if !(0.0..=1.0).contains(&share) {
+        return Err(format!("{id} must be a share from 0 to 1: {share}"));
+    }
+    Ok((class.to_string(), rule, share))
+}
+
+fn choice_str<'a>(defaults: &'a ChoicesFile, id: &str) -> Result<&'a str, String> {
+    defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))
+}
+
+/// The HERS rule's one parameter set.
+fn hers_set(pack: &Pack) -> Result<&ParameterSet, String> {
     let model = pack.models.iter().find(|m| m.node == HERS_IMPROVEMENT_NODE).ok_or("pack has no HERS pavement improvement rule")?;
     let [set] = model.parameter_sets.as_slice() else {
         return Err(format!("the HERS rule has {} sets; the game reads one", model.parameter_sets.len()));
     };
-    let id = "pavement-hers-functional-class";
-    let class = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    Ok(set)
+}
+
+/// The HERS rule at `class`'s urban levels, with a high-type flexible pavement's gains.
+fn hers_rule(set: &ParameterSet, class: &str) -> Result<Improvement, String> {
     let rule = Improvement {
         deficiency: si(set, &format!("dl_{class}"))?,
         reconstruction: si(set, &format!("rl_{class}"))?,
@@ -579,14 +614,12 @@ pub fn game_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, 
         resurfaced_max: si(set, "psrrmx_high_flexible")?,
         reconstructed: si(set, "psrrec_high_flexible")?,
     };
-    let id = "pavement-improvement-period-years";
-    let period = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if !(rule.reconstruction < rule.deficiency && rule.deficiency < rule.resurfaced_max && rule.resurface_gain > 0.0 && period > 0.0) {
+    if !(rule.reconstruction < rule.deficiency && rule.deficiency < rule.resurfaced_max && rule.resurface_gain > 0.0) {
         return Err(format!(
-            "the HERS rule needs reconstruction below deficiency below the resurfaced cap, a gain and a period: {rule:?}, {period}"
+            "the HERS rule for {class} needs reconstruction below deficiency below the resurfaced cap, and a gain: {rule:?}"
         ));
     }
-    Ok((set.id.clone(), rule, period))
+    Ok(rule)
 }
 
 /// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the

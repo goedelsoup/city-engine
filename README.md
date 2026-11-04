@@ -133,10 +133,13 @@ for their unit; taking class 9's for the game's heavy vehicle, the period, the g
 subgrade are gameplay defaults. The game then improves each street by FHWA HERS's pavement
 improvement rule from the same pack, checked once a year: a street is resurfaced, 1.8 PSR up to
 4.3, when it would end the year below its deficiency level, and reconstructed to 4.6 when it is
-already below its reconstruction level, at the urban collector's levels of 2.4 and 1.5. Each
-starter street is first resurfaced in year 20 or 21 and again in years 40 to 43, and none is
-reconstructed (`--example resurfacing-probe`). The game counts improvements and prices none, for
-the pack exports no cost. The functional class and the yearly check are gameplay defaults.
+already below its reconstruction level. The third of streets with the most weekday ESALs are
+classed minor arterials, at levels of 2.6 and 2.0, and the rest collectors, at 2.4 and 1.5. In
+the starter city the 16 arterials are first resurfaced in year 18 and again near years 37 and
+56, the 32 collectors in year 20 or 21 and again in years 40 to 42, and none is reconstructed
+(`--example resurfacing-probe`). The game counts improvements and prices none, for the pack
+exports no cost. The classes, the share classed arterials and the yearly check are gameplay
+defaults; the corpus gives no rule that places a street in a class.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1011,7 +1014,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**161 nodes** · 15 open · 220 sources · claims 1359v / 657i / 34o · edges 328v / 1i / 0o · genesis 2026-10-18
+**163 nodes** · 15 open · 220 sources · claims 1369v / 657i / 34o · edges 333v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
