@@ -124,7 +124,7 @@ Sorted by: kind, then alphabetically.
 | [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 43v / 29i / 1o | 4v / 0i / 0o | 314 |
 | [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 4 | 7v / 2i / 1o | 3v / 0i / 0o | 54 |
 | [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 5 | 23v / 12i / 0o | 3v / 0i / 0o | 166 |
-| [micro-let-in.yml](engine-choice/micro-let-in.yml) | engine-choice | Micro letting in: a vehicle holds back for one refused the lane beside it | 5 | 8v / 4i / 0o | 3v / 0i / 0o | 74 |
+| [micro-let-in.yml](engine-choice/micro-let-in.yml) | engine-choice | Micro letting in: a vehicle holds back for one refused the lane beside it | 5 | 9v / 5i / 0o | 3v / 0i / 0o | 84 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
