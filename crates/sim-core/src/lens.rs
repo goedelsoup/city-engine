@@ -192,6 +192,12 @@ impl Lens {
         self.micro.set_let_in(on);
     }
 
+    /// Whether micro's vehicles off course slow to fall in behind the lane nearer their course;
+    /// see [`MicroSim::set_fall_in`]. Off by default.
+    pub fn set_fall_in(&mut self, on: bool) {
+        self.micro.set_fall_in(on);
+    }
+
     /// Whether micro's vehicles keep a junction clear, holding at their line while the lane past
     /// it has no room; see [`MicroSim::set_keep_clear`]. Off by default.
     pub fn set_keep_clear(&mut self, on: bool) {

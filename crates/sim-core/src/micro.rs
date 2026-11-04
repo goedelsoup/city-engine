@@ -486,6 +486,10 @@ pub struct MicroSim {
     /// Whether a vehicle holds back, as it comfortably can, behind the rear of a vehicle off
     /// course beside it ahead that was refused its lane last step.
     let_in: bool,
+    /// Whether a vehicle off course that was refused a lane nearer its course last step slows,
+    /// braking no harder than b_safe, to fall in behind that lane's rearmost vehicle ahead of its
+    /// rear.
+    fall_in: bool,
     /// Whether a vehicle that can still stop comfortably holds at its lane's end while the lane
     /// past it has no room for it.
     keep_clear: bool,
@@ -523,6 +527,9 @@ pub struct MicroSim {
     /// The vehicles the last step held back to let one in, by id, each with the id of the one
     /// it let in.
     letting_in: Vec<(u64, u64)>,
+    /// The vehicles the last step slowed to fall in behind a vehicle in a lane nearer their
+    /// course, by id, each with the id of the one they fell in behind.
+    falling_in: Vec<(u64, u64)>,
     /// The vehicles the last step found closer behind another vehicle than their s0: by id,
     /// the leader's id and the gap, m.
     close: Vec<(u64, u64, f64)>,
@@ -601,6 +608,7 @@ impl MicroSim {
             for_route: false,
             wait_for_course: false,
             let_in: false,
+            fall_in: false,
             keep_clear: false,
             keep_clear_rest: false,
             steps: 0,
@@ -617,6 +625,7 @@ impl MicroSim {
             giving_way: Vec::new(),
             kept: Vec::new(),
             letting_in: Vec::new(),
+            falling_in: Vec::new(),
             close: Vec::new(),
             changed: Vec::new(),
             predecessors,
@@ -677,6 +686,13 @@ impl MicroSim {
     /// whose acceleration the holding lowered. Empty where the run lets no one in.
     pub fn letting_in(&self) -> &[(u64, u64)] {
         &self.letting_in
+    }
+
+    /// The vehicles the last step slowed to fall in behind a vehicle in a lane nearer their
+    /// course, by [`set_fall_in`](Self::set_fall_in), by id, each with the id of the one they
+    /// fell in behind: those whose acceleration it lowered. Empty where no one falls in.
+    pub fn falling_in(&self) -> &[(u64, u64)] {
+        &self.falling_in
     }
 
     /// The vehicles the last step found closer behind another vehicle than their own s0, by
@@ -836,6 +852,17 @@ impl MicroSim {
     /// for letting a driver in. Off by default.
     pub fn set_let_in(&mut self, on: bool) {
         self.let_in = on;
+    }
+
+    /// With [`set_route_lane_changes`](Self::set_route_lane_changes), lets a vehicle off course
+    /// that was refused a lane nearer its course fall in behind it: it slows in its own lane for
+    /// the rear of that lane's rearmost vehicle whose front is ahead of its own rear, as it would
+    /// for a leader but braking no harder than b_safe, or stands if it stands, while braking at
+    /// b_safe would stop it s0 short of that rear, so it comes up beside the room behind that
+    /// vehicle rather than pass it. One already too near goes on as before. A gameplay default, as a trial: traffic-design holds no rule for
+    /// how a driver slows to reach the lane its turn needs. Off by default.
+    pub fn set_fall_in(&mut self, on: bool) {
+        self.fall_in = on;
     }
 
     /// Lets a vehicle keep the junction clear: one that can still stop at its lane's end by the
@@ -1559,6 +1586,7 @@ impl MicroSim {
             self.giving_way.clear();
             self.kept.clear();
             self.letting_in.clear();
+            self.falling_in.clear();
             self.close.clear();
             self.changed.clear();
             self.steps += 1;
@@ -1578,10 +1606,12 @@ impl MicroSim {
         let mut judged = vec![0.0; n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
         let letting = if self.let_in && self.for_route { self.letting(&lanes) } else { Vec::new() };
+        let falling = if self.fall_in && self.for_route { self.falling(&lanes) } else { Vec::new() };
         self.held.clear();
         self.giving_way.clear();
         self.kept.clear();
         self.letting_in.clear();
+        self.falling_in.clear();
         self.close.clear();
         self.changed.clear();
         for lane in &lanes {
@@ -1616,6 +1646,18 @@ impl MicroSim {
                         if held < acc[i] {
                             acc[i] = held;
                             self.letting_in.push((veh.id, c.id));
+                        }
+                    }
+                }
+                if let (Some(&Some(n)), Some(rule)) = (falling.get(i), self.mobil) {
+                    let n = &self.vehicles[n];
+                    let gap = n.s - n.driver.length - veh.s;
+                    let a_fall = veh.driver.acceleration_with(veh.v, gap.max(1e-3), n.v, self.gap_floor).max(-rule.b_safe);
+                    if veh.v * veh.v / (2.0 * rule.b_safe) + veh.driver.s0 <= gap {
+                        let held = if veh.v <= 0.0 { a_fall.max(0.0) } else { a_fall };
+                        if held < acc[i] {
+                            acc[i] = held;
+                            self.falling_in.push((veh.id, n.id));
                         }
                     }
                 }
@@ -1856,6 +1898,28 @@ impl MicroSim {
     /// For each vehicle, the vehicle off course it lets in, if any: of those refused last step a
     /// lane of their link nearer their course, the rearmost whose rear the vehicle, the nearest
     /// in that lane wholly behind it, is behind.
+    /// For each vehicle off course refused a lane nearer its course last step, the rearmost
+    /// vehicle in that lane whose front is ahead of its rear: the one it would fall in behind.
+    fn falling(&self, lanes: &[Vec<usize>]) -> Vec<Option<usize>> {
+        let index: std::collections::HashMap<u64, usize> = self.vehicles.iter().enumerate().map(|(i, v)| (v.id, i)).collect();
+        let mut out: Vec<Option<usize>> = vec![None; self.vehicles.len()];
+        for &(id, target, why) in &self.kept {
+            let Some(&c) = index.get(&id).filter(|_| !matches!(why, Kept::Incentive(_))) else { continue };
+            let veh = &self.vehicles[c];
+            if self.graph.lane(target).link != self.graph.lane(veh.lane).link {
+                continue;
+            }
+            let course = self.course(&veh.route, veh.leg, veh.lane);
+            if Self::off_course(course, self.graph.lane(target).index) >= Self::off_course(course, self.graph.lane(veh.lane).index) {
+                continue;
+            }
+            let rear = veh.s - veh.driver.length;
+            let into = &lanes[target.0];
+            out[c] = into.get(into.partition_point(|&i| self.vehicles[i].s <= rear)).copied();
+        }
+        out
+    }
+
     fn letting(&self, lanes: &[Vec<usize>]) -> Vec<Option<usize>> {
         let index: std::collections::HashMap<u64, usize> = self.vehicles.iter().enumerate().map(|(i, v)| (v.id, i)).collect();
         let mut out: Vec<Option<usize>> = vec![None; self.vehicles.len()];
@@ -2815,6 +2879,51 @@ mod tests {
         let ((without, held_without), (with, held_with)) = (run(false), run(true));
         assert!(with < 30.0 && without > 50.0, "let in at {with}, not at {without}");
         assert!(held_with && !held_without, "a vehicle held back for it: {held_with} with letting in, {held_without} without");
+    }
+
+    #[test]
+    fn fall_in_a_vehicle_off_course_beside_a_long_queue_reaches_its_lane() {
+        // A 120 m approach, its kerb lane a standing queue at red from its line back to 30 m of
+        // its start, leading to a side street; its outer lane leads straight on. A vehicle comes
+        // on in the outer lane at speed bound for the side street. Without falling in it passes
+        // beside the queue and misses; falling in, it slows behind the queue's tail and takes
+        // the kerb lane.
+        let run = |fall_in: bool| {
+            let mut g = LaneGraph::new();
+            let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([120.0, 0.0]));
+            let (c, d) = (g.add_junction([420.0, 0.0]), g.add_junction([120.0, -300.0]));
+            let approach = g.add_link(a, b, 120.0, 2);
+            let (ahead, right) = (g.add_link(b, c, 300.0, 1), g.add_link(b, d, 300.0, 1));
+            let (kerb, outer) = (g.link(approach).lanes[0], g.link(approach).lanes[1]);
+            let (straight, turn) = (g.link(ahead).lanes[0], g.link(right).lanes[0]);
+            g.connect(kerb, turn);
+            g.connect(outer, straight);
+            let mut sim = MicroSim::new(g, lankershim(), 0.05, StopDecision { reaction: 1.0, deceleration: 3.07 });
+            sim.add_stop_line(StopLine { lane: kerb, cycle: 1e9, offset: 0.0, green_start: 1e9, green_end: 1e9, amber: 0.0, hold: None });
+            sim.set_lane_changes(mobil(0.5));
+            sim.set_route_lane_changes();
+            sim.set_fall_in(fall_in);
+            let mut s = 119.0;
+            while s > 40.0 {
+                sim.place(kerb, s, 0.0, Route::Path(vec![kerb, turn]));
+                s -= 7.0;
+            }
+            let id = sim.place(outer, 6.0, 12.0, Route::Path(vec![outer, turn]));
+            let mut seen = false;
+            while sim.time() < 60.0 {
+                sim.step();
+                seen |= sim.falling_in().iter().any(|&(v, _)| v == id);
+                match sim.vehicle(id).map(|v| v.lane) {
+                    Some(l) if l == kerb => return (true, seen),
+                    Some(l) if l == outer => {}
+                    _ => return (false, seen),
+                }
+            }
+            (false, seen)
+        };
+        let ((without, fell_without), (with, fell_with)) = (run(false), run(true));
+        assert!(with && !without, "took the kerb lane: {with} falling in, {without} not");
+        assert!(fell_with && !fell_without, "fell in: {fell_with} with the trial, {fell_without} without");
     }
 
     #[test]
