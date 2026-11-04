@@ -9,8 +9,9 @@
 //! rear would come to rest braking at the vehicle's own b. Each step, each vehicle micro finds
 //! behind the vehicle ahead of it by a gap under zero is counted; for the first step of each
 //! such pair, the probe names, for the vehicle behind, the lane across its link it is on, how far
-//! short of its lane's end, its speed, how long it has stood under 1 m/s, and how it came onto its
-//! link; and for the vehicle ahead, whether it is on the same lane, the lane across its link it is
+//! short of its lane's end, its speed, how long it has stood under 1 m/s, how it came onto its
+//! link, and its last lane change within 10 s, from which lane across its link and how long
+//! before; and for the vehicle ahead, whether it is on the same lane, the lane across its link it is
 //! on, where its rear is along that lane, its speed, and how it came onto its link and how long
 //! before. It prints, for each seed and on the mean over them, by plan, the vehicle-steps and pairs
 //! with a gap under zero and the least gap; and each pair, by seed.
@@ -89,11 +90,16 @@ fn main() -> Result<(), String> {
             // Since when each vehicle has stood under 1 m/s.
             let mut stood: HashMap<u64, f64> = HashMap::new();
             let mut before: HashSet<(u64, u64)> = HashSet::new();
+            // Each vehicle's last lane change: the time and the lane across its link it left.
+            let mut changed: HashMap<u64, (f64, usize)> = HashMap::new();
             let end = minutes * 60.0 - 1e-9;
             while g.lens().time() < end {
                 g.frame(MICRO_STEP / LENS_MAX_SPEED);
                 let m = g.lens().micro();
                 let t = m.time();
+                for &(id, from, ..) in m.changed_lanes() {
+                    changed.insert(id, (t, gr.lane(from).index));
+                }
                 let mut now_on = HashMap::new();
                 for v in m.vehicles() {
                     let l = gr.lane(v.lane).link;
@@ -114,6 +120,10 @@ fn main() -> Result<(), String> {
                     Some(&(at, from, tn)) => format!("{} from link {} {:.1} s before", TURNS[tn], from.0, t - at),
                     None => "not seen onto its link".to_string(),
                 };
+                let change = |id: u64| match changed.get(&id) {
+                    Some(&(at, from)) if t - at <= 10.0 => format!("changed lane from the {} {:.2} s before", LANES[from.min(2)], t - at),
+                    _ => "no lane change in 10 s".to_string(),
+                };
                 let mut now = HashSet::new();
                 for &(id, lead, gap) in m.close_gaps().iter().filter(|c| c.2 < 0.0) {
                     run.steps += 1.0;
@@ -129,7 +139,7 @@ fn main() -> Result<(), String> {
                     let (fl, al) = (gr.lane(f.lane), gr.lane(a.lane));
                     lines.push(format!(
                         "  seed {seed}, {}: at {t:.1} s, gap {gap:.2} m; behind on the {} of link {}, {:.1} m short of its end at {:.1} m/s, \
-                         stood {:.1} s, came on {}; ahead {} lane, on the {} of link {}, rear {:.1} m along at {:.1} m/s, came on {}",
+                         stood {:.1} s, came on {}, {}; ahead {} lane, on the {} of link {}, rear {:.1} m along at {:.1} m/s, came on {}",
                         PLANS[plan],
                         LANES[fl.index.min(2)],
                         fl.link.0,
@@ -137,6 +147,7 @@ fn main() -> Result<(), String> {
                         f.v,
                         stood.get(&id).map_or(0.0, |&s| t - s),
                         came(id),
+                        change(id),
                         if f.lane == a.lane { "on the same" } else { "on another" },
                         LANES[al.index.min(2)],
                         al.link.0,
