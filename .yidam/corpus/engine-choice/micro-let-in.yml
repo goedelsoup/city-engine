@@ -1,0 +1,47 @@
+class: engine-choice
+label: "Micro letting in: a vehicle holds back for one refused the lane beside it"
+description: |
+  A gameplay default, not a corpus claim: a micro vehicle off course that was refused the lane
+  nearer its turn is let in, "The nearest vehicle in the lane refused, wholly behind the refused
+  vehicle's rear, holds back from that rear as it would from a leader, or stands if it stands,
+  while it would brake no harder than b_safe for it". [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 915d272.
+  Its gap is absent. traffic-design's MOBIL node says MOBIL "only decides 'whether to
+  immediately perform a lane change or not'; route-driven and preparatory behaviour are
+  outside it", and no corpus holds a rule for letting a driver in. [verified] Source:
+  [traffic-design's MOBIL node](../../catalog/td-mobil-lane-changing.md), read at the pin
+  d247ce8c.
+  It is read by binding::game_let_in, which refuses any value but hold-back or none, into
+  game::MicroDefaults, and set on the starter city's micro tier by MicroSim::set_let_in; MicroSim
+  and the lens let no one in unless it is set. [verified] Source:
+  [the binding](../../catalog/ce-binding.md), at 915d272.
+  Before it became the game's, as a trial over 60 minutes at the busiest hour on eight seeds,
+  letting in cut micro's missed turns from 168.6 to 127.6 with vehicles leaving the city 3625.4
+  against 3633.6, as [the let-in probe](../../catalog/ce-let-in-probe.md) shows; and by the
+  speed lost it braked no harder, with no hard stop coming from a lane change, as
+  [the hard-stop probe](../../catalog/ce-hard-stop-probe.md) shows. [verified] In the headless
+  run over ten minutes it changes the city's counts by a vehicle or two and micro's smallest gap
+  from 2.65 m to 2.52 m. [verified] Source: [the headless runs](../../catalog/ce-headless.md), at
+  915d272.
+  Figures elsewhere in this corpus and in the README measured on the game before 915d272 were
+  measured with no vehicle letting another in, and stand for that engine. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: micro-let-in
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: td-mobil-lane-changing
+  - target: micro-lane-change-for-route.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

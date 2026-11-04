@@ -84,6 +84,16 @@ rationale = "A vehicle off course moves a lane nearer its turn whenever MOBIL's 
 used_by = "binding::game_route_lane_changes, named in conformance/report.md. The game loop reads it through game::MicroDefaults::load and sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_route_lane_changes."
 
 [[entry]]
+id = "micro-let-in"
+not_a_corpus_claim = true
+value = "hold-back"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A micro vehicle off course that was refused the lane nearer its turn misses that turn unless the lane opens for it. traffic-design's MOBIL node puts route-driven and preparatory behaviour outside MOBIL, and no corpus holds a rule for letting a driver in."
+rationale = "The nearest vehicle in the lane refused, wholly behind the refused vehicle's rear, holds back from that rear as it would from a leader, or stands if it stands, while it would brake no harder than b_safe for it, so the room opens as that lane moves on; one already too near goes on as before. Over 60 minutes at the busiest hour on eight seeds it spared about a quarter of micro's missed turns at no cost to the vehicles leaving the city, and by the speed lost it brakes no harder. Letting in at all, and how, are the engine's assumptions, not corpus findings; b_safe is the pack's. `none`, no vehicle letting another in as until this default, is offered for a trial and is not the game's."
+used_by = "binding::game_let_in, which takes hold-back or none and refuses any other value, through game::MicroDefaults::load; game::Game::with_seed sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_let_in."
+
+[[entry]]
 id = "meso-model"
 not_a_corpus_claim = true
 value = "cell-transmission"
