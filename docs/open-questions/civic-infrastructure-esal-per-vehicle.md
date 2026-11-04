@@ -5,8 +5,13 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure at `c1272101`, the engine's pin: its
 `load-condition/traffic-loading-esal.yml` and `model/aashto-1993-flexible-structural-number.yml`,
 and the pack's one parameter set for the model.
-**Status:** carried over to civic-infrastructure by its maintainer on 2026-11-04, and not yet answered
-at the engine's pin. city-engine wrote nothing to civic-infrastructure.
+**Status:** answered at civic-infrastructure `bb0f7f11`, the engine's re-pin. The traffic-loading
+node now holds ESALs per pass by vehicle class, and the pack exports 35 truck factors in seven
+sets under a design-ESAL model, dimensionless at `[inference]`, preferring none. The game takes
+NHI-05-037's class 9 factor, 1.09, for its heavy vehicle and its light-vehicle factor, 0.0008, for
+a car, by the selection default `pavement-esal-heavy-factor`. The empty truck's factor and the
+AASHTO load-equivalency equation stay open there. city-engine wrote nothing to
+civic-infrastructure.
 
 ---
 
