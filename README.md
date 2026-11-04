@@ -441,6 +441,8 @@ slice of traffic:
   Every one of those between signals comes a lane off and never changes lane, and the kerb queue
   it needs reaches on average three-quarters of the way back along the link, against two-fifths
   for those that make the turn (`--example right-miss-probe`).
+  Letting such a vehicle slow to fall in behind that queue, another off-by-default trial, spares
+  a quarter of those misses but adds about 2% to each vehicle's time in the city (`--example fall-in-probe`).
   Over the hour it closes about a third of the left turn's shortfall between signals, though one
   seed's hardest stop more than doubles (`--example let-in-hour-probe`).
   That stop is micro's log counting deceleration asked of a vehicle at a stand; by the speed lost,
