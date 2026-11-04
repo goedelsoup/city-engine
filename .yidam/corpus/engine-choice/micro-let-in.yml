@@ -62,6 +62,17 @@ description: |
   the cost is not the holders' own standing: it lies in what follows, in the queues behind them or
   in what the vehicles let in do once in, which turn where they would have missed and gone on.
   Which, the probe did not measure. [inference]
+  **Which turns take it.** Of the 8.794 s a vehicle entered letting in adds between signals, the
+  vehicles about to turn left take 6.453, standing there from 16.099 to 21.117 s, higher on every
+  seed, and moving from 11.104 to 12.539; straight on takes 1.341 and right turns 0.999. Waiting at
+  a lane's end to give way hardly changes, 2.294 to 2.393 for left turns, and the left turns made
+  rise only from 2291.5 to 2336.5. [verified] Source:
+  [the let-in-turn probe](../../catalog/ce-let-in-turn-probe.md) at 217adf9. So the cost is not
+  more left turns, nor longer waits for a gap at the lane's end: every vehicle bound left stands
+  some 5 s longer in its lane's queue. What letting in spares are left turns, so the holders are
+  likely to stand in the lanes bound left, and those behind a holder who stands while its queue
+  moves off stand with it; that, not yet measured, would make the holding a fiftieth of the cost.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
