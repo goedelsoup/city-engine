@@ -150,6 +150,10 @@ description: |
   a_vehicle_that_can_no_longer_stop_drives_over_a_crossing_in_use_and_is_counted. When a
   crossing is in use is the game's to say (see
   [vehicle yielding to walkers](../engine-choice/vehicle-yielding-to-walkers.yml)). [inference]
+  From f99f1a4 a vehicle can be marked heavy, and the log keeps the metres heavy vehicles drive on
+  each link beside every vehicle's. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+  at f99f1a4. A heavy vehicle drives by its own driver as any vehicle does; the mark only
+  counts its metres apart, for what wears a road by weight. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs

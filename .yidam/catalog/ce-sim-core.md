@@ -715,3 +715,15 @@ reads the vehicles whose acceleration it lowered, and Lens and Game pass the set
 nothing in the game turning it on. fall_in_a_vehicle_off_course_beside_a_long_queue_reaches_its_lane
 has a vehicle at 12 m/s, a lane off, beside a kerb queue reaching to 40 m of a 120 m approach take
 the kerb lane with the trial and miss without it; the crate's 179 tests pass.
+
+At f99f1a4 MicroSim::set_heavy "Marks vehicle `id` as a heavy vehicle, whose metres from then on
+the log counts in" Log::heavy_link_metres too, and Vehicle::heavy reads the mark; heavy_link_metres
+is "Of those, the metres driven by heavy vehicles", kept at the three places link_metres is. At
+582ad27 Lens::set_heavy "Has micro's vehicles drive by `driver` where they are heavy, and the share
+of those entering micro on each link that are, by link id: entering on a link, a vehicle is heavy
+once the link's share summed over those that entered there, less the heavy ones, reaches 1", and
+it adds "meso keeps none apart". spawn and populate take the next vehicle's driver from it, and the
+rears and spacing they check use each vehicle's own length. a_link_s_heavy_share_of_those_entering_micro_are_heavy
+gives one link of a straight road a share of 0.25 and a 12 m heavy set, runs 1800 s, and holds
+that heavy metres on the next link are within 0.02 of a quarter of its metres; the crate's 180
+tests pass.

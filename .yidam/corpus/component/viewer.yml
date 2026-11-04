@@ -23,6 +23,9 @@ description: |
   simulation only through the game crate and sim-core's accessors. [verified] Source: the same.
   What it shows is a picture of the engine, not evidence about it; a finding still comes from a
   probe or a fixture, whose numbers can be read back. [inference]
+  From bbe88ee it draws heavy vehicles wider than others, at their own length, and the inspector
+  names one as heavy and gives every vehicle's length. [verified] Source: [the
+  viewer](../../catalog/ce-viewer.md) at bbe88ee.
 properties:
   crate: viewer
   source_path: crates/viewer

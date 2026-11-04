@@ -25,6 +25,7 @@
 //! spread through those cells; what does not fit waits at the link's start.
 
 use crate::handover::spawn_speed;
+use crate::idm::IdmParams;
 use crate::meso::MesoSim;
 use crate::micro::{MicroSim, Route};
 use crate::network::{LaneId, LinkId};
@@ -61,6 +62,13 @@ pub struct Lens {
     /// by index, with the link it goes to and the lanes of that link it can be entered on,
     /// where there are any. They follow from the graph alone, so are found once.
     ways: Vec<Vec<(usize, LinkId, Vec<LaneId>)>>,
+    /// How heavy vehicles drive, if micro has any.
+    heavy: Option<IdmParams>,
+    /// The share of the vehicles entering micro on each link that are heavy.
+    heavy_shares: Vec<f64>,
+    /// Each link's heavy share summed over the vehicles entered on it, less the heavy vehicles
+    /// entered: one is heavy once this would reach 1, so the shares are kept without a draw.
+    heavy_owed: Vec<f64>,
 }
 
 impl Lens {
@@ -106,6 +114,9 @@ impl Lens {
             rng: SplitMix64::new(seed),
             vehicle_seconds: 0.0,
             ways,
+            heavy: None,
+            heavy_shares: vec![0.0; links],
+            heavy_owed: vec![0.0; links],
         }
     }
 
@@ -124,6 +135,33 @@ impl Lens {
     /// Sets meso's turning shares out of `link`, which the lens also draws routes from.
     pub fn set_turns(&mut self, link: LinkId, shares: &[(LinkId, f64)]) {
         self.meso.set_turns(link, shares);
+    }
+
+    /// Has micro's vehicles drive by `driver` where they are heavy, and the share of those entering
+    /// micro on each link that are, by link id: entering on a link, a vehicle is heavy once the
+    /// link's share summed over those that entered there, less the heavy ones, reaches 1. Heavy
+    /// vehicles are marked so on micro ([`MicroSim::set_heavy`]); meso keeps none apart.
+    pub fn set_heavy(&mut self, driver: IdmParams, shares: &[f64]) {
+        assert_eq!(shares.len(), self.heavy_shares.len(), "a heavy share for each link");
+        assert!(shares.iter().all(|s| (0.0..=1.0).contains(s)), "heavy shares lie in [0, 1]");
+        self.heavy = Some(driver);
+        self.heavy_shares.copy_from_slice(shares);
+    }
+
+    /// Whether the next vehicle to enter micro on `link` is heavy, and how it drives.
+    fn next_driver(&self, link: LinkId) -> (bool, IdmParams) {
+        match self.heavy {
+            Some(h) if self.heavy_owed[link.0] + self.heavy_shares[link.0] >= 1.0 - 1e-9 => (true, h),
+            _ => (false, *self.micro.idm()),
+        }
+    }
+
+    /// Counts a vehicle entered on `link`, heavy or not, against its share.
+    fn entered_on(&mut self, link: LinkId, heavy: bool, id: u64) {
+        self.heavy_owed[link.0] += self.heavy_shares[link.0] - f64::from(u8::from(heavy));
+        if heavy {
+            self.micro.set_heavy(id);
+        }
     }
 
     /// Sets the meso source onto `link` to send `rate` vehicles a second; see
@@ -316,7 +354,8 @@ impl Lens {
         let length = self.micro.graph().link(link).length;
         // Where the vehicles already on each of the link's lanes are: those placed here are the
         // only others that can arrive on them.
-        let mut on: Vec<Vec<f64>> = lanes.iter().map(|&l| self.micro.on_lane(l).map(|v| v.s).collect()).collect();
+        let mut on: Vec<Vec<(f64, f64)>> =
+            lanes.iter().map(|&l| self.micro.on_lane(l).map(|v| (v.s, v.driver().length)).collect()).collect();
         let at = |lane: LaneId| lanes.iter().position(|&l| l == lane).unwrap();
         let mut carry = 0.0;
         for c in (0..counts.len()).rev() {
@@ -329,11 +368,13 @@ impl Lens {
             let k = (counts[c] / (cell * lanes.len() as f64)).min(jam);
             let v_k = spawn_speed(&p, k);
             for i in 0..n as usize {
+                let (heavy, q) = self.next_driver(link);
                 // Clear of the lane's start, so no follower behind it on another lane sees a
                 // gap of less than s0.
-                let s = (cell * (c as f64 + (i as f64 + 0.5) / n)).max(p.length + p.s0);
-                // As MicroSim::fits.
-                let fits = |lane: LaneId| on[at(lane)].iter().all(|&x| (x - s).abs() >= p.length + p.s0);
+                let s = (cell * (c as f64 + (i as f64 + 0.5) / n)).max(q.length + p.s0);
+                // As MicroSim::fits, by the length of whichever is in front.
+                let fits =
+                    |lane: LaneId| on[at(lane)].iter().all(|&(x, lx)| if x >= s { x - lx - s >= p.s0 } else { s - q.length - x >= p.s0 });
                 let free: Vec<LaneId> = lanes.iter().copied().filter(|&l| fits(l)).collect();
                 // The lane with fewest vehicles on it.
                 let Some(path) = self.route(link, &free, |_, ls| (0..ls.len()).min_by_key(|&j| on[at(ls[j])].len()).unwrap()) else {
@@ -342,9 +383,10 @@ impl Lens {
                 };
                 // No faster than it could stop from at b before the lane's end, nor than it
                 // could still decide to stop at a line that is not green.
-                let v = v_k.min((2.0 * p.b * (length - s)).sqrt()).min(self.micro.stoppable_speed(path[0], length - s));
-                on[at(path[0])].push(s);
-                self.micro.place(path[0], s, v, Route::Path(path));
+                let v = v_k.min(q.v0).min((2.0 * q.b * (length - s)).sqrt()).min(self.micro.stoppable_speed(path[0], length - s));
+                on[at(path[0])].push((s, q.length));
+                let id = self.micro.place_as(path[0], s, v, Route::Path(path), q);
+                self.entered_on(link, heavy, id);
             }
         }
         self.pending[link.0] += carry;
@@ -596,12 +638,11 @@ impl Lens {
     fn step_meso(&mut self) -> Vec<f64> {
         let fd = self.meso.flow_density().clone();
         let dt = self.meso.dt();
-        let length = self.micro.idm().length;
         // The vehicles within a cell of each inside link's start, counted in one pass.
         let mut near = vec![0usize; self.inside.len()];
         let mut rears = vec![f64::INFINITY; self.micro.graph().lane_count()];
         for v in self.micro.vehicles() {
-            rears[v.lane.0] = rears[v.lane.0].min(v.s - length);
+            rears[v.lane.0] = rears[v.lane.0].min(v.s - v.driver().length);
             let link = self.micro.graph().lane(v.lane).link;
             if self.inside[link.0] && v.s < self.meso.cell_length(link) {
                 near[link.0] += 1;
@@ -655,7 +696,7 @@ impl Lens {
             if rears.is_empty() {
                 rears = vec![f64::INFINITY; self.micro.graph().lane_count()];
                 for v in self.micro.vehicles() {
-                    rears[v.lane.0] = rears[v.lane.0].min(v.s - p.length);
+                    rears[v.lane.0] = rears[v.lane.0].min(v.s - v.driver().length);
                 }
             }
             let link = LinkId(l);
@@ -677,8 +718,10 @@ impl Lens {
             else {
                 continue;
             };
-            if self.micro.insert(path[0], Route::Path(path), v).is_some() {
+            let (heavy, q) = self.next_driver(link);
+            if let Some(id) = self.micro.insert_as(path[0], Route::Path(path), v, q) {
                 self.pending[l] -= 1.0;
+                self.entered_on(link, heavy, id);
             }
         }
     }
@@ -728,6 +771,26 @@ mod tests {
         while lens.time() + 1e-9 < t {
             lens.step();
             conserved(lens);
+        }
+    }
+
+    #[test]
+    fn a_link_s_heavy_share_of_those_entering_micro_are_heavy() {
+        let (mut lens, links) = road(6, 1, 4.0);
+        let truck = IdmParams { v0: P.v0 * 2.0 / 3.0, length: 12.0, ..P };
+        let mut shares = vec![0.0; 6];
+        shares[1] = 0.25;
+        lens.set_heavy(truck, &shares);
+        lens.set_inside(&only(6, &[1, 2, 3, 4]));
+        run(&mut lens, 1800.0);
+        let log = lens.micro().log();
+        assert!(log.inserted > 100, "{} entered", log.inserted);
+        // Every vehicle drives the whole of link 2, so its metres split as the vehicles do.
+        let share = log.heavy_link_metres[links[2].0] / log.link_metres[links[2].0];
+        assert!((share - 0.25).abs() < 0.02, "{share:.3} of link 2's metres were heavy");
+        assert!(log.heavy_link_metres.iter().zip(&log.link_metres).all(|(h, m)| *h >= 0.0 && h <= m));
+        for v in lens.micro().vehicles() {
+            assert_eq!(v.heavy(), v.driver().length == 12.0);
         }
     }
 

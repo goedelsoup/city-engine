@@ -247,7 +247,9 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, mut gizmos: Gizmos) {
     let v0 = game.defaults().idm.1.v0;
     for v in micro.vehicles() {
         let (centre, u, len) = vehicle_place(g, v, half, width);
-        gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * 0.6), speed_colour(v.v, v0));
+        // Heavy vehicles are drawn wider as well as longer.
+        let wide = if v.heavy() { 0.85 } else { 0.6 };
+        gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * wide), speed_colour(v.v, v0));
     }
     if let Some((walkers, _)) = game.walkers() {
         let crowd = walkers.crowd();

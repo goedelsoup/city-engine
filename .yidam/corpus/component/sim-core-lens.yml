@@ -200,6 +200,14 @@ description: |
   as much as 36 draws can see, and no cost to others from their first-step changes at the
   cordon shows. Redrawing leans the draws a little from meso's shares, at about two
   standard errors, as foreseen, and the turns by less than 36 draws can see. [inference]
+  From 582ad27 the lens can give micro heavy vehicles: each link has a heavy share, and a vehicle
+  entering micro on it is heavy once the share summed over those that entered there, less the
+  heavy ones, reaches 1, so the share is kept without a random draw; a heavy vehicle drives by a
+  heavy set, and meso keeps none apart. Spawn and populate check room by each vehicle's own
+  length. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 582ad27, and
+  a_link_s_heavy_share_of_those_entering_micro_are_heavy. Which links have a share, and how
+  heavy vehicles drive, are the game's (see
+  [heavy share](../engine-choice/fleet-heavy-share-land-use-130.yml)). [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs

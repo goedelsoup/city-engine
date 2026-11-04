@@ -253,3 +253,14 @@ can still stop behind it", that "Falling in at all, and how, are the engine's as
 corpus findings; b_safe is the pack's", and that "`none`, no vehicle falling in as until this
 default, is offered for a trial and is not the game's." It is used by "binding::game_fall_in,
 which takes fall-in or none and refuses any other value, through game::MicroDefaults::load".
+
+At 2b0ea1b three entries give the game heavy vehicles. fleet-heavy-share-land-use-130, 20%, fills
+an absent gap in land-use-activity: its pack gives "an industrial park's (land use 130) vehicle
+trips and their start times, and no share of them made by heavy vehicles". The rationale says a
+trip's heavy share is "the larger of its two gates' shares of trip ends at land use 130", and that
+20% is "the only heavy share in any pack, traffic-design's on-ramp scenario's", which "is of a
+freeway's traffic and was chosen for a run, so it is borrowed as a round figure, not read as a fact
+about industrial parks." fleet-heavy-length, 12 m, and fleet-heavy-desired-speed-ratio, 0.667, fill
+absent gaps in traffic-design from the same scenario's truck length and its 80 against 120 km/h,
+a heavy vehicle otherwise driving by the game's car set; "The ratio, not the freeway speeds, is
+what carries over; carrying it over is the engine's assumption."
