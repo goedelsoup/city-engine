@@ -37,6 +37,7 @@ use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
+use sim_core::pavement::Pavement;
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::walkway::Walkers;
@@ -329,6 +330,27 @@ impl FleetDefaults {
             share_130: binding::game_heavy_share_land_use_130(&defaults)?,
             heavy: binding::game_heavy_driver(micro.idm.1, &defaults)?,
         })
+    }
+}
+
+/// How the game's streets wear: the AASHTO 1993 pavement every street has, with the id of the
+/// set its equation came from, and the ESALs a car and a heavy vehicle bring a street each time
+/// they drive its length, all but the equation's constants gameplay defaults (`pavement-*`).
+#[derive(Debug, Clone)]
+pub struct PavementDefaults {
+    pub pavement: (String, Pavement),
+    pub esal_car: f64,
+    pub esal_heavy: f64,
+}
+
+impl PavementDefaults {
+    /// Reads the game's pavement from gameplay-defaults.toml and its equation from
+    /// civic-infrastructure's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (esal_car, esal_heavy) = binding::game_esals_per_vehicle(&defaults)?;
+        Ok(PavementDefaults { pavement: binding::game_pavement(&ci, &defaults)?, esal_car, esal_heavy })
     }
 }
 
@@ -989,6 +1011,19 @@ impl Game {
         micro.iter().zip(meso).map(|(a, b)| a + b).collect()
     }
 
+    /// The ESALs each link has carried so far, by link id: the times heavy vehicles and cars
+    /// have driven its length, on both of the lens's tiers, at their ESALs a time. A link's
+    /// ESALs all count against its one pavement, however many lanes share them.
+    pub fn link_esals(&self, p: &PavementDefaults) -> Vec<f64> {
+        let g = self.network.graph();
+        self.link_metres()
+            .iter()
+            .zip(self.heavy_link_metres())
+            .enumerate()
+            .map(|(l, (all, heavy))| (heavy * p.esal_heavy + (all - heavy).max(0.0) * p.esal_car) / g.link(LinkId(l)).length)
+            .collect()
+    }
+
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
     /// tiers. Each micro vehicle's metres take its own mean speed on micro, to when it left or
     /// to now, as the trip mean speed. Meso keeps no vehicle apart from another, so its metres
@@ -1175,6 +1210,26 @@ mod tests {
         assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
         assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
         assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
+    }
+
+    #[test]
+    fn only_heavy_vehicles_wear_the_streets_and_each_link_s_esals_are_its_heavy_passes() {
+        let p = PavementDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        assert_eq!((p.esal_car, p.esal_heavy), (0.0, 1.0));
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        g.set_view(middle(&g));
+        run(&mut g, 300.0);
+        let (esals, heavy) = (g.link_esals(&p), g.heavy_link_metres());
+        let graph = g.lens().micro().graph();
+        for (l, (&e, &h)) in esals.iter().zip(&heavy).enumerate() {
+            assert!((e - h / graph.link(LinkId(l)).length).abs() < 1e-12, "link {l}: {e} {h}");
+        }
+        assert!(esals.iter().any(|&e| e > 0.0) && esals.contains(&0.0));
+        // Minutes of traffic are nothing to a pavement built for millions of ESALs.
+        let (_, pavement) = &p.pavement;
+        let most = esals.iter().copied().fold(0.0, f64::max);
+        assert!(most < 1e-4 * pavement.life_esals() && pavement.serviceability(most) > pavement.terminal);
     }
 
     #[test]
