@@ -440,6 +440,8 @@ slice of traffic:
   Judging that room by where the lane's rearmost vehicle would come to rest,
   `set_keep_clear_rest`, a trial off unless set, leaves none, but lets two vehicles overlap on two
   seeds (`--example rest-clear-probe`).
+  Each is a lane change into a pocket just left by a left-turner whose rear is still over the
+  junction, which the hold hides (`--example overlap-probe`).
   Holding a vehicle only for walkers on its half, `own-half`, offered for a trial, cuts that to
   136 s, but vehicles then drive over a half with a walker on it 270 times an hour on the mean
   of eight seeds, against 55 by the default, so the default keeps the walker heading for it.
@@ -918,7 +920,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**143 nodes** · 15 open · 200 sources · claims 1246v / 620i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
+**143 nodes** · 15 open · 201 sources · claims 1247v / 621i / 34o · edges 272v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
