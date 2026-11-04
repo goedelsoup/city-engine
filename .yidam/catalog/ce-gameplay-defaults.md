@@ -264,3 +264,13 @@ about industrial parks." fleet-heavy-length, 12 m, and fleet-heavy-desired-speed
 absent gaps in traffic-design from the same scenario's truck length and its 80 against 120 km/h,
 a heavy vehicle otherwise driving by the game's car set; "The ratio, not the freeway speeds, is
 what carries over; carrying it over is the engine's assumption."
+
+At b5cc072 six pavement entries stand in for civic-infrastructure. pavement-esal-per-heavy-vehicle,
+1, and pavement-esal-per-car, 0, fill open gaps on load-condition/traffic-loading-esal.yml; the
+first is "a round figure for the game, not a claim about trucks", the second reads "the corpus's
+\"almost nothing\" as none". pavement-structural-number, 4.61, and
+pavement-subgrade-resilient-modulus-psi, 7500 with no unit since the engine schema lacks psi, are
+borrowed from the equation's worked example. pavement-reliability-z-r, 0, is "the mean: a street
+wears as the equation expects on average, not as a cautious design assumes", and
+pavement-terminal-serviceability, 2.5, is "the fall of 1.7 that the equation's worked example in
+civic-infrastructure designs for" below the reference initial 4.2.

@@ -114,3 +114,8 @@ over the share of its open time that what it gives way to is open too". Outcomes
 
 At ba9e70e the macro tier's line adds "plus a lone driver's mean wait at its red, r²/2 over
 the cycle for each r seconds it is closed" and names the default. Outcomes stay 20 of 39.
+
+At b5cc072 civic-infrastructure's section, which has no fixtures, gains the game's pavement:
+"each is a pavement of structural number 4.61 on a 7500 psi subgrade, read at the mean (Z_R 0),
+new at 4.2 and worn out at 2.5, which it reaches after 22.89 million ESALs", naming the six
+defaults. Outcomes stay 20 of 39.

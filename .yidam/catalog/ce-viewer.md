@@ -1,6 +1,6 @@
 ---
 name: city-engine viewer crate
-description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, inspecting a clicked vehicle or junction from efba881, shading links by non-exhaust PM2.5 from debb640, and drawing heavy vehicles wider from bbe88ee.
+description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, inspecting a clicked vehicle or junction from efba881, shading links by non-exhaust PM2.5 from debb640, drawing heavy vehicles wider from bbe88ee, and shading links by projected pavement life from 8f52d78.
 type: document
 location:
   - kind: file
@@ -51,3 +51,11 @@ error logged.
 At bbe88ee draw gives a heavy vehicle 0.85 of the lane's width where others take 0.6, and its
 length is its own, 12 m; the inspector's text starts "heavy vehicle" for one and gives every
 vehicle's length. The crate's four tests pass.
+
+At 8f52d78 `W` shades each link "by how many years its pavement would last if the ESALs it carried
+over the last few game minutes kept coming at that rate, day and night. That is a projection from
+a moment of the day, not a forecast". The colours run by the logarithm of the years from 10 or
+fewer, red, to 1,000 or more, dark; `W` and `E` turn each other off. Its test,
+years_come_after_two_samples_and_follow_the_window_s_esals, joins the crate's four. In that test's
+run of ten game minutes from the starter city's start, 45 of 48 links carried ESALs over the window and the
+soonest would last about 54 years.

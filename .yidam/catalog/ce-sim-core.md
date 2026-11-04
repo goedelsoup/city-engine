@@ -727,3 +727,14 @@ rears and spacing they check use each vehicle's own length. a_link_s_heavy_share
 gives one link of a straight road a share of 0.25 and a 12 m heavy set, runs 1800 s, and holds
 that heavy metres on the next link are within 0.02 of a quarter of its metres; the crate's 180
 tests pass.
+
+At eddb8d3 the pavement module holds "How axle loading wears a flexible pavement (macro): the
+AASHTO 1993 flexible design equation, read both ways." Aashto93::esals gives "The ESALs `s` carries
+before its serviceability falls by `delta_psi`" and Aashto93::delta_psi "The fall in
+serviceability that `esals` bring to `s`: the equation solved for ΔPSI", in closed form. Pavement
+is "A street's pavement: a structure the equation wears, from its serviceability when new to the
+serviceability at which it is worn out", with life_esals and serviceability.
+the_equation_gives_the_worked_example_s_loads_for_its_structural_number holds that SN 4.61 at Z_R
+−1.282, S0 0.45, ΔPSI 1.7 and M_R 7,500 psi carries within 1% of 6.1 million ESALs (it gives
+6.06 million); two more tests hold that the inverse undoes the forward form and that a street is
+worn out once it has carried its life's loads. The crate's 183 tests pass.
