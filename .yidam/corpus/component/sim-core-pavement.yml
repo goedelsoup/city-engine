@@ -27,6 +27,12 @@ description: |
   truck factors, not gameplay defaults (see [the heavy factor](../engine-choice/pavement-esal-heavy-factor.yml)).
   [verified] Source: [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md)
   at e51a1bd.
+  From f0380aa it also solves the equation for SN, the use the corpus's node puts it to, by
+  bisection; its test holds that the solve gives back the structure that carries the loads.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at f0380aa. Only the street design
+  probe runs it, and the game's streets keep their one pavement (see
+  [the structural number](../engine-choice/pavement-structural-number.yml)). [verified] Source:
+  [the probe](../../catalog/ce-street-design-probe.md).
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/pavement.rs
