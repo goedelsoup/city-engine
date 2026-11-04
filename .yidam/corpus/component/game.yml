@@ -124,6 +124,17 @@ description: |
   [vehicle yielding to walkers](../engine-choice/vehicle-yielding-to-walkers.yml)).
   [verified] Source: the game crate at c8cbfbc, and its test
   each_crossing_lies_over_the_end_of_its_leg_s_link_in_and_the_start_of_its_link_out.
+  From 81f7de8 the city has heavy vehicles, from its industrial parks. Each trip's heavy share is
+  the larger of its gates' shares of trip ends that are heavy; the heavy trips are put whole on
+  their cheapest routes at each assignment's costs, and a link's heavy share is their flow
+  through it over the assignment's, at most all. Micro's heavy vehicles enter in those shares;
+  meso's heavy metres are its metres in them. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 81f7de8. The heavy trips are not assigned to equilibrium
+  with the rest, since the assignment keeps no trip's route, so the shares approximate where
+  heavy vehicles go; one link's came to 0.231 against the 0.2 of its source. [verified] Source:
+  the same. In a 300 s run at the busiest hour heavy vehicles drove about 6% of the city's
+  metres. [verified] Source: the same. That figure follows from the gameplay defaults and the
+  starter city's sites, and says nothing about cities. [inference]
 properties:
   crate: game
   source_path: crates/game
