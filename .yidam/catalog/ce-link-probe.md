@@ -239,3 +239,14 @@ meso 1322.6 at 27.561; through 1476 at 48.778 and 1443.7 at 36.126; right 1016 a
 36.806 and 2750.7 at 38.594; right 2455 at 82.805 and 2678.6 at 65.392. Meso's seconds by turn
 leave out its vehicles reaching speed, 0.000 s a vehicle on the links from a gate and 5.613
 between signals. Its output is evidence about the engine, never about cities.
+
+At 8880c9e, where micro's vehicles let in by the gameplay default micro-let-in, over 10 minutes
+on seeds 1 to 11, time in the city micro 97.387, 94.836, 96.131, 95.489, 93.667, 94.852, 96.988,
+96.345, 97.932, 96.947 and 96.068 s a vehicle without walkers, 96.058 on the mean, and with
+WALKERS set 106.650, 106.657, 105.319, 104.737, 102.865, 103.812, 105.991, 106.205, 108.486,
+103.021 and 105.919, 105.424 on the mean, the walkers adding 6.074 to 11.821 s on every seed;
+meso 94.217 without walkers and 98.292 with them on each. On the game's seed with WALKERS set,
+micro against meso, a vehicle over the run: 40 minutes 172.785 and 144.539 (2566.7 entered), 60
+minutes 184.323 and 144.527 (3850.0 entered). So the vehicles entering between minutes 40 and 60
+take 207.4 s on micro and 144.5 on meso, against 183.1 on micro at 4c900b2 and c2fcf23. Its
+output is evidence about the engine, never about cities.

@@ -25,6 +25,14 @@ description: |
   915d272.
   Figures elsewhere in this corpus and in the README measured on the game before 915d272 were
   measured with no vehicle letting another in, and stand for that engine. [inference]
+  **The tiers' times with letting in.** Over 10 minutes on eleven seeds micro's vehicles take
+  105.424 s a vehicle in the city with walkers, against 104.965 before letting in was the game's,
+  and 96.058 without, against 95.841; walkers add 6.1 to 11.8 s on every seed, and meso's times,
+  98.292 and 94.217, are unchanged. On the game's seed with walkers the vehicles entering between
+  minutes 40 and 60 take 207.4 s on micro, against 183.1 before, and 144.5 on meso. [verified]
+  Source: [the link probe](../../catalog/ce-link-probe.md) at 8880c9e. Letting in costs the
+  first ten minutes half a second a vehicle, but the late hour's rise rests on one seed, and
+  whether letting in or that seed's draws make it is not yet known. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-let-in
