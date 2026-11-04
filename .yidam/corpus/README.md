@@ -38,6 +38,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 6v / 1i / 0o | — | 32 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 12v / 0i / 0o | 3v / 0i / 0o | 70 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 2v / 1i / 0o | 4v / 0i / 0o | 36 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -79,7 +80,7 @@ Sorted by: kind, then alphabetically.
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
-| [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 34 |
+| [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 30 |
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |

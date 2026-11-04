@@ -13,11 +13,15 @@ description: |
   Accepted costs are Bevy's pre-1.0 churn, no visual editor, and hand-written UI and tooling.
   It is to be revisited if front-end iteration becomes the bottleneck; because sim-core has no
   engine dependency, Godot through gdext stays possible. [inference] Source: the same.
-  As built, sim-core has no dependencies at all, and no Bevy front end exists yet. [verified]
-  Source: [sim-core](../../catalog/ce-sim-core.md), and the workspace's five crates: pack,
-  sim-core, binding, conformance and game. The game crate, from f343626, is the headless loop
+  As built, sim-core has no dependencies at all. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md). Until 3bffea3 no Bevy front end existed and the
+  workspace had five crates: pack, sim-core, binding, conformance and game. The game crate, from f343626, is the headless loop
   a front end would drive: it holds no model code and reads state through Game::sim.
   [verified] Source: [the game crate](../../catalog/ce-game.md).
+  From 3bffea3 the sixth crate, viewer, is that front end: Bevy 0.17.3 drawing the starter city
+  in 2D, driving the game's frame, view and speed, with no model code (see
+  [the viewer](../component/viewer.yml)). [verified] Source:
+  [the viewer crate](../../catalog/ce-viewer.md).
 properties:
   status: decided
   decided_at: f189d15
@@ -30,5 +34,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
   - target: ../design-decision.ont.yml
     relationship: instance-of

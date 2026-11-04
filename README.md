@@ -34,7 +34,7 @@ urban land markets ◀───────────────────�
 ## Status
 
 The stack, fidelity tiers, space and time model are decided ([`docs/decisions.md`](docs/decisions.md)):
-a headless deterministic Rust core, with a Bevy front end still to come.
+a headless deterministic Rust core, with a thin Bevy front end, `crates/viewer`, begun.
 
 Built so far is the corpus contract's consumer side, with packs from all six corpora, plus one
 slice of traffic:
@@ -804,6 +804,13 @@ slice of traffic:
   spinning, worst 7.3 ms; the walkers' step 5.1 ms sleeping and 1.7 ms spinning. At three
   times the demand, up to 8,062 vehicles, the worst frame takes 17.5 ms sleeping and 9.4 ms
   spinning.
+- `crates/viewer` is a thin Bevy 0.17 front end over the game, for watching and play-testing
+  the engine, not for evidence about it. It draws the starter city in 2D: each lane, its stop
+  line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0,
+  meso's links shaded by how full they are, and the walkers. The camera's view is the game's
+  view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
+  a corner shows the clock and counts. It models nothing, and its colours and sizes are
+  drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
@@ -887,6 +894,7 @@ holds crowds above 0.3 a square metre open.
 
 ```sh
 cargo test --workspace                       # unit tests, loader tests
+cargo run --release -p viewer                # the starter city in a window
 cargo run --release -p conformance           # run fixtures; writes conformance/report.md;
                                              # exits 1 if any outcome differs from baseline.toml
 cargo run --release -p conformance -- --bless   # accept changed outcomes
@@ -963,7 +971,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**145 nodes** · 15 open · 214 sources · claims 1271v / 637i / 34o · edges 278v / 1i / 0o · genesis 2026-10-18
+**146 nodes** · 15 open · 215 sources · claims 1274v / 638i / 34o · edges 283v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
@@ -1003,7 +1011,7 @@ Read off the workflow and nothing else, so it cannot disagree with what a push i
 to. A gate added to the workflow appears here on the next `mise run regen`; a table
 edited by hand is a stale block, and `regen --check` says so.
 -->
-Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 27 steps across 7 jobs, in the order they run. Every row can fail a push unless its notes say otherwise.
+Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 28 steps across 7 jobs, in the order they run. Every row can fail a push unless its notes say otherwise.
 
 | job | step | runs | notes |
 |---|---|---|---|
@@ -1025,6 +1033,7 @@ Generated from [`.github/workflows/ci.yml`](.github/workflows/ci.yml): 27 steps 
 | corpus (graph gate) | REGEN blocks are current | `yidam regen --check` |  |
 | detect layers | check | _a 4-line script_ |  |
 | watch (it runs, and it can see) | The ledger says the watch runs and sees | _a 53-line script_ | only when `.github/watch/heartbeats.tsv` exists |
+| crates (domain computer) | sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libx11-dev libxkbcommon-dev libwayland-dev | `sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libx11-dev libxkbcommon-dev libwayland-dev` | only when `Cargo.toml` exists |
 | crates (domain computer) | cargo fmt --all -- --check | `cargo fmt --all -- --check` | only when `Cargo.toml` exists |
 | crates (domain computer) | cargo clippy --workspace --all-targets -- -D warnings | `cargo clippy --workspace --all-targets -- -D warnings` | only when `Cargo.toml` exists |
 | crates (domain computer) | cargo test --workspace | `cargo test --workspace` | only when `Cargo.toml` exists |
