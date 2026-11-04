@@ -1,6 +1,6 @@
 ---
 name: city-engine viewer crate
-description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, inspecting a clicked vehicle or junction from efba881, and shading links by non-exhaust PM2.5 from debb640.
+description: The thin Bevy front end over the game crate, drawing the starter city in 2D with the camera as the lens's view and the keys on the clock, inspecting a clicked vehicle or junction from efba881, shading links by non-exhaust PM2.5 from debb640, and drawing heavy vehicles wider from bbe88ee.
 type: document
 location:
   - kind: file
@@ -47,3 +47,7 @@ link's length between its junctions and the hours between them; the HUD gives th
 and Game::pm25 in grams. Its test, rates_come_after_two_samples_and_count_only_the_window, joins
 the crate's four. Run on the same machine, `cargo run --release -p viewer` ran 12 s with no
 error logged.
+
+At bbe88ee draw gives a heavy vehicle 0.85 of the lane's width where others take 0.6, and its
+length is its own, 12 m; the inspector's text starts "heavy vehicle" for one and gives every
+vehicle's length. The crate's four tests pass.

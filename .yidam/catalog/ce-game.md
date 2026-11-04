@@ -326,3 +326,19 @@ by link, so a link's share is its metres' and not its own traffic's speed." Game
 the same two tiers. each_link_s_pm25_follows_its_metres_and_the_links_sum_to_the_city_s runs
 300 s with the middle of the city in view and holds that the links sum to Game::pm25 within
 1e-9 of it and that a link has PM2.5 exactly when it has metres. The crate's 34 tests pass.
+
+At 81f7de8 FleetDefaults reads the three fleet defaults, and Game::load calls Game::set_fleet,
+which "Gives the city heavy vehicles: `fleet`'s share of the trip ends at its industrial parks,
+routed with each assignment, entering micro in each link's heavy share and driving by `fleet`'s
+heavy set. Their metres are kept apart on micro, and on meso, which keeps no vehicle apart, are its
+metres in each link's share." heavy_trips scales each trip by "the larger of the shares of its
+gates' trip ends that are heavy". heavy_shares puts the heavy trips "each put whole on its cheapest
+route at the costs `a`'s flows give meso's arcs, over all of `a`'s flow through the link, and no
+more than all of it", and says "The heavy trips are not assigned to equilibrium with the rest, as
+the assignment keeps no route of any trip: this stands in for that, so a link's share is an
+approximation." Game::heavy_link_metres sums both tiers. heavy_vehicles_drive_from_the_industrial_parks_on_both_tiers
+runs 300 s with the middle of the city in view and holds that some links and not all have a heavy
+share, that each link's heavy metres lie within its metres, that heavy metres are above none and
+below half of all, and that micro's heavy vehicles drive by the heavy set. In that run heavy
+vehicles drove 7,991 of 131,632 m, 1,316 of micro's 48,438, on 46 links with a share, the highest
+0.231. The crate's 35 tests pass.

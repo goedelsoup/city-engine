@@ -177,3 +177,9 @@ false for none, "offered for a trial", and it refuses any other value.
 
 At 30b8e38 game_fall_in reads the gameplay default micro-fall-in: true for fall-in, "the game's",
 false for none, "offered for a trial", and it refuses any other value.
+
+At 2b0ea1b game_heavy_share_land_use_130 reads the gameplay default fleet-heavy-share-land-use-130
+as a fraction, refusing a share outside 0% to 100%, and game_heavy_driver gives "`car`, the game's
+micro set, with the length of the gameplay default `fleet-heavy-length` and its v0 scaled by
+`fleet-heavy-desired-speed-ratio`", refusing a heavy vehicle no longer than a car or wanting more
+than its speed.
