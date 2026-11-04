@@ -1,0 +1,9 @@
+format_version: 1
+phase: what-do-the-trials-do-together-with-letting-in
+type: Investigation
+input:
+  commit: 177debc2e36df5751dbaa62d7a55cc763ad75613
+  manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
+  config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
+  kuten: inquiry
+  kuten_revision: 2
