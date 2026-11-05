@@ -155,3 +155,7 @@ At ecdce135 the macro paragraph says a movement with a line costs the HCM 2000 c
 at its own flow on set arrival-type-3, k 0.5, I 1, T 900 s, progression factor 1 and no initial
 queue, its uniform term over 1 − min(1, X)·g/C, in place of a lone driver's mean wait at its
 red. The outcomes match the baseline, 20 of 39 passing.
+
+At f1004db5 a paragraph says the macro scales a movement across a walked crossing by HCM 2000's
+pedestrian adjustment for permitted turns on traffic-design's set hcm-2000, naming the gameplay
+default macro-pedestrian-turns. The outcomes match the baseline.

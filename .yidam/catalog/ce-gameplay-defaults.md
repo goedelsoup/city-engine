@@ -445,3 +445,10 @@ each movement's flow, with lone-driver-uniform-arrival offered. Its gap holds I 
 arrivals open on the model node, and its rationale takes I 1.0 for an isolated signal as a
 selection, k and T from the arrival-type-3 set, no initial queue, and the uniform term over
 several reds as the lone driver's wait over 1 − min(1, X)·g/C.
+
+Read at commit f1004db. A new entry, macro-pedestrian-turns, value hcm-2000 with none offered,
+selects HCM 2000's adjustment for the macro. Its gap says the procedure works on lane groups and
+a crossing's pedestrian flow and green, which the engine must supply, and its rationale takes
+each movement as its own lane group of turners, the walkers by the route rule, the walked time
+as the walk interval and the crossing's clearance, and a movement that gives way as an opposed
+left with no protected-queue time; micro and meso do not read it.
