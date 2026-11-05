@@ -18,3 +18,13 @@ with a lone driver's wait: "the given flows: relative gap 0.0311, 94.10 s a vehi
 waiting"; "this commit's flows: relative gap 0.0001, 91.07 s a vehicle, 58.32 of it waiting";
 assigned from them, 91.06 s, ending 0.041 from that commit's flows. The busiest hour is 17:00,
 3,850 vehicles an hour. Its output is evidence about the engine, never about cities.
+
+At ecdce135, with the HCM control delay at flow, the busiest hour 17:00 at 4,404 vehicles an
+hour, the routes the lone driver's wait gives on the same commit priced by the control delay:
+"the given flows: relative gap 0.0109, 118.06 s a vehicle"; "this commit's flows: relative gap
+0.0001, 117.27 s a vehicle"; "assigned from them, the arcs' flows change by 0.248 of the given
+flow summed, ending 0.009 from this commit's flows". The control delay's routes priced by the
+lone driver's wait: "the given flows: relative gap 0.0002, 112.12 s a vehicle, 75.06 of it
+waiting"; "this commit's flows: relative gap 0.0001, 112.08 s a vehicle, 75.01 of it waiting";
+"ending 0.151 from this commit's flows". Under the control delay a signal's delay is in the arc's
+time, not its wait. Its output is evidence about the engine, never about cities.

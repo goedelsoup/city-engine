@@ -223,3 +223,9 @@ meso took 94.217 s a vehicle on the game's defaults; 94.183 with `meso-head-lag`
 default reaches micro. The example frames 1/60 s of real time, and the free-start probe one
 micro step, so its micro figures differ from that probe's by about 0.1 s. Its output is
 evidence about the engine, never about cities.
+
+Run as `-- 10` at ecdce135, with the HCM control delay at flow: "time in the city: micro 115.7
+s, meso 107.8 s a vehicle; meso's densest cell 87% of jam". With macro-red-wait set to
+lone-driver-uniform-arrival on the same commit: "micro 114.3 s, meso 107.9 s a vehicle; meso's
+densest cell 100% of jam". Both on the game's seed. Its output is evidence about the engine,
+never about cities.
