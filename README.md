@@ -193,19 +193,20 @@ defaults; nothing in play walks under the law.
 The game can also estimate how many of a mixed-use development's peak trips stay on site, by
 land-use-activity's NCHRP 684 internal capture estimator: each pair of uses carries the fewer of
 the trips one sends and the other takes in, scaled in the PM by the walk between them
-(`--example internal-capture-probe`). None of the starter city's sites qualifies, as each is one
-land use. On a hypothetical development of 200,000 sq ft of office, a 200,000 sq ft shopping
+(`--example internal-capture-probe`). Nothing in the starter city qualifies: each site is one
+land use, and the north-west block's offices and shopping centre are two of the three uses the
+method asks for. On a hypothetical development of 200,000 sq ft of office, a 200,000 sq ft shopping
 centre and 600 flats, 23.6% of the PM peak hour's trip ends stay on site with no walk between
 uses, 15.8% with every pair 500 m apart. The picks of ITE rates, retail's even in-out split,
 which the corpus holds open, and three readings of the method are gameplay defaults; the split
 moves the share from 16% to 25%. Nothing in play captures trips.
 The game reads urban-land-markets too, for Ciccone and Hall's density production function, by
 which output per worker rises with how densely employment is packed (`--example density-probe`).
-The starter city has no employment inside it, so the probe sets the relation on hypothetical
-zones: under γ, output per worker rises 2.5% each time density doubles, and reading one cluster
+The starter city's blocks hold offices, but nothing in the game counts their workers, so the
+probe sets the relation on hypothetical zones: under γ, output per worker rises 2.5% each time density doubles, and reading one cluster
 in zones fine enough to see it, rather than in one zone a hundred times its size, gives the same
 18% as a hundredfold rise in density, with nothing in the city changed. Summing by γ rather than
-θ is a gameplay default. Nothing in play has employment to sum the relation over.
+θ is a gameplay default. Nothing in play counts employment to sum the relation over.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -261,12 +262,12 @@ Run one signalized approach with
   three or more, so 3 is one too. `assign` gives each trip its cheapest route over the
   assignment's arcs. Nothing in the game runs these: `--example commute-probe` turns the
   busiest hour's ITE trips, routed to equilibrium, into person trips, splits them by Model 26W
-  over their routes and counts the vehicles they would drive. Each trip runs from site to
-  site, adding the level's distances behind its gates at meso's free speed, 72 km/h, on an
-  empty road: 2.4 to 6.6 km, 3.8 km on average. At no employment density the split drives
-  0.87 of ITE's vehicles, and the trips between homes and the industrial park, the longest,
-  0.91; at the estimation data's median density 0.87 and 0.91, and at its maximum 0.46 and
-  0.55. Gate to gate, on routes of 400 to 880 m, it drives 0.58, 0.56 and 0.12, 0.35 of its
+  over their routes and counts the vehicles they would drive. Each trip runs between two of
+  the city's ends, adding the level's distances behind its gates at meso's free speed, 72 km/h,
+  on an empty road: 0.2 to 6.6 km, 3.6 km on average. At no employment density the split
+  drives 0.86 of ITE's vehicles, and the trips between homes and the industrial park or the
+  offices 0.88; at the estimation data's median density 0.86 and 0.88, and at its maximum 0.44
+  and 0.50. Gate to gate, on routes of 240 to 960 m, it drives 0.57, 0.56 and 0.12, 0.36 of its
   persons walking at no density.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
@@ -282,17 +283,26 @@ Run one signalized approach with
   the routes in effect, so while nothing it reads has changed it stops at once. Vehicles enter at gates, where every street meets the city's edge. Behind
   each gate lie sites, a land use, a size in dwellings or floor area, and a distance from the
   gate, which are level content: the houses 1.5 km out, the flats 1 km, the industrial park
-  3 km. No corpus holds a trip length, and the loop does not read the distance. A gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily
-  rates: LU 210, 215, 220 and 221 per dwelling and LU 130 per floor area, the picks a gameplay
-  default, since the pack exports nine jurisdictions' sets and names none. Half, because every
-  trip runs from one site to another and makes an end at each. Each gate's trips go to every other gate's exit in proportion to what that gate sends in, a
+  3 km. No corpus holds a trip length, and the loop does not read the distance. The blocks
+  between the junctions hold uses too, also level content: flats on the south-west and
+  north-east blocks, offices on the south-east and north-west, and a shopping centre beside the
+  north-west offices. A block's trips start and end at its four kerbs, an equal share on each,
+  and vehicles bound for it leave the network at the end of a kerb's lane; meso takes them off
+  as they enter it, by the assignment's share. The gates and the blocks are the city's ends. A
+  gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily rates, and a
+  block half its uses': LU 210, 215, 220 and 221 per dwelling, LU 130 and 710 per floor area
+  and LU 820 per leasable area, the picks a gameplay default, since the pack exports nine
+  jurisdictions' sets and names none. Half, because every trip runs from one end to another
+  and makes an end at each. The blocks add about 7% to the sites' daily trip ends. Each end's
+  trips go to every other end in proportion to what that end sends, a
   gravity model with no deterrence (a gameplay default, since no corpus exports a trip
   distribution), so which way vehicles turn is the assignment's, not the level's. The city's
-  demand follows the time of day: each game hour every site sends that hour's share of its
-  day's trips by its own land use, each gate's stream runs at what its sites send, and macro
+  demand follows the time of day: each game hour every site and block use sends that hour's
+  share of its day's trips by its own land use, each gate's stream runs at what its sites send
+  and each kerb's at a quarter of what its block's uses send, and macro
   assigns that hour's trips from the start of the hour before, to take effect as it turns. The
   housing uses take land-use-activity's
-  ITE weekday vehicle shares by clock hour, and the industrial park, which ITE has no sheet
+  ITE weekday vehicle shares by clock hour, and the industrial park, offices and shopping centre, which ITE has no sheet
   for, NTS's all-purposes shares; both picks are gameplay defaults. The city is busiest at
   17:00. `--example peak-probe` sets the trips this gives a site in ITE's peak windows beside
   ITE's own peak-hour rates: the housing uses get 0.88 to 1.26 times them, where NTS's shares,
