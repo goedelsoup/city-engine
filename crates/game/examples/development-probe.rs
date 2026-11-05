@@ -4,12 +4,15 @@
 //! floor of its kind leaves something for land under the pro forma, and solves again. The
 //! probe prints, round by round, which blocks grew, the city's dwellings and commercial floor
 //! and the vehicles its ends send in the busiest hour, and at the end each block's floor,
-//! prices and residuals beside those it started with. The city's streets stay as they are.
+//! prices and residuals beside those it started with. It then runs development to its end again
+//! with the value over cost of new floor at the city's mean, which the corpus holds open, set
+//! otherwise, and prints how far each city grew. The city's streets stay as they are.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example development-probe
 
 use game::{busiest_hour, end_rates, DevelopmentDefaults, MacroDefaults, StarterCity};
+use sim_core::proforma::ProForma;
 
 const ROUNDS: usize = 100;
 
@@ -70,6 +73,24 @@ fn main() -> Result<(), String> {
             opt(b.commercial_price),
             opt(work)
         );
+    }
+
+    println!("value over cost  break-even  rounds  dwellings  commercial m²  veh/h in the busiest hour");
+    for k in [1.2, 1.3, 1.4, 1.5] {
+        let v = DevelopmentDefaults { pro_forma: ProForma { value_over_cost: k, ..d.pro_forma }, ..d };
+        let mut c = start.clone();
+        let mut rounds = 0;
+        while rounds < ROUNDS {
+            let (demand, grown) = v.develop(&c)?;
+            if grown.is_empty() {
+                break;
+            }
+            c.demand = demand;
+            rounds += 1;
+        }
+        let (homes, work, vph, hour) = sizes(&c);
+        let rounds = if rounds == ROUNDS { format!("{ROUNDS}, still growing") } else { rounds.to_string() };
+        println!("{k:15} {:11.4} {rounds:>7} {homes:10.0} {work:14.0} {vph:10.0} at {hour:02}:00", v.pro_forma.break_even());
     }
     Ok(())
 }
