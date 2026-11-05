@@ -199,6 +199,13 @@ centre and 600 flats, 23.6% of the PM peak hour's trip ends stay on site with no
 uses, 15.8% with every pair 500 m apart. The picks of ITE rates, retail's even in-out split,
 which the corpus holds open, and three readings of the method are gameplay defaults; the split
 moves the share from 16% to 25%. Nothing in play captures trips.
+The game reads urban-land-markets too, for Ciccone and Hall's density production function, by
+which output per worker rises with how densely employment is packed (`--example density-probe`).
+The starter city has no employment inside it, so the probe sets the relation on hypothetical
+zones: under γ, output per worker rises 2.5% each time density doubles, and reading one cluster
+in zones fine enough to see it, rather than in one zone a hundred times its size, gives the same
+18% as a hundredfold rise in density, with nothing in the city changed. Summing by γ rather than
+θ is a gameplay default. Nothing in play has employment to sum the relation over.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
