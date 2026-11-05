@@ -221,6 +221,14 @@ hypothetical row of nine blocks with offices in
 the middle, residents and floor prices fall 4.9% a block with no residential spillovers and land
 as the fourth power of that; with them, the row's end block falls further. The viewer shows the
 prices and nothing in play acts on them.
+At those prices it runs the residual land value pro forma, what a unit of new floor would leave
+for a block's land after its building cost, fees, the developer's profit and finance
+(`--example pro-forma-probe`). The pack at the pin does not carry the model either, so its
+profit is the upper end of its node's 15–20% band, and new floor's value over cost at the mean,
+1.3, the finance rate, the build period and the fees are gameplay defaults. New floor then pays
+only above 1.12 times the mean price, so only the homes beside the northern offices would be
+built on, and the value over cost, with no node to quote, decides that far more than the terms the
+corpus's formulation names. The viewer shows the residuals and nothing builds on them.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -940,8 +948,9 @@ Run one signalized approach with
   concentration. `W` shades each link by the years its pavement would last if the last five game
 minutes' loads held day and night, a projection from a moment of the day, not a forecast; its
 colours centre on the 20 years each street is built for, so a peak hour shows red. `L` shades
-each block by the land rent the quantitative city gives it against the city's mean, and a
-street's panel adds its block's prices; nothing in the game reads them. No overlay models
+each block by the land rent the quantitative city gives it against the city's mean and rings
+those where the pro forma says new floor would pay, and a street's panel adds its block's prices
+and residuals; nothing in the game reads them. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
