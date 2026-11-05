@@ -59,3 +59,9 @@ break-even from 1.058 to 1.169, and a build period of one year to four from 1.09
 one block's homes paying throughout and its commercial floor only with no finance. Over these
 ranges where the residual changes sign answers to k far more than to the terms the corpus's
 formulation names.
+
+At 7f376cec, priced at the busiest hour's drive, the one block where new floor pays, its homes,
+as before:
+"(2, 3)       1.2346   +0.1028            1.0788   -0.0409". At the walk alone on the same tree
+the same block's homes paid +0.0876. k at 1.2 and 1.3 still gives one block's homes.
+Its output is evidence about the engine, never about cities.
