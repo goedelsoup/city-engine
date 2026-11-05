@@ -1753,18 +1753,22 @@ impl MicroSim {
                 if self.vehicles[i].heavy {
                     self.log.heavy_link_metres[self.graph.lane(lane).link.0] -= s - len;
                 }
-                if let Some(y) = self.yields[lane.0].as_mut() {
-                    y.last_went = t_end;
-                }
                 let veh = &self.vehicles[i];
-                if let Some(line) = self.stop_lines[lane.0] {
-                    let (on_amber, on_red) = (line.is_amber(t), line.is_red(t));
-                    self.log.crossings.push(Crossing { t: t_end, vehicle: veh.id, lane, v: veh.v, on_amber, on_red });
-                }
-                if self.ends[lane.0].is_some() {
-                    arrivals.push((lane, veh.id));
-                }
                 let nxt = self.next_lane(&veh.route, veh.leg, lane, 0);
+                // One that leaves the network at the lane's end goes no further, so crosses no
+                // line and reaches no point it could conflict at.
+                if nxt.is_some() {
+                    if let Some(y) = self.yields[lane.0].as_mut() {
+                        y.last_went = t_end;
+                    }
+                    if let Some(line) = self.stop_lines[lane.0] {
+                        let (on_amber, on_red) = (line.is_amber(t), line.is_red(t));
+                        self.log.crossings.push(Crossing { t: t_end, vehicle: veh.id, lane, v: veh.v, on_amber, on_red });
+                    }
+                    if self.ends[lane.0].is_some() {
+                        arrivals.push((lane, veh.id));
+                    }
+                }
                 if self.crossing_in_use(lane, || nxt) {
                     self.log.over_walkers += 1;
                 }
@@ -2330,6 +2334,19 @@ mod tests {
         sim.add_stop_line(StopLine { lane: inl, cycle, offset: 0.0, green_start, green_end, amber: 0.0, hold: None });
         sim.add_source(Source { lane: inl, headway, start: 0.0, route: Route::Path(vec![inl, out]) });
         (sim, inl)
+    }
+
+    #[test]
+    fn a_vehicle_whose_path_ends_at_a_stop_line_leaves_there_crossing_nothing() {
+        let (mut sim, inl) = junction(60.0, 30.0, 4.0);
+        let id = sim.place(inl, 300.0, 10.0, Route::Path(vec![inl]));
+        for _ in 0..(120.0 / sim.dt()) as usize {
+            sim.step();
+        }
+        assert!(sim.vehicle(id).is_none(), "it has left");
+        assert!(sim.log().crossings.iter().any(|c| c.vehicle != id), "the others cross");
+        assert!(!sim.log().crossings.iter().any(|c| c.vehicle == id), "it crossed the line");
+        assert!(!sim.log().conflicts.iter().any(|c| c.first == id || c.second == id));
     }
 
     /// An approach and an exit through an unsignalled junction, and the two links' ids.

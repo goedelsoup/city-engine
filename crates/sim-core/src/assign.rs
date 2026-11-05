@@ -102,6 +102,21 @@ impl Assignment {
         (total > 0.0).then(|| out.into_iter().map(|(to, f)| (to, f / total)).collect())
     }
 
+    /// The share of the flow through each link with a way on that leaves the network there, by
+    /// its arc out, for every such link, in the order of the links, and zero where no flow passes
+    /// through it: what [`MesoSim::set_sink`] takes.
+    pub fn sinks(&self, arcs: &[Arc], links: usize) -> Vec<(LinkId, f64)> {
+        let (mut total, mut out, mut on, mut off) = (vec![0.0; links], vec![0.0; links], vec![false; links], vec![false; links]);
+        for (a, &f) in arcs.iter().zip(&self.flows) {
+            total[a.link.0] += f;
+            match a.to {
+                Some(_) => on[a.link.0] = true,
+                None => (off[a.link.0], out[a.link.0]) = (true, out[a.link.0] + f),
+            }
+        }
+        (0..links).filter(|&l| on[l] && off[l]).map(|l| (LinkId(l), if total[l] > 0.0 { out[l] / total[l] } else { 0.0 })).collect()
+    }
+
     /// [`turns`](Self::turns) for every link of a network of `links` links that has them, in
     /// the order of the links, found in one pass over `arcs` rather than one for each link.
     pub fn all_turns(&self, arcs: &[Arc], links: usize) -> Vec<(LinkId, Vec<(LinkId, f64)>)> {
@@ -123,7 +138,8 @@ impl Assignment {
 
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
 /// its lanes on meso's curve for the share of the cycle its line is open (see
-/// [`MesoSim::open_share`]), and one out of the network for each link with no movement out.
+/// [`MesoSim::open_share`]), and one out of the network for each link with no movement out and
+/// each sink (see [`MesoSim::add_sink`]).
 /// Free-flow time is the link's length at the curve's free speed, and an arc waits the mean of a
 /// lone driver's wait at its line's red; see [`red_wait`]. A movement that gives way is priced
 /// as giving way to no flow; see [`arcs_at`].
@@ -151,7 +167,7 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         let link = LinkId(l);
         let free_time = g.link(link).length / fd.free_speed();
         let movements = meso.movements(link);
-        if movements.is_empty() {
+        if movements.is_empty() || meso.sink(link).is_some() {
             arcs.push(Arc { link, to: None, free_time, capacity: g.link(link).lanes.len() as f64 * fd.capacity(), wait: 0.0 });
         }
         for m in movements {
@@ -761,5 +777,20 @@ mod tests {
     fn a_destination_needs_a_way_out() {
         let arcs = vec![arc(0, Some(1), 10.0, 1.0), arc(1, Some(2), 10.0, 1.0), arc(2, None, 10.0, 1.0)];
         assign(3, &arcs, &[Trips { origin: LinkId(0), destination: LinkId(1), rate: 0.1 }], BPR, UNTIL);
+    }
+
+    #[test]
+    fn a_sink_s_share_is_the_flow_leaving_there_of_all_through_it() {
+        let arcs = vec![arc(0, Some(1), 10.0, 1.0), arc(1, Some(2), 10.0, 1.0), arc(1, None, 10.0, 1.0), arc(2, None, 10.0, 1.0)];
+        let trips = [
+            Trips { origin: LinkId(0), destination: LinkId(1), rate: 0.1 },
+            Trips { origin: LinkId(0), destination: LinkId(2), rate: 0.3 },
+        ];
+        let a = assign(3, &arcs, &trips, BPR, UNTIL);
+        let sinks = a.sinks(&arcs, 3);
+        assert_eq!(sinks.len(), 1, "link 2 has no way on, so is no sink: {sinks:?}");
+        assert_eq!(sinks[0].0, LinkId(1));
+        assert!((sinks[0].1 - 0.25).abs() < 1e-12);
+        assert_eq!(a.turns(&arcs, LinkId(1)), Some(vec![(LinkId(2), 1.0)]), "turning shares are of those going on");
     }
 }
