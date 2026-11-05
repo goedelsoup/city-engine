@@ -791,3 +791,17 @@ now one function the driver's GapAcceptance::adams_delay shares. Its test holds 
 and 15 s for 24 ft and 48 ft at 4 ft/s, that a walker's wait is a driver's at the same gap, that
 doubling the crossing more than doubles the wait, and that no traffic means no wait. The module
 comment names the walker among those that yield.
+
+At 977a300 a module ttc joins them: Karamouzas, Skinner and Guy's time-to-collision power law, as
+an anticipatory micro kernel beside social_force. time_to_collision gives the time until two
+discs whose radii sum to r first touch, one at p from the other moving at v relative to it, and
+None if they never do or already overlap. Ttc holds k, τ0, the disc radius, the driving
+relaxation time ξ and a cap; ::energy gives k τ⁻² e^(−τ/τ0), read per unit mass, and ::push its
+gradient over the walker's position, k e^(−τ/τ0) τ⁻² (2/τ + 1/τ0) (p + vτ)/√((p·v)² − |v|²(|p|² −
+r²)), capped. TtcCrowd drives each walker toward its goal by (v_pref e − v)/ξ and sums the pushes
+from the start of each step, under forward Euler with no speed cap and no walls. Its tests hold
+the 2.4 s of two discs 5 m apart closing at 2 m/s, no τ for discs moving apart, keeping pace,
+passing wide or already touching, an energy 5.58 times as great at 1 s as at 2 s, the push equal
+to the energy's gradient by differences, the cap near contact, and two walkers 0.1 m off a
+head-on line turning aside more than 2 m apart and passing without touching. The crate comment
+names ttc as probing an anticipatory alternative to social_force.

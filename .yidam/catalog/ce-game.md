@@ -430,3 +430,10 @@ midblock_waits shares. A new test holds that every link lies in exactly one bloc
 crossing is the street's width at the HCM's critical gap for the clearance speed, and that a
 busier block waits no less. The crate's 42 tests pass, and the workspace's. Nothing in the loop
 crosses away from the junctions.
+
+At 977a300 game loads walkers under the time-to-collision power law, outside the loop.
+TtcDefaults::load reads the law's set, the driving set, a sim-core Ttc and the preferred speeds
+by binding. A new test holds the sets data-analysis and 2000-body-force, k 1.5, τ0 3 s, R 0.1 m,
+ξ 0.5 s, preferred speeds 1.3 ± 0.3 m/s and a cap of the mean speed over ξ. The crate's 43 tests
+pass, and the workspace's. Nothing in the loop walks under the law; the game's walkers keep the
+social force model.

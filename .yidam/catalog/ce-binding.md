@@ -245,3 +245,12 @@ parameter set and checks start_up_time in seconds, returning the set's name and 
 PedestrianGap. It takes the gameplay defaults midblock-crossing-wait, which takes only
 "adams-lone-walker", and midblock-crossing-speed, which takes only "pedestrian-clearance-speed".
 The same commit formats the Webster code, which had merged with cargo fmt's check failing.
+
+At 977a300 binding reads traffic-design's time-to-collision power law (TTC_NODE,
+model/time-to-collision-power-law.yml) by game_ttc, which requires exactly one parameter set and
+reads its disc_radius, tau0 and preferred_speed, the last required to be a normal distribution,
+which it returns as a DesiredSpeed. k comes from the unexported gameplay default
+ttc-interaction-strength, refused once the set carries k. The relaxation time is the tau of the
+social force set the default ttc-driving-relaxation names after "social-force/". The default
+ttc-push-cap takes only "drive-from-rest", and the cap is the mean preferred speed over the
+relaxation time. It returns the two sets' names, a sim-core Ttc and the DesiredSpeed.
