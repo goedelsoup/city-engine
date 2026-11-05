@@ -2368,6 +2368,18 @@ mod tests {
     }
 
     #[test]
+    fn the_red_wait_is_the_hcm_delay_at_no_flow_and_refused_if_the_pack_s_differs() {
+        let root = pack::repo_root().unwrap();
+        let (mut td, defaults) = traffic_design(&root).unwrap();
+        assert!(binding::game_assignment(&td, &defaults).is_ok());
+        let hcm = td.models.iter_mut().find(|m| m.node == binding::HCM_CONTROL_DELAY_NODE).unwrap();
+        let set = hcm.parameter_sets.iter_mut().find(|s| s.id == "arrival-type-3").unwrap();
+        set.parameters.iter_mut().find(|p| p.name == "f_pa_at_3").unwrap().value = Some(0.93);
+        let refused = binding::game_assignment(&td, &defaults).unwrap_err();
+        assert!(refused.contains("progression factor"), "{refused}");
+    }
+
+    #[test]
     fn a_grown_demand_sends_more_in_and_reassigns_at_once() {
         let root = pack::repo_root().unwrap();
         let macro_ = MacroDefaults::load(&root).unwrap();
