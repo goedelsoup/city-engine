@@ -194,7 +194,7 @@ The game can also estimate how many of a mixed-use development's peak trips stay
 land-use-activity's NCHRP 684 internal capture estimator: each pair of uses carries the fewer of
 the trips one sends and the other takes in, scaled in the PM by the walk between them
 (`--example internal-capture-probe`). Nothing in the starter city qualifies: each site is one
-land use, and the north-west block's offices and shopping centre are two of the three uses the
+land use, and the middle block's offices and shopping centre are two of the three uses the
 method asks for. On a hypothetical development of 200,000 sq ft of office, a 200,000 sq ft shopping
 centre and 600 flats, 23.6% of the PM peak hour's trip ends stay on site with no walk between
 uses, 15.8% with every pair 500 m apart. The picks of ITE rates, retail's even in-out split,
@@ -209,15 +209,18 @@ in zones fine enough to see it, rather than in one zone a hundred times its size
 θ is a gameplay default. Nothing in play counts employment to sum the relation over.
 It also runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city, where workers choose a
 block to live in and one to work in and wages, floor prices and land prices follow, with
-productivity and amenity raised by the workers and residents nearby (`--example arsw-probe`).
+productivity and amenity raised by the workers and residents nearby (`--example arsw-probe`),
+and sets it on the starter city's nine blocks for the viewer to show.
 No pack carries it: the model came into urban-land-markets after the pack was built, and the
 corpus has not built another, so its six parameters, Berlin's estimates, are read from the
 corpus's nodes, and its three shares from the paper's choice, as gameplay defaults. On the
-starter city, where every home is one block's walk from every workplace, the two flats blocks
-hold half the workers each at one price. On a hypothetical row of nine blocks with offices in
+starter city, against each price's mean over the blocks, the middle block's land earns 2.16
+times the mean land rent, the block of offices and flats north of it 1.60 and the six flats
+blocks 0.64 to 0.72, and the flats beside the offices take the highest floor price, 1.22. On a
+hypothetical row of nine blocks with offices in
 the middle, residents and floor prices fall 4.9% a block with no residential spillovers and land
-as the fourth power of that; with them, the row's end block falls further. Nothing in play runs
-the model.
+as the fourth power of that; with them, the row's end block falls further. The viewer shows the
+prices and nothing in play acts on them.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -294,10 +297,11 @@ Run one signalized approach with
   the routes in effect, so while nothing it reads has changed it stops at once. Vehicles enter at gates, where every street meets the city's edge. Behind
   each gate lie sites, a land use, a size in dwellings or floor area, and a distance from the
   gate, which are level content: the houses 1.5 km out, the flats 1 km, the industrial park
-  3 km. No corpus holds a trip length, and the loop does not read the distance. The blocks
-  between the junctions hold uses too, also level content: flats on the south-west and
-  north-east blocks, offices on the south-east and north-west, and a shopping centre beside the
-  north-west offices. A block's trips start and end at its four kerbs, an equal share on each,
+  3 km, one site beyond each end of each of the four streets each way. No corpus holds a trip
+  length, and the loop does not read the distance. The nine blocks between the four junctions a
+  side hold uses too, also level content: offices and a shopping centre on the middle block,
+  more offices on the blocks east and north of it with flats beside the northern ones, and flats
+  on the six others. A block's trips start and end at its four kerbs, an equal share on each,
   and vehicles bound for it leave the network at the end of a kerb's lane; meso takes them off
   as they enter it, by the assignment's share. The gates and the blocks are the city's ends. A
   gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily rates, and a
@@ -329,7 +333,8 @@ Run one signalized approach with
   permissive left turn's movement serves Drew's capacity for those headways at the oncoming
   flow, and the assignment prices its arc the same way at the flow it assigns, solving again
   until those capacities settle, and adds the wait meso charges a vehicle crossing on it, if
-  meso charges one. Right turns go only on green.
+  meso charges one. Each round is priced at the running mean of the rounds' flows, which stops
+  routes nearly tied flipping one way and back each round. Right turns go only on green.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
   speed. Walkers walk a sidewalk along each side of every street and cross at the junctions,
   four crossings at each, 18 m kerb to kerb over a street's five lanes; the lane and sidewalk
@@ -934,8 +939,10 @@ Run one signalized approach with
   of link per hour over the last five game minutes: emission along links, not a
   concentration. `W` shades each link by the years its pavement would last if the last five game
 minutes' loads held day and night, a projection from a moment of the day, not a forecast; its
-colours centre on the 20 years each street is built for, so a peak hour shows red. Neither
-overlay models anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
+colours centre on the 20 years each street is built for, so a peak hour shows red. `L` shades
+each block by the land rent the quantitative city gives it against the city's mean, and a
+street's panel adds its block's prices; nothing in the game reads them. No overlay models
+anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
 - [`packs/`](packs/) holds one pack per corpus, six in all. Each is the corpus's own,
