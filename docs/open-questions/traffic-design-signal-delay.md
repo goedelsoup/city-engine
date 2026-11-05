@@ -5,7 +5,18 @@ never writes to a corpus.
 **Read against:** traffic-design at `b3f596a7`, the engine's pin:
 `model/webster-optimum-cycle-length.yml`, `performance-measure/control-delay.yml` and
 `model/bpr-volume-delay-function.yml`; city-engine at `f710947` for the wait, `47a4a95` for the runs and `712b3cc` for the probe.
-**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
+**Status:** answered at traffic-design `d51c46fb`, the engine's re-pin. The pack exports the HCM
+2000 control delay at a signalized lane group, d1·PF + d2 + d3, with a set for each of six
+arrival types (1). Its model node holds that at no flow the uniform term is r²/2C, the mean wait
+of a lone vehicle arriving at random, so the lone driver's wait is the HCM's own limit, at
+inference (2). It exports the progression factor's platoon ratio and f_PA by arrival type, says
+when progression applies and that Arrival Type 3 is assumed for uncoordinated lane groups, and
+holds open whether f_PA was fitted and what metered arrivals do to the incremental term; it
+infers that whether platoons survive an assignment that prices them is not in the model (3).
+From city-engine `497a426d` `macro-red-wait` is a selection of that limit for Arrival Type 3,
+and binding refuses a pack whose set gives other than a1 ½ and a progression factor of 1. The
+engine still charges the wait at no flow for every flow. Nothing has been written to
+traffic-design.
 
 ---
 

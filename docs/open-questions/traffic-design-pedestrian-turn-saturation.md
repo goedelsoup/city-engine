@@ -8,7 +8,17 @@ never writes to a corpus.
 `62b8668` and `b067b38` for the instrumentation, `9418a58`, `0422764` and
 `9aca85f` and `3370a17` for the probe, `dfcefb5` for a vehicle's course by link, and
 `5233803` for why a vehicle keeps its lane.
-**Status:** draft, not yet carried over. Nothing has been written to traffic-design.
+**Status:** answered in part at traffic-design `d51c46fb`, the engine's re-pin. The pack
+exports the FHWA conflict-zone occupancy procedure for f_Rpb and f_Lpb, with its occupancy
+times, intercepts, floors and receiving-lane factor (1). Its model node holds only the mean
+occupancy over the pedestrian green, infers from the left-turn step that the procedure treats
+the zone as busiest at the start of the green, and holds open whether the measured profile has
+that shape (2). The turn across a crosswalk node holds open how far into the turn a driver
+waits and how long one turner is held, and the model node holds open what happens behind a held
+turner in a shared lane (2, 3); how often drivers yield at a signalled crossing is not
+addressed. The engine does not yet run the procedure: its micro vehicles still yield by the
+gameplay default `vehicle-yielding-to-walkers`, and its macro movements' capacity takes nothing
+for pedestrians. Nothing has been written to traffic-design.
 
 ---
 
