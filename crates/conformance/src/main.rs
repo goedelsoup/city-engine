@@ -21,6 +21,7 @@ use std::process::ExitCode;
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::{FixtureKind, Pack, Tier};
+use sim_core::assign::Crosswalk;
 use sim_core::emission::NonExhaustPm25;
 
 struct Outcome {
@@ -345,6 +346,27 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              `macro-movement-capacity` and `macro-red-wait`, not corpus claims; a, b and the HCM's values are the pack's).\n",
             bpr.a, bpr.b
         );
+    }
+    if pack.models.iter().any(|m| m.node == binding::HCM_PEDESTRIAN_TURN_NODE) {
+        if let Some((set, p)) = binding::game_pedestrian_turns(pack, defaults)? {
+            let f = |v: f64, receiving| {
+                p.factor(&Crosswalk { pedestrians: v / 3600.0, start: 0.0, walked: 45.0 }, 90.0, 0.0, 1, receiving, None)
+            };
+            let _ = writeln!(
+                report,
+                "Game macro tier scales the capacity of each signalled movement across a walked crossing by the HCM 2000 \
+                 pedestrian adjustment for permitted turns on set `{set}`, without bicycles: a right-turn lane walked half \
+                 its cycle keeps {:.2}, {:.2} and {:.2} of its saturation flow at 200, 500 and 1,000 pedestrians an hour into \
+                 one receiving lane and {:.2}, {:.2} and {:.2} into two, its pedestrians the walkers' expected flow (gameplay \
+                 default `macro-pedestrian-turns`, not a corpus claim; the procedure's values are the pack's).\n",
+                f(200.0, 1),
+                f(500.0, 1),
+                f(1000.0, 1),
+                f(200.0, 2),
+                f(500.0, 2),
+                f(1000.0, 2)
+            );
+        }
     }
     if pack.corpus == "travel-demand" {
         let id = binding::game_trip_distribution(defaults)?;

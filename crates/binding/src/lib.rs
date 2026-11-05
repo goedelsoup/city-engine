@@ -5,7 +5,7 @@ use pack::defaults::ChoicesFile;
 use pack::units::Unit;
 use pack::{DistributionKind, Pack, ParameterSet, Tier};
 use sim_core::arsw::Arsw;
-use sim_core::assign::{Bpr, ControlDelay};
+use sim_core::assign::{Bpr, ControlDelay, PedestrianTurns};
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
 use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
@@ -27,6 +27,7 @@ use sim_core::yielding::PedestrianGap;
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const HCM_CONTROL_DELAY_NODE: &str = "model/hcm-2000-signalized-control-delay.yml";
+pub const HCM_PEDESTRIAN_TURN_NODE: &str = "model/hcm-2000-pedestrian-bicycle-turn-adjustment.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
@@ -1344,6 +1345,40 @@ pub fn game_control_delay(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<
             },
         ))),
         _ => Err(format!("{id} is {choice}; sim-core charges at a line only a lone driver's wait or the HCM control delay")),
+    }
+}
+
+/// How the game's macro tier prices a signalled movement across a crosswalk, as the gameplay
+/// default `macro-pedestrian-turns` names: `hcm-2000` scales its capacity by the HCM 2000
+/// pedestrian adjustment for permitted turns, with the pack's `hcm-2000` set; `none` takes nothing
+/// for pedestrians. The game has no bicycles, so the set's bicycle values are not read. The pick,
+/// and how a movement's walkers and shares are reckoned, are the engine's.
+pub fn game_pedestrian_turns(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, PedestrianTurns)>, String> {
+    let id = "macro-pedestrian-turns";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    match choice {
+        "none" => Ok(None),
+        "hcm-2000" => {
+            let model =
+                pack.models.iter().find(|m| m.node == HCM_PEDESTRIAN_TURN_NODE).ok_or("pack has no HCM pedestrian turn adjustment")?;
+            let set = model.parameter_set("hcm-2000").ok_or("the HCM pedestrian turn adjustment has no hcm-2000 set")?;
+            Ok(Some((
+                set.id.clone(),
+                PedestrianTurns {
+                    occupancy_time_low: si(set, "occupancy_time_low")?,
+                    occupancy_time_high: si(set, "occupancy_time_high")?,
+                    occupancy_intercept_high: si(set, "occupancy_intercept_high")?,
+                    flow_break: si(set, "pedestrian_flow_break")?,
+                    flow_cap: si(set, "pedestrian_flow_cap")?,
+                    queue_weight: si(set, "queue_weight")?,
+                    receiving_lane_factor: si(set, "receiving_lane_factor")?,
+                    screening_time: si(set, "screening_time")?,
+                    floor_right: si(set, "floor_right")?,
+                    floor_left: si(set, "floor_left")?,
+                },
+            )))
+        }
+        _ => Err(format!("{id} is {choice}; sim-core prices a turn across a crosswalk only by hcm-2000 or not at all")),
     }
 }
 

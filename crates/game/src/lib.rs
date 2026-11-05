@@ -29,7 +29,7 @@ use std::thread::{self, JoinHandle};
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
-use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Trips};
+use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswalk, PedestrianTurns, Trips};
 use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::NonExhaustPm25;
 use sim_core::idm::IdmParams;
@@ -249,6 +249,23 @@ impl PedestrianDefaults {
     }
 }
 
+/// What the macro tier reckons the pedestrians over each crossing from: how many walkers come in
+/// at each end of the walkway, a second, how long a crossing shows WALK, s, and the speed its
+/// clearance is timed at, m/s, as [`PedestrianDefaults`] has them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CrossingWalkers {
+    pub arrivals: f64,
+    pub walk: f64,
+    pub clearance_speed: f64,
+}
+
+impl CrossingWalkers {
+    fn load(defaults: &pack::defaults::ChoicesFile) -> Result<Self, String> {
+        let (walk, clearance_speed) = binding::game_walk_signals(defaults)?;
+        Ok(CrossingWalkers { arrivals: binding::game_walker_arrivals(defaults)?, walk, clearance_speed })
+    }
+}
+
 /// The volume-delay function the game's macro tier routes trips on, with the id of the set it
 /// came from.
 #[derive(Debug, Clone)]
@@ -257,6 +274,11 @@ pub struct MacroDefaults {
     /// The control delay charged at each line in place of BPR's slowing, with the id of the set
     /// it came from, or none, for a lone driver's wait at red on top of it.
     pub control_delay: Option<(String, ControlDelay)>,
+    /// The pedestrian adjustment that scales the capacity of each movement across a walked
+    /// crossing, with the id of the set it came from, or none, with the walkers it reckons each
+    /// crossing's pedestrians from.
+    pub pedestrian_turns: Option<(String, PedestrianTurns)>,
+    pub walkers: CrossingWalkers,
     /// When the trips of each land use start, by its ITE code, with the sets they came from.
     pub demand: (String, Vec<(String, StartTimeProfile)>),
     /// Where the city's trips go: the distribution [`city_trips`] runs.
@@ -277,6 +299,8 @@ impl MacroDefaults {
         Ok(MacroDefaults {
             bpr: binding::game_assignment(&td, &defaults)?,
             control_delay: binding::game_control_delay(&td, &defaults)?,
+            pedestrian_turns: binding::game_pedestrian_turns(&td, &defaults)?,
+            walkers: CrossingWalkers::load(&defaults)?,
             demand: binding::game_demand_profiles(&lua, &defaults, &codes)?,
             distribution: binding::game_trip_distribution(&defaults)?,
             generation,
@@ -1043,14 +1067,37 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             sim.set_approach_slowing(meso.approach_slowing.as_ref().map(|a| &a.1));
             sim.set_giving_way_delay(meso.giving_way_delay);
             sim.set_control_delay(macro_.control_delay.as_ref().map(|c| c.1));
+            sim.set_pedestrian_turns(macro_.pedestrian_turns.as_ref().map(|p| p.1));
             sim
         },
         &rates,
         meso.left_turn.1,
     );
+    if macro_.pedestrian_turns.is_some() {
+        for (link, crosswalk) in crosswalks(city, &macro_.walkers) {
+            sim.set_crosswalk(link, Some(crosswalk));
+        }
+    }
     let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     turns.set_on(&mut sim);
     sim
+}
+
+/// The crosswalk over the start of each link out of a junction of `city` with a crossing over
+/// it: the walkers' expected flow over it, by `w`'s arrivals (see
+/// [`Walkway::crossing_flows`](sim_core::walkway::Walkway::crossing_flows)), and its WALK and the
+/// time to cross it at the clearance speed from the start of the green it runs beside.
+pub fn crosswalks(city: &StarterCity, w: &CrossingWalkers) -> Vec<(LinkId, Crosswalk)> {
+    let (way, crossings) = city.walkway();
+    let flows = way.crossing_flows(w.arrivals, crossings.len());
+    crossings
+        .iter()
+        .zip(flows)
+        .map(|(c, pedestrians)| {
+            let (start, _) = city.signals.green(c.phase);
+            (c.out, Crosswalk { pedestrians, start, walked: w.walk + c.length / w.clearance_speed })
+        })
+        .collect()
 }
 
 /// A signal plan for the city timed by Webster's rule from the flows of one hour.
@@ -2193,7 +2240,7 @@ mod tests {
         assert!(most > 0.1 && most > 4.0 * least, "heavy shares from {least:.3} to {most:.3}");
         g.set_speed(LENS_MAX_SPEED);
         g.set_view(middle(&g));
-        run(&mut g, 300.0);
+        run(&mut g, 600.0);
         let (heavy, metres) = (g.heavy_link_metres(), g.link_metres());
         assert!(heavy.iter().zip(&metres).all(|(&h, &m)| h >= 0.0 && h <= m + 1e-9));
         let (h, m): (f64, f64) = (heavy.iter().sum(), metres.iter().sum());
@@ -2401,6 +2448,49 @@ mod tests {
         set.parameters.iter_mut().find(|p| p.name == "f_pa_at_3").unwrap().value = Some(0.93);
         let refused = binding::game_control_delay(&td, &defaults).unwrap_err();
         assert!(refused.contains("progression factor"), "{refused}");
+    }
+
+    #[test]
+    fn movements_turning_across_a_walked_crossing_lose_capacity_and_through_movements_keep_it() {
+        let root = pack::repo_root().unwrap();
+        let (meso_d, macro_) = (MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
+        let (id, _) = macro_.pedestrian_turns.as_ref().expect("the game prices pedestrians at turns");
+        assert_eq!(id, "hcm-2000");
+        let walked = meso_city(&city, &meso_d, &macro_, 8);
+        let bare = meso_city(&city, &meso_d, &MacroDefaults { pedestrian_turns: None, ..macro_.clone() }, 8);
+        let (a, _) = route(&walked, &city_trips(&city, &macro_, 8), macro_.bpr.1);
+        let g = walked.graph();
+        let heading = |l: LinkId| {
+            let (p, q) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
+            (q[1] - p[1]).atan2(q[0] - p[0])
+        };
+        // Through movements, open only while the crossing ahead is not walked, keep their
+        // capacity; every right and left turn across a walked crossing loses some, a left that
+        // gives way less for the vehicles screening it.
+        let (mut rights, mut lefts) = (Vec::new(), Vec::new());
+        for (x, y) in assign::arcs_at(&walked, &a.flows).iter().zip(assign::arcs_at(&bare, &a.flows)) {
+            let Some(to) = x.to else { continue };
+            let (f, turn) = (x.capacity / y.capacity, (heading(to) - heading(x.link)).sin());
+            let gives_way = walked.movements(x.link).iter().find(|m| m.to == to).unwrap().yields.is_some();
+            if turn.abs() < 0.5 {
+                assert_eq!(f, 1.0, "the through movement from {:?} to {to:?}", x.link);
+            } else if turn < 0.0 {
+                assert!(!gives_way);
+                rights.push(f);
+            } else {
+                assert!(gives_way);
+                lefts.push(f);
+            }
+        }
+        let range = |v: &[f64]| (v.iter().copied().fold(f64::INFINITY, f64::min), v.iter().copied().fold(0.0, f64::max));
+        let ((r0, r1), (l0, l1)) = (range(&rights), range(&lefts));
+        assert!(r0 > 0.75 && r1 < 0.95 && l0 > 0.85 && l1 < 1.0, "rights {r0:.3} to {r1:.3}, lefts {l0:.3} to {l1:.3}");
+        // Every crossing carries walkers, over the start of a link out of a junction.
+        let crosswalks = crosswalks(&city, &macro_.walkers);
+        assert!(crosswalks
+            .iter()
+            .all(|(_, c)| c.pedestrians > 0.0 && c.walked == macro_.walkers.walk + 18.0 / macro_.walkers.clearance_speed));
     }
 
     #[test]
