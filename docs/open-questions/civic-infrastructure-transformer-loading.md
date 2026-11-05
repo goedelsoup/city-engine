@@ -20,7 +20,13 @@ outside the corpus". Question 2 is answered with L_normal's 30 °C reference amb
 `[inference]`; an hourly ambient series stays `[open]`. For question 3, DOE's peak loading stays
 held and not exported, and no load shape is held. Question 4, aging to failure, stays `[open]`.
 For question 5, N(t0) stays out "for want of a per-length-per-year unit", and the fits' own a
-stay held. city-engine wrote nothing to civic-infrastructure.
+stay held. city-engine wrote nothing to civic-infrastructure. At civic-infrastructure `d43dee8`, the engine's next re-pin, the pack carries
+the rated oil time constant for 5–175 kVA units as an observed range of 181 to 332 minutes at
+`[inference]`; N(t0)'s unit now maps to 1/(km·yr), but it stays out for its open standing;
+DOE's initial peak loading stays out for want of a triangular kind and a printed apex. Its
+`9a5aee3` holds that θ_H can be run at a steady or stepped load against a fixed ambient, and the
+hourly ambient series and the load shape stay open. From city-engine's re-pin the engine pins
+the range and, running a steady load, does not use it.
 
 **Follow-up at city-engine `f039593`:** the game runs C57.91 from the re-pinned pack, one
 transformer serving each block, at a steady load that is a gameplay default (0.85 of rating,
