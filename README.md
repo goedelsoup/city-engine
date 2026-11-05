@@ -228,7 +228,12 @@ profit is the upper end of its node's 15–20% band, and new floor's value over 
 1.3, the finance rate, the build period and the fees are gameplay defaults. New floor then pays
 only above 1.12 times the mean price, so only the homes beside the northern offices would be
 built on, and the value over cost, with no node to quote, decides that far more than the terms the
-corpus's formulation names. The viewer shows the residuals and nothing builds on them.
+corpus's formulation names. Development acts on them (`--example development-probe`): a round
+adds a tenth, rounded up, to each use on a block where new floor of its kind pays, a gameplay
+default with no corpus value, prices the blocks again and puts the grown city's trips into play.
+At the defaults five rounds grow the mixed block's flats from 120 dwellings to 196 and nothing
+else; at a value over cost of 1.4 nine rounds grow commercial floor too, and at 1.5, where
+break-even falls below the mean, growth never stops, as prices are only ratios to the mean.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -950,7 +955,8 @@ minutes' loads held day and night, a projection from a moment of the day, not a 
 colours centre on the 20 years each street is built for, so a peak hour shows red. `L` shades
 each block by the land rent the quantitative city gives it against the city's mean and rings
 those where the pro forma says new floor would pay, and a street's panel adds its block's prices
-and residuals; nothing in the game reads them. No overlay models
+and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips
+follow without traffic restarting, and the HUD says what grew. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
@@ -1127,7 +1133,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**196 nodes** · 15 open · 232 sources · claims 1538v / 692i / 34o · edges 404v / 1i / 0o · genesis 2026-10-18
+**197 nodes** · 15 open · 233 sources · claims 1545v / 693i / 34o · edges 407v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

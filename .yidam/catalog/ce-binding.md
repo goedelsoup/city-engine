@@ -288,3 +288,6 @@ pro-forma-developer-profit, required to be unexported, pro-forma-value-over-cost
 -finance-rate and -build-period, each required to be open, and pro-forma-professional-fees,
 required to be absent, converting percent to a share, the rate per year to per second and the
 period to seconds.
+
+At 957d95fc game_development_step reads development-step from gameplay defaults, required to
+be absent, and converts its percent to a share.

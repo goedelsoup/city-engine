@@ -18,3 +18,6 @@ floor over its cost, for running the model where prices are known only as ratios
 would hold fees and the premium; and when within the build period costs fall and how the
 discounting compounds. Its engine evidence is the pro-forma-probe example at 827eb46f. Its
 status is open.
+
+At 27223efe it adds whether the corpus would hold how much floor a paying block gains, at the
+scale of a block, with engine evidence from the development-probe example at b9d66286.

@@ -405,3 +405,9 @@ nodes; the first's gap says the quantitative city prices floor only against the 
 engine needs the mean's value over cost, and its rationale that 1.3 is chosen so building pays on
 the dearer blocks and not the cheaper. pro-forma-professional-fees, 10% of cost, is absent: no
 node gives fees.
+
+At 957d95fc development-step, 10%, is absent for urban-land-markets. Its gap says the pro
+forma says whether development proceeds and not how much, and the supply response nodes answer
+for a metro over decades; its rationale says a round adds a tenth, rounded up, to each use on a
+block where new floor of its kind pays, prices are solved again before the next, no existing-use
+value or premium is weighed, and a round is a player's action, not a period of time.

@@ -941,3 +941,14 @@ gap_kind = "absent"
 gap = "The pro forma's formulation names professional fees among its outflows, and urban-land-markets holds no parameter node for them."
 rationale = "Ten percent of construction cost, a gameplay value, paid with it."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+
+[[entry]]
+id = "development-step"
+not_a_corpus_claim = true
+value = 10
+unit = "%"
+corpus = "urban-land-markets"
+gap_kind = "absent"
+gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does. urban-land-markets' supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time."
+rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no present-use value or premium. The step is a gameplay value, and a round is a player's action, not a period of time."
+used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."

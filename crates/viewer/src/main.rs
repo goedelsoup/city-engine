@@ -8,8 +8,8 @@
 //! or a link to inspect it, a link's pavement among it, Escape to let go. `E` shades links by
 //! their non-exhaust PM2.5, `W` by the years their pavement would last at the rate traffic is
 //! wearing it now. `L` shades the blocks by the rent their land earns in the quantitative city,
-//! and rings those where the pro forma says new floor would pay for its land, which is only
-//! shown; nothing in the game reads it.
+//! and rings those where the pro forma says new floor would pay for its land. `B` runs a round of
+//! development: the ringed blocks' floor grows, and the game's trips and the prices follow.
 //!
 //!     cargo run --release -p viewer
 
@@ -343,6 +343,9 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, prices: Res<
             None => "\npavement life: sampling".to_string(),
         });
     }
+    if prices.rounds > 0 {
+        s.push_str(&format!("\n{}", prices.last));
+    }
     if prices.on {
         s.push_str(&format!(
             "\nland rent in the quantitative city against the city's mean, shown only: dark {:.2} or less, reddest {:.0} or more; ringed white where new floor would pay",
@@ -350,7 +353,7 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, prices: Res<
             price::SPAN
         ));
     }
-    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land");
+    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build");
     text.0 = s;
 }
 

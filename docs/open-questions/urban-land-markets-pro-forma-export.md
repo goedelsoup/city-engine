@@ -43,6 +43,10 @@ landowner's premium.
 4. The formulation discounts each flow to the land's purchase over the build period. Does the
    corpus say when, within the period, costs fall, or how the discounting compounds?
 
+5. The pro forma says whether new floor pays, not how much of it is built. Would the corpus hold
+   anything on how much floor a block gains when it does, or on the supply response at the scale
+   of a block rather than a metro over decades?
+
 ## Engine evidence
 
 The engine's gameplay defaults set new floor at the city's mean to sell for 1.3 times what it
@@ -57,3 +61,12 @@ while finance from none to 10% a year and the build period from one year to four
 only between 1.06 and 1.19 (the `pro-forma-probe` example at `827eb46f`). Where the residual
 changes sign answers to the value over cost far more than to the terms the corpus prices. That
 is evidence about the engine, not about any city.
+
+Letting development act, the engine adds a tenth, rounded up, to each use on a block where new
+floor of its kind pays, a gameplay default the corpus does not hold, and prices the blocks again
+before the next round. At the defaults the mixed block's flats grow from 120 to 196 dwellings
+over five rounds, when their price falls to 1.110 times the mean and their residual below zero,
+and nothing else grows. At a value over cost of 1.2 one round grows them, at 1.4 nine rounds and
+commercial floor too, and at 1.5, where break-even falls below the mean, growth never stops, as
+prices against the mean leave some block above it however much is built (the
+`development-probe` example at `b9d66286`). That is evidence about the engine, not about any city.

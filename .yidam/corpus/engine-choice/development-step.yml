@@ -1,0 +1,38 @@
+class: engine-choice
+label: "Development step: a tenth more floor a round where it pays"
+description: |
+  A gameplay default, not a corpus claim: a round of development adds a tenth, rounded up, to
+  each use on a block where new floor of its kind leaves something for land under the pro forma,
+  in development-step, and the blocks are priced again before the next round. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game
+  crate](../../catalog/ce-game.md) at 957d95fc.
+  The step is absent from urban-land-markets: the pro forma says whether development proceeds
+  and not how much, and the supply response nodes answer for a metro over decades. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md). The engine has asked the
+  corpus how much floor a paying block gains (see
+  [the draft question](../../catalog/oq-ulm-pro-forma-export.md)). [verified] Source: the same.
+  At the defaults development stops after five rounds, the mixed block's flats grown from 120
+  dwellings to 196 with their residual just below zero, and nothing else grown. [verified]
+  Source: [the development probe](../../catalog/ce-development-probe.md) at b9d66286.
+  Since the quantitative city gives prices only against the city's mean, development stops only
+  where break-even is above the mean; the step sets how quickly it gets there, and the pro
+  forma's value over cost whether and where it does (see [the pro forma's
+  parameters](pro-forma-defaults.yml)). [inference]
+properties:
+  choice_kind: gameplay-default
+  key: development-step
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -20,6 +20,10 @@ description: |
   [the pro forma probe](../../catalog/ce-pro-forma-probe.md) at 827eb46f.
   So the one default chosen for gameplay, with no node to quote, decides which blocks' new floor
   pays, and the terms the corpus's formulation names only adjust it. [inference]
+  With development acting, the value over cost also sets how far the city grows: at 1.2 one
+  round grows the mixed block's homes, at 1.3 five, at 1.4 nine with commercial floor too, and at
+  1.5, where break-even falls below the mean, growth never stops. [verified] Source: [the
+  development probe](../../catalog/ce-development-probe.md) at b9d66286.
 properties:
   choice_kind: gameplay-default
   key: pro-forma-value-over-cost

@@ -493,3 +493,12 @@ BlockValue::residuals gives what a unit of new floor for living and for work wou
 block's land at its prices, none where it has no such floor. Its doc says nothing in the loop
 builds on it. A new test holds the defaults read, a residual exactly where a block has a price,
 and each positive just where its price is over break-even. The crate's 50 tests pass.
+
+At 957d95fc DevelopmentDefaults reads the quantitative city, the walkers' mean speed, the pro
+forma and the development step, and develop gives a city's demand after one round, with each
+block's homes or commercial floor grown where its residual is above zero, and the blocks that
+grew. Game::set_demand checks a new demand, works out the hours' trips again and routes the
+current hour's at once without restarting traffic. Two new tests hold one round growing only the
+mixed block's homes, from 120 to 132, development ending within twenty rounds with no residual
+above zero, and a doubled demand sending more in and refused where a land use is unknown. The
+crate's 52 tests pass.

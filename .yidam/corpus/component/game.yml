@@ -151,6 +151,11 @@ description: |
   minutes 538.6 vehicles enter against 500.1, and the busiest movement's v/c rises from 0.27 to
   0.31. [verified] Source: [the headless runs](../../catalog/ce-headless.md) at 95a501bc.
   That is evidence about the engine, not about any city. [inference]
+  DevelopmentDefaults::develop grows, in a round, each use on a block where new floor of its
+  kind pays under the pro forma, and Game::set_demand puts a grown city's demand into play, its
+  trips worked out again and the current hour's routed at once, with traffic running on (see
+  [the development step](../engine-choice/development-step.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 957d95fc.
 properties:
   crate: game
   source_path: crates/game
