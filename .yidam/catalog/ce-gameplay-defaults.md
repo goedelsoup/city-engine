@@ -431,3 +431,17 @@ taking the limit at no flow for every flow the engine's choice.
 Read at commit eec5f15. The transformer-load-per-unit rationale now says the oil time constant,
 which the pack exports only as an observed range of 181 to 332 minutes, never enters, as the
 game's steady load leaves each rise at its ultimate value.
+
+Read at commit e63e012. A new entry, micro-give-way-at-b-safe, value b-safe with none offered
+for a trial, says no corpus holds how hard a turning driver brakes to give way. Its rationale
+gives the engine's evidence: a left turner changing lanes late at 17.9 m/s crossed 0.70 s ahead
+of the oncoming flow; with letting in and falling in over 60 minutes on four seeds the trial
+cut conflicts under 1 s from 0.75 to 0.25 a run, left missed turns at about 181, added some 1.8%
+to the time a vehicle spends in the city and raised the hardest braking from 38.9 to 64.4
+m/s²; the game's least post-encroachment time over 20 minutes rose from 1.10 s to 1.25 s.
+
+Read at commit ecdce13. macro-red-wait's value is now hcm-control-delay, the control delay at
+each movement's flow, with lone-driver-uniform-arrival offered. Its gap holds I for metered
+arrivals open on the model node, and its rationale takes I 1.0 for an isolated signal as a
+selection, k and T from the arrival-type-3 set, no initial queue, and the uniform term over
+several reds as the lone driver's wait over 1 − min(1, X)·g/C.
