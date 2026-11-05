@@ -42,3 +42,10 @@ from 1.2346 to 1.1097. At value over cost 1.4, 7 rounds to 1,678 dwellings and 5
 commercial floor, against 9 rounds, 1,729 and 50,456 with the walk; at 1.5 it still grows after
 100 rounds. Each round routes the busiest hour, and the probe takes 35 s rather than 1. Its
 output is evidence about the engine, never about cities.
+
+At 7a26d0ec the probe also runs development to its end under a permit of the most any block
+holds at the start, 240 dwellings and 22500 m². It binds only where growth never stops without
+it: at value over cost 1.2, 1.3 and 1.4 the rounds and floor are as with no permit, and at 1.5
+"1.5      0.9734      10       1680          67500       4543 at 17:00    1.0251", against
+"100, still growing" with no permit, the mixed block's floor price still above break-even.
+Its output is evidence about the engine, never about cities.
