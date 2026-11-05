@@ -763,3 +763,120 @@ gap_kind = "selection"
 gap = "urban-land-markets exports two elasticities for Ciccone and Hall's density production function, γ, the relation's own, county by county, and θ, the one estimated on the density index summed to a state, which its node puts slightly above γ under a common capital rental price. The node does not say which a model summing the relation over its own zones should use."
 rationale = "The game sums q/a = (n/a)^γ zone by zone, which is the relation γ belongs to; θ also takes in capital's response, which the game has no capital to give. The density probe runs θ beside it. Choosing γ is the engine's choice, not a corpus claim."
 used_by = "binding::game_density_production, through game::DensityDefaults::load. Nothing in the loop has employment to sum the relation over."
+
+[[entry]]
+id = "arsw-delta"
+not_a_corpus_claim = true
+value = 0.3594
+unit = "1/min"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-delta.yml"
+span = "The pooled efficient GMM estimate of the rate at which production spillovers decay with travel time is 0.3594 per minute, standard error 0.0724; division alone gives 0.3576 and reunification alone 0.8896. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
+rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-epsilon"
+not_a_corpus_claim = true
+value = 7.7143
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-epsilon.yml"
+span = "The pooled efficient GMM estimate of the Fréchet shape of workers' idiosyncratic utility over residence and workplace pairs is 7.7143, standard error 0.1049. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
+rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-eta"
+not_a_corpus_claim = true
+value = 0.1444
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-eta.yml"
+span = "The pooled efficient GMM estimate of the elasticity of residential amenity with respect to travel-time-weighted residence employment density is 0.1444, standard error 0.0073. Division alone gives 0.1441 and reunification alone 0.0740. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
+rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-lambda"
+not_a_corpus_claim = true
+value = 0.0657
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-lambda.yml"
+span = "Pooling Berlin's division and reunification, efficient GMM puts the elasticity of block productivity with respect to travel-time-weighted workplace employment density at 0.0657, standard error 0.0048. Division alone gives 0.0738 and reunification alone 0.0449. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
+rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-nu"
+not_a_corpus_claim = true
+value = 0.0987
+unit = "1/min"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-nu.yml"
+span = "The pooled efficient GMM estimate of the semi-elasticity of commuting flows with respect to travel time is 0.0987 per minute, standard error 0.0016. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
+rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-rho"
+not_a_corpus_claim = true
+value = 0.7376
+unit = "1/min"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-rho.yml"
+span = "The pooled efficient GMM estimate of the rate at which residential spillovers decay with travel time is 0.7376 per minute, standard error 0.1622. Division alone gives 0.8872, and reunification alone 0.5532, which is not significant. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
+rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-production-floor-share"
+not_a_corpus_claim = true
+value = 0.2
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "absent"
+gap = "No claim in urban-land-markets gives 1 − α, floor space's share in a firm's Cobb-Douglas output. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
+rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets wages and commercial floor prices. Taking it is a gameplay default, not a corpus claim."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-housing-floor-share"
+not_a_corpus_claim = true
+value = 0.25
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "absent"
+gap = "No claim in urban-land-markets gives 1 − β, floor space's share in a worker's Cobb-Douglas utility. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
+rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets what residents spend on floor and how a floor price weighs against a wage. Taking it is a gameplay default, not a corpus claim."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "arsw-building-land-share"
+not_a_corpus_claim = true
+value = 0.25
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "absent"
+gap = "No claim in urban-land-markets gives 1 − µ, land's share in building floor space from capital and land. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
+rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets land prices from floor prices. Taking it is a gameplay default, not a corpus claim."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."

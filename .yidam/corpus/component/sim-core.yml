@@ -81,6 +81,10 @@ description: |
   production function, which nothing in the loop runs, with a node of its own (see
   [sim-core::density](sim-core-density.yml)); lib.rs lists twenty-five modules. [verified]
   Source: [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at c4fcc11c.
+  From 20cc0ca7 sim-core runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city, which nothing
+  in the loop runs, with a node of its own (see [sim-core::arsw](sim-core-arsw.yml)); lib.rs lists
+  twenty-six modules. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
+  crates/sim-core/src/lib.rs, at 20cc0ca7.
 properties:
   crate: sim-core
   source_path: crates/sim-core

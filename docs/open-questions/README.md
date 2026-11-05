@@ -10,11 +10,12 @@ evidence about cities. A draft can show that a corpus figure depends on an unsta
 or that two of a corpus's claims disagree once they are run. It cannot show what a real
 street or crowd does.
 
-None of traffic-design, urban-environment-health, travel-demand, land-use-activity and civic-infrastructure has a question class. Each tags open
+None of traffic-design, urban-environment-health, travel-demand, land-use-activity, civic-infrastructure and urban-land-markets has a question class. Each tags open
 claims inline (`… is [open].`), so each draft proposes a sentence for a named node and sets out the engine evidence behind it.
 
 | Draft | Node it would go in | Fixtures behind it |
 |---|---|---|
+| [urban-land-markets-arsw-export.md](urban-land-markets-arsw-export.md) | the pack: Ahlfeldt, Redding, Sturm and Wolf's quantitative city with its six pooled estimates; `model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml`: a tagged formulation and the means behind its travel times; the three shares as claims | none; the `arsw-probe` example at `3de1afac`, read against `ea0ecdb4` and `f0d8c3c` |
 | [civic-infrastructure-transformer-loading.md](civic-infrastructure-transformer-loading.md) | the pack: C57.91's rated rises, loss ratio and time constants, an ambient temperature, DOE's peak loading and a daily load shape; `model/ieee-c57-91-insulation-aging-acceleration.yml`: aging to failure; the pack: Shamir and Howard's N(t0) and the held fits' a by material | none; the `water-break-probe` example at `6c749e3`; answered at `347d678` for the rated rises, winding constant, R and a reference ambient, not for the oil constant, a load, failure or N(t0); the `transformer-aging-probe` example at `f039593`, asking for DOE's peak loading, a load shape and τ_TO |
 | [civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md) | the pack: the Maryland node's flexible-pavement cost with its basis, and the layer coefficients a1 to a3 once their unit is settled; `asset/flexible-asphalt-pavement.yml` or a lifecycle-cost node: what a mill-and-overlay costs and restores | none; the `street-design-probe` example at `fee901c3`; answered at `d2fbe7e2` but for the costs and the overlay thicknesses |
 | [civic-infrastructure-esal-per-vehicle.md](civic-infrastructure-esal-per-vehicle.md) | `load-condition/traffic-loading-esal.yml`: the ESALs a pass of each vehicle class brings; the pack: those factors or the load-equivalency factors | none; the game counts ESALs by gameplay defaults from `b5cc072`, and the viewer's wear overlay at `8f52d78`; answered at `bb0f7f11`, NHI-05-037's factors running from `e51a1bd` |

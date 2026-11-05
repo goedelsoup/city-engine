@@ -4,6 +4,7 @@
 use pack::defaults::ChoicesFile;
 use pack::units::Unit;
 use pack::{DistributionKind, Pack, ParameterSet, Tier};
+use sim_core::arsw::Arsw;
 use sim_core::assign::Bpr;
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
@@ -41,6 +42,7 @@ pub const PEDESTRIAN_GAP_NODE: &str = "model/hcm-pedestrian-critical-gap.yml";
 pub const TTC_NODE: &str = "model/time-to-collision-power-law.yml";
 pub const NCHRP_684_NODE: &str = "model/nchrp-684-internal-capture-estimator.yml";
 pub const CICCONE_HALL_NODE: &str = "model/ciccone-hall-density-production.yml";
+pub const ARSW_NODE: &str = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
@@ -817,6 +819,38 @@ pub fn game_density_production(pack: &Pack, defaults: &ChoicesFile) -> Result<Ag
         other => return Err(format!("{id} is {other}; the game sums the relation only by γ")),
     };
     Ok(Agglomeration { set: set.id.clone(), gamma, theta, production: DensityProduction { elasticity } })
+}
+
+/// Ahlfeldt, Redding, Sturm and Wolf's quantitative city as the engine reads it, around
+/// urban-land-markets' pack, which does not carry the model: its six pooled Berlin estimates
+/// from the gameplay defaults that quote their nodes (`arsw-<symbol>`), and the paper's three
+/// Cobb-Douglas shares, which no claim gives, from the defaults that take them. Refused once
+/// the pack carries the model, since the entries are then to be deleted.
+pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<Arsw, String> {
+    if pack.models.iter().any(|m| m.node == ARSW_NODE) {
+        return Err(format!("the pack now carries {ARSW_NODE}; delete the arsw-* gameplay defaults and read the pack's"));
+    }
+    let value = |id: &str, kind: pack::defaults::GapKind| -> Result<f64, String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != kind {
+            return Err(format!("{id} must be a gap of kind {kind:?}"));
+        }
+        let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+        Ok(unit.to_si(v))
+    };
+    let read = |symbol: &str| value(&format!("arsw-{symbol}"), pack::defaults::GapKind::Unexported);
+    let share = |name: &str| value(&format!("arsw-{name}"), pack::defaults::GapKind::Absent);
+    Ok(Arsw {
+        epsilon: read("epsilon")?,
+        nu: read("nu")?,
+        lambda: read("lambda")?,
+        delta: read("delta")?,
+        eta: read("eta")?,
+        rho: read("rho")?,
+        alpha: 1.0 - share("production-floor-share")?,
+        beta: 1.0 - share("housing-floor-share")?,
+        mu: 1.0 - share("building-land-share")?,
+    })
 }
 
 /// One use's ITE peak-hour rate, as [`game_internal_capture`] reads it.

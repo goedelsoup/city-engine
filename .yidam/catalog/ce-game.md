@@ -466,3 +466,11 @@ a block between four junctions with one size and a rated land use, and the north
 08:00 rate as half its uses' daily trip ends from its four kerbs; the tier test's bound on
 meso's metres driven against micro's is widened to 0.98, as meso now drives 1.4% fewer. The
 crate's 47 tests pass, and the workspace's.
+
+At 20cc0ca7 ArswDefaults loads the quantitative city through binding's
+game_quantitative_city, reading urban-land-markets' pack and gameplay-defaults.toml; nothing in
+the loop runs it. DensityDefaults' doc now says the starter city's offices have floor space and
+no count of workers, where it said the one workplace lay beyond the gates. A new test holds the
+model reading ε 7.7143, λ 0.0657 and η 0.1444, ν, δ and ρ per second, and α 0.8, β 0.75 and
+µ 0.75. The new arsw-probe example sets the model on the starter city's blocks and on a row.
+The crate's 48 tests pass, and the workspace's.

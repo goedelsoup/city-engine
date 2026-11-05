@@ -1,0 +1,60 @@
+# Prompt for urban-land-markets: exporting the quantitative city
+
+**For:** a session working in urban-land-markets. Its maintainer carries this over;
+city-engine never writes to a corpus.
+**Read against:** urban-land-markets at `ea0ecdb4`, the engine's pack pin, and at `f0d8c3c`, its
+main when this was drafted: `model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml`, its six
+parameter nodes, `finding/ahlfeldt-et-al-2015-berlin-agglomeration-gmm.yml` and
+`finding/brinkman-lin-2024-chicago-freeway-disamenity.yml`. The pack at `ea0ecdb4` exports one
+model, Ciccone and Hall's. The quantitative city came into the corpus after it, at `aa15e40`, and
+the corpus's `engine-pack.json` is still the one built at `ea0ecdb4`.
+**Status:** open.
+
+---
+
+city-engine runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city in a probe, on its starter
+city's four blocks and on a hypothetical row. No pack carries the model, so the engine reads its
+six parameters from the parameter nodes as unexported gameplay defaults, each quoting its node,
+and takes the three shares from a finding's conditions. Nothing here is a claim about Berlin or
+any city. It is about what the pack lets an engine run.
+
+## What the corpus already says
+
+The model node gives the formulation: Fréchet tastes over home and work pairs of shape ε, a
+commuting cost e^(κτ), Cobb-Douglas production and utility in floor space, and productivity and
+amenity raised by travel-time-weighted densities of workers and residents. The formulation is
+untagged. The node ends by holding open whether the spillover parameters estimated in Berlin hold
+in other cities. The six parameter nodes give the pooled efficient GMM estimates as verified: ε
+7.7143, ν 0.0987 a minute, λ 0.0657, δ 0.3594 a minute, η 0.1444 and ρ 0.7376 a minute, with the
+division and reunification estimates beside them. The Berlin finding records, in untagged
+conditions, "Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25."
+
+## What the engine asks
+
+1. Would the corpus build its pack again, now that it holds the quantitative city, and would the
+   pack export the model with its six parameters as a set, the pooled estimates, with their
+   standard errors as distributions an engine may draw from? Would the division and
+   reunification estimates be sets beside it?
+2. Would the corpus tag the model's formulation, so the pack can carry it, or say which of its
+   relations the corpus does not hold?
+3. Would it hold floor space's shares in production and utility and land's share in building,
+   1 − α, 1 − β and 1 − µ, as claims an engine may read, the paper's chosen values or others,
+   rather than only in a finding's conditions? The six estimates were fitted with the paper's
+   choice, so an engine running them needs the shares that go with them.
+4. The decay rates are per minute of travel time. Does the corpus say by what means Berlin's
+   travel times were reckoned, and would it hold anything on running the rates over the times
+   between a city's neighbouring blocks, such as a minute and a half's walk, about the 1.4
+   minutes over which ρ's spillovers fall by a factor of e?
+
+## Engine evidence
+
+On a row of nine equal blocks with offices in the middle, a minute and a half's walk apart, the
+pooled estimates give residents and floor prices falling 4.9% a block with no residential
+spillovers, as exp(ντ/(1 + (1 − β)ε)). With η, residents four blocks out fall to 0.774 of the
+first block's, against 0.860 with none. At a quarter of that time they fall to 0.874, against
+0.963, when the commute alone costs 1.3% a block, as the row's end block has neighbours on one
+side only. At six minutes a block the feedback of a block's own residents on its amenity
+steepens the gradient by a factor of about 1.6. On the starter city, where every home is one
+block's walk from every workplace, the model can tell its two office blocks apart only by their
+floor (the `arsw-probe` example at `3de1afac`). That is evidence about the engine, not about any
+city.

@@ -274,3 +274,10 @@ the density production function, and game_density_production reads its one set, 
 and theta in unit 1 and theta a normal distribution with a mean and sd, and the gameplay default
 ciccone-hall-elasticity, which must be gamma. It returns an Agglomeration of the set's id, γ,
 θ's mean and sd, and a DensityProduction at γ.
+
+At 20cc0ca7 ARSW_NODE names Ahlfeldt, Redding, Sturm and Wolf's quantitative city, and
+game_quantitative_city returns its Arsw from gameplay defaults alone, refusing if the pack
+carries the node. It reads arsw-epsilon, -nu, -lambda, -delta, -eta and -rho, each required to be
+unexported, converting the decay rates per minute to per second, and
+arsw-production-floor-share, -housing-floor-share and -building-land-share, each required to be
+absent, setting α, β and µ to one less each share.

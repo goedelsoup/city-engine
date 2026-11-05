@@ -652,7 +652,7 @@ impl CaptureDefaults {
 }
 
 /// Ciccone and Hall's density production function. Nothing in the loop has employment to sum it
-/// over: the starter city's one workplace lies beyond its gates, with no area, and the density
+/// over: the starter city's offices have floor space and no count of workers, and the density
 /// probe sets the relation on hypothetical zones.
 #[derive(Debug, Clone)]
 pub struct DensityDefaults(pub binding::Agglomeration);
@@ -664,6 +664,22 @@ impl DensityDefaults {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
         binding::game_density_production(&ulm, &defaults).map(DensityDefaults)
+    }
+}
+
+/// Ahlfeldt, Redding, Sturm and Wolf's quantitative city, read around urban-land-markets'
+/// pack. Nothing in the loop runs it; the arsw probe sets it on the starter city's blocks and on
+/// hypothetical ones.
+#[derive(Debug, Clone, Copy)]
+pub struct ArswDefaults(pub sim_core::arsw::Arsw);
+
+impl ArswDefaults {
+    /// Reads the six Berlin estimates and the three shares from gameplay-defaults.toml, under
+    /// `root`, checking that urban-land-markets' pack does not carry the model.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
+        binding::game_quantitative_city(&ulm, &defaults).map(ArswDefaults)
     }
 }
 
@@ -1908,6 +1924,15 @@ mod tests {
         assert_eq!(d.set, "nonlinear-iv-1988-1989");
         assert_eq!((d.gamma, d.theta), (1.036, (1.052, 0.01)));
         assert_eq!(d.production.elasticity, d.gamma);
+    }
+
+    #[test]
+    fn the_quantitative_city_reads_berlins_pooled_estimates_per_second_and_the_papers_shares() {
+        let root = pack::repo_root().expect("repo root");
+        let m = ArswDefaults::load(&root).expect("arsw defaults").0;
+        assert_eq!((m.epsilon, m.lambda, m.eta), (7.7143, 0.0657, 0.1444));
+        assert!((m.nu * 60.0 - 0.0987).abs() < 1e-15 && (m.delta * 60.0 - 0.3594).abs() < 1e-15 && (m.rho * 60.0 - 0.7376).abs() < 1e-15);
+        assert!((m.alpha - 0.8).abs() < 1e-15 && (m.beta - 0.75).abs() < 1e-15 && (m.mu - 0.75).abs() < 1e-15);
     }
 
     #[test]

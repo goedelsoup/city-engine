@@ -382,3 +382,16 @@ palm-beach-county-2022/r_820_weekday_daily for LU 820, the rates the starter cit
 offices and shopping centre run on, leaving LU 140 alone unused. The fallback profile
 macro-demand-profile-without-ite-shares now covers 710 and 820 as well as 130, its rationale
 calling the NTS all-purposes shape a gameplay stand-in for an office's or a shop's day.
+
+At 20cc0ca7 the file gains nine entries for urban-land-markets, from Ahlfeldt, Redding, Sturm
+and Wolf's quantitative city. Six are unexported, arsw-epsilon 7.7143, arsw-nu 0.0987 a minute,
+arsw-lambda 0.0657, arsw-delta 0.3594 a minute, arsw-eta 0.1444 and arsw-rho 0.7376 a minute,
+each the pooled efficient GMM estimate a parameter node gives as verified, quoted verbatim. Each
+rationale calls running a Berlin estimate in the engine's city the engine's doing, as the model
+node holds open whether the spillover parameters hold elsewhere. Three are absent,
+arsw-production-floor-share 0.2, arsw-housing-floor-share 0.25 and arsw-building-land-share
+0.25, the shares the paper chose, which the corpus records only in a finding's untagged
+conditions; the engine takes them as the estimates were fitted with them. At 3de1afac the six
+gaps say why no pack carries the model: it came into the corpus at aa15e40, after the pack's
+ea0ecdb4, and the corpus has not built its pack since, so the spans are held to the nodes on its
+main.
