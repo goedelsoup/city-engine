@@ -39,3 +39,7 @@ At 6c749e3 the loader's Unit enum gains 1/(km*yr), "A rate a kilometre a year, a
 main's breaks; SI per metre and second", for a gameplay default; the schema's unit enum does
 not gain it, since no pack gives a value in it. Its conversion test checks 0.02 a kilometre a
 year back from SI.
+
+Read again at e3b9628, where the schema's unit enum gains 1/(km*yr), its description reading "a
+rate a kilometre a year, as a water main's breaks, converted to per metre and second". The loader
+has read it since 6c749e3; civic-infrastructure had kept N(t0) out for want of such a unit.
