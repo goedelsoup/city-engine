@@ -418,3 +418,12 @@ the three the pack exports. pro-forma-developer-profit, 20%, and pro-forma-profe
 second at the straightforward-site end. development-step's gap becomes open, naming the pro
 forma model node, which holds open how fast a block adds floor; its rationale says no
 existing-use value, which the corpus holds open, and so no premium is weighed.
+
+At 497a426d macro-red-wait's gap kind becomes selection: its gap says traffic-design exports the
+HCM 2000 control delay with a set for each of six arrival types and names none for an
+assignment, and that its model node holds the uniform term at no flow to be r²/2C, a lone
+vehicle's mean wait at a random arrival, with the incremental term none. Its rationale charges
+that limit for arrival type 3, the type the node says to assume for uncoordinated lane groups,
+charges a permissive left turn open on its arrow for each of its reds, which the HCM's one
+effective green does not cover, and still leaves a queue's growth with flow to BPR, calling
+taking the limit at no flow for every flow the engine's choice.

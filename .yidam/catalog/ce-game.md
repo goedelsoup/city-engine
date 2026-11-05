@@ -507,3 +507,7 @@ At 469de33c ArswDefaults and ProFormaDefaults read from urban-land-markets' pack
 docs say a round of development prices and builds on them. The pro forma test adds that fees of
 25% are refused as outside the band. Prices, residuals and development are as before, and the
 crate's 52 tests pass.
+
+At 497a426d a test, the_red_wait_is_the_hcm_delay_at_no_flow_and_refused_if_the_pack_s_differs,
+holds that the assignment binds on traffic-design's pack and is refused when the arrival-type-3
+set's f_PA is set to 0.93. The crate's 53 tests pass.
