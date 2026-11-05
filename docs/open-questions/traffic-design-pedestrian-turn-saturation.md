@@ -16,9 +16,11 @@ the zone as busiest at the start of the green, and holds open whether the measur
 that shape (2). The turn across a crosswalk node holds open how far into the turn a driver
 waits and how long one turner is held, and the model node holds open what happens behind a held
 turner in a shared lane (2, 3); how often drivers yield at a signalled crossing is not
-addressed. The engine does not yet run the procedure: its micro vehicles still yield by the
-gameplay default `vehicle-yielding-to-walkers`, and its macro movements' capacity takes nothing
-for pedestrians. Nothing has been written to traffic-design.
+addressed. From city-engine `f1004db5` the macro tier runs the procedure, without bicycles,
+by the gameplay default `macro-pedestrian-turns`. It scales each signalled movement across a
+walked crossing as a lane group of turners only, taking the walkers' expected flow as the
+crossing's pedestrians and an opposing queue as cleared when the walk starts. Its micro vehicles
+still yield by `vehicle-yielding-to-walkers`, and meso holds by `meso-walker-holds`. Nothing has been written to traffic-design.
 
 ---
 
