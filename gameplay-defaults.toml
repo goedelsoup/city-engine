@@ -753,3 +753,13 @@ gap_kind = "absent"
 gap = "land-use-activity's NCHRP 684 node converts each use's ITE vehicle trips to person trips with vehicle occupancy, balances in person trips, and converts the external trips back by mode. Its pack exports no occupancy or mode shares for the method."
 rationale = "The engine counts trips in vehicles throughout, as one occupancy and one mode split for every use converts every count by the same factor and leaves each pair's balance, and so the capture share, unchanged. A development whose uses differ in occupancy would capture differently, and the engine does not model that."
 used_by = "binding::game_internal_capture, through game::CaptureDefaults::load."
+
+[[entry]]
+id = "ciccone-hall-elasticity"
+not_a_corpus_claim = true
+value = "gamma"
+corpus = "urban-land-markets"
+gap_kind = "selection"
+gap = "urban-land-markets exports two elasticities for Ciccone and Hall's density production function, γ, the relation's own, county by county, and θ, the one estimated on the density index summed to a state, which its node puts slightly above γ under a common capital rental price. The node does not say which a model summing the relation over its own zones should use."
+rationale = "The game sums q/a = (n/a)^γ zone by zone, which is the relation γ belongs to; θ also takes in capital's response, which the game has no capital to give. The density probe runs θ beside it. Choosing γ is the engine's choice, not a corpus claim."
+used_by = "binding::game_density_production, through game::DensityDefaults::load. Nothing in the loop has employment to sum the relation over."

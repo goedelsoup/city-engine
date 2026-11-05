@@ -77,6 +77,10 @@ description: |
   nothing in the loop runs, with a node of its own (see
   [sim-core::capture](sim-core-capture.yml)); lib.rs lists twenty-four modules. [verified]
   Source: [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at cece9b5.
+  From c4fcc11c density gives output per worker over zones by Ciccone and Hall's density
+  production function, which nothing in the loop runs, with a node of its own (see
+  [sim-core::density](sim-core-density.yml)); lib.rs lists twenty-five modules. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at c4fcc11c.
 properties:
   crate: sim-core
   source_path: crates/sim-core

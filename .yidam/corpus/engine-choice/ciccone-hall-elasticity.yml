@@ -1,0 +1,33 @@
+class: engine-choice
+label: "Ciccone–Hall elasticity: summed by γ"
+description: |
+  A gameplay default, not a corpus claim: the game sums Ciccone and Hall's density production
+  function zone by zone at γ, 1.036, and not at θ. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at c4fcc11c.
+  Its gap is a selection: urban-land-markets exports γ, the relation's own elasticity county by
+  county, and θ, the one estimated on the density index summed to a state, which its node puts
+  slightly above γ under a common capital rental price, and the node does not say which a model
+  summing the relation over its own zones should use. [verified] Source: the entry's gap.
+  θ's estimate gives 3.7% a doubling of density against γ's 2.5%, and two standard errors on θ
+  move a thousandfold rise's gain from 25% to 64%, more than the choice between γ and θ's
+  estimate does. [verified] Source: [the density probe](../../catalog/ce-density-probe.md) at
+  c4fcc11c.
+properties:
+  choice_kind: gameplay-default
+  key: ciccone-hall-elasticity
+links:
+  - target: ../component/sim-core-density.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

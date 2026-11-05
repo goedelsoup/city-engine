@@ -6,6 +6,7 @@ use pack::units::Unit;
 use pack::{DistributionKind, Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
+use sim_core::density::DensityProduction;
 use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
@@ -39,6 +40,7 @@ pub const WEBSTER_NODE: &str = "model/webster-optimum-cycle-length.yml";
 pub const PEDESTRIAN_GAP_NODE: &str = "model/hcm-pedestrian-critical-gap.yml";
 pub const TTC_NODE: &str = "model/time-to-collision-power-law.yml";
 pub const NCHRP_684_NODE: &str = "model/nchrp-684-internal-capture-estimator.yml";
+pub const CICCONE_HALL_NODE: &str = "model/ciccone-hall-density-production.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
@@ -774,6 +776,47 @@ pub fn game_ttc(pack: &Pack, defaults: &ChoicesFile) -> Result<([String; 2], Ttc
         cap: speed.mean / relaxation,
     };
     Ok(([set.id.clone(), drive_id.to_owned()], p, speed))
+}
+
+/// Ciccone and Hall's density production function as the engine reads it, from
+/// urban-land-markets' one set: γ, θ's estimate and standard error, and the elasticity the game
+/// sums the relation by (`ciccone-hall-elasticity`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Agglomeration {
+    pub set: String,
+    pub gamma: f64,
+    pub theta: (f64, f64),
+    pub production: DensityProduction,
+}
+
+/// The density production function. γ is the relation's own elasticity, county by county; θ
+/// is the one estimated on the summed density index, which the node puts slightly above γ.
+/// Nothing in the loop has employment to sum it over.
+pub fn game_density_production(pack: &Pack, defaults: &ChoicesFile) -> Result<Agglomeration, String> {
+    let model = pack.models.iter().find(|m| m.node == CICCONE_HALL_NODE).ok_or("pack has no Ciccone–Hall density production function")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the density production function has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    };
+    for name in ["gamma", "theta"] {
+        let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+        if p.unit != Unit::Dimensionless {
+            return Err(format!("{}/{name} must be in 1, not {}", set.id, p.unit.symbol()));
+        }
+    }
+    let t = set.get("theta").expect("checked above");
+    let theta = match &t.distribution {
+        Some(d) if d.kind == DistributionKind::Normal => {
+            (d.mean.ok_or("theta's normal distribution has no mean")?, d.sd.ok_or("theta's normal distribution has no sd")?)
+        }
+        _ => return Err(format!("{}/theta is not a normal distribution; the game reads its estimate and standard error", set.id)),
+    };
+    let gamma = si(set, "gamma")?;
+    let id = "ciccone-hall-elasticity";
+    let elasticity = match choice_str(defaults, id)? {
+        "gamma" => gamma,
+        other => return Err(format!("{id} is {other}; the game sums the relation only by γ")),
+    };
+    Ok(Agglomeration { set: set.id.clone(), gamma, theta, production: DensityProduction { elasticity } })
 }
 
 /// One use's ITE peak-hour rate, as [`game_internal_capture`] reads it.

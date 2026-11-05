@@ -1,0 +1,27 @@
+class: component
+label: sim-core::density — output per worker over zones by density
+description: |
+  density runs Ciccone and Hall's density production function on the macro tier. Zone holds a
+  zone's employment and area, and DensityProduction gives a zone's output a(n/a)^γ and output
+  per worker over a set of zones, the density index. [verified] Source:
+  crates/sim-core/src/density.rs, and [sim-core](../../catalog/ce-sim-core.md) at c4fcc11c.
+  Binding's game_density_production reads γ and θ from urban-land-markets' pack, the engine's
+  first read of it, and sums by γ under a gameplay default (see
+  [the elasticity](../engine-choice/ciccone-hall-elasticity.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
+  c4fcc11c. Nothing in the loop has employment to sum the relation over: the starter city's
+  one workplace lies beyond its gates, with no land area. [verified] Source:
+  [the density probe](../../catalog/ce-density-probe.md) at c4fcc11c.
+  On hypothetical zones, output per worker rises 2.5% a doubling of density under γ, and reading
+  one cluster in zones fine enough to see it, against one zone over a region a hundred times its
+  size, gives the same 18% as a hundredfold rise in density, with nothing in the city changed.
+  [verified] Source: the same.
+  So any use of the relation in play would answer to how finely the engine zones as much as to
+  what the player builds, and the zone scale would need choosing against the corpus's county
+  before it could stand in for agglomeration. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/density.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

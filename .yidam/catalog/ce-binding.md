@@ -268,3 +268,9 @@ r_<code>_weekday_pm_peak picks the default nchrp-684-pm-peak-rates lists as
 ite-<code>-pm-entering-share, read through unexported where the entry is of that kind. It returns
 an InternalCapture of the set's id, both peaks, the proximity, the screen and the PeakRates.
 ite_daily_rate's mapping of a rate's unit to an intensity moves into a helper both share.
+
+At c4fcc11c binding reads urban-land-markets' pack for the first time. CICCONE_HALL_NODE names
+the density production function, and game_density_production reads its one set, requiring gamma
+and theta in unit 1 and theta a normal distribution with a mean and sd, and the gameplay default
+ciccone-hall-elasticity, which must be gamma. It returns an Agglomeration of the set's id, γ,
+θ's mean and sd, and a DensityProduction at γ.
