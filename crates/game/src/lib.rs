@@ -668,8 +668,8 @@ impl DensityDefaults {
 }
 
 /// Ahlfeldt, Redding, Sturm and Wolf's quantitative city, read around urban-land-markets'
-/// pack. Nothing in the loop runs it; the arsw probe sets it on the starter city's blocks and on
-/// hypothetical ones.
+/// pack. Nothing in the loop runs it: [`block_values`] sets it on the starter city's blocks for
+/// the viewer to show, and the arsw probe on hypothetical ones too.
 #[derive(Debug, Clone, Copy)]
 pub struct ArswDefaults(pub sim_core::arsw::Arsw);
 
@@ -709,6 +709,68 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     let defaults = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
     let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
     Ok((td, defaults))
+}
+
+/// One of the city's blocks under the quantitative city: the shares of the city's workers who
+/// live and work on it, and its prices, each against the mean over the blocks that have one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlockValue {
+    pub column: usize,
+    pub row: usize,
+    pub residents: f64,
+    pub workers: f64,
+    /// The price of a dwelling's floor, if the block has dwellings.
+    pub floor_price: Option<f64>,
+    /// The price of a m² of commercial floor, if the block has any.
+    pub commercial_price: Option<f64>,
+    /// What its land earns, every block's land the same.
+    pub land_rent: f64,
+}
+
+/// Each of the city's blocks under the quantitative city `m`, from the south-west, a row at a
+/// time. A block's floor for living is its dwellings and its floor for work its uses' floor
+/// area and leasable area; its land is that of every block and its fundamentals one. Workers
+/// walk to work at `walk`, m/s, along the streets from block centre to block centre, a
+/// junction's spacing a block, and none within a block. Nothing acts on the values; they are
+/// the model's answer for the city as it stands.
+pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, walk: f64) -> Result<Vec<BlockValue>, String> {
+    use sim_core::arsw::{equilibrium, Block};
+    let cells: Vec<(usize, usize)> = (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect();
+    let blocks: Vec<Block> = cells
+        .iter()
+        .map(|&cell| {
+            let (mut residential_floor, mut commercial_floor) = (0.0, 0.0);
+            for b in city.demand.blocks.iter().filter(|b| (b.column, b.row) == cell) {
+                residential_floor += b.dwellings.unwrap_or(0.0);
+                commercial_floor += b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0);
+            }
+            Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
+        })
+        .collect();
+    let step = city.grid.block / walk;
+    let times: Vec<Vec<f64>> =
+        cells.iter().map(|a| cells.iter().map(|b| (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * step).collect()).collect();
+    let e = equilibrium(m, &blocks, &times)?;
+    let rent = e.land_rent(m, &blocks);
+    let against_mean = |x: &[f64]| -> Vec<Option<f64>> {
+        let had: Vec<f64> = x.iter().copied().filter(|&v| v > 0.0).collect();
+        let mean = had.iter().sum::<f64>() / had.len() as f64;
+        x.iter().map(|&v| (v > 0.0).then(|| v / mean)).collect()
+    };
+    let (floor, commercial, land) = (against_mean(&e.floor_price), against_mean(&e.commercial_price), against_mean(&rent));
+    Ok(cells
+        .iter()
+        .enumerate()
+        .map(|(i, &(column, row))| BlockValue {
+            column,
+            row,
+            residents: e.residents[i],
+            workers: e.workers[i],
+            floor_price: floor[i],
+            commercial_price: commercial[i],
+            land_rent: land[i].unwrap_or(0.0),
+        })
+        .collect())
 }
 
 /// What each of the city's ends sends in in `hour` of a weekday, vehicles a second, in the
@@ -2104,6 +2166,30 @@ mod tests {
         assert!(swap("leasable_area = 2500.0", "leasable_area = -1.0").is_err());
         let macro_ = MacroDefaults::load(&root).unwrap();
         assert!(macro_.check(&swap("leasable_area = 2500.0", "floor_area = 2500.0").unwrap()).is_err());
+    }
+
+    #[test]
+    fn the_quantitative_city_prices_every_block_and_the_offices_land_the_dearest() {
+        let root = pack::repo_root().unwrap();
+        let m = ArswDefaults::load(&root).unwrap().0;
+        let walk = PedestrianDefaults::load(&root).unwrap().desired_speed.mean;
+        let city = game().city().clone();
+        let v = block_values(&city, &m, walk).unwrap();
+        let cells: Vec<(usize, usize)> = (1..=3).flat_map(|r| (1..=3).map(move |c| (c, r))).collect();
+        assert_eq!(v.iter().map(|b| (b.column, b.row)).collect::<Vec<_>>(), cells);
+        assert!((v.iter().map(|b| b.residents).sum::<f64>() - 1.0).abs() < 1e-9);
+        assert!((v.iter().map(|b| b.workers).sum::<f64>() - 1.0).abs() < 1e-9);
+        // The middle block has offices and a shopping centre and no dwellings; the one north of
+        // it both.
+        let at = |c, r| v.iter().find(|b| (b.column, b.row) == (c, r)).unwrap();
+        assert!(at(2, 2).floor_price.is_none() && at(2, 2).commercial_price.is_some());
+        assert!(at(2, 3).floor_price.is_some() && at(2, 3).commercial_price.is_some());
+        assert!(at(1, 1).commercial_price.is_none() && at(1, 1).workers == 0.0);
+        let mean = |x: Vec<f64>| x.iter().sum::<f64>() / x.len() as f64;
+        assert!((mean(v.iter().map(|b| b.land_rent).collect()) - 1.0).abs() < 1e-9);
+        assert!((mean(v.iter().filter_map(|b| b.floor_price).collect()) - 1.0).abs() < 1e-9);
+        let dearest = v.iter().max_by(|a, b| a.land_rent.total_cmp(&b.land_rent)).unwrap();
+        assert_eq!((dearest.column, dearest.row), (2, 2));
     }
 
     #[test]
