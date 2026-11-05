@@ -1,0 +1,31 @@
+class: engine-choice
+label: "NCHRP 684 use cap: a use's shares past one scaled down together"
+description: |
+  A gameplay default, not a corpus claim: where a use's entering shares, or its exiting shares,
+  sum past one, each is divided by the sum. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at cece9b5.
+  Its gap is an absence: land-use-activity's NCHRP 684 node says the PM rates to office sum to
+  124% and that the report caps any use's total at 100%, and does not say how. [verified]
+  Source: the entry's gap.
+  On the hypothetical development the cap changes nothing, as office's 49 entering trips limit
+  neither pair into it. [verified] Source: [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
+  Balancing keeps most pairs below either share, so the reading of the cap matters only where a
+  use receives from several large partners at once. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: nchrp-684-use-cap
+links:
+  - target: ../component/sim-core-capture.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

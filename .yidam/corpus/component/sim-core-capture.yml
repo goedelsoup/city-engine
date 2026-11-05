@@ -1,0 +1,32 @@
+class: component
+label: sim-core::capture — trips a mixed-use development keeps on site
+description: |
+  capture runs NCHRP 684's internal capture estimator on the macro tier. CaptureRates holds a
+  peak's exiting and entering shares between the six uses, and ::capped scales a use's shares
+  down together where they sum past one; Proximity gives the PM factor for a pair a given walk
+  apart; Screen names each way a development falls outside the method. capture balances each
+  ordered pair at the fewer of what one use sends and the other receives, and Capture::share is
+  the share of trip ends kept on site. [verified] Source: crates/sim-core/src/capture.rs, and
+  [sim-core](../../catalog/ce-sim-core.md) at cece9b5.
+  Binding's game_internal_capture reads both peaks' rates, the proximity lines and the screen
+  from land-use-activity's pack, and the PM peak rates the game picks; the picks, two of the
+  entering shares, the cap, the proximity rule and the trip basis are gameplay defaults (see
+  [the rates](../engine-choice/nchrp-684-pm-peak-rates.yml),
+  [retail's split](../engine-choice/ite-820-pm-entering-share.yml),
+  [the cap](../engine-choice/nchrp-684-use-cap.yml),
+  [the proximity rule](../engine-choice/nchrp-684-proximity-form.yml) and
+  [the trip basis](../engine-choice/nchrp-684-trip-basis.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
+  cece9b5. Nothing in the loop captures trips, and none of the starter city's sites screens in,
+  as each is one land use. [verified] Source:
+  [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
+  On a hypothetical development of 200,000 sq ft of office, a 200,000 sq ft shopping centre and
+  600 flats, 23.6% of the PM peak hour's 1,202 trip ends stay on site with no walk between uses.
+  Nearly every pair is held to what the receiving use takes in, and the share falls to 15.8% with
+  every pair 500 m apart. [verified] Source: the same.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/capture.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

@@ -190,6 +190,15 @@ walkers crossing at right angles, 0.5 m out of step, circle each other and never
 the law's walkers pass. Neither resolves an exactly symmetric meeting without noise. The law's
 k, which the pack omits, the driving relaxation time and a cap on the push are gameplay
 defaults; nothing in play walks under the law.
+The game can also estimate how many of a mixed-use development's peak trips stay on site, by
+land-use-activity's NCHRP 684 internal capture estimator: each pair of uses carries the fewer of
+the trips one sends and the other takes in, scaled in the PM by the walk between them
+(`--example internal-capture-probe`). None of the starter city's sites qualifies, as each is one
+land use. On a hypothetical development of 200,000 sq ft of office, a 200,000 sq ft shopping
+centre and 600 flats, 23.6% of the PM peak hour's trip ends stay on site with no walk between
+uses, 15.8% with every pair 500 m apart. The picks of ITE rates, retail's even in-out split,
+which the corpus holds open, and three readings of the method are gameplay defaults; the split
+moves the share from 16% to 25%. Nothing in play captures trips.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1074,7 +1083,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**180 nodes** · 15 open · 226 sources · claims 1447v / 675i / 34o · edges 368v / 1i / 0o · genesis 2026-10-18
+**188 nodes** · 15 open · 227 sources · claims 1475v / 679i / 34o · edges 389v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

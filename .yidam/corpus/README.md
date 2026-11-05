@@ -25,6 +25,7 @@ Sorted by: kind, then alphabetically.
 | [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 34v / 5i / 0o | 8v / 0i / 0o | 181 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 11v / 3i / 0o | 2v / 0i / 0o | 80 |
+| [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -43,14 +44,14 @@ Sorted by: kind, then alphabetically.
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 18v / 0i / 0o | 3v / 0i / 0o | 93 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 19v / 0i / 0o | 3v / 0i / 0o | 97 |
 | [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 8v / 1i / 0o | 4v / 0i / 0o | 59 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 22v / 6i / 0o | 2v / 0i / 0o | 104 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 22v / 2i / 0o | 3v / 0i / 0o | 101 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 23v / 2i / 0o | 3v / 0i / 0o | 109 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 20v / 2i / 0o | 2v / 0i / 0o | 106 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
@@ -111,6 +112,9 @@ Sorted by: kind, then alphabetically.
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
+| [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 28 |
+| [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 30 |
+| [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
@@ -140,6 +144,10 @@ Sorted by: kind, then alphabetically.
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
 | [midblock-crossing-speed.yml](engine-choice/midblock-crossing-speed.yml) | engine-choice | Midblock crossing speed: the game's clearance speed | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 31 |
 | [midblock-crossing-wait.yml](engine-choice/midblock-crossing-wait.yml) | engine-choice | Midblock crossing wait: a lone walker's Adams delay for the HCM critical gap | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
+| [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
+| [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
+| [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-density-interval.yml](engine-choice/onramp-density-interval.yml) | engine-choice | Onramp density interval: 2 vehicles per km and lane | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-duration.yml](engine-choice/onramp-duration.yml) | engine-choice | Onramp duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |

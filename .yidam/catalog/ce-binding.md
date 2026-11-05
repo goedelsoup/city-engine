@@ -254,3 +254,17 @@ ttc-interaction-strength, refused once the set carries k. The relaxation time is
 social force set the default ttc-driving-relaxation names after "social-force/". The default
 ttc-push-cap takes only "drive-from-rest", and the cap is the mean preferred speed over the
 relaxation time. It returns the two sets' names, a sim-core Ttc and the DesiredSpeed.
+
+At cece9b5 binding reads land-use-activity's NCHRP 684 estimator (NCHRP_684_NODE,
+model/nchrp-684-internal-capture-estimator.yml) by game_internal_capture, which requires one
+parameter set and reads every r_exit_<peak>_<i>_to_<j> and r_enter_<peak>_<j>_from_<i> into an AM
+and a PM CaptureRates, refusing a name outside the six uses or the two peaks. It reads the
+proximity floor and lines, and checks that the lower line gives one at each full_below_ft and the
+floor at each floor_above_ft, to within 0.01; and the screen's site area, floor area and count of
+uses. The defaults nchrp-684-use-cap, nchrp-684-proximity-form and nchrp-684-trip-basis must be
+scale-pro-rata, lower-line-clamped and vehicle-trips. The PM peak rates are the ITE
+r_<code>_weekday_pm_peak picks the default nchrp-684-pm-peak-rates lists as
+<use>=<set>/<parameter>, one a use, each with its intensity by unit and the share entering from
+ite-<code>-pm-entering-share, read through unexported where the entry is of that kind. It returns
+an InternalCapture of the set's id, both peaks, the proximity, the screen and the PeakRates.
+ite_daily_rate's mapping of a rate's unit to an intensity moves into a helper both share.

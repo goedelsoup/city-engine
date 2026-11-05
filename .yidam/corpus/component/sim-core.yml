@@ -73,6 +73,10 @@ description: |
   social force that nothing in the loop runs, with a node of its own (see
   [sim-core::ttc](sim-core-ttc.yml)); lib.rs lists twenty-three modules. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at 977a300.
+  From cece9b5 capture runs NCHRP 684's internal capture estimator on the macro tier, which
+  nothing in the loop runs, with a node of its own (see
+  [sim-core::capture](sim-core-capture.yml)); lib.rs lists twenty-four modules. [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at cece9b5.
 properties:
   crate: sim-core
   source_path: crates/sim-core

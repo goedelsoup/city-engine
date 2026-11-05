@@ -1,0 +1,33 @@
+class: engine-choice
+label: "NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats"
+description: |
+  A gameplay default, not a corpus claim: the internal capture estimator takes each use's PM
+  peak-hour trips from ITE general office 710 (San Mateo's 1.44 per 1,000 sq ft GFA), the
+  shopping centre 820 (Palm Beach County's 3.4 per 1,000 sq ft GLA) and mid-rise multifamily 221
+  (Spokane's 0.39 per dwelling). [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at cece9b5.
+  Its gap is a selection: land-use-activity's NCHRP 684 node starts from single-use ITE trips and
+  names 710 and 820 as its validation's codes, and the pack exports several PM rates in sets of
+  their own and names none for the method. [verified] Source: the entry's gap.
+  The rates are the pack's and the picks the engine's. The pack has no PM rate for restaurant,
+  cinema or hotel, so the game can set the method only on developments of office, retail and
+  housing. [verified] Source: the entry's rationale.
+  Taking 221 for flats in a mixed-use development, over 220 or 210, is a judgement of what such
+  developments hold, and with 220's 0.51 the flats would make about a third more trips. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: nchrp-684-pm-peak-rates
+links:
+  - target: ../component/sim-core-capture.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

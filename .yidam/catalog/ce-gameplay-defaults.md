@@ -356,3 +356,17 @@ force set from that paper. ttc-push-cap is "drive-from-rest", absent: the node s
 what bounds the push, which grows without bound as τ falls to zero or discs graze; each pair's
 push is capped at a walker's drive from rest at the mean preferred speed, and overlapping discs
 push nothing.
+
+At cece9b5 seven entries join for land-use-activity. nchrp-684-pm-peak-rates is a selection,
+office=san-mateo-2025/r_710_weekday_pm_peak, retail=palm-beach-county-2022/r_820_weekday_pm_peak
+and residential=spokane-2025/r_221_weekday_pm_peak: the node starts from single-use ITE trips and
+names 710 and 820 as its validation's codes, and the pack names no rate for the method; 221 is
+taken for flats in a mixed-use development, and the pack has no PM rate for restaurant, cinema or
+hotel. ite-710-pm-entering-share is 17% and ite-221-pm-entering-share 61%, both unexported from
+their trip-generation-rate nodes at [verified]. ite-820-pm-entering-share is 50%, open, as the
+820 node holds the directional split open. nchrp-684-use-cap is scale-pro-rata, absent: the node
+says the report caps a use's total at 100% and not how. nchrp-684-proximity-form is
+lower-line-clamped, absent: the pack gives lines and the distances where each starts and stops,
+and no rule for the factor at any distance. nchrp-684-trip-basis is vehicle-trips, absent: the
+pack carries no occupancy or mode shares for the method, and one conversion for every use leaves
+each balance and so the share unchanged.
