@@ -15,9 +15,10 @@ use sim_core::pavement::{Aashto93, Design, Improvement};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::transformer::{Aging, Thermal};
-use sim_core::webster::Webster;
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
+use sim_core::webster::Webster;
 use sim_core::yielding::GapAcceptance;
+use sim_core::yielding::PedestrianGap;
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
@@ -33,6 +34,7 @@ pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.y
 pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
 pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
 pub const WEBSTER_NODE: &str = "model/webster-optimum-cycle-length.yml";
+pub const PEDESTRIAN_GAP_NODE: &str = "model/hcm-pedestrian-critical-gap.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
@@ -700,6 +702,32 @@ pub fn game_webster(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Webs
         other => return Err(format!("{id} is {other}; the game times a plan only by the critical hour's busiest approach in each phase")),
     }
     Ok((set.id.clone(), Webster { lost_time_coefficient: si(set, "lost_time_coefficient")?, constant: si(set, "constant")? }))
+}
+
+/// How a walker crosses where no signal stops traffic, with the id of the set read: the HCM
+/// critical gap's start-up time from traffic-design's one set, a walker's wait for that gap
+/// Adams' delay (`midblock-crossing-wait`), walked at the speed the game times its crossings'
+/// clearance by (`midblock-crossing-speed`). Nothing in the loop crosses so.
+pub fn game_pedestrian_gap(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, PedestrianGap), String> {
+    let model = pack.models.iter().find(|m| m.node == PEDESTRIAN_GAP_NODE).ok_or("pack has no HCM pedestrian critical gap")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the pedestrian critical gap has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    };
+    let p = set.get("start_up_time").ok_or_else(|| format!("parameter set {} has no start_up_time", set.id))?;
+    if p.unit != Unit::Second {
+        return Err(format!("{}/start_up_time must be in s, not {}", set.id, p.unit.symbol()));
+    }
+    let id = "midblock-crossing-wait";
+    match choice_str(defaults, id)? {
+        "adams-lone-walker" => {}
+        other => return Err(format!("{id} is {other}; the game times a walker's wait for a gap only by Adams' delay")),
+    }
+    let id = "midblock-crossing-speed";
+    match choice_str(defaults, id)? {
+        "pedestrian-clearance-speed" => {}
+        other => return Err(format!("{id} is {other}; the game walks a crossing's critical gap only at its clearance speed")),
+    }
+    Ok((set.id.clone(), PedestrianGap { start_up: si(set, "start_up_time")? }))
 }
 
 /// How the game's distribution transformers age, with the ids of the two C57.91 sets read: the

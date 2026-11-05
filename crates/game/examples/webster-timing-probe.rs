@@ -12,7 +12,10 @@
 //!
 //!     cargo run --release -p game --example webster-timing-probe
 
-use game::{busiest_hour, city_trips, lost_per_phase, meso_city, route, webster_design_plan, webster_plan, MacroDefaults, MesoDefaults, PedestrianDefaults, SignalDefaults, StarterCity};
+use game::{
+    busiest_hour, city_trips, lost_per_phase, meso_city, route, webster_design_plan, webster_plan, MacroDefaults, MesoDefaults,
+    PedestrianDefaults, SignalDefaults, StarterCity,
+};
 use sim_core::assign;
 
 /// The mean trip time, s, the mean of a trip's waits at red, s, and the largest flow over
@@ -41,7 +44,8 @@ fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let city = StarterCity::parse(&text)?;
-    let (meso_d, macro_d, sig, ped) = (MesoDefaults::load(&root)?, MacroDefaults::load(&root)?, SignalDefaults::load(&root)?, PedestrianDefaults::load(&root)?);
+    let (meso_d, macro_d, sig, ped) =
+        (MesoDefaults::load(&root)?, MacroDefaults::load(&root)?, SignalDefaults::load(&root)?, PedestrianDefaults::load(&root)?);
     let w = sig.webster;
     let plan = webster_design_plan(&city, &meso_d, &macro_d, &w)?;
     let hour = plan.hour;
@@ -55,7 +59,11 @@ fn main() -> Result<(), String> {
     );
     println!(
         "flow ratios: arrows {:.3} each, east–west {:.3}, north–south {:.3}; Y {y:.3}; lost {:.2} s a phase, L {:.1} s",
-        plan.flow_ratios[0], plan.flow_ratios[1], plan.flow_ratios[3], plan.lost, 4.0 * plan.lost
+        plan.flow_ratios[0],
+        plan.flow_ratios[1],
+        plan.flow_ratios[3],
+        plan.lost,
+        4.0 * plan.lost
     );
     print_plan("level", &city.signals);
     print_plan("Webster", &plan.signals);

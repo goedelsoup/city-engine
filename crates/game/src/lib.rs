@@ -45,7 +45,7 @@ use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTime
 use sim_core::walkway::Walkers;
 use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
-use sim_core::yielding::GapAcceptance;
+use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
 pub use city::{Crossing, StarterCity};
 pub use clock::{Clock, Tick};
@@ -575,6 +575,28 @@ impl PersonTripDefaults {
     }
 }
 
+/// How a walker would cross where no signal stops traffic: the HCM critical gap, with the id of
+/// the set its start-up time came from, walked at `speed`, the game's clearance speed. Nothing in
+/// the loop runs it: walkers cross only at the junctions, and [`midblock_waits`] reckons what
+/// crossing between them would cost.
+#[derive(Debug, Clone)]
+pub struct PedestrianGapDefaults {
+    pub set: String,
+    pub gap: PedestrianGap,
+    pub speed: f64,
+}
+
+impl PedestrianGapDefaults {
+    /// Reads the start-up time from traffic-design's pack, and the speed and how a walker waits
+    /// from gameplay-defaults.toml, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        let (set, gap) = binding::game_pedestrian_gap(&td, &defaults)?;
+        let (_, speed) = binding::game_walk_signals(&defaults)?;
+        Ok(PedestrianGapDefaults { set, gap, speed })
+    }
+}
+
 /// Webster's rule for a signal's cycle, with the id of the set its coefficients came from.
 /// Nothing in the loop runs it: the city's signals keep the level's plan, and
 /// [`webster_plan`] times one for comparison.
@@ -764,7 +786,13 @@ const PHASES: [city::Phase; 4] = [city::Phase::EastWestLeft, city::Phase::EastWe
 /// level's plan, each phase's ratio its busiest approach's at any junction, its phases sharing
 /// the cycle as `webster-green-split` has it. Refused if the junction is saturated, its ratios
 /// summing to 1 or more, or if a phase's share leaves it no green.
-pub fn webster_plan(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, w: &Webster, hour: usize) -> Result<WebsterPlan, String> {
+pub fn webster_plan(
+    city: &StarterCity,
+    meso: &MesoDefaults,
+    macro_: &MacroDefaults,
+    w: &Webster,
+    hour: usize,
+) -> Result<WebsterPlan, String> {
     let (junctions, flow_ratios, lost) = critical_approaches(city, meso, macro_, hour)?;
     let y: f64 = flow_ratios.iter().sum();
     let s = &city.signals;
@@ -779,7 +807,12 @@ pub fn webster_plan(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefau
 
 /// The junction of each phase's busiest approach in `hour` under the level's plan, the
 /// phases' ratios as [`WebsterPlan::flow_ratios`] gives them, and each phase's lost time.
-fn critical_approaches(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> Result<([JunctionId; 4], [f64; 4], f64), String> {
+fn critical_approaches(
+    city: &StarterCity,
+    meso: &MesoDefaults,
+    macro_: &MacroDefaults,
+    hour: usize,
+) -> Result<([JunctionId; 4], [f64; 4], f64), String> {
     let sim = meso_city(city, meso, macro_, hour);
     let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     let (g, fd) = (sim.graph(), sim.flow_density());
@@ -831,6 +864,60 @@ pub fn lost_per_phase(city: &StarterCity, sim: &MesoSim) -> Result<f64, String> 
         .find(|m| m.signal.is_some_and(|line| city.phase_of(g, line.lane) == city::Phase::EastWest))
         .ok_or("the city has no east–west through movement")?;
     Ok(s.east_west_green + s.amber + s.all_red - sim.open_share(m) * s.cycle)
+}
+
+/// Each block of street in `g`: a link and the one back along it, the lower id first.
+fn blocks(g: &LaneGraph) -> Vec<[LinkId; 2]> {
+    (0..g.link_count())
+        .filter_map(|l| {
+            let link = g.link(LinkId(l));
+            let back = (l + 1..g.link_count()).find(|&m| g.link(LinkId(m)).from == link.to && g.link(LinkId(m)).to == link.from)?;
+            Some([LinkId(l), LinkId(back)])
+        })
+        .collect()
+}
+
+/// What a walker would wait to cross one block of street between its junctions, where no signal
+/// stops traffic.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MidblockWait {
+    /// The block's links, the lower id first.
+    pub links: [LinkId; 2],
+    /// The crossing's length, the street's width from kerb to kerb, m.
+    pub length: f64,
+    /// Vehicles a second the assignment routes along the block, both ways together.
+    pub flow: f64,
+    /// The gap the walker needs, s.
+    pub critical_gap: f64,
+    /// The mean wait of a walker arriving at random, s.
+    pub wait: f64,
+}
+
+/// The wait to cross each block of `city` in `hour`, as the gameplay defaults
+/// `midblock-crossing-wait` and `midblock-crossing-speed` have it: a crossing across the whole
+/// street, in the two-way flow the assignment routes along the block under the level's plan.
+pub fn midblock_waits(
+    city: &StarterCity,
+    meso: &MesoDefaults,
+    macro_: &MacroDefaults,
+    p: &PedestrianGapDefaults,
+    hour: usize,
+) -> Vec<MidblockWait> {
+    let sim = meso_city(city, meso, macro_, hour);
+    let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
+    let mut on = vec![0.0; sim.graph().link_count()];
+    for (arc, &f) in assign::arcs(&sim).iter().zip(&a.flows) {
+        on[arc.link.0] += f;
+    }
+    let length = city.grid.street_width();
+    let critical_gap = p.gap.critical_gap(length, p.speed);
+    blocks(sim.graph())
+        .into_iter()
+        .map(|links| {
+            let flow = on[links[0].0] + on[links[1].0];
+            MidblockWait { links, length, flow, critical_gap, wait: p.gap.wait(length, p.speed, flow) }
+        })
+        .collect()
 }
 
 /// What one frame did.
@@ -1386,14 +1473,7 @@ impl Game {
 
     /// Each block of street's two links, one each way, the lower id first, in the order of it.
     fn blocks(&self) -> Vec<[LinkId; 2]> {
-        let g = self.network.graph();
-        (0..g.link_count())
-            .filter_map(|l| {
-                let link = g.link(LinkId(l));
-                let back = (l + 1..g.link_count()).find(|&m| g.link(LinkId(m)).from == link.to && g.link(LinkId(m)).to == link.from)?;
-                Some([LinkId(l), LinkId(back)])
-            })
-            .collect()
+        blocks(self.network.graph())
     }
 
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
@@ -1673,6 +1753,24 @@ mod tests {
         let t = &ts[0];
         assert!(p.load < 1.0 && t.hot_spot() < p.aging.reference && t.life_years() > p.aging.life / YEAR);
         assert!((t.life_used(t.life_years()) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_walker_crossing_between_junctions_waits_longer_on_a_busier_block() {
+        let root = pack::repo_root().expect("repo root");
+        let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
+        let (meso, macro_) = (MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let p = PedestrianGapDefaults::load(&root).expect("pedestrian gap defaults");
+        let mut ws = midblock_waits(&city, &meso, &macro_, &p, busiest_hour(&city, &macro_));
+        // Every link lies in one block, crossed at the street's width and the clearance speed.
+        let mut links: Vec<usize> = ws.iter().flat_map(|w| w.links.map(|l| l.0)).collect();
+        links.sort();
+        assert!(links.iter().enumerate().all(|(i, &l)| i == l), "{links:?}");
+        let tc = city.grid.street_width() / p.speed + p.gap.start_up;
+        assert!(ws.iter().all(|w| w.length == city.grid.street_width() && (w.critical_gap - tc).abs() < 1e-12 && w.flow > 0.0));
+        ws.sort_by(|a, b| a.flow.total_cmp(&b.flow));
+        assert!(ws.windows(2).all(|w| w[0].wait <= w[1].wait));
+        assert!(ws[0].wait > 0.0);
     }
 
     #[test]
