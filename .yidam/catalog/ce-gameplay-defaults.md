@@ -427,3 +427,7 @@ that limit for arrival type 3, the type the node says to assume for uncoordinate
 charges a permissive left turn open on its arrow for each of its reds, which the HCM's one
 effective green does not cover, and still leaves a queue's growth with flow to BPR, calling
 taking the limit at no flow for every flow the engine's choice.
+
+Read at commit eec5f15. The transformer-load-per-unit rationale now says the oil time constant,
+which the pack exports only as an observed range of 181 to 332 minutes, never enters, as the
+game's steady load leaves each rise at its ultimate value.

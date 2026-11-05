@@ -32,3 +32,9 @@ representative residential peak given measured peaks with a mode of 0.46, and an
 shape and the oil time constant or C57.91's Eqs. 14–15. Its new evidence is the
 `transformer-aging-probe` example at f039593, where the 24 transformers consume one normal life in
 96 to 104 years and the load, not R, sets that span.
+
+Read at commit 244aca2. Its status adds that civic-infrastructure at d43dee8 exports the oil time
+constant for 5–175 kVA units as a range of 181 to 332 minutes, maps N(t0)'s unit but keeps it out
+for its open standing, keeps DOE's initial peak loading out for want of a triangular kind and a
+printed apex, and holds that θ_H can be run at a steady or stepped load while the hourly ambient
+and the load shape stay open. From the re-pin the engine pins the range and does not use it.
