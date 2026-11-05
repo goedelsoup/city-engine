@@ -649,6 +649,22 @@ impl CaptureDefaults {
     }
 }
 
+/// Ciccone and Hall's density production function. Nothing in the loop has employment to sum it
+/// over: the starter city's one workplace lies beyond its gates, with no area, and the density
+/// probe sets the relation on hypothetical zones.
+#[derive(Debug, Clone)]
+pub struct DensityDefaults(pub binding::Agglomeration);
+
+impl DensityDefaults {
+    /// Reads the relation from urban-land-markets' pack, and the elasticity the game sums it by
+    /// from gameplay-defaults.toml, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
+        binding::game_density_production(&ulm, &defaults).map(DensityDefaults)
+    }
+}
+
 /// Webster's rule for a signal's cycle, with the id of the set its coefficients came from.
 /// Nothing in the loop runs it: the city's signals keep the level's plan, and
 /// [`webster_plan`] times one for comparison.
@@ -1837,6 +1853,15 @@ mod tests {
         let t = d.pm_trips(&[(Use::Residential, 600.0)]).unwrap();
         assert!((t.enter[Use::Residential as usize] - 234.0 * 0.61).abs() < 1e-9);
         assert!(d.pm_trips(&[(Use::Hotel, 100.0)]).is_err());
+    }
+
+    #[test]
+    fn density_production_reads_gamma_and_theta_and_sums_by_gamma() {
+        let root = pack::repo_root().expect("repo root");
+        let d = DensityDefaults::load(&root).expect("density defaults").0;
+        assert_eq!(d.set, "nonlinear-iv-1988-1989");
+        assert_eq!((d.gamma, d.theta), (1.036, (1.052, 0.01)));
+        assert_eq!(d.production.elasticity, d.gamma);
     }
 
     #[test]
