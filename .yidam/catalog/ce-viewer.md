@@ -108,3 +108,8 @@ past a block, adds what new floor for living and for work would leave for its la
 of its building cost, or none. The L overlay rings in white each block where new floor of either
 kind would pay, and the HUD's legend says so. The test holds some blocks paying and not all, and
 the middle block's homes described as none. The crate's 7 tests pass.
+
+At dff6ef89 the B key runs a round of development on the game's city through
+DevelopmentDefaults::develop and Game::set_demand, prices the blocks again and says in the HUD
+what grew, or that nothing did. A new test holds the first round growing homes and rounds
+ending with nothing grown. The crate's 8 tests pass.
