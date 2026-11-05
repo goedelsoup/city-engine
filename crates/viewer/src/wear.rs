@@ -6,12 +6,14 @@
 //! are the game's, from [`Game::link_esals`], [`Game::esals_a_day`] and [`PavementDefaults`],
 //! and the window, the sampling, the projection and the colours are drawing choices. It also
 //! keeps what the inspect panel shows of a link's pavement: its design and when the game's
-//! improvement rule resurfaces it, over a span of years that is a drawing choice.
+//! improvement rule resurfaces it, over a span of years that is a drawing choice, and the water
+//! main under its block, from [`Game::mains`].
 
 use std::collections::VecDeque;
 
 use bevy::prelude::*;
-use game::{Game, PavementDefaults};
+use game::{Game, Main, PavementDefaults, WaterDefaults};
+use sim_core::network::LinkId;
 use sim_core::pavement::{Pavement, Treatment};
 
 use crate::pm25::Pm25;
@@ -41,6 +43,8 @@ pub struct Wear {
     pub arterials: Vec<bool>,
     /// Each link's improvements over [`HORIZON`], with the years from new, by link id.
     pub plans: Vec<Vec<(f64, Treatment)>>,
+    /// The city's water mains, one under each block.
+    pub mains: Vec<Main>,
     pub on: bool,
     /// Game time and each link's ESALs so far, oldest first.
     samples: VecDeque<(f64, Vec<f64>)>,
@@ -54,7 +58,13 @@ impl Wear {
         let pavements = a_day.iter().map(|&a| pavement.design.1.pavement(a)).collect();
         let arterials = pavement.arterials(&a_day);
         let plans = a_day.iter().zip(&arterials).map(|(&a, &arterial)| pavement.improvements(a, arterial, HORIZON)).collect();
-        Ok(Wear { pavement, a_day, pavements, arterials, plans, on: false, samples: VecDeque::new() })
+        let mains = game.mains(&WaterDefaults::load(root)?);
+        Ok(Wear { pavement, a_day, pavements, arterials, plans, mains, on: false, samples: VecDeque::new() })
+    }
+
+    /// The water main under link `l`'s block.
+    pub fn main_under(&self, l: LinkId) -> Option<&Main> {
+        self.mains.iter().find(|m| m.links.contains(&l))
     }
 
     /// Takes a sample if one is due, and lets go of those older than the window needs.

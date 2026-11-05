@@ -486,6 +486,17 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             r.reconstruction, r.reconstructed, r.deficiency, r.resurface_gain, r.resurfaced_max, a.reconstruction, a.deficiency
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::SHAMIR_HOWARD_NODE) {
+        let (id, initial, (lo, hi), age) = binding::game_water_mains(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game water mains break by Shamir and Howard's exponential model on set `{id}`: a main lies under every block \
+             of street, {age} years old when the city is founded, breaking {initial} times a kilometre a year when laid, \
+             its rate growing by e^(a·age) with its own a drawn uniformly from {lo} to {hi} a year from a fixed seed \
+             (gameplay defaults `water-main-initial-break-rate`, `water-main-break-coefficient-draw` and \
+             `water-main-age-at-founding`, not corpus claims; the range for a is the pack's).\n"
+        );
+    }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),
         (FixtureKind::ReferenceImplementation, "Reference implementation: the engine against the corpus's own calculator"),

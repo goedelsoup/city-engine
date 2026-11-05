@@ -133,6 +133,9 @@ pub enum Unit {
     /// second and metre.
     #[serde(rename = "1/(h*km)")]
     PerHourKilometre,
+    /// A rate a kilometre a year, as a water main's breaks; SI per metre and second.
+    #[serde(rename = "1/(km*yr)")]
+    PerKilometreYear,
     /// A potential per unit mass, as the social force model's repulsion strengths; already SI.
     #[serde(rename = "m^2/s^2")]
     SquareMetrePerSecondSquared,
@@ -173,6 +176,7 @@ impl Unit {
             Unit::PerThousandUsd1990 => 1e-3,
             Unit::VehiclesPerHour => 1.0 / 3600.0,
             Unit::PerHourKilometre => 1.0 / 3.6e6,
+            Unit::PerKilometreYear => 1.0 / (1000.0 * 365.25 * 86_400.0),
             Unit::Degree => std::f64::consts::PI / 180.0,
             _ => 1.0,
         }
@@ -237,6 +241,7 @@ impl Unit {
             Unit::PerMetre => "1/m",
             Unit::VehiclesPerHour => "veh/h",
             Unit::PerHourKilometre => "1/(h·km)",
+            Unit::PerKilometreYear => "1/(km·yr)",
             Unit::SquareMetrePerSecondSquared => "m²/s²",
             Unit::Degree => "°",
         }
@@ -284,6 +289,7 @@ mod tests {
         assert!(close(Unit::VehiclesPerHour.to_si(1800.0), 0.5));
         // 1,100 lane changes an hour over a kilometre is the same count over 1,000 m in 3,600 s.
         assert!(close(Unit::PerHourKilometre.to_si(1100.0) * 3600.0 * 1000.0, 1100.0));
+        assert!(close(Unit::PerKilometreYear.to_si(0.02) * 1000.0 * 31_557_600.0, 0.02));
         assert!(close(Unit::SquareMetrePerSecondSquared.to_si(2.1), 2.1));
         assert!(close(Unit::Degree.to_si(180.0), std::f64::consts::PI));
         for u in [
@@ -306,6 +312,7 @@ mod tests {
             Unit::PerThousandUsd1990,
             Unit::VehiclesPerHour,
             Unit::PerHourKilometre,
+            Unit::PerKilometreYear,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }

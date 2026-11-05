@@ -3,7 +3,7 @@
 
 use pack::defaults::ChoicesFile;
 use pack::units::Unit;
-use pack::{Pack, ParameterSet, Tier};
+use pack::{DistributionKind, Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
 use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
 use sim_core::health::ActiveTravelBenefit;
@@ -30,6 +30,7 @@ pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.yml";
 pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
 pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
+pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
@@ -620,6 +621,46 @@ fn hers_rule(set: &ParameterSet, class: &str) -> Result<Improvement, String> {
         ));
     }
     Ok(rule)
+}
+
+/// How the game's water mains break as they age, with the Shamir and Howard set's id: the
+/// break rate a kilometre a year when a main is laid (`water-main-initial-break-rate`), each
+/// main's own growth coefficient a drawn uniformly over the pack's observed range for a
+/// (`water-main-break-coefficient-draw`), and how many years old the mains are when the city is
+/// founded (`water-main-age-at-founding`). The range is the pack's; the starting rate, the draw
+/// and the age are the engine's. The rate is returned a kilometre a year, the range a year and
+/// the age in years.
+pub fn game_water_mains(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, f64, (f64, f64), f64), String> {
+    let model = pack.models.iter().find(|m| m.node == SHAMIR_HOWARD_NODE).ok_or("pack has no Shamir and Howard break model")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the Shamir and Howard model has {} sets; the game reads one", model.parameter_sets.len()));
+    };
+    let p = set.get("a").ok_or_else(|| format!("parameter set {} has no a", set.id))?;
+    let range = match &p.distribution {
+        Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max),
+        _ => None,
+    };
+    let (lo, hi) = range.ok_or_else(|| format!("{}/a must be an observed range with a min and a max", set.id))?;
+    if p.unit != Unit::PerYear || !(0.0 < lo && lo <= hi) {
+        return Err(format!("{}/a must be a positive range a year: {lo} to {hi} {}", set.id, p.unit.symbol()));
+    }
+    let id = "water-main-initial-break-rate";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let initial = match (c.as_f64(), c.unit) {
+        (Some(v), Some(Unit::PerKilometreYear)) if v > 0.0 => v,
+        _ => return Err(format!("{id} must be a positive rate in 1/(km*yr)")),
+    };
+    let id = "water-main-break-coefficient-draw";
+    match choice_str(defaults, id)? {
+        "uniform" => {}
+        other => return Err(format!("{id} is {other}; the game draws a main's a only uniformly")),
+    }
+    let id = "water-main-age-at-founding";
+    let age = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if age < 0.0 {
+        return Err(format!("{id} must not be negative: {age}"));
+    }
+    Ok((set.id.clone(), initial, (lo, hi), age))
 }
 
 /// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the

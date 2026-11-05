@@ -27,4 +27,5 @@ pub mod rng;
 pub mod social_force;
 pub mod trips;
 pub mod walkway;
+pub mod water;
 pub mod yielding;

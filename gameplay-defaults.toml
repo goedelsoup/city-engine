@@ -545,3 +545,35 @@ gap_kind = "absent"
 gap = "civic-infrastructure's HERS pavement improvement rule (model/hers-pavement-improvement.yml) decides at the start of a funding period and exports no period's length."
 rationale = "The rule is checked every year, so a street is resurfaced in the year before it would fall below its deficiency level: the finest period a pavement's yearly wear calls for, and easy to follow in play. The rule's overlay thicknesses (HERS Table 4-9) are not in the pack, so an improvement restores serviceability only and leaves the structural number as it was; the equation then wears the street from its new serviceability as from new."
 used_by = "binding::game_improvement, through game::PavementDefaults::load; game::Game::improvements runs the rule a period at a time."
+
+[[entry]]
+id = "water-main-initial-break-rate"
+not_a_corpus_claim = true
+value = 0.02
+unit = "1/(km*yr)"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's Shamir and Howard exponential break model (model/shamir-howard-exponential-break-model.yml) exports the growth coefficient a as an observed range and no break rate λ(t0) at the reference year, for any material or age."
+rationale = "A water main lies under every block of street, and each breaks 0.02 times a kilometre a year when it is laid, a round small rate for a new main that the model then grows by e^(a·age). It is not a figure from any source. At a of 0.1 the rate passes 1 a kilometre a year at about 39 years; the model is run past any span it was fitted on."
+used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains lays the mains."
+
+[[entry]]
+id = "water-main-break-coefficient-draw"
+not_a_corpus_claim = true
+value = "uniform"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure exports the Shamir and Howard growth coefficient a as an observed range of 0.05 to 0.15 a year, with no distribution over it and no value by material, diameter or soil."
+rationale = "Each main draws its own a uniformly over the pack's range, from a fixed seed in the order the mains are laid, so mains of one age age differently and the same city always draws the same coefficients. A uniform draw assumes nothing about where in the range a main falls; it is not a distribution from any source."
+used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains draws a main's a."
+
+[[entry]]
+id = "water-main-age-at-founding"
+not_a_corpus_claim = true
+value = 0
+unit = "yr"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure gives no age or laying year for a city's water mains."
+rationale = "Every main is laid new when the city is founded, as every street's pavement is built new, so a main's age is the years the city has stood. A starter city of new streets has no older mains to inherit."
+used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains ages the mains."
