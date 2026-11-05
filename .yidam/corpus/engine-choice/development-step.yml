@@ -6,9 +6,10 @@ description: |
   in development-step, and the blocks are priced again before the next round. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game
   crate](../../catalog/ce-game.md) at 957d95fc.
-  The step is absent from urban-land-markets: the pro forma says whether development proceeds
-  and not how much, and the supply response nodes answer for a metro over decades. [verified]
-  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md). The engine has asked the
+  The step is open in urban-land-markets: from 469de33c its entry names the pro forma's model
+  node, which says whether development proceeds and holds open how fast a block adds floor, and
+  the supply response nodes answer for a metro over decades. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 469de33c. The engine has asked the
   corpus how much floor a paying block gains (see
   [the draft question](../../catalog/oq-ulm-pro-forma-export.md)). [verified] Source: the same.
   At the defaults development stops after five rounds, the mixed block's flats grown from 120

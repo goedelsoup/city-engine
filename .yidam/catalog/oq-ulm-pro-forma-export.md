@@ -21,3 +21,8 @@ status is open.
 
 At 27223efe it adds whether the corpus would hold how much floor a paying block gains, at the
 scale of a block, with engine evidence from the development-probe example at b9d66286.
+
+Re-read at 04c2a353. Its status now says it is answered in part at urban-land-markets adfab44c:
+the profit, fees and landowner's premium are exported as prescribed bands, practice spreads
+costs evenly by month, and the value over cost as a parameter, GDV, construction cost,
+existing-use value and how fast a block adds floor stay open.

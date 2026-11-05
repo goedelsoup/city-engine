@@ -502,3 +502,8 @@ current hour's at once without restarting traffic. Two new tests hold one round 
 mixed block's homes, from 120 to 132, development ending within twenty rounds with no residual
 above zero, and a doubled demand sending more in and refused where a land use is unknown. The
 crate's 52 tests pass.
+
+At 469de33c ArswDefaults and ProFormaDefaults read from urban-land-markets' pack, and their
+docs say a round of development prices and builds on them. The pro forma test adds that fees of
+25% are refused as outside the band. Prices, residuals and development are as before, and the
+crate's 52 tests pass.

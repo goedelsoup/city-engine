@@ -45,12 +45,10 @@ status   = "bootstrapped"
 # The pack is urban-land-markets' own, written by its engine-pack capability to
 # ../urban-land-markets/.yidam/computed/engine-pack.json and pinned here as a copy. To refresh:
 # re-copy that file from the corpus's main to the path below, then set pack_commit to its
-# corpus_commit. The corpus's own pack is still the one built at the pin, though its main has
-# since come to hold Ahlfeldt, Redding, Sturm and Wolf's quantitative city, whose parameters
-# the engine reads around the pack as gameplay defaults.
+# corpus_commit.
 pack        = "packs/urban-land-markets.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "ea0ecdb47f0ca28cd83b3b48b4b5985b6a78edf2"
+pack_commit = "adfab44c79a2bcbc817d25b766ea869a366feff0"
 
 [corpus.civic-infrastructure]
 path     = "../civic-infrastructure"

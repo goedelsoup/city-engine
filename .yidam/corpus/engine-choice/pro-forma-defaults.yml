@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Pro forma parameters: a profit band's end and four defaults of the engine's own"
+label: "Pro forma parameters: picks in two exported bands and three defaults of the engine's own"
 description: |
   A gameplay default, not a corpus claim: the engine runs the residual land value pro forma with
   the developer's profit at 20% of gross development value, new floor at the city's mean worth
@@ -7,13 +7,15 @@ description: |
   of cost, in pro-forma-developer-profit, -value-over-cost, -finance-rate, -build-period and
   -professional-fees. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
   and [binding](../../catalog/ce-binding.md) at 13481686.
-  The profit is an omission: its parameter node gives 15–20% as verified, and the pack at the
-  engine's pin does not carry the model, though the node was in the corpus then; the entry
-  quotes the node and takes the band's upper end, as the node gives no central value. The value
-  over cost, the finance rate and the build period stand in for values the corpus holds open, and
-  the fees for one it does not hold. [verified] Source: the entries' gaps and rationales. The
-  entries stand until the pack carries the model, which the engine has asked for (see
-  [the draft question](../../catalog/oq-ulm-pro-forma-export.md)). [verified] Source: the same.
+  From 469de33c the profit and the fees are selections: urban-land-markets' pack exports both as
+  bands English viability guidance prescribes, 15–20% and 8–20%, bounds only, and the engine
+  keeps 20% and 10%, the profit band's upper end and the fees' end for a straightforward site,
+  refusing a pick outside a band. The value over cost, the finance rate and the build period
+  stay open defaults, each naming the node that holds it open. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 469de33c. The engine has asked the corpus again for
+  the value over cost (see [the draft question](../../catalog/oq-ulm-pro-forma-export.md)).
+  [verified] Source: [the draft question](../../catalog/oq-ulm-pro-forma-export.md) at 04c2a353.
   Of the five, the value over cost sets where the residual changes sign: break-even falls as its
   inverse, from 1.46 times the mean at one to 0.73 at two, while finance from none to 10% a year
   and a build of one year to four move it between 1.06 and 1.19. [verified] Source:

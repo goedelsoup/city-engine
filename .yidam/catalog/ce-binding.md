@@ -291,3 +291,9 @@ period to seconds.
 
 At 957d95fc game_development_step reads development-step from gameplay defaults, required to
 be absent, and converts its percent to a share.
+
+At 469de33c game_quantitative_city reads the set arsw-set names from the pack, each estimate
+at its normal mean and the three shares as values, and returns the set's id beside the model.
+game_pro_forma reads the profit and fees as picks within the pack's bands, refusing a pick
+outside one, and the value over cost, finance rate and build period as open defaults; the
+landowner's premium goes unread. game_development_step requires an open gap.

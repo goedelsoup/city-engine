@@ -765,121 +765,14 @@ rationale = "The game sums q/a = (n/a)^γ zone by zone, which is the relation γ
 used_by = "binding::game_density_production, through game::DensityDefaults::load. Nothing in the loop has employment to sum the relation over."
 
 [[entry]]
-id = "arsw-delta"
+id = "arsw-set"
 not_a_corpus_claim = true
-value = 0.3594
-unit = "1/min"
+value = "pooled-efficient-gmm-division-and-reunification-of-berlin"
 corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-delta.yml"
-span = "The pooled efficient GMM estimate of the rate at which production spillovers decay with travel time is 0.3594 per minute, standard error 0.0724; division alone gives 0.3576 and reunification alone 0.8896. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
-rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-epsilon"
-not_a_corpus_claim = true
-value = 7.7143
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-epsilon.yml"
-span = "The pooled efficient GMM estimate of the Fréchet shape of workers' idiosyncratic utility over residence and workplace pairs is 7.7143, standard error 0.1049. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
-rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-eta"
-not_a_corpus_claim = true
-value = 0.1444
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-eta.yml"
-span = "The pooled efficient GMM estimate of the elasticity of residential amenity with respect to travel-time-weighted residence employment density is 0.1444, standard error 0.0073. Division alone gives 0.1441 and reunification alone 0.0740. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
-rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-lambda"
-not_a_corpus_claim = true
-value = 0.0657
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-lambda.yml"
-span = "Pooling Berlin's division and reunification, efficient GMM puts the elasticity of block productivity with respect to travel-time-weighted workplace employment density at 0.0657, standard error 0.0048. Division alone gives 0.0738 and reunification alone 0.0449. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
-rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-nu"
-not_a_corpus_claim = true
-value = 0.0987
-unit = "1/min"
-corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-nu.yml"
-span = "The pooled efficient GMM estimate of the semi-elasticity of commuting flows with respect to travel time is 0.0987 per minute, standard error 0.0016. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
-rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-rho"
-not_a_corpus_claim = true
-value = 0.7376
-unit = "1/min"
-corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/ahlfeldt-redding-sturm-wolf-quantitative-city-rho.yml"
-span = "The pooled efficient GMM estimate of the rate at which residential spillovers decay with travel time is 0.7376 per minute, standard error 0.1622. Division alone gives 0.8872, and reunification alone 0.5532, which is not significant. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. Ahlfeldt, Redding, Sturm and Wolf's quantitative city came into the corpus after that commit, at aa15e40, and the corpus has not built its pack since, so no pack carries it; the span is held to the parameter node on the corpus's main. The model node gives its formulation untagged, and the parameter node gives this pooled efficient GMM estimate from Berlin's division and reunification as verified."
-rationale = "The figure is the node's pooled estimate, the set the model's finding reproduces Berlin's division with. Running a Berlin estimate in the engine's city is the engine's doing; the model node holds open whether the spillover parameters hold in other cities. The entry stands until the pack carries the model, and binding::game_quantitative_city refuses to run while it remains then."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-production-floor-share"
-not_a_corpus_claim = true
-value = 0.2
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "absent"
-gap = "No claim in urban-land-markets gives 1 − α, floor space's share in a firm's Cobb-Douglas output. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
-rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets wages and commercial floor prices. Taking it is a gameplay default, not a corpus claim."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-housing-floor-share"
-not_a_corpus_claim = true
-value = 0.25
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "absent"
-gap = "No claim in urban-land-markets gives 1 − β, floor space's share in a worker's Cobb-Douglas utility. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
-rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets what residents spend on floor and how a floor price weighs against a wage. Taking it is a gameplay default, not a corpus claim."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
-
-[[entry]]
-id = "arsw-building-land-share"
-not_a_corpus_claim = true
-value = 0.25
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "absent"
-gap = "No claim in urban-land-markets gives 1 − µ, land's share in building floor space from capital and land. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
-rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets land prices from floor prices. Taking it is a gameplay default, not a corpus claim."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+gap_kind = "selection"
+gap = "urban-land-markets exports Ahlfeldt, Redding, Sturm and Wolf's quantitative city with three parameter sets, efficient GMM estimates from Berlin's division, from its reunification, and pooled over both, each with the paper's three chosen shares, and names none for an engine's use. The model node holds open whether the spillover parameters estimated in Berlin hold in other cities."
+rationale = "The pooled set, the one the engine read around the pack before it carried the model, and the one whose rho is estimated with the smallest error. Running a Berlin estimate in the engine's city, at each estimate's mean, is the engine's doing, not a corpus claim."
+used_by = "binding::game_quantitative_city, through game::ArswDefaults::load, which the viewer's prices, a round of development and the arsw, pro forma and development probes read."
 
 [[entry]]
 id = "pro-forma-developer-profit"
@@ -887,13 +780,10 @@ not_a_corpus_claim = true
 value = 20
 unit = "%"
 corpus = "urban-land-markets"
-gap_kind = "unexported"
-omitted_node = "parameter/residual-land-value-pro-forma-developer-profit.yml"
-span = "For plan making in England, a developer return of 15–20% of gross development value may be considered suitable, with other figures where evidence supports them and a lower one for affordable housing sold at a known value. [verified]"
-tier = "verified"
-gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. The residual land value pro forma and its parameter nodes were in the corpus at that commit, but the pack does not carry them. The parameter node gives a band of 15 to 20% of gross development value, prescribed for testing plan policies in England, as verified, and holds open what return developers earn or require."
-rationale = "The band's upper end. The node gives no central value, so taking the end, which builds less, is the engine's choice. The entry stands until the pack carries the model, and binding::game_pro_forma refuses to run while it remains then."
-used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+gap_kind = "selection"
+gap = "urban-land-markets exports the developer's profit as a band of 15 to 20% of gross development value that English viability guidance prescribes for appraisals, bounds only, with no central value and nothing saying values inside it are equally likely."
+rationale = "The band's upper end, which builds less, as the engine took it before the pack carried the band. Picking a point in a prescribed band is the engine's choice, not a corpus claim; binding::game_pro_forma refuses a pick outside the band."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
 id = "pro-forma-value-over-cost"
@@ -905,7 +795,7 @@ gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-gdv.yml"
 gap = "The pro forma needs a gross development value and a construction cost, and urban-land-markets holds both as open: no source gives either. The quantitative city prices a block's floor only against the city's mean, so the engine needs the mean's value over the cost of building a unit of floor."
 rationale = "A city at the mean sells new floor for 1.3 times what it costs to build, so that, after profit, fees and finance, building pays on the dearer blocks and not on the cheaper. The figure is a gameplay value chosen for that, not a claim about any city's prices or costs. The same ratio serves floor for living and for work."
-used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
 id = "pro-forma-finance-rate"
@@ -917,7 +807,7 @@ gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-finance-rate.yml"
 gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value."
 rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done."
-used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
 id = "pro-forma-build-period"
@@ -929,7 +819,7 @@ gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-build-period.yml"
 gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size."
 rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end."
-used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
 id = "pro-forma-professional-fees"
@@ -937,10 +827,10 @@ not_a_corpus_claim = true
 value = 10
 unit = "%"
 corpus = "urban-land-markets"
-gap_kind = "absent"
-gap = "The pro forma's formulation names professional fees among its outflows, and urban-land-markets holds no parameter node for them."
-rationale = "Ten percent of construction cost, a gameplay value, paid with it."
-used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+gap_kind = "selection"
+gap = "urban-land-markets exports professional fees as a band of 8 to 20% of construction cost that English viability guidance prescribes, 8 to 10% for straightforward sites and up to 20% for complex ones, bounds only, with no central value."
+rationale = "Ten percent, within the band's straightforward end, as the engine's blocks are plain sites on a grid and as it took the fees before the pack carried the band. Picking a point in a prescribed band is the engine's choice, not a corpus claim; binding::game_pro_forma refuses a pick outside the band."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
 id = "development-step"
@@ -948,7 +838,8 @@ not_a_corpus_claim = true
 value = 10
 unit = "%"
 corpus = "urban-land-markets"
-gap_kind = "absent"
-gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does. urban-land-markets' supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time."
-rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no present-use value or premium. The step is a gameplay value, and a round is a player's action, not a period of time."
+gap_kind = "open"
+open_node = "model/residual-land-value-pro-forma.yml"
+gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time."
+rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time."
 used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."

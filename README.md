@@ -211,9 +211,9 @@ It also runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city, where worker
 block to live in and one to work in and wages, floor prices and land prices follow, with
 productivity and amenity raised by the workers and residents nearby (`--example arsw-probe`),
 and sets it on the starter city's nine blocks for the viewer to show.
-No pack carries it: the model came into urban-land-markets after the pack was built, and the
-corpus has not built another, so its six parameters, Berlin's estimates, are read from the
-corpus's nodes, and its three shares from the paper's choice, as gameplay defaults. On the
+The pack carries it with three sets of Berlin's estimates, from the city's division, its
+reunification and both pooled, each with the paper's three shares; the engine runs the pooled
+set at each estimate's mean, a pick that is a gameplay default. On the
 starter city, against each price's mean over the blocks, the middle block's land earns 2.16
 times the mean land rent, the block of offices and flats north of it 1.60 and the six flats
 blocks 0.64 to 0.72, and the flats beside the offices take the highest floor price, 1.22. On a
@@ -223,9 +223,10 @@ as the fourth power of that; with them, the row's end block falls further. The v
 prices and nothing in play acts on them.
 At those prices it runs the residual land value pro forma, what a unit of new floor would leave
 for a block's land after its building cost, fees, the developer's profit and finance
-(`--example pro-forma-probe`). The pack at the pin does not carry the model either, so its
-profit is the upper end of its node's 15–20% band, and new floor's value over cost at the mean,
-1.3, the finance rate, the build period and the fees are gameplay defaults. New floor then pays
+(`--example pro-forma-probe`). The pack exports its profit and fees as bands guidance
+prescribes, 15–20% and 8–20%, and the engine picks 20% and 10% within them; new floor's value
+over cost at the mean, 1.3, the finance rate and the build period stand in for values the corpus
+holds open. All five are gameplay defaults. New floor then pays
 only above 1.12 times the mean price, so only the homes beside the northern offices would be
 built on, and the value over cost, with no node to quote, decides that far more than the terms the
 corpus's formulation names. Development acts on them (`--example development-probe`): a round
@@ -972,7 +973,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 | urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
 | civic-infrastructure | 4 | — | 10 | 51 | — | 2 |
 | travel-demand | 2 | — | 2 | 28 | — | 6 |
-| urban-land-markets | 1 | — | 1 | 2 | — | 4 |
+| urban-land-markets | 3 | — | 5 | 32 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
 per vehicle-km, and pavement albedo. The engine runs only the PM2.5 one. Each corpus lists what it left out, and why, in
@@ -1133,7 +1134,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**197 nodes** · 15 open · 233 sources · claims 1545v / 693i / 34o · edges 407v / 1i / 0o · genesis 2026-10-18
+**196 nodes** · 15 open · 233 sources · claims 1543v / 693i / 34o · edges 404v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

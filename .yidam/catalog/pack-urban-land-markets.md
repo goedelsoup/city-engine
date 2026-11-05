@@ -11,3 +11,14 @@ Read at commit 37b24f5, pinned at urban-land-markets ea0ecdb47f0c. It holds 1 mo
 and Hall's density production), 1 parameter set, 4 effects and no fixtures or scenarios. The
 values in it are urban-land-markets' claims; this corpus cites the pack only for what the engine
 reads from it.
+
+Re-pinned at commit 469de33c, at urban-land-markets adfab44c79a2. It holds 3 models, 5
+parameter sets, 4 effects and no fixtures or scenarios. Ahlfeldt, Redding, Sturm and Wolf's
+quantitative city has three sets, division-of-berlin-efficient-gmm,
+reunification-of-berlin-efficient-gmm and pooled-efficient-gmm-division-and-reunification-of-berlin,
+each giving epsilon, nu, lambda, delta, eta and rho as normal distributions with their standard
+errors, nu, delta and rho in 1/min, and one_minus_alpha 0.2, one_minus_beta 0.25 and one_minus_mu
+0.25 as values. The pooled set's means are 7.7143, 0.0987, 0.0657, 0.3594, 0.1444 and 0.7376. The
+residual land value pro forma has one set, english-viability-guidance, giving developer_profit
+15 to 20, professional_fees 8 to 20 and landowner_premium 10 to 20, each in % as an observed
+range whose note says it is a band guidance prescribes, bounds only, with no central value.
