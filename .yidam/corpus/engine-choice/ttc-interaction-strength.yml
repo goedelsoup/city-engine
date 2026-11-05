@@ -1,0 +1,33 @@
+class: engine-choice
+label: "TTC interaction strength: the node's k of 1.5, read as m²"
+description: |
+  A gameplay default, not a corpus claim: walkers under the time-to-collision power law take
+  k = 1.5, with the energy read per unit mass so that k carries m² and its gradient is an
+  acceleration. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  and [binding](../../catalog/ce-binding.md) at 977a300.
+  Its gap is an omission: traffic-design's pack carries the law's radius, τ0 and preferred
+  speeds but not k, whose parameter node gives the authors' 1.5 in arbitrary units. [verified]
+  Source: the entry's gap, and [traffic-design's pack](../../catalog/pack-traffic-design.md).
+  The figure is the node's; the unit is the engine's doing, and the entry stands until the pack
+  carries k. [verified] Source: the entry's rationale.
+  Because the energy's units were arbitrary in the source, the strength of the push in metres
+  per second squared is the engine's reading, and the probe's distances scale with it.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: ttc-interaction-strength
+links:
+  - target: ../component/sim-core-ttc.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

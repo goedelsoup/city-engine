@@ -84,6 +84,12 @@ description: |
   and the walking speed the engine's own (see [sim-core::yielding](../component/sim-core-yielding.yml)).
   Nothing in the loop crosses so. [verified] Source: [binding](../../catalog/ce-binding.md) and
   [the midblock crossing probe](../../catalog/ce-midblock-crossing-probe.md) at 1d29459.
+  From 977a300 binding reads the time-to-collision power law's disc radius, τ0 and preferred
+  speeds, and the probe sets two walkers meeting under it beside the social force model; k, the
+  driving relaxation time and the cap are the engine's own (see
+  [sim-core::ttc](../component/sim-core-ttc.yml)). Nothing in the loop walks so. [verified]
+  Source: [binding](../../catalog/ce-binding.md) and
+  [the TTC encounter probe](../../catalog/ce-ttc-encounter-probe.md) at 977a300.
 properties:
   corpus: traffic-design
   pack_commit: b3f596a79646162240b39dd4e53bba835047015e

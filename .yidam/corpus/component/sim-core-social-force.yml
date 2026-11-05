@@ -24,6 +24,12 @@ description: |
   [sim-core::walkway](sim-core-walkway.yml) (see
   [walkers apart from vehicles](../design-decision/walkers-apart-from-vehicles.yml)).
   [verified] Source: [the game crate](../../catalog/ce-game.md) at 1032cc4.
+  Two walkers on the 1995 set crossing at right angles, one 0.5 m behind the other, circle each
+  other near the meeting point and neither arrives within two minutes; under the
+  time-to-collision law they pass untouched (see [sim-core::ttc](sim-core-ttc.yml)). [verified]
+  Source: [the TTC encounter probe](../../catalog/ce-ttc-encounter-probe.md) at 977a300.
+  With no fluctuations, nothing frees a pair once their repulsion balances their drives, so the
+  game's walkers could lock where flows cross at a corner. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/social_force.rs

@@ -69,6 +69,10 @@ description: |
   From 1d29459 yielding, which gives way by gap acceptance, gives a walker's critical gap and wait
   too, and has a node of its own (see [sim-core::yielding](sim-core-yielding.yml)). [verified]
   Source: [sim-core](../../catalog/ce-sim-core.md) at 1d29459.
+  From 977a300 ttc gives walkers that steer by time to collision, a micro kernel beside the
+  social force that nothing in the loop runs, with a node of its own (see
+  [sim-core::ttc](sim-core-ttc.yml)); lib.rs lists twenty-three modules. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at 977a300.
 properties:
   crate: sim-core
   source_path: crates/sim-core
