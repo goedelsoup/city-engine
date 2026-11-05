@@ -65,6 +65,10 @@ description: |
   the density term is small at its median and outweighs the rest only near its maximum; the
   earlier per-square-mile figures read the printed unit, which the corpus now says is not the
   scale. [inference]
+  From 95a501bc the probe runs over the starter city's blocks too, which lie inside it, and the
+  split drives 0.861, 0.855 and 0.437 of ITE's vehicles at the three densities. [verified]
+  Source: [the commute probe](../../catalog/ce-commute-probe.md) at 95a501bc. The shorter trips
+  to and from the blocks walk more, which is the drop at none. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/mode_choice.rs

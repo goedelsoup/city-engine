@@ -34,6 +34,8 @@ description: |
   median and 0.460 at its maximum. [verified] Source: the commute probe at c010e17. The scale
   stays open, so the decision stands: the cut still turns on a density the engine cannot read in
   a stated unit. [inference]
+  From 95a501bc, with the starter city's blocks among the trips' ends, it drives 0.861, 0.855 and
+  0.437. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at 95a501bc.
 properties:
   status: decided
   decided_at: "e1668f6"
