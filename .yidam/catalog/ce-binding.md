@@ -319,3 +319,7 @@ HCM_PEDESTRIAN_TURN_NODE names the model.
 At 7f376cec game_block_by_mode_share reads the gameplay default arsw-travel-time, mode-share or
 walking, and refuses any other value; game_own_block_time reads arsw-own-block-time, which must
 be a gap of kind open, in SI.
+
+At acb956cb game_heat_walking reads WHO HEAT's walking benefit from the pack's one set of the
+model, and refuses a pack with more than one; game_heat_commutes reads heat-commutes-a-week,
+which must be a gap of kind absent and give a count of 0 or more.

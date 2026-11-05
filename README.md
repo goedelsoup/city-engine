@@ -251,6 +251,11 @@ A level may set a permit, the most dwellings and floor for work development may 
 block, level content standing in for land-use regulation, which no corpus gives limits for; the
 starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
 development at 1.5 stops after 10 rounds, with new floor still paying.
+The same commutes between blocks give WHO HEAT's benefit of walking to work
+(`--example commute-health-probe`), each worker making ten one-way commutes a week, a gameplay
+default with no corpus count. In play nobody walks to work, as NCHRP 758's baseline gives
+walking none, so HEAT finds nothing; split by Model 26W on the commute probe's values, a block's
+workers would walk 10 to 33 min a week, taking 1.0–1.5% off every worker's mortality risk.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1171,7 +1176,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**199 nodes** · 15 open · 233 sources · claims 1575v / 706i / 34o · edges 416v / 1i / 0o · genesis 2026-10-18
+**200 nodes** · 15 open · 234 sources · claims 1579v / 708i / 34o · edges 419v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
