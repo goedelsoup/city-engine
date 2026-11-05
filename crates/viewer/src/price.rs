@@ -1,7 +1,8 @@
 //! The land price overlay: `L` shades each of the city's blocks by the rent its land earns in
 //! Ahlfeldt, Redding, Sturm and Wolf's quantitative city, against the mean over the blocks, from
-//! [`game::block_values`] with workers walking at the mean of the desired speeds the game's
-//! walkers draw. The prices are only shown: nothing in the game reads them. The closure gives
+//! [`game::block_values`] at the times between the blocks [`game::BlockTimes`] gives, the
+//! busiest hour's drive as every trip drives. The prices are only shown: nothing in the game
+//! reads them but a round of development. The closure gives
 //! ratios in any unit of floor, land or workers, so the overlay and the inspect panel show each
 //! price against the city's mean. The scale and the colours are drawing choices. The blocks lie
 //! between the streets, so this overlay and those that shade links show together.
@@ -44,8 +45,8 @@ pub struct Prices {
 }
 
 impl Prices {
-    /// The model's prices on `game`'s blocks, with its parameters, the walkers' speeds, the pro
-    /// forma and what a round of development reads, under `root`.
+    /// The model's prices on `game`'s blocks, with its parameters, the times between the blocks,
+    /// the pro forma and what a round of development reads, under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
         let development = DevelopmentDefaults::load(root)?;
         let values = development.values(game.city())?;

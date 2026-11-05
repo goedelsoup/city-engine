@@ -732,13 +732,117 @@ impl ProFormaDefaults {
     }
 }
 
-/// What a round of development reads: the quantitative city that prices the blocks, the speed
-/// its workers walk at, the pro forma that says where new floor pays, and the share a round adds.
-#[derive(Debug, Clone, Copy)]
-pub struct DevelopmentDefaults {
-    pub arsw: sim_core::arsw::Arsw,
+/// How far apart the quantitative city takes the city's blocks to be: the walk and the drive
+/// between two blocks weighted by NCHRP 758's baseline mode shares (gameplay default
+/// `arsw-travel-time`, `mode-share`), or the walk alone (`walking`), and a block from itself
+/// the time the gameplay default `arsw-own-block-time` gives, as urban-land-markets holds it
+/// open.
+#[derive(Debug, Clone)]
+pub struct BlockTimes {
     /// The mean of the walkers' desired speeds, m/s.
     pub walk: f64,
+    /// The share of person trips that drive, if the times are weighted by mode share.
+    pub driving: Option<f64>,
+    /// The time a block is from itself, s.
+    pub own: f64,
+    /// What the drive is routed by.
+    pub meso: MesoDefaults,
+    pub macro_: MacroDefaults,
+}
+
+impl BlockTimes {
+    /// Reads the gameplay defaults, the walkers' speeds and, for mode shares, the person trip
+    /// baseline under `root`; refuses a baseline that gives transit a share, as the city has
+    /// none.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let driving = match binding::game_block_by_mode_share(&defaults)? {
+            true => {
+                let b = PersonTripDefaults::load(root)?.baseline;
+                if b.transit > 0.0 {
+                    return Err(format!("the person trip baseline gives transit a share of {}, and the city has no transit", b.transit));
+                }
+                Some(1.0 - b.walk_bike)
+            }
+            false => None,
+        };
+        Ok(BlockTimes {
+            walk: PedestrianDefaults::load(root)?.desired_speed.mean,
+            driving,
+            own: binding::game_own_block_time(&defaults)?,
+            meso: MesoDefaults::load(root)?,
+            macro_: MacroDefaults::load(root)?,
+        })
+    }
+
+    /// The time from each of `city`'s blocks to each, s, in the order of [`block_values`]. The
+    /// walk runs along the streets from block centre to block centre, a junction's spacing a
+    /// block; the drive is the cheapest route by car from any of a block's kerbs to any of the
+    /// other's, at the arc costs of the busiest hour's user equilibrium for the city as it
+    /// stands, routed when any trips drive.
+    pub fn times(&self, city: &StarterCity) -> Result<Vec<Vec<f64>>, String> {
+        let cells = block_cells(city);
+        let step = city.grid.block / self.walk;
+        let walk = |a: (usize, usize), b: (usize, usize)| (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * step;
+        let drive = match self.driving {
+            Some(share) if share > 0.0 => Some((share, driving_times(city, &cells, &self.meso, &self.macro_))),
+            _ => None,
+        };
+        Ok(cells
+            .iter()
+            .enumerate()
+            .map(|(i, &a)| {
+                cells
+                    .iter()
+                    .enumerate()
+                    .map(|(j, &b)| match (i == j, &drive) {
+                        (true, _) => self.own,
+                        (false, Some((share, d))) => share * d[i][j] + (1.0 - share) * walk(a, b),
+                        (false, None) => walk(a, b),
+                    })
+                    .collect()
+            })
+            .collect())
+    }
+}
+
+/// The city's blocks by column and row, from the south-west, a row at a time.
+fn block_cells(city: &StarterCity) -> Vec<(usize, usize)> {
+    (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect()
+}
+
+/// The cheapest drive from each of `cells` to each other, s, from any of its kerbs to any of the
+/// other's, at the arc costs of `city`'s busiest hour routed to user equilibrium.
+fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefaults, macro_: &MacroDefaults) -> Vec<Vec<f64>> {
+    let hour = busiest_hour(city, macro_);
+    let meso = meso_city(city, meso_, macro_, hour);
+    let bpr = macro_.bpr.1;
+    let (a, _) = route(&meso, &city_trips(city, macro_, hour), bpr);
+    let arcs = assign::arcs_at(&meso, &a.flows);
+    let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
+    let kerbs: Vec<[LinkId; 4]> = cells.iter().map(|&(c, r)| city.kerbs(c, r)).collect();
+    let pairs: Vec<(usize, usize, LinkId, LinkId)> = (0..cells.len())
+        .flat_map(|i| (0..cells.len()).filter(move |&j| j != i).map(move |j| (i, j)))
+        .flat_map(|(i, j)| {
+            let to = kerbs[j];
+            kerbs[i].into_iter().flat_map(move |o| to.into_iter().map(move |d| (i, j, o, d)))
+        })
+        .collect();
+    let trips: Vec<Trips> = pairs.iter().map(|&(_, _, origin, destination)| Trips { origin, destination, rate: 1.0 }).collect();
+    let routes = assign::cheapest_routes(meso.graph().link_count(), &arcs, &trips, &cost);
+    let mut times = vec![vec![f64::INFINITY; cells.len()]; cells.len()];
+    for (&(i, j, _, _), r) in pairs.iter().zip(&routes) {
+        times[i][j] = times[i][j].min(r.iter().map(|&k| cost[k]).sum());
+    }
+    times
+}
+
+/// What a round of development reads: the quantitative city that prices the blocks, how far
+/// apart it takes them, the pro forma that says where new floor pays, and the share a round adds.
+#[derive(Debug, Clone)]
+pub struct DevelopmentDefaults {
+    pub arsw: sim_core::arsw::Arsw,
+    pub times: BlockTimes,
     pub pro_forma: sim_core::proforma::ProForma,
     /// The share a round adds to each use whose new floor pays.
     pub step: f64,
@@ -754,21 +858,22 @@ pub struct Growth {
 }
 
 impl DevelopmentDefaults {
-    /// Reads the quantitative city, the walkers' speeds, the pro forma and the gameplay default
-    /// `development-step` under `root`.
+    /// Reads the quantitative city, how far apart its blocks are, the pro forma and the gameplay
+    /// default `development-step` under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         Ok(DevelopmentDefaults {
             arsw: ArswDefaults::load(root)?.0,
-            walk: PedestrianDefaults::load(root)?.desired_speed.mean,
+            times: BlockTimes::load(root)?,
             pro_forma: ProFormaDefaults::load(root)?.0,
             step: binding::game_development_step(&defaults)?,
         })
     }
 
-    /// `city`'s blocks under the quantitative city, as [`block_values`] gives them.
+    /// `city`'s blocks under the quantitative city, as [`block_values`] gives them at the
+    /// times between them [`BlockTimes::times`] gives.
     pub fn values(&self, city: &StarterCity) -> Result<Vec<BlockValue>, String> {
-        block_values(city, &self.arsw, self.walk)
+        block_values(city, &self.arsw, &self.times.times(city)?)
     }
 
     /// One round of development: on each block where new floor for living leaves something for
@@ -861,13 +966,12 @@ impl BlockValue {
 
 /// Each of the city's blocks under the quantitative city `m`, from the south-west, a row at a
 /// time. A block's floor for living is its dwellings and its floor for work its uses' floor
-/// area and leasable area; its land is that of every block and its fundamentals one. Workers
-/// walk to work at `walk`, m/s, along the streets from block centre to block centre, a
-/// junction's spacing a block, and none within a block. Nothing acts on the values; they are
-/// the model's answer for the city as it stands.
-pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, walk: f64) -> Result<Vec<BlockValue>, String> {
+/// area and leasable area; its land is that of every block and its fundamentals one. `times[i][j]`
+/// is the time from the i-th block to the j-th, s, as [`BlockTimes::times`] gives it. Nothing
+/// acts on the values; they are the model's answer for the city as it stands.
+pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]) -> Result<Vec<BlockValue>, String> {
     use sim_core::arsw::{equilibrium, Block};
-    let cells: Vec<(usize, usize)> = (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect();
+    let cells = block_cells(city);
     let blocks: Vec<Block> = cells
         .iter()
         .map(|&cell| {
@@ -879,10 +983,7 @@ pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, walk: f64) -> 
             Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
         })
         .collect();
-    let step = city.grid.block / walk;
-    let times: Vec<Vec<f64>> =
-        cells.iter().map(|a| cells.iter().map(|b| (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * step).collect()).collect();
-    let e = equilibrium(m, &blocks, &times)?;
+    let e = equilibrium(m, &blocks, times)?;
     let rent = e.land_rent(m, &blocks);
     let against_mean = |x: &[f64]| -> Vec<Option<f64>> {
         let had: Vec<f64> = x.iter().copied().filter(|&v| v > 0.0).collect();
@@ -2362,9 +2463,8 @@ mod tests {
     fn the_quantitative_city_prices_every_block_and_the_offices_land_the_dearest() {
         let root = pack::repo_root().unwrap();
         let m = ArswDefaults::load(&root).unwrap().0;
-        let walk = PedestrianDefaults::load(&root).unwrap().desired_speed.mean;
         let city = game().city().clone();
-        let v = block_values(&city, &m, walk).unwrap();
+        let v = block_values(&city, &m, &BlockTimes::load(&root).unwrap().times(&city).unwrap()).unwrap();
         let cells: Vec<(usize, usize)> = (1..=3).flat_map(|r| (1..=3).map(move |c| (c, r))).collect();
         assert_eq!(v.iter().map(|b| (b.column, b.row)).collect::<Vec<_>>(), cells);
         assert!((v.iter().map(|b| b.residents).sum::<f64>() - 1.0).abs() < 1e-9);
@@ -2383,6 +2483,44 @@ mod tests {
     }
 
     #[test]
+    fn the_blocks_are_apart_by_the_busiest_hour_s_drive_as_every_trip_drives() {
+        let root = pack::repo_root().unwrap();
+        let t = BlockTimes::load(&root).unwrap();
+        assert_eq!((t.driving, t.own), (Some(1.0), 0.0));
+        let city = game().city().clone();
+        let (times, walking) = (t.times(&city).unwrap(), BlockTimes { driving: None, ..t.clone() }.times(&city).unwrap());
+        let cells = block_cells(&city);
+        for (i, a) in cells.iter().enumerate() {
+            assert_eq!((times[i][i], walking[i][i]), (0.0, 0.0));
+            for (j, b) in cells.iter().enumerate().filter(|&(j, _)| j != i) {
+                let blocks = a.0.abs_diff(b.0) + a.1.abs_diff(b.1);
+                assert!((walking[i][j] - blocks as f64 * city.grid.block / t.walk).abs() < 1e-9);
+                assert!(times[i][j].is_finite() && times[i][j] > 0.0, "{a:?} to {b:?}");
+            }
+        }
+        // The drive is the busiest hour's route at its arcs' costs: a route between the
+        // farthest blocks costs more than one between neighbours.
+        let far = |i: usize, j: usize| cells[i].0.abs_diff(cells[j].0) + cells[i].1.abs_diff(cells[j].1);
+        let mean_at = |k: usize| {
+            let x: Vec<f64> = (0..cells.len())
+                .flat_map(|i| (0..cells.len()).map(move |j| (i, j)))
+                .filter(|&(i, j)| far(i, j) == k)
+                .map(|(i, j)| times[i][j])
+                .collect();
+            x.iter().sum::<f64>() / x.len() as f64
+        };
+        assert!(mean_at(4) > mean_at(1), "{} against {}", mean_at(4), mean_at(1));
+        // walking is offered for a trial, and any other value refused.
+        let (_, mut defaults) = traffic_design(&root).unwrap();
+        let c = defaults.entries.iter_mut().find(|c| c.id == "arsw-travel-time").unwrap();
+        c.value = toml::Value::String("walking".into());
+        assert!(!binding::game_block_by_mode_share(&defaults).unwrap());
+        let c = defaults.entries.iter_mut().find(|c| c.id == "arsw-travel-time").unwrap();
+        c.value = toml::Value::String("cycling".into());
+        assert!(binding::game_block_by_mode_share(&defaults).is_err());
+    }
+
+    #[test]
     fn new_floor_pays_for_its_land_only_on_the_blocks_priced_over_break_even() {
         let root = pack::repo_root().unwrap();
         let p = ProFormaDefaults::load(&root).expect("pro forma defaults").0;
@@ -2398,8 +2536,8 @@ mod tests {
         let refused = binding::game_pro_forma(&ulm, &defaults).unwrap_err();
         assert!(refused.contains("outside"), "{refused}");
         let m = ArswDefaults::load(&root).unwrap().0;
-        let walk = PedestrianDefaults::load(&root).unwrap().desired_speed.mean;
-        for b in block_values(game().city(), &m, walk).unwrap() {
+        let times = BlockTimes::load(&root).unwrap().times(game().city()).unwrap();
+        for b in block_values(game().city(), &m, &times).unwrap() {
             let (homes, work) = b.residuals(&p);
             assert_eq!(homes.is_some(), b.floor_price.is_some());
             assert_eq!(work.is_some(), b.commercial_price.is_some());

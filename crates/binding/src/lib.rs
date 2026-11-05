@@ -929,6 +929,30 @@ pub fn game_development_step(defaults: &ChoicesFile) -> Result<f64, String> {
     Ok(unit.to_si(v))
 }
 
+/// Whether the quantitative city weights the times between two of the game's blocks by mode
+/// share, by the gameplay default `arsw-travel-time`: `mode-share`, the game's, or `walking`,
+/// offered for a trial.
+pub fn game_block_by_mode_share(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "arsw-travel-time";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("mode-share") => Ok(true),
+        Some("walking") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's blocks are apart by mode-share or walking only")),
+    }
+}
+
+/// The time by which a block's own density discounts itself in the quantitative city, s, from
+/// the gameplay default `arsw-own-block-time`, as urban-land-markets holds it open.
+pub fn game_own_block_time(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "arsw-own-block-time";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Open {
+        return Err(format!("{id} must be a gap of kind Open"));
+    }
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    Ok(unit.to_si(v))
+}
+
 /// One use's ITE peak-hour rate, as [`game_internal_capture`] reads it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PeakRate {

@@ -9,7 +9,7 @@
 //!
 //!     cargo run --release -p game --example pro-forma-probe
 
-use game::{block_values, ArswDefaults, BlockValue, PedestrianDefaults, ProFormaDefaults, StarterCity};
+use game::{block_values, ArswDefaults, BlockTimes, BlockValue, ProFormaDefaults, StarterCity};
 use sim_core::proforma::ProForma;
 
 const YEAR: f64 = 365.25 * 86400.0;
@@ -20,8 +20,7 @@ fn main() -> Result<(), String> {
     let m = ArswDefaults::load(&root)?.0;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let city = StarterCity::parse(&text)?;
-    let walk = PedestrianDefaults::load(&root)?.desired_speed.mean;
-    let values = block_values(&city, &m, walk)?;
+    let values = block_values(&city, &m, &BlockTimes::load(&root)?.times(&city)?)?;
     println!(
         "k {}, profit {}, fees {}, finance {:.3}/yr, build {} yr; break-even at {:.4} times the mean",
         p.value_over_cost,

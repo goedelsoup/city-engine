@@ -863,3 +863,25 @@ open_node = "model/residual-land-value-pro-forma.yml"
 gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time."
 rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time."
 used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."
+
+[[entry]]
+id = "arsw-travel-time"
+not_a_corpus_claim = true
+value = "mode-share"
+corpus = "urban-land-markets"
+gap_kind = "selection"
+gap = "urban-land-markets' model node for the quantitative city says its travel time is \"Berlin's fastest connection between two blocks by public transport and walking, weighted with car times by district mode share in 1986 and 2006. The same times discount the spillovers and the commute.\" It says how Berlin's times were reckoned, not how an engine's city should reckon its own."
+rationale = "The time from one block to another is the walk between them and the drive between them weighted by the shares of the person trips that walk and that drive in NCHRP 758's baseline, the one the game converts ITE vehicle trips to person trips by, from land-use-activity's pack; it gives walking and biking and transit no share, so the car's time stands alone, and the city has no transit, so a share for it is refused. The drive is the cheapest route by car from any of a block's kerbs to any of the other's at the arc costs of the busiest hour's user equilibrium, signals' control delay included, as the game routes that hour; the walk is along the streets at the mean of the walkers' desired speeds. One hour's times stand for the day's, and the city's other trips set the congestion a commute meets; both are the engine's doing. walking, the walk alone as before this entry, is offered for a trial. A gameplay value, not a claim about commuters."
+used_by = "binding::game_block_by_mode_share, through game::BlockTimes::load, which game::DevelopmentDefaults reads for the viewer's prices and B key and the development probe, and the arsw and pro forma probes read."
+
+[[entry]]
+id = "arsw-own-block-time"
+not_a_corpus_claim = true
+value = 0
+unit = "s"
+corpus = "urban-land-markets"
+gap_kind = "open"
+open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
+gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by."
+rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks."
+used_by = "binding::game_own_block_time, through game::BlockTimes::load."

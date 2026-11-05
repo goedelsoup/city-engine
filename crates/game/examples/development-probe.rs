@@ -77,7 +77,7 @@ fn main() -> Result<(), String> {
 
     println!("value over cost  break-even  rounds  dwellings  commercial m²  veh/h in the busiest hour");
     for k in [1.2, 1.3, 1.4, 1.5] {
-        let v = DevelopmentDefaults { pro_forma: ProForma { value_over_cost: k, ..d.pro_forma }, ..d };
+        let v = DevelopmentDefaults { pro_forma: ProForma { value_over_cost: k, ..d.pro_forma }, ..d.clone() };
         let mut c = start.clone();
         let mut rounds = 0;
         while rounds < ROUNDS {
