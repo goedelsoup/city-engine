@@ -712,10 +712,12 @@ Run one signalized approach with
   example puts the widening in the left turners waiting at red, which fall more on meso than on
   micro, while a turn in its permissive green costs each tier about what it did. BPR on a
   capacity scaled to the green slows a movement only near that capacity, so until the
-  assignment charged it, a movement's wait at red cost nothing; traffic-design exports no model
-  of a driver's delay at a signal. The gameplay default `macro-red-wait` charges each movement
-  with a line a lone driver's mean wait at its red, arriving at random: r²/2 over the cycle for
-  each r seconds the line is closed, Webster's uniform delay at no flow. That is about 21 s for
+  assignment charged it, a movement's wait at red cost nothing. The gameplay default
+  `macro-red-wait` charges each movement with a line a lone driver's mean wait at its red,
+  arriving at random: r²/2 over the cycle for each r seconds the line is closed. traffic-design's
+  pack exports the HCM 2000 control delay, whose node holds that this is its uniform term at no
+  flow, and binding refuses a pack whose Arrival Type 3 set would give another; charging it at
+  every flow, rather than the delay's rise with saturation, is the engine's pick. That is about 21 s for
   a through movement and 13 s for a left turn open on its arrow and in its permissive green.
   Macro's mean time rises from 33.1 s a vehicle to 91.1 at the busiest hour. More of the flow
   turns left, 3,849 vehicles an hour on the turns against 2,453, and every arc stays below a
@@ -968,7 +970,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 20 | — | 30 | 108 | 27 | 1 |
+| traffic-design | 22 | — | 37 | 162 | 27 | 1 |
 | land-use-activity | 8 | — | 27 | 507 | 6 | 6 |
 | urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
 | civic-infrastructure | 4 | — | 10 | 51 | — | 2 |
