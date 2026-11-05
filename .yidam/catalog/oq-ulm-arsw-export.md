@@ -16,6 +16,6 @@ Berlin finding records the paper's shares, 1 − α = 0.20, 1 − β = 0.25 and 
 untagged conditions. It asks four things: whether the corpus would build its pack again and
 export the model with its pooled estimates as a set, their standard errors as distributions;
 whether it would tag the formulation; whether it would hold the three shares as claims; and by
-what means Berlin's travel times were reckoned, and whether the rates may run over times far
-shorter than a block's. Its engine evidence is the arsw-probe example at 3de1afac. Its status is
+what means Berlin's travel times were reckoned, and whether the rates may run over the minute
+and a half between neighbouring blocks. Its engine evidence is the arsw-probe example at 3de1afac. Its status is
 open.
