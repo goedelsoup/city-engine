@@ -12,13 +12,28 @@ description: |
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 469de33c. The engine has asked the
   corpus how much floor a paying block gains (see
   [the draft question](../../catalog/oq-ulm-pro-forma-export.md)). [verified] Source: the same.
-  At the defaults development stops after five rounds, the mixed block's flats grown from 120
-  dwellings to 196 with their residual just below zero, and nothing else grown. [verified]
-  Source: [the development probe](../../catalog/ce-development-probe.md) at b9d66286.
+  At the defaults, the blocks apart by [the busiest hour's drive](arsw-travel-time.yml),
+  development stops after 4 rounds, the mixed block's flats grown from 120 dwellings to 178, and
+  nothing else grown. [verified] Source:
+  [the development probe](../../catalog/ce-development-probe.md) at 7f376cec.
   Since the quantitative city gives prices only against the city's mean, development stops only
   where break-even is above the mean; the step sets how quickly it gets there, and the pro
   forma's value over cost whether and where it does (see [the pro forma's
   parameters](pro-forma-defaults.yml)). [inference]
+  **A permit.** From 7a26d0ec a level may set the most dwellings and the most floor for work
+  development may leave on any block, level content standing in for land-use regulation, whose
+  limits no corpus gives a value for; a block then grows only as far as the permit lets it, and
+  the starter city sets none. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  7a26d0ec. Under a permit of the most any block holds at the start, 240 dwellings and 22500 m²,
+  rounds and floor are as without one at value over cost 1.2 to 1.4, and at 1.5 development
+  stops after 10 rounds at 1680 dwellings and 67500 m² rather than still growing after 100.
+  [verified] Source: [the development probe](../../catalog/ce-development-probe.md) at
+  7a26d0ec. So a permit is what stops development where break-even falls below the mean, with
+  new floor still paying. [inference] urban-land-markets exports land-use regulation as
+  restricting how much new construction responds to a price rise, so more of a rise in demand is
+  price, and no value for what such rules permit. [verified] Source:
+  [the pack](../../catalog/pack-urban-land-markets.md) at adfab44c. The engine's prices, only
+  against the mean, cannot show that price rise. [inference]
 properties:
   choice_kind: gameplay-default
   key: development-step
@@ -35,5 +50,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: arsw-travel-time.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
