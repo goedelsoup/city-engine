@@ -30,6 +30,7 @@ use std::thread::{self, JoinHandle};
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
 use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
+use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::NonExhaustPm25;
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
@@ -615,6 +616,36 @@ impl TtcDefaults {
         let (td, defaults) = traffic_design(root)?;
         let (sets, ttc, speed) = binding::game_ttc(&td, &defaults)?;
         Ok(TtcDefaults { sets, ttc, speed })
+    }
+}
+
+/// NCHRP 684's internal capture estimator, with the PM peak rates of the uses the game picks.
+/// Nothing in the loop captures trips: the starter city's sites are single uses, and the
+/// internal capture probe sets the estimator on a hypothetical development.
+#[derive(Debug, Clone)]
+pub struct CaptureDefaults(pub binding::InternalCapture);
+
+impl CaptureDefaults {
+    /// Reads the estimator and the PM rates from land-use-activity's pack, and the picks, the
+    /// entering shares and the readings from gameplay-defaults.toml, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
+        binding::game_internal_capture(&lua, &defaults).map(CaptureDefaults)
+    }
+
+    /// A development's PM peak-hour vehicle trips, entering and exiting, by use, from each use's
+    /// size in its rate's intensity. A use with no picked rate is refused.
+    pub fn pm_trips(&self, sizes: &[(Use, f64)]) -> Result<UseTrips, String> {
+        let mut t = UseTrips::default();
+        for &(u, size) in sizes {
+            let r =
+                self.0.pm_rates.iter().find(|r| r.land_use == u).ok_or_else(|| format!("no PM peak rate is picked for {}", u.name()))?;
+            let ends = r.hourly * size;
+            t.enter[u as usize] += ends * r.entering;
+            t.exit[u as usize] += ends * (1.0 - r.entering);
+        }
+        Ok(t)
     }
 }
 
@@ -1785,6 +1816,27 @@ mod tests {
         assert_eq!((t.k, t.tau0, t.radius, t.relaxation), (1.5, 3.0, 0.1, 0.5));
         assert_eq!((d.speed.mean, d.speed.sd), (1.3, 0.3));
         assert!((t.cap - d.speed.mean / t.relaxation).abs() < 1e-12);
+    }
+
+    #[test]
+    fn internal_capture_reads_both_peaks_the_proximity_lines_and_the_picked_pm_rates() {
+        let root = pack::repo_root().expect("repo root");
+        let d = CaptureDefaults::load(&root).expect("capture defaults");
+        let c = &d.0;
+        assert_eq!(c.set, "nchrp-684-2011");
+        assert_eq!(c.pm.exit(Use::Office, Use::Retail), 0.2);
+        assert_eq!(c.pm.enter(Use::Office, Use::Residential), 0.57);
+        assert_eq!(c.pm.capped().enter[Use::Office as usize].iter().sum::<f64>(), 1.0);
+        assert_eq!(c.am.exit(Use::Cinema, Use::Retail), 0.0, "the AM has no cinema");
+        assert_eq!(c.screen.min_uses, 3);
+        let ft = 0.3048;
+        assert!((c.proximity.factor(Use::Office, Use::Retail, 1000.0 * ft) - 0.76).abs() < 1e-9);
+        let codes: Vec<(&str, f64)> = c.pm_rates.iter().map(|r| (r.code.as_str(), r.entering)).collect();
+        assert_eq!(codes, [("710", 0.17), ("820", 0.5), ("221", 0.61)]);
+        // 600 flats make 234 trip ends in the PM peak hour, 61% of them entering.
+        let t = d.pm_trips(&[(Use::Residential, 600.0)]).unwrap();
+        assert!((t.enter[Use::Residential as usize] - 234.0 * 0.61).abs() < 1e-9);
+        assert!(d.pm_trips(&[(Use::Hotel, 100.0)]).is_err());
     }
 
     #[test]

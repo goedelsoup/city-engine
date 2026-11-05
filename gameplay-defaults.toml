@@ -673,3 +673,83 @@ gap_kind = "absent"
 gap = "traffic-design's time-to-collision node gives the push as the gradient of k τ⁻² e^(−τ/τ0) and says nothing of what bounds it. The gradient grows without bound as τ falls to zero, and as two discs come to graze, and a fixed step cannot follow it there."
 rationale = "Each pair's push is capped at the drive of a walker at the mean preferred speed starting from rest, v_pref/ξ, the hardest a walker's own drive can turn it. Discs that already overlap push nothing, as the law's τ, the time to first touch, is past. Both are numerical rules of the engine, not claims about walkers."
 used_by = "binding::game_ttc, through game::TtcDefaults::load; sim_core::ttc::Ttc::push caps each pair's push."
+
+[[entry]]
+id = "nchrp-684-pm-peak-rates"
+not_a_corpus_claim = true
+value = ["office=san-mateo-2025/r_710_weekday_pm_peak", "retail=palm-beach-county-2022/r_820_weekday_pm_peak", "residential=spokane-2025/r_221_weekday_pm_peak"]
+corpus = "land-use-activity"
+gap_kind = "selection"
+gap = "land-use-activity's NCHRP 684 node says the method starts from each use's single-use ITE trips entering and exiting, and names 710 and 820 as the codes its validation used. Its pack exports PM peak rates for several land uses, in sets of their own, and names none of them for the method's office, retail or residential."
+rationale = "General office 710 for office, the shopping centre 820 for retail, and mid-rise multifamily 221 for residential, as flats in a mixed-use development are more often mid-rise than the low-rise 220 or the single-family 210. The rates are the pack's; the picks are the engine's. The pack exports no PM rate for restaurant, cinema or hotel, so the game's developments hold none of them."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load. Nothing in the loop captures trips; the internal capture probe sets it on a hypothetical development."
+
+[[entry]]
+id = "ite-710-pm-entering-share"
+not_a_corpus_claim = true
+value = 17
+unit = "%"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "trip-generation-rate/ite-710-weekday-pm-peak.yml"
+span = "a standard deviation of 0.60; 17% of the trips enter. The AM page has 221 studies. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at 5098ad42 exports ITE 710's PM peak rate and not the share of its trips that enter, which its trip-generation-rate node gives."
+rationale = "The figure is the node's. It stands until the pack carries the split."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide an office's PM trips into entering and exiting."
+
+[[entry]]
+id = "ite-221-pm-entering-share"
+not_a_corpus_claim = true
+value = 61
+unit = "%"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "trip-generation-rate/ite-221-weekday-pm-peak.yml"
+span = "and 61% of trips entering. The fitted curve is T = 0.39(X) + 0.34, R² 0.91. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at 5098ad42 exports ITE 221's PM peak rate and not the share of its trips that enter, which its trip-generation-rate node gives."
+rationale = "The figure is the node's. It stands until the pack carries the split."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide flats' PM trips into entering and exiting."
+
+[[entry]]
+id = "ite-820-pm-entering-share"
+not_a_corpus_claim = true
+value = 50
+unit = "%"
+corpus = "land-use-activity"
+gap_kind = "open"
+open_node = "trip-generation-rate/ite-820-weekday-pm-peak.yml"
+gap = "land-use-activity's 820 node says no ITE 820 page has been read and holds the PM peak's directional split as open."
+rationale = "An even split, as nothing exported leans either way. It is a gameplay value, not a claim about shopping centres; the internal capture probe sweeps the share another use's trips enter to show how much the capture leans on a split."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide retail's PM trips into entering and exiting."
+
+[[entry]]
+id = "nchrp-684-use-cap"
+not_a_corpus_claim = true
+value = "scale-pro-rata"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "land-use-activity's NCHRP 684 node says the PM rates to office sum to 124%, that they cannot all apply at once, and that the report caps any use's total at 100%. It does not say how a total past 100% is brought down."
+rationale = "Where a use's entering shares, or its exiting shares, sum past one, each is divided by the sum, so that the pairs keep their proportions. Balancing usually brings a pair below either share in any case. It is the engine's reading of the cap."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load; sim_core::capture::CaptureRates::capped applies it."
+
+[[entry]]
+id = "nchrp-684-proximity-form"
+not_a_corpus_claim = true
+value = "lower-line-clamped"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "land-use-activity's pack exports NCHRP 684's PM proximity factor as straight lines in walking distance, with the distances below which capture is full and above which it is at the floor, and two lines for office or residential to retail or restaurant, each with a range of distances. Its nodes do not state one rule that gives the factor at any distance."
+rationale = "A pair's factor is the lowest of the lines that apply to it, held between the floor and one; pairs with no line keep their whole capture. This reproduces the exported distances to within 0.01 of the factor, which the binding checks. It is the engine's reading of the lines."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load; sim_core::capture::Proximity::factor applies it."
+
+[[entry]]
+id = "nchrp-684-trip-basis"
+not_a_corpus_claim = true
+value = "vehicle-trips"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "land-use-activity's NCHRP 684 node converts each use's ITE vehicle trips to person trips with vehicle occupancy, balances in person trips, and converts the external trips back by mode. Its pack exports no occupancy or mode shares for the method."
+rationale = "The engine counts trips in vehicles throughout, as one occupancy and one mode split for every use converts every count by the same factor and leaves each pair's balance, and so the capture share, unchanged. A development whose uses differ in occupancy would capture differently, and the engine does not model that."
+used_by = "binding::game_internal_capture, through game::CaptureDefaults::load."

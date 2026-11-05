@@ -5,6 +5,7 @@ use pack::defaults::ChoicesFile;
 use pack::units::Unit;
 use pack::{DistributionKind, Pack, ParameterSet, Tier};
 use sim_core::assign::Bpr;
+use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
@@ -37,6 +38,7 @@ pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
 pub const WEBSTER_NODE: &str = "model/webster-optimum-cycle-length.yml";
 pub const PEDESTRIAN_GAP_NODE: &str = "model/hcm-pedestrian-critical-gap.yml";
 pub const TTC_NODE: &str = "model/time-to-collision-power-law.yml";
+pub const NCHRP_684_NODE: &str = "model/nchrp-684-internal-capture-estimator.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
@@ -774,6 +776,142 @@ pub fn game_ttc(pack: &Pack, defaults: &ChoicesFile) -> Result<([String; 2], Ttc
     Ok(([set.id.clone(), drive_id.to_owned()], p, speed))
 }
 
+/// One use's ITE peak-hour rate, as [`game_internal_capture`] reads it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PeakRate {
+    pub land_use: Use,
+    /// The `<set>/<parameter>` the rate came from.
+    pub pick: String,
+    /// The ITE land-use code.
+    pub code: String,
+    pub intensity: Intensity,
+    /// Vehicle trip ends in the peak hour per unit of `intensity`, SI.
+    pub hourly: f64,
+    /// The share of them that enter.
+    pub entering: f64,
+}
+
+/// NCHRP 684's internal capture estimator as the engine reads it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InternalCapture {
+    pub set: String,
+    pub am: CaptureRates,
+    pub pm: CaptureRates,
+    pub proximity: Proximity,
+    pub screen: Screen,
+    /// The PM peak rates the gameplay default `nchrp-684-pm-peak-rates` picks, one a use.
+    pub pm_rates: Vec<PeakRate>,
+}
+
+/// NCHRP 684's estimator from its one parameter set: both peaks' capture rates, the PM
+/// proximity lines and the screen, and the ITE PM peak rates of the uses the gameplay default
+/// `nchrp-684-pm-peak-rates` picks, each as `<use>=<set>/<parameter>`, with the share of each
+/// that enters (`ite-<code>-pm-entering-share`). Every value but the entering shares is the
+/// pack's. That a use's shares past one are scaled down together (`nchrp-684-use-cap`), that the
+/// PM factor is the lower of a pair's lines held between the floor and one
+/// (`nchrp-684-proximity-form`), and that trips are counted in vehicles throughout
+/// (`nchrp-684-trip-basis`) are the engine's readings; the second is checked against the
+/// distances the pack gives for full capture and for the floor.
+pub fn game_internal_capture(pack: &Pack, defaults: &ChoicesFile) -> Result<InternalCapture, String> {
+    let model = pack.models.iter().find(|m| m.node == NCHRP_684_NODE).ok_or("pack has no NCHRP 684 internal capture estimator")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the NCHRP 684 estimator has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    };
+    for (id, want) in [
+        ("nchrp-684-use-cap", "scale-pro-rata"),
+        ("nchrp-684-proximity-form", "lower-line-clamped"),
+        ("nchrp-684-trip-basis", "vehicle-trips"),
+    ] {
+        let got = choice_str(defaults, id)?;
+        if got != want {
+            return Err(format!("{id} is {got}; the game reads only {want}"));
+        }
+    }
+    let (mut am, mut pm) = (CaptureRates::default(), CaptureRates::default());
+    let use_named = |n: &str| Use::from_name(n).ok_or_else(|| format!("{}: {n} is not one of NCHRP 684's six uses", set.id));
+    for p in set.parameters.iter().filter(|p| p.name.starts_with("r_")) {
+        let (dir, rest) = p.name[2..].split_once('_').ok_or_else(|| format!("{}/{} is not a capture rate", set.id, p.name))?;
+        let (peak, pair) = rest.split_once('_').ok_or_else(|| format!("{}/{} is not a capture rate", set.id, p.name))?;
+        let rates = match peak {
+            "am" => &mut am,
+            "pm" => &mut pm,
+            _ => return Err(format!("{}/{} is for neither peak", set.id, p.name)),
+        };
+        let v = si(set, &p.name)?;
+        match dir {
+            "exit" => {
+                let (a, b) = pair.split_once("_to_").ok_or_else(|| format!("{}/{} names no destination", set.id, p.name))?;
+                rates.exit[use_named(a)? as usize][use_named(b)? as usize] = v;
+            }
+            "enter" => {
+                let (a, b) = pair.split_once("_from_").ok_or_else(|| format!("{}/{} names no origin", set.id, p.name))?;
+                rates.enter[use_named(a)? as usize][use_named(b)? as usize] = v;
+            }
+            _ => return Err(format!("{}/{} is neither an exit nor an entry rate", set.id, p.name)),
+        }
+    }
+    let line = |pre: &str| -> Result<Line, String> {
+        Ok(Line { intercept: si(set, &format!("{pre}_intercept"))?, slope: si(set, &format!("{pre}_slope"))? })
+    };
+    let rr = "prox_office_residential_to_retail_restaurant";
+    let proximity = Proximity {
+        floor: si(set, "prox_factor_floor")?,
+        to_retail_restaurant: [line(&format!("{rr}_near"))?, line(&format!("{rr}_far"))?],
+        to_residential: line("prox_to_residential")?,
+    };
+    // The lower line held between the floor and one is the engine's reading of the lines; it
+    // must give full capture and the floor where the pack says they start.
+    let [near, far] = proximity.to_retail_restaurant;
+    let lower = |d: f64| near.at(d).min(far.at(d));
+    let to_residential = |d: f64| proximity.to_residential.at(d);
+    for (pre, f) in [(rr, &lower as &dyn Fn(f64) -> f64), ("prox_to_residential", &to_residential)] {
+        for (end, want) in [("full_below_ft", 1.0), ("floor_above_ft", proximity.floor)] {
+            let got = f(si(set, &format!("{pre}_{end}"))?);
+            if (got - want).abs() > 0.01 {
+                return Err(format!("{}/{pre}_{end}: the lower line gives {got:.3} there, not {want}", set.id));
+            }
+        }
+    }
+    let screen = Screen {
+        max_site_area: si(set, "screen_max_site_area")?,
+        min_floor_area: si(set, "screen_min_floor_area")?,
+        min_uses: si(set, "screen_min_uses")? as usize,
+    };
+    let id = "nchrp-684-pm-peak-rates";
+    let picks = defaults.get(id).and_then(|c| c.value.as_array()).ok_or_else(|| format!("gameplay-defaults.toml has no {id} list"))?;
+    let ite = pack.models.iter().find(|m| m.node == ITE_NODE).ok_or("pack has no ITE average-rate method")?;
+    let mut pm_rates: Vec<PeakRate> = Vec::new();
+    for pick in picks {
+        let pick = pick.as_str().ok_or_else(|| format!("{id} lists <use>=<set>/<parameter> strings"))?;
+        let (land_use, rest) = pick.split_once('=').ok_or_else(|| format!("{id}: {pick} must be <use>=<set>/<parameter>"))?;
+        let land_use = use_named(land_use)?;
+        let (sid, name) = rest.split_once('/').ok_or_else(|| format!("{id}: {pick} must be <use>=<set>/<parameter>"))?;
+        let ps = ite.parameter_set(sid).ok_or_else(|| format!("the ITE average-rate method has no parameter set {sid}"))?;
+        let code = name
+            .strip_prefix("r_")
+            .and_then(|n| n.strip_suffix("_weekday_pm_peak"))
+            .ok_or_else(|| format!("{name} is not a weekday PM peak rate, r_<land use>_weekday_pm_peak"))?;
+        if pm_rates.iter().any(|r| r.land_use == land_use) {
+            return Err(format!("{id} picks two rates for {}", land_use.name()));
+        }
+        let share = format!("ite-{code}-pm-entering-share");
+        let c = defaults.get(&share).ok_or_else(|| format!("gameplay-defaults.toml has no {share}"))?;
+        let entering = match c.gap_kind {
+            pack::defaults::GapKind::Unexported => unexported(defaults, &share, ps, &format!("enter_{code}_weekday_pm_peak"))?,
+            _ => c.as_f64().zip(c.unit).map(|(v, u)| u.to_si(v)).ok_or_else(|| format!("{share} must give a number and its unit"))?,
+        };
+        pm_rates.push(PeakRate {
+            land_use,
+            pick: rest.to_owned(),
+            code: code.to_owned(),
+            intensity: intensity(ps, name)?,
+            hourly: si(ps, name)?,
+            entering,
+        });
+    }
+    Ok(InternalCapture { set: set.id.clone(), am, pm, proximity, screen, pm_rates })
+}
+
 /// How the game's distribution transformers age, with the ids of the two C57.91 sets read: the
 /// aging set's B, normal life, exponents m and n, reference hottest-spot and reference ambient,
 /// and the rated set's top-oil and hottest-spot rises and its observed range for the loss ratio
@@ -1087,14 +1225,18 @@ pub fn ite_daily_rate(set: &ParameterSet, name: &str) -> Result<(String, TripRat
         .strip_prefix("r_")
         .and_then(|n| n.strip_suffix("_weekday_daily"))
         .ok_or_else(|| format!("{name} is not a weekday-daily rate, r_<land use>_weekday_daily"))?;
+    Ok((code.to_owned(), TripRate { intensity: intensity(set, name)?, daily: si(set, name)? }))
+}
+
+/// What an ITE rate counts a site's size in, by its unit.
+fn intensity(set: &ParameterSet, name: &str) -> Result<Intensity, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
-    let intensity = match p.unit {
-        Unit::PerDwellingUnit => Intensity::Dwellings,
-        Unit::PerThousandSquareFeetGfa => Intensity::FloorArea,
-        Unit::PerThousandSquareFeetGla => Intensity::LeasableArea,
-        u => return Err(format!("{}/{name} is per {u:?}, not per dwelling or area", set.id)),
-    };
-    Ok((code.to_owned(), TripRate { intensity, daily: si(set, name)? }))
+    match p.unit {
+        Unit::PerDwellingUnit => Ok(Intensity::Dwellings),
+        Unit::PerThousandSquareFeetGfa => Ok(Intensity::FloorArea),
+        Unit::PerThousandSquareFeetGla => Ok(Intensity::LeasableArea),
+        u => Err(format!("{}/{name} is per {u:?}, not per dwelling or area", set.id)),
+    }
 }
 
 /// How many trips the game's sites make: the ITE weekday-daily rates the gameplay default
