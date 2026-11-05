@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 34927b343a5f80342f5dd3a550cc975469a9baa2fd6d0ab1f67fd424e1c8de6f
+input_state: 6f2dc793bf9b046d99c85b46d3f83e6036ca180f690ef86d45192b0ccdca166f
 input:
-  commit: 27ba20f6be075ccea6a97fd90ad43ac0287d1043
+  commit: 3e7be0817d609feef560f7f0ad493ce51ca56261
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   reads:
@@ -37,7 +37,7 @@ input:
   - path: conformance/harness.toml
     sha256: cb4b9ccf3da2d0382405ba89c81d97e67a572f7909427cdf4f13cd8bd7055e22
   - path: corpora.toml
-    sha256: 29cb6473c31132512aafaec127b4177020bd84e8d421d5680459a3f49314dac3
+    sha256: 4dc9a9290109a7bd33b04cf46bced19caca4e318d024460ce5aa32c3683c8d1e
   - path: crates/binding/Cargo.toml
     sha256: b3d98999b99b9997cea1286dd1a680f9e43b11cad93b8ae1aba89aa1dce7eb6a
   - path: crates/binding/src/lib.rs
@@ -463,7 +463,7 @@ input:
   - path: gameplay-defaults.toml
     sha256: d4c82365c7ae0b426e41bb95c69a746f8ea2e3bd476b328b80c1bd2032c63426
   - path: packs/civic-infrastructure.json
-    sha256: fb50295e2171a8eb1e42f39540f69bdd799939e1ea31f2e97d2c623524e5d039
+    sha256: 745d2812a12929cc01cc8b840c7758c33be0e8cf2803c886af0c1fdb73ea3784
   - path: packs/land-use-activity.json
     sha256: e2d69b318d90ff7ce627e9563e8c67846b8171781df46a5e773a0ede5e96aa5e
   - path: packs/traffic-design.json
@@ -475,9 +475,9 @@ input:
   - path: packs/urban-land-markets.json
     sha256: fe3f0873d0038e6e3aa4df4f58e10640634d7810ced46b8b3b03731425606227
   - path: schema/engine-pack.schema.json
-    sha256: fee5557fcaf6aabc0888552402f3dccf7c8d686c82f298b3e2f6ce02d919f042
+    sha256: e384729935b01ac2f188ff6fa44a5614e94020443e1ee6fa7e63ee8c2aeeb6e5
 writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 9c40467ff331e33bbaccf6204d56b7e27f4d4ba355875c8afb665bf18ea4c0bf
+  sha256: c079bba2dc78da6a52ff9047007b709fb626650a416d69ea6ce8930ebc2fa404

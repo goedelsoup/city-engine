@@ -36,3 +36,11 @@ psrrmx_high_flexible 4.3 and psrrec_high_flexible 4.6 [verified]; and newsnc1 1.
 0.11, each in `1/in` at [inference], whose note reads "Per inch is the node's reading for the
 pack, so that SN is a pure number as HERS-ST gives it [inference]", and m2 1.0 [verified]. No
 cost is exported.
+
+Re-pinned at commit 2de6826, at civic-infrastructure 347d67805e10. It still holds 5 models. The
+C57.91 model's first set, wayback-20260115191652-https-arxiv-org-pdf-1805-00630, gains
+theta_a_ref, θ_A,ref, 30 degC at [inference], with the span "value: 30" and the tier span
+"Reference ambient for L_normal: 30 °C. [inference]". A second set,
+wayback-20241228130443-http-arxiv-org-pdf-1807-03225, gives delta_theta_to_r 60 degC and tau_w
+5 min at [verified], and delta_theta_h_r 20 degC and r as an observed range of 2.67 to 3.57 at
+[inference]. It exports no oil time constant, no load and no N(t0).

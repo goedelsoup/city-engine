@@ -17,3 +17,10 @@ to export the thermal inputs, a load and N(t0) by material, and the corpus to ho
 aging-to-failure link. Its engine evidence is the `water-break-probe` example at 6c749e3, whose
 24 mains break about 300 times as often at year 50 as at founding. city-engine wrote nothing to
 civic-infrastructure; its status says it is drafted and not yet carried over.
+
+Re-read at faa97a3. Its status now says it is answered in part at civic-infrastructure 347d678:
+the rated top-oil rise and winding time constant at [verified], the hot-spot rise and R at
+[inference], and L_normal's 30 °C reference ambient, while the oil time constant stays [open], so
+"θ_H can be run only with a τ_TO supplied from outside the corpus", an ambient series and a load
+shape stay unheld, DOE's peak loading stays held and not exported, aging to failure stays [open],
+and N(t0) stays out "for want of a per-length-per-year unit".

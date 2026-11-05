@@ -72,9 +72,19 @@ description: |
   the held fits' a by material, which the pack does not export though the corpus holds fits
   whose N0 is above the engine's default starting rate. It is not yet carried over. [verified]
   Source: [the draft](../../catalog/oq-ci-transformer-loading.md) at 899aa51.
+  At the re-pin 347d67805e10, 2de6826 here, the C57.91 model gains a second set, Ross, Vuylsteke
+  and Mathieu's rated top-oil rise and winding time constant at [verified] and hot-spot rise and
+  loss ratio at [inference], and the first set a 30 °C reference ambient at [inference]. The oil
+  time constant, a load, aging to failure and N(t0) stay out, so the draft is answered in part.
+  [verified] Source: [the pack](../../catalog/pack-civic-infrastructure.md) and [the
+  draft](../../catalog/oq-ci-transformer-loading.md), re-read at the re-pin. The engine's schema
+  lists 1/(km*yr) from e3b9628, the unit civic-infrastructure gave for keeping N(t0) out.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md). Nothing in the engine
+  reads the new values yet, and C57.91 can run only with an oil time constant and a load the
+  corpus does not give, which would be gameplay defaults. [inference]
 properties:
   corpus: civic-infrastructure
-  pack_commit: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0
+  pack_commit: 347d67805e10d8f11999eb187a77dd05dd920399
 links:
   - target: ../component/pack.yml
     relationship: read-by
