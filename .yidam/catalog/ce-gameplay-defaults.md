@@ -411,3 +411,10 @@ forma says whether development proceeds and not how much, and the supply respons
 for a metro over decades; its rationale says a round adds a tenth, rounded up, to each use on a
 block where new floor of its kind pays, prices are solved again before the next, no existing-use
 value or premium is weighed, and a round is a player's action, not a period of time.
+
+At 469de33c the nine arsw-* entries give way to arsw-set, a selection of the pooled set from
+the three the pack exports. pro-forma-developer-profit, 20%, and pro-forma-professional-fees,
+10%, become selections within the bands the pack exports, the first at its upper end and the
+second at the straightforward-site end. development-step's gap becomes open, naming the pro
+forma model node, which holds open how fast a block adds floor; its rationale says no
+existing-use value, which the corpus holds open, and so no premium is weighed.

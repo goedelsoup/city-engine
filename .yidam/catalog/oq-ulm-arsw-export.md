@@ -19,3 +19,8 @@ whether it would tag the formulation; whether it would hold the three shares as 
 what means Berlin's travel times were reckoned, and whether the rates may run over the minute
 and a half between neighbouring blocks. Its engine evidence is the arsw-probe example at 3de1afac. Its status is
 open.
+
+Re-read at 04c2a353. Its status now says it is answered at urban-land-markets adfab44c: the
+model, its formulation and three sets with the shares are exported, τ is Berlin's fastest
+connection between blocks by public transport and walking weighted with car times, and the time
+a block's own density was discounted by and whether the estimates hold in other cities stay open.
