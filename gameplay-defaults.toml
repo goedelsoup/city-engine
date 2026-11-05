@@ -577,3 +577,25 @@ gap_kind = "absent"
 gap = "civic-infrastructure gives no age or laying year for a city's water mains."
 rationale = "Every main is laid new when the city is founded, as every street's pavement is built new, so a main's age is the years the city has stood. A starter city of new streets has no older mains to inherit."
 used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains ages the mains."
+
+[[entry]]
+id = "transformer-load-per-unit"
+not_a_corpus_claim = true
+value = 0.85
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "open"
+open_node = "load-condition/distribution-transformer-peak-load.yml"
+gap = "civic-infrastructure's pack exports IEEE C57.91's aging and rated thermal inputs and no load. Its peak-load node holds DOE's assumed first-year peak loading (50 to 130 percent of nameplate, median 85) and measured peaks with a mode of 0.46, and holds a representative peak loading, and whether the two agree, as [open]; no hourly load shape is held."
+rationale = "Every transformer carries a steady 0.85 of its rating, day and night, at the pack's 30 °C reference ambient, so its rises sit at their ultimate values and the oil time constant the pack does not give never enters. 0.85 is DOE's assumed median peak, taken as a load held all day; a real day's load falls well below its peak, so this ages insulation faster than a daily cycle peaking at 0.85 would. It is not a figure from any source for a steady load."
+used_by = "binding::game_transformers, through game::PowerDefaults::load; game::Game::transformers loads the transformers."
+
+[[entry]]
+id = "transformer-loss-ratio-draw"
+not_a_corpus_claim = true
+value = "uniform"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure exports C57.91's loss ratio R for 5 to 175 kVA units as an observed range of 2.67 to 3.57, read from loss ranges paired end for end, with no distribution over it and no value by rating."
+rationale = "Each transformer draws its own R uniformly over the pack's range, from a fixed seed in the order the transformers are placed, so transformers at one load run at slightly different hottest-spot temperatures and the same city always draws the same ratios. A uniform draw assumes nothing about where in the range a unit falls; it is not a distribution from any source."
+used_by = "binding::game_transformers, through game::PowerDefaults::load; game::Game::transformers draws a transformer's R."

@@ -1,0 +1,37 @@
+class: engine-choice
+label: "Distribution transformer load: a steady 0.85 of rating"
+description: |
+  A gameplay default, not a corpus claim: every distribution transformer carries a steady 0.85
+  of its rating, day and night, at the pack's 30 °C reference ambient. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at f039593.
+  Its gap is open: civic-infrastructure exports no load, and its peak-load node holds DOE's
+  assumed first-year peak loading, 50 to 130 percent of nameplate with a median of 85, beside
+  measured peaks with a mode of 0.46, and leaves a representative peak and whether the two
+  agree an open question of its own. [verified] Source: the entry's gap, and
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). 0.85 is DOE's
+  median peak taken as a load held all day, so it ages insulation faster than a daily cycle
+  peaking there would. [verified] Source: the entry's rationale.
+  The load dominates the result: at 0.5 of rating a unit takes some 2,400 to 3,200 years to
+  consume one normal life, at 0.85 about 100, at 1.0 20.5 and at 1.3 under one. [verified]
+  Source: [the transformer aging probe](../../catalog/ce-transformer-aging-probe.md) at
+  f039593. Against it the loss ratio's spread moves a unit's life by less than a tenth.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-load-per-unit
+links:
+  - target: ../component/sim-core-transformer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

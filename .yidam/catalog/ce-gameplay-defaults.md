@@ -321,3 +321,10 @@ says "the model is run past any span it was fitted on". water-main-break-coeffic
 "uniform", a selection, as the range comes "with no distribution over it and no value by
 material, diameter or soil". water-main-age-at-founding is 0 yr, absent: "Every main is laid
 new when the city is founded, as every street's pavement is built new".
+
+At f039593 two entries join for civic-infrastructure. transformer-load-per-unit is 0.85 of
+rating, open, naming load-condition/distribution-transformer-peak-load.yml, whose
+representative peak loading is held [open]; its rationale calls 0.85 "DOE's assumed median
+peak, taken as a load held all day" and says it "ages insulation faster than a daily cycle
+peaking at 0.85 would". transformer-loss-ratio-draw is "uniform", a selection, as R comes "with
+no distribution over it and no value by rating".

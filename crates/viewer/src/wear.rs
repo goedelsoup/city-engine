@@ -7,12 +7,13 @@
 //! and the window, the sampling, the projection and the colours are drawing choices. It also
 //! keeps what the inspect panel shows of a link's pavement: its design and when the game's
 //! improvement rule resurfaces it, over a span of years that is a drawing choice, and the water
-//! main under its block, from [`Game::mains`].
+//! main under its block and the transformer serving it, from [`Game::mains`] and
+//! [`Game::transformers`].
 
 use std::collections::VecDeque;
 
 use bevy::prelude::*;
-use game::{Game, Main, PavementDefaults, WaterDefaults};
+use game::{Game, Main, PavementDefaults, PowerDefaults, Transformer, WaterDefaults};
 use sim_core::network::LinkId;
 use sim_core::pavement::{Pavement, Treatment};
 
@@ -45,6 +46,8 @@ pub struct Wear {
     pub plans: Vec<Vec<(f64, Treatment)>>,
     /// The city's water mains, one under each block.
     pub mains: Vec<Main>,
+    /// The city's transformers, one serving each block.
+    pub transformers: Vec<Transformer>,
     pub on: bool,
     /// Game time and each link's ESALs so far, oldest first.
     samples: VecDeque<(f64, Vec<f64>)>,
@@ -59,12 +62,18 @@ impl Wear {
         let arterials = pavement.arterials(&a_day);
         let plans = a_day.iter().zip(&arterials).map(|(&a, &arterial)| pavement.improvements(a, arterial, HORIZON)).collect();
         let mains = game.mains(&WaterDefaults::load(root)?);
-        Ok(Wear { pavement, a_day, pavements, arterials, plans, mains, on: false, samples: VecDeque::new() })
+        let transformers = game.transformers(&PowerDefaults::load(root)?);
+        Ok(Wear { pavement, a_day, pavements, arterials, plans, mains, transformers, on: false, samples: VecDeque::new() })
     }
 
     /// The water main under link `l`'s block.
     pub fn main_under(&self, l: LinkId) -> Option<&Main> {
         self.mains.iter().find(|m| m.links.contains(&l))
+    }
+
+    /// The transformer serving link `l`'s block.
+    pub fn transformer_serving(&self, l: LinkId) -> Option<&Transformer> {
+        self.transformers.iter().find(|t| t.links.contains(&l))
     }
 
     /// Takes a sample if one is due, and lets go of those older than the window needs.

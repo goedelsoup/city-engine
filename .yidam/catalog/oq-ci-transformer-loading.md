@@ -24,3 +24,11 @@ the rated top-oil rise and winding time constant at [verified], the hot-spot ris
 "θ_H can be run only with a τ_TO supplied from outside the corpus", an ambient series and a load
 shape stay unheld, DOE's peak loading stays held and not exported, aging to failure stays [open],
 and N(t0) stays out "for want of a per-length-per-year unit".
+
+Re-read at e655e7a. A follow-up records that from f039593 the game runs C57.91 at a steady 0.85
+of rating, a gameplay default, so no time constant enters. A sixth question asks the pack to
+export DOE's initial peak loading as a distribution with its growth, whether the corpus holds a
+representative residential peak given measured peaks with a mode of 0.46, and an hourly load
+shape and the oil time constant or C57.91's Eqs. 14–15. Its new evidence is the
+`transformer-aging-probe` example at f039593, where the 24 transformers consume one normal life in
+96 to 104 years and the load, not R, sets that span.

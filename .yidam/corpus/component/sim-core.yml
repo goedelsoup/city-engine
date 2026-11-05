@@ -58,6 +58,10 @@ description: |
   (see [sim-core::water](sim-core-water.yml)); lib.rs lists twenty modules, water among those
   serving macro. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
   crates/sim-core/src/lib.rs, at 317ae21.
+  From f039593 transformer runs IEEE C57.91's insulation aging at a steady load, with a node of
+  its own (see [sim-core::transformer](sim-core-transformer.yml)); lib.rs lists twenty-one
+  modules, transformer among those serving macro. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at f039593.
 properties:
   crate: sim-core
   source_path: crates/sim-core

@@ -149,6 +149,16 @@ year by year 50 (`--example water-break-probe`): the exponential is run past any
 fitted on. The range is the pack's; the starting rate, the uniform draw and the mains' age are
 gameplay defaults, since the pack exports no break rate at the reference year. Breaks are an
 expectation the viewer shows, not events in play.
+A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
+civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
+rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
+sits at its ultimate value and the oil time constant, which the pack does not give, never
+enters; each draws its own loss ratio uniformly from the pack's 2.67 to 3.57. The starter city's
+24 transformers run their hottest spot at about 95 °C and age at about 0.2 times the normal
+rate, consuming one normal life of 20.5 years in 96 to 104 years (`--example
+transformer-aging-probe`). At full rating the same unit takes 20.5 years, and at 1.3 times it
+takes under one, so the load sets the answer. The load and the draw are gameplay defaults, since
+the pack exports no load. Aging is shown in the viewer; nothing fails in play.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -850,7 +860,8 @@ Run one signalized approach with
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
   clicking a street shows its link's pavement, the ESALs it has carried, and the years over
   the next 60 in which HERS's rule resurfaces it, with the water main under its block and
-  the breaks it is expected to have. `E`
+  the breaks it is expected to have, and the transformer serving it with its hottest spot,
+  its aging and the share of a normal life it uses over those 60 years. `E`
   shades each link by the non-exhaust PM2.5 the game spreads over it by metres driven, per km
   of link per hour over the last five game minutes: emission along links, not a
   concentration. `W` shades each link by the years its pavement would last if the last five game
@@ -947,8 +958,9 @@ hot-spot temperature, for a link from insulation aging to failure, and for Shami
 starting break rate and a by material. It is answered in part at the pin `347d678`: the pack
 exports the rated top-oil and hot-spot rises, the winding time constant, the loss ratio and a
 30 °C reference ambient, and not the oil time constant, a load, aging to failure or the starting
-break rate, which it held back for want of a unit the engine's schema now lists. Nothing in the
-game reads the new values yet.
+break rate, which it held back for want of a unit the engine's schema now lists. The game runs
+C57.91 at a steady load that is a gameplay default, and the draft now asks the pack to export
+DOE's peak loading, a daily load shape and the oil time constant.
 
 ## Commands
 
@@ -1031,7 +1043,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**167 nodes** · 15 open · 222 sources · claims 1391v / 663i / 34o · edges 341v / 1i / 0o · genesis 2026-10-18
+**170 nodes** · 15 open · 223 sources · claims 1405v / 666i / 34o · edges 347v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -14,6 +14,7 @@ use sim_core::mode_choice::WorkModeChoice;
 use sim_core::pavement::{Aashto93, Design, Improvement};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
+use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
 use sim_core::yielding::GapAcceptance;
 
@@ -30,6 +31,7 @@ pub const WHO_HEAT_NODE: &str = "model/who-heat.yml";
 pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.yml";
 pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
 pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
+pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
@@ -40,6 +42,10 @@ pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm
 
 /// A value from a pack, with the `<set>/<parameter>` it came from.
 pub type Picked = (String, f64);
+
+/// The game's transformers as [`game_transformers`] reads them: the aging and rated sets' ids,
+/// the thermal model, the aging, the loss ratio's range and the steady load per unit of rating.
+pub type Transformers = ([String; 2], Thermal, Aging, (f64, f64), f64);
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
@@ -661,6 +667,67 @@ pub fn game_water_mains(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, 
         return Err(format!("{id} must not be negative: {age}"));
     }
     Ok((set.id.clone(), initial, (lo, hi), age))
+}
+
+/// How the game's distribution transformers age, with the ids of the two C57.91 sets read: the
+/// aging set's B, normal life, exponents m and n, reference hottest-spot and reference ambient,
+/// and the rated set's top-oil and hottest-spot rises and its observed range for the loss ratio
+/// R, which each transformer draws over uniformly (`transformer-loss-ratio-draw`). Each runs at
+/// one steady load per unit of rating (`transformer-load-per-unit`), at the reference ambient.
+/// That the reference ambient is the ambient a transformer runs in, and that a steady load
+/// stands for a day's, are the engine's readings; the values are the pack's but the load. The
+/// range is returned as R's ends.
+pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transformers, String> {
+    let model = pack.models.iter().find(|m| m.node == C57_91_NODE).ok_or("pack has no IEEE C57.91 aging model")?;
+    let find = |name: &str| {
+        let sets: Vec<_> = model.parameter_sets.iter().filter(|s| s.get(name).is_some()).collect();
+        match sets.as_slice() {
+            [set] => Ok(*set),
+            _ => Err(format!("the C57.91 model has {} sets with {name}; the game reads one", sets.len())),
+        }
+    };
+    let (aging, rated) = (find("b")?, find("delta_theta_to_r")?);
+    let p = rated.get("r").ok_or_else(|| format!("parameter set {} has no r", rated.id))?;
+    let range = match &p.distribution {
+        Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max),
+        _ => None,
+    };
+    let (lo, hi) = range.ok_or_else(|| format!("{}/r must be an observed range with a min and a max", rated.id))?;
+    if p.unit != Unit::Dimensionless || !(0.0 < lo && lo <= hi) {
+        return Err(format!("{}/r must be a positive ratio range: {lo} to {hi} {}", rated.id, p.unit.symbol()));
+    }
+    for (set, name, unit) in [
+        (aging, "b", Unit::Kelvin),
+        (aging, "theta_h_ref", Unit::DegreeCelsius),
+        (aging, "theta_a_ref", Unit::DegreeCelsius),
+        (rated, "delta_theta_to_r", Unit::DegreeCelsius),
+        (rated, "delta_theta_h_r", Unit::DegreeCelsius),
+    ] {
+        let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+        if p.unit != unit {
+            return Err(format!("{}/{name} must be in {}, not {}", set.id, unit.symbol(), p.unit.symbol()));
+        }
+    }
+    let thermal = Thermal {
+        ambient: si(aging, "theta_a_ref")?,
+        top_oil_rise: si(rated, "delta_theta_to_r")?,
+        hot_spot_rise: si(rated, "delta_theta_h_r")?,
+        n: si(aging, "n")?,
+        m: si(aging, "m")?,
+    };
+    let life = Aging { b: si(aging, "b")?, reference: si(aging, "theta_h_ref")?, life: si(aging, "l_normal")? };
+    let id = "transformer-loss-ratio-draw";
+    match choice_str(defaults, id)? {
+        "uniform" => {}
+        other => return Err(format!("{id} is {other}; the game draws a transformer's R only uniformly")),
+    }
+    let id = "transformer-load-per-unit";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let load = match (c.as_f64(), c.unit) {
+        (Some(v), Some(Unit::Dimensionless)) if v > 0.0 => v,
+        _ => return Err(format!("{id} must be a positive load per unit of rating, unit 1")),
+    };
+    Ok(([aging.id.clone(), rated.id.clone()], thermal, life, (lo, hi), load))
 }
 
 /// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the

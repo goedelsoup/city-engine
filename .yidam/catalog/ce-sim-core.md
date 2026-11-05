@@ -765,3 +765,13 @@ breaks a kilometre between two ages, and ::age_at the age at which the rate reac
 one. Its test holds that the rate grows by e in 1/a years, that a year's integral lies between
 the rates at its ends and the years sum to the span's, and the flat case a = 0. At 317ae21 the
 crate comment names water among the modules serving macro.
+
+At f039593 a module transformer joins them: IEEE C57.91 held at a steady load. Thermal holds
+the ambient, the rated top-oil rise, the rated hottest-spot rise over top oil and the exponents
+n and m; ::hot_spot gives θ_A + Δθ_TO,R·[(K²R + 1)/(R + 1)]^n + Δθ_H,R·K^(2m) for a load K and
+loss ratio R. Aging holds B, the reference hottest-spot and the normal life; ::factor gives
+F_AA = exp(B/(θ_H,ref + 273) − B/(θ_H + 273)) and ::life_at the time a steady hottest-spot takes
+to consume one normal life. Its test holds that rated load at a 30 °C ambient reaches 110 °C and
+ages at the normal rate, that F_AA is about 17 at 140 °C and doubles in about 7 °C near 110, and
+that a lighter load runs cooler and a heavier hotter. The crate comment names transformer among
+the modules serving macro.

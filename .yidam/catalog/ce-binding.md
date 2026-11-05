@@ -223,3 +223,12 @@ its a as an observed range checked to be positive and per year, with the gamepla
 water-main-initial-break-rate, checked positive in 1/(km*yr), water-main-break-coefficient-draw,
 which takes only "uniform", and water-main-age-at-founding, checked not negative. "The range is
 the pack's; the starting rate, the draw and the age are the engine's."
+
+At f039593 binding::game_transformers reads the C57.91 model's two sets (C57_91_NODE), the
+one with b for B, l_normal, m, n, theta_h_ref and theta_a_ref and the one with
+delta_theta_to_r for the rated rises and r, an observed range checked positive and
+dimensionless, with the units of the temperatures and B checked. It takes the gameplay
+defaults transformer-loss-ratio-draw, which takes only "uniform", and transformer-load-per-unit,
+checked positive with unit 1. "That the reference ambient is the ambient a transformer runs in,
+and that a steady load stands for a day's, are the engine's readings; the values are the pack's
+but the load." It returns the type alias Transformers.

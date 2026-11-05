@@ -22,6 +22,11 @@ held and not exported, and no load shape is held. Question 4, aging to failure, 
 For question 5, N(t0) stays out "for want of a per-length-per-year unit", and the fits' own a
 stay held. city-engine wrote nothing to civic-infrastructure.
 
+**Follow-up at city-engine `f039593`:** the game runs C57.91 from the re-pinned pack, one
+transformer serving each block, at a steady load that is a gameplay default (0.85 of rating,
+DOE's median peak held all day), so no time constant enters. The engine now asks, as question 6
+below, for what would let it replace that default.
+
 ---
 
 city-engine runs Shamir and Howard's exponential break model on a water main under each block of
@@ -70,6 +75,14 @@ node holds a by material as [open].
    the held fits' own a beside Kutyłowska's range, so a material's a can be drawn from its own
    fit?
 
+6. With the rises, R and a reference ambient exported, an engine running C57.91 at a steady
+   load lacks only the load. Would the pack export DOE's initial peak loading, the triangular
+   50%–130% of nameplate with its 85% median and the 0.5% a year growth, as a distribution an
+   engine may draw from, and say whether the corpus holds a representative peak for a residential
+   unit, given the measured peaks whose mode is 0.46? To move off a steady load an engine would
+   also need an hourly residential load shape per unit of peak and the oil time constant; would
+   the corpus hold either, or C57.91's Eqs. 14–15 from which τ_TO is computed?
+
 ## Engine evidence
 
 Laid new at 0.02 breaks a km a year (a gameplay default, below every held N0) and each drawing a
@@ -80,3 +93,12 @@ year, some 990 per 100 miles, where Folkman 2018's cast-iron rate, the highest o
 is 34.8. The growth is a's range compounded over fifty years; a held fit's a of 0.037 to 0.079
 grows a rate 6 to 52 times over the same span. That gap is evidence about the engine and its
 defaults, not about any main.
+
+At a steady 0.85 of rating and the 30 °C reference ambient, each of the 24 transformers drawing R
+uniformly from 2.67 to 3.57, the hottest spot runs 94.8 to 95.5 °C and F_AA 0.198 to 0.213, so a
+unit consumes one normal life of 20.53 years in 96 to 104 years (the `transformer-aging-probe`
+example at `f039593`). Swept over load, that life is some 2,400 to 3,200 years at 0.5 of rating,
+20.5 at 1.0 and under one at 1.3, while R's range moves it by under a tenth at any load. The
+load, not anything the pack exports, decides how fast the engine's insulation ages, and at the
+measured mode of 0.46 it would hardly age at all. That is evidence about the engine's default,
+not about any transformer.

@@ -40,6 +40,7 @@ use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::pavement::{Design, Improvement, Pavement, Treatment};
 use sim_core::rng::SplitMix64;
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
+use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::walkway::Walkers;
 use sim_core::water::BreakRate;
@@ -94,6 +95,12 @@ const LENS_SEED: u64 = 1;
 
 /// Seeds the draws of each water main's growth coefficient.
 const WATER_SEED: u64 = 1;
+
+/// Seeds the draws of each transformer's loss ratio.
+const POWER_SEED: u64 = 1;
+
+/// A Julian year, s, as the packs' `yr`.
+const YEAR: f64 = 365.25 * 86_400.0;
 
 /// Seeds the walkers' arrivals, destinations and desired speeds, apart from the lens's draws,
 /// so walkers change nothing vehicles do.
@@ -461,6 +468,68 @@ impl Main {
     /// Breaks a year the main is expected to have in the city's year `year`.
     pub fn rate_in(&self, year: f64) -> f64 {
         self.km * self.rate.at(self.age + year)
+    }
+}
+
+/// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
+/// each transformer at a steady `load` per unit of rating (gameplay default
+/// `transformer-load-per-unit`) at the pack's reference ambient, with its own loss ratio drawn
+/// uniformly over the pack's range (`transformer-loss-ratio-draw`).
+#[derive(Debug, Clone)]
+pub struct PowerDefaults {
+    /// The aging set's id and the rated set's.
+    pub sets: [String; 2],
+    pub thermal: Thermal,
+    pub aging: Aging,
+    /// The range a transformer's loss ratio is drawn over.
+    pub r: (f64, f64),
+    /// The steady load on every transformer, per unit of rating.
+    pub load: f64,
+}
+
+impl PowerDefaults {
+    /// Reads the game's transformers from gameplay-defaults.toml and their C57.91 values from
+    /// civic-infrastructure's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (sets, thermal, aging, r, load) = binding::game_transformers(&ci, &defaults)?;
+        Ok(PowerDefaults { sets, thermal, aging, r, load })
+    }
+}
+
+/// A distribution transformer serving one block of street, both its links, one each way.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Transformer {
+    /// The block's links, the lower id first.
+    pub links: [LinkId; 2],
+    /// Its steady load, per unit of rating.
+    pub load: f64,
+    /// Its load loss over its no-load loss.
+    pub r: f64,
+    pub thermal: Thermal,
+    pub aging: Aging,
+}
+
+impl Transformer {
+    /// Its winding hottest-spot temperature, °C.
+    pub fn hot_spot(&self) -> f64 {
+        self.thermal.hot_spot(self.load, self.r)
+    }
+
+    /// Normal lives its insulation consumes per normal life's time, F_AA.
+    pub fn aging_factor(&self) -> f64 {
+        self.aging.factor(self.hot_spot())
+    }
+
+    /// Years its insulation takes to consume one normal life.
+    pub fn life_years(&self) -> f64 {
+        self.aging.life_at(self.hot_spot()) / YEAR
+    }
+
+    /// The share of one normal life its insulation has consumed by the city's year `year`.
+    pub fn life_used(&self, year: f64) -> f64 {
+        year / self.life_years()
     }
 }
 
@@ -1177,17 +1246,36 @@ impl Game {
     pub fn mains(&self, w: &WaterDefaults) -> Vec<Main> {
         let g = self.network.graph();
         let mut rng = SplitMix64::new(WATER_SEED);
+        self.blocks()
+            .into_iter()
+            .map(|links| Main {
+                links,
+                km: g.link(links[0]).length / 1000.0,
+                rate: BreakRate { initial: w.initial, a: rng.uniform(w.a.0, w.a.1) },
+                age: w.age,
+            })
+            .collect()
+    }
+
+    /// The city's distribution transformers, one serving each block of street, in the order of
+    /// their lower link's id, as its water mains lie: each pairs the block's two links, runs at
+    /// `p`'s load, and draws its own loss ratio from `p`'s range, in that order from a fixed seed.
+    pub fn transformers(&self, p: &PowerDefaults) -> Vec<Transformer> {
+        let mut rng = SplitMix64::new(POWER_SEED);
+        self.blocks()
+            .into_iter()
+            .map(|links| Transformer { links, load: p.load, r: rng.uniform(p.r.0, p.r.1), thermal: p.thermal, aging: p.aging })
+            .collect()
+    }
+
+    /// Each block of street's two links, one each way, the lower id first, in the order of it.
+    fn blocks(&self) -> Vec<[LinkId; 2]> {
+        let g = self.network.graph();
         (0..g.link_count())
             .filter_map(|l| {
                 let link = g.link(LinkId(l));
                 let back = (l + 1..g.link_count()).find(|&m| g.link(LinkId(m)).from == link.to && g.link(LinkId(m)).to == link.from)?;
-                let a = rng.uniform(w.a.0, w.a.1);
-                Some(Main {
-                    links: [LinkId(l), LinkId(back)],
-                    km: link.length / 1000.0,
-                    rate: BreakRate { initial: w.initial, a },
-                    age: w.age,
-                })
+                Some([LinkId(l), LinkId(back)])
             })
             .collect()
     }
@@ -1453,6 +1541,22 @@ mod tests {
         assert_eq!(mains, g.mains(&w));
         let m = &mains[0];
         assert!(m.rate_in(30.0) > m.rate_in(0.0) && (m.breaks(0.0, 10.0) - m.km * m.rate.between(w.age, w.age + 10.0)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_transformer_serves_each_block_under_its_main_and_draws_its_own_loss_ratio() {
+        let root = pack::repo_root().expect("repo root");
+        let (p, w) = (PowerDefaults::load(&root).expect("power defaults"), WaterDefaults::load(&root).expect("water defaults"));
+        let g = game();
+        let ts = g.transformers(&p);
+        assert_eq!(ts.iter().map(|t| t.links).collect::<Vec<_>>(), g.mains(&w).iter().map(|m| m.links).collect::<Vec<_>>());
+        assert!(ts.iter().all(|t| (p.r.0..=p.r.1).contains(&t.r) && t.load == p.load));
+        assert!(ts.windows(2).any(|q| q[0].r != q[1].r));
+        assert_eq!(ts, g.transformers(&p));
+        // Below rated load each runs cooler than the reference and outlives its normal life.
+        let t = &ts[0];
+        assert!(p.load < 1.0 && t.hot_spot() < p.aging.reference && t.life_years() > p.aging.life / YEAR);
+        assert!((t.life_used(t.life_years()) - 1.0).abs() < 1e-12);
     }
 
     #[test]

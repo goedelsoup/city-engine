@@ -14,6 +14,8 @@ Game streets are improved by FHWA HERS's rule on set `wayback-20260116150128-htt
 
 Game water mains break by Shamir and Howard's exponential model on set `wayback-20240415051830-https-pp-bme-hu-ci-article-download`: a main lies under every block of street, 0 years old when the city is founded, breaking 0.02 times a kilometre a year when laid, its rate growing by e^(a·age) with its own a drawn uniformly from 0.05 to 0.15 a year from a fixed seed (gameplay defaults `water-main-initial-break-rate`, `water-main-break-coefficient-draw` and `water-main-age-at-founding`, not corpus claims; the range for a is the pack's).
 
+Game transformers age by IEEE C57.91 on sets `wayback-20260115191652-https-arxiv-org-pdf-1805-00630` and `wayback-20241228130443-http-arxiv-org-pdf-1807-03225`: a transformer serves every block of street at a steady 0.85 of its rating at the 30 °C reference ambient, its loss ratio drawn uniformly from 2.67 to 3.57 from a fixed seed, so its rises sit at their ultimate values, 60 °C top oil and 20 °C hottest spot over it at rated load, and no time constant enters. Its insulation ages by F_AA against the 110 °C reference, about 95.5 °C and 0.215 times normal at R 2.67 (gameplay defaults `transformer-load-per-unit` and `transformer-loss-ratio-draw`, not corpus claims; the rises, exponents and aging constants are the pack's).
+
 
 ## `packs/land-use-activity.json`
 

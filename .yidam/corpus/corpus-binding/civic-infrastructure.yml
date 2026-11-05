@@ -82,6 +82,12 @@ description: |
   [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md). Nothing in the engine
   reads the new values yet, and C57.91 can run only with an oil time constant and a load the
   corpus does not give, which would be gameplay defaults. [inference]
+  From f039593 the game runs C57.91's insulation aging with one transformer serving each block,
+  held at a steady load so the oil time constant never enters, each drawing its own loss ratio
+  over the pack's range, the load and the draw gameplay defaults (see
+  [sim-core::transformer](../component/sim-core-transformer.yml)), and the conformance report
+  states it. [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md) at f039593.
 properties:
   corpus: civic-infrastructure
   pack_commit: 347d67805e10d8f11999eb187a77dd05dd920399

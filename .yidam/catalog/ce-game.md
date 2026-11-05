@@ -396,3 +396,13 @@ Main::breaks gives the breaks expected between two of the city's years and ::rat
 breaks a year in one. A new test holds that every link lies under exactly one main, that each
 a lies in the range and not all are equal, and that the same city lays the same mains. The
 crate's 39 tests pass.
+
+At f039593 PowerDefaults reads the game's transformers through binding::game_transformers, and
+Game::transformers places one serving each block, both its links, in the order the water mains
+lie, each at the steady load and drawing its own R uniformly over the pack's range from a fixed
+seed, POWER_SEED. Transformer::hot_spot, ::aging_factor, ::life_years and ::life_used give its
+hottest-spot temperature, F_AA, the years to one normal life and the share used by a year. The
+blocks are found once, by Game::blocks, for both mains and transformers. A new test holds that
+the transformers pair the same links as the mains, that each R lies in the range and not all
+are equal, that the same city places the same transformers, and that below rated load each runs
+under the reference and outlives its normal life. The crate's 40 tests pass.
