@@ -10,7 +10,17 @@ city-engine never writes to a corpus.
 `shamir-howard-exponential-break-model-a.yml` and `-n-t0.yml`, and the pack. The pack exports
 C57.91's B, L_normal, m, n and θ_H,ref from Dong et al. 2019, and Shamir and Howard's a as
 Kutyłowska's observed range of 0.05 to 0.15 a year, with no N(t0).
-**Status:** drafted, not yet carried over. city-engine wrote nothing to civic-infrastructure.
+**Status:** answered in part at civic-infrastructure `347d678`, the engine's re-pin. Question 1
+is answered but for the oil time constant: the pack exports a second C57.91 set from Ross,
+Vuylsteke and Mathieu 2018 Table 1 for 5–175 kVA units, a 60 °C rated top-oil rise and a 5-minute
+winding time constant at `[verified]`, a 20 °C hot-spot rise over top oil and R as an observed
+range of 2.67 to 3.57 at `[inference]`. The oil time constant is held `[open]`, since C57.91's
+Eqs. 14–15 that compute it are not held, so "θ_H can be run only with a τ_TO supplied from
+outside the corpus". Question 2 is answered with L_normal's 30 °C reference ambient, exported at
+`[inference]`; an hourly ambient series stays `[open]`. For question 3, DOE's peak loading stays
+held and not exported, and no load shape is held. Question 4, aging to failure, stays `[open]`.
+For question 5, N(t0) stays out "for want of a per-length-per-year unit", and the fits' own a
+stay held. city-engine wrote nothing to civic-infrastructure.
 
 ---
 
