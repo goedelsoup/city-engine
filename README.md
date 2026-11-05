@@ -222,10 +222,13 @@ productivity and amenity raised by the workers and residents nearby (`--example 
 and sets it on the starter city's nine blocks for the viewer to show.
 The pack carries it with three sets of Berlin's estimates, from the city's division, its
 reunification and both pooled, each with the paper's three shares; the engine runs the pooled
-set at each estimate's mean, a pick that is a gameplay default. On the
-starter city, against each price's mean over the blocks, the middle block's land earns 2.16
-times the mean land rent, the block of offices and flats north of it 1.60 and the six flats
-blocks 0.64 to 0.72, and the flats beside the offices take the highest floor price, 1.22. On a
+set at each estimate's mean, a pick that is a gameplay default. The blocks are apart by the
+walk and the drive between them weighted by the mode shares, which send every trip by car, so by
+the busiest hour's drive, kerb to kerb, and a block is no time from itself; both are gameplay
+defaults, and the walk alone is offered for a trial. On the
+starter city, against each price's mean over the blocks, the middle block's land earns 2.11
+times the mean land rent, the block of offices and flats north of it 1.63 and the six flats
+blocks 0.66 to 0.70, and the flats beside the offices take the highest floor price, 1.23. On a
 hypothetical row of nine blocks with offices in
 the middle, residents and floor prices fall 4.9% a block with no residential spillovers and land
 as the fourth power of that; with them, the row's end block falls further. The viewer shows the
@@ -241,8 +244,8 @@ built on, and the value over cost, with no node to quote, decides that far more 
 corpus's formulation names. Development acts on them (`--example development-probe`): a round
 adds a tenth, rounded up, to each use on a block where new floor of its kind pays, a gameplay
 default with no corpus value, prices the blocks again and puts the grown city's trips into play.
-At the defaults five rounds grow the mixed block's flats from 120 dwellings to 196 and nothing
-else; at a value over cost of 1.4 nine rounds grow commercial floor too, and at 1.5, where
+At the defaults four rounds grow the mixed block's flats from 120 dwellings to 178 and nothing
+else; at a value over cost of 1.4 seven rounds grow commercial floor too, and at 1.5, where
 break-even falls below the mean, growth never stops, as prices are only ratios to the mean.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
