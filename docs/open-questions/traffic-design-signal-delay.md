@@ -14,9 +14,10 @@ when progression applies and that Arrival Type 3 is assumed for uncoordinated la
 holds open whether f_PA was fitted and what metered arrivals do to the incremental term; it
 infers that whether platoons survive an assignment that prices them is not in the model (3).
 From city-engine `497a426d` `macro-red-wait` is a selection of that limit for Arrival Type 3,
-and binding refuses a pack whose set gives other than a1 ½ and a progression factor of 1. The
-engine still charges the wait at no flow for every flow. Nothing has been written to
-traffic-design.
+and binding refuses a pack whose set gives other than a1 ½ and a progression factor of 1. From
+city-engine `ecdce135` the selection is the control delay itself at each movement's flow, d1
+with PF 1 and d2 from the set's k, I and T, with no initial queue; I for an isolated signal is
+taken, as metered arrivals are held open. Nothing has been written to traffic-design.
 
 ---
 
