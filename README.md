@@ -942,6 +942,11 @@ A third, on what building and resurfacing a pavement costs, is answered in part 
 civic-infrastructure's pin `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
 and the AASHTO layer coefficients, and no cost. The game runs the HERS rule; it reads no layer
 coefficient yet.
+A fourth, to civic-infrastructure and not yet carried over, asks for what IEEE C57.91 needs to
+reach a transformer's hot-spot temperature (its rated rises, loss ratio and time constants, an
+ambient temperature and a load), for a link from insulation aging to failure, and for Shamir and
+Howard's starting break rate and a by material, which the corpus holds as fits and the pack does
+not export.
 
 ## Commands
 
@@ -1024,7 +1029,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**167 nodes** · 15 open · 221 sources · claims 1387v / 660i / 34o · edges 341v / 1i / 0o · genesis 2026-10-18
+**167 nodes** · 15 open · 222 sources · claims 1388v / 660i / 34o · edges 341v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

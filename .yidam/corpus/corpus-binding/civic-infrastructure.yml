@@ -68,6 +68,10 @@ description: |
   still not run: the pack exports its aging equation's constants but none of the rated rises,
   ambient temperature or loads a transformer's hot-spot temperature needs. [verified] Source:
   [the pack](../../catalog/pack-civic-infrastructure.md).
+  A draft asks for them, for a link from aging to failure, and for Shamir and Howard's N(t0) and
+  the held fits' a by material, which the pack does not export though the corpus holds fits
+  whose N0 is above the engine's default starting rate. It is not yet carried over. [verified]
+  Source: [the draft](../../catalog/oq-ci-transformer-loading.md) at 899aa51.
 properties:
   corpus: civic-infrastructure
   pack_commit: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0
