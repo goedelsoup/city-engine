@@ -667,32 +667,32 @@ impl DensityDefaults {
     }
 }
 
-/// Ahlfeldt, Redding, Sturm and Wolf's quantitative city, read around urban-land-markets'
-/// pack. Nothing in the loop runs it: [`block_values`] sets it on the starter city's blocks for
-/// the viewer to show, and the arsw probe on hypothetical ones too.
+/// Ahlfeldt, Redding, Sturm and Wolf's quantitative city, read from urban-land-markets' pack.
+/// [`block_values`] sets it on the starter city's blocks, for the viewer to show and a round of
+/// development to price, and the arsw probe on hypothetical ones too.
 #[derive(Debug, Clone, Copy)]
 pub struct ArswDefaults(pub sim_core::arsw::Arsw);
 
 impl ArswDefaults {
-    /// Reads the six Berlin estimates and the three shares from gameplay-defaults.toml, under
-    /// `root`, checking that urban-land-markets' pack does not carry the model.
+    /// Reads the parameter set gameplay-defaults.toml names, its six Berlin estimates and three
+    /// shares, from urban-land-markets' pack under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
-        binding::game_quantitative_city(&ulm, &defaults).map(ArswDefaults)
+        binding::game_quantitative_city(&ulm, &defaults).map(|(_, m)| ArswDefaults(m))
     }
 }
 
-/// The residual land value pro forma, read around urban-land-markets' pack. Nothing in the loop
-/// builds on it: [`BlockValue::residuals`] says what new floor would leave for a block's land,
-/// for the viewer to show and the pro forma probe.
+/// The residual land value pro forma, read around urban-land-markets' pack.
+/// [`BlockValue::residuals`] says what new floor would leave for a block's land, and a round of
+/// development ([`DevelopmentDefaults::develop`]) builds where it leaves something.
 #[derive(Debug, Clone, Copy)]
 pub struct ProFormaDefaults(pub sim_core::proforma::ProForma);
 
 impl ProFormaDefaults {
-    /// Reads the developer's profit, the mean floor's value over cost, the finance rate, the
-    /// build period and the professional fees from gameplay-defaults.toml, under `root`,
-    /// checking that urban-land-markets' pack does not carry the model.
+    /// Reads the developer's profit and the professional fees, picked within the pack's bands,
+    /// and the mean floor's value over cost, the finance rate and the build period from
+    /// gameplay-defaults.toml, under `root`, around urban-land-markets' pack.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
@@ -2319,6 +2319,14 @@ mod tests {
         let year = 365.25 * 86400.0;
         assert_eq!((p.value_over_cost, p.profit, p.fees), (1.3, 0.2, 0.1));
         assert!((p.finance_rate * year - 0.06).abs() < 1e-15 && (p.build_period / year - 2.0).abs() < 1e-12);
+        // The profit and the fees are picks within the bands the pack exports, and a pick outside
+        // one is refused.
+        let (_, mut defaults) = traffic_design(&root).unwrap();
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).unwrap();
+        let fees = defaults.entries.iter_mut().find(|c| c.id == "pro-forma-professional-fees").unwrap();
+        fees.value = toml::Value::Integer(25);
+        let refused = binding::game_pro_forma(&ulm, &defaults).unwrap_err();
+        assert!(refused.contains("outside"), "{refused}");
         let m = ArswDefaults::load(&root).unwrap().0;
         let walk = PedestrianDefaults::load(&root).unwrap().desired_speed.mean;
         for b in block_values(game().city(), &m, walk).unwrap() {

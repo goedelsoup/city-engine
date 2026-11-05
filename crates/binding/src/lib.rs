@@ -823,73 +823,93 @@ pub fn game_density_production(pack: &Pack, defaults: &ChoicesFile) -> Result<Ag
     Ok(Agglomeration { set: set.id.clone(), gamma, theta, production: DensityProduction { elasticity } })
 }
 
-/// Ahlfeldt, Redding, Sturm and Wolf's quantitative city as the engine reads it, around
-/// urban-land-markets' pack, which does not carry the model: its six pooled Berlin estimates
-/// from the gameplay defaults that quote their nodes (`arsw-<symbol>`), and the paper's three
-/// Cobb-Douglas shares, which no claim gives, from the defaults that take them. Refused once
-/// the pack carries the model, since the entries are then to be deleted.
-pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<Arsw, String> {
-    if pack.models.iter().any(|m| m.node == ARSW_NODE) {
-        return Err(format!("the pack now carries {ARSW_NODE}; delete the arsw-* gameplay defaults and read the pack's"));
-    }
-    let value = |id: &str, kind: pack::defaults::GapKind| -> Result<f64, String> {
-        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-        if c.gap_kind != kind {
-            return Err(format!("{id} must be a gap of kind {kind:?}"));
+/// Ahlfeldt, Redding, Sturm and Wolf's quantitative city as the engine reads it from
+/// urban-land-markets' pack: the parameter set `arsw-set` names, its six estimates at their means
+/// and its three Cobb-Douglas shares. The rates come per minute of travel time and are read per
+/// second.
+pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Arsw), String> {
+    let model = pack.models.iter().find(|m| m.node == ARSW_NODE).ok_or("pack has no quantitative city")?;
+    let choice = choice_str(defaults, "arsw-set")?;
+    let set = model
+        .parameter_sets
+        .iter()
+        .find(|s| s.id == choice)
+        .ok_or_else(|| format!("the quantitative city has no parameter set {choice}"))?;
+    let estimate = |name: &str| -> Result<f64, String> {
+        let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+        match &p.distribution {
+            Some(d) if d.kind == DistributionKind::Normal => {
+                d.mean.map(|m| p.unit.to_si(m)).ok_or_else(|| format!("{}/{name}'s normal distribution has no mean", set.id))
+            }
+            _ => Err(format!("{}/{name} is not a normal distribution; the game reads its estimate", set.id)),
         }
-        let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
-        Ok(unit.to_si(v))
     };
-    let read = |symbol: &str| value(&format!("arsw-{symbol}"), pack::defaults::GapKind::Unexported);
-    let share = |name: &str| value(&format!("arsw-{name}"), pack::defaults::GapKind::Absent);
-    Ok(Arsw {
-        epsilon: read("epsilon")?,
-        nu: read("nu")?,
-        lambda: read("lambda")?,
-        delta: read("delta")?,
-        eta: read("eta")?,
-        rho: read("rho")?,
-        alpha: 1.0 - share("production-floor-share")?,
-        beta: 1.0 - share("housing-floor-share")?,
-        mu: 1.0 - share("building-land-share")?,
-    })
+    let arsw = Arsw {
+        epsilon: estimate("epsilon")?,
+        nu: estimate("nu")?,
+        lambda: estimate("lambda")?,
+        delta: estimate("delta")?,
+        eta: estimate("eta")?,
+        rho: estimate("rho")?,
+        alpha: 1.0 - si(set, "one_minus_alpha")?,
+        beta: 1.0 - si(set, "one_minus_beta")?,
+        mu: 1.0 - si(set, "one_minus_mu")?,
+    };
+    Ok((set.id.clone(), arsw))
 }
 
-/// The residual land value pro forma as the engine reads it, around urban-land-markets' pack,
-/// which does not carry the model: the developer's profit from the gameplay default that quotes
-/// its node, and the mean floor's value over cost, the finance rate, the build period and the
-/// professional fees, which the corpus holds open or does not hold, from the defaults that take
-/// them. Refused once the pack carries the model, since the entries are then to be revisited.
+/// The residual land value pro forma as the engine reads it around urban-land-markets' pack:
+/// the developer's profit and the professional fees picked within the bands the pack exports
+/// (`pro-forma-developer-profit`, `pro-forma-professional-fees`), and the mean floor's value over
+/// cost, the finance rate and the build period, which the corpus holds open, from the defaults
+/// that take them. The landowner's premium the pack also exports goes unused, as the engine
+/// weighs no existing-use value, which the corpus holds open.
 pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, String> {
     use pack::defaults::GapKind;
-    if pack.models.iter().any(|m| m.node == PRO_FORMA_NODE) {
-        return Err(format!("the pack now carries {PRO_FORMA_NODE}; revisit the pro-forma-* gameplay defaults and read the pack's"));
-    }
-    let value = |name: &str, kind: GapKind| -> Result<f64, String> {
+    let model = pack.models.iter().find(|m| m.node == PRO_FORMA_NODE).ok_or("pack has no residual land value pro forma")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the pro forma has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    };
+    let entry = |name: &str, kind: GapKind| -> Result<(String, f64), String> {
         let id = format!("pro-forma-{name}");
         let c = defaults.get(&id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
         if c.gap_kind != kind {
             return Err(format!("{id} must be a gap of kind {kind:?}"));
         }
         let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
-        Ok(unit.to_si(v))
+        Ok((id, unit.to_si(v)))
+    };
+    let value = |name: &str| entry(name, GapKind::Open).map(|(_, v)| v);
+    let within = |name: &str, parameter: &str| -> Result<f64, String> {
+        let (id, v) = entry(name, GapKind::Selection)?;
+        let p = set.get(parameter).ok_or_else(|| format!("parameter set {} has no {parameter}", set.id))?;
+        let (lo, hi) = match &p.distribution {
+            Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max).map(|(a, b)| (p.unit.to_si(a), p.unit.to_si(b))),
+            _ => None,
+        }
+        .ok_or_else(|| format!("{}/{parameter} is not a band; {id} picks within one", set.id))?;
+        if !(lo..=hi).contains(&v) {
+            return Err(format!("{id} is {v}, outside {}/{parameter}'s band of {lo} to {hi}", set.id));
+        }
+        Ok(v)
     };
     Ok(ProForma {
-        value_over_cost: value("value-over-cost", GapKind::Open)?,
-        profit: value("developer-profit", GapKind::Unexported)?,
-        fees: value("professional-fees", GapKind::Absent)?,
-        finance_rate: value("finance-rate", GapKind::Open)?,
-        build_period: value("build-period", GapKind::Open)?,
+        value_over_cost: value("value-over-cost")?,
+        profit: within("developer-profit", "developer_profit")?,
+        fees: within("professional-fees", "professional_fees")?,
+        finance_rate: value("finance-rate")?,
+        build_period: value("build-period")?,
     })
 }
 
 /// The share a round of development adds to the size of each use whose new floor pays, from
-/// the gameplay default `development-step`, which no corpus gives.
+/// the gameplay default `development-step`, as urban-land-markets holds open how fast a block
+/// adds floor when its residual turns positive.
 pub fn game_development_step(defaults: &ChoicesFile) -> Result<f64, String> {
     let id = "development-step";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if c.gap_kind != pack::defaults::GapKind::Absent {
-        return Err(format!("{id} must be a gap of kind Absent"));
+    if c.gap_kind != pack::defaults::GapKind::Open {
+        return Err(format!("{id} must be a gap of kind Open"));
     }
     let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
     Ok(unit.to_si(v))
