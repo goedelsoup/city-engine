@@ -59,6 +59,11 @@ description: |
   [inference] How a block's trips reach its streets is the engine's (see
   [the block's kerbs](block-trips-split-over-its-kerbs.yml)). [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 95a501bc.
+    From 64a23f70 the grid is four junctions a side, with a site beyond each of its sixteen
+    streets' ends and nine blocks between: offices and the shopping centre on the middle block,
+    more offices east and north of it with flats beside the northern ones, and flats on the six
+    others. [verified] Source: [the starter city](../../catalog/ce-starter-city.md) at 64a23f70.
+    A bigger grid is a bigger map, so it is level content as the smaller one was. [inference]
 properties:
   status: decided
   decided_at: "c3b13c3"
