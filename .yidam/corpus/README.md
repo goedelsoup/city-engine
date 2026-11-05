@@ -112,7 +112,8 @@ Sorted by: kind, then alphabetically.
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 7v / 3i / 1o | 4v / 0i / 0o | 59 |
 | [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 23v / 15i / 0o | 2v / 0i / 0o | 119 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
-| [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 42 |
+| [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack | 5 | 6v / 0i / 0o | 3v / 0i / 0o | 46 |
+| [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 7v / 2i / 0o | 2v / 0i / 0o | 53 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed | 4 | 16v / 9i / 0o | 3v / 0i / 0o | 88 |

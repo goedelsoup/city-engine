@@ -22,6 +22,8 @@ description: |
   The land share alone turns floor prices into land prices, as their fourth power at 0.25, so
   four blocks from a row's offices a floor price 14% lower is land 45% cheaper. [verified]
   Source: the same.
+  From 7f376cec the blocks are apart by [the busiest hour's drive](arsw-travel-time.yml), not
+  the walk. [verified] Source: [the game crate](../../catalog/ce-game.md) at 7f376cec.
 properties:
   choice_kind: gameplay-default
   key: arsw-set
@@ -38,5 +40,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: arsw-travel-time.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

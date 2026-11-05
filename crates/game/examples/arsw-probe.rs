@@ -2,10 +2,10 @@
 //! city's nine blocks and on a hypothetical row of them, as shares of workers and ratios of
 //! prices, which are all the engine's closure gives in any unit of floor, land or workers.
 //!
-//! On the starter city the probe runs `game::block_values`, the viewer's prices, with workers
-//! walking at the mean of the desired speeds the game's walkers draw. It prints where workers
-//! live and work and each block's prices and land rent under the six Berlin estimates and with
-//! either spillover, or both, set to none.
+//! On the starter city the probe runs `game::block_values`, the viewer's prices, at the times
+//! between the blocks `game::BlockTimes` gives, which it prints beside the walk alone. It prints
+//! where workers live and work and each block's prices and land rent under the six Berlin
+//! estimates and with either spillover, or both, set to none.
 //!
 //! On the row, nine blocks a junction's spacing apart hold homes of equal floor, but for the
 //! middle one, which holds offices. The probe prints how residents and floor and land prices
@@ -16,7 +16,7 @@
 //!
 //!     cargo run --release -p game --example arsw-probe
 
-use game::{block_values, ArswDefaults, PedestrianDefaults, StarterCity};
+use game::{block_values, ArswDefaults, BlockTimes, StarterCity};
 use sim_core::arsw::{equilibrium, Arsw, Block};
 
 fn main() -> Result<(), String> {
@@ -24,7 +24,9 @@ fn main() -> Result<(), String> {
     let m = ArswDefaults::load(&root)?.0;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let city = StarterCity::parse(&text)?;
-    let walk = PedestrianDefaults::load(&root)?.desired_speed.mean;
+    let t = BlockTimes::load(&root)?;
+    let (walk, times) = (t.walk, t.times(&city)?);
+    let walking = BlockTimes { driving: None, ..t.clone() }.times(&city)?;
     let step = city.grid.block / walk;
     println!(
         "ε {}, ν {:.4}/min, λ {}, δ {:.4}/min, η {}, ρ {:.4}/min; α {}, β {}, µ {}",
@@ -39,6 +41,15 @@ fn main() -> Result<(), String> {
         m.mu
     );
     println!("a block's walk is {} m at {walk} m/s, {step:.1} s", city.grid.block);
+    println!(
+        "the blocks are apart by {}, a block {} s from itself; s from each block, by column and row, to each",
+        t.driving.map_or("walking".to_string(), |s| format!("the drive at the busiest hour and the walk, {s} of trips driving")),
+        t.own
+    );
+    for (i, row) in times.iter().enumerate() {
+        let cells: Vec<String> = row.iter().zip(&walking[i]).map(|(t, w)| format!("{t:5.0} ({w:3.0})")).collect();
+        println!("  {}  walking in brackets", cells.join(" "));
+    }
     let variants = [
         ("estimates", m),
         ("λ = 0", Arsw { lambda: 0.0, ..m }),
@@ -55,7 +66,7 @@ fn main() -> Result<(), String> {
         println!("{label}: each against the mean over the blocks that have one");
         println!("  block   residents  workers  floor price  commercial price  land rent");
         let opt = |x: Option<f64>| x.map_or("-".into(), |x| format!("{x:.4}"));
-        for b in block_values(&city, v, walk)? {
+        for b in block_values(&city, v, &times)? {
             println!(
                 "  ({}, {}) {:9.4} {:8.4} {:>12} {:>17} {:10.4}",
                 b.column,

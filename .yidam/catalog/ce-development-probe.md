@@ -35,3 +35,10 @@ commercial floor does not grow. Where break-even is above the mean development s
 higher the value over cost the further it goes. Where break-even falls below the mean it never
 stops: prices are only ratios to the city's mean, so however much is built some block stays
 above it.
+
+At 7f376cec, the blocks priced at the busiest hour's drive: "4 rounds grew the city; the round
+after grew nothing", the mixed block's flats growing from 120 dwellings to 178 and their price
+from 1.2346 to 1.1097. At value over cost 1.4, 7 rounds to 1,678 dwellings and 54,718 m² of
+commercial floor, against 9 rounds, 1,729 and 50,456 with the walk; at 1.5 it still grows after
+100 rounds. Each round routes the busiest hour, and the probe takes 35 s rather than 1. Its
+output is evidence about the engine, never about cities.

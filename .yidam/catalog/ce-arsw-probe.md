@@ -151,3 +151,10 @@ The south and west blocks beside the middle one take floor prices of 1.01 and 1.
 With η at none the corners' floor prices rise toward the edge blocks', the north-east to 0.974
 from 0.910, as residential spillovers favour blocks with homes on more sides, and the mixed
 block's to 1.264. On nine blocks the commute separates the homes, as on four it could not.
+
+At 7f376cec the probe prints the times between the blocks: by the busiest hour's drive, 26 to
+34 s between neighbours, "77 (358)" between opposite corners against the walk in brackets, the
+walk 89.6 s a block. At the estimates the middle block's land earns 2.1075 times the mean, the
+block east of it 1.1953, the mixed block 1.6324 and the six flats blocks 0.6638 to 0.6986; the
+flats' floor prices run 0.9415 to 0.9909 and the mixed block's 1.2346. Shorter times flatten
+the flats' prices. Its output is evidence about the engine, never about cities.

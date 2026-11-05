@@ -315,3 +315,7 @@ At f1004db5 game_pedestrian_turns reads the gameplay default macro-pedestrian-tu
 none for none and, for hcm-2000, traffic-design's set of that id for the pedestrian-bicycle
 adjustment in SI, its bicycle parameters unread, and refuses any other value.
 HCM_PEDESTRIAN_TURN_NODE names the model.
+
+At 7f376cec game_block_by_mode_share reads the gameplay default arsw-travel-time, mode-share or
+walking, and refuses any other value; game_own_block_time reads arsw-own-block-time, which must
+be a gap of kind open, in SI.

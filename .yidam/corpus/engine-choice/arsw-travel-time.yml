@@ -1,0 +1,53 @@
+class: engine-choice
+label: "Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share"
+description: |
+  A gameplay default, not a corpus claim: from 7f376cec the quantitative city takes the time
+  between two blocks as the walk and the drive between them weighted by NCHRP 758's baseline
+  mode shares, which give every trip to the car, so the blocks are apart by the busiest hour's
+  drive. The value is mode-share; walking, the walk alone as before, is offered for a trial, and
+  binding refuses any other value. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  [the binding crate](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md)
+  at 7f376cec.
+  **The gap.** The model node quotes Berlin's travel time as the fastest connection by public
+  transport and walking, weighted with car times by district mode share, and names nothing an
+  engine without transit should use. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 7f376cec. The engine refuses a
+  baseline that gives transit a share rather than invent a transit time, and the drive is the
+  cheapest route from any of one block's kerbs to any of the other's at the arc costs of the
+  busiest hour's user equilibrium. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at 7f376cec. A block is 0 s from itself, a further default on a time the model node holds
+  open. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  7f376cec. One hour's drive standing for the day's times is the engine's selection, not the
+  model's. [inference]
+  **What it does.** A block's walk is 89.6 s; the drive puts the blocks 26 to 34 s from their
+  neighbours and 77 s across the city, against 358 s on foot. The middle block's land earns
+  2.1075 times the mean, the mixed block's 1.6324 and the flats' 0.6638 to 0.6986, whose floor
+  prices run 0.9415 to 0.9909. [verified] Source: [the arsw probe](../../catalog/ce-arsw-probe.md)
+  at 7f376cec. The mixed block's homes still pay to build, now +0.1028 against +0.0876 on foot.
+  [verified] Source: [the pro forma probe](../../catalog/ce-pro-forma-probe.md) at 7f376cec.
+  At the defaults 4 rounds grow the mixed block's flats from 120 dwellings to 178, and each round
+  routes the busiest hour, so the probe takes 35 s rather than 1. [verified] Source:
+  [the development probe](../../catalog/ce-development-probe.md) at 7f376cec. So shorter times
+  flatten the flats' prices, and development stops sooner on a city that prices its own
+  congestion. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: arsw-travel-time
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: arsw-berlin-estimates.yml
+    relationship: related-to
+  - target: development-step.yml
+    relationship: related-to
+  - target: pro-forma-defaults.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -17,7 +17,11 @@ by public transport and walking, weighted with car times by mode share, the same
 discounting spillovers and the commute, and infers that neighbouring blocks were a few minutes
 apart or less; the time a block's own density was discounted by is held open, as is whether the
 estimates hold in other cities. From city-engine `469de33c` the engine reads the pooled set from
-the pack through the selection `arsw-set`. Nothing has been written to urban-land-markets.
+the pack through the selection `arsw-set`. From `7f376cec`, by that answer to 4, it weights the
+walk and the drive between two blocks by its mode shares, which give every trip to the car, so
+the blocks are apart by the busiest hour's drive (gameplay default `arsw-travel-time`), and a
+block is no time from itself (`arsw-own-block-time`), as the corpus holds that open. Nothing has
+been written to urban-land-markets.
 
 ---
 
