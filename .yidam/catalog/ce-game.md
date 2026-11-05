@@ -511,3 +511,12 @@ crate's 52 tests pass.
 At 497a426d a test, the_red_wait_is_the_hcm_delay_at_no_flow_and_refused_if_the_pack_s_differs,
 holds that the assignment binds on traffic-design's pack and is refused when the arrival-type-3
 set's f_PA is set to 0.93. The crate's 53 tests pass.
+
+At e63e0128 MicroDefaults gains give_way_at_b_safe, which Game::with_seed sets on the lens's
+micro, and Game gains a setter for trials; a test holds it on by the gameplay default.
+
+At ecdce135 MacroDefaults gains control_delay, read with binding::game_control_delay, which
+meso_city sets on the meso network the assignment reads. The test renamed
+lines_are_charged_the_hcm_control_delay_and_refused_if_the_pack_s_differs holds the set
+arrival-type-3 with k 0.5, I 1 and T 900 s, and the refusal at f_PA 0.93. The crate's 54 tests
+pass, the_starter_city_fills_and_drains among them.

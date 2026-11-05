@@ -329,12 +329,20 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
     }
     if pack.models.iter().any(|m| m.node == binding::BPR_NODE) {
         let (id, bpr) = binding::game_assignment(pack, defaults)?;
+        let at_line = match binding::game_control_delay(pack, defaults)? {
+            Some((set, d)) => format!(
+                "a movement with a line instead costing the HCM 2000 control delay at its own flow on set `{set}`, k {}, I {}, \
+                 T {} s, progression factor 1 and no initial queue, its uniform term r²/2 over the cycle for each r seconds \
+                 the line is closed, over 1 − min(1, X)·g/C",
+                d.k, d.filtering, d.period
+            ),
+            None => "plus a lone driver's mean wait at its red, r²/2 over the cycle for each r seconds it is closed".to_owned(),
+        };
         let _ = writeln!(
             report,
             "Game macro tier routes trips to user equilibrium, each movement costing BPR on set `{id}` (a {}, b {}) at \
-             its lanes' meso capacity for the time its line is open, plus a lone driver's mean wait at its red, r²/2 over \
-             the cycle for each r seconds it is closed (gameplay defaults `macro-assignment`, `macro-movement-capacity` and \
-             `macro-red-wait`, not corpus claims; a and b are the pack's).\n",
+             its lanes' meso capacity for the time its line is open, {at_line} (gameplay defaults `macro-assignment`, \
+             `macro-movement-capacity` and `macro-red-wait`, not corpus claims; a, b and the HCM's values are the pack's).\n",
             bpr.a, bpr.b
         );
     }

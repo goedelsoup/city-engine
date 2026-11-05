@@ -1,10 +1,11 @@
 class: engine-choice
-label: "Macro red wait: each movement with a line charged a lone driver's mean wait at its red"
+label: "Macro red wait: each movement with a line charged the HCM control delay at its flow"
 description: |
-  A gameplay default, not a corpus claim: the macro tier charges each movement with a line, on
+  A gameplay default, not a corpus claim: until ecdce135 the macro tier charged each movement
+  with a line, on
   top of its BPR time and not slowed by it, the mean wait of a driver arriving at a moment of
   the cycle drawn at random with no one queued ahead: r²/2 over the cycle for each r seconds the
-  line is closed to meso, open being its green and the amber meso lets vehicles at the curve's
+  line is closed to meso, as it still does at no flow, open being its green and the amber meso lets vehicles at the curve's
   capacity speed use. It is Webster's uniform delay at no flow. A movement that gives way adds
   its giving-way wait to it. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
@@ -71,6 +72,32 @@ description: |
   that limit at every flow, not the form. [inference] The same model's uniform term rising with
   the degree of saturation, its incremental term and its progression factor are now in the pack
   to price the queue and the platoons, and the engine has not yet run them. [inference]
+  **At flow.** From ecdce135 the selection is the control delay itself, d1·PF + d2 with no
+  initial queue, at each signalled movement's own flow: the uniform term is the lone driver's
+  wait over 1 − min(1, X)·g/C, X the arc's flow over its capacity and g/C its open share, which
+  for one red is the HCM's d1, and the incremental term takes k 0.5 and T 900 s from the
+  arrival-type-3 set and I 1.0, the set's value for an isolated signal, PF staying 1. The gap
+  notes that I for metered arrivals is held open on the model node. Beckmann's objective
+  integrates the delay by Simpson's rule. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at ecdce135. Taking the isolated I for signals a
+  block apart is the engine's selection, and the uniform term over several reds a
+  generalisation the HCM does not print. [inference]
+  At the busiest hour, 4,404 vehicles an hour, the control delay's routes cost 117.27 s a
+  vehicle against 112.08 under the lone driver's wait, and the lone driver's routes priced by
+  the control delay stand 0.0109 from equilibrium, assigning from them ending 0.009 from the
+  control delay's own; the control delay's routes priced by the lone driver's wait stand
+  0.0002 from it, yet assigning from them ends 0.151 away. [verified] Source:
+  [the platoon probe](../../catalog/ce-platoon-probe.md) at ecdce135. So a delay that grows
+  with flow pins the routes the flat wait left loose. [inference] Over ten minutes on the game's
+  seed micro took 115.7 s a vehicle and meso 107.8 against 114.3 and 107.9 with the lone
+  driver's wait, meso's densest cell at 87% of jam against 100%, and the game's first
+  assignment puts its busiest movement at v/c 0.20. [verified] Source:
+  [the meso example](../../catalog/ce-meso-example.md) and
+  [the headless run](../../catalog/ce-headless.md) at ecdce135. The new routes sent a left
+  turner into its lane too late to give way, which micro could not then do;
+  [giving way at b_safe](micro-give-way-at-b-safe.yml) came first for that reason. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at e63e0128.
 properties:
   choice_kind: gameplay-default
   key: macro-red-wait
@@ -88,6 +115,8 @@ links:
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: meso-giving-way-delay.yml
+    relationship: related-to
+  - target: micro-give-way-at-b-safe.yml
     relationship: related-to
   - target: ../design-decision/starter-city-left-turns-permissive.yml
     relationship: related-to

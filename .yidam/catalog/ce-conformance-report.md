@@ -150,3 +150,8 @@ At f039593 a paragraph follows the water one: "Game transformers age by IEEE C57
 sets, one serving every block at a steady 0.85 of rating at the 30 °C reference ambient, R drawn
 uniformly from 2.67 to 3.57, the rises at their ultimate values so "no time constant enters",
 about 95.5 °C and 0.215 times normal at R 2.67, naming the two transformer gameplay defaults.
+
+At ecdce135 the macro paragraph says a movement with a line costs the HCM 2000 control delay
+at its own flow on set arrival-type-3, k 0.5, I 1, T 900 s, progression factor 1 and no initial
+queue, its uniform term over 1 − min(1, X)·g/C, in place of a lone driver's mean wait at its
+red. The outcomes match the baseline, 20 of 39 passing.

@@ -1,0 +1,61 @@
+class: engine-choice
+label: "Micro giving way at b_safe: a turner too near its line to stop comfortably still gives way if it can stop harder"
+description: |
+  A gameplay default, not a corpus claim: "A vehicle in a lane that gives way, too near its end
+  to stop by the stopping decision, still gives way while braking at MOBIL's b_safe from its
+  speed, with no reaction time, would stop it at the end", and a change of lane into such a
+  lane, where the vehicle would have to give way, is weighed as one toward a line that is not
+  green, so one that could not stop there stays in its lane. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at e63e0128.
+  Its gap is absent: traffic-design's gap acceptance says when a driver waiting at the line
+  takes a gap and its stopping decision how a driver decides to stop at a signal, and no corpus
+  holds how hard a turning driver brakes to give way. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at e63e0128.
+  It is read by binding::game_give_way_at_b_safe, which refuses any value but b-safe or none,
+  into game::MicroDefaults, and set on the starter city's micro tier by
+  MicroSim::set_give_way_at_b_safe; MicroSim and the lens leave it off unless it is set.
+  [verified] Source: [the binding](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at e63e0128.
+  **Why.** Under the routes [the control delay](macro-red-wait.yml) gives, a southbound left
+  turner changed into its lane 38.9 m from the line at 17.9 m/s, past stopping by the stopping
+  decision, so micro let it turn whatever the gap, and it crossed 0.70 s ahead of the oncoming
+  flow, under the city's 1 s all-red. The defect was there before: over 20 minutes of the
+  game's run without the control delay, a permissive left turner crossed 1.10 s ahead of a
+  through vehicle at 17.66 m/s. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the PET probe](../../catalog/ce-pet-probe.md) at e63e0128. Giving way at b_safe alone did
+  not keep that turner back, since at 38.9 m it could not stop even at b_safe; weighing the
+  change of lane did. [inference]
+  **What it does.** With letting in and falling in, over 60 minutes at the busiest hour on four
+  seeds, conflicts under 1 s fell from 0.75 to 0.25 a run, missed turns stayed at about 181,
+  the time a vehicle spends in the city rose from 218.058 s to 222.025, and the hardest braking
+  in a step from 38.89 to 64.39 m/s². [verified] Source:
+  [the trials-together probe](../../catalog/ce-trials-together-probe.md) at e63e0128. Over the
+  game's first 20 minutes the least post-encroachment time rose from 1.10 s to 1.25 s, which
+  is that of a permissive turner moving off from standing behind a vehicle that crossed on
+  green. [verified] Source: [the PET probe](../../catalog/ce-pet-probe.md) at e63e0128. The
+  harder braking is a vehicle stopping at b_safe where it would before have turned, and stays
+  a single step's worst. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: micro-give-way-at-b-safe
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: macro-red-wait.yml
+    relationship: related-to
+  - target: micro-fall-in.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -105,3 +105,11 @@ was 5 m into it at 1620.1 s at 0.32 m/s, lane 2 green from 1620.00 s; at seed 7,
 came on to lane 113 at 1347.5 s at 3.42 m/s and was 5 m into it at 1350.25 s at 0.69 m/s,
 lane 8 green from 1350.00 s. Each second vehicle stood on its lane at 197.02 m until its green
 and crossed its lane's end at 4.93 m/s.
+
+Run as `-- 20` at e63e0128 with micro-give-way-at-b-safe at none: 10862 arrivals, 247 under
+5 s, least 1.10 s, "1.10 s at 160.9 s: 156 from lane 159 left on permissive, then 48 from lane
+146 straight on green at 17.66 m/s", and of the permissive left turns, 2 came on from the lane
+beside inside their stopping distance, one in an arrival under 5 s at 1.10 s. With it at b-safe:
+10357 arrivals, 249 under 5 s, least 1.25 s, every one of the ten shortest a permissive left
+turner moving off behind a vehicle that crossed on green; 1 came on inside its stopping
+distance, in no arrival under 5 s.

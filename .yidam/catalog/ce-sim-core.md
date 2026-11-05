@@ -883,3 +883,21 @@ its middle, both discounted continuously; break_even gives the price at which it
 nothing. The module's comment says nothing in it weighs the residual against the land's present
 use. Two tests hold the residual with no finance at value after profit less cost and fees, and
 the residual rising through nothing at break-even, with finance and a longer build raising it.
+
+At e63e0128 micro gains set_give_way_at_b_safe, off by default and documented as a gameplay
+default trial for which traffic-design holds no rule: a vehicle in a lane that gives way, too
+near its end to stop by the run's StopDecision, still gives way while braking at MOBIL's b_safe
+with no reaction time would stop it there, and change_lanes weighs a change into a lane whose
+end gives way, where the vehicle would give way, as one toward a line that is not green. A new
+wants_gap holds the gap judgement apart from whether the vehicle can stop. A test holds a vehicle
+at 15 m/s 40 m short going with the trial off, giving way with it on, and going 20 m short.
+
+At ecdce135 assign gains ControlDelay, HCM 2000's control delay d1·PF + d2 with PF 1 and no
+initial queue, its uniform term the lone driver's red wait over 1 − min(1, X)·g/C and its
+incremental term T/4 times the HCM's bracket in SI, from k, I and T; and Signal, a movement's
+reds, its open share and that delay. An Arc with a Signal costs its free time plus the delay at
+its flow, and the objective integrates it by Simpson's rule over 64 strips. arcs gives every
+signal-controlled movement a Signal when the meso network carries a control delay, set with
+MesoSim::set_control_delay, which nothing in meso reads. Tests hold the delay at one red equal
+to the HCM's formula and to the lone driver's wait at no flow, and heavy traffic spreading
+across two routes until they cost the same.

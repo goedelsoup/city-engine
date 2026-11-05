@@ -5,7 +5,7 @@ use pack::defaults::ChoicesFile;
 use pack::units::Unit;
 use pack::{DistributionKind, Pack, ParameterSet, Tier};
 use sim_core::arsw::Arsw;
-use sim_core::assign::Bpr;
+use sim_core::assign::{Bpr, ControlDelay};
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
 use sim_core::emission::{NonExhaustPm25, SpeedCorrected};
@@ -251,6 +251,18 @@ pub fn game_fall_in(defaults: &ChoicesFile) -> Result<bool, String> {
         Some("fall-in") => Ok(true),
         Some("none") => Ok(false),
         other => Err(format!("{id} is {other:?}; the game's micro falls in only fall-in or none")),
+    }
+}
+
+/// Whether, by the gameplay default `micro-give-way-at-b-safe`, a micro vehicle too near a
+/// giving-way line to stop by the run's `StopDecision` still gives way while braking at MOBIL's
+/// b_safe would stop it: `b-safe`, the game's, or `none`, offered for a trial.
+pub fn game_give_way_at_b_safe(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "micro-give-way-at-b-safe";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("b-safe") => Ok(true),
+        Some("none") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's micro gives way only at b-safe or none")),
     }
 }
 
@@ -1287,22 +1299,32 @@ pub fn game_meso_giving_way_delay(defaults: &ChoicesFile) -> Result<bool, String
 
 /// How the game's macro tier routes trips: to user equilibrium, as the gameplay default
 /// `macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
-/// green, as `macro-movement-capacity` names, and each charged a lone driver's mean wait at its
-/// red, as `macro-red-wait` names. All three are the engine's; a and b come from the pack's one
-/// BPR set. The wait is the HCM control delay's uniform term at no flow with random arrivals,
-/// r²/2C, so the binding refuses a pack whose arrival-type-3 set does not give a uniform delay
-/// coefficient of ½ and a progression factor of 1, which is what sim-core charges.
+/// green, as `macro-movement-capacity` names. Both are the engine's; a and b come from the pack's
+/// one BPR set. What an arc with a line is charged for it is [`game_control_delay`]'s.
 pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Bpr), String> {
-    for (id, runs) in [
-        ("macro-assignment", "user-equilibrium"),
-        ("macro-movement-capacity", "meso-curve-while-open"),
-        ("macro-red-wait", "lone-driver-uniform-arrival"),
-    ] {
+    for (id, runs) in [("macro-assignment", "user-equilibrium"), ("macro-movement-capacity", "meso-curve-while-open")] {
         let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
         if choice != runs {
             return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
         }
     }
+    let model = pack.models.iter().find(|m| m.node == BPR_NODE).ok_or("pack has no BPR model")?;
+    let [set] = &model.parameter_sets[..] else {
+        return Err(format!("BPR has {} parameter sets; a gameplay default must pick one", model.parameter_sets.len()));
+    };
+    Ok((set.id.clone(), bpr(set)?))
+}
+
+/// What the game's macro tier charges an arc with a line for it, as the gameplay default
+/// `macro-red-wait` names: `lone-driver-uniform-arrival` a lone driver's mean wait at its red on
+/// top of its BPR time, and none here; `hcm-control-delay` the HCM 2000 control delay at the
+/// arc's own flow in place of BPR's slowing, with k, I and T from the pack's arrival-type-3 set,
+/// k for a pretimed signal and I for an isolated one. The pick is the engine's. Either way the
+/// uniform term is sim-core's with a1 ½ and a progression factor of 1, the lone driver's wait at
+/// no flow, so the binding refuses a pack whose arrival-type-3 set gives other values.
+pub fn game_control_delay(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, ControlDelay)>, String> {
+    let id = "macro-red-wait";
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     let hcm = pack.models.iter().find(|m| m.node == HCM_CONTROL_DELAY_NODE).ok_or("pack has no HCM control delay model")?;
     let set = hcm.parameter_set("arrival-type-3").ok_or("the HCM control delay has no arrival-type-3 set")?;
     let (a1, f_pa, r_p) = (si(set, "uniform_delay_coefficient")?, si(set, "f_pa_at_3")?, si(set, "platoon_ratio_at_3")?);
@@ -1311,11 +1333,18 @@ pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, B
             "the HCM control delay's arrival-type-3 set gives a1 {a1}, f_PA {f_pa} and R_p {r_p}; sim-core's red wait charges a1 ½ and a progression factor of 1"
         ));
     }
-    let model = pack.models.iter().find(|m| m.node == BPR_NODE).ok_or("pack has no BPR model")?;
-    let [set] = &model.parameter_sets[..] else {
-        return Err(format!("BPR has {} parameter sets; a gameplay default must pick one", model.parameter_sets.len()));
-    };
-    Ok((set.id.clone(), bpr(set)?))
+    match choice {
+        "lone-driver-uniform-arrival" => Ok(None),
+        "hcm-control-delay" => Ok(Some((
+            set.id.clone(),
+            ControlDelay {
+                k: si(set, "k_pretimed")?,
+                filtering: si(set, "upstream_filtering_isolated")?,
+                period: si(set, "analysis_period")?,
+            },
+        ))),
+        _ => Err(format!("{id} is {choice}; sim-core charges at a line only a lone driver's wait or the HCM control delay")),
+    }
 }
 
 /// Where the game's trips go: from each of the city's edge gates to every other gate's exit, in

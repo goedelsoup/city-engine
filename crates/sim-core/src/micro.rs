@@ -499,6 +499,9 @@ pub struct MicroSim {
     /// braking no harder than b_safe, to fall in behind that lane's rearmost vehicle ahead of its
     /// rear.
     fall_in: bool,
+    /// Whether a vehicle in a lane that gives way, too near its end to stop by the run's
+    /// `StopDecision`, still gives way while braking at b_safe would stop it there.
+    give_way_at_b_safe: bool,
     /// Whether a vehicle that can still stop comfortably holds at its lane's end while the lane
     /// past it has no room for it.
     keep_clear: bool,
@@ -618,6 +621,7 @@ impl MicroSim {
             wait_for_course: false,
             let_in: false,
             fall_in: false,
+            give_way_at_b_safe: false,
             keep_clear: false,
             keep_clear_rest: false,
             steps: 0,
@@ -877,6 +881,18 @@ impl MicroSim {
     /// how a driver slows to reach the lane its turn needs. Off by default.
     pub fn set_fall_in(&mut self, on: bool) {
         self.fall_in = on;
+    }
+
+    /// With [`set_lane_changes`](Self::set_lane_changes), lets a vehicle in a lane that gives
+    /// way, too near its end to stop by the run's `StopDecision`, still give way while braking at
+    /// MOBIL's b_safe, with no reaction time, would stop it there, rather than go whatever the
+    /// gap. One that could not stop even so goes on as before, and a change of lane that would
+    /// bring it there is weighed as one toward a line that is not green, its braking for the end
+    /// counted against it. A gameplay default, as a trial:
+    /// traffic-design holds no rule for how hard a turning driver brakes to give way. Off by
+    /// default.
+    pub fn set_give_way_at_b_safe(&mut self, on: bool) {
+        self.give_way_at_b_safe = on;
     }
 
     /// Lets a vehicle keep the junction clear: one that can still stop at its lane's end by the
@@ -1464,7 +1480,8 @@ impl MicroSim {
     }
 
     /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, waits there for a gap:
-    /// if the lane gives way, it can still stop, and either the first vehicle bound across
+    /// if the lane gives way, it can still stop, by the run's `StopDecision` or, with
+    /// [`set_give_way_at_b_safe`](Self::set_give_way_at_b_safe), at b_safe, and either the first vehicle bound across
     /// reaches the point less than the critical gap after it would, or, while the lanes it
     /// gives way to are open, it would follow the vehicle ahead by less than the turn headway:
     /// the last to go, or `leader` on the same lane at the soonest it could reach the end. Not
@@ -1473,9 +1490,19 @@ impl MicroSim {
         let Some(y) = &self.yields[cur.0] else {
             return false;
         };
-        if self.stop.stopping_distance(v) > dist {
+        let hard = self.give_way_at_b_safe && self.mobil.is_some_and(|m| v * v / (2.0 * m.b_safe) <= dist);
+        if self.stop.stopping_distance(v) > dist && !hard {
             return false;
         }
+        self.wants_gap(y, cur, dist, v, leader)
+    }
+
+    /// Whether a vehicle at speed `v`, `dist` short of the end of `cur`, which gives way as `y`
+    /// says, finds no gap there: the first vehicle bound across reaches the point less than the
+    /// critical gap after it would, or, while the lanes it gives way to are open, it would
+    /// follow the vehicle ahead by less than the turn headway. It does not ask whether the
+    /// vehicle could stop.
+    fn wants_gap(&self, y: &Yield, cur: LaneId, dist: f64, v: f64, leader: Option<usize>) -> bool {
         let own = self.reach_time(dist, v);
         let gap = y.now - own >= y.gap.critical_gap;
         // Whether any lane it gives way to has a line that is not red, or none.
@@ -1999,7 +2026,9 @@ impl MicroSim {
     /// counts as its followers the vehicles about to cross into that lane from each lane at the
     /// junction behind, if any. A vehicle that moves to a lane whose line is not
     /// green stops for it, however near it is, so the braking that takes counts against the
-    /// change: a change is never a way through a red.
+    /// change: a change is never a way through a red. With
+    /// [`set_give_way_at_b_safe`](Self::set_give_way_at_b_safe), one that moves to a lane whose
+    /// end gives way, and would give way there, stops for that end the same way.
     ///
     /// No vehicle moves farther off course. Where the run lets vehicles change lane for their
     /// route, one off course moves a lane nearer its course whenever the safety criterion holds
@@ -2086,6 +2115,13 @@ impl MicroSim {
                 let mut a_c_new = idm(&veh.driver, veh.v, ahead.gap, ahead.v_lead);
                 if let Some(d) = ahead.line_behind_leader {
                     a_c_new = a_c_new.min(idm(&veh.driver, veh.v, d, 0.0));
+                }
+                // With giving way at b_safe, one that would give way at the new lane's end stops
+                // for it, as for a line that is not green.
+                let to_end = self.graph.lane_length(target) - veh.s;
+                let wants_gap = self.yields[target.0].as_ref().is_some_and(|y| self.wants_gap(y, target, to_end, veh.v, new_leader));
+                if self.give_way_at_b_safe && stopping.is_none() && wants_gap {
+                    a_c_new = a_c_new.min(idm(&veh.driver, veh.v, to_end, 0.0));
                 }
                 if urged && a_c_new < -rule.b_safe {
                     refused.push((target, Kept::OwnBraking));
@@ -3434,6 +3470,21 @@ mod tests {
         let (gap, _) = sim.yield_margins(south, held, 0.0).unwrap();
         assert!(gap < FAMBRO.critical_gap, "a gap of {gap:.2} s in hand");
         assert!(sim.yield_margins(west, 10.0, 0.0).is_none());
+    }
+
+    #[test]
+    fn with_give_way_at_b_safe_a_vehicle_too_near_to_stop_comfortably_still_gives_way() {
+        let (mut sim, west, south) = crossing_streets(3.0, 0.0);
+        sim.set_yield(south, &[west], FAMBRO);
+        sim.set_lane_changes(mobil(0.2));
+        sim.run_until(60.0);
+        // At 15 m/s, 40 m short: past stopping by the decision, within stopping at b_safe.
+        let (v, dist) = (15.0, 40.0);
+        assert!(sim.stop.stopping_distance(v) > dist && v * v / (2.0 * mobil(0.2).b_safe) <= dist);
+        assert!(!sim.gives_way(south, dist, v, None), "off, it goes whatever the gap");
+        sim.set_give_way_at_b_safe(true);
+        assert!(sim.gives_way(south, dist, v, None), "on, it gives way");
+        assert!(!sim.gives_way(south, 20.0, v, None), "one that could not stop at b_safe still goes");
     }
 
     #[test]

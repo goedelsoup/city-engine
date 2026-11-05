@@ -19,6 +19,10 @@
 //! averages: priced at the last run's flows alone, trips on routes of nearly the same cost can
 //! swap between them at every run and never settle.
 //!
+//! A meso movement with a line may instead be charged the HCM 2000 control delay at its own
+//! flow, its uniform term rising as its queue takes longer to clear and its incremental term as
+//! its flow nears and passes its capacity, in place of BPR's slowing; see [`ControlDelay`].
+//!
 //! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
 //! an assignment is each link's turning shares, and routes belong to the trips that produced
 //! them, not to the vehicles meso loads.
@@ -48,6 +52,45 @@ impl Bpr {
     }
 }
 
+/// The HCM 2000 control delay at a signalized lane group with random arrivals and no queue at
+/// the start of the period, d = d1·PF + d2, its progression factor PF 1: with X the flow over
+/// the capacity and g/C the share of the cycle the line is open,
+/// d1 = 0.5·C·(1 − g/C)²/(1 − min(1, X)·g/C) and
+/// d2 = 900·T·[(X − 1) + √((X − 1)² + 8·k·I·X/(c·T))], T in hours and c vehicles an hour.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ControlDelay {
+    /// k, the incremental delay factor.
+    pub k: f64,
+    /// I, the upstream filtering or metering adjustment.
+    pub filtering: f64,
+    /// T, the analysis period, s.
+    pub period: f64,
+}
+
+impl ControlDelay {
+    /// Seconds a vehicle is delayed at flow `v` on a line open `open` of its cycle with capacity
+    /// `c`, vehicles a second, whose uniform term at no flow is `red`. For one closed stretch of
+    /// the cycle, `red` is 0.5·C·(1 − g/C)², so d1 is `red` over 1 − min(1, X)·g/C; a line closed
+    /// more than once a cycle is charged its own `red` (see [`red_wait`]) over the same, as each
+    /// red's queue grows with the same arrivals and clears at the same saturation flow.
+    pub fn delay(&self, red: f64, open: f64, v: f64, c: f64) -> f64 {
+        let x = v / c;
+        let uniform = red / (1.0 - x.min(1.0) * open);
+        let incremental =
+            self.period / 4.0 * ((x - 1.0) + ((x - 1.0).powi(2) + 8.0 * self.k * self.filtering * x / (c * self.period)).sqrt());
+        uniform + incremental
+    }
+}
+
+/// What an arc with a line is charged for it under a [`ControlDelay`]: its uniform term at no
+/// flow and the share of its cycle it is open.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Signal {
+    pub red: f64,
+    pub open: f64,
+    pub delay: ControlDelay,
+}
+
 /// A way through `link` and on into `to`, or out of the network where `to` is none.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Arc {
@@ -60,12 +103,32 @@ pub struct Arc {
     /// Seconds added to every crossing whatever the arc's own flow, which BPR does not slow: a
     /// driver's wait, giving way with no one ahead of it, for a gap in what it gives way to.
     pub wait: f64,
+    /// The control delay charged at its line in place of BPR's slowing, or none.
+    pub signal: Option<Signal>,
 }
 
 impl Arc {
-    /// Seconds to cross at flow `v`: the free-flow time slowed by `bpr`, and the wait.
+    /// Seconds to cross at flow `v`: the free-flow time slowed by `bpr`, or with its line's
+    /// control delay, and the wait.
     pub fn time(&self, bpr: Bpr, v: f64) -> f64 {
-        bpr.time(self.free_time, v, self.capacity) + self.wait
+        match self.signal {
+            Some(s) => self.free_time + s.delay.delay(s.red, s.open, v, self.capacity) + self.wait,
+            None => bpr.time(self.free_time, v, self.capacity) + self.wait,
+        }
+    }
+
+    /// The time integrated over flow from 0 to `v`: the arc's part of Beckmann's objective. The
+    /// control delay's is taken by Simpson's rule over 64 strips.
+    fn integral(&self, bpr: Bpr, v: f64) -> f64 {
+        match self.signal {
+            Some(_) => {
+                const N: usize = 64;
+                let h = v / N as f64;
+                let f = |k: usize| self.time(bpr, k as f64 * h);
+                h / 3.0 * (f(0) + f(N) + (1..N).map(|k| if k % 2 == 1 { 4.0 } else { 2.0 } * f(k)).sum::<f64>())
+            }
+            None => bpr.integral(self.free_time, v, self.capacity) + self.wait * v,
+        }
     }
 }
 
@@ -143,8 +206,9 @@ impl Assignment {
 /// [`MesoSim::open_share`]), and one out of the network for each link with no movement out and
 /// each sink (see [`MesoSim::add_sink`]).
 /// Free-flow time is the link's length at the curve's free speed, and an arc waits the mean of a
-/// lone driver's wait at its line's red; see [`red_wait`]. A movement that gives way is priced
-/// as giving way to no flow; see [`arcs_at`].
+/// lone driver's wait at its line's red; see [`red_wait`]. If meso names a control delay (see
+/// [`MesoSim::set_control_delay`]), an arc with a line is charged it instead of BPR's slowing
+/// and that wait. A movement that gives way is priced as giving way to no flow; see [`arcs_at`].
 pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
     arcs_at(meso, &[])
 }
@@ -170,14 +234,25 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         let free_time = g.link(link).length / fd.free_speed();
         let movements = meso.movements(link);
         if movements.is_empty() || meso.sink(link).is_some() {
-            arcs.push(Arc { link, to: None, free_time, capacity: g.link(link).lanes.len() as f64 * fd.capacity(), wait: 0.0 });
+            arcs.push(Arc {
+                link,
+                to: None,
+                free_time,
+                capacity: g.link(link).lanes.len() as f64 * fd.capacity(),
+                wait: 0.0,
+                signal: None,
+            });
         }
         for m in movements {
             let open = meso.open_share(m);
             assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
             index.entry((link, m.to)).or_insert(arcs.len());
-            let wait = red_wait(meso, m);
-            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open, wait });
+            let red = red_wait(meso, m);
+            let (wait, signal) = match meso.control_delay() {
+                Some(delay) if m.signal.is_some() => (0.0, Some(Signal { red, open, delay })),
+                _ => (red, None),
+            };
+            arcs.push(Arc { link, to: Some(m.to), free_time, capacity: m.lanes as f64 * fd.capacity() * open, wait, signal });
         }
     }
     for arc in &mut arcs {
@@ -359,7 +434,7 @@ fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Converg
 
 /// Beckmann's objective: the sum over arcs of each arc's time integrated over its flow.
 pub fn objective(arcs: &[Arc], bpr: Bpr, flows: &[f64]) -> f64 {
-    arcs.iter().zip(flows).map(|(a, &v)| bpr.integral(a.free_time, v, a.capacity) + a.wait * v).sum()
+    arcs.iter().zip(flows).map(|(a, &v)| a.integral(bpr, v)).sum()
 }
 
 /// The step from `x` toward `y` that lowers the objective most, by bisection on its slope.
@@ -555,7 +630,7 @@ mod tests {
     const UNTIL: Convergence = Convergence { max_iterations: 500, relative_gap: 1e-6 };
 
     fn arc(link: usize, to: Option<usize>, free_time: f64, capacity: f64) -> Arc {
-        Arc { link: LinkId(link), to: to.map(LinkId), free_time, capacity, wait: 0.0 }
+        Arc { link: LinkId(link), to: to.map(LinkId), free_time, capacity, wait: 0.0, signal: None }
     }
 
     /// From link 0 to link 3 by link 1 or by link 2, whose arcs on to 3 take `t1` and `t2`
@@ -683,6 +758,54 @@ mod tests {
         // at a thousand points, the red is within a thousandth of the cycle.
         assert!((arcs[0].wait - 20.0).abs() < 2e-3 * 20.0, "{}", arcs[0].wait);
         assert_eq!(arcs[1].wait, 0.0);
+        // Under a control delay the line's arc carries the wait as its uniform term at no flow,
+        // over its green's share, and the arc out of the network is still BPR's.
+        meso.set_control_delay(Some(HCM));
+        let controlled = super::arcs(&meso);
+        let s = controlled[0].signal.expect("the arc with a line is charged the control delay");
+        assert_eq!((controlled[0].wait, s.delay), (0.0, HCM));
+        assert!((s.red - arcs[0].wait).abs() < 1e-12 && (s.open - 1.0 / 3.0).abs() < 2e-3, "{s:?}");
+        assert_eq!(controlled[1], arcs[1]);
+        let c = controlled[0].capacity;
+        assert!((controlled[0].time(BPR, 0.0) - 10.0 - s.red).abs() < 1e-9);
+        assert!(controlled[0].time(BPR, 0.5 * c) > controlled[0].time(BPR, 0.0) + 1.0);
+    }
+
+    const HCM: ControlDelay = ControlDelay { k: 0.5, filtering: 1.0, period: 900.0 };
+
+    #[test]
+    fn the_control_delay_is_the_hcm_s_on_one_red_and_its_lone_driver_s_wait_at_no_flow() {
+        // A 90 s cycle green for 30 s, carrying 1,800 vehicles an hour of green: c 600 an hour.
+        let (cycle, g, c): (f64, f64, f64) = (90.0, 30.0, 600.0 / 3600.0);
+        let red = 0.5 * cycle * (1.0 - g / cycle).powi(2);
+        assert_eq!(HCM.delay(red, g / cycle, 0.0, c), red);
+        for x in [0.3, 0.8, 1.0, 1.2] {
+            let d1 = 0.5 * cycle * (1.0 - g / cycle).powi(2) / (1.0 - f64::min(1.0, x) * g / cycle);
+            let (t, ch) = (0.25, 600.0);
+            let d2 = 900.0 * t * ((x - 1.0) + ((x - 1.0).powi(2) + 8.0 * 0.5 * 1.0 * x / (ch * t)).sqrt());
+            let d = HCM.delay(red, g / cycle, x * c, c);
+            assert!((d - d1 - d2).abs() < 1e-9, "at X {x}: {d} against {}", d1 + d2);
+        }
+        // At X 1: d1 0.5·90·(2/3)²/(2/3) = 30 s, d2 225·√(8·0.5/150) ≈ 36.7 s.
+        assert!((HCM.delay(red, g / cycle, c, c) - 30.0 - 225.0 * (4.0f64 / 150.0).sqrt()).abs() < 1e-9);
+    }
+
+    #[test]
+    fn under_a_control_delay_heavy_traffic_spreads_until_the_routes_cost_the_same() {
+        let mut arcs = two_routes(30.0, 0.5, 40.0, 0.5);
+        for a in &mut arcs[2..4] {
+            a.signal = Some(Signal { red: 10.0, open: 0.5, delay: HCM });
+        }
+        let a = assign(4, &arcs, &trips(0.8), BPR, UNTIL);
+        let (t1, t2) = (arcs[2].time(BPR, a.flows[2]), arcs[3].time(BPR, a.flows[3]));
+        assert!(a.flows[3] > 0.1 && a.flows[2] > a.flows[3], "{:?}", a.flows);
+        assert!((t1 - t2).abs() < 0.01 * t1, "{t1:.3} s against {t2:.3} s");
+        let cost: Vec<f64> = arcs.iter().map(|a| a.time(BPR, 0.0)).collect();
+        assert!(objective(&arcs, BPR, &a.flows) < objective(&arcs, BPR, &all_or_nothing(4, &arcs, &trips(0.8), &cost)));
+        // The objective's part for an arc is its time integrated over its flow.
+        let s = arcs[2];
+        let by_hand: f64 = (0..10000).map(|i| s.time(BPR, (i as f64 + 0.5) * 0.4 / 10000.0) * 0.4 / 10000.0).sum();
+        assert!((s.integral(BPR, 0.4) - by_hand).abs() < 1e-4 * by_hand, "{} against {by_hand}", s.integral(BPR, 0.4));
     }
 
     #[test]

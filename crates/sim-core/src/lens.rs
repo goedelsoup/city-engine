@@ -248,6 +248,12 @@ impl Lens {
         self.micro.set_fall_in(on);
     }
 
+    /// Whether micro's vehicles too near a giving-way line to stop comfortably still give way
+    /// while b_safe would stop them; see [`MicroSim::set_give_way_at_b_safe`]. Off by default.
+    pub fn set_give_way_at_b_safe(&mut self, on: bool) {
+        self.micro.set_give_way_at_b_safe(on);
+    }
+
     /// Whether micro's vehicles keep a junction clear, holding at their line while the lane past
     /// it has no room; see [`MicroSim::set_keep_clear`]. Off by default.
     pub fn set_keep_clear(&mut self, on: bool) {

@@ -144,3 +144,10 @@ busiest movement at v/c 0.31", minute 10 "157.7 vehicles in the city, 158 on mic
 579.7, left 422.0", "lane changes 1088; smallest gap 2.45 m", "left turns: 637, 22 on amber, 0
 on red", and "4807 arrivals after the crossing stream; post-encroachment time least 1.10 s,
 median 34.45 s; 124 under SSAM's 5.0 s screen", at 115 game s per real s.
+
+Run with no arguments at ecdce135, with the HCM control delay at flow and giving way at
+b_safe: "relative gap 8.8e-5 after 4 iterations; busiest movement at v/c 0.20", minute 10
+"151.7 vehicles in the city, 152 on micro; entered 579.7, left 428.0", "lane changes 1093;
+smallest gap 2.43 m", "left turns: 587, 17 on amber, 0 on red", and "5118 arrivals after the
+crossing stream; post-encroachment time least 1.25 s, median 34.45 s; 119 under SSAM's 5.0 s
+screen", at 108 game s per real s.

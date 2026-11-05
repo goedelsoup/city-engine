@@ -302,3 +302,11 @@ At 497a426d game_assignment also reads traffic-design's HCM control delay, set a
 and refuses the pack unless its uniform_delay_coefficient is 0.5 and its f_pa_at_3 and
 platoon_ratio_at_3 are 1, so the progression factor is 1, which is the red wait sim-core
 charges. HCM_CONTROL_DELAY_NODE names the model.
+
+At e63e0128 game_give_way_at_b_safe reads the gameplay default micro-give-way-at-b-safe,
+b-safe or none, and refuses any other value.
+
+At ecdce135 game_assignment no longer reads the control delay. game_control_delay reads
+macro-red-wait and, after the same arrival-type-3 check, whose error names the progression
+factor, gives none for lone-driver-uniform-arrival and, for hcm-control-delay, the set's id
+with k_pretimed, upstream_filtering_isolated and analysis_period in SI.

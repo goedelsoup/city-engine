@@ -72,6 +72,15 @@ slice of traffic:
   One still refused falls in: it follows that lane's rearmost vehicle ahead of its rear as a
   leader, braking no harder than b_safe, while it can still stop behind it, to take the lane
   behind the queue (gameplay default `micro-fall-in`; `none` is offered for a trial).
+  A vehicle in a lane that gives way, too near its end to stop by the stopping decision, still
+  gives way while braking at b_safe would stop it there, and a change into such a lane where it
+  would have to give way counts the braking for the lane's end against it, as for a red
+  (gameplay default `micro-give-way-at-b-safe`; `none` is offered for a trial). Without it a
+  left turner that changed lanes late at 17.9 m/s crossed 0.70 s ahead of the oncoming flow;
+  with it, over an hour on four seeds, conflicts under 1 s fall from 0.75 to 0.25 a run for
+  some 1.8% more time a vehicle in the city, and the game's least post-encroachment time over
+  20 minutes rises from 1.10 s to 1.25 s (`--example trials-together-probe`, `--example
+  pet-probe`). Figures below measured before e63e0128 were measured without it.
   Figures below measured on the game before letting in became its default, at 915d272, were
   measured without it, and those before falling in did, at 30b8e38, without falling in. A lane is on course if it leads on to the
   link the route takes next, onto a lane there that leads on to the link after, so a vehicle
@@ -716,8 +725,8 @@ Run one signalized approach with
   `macro-red-wait` charges each movement with a line a lone driver's mean wait at its red,
   arriving at random: r²/2 over the cycle for each r seconds the line is closed. traffic-design's
   pack exports the HCM 2000 control delay, whose node holds that this is its uniform term at no
-  flow, and binding refuses a pack whose Arrival Type 3 set would give another; charging it at
-  every flow, rather than the delay's rise with saturation, is the engine's pick. That is about 21 s for
+  flow, and binding refuses a pack whose Arrival Type 3 set would give another. Until ecdce135
+  the engine charged it at every flow, and the figures that follow were measured so. That is about 21 s for
   a through movement and 13 s for a left turn open on its arrow and in its permissive green.
   Macro's mean time rises from 33.1 s a vehicle to 91.1 at the busiest hour. More of the flow
   turns left, 3,849 vehicles an hour on the turns against 2,453, and every arc stays below a
@@ -742,7 +751,16 @@ Run one signalized approach with
   94.10 against 91.07. `--example gap-probe` routes each hour's trips as the game does, from
   nothing and again from those routes: at every hour the relative gap at the capacities and
   waits the routes' own flows give is below the 1e-4 target, at most 9e-5, at 08:00 and 15:00,
-  so the 0.0038 d329f93's own routes stood at was that trial's. The meso example ends with
+  so the 0.0038 d329f93's own routes stood at was that trial's. From ecdce135 `macro-red-wait`
+  is the control delay itself at each signalled movement's flow, d1 with PF 1 and d2 with k 0.5
+  and T 900 s from the Arrival Type 3 set, I 1.0 for an isolated signal, since the corpus holds
+  metered arrivals open, and no initial queue; the uniform term is the lone driver's wait over
+  1 − min(1, X)·g/C, and `lone-driver-uniform-arrival` stays offered. At the busiest hour its
+  routes cost 117.27 s a vehicle against 112.08 under the lone driver's wait; the lone driver's
+  routes stand 0.0109 from its equilibrium and assigning from them ends within 0.009 of its
+  own, while its routes stand 0.0002 from the lone driver's equilibrium and end 0.151 away, so
+  the flat wait left routes loose that the control delay pins. Over ten minutes micro takes
+  115.7 s and meso 107.8 against 114.3 and 107.9. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
@@ -1138,7 +1156,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**196 nodes** · 15 open · 233 sources · claims 1548v / 695i / 34o · edges 404v / 1i / 0o · genesis 2026-10-18
+**197 nodes** · 15 open · 233 sources · claims 1560v / 699i / 34o · edges 407v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

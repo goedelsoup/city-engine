@@ -22,3 +22,9 @@ At 62baa79, over 60 minutes and route seeds 1 to 8. The means over the seeds, as
 ```
 
 With walkers, on the mean of eight seeds over the hour, by plan, letting in gave 190.172 s a vehicle entered and 127.62 missed turns; with falling in 193.760 s and 103.75; with any-lane turns and keeping clear 199.726 s and 87.50; with all three 200.815 s and 67.25. All three missed fewer than letting in on every seed and took longer a vehicle on every seed. Conflicts under 1 s were 0.25, 0.62, 0.25 and 0.75 a run, no plan crossed a line on red, the smallest gap was 2.10 to 2.13 m, and the hardest braking 16.61 to 20.80 m/s². The first two plans match the fall-in probe.
+
+Run as `-- 60 4` at e63e0128 with micro-give-way-at-b-safe at b-safe and again at none: with
+walkers, on the mean of four seeds, letting in and falling in gave 222.025 s a vehicle entered,
+181.25 missed, conflicts under 1 s 0.25 and the hardest braking 64.39 m/s² with it, and
+218.058 s, 181.75, 0.75 and 38.89 m/s² without; letting in alone 212.526 s, 240.50 missed and
+0.25 conflicts with it, and 209.949 s, 232.50 and 1.75 without. No plan crossed a line on red.

@@ -29,7 +29,7 @@ use std::thread::{self, JoinHandle};
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
-use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
+use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Trips};
 use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::NonExhaustPm25;
 use sim_core::idm::IdmParams;
@@ -129,6 +129,9 @@ pub struct MicroDefaults {
     pub let_in: bool,
     /// Whether a vehicle off course refused a lane nearer its turn slows to fall in behind it.
     pub fall_in: bool,
+    /// Whether a vehicle too near a giving-way line to stop comfortably still gives way while it
+    /// can stop at b_safe.
+    pub give_way_at_b_safe: bool,
     /// How a permissive left turn gives way.
     pub left_turn: (String, GapAcceptance),
 }
@@ -152,6 +155,7 @@ impl MicroDefaults {
             for_route: binding::game_route_lane_changes(&defaults)?,
             let_in: binding::game_let_in(&defaults)?,
             fall_in: binding::game_fall_in(&defaults)?,
+            give_way_at_b_safe: binding::game_give_way_at_b_safe(&defaults)?,
             left_turn: starter_city_left_turn(&td)?,
         })
     }
@@ -250,6 +254,9 @@ impl PedestrianDefaults {
 #[derive(Debug, Clone)]
 pub struct MacroDefaults {
     pub bpr: (String, Bpr),
+    /// The control delay charged at each line in place of BPR's slowing, with the id of the set
+    /// it came from, or none, for a lone driver's wait at red on top of it.
+    pub control_delay: Option<(String, ControlDelay)>,
     /// When the trips of each land use start, by its ITE code, with the sets they came from.
     pub demand: (String, Vec<(String, StartTimeProfile)>),
     /// Where the city's trips go: the distribution [`city_trips`] runs.
@@ -269,6 +276,7 @@ impl MacroDefaults {
         let codes: Vec<&str> = generation.1.iter().map(|(code, _)| code.as_str()).collect();
         Ok(MacroDefaults {
             bpr: binding::game_assignment(&td, &defaults)?,
+            control_delay: binding::game_control_delay(&td, &defaults)?,
             demand: binding::game_demand_profiles(&lua, &defaults, &codes)?,
             distribution: binding::game_trip_distribution(&defaults)?,
             generation,
@@ -1034,6 +1042,7 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             }
             sim.set_approach_slowing(meso.approach_slowing.as_ref().map(|a| &a.1));
             sim.set_giving_way_delay(meso.giving_way_delay);
+            sim.set_control_delay(macro_.control_delay.as_ref().map(|c| c.1));
             sim
         },
         &rates,
@@ -1332,6 +1341,7 @@ impl Game {
         micro.set_route_lane_changes();
         micro.set_let_in(defaults.let_in);
         micro.set_fall_in(defaults.fall_in);
+        micro.set_give_way_at_b_safe(defaults.give_way_at_b_safe);
         let view = View::all(micro.graph());
         let hour = hour_of_day(city.demand.starts_at * 3600.0);
         let lens = Lens::new(micro, meso_city(city, meso, macro_, hour), seed);
@@ -1658,6 +1668,14 @@ impl Game {
         self.lens.set_fall_in(on);
     }
 
+    /// Lets the lens's vehicles too near a giving-way line to stop comfortably still give way
+    /// while b_safe would stop them; see [`Lens::set_give_way_at_b_safe`]. On in the game by the
+    /// gameplay default `micro-give-way-at-b-safe`, read into [`MicroDefaults`]; off turns it off
+    /// for a trial.
+    pub fn set_give_way_at_b_safe(&mut self, on: bool) {
+        self.lens.set_give_way_at_b_safe(on);
+    }
+
     /// Lets the lens's vehicles keep a junction clear, holding at their line while the lane past
     /// it has no room, as a trial; see [`Lens::set_keep_clear`]. Off by default, and nothing in
     /// the game turns it on.
@@ -1906,6 +1924,11 @@ mod tests {
     #[test]
     fn micro_s_vehicles_fall_in_by_the_gameplay_default() {
         assert!(MicroDefaults::load(&pack::repo_root().unwrap()).unwrap().fall_in);
+    }
+
+    #[test]
+    fn micro_s_turners_give_way_at_b_safe_by_the_gameplay_default() {
+        assert!(MicroDefaults::load(&pack::repo_root().unwrap()).unwrap().give_way_at_b_safe);
     }
 
     #[test]
@@ -2368,14 +2391,15 @@ mod tests {
     }
 
     #[test]
-    fn the_red_wait_is_the_hcm_delay_at_no_flow_and_refused_if_the_pack_s_differs() {
+    fn lines_are_charged_the_hcm_control_delay_and_refused_if_the_pack_s_differs() {
         let root = pack::repo_root().unwrap();
         let (mut td, defaults) = traffic_design(&root).unwrap();
-        assert!(binding::game_assignment(&td, &defaults).is_ok());
+        let (id, delay) = binding::game_control_delay(&td, &defaults).unwrap().expect("the game charges the HCM control delay");
+        assert_eq!((id.as_str(), delay), ("arrival-type-3", ControlDelay { k: 0.5, filtering: 1.0, period: 900.0 }));
         let hcm = td.models.iter_mut().find(|m| m.node == binding::HCM_CONTROL_DELAY_NODE).unwrap();
         let set = hcm.parameter_sets.iter_mut().find(|s| s.id == "arrival-type-3").unwrap();
         set.parameters.iter_mut().find(|p| p.name == "f_pa_at_3").unwrap().value = Some(0.93);
-        let refused = binding::game_assignment(&td, &defaults).unwrap_err();
+        let refused = binding::game_control_delay(&td, &defaults).unwrap_err();
         assert!(refused.contains("progression factor"), "{refused}");
     }
 
