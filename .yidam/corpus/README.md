@@ -22,18 +22,18 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 7v / 0i / 0o | 2v / 0i / 0o | 50 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 34v / 5i / 0o | 8v / 0i / 0o | 181 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 37v / 6i / 0o | 8v / 0i / 0o | 191 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 11v / 3i / 0o | 2v / 0i / 0o | 80 |
+| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 12v / 3i / 0o | 2v / 0i / 0o | 83 |
 | [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
 | [sim-core-density.yml](component/sim-core-density.yml) | component | sim-core::density — output per worker over zones by density | 1 | 4v / 1i / 0o | — | 27 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
 | [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
-| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 36v / 16i / 0o | 4v / 0i / 0o | 234 |
-| [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 21v / 2i / 0o | 3v / 0i / 0o | 106 |
-| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 28v / 10i / 0o | 2v / 0i / 0o | 170 |
-| [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 12v / 4i / 0o | — | 73 |
+| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 37v / 16i / 0o | 4v / 0i / 0o | 238 |
+| [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 23v / 2i / 0o | 3v / 0i / 0o | 112 |
+| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 30v / 11i / 0o | 2v / 0i / 0o | 178 |
+| [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 13v / 5i / 0o | — | 77 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
 | [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 12v / 2i / 0o | — | 60 |
@@ -52,7 +52,7 @@ Sorted by: kind, then alphabetically.
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 22v / 6i / 0o | 2v / 0i / 0o | 104 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 23v / 2i / 0o | 3v / 0i / 0o | 109 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 24v / 2i / 0o | 3v / 0i / 0o | 113 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 20v / 2i / 0o | 2v / 0i / 0o | 106 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
@@ -60,6 +60,7 @@ Sorted by: kind, then alphabetically.
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 9v / 7i / 0o | 1v / 0i / 0o | 69 |
 | [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 12v / 12i / 0o | 1v / 0i / 0o | 98 |
+| [block-trips-split-over-its-kerbs.yml](design-decision/block-trips-split-over-its-kerbs.yml) | design-decision | A block's trips start and end at its four kerbs, an equal share on each | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 3 | 10v / 4i / 0o | 2v / 0i / 0o | 54 |
@@ -77,7 +78,7 @@ Sorted by: kind, then alphabetically.
 | [missing-input-is-not-runnable.yml](design-decision/missing-input-is-not-runnable.yml) | design-decision | A missing input is not-runnable, never a guess | 2 | 1v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
-| [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 3 | 7v / 4i / 0o | 2v / 0i / 0o | 50 |
+| [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 3 | 8v / 4i / 0o | 2v / 0i / 0o | 52 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
 | [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 51 |
@@ -93,7 +94,7 @@ Sorted by: kind, then alphabetically.
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
-| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 10v / 7i / 0o | 1v / 0i / 0o | 62 |
+| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 12v / 8i / 0o | 1v / 0i / 0o | 71 |
 | [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 26v / 13i / 1o | 5v / 0i / 0o | 160 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
@@ -119,14 +120,14 @@ Sorted by: kind, then alphabetically.
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
-| [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
+| [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130, 710 and 820 | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 47 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 15v / 9i / 0o | 2v / 0i / 0o | 86 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 43 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 36 |
 | [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged a lone driver's mean wait at its red | 6 | 7v / 8i / 0o | 3v / 0i / 0o | 84 |
 | [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: three persons | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 44 |
-| [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for five land uses | 4 | 12v / 5i / 0o | 3v / 0i / 0o | 65 |
+| [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 15v / 5i / 0o | 3v / 0i / 0o | 74 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 13v / 8i / 0o | 2v / 0i / 0o | 82 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
