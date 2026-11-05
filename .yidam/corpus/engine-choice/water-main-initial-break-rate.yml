@@ -1,0 +1,33 @@
+class: engine-choice
+label: "Water main break rate when laid: 0.02 a kilometre a year"
+description: |
+  A gameplay default, not a corpus claim: every water main breaks 0.02 times a kilometre a year
+  when it is laid, λ(t0) in Shamir and Howard's model, which then grows it by e^(a·age).
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at 6c749e3.
+  Its gap is absent: civic-infrastructure's model exports a as an observed range and no break
+  rate at the reference year, for any material or age. [verified] Source: the entry's gap, and
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). It is a round small
+  rate for a new main, not a figure from any source. [verified] Source: the entry's rationale.
+  At it the starter city's mains break some 300 times as often at year 50 as at founding.
+  [verified] Source: [the water break probe](../../catalog/ce-water-break-probe.md) at 6c749e3.
+  The starting rate scales every main's breaks alike and leaves when one break comes relative to
+  another unchanged; how fast they grow is a's. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-main-initial-break-rate
+links:
+  - target: ../component/sim-core-water.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

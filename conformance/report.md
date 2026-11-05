@@ -12,6 +12,8 @@ Game streets wear by the AASHTO 1993 flexible equation on set `wayback-200809222
 
 Game streets are improved by FHWA HERS's rule on set `wayback-20260116150128-https-rosap-ntl-bts-gov-view-dot`, checked every 1 years: a street below 1.5 is reconstructed to 4.6, and one that would fall below 2.4 within the period is resurfaced, gaining 1.8 up to 4.3; an improvement leaves the structural number as it was. The 0.3333 of streets with the most weekday ESALs are classed `urban_minor_arterial`, reconstructed below 2 and resurfaced below 2.6 (gameplay defaults `pavement-hers-functional-class`, `pavement-arterial-class`, `pavement-arterial-share` and `pavement-improvement-period-years`, not corpus claims; the levels and gains are the pack's).
 
+Game water mains break by Shamir and Howard's exponential model on set `wayback-20240415051830-https-pp-bme-hu-ci-article-download`: a main lies under every block of street, 0 years old when the city is founded, breaking 0.02 times a kilometre a year when laid, its rate growing by e^(a·age) with its own a drawn uniformly from 0.05 to 0.15 a year from a fixed seed (gameplay defaults `water-main-initial-break-rate`, `water-main-break-coefficient-draw` and `water-main-age-at-founding`, not corpus claims; the range for a is the pack's).
+
 
 ## `packs/land-use-activity.json`
 

@@ -54,6 +54,10 @@ description: |
   own (see [sim-core::pavement](sim-core-pavement.yml)); lib.rs lists nineteen modules.
   [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at
   eddb8d3.
+  From 6c749e3 water runs Shamir and Howard's exponential break rate, with a node of its own
+  (see [sim-core::water](sim-core-water.yml)); lib.rs lists twenty modules, water among those
+  serving macro. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
+  crates/sim-core/src/lib.rs, at 317ae21.
 properties:
   crate: sim-core
   source_path: crates/sim-core

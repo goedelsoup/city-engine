@@ -312,3 +312,12 @@ traffic volume, share of mileage or other rule that places a street in a functio
 its rationale says a third "is a round share that leaves most streets collectors, and is not a
 mileage share from any source". pavement-hers-functional-class now covers "every street not
 classed an arterial".
+
+At 6c749e3 three entries join for civic-infrastructure's Shamir and Howard model.
+water-main-initial-break-rate is 0.02 1/(km*yr), absent, as the model "exports the growth
+coefficient a as an observed range and no break rate λ(t0) at the reference year"; its
+rationale calls it "a round small rate for a new main" and "not a figure from any source", and
+says "the model is run past any span it was fitted on". water-main-break-coefficient-draw is
+"uniform", a selection, as the range comes "with no distribution over it and no value by
+material, diameter or soil". water-main-age-at-founding is 0 yr, absent: "Every main is laid
+new when the city is founded, as every street's pavement is built new".

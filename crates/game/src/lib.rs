@@ -38,9 +38,11 @@ use sim_core::micro::{MicroSim, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::pavement::{Design, Improvement, Pavement, Treatment};
+use sim_core::rng::SplitMix64;
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::walkway::Walkers;
+use sim_core::water::BreakRate;
 use sim_core::yielding::GapAcceptance;
 
 pub use city::{Crossing, StarterCity};
@@ -89,6 +91,9 @@ pub const ASSIGNMENT_ROUNDS: usize = 10;
 
 /// Seeds the lens's draws of routes for vehicles entering it.
 const LENS_SEED: u64 = 1;
+
+/// Seeds the draws of each water main's growth coefficient.
+const WATER_SEED: u64 = 1;
 
 /// Seeds the walkers' arrivals, destinations and desired speeds, apart from the lens's draws,
 /// so walkers change nothing vehicles do.
@@ -404,6 +409,58 @@ impl PavementDefaults {
         let periods = (years / period).ceil() as usize;
         let done = rule.over(&self.design.1.pavement(a_day), a_day * 365.0 * period, periods);
         done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
+    }
+}
+
+/// How the game's water mains break as they age: Shamir and Howard's exponential model from
+/// civic-infrastructure's pack, each main breaking `initial` times a kilometre a year when laid
+/// (gameplay default `water-main-initial-break-rate`), its rate growing by its own coefficient
+/// drawn uniformly over the pack's range for a (`water-main-break-coefficient-draw`), and
+/// `age` years old when the city is founded (`water-main-age-at-founding`).
+#[derive(Debug, Clone)]
+pub struct WaterDefaults {
+    /// The Shamir and Howard set's id.
+    pub set: String,
+    /// Breaks a kilometre a year when a main is laid.
+    pub initial: f64,
+    /// The range a main's a is drawn over, a year.
+    pub a: (f64, f64),
+    /// A main's age when the city is founded, years.
+    pub age: f64,
+}
+
+impl WaterDefaults {
+    /// Reads the game's water mains from gameplay-defaults.toml and the range for a from
+    /// civic-infrastructure's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (set, initial, a, age) = binding::game_water_mains(&ci, &defaults)?;
+        Ok(WaterDefaults { set, initial, a, age })
+    }
+}
+
+/// A water main under one block of street, both its links, one each way.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Main {
+    /// The block's links, the lower id first.
+    pub links: [LinkId; 2],
+    pub km: f64,
+    pub rate: BreakRate,
+    /// Its age when the city is founded, years.
+    pub age: f64,
+}
+
+impl Main {
+    /// Breaks expected in the main over the city's years `from` to `to`, counted from its
+    /// founding.
+    pub fn breaks(&self, from: f64, to: f64) -> f64 {
+        self.km * self.rate.between(self.age + from, self.age + to)
+    }
+
+    /// Breaks a year the main is expected to have in the city's year `year`.
+    pub fn rate_in(&self, year: f64) -> f64 {
+        self.km * self.rate.at(self.age + year)
     }
 }
 
@@ -1113,6 +1170,28 @@ impl Game {
         a_day.iter().zip(p.arterials(&a_day)).map(|(&a, arterial)| p.improvements(a, arterial, years)).collect()
     }
 
+    /// The city's water mains, one under each block of street, in the order of their lower
+    /// link's id: each pairs the block's two links, a kilometre for each kilometre of block, and
+    /// draws its own a from `w`'s range, in that order from a fixed seed, so the same city lays
+    /// the same mains.
+    pub fn mains(&self, w: &WaterDefaults) -> Vec<Main> {
+        let g = self.network.graph();
+        let mut rng = SplitMix64::new(WATER_SEED);
+        (0..g.link_count())
+            .filter_map(|l| {
+                let link = g.link(LinkId(l));
+                let back = (l + 1..g.link_count()).find(|&m| g.link(LinkId(m)).from == link.to && g.link(LinkId(m)).to == link.from)?;
+                let a = rng.uniform(w.a.0, w.a.1);
+                Some(Main {
+                    links: [LinkId(l), LinkId(back)],
+                    km: link.length / 1000.0,
+                    rate: BreakRate { initial: w.initial, a },
+                    age: w.age,
+                })
+            })
+            .collect()
+    }
+
     /// Non-exhaust PM2.5 the city's vehicles have emitted so far, kg, on both of the lens's
     /// tiers. Each micro vehicle's metres take its own mean speed on micro, to when it left or
     /// to now, as the trip mean speed. Meso keeps no vehicle apart from another, so its metres
@@ -1357,6 +1436,23 @@ mod tests {
         let a = p.arterials(&[5.0, 1.0, 9.0, 3.0, 9.0, 0.0]);
         assert_eq!(a, [false, false, true, false, true, false]);
         assert!(p.rule(true).1.deficiency > p.rule(false).1.deficiency);
+    }
+
+    #[test]
+    fn a_main_lies_under_each_block_and_draws_its_own_a_from_the_packs_range() {
+        let w = WaterDefaults::load(&pack::repo_root().expect("repo root")).expect("water defaults");
+        let g = game();
+        let mains = g.mains(&w);
+        let links = g.network.graph().link_count();
+        assert_eq!(2 * mains.len(), links);
+        let mut seen: Vec<LinkId> = mains.iter().flat_map(|m| m.links).collect();
+        seen.sort_by_key(|l| l.0);
+        assert!(seen.iter().enumerate().all(|(i, l)| l.0 == i), "a link under two mains or none");
+        assert!(mains.iter().all(|m| (w.a.0..=w.a.1).contains(&m.rate.a) && m.km > 0.0));
+        assert!(mains.windows(2).any(|p| p[0].rate.a != p[1].rate.a));
+        assert_eq!(mains, g.mains(&w));
+        let m = &mains[0];
+        assert!(m.rate_in(30.0) > m.rate_in(0.0) && (m.breaks(0.0, 10.0) - m.km * m.rate.between(w.age, w.age + 10.0)).abs() < 1e-12);
     }
 
     #[test]

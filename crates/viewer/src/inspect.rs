@@ -355,6 +355,17 @@ fn describe_link(city: &City, wear: &Wear, l: LinkId) -> String {
         years(Treatment::Resurface),
         years(Treatment::Reconstruct)
     ));
+    if let Some(m) = wear.main_under(l) {
+        let once = m.rate.age_at(1.0 / m.km).map(|age| age - m.age).filter(|&y| y >= 0.0);
+        s.push_str(&format!(
+            "\nwater main: {:.2} km, a {:.4}/yr, {:.3} breaks a year now, {}; {:.1} expected over {HORIZON:.0} yr",
+            m.km,
+            m.rate.a,
+            m.rate_in(0.0),
+            once.map_or("never one a year".to_string(), |y| format!("one a year at year {y:.0}")),
+            m.breaks(0.0, HORIZON)
+        ));
+    }
     s
 }
 
@@ -459,13 +470,14 @@ mod tests {
     }
 
     #[test]
-    fn a_link_shows_its_pavement_and_when_the_rule_resurfaces_it() {
+    fn a_link_shows_its_pavement_when_the_rule_resurfaces_it_and_its_water_main() {
         let city = running(10.0);
         let wear = Wear::load(&pack::repo_root().expect("repo root"), &city.game).expect("pavement defaults");
         let text = describe_link(&city, &wear, LinkId(0));
         assert!(text.starts_with("link 0 heading "), "{text}");
         assert!(text.contains("pavement: SN ") && text.contains("ESALs a weekday"), "{text}");
         assert!(text.contains("resurfaced in year ") && text.contains("reconstructed never"), "{text}");
+        assert!(text.contains("water main: ") && text.contains(" breaks a year now"), "{text}");
         let (a, b) = (Vec2::ZERO, Vec2::new(10.0, 0.0));
         assert_eq!((segment_distance(Vec2::new(5.0, 3.0), a, b), segment_distance(Vec2::new(-4.0, 3.0), a, b)), (3.0, 5.0));
     }

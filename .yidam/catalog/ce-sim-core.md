@@ -757,3 +757,11 @@ as it was and restores only serviceability, from which the equation wears it aga
 new." Its tests hold the rule's two triggers and gains, and that a street designed for 500
 ESALs a day over 20 years is first resurfaced in years 19 to 22, again later, and never
 reconstructed.
+
+At 6c749e3 sim-core gains water, "How a water main's breaks grow with its age (macro): Shamir
+and Howard's exponential break-rate model, λ(t) = λ(t0)·e^{a·(t−t0)}". BreakRate holds the rate
+a kilometre a year when laid and a; ::at gives the rate at an age, ::between its integral, the
+breaks a kilometre between two ages, and ::age_at the age at which the rate reaches a given
+one. Its test holds that the rate grows by e in 1/a years, that a year's integral lies between
+the rates at its ends and the years sum to the span's, and the flat case a = 0. At 317ae21 the
+crate comment names water among the modules serving macro.

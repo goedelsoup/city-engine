@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Water main growth coefficient: drawn uniformly per main"
+description: |
+  A gameplay default, not a corpus claim: each water main draws its own Shamir and Howard
+  coefficient a uniformly over civic-infrastructure's observed range, 0.05 to 0.15 a year, from a
+  fixed seed in the order the mains are laid. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game](../../catalog/ce-game.md)
+  at 6c749e3.
+  Its gap is a selection: the pack gives the range with no distribution over it and no value by
+  material, diameter or soil. [verified] Source: the entry's gap, and
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). A uniform draw
+  assumes nothing about where in the range a main falls. [verified] Source: the entry's
+  rationale.
+  In the starter city the 24 mains draw a from 0.0566 to 0.1471. [verified] Source:
+  [the water break probe](../../catalog/ce-water-break-probe.md) at 6c749e3. Over decades a
+  dominates the starting rate: a main at the top of the range breaks e^6 times as often by year
+  60 as one at the bottom, so which mains fail first is set by the draw. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-main-break-coefficient-draw
+links:
+  - target: ../component/sim-core-water.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
