@@ -9,10 +9,12 @@
 //! The residual land value pro forma ([`game::ProFormaDefaults`]) says what a unit of new floor
 //! would leave for each block's land at those prices, as a share of what building it costs. The
 //! inspect panel shows it, and the overlay rings each block where new floor of either kind would
-//! pay. Nothing builds on it.
+//! pay. `B` runs a round of development ([`game::DevelopmentDefaults::develop`]): each ringed
+//! block's floor of the kind that pays grows, the game's trips are worked out again for the grown
+//! city, and the blocks are priced again.
 
 use bevy::prelude::*;
-use game::{ArswDefaults, BlockValue, Game, PedestrianDefaults, ProFormaDefaults};
+use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults};
 use sim_core::network::LinkId;
 use sim_core::proforma::ProForma;
 
@@ -32,23 +34,69 @@ pub struct Prices {
     pub kerbs: Vec<[LinkId; 4]>,
     pub pro_forma: ProForma,
     pub on: bool,
+    development: DevelopmentDefaults,
+    /// What [`Game::set_demand`] reads to work the trips out again.
+    macro_: MacroDefaults,
+    fleet: FleetDefaults,
+    /// Rounds of development run, and what the last one grew.
+    pub rounds: usize,
+    pub last: String,
 }
 
 impl Prices {
-    /// The model's prices on `game`'s blocks, its parameters, the walkers' speeds and the pro
-    /// forma read under `root`.
+    /// The model's prices on `game`'s blocks, with its parameters, the walkers' speeds, the pro
+    /// forma and what a round of development reads, under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
-        let m = ArswDefaults::load(root)?.0;
-        let walk = PedestrianDefaults::load(root)?.desired_speed.mean;
-        let values = game::block_values(game.city(), &m, walk)?;
+        let development = DevelopmentDefaults::load(root)?;
+        let values = development.values(game.city())?;
         let kerbs = values.iter().map(|b| game.city().kerbs(b.column, b.row)).collect();
-        let pro_forma = ProFormaDefaults::load(root)?.0;
-        Ok(Prices { values, kerbs, pro_forma, on: false })
+        let (macro_, fleet) = (MacroDefaults::load(root)?, FleetDefaults::load(root, &MicroDefaults::load(root)?)?);
+        Ok(Prices {
+            values,
+            kerbs,
+            pro_forma: development.pro_forma,
+            on: false,
+            development,
+            macro_,
+            fleet,
+            rounds: 0,
+            last: String::new(),
+        })
     }
 
     /// The block link `l` runs past, with it on its right.
     pub fn block_beside(&self, l: LinkId) -> Option<&BlockValue> {
         self.kerbs.iter().position(|k| k.contains(&l)).map(|i| &self.values[i])
+    }
+
+    /// Runs a round of development on `game`'s city, works its trips out again and prices its
+    /// blocks again, and says in `last` what grew.
+    pub fn develop(&mut self, game: &mut Game) {
+        self.rounds += 1;
+        let round = self.rounds;
+        let grown = self.development.develop(game.city()).and_then(|(demand, grown)| {
+            game.set_demand(demand, &self.macro_, Some(&self.fleet))?;
+            self.values = self.development.values(game.city())?;
+            Ok(grown)
+        });
+        self.last = match grown {
+            Ok(g) if g.is_empty() => format!("development round {round}: new floor pays nowhere; nothing grew"),
+            Ok(g) => {
+                let blocks: Vec<String> = g
+                    .iter()
+                    .map(|g| {
+                        let kind = match (g.living, g.work) {
+                            (true, true) => "homes and work",
+                            (true, false) => "homes",
+                            _ => "work",
+                        };
+                        format!("({}, {}) {kind}", g.column, g.row)
+                    })
+                    .collect();
+                format!("development round {round} grew {}", blocks.join(", "))
+            }
+            Err(e) => format!("development round {round} failed: {e}"),
+        };
     }
 
     /// Whether new floor of either kind on `b` would leave something for its land.
@@ -90,7 +138,7 @@ pub struct PricePlugin;
 
 impl Plugin for PricePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (toggle, shade.after(crate::draw)));
+        app.add_systems(Update, (toggle, develop, shade.after(crate::draw)));
     }
 }
 
@@ -98,6 +146,13 @@ impl Plugin for PricePlugin {
 fn toggle(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
     if input.just_pressed(KeyCode::KeyL) {
         prices.on = !prices.on;
+    }
+}
+
+/// `B` runs a round of development on the game's city.
+fn develop(input: Res<ButtonInput<KeyCode>>, mut city: ResMut<City>, mut prices: ResMut<Prices>) {
+    if input.just_pressed(KeyCode::KeyB) {
+        prices.develop(&mut city.game);
     }
 }
 
@@ -143,5 +198,24 @@ mod tests {
         assert_eq!((dearness(1.0 / SPAN), dearness(1.0), dearness(SPAN * SPAN)), (0.0, 0.5, 1.0));
         assert!(prices.values.iter().any(|b| prices.pays(b)) && !prices.values.iter().all(|b| prices.pays(b)));
         assert!(describe(dearest, &prices.pro_forma).contains("for living none"));
+    }
+
+    #[test]
+    fn rounds_of_development_grow_the_paying_blocks_until_none_pays() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        let mut prices = Prices::load(&root, &game).expect("defaults");
+        let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
+        let before = homes(&game);
+        prices.develop(&mut game);
+        assert!(prices.last.contains("grew") && homes(&game) > before, "{}", prices.last);
+        for _ in 0..20 {
+            if !prices.values.iter().any(|b| prices.pays(b)) {
+                break;
+            }
+            prices.develop(&mut game);
+        }
+        prices.develop(&mut game);
+        assert!(prices.last.contains("nothing grew"), "{}", prices.last);
     }
 }
