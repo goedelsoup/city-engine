@@ -497,6 +497,25 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              `water-main-age-at-founding`, not corpus claims; the range for a is the pack's).\n"
         );
     }
+    if pack.models.iter().any(|m| m.node == binding::C57_91_NODE) {
+        let ([aging, rated], t, a, (lo, hi), load) = binding::game_transformers(pack, defaults)?;
+        let _ = writeln!(
+            report,
+            "Game transformers age by IEEE C57.91 on sets `{aging}` and `{rated}`: a transformer serves every block of \
+             street at a steady {load} of its rating at the {} °C reference ambient, its loss ratio drawn uniformly from \
+             {lo} to {hi} from a fixed seed, so its rises sit at their ultimate values, {} °C top oil and {} °C hottest \
+             spot over it at rated load, and no time constant enters. Its insulation ages by F_AA against the {} °C \
+             reference, about {:.1} °C and {:.3} times normal at R {lo} (gameplay defaults `transformer-load-per-unit` \
+             and `transformer-loss-ratio-draw`, not corpus claims; the rises, exponents and aging constants are the \
+             pack's).\n",
+            t.ambient,
+            t.top_oil_rise,
+            t.hot_spot_rise,
+            a.reference,
+            t.hot_spot(load, lo),
+            a.factor(t.hot_spot(load, lo))
+        );
+    }
     let kinds = [
         (FixtureKind::Empirical, "Empirical: the model against observation"),
         (FixtureKind::ReferenceImplementation, "Reference implementation: the engine against the corpus's own calculator"),

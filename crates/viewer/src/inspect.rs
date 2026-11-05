@@ -366,6 +366,17 @@ fn describe_link(city: &City, wear: &Wear, l: LinkId) -> String {
             m.breaks(0.0, HORIZON)
         ));
     }
+    if let Some(t) = wear.transformer_serving(l) {
+        s.push_str(&format!(
+            "\ntransformer: {} of rating, R {:.2}, hottest spot {:.1} °C, aging {:.3}x normal, one normal life in {:.0} yr; {:.0}% used over {HORIZON:.0} yr",
+            t.load,
+            t.r,
+            t.hot_spot(),
+            t.aging_factor(),
+            t.life_years(),
+            100.0 * t.life_used(HORIZON)
+        ));
+    }
     s
 }
 
@@ -470,7 +481,7 @@ mod tests {
     }
 
     #[test]
-    fn a_link_shows_its_pavement_when_the_rule_resurfaces_it_and_its_water_main() {
+    fn a_link_shows_its_pavement_when_the_rule_resurfaces_it_its_water_main_and_its_transformer() {
         let city = running(10.0);
         let wear = Wear::load(&pack::repo_root().expect("repo root"), &city.game).expect("pavement defaults");
         let text = describe_link(&city, &wear, LinkId(0));
@@ -478,6 +489,7 @@ mod tests {
         assert!(text.contains("pavement: SN ") && text.contains("ESALs a weekday"), "{text}");
         assert!(text.contains("resurfaced in year ") && text.contains("reconstructed never"), "{text}");
         assert!(text.contains("water main: ") && text.contains(" breaks a year now"), "{text}");
+        assert!(text.contains("transformer: ") && text.contains(" °C, aging "), "{text}");
         let (a, b) = (Vec2::ZERO, Vec2::new(10.0, 0.0));
         assert_eq!((segment_distance(Vec2::new(5.0, 3.0), a, b), segment_distance(Vec2::new(-4.0, 3.0), a, b)), (3.0, 5.0));
     }
