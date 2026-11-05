@@ -44,3 +44,8 @@ theta_a_ref, θ_A,ref, 30 degC at [inference], with the span "value: 30" and the
 wayback-20241228130443-http-arxiv-org-pdf-1807-03225, gives delta_theta_to_r 60 degC and tau_w
 5 min at [verified], and delta_theta_h_r 20 degC and r as an observed range of 2.67 to 3.57 at
 [inference]. It exports no oil time constant, no load and no N(t0).
+
+Read at commit eec5f15, pinned at civic-infrastructure d43dee80916b. The only change is to the
+C57.91 model's set wayback-20241228130443-http-arxiv-org-pdf-1807-03225, which gains tau_to, the
+rated oil time constant for 5–175 kVA units, as an observed range of 181 to 332 min at
+[inference]. It still exports no load, no aging to failure and no N(t0).

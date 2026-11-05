@@ -88,9 +88,17 @@ description: |
   [sim-core::transformer](../component/sim-core-transformer.yml)), and the conformance report
   states it. [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
   report](../../catalog/ce-conformance-report.md) at f039593.
+  At the re-pin d43dee80916b, eec5f15 here, the C57.91 model's second set gains the rated oil
+  time constant for 5–175 kVA units as an observed range of 181 to 332 minutes at [inference];
+  no load, no aging to failure and no N(t0) are exported. [verified] Source: [the
+  pack](../../catalog/pack-civic-infrastructure.md) and [the
+  draft](../../catalog/oq-ci-transformer-loading.md), re-read at the re-pin. The game's steady
+  load leaves each rise at its ultimate value, so the range is pinned and does not enter, and
+  every conformance outcome matches the baseline. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at eec5f15.
 properties:
   corpus: civic-infrastructure
-  pack_commit: 347d67805e10d8f11999eb187a77dd05dd920399
+  pack_commit: d43dee80916b104d47f76b51d40864deedd0e231
 links:
   - target: ../component/pack.yml
     relationship: read-by

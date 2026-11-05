@@ -152,8 +152,8 @@ expectation the viewer shows, not events in play.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
-sits at its ultimate value and the oil time constant, which the pack does not give, never
-enters; each draws its own loss ratio uniformly from the pack's 2.67 to 3.57. The starter city's
+sits at its ultimate value and the oil time constant, which the pack gives only as a range of
+181 to 332 minutes, never enters; each draws its own loss ratio uniformly from the pack's 2.67 to 3.57. The starter city's
 24 transformers run their hottest spot at about 95 °C and age at about 0.2 times the normal
 rate, consuming one normal life of 20.5 years in 96 to 104 years (`--example
 transformer-aging-probe`). At full rating the same unit takes 20.5 years, and at 1.3 times it
@@ -1051,9 +1051,11 @@ hot-spot temperature, for a link from insulation aging to failure, and for Shami
 starting break rate and a by material. It is answered in part at the pin `347d678`: the pack
 exports the rated top-oil and hot-spot rises, the winding time constant, the loss ratio and a
 30 °C reference ambient, and not the oil time constant, a load, aging to failure or the starting
-break rate, which it held back for want of a unit the engine's schema now lists. The game runs
-C57.91 at a steady load that is a gameplay default, and the draft now asks the pack to export
-DOE's peak loading, a daily load shape and the oil time constant.
+break rate. At the pin `d43dee8` the pack adds the oil time constant for 5–175 kVA units as a
+range of 181 to 332 minutes, and holds DOE's peak loading out for want of a triangular kind and
+a printed apex, the starting break rate out for its open standing, and a load shape, an hourly
+ambient and aging to failure open. The game runs C57.91 at a steady load that is a gameplay
+default, so the range does not enter.
 
 ## Commands
 
@@ -1136,7 +1138,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**196 nodes** · 15 open · 233 sources · claims 1546v / 694i / 34o · edges 404v / 1i / 0o · genesis 2026-10-18
+**196 nodes** · 15 open · 233 sources · claims 1548v / 695i / 34o · edges 404v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
