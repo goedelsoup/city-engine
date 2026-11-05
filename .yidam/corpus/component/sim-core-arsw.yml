@@ -8,14 +8,12 @@ description: |
   around a block. Each block's floor of each kind is given, so the model's choice of use does not
   arise, and the city's workers are fixed. [verified] Source: crates/sim-core/src/arsw.rs, and
   [sim-core](../../catalog/ce-sim-core.md) at 20cc0ca7.
-  No pack carries the model: it came into urban-land-markets after the pack the engine pins was
-  built, and the corpus has not built one since. Binding reads its six parameters, the Berlin
-  pooled estimates, from the parameter nodes as gameplay defaults, and its three shares from a
-  finding's conditions, and refuses them once the pack carries the model (see
-  [the estimates](../engine-choice/arsw-berlin-estimates.yml) and
-  [the shares](../engine-choice/arsw-shares.yml)). [verified] Source:
-  [binding](../../catalog/ce-binding.md) and
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 3de1afac.
+  From 469de33c urban-land-markets' pack carries the model, and binding reads its six parameters
+  and three shares from the Berlin set a gameplay default selects, the pooled one, each estimate
+  at its mean (see [the set](../engine-choice/arsw-berlin-estimates.yml)). Before it the engine
+  read them around the pack, from the parameter nodes and a finding's conditions. [verified]
+  Source: [binding](../../catalog/ce-binding.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 469de33c.
   Nothing in the loop runs the model. On the starter city every home lies one block's walk from
   every workplace, so commutes cannot tell the blocks apart and the two flats blocks hold half
   the workers each at one price, with or without residential spillovers; the north-west's larger

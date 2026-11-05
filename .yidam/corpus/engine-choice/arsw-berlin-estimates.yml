@@ -1,26 +1,30 @@
 class: engine-choice
-label: "Quantitative city parameters: Berlin's pooled estimates"
+label: "Quantitative city parameters: Berlin's pooled set, picked from the pack"
 description: |
   A gameplay default, not a corpus claim: the engine runs Ahlfeldt, Redding, Sturm and Wolf's
-  quantitative city on the pooled efficient GMM estimates from Berlin's division and
-  reunification, ε 7.7143, ν 0.0987 a minute, λ 0.0657, δ 0.3594 a minute, η 0.1444 and ρ
-  0.7376 a minute, in six entries, arsw-epsilon, -nu, -lambda, -delta, -eta and -rho. [verified]
-  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
-  [binding](../../catalog/ce-binding.md) at 20cc0ca7.
-  Each gap is an omission: the parameter node gives the estimate as verified and each entry
-  quotes it, but the model and its parameters came into urban-land-markets after the pack the
-  engine pins was built, at aa15e40, and the corpus has not built its pack since. [verified]
-  Source: the entries' gaps at 3de1afac.
-  Each rationale calls running a Berlin estimate in the engine's city the engine's doing, as the
-  model node holds open whether the spillover parameters hold in other cities. The entries stand
-  until the pack carries the model, which the engine has asked for (see
-  [the draft question](../../catalog/oq-ulm-arsw-export.md)). [verified] Source: the same.
+  quantitative city on the pooled efficient GMM set, one of the three urban-land-markets' pack
+  exports, in the selection arsw-set, reading each of its six estimates at its normal mean and
+  its three shares as given. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 469de33c.
+  The gap is a selection: the pack exports sets from Berlin's division, its reunification and
+  both pooled, each with the paper's chosen shares, and names none for an engine's use. The
+  rationale takes the pooled set, the one the engine had read around the pack from the parameter
+  nodes, and calls running a Berlin estimate in the engine's city the engine's doing, as the
+  model node holds open whether the spillover parameters hold in other cities. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 469de33c.
+  The pooled set's means are the values the nine entries this one replaces quoted, so prices and
+  development run as before the re-pin. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md)
+  and [the game crate](../../catalog/ce-game.md) at 469de33c.
   At the engine's walking times, residential spillovers set by η and ρ shape a row's floor price
   gradient about as much as the commute does. [verified] Source:
   [the arsw probe](../../catalog/ce-arsw-probe.md) at 3de1afac.
+  The land share alone turns floor prices into land prices, as their fourth power at 0.25, so
+  four blocks from a row's offices a floor price 14% lower is land 45% cheaper. [verified]
+  Source: the same.
 properties:
   choice_kind: gameplay-default
-  key: arsw-epsilon
+  key: arsw-set
 links:
   - target: ../component/sim-core-arsw.yml
     relationship: constrains

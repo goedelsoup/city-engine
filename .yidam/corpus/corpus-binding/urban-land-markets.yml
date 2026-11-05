@@ -25,9 +25,17 @@ description: |
   [sim-core::proforma](../component/sim-core-proforma.yml)), as the pack at the pin does not
   carry the model, though the corpus held it then. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 13481686.
+  From 469de33c the engine reads the pack pinned at adfab44c79a2, which holds 3 models, Ciccone
+  and Hall's, the quantitative city and the pro forma, 5 parameter sets and 4 effects, and still
+  no scenarios or fixtures. The quantitative city runs on the pooled Berlin set a selection
+  picks, and the pro forma on a profit and fees picked within the bands the pack exports, with
+  the value over cost, finance and build period still defaults for values the corpus holds open.
+  [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md),
+  [binding](../../catalog/ce-binding.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 469de33c.
 properties:
   corpus: urban-land-markets
-  pack_commit: ea0ecdb47f0ca28cd83b3b48b4b5985b6a78edf2
+  pack_commit: adfab44c79a2bcbc817d25b766ea869a366feff0
 links:
   - target: ../component/pack.yml
     relationship: read-by
