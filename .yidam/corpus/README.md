@@ -36,13 +36,14 @@ Sorted by: kind, then alphabetically.
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
 | [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 12v / 2i / 0o | — | 60 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
-| [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 6v / 1i / 0o | — | 32 |
+| [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 7v / 2i / 0o | — | 38 |
 | [sim-core-transformer.yml](component/sim-core-transformer.yml) | component | sim-core::transformer — IEEE C57.91's insulation aging at a steady load | 1 | 4v / 1i / 0o | — | 33 |
+| [sim-core-ttc.yml](component/sim-core-ttc.yml) | component | sim-core::ttc — walkers that steer by time to collision | 1 | 4v / 1i / 0o | — | 34 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 17v / 0i / 0o | 3v / 0i / 0o | 89 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 18v / 0i / 0o | 3v / 0i / 0o | 93 |
 | [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 8v / 1i / 0o | 4v / 0i / 0o | 59 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -50,7 +51,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 22v / 6i / 0o | 2v / 0i / 0o | 104 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 22v / 2i / 0o | 3v / 0i / 0o | 101 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 19v / 2i / 0o | 2v / 0i / 0o | 100 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 20v / 2i / 0o | 2v / 0i / 0o | 106 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
@@ -179,6 +180,9 @@ Sorted by: kind, then alphabetically.
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
 | [transformer-loss-ratio-draw.yml](engine-choice/transformer-loss-ratio-draw.yml) | engine-choice | Transformer loss ratio: drawn uniformly per transformer | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [ttc-driving-relaxation.yml](engine-choice/ttc-driving-relaxation.yml) | engine-choice | TTC driving relaxation: the 2000 body-force set's τ | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [ttc-interaction-strength.yml](engine-choice/ttc-interaction-strength.yml) | engine-choice | TTC interaction strength: the node's k of 1.5, read as m² | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [ttc-push-cap.yml](engine-choice/ttc-push-cap.yml) | engine-choice | TTC push cap: a walker's drive from rest, and no push between overlapping discs | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 7 | 16v / 23i / 1o | 3v / 0i / 0o | 163 |
 | [water-main-age-at-founding.yml](engine-choice/water-main-age-at-founding.yml) | engine-choice | Water main age at founding: new | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 26 |
 | [water-main-break-coefficient-draw.yml](engine-choice/water-main-break-coefficient-draw.yml) | engine-choice | Water main growth coefficient: drawn uniformly per main | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
