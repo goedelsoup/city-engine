@@ -238,3 +238,10 @@ model/webster-optimum-cycle-length.yml) by game_webster, which requires exactly 
 set and checks lost_time_coefficient dimensionless and constant in seconds, returning the set's
 name and a sim-core Webster. It takes the gameplay defaults webster-green-split, which takes
 only "proportional", and webster-design-flows, which takes only "critical-hour-busiest-approach".
+
+At 1d29459 binding reads traffic-design's HCM pedestrian critical gap (PEDESTRIAN_GAP_NODE,
+model/hcm-pedestrian-critical-gap.yml) by game_pedestrian_gap, which requires exactly one
+parameter set and checks start_up_time in seconds, returning the set's name and a sim-core
+PedestrianGap. It takes the gameplay defaults midblock-crossing-wait, which takes only
+"adams-lone-walker", and midblock-crossing-speed, which takes only "pedestrian-clearance-speed".
+The same commit formats the Webster code, which had merged with cargo fmt's check failing.

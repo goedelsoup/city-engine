@@ -419,3 +419,14 @@ level's amber, all-red and permissive left. webster_design_plan plans the hour w
 highest. A new test holds that the plan's cycle is the rule's, that each phase's effective green
 over its flow ratio is the same, that both arrows are equal and amber and all-red the level's,
 and that Y of 1 is refused. The crate's 41 tests pass. Nothing in the loop runs the plan.
+
+At 1d29459 game reckons what a walker would wait to cross each block between its junctions, outside
+the loop. PedestrianGapDefaults::load reads the start-up time by binding and the clearance
+speed from the walk signals' defaults. midblock_waits routes an hour's trips under the level's
+plan, sums the flow on each block's two links, and gives each block a MidblockWait: its links,
+the crossing's length, the street's width from kerb to kerb, the two-way flow, the critical gap
+and the wait. Game::blocks now calls a free function blocks over a lane graph, which
+midblock_waits shares. A new test holds that every link lies in exactly one block, that each
+crossing is the street's width at the HCM's critical gap for the clearance speed, and that a
+busier block waits no less. The crate's 42 tests pass, and the workspace's. Nothing in the loop
+crosses away from the junctions.
