@@ -25,7 +25,7 @@ Sorted by: kind, then alphabetically.
 | [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 38v / 6i / 0o | 8v / 0i / 0o | 196 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 6v / 2i / 0o | — | 46 |
-| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 14v / 4i / 0o | 2v / 0i / 0o | 94 |
+| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 15v / 4i / 0o | 2v / 0i / 0o | 100 |
 | [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
 | [sim-core-density.yml](component/sim-core-density.yml) | component | sim-core::density — output per worker over zones by density | 1 | 4v / 1i / 0o | — | 27 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
@@ -55,7 +55,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 24v / 7i / 0o | 2v / 0i / 0o | 112 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 24v / 2i / 0o | 3v / 0i / 0o | 113 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 21v / 2i / 0o | 2v / 0i / 0o | 113 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 7v / 0i / 0o | 1v / 0i / 0o | 45 |
@@ -128,7 +128,7 @@ Sorted by: kind, then alphabetically.
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 15v / 9i / 0o | 2v / 0i / 0o | 86 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 43 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 36 |
-| [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged a lone driver's mean wait at its red | 6 | 9v / 9i / 0o | 3v / 0i / 0o | 95 |
+| [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged the HCM control delay at its flow | 7 | 13v / 11i / 0o | 3v / 0i / 0o | 124 |
 | [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: three persons | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 44 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 15v / 5i / 0o | 3v / 0i / 0o | 74 |
@@ -142,6 +142,7 @@ Sorted by: kind, then alphabetically.
 | [meso-walker-holds.yml](engine-choice/meso-walker-holds.yml) | engine-choice | Meso walker holds: meso holds every movement over a crossing half the walkers have in use | 7 | 155v / 143i / 18o | 5v / 0i / 0o | 1569 |
 | [micro-fall-in.yml](engine-choice/micro-fall-in.yml) | engine-choice | Micro falling in: a vehicle refused the lane beside it drops back behind that lane's queue | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 47 |
 | [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [micro-give-way-at-b-safe.yml](engine-choice/micro-give-way-at-b-safe.yml) | engine-choice | Micro giving way at b_safe: a turner too near its line to stop comfortably still gives way if it can stop harder | 6 | 6v / 2i / 0o | 3v / 0i / 0o | 61 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
 | [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 43v / 29i / 1o | 4v / 0i / 0o | 314 |
 | [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 4 | 7v / 2i / 1o | 3v / 0i / 0o | 54 |
