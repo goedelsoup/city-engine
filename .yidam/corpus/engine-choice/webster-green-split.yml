@@ -1,0 +1,34 @@
+class: engine-choice
+label: "Webster green split: proportional to flow ratio"
+description: |
+  A gameplay default, not a corpus claim: a Webster plan shares its effective green among the
+  four phases in proportion to their critical flow ratios, with each phase's lost time taken
+  from the meso clock and each lane's saturation flow from the meso curve, and both protected
+  arrows, which the level times with one value, given the larger left ratio. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at 8640f3d.
+  Its gap is an absence: traffic-design's pack exports Webster's cycle rule only, with no split
+  rule, lost time or saturation flows. [verified] Source: the entry's gap, and
+  [traffic-design's pack](../../catalog/pack-traffic-design.md).
+  At the critical hour it gives the arrows 14.9 s each and the through phases 8.1 and 9.6 s.
+  [verified] Source: [the Webster timing probe](../../catalog/ce-webster-timing-probe.md) at
+  8640f3d. A split by protected-phase ratios ignores the lefts that turn in the through green, which
+  is the likeliest reason the plan routes worse than the level's. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: webster-green-split
+links:
+  - target: ../component/sim-core-webster.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

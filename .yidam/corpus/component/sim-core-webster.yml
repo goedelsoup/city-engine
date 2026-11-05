@@ -1,0 +1,36 @@
+class: component
+label: sim-core::webster — Webster's optimum cycle and a proportional split
+description: |
+  Webster holds a lost time coefficient and a constant and gives the cycle
+  (coefficient·L + constant)/(1 − Y) for a total lost time L and a sum of critical flow ratios
+  Y, refusing Y of 1 or more; split shares the effective green C − L among the phases in
+  proportion to their flow ratios. [verified] Source: crates/sim-core/src/webster.rs, and
+  [sim-core](../../catalog/ce-sim-core.md), at 8640f3d. Its test holds that the cycle grows steeply
+  as Y nears 1, is refused at 1, and that the split fills the effective green. [verified]
+  Source: the same.
+  Binding's game_webster reads the coefficients 1.5 and 5 s from traffic-design's one set,
+  fhwa-hop-08-024-signal-timing-manual. The game reckons each phase's flow ratio from the
+  level's own routed flows over the meso curve's capacity, its lost time from the meso clock,
+  and plans the hour whose ratios sum highest; the split and the design flows are gameplay
+  defaults (see [the split](../engine-choice/webster-green-split.yml) and
+  [the design flows](../engine-choice/webster-design-flows.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
+  8640f3d. traffic-design declined to export a lost time or a saturation flow, holding both as
+  site inputs, so the engine's reckoning of its own site stands in for them. [verified] Source:
+  docs/open-questions/traffic-design-signal-requests.md, its status.
+  Nothing in the loop runs the plan. Run as a probe at 08:00, Y is 0.543 and the plan a 71.5 s
+  cycle against the level's 90 s, with arrows of 14.9 s against 8 and through greens of 8.1 and
+  9.6 s against 25. Routed under it, the mean trip takes 95.4 s against 90.7 and the busiest
+  signalled movement runs at 0.869 of capacity against 0.490, and an 18 m crossing does not fit
+  its east–west green. [verified] Source: [the Webster timing
+  probe](../../catalog/ce-webster-timing-probe.md) at 8640f3d.
+  The rule times protected phases; the level's lefts are permissive and ride the through green,
+  which the flow ratios do not see, so the plan likely gives the arrows too much and the through
+  phases too little. Webster also knows nothing of the pedestrian minimum greens the level's
+  crossings need. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/webster.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

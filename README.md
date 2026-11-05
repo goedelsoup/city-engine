@@ -159,6 +159,18 @@ rate, consuming one normal life of 20.5 years in 96 to 104 years (`--example
 transformer-aging-probe`). At full rating the same unit takes 20.5 years, and at 1.3 times it
 takes under one, so the load sets the answer. The load and the draw are gameplay defaults, since
 the pack exports no load. Aging is shown in the viewer; nothing fails in play.
+The game can also time the city's signals by Webster's optimum cycle from traffic-design's
+pack, C = (1.5 L + 5 s)/(1 − Y), though nothing in play does: the level's 90 s plan still
+times every junction. Fed the hour whose critical flow ratios sum highest, 08:00 at Y 0.543,
+with each phase's busiest approach anywhere in the city, the engine's own lost time of 4.61 s a
+phase and its meso curve's saturation flow, the rule gives a 71.5 s cycle with 14.9 s arrows
+and through greens of 8.1 and 9.6 s, against the level's 8 and 25 (`--example
+webster-timing-probe`). Routed under it, the mean trip takes 95.4 s against 90.7, the busiest
+signalled movement runs at 0.87 of capacity against 0.49, and an 18 m crossing no longer fits
+its green. The rule times protected phases, and the level's lefts are permissive and turn in
+the through green, which is the likeliest reason it does worse. The split and the design flows
+are gameplay defaults; traffic-design holds lost time and saturation flow as site inputs, not
+values to export.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1043,7 +1055,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**170 nodes** · 15 open · 223 sources · claims 1405v / 666i / 34o · edges 347v / 1i / 0o · genesis 2026-10-18
+**173 nodes** · 15 open · 224 sources · claims 1419v / 668i / 34o · edges 353v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

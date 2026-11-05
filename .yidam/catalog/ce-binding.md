@@ -232,3 +232,9 @@ defaults transformer-loss-ratio-draw, which takes only "uniform", and transforme
 checked positive with unit 1. "That the reference ambient is the ambient a transformer runs in,
 and that a steady load stands for a day's, are the engine's readings; the values are the pack's
 but the load." It returns the type alias Transformers.
+
+At 8640f3d binding reads traffic-design's Webster model (WEBSTER_NODE,
+model/webster-optimum-cycle-length.yml) by game_webster, which requires exactly one parameter
+set and checks lost_time_coefficient dimensionless and constant in seconds, returning the set's
+name and a sim-core Webster. It takes the gameplay defaults webster-green-split, which takes
+only "proportional", and webster-design-flows, which takes only "critical-hour-busiest-approach".

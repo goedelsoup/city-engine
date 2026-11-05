@@ -62,6 +62,10 @@ description: |
   its own (see [sim-core::transformer](sim-core-transformer.yml)); lib.rs lists twenty-one
   modules, transformer among those serving macro. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at f039593.
+  From 8640f3d webster gives Webster's optimum cycle and a proportional split, with a node of its own
+  (see [sim-core::webster](sim-core-webster.yml)); lib.rs lists twenty-two modules, webster
+  among those serving macro. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
+  crates/sim-core/src/lib.rs, at 8640f3d.
 properties:
   crate: sim-core
   source_path: crates/sim-core

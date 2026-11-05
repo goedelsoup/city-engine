@@ -44,6 +44,7 @@ use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
 use sim_core::walkway::Walkers;
 use sim_core::water::BreakRate;
+use sim_core::webster::{self, Webster};
 use sim_core::yielding::GapAcceptance;
 
 pub use city::{Crossing, StarterCity};
@@ -574,6 +575,25 @@ impl PersonTripDefaults {
     }
 }
 
+/// Webster's rule for a signal's cycle, with the id of the set its coefficients came from.
+/// Nothing in the loop runs it: the city's signals keep the level's plan, and
+/// [`webster_plan`] times one for comparison.
+#[derive(Debug, Clone)]
+pub struct SignalDefaults {
+    pub set: String,
+    pub webster: Webster,
+}
+
+impl SignalDefaults {
+    /// Reads Webster's coefficients from traffic-design's pack, and checks the gameplay defaults
+    /// for how a plan is timed by them, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        let (set, webster) = binding::game_webster(&td, &defaults)?;
+        Ok(SignalDefaults { set, webster })
+    }
+}
+
 /// traffic-design's pack and the gameplay defaults, under `root`.
 fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     let corpora = corpora_names(&root.join("corpora.toml"))?;
@@ -715,6 +735,102 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
         sim.set_turns(link, &shares);
     }
     sim
+}
+
+/// A signal plan for the city timed by Webster's rule from the flows of one hour.
+#[derive(Debug, Clone)]
+pub struct WebsterPlan {
+    pub hour: usize,
+    /// The critical flow ratio of each phase, in the order the phases run: the flow on the lanes
+    /// of the busiest approach in the phase at any junction, over those lanes' capacity on the
+    /// meso curve, as every junction runs the one plan. The two left arrows each take the larger
+    /// of theirs, as the plan gives both one length.
+    pub flow_ratios: [f64; 4],
+    /// The junction of each phase's busiest approach.
+    pub junctions: [JunctionId; 4],
+    /// Seconds each phase loses, as the level's plan has it: its green, amber and all-red less
+    /// the share of the cycle a through movement in it passes flow, as macro reckons capacity.
+    pub lost: f64,
+    /// The plan: Webster's cycle for four phases' lost time and the ratios' sum, shared by
+    /// [`webster::split`], each phase's green its share and its lost time less the level's amber
+    /// and all-red, which follow it.
+    pub signals: city::Signals,
+}
+
+/// The phases of [`city::Phase`], in the order they run.
+const PHASES: [city::Phase; 4] = [city::Phase::EastWestLeft, city::Phase::EastWest, city::Phase::NorthSouthLeft, city::Phase::NorthSouth];
+
+/// Times the city's plan by Webster's rule, `w`, from the flows routed in `hour` under the
+/// level's plan, each phase's ratio its busiest approach's at any junction, its phases sharing
+/// the cycle as `webster-green-split` has it. Refused if the junction is saturated, its ratios
+/// summing to 1 or more, or if a phase's share leaves it no green.
+pub fn webster_plan(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, w: &Webster, hour: usize) -> Result<WebsterPlan, String> {
+    let (junctions, flow_ratios, lost) = critical_approaches(city, meso, macro_, hour)?;
+    let y: f64 = flow_ratios.iter().sum();
+    let s = &city.signals;
+    let cycle = w.cycle(4.0 * lost, y).ok_or_else(|| format!("the plan is saturated in hour {hour}: Y = {y:.3}"))?;
+    let green: Vec<f64> = webster::split(cycle, 4.0 * lost, &flow_ratios).iter().map(|e| e + lost - s.amber - s.all_red).collect();
+    if green.iter().any(|&g| g <= 0.0) {
+        return Err(format!("a Webster split of {cycle:.1} s leaves a phase no green: {green:?}"));
+    }
+    let signals = city::Signals { cycle, left_arrow: green[0], east_west_green: green[1], ..s.clone() };
+    Ok(WebsterPlan { hour, flow_ratios, junctions, lost, signals })
+}
+
+/// The junction of each phase's busiest approach in `hour` under the level's plan, the
+/// phases' ratios as [`WebsterPlan::flow_ratios`] gives them, and each phase's lost time.
+fn critical_approaches(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> Result<([JunctionId; 4], [f64; 4], f64), String> {
+    let sim = meso_city(city, meso, macro_, hour);
+    let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
+    let (g, fd) = (sim.graph(), sim.flow_density());
+    let phase = |lane| PHASES.iter().position(|&p| p == city.phase_of(g, lane)).unwrap();
+    // The flow on each approach in each phase, by the phase of the lane its line is on.
+    let mut flow = std::collections::HashMap::new();
+    for (arc, &f) in assign::arcs(&sim).iter().zip(&a.flows) {
+        let Some(to) = arc.to else {
+            continue;
+        };
+        let m = sim.movements(arc.link).iter().find(|m| m.to == to).unwrap();
+        if let Some(line) = m.signal {
+            *flow.entry((arc.link, phase(line.lane))).or_insert(0.0) += f;
+        }
+    }
+    let (mut ratios, mut at) = ([0.0_f64; 4], [JunctionId(0); 4]);
+    let mut flow: Vec<_> = flow.into_iter().collect();
+    flow.sort_by_key(|&((link, p), _)| (link.0, p));
+    for ((link, p), f) in flow {
+        let lanes = g.link(link).lanes.iter().filter(|&&l| phase(l) == p).count();
+        let r = f / (lanes as f64 * fd.capacity());
+        if r > ratios[p] {
+            (ratios[p], at[p]) = (r, g.link(link).to);
+        }
+    }
+    let (left, arrow) = if ratios[0] >= ratios[2] { (ratios[0], at[0]) } else { (ratios[2], at[2]) };
+    Ok(([arrow, at[1], arrow, at[3]], [left, ratios[1], left, ratios[3]], lost_per_phase(city, &sim)?))
+}
+
+/// The plan [`webster_plan`] times from the hour of the day whose critical flow ratios sum
+/// highest, as the gameplay default `webster-design-flows` has it: the hour a plan
+/// too short would saturate first. Refused as [`webster_plan`] is for that hour.
+pub fn webster_design_plan(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, w: &Webster) -> Result<WebsterPlan, String> {
+    let mut ys = Vec::new();
+    for h in 0..24 {
+        ys.push(critical_approaches(city, meso, macro_, h)?.1.iter().sum::<f64>());
+    }
+    let hour = (0..24).fold(0, |best, h| if ys[h] > ys[best] { h } else { best });
+    webster_plan(city, meso, macro_, w, hour)
+}
+
+/// Seconds an east–west through movement of `sim`, the city on the meso tier, loses of its
+/// phase: its green, amber and all-red less the share of the cycle it passes flow.
+pub fn lost_per_phase(city: &StarterCity, sim: &MesoSim) -> Result<f64, String> {
+    let g = sim.graph();
+    let s = &city.signals;
+    let m = (0..g.link_count())
+        .flat_map(|l| sim.movements(LinkId(l)))
+        .find(|m| m.signal.is_some_and(|line| city.phase_of(g, line.lane) == city::Phase::EastWest))
+        .ok_or("the city has no east–west through movement")?;
+    Ok(s.east_west_green + s.amber + s.all_red - sim.open_share(m) * s.cycle)
 }
 
 /// What one frame did.
@@ -1557,6 +1673,30 @@ mod tests {
         let t = &ts[0];
         assert!(p.load < 1.0 && t.hot_spot() < p.aging.reference && t.life_years() > p.aging.life / YEAR);
         assert!((t.life_used(t.life_years()) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_webster_plan_takes_its_rules_cycle_and_shares_it_by_flow_ratio() {
+        let root = pack::repo_root().expect("repo root");
+        let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
+        let (meso, macro_) = (MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let w = SignalDefaults::load(&root).expect("signal defaults").webster;
+        let hour = busiest_hour(&city, &macro_);
+        let p = webster_plan(&city, &meso, &macro_, &w, hour).expect("an undersaturated plan");
+        let (s, c) = (&p.signals, city.signals.amber + city.signals.all_red);
+        let y: f64 = p.flow_ratios.iter().sum();
+        assert!(y > 0.0 && y < 1.0 && p.lost > 0.0 && p.lost < c, "{y} {}", p.lost);
+        assert!((s.cycle - w.cycle(4.0 * p.lost, y).unwrap()).abs() < 1e-9);
+        assert_eq!(p.flow_ratios[0], p.flow_ratios[2]);
+        // Each phase's effective green, its green and change interval less its lost time, is
+        // the same share of its flow ratio; north–south takes what the cycle leaves.
+        let north_south = s.cycle - 2.0 * s.left_arrow - s.east_west_green - 4.0 * c;
+        let effective = [s.left_arrow, s.east_west_green, s.left_arrow, north_south].map(|g| g + c - p.lost);
+        let per = effective.iter().zip(&p.flow_ratios).map(|(e, y)| e / y).collect::<Vec<_>>();
+        assert!(per.iter().all(|x| (x - (s.cycle - 4.0 * p.lost) / y).abs() < 1e-9), "{per:?}");
+        // The level's amber and all-red follow each phase, and a saturating hour is refused.
+        assert_eq!((s.amber, s.all_red), (city.signals.amber, city.signals.all_red));
+        assert!(w.cycle(4.0 * p.lost, 1.0).is_none());
     }
 
     #[test]

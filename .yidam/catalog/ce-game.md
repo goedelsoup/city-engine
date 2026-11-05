@@ -406,3 +406,16 @@ blocks are found once, by Game::blocks, for both mains and transformers. A new t
 the transformers pair the same links as the mains, that each R lies in the range and not all
 are equal, that the same city places the same transformers, and that below rated load each runs
 under the reference and outlives its normal life. The crate's 40 tests pass.
+
+At 8640f3d game times the city's signals by Webster's rule, outside the loop. SignalDefaults::load
+reads the set by binding. critical_approaches routes an hour's trips under the level's plan,
+sums each approach's flow by the phase its lanes move in, divides by those lanes' saturation
+flow on the meso curve, and takes each phase's largest ratio over every junction, both arrows
+the larger left ratio. lost_per_phase gives a phase's lost time from the meso clock, its green,
+amber and all-red less the share of the cycle an east–west through movement is open.
+webster_plan gives a cycle from four phases' lost time and a green for each from the split,
+less amber and all-red, refusing a plan any of whose greens is not positive; it keeps the
+level's amber, all-red and permissive left. webster_design_plan plans the hour whose ratios sum
+highest. A new test holds that the plan's cycle is the rule's, that each phase's effective green
+over its flow ratio is the same, that both arrows are equal and amber and all-red the level's,
+and that Y of 1 is refused. The crate's 41 tests pass. Nothing in the loop runs the plan.

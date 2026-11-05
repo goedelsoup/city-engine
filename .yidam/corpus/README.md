@@ -40,7 +40,8 @@ Sorted by: kind, then alphabetically.
 | [sim-core-transformer.yml](component/sim-core-transformer.yml) | component | sim-core::transformer — IEEE C57.91's insulation aging at a steady load | 1 | 4v / 1i / 0o | — | 33 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 15v / 0i / 0o | 3v / 0i / 0o | 82 |
+| [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 16v / 0i / 0o | 3v / 0i / 0o | 86 |
 | [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 8v / 1i / 0o | 4v / 0i / 0o | 59 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -48,7 +49,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 22v / 6i / 0o | 2v / 0i / 0o | 104 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 22v / 2i / 0o | 3v / 0i / 0o | 101 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 17v / 2i / 0o | 2v / 0i / 0o | 89 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 18v / 2i / 0o | 2v / 0i / 0o | 95 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 14v / 2i / 0o | 2v / 0i / 0o | 72 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 22 |
@@ -179,6 +180,8 @@ Sorted by: kind, then alphabetically.
 | [water-main-age-at-founding.yml](engine-choice/water-main-age-at-founding.yml) | engine-choice | Water main age at founding: new | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 26 |
 | [water-main-break-coefficient-draw.yml](engine-choice/water-main-break-coefficient-draw.yml) | engine-choice | Water main growth coefficient: drawn uniformly per main | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [water-main-initial-break-rate.yml](engine-choice/water-main-initial-break-rate.yml) | engine-choice | Water main break rate when laid: 0.02 a kilometre a year | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
+| [webster-green-split.yml](engine-choice/webster-green-split.yml) | engine-choice | Webster green split: proportional to flow ratio | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 34 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [active-travel-volume.yml](scenario-kind/active-travel-volume.yml) | scenario-kind | active-travel-volume | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [idm-ring.yml](scenario-kind/idm-ring.yml) | scenario-kind | idm-ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |

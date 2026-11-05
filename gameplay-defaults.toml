@@ -599,3 +599,23 @@ gap_kind = "selection"
 gap = "civic-infrastructure exports C57.91's loss ratio R for 5 to 175 kVA units as an observed range of 2.67 to 3.57, read from loss ranges paired end for end, with no distribution over it and no value by rating."
 rationale = "Each transformer draws its own R uniformly over the pack's range, from a fixed seed in the order the transformers are placed, so transformers at one load run at slightly different hottest-spot temperatures and the same city always draws the same ratios. A uniform draw assumes nothing about where in the range a unit falls; it is not a distribution from any source."
 used_by = "binding::game_transformers, through game::PowerDefaults::load; game::Game::transformers draws a transformer's R."
+
+[[entry]]
+id = "webster-green-split"
+not_a_corpus_claim = true
+value = "proportional"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design exports Webster's rule for a fixed-time signal's cycle, its lost-time multiplier and added constant, and no rule for sharing that cycle among the phases; its Webster node gives the cycle alone. It exports neither of the rule's inputs, the lost time or the saturation flows behind the flow ratios."
+rationale = "A Webster cycle's time less its lost time is shared among the phases in proportion to their critical flow ratios, so each phase runs as near saturation as the others. The lost time is the engine's own: each of four phases loses its green, amber and all-red less the share of the cycle an east-west through movement passes flow at the level's plan, as macro reckons capacity, from the amber it uses and its queue's head lag. The saturation flow is a lane's capacity on the meso curve. The plan gives both left arrows one length, so each takes the larger of their two ratios. The split is the usual companion to Webster's rule, not a rule from the corpus."
+used_by = "binding::game_webster, through game::SignalDefaults::load; game::webster_plan shares the cycle. Nothing in the loop runs the plan: the city's signals keep the level's."
+
+[[entry]]
+id = "webster-design-flows"
+not_a_corpus_claim = true
+value = "critical-hour-busiest-approach"
+corpus = "traffic-design"
+gap_kind = "selection"
+gap = "traffic-design's Webster node gives the cycle that minimises delay at an isolated, undersaturated junction under random arrivals, for one set of flows. The city runs one fixed-time plan at every junction all day, and the node says nothing of which hour's flows, or which junction's, should time it."
+rationale = "The plan is timed by the flows the assignment routes under the level's plan in the hour of the day whose critical flow ratios sum highest, each phase's ratio its busiest approach's at any junction, as every junction runs the one plan all day. That hour is when a plan too short would saturate first, and each phase's busiest approach the one that would. They need not be the hour in which the city's gates send in the most: the morning's flows load the phases more unevenly than the evening's. Timing by the level's own flows, rather than iterating the plan and the assignment to agreement, is the engine's simplification."
+used_by = "binding::game_webster, through game::SignalDefaults::load; game::webster_design_plan picks the hour and game::webster_plan each phase's approach. Nothing in the loop runs the plan."

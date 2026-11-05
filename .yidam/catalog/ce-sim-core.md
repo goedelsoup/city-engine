@@ -775,3 +775,10 @@ to consume one normal life. Its test holds that rated load at a 30 °C ambient r
 ages at the normal rate, that F_AA is about 17 at 140 °C and doubles in about 7 °C near 110, and
 that a lighter load runs cooler and a heavier hotter. The crate comment names transformer among
 the modules serving macro.
+
+At 8640f3d a module webster joins them: Webster's optimum cycle. Webster holds the lost time
+coefficient and the constant; ::cycle gives (coefficient·L + constant)/(1 − Y) for a total lost
+time L and a sum of critical flow ratios Y, and None at Y of 1 or more. split shares the
+effective green C − L among the phases in proportion to their flow ratios. Its test holds that
+the cycle grows steeply as Y nears 1, is refused at 1, and that the split fills the effective
+green. The crate comment names webster among the modules serving macro.

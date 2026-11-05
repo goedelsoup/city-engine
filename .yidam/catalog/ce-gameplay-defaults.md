@@ -328,3 +328,11 @@ representative peak loading is held [open]; its rationale calls 0.85 "DOE's assu
 peak, taken as a load held all day" and says it "ages insulation faster than a daily cycle
 peaking at 0.85 would". transformer-loss-ratio-draw is "uniform", a selection, as R comes "with
 no distribution over it and no value by rating".
+
+At 8640f3d two entries join for traffic-design. webster-green-split is "proportional", absent: the
+pack exports Webster's cycle rule only, with no split rule, lost time or saturation flows, so
+the engine reckons lost time from the meso clock and saturation flow from the meso curve, and
+the shared arrow takes the larger left ratio. webster-design-flows is
+"critical-hour-busiest-approach", a selection: the hour whose critical ratios sum highest, each
+phase its busiest approach at any junction, every junction one plan all day, from the flows the
+level's own plan routes, without iterating.
