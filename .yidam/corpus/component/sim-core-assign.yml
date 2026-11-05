@@ -64,6 +64,9 @@ description: |
   nothing in the game loop calls it, and only the commute probe does. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md) at 3896c26, and [the commute
   probe](../../catalog/ce-commute-probe.md).
+  From 95a501bc a sink link carries an exit arc, and Assignment::sinks gives each sink's share
+  as the flow leaving there over all the flow through it, zero where none passes; a test holds
+  it at 0.25. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 95a501bc.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs

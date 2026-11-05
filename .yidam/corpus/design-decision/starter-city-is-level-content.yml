@@ -50,6 +50,15 @@ description: |
   sites lay, not where a level's sites do, so the level does not take it. [inference] Nothing in
   the loop reads the distance; the commute probe does. [verified] Source: [the game
   crate](../../catalog/ce-game.md) at cdbd240.
+  From 95a501bc the level also puts uses on the blocks between its junctions, each a land use
+  and a size as a site is: flats on two blocks, offices on the other two, and a shopping centre
+  beside one block's offices. [verified] Source: [the starter city](../../catalog/ce-starter-city.md)
+  at 95a501bc. What stands on a block is where the map puts it, as with the sites beyond the
+  edge, so it is level content; how many trips it makes is the same ITE rate a site's is. The
+  level now holds trips that start and end inside the city, which it did not before.
+  [inference] How a block's trips reach its streets is the engine's (see
+  [the block's kerbs](block-trips-split-over-its-kerbs.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 95a501bc.
 properties:
   status: decided
   decided_at: "c3b13c3"

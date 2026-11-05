@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Macro trip generation: ITE weekday-daily rates for five land uses"
+label: "Macro trip generation: ITE weekday-daily rates for seven land uses"
 description: |
   A gameplay default, not a corpus claim: the game's sites make trips at land-use-activity's
   ITE weekday-daily average rates, ceqa-2024/r_210_weekday_daily,
@@ -45,6 +45,15 @@ description: |
   pack](../../catalog/pack-land-use-activity.md). The game keeps its five, since the level has
   no manufacturing, office or retail site. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 9235e97.
+  From 95a501bc the game adds tustin-2023/r_710_weekday_daily and
+  palm-beach-county-2022/r_820_weekday_daily, 10.84 vehicle trip ends per 1,000 sq ft of gross
+  floor area for LU 710 and 37.01 per 1,000 sq ft of gross leasable area for LU 820, as the
+  starter city's blocks now hold offices and a shopping centre; LU 140 alone goes unused.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the starter city](../../catalog/ce-starter-city.md) at 95a501bc. Trips now run between the
+  city's ends, its gates and its blocks, so half a block's trip ends leave it as half a site's
+  do. [verified] Source: [the game crate](../../catalog/ce-game.md) at 95a501bc. The blocks add
+  6,676 trip ends a day to the sites' 87,069. [verified] Source: the same.
 properties:
   choice_kind: gameplay-default
   key: macro-trip-generation-rates

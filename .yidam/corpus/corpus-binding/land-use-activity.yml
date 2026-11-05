@@ -89,6 +89,10 @@ description: |
   loop captures trips, and the AM cannot be run, as the pack has no AM rate for 820. [verified]
   Source: [binding](../../catalog/ce-binding.md) and
   [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
+  From 95a501bc the game runs on two more of the pack's weekday-daily rates, LU 710's and LU
+  820's, for the starter city's block offices and shopping centre, and spreads both by the NTS
+  all-purposes fallback (see [the trip rates](../engine-choice/macro-trip-generation-rates.yml)).
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 95a501bc.
 properties:
   corpus: land-use-activity
   pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23

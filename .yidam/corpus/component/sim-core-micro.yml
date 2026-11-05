@@ -154,6 +154,14 @@ description: |
   each link beside every vehicle's. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
   at f99f1a4. A heavy vehicle drives by its own driver as any vehicle does; the mark only
   counts its metres apart, for what wears a road by weight. [inference]
+  From 95a501bc a vehicle that leaves the network at its lane's end logs no stop-line crossing
+  and no conflict-point arrival, as it "goes no further, so crosses no line and reaches no point
+  it could conflict at". [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  95a501bc, and the test a_vehicle_whose_path_ends_at_a_stop_line_leaves_there_crossing_nothing.
+  Before it, such a vehicle logged an arrival against the oncoming stream, which gave a
+  post-encroachment time of 0.00 s in the game's fill-and-drain test once routes could end at
+  a block's kerb. [verified] Source: the same. No route ended at a lane's end before blocks, so
+  no earlier run counted one. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs
