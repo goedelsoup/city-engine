@@ -33,3 +33,7 @@ At rated load every transformer reaches 110 °C and ages at the normal rate what
 C57.91 is built to. At the default's 0.85 its insulation lasts about five normal lives, and at
 1.3 under one year; the load default moves the life by more than three orders of magnitude over
 the sweep.
+
+Run at 2fce6f36, on the bigger grid, it printed "40 transformers at 0.85 of rating" and "the
+city: hottest spot 94.8 to 95.5 °C, F_AA 0.198 to 0.214, one normal life in 96 to 104 yr", and
+the same sweep as before: the city's draws of R span the same range.

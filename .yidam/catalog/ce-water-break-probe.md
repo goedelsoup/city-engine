@@ -25,3 +25,12 @@ gameplay defaults; the range for a is civic-infrastructure's. Nothing is fitted.
 The run took under 3 s. By year 50 the city's mains break some 300 times as often as at its
 founding; as water-main-initial-break-rate's rationale says, the model is run past any span it
 was fitted on.
+
+Run at 2fce6f36, on the bigger grid, it printed:
+
+    wayback-20240415051830-https-pp-bme-hu-ci-article-download: 40 mains, 6.08 km, laid at 0.02 breaks/km/yr and 0 yr old; a from 0.0544 to 0.1498 /yr (range 0.05 to 0.15)
+    years  0 to 10:    0.122 breaks/yr at the start,      2.14 over the span; most in main 29 (a 0.1498): 0.09
+    years 50 to 60:   40.841 breaks/yr at the start,    834.97 over the span; most in main 29 (a 0.1498): 165.76
+
+The city's breaks scale with its 40 mains as before with 24; by year 50 they come some 330 times
+as often as at its founding.

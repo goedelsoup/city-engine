@@ -61,3 +61,13 @@ start and end inside the city, at the kerbs of the four streets around them": fl
 with 240 dwellings, on blocks (1, 1) and (2, 2); offices, LU 710 with 15000.0 m² of floor area,
 on (2, 1) and (1, 2); and a shopping centre, LU 820 with 2500.0 m² leasable, on (1, 2) beside
 the offices. The header is unchanged, so the blocks' uses and sizes are level content.
+
+At 64a23f70 the grid is four junctions across and four up, with four sites a side, "Each side's
+sites are alike, one beyond each of its four streets": flats of 600 dwellings (LU 210) to the
+west, 825 (LU 220) to the east and 1125 (LU 221) to the south, and an industrial park of
+150000.0 m² (LU 130) to the north. The blocks' comment says they lie "three across and three up"
+and that "Offices and a shopping centre stand on the middle block, more offices on the blocks
+east and north of it, with flats beside those to the north, and flats on every other block":
+offices of 20000.0 m² and a shopping centre of 2500.0 m² leasable on (2, 2), offices of 10000.0
+m² on (3, 2) and on (2, 3) with 120 dwellings beside them, and 240 dwellings on each of the six
+others. The header is unchanged, so the bigger grid is level content.

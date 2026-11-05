@@ -474,3 +474,16 @@ no count of workers, where it said the one workplace lay beyond the gates. A new
 model reading ε 7.7143, λ 0.0657 and η 0.1444, ν, δ and ρ per second, and α 0.8, β 0.75 and
 µ 0.75. The new arsw-probe example sets the model on the starter city's blocks and on a row.
 The crate's 48 tests pass, and the workspace's.
+
+At 64a23f70 the starter city is the level's bigger grid, four junctions a side with nine blocks
+between them, and the tests pinned to the layout follow it: the lens's middle block, the gates'
+rates over 16 sites, the nine blocks' kerbs and the swaps of a street, a column and a row.
+
+At ec1c8c82 block_values sets the quantitative city on the starter city's blocks: each block's
+residential floor its dwellings and its commercial floor its offices' floor area and its shopping
+centre's leasable area, land and fundamentals one, times the walk along the streets from block to
+block at the speed given. It returns each block's shares of residents and workers and its floor,
+commercial and land prices, each against the mean over the blocks that have one. ArswDefaults'
+doc says the viewer reads block_values and nothing in the loop runs the model. A new test holds
+the shares summing to one, the middle block's land the dearest and the mixed block (2, 3) priced
+for both uses. The crate's tests pass.
