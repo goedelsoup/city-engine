@@ -995,20 +995,7 @@ impl BlockValue {
 /// is the time from the i-th block to the j-th, s, as [`BlockTimes::times`] gives it. Nothing
 /// acts on the values; they are the model's answer for the city as it stands.
 pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]) -> Result<Vec<BlockValue>, String> {
-    use sim_core::arsw::{equilibrium, Block};
-    let cells = block_cells(city);
-    let blocks: Vec<Block> = cells
-        .iter()
-        .map(|&cell| {
-            let (mut residential_floor, mut commercial_floor) = (0.0, 0.0);
-            for b in city.demand.blocks.iter().filter(|b| (b.column, b.row) == cell) {
-                residential_floor += b.dwellings.unwrap_or(0.0);
-                commercial_floor += b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0);
-            }
-            Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
-        })
-        .collect();
-    let e = equilibrium(m, &blocks, times)?;
+    let (cells, blocks, e) = block_equilibrium(city, m, times)?;
     let rent = e.land_rent(m, &blocks);
     let against_mean = |x: &[f64]| -> Vec<Option<f64>> {
         let had: Vec<f64> = x.iter().copied().filter(|&v| v > 0.0).collect();
@@ -1029,6 +1016,78 @@ pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f
             land_rent: land[i].unwrap_or(0.0),
         })
         .collect())
+}
+
+/// `commutes[i][j]`, the share of the city's workers living on the i-th of its blocks and
+/// working on the j-th under the quantitative city `m`, the blocks in the order of
+/// [`block_values`] and `times` as it takes them.
+pub fn block_commutes(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, String> {
+    Ok(block_equilibrium(city, m, times)?.2.commutes)
+}
+
+/// The city's blocks, their floor as the quantitative city takes it, and its equilibrium on them.
+#[allow(clippy::type_complexity)]
+fn block_equilibrium(
+    city: &StarterCity,
+    m: &sim_core::arsw::Arsw,
+    times: &[Vec<f64>],
+) -> Result<(Vec<(usize, usize)>, Vec<sim_core::arsw::Block>, sim_core::arsw::Equilibrium), String> {
+    use sim_core::arsw::{equilibrium, Block};
+    let cells = block_cells(city);
+    let blocks: Vec<Block> = cells
+        .iter()
+        .map(|&cell| {
+            let (mut residential_floor, mut commercial_floor) = (0.0, 0.0);
+            for b in city.demand.blocks.iter().filter(|b| (b.column, b.row) == cell) {
+                residential_floor += b.dwellings.unwrap_or(0.0);
+                commercial_floor += b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0);
+            }
+            Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
+        })
+        .collect();
+    let e = equilibrium(m, &blocks, times)?;
+    Ok((cells, blocks, e))
+}
+
+/// WHO HEAT's all-cause mortality benefit of walking, from urban-environment-health's pack, with
+/// the id of its set, and how many one-way commutes a worker makes a week.
+#[derive(Debug, Clone)]
+pub struct HeatDefaults {
+    pub set: String,
+    pub walking: sim_core::health::ActiveTravelBenefit,
+    /// One-way commutes a worker makes a week, from the gameplay default `heat-commutes-a-week`.
+    pub commutes: f64,
+}
+
+impl HeatDefaults {
+    /// Reads HEAT's walking benefit and the commutes a week under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
+        let (set, walking) = binding::game_heat_walking(&ueh)?;
+        Ok(HeatDefaults { set, walking, commutes: binding::game_heat_commutes(&defaults)? })
+    }
+
+    /// The share of the week a worker living on each block spends walking to and from work, the
+    /// mean over where its workers work: `commutes[i][j]` the share living on the i-th block and
+    /// working on the j-th, `walk_share[i][j]` the share of those commutes made on foot and
+    /// `walk[i][j]` the walk, s. A block nobody lives on walks none. Only commutes count, not
+    /// any other walking.
+    pub fn commute_walking(&self, commutes: &[Vec<f64>], walk_share: &[Vec<f64>], walk: &[Vec<f64>]) -> Vec<f64> {
+        const WEEK: f64 = 7.0 * 86_400.0;
+        commutes
+            .iter()
+            .enumerate()
+            .map(|(i, row)| {
+                let living: f64 = row.iter().sum();
+                if living <= 0.0 {
+                    return 0.0;
+                }
+                let walked: f64 = row.iter().enumerate().map(|(j, &c)| c * walk_share[i][j] * walk[i][j]).sum();
+                walked / living * self.commutes / WEEK
+            })
+            .collect()
+    }
 }
 
 /// What each of the city's ends sends in in `hour` of a weekday, vehicles a second, in the
@@ -2598,6 +2657,34 @@ mod tests {
             let (homes, work) = b.residuals(&d.pro_forma);
             homes.into_iter().chain(work).all(|r| r <= 0.0)
         }));
+    }
+
+    #[test]
+    fn nobody_walks_to_work_in_play_so_heat_finds_no_benefit_in_the_commute() {
+        let root = pack::repo_root().unwrap();
+        let h = HeatDefaults::load(&root).unwrap();
+        assert_eq!((h.set.as_str(), h.commutes), ("kahlmeier-2017", 10.0));
+        let (d, city) = (DevelopmentDefaults::load(&root).unwrap(), game().city().clone());
+        let times = d.times.times(&city).unwrap();
+        let commutes = block_commutes(&city, &d.arsw, &times).unwrap();
+        assert!((commutes.iter().flatten().sum::<f64>() - 1.0).abs() < 1e-9);
+        let n = commutes.len();
+        // In play every trip drives: the person trip baseline gives walking and biking none.
+        let walk_bike = PersonTripDefaults::load(&root).unwrap().baseline.walk_bike;
+        assert_eq!(walk_bike, 0.0);
+        let walked = h.commute_walking(&commutes, &vec![vec![walk_bike; n]; n], &times);
+        assert!(walked.iter().all(|&w| w == 0.0));
+        assert!(walked.iter().all(|&w| h.walking.risk_reduction(w) == 0.0));
+        // Were every commute walked, 168 min a week, HEAT's reference volume, would take 0.11
+        // off the risk: ten walks of 16.8 min.
+        let walk = vec![vec![16.8 * 60.0; n]; n];
+        let walked = h.commute_walking(&commutes, &vec![vec![1.0; n]; n], &walk);
+        for (i, &w) in walked.iter().enumerate() {
+            match commutes[i].iter().sum::<f64>() > 0.0 {
+                true => assert!((h.walking.risk_reduction(w) - 0.11).abs() < 1e-9, "{i}: {w}"),
+                false => assert_eq!(w, 0.0),
+            }
+        }
     }
 
     #[test]

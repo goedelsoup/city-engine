@@ -885,3 +885,14 @@ open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
 gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by."
 rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks."
 used_by = "binding::game_own_block_time, through game::BlockTimes::load."
+
+[[entry]]
+id = "heat-commutes-a-week"
+not_a_corpus_claim = true
+value = 10
+unit = "1"
+corpus = "urban-environment-health"
+gap_kind = "absent"
+gap = "WHO HEAT's walking benefit is stated per minutes walked a week, and urban-environment-health holds no count of the commutes a worker makes in a week, nor does any bound corpus; land-use-activity's ITE rates and travel-demand's Model 26W are per weekday trip."
+rationale = "Ten one-way commutes a week, to work and back on five weekdays, every worker the same, with no days off, home working or trips made on the way. A commute's walk is the walk between the block a worker lives on and the block they work on. A gameplay value, not a claim about workers."
+used_by = "binding::game_heat_commutes, through game::HeatDefaults::load, which the commute health probe runs."

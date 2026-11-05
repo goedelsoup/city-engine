@@ -157,6 +157,30 @@ pub fn active_travel_walking(set: &ParameterSet) -> Result<ActiveTravelBenefit, 
     })
 }
 
+/// WHO HEAT's walking benefit for the game, from the pack's one set of the model; refused if the
+/// pack carries more than one, which would be a selection with no gameplay default to make it.
+pub fn game_heat_walking(pack: &Pack) -> Result<(String, ActiveTravelBenefit), String> {
+    let model = pack.models.iter().find(|m| m.node == WHO_HEAT_NODE).ok_or("pack has no WHO HEAT model")?;
+    match &model.parameter_sets[..] {
+        [set] => Ok((set.id.clone(), active_travel_walking(set)?)),
+        sets => Err(format!("WHO HEAT has {} parameter sets, and the game reads it only with one", sets.len())),
+    }
+}
+
+/// How many one-way commutes a worker makes a week, by the gameplay default
+/// `heat-commutes-a-week`; no corpus holds it.
+pub fn game_heat_commutes(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "heat-commutes-a-week";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent"));
+    }
+    match (c.as_f64(), c.unit) {
+        (Some(v), Some(unit)) if v >= 0.0 => Ok(unit.to_si(v)),
+        _ => Err(format!("{id} must give a count of 0 or more and its unit")),
+    }
+}
+
 /// Names of the parameters in a set that the corpus holds at `[inference]`.
 pub fn inference_inputs(set: &ParameterSet) -> Vec<&str> {
     set.parameters.iter().filter(|p| p.tier == Tier::Inference).map(|p| p.name.as_str()).collect()
