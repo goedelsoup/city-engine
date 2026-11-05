@@ -7,8 +7,8 @@ description: |
   [the game](../../catalog/ce-game.md) at f039593.
   Its gap is open: civic-infrastructure exports no load, and its peak-load node holds DOE's
   assumed first-year peak loading, 50 to 130 percent of nameplate with a median of 85, beside
-  measured peaks with a mode of 0.46, keeping a representative peak and whether the two agree
-  as [open]. [verified] Source: the entry's gap, and
+  measured peaks with a mode of 0.46, and leaves a representative peak and whether the two
+  agree an open question of its own. [verified] Source: the entry's gap, and
   [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). 0.85 is DOE's
   median peak taken as a load held all day, so it ages insulation faster than a daily cycle
   peaking there would. [verified] Source: the entry's rationale.
