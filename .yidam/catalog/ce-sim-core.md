@@ -805,3 +805,18 @@ passing wide or already touching, an energy 5.58 times as great at 1 s as at 2 s
 to the energy's gradient by differences, the cap near contact, and two walkers 0.1 m off a
 head-on line turning aside more than 2 m apart and passing without touching. The crate comment
 names ttc as probing an anticipatory alternative to social_force.
+
+At cece9b5 a module capture joins them: internal trip capture on the macro tier, as NCHRP 684's
+estimator takes it. Use names the method's six uses. CaptureRates holds a peak's shares,
+exit[i][j] of use i's exiting trips that go to j and enter[j][i] of use j's entering trips that
+come from i, zero where the peak has none; ::capped divides a use's exiting shares, or its
+entering shares, by their sum where it passes one. Proximity holds the PM factor's floor, two
+lines for office or residential to retail or restaurant and one for any use to residential;
+::factor takes the lowest line that applies, held between the floor and one, and one for any
+other pair. Screen gives every reason a development falls outside the method. capture balances
+each ordered pair, I_ij = min(exit_i·r_exit·f, enter_j·r_enter·f), over the capped rates, with f
+one unless a proximity and a walk are given, and returns the internal trips and each use's
+external trips; Capture::share is twice the internal trips over all trip ends. Its tests hold a
+pair at the fewer of what one sends and the other receives, the 124% to office scaled to one,
+the near, far and residential lines at 1000 and 2000 ft and the floor at 3000 ft, and the screen
+naming three refusals at once. The crate comment names capture as probing internal trip capture.

@@ -437,3 +437,12 @@ by binding. A new test holds the sets data-analysis and 2000-body-force, k 1.5, 
 ξ 0.5 s, preferred speeds 1.3 ± 0.3 m/s and a cap of the mean speed over ξ. The crate's 43 tests
 pass, and the workspace's. Nothing in the loop walks under the law; the game's walkers keep the
 social force model.
+
+At cece9b5 game loads NCHRP 684's internal capture estimator, outside the loop.
+CaptureDefaults::load wraps binding's InternalCapture, and ::pm_trips gives a development's PM
+peak-hour vehicle trips entering and exiting by use from each use's size, refusing a use with no
+picked rate. A new test holds the set nchrp-684-2011, the PM office-to-retail exit share 0.2 and
+office-from-residential entry share 0.57, the PM shares into office capped to sum to one, no AM
+cinema, a screen of three uses, the office-to-retail factor 0.76 at 1000 ft, the picks 710, 820
+and 221 entering 17%, 50% and 61%, 600 flats making 234 trip ends 61% entering, and a hotel
+refused. The crate's 44 tests pass, and the workspace's. Nothing in the loop captures trips.
