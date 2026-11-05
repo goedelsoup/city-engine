@@ -901,3 +901,15 @@ signal-controlled movement a Signal when the meso network carries a control dela
 MesoSim::set_control_delay, which nothing in meso reads. Tests hold the delay at one red equal
 to the HCM's formula and to the lone driver's wait at no flow, and heavy traffic spreading
 across two routes until they cost the same.
+
+At f1004db5 walkway gains crossing_flows, each crossing's expected walkers an hour when every
+pair of ends exchanges walkers at a rate, those passing a node split evenly over its onward ways
+and those setting out over its sidewalks only. assign gains PedestrianTurns, HCM 2000's
+pedestrian adjustment for permitted turns, and Crosswalk, a crossing's walkers, the second its
+walk starts and how long it is walked. When the meso network carries the adjustment, arcs scales
+the capacity of each signal-controlled movement onto a link with a crosswalk by the factor, its
+protected share the open time while nobody walks; a movement that gives way is an opposed left
+against the flow it gives way to, and the rest are unopposed. MesoSim gains
+set_pedestrian_turns and set_crosswalk, which nothing in meso reads. Tests hold the procedure's
+worked right turns, 0.80, 0.50 and 0.40 into one lane at 200, 500 and 1,000 walkers an hour,
+and a give-way movement's factor at its opposing flow.

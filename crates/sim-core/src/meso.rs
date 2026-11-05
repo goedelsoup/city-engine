@@ -62,7 +62,7 @@
 //! collect rather than put in cells; vehicles the caller hands back onto a link that is not
 //! held wait to enter its first cell as a source's do.
 
-use crate::assign::ControlDelay;
+use crate::assign::{ControlDelay, Crosswalk, PedestrianTurns};
 use crate::idm::IdmParams;
 use crate::micro::{StopDecision, StopLine};
 use crate::network::{LaneGraph, LinkId};
@@ -594,6 +594,10 @@ pub struct MesoSim {
     giving_way_delay: bool,
     /// The control delay an assignment over the movements charges at each line, or none.
     control_delay: Option<ControlDelay>,
+    /// The pedestrian adjustment an assignment prices turns across a crosswalk with, or none,
+    /// and the crosswalk over each link's start.
+    pedestrian_turns: Option<PedestrianTurns>,
+    crosswalks: Vec<Option<Crosswalk>>,
     /// Whether the crossing over each link's start and over its end is in use; a movement
     /// over one in use is held.
     walked: Vec<[bool; 2]>,
@@ -855,6 +859,8 @@ impl MesoSim {
             approach_slowing: Vec::new(),
             giving_way_delay: false,
             control_delay: None,
+            pedestrian_turns: None,
+            crosswalks: vec![None; link_count],
             walked: vec![[false; 2]; link_count],
             walk_cleared: vec![[f64::NEG_INFINITY; 2]; link_count],
             lag_after_walkers: false,
@@ -965,6 +971,30 @@ impl MesoSim {
     /// [`set_control_delay`](Self::set_control_delay).
     pub fn control_delay(&self) -> Option<ControlDelay> {
         self.control_delay
+    }
+
+    /// Has an assignment over the movements price each movement across a crosswalk with `turns`
+    /// (see [`assign::arcs_at`](crate::assign::arcs_at)), or none. Meso itself runs nothing
+    /// differently.
+    pub fn set_pedestrian_turns(&mut self, turns: Option<PedestrianTurns>) {
+        self.pedestrian_turns = turns;
+    }
+
+    /// The pedestrian adjustment an assignment prices turns with; see
+    /// [`set_pedestrian_turns`](Self::set_pedestrian_turns).
+    pub fn pedestrian_turns(&self) -> Option<PedestrianTurns> {
+        self.pedestrian_turns
+    }
+
+    /// Puts `crosswalk` over `link`'s start, for an assignment to price the movements into it
+    /// across, or none.
+    pub fn set_crosswalk(&mut self, link: LinkId, crosswalk: Option<Crosswalk>) {
+        self.crosswalks[link.0] = crosswalk;
+    }
+
+    /// The crosswalk over `link`'s start; see [`set_crosswalk`](Self::set_crosswalk).
+    pub fn crosswalk(&self, link: LinkId) -> Option<Crosswalk> {
+        self.crosswalks[link.0]
     }
 
     /// Marks the crossing over `link` at the junction it ends at, if `at_end`, or starts from,

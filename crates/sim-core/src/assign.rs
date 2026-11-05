@@ -82,6 +82,75 @@ impl ControlDelay {
     }
 }
 
+/// The HCM 2000 pedestrian adjustment for permitted turns at a signal, FHWA's conflict-zone
+/// occupancy procedure, without bicycles: with pedestrians over the crosswalk a turn crosses at
+/// v_pedg a second of their green, no more than its cap, the conflict zone is occupied
+/// OCC_pedg = v_pedg·t_ped1 up to the break and OCC_0 + v_pedg·t_ped2 above it. An opposed left
+/// turn whose opposing queue clears g_q into the pedestrians' green g_p meets
+/// OCC_pedg·(1 − k_q·g_q/g_p), times e^(−t_s·v_o) at opposing flow v_o; a turn that is not opposed
+/// meets OCC_pedg. With more receiving lanes than turning ones only k_rec of it is lost, and
+/// f = 1 − (1 − A_pbT)·(1 − P_A) for a movement of turners only, P_A the share turning while
+/// protected, no less than the floor for a left turn if opposed, for a right turn if not.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PedestrianTurns {
+    /// t_ped1 and t_ped2, s of green a pedestrian a second of green occupies below and above the
+    /// break.
+    pub occupancy_time_low: f64,
+    pub occupancy_time_high: f64,
+    /// OCC_0, the intercept above the break.
+    pub occupancy_intercept_high: f64,
+    /// v_pedg1, the break, and v_pedg_max, the cap, pedestrians a second of green.
+    pub flow_break: f64,
+    pub flow_cap: f64,
+    /// k_q, the weight of the opposing queue's clearance.
+    pub queue_weight: f64,
+    /// k_rec, the share of the occupancy lost with more receiving lanes than turning ones.
+    pub receiving_lane_factor: f64,
+    /// t_s, s, the screening time of each opposing vehicle.
+    pub screening_time: f64,
+    /// f_Rpb_min and f_Lpb_min.
+    pub floor_right: f64,
+    pub floor_left: f64,
+}
+
+impl PedestrianTurns {
+    /// OCC_pedg, at `v_pedg` pedestrians a second of their green, capped.
+    pub fn occupancy(&self, v_pedg: f64) -> f64 {
+        let v = v_pedg.min(self.flow_cap);
+        if v <= self.flow_break {
+            v * self.occupancy_time_low
+        } else {
+            self.occupancy_intercept_high + v * self.occupancy_time_high
+        }
+    }
+
+    /// The factor on the saturation flow of a movement of turners across `cw` on the cycle
+    /// `cycle`, of which `protected` turn while it is not walked, from `turning` lanes into
+    /// `receiving`; if opposed, at opposing flow v_o a second whose queue clears g_q s into the
+    /// walk, as `(v_o, g_q)`.
+    pub fn factor(&self, cw: &Crosswalk, cycle: f64, protected: f64, turning: usize, receiving: usize, opposed: Option<(f64, f64)>) -> f64 {
+        let walked = cw.walked;
+        let occ = self.occupancy(cw.pedestrians * cycle / walked);
+        let occ_r = match opposed {
+            Some((_, g_q)) if g_q >= walked => return 1.0,
+            Some((v_o, g_q)) => occ * (1.0 - self.queue_weight * g_q / walked) * (-self.screening_time * v_o).exp(),
+            None => occ,
+        };
+        let lost = if receiving > turning { self.receiving_lane_factor * occ_r } else { occ_r };
+        let floor = if opposed.is_some() { self.floor_left } else { self.floor_right };
+        (1.0 - lost * (1.0 - protected)).max(floor)
+    }
+}
+
+/// Pedestrians over a crosswalk an assignment prices the turns across: walkers a second over
+/// the cycle, both ways, and when in its line's cycle their green starts and how long it runs, s.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Crosswalk {
+    pub pedestrians: f64,
+    pub start: f64,
+    pub walked: f64,
+}
+
 /// What an arc with a line is charged for it under a [`ControlDelay`]: its uniform term at no
 /// flow and the share of its cycle it is open.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -223,6 +292,12 @@ pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
 /// top of its wait at red.
 /// BPR's slowing is the delay of the arc's own flow against its capacity, and the wait a lone
 /// driver's, so the two add.
+/// If meso names a pedestrian adjustment (see [`MesoSim::set_pedestrian_turns`]), each movement
+/// with a line into a link with a crosswalk over its start (see [`MesoSim::set_crosswalk`]) that
+/// is open while the crosswalk is walked has its capacity scaled by [`PedestrianTurns::factor`],
+/// as a movement of turners only, protected while open and not walked, from its lanes into the
+/// link's, and, if it gives way, opposed by the flow on the arcs it gives way to with their queue
+/// cleared as the walk starts.
 pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
     let g = meso.graph();
     let fd = meso.flow_density();
@@ -271,7 +346,48 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
             arc.wait += y.gap.adams_delay(q) * beside / (alone + beside);
         }
     }
+    if let Some(p) = meso.pedestrian_turns() {
+        for arc in &mut arcs {
+            let Some(to) = arc.to else {
+                continue;
+            };
+            let m = meso.movements(arc.link).iter().find(|m| m.to == to).unwrap();
+            let (Some(s), Some(cw)) = (m.signal, meso.crosswalk(to)) else {
+                continue;
+            };
+            let (open, walked) = walked_share(meso, &s, &cw);
+            if walked == 0.0 {
+                continue;
+            }
+            // An opposed turn's opposing queue is taken to have cleared as the walk starts.
+            let opposed = m
+                .yields
+                .as_ref()
+                .map(|y| (y.to.iter().map(|o| index.get(o).map_or(0.0, |&i| flows.get(i).copied().unwrap_or(0.0))).sum::<f64>(), 0.0));
+            let receiving = g.link(to).lanes.len();
+            arc.capacity *= p.factor(&cw, s.cycle, 1.0 - walked / open, m.lanes, receiving, opposed);
+        }
+    }
     arcs
+}
+
+/// The shares of the cycle a movement on `s` is open, as in [`MesoSim::open_share`], and open
+/// while `cw` is walked; sampled at a thousand points of the cycle.
+fn walked_share(meso: &MesoSim, s: &StopLine, cw: &Crosswalk) -> (f64, f64) {
+    let fd = meso.flow_density();
+    let used = meso.amber_used(s, fd.capacity() / fd.critical());
+    let (mut open, mut walked) = (0.0, 0.0);
+    const N: usize = 1000;
+    for k in 0..N {
+        let t = (k as f64 + 0.5) * s.cycle / N as f64;
+        if s.is_green(t) || (s.is_amber(t) && s.since_green_end(t) < used) {
+            open += 1.0;
+            if (t - cw.start).rem_euclid(s.cycle) < cw.walked {
+                walked += 1.0;
+            }
+        }
+    }
+    (open / N as f64, walked / N as f64)
 }
 
 /// The mean seconds a driver arriving at a moment of `m`'s cycle drawn at random, with no one
@@ -790,6 +906,52 @@ mod tests {
         assert!((HCM.delay(red, g / cycle, c, c) - 30.0 - 225.0 * (4.0f64 / 150.0).sqrt()).abs() < 1e-9);
     }
 
+    /// The HCM 2000 set, in seconds.
+    const PEDESTRIANS: PedestrianTurns = PedestrianTurns {
+        occupancy_time_low: 1.8,
+        occupancy_time_high: 0.36,
+        occupancy_intercept_high: 0.4,
+        flow_break: 0.2778,
+        flow_cap: 1.3889,
+        queue_weight: 0.5,
+        receiving_lane_factor: 0.6,
+        screening_time: 5.0,
+        floor_right: 0.03,
+        floor_left: 0.1,
+    };
+
+    /// A crosswalk `pedestrians` a second cross, walked 45 s.
+    fn half(pedestrians: f64) -> Crosswalk {
+        Crosswalk { pedestrians, start: 0.0, walked: 45.0 }
+    }
+
+    #[test]
+    fn the_pedestrian_adjustment_gives_the_procedure_s_worked_right_turns() {
+        // A right-turn lane walked half its 90 s cycle: 200, 500 and 1,000 pedestrians an hour
+        // keep 0.80, 0.50 and 0.40 of its saturation flow into one lane, 0.88, 0.70 and 0.64 into
+        // two.
+        for (v, one, two) in [(200.0, 0.80, 0.88), (500.0, 0.50, 0.70), (1000.0, 0.40, 0.64)] {
+            let f = |receiving| PEDESTRIANS.factor(&half(v / 3600.0), 90.0, 0.0, 1, receiving, None);
+            assert!((f(1) - one).abs() < 1e-9 && (f(2) - two).abs() < 1e-9, "at {v}: {} and {}", f(1), f(2));
+        }
+        // Protected half the time it loses half as much; past the cap it loses no more; the right
+        // turn's floor holds only when it would lose nearly everything.
+        assert!((PEDESTRIANS.factor(&half(500.0 / 3600.0), 90.0, 0.5, 1, 1, None) - 0.75).abs() < 1e-9);
+        assert_eq!(PEDESTRIANS.occupancy(2.0), PEDESTRIANS.occupancy(1.3889));
+        assert_eq!(PEDESTRIANS.factor(&half(1.0), 90.0, 0.0, 1, 1, None), 1.0 - (0.4 + 1.3889 * 0.36));
+        // An opposed left turn: none lost once the opposing queue outlasts the walk, and less the
+        // later it clears and the more opposing vehicles screen the zone.
+        let opposed = |v_o, g_q| PEDESTRIANS.factor(&half(500.0 / 3600.0), 90.0, 0.0, 1, 1, Some((v_o, g_q)));
+        assert_eq!(opposed(0.0, 45.0), 1.0);
+        assert!((opposed(0.0, 0.0) - 0.5).abs() < 1e-9 && (opposed(0.0, 18.0) - (1.0 - 0.5 * 0.8)).abs() < 1e-9);
+        assert!((opposed(0.2, 0.0) - (1.0 - 0.5 * (-1.0f64).exp())).abs() < 1e-9);
+        let left = PedestrianTurns { occupancy_intercept_high: 0.95, ..PEDESTRIANS };
+        assert_eq!(
+            (left.factor(&half(1.0), 90.0, 0.0, 1, 1, Some((0.0, 0.0))), left.factor(&half(1.0), 90.0, 0.0, 1, 1, None)),
+            (0.1, 0.03)
+        );
+    }
+
     #[test]
     fn under_a_control_delay_heavy_traffic_spreads_until_the_routes_cost_the_same() {
         let mut arcs = two_routes(30.0, 0.5, 40.0, 0.5);
@@ -849,6 +1011,22 @@ mod tests {
         let expect = fd.capacity() * 20.0 / 60.0 + gap.capacity(1.0 / 6.0) * 20.0 / 60.0;
         // Sampled at a thousand points, each share is within a thousandth of the cycle.
         assert!((arcs[south].capacity - expect).abs() < 2e-3 * fd.capacity(), "{} against {expect}", arcs[south].capacity);
+        // With pedestrians walking the crosswalk over the north link's start for the first 20 s
+        // of the south's 40, at 1,000 an hour of their green, the south's turners are protected
+        // half the time and opposed by the west's flow; the west's movement crosses a crosswalk
+        // walked only while it is red, and keeps its capacity.
+        meso.set_pedestrian_turns(Some(PEDESTRIANS));
+        meso.set_crosswalk(n, Some(Crosswalk { pedestrians: 1000.0 / 3600.0 / 3.0, start: 0.0, walked: 20.0 }));
+        meso.set_crosswalk(e, Some(Crosswalk { pedestrians: 0.5, start: 25.0, walked: 30.0 }));
+        let walked = arcs_at(&meso, &a.flows);
+        let f = 1.0 - 0.5 * (-5.0f64 / 6.0).exp() * 0.5;
+        assert!(
+            (walked[south].capacity / arcs[south].capacity - f).abs() < 4e-3,
+            "{} against {f}",
+            walked[south].capacity / arcs[south].capacity
+        );
+        let west = arcs.iter().position(|a| (a.link, a.to) == (w, Some(e))).unwrap();
+        assert_eq!(walked[west].capacity, arcs[west].capacity);
     }
 
     #[test]

@@ -310,3 +310,8 @@ At ecdce135 game_assignment no longer reads the control delay. game_control_dela
 macro-red-wait and, after the same arrival-type-3 check, whose error names the progression
 factor, gives none for lone-driver-uniform-arrival and, for hcm-control-delay, the set's id
 with k_pretimed, upstream_filtering_isolated and analysis_period in SI.
+
+At f1004db5 game_pedestrian_turns reads the gameplay default macro-pedestrian-turns, giving
+none for none and, for hcm-2000, traffic-design's set of that id for the pedestrian-bicycle
+adjustment in SI, its bicycle parameters unread, and refuses any other value.
+HCM_PEDESTRIAN_TURN_NODE names the model.

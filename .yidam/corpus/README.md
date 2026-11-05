@@ -127,6 +127,7 @@ Sorted by: kind, then alphabetically.
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130, 710 and 820 | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 47 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 15v / 9i / 0o | 2v / 0i / 0o | 86 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 43 |
+| [macro-pedestrian-turns.yml](engine-choice/macro-pedestrian-turns.yml) | engine-choice | Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment | 10 | 4v / 3i / 0o | 7v / 0i / 0o | 76 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 36 |
 | [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged the HCM control delay at its flow | 7 | 13v / 11i / 0o | 3v / 0i / 0o | 124 |
 | [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: three persons | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |

@@ -520,3 +520,11 @@ meso_city sets on the meso network the assignment reads. The test renamed
 lines_are_charged_the_hcm_control_delay_and_refused_if_the_pack_s_differs holds the set
 arrival-type-3 with k 0.5, I 1 and T 900 s, and the refusal at f_PA 0.93. The crate's 54 tests
 pass, the_starter_city_fills_and_drains among them.
+
+At f1004db5 MacroDefaults gains pedestrian_turns and walkers, a CrossingWalkers of the
+pedestrian arrivals, the walk interval and the clearance speed, and meso_city sets each link's
+crosswalk from crosswalks: its walkers by the route rule with every crossing open, its walk
+starting with its phase's green and walked for the walk interval and its length over the
+clearance speed. A test holds that at 08:00 through movements keep their capacity, right turns
+keep between 0.75 and 0.95 of it and lefts that give way between 0.85 and 1. The heavy-vehicle
+test runs 600 s, not 300, since the first heavy vehicle on micro now sets out later.

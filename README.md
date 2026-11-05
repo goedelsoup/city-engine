@@ -760,7 +760,15 @@ Run one signalized approach with
   routes stand 0.0109 from its equilibrium and assigning from them ends within 0.009 of its
   own, while its routes stand 0.0002 from the lone driver's equilibrium and end 0.151 away, so
   the flat wait left routes loose that the control delay pins. Over ten minutes micro takes
-  115.7 s and meso 107.8 against 114.3 and 107.9. The meso example ends with
+  115.7 s and meso 107.8 against 114.3 and 107.9. From f1004db5 `macro-pedestrian-turns`
+  scales each signalled movement onto a link with a crosswalk by traffic-design's HCM 2000
+  pedestrian adjustment for permitted turns, set `hcm-2000`, each movement its own lane group,
+  its walkers the walkers' expected flow over the crossing and its protected share the open
+  time while nobody walks; a movement that gives way is an opposed left, and `none` stays
+  offered. Micro and meso do not read it. Right turns keep 0.80 to 0.91 of their capacity at
+  the starter city's walker flows, and at the busiest hour the routes cost 117.87 s a vehicle,
+  the routes found without it standing 0.0003 from its equilibrium; over ten minutes micro
+  takes 109.5 s and meso 108.1. The meso example ends with
   what each tier drove and the PM2.5 that comes to. Over twelve seeds the tiers drive the same
   distance to within 1% in ten minutes, though micro takes longer, and the tiers test holds them
   to it.
@@ -1156,7 +1164,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**197 nodes** · 15 open · 233 sources · claims 1560v / 699i / 34o · edges 407v / 1i / 0o · genesis 2026-10-18
+**198 nodes** · 15 open · 233 sources · claims 1564v / 702i / 34o · edges 414v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

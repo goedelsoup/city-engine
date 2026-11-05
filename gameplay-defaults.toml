@@ -225,6 +225,16 @@ rationale = "Each movement with a line is charged, in place of BPR's slowing, th
 used_by = "sim_core::assign::ControlDelay, sim_core::assign::red_wait and sim_core::assign::arcs_at, through binding::game_control_delay and sim_core::meso::MesoSim::set_control_delay, named in conformance/report.md. The game loop's assignment charges it on every arc with a line."
 
 [[entry]]
+id = "macro-pedestrian-turns"
+not_a_corpus_claim = true
+value = "hcm-2000"
+corpus = "traffic-design"
+gap_kind = "selection"
+gap = "traffic-design exports the HCM 2000 pedestrian-bicycle adjustment for permitted turns, FHWA's conflict-zone occupancy procedure, with one set, and names it for no assignment. Its model node says the procedure predicts the saturation flow of a lane group as a whole and not which vehicles wait or how long one turner is held, and holds open what happens behind a held turner in a shared lane; the turn across a crosswalk node holds open how far into the turn a driver waits. The procedure takes a pedestrian flow, which the corpus holds none of for a generic city, and an opposing queue's clearance time, which it gives no way to reckon."
+rationale = "Each movement with a line into a link with a crossing over its start, open while that crossing shows WALK or its clearance, has its capacity scaled by f_Rpb or f_Lpb as a lane group of turners only, the movement's own lanes against the receiving link's. Its pedestrians are the walkers' expected flow over the crossing, both ways, by pedestrian-arrivals and the walkers' route rule with every crossing open, which leaves out that a walker takes an open crossing over one that is not. The pedestrians' green g_p is the crossing's WALK from pedestrian-walk-interval and the time to cross it at pedestrian-clearance-speed, the flashing DON'T WALK the signals time. The share turning while protected is the share of the movement's open time the crossing is not walked, open as macro-movement-capacity reckons it, so a through movement, open only while its far crossing is not walked, keeps its capacity. A movement that gives way is taken as an opposed left turn, opposed by the assignment's flow on what it gives way to, its opposing queue cleared as the walk starts, g_q 0, so the loss is the most the procedure gives at that flow; one that does not is taken as a turn unopposed, charged the whole occupancy and floored as a right turn. Reckoning the walkers, the shares and the queue so is the engine's, not a corpus claim. Micro and meso run as before: micro's vehicles give way by vehicle-yielding-to-walkers and meso's movements are held by meso-walker-holds. The value none takes nothing for pedestrians."
+used_by = "sim_core::assign::PedestrianTurns and sim_core::assign::arcs_at, through binding::game_pedestrian_turns, sim_core::meso::MesoSim::set_pedestrian_turns and sim_core::meso::MesoSim::set_crosswalk, named in conformance/report.md; sim_core::walkway::Walkway::crossing_flows reckons the walkers. The game loop's assignment prices every movement into a walked crossing with it."
+
+[[entry]]
 id = "macro-trip-distribution"
 not_a_corpus_claim = true
 value = "gravity-without-deterrence"

@@ -121,6 +121,44 @@ impl Walkway {
         }
         d
     }
+
+    /// The walkers a second expected over each of `crossings` crossings, both ways together,
+    /// where `rate` come in at each end a second, by the rules [`Walkers`] walks them by with
+    /// every crossing open: each walks to another end drawn uniformly, first along a sidewalk,
+    /// and at each waypoint takes a next way on a shortest path to it drawn uniformly. Walkers
+    /// in the game take an open crossing over one that is not, which this does not weigh.
+    pub fn crossing_flows(&self, rate: f64, crossings: usize) -> Vec<f64> {
+        let mut flows = vec![0.0; crossings];
+        let n = self.ends.len();
+        if n < 2 {
+            return flows;
+        }
+        for &to in &self.ends {
+            let d = self.distances_to(to);
+            let mut order: Vec<usize> = (0..self.nodes.len()).filter(|&i| d[i].is_finite()).collect();
+            order.sort_by(|&a, &b| d[b].total_cmp(&d[a]));
+            // Walkers setting out from each waypoint, and walkers passing it.
+            let (mut start, mut pass) = (vec![0.0; self.nodes.len()], vec![0.0; self.nodes.len()]);
+            for &e in self.ends.iter().filter(|&&e| e != to) {
+                start[e] += rate / (n - 1) as f64;
+            }
+            for &i in order.iter().filter(|&&i| i != to) {
+                let onward: Vec<&Way> = self.ways[i].iter().filter(|w| d[w.to] + w.length <= d[i] + 1e-6).collect();
+                let sidewalks = onward.iter().filter(|w| w.crossing.is_none()).count();
+                for w in &onward {
+                    let mut f = pass[i] / onward.len() as f64;
+                    if w.crossing.is_none() {
+                        f += start[i] / sidewalks as f64;
+                    }
+                    pass[w.to] += f;
+                    if let Some(c) = w.crossing {
+                        flows[c] += f;
+                    }
+                }
+            }
+        }
+        flows
+    }
 }
 
 /// A crossing one walker made: which, when it stepped off the kerb, and when it reached the
@@ -417,6 +455,23 @@ mod tests {
                 assert!(if east { x > 25.0 } else { x < 25.0 }, "a walker from the {} at x = {x:.2}", if east { "east" } else { "west" });
             }
         }
+    }
+
+    #[test]
+    fn every_walker_between_two_ends_crosses_and_one_sets_out_along_a_sidewalk() {
+        assert_eq!(street(0.1).walkway().crossing_flows(0.1, 1), vec![0.2]);
+        // A square with a crossing on each of two sides and ends at opposite corners: both ways
+        // round are as short, and a walker sets out along the sidewalk, so each crossing carries
+        // the walkers from one end.
+        let mut w = Walkway::new();
+        let n: Vec<usize> = [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]].iter().map(|&x| w.add_node(x)).collect();
+        w.add_sidewalk(n[0], n[1]);
+        w.add_crossing(n[1], n[2], 0);
+        w.add_sidewalk(n[2], n[3]);
+        w.add_crossing(n[3], n[0], 1);
+        w.add_end(n[0]);
+        w.add_end(n[2]);
+        assert_eq!(w.crossing_flows(0.1, 2), vec![0.1, 0.1]);
     }
 
     #[test]

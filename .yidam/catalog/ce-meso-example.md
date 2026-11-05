@@ -229,3 +229,9 @@ s, meso 107.8 s a vehicle; meso's densest cell 87% of jam". With macro-red-wait 
 lone-driver-uniform-arrival on the same commit: "micro 114.3 s, meso 107.9 s a vehicle; meso's
 densest cell 100% of jam". Both on the game's seed. Its output is evidence about the engine,
 never about cities.
+
+Run as `-- 10` at f1004db5, with the HCM pedestrian adjustment on the macro: "micro 109.5 s,
+meso 108.1 s a vehicle", 457.1 and 453.6 vehicle-km. With macro-pedestrian-turns set to none on
+the same commit, uncommitted: micro 115.7 s and meso 107.8 s, 466.7 and 453.8 vehicle-km. Both
+on the game's seed; micro and meso do not read the adjustment, only the routes it gives. Its
+output is evidence about the engine, never about cities.

@@ -1,0 +1,76 @@
+class: engine-choice
+label: "Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment"
+description: |
+  A gameplay default, not a corpus claim: from f1004db5 the macro tier scales the capacity of
+  each signal-controlled movement onto a link with a crosswalk by HCM 2000's pedestrian-bicycle
+  adjustment for permitted turns, on traffic-design's set hcm-2000 in SI, its bicycle
+  parameters unread. The value is hcm-2000; none, the capacity as before, is offered for a
+  trial, and binding refuses any other value. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  [the binding crate](../../catalog/ce-binding.md),
+  [sim-core](../../catalog/ce-sim-core.md) and [the game crate](../../catalog/ce-game.md) at
+  f1004db5.
+  **What the engine supplies.** The procedure works on a lane group and a crossing's
+  pedestrian flow and green, which the pack does not give an engine. Each movement is taken as
+  its own lane group of turners only. The crossing's walkers are their expected flow an hour by
+  the walkers' arrivals and route rule with every crossing open, each crossing's walk starts
+  with its phase's green, and it is walked for the walk interval and its length over the
+  clearance speed. The protected share is the movement's open time while nobody walks. A
+  movement that gives way is an opposed left with no protected-queue time against the flow on
+  what it gives way to, floored at the left's 0.10; the others are unopposed, floored at the
+  right's 0.03. [verified] Source: gameplay defaults and sim-core at f1004db5. These are the
+  engine's selections, not the procedure's, and micro and meso read none of it, holding vehicles
+  for walkers by [their own rules](meso-walker-holds.yml). [inference]
+  **What it does.** Tests hold the procedure's worked right turns, 0.80, 0.50 and 0.40 into one
+  receiving lane at 200, 500 and 1,000 walkers an hour, and that at 08:00 in the starter city
+  right turns keep between 0.75 and 0.95 of their capacity, lefts that give way between 0.85
+  and 1, and through movements all of it. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
+  [the game crate](../../catalog/ce-game.md) at f1004db5. At the busiest hour, 4,404 vehicles
+  an hour, the routes cost 117.87 s a vehicle against 117.27 before, and the routes found
+  without the adjustment stand 0.0003 from equilibrium with it, assigning from them ending 0.007
+  from its own. Over ten minutes on the game's seed micro took 109.5 s a vehicle and meso 108.1
+  against 115.7 and 107.8 without it. [verified] Source:
+  [the platoon probe](../../catalog/ce-platoon-probe.md) and
+  [the meso example](../../catalog/ce-meso-example.md) at f1004db5. So at the starter city's
+  walker flows the adjustment barely moves the macro's routes, and the change in micro's time
+  comes from the few that do move rather than from walkers it now prices. [inference] Where
+  the factor is far from 1, at a few hundred walkers an hour, it would move routes off right
+  turns. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-pedestrian-turns
+links:
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-walkway.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: macro-movement-capacity.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: pedestrian-arrivals.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: pedestrian-walk-interval.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: pedestrian-clearance-speed.yml
+    relationship: depends-on
+    claim_tag: verified
+    source: ce-game
+  - target: meso-walker-holds.yml
+    relationship: related-to
+  - target: macro-red-wait.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

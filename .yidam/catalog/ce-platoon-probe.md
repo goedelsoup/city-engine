@@ -28,3 +28,9 @@ lone driver's wait: "the given flows: relative gap 0.0002, 112.12 s a vehicle, 7
 waiting"; "this commit's flows: relative gap 0.0001, 112.08 s a vehicle, 75.01 of it waiting";
 "ending 0.151 from this commit's flows". Under the control delay a signal's delay is in the arc's
 time, not its wait. Its output is evidence about the engine, never about cities.
+
+At f1004db5, with the HCM pedestrian adjustment on the macro, the busiest hour 17:00 at 4,404
+vehicles an hour: "this commit's flows: relative gap 0.0001, 117.87 s a vehicle, 0.47 of it
+waiting". The routes without the adjustment priced with it: "relative gap 0.0003, 117.88 s a
+vehicle"; assigned from them the flows change by 0.017 of the given flow summed, ending 0.007
+from this commit's flows. Its output is evidence about the engine, never about cities.
