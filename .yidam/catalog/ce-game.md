@@ -487,3 +487,9 @@ commercial and land prices, each against the mean over the blocks that have one.
 doc says the viewer reads block_values and nothing in the loop runs the model. A new test holds
 the shares summing to one, the middle block's land the dearest and the mixed block (2, 3) priced
 for both uses. The crate's tests pass.
+
+At 13481686 ProFormaDefaults loads the pro forma through binding::game_pro_forma, and
+BlockValue::residuals gives what a unit of new floor for living and for work would leave for a
+block's land at its prices, none where it has no such floor. Its doc says nothing in the loop
+builds on it. A new test holds the defaults read, a residual exactly where a block has a price,
+and each positive just where its price is over break-even. The crate's 50 tests pass.

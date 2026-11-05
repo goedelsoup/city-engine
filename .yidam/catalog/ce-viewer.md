@@ -102,3 +102,9 @@ logarithmic scale. The HUD says the prices are only shown. A link that runs past
 block's prices and its shares of residents and workers to the inspect panel. The overlay shades
 blocks, not links, so it shows with the PM2.5 and wear overlays. A new test holds every block
 priced and found from its four kerbs. The crate's 7 tests pass.
+
+At a598df30 the viewer loads the pro forma with the prices, and the inspect panel, for a link
+past a block, adds what new floor for living and for work would leave for its land as a percent
+of its building cost, or none. The L overlay rings in white each block where new floor of either
+kind would pay, and the HUD's legend says so. The test holds some blocks paying and not all, and
+the middle block's homes described as none. The crate's 7 tests pass.

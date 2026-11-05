@@ -395,3 +395,13 @@ conditions; the engine takes them as the estimates were fitted with them. At 3de
 gaps say why no pack carries the model: it came into the corpus at aa15e40, after the pack's
 ea0ecdb4, and the corpus has not built its pack since, so the spans are held to the nodes on its
 main.
+
+At 13481686 five entries serve the residual land value pro forma, none of which
+urban-land-markets' pack carries. pro-forma-developer-profit, 20%, is unexported, quoting the
+node's verified band of 15–20% of gross development value; its rationale says taking the upper end is the
+engine's choice, as the node gives no central value. pro-forma-value-over-cost 1.3, -finance-rate
+0.06 a year and -build-period 2 years are open, naming the GDV, finance rate and build period
+nodes; the first's gap says the quantitative city prices floor only against the mean, so the
+engine needs the mean's value over cost, and its rationale that 1.3 is chosen so building pays on
+the dearer blocks and not the cheaper. pro-forma-professional-fees, 10% of cost, is absent: no
+node gives fees.
