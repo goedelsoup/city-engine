@@ -62,6 +62,7 @@
 //! collect rather than put in cells; vehicles the caller hands back onto a link that is not
 //! held wait to enter its first cell as a source's do.
 
+use crate::assign::ControlDelay;
 use crate::idm::IdmParams;
 use crate::micro::{StopDecision, StopLine};
 use crate::network::{LaneGraph, LinkId};
@@ -591,6 +592,8 @@ pub struct MesoSim {
     /// Whether a vehicle crossing on a movement that gives way is charged Adams' delay at the
     /// opposing flow it crosses.
     giving_way_delay: bool,
+    /// The control delay an assignment over the movements charges at each line, or none.
+    control_delay: Option<ControlDelay>,
     /// Whether the crossing over each link's start and over its end is in use; a movement
     /// over one in use is held.
     walked: Vec<[bool; 2]>,
@@ -851,6 +854,7 @@ impl MesoSim {
             stood_slowing: 0.0,
             approach_slowing: Vec::new(),
             giving_way_delay: false,
+            control_delay: None,
             walked: vec![[false; 2]; link_count],
             walk_cleared: vec![[f64::NEG_INFINITY; 2]; link_count],
             lag_after_walkers: false,
@@ -947,6 +951,20 @@ impl MesoSim {
     /// [`set_giving_way_delay`](Self::set_giving_way_delay).
     pub fn giving_way_delay(&self) -> bool {
         self.giving_way_delay
+    }
+
+    /// Has an assignment over the movements charge each one with a line `delay`'s control delay
+    /// at its own flow in place of BPR's slowing and its lone driver's wait at red, or, with
+    /// none, those (see [`assign::arcs_at`](crate::assign::arcs_at)). Meso itself runs nothing
+    /// differently.
+    pub fn set_control_delay(&mut self, delay: Option<ControlDelay>) {
+        self.control_delay = delay;
+    }
+
+    /// The control delay an assignment charges at each line; see
+    /// [`set_control_delay`](Self::set_control_delay).
+    pub fn control_delay(&self) -> Option<ControlDelay> {
+        self.control_delay
     }
 
     /// Marks the crossing over `link` at the junction it ends at, if `at_end`, or starts from,

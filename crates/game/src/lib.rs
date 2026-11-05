@@ -29,7 +29,7 @@ use std::thread::{self, JoinHandle};
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
-use sim_core::assign::{self, Assignment, Bpr, Convergence, Trips};
+use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Trips};
 use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::NonExhaustPm25;
 use sim_core::idm::IdmParams;
@@ -254,6 +254,9 @@ impl PedestrianDefaults {
 #[derive(Debug, Clone)]
 pub struct MacroDefaults {
     pub bpr: (String, Bpr),
+    /// The control delay charged at each line in place of BPR's slowing, with the id of the set
+    /// it came from, or none, for a lone driver's wait at red on top of it.
+    pub control_delay: Option<(String, ControlDelay)>,
     /// When the trips of each land use start, by its ITE code, with the sets they came from.
     pub demand: (String, Vec<(String, StartTimeProfile)>),
     /// Where the city's trips go: the distribution [`city_trips`] runs.
@@ -273,6 +276,7 @@ impl MacroDefaults {
         let codes: Vec<&str> = generation.1.iter().map(|(code, _)| code.as_str()).collect();
         Ok(MacroDefaults {
             bpr: binding::game_assignment(&td, &defaults)?,
+            control_delay: binding::game_control_delay(&td, &defaults)?,
             demand: binding::game_demand_profiles(&lua, &defaults, &codes)?,
             distribution: binding::game_trip_distribution(&defaults)?,
             generation,
@@ -1038,6 +1042,7 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             }
             sim.set_approach_slowing(meso.approach_slowing.as_ref().map(|a| &a.1));
             sim.set_giving_way_delay(meso.giving_way_delay);
+            sim.set_control_delay(macro_.control_delay.as_ref().map(|c| c.1));
             sim
         },
         &rates,
@@ -2386,14 +2391,15 @@ mod tests {
     }
 
     #[test]
-    fn the_red_wait_is_the_hcm_delay_at_no_flow_and_refused_if_the_pack_s_differs() {
+    fn lines_are_charged_the_hcm_control_delay_and_refused_if_the_pack_s_differs() {
         let root = pack::repo_root().unwrap();
         let (mut td, defaults) = traffic_design(&root).unwrap();
-        assert!(binding::game_assignment(&td, &defaults).is_ok());
+        let (id, delay) = binding::game_control_delay(&td, &defaults).unwrap().expect("the game charges the HCM control delay");
+        assert_eq!((id.as_str(), delay), ("arrival-type-3", ControlDelay { k: 0.5, filtering: 1.0, period: 900.0 }));
         let hcm = td.models.iter_mut().find(|m| m.node == binding::HCM_CONTROL_DELAY_NODE).unwrap();
         let set = hcm.parameter_sets.iter_mut().find(|s| s.id == "arrival-type-3").unwrap();
         set.parameters.iter_mut().find(|p| p.name == "f_pa_at_3").unwrap().value = Some(0.93);
-        let refused = binding::game_assignment(&td, &defaults).unwrap_err();
+        let refused = binding::game_control_delay(&td, &defaults).unwrap_err();
         assert!(refused.contains("progression factor"), "{refused}");
     }
 
