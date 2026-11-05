@@ -19,7 +19,9 @@
 //! lens, it is carried on to two again, and the lanes of its links from the one after next are
 //! chosen again with those of the links drawn on. So a vehicle sees its route as far as it
 //! looks, comes to each link on a lane that leads on as on a route drawn whole, and turns by
-//! the shares in effect as it nears each link. A micro run that changes lane for routes moves a vehicle toward
+//! the shares in effect as it nears each link. At a sink (`MesoSim::add_sink`) a route may end
+//! instead, by the share leaving there, and its vehicle leaves at the end of that link's lane;
+//! such a route is not carried on. A micro run that changes lane for routes moves a vehicle toward
 //! its turn; one that misses its turn has a new route drawn from where it went. When the lens moves, a link leaving it gives its micro vehicles to
 //! meso's cells by position, and a link entering it turns its cells' counts into micro vehicles
 //! spread through those cells; what does not fit waits at the link's start.
@@ -30,6 +32,7 @@ use crate::meso::MesoSim;
 use crate::micro::{MicroSim, Route};
 use crate::network::{LaneId, LinkId};
 use crate::rng::SplitMix64;
+use std::collections::HashSet;
 
 /// How many of micro's lookaheads past the link it starts on a route is drawn.
 const ROUTE_AHEAD: f64 = 3.0;
@@ -69,6 +72,8 @@ pub struct Lens {
     /// Each link's heavy share summed over the vehicles entered on it, less the heavy vehicles
     /// entered: one is heavy once this would reach 1, so the shares are kept without a draw.
     heavy_owed: Vec<f64>,
+    /// Micro vehicles whose routes end at a sink, by id; some may have gone.
+    leaving: HashSet<u64>,
 }
 
 impl Lens {
@@ -117,6 +122,7 @@ impl Lens {
             heavy: None,
             heavy_shares: vec![0.0; links],
             heavy_owed: vec![0.0; links],
+            leaving: HashSet::new(),
         }
     }
 
@@ -135,6 +141,12 @@ impl Lens {
     /// Sets meso's turning shares out of `link`, which the lens also draws routes from.
     pub fn set_turns(&mut self, link: LinkId, shares: &[(LinkId, f64)]) {
         self.meso.set_turns(link, shares);
+    }
+
+    /// Sets the share of those entering `link`, a sink, that leave the network there, in meso
+    /// and in the routes the lens draws.
+    pub fn set_sink(&mut self, link: LinkId, share: f64) {
+        self.meso.set_sink(link, share);
     }
 
     /// Has micro's vehicles drive by `driver` where they are heavy, and the share of those entering
@@ -377,7 +389,10 @@ impl Lens {
                     |lane: LaneId| on[at(lane)].iter().all(|&(x, lx)| if x >= s { x - lx - s >= p.s0 } else { s - q.length - x >= p.s0 });
                 let free: Vec<LaneId> = lanes.iter().copied().filter(|&l| fits(l)).collect();
                 // The lane with fewest vehicles on it.
-                let Some(path) = self.route(link, &free, |_, ls| (0..ls.len()).min_by_key(|&j| on[at(ls[j])].len()).unwrap()) else {
+                // It is on the link already, so past where a sink takes those leaving.
+                let Some((path, ends)) =
+                    self.route(link, false, &free, |_, ls| (0..ls.len()).min_by_key(|&j| on[at(ls[j])].len()).unwrap())
+                else {
                     self.pending[link.0] += 1.0;
                     continue;
                 };
@@ -387,6 +402,9 @@ impl Lens {
                 on[at(path[0])].push((s, q.length));
                 let id = self.micro.place_as(path[0], s, v, Route::Path(path), q);
                 self.entered_on(link, heavy, id);
+                if ends {
+                    self.leaving.insert(id);
+                }
             }
         }
         self.pending[link.0] += carry;
@@ -398,9 +416,16 @@ impl Lens {
     /// shares over the movements out of each, until a link outside the lens, one with no way
     /// on, or one ROUTE_AHEAD lookaheads past `link`, then lanes chosen back from its end, those that lead on to the next link's without a
     /// lane change where there are any. `pick` chooses among the start lanes so chosen, by
-    /// index. `None` if `from` is empty.
-    fn route(&mut self, link: LinkId, from: &[LaneId], pick: impl Fn(&Self, &[LaneId]) -> usize) -> Option<Vec<LaneId>> {
-        self.route_for(ROUTE_AHEAD * self.micro.lookahead(), link, &[], from, pick)
+    /// index. With it, whether the route ends at a sink; a vehicle may leave at `link` itself if
+    /// `here`. `None` if `from` is empty.
+    fn route(
+        &mut self,
+        link: LinkId,
+        here: bool,
+        from: &[LaneId],
+        pick: impl Fn(&Self, &[LaneId]) -> usize,
+    ) -> Option<(Vec<LaneId>, bool)> {
+        self.route_for(ROUTE_AHEAD * self.micro.lookahead(), link, here, &[], from, pick)
     }
 
     /// As [`Lens::route`], through the links `through` after `link` first, and drawn `far`
@@ -409,14 +434,15 @@ impl Lens {
         &mut self,
         far: f64,
         link: LinkId,
+        here: bool,
         through: &[LinkId],
         from: &[LaneId],
         pick: impl Fn(&Self, &[LaneId]) -> usize,
-    ) -> Option<Vec<LaneId>> {
+    ) -> Option<(Vec<LaneId>, bool)> {
         if from.is_empty() {
             return None;
         }
-        let ways = self.draw_ways(far, link, through);
+        let (ways, ends) = self.draw_ways(far, link, here, through);
         let g = self.micro.graph();
         // On each link, the lanes a vehicle may be on as it enters it.
         let mut reach: Vec<&[LaneId]> = vec![from];
@@ -456,14 +482,17 @@ impl Lens {
             let prev = *path.last().unwrap();
             path.push(lanes(j).filter_map(|l| changes(prev, l).map(|c| (c, l))).min_by_key(|&(c, _)| c).unwrap().1);
         }
-        Some(path)
+        Some((path, ends))
     }
 
     /// The ways a route from `link` takes, each by its index among the ways out of the link
     /// before it: into the links `through` first, then drawn by meso's turning shares over the
     /// movements out of each, until a link outside the lens, one with no way on, or one `far`
-    /// past `link`.
-    fn draw_ways(&mut self, far: f64, link: LinkId, through: &[LinkId]) -> Vec<usize> {
+    /// past `link`; or, by the share leaving there, a sink, where the route ends, and which the
+    /// second value says. The share leaving takes part of the same draw as the turning shares,
+    /// so where no sink is reached the draws are as they would be with none. `link` is a sink
+    /// a vehicle may leave at only if `here`.
+    fn draw_ways(&mut self, far: f64, link: LinkId, here: bool, through: &[LinkId]) -> (Vec<usize>, bool) {
         let g = self.micro.graph();
         let (mut ways, mut cur, mut beyond) = (Vec::new(), link, 0.0);
         loop {
@@ -483,7 +512,14 @@ impl Lens {
                 break;
             }
             let total: f64 = options.iter().map(|o| share(o.0)).sum();
-            let mut x = self.rng.uniform(0.0, 1.0) * if total > 0.0 { total } else { options.len() as f64 };
+            let scale = if total > 0.0 { total } else { options.len() as f64 };
+            let mut x = self.rng.uniform(0.0, 1.0) * scale;
+            if let Some(sink) = self.meso.sink(cur).filter(|&s| s > 0.0 && (here || !ways.is_empty())) {
+                if x < sink * scale {
+                    return (ways, true);
+                }
+                x = (x - sink * scale) / (1.0 - sink);
+            }
             let mut chosen = options.len() - 1;
             for (j, o) in options.iter().enumerate() {
                 let w = if total > 0.0 { share(o.0) } else { 1.0 };
@@ -498,7 +534,7 @@ impl Lens {
             ways.push(chosen);
             cur = to;
         }
-        ways
+        (ways, false)
     }
 
     /// Sets what micro vehicles see beyond each lane outside the lens: a leader at the spacing
@@ -555,10 +591,19 @@ impl Lens {
             let link = self.micro.graph().lane(m.lane).link;
             let here = self.micro.vehicle(m.vehicle).is_some_and(|v| v.lane == m.lane);
             if here && self.inside[link.0] && !self.meso.movements(link).is_empty() {
-                if let Some(path) = self.route(link, &[m.lane], |_, _| 0) {
+                if let Some((path, ends)) = self.route(link, true, &[m.lane], |_, _| 0) {
                     self.micro.extend_route(m.vehicle, &path[1..]);
+                    if ends {
+                        self.leaving.insert(m.vehicle);
+                    } else {
+                        self.leaving.remove(&m.vehicle);
+                    }
                 }
             }
+        }
+        if !self.leaving.is_empty() && self.steps.is_multiple_of(self.ratio) {
+            let micro = &self.micro;
+            self.leaving.retain(|&id| micro.vehicle(id).is_some());
         }
         self.steps += 1;
         self.vehicle_seconds += self.in_city() * self.micro.dt();
@@ -581,7 +626,7 @@ impl Lens {
             .filter_map(|v| {
                 let Route::Path(path) = v.route() else { return None };
                 let link = g.lane(*path.last().unwrap()).link;
-                if !self.inside[link.0] || self.ways[link.0].is_empty() {
+                if !self.inside[link.0] || self.ways[link.0].is_empty() || self.leaving.contains(&v.id) {
                     return None;
                 }
                 let held = v.stopping_for().and_then(|l| path[v.leg()..].iter().position(|&p| p == l)).map_or(0, |p| v.leg() + p + 1);
@@ -621,11 +666,15 @@ impl Lens {
                 };
                 (0..start.len()).min_by_key(|&i| (changes(start[i]), g.lane(start[i]).index.abs_diff(at))).unwrap()
             };
-            if let Some(new) = self.route_for(far - end, link, &through, &from, keep) {
+            // Its draws carry on from the last link of its path, where none has been drawn yet.
+            if let Some((new, ends)) = self.route_for(far - end, link, true, &through, &from, keep) {
                 if on_last {
                     self.micro.extend_route(id, &new[1..]);
                 } else {
                     self.micro.redraw_route(id, k, &new);
+                }
+                if ends {
+                    self.leaving.insert(id);
                 }
             }
         }
@@ -711,10 +760,11 @@ impl Lens {
             // can succeed. Its route's links are drawn all the same, as the draws move the run's
             // random numbers on, but no lanes are chosen for them.
             if !free.is_empty() && free.iter().all(|&lane| self.micro.crowded(lane, v)) {
-                self.draw_ways(ROUTE_AHEAD * self.micro.lookahead(), link, &[]);
+                self.draw_ways(ROUTE_AHEAD * self.micro.lookahead(), link, true, &[]);
                 continue;
             }
-            let Some(path) = self.route(link, &free, |_, ls| (0..ls.len()).max_by(|&a, &b| rear(ls[a]).total_cmp(&rear(ls[b]))).unwrap())
+            let Some((path, ends)) =
+                self.route(link, true, &free, |_, ls| (0..ls.len()).max_by(|&a, &b| rear(ls[a]).total_cmp(&rear(ls[b]))).unwrap())
             else {
                 continue;
             };
@@ -722,6 +772,9 @@ impl Lens {
             if let Some(id) = self.micro.insert_as(path[0], Route::Path(path), v, q) {
                 self.pending[l] -= 1.0;
                 self.entered_on(link, heavy, id);
+                if ends {
+                    self.leaving.insert(id);
+                }
             }
         }
     }
@@ -971,5 +1024,25 @@ mod tests {
         let log = lens.micro().log();
         assert!(log.inserted > 20, "{} brought in", log.inserted);
         assert!(!log.crossings.iter().any(|c| c.on_red), "someone crossed on red");
+    }
+
+    #[test]
+    fn a_sink_takes_its_share_off_in_micro_as_in_meso() {
+        let mut runs = Vec::new();
+        for share in [None, Some(0.0), Some(0.5)] {
+            let (mut lens, links) = road(6, 1, 4.0);
+            if let Some(share) = share {
+                lens.meso.add_sink(links[2]);
+                lens.meso.set_sink(links[2], share);
+            }
+            lens.set_inside(&only(6, &[1, 2, 3, 4]));
+            run(&mut lens, 1800.0);
+            runs.push((lens.micro().log().exited, lens.micro().log().handed_off, lens.micro().log().inserted));
+        }
+        assert_eq!(runs[0], runs[1], "a sink none leave draws as no sink does");
+        assert_eq!(runs[0].0, 0, "with no sink, every vehicle is handed back");
+        let (left, on, _) = runs[2];
+        let r = left as f64 / (left + on) as f64;
+        assert!((r - 0.5).abs() < 0.08, "{left} left at the sink and {on} went on");
     }
 }

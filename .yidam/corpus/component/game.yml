@@ -141,6 +141,16 @@ description: |
   [sim-core::pavement](sim-core-pavement.yml)). [verified] Source: [the game
   crate](../../catalog/ce-game.md) at a5261c6. Counting a multi-lane link's loads against one
   pavement wears it faster than a lane-by-lane count would. [inference]
+  From 95a501bc the city's trips run between its ends, its gates and the blocks between its
+  junctions, which the level fills with flats, offices and a shopping centre; a block's trips
+  start and end at its four kerbs (see
+  [the block's kerbs](../design-decision/block-trips-split-over-its-kerbs.yml)). [verified]
+  Source: [the game crate](../../catalog/ce-game.md) at 95a501bc. The tier test now gives 95.7 s
+  a vehicle on micro and 91.2 s on meso, and meso drives 1.4% fewer metres, so its bound on the
+  metres is widened to 0.98. [verified] Source: the same. In the headless run's first ten
+  minutes 538.6 vehicles enter against 500.1, and the busiest movement's v/c rises from 0.27 to
+  0.31. [verified] Source: [the headless runs](../../catalog/ce-headless.md) at 95a501bc.
+  That is evidence about the engine, not about any city. [inference]
 properties:
   crate: game
   source_path: crates/game

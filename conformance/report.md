@@ -23,7 +23,7 @@ Corpus `land-use-activity` at `5098ad42f687`, produced by land-use-activity/.yid
 
 Game vehicle trips would become person trips by NCHRP 758's Eq. 1 at its baseline of no transit and no walking or biking, 1.035 persons a vehicle (gameplay default `macro-person-trip-baseline-occupancy`, not a corpus claim; the middle of the 1.02 to 1.05 the pack holds). Nothing in the game runs it.
 
-Game sites' trips follow their land use's start-time shares hour by hour, `ite-2022 for 210, 215, 220, 221; dft-nts-2025/all_purposes for 130`, busiest LU 210 from 16:00 with 8.9%, LU 215 from 17:00 with 9.4%, LU 220 from 17:00 with 9.5%, LU 221 from 17:00 with 9.4%, LU 130 from 08:00 with 12.9% of the day's trips (gameplay defaults `macro-demand-profile` and `macro-demand-profile-without-ite-shares`, not corpus claims; the shares are the pack's).
+Game sites' trips follow their land use's start-time shares hour by hour, `ite-2022 for 210, 215, 220, 221; dft-nts-2025/all_purposes for 130, 710, 820`, busiest LU 210 from 16:00 with 8.9%, LU 215 from 17:00 with 9.4%, LU 220 from 17:00 with 9.5%, LU 221 from 17:00 with 9.4%, LU 130 from 08:00 with 12.9%, LU 710 from 08:00 with 12.9%, LU 820 from 08:00 with 12.9% of the day's trips (gameplay defaults `macro-demand-profile` and `macro-demand-profile-without-ite-shares`, not corpus claims; the shares are the pack's).
 
 ### Derivation: the engine against figures the corpus derived from the model
 

@@ -49,7 +49,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Crossing, StarterCity};
+pub use city::{Crossing, End, Land, Place, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -275,15 +275,16 @@ impl MacroDefaults {
         })
     }
 
-    /// The weekday trips that leave `site`: half its trip ends, by its land use's rate.
-    pub fn departures(&self, site: &city::Site) -> Result<f64, String> {
+    /// The weekday trips that leave `site`, a site or a block's use: half its trip ends, by its
+    /// land use's rate.
+    pub fn departures(&self, site: &(impl Land + ?Sized)) -> Result<f64, String> {
         let (intensity, size) = site.size();
         let (_, rate) = self
             .generation
             .1
             .iter()
-            .find(|(code, _)| *code == site.land_use)
-            .ok_or_else(|| format!("no trip rate for land use {}", site.land_use))?;
+            .find(|(code, _)| *code == site.land_use())
+            .ok_or_else(|| format!("no trip rate for land use {}", site.land_use()))?;
         Ok(departures(rate.trip_ends(intensity, size)?))
     }
 
@@ -299,14 +300,15 @@ impl MacroDefaults {
 
     /// The trips that leave `site` in `hour` of a weekday: its departures at its land use's
     /// share of that hour.
-    pub fn departures_in(&self, site: &city::Site, hour: usize) -> Result<f64, String> {
-        Ok(self.profile(&site.land_use)?.trips(self.departures(site)?, hour))
+    pub fn departures_in(&self, site: &(impl Land + ?Sized), hour: usize) -> Result<f64, String> {
+        Ok(self.profile(site.land_use())?.trips(self.departures(site)?, hour))
     }
 
-    /// Whether every site in `city` has a land use with a rate, counted in the rate's
-    /// intensity, and with start-time shares.
+    /// Whether every site and every block's use in `city` has a land use with a rate, counted
+    /// in the rate's intensity, and with start-time shares.
     pub fn check(&self, city: &StarterCity) -> Result<(), String> {
-        city.demand.sites.iter().try_for_each(|site| self.departures_in(site, 0).map(|_| ()))
+        city.demand.sites.iter().try_for_each(|site| self.departures_in(site, 0).map(|_| ()))?;
+        city.demand.blocks.iter().try_for_each(|block| self.departures_in(block, 0).map(|_| ()))
     }
 }
 
@@ -693,46 +695,56 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     Ok((td, defaults))
 }
 
-/// What each of the city's gates sends in in `hour` of a weekday, vehicles a second, in the
-/// order of [`StarterCity::gates`]: the trips leaving the sites behind it in that hour, each
-/// at its own land use's share. Sites are checked when the game loads.
-pub fn gate_rates(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<f64> {
-    let sent = |gate| city.sites_at(gate).map(|s| macro_.departures_in(s, hour).expect("sites are checked on load")).sum::<f64>();
-    city.gates().iter().map(|g| sent(g) / 3600.0).collect()
+/// What each of the city's ends sends in in `hour` of a weekday, vehicles a second, in the
+/// order of [`StarterCity::ends`]: the trips leaving the land at it in that hour, each use at
+/// its own land use's share. Land is checked when the game loads.
+pub fn end_rates(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<f64> {
+    let sent = |end| city.land_at(end).iter().map(|&l| macro_.departures_in(l, hour).expect("land is checked on load")).sum::<f64>();
+    city.ends().iter().map(|e| sent(e) / 3600.0).collect()
 }
 
-/// The hour of the day in which the city's gates together send in the most; the earliest, if
+/// What each of the city's gates sends in in `hour` of a weekday, vehicles a second, in the
+/// order of [`StarterCity::gates`]: the first of [`end_rates`].
+pub fn gate_rates(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<f64> {
+    let mut rates = end_rates(city, macro_, hour);
+    rates.truncate(city.gates().len());
+    rates
+}
+
+/// The hour of the day in which the city's ends together send in the most; the earliest, if
 /// two tie.
 pub fn busiest_hour(city: &StarterCity, macro_: &MacroDefaults) -> usize {
-    let sent = |h| gate_rates(city, macro_, h).iter().sum::<f64>();
+    let sent = |h| end_rates(city, macro_, h).iter().sum::<f64>();
     (0..24).fold(0, |best, h| if sent(h) > sent(best) { h } else { best })
 }
 
-/// The city's trips in `hour`: each gate's vehicles spread over the other gates' exits, each
-/// exit drawing as many as its own gate sends in, by the gameplay default
-/// `macro-trip-distribution`. No trip leaves where it came in.
+/// The city's trips in `hour`: each end's vehicles spread over the other ends, each drawing as
+/// many as it sends, by the gameplay default `macro-trip-distribution`, and each end's trips
+/// starting and ending an equal share on each of its links. No trip ends where it started.
 pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<Trips> {
-    let gates = city.gates();
-    let rates = gate_rates(city, macro_, hour);
-    let origins: Vec<(LinkId, f64)> = gates.iter().zip(&rates).map(|(g, &r)| (g.entry, r)).collect();
-    let destinations: Vec<(LinkId, f64)> = gates.iter().zip(&rates).map(|(g, &r)| (g.exit, r)).collect();
-    distribute(&origins, &destinations, |o, d| !gates.iter().any(|g| g.entry == o && g.exit == d))
+    let ends = city.ends();
+    let rates = end_rates(city, macro_, hour);
+    let spread = |links: fn(&End) -> &Vec<LinkId>| -> Vec<(LinkId, f64)> {
+        ends.iter().zip(&rates).flat_map(|(e, &r)| links(e).iter().map(move |&l| (l, r / links(e).len() as f64))).collect()
+    };
+    let (origins, destinations) = (spread(|e| &e.on), spread(|e| &e.off));
+    distribute(&origins, &destinations, |o, d| !ends.iter().any(|e| e.on.contains(&o) && e.off.contains(&d)))
 }
 
 /// The heavy vehicles among `trips`, the city's in `hour`, each trip's rate scaled by its heavy
-/// share: the larger of the shares of its gates' trip ends that are heavy, a gate's being
-/// `share_130` of the departures behind it from industrial parks (land use 130), as
+/// share: the larger of the shares of its ends' trips that are heavy, an end's being
+/// `share_130` of the departures at it from industrial parks (land use 130), as
 /// land-use-activity's pack has it.
 pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, hour: usize, trips: &[Trips]) -> Vec<Trips> {
-    let gates = city.gates();
-    let shares: Vec<f64> = gates
+    let ends = city.ends();
+    let shares: Vec<f64> = ends
         .iter()
-        .map(|g| {
+        .map(|e| {
             let (mut heavy, mut all) = (0.0, 0.0);
-            for site in city.sites_at(g) {
-                let n = macro_.departures_in(site, hour).expect("sites are checked on load");
+            for land in city.land_at(e) {
+                let n = macro_.departures_in(land, hour).expect("land is checked on load");
                 all += n;
-                if site.land_use == "130" {
+                if land.land_use() == "130" {
                     heavy += share_130 * n;
                 }
             }
@@ -743,11 +755,11 @@ pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, h
             }
         })
         .collect();
-    let at = |f: &dyn Fn(&city::Gate) -> bool| gates.iter().position(f).map_or(0.0, |i| shares[i]);
+    let at = |f: &dyn Fn(&End) -> bool| ends.iter().position(f).map_or(0.0, |i| shares[i]);
     trips
         .iter()
         .map(|t| {
-            let share = at(&|g| g.entry == t.origin).max(at(&|g| g.exit == t.destination));
+            let share = at(&|e| e.on.contains(&t.origin)).max(at(&|e| e.off.contains(&t.destination)));
             Trips { rate: t.rate * share, ..*t }
         })
         .collect()
@@ -774,11 +786,39 @@ pub fn heavy_shares(meso: &MesoSim, a: &Assignment, heavy: &[Trips], bpr: Bpr) -
     through.iter().zip(&all).map(|(&h, &f)| if f > 0.0 { (h / f).min(1.0) } else { 0.0 }).collect()
 }
 
-/// Each link's turning shares, `(movement's link, share)`, as an assignment gives them.
-pub type Turns = Vec<(LinkId, Vec<(LinkId, f64)>)>;
+/// Each link's turning shares, `(movement's link, share)`, and each sink's share leaving there,
+/// as an assignment gives them.
+#[derive(Debug, Clone, Default)]
+pub struct Turns {
+    pub turns: Vec<(LinkId, Vec<(LinkId, f64)>)>,
+    pub sinks: Vec<(LinkId, f64)>,
+}
+
+impl Turns {
+    /// Sets the shares on `meso`.
+    pub fn set_on(&self, meso: &mut MesoSim) {
+        for (link, shares) in &self.turns {
+            meso.set_turns(*link, shares);
+        }
+        for &(link, share) in &self.sinks {
+            meso.set_sink(link, share);
+        }
+    }
+
+    /// Sets the shares on `lens`'s meso, which it draws its routes from.
+    pub fn set_on_lens(&self, lens: &mut Lens) {
+        for (link, shares) in &self.turns {
+            lens.set_turns(*link, shares);
+        }
+        for &(link, share) in &self.sinks {
+            lens.set_sink(link, share);
+        }
+    }
+}
 
 /// Routes `trips` on `meso`'s movements to user equilibrium under `bpr`, with the turning
-/// shares out of each link it gives. A link no trip passes through has none. A movement that
+/// shares out of each link it gives and each sink's share. A link no trip passes through has
+/// no turning shares, and a sink none pass through a share of 0. A movement that
 /// gives way is priced at the flow it gives way to, again until its capacity settles.
 pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
     route_from(meso, trips, bpr, None)
@@ -791,17 +831,18 @@ pub fn route_from(meso: &MesoSim, trips: &[Trips], bpr: Bpr, flows: Option<&[f64
         Some(flows) => assign::assign_meso_from(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS, flows),
         None => assign::assign_meso(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS),
     };
-    let turns = a.all_turns(&arcs, meso.graph().link_count());
+    let links = meso.graph().link_count();
+    let turns = Turns { turns: a.all_turns(&arcs, links), sinks: a.sinks(&arcs, links) };
     (a, turns)
 }
 
 /// The city on the meso tier, at [`MESO_STEP`], using the amber as micro's vehicles do and
 /// charging each start the time micro's IDM set loses reaching speed, each queue at a red line
 /// what its slower head costs and each vehicle giving way the wait for its gap, if the defaults
-/// say so, its gates sending and
+/// say so, its ends sending and
 /// its trips routed as in `hour`.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> MesoSim {
-    let rates = gate_rates(city, macro_, hour);
+    let rates = end_rates(city, macro_, hour);
     let mut sim = city.build_meso(
         |g| {
             let mut sim = MesoSim::new(g, meso.flow_density.1.clone(), MESO_STEP);
@@ -821,9 +862,7 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
         meso.left_turn.1,
     );
     let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
-    for (link, shares) in turns {
-        sim.set_turns(link, &shares);
-    }
+    turns.set_on(&mut sim);
     sim
 }
 
@@ -1124,7 +1163,7 @@ impl Game {
         let mut game = Game {
             lens,
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
-            hours: (0..24).map(|h| (gate_rates(city, macro_, h), city_trips(city, macro_, h).into())).collect(),
+            hours: (0..24).map(|h| (end_rates(city, macro_, h), city_trips(city, macro_, h).into())).collect(),
             network,
             hour,
             bpr: macro_.bpr.1,
@@ -1211,10 +1250,13 @@ impl Game {
         Frame { tick, time: self.lens.time() }
     }
 
-    /// Runs each gate at what it sends in this hour.
+    /// Runs each end at what it sends in this hour, an equal share on each link it starts
+    /// trips on.
     fn set_sources(&mut self) {
-        for (gate, &rate) in self.city.gates().iter().zip(&self.hours[self.hour].0) {
-            self.lens.set_source_rate(gate.entry, rate);
+        for (end, &rate) in self.city.ends().iter().zip(&self.hours[self.hour].0) {
+            for &link in &end.on {
+                self.lens.set_source_rate(link, rate / end.on.len() as f64);
+            }
         }
     }
 
@@ -1252,12 +1294,10 @@ impl Game {
         thread::spawn(move || route_from(&meso, &trips, bpr, flows.as_deref()))
     }
 
-    /// Sets each link's turning shares to the flows out of it in `routes`. A link no trip passes
-    /// through keeps its shares.
+    /// Sets each link's turning shares to the flows out of it in `routes`, and each sink's share
+    /// to the flow leaving there. A link no trip passes through keeps its turning shares.
     fn apply(&mut self, (a, turns): (Assignment, Turns)) {
-        for (link, shares) in turns {
-            self.lens.set_turns(link, &shares);
-        }
+        turns.set_on_lens(&mut self.lens);
         self.assignment = a;
         self.assigned_at = self.lens.time();
         self.set_heavy_shares();
@@ -1309,7 +1349,7 @@ impl Game {
         self.city.demand.starts_at * 3600.0 + self.lens.time()
     }
 
-    /// The city's demand this hour, as a share of its busiest hour's: what its gates send in
+    /// The city's demand this hour, as a share of its busiest hour's: what its ends send in
     /// together.
     pub fn demand(&self) -> f64 {
         let sent = |(rates, _): &(Vec<f64>, Arc<[Trips]>)| rates.iter().sum::<f64>();
@@ -1319,6 +1359,12 @@ impl Game {
     /// What each gate sends in this hour, vehicles a second, in the order of
     /// [`StarterCity::gates`].
     pub fn gate_rates(&self) -> &[f64] {
+        &self.hours[self.hour].0[..self.city.gates().len()]
+    }
+
+    /// What each of the city's ends sends in this hour, vehicles a second, in the order of
+    /// [`StarterCity::ends`].
+    pub fn end_rates(&self) -> &[f64] {
         &self.hours[self.hour].0
     }
 
@@ -1911,7 +1957,10 @@ mod tests {
         let mut g = game();
         let shares = g.heavy_shares().to_vec();
         assert!(shares.iter().all(|s| (0.0..=1.0).contains(s)));
-        assert!(shares.iter().any(|&s| s > 0.0) && shares.contains(&0.0));
+        // The park's trips reach every block, so every link carries some, but most on the way
+        // to and from the park.
+        let (least, most) = shares.iter().fold((f64::INFINITY, 0.0f64), |(a, b), &s| (a.min(s), b.max(s)));
+        assert!(most > 0.1 && most > 4.0 * least, "heavy shares from {least:.3} to {most:.3}");
         g.set_speed(LENS_MAX_SPEED);
         g.set_view(middle(&g));
         run(&mut g, 300.0);
@@ -1988,6 +2037,49 @@ mod tests {
     }
 
     #[test]
+    fn a_block_sends_half_its_uses_trip_ends_from_its_four_kerbs_to_the_other_ends() {
+        let macro_ = MacroDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        let city = game().city().clone();
+        let ends = city.ends();
+        let gates = city.gates();
+        assert!(ends.iter().zip(&gates).all(|(e, g)| e.place == Place::Gate(*g)));
+        let blocks = &ends[gates.len()..];
+        assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), [(1, 1), (2, 1), (1, 2), (2, 2)].map(|(c, r)| Place::Block(c, r)));
+        // Each block's kerbs are four links of its own, none a gate's.
+        let mut kerbs: Vec<LinkId> = blocks.iter().flat_map(|e| e.on.clone()).collect();
+        assert!(blocks.iter().all(|e| e.on.len() == 4 && e.on == e.off));
+        kerbs.sort_by_key(|l| l.0);
+        kerbs.dedup();
+        assert_eq!(kerbs.len(), 16);
+        assert!(!gates.iter().any(|g| kerbs.contains(&g.entry) || kerbs.contains(&g.exit)));
+        // The north-west block is 15,000 m² of LU 710 at 10.84 trip ends per 1,000 sq ft and
+        // 2,500 m² GLA of LU 820 at 37.01, neither with ITE shares, so NTS's 12.9% at 08:00.
+        let per_m2 = 1.0 / (1000.0 * 0.3048 * 0.3048);
+        let want = (15_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
+        let at = blocks.iter().position(|e| e.place == Place::Block(1, 2)).unwrap() + gates.len();
+        assert!((end_rates(&city, &macro_, 8)[at] - want).abs() < 1e-12);
+        // No trip starts and ends at the same end, and the blocks' trips reach the gates.
+        let trips = city_trips(&city, &macro_, 8);
+        let end_of = |l: LinkId| ends.iter().position(|e| e.on.contains(&l) || e.off.contains(&l)).unwrap();
+        assert!(trips.iter().all(|t| end_of(t.origin) != end_of(t.destination)));
+        assert!(trips.iter().any(|t| end_of(t.origin) >= gates.len() && end_of(t.destination) < gates.len()));
+    }
+
+    #[test]
+    fn a_block_lies_between_four_junctions_with_one_size_and_a_rated_land_use() {
+        let root = pack::repo_root().unwrap();
+        let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
+        let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
+        assert!(swap("column = 1\nrow = 1", "column = 0\nrow = 1").is_err());
+        assert!(swap("column = 1\nrow = 1", "column = 3\nrow = 1").is_err());
+        assert!(swap("column = 1\nrow = 1", "column = 1\nrow = 3").is_err());
+        assert!(swap("floor_area = 15000.0", "floor_area = 15000.0\ndwellings = 1.0").is_err());
+        assert!(swap("leasable_area = 2500.0", "leasable_area = -1.0").is_err());
+        let macro_ = MacroDefaults::load(&root).unwrap();
+        assert!(macro_.check(&swap("leasable_area = 2500.0", "floor_area = 2500.0").unwrap()).is_err());
+    }
+
+    #[test]
     fn a_site_needs_one_size_a_street_on_its_side_a_distance_and_a_rated_land_use() {
         let root = pack::repo_root().unwrap();
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
@@ -2004,15 +2096,16 @@ mod tests {
     }
 
     #[test]
-    fn the_city_s_trips_are_routed_to_equilibrium_and_all_reach_the_edge() {
+    fn the_city_s_trips_are_routed_to_equilibrium_and_all_reach_their_ends() {
         let g = game();
         let (a, at) = g.assignment();
         assert_eq!(at, 0.0);
         assert!(a.relative_gap < ASSIGNMENT_CONVERGENCE.relative_gap, "gap {} after {}", a.relative_gap, a.iterations);
         let arcs = assign::arcs_at(g.lens().meso(), &a.flows);
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
-        let demand: f64 = g.gate_rates().iter().sum();
+        let demand: f64 = g.end_rates().iter().sum();
         assert!((out - demand).abs() < 1e-9, "{out} leaving against {demand} entering");
+        assert!(g.end_rates().len() > g.gate_rates().len(), "the blocks send and take trips too");
         let worst = arcs.iter().zip(&a.flows).map(|(arc, f)| f / arc.capacity).fold(0.0, f64::max);
         // The level's demand fits its capacity: no movement is asked to carry more than it can.
         assert!(worst > 0.0 && worst < 1.0, "busiest movement at v/c {worst:.3}");
@@ -2201,9 +2294,14 @@ mod tests {
         // 21 s for a through movement and 13 s for a left open on its arrow and its permissive
         // green, sends more of the busiest hour onto the left turns, whose one-lane pockets back up
         // at red as the wait does not see, and both run slower, micro at 95.4 s and meso at 94.2,
-        // so the gap falls to 1.3%. The bound below holds meso to within 6% faster and no slower.
-        // What the tiers drive, summed over links, is what the city's emissions are charged on:
-        // over the same seeds micro's mean is within 1% of meso's, though it takes longer.
+        // so the gap falls to 1.3%. Putting flats, offices and a shopping centre on the city's
+        // blocks, whose trips start and end at their kerbs, takes micro to 95.7 s and meso to
+        // 91.2, a gap of 4.7%: meso takes a vehicle bound for a block off as it enters the kerb
+        // and micro at the kerb's end, so meso's vehicles leave sooner. The bound below holds
+        // meso to within 6% faster and no slower. What the tiers drive, summed over links, is what
+        // the city's emissions are charged on: over the same seeds micro's mean was within 1% of
+        // meso's, though it takes longer, and with the blocks meso drives 1.4% less, a kerb's
+        // length less for each vehicle bound for a block.
         let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
             let runs: Vec<_> = (1..=12)
                 .map(|seed| {
@@ -2231,7 +2329,7 @@ mod tests {
         let meso = m.log().vehicle_seconds / m.log().entered;
         let seeds: Vec<String> = micro.iter().map(|x| format!("{:.1}", x.0)).collect();
         assert!((0.94..1.0).contains(&(meso / mean)), "micro {mean:.1} s over seeds ({}), meso {meso:.1} s", seeds.join(", "));
-        assert!((0.99..1.01).contains(&(meso_driven / driven)), "micro {driven:.0} m over seeds, meso {meso_driven:.0} m");
+        assert!((0.98..1.01).contains(&(meso_driven / driven)), "micro {driven:.0} m over seeds, meso {meso_driven:.0} m");
     }
 
     #[test]

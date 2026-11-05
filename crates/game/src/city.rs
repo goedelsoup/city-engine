@@ -69,6 +69,18 @@ pub struct Demand {
     /// What lies beyond the city's edge, whose trips come and go by its gates.
     #[serde(default, rename = "site")]
     pub sites: Vec<Site>,
+    /// What stands on the blocks between the city's junctions, whose trips come and go at
+    /// their kerbs.
+    #[serde(default, rename = "block")]
+    pub blocks: Vec<Block>,
+}
+
+/// A land use the city's trips start and end at, and its size.
+pub trait Land {
+    /// The land use, by its ITE code.
+    fn land_use(&self) -> &str;
+    /// The size, in the intensity it is counted in.
+    fn size(&self) -> (Intensity, f64);
 }
 
 /// A side of the city, where its streets meet the edge.
@@ -106,15 +118,71 @@ pub struct Site {
     pub distance: f64,
 }
 
+/// A size given as one of dwellings, floor area or leasable area, in the intensity it is counted
+/// in.
+fn one_size(dwellings: Option<f64>, floor_area: Option<f64>, leasable_area: Option<f64>) -> (Intensity, f64) {
+    match (dwellings, floor_area, leasable_area) {
+        (Some(x), None, None) => (Intensity::Dwellings, x),
+        (None, Some(x), None) => (Intensity::FloorArea, x),
+        (None, None, Some(x)) => (Intensity::LeasableArea, x),
+        _ => unreachable!("parse checks a site or block has one size"),
+    }
+}
+
+/// Why `sizes`, a site's or block's, are not one positive size; none if they are.
+fn size_refusal(sizes: [Option<f64>; 3], what: &str, land_use: &str) -> Option<String> {
+    if sizes.iter().flatten().count() != 1 {
+        return Some(format!("demand: a {what} of land use {land_use} has one size, in dwellings, floor_area or leasable_area"));
+    }
+    sizes.iter().flatten().any(|&x| x <= 0.0).then(|| format!("demand: a {what} of land use {land_use} has a positive size"))
+}
+
 impl Site {
     /// The site's size, in the intensity it is counted in.
     pub fn size(&self) -> (Intensity, f64) {
-        match (self.dwellings, self.floor_area, self.leasable_area) {
-            (Some(x), None, None) => (Intensity::Dwellings, x),
-            (None, Some(x), None) => (Intensity::FloorArea, x),
-            (None, None, Some(x)) => (Intensity::LeasableArea, x),
-            _ => unreachable!("parse checks a site has one size"),
-        }
+        one_size(self.dwellings, self.floor_area, self.leasable_area)
+    }
+}
+
+impl Land for Site {
+    fn land_use(&self) -> &str {
+        &self.land_use
+    }
+
+    fn size(&self) -> (Intensity, f64) {
+        Site::size(self)
+    }
+}
+
+/// A use on one of the blocks between the city's junctions: the block, its land use and its
+/// size, in one of dwellings, floor area or leasable area. A block may hold several uses. Its
+/// trips start and end at its kerbs, the four links that run past it with it on their right,
+/// an equal share at each.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Block {
+    /// The block, from 1: counted from the west, and from the south.
+    pub column: usize,
+    pub row: usize,
+    /// The land use, by its ITE code.
+    pub land_use: String,
+    #[serde(default)]
+    pub dwellings: Option<f64>,
+    /// Gross floor area, m².
+    #[serde(default)]
+    pub floor_area: Option<f64>,
+    /// Gross leasable area, m².
+    #[serde(default)]
+    pub leasable_area: Option<f64>,
+}
+
+impl Land for Block {
+    fn land_use(&self) -> &str {
+        &self.land_use
+    }
+
+    fn size(&self) -> (Intensity, f64) {
+        one_size(self.dwellings, self.floor_area, self.leasable_area)
     }
 }
 
@@ -158,6 +226,22 @@ impl Signals {
             _ => None,
         }
     }
+}
+
+/// Where the city's trips start and end: a gate, or a block with anything on it. Trips start on
+/// the links `on` and end on the links `off`, an equal share on each.
+#[derive(Debug, Clone, PartialEq)]
+pub struct End {
+    pub on: Vec<LinkId>,
+    pub off: Vec<LinkId>,
+    pub place: Place,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    Gate(Gate),
+    /// A block, by its column and row, from 1.
+    Block(usize, usize),
 }
 
 /// Where one street meets the city's edge: the link vehicles enter on and the link they leave
@@ -258,18 +342,25 @@ impl StarterCity {
             if !(1..=streets).contains(&site.street) {
                 return Err(format!("demand: the {:?} side has streets 1 to {streets}, not {}", site.side, site.street));
             }
-            let sizes = [site.dwellings, site.floor_area, site.leasable_area];
-            if sizes.iter().flatten().count() != 1 {
-                return Err(format!(
-                    "demand: a site of land use {} has one size, in dwellings, floor_area or leasable_area",
-                    site.land_use
-                ));
-            }
-            if sizes.iter().flatten().any(|&x| x <= 0.0) {
-                return Err(format!("demand: a site of land use {} has a positive size", site.land_use));
+            if let Some(e) = size_refusal([site.dwellings, site.floor_area, site.leasable_area], "site", &site.land_use) {
+                return Err(e);
             }
             if !(site.distance >= 0.0 && site.distance.is_finite()) {
                 return Err(format!("demand: a site of land use {} lies a distance of 0 m or more beyond its gate", site.land_use));
+            }
+        }
+        for b in &city.demand.blocks {
+            if !(1..g.columns).contains(&b.column) || !(1..g.rows).contains(&b.row) {
+                return Err(format!(
+                    "demand: the blocks run from column 1 to {} and row 1 to {}, not column {} and row {}",
+                    g.columns - 1,
+                    g.rows - 1,
+                    b.column,
+                    b.row
+                ));
+            }
+            if let Some(e) = size_refusal([b.dwellings, b.floor_area, b.leasable_area], "block", &b.land_use) {
+                return Err(e);
             }
         }
         if !(0.0..24.0).contains(&city.demand.starts_at) {
@@ -582,9 +673,58 @@ impl StarterCity {
         self.demand.sites.iter().filter(move |s| s.side == side && s.street == street)
     }
 
-    /// The city in `build`'s meso simulation, on the same graph and lines, each gate feeding
-    /// its entry link as a steady flow at its rate in `rates`, vehicles a second, in the order
-    /// of [`gates`](Self::gates). A gate at rate 0 feeds nothing until its source's rate is set.
+    /// The kerbs of the block at `column` and `row`, from 1: the four links that run past it
+    /// with it on their right, as the city drives on the right, from the one along its south
+    /// side anticlockwise. No two blocks share a kerb, and no gate's link is one.
+    pub fn kerbs(&self, column: usize, row: usize) -> [LinkId; 4] {
+        let Grid { columns, rows, block, edge, .. } = self.grid;
+        assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
+        let g = self.plan().graph;
+        let centre = [edge + (column as f64 - 0.5) * block, edge + (row as f64 - 0.5) * block];
+        // Half a block to the right of the middle of each link, which is the middle of the block
+        // on its right if it runs between two of the block's corners.
+        let kerb = |h: [i32; 2]| {
+            (0..g.link_count())
+                .map(LinkId)
+                .find(|&l| {
+                    let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
+                    let right = [h[1] as f64, -h[0] as f64];
+                    let at = [(a[0] + b[0]) / 2.0 + right[0] * block / 2.0, (a[1] + b[1]) / 2.0 + right[1] * block / 2.0];
+                    heading(&g, l) == h && (at[0] - centre[0]).abs() < 1e-6 && (at[1] - centre[1]).abs() < 1e-6
+                })
+                .expect("a block between four junctions has four kerbs")
+        };
+        [kerb([-1, 0]), kerb([0, -1]), kerb([1, 0]), kerb([0, 1])]
+    }
+
+    /// Where the city's trips start and end: each gate, in the order of [`gates`](Self::gates),
+    /// then each block with anything on it, by row and then column.
+    pub fn ends(&self) -> Vec<End> {
+        let mut ends: Vec<End> =
+            self.gates().into_iter().map(|g| End { on: vec![g.entry], off: vec![g.exit], place: Place::Gate(g) }).collect();
+        let mut blocks: Vec<(usize, usize)> = self.demand.blocks.iter().map(|b| (b.row, b.column)).collect();
+        blocks.sort();
+        blocks.dedup();
+        for (row, column) in blocks {
+            let kerbs = self.kerbs(column, row).to_vec();
+            ends.push(End { on: kerbs.clone(), off: kerbs, place: Place::Block(column, row) });
+        }
+        ends
+    }
+
+    /// The land uses whose trips start and end at `end`: the sites behind a gate, or the uses on
+    /// a block.
+    pub fn land_at<'a>(&'a self, end: &End) -> Vec<&'a dyn Land> {
+        match end.place {
+            Place::Gate(g) => self.sites_at(&g).map(|s| s as &dyn Land).collect(),
+            Place::Block(c, r) => self.demand.blocks.iter().filter(|b| b.column == c && b.row == r).map(|b| b as &dyn Land).collect(),
+        }
+    }
+
+    /// The city in `build`'s meso simulation, on the same graph and lines, each of its ends
+    /// feeding each link it starts trips on as a steady flow at an equal share of its rate in
+    /// `rates`, vehicles a second, in the order of [`ends`](Self::ends), and each link a block's
+    /// trips end on a sink. An end at rate 0 feeds nothing until its sources' rates are set.
     /// Turning shares are left to whoever routes the city's trips. Conflict points belong to
     /// the micro tier and are not used. A permissive left turn's movement gives way by
     /// `left_turn` to the movements out of the oncoming lanes its lane gives way to.
@@ -613,8 +753,15 @@ impl StarterCity {
         for ((link, to), opposing) in yields {
             sim.set_yield(link, to, &opposing, left_turn);
         }
-        for (gate, &rate) in plan.gates.iter().zip(rates) {
-            sim.add_source(meso::Source { link: gate.entry, headway: 1.0 / rate, start: 0.0 });
+        for (end, &rate) in self.ends().iter().zip(rates) {
+            for &link in &end.on {
+                sim.add_source(meso::Source { link, headway: end.on.len() as f64 / rate, start: 0.0 });
+            }
+            if let Place::Block(..) = end.place {
+                for &link in &end.off {
+                    sim.add_sink(link);
+                }
+            }
         }
         sim
     }

@@ -137,3 +137,40 @@ street = 3
 land_use = "130"
 floor_area = 200000.0
 distance = 3000.0
+
+# Between the city's junctions lie its blocks, two across and two up, and on them stand uses
+# whose trips start and end inside the city, at the kerbs of the four streets around them. A
+# block use is a land use, by its ITE code, and a size, as a site's; a block may hold several.
+# Blocks count from 1, from the west and from the south.
+#
+# Flats stand on the south-west and north-east blocks, offices on the south-east and
+# north-west, and a shopping centre beside the north-west offices.
+[[demand.block]]
+column = 1
+row = 1
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 2
+row = 1
+land_use = "710"
+floor_area = 15000.0
+
+[[demand.block]]
+column = 1
+row = 2
+land_use = "710"
+floor_area = 15000.0
+
+[[demand.block]]
+column = 1
+row = 2
+land_use = "820"
+leasable_area = 2500.0
+
+[[demand.block]]
+column = 2
+row = 2
+land_use = "221"
+dwellings = 240.0

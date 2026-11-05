@@ -446,7 +446,7 @@ pub struct Source {
 pub struct Log {
     /// Vehicles that have entered the network from its sources.
     pub entered: f64,
-    /// Vehicles that have left it, off a link with no way on.
+    /// Vehicles that have left it, off a link with no way on or at a sink.
     pub exited: f64,
     /// Vehicles taken into held links.
     pub handed_out: f64,
@@ -551,8 +551,11 @@ struct LinkState {
     movements: Vec<Movement>,
     /// The link's lane groups; one, of every lane, when the link has no way on.
     groups: Vec<Group>,
-    /// Share of entering vehicles bound for each movement; empty until set.
+    /// Share of entering vehicles bound for each movement; empty until set. With a sink, the
+    /// shares of those that stay on.
     turns: Vec<f64>,
+    /// Share of entering vehicles that leave the network as they enter, if the link is a sink.
+    sink: Option<f64>,
     held: bool,
     /// Vehicles a held link can take this step.
     room: f64,
@@ -770,6 +773,7 @@ struct Tally {
     vehicles: f64,
     peak: f64,
     exited: Option<f64>,
+    sunk: Option<f64>,
     handed_out: Option<f64>,
     handed_in: Option<f64>,
 }
@@ -818,6 +822,7 @@ impl MesoSim {
                     movements,
                     groups,
                     turns: Vec::new(),
+                    sink: None,
                     held: false,
                     room: 0.0,
                 };
@@ -1106,6 +1111,29 @@ impl MesoSim {
     /// [`MesoSim::movements`]; empty until set.
     pub fn turns(&self, link: LinkId) -> &[f64] {
         &self.links[link.0].turns
+    }
+
+    /// Makes `link` a sink, where vehicles may leave the network as they enter it, with none
+    /// leaving until [`set_sink`](Self::set_sink) says how many. A link with no way on is
+    /// refused, as every vehicle leaves it.
+    pub fn add_sink(&mut self, link: LinkId) {
+        let state = &mut self.links[link.0];
+        assert!(!state.movements.is_empty(), "link {} has no way on, so is already where vehicles leave", link.0);
+        state.sink.get_or_insert(0.0);
+    }
+
+    /// The share of vehicles entering the sink `link` that leave the network there from now on;
+    /// the rest go on by its turning shares. A link that is not a sink is refused.
+    pub fn set_sink(&mut self, link: LinkId, share: f64) {
+        assert!((0.0..=1.0).contains(&share), "a sink's share is between 0 and 1");
+        let state = &mut self.links[link.0];
+        *state.sink.as_mut().unwrap_or_else(|| panic!("link {} is not a sink", link.0)) = share;
+        self.touch(link.0, CHANGED_STATE);
+    }
+
+    /// The share of vehicles entering `link` that leave the network there, if it is a sink.
+    pub fn sink(&self, link: LinkId) -> Option<f64> {
+        self.links[link.0].sink
     }
 
     /// The length of each of `link`'s cells, m.
@@ -1397,6 +1425,9 @@ impl MesoSim {
             if let Some(gone) = t.exited {
                 log.exited += gone;
             }
+            if let Some(gone) = t.sunk {
+                log.exited += gone;
+            }
             if let Some(n) = t.handed_out {
                 log.handed_out += n;
             }
@@ -1614,9 +1645,11 @@ impl Inputs<'_> {
         let cells = s.cells.len();
         // What the first cell can take: a held link its room; otherwise as much as leaves
         // each group room for its share of what enters.
+        // A sink takes the share that leaves before any reach the first cell.
+        let staying = 1.0 - l.sink.unwrap_or(0.0);
         w.intake = if l.held {
             l.room
-        } else if l.movements.is_empty() || l.turns.is_empty() {
+        } else if l.movements.is_empty() || l.turns.is_empty() || staying <= 0.0 {
             (0..l.groups.len()).map(|g| w.supply[g * cells]).sum()
         } else {
             l.groups
@@ -1624,7 +1657,7 @@ impl Inputs<'_> {
                 .enumerate()
                 .map(|(g, group)| (w.supply[g * cells], group.classes.iter().map(|&m| l.turns[m]).sum::<f64>()))
                 .filter(|&(_, share)| share > 0.0)
-                .map(|(room, share)| room / share)
+                .map(|(room, share)| if l.sink.is_some() { room / (share * staying) } else { room / share })
                 .fold(f64::INFINITY, f64::min)
         };
         // Offers into other links' first cells; a movement that gives way is held to its
@@ -1912,6 +1945,14 @@ impl Inputs<'_> {
         }
         next.starting.drain(..done);
         tally.handed_out = None;
+        tally.sunk = None;
+        if let (Some(sink), false) = (l.sink, l.held) {
+            if arriving > 0.0 {
+                let gone = arriving * sink;
+                arriving -= gone;
+                tally.sunk = Some(gone);
+            }
+        }
         if arriving > 0.0 {
             if l.held {
                 next.arrived.0 += arriving;
@@ -3049,5 +3090,45 @@ mod tests {
             s.run_until(1800.0);
         }
         assert_eq!(charged.log().vehicle_seconds, free.log().vehicle_seconds);
+    }
+
+    #[test]
+    fn a_sink_takes_its_share_of_those_entering_it_off_the_network() {
+        let (g, links) = road(3, 200.0, 1);
+        let mut s = sim(g, &links);
+        s.add_source(Source { link: links[0], headway: 4.0, start: 0.0 });
+        s.add_sink(links[1]);
+        s.set_sink(links[1], 0.4);
+        for _ in 0..3600 {
+            s.step();
+        }
+        let l = s.log();
+        assert!((l.entered - l.exited - s.vehicles()).abs() < 1e-9, "{l:?}");
+        // Those leaving never reach the link's cells, so it carries what goes on.
+        for &k in &links[1..] {
+            let r = l.link_metres[k.0] / l.link_metres[links[0].0];
+            assert!((r - 0.6).abs() < 0.01, "link {} carries {r:.3} of what the first does", k.0);
+        }
+    }
+
+    #[test]
+    fn a_sink_none_leave_changes_nothing() {
+        let (g, links) = road(3, 200.0, 1);
+        let mut plain = sim(g, &links);
+        plain.add_source(Source { link: links[0], headway: 2.5, start: 0.0 });
+        let mut sink = plain.clone();
+        sink.add_sink(links[1]);
+        for _ in 0..600 {
+            plain.step();
+            sink.step();
+        }
+        assert_eq!(plain.log(), sink.log());
+    }
+
+    #[test]
+    #[should_panic(expected = "already where vehicles leave")]
+    fn a_link_with_no_way_on_is_no_sink() {
+        let (g, links) = road(2, 200.0, 1);
+        sim(g, &links).add_sink(links[1]);
     }
 }

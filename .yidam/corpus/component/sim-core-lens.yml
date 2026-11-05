@@ -210,6 +210,10 @@ description: |
   [heavy share](../engine-choice/fleet-heavy-share-land-use-130.yml)). [inference]
   From e51a1bd that share is land-use-activity's, 0.17 at LU 130, not a gameplay default.
   [verified] Source: [binding](../../catalog/ce-binding.md) at e51a1bd.
+  From 95a501bc Lens::set_sink sets a sink's share on meso, and the lens draws that share of the
+  routes it builds to end at the sink, a vehicle on one leaving at the end of the link's lane; a
+  test holds the share leaving on micro as on meso. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 95a501bc.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs

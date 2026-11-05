@@ -1,0 +1,40 @@
+class: design-decision
+label: A block's trips start and end at its four kerbs, an equal share on each
+description: |
+  A block in the starter city sends and takes its trips by the four streets around it, a
+  quarter at each kerb, the link heading round the block whose right side faces it. The city's
+  trips run between its ends, its gates and its blocks, and a block sends none to its own
+  kerbs. [verified] Source: [the game crate](../../catalog/ce-game.md) at 95a501bc, and the test
+  a_block_sends_half_its_uses_trip_ends_from_its_four_kerbs_to_the_other_ends.
+  Vehicles bound for a block leave the network as they enter one of its kerbs: meso takes the
+  kerb's share of the vehicles entering off as they enter, the lens draws that share of its
+  routes to end there, and those leave at the end of the kerb's lane. The share is the
+  assignment's, the flow leaving at the kerb over all the flow through it. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 95a501bc.
+  The equal split stands for driveways the level does not draw. No corpus the engine reads says
+  where on a block a use's vehicles meet the street, and a block's uses do not say it either, so
+  this is a layout simplification, not a gameplay default standing in for a corpus gap.
+  [inference] Leaving at the lane's end rather than partway along drives each vehicle bound for
+  a block a kerb's length further on micro than meso does, which meso drives 1.4% fewer metres
+  for. [verified] Source: [the game crate](../../catalog/ce-game.md) at 95a501bc. Since a
+  vehicle leaving where a driveway would be would neither cross the stop line nor queue at it,
+  vehicles that leave at the lane's end log no crossing and no conflict-point arrival; they
+  still queue at the line, which a driveway would spare them. [inference]
+properties:
+  status: decided
+  decided_at: "95a501bc"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -829,3 +829,16 @@ Its tests hold a doubling of density at 2^0.036, an elasticity of one giving one
 layout, all of two zones' workers packed into one at 2^0.036 against an even split, and that
 ratio unchanged when every area is rescaled. The crate comment names density as probing
 agglomeration's output per worker.
+
+At 95a501bc meso gains sinks. MesoSim::add_sink marks a link whose vehicles may leave the
+network as they enter it, set_sink sets the share that leaves, and sink reads it; a link's
+intake scales its room by the share that stays, and its arrivals lose the sink's share to
+the vehicles that left. assign gives a sink link an exit arc, and Assignment::sinks gives each
+sink's share as the flow leaving there over all the flow through it, zero where none passes.
+Lens::set_sink sets the meso share, and the lens draws that share of the routes it builds to
+leave at the sink, a route ending there leaving at the end of the link's lane. Micro no longer
+logs a stop-line crossing or a conflict-point arrival for a vehicle that leaves at its lane's
+end, which "goes no further, so crosses no line and reaches no point it could conflict at".
+New tests hold meso's sink taking its share of entering vehicles, the assignment's share at
+0.25, the share leaving micro as it leaves meso, and a vehicle whose path ends at a stop line
+leaving there with no crossing and no conflict.

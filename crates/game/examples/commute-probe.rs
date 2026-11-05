@@ -1,9 +1,10 @@
 //! What the starter city's trips would become as person trips split by its work mode choice.
-//! It routes the busiest hour's ITE vehicle trips between the gates to user equilibrium as the
-//! game does, turns each origin and destination's vehicles into person trips at NCHRP 758's
+//! It routes the busiest hour's ITE vehicle trips between the gates and the blocks to user
+//! equilibrium as the game does, turns each origin and destination's vehicles into person trips at NCHRP 758's
 //! baseline, splits those by Model 26W, and counts the vehicles they would drive, against the
 //! ITE trips they came from. It does so for all the city's trips and for those between its
-//! homes (ITE 210, 220, 221) and its industrial park (130), the ones most like trips to work.
+//! homes (ITE 210, 220, 221) and its industrial park and offices (130, 710), the ones most like
+//! trips to work; a block with several uses counts as the one that sends the most.
 //!
 //! A car's time and length are its route's at the equilibrium's costs, and walking is at the
 //! mean of the desired speeds the game's walkers draw. The city has no transit, so none is
@@ -13,7 +14,7 @@
 //! out and half and a third the cost, and a bike at 15 km/h. That ITE's trips of every purpose are split by a model
 //! of trips to work is the probe's assumption. Each trip also runs from its origin's site to
 //! its gate and from its gate to its destination's site, the distances the level gives, scaled
-//! by the argument (0 for gate to gate), at the free speed of meso's curve with no one else on
+//! by the argument (0 for gate to gate, and always 0 at a block's kerb), at the free speed of meso's curve with no one else on
 //! the road. Work-zone employment density is swept at 0, 24 and 1,068 in the variable's own unit,
 //! the estimation data's median and maximum: travel-demand holds that the printed employees a
 //! square mile is not that unit and leaves what it is open, and the pack still gives the printed
@@ -23,7 +24,8 @@
 //!     cargo run --release -p game --example commute-probe -- [scale of the sites' distances]
 
 use game::{
-    busiest_hour, city_trips, route, MacroDefaults, MesoDefaults, ModeChoiceDefaults, PedestrianDefaults, PersonTripDefaults, StarterCity,
+    busiest_hour, city_trips, route, MacroDefaults, MesoDefaults, ModeChoiceDefaults, PedestrianDefaults, PersonTripDefaults, Place,
+    StarterCity,
 };
 use sim_core::assign;
 use sim_core::mode_choice::{vehicles_per_person, Commute, Leg, Mode};
@@ -32,7 +34,7 @@ use sim_core::trips::person_trips;
 
 const SQUARE_MILE: f64 = 1609.344 * 1609.344;
 const HOMES: [&str; 3] = ["210", "220", "221"];
-const WORK: &str = "130";
+const WORK: [&str; 2] = ["130", "710"];
 
 /// Person trips an hour by mode, and the vehicles they would drive, summed over some trips.
 #[derive(Default)]
@@ -78,12 +80,19 @@ fn main() -> Result<(), String> {
     let arcs = assign::arcs_at(&meso, &a.flows);
     let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
     let routes = assign::cheapest_routes(meso.graph().link_count(), &arcs, &trips, &cost);
+    let ends = city.ends();
     let site = |link: LinkId, entry: bool| -> Result<(String, f64), String> {
-        let gate =
-            city.gates().into_iter().find(|g| if entry { g.entry == link } else { g.exit == link }).ok_or("a trip end is not a gate")?;
-        match city.sites_at(&gate).collect::<Vec<_>>()[..] {
-            [s] => Ok((s.land_use.clone(), s.distance * scale)),
-            _ => Err("the probe reads one site behind each gate".into()),
+        let end = ends.iter().find(|e| if entry { e.on.contains(&link) } else { e.off.contains(&link) }).ok_or("a trip end is no end")?;
+        match end.place {
+            Place::Gate(gate) => match city.sites_at(&gate).collect::<Vec<_>>()[..] {
+                [s] => Ok((s.land_use.clone(), s.distance * scale)),
+                _ => Err("the probe reads one site behind each gate".into()),
+            },
+            Place::Block(..) => {
+                let sent = |l: &&dyn game::Land| macro_d.departures(*l).unwrap_or(0.0);
+                let most = city.land_at(end).into_iter().max_by(|a, b| sent(a).total_cmp(&sent(b))).ok_or("a block with no use")?;
+                Ok((most.land_use().to_string(), 0.0))
+            }
         }
     };
     let free_speed = meso.graph().link(arcs[0].link).length / arcs[0].free_time;
@@ -142,7 +151,7 @@ fn main() -> Result<(), String> {
             let ite = t.rate * 3600.0;
             let p = person_trips(ite, persons.baseline);
             let (o, d) = (o.as_str(), d.as_str());
-            let is_commute = (HOMES.contains(&o) && d == WORK) || (o == WORK && HOMES.contains(&d));
+            let is_commute = (HOMES.contains(&o) && WORK.contains(&d)) || (WORK.contains(&o) && HOMES.contains(&d));
             for tally in std::iter::once(&mut all).chain(is_commute.then_some(&mut commute)) {
                 tally.ite += ite;
                 tally.persons += p;

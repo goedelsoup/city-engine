@@ -86,6 +86,12 @@ description: |
   worked out ahead end the same, given signalled links and the queues to compare, failed on
   3b39885 and passes at 09c977a. [verified] Source: the same. No run of the probe changed
   with the fix, so its runs did not reach that case or it did not change a flow. [inference]
+  From 95a501bc a link may be a sink: add_sink marks it, set_sink sets the share of the vehicles
+  entering it that leave the network as they enter, and its intake scales its room by the share
+  that stays. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 95a501bc. The
+  share is taken of every arrival, sourced vehicles included, as the assignment's is of all the
+  flow through (see [the block's kerbs](../design-decision/block-trips-split-over-its-kerbs.yml)).
+  [verified] Source: the same.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/meso.rs
