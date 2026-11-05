@@ -547,3 +547,13 @@ by a smaller share rounded down where the step would pass it, never takes floor 
 counts a block as grown only where its floor rose. A test holds the mixed block's flats growing
 120, 132, 146 and then 150 under a permit of 150 dwellings and stopping there while new floor
 still pays, and a negative permit refused. The crate's 57 tests pass.
+
+At acb956cb block_commutes gives the quantitative city's commutes between the city's blocks,
+the share of its workers living on one and working on another, and HeatDefaults reads WHO
+HEAT's walking benefit and the gameplay default heat-commutes-a-week. Its commute_walking gives
+the share of the week a block's workers walk to work, the mean over where they work of the
+share of commutes walked times the walk, times the commutes a week; a block nobody lives on
+walks none. A test holds that in play, where NCHRP 758's baseline gives walking and biking 0,
+every block walks none and HEAT's risk reduction is 0, and that ten walks of 16.8 min a week,
+HEAT's reference volume of 168 min, take 0.11 off the risk on every block where anyone lives.
+Nothing in play reads it but the commute health probe. The crate's 58 tests pass.

@@ -1,0 +1,43 @@
+---
+name: city-engine commute health probe
+description: An example that gives each of the starter city's blocks the minutes a week its workers walk to work and what WHO HEAT makes of them, under the engine's mode shares and under Model 26W on the commute probe's values.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/commute-health-probe.rs
+---
+
+Run with `cargo run --release -p game --example commute-health-probe`, read at commit acb956cb.
+The quantitative city gives the share of the city's workers living on each block and working on
+each, at the blocks' times as the game takes them, the busiest hour's drive. game::HeatDefaults
+gives a block's mean walk to work over where its workers work, times the gameplay default's 10
+commutes a week, as a share of the week, and WHO HEAT's set kahlmeier-2017 turns that into a
+reduction in all-cause mortality risk. Under the engine's mode shares the walk share is NCHRP
+758's baseline walking and biking, 0. The probe also splits each pair of blocks' commutes by
+Model 26W, the car's time the drive between them and its length and the walk's the blocks
+between them along the streets at 1.34 m/s; a commute within a block takes the 0 s a block is
+from itself. The worker, car, shared rides and bike are the commute probe's values, and
+work-zone employment density is swept at 0, 24 and 1,068 in the variable's own unit. Biking
+counts for nothing, the cycling set having no reference volume. Nothing is fitted. It printed,
+for the engine's mode shares and the three densities:
+
+    the engine's mode shares:
+      (1, 1) 0.150 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower
+      every worker 0.0 min a week, HEAT risk 0.0000 lower
+    Model 26W at employment density 0 in the variable's own unit:
+      (1, 1) 0.150 of workers live here:  19.8 min a week walking to work, HEAT risk 0.0130 lower
+      (2, 3) 0.097 of workers live here:  10.0 min a week walking to work, HEAT risk 0.0066 lower
+      every worker 15.8 min a week, HEAT risk 0.0103 lower
+    Model 26W at employment density 24 in the variable's own unit:
+      every worker 16.1 min a week, HEAT risk 0.0105 lower
+    Model 26W at employment density 1068 in the variable's own unit:
+      (1, 1) 0.150 of workers live here:  32.9 min a week walking to work, HEAT risk 0.0216 lower
+      (2, 3) 0.097 of workers live here:  13.4 min a week walking to work, HEAT risk 0.0087 lower
+      every worker 23.3 min a week, HEAT risk 0.0153 lower
+
+Seven blocks house workers, each between 0.097 and 0.155 of them. Under the engine's mode shares
+every block walks 0.0 min a week and HEAT finds nothing. Under Model 26W the corner block (1, 1)
+walks most and the mixed block (2, 3) least at every density, between 10.0 and 32.9 min a week,
+far below HEAT's reference volume of 168 min a week and its cap of 30%; every worker's mean
+risk falls by between 0.0103 and 0.0153. Only commuting walks are counted, not walking to shops
+or for its own sake.

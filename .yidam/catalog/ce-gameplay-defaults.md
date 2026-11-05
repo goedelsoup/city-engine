@@ -458,3 +458,10 @@ offered, quotes the model node's travel time as the fastest connection weighted 
 by mode share, and weights the walk and the busiest hour's drive between blocks by NCHRP 758's
 baseline, which gives transit and walking and biking no share. arsw-own-block-time, 0 s, an
 open gap on the model node, keeps a block's own density undiscounted and its own commute free.
+
+Read at commit acb956cb. One entry is new. heat-commutes-a-week, 10 with unit 1, a gap of kind
+absent against urban-environment-health, says WHO HEAT's walking benefit is stated per minutes
+walked a week and no bound corpus counts the commutes a worker makes in a week, and takes ten
+one-way commutes, to work and back on five weekdays, every worker the same. It is used by
+binding::game_heat_commutes through game::HeatDefaults::load, which the commute health probe
+runs.
