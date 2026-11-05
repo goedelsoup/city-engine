@@ -1,0 +1,37 @@
+class: component
+label: sim-core::arsw — where workers live and work and what floor costs, by block
+description: |
+  arsw runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city on the macro tier. A Block
+  holds its residential and commercial floor, its land and its fundamentals, and equilibrium
+  solves where one worker lives and works, the commutes, wages and floor prices, with
+  productivity and amenity raised by the travel-time-weighted densities of workers and residents
+  around a block. Each block's floor of each kind is given, so the model's choice of use does not
+  arise, and the city's workers are fixed. [verified] Source: crates/sim-core/src/arsw.rs, and
+  [sim-core](../../catalog/ce-sim-core.md) at 20cc0ca7.
+  No pack carries the model: it came into urban-land-markets after the pack the engine pins was
+  built, and the corpus has not built one since. Binding reads its six parameters, the Berlin
+  pooled estimates, from the parameter nodes as gameplay defaults, and its three shares from a
+  finding's conditions, and refuses them once the pack carries the model (see
+  [the estimates](../engine-choice/arsw-berlin-estimates.yml) and
+  [the shares](../engine-choice/arsw-shares.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 3de1afac.
+  Nothing in the loop runs the model. On the starter city every home lies one block's walk from
+  every workplace, so commutes cannot tell the blocks apart and the two flats blocks hold half
+  the workers each at one price, with or without residential spillovers; the north-west's larger
+  floor holds 52.6% of the jobs at a wage 1.35% higher. [verified] Source:
+  [the arsw probe](../../catalog/ce-arsw-probe.md) at 3de1afac.
+  On a row of nine blocks a minute and a half's walk apart, residents and floor prices fall
+  4.9% a block from the offices with no residential spillovers, and land prices as the fourth
+  power of that. With them, the row's end block, with neighbours on one side, falls further,
+  and at a quarter of the time the end sets most of the gradient. [verified] Source: the same.
+  A block's walk, a minute and a half, is about the 1.4 minutes over which ρ's residential
+  spillovers fall by a factor of e, so at the engine's block scale they would answer to the shape
+  of what the player builds as well as to how far it lies from work, before any Berlin estimate
+  is in question. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/arsw.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

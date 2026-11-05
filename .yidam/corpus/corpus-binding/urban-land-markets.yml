@@ -15,6 +15,11 @@ description: |
   loop; still no scenario kind and no conformance outcome bears on this binding. [verified]
   Source: [binding](../../catalog/ce-binding.md) and
   [the density probe](../../catalog/ce-density-probe.md) at c4fcc11c.
+  From 20cc0ca7 the engine also runs the quantitative city, outside the loop, on parameters it
+  reads from the corpus's nodes around the pack, as gameplay defaults (see
+  [sim-core::arsw](../component/sim-core-arsw.yml)), since the model came into the corpus after
+  the pinned pack was built and the corpus's pack is still the one at the pin. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 3de1afac.
 properties:
   corpus: urban-land-markets
   pack_commit: ea0ecdb47f0ca28cd83b3b48b4b5985b6a78edf2

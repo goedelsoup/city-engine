@@ -1,0 +1,38 @@
+class: engine-choice
+label: "Quantitative city parameters: Berlin's pooled estimates"
+description: |
+  A gameplay default, not a corpus claim: the engine runs Ahlfeldt, Redding, Sturm and Wolf's
+  quantitative city on the pooled efficient GMM estimates from Berlin's division and
+  reunification, ε 7.7143, ν 0.0987 a minute, λ 0.0657, δ 0.3594 a minute, η 0.1444 and ρ
+  0.7376 a minute, in six entries, arsw-epsilon, -nu, -lambda, -delta, -eta and -rho. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 20cc0ca7.
+  Each gap is an omission: the parameter node gives the estimate as verified and each entry
+  quotes it, but the model and its parameters came into urban-land-markets after the pack the
+  engine pins was built, at aa15e40, and the corpus has not built its pack since. [verified]
+  Source: the entries' gaps at 3de1afac.
+  Each rationale calls running a Berlin estimate in the engine's city the engine's doing, as the
+  model node holds open whether the spillover parameters hold in other cities. The entries stand
+  until the pack carries the model, which the engine has asked for (see
+  [the draft question](../../catalog/oq-ulm-arsw-export.md)). [verified] Source: the same.
+  At the engine's walking times, residential spillovers set by η and ρ shape a row's floor price
+  gradient about as much as the commute does. [verified] Source:
+  [the arsw probe](../../catalog/ce-arsw-probe.md) at 3de1afac.
+properties:
+  choice_kind: gameplay-default
+  key: arsw-epsilon
+links:
+  - target: ../component/sim-core-arsw.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
