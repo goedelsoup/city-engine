@@ -1,0 +1,30 @@
+class: engine-choice
+label: "ITE 710 PM entering share: the node's 17%"
+description: |
+  A gameplay default, not a corpus claim: 17% of a general office's PM peak-hour trips enter.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at cece9b5.
+  Its gap is an omission: land-use-activity's pack exports ITE 710's PM rate and not the share
+  that enters, which its trip-generation-rate node gives as verified, from ITE's own page.
+  [verified] Source: the entry's gap and span, held by check-spans.
+  The figure is the node's, and the entry stands until the pack carries the split. [verified]
+  Source: the entry's rationale.
+  With 83% of its trips leaving, office sends far more than it takes in during the PM, so what
+  the other uses take in limits its pairs. [verified] Source: [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
+properties:
+  choice_kind: gameplay-default
+  key: ite-710-pm-entering-share
+links:
+  - target: ../component/sim-core-capture.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

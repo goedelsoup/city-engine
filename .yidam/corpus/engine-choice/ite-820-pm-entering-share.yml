@@ -1,0 +1,31 @@
+class: engine-choice
+label: "ITE 820 PM entering share: an even split"
+description: |
+  A gameplay default, not a corpus claim: half of a shopping centre's PM peak-hour trips enter.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at cece9b5.
+  Its gap is an open claim: land-use-activity's 820 node says no ITE 820 page has been read and
+  holds the PM directional split open, so the pack exports none. [verified] Source: the entry's
+  gap.
+  Run as a probe from 0.1 to 0.9 on the hypothetical development, the share moves the trip ends
+  kept on site from 16.4% to a peak of 25.0% at 0.6 and back to 18.9%, more than a walk of 300 m
+  between every pair moves them. [verified] Source: [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
+  Of the method's inputs the game holds, this split is the one the result leans on most, and a
+  read of ITE's 820 page would settle it. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: ite-820-pm-entering-share
+links:
+  - target: ../component/sim-core-capture.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

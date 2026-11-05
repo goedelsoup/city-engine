@@ -81,6 +81,14 @@ description: |
   0.17, in place of a borrowed fifth (see
   [the retired share](../engine-choice/fleet-heavy-share-land-use-130.yml)). [verified]
   Source: [binding](../../catalog/ce-binding.md) at e51a1bd.
+  From cece9b5 binding reads NCHRP 684's internal capture estimator, both peaks' rates, the PM
+  proximity lines and the screen, and the probe sets it on a hypothetical office, retail and
+  flats development; the PM peak rates are picked from ITE's set, the 710 and 221 entering
+  shares are read from nodes the pack omits, and retail's split, which the corpus holds open, is
+  the engine's own (see [sim-core::capture](../component/sim-core-capture.yml)). Nothing in the
+  loop captures trips, and the AM cannot be run, as the pack has no AM rate for 820. [verified]
+  Source: [binding](../../catalog/ce-binding.md) and
+  [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
 properties:
   corpus: land-use-activity
   pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23

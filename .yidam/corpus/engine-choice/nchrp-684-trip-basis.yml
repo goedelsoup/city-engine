@@ -1,0 +1,32 @@
+class: engine-choice
+label: "NCHRP 684 trip basis: vehicle trips throughout"
+description: |
+  A gameplay default, not a corpus claim: the engine runs the internal capture estimator in ITE
+  vehicle trips, with no conversion to person trips and back. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at cece9b5.
+  Its gap is an absence: land-use-activity's NCHRP 684 node balances in person trips, converted
+  with vehicle occupancy and split by mode, and the pack exports no occupancy or mode shares for
+  the method. [verified] Source: the entry's gap.
+  One occupancy and one mode split for every use converts every count by the same factor, so each
+  pair's balance and the share kept on site come out the same in either. [verified] Source: the
+  entry's rationale and the comment of crates/sim-core/src/capture.rs at cece9b5.
+  A development whose uses differ in occupancy or walking share would capture differently, and
+  the engine does not model that. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: nchrp-684-trip-basis
+links:
+  - target: ../component/sim-core-capture.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
