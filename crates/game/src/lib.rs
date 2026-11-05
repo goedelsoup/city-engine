@@ -668,8 +668,8 @@ impl DensityDefaults {
 }
 
 /// Ahlfeldt, Redding, Sturm and Wolf's quantitative city, read around urban-land-markets'
-/// pack. Nothing in the loop runs it; the arsw probe sets it on the starter city's blocks and on
-/// hypothetical ones.
+/// pack. Nothing in the loop runs it: [`block_values`] sets it on the starter city's blocks for
+/// the viewer to show, and the arsw probe on hypothetical ones too.
 #[derive(Debug, Clone, Copy)]
 pub struct ArswDefaults(pub sim_core::arsw::Arsw);
 
@@ -709,6 +709,68 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
     let defaults = load_choices(&root.join("gameplay-defaults.toml"), &known)?;
     let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
     Ok((td, defaults))
+}
+
+/// One of the city's blocks under the quantitative city: the shares of the city's workers who
+/// live and work on it, and its prices, each against the mean over the blocks that have one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlockValue {
+    pub column: usize,
+    pub row: usize,
+    pub residents: f64,
+    pub workers: f64,
+    /// The price of a dwelling's floor, if the block has dwellings.
+    pub floor_price: Option<f64>,
+    /// The price of a m² of commercial floor, if the block has any.
+    pub commercial_price: Option<f64>,
+    /// What its land earns, every block's land the same.
+    pub land_rent: f64,
+}
+
+/// Each of the city's blocks under the quantitative city `m`, from the south-west, a row at a
+/// time. A block's floor for living is its dwellings and its floor for work its uses' floor
+/// area and leasable area; its land is that of every block and its fundamentals one. Workers
+/// walk to work at `walk`, m/s, along the streets from block centre to block centre, a
+/// junction's spacing a block, and none within a block. Nothing acts on the values; they are
+/// the model's answer for the city as it stands.
+pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, walk: f64) -> Result<Vec<BlockValue>, String> {
+    use sim_core::arsw::{equilibrium, Block};
+    let cells: Vec<(usize, usize)> = (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect();
+    let blocks: Vec<Block> = cells
+        .iter()
+        .map(|&cell| {
+            let (mut residential_floor, mut commercial_floor) = (0.0, 0.0);
+            for b in city.demand.blocks.iter().filter(|b| (b.column, b.row) == cell) {
+                residential_floor += b.dwellings.unwrap_or(0.0);
+                commercial_floor += b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0);
+            }
+            Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
+        })
+        .collect();
+    let step = city.grid.block / walk;
+    let times: Vec<Vec<f64>> =
+        cells.iter().map(|a| cells.iter().map(|b| (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * step).collect()).collect();
+    let e = equilibrium(m, &blocks, &times)?;
+    let rent = e.land_rent(m, &blocks);
+    let against_mean = |x: &[f64]| -> Vec<Option<f64>> {
+        let had: Vec<f64> = x.iter().copied().filter(|&v| v > 0.0).collect();
+        let mean = had.iter().sum::<f64>() / had.len() as f64;
+        x.iter().map(|&v| (v > 0.0).then(|| v / mean)).collect()
+    };
+    let (floor, commercial, land) = (against_mean(&e.floor_price), against_mean(&e.commercial_price), against_mean(&rent));
+    Ok(cells
+        .iter()
+        .enumerate()
+        .map(|(i, &(column, row))| BlockValue {
+            column,
+            row,
+            residents: e.residents[i],
+            workers: e.workers[i],
+            floor_price: floor[i],
+            commercial_price: commercial[i],
+            land_rent: land[i].unwrap_or(0.0),
+        })
+        .collect())
 }
 
 /// What each of the city's ends sends in in `hour` of a weekday, vehicles a second, in the
@@ -2012,8 +2074,9 @@ mod tests {
         g.set_view(middle(&g));
         let inside = (0..g.city().grid.columns * g.city().grid.rows).count();
         let held = (0..g.lens().micro().graph().link_count()).filter(|&l| g.lens().is_inside(LinkId(l))).count();
-        // The streets between the nine junctions, both ways: twelve blocks.
-        assert_eq!((inside, held), (9, 24));
+        // The streets around the middle block, both ways, between the four junctions at its
+        // corners.
+        assert_eq!((inside, held), (16, 8));
         g.set_speed(LENS_MAX_SPEED);
         run(&mut g, 300.0);
         let micro = g.lens().micro().log();
@@ -2044,18 +2107,18 @@ mod tests {
         let rate = |hour, side, street| {
             gate_rates(&city, &macro_, hour)[city.gates().iter().position(|g| g.side == side && g.street == street).unwrap()]
         };
-        // West 1 is 800 dwellings of LU 210 at 9.43 trip ends each; ITE puts 6.5% of LU 210's
-        // day at 7:00 and 8.9% at 16:00. South 1 is 1,500 of LU 221 at 4.54, 8.6% at 7:00.
-        assert!((rate(7, city::Side::West, 1) - 800.0 * 9.43 / 2.0 * 0.065 / 3600.0).abs() < 1e-12);
-        assert!((rate(16, city::Side::West, 1) - 800.0 * 9.43 / 2.0 * 0.089 / 3600.0).abs() < 1e-12);
-        assert!((rate(7, city::Side::South, 1) - 1500.0 * 4.54 / 2.0 * 0.086 / 3600.0).abs() < 1e-12);
-        // North 1 is 200,000 m² of LU 130 at 3.37 per 1,000 sq ft, which has no ITE shares and
+        // West 1 is 600 dwellings of LU 210 at 9.43 trip ends each; ITE puts 6.5% of LU 210's
+        // day at 7:00 and 8.9% at 16:00. South 1 is 1,125 of LU 221 at 4.54, 8.6% at 7:00.
+        assert!((rate(7, city::Side::West, 1) - 600.0 * 9.43 / 2.0 * 0.065 / 3600.0).abs() < 1e-12);
+        assert!((rate(16, city::Side::West, 1) - 600.0 * 9.43 / 2.0 * 0.089 / 3600.0).abs() < 1e-12);
+        assert!((rate(7, city::Side::South, 1) - 1125.0 * 4.54 / 2.0 * 0.086 / 3600.0).abs() < 1e-12);
+        // North 1 is 150,000 m² of LU 130 at 3.37 per 1,000 sq ft, which has no ITE shares and
         // takes NTS's all-purposes 12.9% at 08:00, and none at 02:00.
         let per_m2 = 3.37 / (1000.0 * 0.3048 * 0.3048);
-        assert!((rate(8, city::Side::North, 1) - 200_000.0 * per_m2 / 2.0 * 0.129 / 3600.0).abs() < 1e-12);
+        assert!((rate(8, city::Side::North, 1) - 150_000.0 * per_m2 / 2.0 * 0.129 / 3600.0).abs() < 1e-12);
         assert_eq!(rate(2, city::Side::North, 1), 0.0);
         let rates = gate_rates(&city, &macro_, 8);
-        assert_eq!(rates.len(), 12);
+        assert_eq!(rates.len(), 16);
         assert!(rates.iter().all(|&r| r > 0.0));
         // Housing peaks in the afternoon by ITE, so the city does too.
         assert_eq!(busiest_hour(&city, &macro_), 17);
@@ -2069,19 +2132,20 @@ mod tests {
         let gates = city.gates();
         assert!(ends.iter().zip(&gates).all(|(e, g)| e.place == Place::Gate(*g)));
         let blocks = &ends[gates.len()..];
-        assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), [(1, 1), (2, 1), (1, 2), (2, 2)].map(|(c, r)| Place::Block(c, r)));
+        let cells: Vec<Place> = (1..=3).flat_map(|r| (1..=3).map(move |c| Place::Block(c, r))).collect();
+        assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), cells);
         // Each block's kerbs are four links of its own, none a gate's.
         let mut kerbs: Vec<LinkId> = blocks.iter().flat_map(|e| e.on.clone()).collect();
         assert!(blocks.iter().all(|e| e.on.len() == 4 && e.on == e.off));
         kerbs.sort_by_key(|l| l.0);
         kerbs.dedup();
-        assert_eq!(kerbs.len(), 16);
+        assert_eq!(kerbs.len(), 36);
         assert!(!gates.iter().any(|g| kerbs.contains(&g.entry) || kerbs.contains(&g.exit)));
-        // The north-west block is 15,000 m² of LU 710 at 10.84 trip ends per 1,000 sq ft and
+        // The middle block is 20,000 m² of LU 710 at 10.84 trip ends per 1,000 sq ft and
         // 2,500 m² GLA of LU 820 at 37.01, neither with ITE shares, so NTS's 12.9% at 08:00.
         let per_m2 = 1.0 / (1000.0 * 0.3048 * 0.3048);
-        let want = (15_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
-        let at = blocks.iter().position(|e| e.place == Place::Block(1, 2)).unwrap() + gates.len();
+        let want = (20_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
+        let at = blocks.iter().position(|e| e.place == Place::Block(2, 2)).unwrap() + gates.len();
         assert!((end_rates(&city, &macro_, 8)[at] - want).abs() < 1e-12);
         // No trip starts and ends at the same end, and the blocks' trips reach the gates.
         let trips = city_trips(&city, &macro_, 8);
@@ -2096,12 +2160,36 @@ mod tests {
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
         let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
         assert!(swap("column = 1\nrow = 1", "column = 0\nrow = 1").is_err());
-        assert!(swap("column = 1\nrow = 1", "column = 3\nrow = 1").is_err());
-        assert!(swap("column = 1\nrow = 1", "column = 1\nrow = 3").is_err());
-        assert!(swap("floor_area = 15000.0", "floor_area = 15000.0\ndwellings = 1.0").is_err());
+        assert!(swap("column = 1\nrow = 1", "column = 4\nrow = 1").is_err());
+        assert!(swap("column = 1\nrow = 1", "column = 1\nrow = 4").is_err());
+        assert!(swap("floor_area = 20000.0", "floor_area = 20000.0\ndwellings = 1.0").is_err());
         assert!(swap("leasable_area = 2500.0", "leasable_area = -1.0").is_err());
         let macro_ = MacroDefaults::load(&root).unwrap();
         assert!(macro_.check(&swap("leasable_area = 2500.0", "floor_area = 2500.0").unwrap()).is_err());
+    }
+
+    #[test]
+    fn the_quantitative_city_prices_every_block_and_the_offices_land_the_dearest() {
+        let root = pack::repo_root().unwrap();
+        let m = ArswDefaults::load(&root).unwrap().0;
+        let walk = PedestrianDefaults::load(&root).unwrap().desired_speed.mean;
+        let city = game().city().clone();
+        let v = block_values(&city, &m, walk).unwrap();
+        let cells: Vec<(usize, usize)> = (1..=3).flat_map(|r| (1..=3).map(move |c| (c, r))).collect();
+        assert_eq!(v.iter().map(|b| (b.column, b.row)).collect::<Vec<_>>(), cells);
+        assert!((v.iter().map(|b| b.residents).sum::<f64>() - 1.0).abs() < 1e-9);
+        assert!((v.iter().map(|b| b.workers).sum::<f64>() - 1.0).abs() < 1e-9);
+        // The middle block has offices and a shopping centre and no dwellings; the one north of
+        // it both.
+        let at = |c, r| v.iter().find(|b| (b.column, b.row) == (c, r)).unwrap();
+        assert!(at(2, 2).floor_price.is_none() && at(2, 2).commercial_price.is_some());
+        assert!(at(2, 3).floor_price.is_some() && at(2, 3).commercial_price.is_some());
+        assert!(at(1, 1).commercial_price.is_none() && at(1, 1).workers == 0.0);
+        let mean = |x: Vec<f64>| x.iter().sum::<f64>() / x.len() as f64;
+        assert!((mean(v.iter().map(|b| b.land_rent).collect()) - 1.0).abs() < 1e-9);
+        assert!((mean(v.iter().filter_map(|b| b.floor_price).collect()) - 1.0).abs() < 1e-9);
+        let dearest = v.iter().max_by(|a, b| a.land_rent.total_cmp(&b.land_rent)).unwrap();
+        assert_eq!((dearest.column, dearest.row), (2, 2));
     }
 
     #[test]
@@ -2109,14 +2197,14 @@ mod tests {
         let root = pack::repo_root().unwrap();
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
         let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
-        assert!(swap("dwellings = 800.0", "dwellings = 800.0\nfloor_area = 1.0").is_err());
-        assert!(swap("dwellings = 800.0", "dwellings = 0.0").is_err());
-        assert!(swap("street = 1", "street = 4").is_err());
+        assert!(swap("dwellings = 600.0", "dwellings = 600.0\nfloor_area = 1.0").is_err());
+        assert!(swap("dwellings = 600.0", "dwellings = 0.0").is_err());
+        assert!(swap("street = 1", "street = 5").is_err());
         assert!(swap("distance = 1500.0", "distance = -1.0").is_err());
         assert!(swap("distance = 1500.0\n", "").is_err());
         let macro_ = MacroDefaults::load(&root).unwrap();
         assert!(macro_.check(&swap("land_use = \"210\"", "land_use = \"710\"").unwrap()).is_err());
-        assert!(macro_.check(&swap("dwellings = 800.0", "floor_area = 800.0").unwrap()).is_err());
+        assert!(macro_.check(&swap("dwellings = 600.0", "floor_area = 600.0").unwrap()).is_err());
         assert!(macro_.check(&swap("", "").unwrap()).is_ok());
     }
 

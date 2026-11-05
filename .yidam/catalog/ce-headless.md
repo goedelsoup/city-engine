@@ -131,3 +131,16 @@ least 1.25 s, median 30.85 s; 110 under SSAM's 5.0 s screen", against main f8c1e
 5.4e-5 and v/c 0.27, "110.1 vehicles in the city, 111 on micro; entered 500.1, left 390.0",
 703 lane changes and a smallest gap of 2.49 m, 416 left turns with 16 on amber, and 3036
 arrivals, least 1.25 s, median 32.50 s and 86 under the screen.
+
+Run as `-- 10 10` on the city before the bigger grid, at 9841bfa6's averaging against its
+parent: "relative gap 0.0e0 after 1 iterations" against "6.9e-5 after 0 iterations"; minute 10
+"128.6 vehicles in the city, 127 on micro; entered 538.6, left 410.0", 792 lane changes and a
+smallest gap of 2.43 m, against 134.6, 133, 404.0, 832 and 2.46 m; "left turns: 447, 9 on
+amber", against 477 and 12; and 3178 arrivals, least 1.25 s, median 31.75 s and 104 under the
+screen, against 3162, 1.25 s, 30.85 s and 110.
+
+Run as `-- 10 10` at 64a23f70, the bigger grid: "relative gap 5.1e-7 after 1 iterations;
+busiest movement at v/c 0.31", minute 10 "157.7 vehicles in the city, 158 on micro; entered
+579.7, left 422.0", "lane changes 1088; smallest gap 2.45 m", "left turns: 637, 22 on amber, 0
+on red", and "4807 arrivals after the crossing stream; post-encroachment time least 1.10 s,
+median 34.45 s; 124 under SSAM's 5.0 s screen", at 115 game s per real s.

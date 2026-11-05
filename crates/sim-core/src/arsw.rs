@@ -74,6 +74,24 @@ pub struct Equilibrium {
     pub iterations: usize,
 }
 
+impl Equilibrium {
+    /// What each block's land earns, per unit of land: floor is built from capital and land in
+    /// Cobb-Douglas shares, so land takes 1 − µ of what the block's floor earns, its floor for
+    /// living at Q and for work at q, as the floor stands. Unlike [`Arsw::land_ratio`], which
+    /// prices the land under floor built to its price, it holds for blocks of any mix of uses
+    /// and any floor. Like the prices, it is in the solver's units; only its ratios between
+    /// blocks mean anything.
+    pub fn land_rent(&self, m: &Arsw, blocks: &[Block]) -> Vec<f64> {
+        blocks
+            .iter()
+            .enumerate()
+            .map(|(i, b)| {
+                (1.0 - m.mu) * (self.floor_price[i] * b.residential_floor + self.commercial_price[i] * b.commercial_floor) / b.land
+            })
+            .collect()
+    }
+}
+
 /// The equilibrium of `blocks`, `times[i][j]` the travel time from i to j in seconds, found by
 /// damped iteration on where workers live and work from an even spread over floor space.
 /// Refused if it does not settle.
@@ -195,6 +213,28 @@ mod tests {
         }
         assert!((a.floor_price[0] / a.floor_price[2] - b.floor_price[0] / b.floor_price[2]).abs() < 1e-9);
         assert!((M.land_ratio(2f64.powf(0.25)) - 2.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn land_earns_its_share_of_the_floor_s_rent_in_any_unit_of_floor_or_land() {
+        let floor = [1.0, 1.0, 2.0];
+        let e = line(&M, 60.0, 300.0, floor, 1.0);
+        let blocks = [block(floor[0], 0.0), block(0.0, floor[1]), block(floor[2], 0.0)];
+        let rent = e.land_rent(&M, &blocks);
+        // Homes' floor earns the share of income spent on it; offices' the share of output.
+        let income: f64 = (0..3).map(|j| e.commutes[0][j] * e.wage[j]).sum::<f64>() / e.residents[0];
+        assert!((rent[0] - (1.0 - M.mu) * (1.0 - M.beta) * income * e.residents[0]).abs() < 1e-9);
+        let output = e.wage[1] * e.workers[1] / M.alpha;
+        assert!((rent[1] - (1.0 - M.mu) * (1.0 - M.alpha) * output).abs() < 1e-9);
+        let b = line(&M, 60.0, 300.0, floor.map(|f| 7.0 * f), 40.0);
+        let scaled: Vec<Block> = blocks
+            .iter()
+            .map(|x| Block { residential_floor: 7.0 * x.residential_floor, commercial_floor: 7.0 * x.commercial_floor, land: 40.0, ..*x })
+            .collect();
+        let again = b.land_rent(&M, &scaled);
+        for i in 0..3 {
+            assert!((rent[i] / rent[0] - again[i] / again[0]).abs() < 1e-9);
+        }
     }
 
     #[test]

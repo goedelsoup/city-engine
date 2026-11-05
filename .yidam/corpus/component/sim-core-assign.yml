@@ -67,6 +67,17 @@ description: |
   From 95a501bc a sink link carries an exit arc, and Assignment::sinks gives each sink's share
   as the flow leaving there over all the flow through it, zero where none passes; a test holds
   it at 0.25. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 95a501bc.
+    From 9841bfa6 the rounds between assignments price each round at the running mean of the
+    rounds' flows, the k-th round's weighted 1/(k + 1), and start it from that mean, so an
+    assignment that has settled stops after its first round. [verified] Source:
+    [sim-core](../../catalog/ce-sim-core.md) at 9841bfa6, and the test
+    a_movement_whose_wait_rises_with_its_own_route_s_flow_settles_between_the_routes. Without it,
+    on the starter city's bigger grid a giving-way wait that rises with the flow on its own route
+    flipped two nearly tied routes each round and back the next; Frank–Wolfe on BPR, nearly flat
+    at a tenth to a third of capacity, steps all the way to the cheaper one. [inference] On the
+    smaller grid the averaging moved the headless run's ten minutes a little, 447 left turns
+    against 477 and 104 conflicts under SSAM's screen against 110. [verified] Source:
+    [headless](../../catalog/ce-headless.md) at 9841bfa6.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs

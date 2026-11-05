@@ -24,8 +24,8 @@ Sorted by: kind, then alphabetically.
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 37v / 6i / 0o | 8v / 0i / 0o | 191 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 4v / 1i / 0o | — | 37 |
-| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 12v / 3i / 0o | 2v / 0i / 0o | 83 |
+| [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 6v / 2i / 0o | — | 48 |
+| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 14v / 4i / 0o | 2v / 0i / 0o | 94 |
 | [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
 | [sim-core-density.yml](component/sim-core-density.yml) | component | sim-core::density — output per worker over zones by density | 1 | 4v / 1i / 0o | — | 27 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
@@ -47,7 +47,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 8v / 1i / 0o | 4v / 0i / 0o | 59 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 10v / 1i / 0o | 4v / 0i / 0o | 66 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -95,7 +95,7 @@ Sorted by: kind, then alphabetically.
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
-| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 12v / 8i / 0o | 1v / 0i / 0o | 71 |
+| [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 13v / 9i / 0o | 1v / 0i / 0o | 76 |
 | [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 26v / 13i / 1o | 5v / 0i / 0o | 160 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |

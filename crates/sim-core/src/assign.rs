@@ -14,8 +14,10 @@
 //!
 //! A meso movement that gives way has a capacity that depends on the flow it gives way to, and
 //! may charge each vehicle crossing on it a wait that does too, so for a network with one the
-//! assignment is run again at the capacities and waits its own flows give, until they settle,
-//! each time from the flows the last run found.
+//! assignment is run again at the capacities and waits the flows give, until they settle. Each
+//! run is priced at, and starts from, the mean of the flows of the runs before it, by successive
+//! averages: priced at the last run's flows alone, trips on routes of nearly the same cost can
+//! swap between them at every run and never settle.
 //!
 //! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
 //! an assignment is each link's turning shares, and routes belong to the trips that produced
@@ -261,8 +263,8 @@ fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
 /// and waits [`arcs_at`] gives the flows each time, until no arc's capacity moves by more than
 /// 1%, nor its wait by more than 1% of its free-flow time and wait, or
 /// `rounds` more times. The first assignment starts from nothing and each after it from the
-/// last one's flows. The arcs of the last assignment, and the assignment; the iterations are
-/// those of the last.
+/// mean of the flows of those before it, at which it is priced. The arcs of the last
+/// assignment, and the assignment; the iterations are those of the last.
 pub fn assign_meso(meso: &MesoSim, trips: &[Trips], bpr: Bpr, until: Convergence, rounds: usize) -> (Vec<Arc>, Assignment) {
     let arcs = arcs(meso);
     let a = assign(meso.graph().link_count(), &arcs, trips, bpr, until);
@@ -284,9 +286,10 @@ pub fn assign_meso_from(
     settle(meso, trips, bpr, until, rounds, arcs, a)
 }
 
-/// Runs `a`, found on `arcs`, again at the capacities and waits its flows give, each round from
-/// the last round's flows, until no arc's capacity moves by more than 1%, nor its wait by more
-/// than 1% of its free-flow time and wait, or `rounds` more times.
+/// Runs `a`, found on `arcs`, again at the capacities and waits the mean of the rounds' flows
+/// gives, each round from that mean, until no arc's capacity moves by more than 1%, nor its wait
+/// by more than 1% of its free-flow time and wait, or `rounds` more times. The first round's
+/// mean is `a`'s flows, so an assignment that has settled stops at once.
 fn settle(
     meso: &MesoSim,
     trips: &[Trips],
@@ -297,8 +300,9 @@ fn settle(
     mut a: Assignment,
 ) -> (Vec<Arc>, Assignment) {
     let links = meso.graph().link_count();
-    for _ in 0..rounds {
-        let next = arcs_at(meso, &a.flows);
+    let mut mean = a.flows.clone();
+    for k in 1..=rounds {
+        let next = arcs_at(meso, &mean);
         let settled = |n: &Arc, o: &Arc| {
             (n.capacity - o.capacity).abs() <= 0.01 * o.capacity && (n.wait - o.wait).abs() <= 0.01 * (o.free_time + o.wait)
         };
@@ -306,7 +310,9 @@ fn settle(
             break;
         }
         arcs = next;
-        a = assign_from(links, &arcs, trips, bpr, until, &a.flows);
+        a = assign_from(links, &arcs, trips, bpr, until, &mean);
+        let w = 1.0 / (k + 1) as f64;
+        mean.iter_mut().zip(&a.flows).for_each(|(m, f)| *m += w * (f - *m));
     }
     (arcs, a)
 }
@@ -770,6 +776,43 @@ mod tests {
         let west = arcs.iter().position(|a| (a.link, a.to) == (w, Some(e))).unwrap();
         let red = 40.0_f64.powi(2) / 2.0 / 60.0;
         assert!((arcs[west].wait - red).abs() < 2e-3 * red, "{}", arcs[west].wait);
+    }
+
+    #[test]
+    fn a_movement_whose_wait_rises_with_its_own_route_s_flow_settles_between_the_routes() {
+        use crate::idm::IdmParams;
+        use crate::meso::FlowDensity;
+        use crate::network::LaneGraph;
+        use crate::yielding::GapAcceptance;
+        // From o to d by a or by b, b a little the longer. The way on from each gives way to
+        // the movement onto it, so whichever route carries the trips waits for its own gaps:
+        // priced again at each round's flows alone, every trip would swap routes each round.
+        let p = IdmParams { v0: 20.0, t: 1.0, a: 1.0, b: 1.5, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 };
+        let mut g = LaneGraph::new();
+        let [x, s, ja, jb, t, y] =
+            [[0.0, 0.0], [200.0, 0.0], [400.0, 100.0], [400.0, -100.0], [600.0, 0.0], [800.0, 0.0]].map(|at| g.add_junction(at));
+        let [o, a1, b1, a2, b2, d] = [(x, s, 200.0), (s, ja, 225.0), (s, jb, 230.0), (ja, t, 225.0), (jb, t, 230.0), (t, y, 200.0)]
+            .map(|(from, to, length)| g.add_link(from, to, length, 1));
+        for (from, to) in [(o, a1), (o, b1), (a1, a2), (b1, b2), (a2, d), (b2, d)] {
+            g.connect(g.link(from).lanes[0], g.link(to).lanes[0]);
+        }
+        let gap = GapAcceptance { critical_gap: 4.5, turn_headway: 2.5 };
+        let mut meso = MesoSim::new(g, FlowDensity::from_idm(&p), 1.0);
+        meso.set_yield(a1, a2, &[(o, a1)], gap);
+        meso.set_yield(b1, b2, &[(o, b1)], gap);
+        meso.set_giving_way_delay(true);
+        let trips = [Trips { origin: o, destination: d, rate: 0.2 }];
+        let (arcs, a) = assign_meso(&meso, &trips, BPR, UNTIL, 50);
+        let at = |from, to| arcs.iter().position(|a| (a.link, a.to) == (from, Some(to))).unwrap();
+        let (via_a, via_b) = (a.flows[at(o, a1)], a.flows[at(o, b1)]);
+        assert!(via_a > 0.02 && via_b > 0.02, "{via_a} and {via_b}");
+        let route =
+            |first, second| [at(o, first), at(first, second), at(second, d)].iter().map(|&i| arcs[i].time(BPR, a.flows[i])).sum::<f64>();
+        let (ta, tb) = (route(a1, a2), route(b1, b2));
+        assert!((ta - tb).abs() < 0.01 * ta, "{ta} against {tb}");
+        // Run again from its own flows, nothing moves.
+        let (_, again) = assign_meso_from(&meso, &trips, BPR, UNTIL, 50, &a.flows);
+        assert_eq!(again.flows, a.flows);
     }
 
     #[test]

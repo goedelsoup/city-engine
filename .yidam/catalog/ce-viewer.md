@@ -94,3 +94,11 @@ link panel adds the one serving the street's block: its load, its R, its hottest
 temperature, its aging against normal, the years to one normal life and the share used over 60
 years. Link 0's is R 3.18, 95.1 °C, 0.204 times normal, one normal life in 101 years and 60%
 used over 60. Its test checks the line is there. The crate's 6 tests pass.
+
+At 2fce6f36 the viewer loads game::block_values with the quantitative city's defaults and the
+walkers' mean desired speed, and L shades each block, inside its sidewalks, by its land rent
+against the city's mean, dark at a third of it or less and reddest at three times it or more on a
+logarithmic scale. The HUD says the prices are only shown. A link that runs past a block adds the
+block's prices and its shares of residents and workers to the inspect panel. The overlay shades
+blocks, not links, so it shows with the PM2.5 and wear overlays. A new test holds every block
+priced and found from its four kerbs. The crate's 7 tests pass.

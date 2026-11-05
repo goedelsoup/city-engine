@@ -1,14 +1,11 @@
 //! Ahlfeldt, Redding, Sturm and Wolf's quantitative city (`game::ArswDefaults`) on the starter
-//! city's four blocks and on a hypothetical row of them, as shares of workers and ratios of
+//! city's nine blocks and on a hypothetical row of them, as shares of workers and ratios of
 //! prices, which are all the engine's closure gives in any unit of floor, land or workers.
 //!
-//! On the starter city each block's residential floor is its dwellings and its commercial floor
-//! its offices' floor area and its shopping centre's leasable area, each block's land is the
-//! same, and its fundamentals are one. A worker walks between blocks at the mean of the desired
-//! speeds the game's walkers draw, along the streets from block centre to block centre, a
-//! junction's spacing a block, and none within a block. The probe prints where workers live and
-//! work, the commutes and the prices under the six Berlin estimates and with either spillover,
-//! or both, set to none.
+//! On the starter city the probe runs `game::block_values`, the viewer's prices, with workers
+//! walking at the mean of the desired speeds the game's walkers draw. It prints where workers
+//! live and work and each block's prices and land rent under the six Berlin estimates and with
+//! either spillover, or both, set to none.
 //!
 //! On the row, nine blocks a junction's spacing apart hold homes of equal floor, but for the
 //! middle one, which holds offices. The probe prints how residents and floor and land prices
@@ -19,7 +16,7 @@
 //!
 //!     cargo run --release -p game --example arsw-probe
 
-use game::{ArswDefaults, PedestrianDefaults, StarterCity};
+use game::{block_values, ArswDefaults, PedestrianDefaults, StarterCity};
 use sim_core::arsw::{equilibrium, Arsw, Block};
 
 fn main() -> Result<(), String> {
@@ -49,53 +46,27 @@ fn main() -> Result<(), String> {
         ("λ = η = 0", Arsw { lambda: 0.0, eta: 0.0, ..m }),
     ];
 
-    let cells: Vec<(usize, usize)> = (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect();
-    let name = |&(c, r): &(usize, usize)| format!("{}{}", ["S", "N"][r - 1], ["W", "E"][c - 1]);
-    let blocks: Vec<Block> = cells
-        .iter()
-        .map(|&(c, r)| {
-            let on = city.demand.blocks.iter().filter(|b| (b.column, b.row) == (c, r));
-            let (mut residential_floor, mut commercial_floor) = (0.0, 0.0);
-            for b in on {
-                residential_floor += b.dwellings.unwrap_or(0.0);
-                commercial_floor += b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0);
-            }
-            Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
-        })
-        .collect();
-    let times: Vec<Vec<f64>> =
-        cells.iter().map(|a| cells.iter().map(|b| (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * step).collect()).collect();
-    println!("the starter city's blocks: dwellings and commercial m²");
-    for (cell, b) in cells.iter().zip(&blocks) {
-        println!("  {} {:>6} {:>8}", name(cell), b.residential_floor, b.commercial_floor);
+    println!("the starter city's blocks under game::block_values, by column and row: dwellings and commercial m²");
+    for b in &city.demand.blocks {
+        let size = b.dwellings.or(b.floor_area).or(b.leasable_area).unwrap_or(0.0);
+        println!("  ({}, {}) {} {size}", b.column, b.row, b.land_use);
     }
     for (label, v) in &variants {
-        let e = equilibrium(v, &blocks, &times)?;
-        println!("{label}: {} iterations", e.iterations);
-        println!("  block residents  workers  wage/SE  floor price/SW  commercial price/SE  land/SW");
-        let (se, sw) = (cells.iter().position(|&c| c == (2, 1)).unwrap(), cells.iter().position(|&c| c == (1, 1)).unwrap());
-        for (i, cell) in cells.iter().enumerate() {
-            let ratio = |x: &[f64], to: usize| if x[i] > 0.0 { format!("{:.4}", x[i] / x[to]) } else { "-".into() };
-            let land =
-                if e.floor_price[i] > 0.0 { format!("{:.4}", v.land_ratio(e.floor_price[i] / e.floor_price[sw])) } else { "-".into() };
+        println!("{label}: each against the mean over the blocks that have one");
+        println!("  block   residents  workers  floor price  commercial price  land rent");
+        let opt = |x: Option<f64>| x.map_or("-".into(), |x| format!("{x:.4}"));
+        for b in block_values(&city, v, walk)? {
             println!(
-                "  {:>5} {:9.4} {:8.4} {:>8} {:>15} {:>20} {:>8}",
-                name(cell),
-                e.residents[i],
-                e.workers[i],
-                ratio(&e.wage, se),
-                ratio(&e.floor_price, sw),
-                ratio(&e.commercial_price, se),
-                land
+                "  ({}, {}) {:9.4} {:8.4} {:>12} {:>17} {:10.4}",
+                b.column,
+                b.row,
+                b.residents,
+                b.workers,
+                opt(b.floor_price),
+                opt(b.commercial_price),
+                b.land_rent
             );
         }
-        let mut commutes = Vec::new();
-        for (i, a) in cells.iter().enumerate() {
-            for (j, b) in cells.iter().enumerate().filter(|&(j, _)| e.commutes[i][j] > 0.0) {
-                commutes.push(format!("{}→{} {:.4}", name(a), name(b), e.commutes[i][j]));
-            }
-        }
-        println!("  commutes: {}", commutes.join(", "));
     }
 
     let n = 9;

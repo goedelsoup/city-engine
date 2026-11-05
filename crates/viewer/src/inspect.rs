@@ -389,13 +389,22 @@ fn opposite(h: &str) -> &'static str {
     }
 }
 
-fn panel(city: Res<City>, wear: Res<Wear>, selected: Res<Selected>, mut q: Query<(&mut Text, &mut Visibility), With<Panel>>) {
+fn panel(
+    city: Res<City>,
+    wear: Res<Wear>,
+    prices: Res<crate::price::Prices>,
+    selected: Res<Selected>,
+    mut q: Query<(&mut Text, &mut Visibility), With<Panel>>,
+) {
     let Ok((mut text, mut vis)) = q.single_mut() else { return };
     let body = match *selected {
         Selected::None => None,
         Selected::Vehicle(id) => Some(describe_vehicle(&city, id).unwrap_or_else(|| format!("vehicle {id}\nno longer on micro"))),
         Selected::Junction(j) => Some(describe_junction(&city, j)),
-        Selected::Link(l) => Some(describe_link(&city, &wear, l)),
+        Selected::Link(l) => {
+            let block = prices.block_beside(l).map(|b| format!("\n{}", crate::price::describe(b))).unwrap_or_default();
+            Some(describe_link(&city, &wear, l) + &block)
+        }
     };
     match body {
         Some(b) => {

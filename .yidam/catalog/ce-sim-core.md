@@ -858,3 +858,18 @@ exponential, so a common rescaling of workers, floor or land leaves shares and p
 unchanged. Four tests hold residents falling off by exp(ντ/(1 + (1 − β)ε)) with no spillovers,
 homes alike but for their side holding alike, shares and ratios unmoved by the units of floor
 and land, and a city with nowhere to work refused.
+
+At 9841bfa6 meso's settle prices each assignment round at the running mean of the rounds'
+flows, weighting the k-th round's flows by 1/(k + 1), and starts each round from that mean; the
+first round's mean is the assignment's own flows, so one that has settled stops at once. The
+assign module's comment says this damps the two-cycle in which a round's waits flip routes that
+are nearly tied and the next round's flip them back. A new test sets two routes of 225 and 230 m
+whose second movements give way to the first links' flows, and holds both carrying more than
+0.02 of the trips at route times within 1% of each other, and the assignment repeating its own
+flows when started from them; the loop before failed it with every trip on one route.
+
+At ec1c8c82 arsw's Equilibrium gains land_rent, a block's land rent as the share 1 − µ of the
+rent its floor earns, floor price times residential floor plus commercial price times
+commercial floor, over its land: what the land earns from the floor as it stands, in any mix of
+uses. A new test holds it scaling with neither the unit of floor nor that of land. The module's
+5 tests pass.

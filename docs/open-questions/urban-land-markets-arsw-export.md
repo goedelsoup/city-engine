@@ -12,11 +12,12 @@ the corpus's `engine-pack.json` is still the one built at `ea0ecdb4`.
 
 ---
 
-city-engine runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city in a probe, on its starter
-city's four blocks and on a hypothetical row. No pack carries the model, so the engine reads its
-six parameters from the parameter nodes as unexported gameplay defaults, each quoting its node,
-and takes the three shares from a finding's conditions. Nothing here is a claim about Berlin or
-any city. It is about what the pack lets an engine run.
+city-engine runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city on its starter city's nine
+blocks, whose prices its viewer shows and nothing in the game acts on, and in a probe on a
+hypothetical row. No pack carries the model, so the engine reads its six parameters from the
+parameter nodes as unexported gameplay defaults, each quoting its node, and takes the three shares
+from a finding's conditions. Nothing here is a claim about Berlin or any city. It is about what
+the pack lets an engine run.
 
 ## What the corpus already says
 
@@ -53,8 +54,11 @@ pooled estimates give residents and floor prices falling 4.9% a block with no re
 spillovers, as exp(ντ/(1 + (1 − β)ε)). With η, residents four blocks out fall to 0.774 of the
 first block's, against 0.860 with none. At a quarter of that time they fall to 0.874, against
 0.963, when the commute alone costs 1.3% a block, as the row's end block has neighbours on one
-side only. At six minutes a block the feedback of a block's own residents on its amenity
-steepens the gradient by a factor of about 1.6. On the starter city, where every home is one
-block's walk from every workplace, the model can tell its two office blocks apart only by their
-floor (the `arsw-probe` example at `3de1afac`). That is evidence about the engine, not about any
+side only. At six minutes a block the feedback of a block's own residents on its amenity steepens
+the gradient by a factor of about 1.6. On the starter city's four blocks, where every home was one
+block's walk from every workplace, the model could tell its two office blocks apart only by their
+floor (the `arsw-probe` example at `3de1afac`). On its nine blocks the land of the middle one,
+with the most offices, earns 2.16 times the mean land rent, a block of offices and flats 1.60 and
+the six flats blocks 0.64 to 0.72, and with η at none the corner blocks' floor prices rise toward
+the others' (the same example at `ec1c8c82`). That is evidence about the engine, not about any
 city.

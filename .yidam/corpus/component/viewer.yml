@@ -35,6 +35,13 @@ description: |
   the game designs it, the ESALs carried so far, and the years over the next 60 in which the
   game's improvement rule resurfaces or reconstructs it; the span is a drawing choice. [verified]
   Source: [the viewer](../../catalog/ce-viewer.md) at a344c14.
+    From 2fce6f36 the L key shades each block by the land rent the quantitative city gives it
+    against the city's mean, from a third of it to three times it, and a link's panel adds the
+    block it runs past, its prices and its shares of residents and workers. The HUD says the
+    prices are only shown; nothing in the game reads them. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at 2fce6f36. The prices are the game's, from block_values;
+    the scale and colours are drawing choices (see [the quantitative city](sim-core-arsw.yml)).
+    [verified] Source: the same.
 properties:
   crate: viewer
   source_path: crates/viewer

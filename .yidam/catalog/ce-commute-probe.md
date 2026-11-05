@@ -52,3 +52,10 @@ routes of 240 to 960 m, and 4,128 ITE vehicles an hour. At scale 1 "site to site
 km, 3.6 km and 3.9 min by car on average per vehicle", and the split drove 0.861, 0.855 and
 0.437 of ITE at the three densities, the commute trips 0.884, 0.878 and 0.500. Gate to gate it
 drove 0.572, 0.559 and 0.120, and the commute trips 0.575, 0.562 and 0.122.
+
+Run at 2fce6f36, on the bigger grid's nine blocks and sixteen sites. At 17:00 it found 2,544
+origin–destination pairs, routes of 240 to 1,120 m, and 4,404 ITE vehicles an hour, 1,728 of
+them commute trips. At scale 1 "site to site 0.2 to 6.8 km, 3.5 km and 4.2 min by car on average
+per vehicle", and the split drove 0.853, 0.846 and 0.427 of ITE at the three densities, the
+commute trips 0.874, 0.868 and 0.485. Gate to gate it drove 0.597, 0.584 and 0.134, and the
+commute trips 0.603, 0.591 and 0.137.

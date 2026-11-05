@@ -29,6 +29,17 @@ description: |
   spillovers fall by a factor of e, so at the engine's block scale they would answer to the shape
   of what the player builds as well as to how far it lies from work, before any Berlin estimate
   is in question. [inference]
+    From ec1c8c82 an equilibrium also gives each block's land rent, the share 1 − µ of what its
+    floor earns over its land: what land earns from the floor as it stands, where land_ratio
+    assumes floor built to the price. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+    at ec1c8c82. The game sets the model on the starter city's nine blocks for the viewer, which
+    shows the prices and nothing acts on them. There the middle block's offices earn 2.16 times
+    the mean land rent and the six flats blocks 0.64 to 0.72, and the flats beside the northern
+    offices take the highest floor price, 1.22 times the mean. With η at none the corner blocks'
+    floor prices rise toward the others'. [verified] Source: [the arsw
+    probe](../../catalog/ce-arsw-probe.md) at ec1c8c82. On nine blocks the commute tells the homes
+    apart, as on four it could not, and the residential spillovers already favour blocks with homes
+    around them over the corners, as the row's end showed. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/arsw.rs

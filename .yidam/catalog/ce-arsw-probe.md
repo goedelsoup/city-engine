@@ -1,6 +1,6 @@
 ---
 name: city-engine arsw probe
-description: An example that sets Ahlfeldt, Redding, Sturm and Wolf's quantitative city on the starter city's four blocks and on a hypothetical row of nine, and prints where workers live and work, the commutes, and wages and floor and land prices as ratios, under the Berlin estimates and with the spillovers set to none.
+description: An example that sets Ahlfeldt, Redding, Sturm and Wolf's quantitative city on the starter city's blocks, four and then nine, and on a hypothetical row of nine, and prints where workers live and work and floor and land prices as ratios, under the Berlin estimates and with the spillovers set to none.
 type: report
 location:
   - kind: file
@@ -110,3 +110,44 @@ own residents. That feedback divides the commute's pull by 1 + (1 − β) ε −
 second, 0.730 against 0.818, is a factor of 1.56 in logs, the rest being what neighbours still
 reach. So at the engine's walking times over 120 m blocks, a minute and a half a block, where
 the row ends shapes the gradient along with how far a block lies from work.
+
+Run at ec1c8c82, where the starter city has nine blocks and the probe reads them through
+game::block_values, the viewer's prices: each price is against the mean over the blocks that have
+one, and a block's land rent is the share 1 − µ of what its floor earns over its land. The row
+printed as before. On the city, under the estimates:
+
+    the starter city's blocks under game::block_values, by column and row: dwellings and commercial m²
+      (1, 1) 221 240
+      (2, 1) 221 240
+      (3, 1) 221 240
+      (1, 2) 221 240
+      (2, 2) 710 20000
+      (2, 2) 820 2500
+      (3, 2) 710 10000
+      (1, 3) 221 240
+      (2, 3) 710 10000
+      (2, 3) 221 120
+      (3, 3) 221 240
+    estimates: each against the mean over the blocks that have one
+      block   residents  workers  floor price  commercial price  land rent
+      (1, 1)    0.1502   0.0000       0.9617                 -     0.6771
+      (2, 1)    0.1582   0.0000       1.0130                 -     0.7133
+      (3, 1)    0.1434   0.0000       0.9155                 -     0.6446
+      (1, 2)    0.1588   0.0000       1.0167                 -     0.7158
+      (2, 2)    0.0000   0.4645            -            0.8750     2.1641
+      (3, 2)    0.0000   0.2660            -            1.0569     1.1618
+      (1, 3)    0.1512   0.0000       0.9652                 -     0.6796
+      (2, 3)    0.0954   0.2695       1.2180            1.0681     1.6030
+      (3, 3)    0.1428   0.0000       0.9100                 -     0.6407
+
+The middle block's offices and shops hold 46% of the jobs on 53% of the commercial floor, at a
+commercial price an eighth below the mean, spread thinner as the north-west block was on four
+blocks; their land earns 2.16 times the mean, the most of any block, on the most floor. The block
+north of it, offices with 120 flats beside them, earns 1.60. Its homes take the highest floor
+price, 1.22 times the mean, with 9.5% of residents on half a flats block's floor: it lies no
+walk from its own offices and one block from the middle. The six flats blocks earn 0.64 to 0.72.
+The south and west blocks beside the middle one take floor prices of 1.01 and 1.02, the corners
+0.91 to 0.97. With λ at none the commercial prices spread a little more, the middle block's 0.846.
+With η at none the corners' floor prices rise toward the edge blocks', the north-east to 0.974
+from 0.910, as residential spillovers favour blocks with homes on more sides, and the mixed
+block's to 1.264. On nine blocks the commute separates the homes, as on four it could not.

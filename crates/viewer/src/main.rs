@@ -7,7 +7,8 @@
 //! `]` and `[` step the speed up and down, `F` fits the whole city. Click a vehicle, a junction
 //! or a link to inspect it, a link's pavement among it, Escape to let go. `E` shades links by
 //! their non-exhaust PM2.5, `W` by the years their pavement would last at the rate traffic is
-//! wearing it now.
+//! wearing it now. `L` shades the blocks by the rent their land earns in the quantitative city,
+//! which is only shown; nothing in the game reads it.
 //!
 //!     cargo run --release -p viewer
 
@@ -20,6 +21,7 @@ use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 mod inspect;
 mod pm25;
+mod price;
 mod wear;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
@@ -72,6 +74,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let prices = match price::Prices::load(&root, &game) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -81,7 +90,8 @@ fn main() -> AppExit {
         .insert_resource(City { game, speed, paused: false, dropped: 0.0 })
         .insert_resource(pm)
         .insert_resource(wear)
-        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin, wear::WearPlugin))
+        .insert_resource(prices)
+        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin, wear::WearPlugin, price::PricePlugin))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
         .run()
@@ -276,7 +286,7 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
     }
 }
 
-fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut text: Query<&mut Text, With<Hud>>) {
+fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, prices: Res<price::Prices>, mut text: Query<&mut Text, With<Hud>>) {
     let Ok(mut text) = text.single_mut() else { return };
     let game = &city.game;
     let lens = game.lens();
@@ -332,7 +342,14 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut text: Qu
             None => "\npavement life: sampling".to_string(),
         });
     }
-    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear");
+    if prices.on {
+        s.push_str(&format!(
+            "\nland rent in the quantitative city against the city's mean, shown only: dark {:.2} or less, reddest {:.0} or more",
+            1.0 / price::SPAN,
+            price::SPAN
+        ));
+    }
+    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land");
     text.0 = s;
 }
 
