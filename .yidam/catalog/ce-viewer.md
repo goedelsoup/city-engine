@@ -113,3 +113,6 @@ At dff6ef89 the B key runs a round of development on the game's city through
 DevelopmentDefaults::develop and Game::set_demand, prices the blocks again and says in the HUD
 what grew, or that nothing did. A new test holds the first round growing homes and rounds
 ending with nothing grown. The crate's 8 tests pass.
+
+At 7f376cec the price overlay's docs say the blocks are priced at the times BlockTimes gives,
+the busiest hour's drive as every trip drives, and that a round of development reads them.

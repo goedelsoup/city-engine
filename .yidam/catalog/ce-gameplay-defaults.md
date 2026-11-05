@@ -452,3 +452,9 @@ a crossing's pedestrian flow and green, which the engine must supply, and its ra
 each movement as its own lane group of turners, the walkers by the route rule, the walked time
 as the walk interval and the crossing's clearance, and a movement that gives way as an opposed
 left with no protected-queue time; micro and meso do not read it.
+
+Read at commit 7f376ce. Two entries are new. arsw-travel-time, value mode-share with walking
+offered, quotes the model node's travel time as the fastest connection weighted with car times
+by mode share, and weights the walk and the busiest hour's drive between blocks by NCHRP 758's
+baseline, which gives transit and walking and biking no share. arsw-own-block-time, 0 s, an
+open gap on the model node, keeps a block's own density undiscounted and its own commute free.

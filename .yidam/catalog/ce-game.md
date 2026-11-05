@@ -528,3 +528,13 @@ starting with its phase's green and walked for the walk interval and its length 
 clearance speed. A test holds that at 08:00 through movements keep their capacity, right turns
 keep between 0.75 and 0.95 of it and lefts that give way between 0.85 and 1. The heavy-vehicle
 test runs 600 s, not 300, since the first heavy vehicle on micro now sets out later.
+
+At 7f376cec BlockTimes says how far apart the quantitative city takes the blocks: the walk and
+the drive between two weighted by NCHRP 758's baseline shares, refusing a baseline that gives
+transit a share, or the walk alone, and a block from itself the own-block time. The drive is
+the cheapest route from any of a block's kerbs to any of the other's at the arc costs of the
+busiest hour's user equilibrium. block_values takes the times, and DevelopmentDefaults holds a
+BlockTimes in place of the walking speed and is no longer Copy, so a round of development routes
+the city it prices. A test holds every trip driving, the walk alone as before for a trial, the
+farthest blocks' drive dearer than neighbours', and another value refused. The crate's 56 tests
+pass.

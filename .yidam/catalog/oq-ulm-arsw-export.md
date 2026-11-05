@@ -24,3 +24,8 @@ Re-read at 04c2a353. Its status now says it is answered at urban-land-markets ad
 model, its formulation and three sets with the shares are exported, τ is Berlin's fastest
 connection between blocks by public transport and walking weighted with car times, and the time
 a block's own density was discounted by and whether the estimates hold in other cities stay open.
+
+Re-read at f5bcc237. Its status adds that from city-engine 7f376cec the engine weights the walk
+and the drive between blocks by its mode shares, which give every trip to the car, so the blocks
+are apart by the busiest hour's drive, and that a block is no time from itself as the corpus
+holds that open.
