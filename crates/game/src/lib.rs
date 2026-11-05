@@ -49,7 +49,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Crossing, Demand, End, Land, Place, StarterCity};
+pub use city::{Crossing, Demand, End, Land, Permit, Place, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -879,33 +879,58 @@ impl DevelopmentDefaults {
     /// One round of development: on each block where new floor for living leaves something for
     /// its land at the prices `city` has now, each use with dwellings grows by the step, rounded
     /// up to whole dwellings, and where new floor for work does, each use with floor or leasable
-    /// area grows by it, rounded up to whole square metres. Returns the city's grown demand and
-    /// the blocks that grew; the prices are those before the round, and the next round solves
-    /// them again.
+    /// area grows by it, rounded up to whole square metres. Where the level sets a
+    /// [`Permit`], a block's floor of each kind grows only as far as the permit
+    /// lets it, by a smaller share rounded down where the step would take it past. Returns the
+    /// city's grown demand and the blocks that grew; the prices are those before the round, and
+    /// the next round solves them again.
     pub fn develop(&self, city: &StarterCity) -> Result<(Demand, Vec<Growth>), String> {
         let mut demand = city.demand.clone();
         let mut grown = Vec::new();
-        let grow = |x: &mut Option<f64>| {
+        let permit = city.demand.permit;
+        // The share a block's floor of one kind grows by, and whether that is short of the step,
+        // from what the block holds and what the permit lets it hold.
+        let share = |held: f64, most: Option<f64>| match most {
+            Some(most) if held * (1.0 + self.step) > most => ((most / held - 1.0).max(0.0), true),
+            _ => (self.step, false),
+        };
+        let grow = |x: &mut Option<f64>, (s, short): (f64, bool)| {
             if let Some(x) = x {
-                *x = (*x * (1.0 + self.step)).ceil();
+                let to = *x * (1.0 + s);
+                *x = if short { to.floor() } else { to.ceil() };
             }
         };
         for b in self.values(city)? {
             let (homes, work) = b.residuals(&self.pro_forma);
-            let (living, work) = (homes.is_some_and(|r| r > 0.0), work.is_some_and(|r| r > 0.0));
+            let (mut living, mut work) = (homes.is_some_and(|r| r > 0.0), work.is_some_and(|r| r > 0.0));
             if !(living || work) {
                 continue;
             }
-            for u in demand.blocks.iter_mut().filter(|u| (u.column, u.row) == (b.column, b.row)) {
+            let on_block = |u: &city::Block| (u.column, u.row) == (b.column, b.row);
+            let held = |blocks: &[city::Block]| {
+                let on: Vec<&city::Block> = blocks.iter().filter(|u| on_block(u)).collect();
+                let dwellings: f64 = on.iter().map(|u| u.dwellings.unwrap_or(0.0)).sum();
+                let floor: f64 = on.iter().map(|u| u.floor_area.unwrap_or(0.0) + u.leasable_area.unwrap_or(0.0)).sum();
+                (dwellings, floor)
+            };
+            let (dwellings, floor) = held(&demand.blocks);
+            let homes = share(dwellings, permit.and_then(|p| p.dwellings));
+            let offices = share(floor, permit.and_then(|p| p.floor_area));
+            for u in demand.blocks.iter_mut().filter(|u| on_block(u)) {
                 if living {
-                    grow(&mut u.dwellings);
+                    grow(&mut u.dwellings, homes);
                 }
                 if work {
-                    grow(&mut u.floor_area);
-                    grow(&mut u.leasable_area);
+                    grow(&mut u.floor_area, offices);
+                    grow(&mut u.leasable_area, offices);
                 }
             }
-            grown.push(Growth { column: b.column, row: b.row, living, work });
+            let (grown_dwellings, grown_floor) = held(&demand.blocks);
+            living &= grown_dwellings > dwellings;
+            work &= grown_floor > floor;
+            if living || work {
+                grown.push(Growth { column: b.column, row: b.row, living, work });
+            }
         }
         Ok((demand, grown))
     }
@@ -2573,6 +2598,36 @@ mod tests {
             let (homes, work) = b.residuals(&d.pro_forma);
             homes.into_iter().chain(work).all(|r| r <= 0.0)
         }));
+    }
+
+    #[test]
+    fn a_permit_stops_development_at_the_floor_it_lets_a_block_hold() {
+        let root = pack::repo_root().unwrap();
+        let d = DevelopmentDefaults::load(&root).unwrap();
+        let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
+        assert!(StarterCity::parse(&text).unwrap().demand.permit.is_none(), "the level sets no permit");
+        let with = |permit: &str| StarterCity::parse(&format!("{text}\n[demand.permit]\n{permit}\n"));
+        assert!(with("dwellings = -1.0").is_err());
+        assert!(with("floor_area = 1.0\nheight = 1.0").is_err());
+        // The mixed block's 120 flats grow to 132 and 146, then by less than the step to the
+        // permit's 150, and no further, though new floor there still pays.
+        let mut city = with("dwellings = 150.0").unwrap();
+        let homes = |demand: &Demand| demand.blocks.iter().filter(|b| (b.column, b.row) == (2, 3)).find_map(|b| b.dwellings);
+        let mut held = vec![homes(&city.demand).unwrap()];
+        loop {
+            let (demand, grown) = d.develop(&city).unwrap();
+            if grown.is_empty() {
+                break;
+            }
+            city.demand = demand;
+            held.push(homes(&city.demand).unwrap());
+            assert!(held.len() < 20, "development did not stop");
+        }
+        assert_eq!(held, vec![120.0, 132.0, 146.0, 150.0]);
+        let mixed = d.values(&city).unwrap().into_iter().find(|b| (b.column, b.row) == (2, 3)).unwrap();
+        assert!(mixed.residuals(&d.pro_forma).0.unwrap() > 0.0);
+        // The flats blocks already hold more than the permit, and keep it.
+        assert!(city.demand.blocks.iter().filter(|b| b.dwellings == Some(240.0)).count() == 6);
     }
 
     #[test]

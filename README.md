@@ -247,6 +247,10 @@ default with no corpus value, prices the blocks again and puts the grown city's 
 At the defaults four rounds grow the mixed block's flats from 120 dwellings to 178 and nothing
 else; at a value over cost of 1.4 seven rounds grow commercial floor too, and at 1.5, where
 break-even falls below the mean, growth never stops, as prices are only ratios to the mean.
+A level may set a permit, the most dwellings and floor for work development may leave on a
+block, level content standing in for land-use regulation, which no corpus gives limits for; the
+starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
+development at 1.5 stops after 10 rounds, with new floor still paying.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1167,7 +1171,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**199 nodes** · 15 open · 233 sources · claims 1572v / 704i / 34o · edges 416v / 1i / 0o · genesis 2026-10-18
+**199 nodes** · 15 open · 233 sources · claims 1575v / 706i / 34o · edges 416v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

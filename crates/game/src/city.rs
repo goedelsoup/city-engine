@@ -73,6 +73,25 @@ pub struct Demand {
     /// their kerbs.
     #[serde(default, rename = "block")]
     pub blocks: Vec<Block>,
+    /// The most floor development may leave on any one block, as a trial: none unless set, and
+    /// the level does not set it. Level content standing in for land-use regulation, whose
+    /// limits no corpus gives a value for.
+    #[serde(default)]
+    pub permit: Option<Permit>,
+}
+
+/// The most floor a block may hold once development has grown it: dwellings for living and m²
+/// of floor and leasable area together for work, the same on every block. Either may be left
+/// unset, and development grows that floor without a limit. It never takes floor away from a
+/// block that already holds more.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Permit {
+    #[serde(default)]
+    pub dwellings: Option<f64>,
+    /// Gross floor area and gross leasable area together, m².
+    #[serde(default)]
+    pub floor_area: Option<f64>,
 }
 
 /// A land use the city's trips start and end at, and its size.
@@ -361,6 +380,11 @@ impl StarterCity {
             }
             if let Some(e) = size_refusal([b.dwellings, b.floor_area, b.leasable_area], "block", &b.land_use) {
                 return Err(e);
+            }
+        }
+        if let Some(p) = city.demand.permit {
+            if [p.dwellings, p.floor_area].iter().flatten().any(|&x| !(x >= 0.0 && x.is_finite())) {
+                return Err("demand: a permit lets a block hold 0 or more of its floor".into());
             }
         }
         if !(0.0..24.0).contains(&city.demand.starts_at) {

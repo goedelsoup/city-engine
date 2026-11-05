@@ -538,3 +538,12 @@ BlockTimes in place of the walking speed and is no longer Copy, so a round of de
 the city it prices. A test holds every trip driving, the walk alone as before for a trial, the
 farthest blocks' drive dearer than neighbours', and another value refused. The crate's 56 tests
 pass.
+
+At 7a26d0ec a level may set a permit, the most dwellings and the most floor and leasable area
+together that development may leave on any one block, as a trial the starter city does not
+set; the doc calls it level content standing in for land-use regulation, whose limits no corpus
+gives a value for. A round grows a block's floor of a kind only as far as the permit lets it,
+by a smaller share rounded down where the step would pass it, never takes floor away, and
+counts a block as grown only where its floor rose. A test holds the mixed block's flats growing
+120, 132, 146 and then 150 under a permit of 150 dwellings and stopping there while new floor
+still pays, and a negative permit refused. The crate's 57 tests pass.

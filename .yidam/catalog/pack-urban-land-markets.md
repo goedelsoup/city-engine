@@ -22,3 +22,10 @@ errors, nu, delta and rho in 1/min, and one_minus_alpha 0.2, one_minus_beta 0.25
 residual land value pro forma has one set, english-viability-guidance, giving developer_profit
 15 to 20, professional_fees 8 to 20 and landowner_premium 10 to 20, each in % as an observed
 range whose note says it is a band guidance prescribes, bounds only, with no central value.
+
+Re-read at adfab44c for land-use regulation. Among its signed relations,
+regulation-raises-sale-price runs from policy-instrument/land-use-regulation.yml through
+supply-response/new-construction.yml to market-measure/house-sale-price.yml with sign increase at
+tier inference, on the span "On the market side, such rules restrict how much supply responds to
+a price rise, so more of a", noted "Under a rise in demand: the rules damp the supply response,
+so more of the rise is price." The pack exports no value for what such rules permit.
