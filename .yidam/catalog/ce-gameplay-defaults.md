@@ -376,3 +376,9 @@ the pack exports γ, the relation's own elasticity county by county, and θ, the
 the density index summed to a state, and the node does not say which a model summing the
 relation over its own zones should use. The game takes γ, as it sums zone by zone and has no
 capital for θ's capital response to act on.
+
+At 95a501bc macro-trip-generation-rates gains tustin-2023/r_710_weekday_daily for LU 710 and
+palm-beach-county-2022/r_820_weekday_daily for LU 820, the rates the starter city's block
+offices and shopping centre run on, leaving LU 140 alone unused. The fallback profile
+macro-demand-profile-without-ite-shares now covers 710 and 820 as well as 130, its rationale
+calling the NTS all-purposes shape a gameplay stand-in for an office's or a shop's day.

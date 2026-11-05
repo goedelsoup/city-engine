@@ -54,3 +54,10 @@ At cdbd240 each [[demand.site]] gains a distance, "metres along the road from it
 its trips start and end", and the comment adds "The houses lie 1.5 km out, the flats 1 km, and
 the park 3 km.": 1500.0 on each west street, 1000.0 on each east and south, 3000.0 on each
 north. The header is unchanged, so the distances are level content like the streets.
+
+At 95a501bc the file gains five [[demand.block]] entries under a comment saying "Between the
+city's junctions lie its blocks, two across and two up, and on them stand uses whose trips
+start and end inside the city, at the kerbs of the four streets around them": flats, LU 221
+with 240 dwellings, on blocks (1, 1) and (2, 2); offices, LU 710 with 15000.0 m² of floor area,
+on (2, 1) and (1, 2); and a shopping centre, LU 820 with 2500.0 m² leasable, on (1, 2) beside
+the offices. The header is unchanged, so the blocks' uses and sizes are level content.

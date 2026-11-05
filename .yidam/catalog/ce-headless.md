@@ -121,3 +121,13 @@ micro-fall-in, minute 10: "110.1 vehicles in the city, 111 on micro; entered 500
 gap 2.52 m"; "3048 arrivals after the crossing stream; post-encroachment time least 1.25 s, median
 32.65 s; 89 under SSAM's 5.0 s screen", against main's same arrivals, least and 89 and a median
 of 32.85 s.
+
+Run as `-- 10 10` at 95a501bc, where the starter city's blocks hold uses whose trips start and
+end at their kerbs: "dft-nts-2025/all_purposes for 130, 710, 820", "relative gap 6.9e-5 after
+0 iterations; busiest movement at v/c 0.31", minute 10 "134.6 vehicles in the city, 133 on
+micro; entered 538.6, left 404.0", "lane changes  832; smallest gap 2.46 m", "left turns: 477,
+12 on amber, 0 on red", and "3162 arrivals after the crossing stream; post-encroachment time
+least 1.25 s, median 30.85 s; 110 under SSAM's 5.0 s screen", against main f8c1e6bc's gap
+5.4e-5 and v/c 0.27, "110.1 vehicles in the city, 111 on micro; entered 500.1, left 390.0",
+703 lane changes and a smallest gap of 2.49 m, 416 left turns with 16 on amber, and 3036
+arrivals, least 1.25 s, median 32.50 s and 86 under the screen.

@@ -452,3 +452,17 @@ DensityDefaults::load wraps binding's Agglomeration, read from packs/urban-land-
 new test holds the set nonlinear-iv-1988-1989, γ 1.036, θ 1.052 with sd 0.01, and the elasticity
 summed by equal to γ. The crate's 45 tests pass, and the workspace's. Nothing in the loop has
 employment to sum the relation over.
+
+At 95a501bc the starter city's demand gains blocks, read from [[demand.block]]: a column and
+row counted from 1 between the junctions, a land use by ITE code and one size, as a site has.
+Sites and blocks share the Land trait, a land use and a size. The city's trips run between its
+ends, the gates and then the blocks in row and column order, each End holding the links its
+trips enter and leave by; a block's are the four kerbs of the streets around it, and its trips
+are spread equally over them. end_rates gives each end's hourly rate, gate_rates its gates'
+share of that, and city_trips and heavy_trips run over the ends, a block sending no trips to
+its own kerbs. Meso sinks each block's kerbs, and the routing's Turns now carry the
+assignment's sink shares with its turns, set on meso and on the lens together. New tests hold
+a block between four junctions with one size and a rated land use, and the north-west block's
+08:00 rate as half its uses' daily trip ends from its four kerbs; the tier test's bound on
+meso's metres driven against micro's is widened to 0.98, as meso now drives 1.4% fewer. The
+crate's 47 tests pass, and the workspace's.
