@@ -26,6 +26,7 @@ use sim_core::yielding::GapAcceptance;
 use sim_core::yielding::PedestrianGap;
 
 pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
+pub const HCM_CONTROL_DELAY_NODE: &str = "model/hcm-2000-signalized-control-delay.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
@@ -1288,7 +1289,9 @@ pub fn game_meso_giving_way_delay(defaults: &ChoicesFile) -> Result<bool, String
 /// `macro-assignment` names, on BPR arcs whose capacity is meso's for each movement's lanes and
 /// green, as `macro-movement-capacity` names, and each charged a lone driver's mean wait at its
 /// red, as `macro-red-wait` names. All three are the engine's; a and b come from the pack's one
-/// BPR set.
+/// BPR set. The wait is the HCM control delay's uniform term at no flow with random arrivals,
+/// r²/2C, so the binding refuses a pack whose arrival-type-3 set does not give a uniform delay
+/// coefficient of ½ and a progression factor of 1, which is what sim-core charges.
 pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Bpr), String> {
     for (id, runs) in [
         ("macro-assignment", "user-equilibrium"),
@@ -1299,6 +1302,14 @@ pub fn game_assignment(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, B
         if choice != runs {
             return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
         }
+    }
+    let hcm = pack.models.iter().find(|m| m.node == HCM_CONTROL_DELAY_NODE).ok_or("pack has no HCM control delay model")?;
+    let set = hcm.parameter_set("arrival-type-3").ok_or("the HCM control delay has no arrival-type-3 set")?;
+    let (a1, f_pa, r_p) = (si(set, "uniform_delay_coefficient")?, si(set, "f_pa_at_3")?, si(set, "platoon_ratio_at_3")?);
+    if (a1, f_pa, r_p) != (0.5, 1.0, 1.0) {
+        return Err(format!(
+            "the HCM control delay's arrival-type-3 set gives a1 {a1}, f_PA {f_pa} and R_p {r_p}; sim-core's red wait charges a1 ½ and a progression factor of 1"
+        ));
     }
     let model = pack.models.iter().find(|m| m.node == BPR_NODE).ok_or("pack has no BPR model")?;
     let [set] = &model.parameter_sets[..] else {

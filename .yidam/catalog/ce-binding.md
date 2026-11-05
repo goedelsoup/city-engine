@@ -297,3 +297,8 @@ at its normal mean and the three shares as values, and returns the set's id besi
 game_pro_forma reads the profit and fees as picks within the pack's bands, refusing a pick
 outside one, and the value over cost, finance rate and build period as open defaults; the
 landowner's premium goes unread. game_development_step requires an open gap.
+
+At 497a426d game_assignment also reads traffic-design's HCM control delay, set arrival-type-3,
+and refuses the pack unless its uniform_delay_coefficient is 0.5 and its f_pa_at_3 and
+platoon_ratio_at_3 are 1, so the progression factor is 1, which is the red wait sim-core
+charges. HCM_CONTROL_DELAY_NODE names the model.

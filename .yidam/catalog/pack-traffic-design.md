@@ -58,3 +58,16 @@ each gives `acceleration_exponent` 4 from "δ is 4, written into the IDM's equat
 Its omissions at b3f596a7 leave out model/gap-acceptance-queue-delay.yml, new in the corpus,
 for "no parameter set: no parameter node is a parameter-of it, and none is curated", read with
 `git show`.
+
+Re-pinned at commit 497a426d, at traffic-design d51c46fb649d. It holds 22 models, 37 parameter
+sets and 162 values, with its 27 fixtures, 15 scenarios and one effect unchanged. The two new
+models are the HCM 2000 control delay at a signalized lane group, formulation d = d1·PF + d2 + d3
+tagged verified, with a set for each of arrival types 1 to 6 giving f_PA, the platoon ratio R_p,
+the analysis period T 900 s at inference, the base saturation headway 1.8947 s at inference, k
+0.5, the uniform delay coefficient 0.5 and the isolated filtering factor I 1.0; and the HCM 2000
+pedestrian-bicycle adjustment for permitted turns, one set hcm-2000 of twelve values, among them
+the occupancy times 1.8 s and 0.36 s, the floors 0.10 for left and 0.03 for right turns, the
+receiving-lane factor 0.6 and the screening time 5 s. The arrival-type-3 set gives f_PA 1.00 and
+R_p 1.000. Its omissions at d51c46fb still leave out model/gap-acceptance-queue-delay.yml for
+"no parameter set: no parameter node is a parameter-of it, and none is curated", read with
+`git show`. Conformance stays 20 of 39, every outcome matching the baseline.

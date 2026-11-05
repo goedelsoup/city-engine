@@ -2,7 +2,7 @@ format_version: 1
 phase: repin-traffic-design
 type: Investigation
 input:
-  commit: 90163a59644c2f7a13d5c37c54457ec048408707
+  commit: 906b6df259c240bbed353ad876d2eb4400d6a16f
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
   kuten: inquiry
