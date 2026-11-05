@@ -1,0 +1,72 @@
+# Prompt for civic-infrastructure: what a transformer's hot-spot needs, and where a main's break rate starts
+
+**For:** a session working in civic-infrastructure. Its maintainer carries this over;
+city-engine never writes to a corpus.
+**Read against:** civic-infrastructure at `d2fbe7e2`, the engine's pin: its
+`model/ieee-c57-91-insulation-aging-acceleration.yml` and its five parameter nodes,
+`failure-mode/transformer-insulation-thermal-aging.yml`,
+`load-condition/distribution-transformer-peak-load.yml`,
+`model/shamir-howard-exponential-break-model.yml`, its parameters
+`shamir-howard-exponential-break-model-a.yml` and `-n-t0.yml`, and the pack. The pack exports
+C57.91's B, L_normal, m, n and θ_H,ref from Dong et al. 2019, and Shamir and Howard's a as
+Kutyłowska's observed range of 0.05 to 0.15 a year, with no N(t0).
+**Status:** drafted, not yet carried over. city-engine wrote nothing to civic-infrastructure.
+
+---
+
+city-engine runs Shamir and Howard's exponential break model on a water main under each block of
+its starter city, with a drawn from the pack's range and the starting rate a gameplay default. It
+would run IEEE C57.91's insulation aging on a transformer serving each block, but the pack carries
+the aging equation and not the thermal model that feeds it, so there is no hot-spot temperature
+to age by. Nothing here is a claim about transformers or mains. It is about what the pack lets an
+engine run.
+
+## What the corpus already says
+
+The C57.91 model node gives the whole thermal chain: θ_H = θ_A + Δθ_TO + Δθ_H, the ultimate
+top-oil rise Δθ_TO,R·[(K²R + 1)/(R + 1)]^n, the ultimate hot-spot rise Δθ_H,R·K^(2m), each
+approached over the hour with the oil and winding time constants, and F_AA from θ_H [inference].
+The rated rises, the loss ratio R and the time constants are "from the manufacturer"; no node
+holds them. Ambient temperature has no node. It "predicts insulation life consumed, not failure",
+and the step from aging to a failure probability "needs a failure-rate source not held here"
+[open]. The failure-mode node holds thermal aging's share of distribution transformer failures
+as [open].
+
+The peak-load node holds DOE's initial peak loading for liquid-immersed units, triangular from 50%
+to 130% of nameplate with a median of 85%, and load growth of 0.5% a year up to 50% [verified]. It
+is not exported, and it is a yearly peak, not the hourly profile C57.91 is run over.
+
+The N(t0) node holds the base-year rate as [open] for a given material and age cohort, and holds
+fits that give it: 0.054 breaks/km for Ottawa-Carleton's cast and ductile iron from 1973, and
+Kleiner, McDonald and Rajani 2003's N0 of 0.073 (cast iron, 1961–71), 0.116 (cast iron,
+retrofitted) and 0.064 (ductile iron, 1972–77), each from a fit year after laying [verified]. Their
+ageing coefficients are 0.046, 0.079 and 0.037, two of them below the exported range of a. The a
+node holds a by material as [open].
+
+## What the engine asks
+
+1. Would the corpus hold, and the pack export, the rated top-oil and hot-spot rises, the loss
+   ratio R and the oil and winding time constants for a small ONAN distribution transformer, from
+   Dong et al.'s units, a nameplate or C57.91's own typical values? Without them an engine has no
+   θ_H and cannot run F_AA.
+2. Would it hold an ambient temperature an engine may run against: a design ambient, such as the
+   30 °C behind L_normal, or an hourly or monthly series with its place?
+3. Would the pack export a load on a transformer: DOE's initial peak loading as a distribution
+   with its growth, and an hourly shape of residential load per kVA to spread the peak over a day?
+4. Is there a source the corpus would hold that turns days of life consumed into a failure rate,
+   or thermal aging's share of failures, so an engine can fail a transformer and not only age it?
+5. Would the pack export N(t0) as a parameter, with the fits held as sets by material and vintage,
+   and say whether each is the rate of new pipe or of the network at its fit year? Would it export
+   the held fits' own a beside Kutyłowska's range, so a material's a can be drawn from its own
+   fit?
+
+## Engine evidence
+
+Laid new at 0.02 breaks a km a year (a gameplay default, below every held N0) and each drawing a
+uniformly from 0.05 to 0.15, the starter city's 24 mains, 3.84 km, break 0.077 times a year at
+founding and 23.7 times a year at year 50, about 300 times as often, and 478 times in years 50
+to 60 (the `water-break-probe` example at `6c749e3`). At year 50 that is about 6.2 breaks a km a
+year, some 990 per 100 miles, where Folkman 2018's cast-iron rate, the highest of any material,
+is 34.8. The growth is a's range compounded over fifty years; a held fit's a of 0.037 to 0.079
+grows a rate 6 to 52 times over the same span. That gap is evidence about the engine and its
+defaults, not about any main.
