@@ -20,6 +20,11 @@ description: |
   [sim-core::arsw](../component/sim-core-arsw.yml)), since the model came into the corpus after
   the pinned pack was built and the corpus's pack is still the one at the pin. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 3de1afac.
+  From 13481686 it runs the residual land value pro forma the same way, on a profit its node
+  gives and four defaults of the engine's own (see
+  [sim-core::proforma](../component/sim-core-proforma.yml)), as the pack at the pin does not
+  carry the model, though the corpus held it then. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 13481686.
 properties:
   corpus: urban-land-markets
   pack_commit: ea0ecdb47f0ca28cd83b3b48b4b5985b6a78edf2

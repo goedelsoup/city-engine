@@ -42,6 +42,12 @@ description: |
     viewer](../../catalog/ce-viewer.md) at 2fce6f36. The prices are the game's, from block_values;
     the scale and colours are drawing choices (see [the quantitative city](sim-core-arsw.yml)).
     [verified] Source: the same.
+    From a598df30 a link's panel adds what new floor for living and for work would leave for the
+    block's land, as a percent of its building cost, and the L overlay rings in white each block
+    where it would pay; nothing in the game builds on it. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at a598df30. The residual is the game's, from
+    BlockValue::residuals (see [the pro forma](sim-core-proforma.yml)). [verified] Source: the
+    same.
 properties:
   crate: viewer
   source_path: crates/viewer
