@@ -10,6 +10,11 @@ description: |
   The loader reads and validates it on every test run; no sim-core model and no scenario kind
   uses its values yet. [verified] Source: crates/pack/tests/load.rs and
   [scenario kinds](../../catalog/ce-scenario-kinds.md), which name no urban-land-markets kind.
+  From c4fcc11c the binding reads the density production function's γ and θ, and sim-core's
+  density sums it by γ (see [sim-core::density](../component/sim-core-density.yml)), outside the
+  loop; still no scenario kind and no conformance outcome bears on this binding. [verified]
+  Source: [binding](../../catalog/ce-binding.md) and
+  [the density probe](../../catalog/ce-density-probe.md) at c4fcc11c.
 properties:
   corpus: urban-land-markets
   pack_commit: ea0ecdb47f0ca28cd83b3b48b4b5985b6a78edf2
