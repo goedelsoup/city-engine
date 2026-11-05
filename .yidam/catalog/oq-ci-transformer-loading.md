@@ -1,0 +1,19 @@
+---
+name: "Draft open question on transformer loading and water main break rates"
+description: The engine's draft open question for civic-infrastructure on what IEEE C57.91's hot-spot temperature needs and on Shamir and Howard's starting break rate, for the pack.
+type: document
+location:
+  - kind: file
+    value: docs/open-questions/civic-infrastructure-transformer-loading.md
+---
+
+Read at its first commit, 899aa51. It says civic-infrastructure at d2fbe7e2 exports C57.91's B,
+L_normal, m, n and θ_H,ref but holds none of the rated top-oil and hot-spot rises, the loss ratio R,
+the time constants or an ambient temperature, that DOE's initial peak loading is held and not
+exported, and that the step from aging to failure is [open] there. It says the pack exports
+Shamir and Howard's a as the range 0.05 to 0.15 a year and no N(t0), while the corpus holds fits
+whose N0 runs 0.054 to 0.116 breaks a km a year and whose a runs 0.037 to 0.079. It asks the pack
+to export the thermal inputs, a load and N(t0) by material, and the corpus to hold an
+aging-to-failure link. Its engine evidence is the `water-break-probe` example at 6c749e3, whose
+24 mains break about 300 times as often at year 50 as at founding. city-engine wrote nothing to
+civic-infrastructure; its status says it is drafted and not yet carried over.
