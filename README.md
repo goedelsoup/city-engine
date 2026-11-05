@@ -207,6 +207,17 @@ probe sets the relation on hypothetical zones: under γ, output per worker rises
 in zones fine enough to see it, rather than in one zone a hundred times its size, gives the same
 18% as a hundredfold rise in density, with nothing in the city changed. Summing by γ rather than
 θ is a gameplay default. Nothing in play counts employment to sum the relation over.
+It also runs Ahlfeldt, Redding, Sturm and Wolf's quantitative city, where workers choose a
+block to live in and one to work in and wages, floor prices and land prices follow, with
+productivity and amenity raised by the workers and residents nearby (`--example arsw-probe`).
+No pack carries it: the model came into urban-land-markets after the pack was built, and the
+corpus has not built another, so its six parameters, Berlin's estimates, are read from the
+corpus's nodes, and its three shares from the paper's choice, as gameplay defaults. On the
+starter city, where every home is one block's walk from every workplace, the two flats blocks
+hold half the workers each at one price. On a hypothetical row of nine blocks with offices in
+the middle, residents and floor prices fall 4.9% a block with no residential spillovers and land
+as the fourth power of that; with them, the row's end block falls further. Nothing in play runs
+the model.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
