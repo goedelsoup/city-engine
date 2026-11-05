@@ -140,6 +140,15 @@ the starter city the 16 arterials are first resurfaced in year 18 and again near
 (`--example resurfacing-probe`). The game counts improvements and prices none, for the pack
 exports no cost. The classes, the share classed arterials and the yearly check are gameplay
 defaults; the corpus gives no rule that places a street in a class.
+A water main lies under every block of street, both its links, and breaks by Shamir and
+Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
+laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
+observed range of 0.05 to 0.15 a year from a fixed seed, every main new when the city is
+founded. The starter city's 24 mains, 3.84 km, break 0.08 times a year at founding and 24 a
+year by year 50 (`--example water-break-probe`): the exponential is run past any span it was
+fitted on. The range is the pack's; the starting rate, the uniform draw and the mains' age are
+gameplay defaults, since the pack exports no break rate at the reference year. Breaks are an
+expectation the viewer shows, not events in play.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -840,7 +849,8 @@ Run one signalized approach with
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
   clicking a street shows its link's pavement, the ESALs it has carried, and the years over
-  the next 60 in which HERS's rule resurfaces it. `E`
+  the next 60 in which HERS's rule resurfaces it, with the water main under its block and
+  the breaks it is expected to have. `E`
   shades each link by the non-exhaust PM2.5 the game spreads over it by metres driven, per km
   of link per hour over the last five game minutes: emission along links, not a
   concentration. `W` shades each link by the years its pavement would last if the last five game
