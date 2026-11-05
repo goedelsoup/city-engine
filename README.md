@@ -939,14 +939,16 @@ Two newer drafts, carried over on 2026-11-04, are answered at the pins: civic-in
 gives the loads each vehicle class brings a pavement at `bb0f7f11`, and land-use-activity the
 share of a land use's trips made by trucks at `5098ad42`. The game runs both.
 A third, on what building and resurfacing a pavement costs, is answered in part at
-civic-infrastructure's pin `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
+civic-infrastructure's `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
 and the AASHTO layer coefficients, and no cost. The game runs the HERS rule; it reads no layer
 coefficient yet.
-A fourth, to civic-infrastructure and not yet carried over, asks for what IEEE C57.91 needs to
-reach a transformer's hot-spot temperature (its rated rises, loss ratio and time constants, an
-ambient temperature and a load), for a link from insulation aging to failure, and for Shamir and
-Howard's starting break rate and a by material, which the corpus holds as fits and the pack does
-not export.
+A fourth, to civic-infrastructure, asks for what IEEE C57.91 needs to reach a transformer's
+hot-spot temperature, for a link from insulation aging to failure, and for Shamir and Howard's
+starting break rate and a by material. It is answered in part at the pin `347d678`: the pack
+exports the rated top-oil and hot-spot rises, the winding time constant, the loss ratio and a
+30 °C reference ambient, and not the oil time constant, a load, aging to failure or the starting
+break rate, which it held back for want of a unit the engine's schema now lists. Nothing in the
+game reads the new values yet.
 
 ## Commands
 
