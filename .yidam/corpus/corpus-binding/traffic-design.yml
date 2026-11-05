@@ -97,6 +97,11 @@ description: |
   runs the pedestrian adjustment. Every conformance outcome matches the baseline. [verified]
   Source: [the pack](../../catalog/pack-traffic-design.md) and
   [binding](../../catalog/ce-binding.md) at 497a426d.
+  From ecdce135 binding reads the control delay's k, I for an isolated signal and T from the
+  arrival-type-3 set, and the assignment charges the delay at each signalled movement's flow.
+  Every conformance outcome matches the baseline. [verified] Source:
+  [binding](../../catalog/ce-binding.md) and
+  [the conformance report](../../catalog/ce-conformance-report.md) at ecdce135.
 properties:
   corpus: traffic-design
   pack_commit: d51c46fb649dba4f437940af64b4c1b0907ee765

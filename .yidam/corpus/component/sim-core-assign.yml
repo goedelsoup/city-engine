@@ -40,6 +40,12 @@ description: |
   a_meso_movement_carries_its_lanes_capacity_for_its_green. Neither wait grows with the arc's
   flow, so a queue's growth is BPR's alone, and BPR on these capacities adds little below a
   third of capacity. [inference]
+  From ecdce135 an arc with a line, where meso carries a control delay, costs instead its free
+  time plus HCM 2000's control delay at its flow, whose uniform term is that red wait over
+  1 − min(1, X)·g/C, so the wait at its line grows with its flow; the objective integrates such
+  arcs by Simpson's rule over 64 strips. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at ecdce135, and the test
+  the_control_delay_is_the_hcm_s_on_one_red_and_its_lone_driver_s_wait_at_no_flow.
   It prices a movement's own delay and nothing of the delay one movement's queue lays on
   another's, which meso does run; so macro and meso can disagree once a left-turn queue spills
   into the through lanes. [inference]
