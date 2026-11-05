@@ -370,3 +370,9 @@ lower-line-clamped, absent: the pack gives lines and the distances where each st
 and no rule for the factor at any distance. nchrp-684-trip-basis is vehicle-trips, absent: the
 pack carries no occupancy or mode shares for the method, and one conversion for every use leaves
 each balance and so the share unchanged.
+
+At c4fcc11c the file gains ciccone-hall-elasticity, gamma, a selection for urban-land-markets:
+the pack exports γ, the relation's own elasticity county by county, and θ, the one estimated on
+the density index summed to a state, and the node does not say which a model summing the
+relation over its own zones should use. The game takes γ, as it sums zone by zone and has no
+capital for θ's capital response to act on.

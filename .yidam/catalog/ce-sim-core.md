@@ -820,3 +820,12 @@ external trips; Capture::share is twice the internal trips over all trip ends. I
 pair at the fewer of what one sends and the other receives, the 124% to office scaled to one,
 the near, far and residential lines at 1000 and 2000 ft and the floor at 3000 ft, and the screen
 naming three refusals at once. The crate comment names capture as probing internal trip capture.
+
+At c4fcc11c sim-core gains a density module, Ciccone and Hall's density production function at
+the macro tier. Zone holds a zone's employment and area in any unit held throughout;
+DensityProduction holds the elasticity, with ::output a zone's a(n/a)^γ, none for a zone with no
+employment, and ::per_worker the summed output over the summed employment, the density index.
+Its tests hold a doubling of density at 2^0.036, an elasticity of one giving one whatever the
+layout, all of two zones' workers packed into one at 2^0.036 against an even split, and that
+ratio unchanged when every area is rescaled. The crate comment names density as probing
+agglomeration's output per worker.

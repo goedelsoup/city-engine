@@ -446,3 +446,9 @@ office-from-residential entry share 0.57, the PM shares into office capped to su
 cinema, a screen of three uses, the office-to-retail factor 0.76 at 1000 ft, the picks 710, 820
 and 221 entering 17%, 50% and 61%, 600 flats making 234 trip ends 61% entering, and a hotel
 refused. The crate's 44 tests pass, and the workspace's. Nothing in the loop captures trips.
+
+At c4fcc11c game loads Ciccone and Hall's density production function, outside the loop.
+DensityDefaults::load wraps binding's Agglomeration, read from packs/urban-land-markets.json. A
+new test holds the set nonlinear-iv-1988-1989, γ 1.036, θ 1.052 with sd 0.01, and the elasticity
+summed by equal to γ. The crate's 45 tests pass, and the workspace's. Nothing in the loop has
+employment to sum the relation over.
