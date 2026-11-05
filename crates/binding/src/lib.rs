@@ -254,6 +254,18 @@ pub fn game_fall_in(defaults: &ChoicesFile) -> Result<bool, String> {
     }
 }
 
+/// Whether, by the gameplay default `micro-give-way-at-b-safe`, a micro vehicle too near a
+/// giving-way line to stop by the run's `StopDecision` still gives way while braking at MOBIL's
+/// b_safe would stop it: `b-safe`, the game's, or `none`, offered for a trial.
+pub fn game_give_way_at_b_safe(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "micro-give-way-at-b-safe";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("b-safe") => Ok(true),
+        Some("none") => Ok(false),
+        other => Err(format!("{id} is {other:?}; the game's micro gives way only at b-safe or none")),
+    }
+}
+
 /// A value from a gameplay default with `gap_kind = "unexported"`, in SI: one its pack omits.
 /// Refused once `set` carries `name` itself, since the entry is then to be deleted.
 fn unexported(defaults: &ChoicesFile, id: &str, set: &ParameterSet, name: &str) -> Result<f64, String> {

@@ -104,6 +104,16 @@ rationale = "A vehicle off course, kept from the lane nearer its turn by MOBIL's
 used_by = "binding::game_fall_in, which takes fall-in or none and refuses any other value, through game::MicroDefaults::load; game::Game::with_seed sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_fall_in."
 
 [[entry]]
+id = "micro-give-way-at-b-safe"
+not_a_corpus_claim = true
+value = "b-safe"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A micro turner in a lane that gives way, too near its end to stop by the run's stopping decision, as one that changes into that lane late is, can no longer give way, and so turns across the oncoming flow whatever the gap. traffic-design's gap acceptance says when a driver waiting at the line takes a gap, and its stopping decision how a driver decides to stop at a signal; no corpus holds how hard a turning driver brakes to give way."
+rationale = "A vehicle in a lane that gives way, too near its end to stop by the stopping decision, still gives way while braking at MOBIL's b_safe from its speed, with no reaction time, would stop it at the end, so it judges its gap as one that could stop comfortably does; one that could not stop even so goes on as before. Without it, on the starter city with the HCM control delay routing traffic, a southbound left turner changed into its lane 63 m from the line at 17.8 m/s and turned 0.70 s ahead of oncoming vehicles, under the city's 1 s all-red. Weighing a change of lane into a lane that gives way the same way, so one that could not stop there for want of a gap stays in its lane, keeps such a turner out. With letting in and falling in, over 60 minutes at the busiest hour on four seeds, it cut micro's conflicts under 1 s of post-encroachment time from 0.75 to 0.25 a run, left missed turns at about 181, and took some 1.8% more time a vehicle in the city; the hardest braking in a step rose from 38.9 to 64.4 m/s². Over the first 20 minutes of the game's own run the least post-encroachment time rose from 1.10 s to 1.25 s, that of turners moving off from standing. Giving way at b_safe is the engine's assumption, not a corpus finding; b_safe is the pack's. `none`, as until this default, is offered for a trial and is not the game's."
+used_by = "binding::game_give_way_at_b_safe, which takes b-safe or none and refuses any other value, through game::MicroDefaults::load; game::Game::with_seed sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_give_way_at_b_safe, which gives_way and change_lanes read."
+
+[[entry]]
 id = "meso-model"
 not_a_corpus_claim = true
 value = "cell-transmission"
