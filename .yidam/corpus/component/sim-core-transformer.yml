@@ -22,8 +22,8 @@ description: |
   Run so, the starter city's 24 transformers at 0.85 of rating reach a hottest spot of 94.8 to
   95.5 °C, F_AA 0.198 to 0.213, and consume one normal life of 20.53 years in 96 to 104 years.
   [verified] Source: [the transformer aging probe](../../catalog/ce-transformer-aging-probe.md)
-  at f039593. Holding the load steady drops the oil time constant the pack does not export, at
-  the cost of any daily cycle; nothing fails in play, aging is shown in the viewer's link panel.
+  at f039593. Holding the load steady drops the oil time constant, which the pack exports from
+  d43dee80 only as a range of 181 to 332 minutes, at the cost of any daily cycle; nothing fails in play, aging is shown in the viewer's link panel.
   [inference]
 properties:
   crate: sim-core
