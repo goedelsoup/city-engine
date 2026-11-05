@@ -1,0 +1,46 @@
+class: engine-choice
+label: "HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts"
+description: |
+  A gameplay default, not a corpus claim: from acb956cb a worker makes 10 one-way commutes a
+  week, to work and back on five weekdays, every worker the same, so that WHO HEAT's walking
+  benefit, stated per minutes walked a week, can be read off the quantitative city's commutes
+  between blocks. It fills an absent gap: no bound corpus counts the commutes a worker makes in
+  a week. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at acb956cb.
+  **What the engine supplies.** A block's walk to work is the mean over where its workers work
+  of the share of their commutes walked times the walk between the blocks, and only commutes
+  count, not any other walking. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at acb956cb. Days off, home working and trips made on the way are the engine's to leave out,
+  not the corpus's. [inference]
+  **What it does.** Nothing in play reads it but the commute health probe. In play NCHRP 758's
+  baseline gives walking and biking 0, so a test holds every block walking none and HEAT's risk
+  reduction 0. [verified] Source: [the game crate](../../catalog/ce-game.md) at acb956cb. Split
+  by Model 26W on the commute probe's values instead, the blocks where anyone lives walk between
+  10.0 and 32.9 min a week, far below HEAT's reference volume of 168 min, and every worker's
+  mean risk falls by between 0.0103 and 0.0153. [verified] Source:
+  [the commute health probe](../../catalog/ce-commute-health-probe.md) at acb956cb. So the
+  health the starter city's commute could buy is held to nothing by the engine's mode shares,
+  and even under a model that walks some commutes it stays small next to HEAT's cap of 30%,
+  the blocks being close. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heat-commutes-a-week
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: arsw-travel-time.yml
+    relationship: related-to
+  - target: who-heat-derivation-precision.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
