@@ -1,0 +1,34 @@
+class: component
+label: sim-core::ttc — walkers that steer by time to collision
+description: |
+  Ttc holds the time-to-collision power law's k, τ0 and disc radius, a driving relaxation time
+  and a cap; time_to_collision gives the time until two discs first touch, ::energy gives
+  k τ⁻² e^(−τ/τ0) read per unit mass, and ::push its gradient over a walker's position, capped.
+  TtcCrowd drives each walker toward its goal by (v_pref e − v)/ξ under forward Euler, with no
+  speed cap and no walls. Overlapping discs push nothing. Its tests hold the push equal to the
+  energy's gradient by differences, and the energy 5.58 times as great at 1 s as at 2 s.
+  [verified] Source: crates/sim-core/src/ttc.rs, and [sim-core](../../catalog/ce-sim-core.md)
+  at 977a300.
+  Binding's game_ttc reads the disc radius, 0.1 m, τ0, 3 s, and preferred speeds of
+  1.3 ± 0.3 m/s from traffic-design's data analysis set; k, the driving relaxation time and the
+  cap are gameplay defaults (see [the strength](../engine-choice/ttc-interaction-strength.yml),
+  [the drive](../engine-choice/ttc-driving-relaxation.yml) and
+  [the cap](../engine-choice/ttc-push-cap.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
+  977a300. Nothing in the loop walks so: the game's walkers keep
+  [the social force model](sim-core-social-force.yml).
+  Run as a probe against the social force model, head on and a little off line, the law turns
+  walkers aside 4.0 to 4.3 m apart against 2.4 to 2.7 m, and steps them aside 6 cm against 21
+  to 53 cm; with the 0.1 m discs they brush past 0.23 m apart, and walkers 0.3 m off line never
+  turn. With 0.3 m discs they turn 4.4 to 5.1 m apart and pass about 0.65 m apart. [verified]
+  Source: [the TTC encounter probe](../../catalog/ce-ttc-encounter-probe.md) at 977a300.
+  The data analysis's 0.1 m disc is narrower than a body, so walkers on it pass closer than
+  bodies allow; a body-sized radius would suit a game running the law better. [inference]
+  Neither kernel resolves an exactly symmetric encounter without noise: both stall, or, capped,
+  the law's discs pass through each other. [verified] Source: the same.
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/ttc.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

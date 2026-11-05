@@ -180,6 +180,16 @@ than the 38.3 s a walker waits for WALK at a signal; at the peaks none is, and a
 waits run from 119 to 297 s. A refuge halving the crossing brings them to 14 to 22 s. The wait's
 form and the speed are gameplay defaults, the pack exporting no delay, and the corpus holds the
 HCM's critical gap conservative against the gaps walkers accept.
+The game's walkers move by the social force model, and the game can set them beside walkers
+that steer by traffic-design's time-to-collision power law, E = k τ⁻² e^(−τ/τ0), which repels
+two walkers by how soon they would touch rather than how near they are (`--example
+ttc-encounter-probe`). Two walkers meeting head on a little off line turn aside 4.0 to 4.3 m
+apart under the law, against 2.4 to 2.7 m under the social force, but step aside 6 cm rather
+than 21 to 53 cm, and on the pack's 0.1 m discs brush past 0.23 m apart. Two social force
+walkers crossing at right angles, 0.5 m out of step, circle each other and never arrive, where
+the law's walkers pass. Neither resolves an exactly symmetric meeting without noise. The law's
+k, which the pack omits, the driving relaxation time and a cap on the push are gameplay
+defaults; nothing in play walks under the law.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1064,7 +1074,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**176 nodes** · 15 open · 225 sources · claims 1432v / 670i / 34o · edges 359v / 1i / 0o · genesis 2026-10-18
+**180 nodes** · 15 open · 226 sources · claims 1447v / 675i / 34o · edges 368v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

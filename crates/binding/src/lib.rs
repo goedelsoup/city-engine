@@ -16,6 +16,7 @@ use sim_core::pedestrian::WeidmannParams;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
+use sim_core::ttc::Ttc;
 use sim_core::webster::Webster;
 use sim_core::yielding::GapAcceptance;
 use sim_core::yielding::PedestrianGap;
@@ -35,6 +36,7 @@ pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
 pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
 pub const WEBSTER_NODE: &str = "model/webster-optimum-cycle-length.yml";
 pub const PEDESTRIAN_GAP_NODE: &str = "model/hcm-pedestrian-critical-gap.yml";
+pub const TTC_NODE: &str = "model/time-to-collision-power-law.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
@@ -728,6 +730,48 @@ pub fn game_pedestrian_gap(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
         other => return Err(format!("{id} is {other}; the game walks a crossing's critical gap only at its clearance speed")),
     }
     Ok((set.id.clone(), PedestrianGap { start_up: si(set, "start_up_time")? }))
+}
+
+/// Walkers under the time-to-collision power law, with the ids of the law's set and of the
+/// social force set whose relaxation time drives them: disc radius, τ0 and preferred speeds
+/// from traffic-design's one set, k from `ttc-interaction-strength`, which its pack omits, the
+/// relaxation time from the social force set `ttc-driving-relaxation` names, and each pair's
+/// push capped at a walker's drive from rest at the mean preferred speed (`ttc-push-cap`).
+/// Nothing in the loop walks so.
+pub fn game_ttc(pack: &Pack, defaults: &ChoicesFile) -> Result<([String; 2], Ttc, DesiredSpeed), String> {
+    let model = pack.models.iter().find(|m| m.node == TTC_NODE).ok_or("pack has no time-to-collision power law")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("the time-to-collision power law has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    };
+    let v = set.get("preferred_speed").ok_or_else(|| format!("parameter set {} has no preferred_speed", set.id))?;
+    let speed = match &v.distribution {
+        Some(d) if d.kind == DistributionKind::Normal => DesiredSpeed {
+            mean: v.unit.to_si(d.mean.ok_or("preferred_speed's normal distribution has no mean")?),
+            sd: v.unit.to_si(d.sd.ok_or("preferred_speed's normal distribution has no sd")?),
+        },
+        _ => return Err(format!("{}/preferred_speed is not a normal distribution; the game draws preferred speeds from one", set.id)),
+    };
+    let id = "ttc-driving-relaxation";
+    let choice = choice_str(defaults, id)?;
+    let drive_id = choice
+        .strip_prefix("social-force/")
+        .ok_or_else(|| format!("{id} is {choice}; the game drives walkers only by a social force set's τ"))?;
+    let sf = pack.models.iter().find(|m| m.node == SOCIAL_FORCE_NODE).ok_or("pack has no social force model")?;
+    let drive = sf.parameter_set(drive_id).ok_or_else(|| format!("the social force model has no parameter set {drive_id}"))?;
+    let relaxation = si(drive, "tau")?;
+    let id = "ttc-push-cap";
+    match choice_str(defaults, id)? {
+        "drive-from-rest" => {}
+        other => return Err(format!("{id} is {other}; the game caps a pair's push only at a walker's drive from rest")),
+    }
+    let p = Ttc {
+        k: unexported(defaults, "ttc-interaction-strength", set, "k")?,
+        tau0: si(set, "tau0")?,
+        radius: si(set, "disc_radius")?,
+        relaxation,
+        cap: speed.mean / relaxation,
+    };
+    Ok(([set.id.clone(), drive_id.to_owned()], p, speed))
 }
 
 /// How the game's distribution transformers age, with the ids of the two C57.91 sets read: the

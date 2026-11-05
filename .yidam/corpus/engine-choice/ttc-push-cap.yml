@@ -1,0 +1,35 @@
+class: engine-choice
+label: "TTC push cap: a walker's drive from rest, and no push between overlapping discs"
+description: |
+  A gameplay default, not a corpus claim: each pair's push under the time-to-collision power law
+  is capped at the drive of a walker at the mean preferred speed starting from rest, v_pref/ξ,
+  2.6 m/s², and discs that already overlap push nothing. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at 977a300.
+  Its gap is an absence: traffic-design's node gives the push as the energy's gradient and says
+  nothing of what bounds it; the gradient grows without bound as τ falls to zero or two discs
+  graze, where a fixed step cannot follow it. [verified] Source: the entry's gap.
+  Off a symmetric line the cap changes little: walkers 0.1 m off a head-on line turn and pass
+  alike with it and without it. Exactly in line, the capped discs touch and pass through each
+  other, where uncapped they stall. [verified] Source:
+  [the TTC encounter probe](../../catalog/ce-ttc-encounter-probe.md) at 977a300.
+  Passing through is a numerical artefact of the overlap rule, so a game running the law would
+  want noise or a contact force to break symmetric encounters. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: ttc-push-cap
+links:
+  - target: ../component/sim-core-ttc.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

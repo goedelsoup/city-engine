@@ -345,3 +345,14 @@ crossing across the street's full width with no refuge, in its routed two-way fl
 midblock-crossing-speed is "pedestrian-clearance-speed", a selection: the HCM's Sp is not
 exported; the engine walks the gap at the speed it times its signalled crossings' clearance by,
 the slower of the two speeds the node names.
+
+At 977a300 three entries join for traffic-design. ttc-interaction-strength is 1.5 m², unexported:
+the pack carries the time-to-collision law's radius, τ0 and preferred speeds but not k, whose
+parameter node gives the authors' 1.5 "in arbitrary units"; the engine reads the energy per unit
+mass, so k carries m², and giving it a unit is the engine's doing. ttc-driving-relaxation is
+"social-force/2000-body-force", a selection: the node's driving force follows Helbing, Farkas and
+Vicsek 2000 and no relaxation time is exported for it, so the engine takes the τ of the social
+force set from that paper. ttc-push-cap is "drive-from-rest", absent: the node says nothing of
+what bounds the push, which grows without bound as τ falls to zero or discs graze; each pair's
+push is capped at a walker's drive from rest at the mean preferred speed, and overlapping discs
+push nothing.

@@ -42,6 +42,7 @@ use sim_core::rng::SplitMix64;
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
+use sim_core::ttc::Ttc;
 use sim_core::walkway::Walkers;
 use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
@@ -594,6 +595,26 @@ impl PedestrianGapDefaults {
         let (set, gap) = binding::game_pedestrian_gap(&td, &defaults)?;
         let (_, speed) = binding::game_walk_signals(&defaults)?;
         Ok(PedestrianGapDefaults { set, gap, speed })
+    }
+}
+
+/// Walkers under the time-to-collision power law, with the ids of its set and of the social
+/// force set that drives them. Nothing in the loop walks so: the game's walkers keep the social
+/// force model, and the TTC encounter probe sets the two side by side.
+#[derive(Debug, Clone)]
+pub struct TtcDefaults {
+    pub sets: [String; 2],
+    pub ttc: Ttc,
+    pub speed: DesiredSpeed,
+}
+
+impl TtcDefaults {
+    /// Reads the law's values from traffic-design's pack, and k, the driving force and the cap
+    /// from gameplay-defaults.toml, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        let (sets, ttc, speed) = binding::game_ttc(&td, &defaults)?;
+        Ok(TtcDefaults { sets, ttc, speed })
     }
 }
 
@@ -1753,6 +1774,17 @@ mod tests {
         let t = &ts[0];
         assert!(p.load < 1.0 && t.hot_spot() < p.aging.reference && t.life_years() > p.aging.life / YEAR);
         assert!((t.life_used(t.life_years()) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn ttc_walkers_take_the_laws_values_the_driving_sets_relaxation_and_a_cap_at_its_drive() {
+        let root = pack::repo_root().expect("repo root");
+        let d = TtcDefaults::load(&root).expect("ttc defaults");
+        assert_eq!(d.sets, ["data-analysis".to_owned(), "2000-body-force".to_owned()]);
+        let t = d.ttc;
+        assert_eq!((t.k, t.tau0, t.radius, t.relaxation), (1.5, 3.0, 0.1, 0.5));
+        assert_eq!((d.speed.mean, d.speed.sd), (1.3, 0.3));
+        assert!((t.cap - d.speed.mean / t.relaxation).abs() < 1e-12);
     }
 
     #[test]
