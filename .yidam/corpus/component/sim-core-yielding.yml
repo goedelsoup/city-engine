@@ -1,0 +1,32 @@
+class: component
+label: sim-core::yielding — giving way by gap acceptance, for drivers and for walkers
+description: |
+  GapAcceptance holds a critical gap and a turn headway and gives Drew's capacity for a lane
+  crossing a random stream and Adams' delay, the mean wait of a driver with no one queued ahead,
+  for the starter city's permissive left turns (see [the meso giving-way
+  delay](../engine-choice/meso-giving-way-delay.yml)). [verified] Source:
+  crates/sim-core/src/yielding.rs, and [sim-core](../../catalog/ce-sim-core.md).
+  From 1d29459 PedestrianGap holds the HCM's start-up time and gives a walker's critical gap where
+  nothing stops traffic, tc = L/Sp + ts, and its wait, Adams' delay at that gap in the traffic
+  over every lane crossed, the one function the driver's delay now shares. Its test holds NCHRP
+  562's 9 s and 15 s for 24 ft and 48 ft at 4 ft/s. [verified] Source: the same, at 1d29459.
+  Binding's game_pedestrian_gap reads ts, 3 s, from traffic-design's nchrp-562 set; the game
+  gives every block a crossing across the street's width, walked at its clearance speed, and
+  reckons its wait in the block's routed two-way flow; the wait's form and the speed are
+  gameplay defaults (see [the wait](../engine-choice/midblock-crossing-wait.yml) and
+  [the speed](../engine-choice/midblock-crossing-speed.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at 1d29459.
+  Nothing in the loop crosses so. Run as a probe, the 18 m street needs a 19.8 s gap; every
+  block is quicker to cross than waiting for WALK from 21:00 to 06:00 and none is at the
+  peaks, at 17:00 waiting 119 to 297 s against 38.3 s at a signal; a refuge halving the
+  crossing brings 17:00 to 14 to 22 s. [verified] Source: [the midblock crossing
+  probe](../../catalog/ce-midblock-crossing-probe.md) at 1d29459.
+  Because the gap grows with the crossing and the wait grows exponentially with the gap, the
+  street's width and any refuge matter more to a walker's wait than the flow's size within a
+  peak. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/yielding.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

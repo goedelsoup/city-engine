@@ -66,6 +66,9 @@ description: |
   (see [sim-core::webster](sim-core-webster.yml)); lib.rs lists twenty-two modules, webster
   among those serving macro. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
   crates/sim-core/src/lib.rs, at 8640f3d.
+  From 1d29459 yielding, which gives way by gap acceptance, gives a walker's critical gap and wait
+  too, and has a node of its own (see [sim-core::yielding](sim-core-yielding.yml)). [verified]
+  Source: [sim-core](../../catalog/ce-sim-core.md) at 1d29459.
 properties:
   crate: sim-core
   source_path: crates/sim-core

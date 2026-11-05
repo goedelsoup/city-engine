@@ -1,0 +1,37 @@
+class: engine-choice
+label: "Midblock crossing wait: a lone walker's Adams delay for the HCM critical gap"
+description: |
+  A gameplay default, not a corpus claim: a walker arriving at random where nothing stops
+  traffic waits Adams' delay for a gap of the HCM's critical gap in the traffic over every lane
+  it crosses, both ways together; every block is given such a crossing, across the street's
+  full width with no refuge, in its two-way flow routed under the level's plan. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at 1d29459.
+  Its gap is an absence: traffic-design's pack exports the critical gap and no delay; its node
+  says the HCM computes delay from the gap and the flow, by a formula it did not read.
+  [verified] Source: the entry's gap, and [traffic-design's pack](../../catalog/pack-traffic-design.md).
+  The engine takes the form it already charges a lone driver giving way, and the node holds the
+  HCM's critical gap conservative against the gaps walkers were seen to accept. [verified]
+  Source: the entry's rationale.
+  At 17:00 it gives 119 to 297 s a block, against 38.3 s waiting for WALK. [verified] Source:
+  [the midblock crossing probe](../../catalog/ce-midblock-crossing-probe.md) at 1d29459. Walkers who
+  accept shorter gaps than the critical one would wait far less at the peaks, so these waits
+  are an upper reading. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: midblock-crossing-wait
+links:
+  - target: ../component/sim-core-yielding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

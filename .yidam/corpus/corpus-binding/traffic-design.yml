@@ -79,6 +79,11 @@ description: |
   Nothing in the loop runs the plan; the level's 90 s plan still times play. [verified] Source:
   [binding](../../catalog/ce-binding.md) and [the Webster timing probe](../../catalog/ce-webster-timing-probe.md)
   at 8640f3d.
+  From 1d29459 binding reads the HCM pedestrian critical gap's start-up time, 3 s, and the game
+  reckons a walker's wait to cross each block away from the signals in a probe, the wait's form
+  and the walking speed the engine's own (see [sim-core::yielding](../component/sim-core-yielding.yml)).
+  Nothing in the loop crosses so. [verified] Source: [binding](../../catalog/ce-binding.md) and
+  [the midblock crossing probe](../../catalog/ce-midblock-crossing-probe.md) at 1d29459.
 properties:
   corpus: traffic-design
   pack_commit: b3f596a79646162240b39dd4e53bba835047015e
