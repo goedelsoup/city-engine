@@ -842,3 +842,19 @@ end, which "goes no further, so crosses no line and reaches no point it could co
 New tests hold meso's sink taking its share of entering vehicles, the assignment's share at
 0.25, the share leaving micro as it leaves meso, and a vehicle whose path ends at a stop line
 leaving there with no crossing and no conflict.
+
+At 20cc0ca7 sim-core gains arsw, Ahlfeldt, Redding, Sturm and Wolf's quantitative city model at
+the macro tier. Arsw holds ε, ν, λ, δ, η and ρ, the travel-time rates per second, and the shares
+α, β and µ; land_ratio turns a floor price ratio into a land price ratio by the power
+1/(1 − µ). A Block has its residential and commercial floor, its land and its productivity and
+amenity fundamentals. equilibrium solves where one worker lives and works on blocks of given
+floor, a closed city with no choice of use, by damped iteration from an even spread over floor:
+commutes by the Fréchet shares over home and work pairs, wages and commercial floor prices from
+Cobb-Douglas output, residential floor prices from residents' spending, productivity and
+amenity raised by the travel-time-weighted density of workers and residents around a block. It
+refuses a city with nowhere to live or work, a travel-time table of the wrong size, and one that
+does not settle in 100,000 iterations. The module says every relation is a power or an
+exponential, so a common rescaling of workers, floor or land leaves shares and price ratios
+unchanged. Four tests hold residents falling off by exp(ντ/(1 + (1 − β)ε)) with no spillovers,
+homes alike but for their side holding alike, shares and ratios unmoved by the units of floor
+and land, and a city with nowhere to work refused.
