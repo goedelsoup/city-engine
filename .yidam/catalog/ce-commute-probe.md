@@ -43,3 +43,12 @@ Run at c010e17, with the density in the variable's own unit at 0, 24 and 1,068, 
 estimation data's range. At scale 1 the split drove 0.874, 0.868 and 0.460 of ITE, and the
 commute trips 0.912, 0.907 and 0.553. Gate to gate it drove 0.576, 0.563 and 0.122, and the
 commute trips 0.582, 0.569 and 0.125.
+
+Run at 95a501bc, where the starter city's blocks hold flats, offices and a shopping centre and
+the probe reads the city's ends, a block taking the land use of its use with the most
+departures and lying at no distance; the commute trips are now those between homes and the
+industrial park or the offices (130 and 710). At 17:00 it found 708 origin–destination pairs,
+routes of 240 to 960 m, and 4,128 ITE vehicles an hour. At scale 1 "site to site 0.2 to 6.6
+km, 3.6 km and 3.9 min by car on average per vehicle", and the split drove 0.861, 0.855 and
+0.437 of ITE at the three densities, the commute trips 0.884, 0.878 and 0.500. Gate to gate it
+drove 0.572, 0.559 and 0.120, and the commute trips 0.575, 0.562 and 0.122.
