@@ -6,9 +6,10 @@
 //! `network`, and `discharge` measures queues at its stop lines; `meso` loads the same graph as
 //! a cell transmission model; `lens` runs micro inside a cordon and meso beyond it, with
 //! `handover` carrying vehicles across; `pedestrian` serves macro and meso, and `social_force` micro, with `walkway` routing its walkers, and `ttc` probes an anticipatory alternative; `assign`, `trips`,
-//! `mode_choice`, `health`, `pavement`, `water`, `transformer` and `webster` serve macro, `capture` probes internal trip capture there and `density` agglomeration's output per worker; `emission` serves every tier that drives vehicles, and `yielding`
+//! `mode_choice`, `health`, `pavement`, `water`, `transformer` and `webster` serve macro, `capture` probes internal trip capture there, `density` agglomeration's output per worker and `arsw` where workers live and work and what floor costs; `emission` serves every tier that drives vehicles, and `yielding`
 //! every tier whose movements give way.
 
+pub mod arsw;
 pub mod assign;
 pub mod capture;
 pub mod density;
