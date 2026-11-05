@@ -73,6 +73,12 @@ description: |
   node ([walls](../design-decision/walkers-hold-walls.yml)). [verified] Source:
   [the pack](../../catalog/pack-traffic-design.md) and
   [the social force draft](../../catalog/oq-td-social-force-units.md).
+  From 8640f3d binding reads Webster's optimum cycle model, its one set's coefficients 1.5 and 5 s,
+  and the game times the starter city's signals by it in a probe, the lost time, saturation
+  flows, split and design flows the engine's own (see [sim-core::webster](../component/sim-core-webster.yml)).
+  Nothing in the loop runs the plan; the level's 90 s plan still times play. [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the Webster timing probe](../../catalog/ce-webster-timing-probe.md)
+  at 8640f3d.
 properties:
   corpus: traffic-design
   pack_commit: b3f596a79646162240b39dd4e53bba835047015e

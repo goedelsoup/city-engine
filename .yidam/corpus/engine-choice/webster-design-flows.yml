@@ -1,0 +1,36 @@
+class: engine-choice
+label: "Webster design flows: the critical hour's busiest approaches"
+description: |
+  A gameplay default, not a corpus claim: Webster's rule is fed the hour whose critical flow
+  ratios sum highest, each phase its busiest approach at any junction, from the flows the
+  level's own plan routes, and every junction would run the one plan all day. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at 8640f3d.
+  Its gap is a selection: the corpus says the rule minimizes delay for random arrivals but gives
+  no rule for which flows to design for. [verified] Source: the entry's gap, and
+  [traffic-design's pack](../../catalog/pack-traffic-design.md). Timing from the level plan's
+  own flows without routing again under the new plan is the engine's simplification. [verified]
+  Source: the entry's rationale.
+  In the starter city the critical hour is 08:00, Y 0.543, while the gates send in most at
+  17:00, Y 0.421; a plan from one junction's ratios saturated others, which is why each phase
+  takes its busiest approach citywide. The plan's own greens give 4.21 s of lost time a phase
+  against the 4.61 s it was planned with. [verified] Source: [the Webster timing
+  probe](../../catalog/ce-webster-timing-probe.md) at 8640f3d.
+properties:
+  choice_kind: gameplay-default
+  key: webster-design-flows
+links:
+  - target: ../component/sim-core-webster.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
