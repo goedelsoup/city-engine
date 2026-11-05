@@ -139,6 +139,10 @@ pub enum Unit {
     /// A potential per unit mass, as the social force model's repulsion strengths; already SI.
     #[serde(rename = "m^2/s^2")]
     SquareMetrePerSecondSquared,
+    /// An area, or a potential per unit mass times a time squared, as the time-to-collision
+    /// power law's interaction strength read by the engine; already SI.
+    #[serde(rename = "m^2")]
+    SquareMetre,
     /// An angle in degrees; SI radians.
     #[serde(rename = "deg")]
     Degree,
@@ -243,6 +247,7 @@ impl Unit {
             Unit::PerHourKilometre => "1/(h·km)",
             Unit::PerKilometreYear => "1/(km·yr)",
             Unit::SquareMetrePerSecondSquared => "m²/s²",
+            Unit::SquareMetre => "m²",
             Unit::Degree => "°",
         }
     }

@@ -639,3 +639,37 @@ gap_kind = "selection"
 gap = "traffic-design's HCM critical gap takes a walking speed Sp that the pack does not export. Its node reports NCHRP 562 applying it at 4 ft/s, and its finding has walkers accepting gaps shorter than the critical gap even at 3.5 ft/s."
 rationale = "A crossing's critical gap is walked at the speed the game already times its signalled crossings' clearance by, the gameplay default pedestrian-clearance-speed, so a crossing away from a signal and one at it take a walker the same time to clear. The slower of the two speeds the node names gives the longer gap. Reusing the clearance speed is the engine's choice, not a corpus claim."
 used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits walks each crossing at it."
+
+[[entry]]
+id = "ttc-interaction-strength"
+not_a_corpus_claim = true
+value = 1.5
+unit = "m^2"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "parameter/time-to-collision-power-law-k.yml"
+span = "interaction](../model/time-to-collision-power-law.yml): 1.5, in arbitrary units. [verified]"
+tier = "verified"
+gap = "traffic-design's pack at b3f596a7 exports the time-to-collision power law's disc radius, τ0 and preferred speeds, and not its interaction strength k. Its parameter node gives the 1.5 the authors simulated with, in arbitrary units, as the energy is in arbitrary units."
+rationale = "The engine reads the energy per unit mass, as the social force model's potentials are read, so that its gradient is an acceleration; k then carries m². The figure is the node's; giving it a unit is the engine's doing, and the entry stands until the pack carries k."
+used_by = "binding::game_ttc, through game::TtcDefaults::load. Nothing in the loop walks under the law; the TTC encounter probe sets it beside the social force model."
+
+[[entry]]
+id = "ttc-driving-relaxation"
+not_a_corpus_claim = true
+value = "social-force/2000-body-force"
+corpus = "traffic-design"
+gap_kind = "selection"
+gap = "traffic-design's time-to-collision node says each walker also has a driving force toward its desired direction following Helbing, Farkas and Vicsek 2000, and exports no relaxation time for it. The social force model's 2000-body-force set, from that paper, exports one."
+rationale = "A walker under the law relaxes toward its preferred velocity, (v_pref e − v)/ξ, with ξ the τ of the social force set the node's driving force cites. Taking that set's τ for the law, whose authors' own value the pack does not carry, is the engine's choice."
+used_by = "binding::game_ttc, through game::TtcDefaults::load; sim_core::ttc::TtcCrowd drives each walker by it."
+
+[[entry]]
+id = "ttc-push-cap"
+not_a_corpus_claim = true
+value = "drive-from-rest"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's time-to-collision node gives the push as the gradient of k τ⁻² e^(−τ/τ0) and says nothing of what bounds it. The gradient grows without bound as τ falls to zero, and as two discs come to graze, and a fixed step cannot follow it there."
+rationale = "Each pair's push is capped at the drive of a walker at the mean preferred speed starting from rest, v_pref/ξ, the hardest a walker's own drive can turn it. Discs that already overlap push nothing, as the law's τ, the time to first touch, is past. Both are numerical rules of the engine, not claims about walkers."
+used_by = "binding::game_ttc, through game::TtcDefaults::load; sim_core::ttc::Ttc::push caps each pair's push."
