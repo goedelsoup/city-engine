@@ -145,3 +145,8 @@ At 6c749e3 a paragraph follows the HERS one: "Game water mains break by Shamir a
 exponential model", a main under every block, 0 years old at founding, breaking 0.02 times a
 kilometre a year when laid, each drawing its a uniformly from 0.05 to 0.15 a year, naming the
 three water-main gameplay defaults.
+
+At f039593 a paragraph follows the water one: "Game transformers age by IEEE C57.91" on the two
+sets, one serving every block at a steady 0.85 of rating at the 30 °C reference ambient, R drawn
+uniformly from 2.67 to 3.57, the rises at their ultimate values so "no time constant enters",
+about 95.5 °C and 0.215 times normal at R 2.67, naming the two transformer gameplay defaults.

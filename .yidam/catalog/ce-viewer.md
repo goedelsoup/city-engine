@@ -88,3 +88,9 @@ panel adds the main under the street's block: its length, its a, its breaks a ye
 year it reaches one a year and the breaks expected over 60 years. Its test reads link 0's main,
 0.20 km with a 0.1067, 0.004 breaks a year now, one a year at year 52 and 22.5 expected over 60
 years. The crate's 6 tests pass.
+
+At f039593 the Wear resource also keeps the city's transformers (Game::transformers), and the
+link panel adds the one serving the street's block: its load, its R, its hottest-spot
+temperature, its aging against normal, the years to one normal life and the share used over 60
+years. Link 0's is R 3.18, 95.1 °C, 0.204 times normal, one normal life in 101 years and 60%
+used over 60. Its test checks the line is there. The crate's 6 tests pass.
