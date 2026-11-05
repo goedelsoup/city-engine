@@ -6,12 +6,14 @@
 //! and the vehicles its ends send in the busiest hour, and at the end each block's floor,
 //! prices and residuals beside those it started with. It then runs development to its end again
 //! with the value over cost of new floor at the city's mean, which the corpus holds open, set
-//! otherwise, and prints how far each city grew. The city's streets stay as they are.
+//! otherwise, and prints how far each city grew, and again with a permit
+//! (`game::Permit`) letting no block hold more than the most any block holds at the start, a
+//! trial the level does not set. The city's streets stay as they are.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example development-probe
 
-use game::{busiest_hour, end_rates, DevelopmentDefaults, MacroDefaults, StarterCity};
+use game::{busiest_hour, end_rates, DevelopmentDefaults, MacroDefaults, Permit, StarterCity};
 use sim_core::proforma::ProForma;
 
 const ROUNDS: usize = 100;
@@ -75,22 +77,36 @@ fn main() -> Result<(), String> {
         );
     }
 
-    println!("value over cost  break-even  rounds  dwellings  commercial m²  veh/h in the busiest hour");
-    for k in [1.2, 1.3, 1.4, 1.5] {
-        let v = DevelopmentDefaults { pro_forma: ProForma { value_over_cost: k, ..d.pro_forma }, ..d.clone() };
-        let mut c = start.clone();
-        let mut rounds = 0;
-        while rounds < ROUNDS {
-            let (demand, grown) = v.develop(&c)?;
-            if grown.is_empty() {
-                break;
+    let most = start.demand.blocks.iter().fold((0.0_f64, 0.0_f64), |(h, w), b| {
+        let (h1, w1) = floor(&start, b.column, b.row);
+        (h.max(h1), w.max(w1))
+    });
+    let mut permitted = start.clone();
+    permitted.demand.permit = Some(Permit { dwellings: Some(most.0), floor_area: Some(most.1) });
+    for (title, start) in [("no permit", &start), ("a permit of the most a block holds", &permitted)] {
+        println!("{title}");
+        println!("value over cost  break-even  rounds  dwellings  commercial m²  veh/h in the busiest hour  mixed block's floor price");
+        for k in [1.2, 1.3, 1.4, 1.5] {
+            let v = DevelopmentDefaults { pro_forma: ProForma { value_over_cost: k, ..d.pro_forma }, ..d.clone() };
+            let mut c = start.clone();
+            let mut rounds = 0;
+            while rounds < ROUNDS {
+                let (demand, grown) = v.develop(&c)?;
+                if grown.is_empty() {
+                    break;
+                }
+                c.demand = demand;
+                rounds += 1;
             }
-            c.demand = demand;
-            rounds += 1;
+            let (homes, work, vph, hour) = sizes(&c);
+            let mixed = v.values(&c)?.into_iter().find(|b| (b.column, b.row) == (2, 3)).and_then(|b| b.floor_price);
+            let rounds = if rounds == ROUNDS { format!("{ROUNDS}, still growing") } else { rounds.to_string() };
+            println!(
+                "{k:15} {:11.4} {rounds:>7} {homes:10.0} {work:14.0} {vph:10.0} at {hour:02}:00  {:>8}",
+                v.pro_forma.break_even(),
+                opt(mixed)
+            );
         }
-        let (homes, work, vph, hour) = sizes(&c);
-        let rounds = if rounds == ROUNDS { format!("{ROUNDS}, still growing") } else { rounds.to_string() };
-        println!("{k:15} {:11.4} {rounds:>7} {homes:10.0} {work:14.0} {vph:10.0} at {hour:02}:00", v.pro_forma.break_even());
     }
     Ok(())
 }
