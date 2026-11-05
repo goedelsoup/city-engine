@@ -883,6 +883,18 @@ pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, S
     })
 }
 
+/// The share a round of development adds to the size of each use whose new floor pays, from
+/// the gameplay default `development-step`, which no corpus gives.
+pub fn game_development_step(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "development-step";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent"));
+    }
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    Ok(unit.to_si(v))
+}
+
 /// One use's ITE peak-hour rate, as [`game_internal_capture`] reads it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PeakRate {

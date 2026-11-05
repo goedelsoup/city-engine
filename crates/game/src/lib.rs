@@ -49,7 +49,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Crossing, End, Land, Place, StarterCity};
+pub use city::{Crossing, Demand, End, Land, Place, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -700,6 +700,80 @@ impl ProFormaDefaults {
     }
 }
 
+/// What a round of development reads: the quantitative city that prices the blocks, the speed
+/// its workers walk at, the pro forma that says where new floor pays, and the share a round adds.
+#[derive(Debug, Clone, Copy)]
+pub struct DevelopmentDefaults {
+    pub arsw: sim_core::arsw::Arsw,
+    /// The mean of the walkers' desired speeds, m/s.
+    pub walk: f64,
+    pub pro_forma: sim_core::proforma::ProForma,
+    /// The share a round adds to each use whose new floor pays.
+    pub step: f64,
+}
+
+/// A block a round of development grew, and which of its floor.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Growth {
+    pub column: usize,
+    pub row: usize,
+    pub living: bool,
+    pub work: bool,
+}
+
+impl DevelopmentDefaults {
+    /// Reads the quantitative city, the walkers' speeds, the pro forma and the gameplay default
+    /// `development-step` under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        Ok(DevelopmentDefaults {
+            arsw: ArswDefaults::load(root)?.0,
+            walk: PedestrianDefaults::load(root)?.desired_speed.mean,
+            pro_forma: ProFormaDefaults::load(root)?.0,
+            step: binding::game_development_step(&defaults)?,
+        })
+    }
+
+    /// `city`'s blocks under the quantitative city, as [`block_values`] gives them.
+    pub fn values(&self, city: &StarterCity) -> Result<Vec<BlockValue>, String> {
+        block_values(city, &self.arsw, self.walk)
+    }
+
+    /// One round of development: on each block where new floor for living leaves something for
+    /// its land at the prices `city` has now, each use with dwellings grows by the step, rounded
+    /// up to whole dwellings, and where new floor for work does, each use with floor or leasable
+    /// area grows by it, rounded up to whole square metres. Returns the city's grown demand and
+    /// the blocks that grew; the prices are those before the round, and the next round solves
+    /// them again.
+    pub fn develop(&self, city: &StarterCity) -> Result<(Demand, Vec<Growth>), String> {
+        let mut demand = city.demand.clone();
+        let mut grown = Vec::new();
+        let grow = |x: &mut Option<f64>| {
+            if let Some(x) = x {
+                *x = (*x * (1.0 + self.step)).ceil();
+            }
+        };
+        for b in self.values(city)? {
+            let (homes, work) = b.residuals(&self.pro_forma);
+            let (living, work) = (homes.is_some_and(|r| r > 0.0), work.is_some_and(|r| r > 0.0));
+            if !(living || work) {
+                continue;
+            }
+            for u in demand.blocks.iter_mut().filter(|u| (u.column, u.row) == (b.column, b.row)) {
+                if living {
+                    grow(&mut u.dwellings);
+                }
+                if work {
+                    grow(&mut u.floor_area);
+                    grow(&mut u.leasable_area);
+                }
+            }
+            grown.push(Growth { column: b.column, row: b.row, living, work });
+        }
+        Ok((demand, grown))
+    }
+}
+
 /// Webster's rule for a signal's cycle, with the id of the set its coefficients came from.
 /// Nothing in the loop runs it: the city's signals keep the level's plan, and
 /// [`webster_plan`] times one for comparison.
@@ -1291,6 +1365,26 @@ impl Game {
         game.schedule();
         game.place_lens();
         game
+    }
+
+    /// Sets the city's demand to `demand`, on the same streets, as a round of development leaves
+    /// it: each hour's rates and trips, and the heavy trips if `fleet` is given, are worked out
+    /// again, the ends send at the new rates at once, and assignments of the old trips are dropped
+    /// for one of the new at once. Refused if a site or block has no rated land use.
+    pub fn set_demand(&mut self, demand: Demand, macro_: &MacroDefaults, fleet: Option<&FleetDefaults>) -> Result<(), String> {
+        let mut city = self.city.clone();
+        city.demand = demand;
+        macro_.check(&city)?;
+        self.hours = (0..24).map(|h| (end_rates(&city, macro_, h), city_trips(&city, macro_, h).into())).collect();
+        self.city = city;
+        if let Some(f) = fleet {
+            self.set_fleet(f, macro_);
+        }
+        self.set_sources();
+        self.pending.clear();
+        self.started_at = f64::NEG_INFINITY;
+        self.schedule();
+        Ok(())
     }
 
     /// Advances the city by the game time a frame of `real_dt` seconds owes.
@@ -2237,6 +2331,51 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn development_grows_the_mixed_blocks_homes_until_new_floor_no_longer_pays() {
+        let root = pack::repo_root().unwrap();
+        let d = DevelopmentDefaults::load(&root).expect("development defaults");
+        assert!((d.step - 0.1).abs() < 1e-15);
+        let mut city = game().city().clone();
+        let (demand, grown) = d.develop(&city).unwrap();
+        assert_eq!(grown, vec![Growth { column: 2, row: 3, living: true, work: false }]);
+        let homes = |demand: &Demand| demand.blocks.iter().filter(|b| (b.column, b.row) == (2, 3)).find_map(|b| b.dwellings);
+        assert_eq!((homes(&city.demand), homes(&demand)), (Some(120.0), Some(132.0)));
+        let mut rounds = 0;
+        loop {
+            let (demand, grown) = d.develop(&city).unwrap();
+            if grown.is_empty() {
+                break;
+            }
+            city.demand = demand;
+            rounds += 1;
+            assert!(rounds < 20, "development did not stop");
+        }
+        assert!(d.values(&city).unwrap().iter().all(|b| {
+            let (homes, work) = b.residuals(&d.pro_forma);
+            homes.into_iter().chain(work).all(|r| r <= 0.0)
+        }));
+    }
+
+    #[test]
+    fn a_grown_demand_sends_more_in_and_reassigns_at_once() {
+        let root = pack::repo_root().unwrap();
+        let macro_ = MacroDefaults::load(&root).unwrap();
+        let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
+        let mut g = Game::load(&root).unwrap();
+        let mut demand = g.city().demand.clone();
+        for b in demand.blocks.iter_mut() {
+            b.dwellings = b.dwellings.map(|x| 2.0 * x);
+        }
+        let before: f64 = g.end_rates().iter().sum();
+        g.set_demand(demand.clone(), &macro_, Some(&fleet)).unwrap();
+        assert!(g.end_rates().iter().sum::<f64>() > before);
+        // The old assignments are dropped, and this hour's trips, now the new, are routed at once.
+        assert!(g.pending.iter().any(|p| p.hour == g.hour) && g.pending.len() <= 2, "{}", g.pending.len());
+        demand.blocks[0].land_use = "999".into();
+        assert!(g.set_demand(demand, &macro_, None).is_err());
     }
 
     #[test]
