@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Transformer loss ratio: drawn uniformly per transformer"
+description: |
+  A gameplay default, not a corpus claim: each distribution transformer draws its own loss ratio
+  R uniformly over civic-infrastructure's observed range, 2.67 to 3.57, from a fixed seed in the
+  order the transformers are placed. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game](../../catalog/ce-game.md)
+  at f039593.
+  Its gap is a selection: the pack gives the range for 5 to 175 kVA units with no distribution
+  over it and no value by rating. [verified] Source: the entry's gap, and
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). A uniform draw
+  assumes nothing about where in the range a unit falls. [verified] Source: the entry's
+  rationale.
+  In the starter city it spreads the hottest spot over 94.8 to 95.5 °C at 0.85 of rating.
+  [verified] Source: [the transformer aging probe](../../catalog/ce-transformer-aging-probe.md)
+  at f039593. Below rated load a higher R runs cooler, above it hotter, so the draw orders which
+  units age first differently on either side of rating. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-loss-ratio-draw
+links:
+  - target: ../component/sim-core-transformer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

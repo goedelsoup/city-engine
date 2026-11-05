@@ -1,0 +1,33 @@
+class: component
+label: sim-core::transformer — IEEE C57.91's insulation aging at a steady load
+description: |
+  Thermal holds a distribution transformer's ambient temperature, its rated top-oil and
+  hottest-spot rises and the exponents n and m, and gives the winding hottest-spot temperature at
+  a steady load K for a loss ratio R, θ_A + Δθ_TO,R·[(K²R + 1)/(R + 1)]^n + Δθ_H,R·K^(2m), each
+  rise at its ultimate value. Aging holds B, the reference hottest-spot temperature and the
+  normal insulation life, and gives F_AA = exp(B/(θ_H,ref + 273) − B/(θ_H + 273)) and the time a
+  steady hottest spot takes to consume one normal life. [verified] Source:
+  crates/sim-core/src/transformer.rs, and [sim-core](../../catalog/ce-sim-core.md), at f039593.
+  Its test holds that rated load at the reference ambient gives 110 °C and F_AA 1, that F_AA is
+  about 17 at 140 °C and doubles about every 7 °C near 110, and that a unit with more load loss
+  runs hotter above rated load and cooler below it. [verified] Source: the same.
+  Binding's game_transformers reads the aging constants from Dong's set and the rises and the
+  loss ratio's observed range, 2.67 to 3.57, from Ross, Vuylsteke and Mathieu's, the ambient
+  from the pack's 30 °C reference; the game places one transformer serving each block of street,
+  each drawing its own R over that range and all at a steady load that is a gameplay default (see
+  [the load](../engine-choice/transformer-load-per-unit.yml) and
+  [the draw](../engine-choice/transformer-loss-ratio-draw.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
+  f039593.
+  Run so, the starter city's 24 transformers at 0.85 of rating reach a hottest spot of 94.8 to
+  95.5 °C, F_AA 0.198 to 0.213, and consume one normal life of 20.53 years in 96 to 104 years.
+  [verified] Source: [the transformer aging probe](../../catalog/ce-transformer-aging-probe.md)
+  at f039593. Holding the load steady drops the oil time constant the pack does not export, at
+  the cost of any daily cycle; nothing fails in play, aging is shown in the viewer's link panel.
+  [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/transformer.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of
