@@ -48,6 +48,9 @@ description: |
     viewer](../../catalog/ce-viewer.md) at a598df30. The residual is the game's, from
     BlockValue::residuals (see [the pro forma](sim-core-proforma.yml)). [verified] Source: the
     same.
+    From dff6ef89 the B key runs a round of development, the game's trips and the blocks' prices
+    follow, and the HUD says what grew; the city's blocks change in play. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at dff6ef89.
 properties:
   crate: viewer
   source_path: crates/viewer
