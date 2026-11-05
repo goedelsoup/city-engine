@@ -7,8 +7,8 @@
 
 [grid]
 # Junctions across and up. Every street runs straight through the grid, edge to edge.
-columns = 3
-rows = 3
+columns = 4
+rows = 4
 # Metres from one junction to the next, and from the city's edge to the first junction.
 block = 120.0
 edge = 200.0
@@ -53,98 +53,127 @@ starts_at = 7.0
 # and from the west on the north and south.
 #
 # The city lies between houses to the west, flats to the east and south, and an industrial
-# park to the north. The houses lie 1.5 km out, the flats 1 km, and the park 3 km.
+# park to the north. The houses lie 1.5 km out, the flats 1 km, and the park 3 km. Each side's
+# sites are alike, one beyond each of its four streets.
 [[demand.site]]
 side = "west"
 street = 1
 land_use = "210"
-dwellings = 800.0
+dwellings = 600.0
 distance = 1500.0
 
 [[demand.site]]
 side = "west"
 street = 2
 land_use = "210"
-dwellings = 800.0
+dwellings = 600.0
 distance = 1500.0
 
 [[demand.site]]
 side = "west"
 street = 3
 land_use = "210"
-dwellings = 800.0
+dwellings = 600.0
+distance = 1500.0
+
+[[demand.site]]
+side = "west"
+street = 4
+land_use = "210"
+dwellings = 600.0
 distance = 1500.0
 
 [[demand.site]]
 side = "east"
 street = 1
 land_use = "220"
-dwellings = 1100.0
+dwellings = 825.0
 distance = 1000.0
 
 [[demand.site]]
 side = "east"
 street = 2
 land_use = "220"
-dwellings = 1100.0
+dwellings = 825.0
 distance = 1000.0
 
 [[demand.site]]
 side = "east"
 street = 3
 land_use = "220"
-dwellings = 1100.0
+dwellings = 825.0
+distance = 1000.0
+
+[[demand.site]]
+side = "east"
+street = 4
+land_use = "220"
+dwellings = 825.0
 distance = 1000.0
 
 [[demand.site]]
 side = "south"
 street = 1
 land_use = "221"
-dwellings = 1500.0
+dwellings = 1125.0
 distance = 1000.0
 
 [[demand.site]]
 side = "south"
 street = 2
 land_use = "221"
-dwellings = 1500.0
+dwellings = 1125.0
 distance = 1000.0
 
 [[demand.site]]
 side = "south"
 street = 3
 land_use = "221"
-dwellings = 1500.0
+dwellings = 1125.0
+distance = 1000.0
+
+[[demand.site]]
+side = "south"
+street = 4
+land_use = "221"
+dwellings = 1125.0
 distance = 1000.0
 
 [[demand.site]]
 side = "north"
 street = 1
 land_use = "130"
-floor_area = 200000.0
+floor_area = 150000.0
 distance = 3000.0
 
 [[demand.site]]
 side = "north"
 street = 2
 land_use = "130"
-floor_area = 200000.0
+floor_area = 150000.0
 distance = 3000.0
 
 [[demand.site]]
 side = "north"
 street = 3
 land_use = "130"
-floor_area = 200000.0
+floor_area = 150000.0
 distance = 3000.0
 
-# Between the city's junctions lie its blocks, two across and two up, and on them stand uses
-# whose trips start and end inside the city, at the kerbs of the four streets around them. A
-# block use is a land use, by its ITE code, and a size, as a site's; a block may hold several.
-# Blocks count from 1, from the west and from the south.
+[[demand.site]]
+side = "north"
+street = 4
+land_use = "130"
+floor_area = 150000.0
+distance = 3000.0
+
+# Between the city's junctions lie its blocks, three across and three up, and on them stand
+# uses whose trips start and end inside the city, at the kerbs of the four streets around
+# them. A block use is a land use, by its ITE code, and a size, as a site's; a block may hold
+# several. Blocks count from 1, from the west and from the south.
 #
-# Flats stand on the south-west and north-east blocks, offices on the south-east and
-# north-west, and a shopping centre beside the north-west offices.
+# Offices and a shopping centre stand on the middle block, more offices on the blocks east
+# and north of it, with flats beside those to the north, and flats on every other block.
 [[demand.block]]
 column = 1
 row = 1
@@ -154,23 +183,59 @@ dwellings = 240.0
 [[demand.block]]
 column = 2
 row = 1
-land_use = "710"
-floor_area = 15000.0
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 3
+row = 1
+land_use = "221"
+dwellings = 240.0
 
 [[demand.block]]
 column = 1
 row = 2
-land_use = "710"
-floor_area = 15000.0
+land_use = "221"
+dwellings = 240.0
 
 [[demand.block]]
-column = 1
+column = 2
+row = 2
+land_use = "710"
+floor_area = 20000.0
+
+[[demand.block]]
+column = 2
 row = 2
 land_use = "820"
 leasable_area = 2500.0
 
 [[demand.block]]
-column = 2
+column = 3
 row = 2
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 1
+row = 3
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 2
+row = 3
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 2
+row = 3
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 3
+row = 3
 land_use = "221"
 dwellings = 240.0

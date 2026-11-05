@@ -2012,8 +2012,9 @@ mod tests {
         g.set_view(middle(&g));
         let inside = (0..g.city().grid.columns * g.city().grid.rows).count();
         let held = (0..g.lens().micro().graph().link_count()).filter(|&l| g.lens().is_inside(LinkId(l))).count();
-        // The streets between the nine junctions, both ways: twelve blocks.
-        assert_eq!((inside, held), (9, 24));
+        // The streets around the middle block, both ways, between the four junctions at its
+        // corners.
+        assert_eq!((inside, held), (16, 8));
         g.set_speed(LENS_MAX_SPEED);
         run(&mut g, 300.0);
         let micro = g.lens().micro().log();
@@ -2044,18 +2045,18 @@ mod tests {
         let rate = |hour, side, street| {
             gate_rates(&city, &macro_, hour)[city.gates().iter().position(|g| g.side == side && g.street == street).unwrap()]
         };
-        // West 1 is 800 dwellings of LU 210 at 9.43 trip ends each; ITE puts 6.5% of LU 210's
-        // day at 7:00 and 8.9% at 16:00. South 1 is 1,500 of LU 221 at 4.54, 8.6% at 7:00.
-        assert!((rate(7, city::Side::West, 1) - 800.0 * 9.43 / 2.0 * 0.065 / 3600.0).abs() < 1e-12);
-        assert!((rate(16, city::Side::West, 1) - 800.0 * 9.43 / 2.0 * 0.089 / 3600.0).abs() < 1e-12);
-        assert!((rate(7, city::Side::South, 1) - 1500.0 * 4.54 / 2.0 * 0.086 / 3600.0).abs() < 1e-12);
-        // North 1 is 200,000 m² of LU 130 at 3.37 per 1,000 sq ft, which has no ITE shares and
+        // West 1 is 600 dwellings of LU 210 at 9.43 trip ends each; ITE puts 6.5% of LU 210's
+        // day at 7:00 and 8.9% at 16:00. South 1 is 1,125 of LU 221 at 4.54, 8.6% at 7:00.
+        assert!((rate(7, city::Side::West, 1) - 600.0 * 9.43 / 2.0 * 0.065 / 3600.0).abs() < 1e-12);
+        assert!((rate(16, city::Side::West, 1) - 600.0 * 9.43 / 2.0 * 0.089 / 3600.0).abs() < 1e-12);
+        assert!((rate(7, city::Side::South, 1) - 1125.0 * 4.54 / 2.0 * 0.086 / 3600.0).abs() < 1e-12);
+        // North 1 is 150,000 m² of LU 130 at 3.37 per 1,000 sq ft, which has no ITE shares and
         // takes NTS's all-purposes 12.9% at 08:00, and none at 02:00.
         let per_m2 = 3.37 / (1000.0 * 0.3048 * 0.3048);
-        assert!((rate(8, city::Side::North, 1) - 200_000.0 * per_m2 / 2.0 * 0.129 / 3600.0).abs() < 1e-12);
+        assert!((rate(8, city::Side::North, 1) - 150_000.0 * per_m2 / 2.0 * 0.129 / 3600.0).abs() < 1e-12);
         assert_eq!(rate(2, city::Side::North, 1), 0.0);
         let rates = gate_rates(&city, &macro_, 8);
-        assert_eq!(rates.len(), 12);
+        assert_eq!(rates.len(), 16);
         assert!(rates.iter().all(|&r| r > 0.0));
         // Housing peaks in the afternoon by ITE, so the city does too.
         assert_eq!(busiest_hour(&city, &macro_), 17);
@@ -2069,19 +2070,20 @@ mod tests {
         let gates = city.gates();
         assert!(ends.iter().zip(&gates).all(|(e, g)| e.place == Place::Gate(*g)));
         let blocks = &ends[gates.len()..];
-        assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), [(1, 1), (2, 1), (1, 2), (2, 2)].map(|(c, r)| Place::Block(c, r)));
+        let cells: Vec<Place> = (1..=3).flat_map(|r| (1..=3).map(move |c| Place::Block(c, r))).collect();
+        assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), cells);
         // Each block's kerbs are four links of its own, none a gate's.
         let mut kerbs: Vec<LinkId> = blocks.iter().flat_map(|e| e.on.clone()).collect();
         assert!(blocks.iter().all(|e| e.on.len() == 4 && e.on == e.off));
         kerbs.sort_by_key(|l| l.0);
         kerbs.dedup();
-        assert_eq!(kerbs.len(), 16);
+        assert_eq!(kerbs.len(), 36);
         assert!(!gates.iter().any(|g| kerbs.contains(&g.entry) || kerbs.contains(&g.exit)));
-        // The north-west block is 15,000 m² of LU 710 at 10.84 trip ends per 1,000 sq ft and
+        // The middle block is 20,000 m² of LU 710 at 10.84 trip ends per 1,000 sq ft and
         // 2,500 m² GLA of LU 820 at 37.01, neither with ITE shares, so NTS's 12.9% at 08:00.
         let per_m2 = 1.0 / (1000.0 * 0.3048 * 0.3048);
-        let want = (15_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
-        let at = blocks.iter().position(|e| e.place == Place::Block(1, 2)).unwrap() + gates.len();
+        let want = (20_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
+        let at = blocks.iter().position(|e| e.place == Place::Block(2, 2)).unwrap() + gates.len();
         assert!((end_rates(&city, &macro_, 8)[at] - want).abs() < 1e-12);
         // No trip starts and ends at the same end, and the blocks' trips reach the gates.
         let trips = city_trips(&city, &macro_, 8);
@@ -2096,9 +2098,9 @@ mod tests {
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
         let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
         assert!(swap("column = 1\nrow = 1", "column = 0\nrow = 1").is_err());
-        assert!(swap("column = 1\nrow = 1", "column = 3\nrow = 1").is_err());
-        assert!(swap("column = 1\nrow = 1", "column = 1\nrow = 3").is_err());
-        assert!(swap("floor_area = 15000.0", "floor_area = 15000.0\ndwellings = 1.0").is_err());
+        assert!(swap("column = 1\nrow = 1", "column = 4\nrow = 1").is_err());
+        assert!(swap("column = 1\nrow = 1", "column = 1\nrow = 4").is_err());
+        assert!(swap("floor_area = 20000.0", "floor_area = 20000.0\ndwellings = 1.0").is_err());
         assert!(swap("leasable_area = 2500.0", "leasable_area = -1.0").is_err());
         let macro_ = MacroDefaults::load(&root).unwrap();
         assert!(macro_.check(&swap("leasable_area = 2500.0", "floor_area = 2500.0").unwrap()).is_err());
@@ -2109,14 +2111,14 @@ mod tests {
         let root = pack::repo_root().unwrap();
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
         let swap = |old: &str, new: &str| StarterCity::parse(&text.replacen(old, new, 1));
-        assert!(swap("dwellings = 800.0", "dwellings = 800.0\nfloor_area = 1.0").is_err());
-        assert!(swap("dwellings = 800.0", "dwellings = 0.0").is_err());
-        assert!(swap("street = 1", "street = 4").is_err());
+        assert!(swap("dwellings = 600.0", "dwellings = 600.0\nfloor_area = 1.0").is_err());
+        assert!(swap("dwellings = 600.0", "dwellings = 0.0").is_err());
+        assert!(swap("street = 1", "street = 5").is_err());
         assert!(swap("distance = 1500.0", "distance = -1.0").is_err());
         assert!(swap("distance = 1500.0\n", "").is_err());
         let macro_ = MacroDefaults::load(&root).unwrap();
         assert!(macro_.check(&swap("land_use = \"210\"", "land_use = \"710\"").unwrap()).is_err());
-        assert!(macro_.check(&swap("dwellings = 800.0", "floor_area = 800.0").unwrap()).is_err());
+        assert!(macro_.check(&swap("dwellings = 600.0", "floor_area = 600.0").unwrap()).is_err());
         assert!(macro_.check(&swap("", "").unwrap()).is_ok());
     }
 
