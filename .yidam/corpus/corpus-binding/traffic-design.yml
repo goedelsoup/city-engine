@@ -90,9 +90,16 @@ description: |
   [sim-core::ttc](../component/sim-core-ttc.yml)). Nothing in the loop walks so. [verified]
   Source: [binding](../../catalog/ce-binding.md) and
   [the TTC encounter probe](../../catalog/ce-ttc-encounter-probe.md) at 977a300.
+  From 497a426d the engine reads the pack pinned at d51c46fb649d, which adds the HCM 2000
+  control delay and the HCM 2000 pedestrian-bicycle adjustment for permitted turns, 22 models,
+  37 parameter sets and 162 values in all. Binding holds the macro red wait to the control
+  delay's limit at no flow (see [the red wait](../engine-choice/macro-red-wait.yml)); nothing
+  runs the pedestrian adjustment. Every conformance outcome matches the baseline. [verified]
+  Source: [the pack](../../catalog/pack-traffic-design.md) and
+  [binding](../../catalog/ce-binding.md) at 497a426d.
 properties:
   corpus: traffic-design
-  pack_commit: b3f596a79646162240b39dd4e53bba835047015e
+  pack_commit: d51c46fb649dba4f437940af64b4c1b0907ee765
 links:
   - target: ../component/pack.yml
     relationship: read-by

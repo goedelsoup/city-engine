@@ -14,8 +14,8 @@ description: |
   **Why.** BPR on a capacity scaled to the share of the cycle a line is open (see
   [the movement capacity](macro-movement-capacity.yml)) slows a movement only as its flow nears
   that capacity, so until f710947 the assignment priced a red at nothing, while meso holds
-  every vehicle at it. traffic-design exports no model of a driver's delay at a signal; the gap
-  is absent. [verified] Source: gameplay defaults at ba9e70e. The lone driver's form was chosen
+  every vehicle at it. traffic-design then exported no model of a driver's delay at a signal, so
+  the gap was absent. [verified] Source: gameplay defaults at ba9e70e. The lone driver's form was chosen
   to match [the giving-way delay](meso-giving-way-delay.yml), whose queue meso's cells hold,
   not by matching either tier's times. [inference] The wait does not grow with the arc's flow,
   so a turn pocket of one lane is priced at its lone driver's wait however its queue backs up.
@@ -35,8 +35,7 @@ description: |
   back up at red in their one-lane pockets beyond what a lone driver waits, and the tiers pay
   for it; the macro tier's mean is now near the tiers', but that is the engine agreeing with
   itself, not a check of the form. [inference] A wait that grew with flow and lanes would price
-  the queue, and the engine has no corpus value to grow it by; it has asked traffic-design for
-  one in a draft, docs/open-questions/traffic-design-signal-delay.md. [inference]
+  the queue. [inference]
   **Arrivals are not at random.** Over minutes 10 to 40 a signalled movement is charged 21.3 s
   and costs 25.6 on micro and 24.1 on meso, and one that gives way 13.1, 18.3 and 15.0; 0.368
   of micro's crossings never stand. Before the charge, at a91cbfb, 0.533 never stood, 0.540 of
@@ -58,8 +57,20 @@ description: |
   drivers in all under a wait that knows when they arrive, but not a user equilibrium of it: a
   driver who leaves one saves time and takes the others' progression with them, a cost the
   assignment does not charge the driver. So it is the equilibrium, not the solver, that leaves
-  the platoons: started from them, the assignment walks away. [inference] The draft now also asks traffic-design for a
-  model of the delay under platoon arrivals. [inference]
+  the platoons: started from them, the assignment walks away. [inference]
+  **The HCM's limit.** From 497a426d, at traffic-design's re-pin, the pack exports the HCM 2000
+  control delay with a set for each arrival type, and the gap is a selection: the wait is that
+  delay's uniform term at no flow for Arrival Type 3, which traffic-design's model node holds to
+  be r²/2C, and binding refuses a pack whose arrival-type-3 set gives other than a uniform delay
+  coefficient of ½ and a progression factor of 1. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 497a426d. Nothing the engine runs changed, and every
+  conformance outcome matches the baseline. [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md) at 497a426d. So the form chosen to match the
+  giving-way delay turns out to be the HCM's own limit, and what stays the engine's is charging
+  that limit at every flow, not the form. [inference] The same model's uniform term rising with
+  the degree of saturation, its incremental term and its progression factor are now in the pack
+  to price the queue and the platoons, and the engine has not yet run them. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-red-wait
