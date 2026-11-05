@@ -16,6 +16,7 @@ use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::WorkModeChoice;
 use sim_core::pavement::{Aashto93, Design, Improvement};
 use sim_core::pedestrian::WeidmannParams;
+use sim_core::proforma::ProForma;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
 use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
@@ -43,6 +44,7 @@ pub const TTC_NODE: &str = "model/time-to-collision-power-law.yml";
 pub const NCHRP_684_NODE: &str = "model/nchrp-684-internal-capture-estimator.yml";
 pub const CICCONE_HALL_NODE: &str = "model/ciccone-hall-density-production.yml";
 pub const ARSW_NODE: &str = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml";
+pub const PRO_FORMA_NODE: &str = "model/residual-land-value-pro-forma.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
@@ -850,6 +852,34 @@ pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<Ars
         alpha: 1.0 - share("production-floor-share")?,
         beta: 1.0 - share("housing-floor-share")?,
         mu: 1.0 - share("building-land-share")?,
+    })
+}
+
+/// The residual land value pro forma as the engine reads it, around urban-land-markets' pack,
+/// which does not carry the model: the developer's profit from the gameplay default that quotes
+/// its node, and the mean floor's value over cost, the finance rate, the build period and the
+/// professional fees, which the corpus holds open or does not hold, from the defaults that take
+/// them. Refused once the pack carries the model, since the entries are then to be revisited.
+pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, String> {
+    use pack::defaults::GapKind;
+    if pack.models.iter().any(|m| m.node == PRO_FORMA_NODE) {
+        return Err(format!("the pack now carries {PRO_FORMA_NODE}; revisit the pro-forma-* gameplay defaults and read the pack's"));
+    }
+    let value = |name: &str, kind: GapKind| -> Result<f64, String> {
+        let id = format!("pro-forma-{name}");
+        let c = defaults.get(&id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != kind {
+            return Err(format!("{id} must be a gap of kind {kind:?}"));
+        }
+        let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+        Ok(unit.to_si(v))
+    };
+    Ok(ProForma {
+        value_over_cost: value("value-over-cost", GapKind::Open)?,
+        profit: value("developer-profit", GapKind::Unexported)?,
+        fees: value("professional-fees", GapKind::Absent)?,
+        finance_rate: value("finance-rate", GapKind::Open)?,
+        build_period: value("build-period", GapKind::Open)?,
     })
 }
 
