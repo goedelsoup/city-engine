@@ -1,0 +1,61 @@
+---
+name: city-engine pro forma probe
+description: An example that runs the residual land value pro forma on the starter city's nine blocks at the quantitative city's prices, printing what new floor for living and for work would leave for each block's land, and sweeps the defaults the corpus holds open.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/pro-forma-probe.rs
+---
+
+Run with `cargo run --release -p game --example pro-forma-probe`, read at commit 827eb46f. The
+pro forma is sim-core's proforma, on gameplay defaults read around urban-land-markets' pack,
+which does not carry the model: the developer's profit at the upper end of its node's band, and
+the mean floor's value over cost k, the finance rate, the build period and the fees, which the
+corpus holds open or does not hold. Prices are game::block_values', each against the mean over
+the blocks that have one. A unit of new floor at p times the mean sells for k·p times its cost at
+the build period's end, less profit; its cost and fees fall at the middle; both are discounted
+continuously. The residual is what is left for land, as a share of the floor's building cost.
+Nothing is fitted and nothing in the loop builds on it. It printed:
+
+    k 1.3, profit 0.2, fees 0.1, finance 0.060/yr, build 2 yr; break-even at 1.1231 times the mean
+      block   floor price  residual  commercial price  residual
+      (1, 1)       0.9617   -0.1489                 -         -
+      (2, 1)       1.0130   -0.1016                 -         -
+      (3, 1)       0.9155   -0.1915                 -         -
+      (1, 2)       1.0167   -0.0982                 -         -
+      (2, 2)            -         -            0.8750   -0.2289
+      (3, 2)            -         -            1.0569   -0.0611
+      (1, 3)       0.9652   -0.1457                 -         -
+      (2, 3)       1.2180   +0.0876            1.0681   -0.0507
+      (3, 3)       0.9100   -0.1966                 -         -
+    k: break-even, and the blocks where new floor for living and for work pays
+               1   1.4600  0 of 7  0 of 3
+             1.1   1.3273  0 of 7  0 of 3
+             1.2   1.2167  1 of 7  0 of 3
+             1.3   1.1231  1 of 7  0 of 3
+             1.5   0.9734  3 of 7  2 of 3
+               2   0.7300  7 of 7  3 of 3
+    finance: break-even, and the blocks where new floor for living and for work pays
+            0/yr   1.0577  1 of 7  1 of 3
+         0.03/yr   1.0899  1 of 7  0 of 3
+         0.06/yr   1.1231  1 of 7  0 of 3
+          0.1/yr   1.1689  1 of 7  0 of 3
+    build: break-even, and the blocks where new floor for living and for work pays
+            1 yr   1.0899  1 of 7  0 of 3
+            2 yr   1.1231  1 of 7  0 of 3
+            4 yr   1.1925  1 of 7  0 of 3
+
+New floor leaves nothing for land at 1.123 times the mean price, so on the starter city only the
+homes of the mixed block (2, 3), at 1.218, pay, leaving 8.8% of their building cost for land. The
+middle block, whose land earns the most, has the cheapest commercial floor, 0.875 times the mean,
+because it holds the most floor: the residual reads the price of a further unit of floor, and
+land rent what all of a block's floor earns. The flats blocks beside the middle one, at 1.01 and
+1.02, fall about a tenth of cost short, and the corners about a seventh to a fifth.
+
+Break-even falls as 1/k, from 1.46 at k of one to 0.73 at two, and the count of paying blocks
+moves with it: none at 1.1, one block's homes at 1.2 and 1.3, three of seven and two of three
+blocks' commercial floor at 1.5, and all of them at two. Finance from none to 10% a year moves
+break-even from 1.058 to 1.169, and a build period of one year to four from 1.090 to 1.193, with
+one block's homes paying throughout and its commercial floor only with no finance. Over these
+ranges where the residual changes sign answers to k far more than to the terms the corpus's
+formulation names.

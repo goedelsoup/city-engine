@@ -683,6 +683,23 @@ impl ArswDefaults {
     }
 }
 
+/// The residual land value pro forma, read around urban-land-markets' pack. Nothing in the loop
+/// builds on it: [`BlockValue::residuals`] says what new floor would leave for a block's land,
+/// for the viewer to show and the pro forma probe.
+#[derive(Debug, Clone, Copy)]
+pub struct ProFormaDefaults(pub sim_core::proforma::ProForma);
+
+impl ProFormaDefaults {
+    /// Reads the developer's profit, the mean floor's value over cost, the finance rate, the
+    /// build period and the professional fees from gameplay-defaults.toml, under `root`,
+    /// checking that urban-land-markets' pack does not carry the model.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
+        binding::game_pro_forma(&ulm, &defaults).map(ProFormaDefaults)
+    }
+}
+
 /// Webster's rule for a signal's cycle, with the id of the set its coefficients came from.
 /// Nothing in the loop runs it: the city's signals keep the level's plan, and
 /// [`webster_plan`] times one for comparison.
@@ -725,6 +742,15 @@ pub struct BlockValue {
     pub commercial_price: Option<f64>,
     /// What its land earns, every block's land the same.
     pub land_rent: f64,
+}
+
+impl BlockValue {
+    /// What a unit of new floor for living and for work would leave for the block's land under
+    /// the pro forma `p`, at the block's prices, as a share of what building it costs; none where
+    /// the block has no such floor to price it by.
+    pub fn residuals(&self, p: &sim_core::proforma::ProForma) -> (Option<f64>, Option<f64>) {
+        (self.floor_price.map(|x| p.residual(x)), self.commercial_price.map(|x| p.residual(x)))
+    }
 }
 
 /// Each of the city's blocks under the quantitative city `m`, from the south-west, a row at a
@@ -2190,6 +2216,27 @@ mod tests {
         assert!((mean(v.iter().filter_map(|b| b.floor_price).collect()) - 1.0).abs() < 1e-9);
         let dearest = v.iter().max_by(|a, b| a.land_rent.total_cmp(&b.land_rent)).unwrap();
         assert_eq!((dearest.column, dearest.row), (2, 2));
+    }
+
+    #[test]
+    fn new_floor_pays_for_its_land_only_on_the_blocks_priced_over_break_even() {
+        let root = pack::repo_root().unwrap();
+        let p = ProFormaDefaults::load(&root).expect("pro forma defaults").0;
+        let year = 365.25 * 86400.0;
+        assert_eq!((p.value_over_cost, p.profit, p.fees), (1.3, 0.2, 0.1));
+        assert!((p.finance_rate * year - 0.06).abs() < 1e-15 && (p.build_period / year - 2.0).abs() < 1e-12);
+        let m = ArswDefaults::load(&root).unwrap().0;
+        let walk = PedestrianDefaults::load(&root).unwrap().desired_speed.mean;
+        for b in block_values(game().city(), &m, walk).unwrap() {
+            let (homes, work) = b.residuals(&p);
+            assert_eq!(homes.is_some(), b.floor_price.is_some());
+            assert_eq!(work.is_some(), b.commercial_price.is_some());
+            for (r, x) in [(homes, b.floor_price), (work, b.commercial_price)] {
+                if let (Some(r), Some(x)) = (r, x) {
+                    assert_eq!(r > 0.0, x > p.break_even(), "({}, {})", b.column, b.row);
+                }
+            }
+        }
     }
 
     #[test]

@@ -1,0 +1,59 @@
+# Prompt for urban-land-markets: exporting the residual land value pro forma
+
+**For:** a session working in urban-land-markets. Its maintainer carries this over;
+city-engine never writes to a corpus.
+**Read against:** urban-land-markets at `ea0ecdb4`, the engine's pack pin, and at `f0d8c3c`, its
+main when this was drafted: `model/residual-land-value-pro-forma.yml` and its five parameter
+nodes, developer profit, GDV, construction cost, finance rate and build period. The pack at
+`ea0ecdb4` exports one model, Ciccone and Hall's; the pro forma and its parameter nodes were in
+the corpus then, and the pack does not carry them.
+**Status:** open.
+
+---
+
+city-engine runs the residual land value pro forma on its starter city's nine blocks, at the
+floor prices Ahlfeldt, Redding, Sturm and Wolf's quantitative city gives them, to show what a
+unit of new floor would leave for each block's land. Its viewer shows the residual and nothing in
+the game builds on it. No pack carries the model, so the engine reads the developer's profit from
+its parameter node as an unexported gameplay default, quoting it, and takes the rest as gameplay
+defaults of its own. Nothing here is a claim about any city's land. It is about what the pack
+lets an engine run.
+
+## What the corpus already says
+
+The model node's formulation, which it holds as inference, is RLV = GDV − (construction cost +
+professional fees + finance cost + developer profit), each outflow and inflow discounted to the
+date of land purchase over the build period, with development proceeding when RLV exceeds the
+site's existing-use value plus a premium the landowner requires to sell. The developer profit
+node gives a band of 15–20% of gross development value, from planning guidance in England, as
+verified, with no central value. The nodes for GDV, construction cost, finance rate and build
+period hold their values open. No node gives professional fees, existing-use value or the
+landowner's premium.
+
+## What the engine asks
+
+1. Would the corpus build its pack again and export the pro forma, with its formulation, and the
+   developer profit band as a range an engine may draw from or pick within?
+2. The quantitative city prices floor only against a city's mean. Would the corpus hold anything
+   on the ratio of new floor's value to the cost of building it, around which a pro forma might
+   be run where prices are known only as ratios, such as what the new construction node records
+   of prices against minimum production cost?
+3. Would it hold professional fees, as a share of construction cost or otherwise, and the
+   landowner's premium over existing-use value, so the formulation's every term has a node?
+4. The formulation discounts each flow to the land's purchase over the build period. Does the
+   corpus say when, within the period, costs fall, or how the discounting compounds?
+
+## Engine evidence
+
+The engine's gameplay defaults set new floor at the city's mean to sell for 1.3 times what it
+costs to build, the developer's profit at 20% of GDV, fees at 10% of cost, finance at 6% a year
+discounted continuously and the build period at two years, with costs paid at its middle and the
+floor sold at its end. New floor then leaves nothing for land at 1.123 times the mean price. On
+the starter city only the flats beside the northern offices, at 1.218 times the mean, clear it,
+leaving 8.8% of building cost for land; the offices block, whose land earns the most, has the
+cheapest commercial floor, 0.875 times the mean, as it holds the most floor. At a value over cost
+of 1.2 one block's homes pay and at 1.5 three of seven and two of three blocks' commercial floor,
+while finance from none to 10% a year and the build period from one year to four move break-even
+only between 1.06 and 1.19 (the `pro-forma-probe` example at `827eb46f`). Where the residual
+changes sign answers to the value over cost far more than to the terms the corpus prices. That
+is evidence about the engine, not about any city.

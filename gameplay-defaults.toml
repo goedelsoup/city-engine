@@ -880,3 +880,64 @@ gap_kind = "absent"
 gap = "No claim in urban-land-markets gives 1 − µ, land's share in building floor space from capital and land. Its node for the Berlin estimates records the shares the paper used only in its untagged conditions: \"Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 − µ = 0.25.\""
 rationale = "The engine takes the paper's choice, since the six estimates the engine reads around the pack were fitted with it, so they run in the model they were fitted in. The share sets land prices from floor prices. Taking it is a gameplay default, not a corpus claim."
 used_by = "binding::game_quantitative_city, through game::ArswDefaults::load. Nothing in the loop runs the model; the arsw probe does."
+
+[[entry]]
+id = "pro-forma-developer-profit"
+not_a_corpus_claim = true
+value = 20
+unit = "%"
+corpus = "urban-land-markets"
+gap_kind = "unexported"
+omitted_node = "parameter/residual-land-value-pro-forma-developer-profit.yml"
+span = "For plan making in England, a developer return of 15–20% of gross development value may be considered suitable, with other figures where evidence supports them and a lower one for affordable housing sold at a known value. [verified]"
+tier = "verified"
+gap = "urban-land-markets' pack at ea0ecdb4 exports one model, Ciccone and Hall's. The residual land value pro forma and its parameter nodes were in the corpus at that commit, but the pack does not carry them. The parameter node gives a band of 15 to 20% of gross development value, prescribed for testing plan policies in England, as verified, and holds open what return developers earn or require."
+rationale = "The band's upper end. The node gives no central value, so taking the end, which builds less, is the engine's choice. The entry stands until the pack carries the model, and binding::game_pro_forma refuses to run while it remains then."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+
+[[entry]]
+id = "pro-forma-value-over-cost"
+not_a_corpus_claim = true
+value = 1.3
+unit = "1"
+corpus = "urban-land-markets"
+gap_kind = "open"
+open_node = "parameter/residual-land-value-pro-forma-gdv.yml"
+gap = "The pro forma needs a gross development value and a construction cost, and urban-land-markets holds both as open: no source gives either. The quantitative city prices a block's floor only against the city's mean, so the engine needs the mean's value over the cost of building a unit of floor."
+rationale = "A city at the mean sells new floor for 1.3 times what it costs to build, so that, after profit, fees and finance, building pays on the dearer blocks and not on the cheaper. The figure is a gameplay value chosen for that, not a claim about any city's prices or costs. The same ratio serves floor for living and for work."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+
+[[entry]]
+id = "pro-forma-finance-rate"
+not_a_corpus_claim = true
+value = 0.06
+unit = "1/yr"
+corpus = "urban-land-markets"
+gap_kind = "open"
+open_node = "parameter/residual-land-value-pro-forma-finance-rate.yml"
+gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value."
+rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+
+[[entry]]
+id = "pro-forma-build-period"
+not_a_corpus_claim = true
+value = 2
+unit = "yr"
+corpus = "urban-land-markets"
+gap_kind = "open"
+open_node = "parameter/residual-land-value-pro-forma-build-period.yml"
+gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size."
+rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."
+
+[[entry]]
+id = "pro-forma-professional-fees"
+not_a_corpus_claim = true
+value = 10
+unit = "%"
+corpus = "urban-land-markets"
+gap_kind = "absent"
+gap = "The pro forma's formulation names professional fees among its outflows, and urban-land-markets holds no parameter node for them."
+rationale = "Ten percent of construction cost, a gameplay value, paid with it."
+used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load. Nothing in the loop builds on the residual; the viewer's inspect panel and the pro forma probe show it."

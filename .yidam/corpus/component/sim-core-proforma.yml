@@ -1,0 +1,37 @@
+class: component
+label: sim-core::proforma — whether new floor pays for its land, by block
+description: |
+  proforma runs the residual land value pro forma on the macro tier. A unit of new floor at a
+  price against the city's mean sells for the mean floor's value over its building cost times
+  that price, at the build period's end and less the developer's profit; its building cost and
+  fees fall at the period's middle; both are discounted continuously at the finance rate. What
+  is left is the residual for land, as a share of the floor's building cost, and break_even
+  gives the price at which it is nothing. [verified] Source: crates/sim-core/src/proforma.rs,
+  and [sim-core](../../catalog/ce-sim-core.md) at 84fef33d.
+  The closure is the engine's: the quantitative city prices floor only against the mean, so the
+  pro forma runs on the ratio of value to cost rather than on a gross development value and a
+  construction cost, and nothing weighs the residual against the land's present use and the
+  premium its owner would ask, which the formulation names. [verified] Source: the module's
+  comment, at 84fef33d.
+  No pack carries the model, so binding reads its parameters from gameplay defaults and refuses
+  them once the pack carries it (see [the pro forma defaults](../engine-choice/pro-forma-defaults.yml)).
+  The game prices each block's new floor for living and for work at the quantitative city's
+  prices (see [the quantitative city](sim-core-arsw.yml)), the viewer shows it, and nothing in
+  the loop builds on it. [verified] Source: [binding](../../catalog/ce-binding.md),
+  [game](../../catalog/ce-game.md) and [the viewer](../../catalog/ce-viewer.md) at 13481686
+  and a598df30.
+  On the starter city new floor breaks even at 1.123 times the mean price, and only the homes
+  beside the northern offices, at 1.218, leave something for land, 8.8% of their building cost.
+  The middle block, whose land earns the most, has the cheapest commercial floor, as it holds
+  the most. [verified] Source: [the pro forma probe](../../catalog/ce-pro-forma-probe.md) at
+  827eb46f.
+  The residual prices a further unit of floor where land rent prices all of it, so a block can
+  earn the most for its land and be the last place new floor pays. Were development to act on
+  the residual, new floor would go where floor is dear against the mean, not where land earns
+  the most. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/proforma.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

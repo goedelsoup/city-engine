@@ -281,3 +281,10 @@ carries the node. It reads arsw-epsilon, -nu, -lambda, -delta, -eta and -rho, ea
 unexported, converting the decay rates per minute to per second, and
 arsw-production-floor-share, -housing-floor-share and -building-land-share, each required to be
 absent, setting α, β and µ to one less each share.
+
+At 13481686 PRO_FORMA_NODE names the residual land value pro forma, and game_pro_forma returns
+its ProForma from gameplay defaults alone, refusing if the pack carries the node. It reads
+pro-forma-developer-profit, required to be unexported, pro-forma-value-over-cost,
+-finance-rate and -build-period, each required to be open, and pro-forma-professional-fees,
+required to be absent, converting percent to a share, the rate per year to per second and the
+period to seconds.

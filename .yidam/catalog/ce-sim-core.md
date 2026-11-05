@@ -873,3 +873,13 @@ rent its floor earns, floor price times residential floor plus commercial price 
 commercial floor, over its land: what the land earns from the floor as it stands, in any mix of
 uses. A new test holds it scaling with neither the unit of floor nor that of land. The module's
 5 tests pass.
+
+At 84fef33d a proforma module holds the residual land value pro forma's ProForma: the mean
+floor's value over its building cost, the developer's profit as a share of gross development
+value, fees as a share of cost, a finance rate per second and a build period in seconds.
+residual gives what a unit of new floor at a price against the mean leaves for land, as a share
+of its building cost, with the sale at the period's end net of profit and the cost and fees at
+its middle, both discounted continuously; break_even gives the price at which it leaves
+nothing. The module's comment says nothing in it weighs the residual against the land's present
+use. Two tests hold the residual with no finance at value after profit less cost and fees, and
+the residual rising through nothing at break-even, with finance and a longer build raising it.

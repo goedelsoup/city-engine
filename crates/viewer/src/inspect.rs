@@ -402,7 +402,7 @@ fn panel(
         Selected::Vehicle(id) => Some(describe_vehicle(&city, id).unwrap_or_else(|| format!("vehicle {id}\nno longer on micro"))),
         Selected::Junction(j) => Some(describe_junction(&city, j)),
         Selected::Link(l) => {
-            let block = prices.block_beside(l).map(|b| format!("\n{}", crate::price::describe(b))).unwrap_or_default();
+            let block = prices.block_beside(l).map(|b| format!("\n{}", crate::price::describe(b, &prices.pro_forma))).unwrap_or_default();
             Some(describe_link(&city, &wear, l) + &block)
         }
     };

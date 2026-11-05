@@ -5,10 +5,16 @@
 //! ratios in any unit of floor, land or workers, so the overlay and the inspect panel show each
 //! price against the city's mean. The scale and the colours are drawing choices. The blocks lie
 //! between the streets, so this overlay and those that shade links show together.
+//!
+//! The residual land value pro forma ([`game::ProFormaDefaults`]) says what a unit of new floor
+//! would leave for each block's land at those prices, as a share of what building it costs. The
+//! inspect panel shows it, and the overlay rings each block where new floor of either kind would
+//! pay. Nothing builds on it.
 
 use bevy::prelude::*;
-use game::{ArswDefaults, BlockValue, Game, PedestrianDefaults};
+use game::{ArswDefaults, BlockValue, Game, PedestrianDefaults, ProFormaDefaults};
 use sim_core::network::LinkId;
+use sim_core::proforma::ProForma;
 
 use crate::City;
 
@@ -24,23 +30,31 @@ pub struct Prices {
     pub values: Vec<BlockValue>,
     /// Each block's kerbs, as [`game::StarterCity::kerbs`] gives them, in the order of `values`.
     pub kerbs: Vec<[LinkId; 4]>,
+    pub pro_forma: ProForma,
     pub on: bool,
 }
 
 impl Prices {
-    /// The model's prices on `game`'s blocks, its parameters and the walkers' speeds read under
-    /// `root`.
+    /// The model's prices on `game`'s blocks, its parameters, the walkers' speeds and the pro
+    /// forma read under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
         let m = ArswDefaults::load(root)?.0;
         let walk = PedestrianDefaults::load(root)?.desired_speed.mean;
         let values = game::block_values(game.city(), &m, walk)?;
         let kerbs = values.iter().map(|b| game.city().kerbs(b.column, b.row)).collect();
-        Ok(Prices { values, kerbs, on: false })
+        let pro_forma = ProFormaDefaults::load(root)?.0;
+        Ok(Prices { values, kerbs, pro_forma, on: false })
     }
 
     /// The block link `l` runs past, with it on its right.
     pub fn block_beside(&self, l: LinkId) -> Option<&BlockValue> {
         self.kerbs.iter().position(|k| k.contains(&l)).map(|i| &self.values[i])
+    }
+
+    /// Whether new floor of either kind on `b` would leave something for its land.
+    pub fn pays(&self, b: &BlockValue) -> bool {
+        let (homes, work) = b.residuals(&self.pro_forma);
+        homes.into_iter().chain(work).any(|r| r > 0.0)
     }
 }
 
@@ -50,19 +64,25 @@ pub fn dearness(rent: f64) -> f64 {
     (0.5 + rent.log10() / (2.0 * SPAN.log10())).clamp(0.0, 1.0)
 }
 
-/// A block's values as the inspect panel shows them.
-pub fn describe(b: &BlockValue) -> String {
+/// A block's values as the inspect panel shows them, with what new floor would leave for its
+/// land under `p`.
+pub fn describe(b: &BlockValue, p: &ProForma) -> String {
     let opt = |x: Option<f64>| x.map_or("none".to_string(), |x| format!("{x:.2}"));
+    let residual = |x: Option<f64>| x.map_or("none".to_string(), |x| format!("{:+.0}%", 100.0 * x));
+    let (homes, work) = b.residuals(p);
     format!(
         "block ({}, {}), against the city's mean: land rent {:.2}, floor price {}, commercial {}\n\
-         {:.1}% of the city's workers live here, {:.1}% work here",
+         {:.1}% of the city's workers live here, {:.1}% work here\n\
+         new floor leaves for land, of its building cost: for living {}, for work {}",
         b.column,
         b.row,
         b.land_rent,
         opt(b.floor_price),
         opt(b.commercial_price),
         100.0 * b.residents,
-        100.0 * b.workers
+        100.0 * b.workers,
+        residual(homes),
+        residual(work)
     )
 }
 
@@ -81,7 +101,8 @@ fn toggle(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
     }
 }
 
-/// Each block shaded by nested outlines inside its sidewalks.
+/// Each block shaded by nested outlines inside its sidewalks, and ringed in white where new
+/// floor would pay.
 fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
     if !prices.on {
         return;
@@ -93,6 +114,9 @@ fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
         let centre = Vec2::new(edge + (b.column as f32 - 0.5) * block, edge + (b.row as f32 - 0.5) * block);
         let colour = crate::pm25::colour(dearness(b.land_rent));
         let mut side = block - 2.0 * inset;
+        if prices.pays(b) {
+            gizmos.rect_2d(Isometry2d::from_translation(centre), Vec2::splat(side + HATCH), Color::WHITE);
+        }
         while side > 0.0 {
             gizmos.rect_2d(Isometry2d::from_translation(centre), Vec2::splat(side), colour);
             side -= 2.0 * HATCH;
@@ -117,5 +141,7 @@ mod tests {
         let dearest = prices.values.iter().max_by(|a, b| a.land_rent.total_cmp(&b.land_rent)).expect("blocks");
         assert!(dearness(dearest.land_rent) > 0.5);
         assert_eq!((dearness(1.0 / SPAN), dearness(1.0), dearness(SPAN * SPAN)), (0.0, 0.5, 1.0));
+        assert!(prices.values.iter().any(|b| prices.pays(b)) && !prices.values.iter().all(|b| prices.pays(b)));
+        assert!(describe(dearest, &prices.pro_forma).contains("for living none"));
     }
 }
