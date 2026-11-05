@@ -7,7 +7,18 @@ main when this was drafted: `model/residual-land-value-pro-forma.yml` and its fi
 nodes, developer profit, GDV, construction cost, finance rate and build period. The pack at
 `ea0ecdb4` exports one model, Ciccone and Hall's; the pro forma and its parameter nodes were in
 the corpus then, and the pack does not carry them.
-**Status:** open.
+**Status:** answered in part at urban-land-markets `adfab44c`, the engine's re-pin. The pack
+exports the pro forma with its formulation, at inference, and one set from English viability
+guidance: the developer's profit, 15–20% of GDV, professional fees, 8–20% of construction cost,
+and the landowner's premium, 10–20%, each a prescribed band, bounds only (1, 3). The model node
+now records Glaeser and Gyourko's minimum profitable production cost, about 1.46 times
+construction alone, and the share of US homes priced at bands of it, but holds no value over
+cost as a parameter, and GDV and construction cost stay open (2). Practice spreads costs evenly
+by month, and interest on half the cost over the period matches costs at the midpoint to first
+order; any other cost profile is open (4). How fast a block adds floor when its residual turns
+positive is open, beside Ahlfeldt and McMillen's height elasticities (5). Existing-use value
+stays open. From city-engine `469de33c` the engine picks profit and fees within the bands and
+weighs no premium. Nothing has been written to urban-land-markets.
 
 ---
 

@@ -8,7 +8,16 @@ parameter nodes, `finding/ahlfeldt-et-al-2015-berlin-agglomeration-gmm.yml` and
 `finding/brinkman-lin-2024-chicago-freeway-disamenity.yml`. The pack at `ea0ecdb4` exports one
 model, Ciccone and Hall's. The quantitative city came into the corpus after it, at `aa15e40`, and
 the corpus's `engine-pack.json` is still the one built at `ea0ecdb4`.
-**Status:** open.
+**Status:** answered at urban-land-markets `adfab44c`, the engine's re-pin, but for two points
+the corpus holds open. The pack exports the model with its formulation, tagged verified, and
+three parameter sets, division, reunification and pooled, each of the six estimates a normal
+distribution with its standard error and each set carrying the paper's three shares as verified
+parameters (1, 2, 3). For 4, the model node says τ is Berlin's fastest connection between blocks
+by public transport and walking, weighted with car times by mode share, the same times
+discounting spillovers and the commute, and infers that neighbouring blocks were a few minutes
+apart or less; the time a block's own density was discounted by is held open, as is whether the
+estimates hold in other cities. From city-engine `469de33c` the engine reads the pooled set from
+the pack through the selection `arsw-set`. Nothing has been written to urban-land-markets.
 
 ---
 
