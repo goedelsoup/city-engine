@@ -387,3 +387,12 @@ to a whole link, ties to the lower id, and ::improvements takes whether a street
 arterial. Its test now holds that an arterial is first resurfaced within five years before its
 design period and a collector as before, and a new test that the busiest are classed
 arterials. The crate's 38 tests pass.
+
+At 6c749e3 WaterDefaults reads the Shamir and Howard set's id, the starting rate, the range
+for a and the mains' age at founding, and Game::mains lays "one under each block of street, in
+the order of their lower link's id", each Main pairing the block's two links, a kilometre for
+each kilometre of block, its a drawn uniformly over the range from a fixed seed, WATER_SEED.
+Main::breaks gives the breaks expected between two of the city's years and ::rate_in the
+breaks a year in one. A new test holds that every link lies under exactly one main, that each
+a lies in the range and not all are equal, and that the same city lays the same mains. The
+crate's 39 tests pass.

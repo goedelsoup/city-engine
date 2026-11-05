@@ -217,3 +217,9 @@ At f609ea7 binding::game_arterial_improvement reads the HERS levels of the class
 pavement-arterial-class names and the share pavement-arterial-share gives, checked to lie from
 0 to 1. It and game_improvement share hers_set and hers_rule, which check that a class's
 reconstruction level lies below its deficiency level below the resurfaced cap.
+
+At 6c749e3 binding::game_water_mains reads Shamir and Howard's one set (SHAMIR_HOWARD_NODE),
+its a as an observed range checked to be positive and per year, with the gameplay defaults
+water-main-initial-break-rate, checked positive in 1/(km*yr), water-main-break-coefficient-draw,
+which takes only "uniform", and water-main-age-at-founding, checked not negative. "The range is
+the pack's; the starting rate, the draw and the age are the engine's."

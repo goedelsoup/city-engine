@@ -82,3 +82,9 @@ reconstructed. The crate's 6 tests pass.
 
 At f609ea7 the link panel names the street's class, minor arterial or collector, with its
 levels, and its format strings use escapes rather than literal newlines.
+
+At 6c749e3 the Wear resource also keeps the city's water mains (Game::mains), and the link
+panel adds the main under the street's block: its length, its a, its breaks a year now, the
+year it reaches one a year and the breaks expected over 60 years. Its test reads link 0's main,
+0.20 km with a 0.1067, 0.004 breaks a year now, one a year at year 52 and 22.5 expected over 60
+years. The crate's 6 tests pass.

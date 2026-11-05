@@ -34,3 +34,8 @@ hour over a kilometre of road, converted to per second and metre". The loader's 
 the same three, and its test checks that a per-metre coefficient times a distance, 1,800 veh/h,
 and 1,100 changes per hour and kilometre each come out the same in SI, and
 every_schema_unit_deserializes passes.
+
+At 6c749e3 the loader's Unit enum gains 1/(km*yr), "A rate a kilometre a year, as a water
+main's breaks; SI per metre and second", for a gameplay default; the schema's unit enum does
+not gain it, since no pack gives a value in it. Its conversion test checks 0.02 a kilometre a
+year back from SI.

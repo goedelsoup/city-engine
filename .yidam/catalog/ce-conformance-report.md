@@ -140,3 +140,8 @@ pavement-hers-functional-class and pavement-improvement-period-years.
 At f609ea7 the HERS paragraph adds that "The 0.3333 of streets with the most weekday ESALs are
 classed `urban_minor_arterial`, reconstructed below 2 and resurfaced below 2.6", naming the
 two new gameplay defaults. All outcomes match the baseline.
+
+At 6c749e3 a paragraph follows the HERS one: "Game water mains break by Shamir and Howard's
+exponential model", a main under every block, 0 years old at founding, breaking 0.02 times a
+kilometre a year when laid, each drawing its a uniformly from 0.05 to 0.15 a year, naming the
+three water-main gameplay defaults.
