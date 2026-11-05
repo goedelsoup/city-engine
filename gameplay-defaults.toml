@@ -587,7 +587,7 @@ corpus = "civic-infrastructure"
 gap_kind = "open"
 open_node = "load-condition/distribution-transformer-peak-load.yml"
 gap = "civic-infrastructure's pack exports IEEE C57.91's aging and rated thermal inputs and no load. Its peak-load node holds DOE's assumed first-year peak loading (50 to 130 percent of nameplate, median 85) and measured peaks with a mode of 0.46, and holds a representative peak loading, and whether the two agree, as [open]; no hourly load shape is held."
-rationale = "Every transformer carries a steady 0.85 of its rating, day and night, at the pack's 30 °C reference ambient, so its rises sit at their ultimate values and the oil time constant the pack does not give never enters. 0.85 is DOE's assumed median peak, taken as a load held all day; a real day's load falls well below its peak, so this ages insulation faster than a daily cycle peaking at 0.85 would. It is not a figure from any source for a steady load."
+rationale = "Every transformer carries a steady 0.85 of its rating, day and night, at the pack's 30 °C reference ambient, so its rises sit at their ultimate values and the oil time constant, which the pack exports only as an observed range of 181 to 332 minutes, bounds only, never enters. 0.85 is DOE's assumed median peak, taken as a load held all day; a real day's load falls well below its peak, so this ages insulation faster than a daily cycle peaking at 0.85 would. It is not a figure from any source for a steady load."
 used_by = "binding::game_transformers, through game::PowerDefaults::load; game::Game::transformers loads the transformers."
 
 [[entry]]
