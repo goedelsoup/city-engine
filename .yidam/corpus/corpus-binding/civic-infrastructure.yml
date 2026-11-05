@@ -59,6 +59,15 @@ description: |
   places a street in a class (see [the arterial share](../engine-choice/pavement-arterial-share.yml)).
   [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
   report](../../catalog/ce-conformance-report.md) at f609ea7.
+  From 6c749e3 the game also runs Shamir and Howard's exponential break model, with
+  a water main under every block, each drawing its own a over the pack's observed range, the
+  starting rate, the draw and the mains' age gameplay defaults (see
+  [sim-core::water](../component/sim-core-water.yml)), and the conformance report states it.
+  [verified] Source: [binding](../../catalog/ce-binding.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md) at 6c749e3. IEEE C57.91's insulation aging is
+  still not run: the pack exports its aging equation's constants but none of the rated rises,
+  ambient temperature or loads a transformer's hot-spot temperature needs. [verified] Source:
+  [the pack](../../catalog/pack-civic-infrastructure.md).
 properties:
   corpus: civic-infrastructure
   pack_commit: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0

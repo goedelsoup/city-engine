@@ -1,0 +1,29 @@
+class: component
+label: sim-core::water — Shamir and Howard's break rate as a main ages
+description: |
+  BreakRate holds a water main's breaks a kilometre a year when laid, λ(t0), and the coefficient
+  a by which the rate grows, λ(t) = λ(t0)·e^{a·(t−t0)}, and gives the rate at an age, the breaks
+  a kilometre expected between two ages as the rate's integral, and the age at which the rate
+  reaches a given one. [verified] Source: crates/sim-core/src/water.rs, and
+  [sim-core](../../catalog/ce-sim-core.md), at 6c749e3. Its test holds that the rate grows by e
+  in 1/a years and that the years' integrals sum to the span's. [verified] Source: the same.
+  Binding's game_water_mains reads a as civic-infrastructure's observed range of 0.05 to 0.15 a
+  year, and the game lays one main under each block of street, each drawing its own a over that
+  range, the starting rate and the mains' age gameplay defaults (see
+  [the starting rate](../engine-choice/water-main-initial-break-rate.yml),
+  [the draw](../engine-choice/water-main-break-coefficient-draw.yml) and
+  [the age at founding](../engine-choice/water-main-age-at-founding.yml)). [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
+  6c749e3.
+  Run so, the starter city's 24 mains, 3.84 km, break 0.077 times a year at its founding and
+  23.7 a year at year 50, 478 times in the sixth decade. [verified] Source:
+  [the water break probe](../../catalog/ce-water-break-probe.md) at 6c749e3. It is the
+  engine's first model of a network under the streets rather than on them, and nothing breaks
+  in play: breaks are an expectation a main is drawn with, shown in the viewer's link panel,
+  not events that close a street or cut supply. [inference]
+properties:
+  crate: sim-core
+  source_path: crates/sim-core/src/water.rs
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of
