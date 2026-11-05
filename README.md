@@ -171,6 +171,15 @@ its green. The rule times protected phases, and the level's lefts are permissive
 the through green, which is the likeliest reason it does worse. The split and the design flows
 are gameplay defaults; traffic-design holds lost time and saturation flow as site inputs, not
 values to export.
+Walkers cross only at the junctions, but the game can reckon what crossing between them would
+cost. Each block is given a crossing across the street's 18 m, its critical gap the HCM's
+tc = L/Sp + ts with traffic-design's 3 s start-up and the game's 1.07 m/s clearance speed,
+19.8 s, and a walker arriving at random waits Adams' delay for that gap in the block's routed
+two-way flow (`--example midblock-crossing-probe`). From 21:00 to 06:00 every block is quicker
+than the 38.3 s a walker waits for WALK at a signal; at the peaks none is, and at 17:00 the
+waits run from 119 to 297 s. A refuge halving the crossing brings them to 14 to 22 s. The wait's
+form and the speed are gameplay defaults, the pack exporting no delay, and the corpus holds the
+HCM's critical gap conservative against the gaps walkers accept.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
@@ -1055,7 +1064,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**173 nodes** · 15 open · 224 sources · claims 1419v / 668i / 34o · edges 353v / 1i / 0o · genesis 2026-10-18
+**176 nodes** · 15 open · 225 sources · claims 1432v / 670i / 34o · edges 359v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

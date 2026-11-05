@@ -336,3 +336,12 @@ the shared arrow takes the larger left ratio. webster-design-flows is
 "critical-hour-busiest-approach", a selection: the hour whose critical ratios sum highest, each
 phase its busiest approach at any junction, every junction one plan all day, from the flows the
 level's own plan routes, without iterating.
+
+At 1d29459 two entries join for traffic-design. midblock-crossing-wait is "adams-lone-walker",
+absent: the pack exports the HCM's critical gap and no delay, its node saying the HCM computes
+delay from the gap and the flow by a formula it did not read. A walker arriving at random waits
+Adams' delay at the critical gap in the traffic over every lane it crosses, every block given a
+crossing across the street's full width with no refuge, in its routed two-way flow.
+midblock-crossing-speed is "pedestrian-clearance-speed", a selection: the HCM's Sp is not
+exported; the engine walks the gap at the speed it times its signalled crossings' clearance by,
+the slower of the two speeds the node names.

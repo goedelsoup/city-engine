@@ -782,3 +782,12 @@ time L and a sum of critical flow ratios Y, and None at Y of 1 or more. split sh
 effective green C − L among the phases in proportion to their flow ratios. Its test holds that
 the cycle grows steeply as Y nears 1, is refused at 1, and that the split fills the effective
 green. The crate comment names webster among the modules serving macro.
+
+At 1d29459 yielding gains PedestrianGap, a walker's crossing where nothing stops traffic, as the HCM
+times it. It holds the start-up time ts; ::critical_gap gives tc = L/Sp + ts for a crossing L
+metres long walked at Sp, and ::wait the mean wait of a walker arriving at random, Adams' delay
+at that gap in a random stream of q vehicles a second over every lane crossed. Adams' delay is
+now one function the driver's GapAcceptance::adams_delay shares. Its test holds NCHRP 562's 9 s
+and 15 s for 24 ft and 48 ft at 4 ft/s, that a walker's wait is a driver's at the same gap, that
+doubling the crossing more than doubles the wait, and that no traffic means no wait. The module
+comment names the walker among those that yield.
