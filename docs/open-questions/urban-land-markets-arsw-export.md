@@ -42,8 +42,9 @@ conditions, "Shares chosen, not estimated: 1 − α = 0.20, 1 − β = 0.25, 1 �
    rather than only in a finding's conditions? The six estimates were fitted with the paper's
    choice, so an engine running them needs the shares that go with them.
 4. The decay rates are per minute of travel time. Does the corpus say by what means Berlin's
-   travel times were reckoned, and would it hold anything on running the rates over travel times
-   much shorter than a city block's, such as a minute and a half's walk?
+   travel times were reckoned, and would it hold anything on running the rates over the times
+   between a city's neighbouring blocks, such as a minute and a half's walk, about the 1.4
+   minutes over which ρ's spillovers fall by a factor of e?
 
 ## Engine evidence
 
