@@ -53,7 +53,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 28v / 7i / 0o | 2v / 0i / 0o | 122 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 29v / 7i / 0o | 2v / 0i / 0o | 127 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 24v / 2i / 0o | 3v / 0i / 0o | 113 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
@@ -91,6 +91,7 @@ Sorted by: kind, then alphabetically.
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
+| [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 4v / 3i / 0o | 2v / 1i / 0o | 44 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
 | [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 4v / 4i / 0o | 2v / 2i / 0o | 43 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |

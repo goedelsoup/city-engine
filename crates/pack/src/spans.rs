@@ -80,6 +80,16 @@ pub fn cited(pack: &Pack) -> Vec<Cited<'_>> {
             out.push(Cited { location: format!("{} cost/{}", c.node, k.key), source: &k.source, tier: Some(c.tier) });
         }
     }
+    for r in &pack.revenues {
+        out.push(Cited { location: format!("{} revenue", r.node), source: &r.source, tier: Some(r.tier) });
+        out.push(Cited { location: format!("{} scope", r.node), source: &r.scope, tier: None });
+        for k in r.by_key.iter().flatten() {
+            out.push(Cited { location: format!("{} revenue/{}", r.node, k.key), source: &k.source, tier: Some(r.tier) });
+        }
+        for b in r.blocks.iter().flatten() {
+            out.push(Cited { location: format!("{} revenue/from {}", r.node, b.from), source: &b.source, tier: Some(r.tier) });
+        }
+    }
     for s in &pack.scenarios {
         for p in &s.parameters {
             push_param(&mut out, format!("scenario/{}/{}", s.id, p.name), p);

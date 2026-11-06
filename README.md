@@ -42,7 +42,10 @@ slice of traffic:
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
   every corpus is held to. Its cost section carries money in its own price year's dollars, as
   `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
-  converted into each other, as the engine holds no price index.
+  converted into each other, as the engine holds no price index. Its revenue section carries a
+  rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
+  a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
+  with the year levied as a note.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
@@ -1126,10 +1129,13 @@ range of 181 to 332 minutes, and holds DOE's peak loading out for want of a tria
 a printed apex, the starting break rate out for its open standing, and a load shape, an hourly
 ambient and aging to failure open. The game runs C57.91 at a steady load that is a gameplay
 default, so the range does not enter.
-A fifth, to civic-infrastructure, drafted on 2026-11-05 and not yet carried over, asks for what
-a city takes in: a water charge per account and per unit of water with its price year, what a
-residential account uses, and a revenue instrument for streets. The pack at the pin exports no
-revenue, so the game prices its streets and mains and has nothing to set against them.
+A fifth, to civic-infrastructure, drafted on 2026-11-05, asks for what a city takes in: a water
+charge per account and per unit of water with its price year, what a residential account uses,
+and a revenue instrument for streets. civic-infrastructure answered in its corpus at `a21b4b3`
+with Fort Worth's 2025 water charge and property tax rate, and exported neither for want of a
+revenue section, which the schema carries from `3931b46b` in the shape it decided. The pack at
+the pin still exports no revenue, so the game prices its streets and mains and has nothing to
+set against them.
 
 ## Commands
 
@@ -1212,7 +1218,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**208 nodes** · 15 open · 239 sources · claims 1617v / 728i / 34o · edges 440v / 7i / 0o · genesis 2026-10-18
+**209 nodes** · 15 open · 239 sources · claims 1622v / 731i / 34o · edges 442v / 8i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

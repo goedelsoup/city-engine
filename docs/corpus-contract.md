@@ -16,6 +16,11 @@ What the engine expects from a corpus, and what it promises in return.
      source's own price year's dollars (`USD2002/lane-mi*in`), with the source's cost basis
      quoted verbatim as its scope. The engine holds no price index, so dollars of different
      years are never converted into each other;
+   - revenues, where the corpus has them: what a city charges or levies, as a value, values by
+     a key the source names, or a water rate's usage blocks with their bounds, in the unit the
+     source prints (`USD2025/account*month`, `USD2025/CCF`, or `USD/100 USD` for an ad-valorem
+     rate, with the year levied as a note), with the rate's basis quoted verbatim as its scope.
+     The engine converts what a rate is per to SI and never its year;
    - effect tables: design element or condition → mechanism → measure, with sign, magnitude
      and claim tag;
    - the vocabulary of the classes the engine maps game objects onto.

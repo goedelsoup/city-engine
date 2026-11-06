@@ -298,3 +298,86 @@ fn a_cost_s_keys_are_distinct_and_its_values_not_negative() {
     v["costs"][0]["by_key"][1]["value"] = json!(-1.0);
     assert!(matches!(load(&v), Err(LoadError::Invalid(_))));
 }
+
+/// A water volume rate by blocks, cited to the IDM model's own sources; only the shape is under
+/// test.
+fn with_revenue(mut v: Value) -> Value {
+    let m = v["models"][0].clone();
+    let source = m["parameter_sets"][0]["parameters"][0]["source"].clone();
+    v["revenues"] = json!([{
+        "node": m["node"],
+        "label": "a test rate",
+        "instrument": m["node"],
+        "component": "volumetric",
+        "blocks": [
+            {"from": 0.0, "to": 6.0, "value": 2.28, "source": source},
+            {"from": 6.0, "value": 3.19, "source": source},
+        ],
+        "unit": "USD2025/CCF",
+        "tier": "inference",
+        "source": source,
+        "scope": m["formulation"],
+        "jurisdiction": "US",
+    }]);
+    v
+}
+
+#[test]
+fn a_revenue_rate_keeps_its_year_and_is_cited_by_block_and_surfaced() {
+    let pack = load(&with_revenue(traffic_design())).unwrap();
+    let r = &pack.revenues[0];
+    assert_eq!(r.unit.year, Some(2025));
+    assert_eq!(r.blocks.as_ref().unwrap()[1].to, None);
+    let cited = pack::spans::cited(&pack);
+    assert!(cited.iter().any(|x| x.location == format!("{} scope", r.node) && x.tier.is_none()));
+    assert!(cited.iter().any(|x| x.location == format!("{} revenue/from 6", r.node) && x.tier == Some(Tier::Inference)));
+    let uses = inference_uses(&pack);
+    assert!(uses.iter().any(|u| u.location == format!("revenue/{}/from 0", r.node) && u.value == Some(2.28)));
+}
+
+#[test]
+fn a_revenue_rate_needs_a_unit_as_printed_its_scope_and_one_shape() {
+    let v = with_revenue(traffic_design());
+    for unit in ["USD/CCF", "USD2025/kgal", "USD2025/100 USD", "EUR2025/CCF"] {
+        let mut b = v.clone();
+        b["revenues"][0]["unit"] = json!(unit);
+        assert!(matches!(load(&b), Err(LoadError::Schema(_))), "{unit}");
+    }
+    let mut b = v.clone();
+    b["revenues"][0].as_object_mut().unwrap().remove("scope");
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))));
+    let mut b = v.clone();
+    b["revenues"][0]["blocks"].as_array_mut().unwrap().pop();
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))));
+    let mut b = v.clone();
+    b["revenues"][0]["value"] = json!(2.0);
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))), "a value and blocks");
+}
+
+#[test]
+fn a_revenue_rate_s_unit_fits_its_component_and_its_blocks_join() {
+    let invalid = |f: &dyn Fn(&mut Value)| {
+        let mut v = with_revenue(traffic_design());
+        f(&mut v["revenues"][0]);
+        matches!(load(&v), Err(LoadError::Invalid(_)))
+    };
+    assert!(invalid(&|r| r["unit"] = json!("USD2025/account*month")));
+    assert!(invalid(&|r| r["blocks"][1]["from"] = json!(7.0)));
+    assert!(invalid(&|r| r["blocks"][0]["from"] = json!(1.0)));
+    assert!(invalid(&|r| r["blocks"][0].as_object_mut().unwrap().remove("to").map(drop).unwrap()));
+    assert!(invalid(&|r| r["blocks"][1]["value"] = json!(-1.0)));
+    assert!(invalid(&|r| r["tier"] = json!("verified")));
+    assert!(invalid(&|r| {
+        r["component"] = json!("ad-valorem");
+        r["unit"] = json!("USD/100 USD");
+    }));
+    let mut v = with_revenue(traffic_design());
+    let r = &mut v["revenues"][0];
+    let b = r.as_object_mut().unwrap().remove("blocks").unwrap();
+    r["component"] = json!("ad-valorem");
+    r["unit"] = json!("USD/100 USD");
+    r["value"] = b[0]["value"].clone();
+    r["year_note"] = json!("a test note");
+    let pack = load(&v).unwrap();
+    assert!((pack.revenues[0].unit.to_si(pack.revenues[0].value.unwrap()) - 0.0228).abs() < 1e-12);
+}

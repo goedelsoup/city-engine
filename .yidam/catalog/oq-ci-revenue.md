@@ -20,3 +20,14 @@ engine evidence is that the starter city's mains ask about 12.5 2023 dollars a d
 146.5 thousand a year over 11,760 dwellings, and its streets 164.3 thousand 2002 dollars a year.
 city-engine wrote nothing to civic-infrastructure; its status says it is drafted and not yet
 carried over.
+
+Re-read at 29ccde08. Its status now says it is answered in the corpus at civic-infrastructure
+a21b4b3 and not yet in its pack. Its decision 0682d27 holds Fort Worth's 2025 water service
+charge by meter size, its residential volume blocks per CCF with 10.09 CCF billed a residential
+account a month, and fiscal 2025's property tax rate of $0.6725 per $100 as revenue rates, and
+exports none of them for want of a revenue section. It says a revenue line would leave like a
+cost, but with units as printed, blocks carried with their bounds, and an ad-valorem rate as a
+ratio with its year as a note, and that city-engine's schema carries that shape from 3931b46b.
+The rates are 2025 money beside the 2023 replacement cost, so the hope of no deflator is not
+met, and use by dwelling type, the streets' share of the levy and a state fuel-tax distribution
+stay open.

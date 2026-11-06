@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::tier::Tier;
-use crate::units::{MoneyUnit, Unit};
+use crate::units::{MoneyUnit, RevenueUnit, Unit};
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -20,6 +20,8 @@ pub struct Pack {
     pub source_terms: Vec<SourceTerm>,
     #[serde(default)]
     pub costs: Vec<Cost>,
+    #[serde(default)]
+    pub revenues: Vec<Revenue>,
     pub effects: Vec<Effect>,
     pub scenarios: Vec<Scenario>,
     pub fixtures: Vec<Fixture>,
@@ -146,6 +148,59 @@ impl Cost {
 #[serde(deny_unknown_fields)]
 pub struct Keyed {
     pub key: String,
+    pub value: f64,
+    pub source: Source,
+}
+
+/// One rate line of a revenue instrument as the source publishes it: a point value, values by a
+/// key the source names, or blocks that apply slice by slice to a period's use, in the unit the
+/// source prints, with what it is and whom it applies to quoted as `scope`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Revenue {
+    pub node: String,
+    pub label: String,
+    pub instrument: String,
+    pub component: Component,
+    #[serde(default)]
+    pub value: Option<f64>,
+    #[serde(default)]
+    pub by_key: Option<Vec<Keyed>>,
+    #[serde(default)]
+    pub blocks: Option<Vec<Block>>,
+    pub unit: RevenueUnit,
+    #[serde(default)]
+    pub year_note: Option<String>,
+    pub tier: Tier,
+    pub source: Source,
+    pub scope: Source,
+    pub jurisdiction: String,
+}
+
+impl Revenue {
+    /// The value for `key`, if the line is given by key and has it.
+    pub fn get(&self, key: &str) -> Option<f64> {
+        self.by_key.as_ref()?.iter().find(|k| k.key == key).map(|k| k.value)
+    }
+}
+
+/// Which part of a charge a revenue line is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Component {
+    Fixed,
+    Volumetric,
+    AdValorem,
+}
+
+/// One block of a rate that applies slice by slice: the rate for use from `from` up to `to`, or
+/// beyond `from` if it is the last, in the unit the rate is per.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Block {
+    pub from: f64,
+    #[serde(default)]
+    pub to: Option<f64>,
     pub value: f64,
     pub source: Source,
 }

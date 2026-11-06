@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::model::{Fixture, Pack, Parameter, Source};
+use crate::model::{Component, Fixture, Pack, Parameter, Revenue, Source};
 use crate::tier::Tier;
 
 /// The schema the engine holds every corpus to.
@@ -151,6 +151,9 @@ fn consistency(pack: &Pack) -> Vec<String> {
             problems.push(format!("{} cost: a cost is 0 or more", c.node));
         }
     }
+    for r in &pack.revenues {
+        problems.extend(revenue_problems(r));
+    }
     for f in &pack.fixtures {
         problems.extend(fixture_refs(pack, f));
     }
@@ -159,6 +162,46 @@ fn consistency(pack: &Pack) -> Vec<String> {
     for w in ids.windows(2) {
         if w[0] == w[1] {
             problems.push(format!("fixture id {} appears twice", w[0]));
+        }
+    }
+    problems
+}
+
+fn revenue_problems(r: &Revenue) -> Vec<String> {
+    use crate::units::RatePer;
+    let mut problems = Vec::new();
+    let mut say = |m: &str| problems.push(format!("{} revenue: {m}", r.node));
+    let fits = matches!(
+        (r.component, r.unit.per),
+        (Component::Fixed, RatePer::AccountMonth) | (Component::Volumetric, RatePer::Ccf) | (Component::AdValorem, RatePer::HundredDollars)
+    );
+    if !fits {
+        say("its unit does not fit its component");
+    }
+    if r.component == Component::AdValorem && r.year_note.is_none() {
+        say("an ad-valorem rate needs a year_note for the year it was levied");
+    }
+    if r.blocks.is_some() && r.component != Component::Volumetric {
+        say("only a volumetric rate goes by blocks");
+    }
+    if r.blocks.is_some() && r.tier == Tier::Verified {
+        say("a rate by blocks rests on the reading that they apply slice by slice, so it is inference");
+    }
+    let mut keys: Vec<&str> = r.by_key.iter().flatten().map(|k| k.key.as_str()).collect();
+    keys.sort_unstable();
+    if keys.windows(2).any(|w| w[0] == w[1]) {
+        say("a key appears twice");
+    }
+    let blocks = r.blocks.as_deref().unwrap_or_default();
+    let values = r.value.into_iter().chain(r.by_key.iter().flatten().map(|k| k.value)).chain(blocks.iter().map(|b| b.value));
+    if values.into_iter().any(|v| v < 0.0) {
+        say("a rate is 0 or more");
+    }
+    if let Some((last, rest)) = blocks.split_last() {
+        let starts_at_0 = blocks[0].from == 0.0;
+        let joined = rest.iter().zip(&blocks[1..]).all(|(b, next)| b.to.is_some_and(|t| t > b.from && t == next.from));
+        if !starts_at_0 || !joined || last.to.is_some_and(|t| t <= last.from) {
+            say("blocks start at 0 and each begins where the one before ends, only the last open");
         }
     }
     problems
@@ -213,6 +256,13 @@ pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
                 None => out.push(InferenceUse { location: format!("cost/{}", c.node), value: c.value, unit, source: &c.source }),
             }
         }
+    }
+    for r in pack.revenues.iter().filter(|r| r.tier == Tier::Inference) {
+        let unit = "money";
+        let keyed = r.by_key.iter().flatten().map(|k| (format!("revenue/{}/{}", r.node, k.key), k.value, &k.source));
+        let blocks = r.blocks.iter().flatten().map(|b| (format!("revenue/{}/from {}", r.node, b.from), b.value, &b.source));
+        let one = r.value.map(|v| (format!("revenue/{}", r.node), v, &r.source));
+        out.extend(keyed.chain(blocks).chain(one).map(|(location, v, source)| InferenceUse { location, value: Some(v), unit, source }));
     }
     for e in &pack.effects {
         if e.tier == Tier::Inference {
