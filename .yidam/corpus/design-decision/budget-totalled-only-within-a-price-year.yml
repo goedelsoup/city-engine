@@ -1,0 +1,42 @@
+class: design-decision
+label: The city's budget is shown line by line and totalled only within a price year
+description: |
+  The game gathers its budget into four lines, street improvements and water main renewal spent
+  and water charges and property tax taken in, each in its own price year's dollars with the
+  nodes its prices come from, and totals spending and takings within each price year and never
+  across them. [verified] Source: [the game crate](../../catalog/ce-game.md) at 19b6537f. Over
+  100 years the starter city spends 183.4 thousand 2002 dollars a year on streets and 146.5
+  thousand 2023 dollars on mains, and takes in 757.7 thousand 2025 dollars in water charges and
+  2450.0 thousand 2024 dollars in property tax, so each price year holds one side only.
+  [verified] Source: [the budget probe](../../catalog/ce-budget-probe.md) at 19b6537f. The
+  viewer's M key shows the same, worked out again when development changes the dwellings.
+  [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 19b6537f.
+  This gathers [revenue carried as printed in its
+  year](revenue-carried-as-printed-in-its-year.yml) and [costs that carry their
+  year](costs-carry-their-year-and-scope.yml) into one place without breaking either: with no
+  price index, a surplus would subtract unlike units, so the city's balance is not one number
+  and the player reads four. [inference] The spending is an average over a span the caller
+  gives, as the costs fall unevenly over the years, and the span changes the figure, which is
+  why the probe and the viewer print it. [inference]
+properties:
+  status: decided
+  decided_at: 19b6537f
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: revenue-carried-as-printed-in-its-year.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-budget-probe
+  - target: costs-carry-their-year-and-scope.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-budget-probe
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
