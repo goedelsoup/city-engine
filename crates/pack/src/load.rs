@@ -184,6 +184,9 @@ fn revenue_problems(r: &Revenue) -> Vec<String> {
     if r.blocks.is_some() && r.component != Component::Volumetric {
         say("only a volumetric rate goes by blocks");
     }
+    if r.blocks.is_some() && r.tier == Tier::Verified {
+        say("a rate by blocks rests on the reading that they apply slice by slice, so it is inference");
+    }
     let mut keys: Vec<&str> = r.by_key.iter().flatten().map(|k| k.key.as_str()).collect();
     keys.sort_unstable();
     if keys.windows(2).any(|w| w[0] == w[1]) {

@@ -366,6 +366,7 @@ fn a_revenue_rate_s_unit_fits_its_component_and_its_blocks_join() {
     assert!(invalid(&|r| r["blocks"][0]["from"] = json!(1.0)));
     assert!(invalid(&|r| r["blocks"][0].as_object_mut().unwrap().remove("to").map(drop).unwrap()));
     assert!(invalid(&|r| r["blocks"][1]["value"] = json!(-1.0)));
+    assert!(invalid(&|r| r["tier"] = json!("verified")));
     assert!(invalid(&|r| {
         r["component"] = json!("ad-valorem");
         r["unit"] = json!("USD/100 USD");
