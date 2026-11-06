@@ -1049,6 +1049,15 @@ fn block_equilibrium(
     Ok((cells, blocks, e))
 }
 
+/// Non-exhaust PM2.5 emitted beside a block, by [`Game::block_pm25`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BlockPm25 {
+    pub column: usize,
+    pub row: usize,
+    /// kg so far.
+    pub kg: f64,
+}
+
 /// WHO HEAT's all-cause mortality benefit of walking, from urban-environment-health's pack, with
 /// the id of its set, and how many one-way commutes a worker makes a week.
 #[derive(Debug, Clone)]
@@ -2062,6 +2071,20 @@ impl Game {
         out
     }
 
+    /// Non-exhaust PM2.5 emitted beside each of the city's blocks so far, kg, in the order of
+    /// [`block_values`]: what [`link_pm25`](Self::link_pm25) gives its four kerbs, the links
+    /// with the block on their right, so each street's emission is split between the blocks
+    /// either side of it by the way its traffic runs, and the outer side of a street at the
+    /// city's edge is beside no block. It is emission beside a block, not a concentration in
+    /// it: the engine disperses nothing.
+    pub fn block_pm25(&self, pm: &NonExhaustPm25) -> Vec<BlockPm25> {
+        let links = self.link_pm25(pm);
+        block_cells(&self.city)
+            .into_iter()
+            .map(|(column, row)| BlockPm25 { column, row, kg: self.city.kerbs(column, row).iter().map(|l| links[l.0]).sum() })
+            .collect()
+    }
+
     /// Each tier's non-exhaust PM2.5 so far, kg, micro then meso, with the metres it has driven
     /// on each link.
     fn tier_pm25(&self, pm: &NonExhaustPm25) -> [(f64, &[f64]); 2] {
@@ -2229,6 +2252,31 @@ mod tests {
         assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
         assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
         assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
+    }
+
+    #[test]
+    fn a_block_s_pm25_is_its_kerbs_and_the_blocks_share_the_inner_streets() {
+        let (_, pm) = EnvironmentDefaults::load(&pack::repo_root().unwrap()).unwrap().pm25;
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 300.0);
+        let (links, blocks) = (g.link_pm25(&pm), g.block_pm25(&pm));
+        let cells = block_cells(g.city());
+        assert_eq!(blocks.iter().map(|b| (b.column, b.row)).collect::<Vec<_>>(), cells);
+        let mut kerbs: Vec<LinkId> = Vec::new();
+        for b in &blocks {
+            let k = g.city().kerbs(b.column, b.row);
+            assert!((b.kg - k.iter().map(|l| links[l.0]).sum::<f64>()).abs() < 1e-18);
+            assert!(b.kg > 0.0, "({}, {})", b.column, b.row);
+            kerbs.extend(k);
+        }
+        // No link is beside two blocks, so the blocks together take no more than the city's.
+        let n = kerbs.len();
+        kerbs.sort_by_key(|l| l.0);
+        kerbs.dedup();
+        assert_eq!(kerbs.len(), n);
+        let beside: f64 = blocks.iter().map(|b| b.kg).sum();
+        assert!(beside > 0.0 && beside < g.pm25(&pm));
     }
 
     #[test]
