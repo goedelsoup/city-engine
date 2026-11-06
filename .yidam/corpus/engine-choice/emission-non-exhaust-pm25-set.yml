@@ -68,6 +68,19 @@ description: |
   [the game crate](../../catalog/ce-game.md) at debb640. A vehicle's trip mean speed is not
   kept by link, so a slow link's share is no larger for its own speed; with Tier 2 charging the
   trip's mean rather than the speed on a link, that is the set's own reading. [inference]
+  From 5b7b56d6 the game gives each block the PM2.5 emitted on its four kerbs, the links with
+  the block on their right, so a street's emission is split between the blocks either side by
+  the way its traffic runs. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  5b7b56d6. In the starter city's first hour from 07:00 every block's kerbs carry between 1.82
+  and 2.00 g an hour of the city's 44.7, and between 1.67 and 1.90 over twelve hours; per
+  dwelling the mixed block (2, 3) takes about twice any other block's, 15.45 mg an hour, as it
+  has half the dwellings on a block's frontage. [verified] Source:
+  [the block PM2.5 probe](../../catalog/ce-block-pm25-probe.md) at 5b7b56d6. Splitting by
+  kerb is the engine's reporting rule, not a corpus claim, and it is emission beside a block,
+  not the concentration urban-environment-health's PM2.5 effect is stated per, which no bound
+  corpus carries dispersion to. [inference] So on the starter city's even grid where people
+  live makes little difference to what is emitted beside them, and how many share a block's
+  frontage makes more. [inference]
 properties:
   choice_kind: gameplay-default
   key: emission-non-exhaust-pm25-set
@@ -84,5 +97,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: heat-commutes-a-week.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
