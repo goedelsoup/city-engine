@@ -40,3 +40,10 @@ city, of $233,538. [verified]". finding/census-chars-2024-new-house-price-per-fl
 gives 146.94 in USD2024/ft^2, measured as house-sale-price. Its one cost,
 finding/nahb-2024-construction-cost-and-price-breakdown.yml, is 162 in USD2024/ft^2 at tier
 inference. No value is for a flat or for floor for work.
+
+Re-read at 20294f3, the engine's re-pin at 668b75af, for value over cost. The pack adds a value
+line from finding/nahb-2024-construction-cost-and-price-breakdown.yml, "Sale price per square
+foot of finished floor, lot included, typical new single-family home", 251.34 in USD2024/ft^2,
+measured as market-measure/house-sale-price.yml at tier inference. The NAHB cost's scope note now
+ends "Set it over the NAHB sale price line only, its own sample; never over the Census South
+price." The pack exports no ratio of value to cost.
