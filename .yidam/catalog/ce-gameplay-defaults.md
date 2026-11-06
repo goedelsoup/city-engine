@@ -493,3 +493,11 @@ binding::game_water_charge through game::WaterChargeDefaults::load.
 At 978ac358 street-cost-urban-area-size's rationale says the starter city's nine blocks hold
 1,560 dwellings and the sites beyond its gates 10,200 more; the 11,760 it gave at 9610c6f2 added
 the two.
+
+At 2d12652a property-tax-base, of kind selection, names urban-land-markets' line "Fort Worth
+single-family average net taxable value for the city, 2025 roll". Its gap says the pack gives
+the single-family average's market and net taxable values a dwelling and no value for a flat,
+while the starter city's dwellings are flats, land use 221; its rationale taxes every dwelling
+on that net taxable value as the engine's reading, not a claim that a flat is worth a house, at
+1,570.54 2024 dollars a dwelling a year. It is used by binding::game_property_tax through
+game::PropertyTaxDefaults::load.

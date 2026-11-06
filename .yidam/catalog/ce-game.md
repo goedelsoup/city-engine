@@ -601,3 +601,9 @@ every dwelling of the city's blocks at it, and floor for work not at all. A test
 charge to 2025's 13.75 dollar service charge and one account a dwelling, the bill at 10.09 CCF
 to 13.75 plus 6 CCF at 2.28 and the rest at 3.19, and the city's charges to its dwellings times
 twelve such bills. The crate's 63 tests pass.
+
+At 2d12652a PropertyTaxDefaults loads the property tax through binding::game_property_tax, with
+the value's year, and dwelling_year gives one dwelling's tax a year; Game::property_tax levies it
+on every dwelling of the city's blocks, and on floor for work not at all. A test holds the rate
+to 0.006725 a dollar, the value to 233538 2024 dollars, a dwelling's tax to 1570.543 and the
+city's to its dwellings times that. The crate's 64 tests pass.

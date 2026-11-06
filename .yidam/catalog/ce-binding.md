@@ -349,3 +349,8 @@ year, refusing a pack with more of either or with the two in different years, ta
 charge for the meter size the gameplay default water-meter-size names, and converts the
 volumetric blocks to m³ and dollars a m³. It reads water-use-per-account in CCF, converted to
 m³, and water-accounts-per-dwelling, each refused unless positive in its unit.
+
+At 2d12652a game_property_tax reads civic-infrastructure's one ad-valorem revenue rate,
+refusing a pack with more or none, as dollars a dollar, and the value line of urban-land-markets'
+pack whose label the gameplay default property-tax-base names, refused unless it is per
+dwelling, with the value's year and both nodes.

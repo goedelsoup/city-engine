@@ -860,6 +860,30 @@ pub fn game_water_charge(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Ta
     Ok((year, Tariff { fixed: fixed.unit.to_si(charge), blocks }, [fixed.node.clone(), volume.node.clone()], used, accounts))
 }
 
+/// The game's property tax: civic-infrastructure's one ad-valorem rate, as a ratio, levied on
+/// the value line of urban-land-markets' pack whose label `property-tax-base` names, which must be
+/// per dwelling. Returns the rate, its node, the value a dwelling in dollars of its year, that
+/// year and its node. The levy is in the value's year's dollars, the rate being dollars over
+/// dollars.
+pub fn game_property_tax(civic: &Pack, land: &Pack, defaults: &ChoicesFile) -> Result<(f64, String, f64, u16, String), String> {
+    let rates: Vec<_> = civic.revenues.iter().filter(|r| r.component == pack::Component::AdValorem).collect();
+    let [rate] = rates[..] else {
+        return Err(format!("the pack has {} ad-valorem rates; the game levies one", rates.len()));
+    };
+    let r = rate.value.ok_or_else(|| format!("{} has no single value", rate.node))?;
+    let id = "property-tax-base";
+    let label = choice_str(defaults, id)?;
+    let value = land.values.iter().find(|v| v.label == label).ok_or_else(|| {
+        let labels: Vec<&str> = land.values.iter().map(|v| v.label.as_str()).collect();
+        format!("{id} {label:?} is none of the pack's values: {labels:?}")
+    })?;
+    if value.unit.per != Per::Dwelling {
+        return Err(format!("{id} names {}, in {}; the game levies on a value per dwelling", value.node, value.unit));
+    }
+    let v = value.value.ok_or_else(|| format!("{} has no single value", value.node))?;
+    Ok((rate.unit.to_si(r), rate.node.clone(), value.unit.to_si(v), value.unit.year, value.node.clone()))
+}
+
 /// Webster's rule for a signal's cycle, from the model's one set, with the set's id: its
 /// lost-time multiplier, unit 1, and added constant, s. How the game turns the rule into a plan
 /// is the gameplay defaults': its phases share the cycle in proportion to their critical flow

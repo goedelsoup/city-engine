@@ -628,6 +628,39 @@ impl WaterChargeDefaults {
     }
 }
 
+/// What the game's property tax levies: civic-infrastructure's ad-valorem rate on the value of
+/// each dwelling, read from the line of urban-land-markets' pack that gameplay default
+/// `property-tax-base` names. In dollars of the value's year, never another's: not the rate's
+/// fiscal year, which has no price level, nor the year of the water charge or of any cost.
+#[derive(Debug, Clone)]
+pub struct PropertyTaxDefaults {
+    /// Tax a dollar of value.
+    pub rate: f64,
+    /// A dwelling's taxable value, in dollars of [`year`](Self::year).
+    pub value: f64,
+    /// The value's price year.
+    pub year: u16,
+    /// The rate's node and the value's.
+    pub nodes: [String; 2],
+}
+
+impl PropertyTaxDefaults {
+    /// Reads the game's property tax from gameplay-defaults.toml and the civic-infrastructure and
+    /// urban-land-markets packs, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
+        let (rate, rate_node, value, year, value_node) = binding::game_property_tax(&ci, &ulm, &defaults)?;
+        Ok(PropertyTaxDefaults { rate, value, year, nodes: [rate_node, value_node] })
+    }
+
+    /// One dwelling's tax a year, in dollars of [`year`](Self::year).
+    pub fn dwelling_year(&self) -> f64 {
+        self.rate * self.value
+    }
+}
+
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
 /// each transformer at a steady `load` per unit of rating (gameplay default
 /// `transformer-load-per-unit`) at the pack's reference ambient, with its own loss ratio drawn
@@ -2183,6 +2216,14 @@ impl Game {
         dwellings * c.accounts * c.account_year()
     }
 
+    /// What the city's property tax levies a year as `t` sets it, in dollars of `t`'s value's
+    /// year: every dwelling at one dwelling's tax. Floor for work is not taxed, as no bound pack
+    /// gives its value.
+    pub fn property_tax(&self, t: &PropertyTaxDefaults) -> f64 {
+        let dwellings: f64 = self.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
+        dwellings * t.dwelling_year()
+    }
+
     /// The city's water mains, one under each block of street, in the order of their lower
     /// link's id: each pairs the block's two links, a kilometre for each kilometre of block, and
     /// draws its own a from `w`'s range, in that order from a fixed seed, so the same city lays
@@ -2610,6 +2651,18 @@ mod tests {
         assert!((c.tariff.monthly_bill(c.used) - bill).abs() < 1e-9);
         let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
         assert!((g.water_charges(&c) - dwellings * 12.0 * bill).abs() < 1e-6);
+    }
+
+    #[test]
+    fn each_dwelling_is_taxed_at_fort_worth_s_rate_on_the_taxable_value_in_its_year() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let t = PropertyTaxDefaults::load(&root).expect("property tax");
+        assert!((t.rate - 0.006725).abs() < 1e-12);
+        assert_eq!((t.value, t.year), (233538.0, 2024));
+        assert!((t.dwelling_year() - 1570.543).abs() < 1e-3);
+        let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
+        assert!((g.property_tax(&t) - dwellings * 0.006725 * 233538.0).abs() < 1e-6);
     }
 
     #[test]

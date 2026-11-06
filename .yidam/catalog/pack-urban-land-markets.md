@@ -29,3 +29,14 @@ supply-response/new-construction.yml to market-measure/house-sale-price.yml with
 tier inference, on the span "On the market side, such rules restrict how much supply responds to
 a price rise, so more of a", noted "Under a rise in demand: the rules damp the supply response,
 so more of the rise is price." The pack exports no value for what such rules permit.
+
+Re-read at 22ff2f8, the engine's re-pin at d33ad110, for values. The pack exports three values
+and one cost. finding/tad-2025-fort-worth-single-family-value.yml gives two lines measured as
+market-measure/assessed-property-value.yml, each in USD2024/dwelling at tier verified, for the
+City of Fort Worth (TAD jurisdiction code 026), Tarrant County, Texas: "Fort Worth single-family
+average market value, 2025 roll" at 305370, and "Fort Worth single-family average net taxable
+value for the city, 2025 roll" at 233538, on the span "an average net taxable value, for the
+city, of $233,538. [verified]". finding/census-chars-2024-new-house-price-per-floor-area.yml
+gives 146.94 in USD2024/ft^2, measured as house-sale-price. Its one cost,
+finding/nahb-2024-construction-cost-and-price-breakdown.yml, is 162 in USD2024/ft^2 at tier
+inference. No value is for a flat or for floor for work.

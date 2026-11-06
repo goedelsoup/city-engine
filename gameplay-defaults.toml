@@ -972,3 +972,13 @@ gap_kind = "absent"
 gap = "WHO HEAT's walking benefit is stated per minutes walked a week, and urban-environment-health holds no count of the commutes a worker makes in a week, nor does any bound corpus; land-use-activity's ITE rates and travel-demand's Model 26W are per weekday trip."
 rationale = "Ten one-way commutes a week, to work and back on five weekdays, every worker the same, with no days off, home working or trips made on the way. A commute's walk is the walk between the block a worker lives on and the block they work on. A gameplay value, not a claim about workers."
 used_by = "binding::game_heat_commutes, through game::HeatDefaults::load, which the commute health probe runs."
+
+[[entry]]
+id = "property-tax-base"
+not_a_corpus_claim = true
+value = "Fort Worth single-family average net taxable value for the city, 2025 roll"
+corpus = "urban-land-markets"
+gap_kind = "selection"
+gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and no value for a flat; the starter city's dwellings are flats, land use 221."
+rationale = "Every dwelling is taxed on the single-family average's net taxable value, which is what the city's rate is levied on once its exemptions are taken off; it is the engine's reading, not a claim that a flat is worth a house. It levies 1,570.54 2024 dollars a dwelling a year at civic-infrastructure's rate of 0.6725 per 100."
+used_by = "binding::game_property_tax, through game::PropertyTaxDefaults::load."

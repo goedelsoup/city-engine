@@ -23,6 +23,10 @@ description: |
   assessed-value draft](../../catalog/oq-ulm-assessed-value.md), re-read at 02c4fbac. Its pack at
   the engine's pin exports no value, so nothing in the engine reads one yet. [verified] Source:
   the same.
+  From urban-land-markets' 22ff2f8 the pack carries three values so, and the game levies the
+  property tax on its net taxable value a dwelling (see [the property tax levied in its value's
+  year](property-tax-levied-in-its-values-year.yml)). [verified] Source: [the
+  pack](../../catalog/pack-urban-land-markets.md), read at d33ad110.
 properties:
   status: decided
   decided_at: 7e4cbb59

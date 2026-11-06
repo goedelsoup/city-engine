@@ -1,0 +1,31 @@
+class: engine-choice
+label: "Property tax base: the Fort Worth single-family average net taxable value"
+description: |
+  A gameplay default, not a corpus claim: every dwelling is taxed on urban-land-markets' line
+  "Fort Worth single-family average net taxable value for the city, 2025 roll", 233538 in
+  USD2024/dwelling. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 2d12652a and [urban-land-markets' pack](../../catalog/pack-urban-land-markets.md). Its gap
+  is a selection: the pack gives the single-family average's market and net taxable values a
+  dwelling and no value for a flat, and the starter city's dwellings are flats, land use 221.
+  [verified] Source: the entry's gap. The net taxable value is picked over the market value
+  because it is what the city's rate is levied on once exemptions are taken off, and taxing a
+  flat at a house's value is the engine's reading, not a claim that a flat is worth a house.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: property-tax-base
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
