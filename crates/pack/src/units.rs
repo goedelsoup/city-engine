@@ -148,6 +148,79 @@ pub enum Unit {
     Degree,
 }
 
+/// What a cost is per, in the pack's spelling.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Per {
+    /// A lane-mile of a layer an inch thick.
+    LaneMileInch,
+    LaneMile,
+    Foot,
+    Mile,
+}
+
+impl Per {
+    const ALL: [(Per, &'static str); 4] =
+        [(Per::LaneMileInch, "lane-mi*in"), (Per::LaneMile, "lane-mi"), (Per::Foot, "ft"), (Per::Mile, "mi")];
+
+    /// Its SI measure in its own: lane-m·m, lane-m or m.
+    fn si(self) -> f64 {
+        match self {
+            Per::LaneMileInch => 1609.344 * 0.0254,
+            Per::LaneMile | Per::Mile => 1609.344,
+            Per::Foot => 0.3048,
+        }
+    }
+}
+
+/// Money in one year's US dollars over what it is per, as `USD2002/lane-mi*in` or
+/// `1000 USD2008/lane-mi`. The year is never converted: the engine holds no price index, so
+/// dollars of different years are different units.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MoneyUnit {
+    pub thousands: bool,
+    pub year: u16,
+    pub per: Per,
+}
+
+impl MoneyUnit {
+    /// The value in dollars of [`year`](Self::year) per the SI measure of its `per`: per
+    /// lane-metre-metre, per lane-metre or per metre.
+    pub fn to_si(self, v: f64) -> f64 {
+        v * if self.thousands { 1000.0 } else { 1.0 } / self.per.si()
+    }
+
+    pub fn parse(s: &str) -> Result<Self, String> {
+        let bad = || format!("{s:?} is not a money unit: USD and a year, optionally in thousands, over lane-mi*in, lane-mi, ft or mi");
+        let (thousands, rest) = match s.strip_prefix("1000 ") {
+            Some(r) => (true, r),
+            None => (false, s),
+        };
+        let (money, per) = rest.split_once('/').ok_or_else(bad)?;
+        let year = money.strip_prefix("USD").filter(|y| y.len() == 4).and_then(|y| y.parse().ok()).ok_or_else(bad)?;
+        let per = Per::ALL.iter().find(|(_, p)| *p == per).map(|&(p, _)| p).ok_or_else(bad)?;
+        Ok(MoneyUnit { thousands, year, per })
+    }
+}
+
+impl std::fmt::Display for MoneyUnit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let per = Per::ALL.iter().find(|(p, _)| *p == self.per).map_or("", |&(_, s)| s);
+        write!(f, "{}USD{}/{per}", if self.thousands { "1000 " } else { "" }, self.year)
+    }
+}
+
+impl Serialize for MoneyUnit {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for MoneyUnit {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        MoneyUnit::parse(&String::deserialize(d)?).map_err(serde::de::Error::custom)
+    }
+}
+
 /// 0.3048² m², exact.
 const SQUARE_FOOT: f64 = 0.092_903_04;
 
@@ -320,6 +393,22 @@ mod tests {
             Unit::PerKilometreYear,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
+        }
+    }
+
+    #[test]
+    fn money_keeps_its_year_and_converts_what_it_is_per() {
+        let u = MoneyUnit::parse("USD2002/lane-mi*in").unwrap();
+        assert_eq!((u.thousands, u.year, u.per), (false, 2002, Per::LaneMileInch));
+        assert!((u.to_si(14_250.0) - 14_250.0 / (1609.344 * 0.0254)).abs() < 1e-9);
+        let k = MoneyUnit::parse("1000 USD2008/lane-mi").unwrap();
+        assert!((k.to_si(1.609_344) - 1.0).abs() < 1e-12);
+        assert!((MoneyUnit::parse("USD2023/ft").unwrap().to_si(0.3048) - 1.0).abs() < 1e-12);
+        for s in ["USD2002/lane-mi*in", "1000 USD2008/lane-mi", "USD1982/ft", "USD2018/mi"] {
+            assert_eq!(MoneyUnit::parse(s).unwrap().to_string(), s);
+        }
+        for s in ["USD2002", "EUR2002/ft", "USD02/ft", "100 USD2002/ft", "USD2002/km"] {
+            assert!(MoneyUnit::parse(s).is_err(), "{s}");
         }
     }
 

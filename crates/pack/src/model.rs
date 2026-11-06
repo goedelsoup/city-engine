@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::tier::Tier;
-use crate::units::Unit;
+use crate::units::{MoneyUnit, Unit};
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -18,6 +18,8 @@ pub struct Pack {
     pub models: Vec<Model>,
     #[serde(default)]
     pub source_terms: Vec<SourceTerm>,
+    #[serde(default)]
+    pub costs: Vec<Cost>,
     pub effects: Vec<Effect>,
     pub scenarios: Vec<Scenario>,
     pub fixtures: Vec<Fixture>,
@@ -107,6 +109,45 @@ pub struct SourceTerm {
     pub input_from: Option<String>,
     pub formulation: Source,
     pub parameter_sets: Vec<ParameterSet>,
+}
+
+/// What building, resurfacing or replacing a piece of infrastructure costs: a point value, a
+/// spread the source gives, or values by a key the source names, in its own price year's money,
+/// with what it includes and leaves out quoted as `scope`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cost {
+    pub node: String,
+    pub label: String,
+    #[serde(default)]
+    pub value: Option<f64>,
+    #[serde(default)]
+    pub distribution: Option<Distribution>,
+    #[serde(default)]
+    pub by_key: Option<Vec<Keyed>>,
+    pub unit: MoneyUnit,
+    #[serde(default)]
+    pub price_year_note: Option<String>,
+    pub tier: Tier,
+    pub source: Source,
+    pub scope: Source,
+    pub jurisdiction: String,
+}
+
+impl Cost {
+    /// The value for `key`, if the cost is given by key and has it.
+    pub fn get(&self, key: &str) -> Option<f64> {
+        self.by_key.as_ref()?.iter().find(|k| k.key == key).map(|k| k.value)
+    }
+}
+
+/// One of a cost's values by key, with the row it is read from.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Keyed {
+    pub key: String,
+    pub value: f64,
+    pub source: Source,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

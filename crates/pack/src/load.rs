@@ -139,6 +139,18 @@ fn consistency(pack: &Pack) -> Vec<String> {
             check_param(&format!("scenario {}", s.id), p);
         }
     }
+    for c in &pack.costs {
+        let mut keys: Vec<&str> = c.by_key.iter().flatten().map(|k| k.key.as_str()).collect();
+        keys.sort_unstable();
+        if keys.windows(2).any(|w| w[0] == w[1]) {
+            problems.push(format!("{} cost: a key appears twice", c.node));
+        }
+        let values = c.value.into_iter().chain(c.by_key.iter().flatten().map(|k| k.value));
+        let bounds = c.distribution.iter().flat_map(|d| [d.min, d.max, d.mean]).flatten();
+        if values.chain(bounds).any(|v| v < 0.0) {
+            problems.push(format!("{} cost: a cost is 0 or more", c.node));
+        }
+    }
     for f in &pack.fixtures {
         problems.extend(fixture_refs(pack, f));
     }
@@ -186,6 +198,20 @@ pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
     for s in &pack.scenarios {
         for p in &s.parameters {
             push_param(&mut out, format!("scenario/{}/{}", s.id, p.name), p);
+        }
+    }
+    for c in &pack.costs {
+        if c.tier == Tier::Inference {
+            let unit = "money";
+            match &c.by_key {
+                Some(keys) => out.extend(keys.iter().map(|k| InferenceUse {
+                    location: format!("cost/{}/{}", c.node, k.key),
+                    value: Some(k.value),
+                    unit,
+                    source: &k.source,
+                })),
+                None => out.push(InferenceUse { location: format!("cost/{}", c.node), value: c.value, unit, source: &c.source }),
+            }
         }
     }
     for e in &pack.effects {
