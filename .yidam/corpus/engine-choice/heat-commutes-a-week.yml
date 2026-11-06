@@ -22,6 +22,17 @@ description: |
   health the starter city's commute could buy is held to nothing by the engine's mode shares,
   and even under a model that walks some commutes it stays small next to HEAT's cap of 30%,
   the blocks being close. [inference]
+  **Cycling.** From ff25eb0e the same commutes carry HEAT's cycling benefit too, each pair of
+  blocks' commutes split by Model 26W's bike share, a ride lasting the bike leg's time at the
+  probe's 15 km/h, and walking and cycling printed apart, not added. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at ff25eb0e. Every worker cycles between 0.6 and 0.9 min a
+  week against HEAT's cycling reference volume of 100 min, and its cycling benefit is between
+  0.0006 and 0.0009 off the risk; cycling falls as the employment density rises from 24 to 1068,
+  where walking rises. [verified] Source: [the commute health
+  probe](../../catalog/ce-commute-health-probe.md) at ff25eb0e. So on blocks this close a bike
+  leg is short and seldom chosen, and cycling adds a small fraction of walking's benefit.
+  [inference] The pack gives no rule for combining the two modes' benefits, so the engine
+  leaves the sum unstated. [inference]
 properties:
   choice_kind: gameplay-default
   key: heat-commutes-a-week
