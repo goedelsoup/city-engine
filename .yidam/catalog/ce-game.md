@@ -588,3 +588,9 @@ Game::main_replacement_costs, each main's replacements priced at its length. A t
 main's first replacement to the year its rate reaches 1 a kilometre a year, its cost to 350 2023
 dollars a foot times its length, and its breaks over 100 years renewed to fewer than unrenewed.
 The crate's 62 tests pass.
+
+At ff25eb0e HeatDefaults carries HEAT's cycling benefit beside its walking one, and
+commute_walking becomes commute_activity, the share of the week a block's workers spend on a
+mode to work from that mode's share and trip time. The HEAT test holds that nobody walks or
+cycles in play and that ten rides of 10 min a week, HEAT's cycling reference volume, take 0.10
+off the risk. The crate's 62 tests pass.

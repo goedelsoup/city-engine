@@ -152,20 +152,26 @@ pub fn smart_growth_pm(set: &ParameterSet, site: &[(&str, f64)]) -> Result<(f64,
     Ok((si(set, "b0_pm")?, terms))
 }
 
-pub fn active_travel_walking(set: &ParameterSet) -> Result<ActiveTravelBenefit, String> {
+/// WHO HEAT's benefit of one active mode, `walking` or `cycling`, from a set of the model.
+pub fn active_travel(set: &ParameterSet, mode: &str) -> Result<ActiveTravelBenefit, String> {
     Ok(ActiveTravelBenefit {
-        relative_risk: si(set, "rr_walking")?,
-        reference_volume: si(set, "reference_volume_walking")?,
-        cap: si(set, "benefit_cap_walking")?,
+        relative_risk: si(set, &format!("rr_{mode}"))?,
+        reference_volume: si(set, &format!("reference_volume_{mode}"))?,
+        cap: si(set, &format!("benefit_cap_{mode}"))?,
     })
 }
 
-/// WHO HEAT's walking benefit for the game, from the pack's one set of the model; refused if the
-/// pack carries more than one, which would be a selection with no gameplay default to make it.
-pub fn game_heat_walking(pack: &Pack) -> Result<(String, ActiveTravelBenefit), String> {
+pub fn active_travel_walking(set: &ParameterSet) -> Result<ActiveTravelBenefit, String> {
+    active_travel(set, "walking")
+}
+
+/// WHO HEAT's walking and cycling benefits for the game, from the pack's one set of the model;
+/// refused if the pack carries more than one, which would be a selection with no gameplay
+/// default to make it.
+pub fn game_heat(pack: &Pack) -> Result<(String, [ActiveTravelBenefit; 2]), String> {
     let model = pack.models.iter().find(|m| m.node == WHO_HEAT_NODE).ok_or("pack has no WHO HEAT model")?;
     match &model.parameter_sets[..] {
-        [set] => Ok((set.id.clone(), active_travel_walking(set)?)),
+        [set] => Ok((set.id.clone(), [active_travel(set, "walking")?, active_travel(set, "cycling")?])),
         sets => Err(format!("WHO HEAT has {} parameter sets, and the game reads it only with one", sets.len())),
     }
 }

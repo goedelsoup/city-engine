@@ -339,3 +339,7 @@ At 49916516 game_main_renewal reads the replacement level from
 water-main-replacement-break-rate, refusing one not in 1/(km*yr) or not above the rate a main is
 laid at, and the cost a metre from the lifecycle cost water-main-replacement-cost names at the
 key water-main-replacement-cost-key, refusing a cost not a foot or a mile of main.
+
+At ff25eb0e active_travel reads WHO HEAT's relative risk, reference volume and cap for a mode,
+walking or cycling, from a set, and game_heat reads both from the pack's one set, refusing a pack
+with more than one; game_heat_walking gives way to it.

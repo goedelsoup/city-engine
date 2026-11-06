@@ -63,7 +63,10 @@ description: |
   Source: [the pack](../../catalog/pack-urban-environment-health.md), read at 13c3d9e1. The game
   emits rolling noise from c07c5632 (see [rolling noise at v0](../design-decision/rolling-noise-at-v0.yml)),
   and reads none of the cycling values, as nobody cycles in play. [verified] Source: [the game
-  crate](../../catalog/ce-game.md).
+  crate](../../catalog/ce-game.md). From ff25eb0e the commute health probe reads HEAT's cycling
+  relative risk, reference volume and cap beside its walking ones, and not the age band or the
+  speed (see [HEAT commutes a week](../engine-choice/heat-commutes-a-week.yml)). [verified]
+  Source: [the binding crate](../../catalog/ce-binding.md) at ff25eb0e.
 properties:
   corpus: urban-environment-health
   pack_commit: 2d04b4626de614d094e28dcb1c3170f2789b720a
