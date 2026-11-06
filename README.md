@@ -154,11 +154,19 @@ improvement rule from the same pack, checked once a year: a street is resurfaced
 4.3, when it would end the year below its deficiency level, and reconstructed to 4.6 when it is
 already below its reconstruction level. The third of streets with the most weekday ESALs are
 classed minor arterials, at levels of 2.6 and 2.0, and the rest collectors, at 2.4 and 1.5. In
-the starter city the 16 arterials are first resurfaced in year 18 and again near years 37 and
-56, the 32 collectors in year 20 or 21 and again in years 40 to 42, and none is reconstructed
-(`--example resurfacing-probe`). The game counts improvements and prices none, for the pack
-exports no cost. The classes, the share classed arterials and the yearly check are gameplay
-defaults; the corpus gives no rule that places a street in a class.
+the starter city the 27 arterials are first resurfaced in year 18 and again near years 37 and
+56, the 53 collectors in year 20 or 21 and again in years 40 to 42, and none is reconstructed
+(`--example resurfacing-probe`). The classes, the share classed arterials and the yearly check
+are gameplay defaults; the corpus gives no rule that places a street in a class. Each
+improvement is priced at HERS-ST's national average a lane-mile from the same pack, for the
+cost class the street's functional class falls in, times the link's lanes and length, in 2002
+dollars and no other year's, as the engine holds no price index (`--example
+street-budget-probe`). Collectors and minor arterials share a cost class, so every street
+resurfaces at 205 thousand dollars a lane-mile, small urban, the column a gameplay default
+picks. Over 60 years the starter city's 33.28 lane-km cost 9.86 million 2002 dollars, none in
+the first 17 years and 43 percent in years 18 to 21, as every street is laid new at the
+founding. The costs are planning-model averages, not a bid for any street, and the game has no
+revenue to set against them yet.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
@@ -1094,8 +1102,9 @@ A third, on what building and resurfacing a pavement costs, is answered in part 
 civic-infrastructure's `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
 and the AASHTO layer coefficients, and no cost. The game runs the HERS rule; it reads no layer
 coefficient yet. At `d58fb2c` civic-infrastructure decided to keep its costs out until the
-schema carried money with its price year and each cost's scope. The schema now does, and the
-pin still exports no cost.
+schema carried money with its price year and each cost's scope. The schema now does, and at
+the pin `17c6cc0` the pack exports 18 costs so; the game reads HERS-ST's six to price its
+street improvements, and none of the water mains' yet.
 A fourth, to civic-infrastructure, asks for what IEEE C57.91 needs to reach a transformer's
 hot-spot temperature, for a link from insulation aging to failure, and for Shamir and Howard's
 starting break rate and a by material. It is answered in part at the pin `347d678`: the pack
