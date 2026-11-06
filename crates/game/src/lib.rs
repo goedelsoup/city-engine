@@ -31,7 +31,7 @@ use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
 use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswalk, PedestrianTurns, Trips};
 use sim_core::capture::{Use, UseTrips};
-use sim_core::emission::{energy_sum, NonExhaustPm25, RollingNoise};
+use sim_core::emission::{energy_sum, AsphaltAlbedo, NonExhaustPm25, RollingNoise};
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
@@ -346,11 +346,13 @@ impl MacroDefaults {
 
 /// What the game's vehicles emit as they drive: the non-exhaust PM2.5 factors, with the id of
 /// the set they came from, and light vehicles' rolling noise, with the ids of the sets giving
-/// its coefficients and its reference speed.
+/// its coefficients and its reference speed; and how its streets' asphalt reflects sunlight as
+/// it ages, with the id of its set.
 #[derive(Debug, Clone)]
 pub struct EnvironmentDefaults {
     pub pm25: (String, NonExhaustPm25),
     pub noise: ([String; 2], RollingNoise),
+    pub albedo: (String, AsphaltAlbedo),
 }
 
 impl EnvironmentDefaults {
@@ -359,7 +361,11 @@ impl EnvironmentDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
-        Ok(EnvironmentDefaults { pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)?, noise: binding::game_rolling_noise(&ueh)? })
+        Ok(EnvironmentDefaults {
+            pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)?,
+            noise: binding::game_rolling_noise(&ueh)?,
+            albedo: binding::game_asphalt_albedo(&ueh, &defaults)?,
+        })
     }
 }
 
@@ -704,6 +710,14 @@ pub struct BudgetLine {
     /// Dollars a year.
     pub a_year: f64,
     pub nodes: Vec<String>,
+}
+
+/// The total surface of `surfaces`, each an area, m², with its albedo, and their albedo weighted
+/// by area, or 0 over no surface.
+pub fn mean_albedo(surfaces: &[(f64, f64)]) -> (f64, f64) {
+    let area: f64 = surfaces.iter().map(|&(m2, _)| m2).sum();
+    let reflected: f64 = surfaces.iter().map(|&(m2, albedo)| m2 * albedo).sum();
+    (area, if area > 0.0 { reflected / area } else { 0.0 })
 }
 
 /// The budget's totals by price year, earliest first: what is spent and what is taken in a year,
@@ -2260,6 +2274,23 @@ impl Game {
         (0..g.link_count()).map(|i| g.link(LinkId(i))).map(|l| l.lanes.len() as f64 * l.length).collect()
     }
 
+    /// Each link's asphalt in the city's year `year`, by link id: its lanes' surface, m², its
+    /// lanes times its length times the level's lane width, and its albedo by `a`, aged from
+    /// its last resurfacing or reconstruction in `done` by then, or from new. `done` is
+    /// [`improvements`](Self::improvements) over at least a check period past `year`, as an
+    /// improvement in `year` itself is done in the period `year` begins. Junctions have no width
+    /// in the engine, so their surface is not counted.
+    pub fn street_albedo(&self, a: &AsphaltAlbedo, done: &[Vec<(f64, Treatment)>], year: f64) -> Vec<(f64, f64)> {
+        let width = self.city().grid.lane_width;
+        done.iter()
+            .zip(self.lane_metres())
+            .map(|(done, lane_metres)| {
+                let laid = done.iter().map(|&(y, _)| y).filter(|&y| y <= year).fold(0.0, f64::max);
+                (lane_metres * width, a.at(year - laid))
+            })
+            .collect()
+    }
+
     /// What replacing each of the city's mains over `years` costs, in the order of
     /// [`mains`](Self::mains), each with the city's year it is replaced in and its cost in dollars
     /// of `r`'s price year: the cost a metre times the main's length.
@@ -2784,6 +2815,28 @@ mod tests {
         let mut same = lines.clone();
         same[1].year = 2002;
         assert_eq!(by_price_year(&same)[0], (2002, lines[0].a_year + lines[1].a_year, 0.0));
+    }
+
+    #[test]
+    fn streets_are_laid_dark_and_brighten_until_each_is_resurfaced() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let p = PavementDefaults::load(&root).expect("pavement defaults");
+        let (set, a) = EnvironmentDefaults::load(&root).expect("environment defaults").albedo;
+        assert_eq!(set, "epa-2012");
+        assert_eq!((a.initial, a.aged, a.aged_years), (0.05, 0.20, 7.0));
+        let done = g.improvements(&p, 60.0);
+        let new = g.street_albedo(&a, &done, 0.0);
+        let (area, mean) = mean_albedo(&new);
+        let lanes: f64 = g.lane_metres().iter().sum();
+        assert!((area - lanes * g.city().grid.lane_width).abs() < 1e-6);
+        assert!(new.iter().all(|&(_, albedo)| albedo == 0.05) && (mean - 0.05).abs() < 1e-12);
+        let first = done.iter().filter_map(|d| d.first().map(|&(y, _)| y)).fold(f64::INFINITY, f64::min);
+        let before = g.street_albedo(&a, &done, first - 0.5);
+        assert!(before.iter().all(|&(_, albedo)| albedo == 0.20), "every street is aged before the first resurfacing at {first}");
+        let after = g.street_albedo(&a, &done, first);
+        assert!(after.iter().any(|&(_, albedo)| albedo == 0.05) && mean_albedo(&after).1 < 0.20);
+        assert_eq!(mean_albedo(&[]), (0.0, 0.0));
     }
 
     #[test]

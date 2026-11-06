@@ -105,6 +105,23 @@ pub fn energy_sum(levels: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
     (energy > 0.0).then(|| 10.0 * energy.log10())
 }
 
+/// The share of incoming shortwave radiation an asphalt road surface reflects as it ages: its
+/// reflectance when laid, and the reflectance it reaches after `aged_years`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AsphaltAlbedo {
+    pub initial: f64,
+    pub aged: f64,
+    pub aged_years: f64,
+}
+
+impl AsphaltAlbedo {
+    /// The surface's albedo `years` after it was laid: rising in a straight line from
+    /// `initial` to `aged` over `aged_years`, then held at `aged`.
+    pub fn at(&self, years: f64) -> f64 {
+        self.initial + (self.aged - self.initial) * (years / self.aged_years).clamp(0.0, 1.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,5 +167,14 @@ mod tests {
         let pm = NonExhaustPm25::Tier2 { road: 1e-9, tyre, brake: SpeedCorrected { factor: 0.0, ..tyre } };
         assert!((pm.emitted(1000.0, kmh(10.0)) - 1000.0 * (1e-9 + 1.39e-9)).abs() < 1e-18);
         assert!(pm.emitted(1000.0, kmh(30.0)) > pm.emitted(1000.0, kmh(70.0)));
+    }
+
+    #[test]
+    fn asphalt_brightens_from_laid_to_aged_and_then_holds() {
+        let a = AsphaltAlbedo { initial: 0.05, aged: 0.20, aged_years: 7.0 };
+        assert_eq!(a.at(0.0), 0.05);
+        assert!((a.at(3.5) - 0.125).abs() < 1e-12);
+        assert_eq!(a.at(7.0), 0.20);
+        assert_eq!(a.at(30.0), 0.20);
     }
 }

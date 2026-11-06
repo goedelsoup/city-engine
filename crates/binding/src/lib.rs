@@ -8,7 +8,7 @@ use sim_core::arsw::Arsw;
 use sim_core::assign::{Bpr, ControlDelay, PedestrianTurns};
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
-use sim_core::emission::{Band, NonExhaustPm25, RollingNoise, SpeedCorrected};
+use sim_core::emission::{AsphaltAlbedo, Band, NonExhaustPm25, RollingNoise, SpeedCorrected};
 use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
@@ -57,6 +57,7 @@ pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.ym
 pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-nested-logit.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 pub const ROLLING_NOISE_NODE: &str = "source-term/cnossos-rolling-noise.yml";
+pub const ASPHALT_ALBEDO_NODE: &str = "source-term/asphalt-pavement-albedo.yml";
 /// The octave bands CNOSSOS-EU's coefficients are given for, Hz.
 pub const OCTAVE_BANDS: [u32; 8] = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
 
@@ -601,6 +602,26 @@ pub fn game_rolling_noise(pack: &Pack) -> Result<([String; 2], RollingNoise), St
         })
         .collect::<Result<_, String>>()?;
     Ok(([coefficients.id.clone(), reference.id.clone()], RollingNoise { bands, v_ref: si(reference, "v_ref")? }))
+}
+
+/// How the game's asphalt reflects shortwave radiation as it ages, from the source term's one
+/// set: its reflectance when laid and at seven years, with the set's id. The seven years are the
+/// gameplay default `asphalt-albedo-aged-years`, the node's figure, which the pack names only in
+/// the parameter's name, and the course between is `asphalt-albedo-course`, the engine's.
+pub fn game_asphalt_albedo(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, AsphaltAlbedo), String> {
+    let term = pack.source_terms.iter().find(|t| t.node == ASPHALT_ALBEDO_NODE).ok_or("pack has no asphalt pavement albedo source term")?;
+    let [set] = term.parameter_sets.as_slice() else {
+        return Err(format!("asphalt pavement albedo has {} sets; the game reads one", term.parameter_sets.len()));
+    };
+    let id = "asphalt-albedo-aged-years";
+    let aged_years = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no number {id}"))?;
+    match choice_str(defaults, "asphalt-albedo-course")? {
+        "linear" => {}
+        other => return Err(format!("asphalt-albedo-course is {other}; sim-core runs linear")),
+    }
+    let albedo =
+        AsphaltAlbedo { initial: si(set, "solar_reflectance_initial")?, aged: si(set, "solar_reflectance_seven_years")?, aged_years };
+    Ok((set.id.clone(), albedo))
 }
 
 /// The AASHTO 1993 flexible design equation's constants, from a set of its model's.
