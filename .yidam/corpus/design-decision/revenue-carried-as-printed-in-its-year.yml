@@ -1,0 +1,44 @@
+class: design-decision
+label: A revenue rate travels in the unit its source prints and the year it is in force, or not at all
+description: |
+  The pack schema has a revenue section. Each line is one rate of a revenue instrument, a fixed
+  charge, a volumetric rate or an ad-valorem rate, given as a value, values by a key the source
+  names, or blocks that apply slice by slice to one period's use, each with its bounds, and it
+  must quote the node's rate basis verbatim as its scope. [verified] Source: [the
+  schema](../../catalog/ce-engine-pack-schema.md), re-read at 4e721a72. Its unit is the one the
+  source prints, USD and the year in force over account*month or CCF, or USD/100 USD for an
+  ad-valorem rate, with the year levied as a note; the loader converts CCF to cubic metres and
+  USD/100 USD to a ratio and never the year, and it refuses a line by blocks tagged verified.
+  [verified] Source: the same.
+  This carries [a cost's year and scope](costs-carry-their-year-and-scope.yml) over to what a
+  city takes in, so a 2025 rate and a 2023 cost are different units and a budget that netted
+  them would subtract unlike things with no error. [inference] Blocks are kept apart from keys
+  because a block's rate applies only to the use within its bounds, and a bill read off one
+  key would charge every unit at the top block's rate. [inference] The ad-valorem rate has no
+  year in its unit because it is dollars over dollars, but the year it was levied still decides
+  which roll it applies to, so it travels as a note. [inference]
+  The shape is civic-infrastructure's: at 0682d27 it held Fort Worth's 2025 water charge and
+  property tax rate as revenue rates, exported none for want of a revenue section, and said a
+  line would leave like a cost but with units as printed, blocks with their bounds and an
+  ad-valorem rate as a ratio with its year as a note. [verified] Source: [the revenue
+  draft](../../catalog/oq-ci-revenue.md), re-read at 29ccde08. Its pack at the engine's pin
+  still exports no revenue, so nothing in the engine reads a rate yet. [verified] Source: the
+  same.
+properties:
+  status: decided
+  decided_at: 3931b46b
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: costs-carry-their-year-and-scope.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
