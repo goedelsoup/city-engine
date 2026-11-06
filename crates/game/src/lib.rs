@@ -458,6 +458,50 @@ impl PavementDefaults {
     }
 }
 
+/// What the game's street improvements cost: HERS-ST's national averages a lane-mile from
+/// civic-infrastructure's pack, resurfacing and reconstruction for the cost class of each
+/// street's functional class (see [`PavementDefaults::rule`]), at the urban area size of the
+/// gameplay default `street-cost-urban-area-size`. In dollars of the price year, never another's.
+#[derive(Debug, Clone)]
+pub struct StreetCostDefaults {
+    /// The urban area size the costs are read at.
+    pub size: String,
+    /// The costs' price year.
+    pub year: u16,
+    /// Resurfacing and reconstructing a lane-metre of a street not classed an arterial, each with
+    /// its cost's node.
+    pub collector: [binding::Picked; 2],
+    /// The same for an arterial.
+    pub arterial: [binding::Picked; 2],
+}
+
+impl StreetCostDefaults {
+    /// Reads the game's street costs from gameplay-defaults.toml and civic-infrastructure's pack,
+    /// under `root`, for the functional classes `p` gives its streets.
+    pub fn load(root: &Path, p: &PavementDefaults) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (year, collector) = binding::game_street_costs(&ci, &defaults, &p.class)?;
+        let (arterial_year, arterial) = binding::game_street_costs(&ci, &defaults, &p.arterial.0)?;
+        if arterial_year != year {
+            return Err(format!("the collectors' costs are in {year} dollars and the arterials' in {arterial_year}'s"));
+        }
+        let size = defaults.get("street-cost-urban-area-size").and_then(|c| c.as_str()).unwrap_or_default().to_string();
+        Ok(StreetCostDefaults { size, year, collector, arterial })
+    }
+
+    /// What treatment `t` costs a lane-metre on an arterial or another street, in dollars of the
+    /// price year.
+    pub fn per_lane_metre(&self, arterial: bool, t: Treatment) -> f64 {
+        let costs = if arterial { &self.arterial } else { &self.collector };
+        costs[match t {
+            Treatment::Resurface => 0,
+            Treatment::Reconstruct => 1,
+        }]
+        .1
+    }
+}
+
 /// How the game's water mains break as they age: Shamir and Howard's exponential model from
 /// civic-infrastructure's pack, each main breaking `initial` times a kilometre a year when laid
 /// (gameplay default `water-main-initial-break-rate`), its rate growing by its own coefficient
@@ -2025,6 +2069,29 @@ impl Game {
         a_day.iter().zip(p.arterials(&a_day)).map(|(&a, arterial)| p.improvements(a, arterial, years)).collect()
     }
 
+    /// What each link's improvements over `years` cost, by link id (see
+    /// [`improvements`](Self::improvements)), each with the years from new at which it is done and
+    /// its cost in dollars of `c`'s price year: its class's price a lane-metre times the link's
+    /// lanes and length.
+    pub fn improvement_costs(&self, p: &PavementDefaults, c: &StreetCostDefaults, years: f64) -> Vec<Vec<(f64, Treatment, f64)>> {
+        let a_day = self.esals_a_day(p);
+        a_day
+            .iter()
+            .zip(p.arterials(&a_day))
+            .zip(self.lane_metres())
+            .map(|((&a, arterial), lane_metres)| {
+                let done = p.improvements(a, arterial, years);
+                done.into_iter().map(|(y, t)| (y, t, c.per_lane_metre(arterial, t) * lane_metres)).collect()
+            })
+            .collect()
+    }
+
+    /// Each link's lanes times its length, m, by link id.
+    pub fn lane_metres(&self) -> Vec<f64> {
+        let g = self.network.graph();
+        (0..g.link_count()).map(|i| g.link(LinkId(i))).map(|l| l.lanes.len() as f64 * l.length).collect()
+    }
+
     /// The city's water mains, one under each block of street, in the order of their lower
     /// link's id: each pairs the block's two links, a kilometre for each kilometre of block, and
     /// draws its own a from `w`'s range, in that order from a fixed seed, so the same city lays
@@ -2394,6 +2461,28 @@ mod tests {
             let window = if arterial { design - 5.0..=design } else { design - 1.0..=design + 2.0 };
             assert!(t == Treatment::Resurface && window.contains(&first), "{arterial} {done:?}");
             assert!(done.len() >= 2 && done.iter().all(|&(_, t)| t == Treatment::Resurface), "{done:?}");
+        }
+    }
+
+    #[test]
+    fn a_street_s_improvement_costs_its_class_s_price_for_each_lane_metre_in_2002_dollars() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let p = PavementDefaults::load(&root).expect("pavement defaults");
+        let c = StreetCostDefaults::load(&root, &p).expect("street costs");
+        // Collectors and minor arterials share HERS-ST's cost class, so every street resurfaces
+        // at 205 thousand 2002 dollars a lane-mile, small urban.
+        assert_eq!(c.year, 2002);
+        let per = 205_000.0 / 1609.344;
+        assert!((c.per_lane_metre(false, Treatment::Resurface) - per).abs() < 1e-9);
+        assert_eq!(c.per_lane_metre(true, Treatment::Resurface), c.per_lane_metre(false, Treatment::Resurface));
+        assert!(c.per_lane_metre(false, Treatment::Reconstruct) > c.per_lane_metre(false, Treatment::Resurface));
+        let costs = g.improvement_costs(&p, &c, 40.0);
+        for ((done, plain), lane_metres) in costs.iter().zip(g.improvements(&p, 40.0)).zip(g.lane_metres()) {
+            assert_eq!(done.iter().map(|&(y, t, _)| (y, t)).collect::<Vec<_>>(), plain);
+            for &(_, _, dollars) in done {
+                assert!((dollars - per * lane_metres).abs() < 1e-6);
+            }
         }
     }
 
