@@ -1,0 +1,43 @@
+class: design-decision
+label: Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0
+description: |
+  The game emits CNOSSOS-EU rolling noise link by link, every vehicle taken as category 1, a
+  light motor vehicle, at the coefficients' reference conditions and passing at the micro set's
+  v0, 72.0 km/h. [verified] Source: [the game crate](../../catalog/ce-game.md) and [the rolling
+  noise probe](../../catalog/ce-rolling-noise-probe.md), at c07c5632. CNOSSOS-EU takes a vehicle
+  at "the lower of the road's and its category's legal speed limit", and the pack holds
+  category 1 only. [verified] Source: [urban-environment-health's
+  pack](../../catalog/pack-urban-environment-health.md), read at 13c3d9e1. The game has no speed
+  limit, and v0, the speed its cars drive at on a free road, is the nearest thing to one.
+  [inference] Taking each vehicle's driven speed instead would read the directive's speed as
+  another quantity, and meso keeps only its vehicles' mean speed. [inference]
+  So a link's level follows its flow alone: every block's kerbs lie within 0.4 dB of every
+  other's. [verified] Source: the probe. A street limited to 50 km/h would cut each vehicle's
+  103.0 dB to 97.6, and the engine has no such street to make the choice matter yet.
+  [inference] Rolling noise is all the pack holds, and its node says propulsion noise is the
+  louder below about 26 km/h, so a queue's noise is understated. [verified] Source: the pack.
+  As with PM2.5, the engine stops at emission beside a link and propagates nothing (see
+  [no concentration from engine emissions](no-concentration-from-engine-emissions.yml)).
+  [inference]
+properties:
+  status: decided
+  decided_at: c07c5632
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: no-concentration-from-engine-emissions.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: meso-pm25-at-its-mean-speed.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
