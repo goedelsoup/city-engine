@@ -171,11 +171,19 @@ A water main lies under every block of street, both its links, and breaks by Sha
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
 observed range of 0.05 to 0.15 a year from a fixed seed, every main new when the city is
-founded. The starter city's 24 mains, 3.84 km, break 0.08 times a year at founding and 24 a
-year by year 50 (`--example water-break-probe`): the exponential is run past any span it was
-fitted on. The range is the pack's; the starting rate, the uniform draw and the mains' age are
-gameplay defaults, since the pack exports no break rate at the reference year. Breaks are an
-expectation the viewer shows, not events in play.
+founded. Left alone, the starter city's 40 mains, 6.08 km, break 0.122 times a year at
+founding and 40.8 a year by year 50 (`--example water-break-probe`): the exponential is run
+past any span it was fitted on. The range is the pack's; the starting rate, the uniform draw
+and the mains' age are gameplay defaults, since the pack exports no break rate at the reference
+year. So the game renews them: a main is replaced when it would break once a kilometre a year,
+and the new one wears again from new with the same a, so each lives 26 to 72 years. It is
+priced at Fort Worth's 2023 replacement estimate, 350 dollars a foot at the 6–8 in band. Over
+100 years the mains cost 14.65 million 2023 dollars, 146.5 thousand a year, nothing in the
+first 20 years and most in the fourth decade, and break 133.8 times against some 250,000 if
+never renewed (`--example water-renewal-probe`). The level, the cost line and the band are
+gameplay defaults. The water budget is in 2023 dollars and the streets' in 2002 dollars, and
+with no price index the game sums neither into the other. Breaks are an expectation the viewer
+shows, not events in play, and their repair is not priced.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
@@ -1104,7 +1112,8 @@ and the AASHTO layer coefficients, and no cost. The game runs the HERS rule; it 
 coefficient yet. At `d58fb2c` civic-infrastructure decided to keep its costs out until the
 schema carried money with its price year and each cost's scope. The schema now does, and at
 the pin `17c6cc0` the pack exports 18 costs so; the game reads HERS-ST's six to price its
-street improvements, and none of the water mains' yet.
+street improvements, and Fort Worth's 2023 water main replacement estimate to price its
+mains' renewal.
 A fourth, to civic-infrastructure, asks for what IEEE C57.91 needs to reach a transformer's
 hot-spot temperature, for a link from insulation aging to failure, and for Shamir and Howard's
 starting break rate and a by material. It is answered in part at the pin `347d678`: the pack
