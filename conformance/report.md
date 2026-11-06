@@ -132,7 +132,7 @@ Game workers would choose among drive alone, two shared rides, transit, bike and
 
 ## `packs/urban-environment-health.json`
 
-Corpus `urban-environment-health` at `a4a940becc26`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
+Corpus `urban-environment-health` at `2d04b4626de6`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
 
 Game vehicles emit non-exhaust PM2.5 by set `tier-2`, 0.0040 g a vehicle-kilometre from road wear, and 0.0045 from tyre and 0.0048 from brake wear scaled by their corrections for the trip's mean speed, from 1.39 and 1.67 below 40 km/h; a micro vehicle's metres take its own mean speed on micro, and meso's take its mean speed over all its vehicles (gameplay default `emission-non-exhaust-pm25-set`, not a corpus claim; the factors are the pack's).
 

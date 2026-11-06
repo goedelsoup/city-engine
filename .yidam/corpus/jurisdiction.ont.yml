@@ -4,7 +4,7 @@
 #   land-use-activity at 5098ad4 (.yidam/corpus/jurisdiction.ont.yml)
 #   traffic-design at d51c46f (.yidam/corpus/jurisdiction.ont.yml)
 #   travel-demand at e6b5260 (.yidam/corpus/jurisdiction.ont.yml)
-#   urban-environment-health at a4a940b (.yidam/corpus/jurisdiction.ont.yml)
+#   urban-environment-health at 2d04b46 (.yidam/corpus/jurisdiction.ont.yml)
 #   urban-land-markets at adfab44 (.yidam/corpus/jurisdiction.ont.yml)
 class: jurisdiction
 label: Jurisdiction (mirrored)

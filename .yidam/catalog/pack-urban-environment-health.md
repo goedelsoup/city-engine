@@ -30,3 +30,17 @@ to be used for all vehicle categories. [verified]" With them each band meets the
 1.78 − 0.00974·90 = 0.902, the pack's own values outside the bands. That is the engine's
 arithmetic, and it fits the per-km/h reading. [inference] The pack has 34 values, and
 conformance is unchanged, 20 of 37. The CNOSSOS A_R and B_R are still omitted.
+
+Read at commit 13c3d9e1, pinned at urban-environment-health 2d04b4626de6. CNOSSOS-EU rolling
+noise's set eu-2021 now carries A_R and B_R for each octave band from 63 Hz to 8 kHz in dB at
+inference, A_R from 76.2 at 8 kHz to 100.1 at 1 kHz and B_R from 25.7 at 500 Hz to 41.5 at
+125 Hz, and the eight A-weighting corrections at verified, from −26.2 dB at 63 Hz to +1.2 at
+2 kHz. The set eu-2015 gives v_ref 70 km/h, the source height 0.05 m, the reference
+temperature 20 °C and the temperature coefficient 0.08 dB/°C. The node says the coefficients
+are for category 1, light motor vehicles, at reference conditions, that each vehicle passes
+at "the lower of the road's and its category's legal speed limit", and that rolling noise
+exceeds propulsion noise "from about 26 km/h". WHO HEAT's set kahlmeier-2017 gains the cycling
+reference volume 100 min/week, the cap 45 % at 447 min/week, the cycling age band 20 to 64 and
+the cycling speed 14 km/h. AirQ+'s set gains age_lower_adults, 30 years. The non-exhaust term's
+Tier 2 factors are now said to describe one vehicle class, the medium ICE passenger car. No
+model, term or effect is added or removed, and no value already pinned changes.
