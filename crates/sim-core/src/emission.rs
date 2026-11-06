@@ -58,9 +58,79 @@ impl NonExhaustPm25 {
     }
 }
 
+/// One vehicle category's CNOSSOS-EU rolling noise, by octave band: L_WR = A_R + B_R·lg(v/v_ref),
+/// dB re 10⁻¹² W, at the coefficients' reference conditions, with no correction for surface,
+/// studded tyres, acceleration or air temperature.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RollingNoise {
+    pub bands: Vec<Band>,
+    /// The reference speed the coefficients are given at, m/s.
+    pub v_ref: f64,
+}
+
+/// An octave band's rolling-noise coefficients, dB, and its A-weighting correction, dB.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Band {
+    pub a: f64,
+    pub b: f64,
+    pub a_weighting: f64,
+}
+
+impl RollingNoise {
+    /// Each band's rolling sound power level at speed `v`, m/s, which must be above 0.
+    pub fn band_levels(&self, v: f64) -> Vec<f64> {
+        let lg = (v / self.v_ref).log10();
+        self.bands.iter().map(|b| b.a + b.b * lg).collect()
+    }
+
+    /// One vehicle's A-weighted rolling sound power level at speed `v`, m/s: the bands' levels,
+    /// each with its A-weighting, summed as energy. The weighting is applied at the source, so
+    /// this summarises the source and is not a level anyone hears.
+    pub fn a_weighted(&self, v: f64) -> f64 {
+        let energy: f64 = self.band_levels(v).iter().zip(&self.bands).map(|(l, b)| 10f64.powf((l + b.a_weighting) / 10.0)).sum();
+        10.0 * energy.log10()
+    }
+
+    /// The A-weighted rolling sound power level per metre of a line of `per_metre` vehicles a
+    /// metre, each at speed `v`, m/s, dB re 10⁻¹² W/m: their powers added as energy.
+    pub fn per_metre(&self, v: f64, per_metre: f64) -> f64 {
+        self.a_weighted(v) + 10.0 * per_metre.log10()
+    }
+}
+
+/// Sound power levels, dB, each taken `weight` times, as of a level a metre over metres,
+/// added as energy: dB of the same reference, or `None` if there are none.
+pub fn energy_sum(levels: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
+    let energy: f64 = levels.into_iter().map(|(db, weight)| 10f64.powf(db / 10.0) * weight).sum();
+    (energy > 0.0).then(|| 10.0 * energy.log10())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Category 1's coefficients as urban-environment-health's pack gives them.
+    fn category_1() -> RollingNoise {
+        let a = [83.1, 89.2, 87.7, 93.1, 100.1, 96.7, 86.8, 76.2];
+        let b = [30.0, 41.5, 38.9, 25.7, 32.5, 37.2, 39.0, 40.0];
+        let w = [-26.2, -16.1, -8.6, -3.2, 0.0, 1.2, 1.0, -1.1];
+        let bands = (0..8).map(|i| Band { a: a[i], b: b[i], a_weighting: w[i] }).collect();
+        RollingNoise { bands, v_ref: 70.0 / 3.6 }
+    }
+
+    #[test]
+    fn rolling_noise_is_a_r_at_the_reference_speed_and_falls_with_speed() {
+        let n = category_1();
+        let at_ref = n.band_levels(70.0 / 3.6);
+        assert!(at_ref.iter().zip(&n.bands).all(|(l, b)| (l - b.a).abs() < 1e-12));
+        assert!((n.a_weighted(70.0 / 3.6) - 102.580).abs() < 1e-3);
+        assert!((n.a_weighted(50.0 / 3.6) - 97.635).abs() < 1e-3);
+        assert!((n.per_metre(50.0 / 3.6, 0.01) - (97.635 - 20.0)).abs() < 1e-3);
+        assert!((n.per_metre(50.0 / 3.6, 0.02) - n.per_metre(50.0 / 3.6, 0.01) - 10.0 * 2f64.log10()).abs() < 1e-12);
+        assert!((energy_sum([(80.0, 1.0), (80.0, 1.0)]).unwrap() - 80.0 - 10.0 * 2f64.log10()).abs() < 1e-12);
+        assert!((energy_sum([(70.0, 100.0)]).unwrap() - 90.0).abs() < 1e-12);
+        assert_eq!(energy_sum([]), None);
+    }
 
     #[test]
     fn a_vehicle_kilometre_emits_the_sum_of_the_wear_factors() {

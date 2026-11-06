@@ -31,7 +31,7 @@ use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
 use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswalk, PedestrianTurns, Trips};
 use sim_core::capture::{Use, UseTrips};
-use sim_core::emission::NonExhaustPm25;
+use sim_core::emission::{energy_sum, NonExhaustPm25, RollingNoise};
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
@@ -345,10 +345,12 @@ impl MacroDefaults {
 }
 
 /// What the game's vehicles emit as they drive: the non-exhaust PM2.5 factors, with the id of
-/// the set they came from.
+/// the set they came from, and light vehicles' rolling noise, with the ids of the sets giving
+/// its coefficients and its reference speed.
 #[derive(Debug, Clone)]
 pub struct EnvironmentDefaults {
     pub pm25: (String, NonExhaustPm25),
+    pub noise: ([String; 2], RollingNoise),
 }
 
 impl EnvironmentDefaults {
@@ -357,7 +359,7 @@ impl EnvironmentDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
-        Ok(EnvironmentDefaults { pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)? })
+        Ok(EnvironmentDefaults { pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)?, noise: binding::game_rolling_noise(&ueh)? })
     }
 }
 
@@ -1047,6 +1049,16 @@ fn block_equilibrium(
         .collect();
     let e = equilibrium(m, &blocks, times)?;
     Ok((cells, blocks, e))
+}
+
+/// The rolling noise beside a block, by [`Game::block_noise`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BlockNoise {
+    pub column: usize,
+    pub row: usize,
+    /// The A-weighted rolling sound power of its kerbs' traffic, dB re 10⁻¹² W, or `None` if
+    /// nothing has driven them.
+    pub db: Option<f64>,
 }
 
 /// Non-exhaust PM2.5 emitted beside a block, by [`Game::block_pm25`].
@@ -2085,6 +2097,37 @@ impl Game {
             .collect()
     }
 
+    /// The A-weighted rolling sound power a metre of each link's traffic has averaged so far,
+    /// dB re 10⁻¹² W/m, by link id, or `None` where nothing has driven it. As CNOSSOS-EU takes
+    /// a road, every vehicle is a light one passing at one speed, v_m, which the game, having no
+    /// speed limit, takes as the micro set's v0. A link's passes are the metres driven on it over
+    /// its length, on both tiers; its vehicles a metre are its passes a second over v_m; and their
+    /// sound powers add as energy.
+    pub fn link_noise(&self, noise: &RollingNoise) -> Vec<Option<f64>> {
+        let (g, t, v) = (self.network.graph(), self.lens.time(), self.defaults.idm.1.v0);
+        self.link_metres()
+            .iter()
+            .enumerate()
+            .map(|(l, &m)| (m > 0.0 && t > 0.0).then(|| noise.per_metre(v, m / g.link(LinkId(l)).length / t / v)))
+            .collect()
+    }
+
+    /// The rolling noise beside each of the city's blocks, in the order of [`block_values`]:
+    /// the sound power of the traffic along its four kerbs, as [`link_noise`](Self::link_noise)
+    /// gives each a metre, times its length, added as energy. Like
+    /// [`block_pm25`](Self::block_pm25) it is emission beside a block, not a level in it: the
+    /// engine propagates nothing.
+    pub fn block_noise(&self, noise: &RollingNoise) -> Vec<BlockNoise> {
+        let (g, links) = (self.network.graph(), self.link_noise(noise));
+        block_cells(&self.city)
+            .into_iter()
+            .map(|(column, row)| {
+                let kerbs = self.city.kerbs(column, row).into_iter().filter_map(|l| links[l.0].map(|db| (db, g.link(l).length)));
+                BlockNoise { column, row, db: energy_sum(kerbs) }
+            })
+            .collect()
+    }
+
     /// Each tier's non-exhaust PM2.5 so far, kg, micro then meso, with the metres it has driven
     /// on each link.
     fn tier_pm25(&self, pm: &NonExhaustPm25) -> [(f64, &[f64]); 2] {
@@ -2252,6 +2295,31 @@ mod tests {
         assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
         assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
         assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
+    }
+
+    #[test]
+    fn a_link_s_rolling_noise_follows_its_passes_and_a_block_s_adds_its_kerbs() {
+        let (_, noise) = EnvironmentDefaults::load(&pack::repo_root().unwrap()).unwrap().noise;
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 300.0);
+        let (links, metres) = (g.link_noise(&noise), g.link_metres());
+        assert!(links.iter().zip(&metres).all(|(db, &m)| db.is_some() == (m > 0.0)));
+        // Twice the passes on a link of the same length is 3 dB more.
+        let graph = g.network.graph();
+        let v = g.defaults.idm.1.v0;
+        for (l, db) in links.iter().enumerate().filter_map(|(l, db)| db.map(|d| (l, d))) {
+            let passes = metres[l] / graph.link(LinkId(l)).length / g.lens.time();
+            assert!((db - noise.per_metre(v, passes / v)).abs() < 1e-9);
+            assert!((noise.per_metre(v, 2.0 * passes / v) - db - 10.0 * 2f64.log10()).abs() < 1e-9);
+        }
+        // Four kerbs' powers added lie from the loudest kerb's to 10 lg 4 dB above it.
+        for b in g.block_noise(&noise) {
+            let kerb = |l: &LinkId| links[l.0].unwrap() + 10.0 * graph.link(*l).length.log10();
+            let loudest = g.city().kerbs(b.column, b.row).iter().map(kerb).fold(f64::MIN, f64::max);
+            let db = b.db.unwrap();
+            assert!(db >= loudest - 1e-9 && db <= loudest + 10.0 * 4f64.log10() + 1e-9, "({}, {})", b.column, b.row);
+        }
     }
 
     #[test]
