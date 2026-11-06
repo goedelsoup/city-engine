@@ -572,3 +572,12 @@ and block_noise, a block's four kerbs' sound powers times their lengths added as
 test holds each link's level to its passes, 3 dB more for twice them, and each block's between
 its loudest kerb's and 10 lg 4 dB above it. It is emission beside a block, not a level in it.
 The crate's 60 tests pass.
+
+At 1526ce63 the crate adds StreetCostDefaults, the HERS-ST resurfacing and reconstruction costs
+a lane-metre for the cost classes of the collectors' and the arterials' functional classes,
+with their price year and the urban area size they are read at, refusing two price years;
+Game::lane_metres, each link's lanes times its length; and Game::improvement_costs, each link's
+improvements with its class's price a lane-metre times its lane-metres, in the costs' own
+year's dollars. A test holds each improvement to the improvements Game::improvements gives and
+its cost to 205 thousand 2002 dollars a lane-mile times the link's lane-metres. The crate's 61
+tests pass.

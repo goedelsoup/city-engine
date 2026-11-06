@@ -327,3 +327,10 @@ At c07c5632 game_rolling_noise reads CNOSSOS-EU rolling noise's A_R, B_R and A-w
 each of the eight octave bands from 63 Hz to 8 kHz from the one set of the source term giving
 them, and v_ref from the one set giving it, and refuses a pack where either is given by more
 than one set.
+
+At 1526ce63 game_street_costs reads the resurfacing and reconstruction costs of the HERS-ST cost
+class a functional class falls in, interstates and other freeways together, other principal
+arterials, and minor arterials with collectors, as the cost lines' labels group them, at the
+urban area size of street-cost-urban-area-size. It refuses a cost class with more or fewer
+than one cost line for either treatment, a cost not a lane-mile, a size the cost does not give
+and a resurfacing and reconstruction in different years' dollars.
