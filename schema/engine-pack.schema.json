@@ -81,6 +81,13 @@
         "$ref": "#/$defs/cost"
       }
     },
+    "revenues": {
+      "type": "array",
+      "description": "What a city takes in, each line one rate of a revenue instrument as the source publishes it: a fixed charge, a volumetric rate or an ad-valorem rate, with its scope quoted. Optional; a corpus without revenue rates leaves it out.",
+      "items": {
+        "$ref": "#/$defs/revenue"
+      }
+    },
     "effects": {
       "type": "array",
       "description": "Effect table: design element or condition -> mechanism -> measure.",
@@ -850,6 +857,145 @@
           "items": {
             "$ref": "#/$defs/parameter"
           }
+        }
+      }
+    },
+    "revenueUnit": {
+      "type": "string",
+      "pattern": "^(USD(19|20)[0-9]{2}/(account\\*month|CCF)|USD/100 USD)$",
+      "description": "A rate in the unit the source prints: USD and the year in force over account*month (one account a month) or CCF (100 cubic feet of water), or USD/100 USD for an ad-valorem rate on assessed value, a ratio with no price level and so no year. The loader converts CCF to cubic metres and USD/100 USD to a ratio, leaves account*month as it is, and never converts the year."
+    },
+    "revenue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "label",
+        "instrument",
+        "component",
+        "unit",
+        "tier",
+        "source",
+        "scope",
+        "jurisdiction"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "value"
+          ]
+        },
+        {
+          "required": [
+            "by_key"
+          ]
+        },
+        {
+          "required": [
+            "blocks"
+          ]
+        }
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The revenue-rate node."
+        },
+        "label": {
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The revenue instrument the line is a rate of."
+        },
+        "component": {
+          "enum": [
+            "fixed",
+            "volumetric",
+            "ad-valorem"
+          ],
+          "description": "A fixed charge per account a period, a rate per unit of quantity used, or a rate per unit of assessed value."
+        },
+        "value": {
+          "type": "number"
+        },
+        "by_key": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Values the source gives by a key, as meter size: each key as the source names it, its value and the verbatim row it is read from, at the line's tier. A block of use is never a key.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "value",
+              "source"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "number"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Rates that apply slice by slice to one period's use, as a volumetric rate in rising blocks: each block's lower bound, its upper bound unless it is the last, in the unit the rate is per, its rate and the verbatim row it is read from. A bill sums the slices.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "value",
+              "source"
+            ],
+            "properties": {
+              "from": {
+                "type": "number",
+                "minimum": 0
+              },
+              "to": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "unit": {
+          "$ref": "#/$defs/revenueUnit"
+        },
+        "year_note": {
+          "type": "string",
+          "description": "The year an ad-valorem rate was levied, which its unit cannot carry, or what a dated unit's year leaves out."
+        },
+        "tier": {
+          "$ref": "#/$defs/tier",
+          "description": "The line's claim tag; a line by blocks no firmer than the reading that its blocks apply slice by slice."
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "scope": {
+          "$ref": "#/$defs/source",
+          "description": "What the line is and whom it applies to: the node's rate basis quoted verbatim. A rate leaves with its scope or not at all."
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the rate is levied, as the node names it."
         }
       }
     }

@@ -42,7 +42,10 @@ slice of traffic:
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
   every corpus is held to. Its cost section carries money in its own price year's dollars, as
   `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
-  converted into each other, as the engine holds no price index.
+  converted into each other, as the engine holds no price index. Its revenue section carries a
+  rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
+  a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
+  with the year levied as a note.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the

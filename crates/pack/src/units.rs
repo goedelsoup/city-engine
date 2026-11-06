@@ -221,6 +221,88 @@ impl<'de> Deserialize<'de> for MoneyUnit {
     }
 }
 
+/// What a revenue rate is per, in the pack's spelling.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RatePer {
+    /// One account a month; no SI measure, so never converted.
+    AccountMonth,
+    /// 100 cubic feet of water.
+    Ccf,
+    /// 100 dollars of assessed value: an ad-valorem rate, a ratio.
+    HundredDollars,
+}
+
+/// A revenue rate in the unit the source prints, as `USD2025/account*month`, `USD2025/CCF` or
+/// `USD/100 USD`. A dated rate's year is never converted; an ad-valorem rate has none, being a
+/// ratio of dollars to dollars.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RevenueUnit {
+    pub year: Option<u16>,
+    pub per: RatePer,
+}
+
+/// 100 ft³ in m³, exact.
+const CCF: f64 = 100.0 * 0.3048 * 0.3048 * 0.3048;
+
+impl RevenueUnit {
+    /// The rate in dollars of [`year`](Self::year) per account a month, per m³, or, for an
+    /// ad-valorem rate, dollars per dollar.
+    pub fn to_si(self, v: f64) -> f64 {
+        match self.per {
+            RatePer::AccountMonth => v,
+            RatePer::Ccf => v / CCF,
+            RatePer::HundredDollars => v / 100.0,
+        }
+    }
+
+    /// A quantity of what the rate is per, as a block's bound, in SI: accounts a month, m³ or
+    /// dollars.
+    pub fn quantity_to_si(self, q: f64) -> f64 {
+        match self.per {
+            RatePer::AccountMonth => q,
+            RatePer::Ccf => q * CCF,
+            RatePer::HundredDollars => q * 100.0,
+        }
+    }
+
+    pub fn parse(s: &str) -> Result<Self, String> {
+        if s == "USD/100 USD" {
+            return Ok(RevenueUnit { year: None, per: RatePer::HundredDollars });
+        }
+        let bad = || format!("{s:?} is not a revenue unit: USD and a year over account*month or CCF, or USD/100 USD");
+        let (money, per) = s.split_once('/').ok_or_else(bad)?;
+        let year = money.strip_prefix("USD").filter(|y| y.len() == 4).and_then(|y| y.parse().ok()).ok_or_else(bad)?;
+        let per = match per {
+            "account*month" => RatePer::AccountMonth,
+            "CCF" => RatePer::Ccf,
+            _ => return Err(bad()),
+        };
+        Ok(RevenueUnit { year: Some(year), per })
+    }
+}
+
+impl std::fmt::Display for RevenueUnit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match (self.year, self.per) {
+            (_, RatePer::HundredDollars) => write!(f, "USD/100 USD"),
+            (y, RatePer::AccountMonth) => write!(f, "USD{}/account*month", y.unwrap_or(0)),
+            (y, RatePer::Ccf) => write!(f, "USD{}/CCF", y.unwrap_or(0)),
+        }
+    }
+}
+
+impl Serialize for RevenueUnit {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for RevenueUnit {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        RevenueUnit::parse(&String::deserialize(d)?).map_err(serde::de::Error::custom)
+    }
+}
+
 /// 0.3048² m², exact.
 const SQUARE_FOOT: f64 = 0.092_903_04;
 
@@ -409,6 +491,24 @@ mod tests {
         }
         for s in ["USD2002", "EUR2002/ft", "USD02/ft", "100 USD2002/ft", "USD2002/km"] {
             assert!(MoneyUnit::parse(s).is_err(), "{s}");
+        }
+    }
+
+    #[test]
+    fn a_revenue_rate_keeps_its_year_and_converts_only_what_it_is_per() {
+        let u = RevenueUnit::parse("USD2025/CCF").unwrap();
+        assert_eq!((u.year, u.per), (Some(2025), RatePer::Ccf));
+        assert!((u.to_si(2.28) * u.quantity_to_si(1.0) - 2.28).abs() < 1e-12);
+        assert!((u.quantity_to_si(1.0) - 2.8316846592).abs() < 1e-12);
+        let t = RevenueUnit::parse("USD/100 USD").unwrap();
+        assert_eq!(t.year, None);
+        assert!((t.to_si(0.6725) - 0.006725).abs() < 1e-15);
+        assert_eq!(RevenueUnit::parse("USD2025/account*month").unwrap().to_si(13.75), 13.75);
+        for s in ["USD2025/CCF", "USD2025/account*month", "USD/100 USD"] {
+            assert_eq!(RevenueUnit::parse(s).unwrap().to_string(), s);
+        }
+        for s in ["USD/CCF", "USD2025/kgal", "USD2025/100 USD", "EUR2025/CCF"] {
+            assert!(RevenueUnit::parse(s).is_err(), "{s}");
         }
     }
 
