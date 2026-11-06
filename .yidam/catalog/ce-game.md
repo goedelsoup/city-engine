@@ -581,3 +581,10 @@ improvements with its class's price a lane-metre times its lane-metres, in the c
 year's dollars. A test holds each improvement to the improvements Game::improvements gives and
 its cost to 205 thousand 2002 dollars a lane-mile times the link's lane-metres. The crate's 61
 tests pass.
+
+At 49916516 the crate adds MainRenewalDefaults, the replacement level, the cost a metre of main
+with its node and key, and its price year; Main::replacements and Main::breaks_replaced; and
+Game::main_replacement_costs, each main's replacements priced at its length. A test holds each
+main's first replacement to the year its rate reaches 1 a kilometre a year, its cost to 350 2023
+dollars a foot times its length, and its breaks over 100 years renewed to fewer than unrenewed.
+The crate's 62 tests pass.

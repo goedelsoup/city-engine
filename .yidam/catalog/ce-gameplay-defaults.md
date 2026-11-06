@@ -470,3 +470,13 @@ At 9610c6f2 street-cost-urban-area-size picks the small urban column of HERS-ST'
 costs, which give each by urban area size with no population bounds for the three. The
 starter city's nine blocks hold 11,760 dwellings, read as a town and not an
 urbanized area. It is used by binding::game_street_costs through game::StreetCostDefaults::load.
+
+At 49916516 three entries renew the water mains. water-main-replacement-break-rate replaces a
+main when it would break once a kilometre a year, fifty times the rate it is laid at, by one
+wearing as it did from new; the pack exports no replacement rule, and Shamir and Howard's
+optimal replacement time and the repair cost it needs are not held. water-main-replacement-cost
+picks Fort Worth's 2023 replacement estimate, the one given a foot by diameter at verified,
+Lubbock's being scoped as new main and Philadelphia's 2018 figures having no stated scope.
+water-main-replacement-cost-key takes the 6–8 in band for a distribution main under a block, the
+engine's reading, not a sizing. All three are used by binding::game_main_renewal through
+game::MainRenewalDefaults::load.

@@ -920,3 +920,9 @@ with its A-weighting summed as energy, and per_metre, that level plus 10 lg of t
 metre; and energy_sum, levels each taken a weight of times added as energy. A test holds the
 level at v_ref to A_R band by band, category 1's 102.580 dB at 70 km/h and 97.635 at 50, 3 dB
 for twice the vehicles a metre, and two equal levels 3 dB above one.
+
+At 49916516 water::BreakRate gains replacements, the years at which a main of a given age is
+replaced each time its rate reaches a level, by one wearing as it did from new, none if the
+level is never reached and at once if it has been; and between_replaced, the breaks a kilometre
+over a span with those replacements. A test holds the replacements to the life at which the
+rate reaches the level, sooner by the main's age, and the breaks over two lives to twice one.
