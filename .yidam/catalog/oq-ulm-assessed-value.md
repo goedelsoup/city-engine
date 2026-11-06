@@ -34,3 +34,7 @@ assessment its own measure, market-measure/assessed-property-value. It says a va
 as a dated dollar per dwelling or per square foot of floor by key, naming its measure, with its
 scope quoted, that nothing leaves until the schema has a slot, and that city-engine's schema
 carries that slot from 7e4cbb59.
+
+The pack carries the answer from urban-land-markets 22ff2f8, the engine's re-pin at d33ad110,
+in the values section the schema carries from 7e4cbb59, and the game levies the property tax on
+the net taxable value from 2d12652a.
