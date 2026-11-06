@@ -1,0 +1,22 @@
+---
+name: "Draft open question: what a city takes in to pay for its streets and water mains"
+description: The engine's draft open question for civic-infrastructure on a water charge an engine can apply, a residential account's use and a revenue instrument for streets, for the pack.
+type: document
+location:
+  - kind: file
+    value: docs/open-questions/civic-infrastructure-revenue.md
+---
+
+Read at its first commit, f34b52cc. It says civic-infrastructure at 17c6cc0 holds one revenue
+instrument, the water utility user charge, by its yields as whole-city totals and not by a rate
+an engine can apply, and that its pack exports no revenue instrument. The node gives Fort Worth's
+target of water revenue "30 percent fixed to 70 percent variable" and three sewer charges,
+Michigan City's $15.73 plus $2.70 per CCF, Duckett Creek's flat residential $26.75 a month and
+Union Sanitary's flat $569.97 a year for a single-family dwelling, and no node holds a property
+tax or fuel-tax distribution. The draft asks the corpus to hold, and the pack to export, a water
+charge per account and per unit of water with its price year and scope, what a residential
+account uses, and a revenue instrument for streets, carried as the schema carries a cost. Its
+engine evidence is that the starter city's mains ask about 12.5 2023 dollars a dwelling a year,
+146.5 thousand a year over 11,760 dwellings, and its streets 164.3 thousand 2002 dollars a year.
+city-engine wrote nothing to civic-infrastructure; its status says it is drafted and not yet
+carried over.
