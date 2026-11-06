@@ -122,7 +122,10 @@ slice of traffic:
   take that mean speed. Meso keeps no vehicle apart from another, so its metres take its mean
   speed over all its vehicles, an engine stand-in. Tier 1 runs too. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
-  and population AirQ+ would need, so it does not run AirQ+ on them. The city has heavy vehicles,
+  and population AirQ+ would need, so it does not run AirQ+ on them. Each block takes what its
+  four kerbs emit, the links with it on their right (`--example block-pm25-probe`): in the
+  starter city every block's kerbs carry 1.8 to 2.0 g an hour from 07:00, and the mixed block,
+  with half the dwellings on the same frontage, about twice any other's per dwelling. The city has heavy vehicles,
   from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
   every hour by the engine's reading. They are 12 m long and want two thirds of a car's speed,
@@ -1176,7 +1179,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**200 nodes** · 15 open · 234 sources · claims 1579v / 708i / 34o · edges 419v / 1i / 0o · genesis 2026-10-18
+**200 nodes** · 15 open · 235 sources · claims 1581v / 710i / 34o · edges 419v / 1i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

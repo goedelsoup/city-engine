@@ -557,3 +557,10 @@ walks none. A test holds that in play, where NCHRP 758's baseline gives walking 
 every block walks none and HEAT's risk reduction is 0, and that ten walks of 16.8 min a week,
 HEAT's reference volume of 168 min, take 0.11 off the risk on every block where anyone lives.
 Nothing in play reads it but the commute health probe. The crate's 58 tests pass.
+
+At 5b7b56d6 Game::block_pm25 gives the non-exhaust PM2.5 emitted beside each block, what
+link_pm25 gives its four kerbs, the links with the block on their right, so a street's emission
+is split between the blocks either side by the way its traffic runs and the outer side of an
+edge street is beside no block. A test holds each block's figure its kerbs' sum and above 0
+after five minutes, no link beside two blocks, and the blocks together below the city's. It is
+emission beside a block, not a concentration. The crate's 59 tests pass.
