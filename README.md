@@ -48,7 +48,7 @@ slice of traffic:
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
   meso → micro cordon handover, ITE's average-rate method for a site's trip ends, two site
   trip adjustments (Handy's smart-growth model, NCHRP 758's person-trip conversion), a 24-hour profile of the day's trips, which
-  NTS's start-time distribution and ITE's vehicle time-of-day shares both fill (`trips`), and WHO HEAT's walking benefit. It also holds the first
+  NTS's start-time distribution and ITE's vehicle time-of-day shares both fill (`trips`), and WHO HEAT's walking and cycling benefits. It also holds the first
   network slice: a lane graph (`network`) with IDM vehicles on it (`micro`). Vehicles cross
   junctions on zero-length connectors, and stop or go at fixed-time stop lines, once the
   green ends, by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. A
@@ -277,11 +277,13 @@ A level may set a permit, the most dwellings and floor for work development may 
 block, level content standing in for land-use regulation, which no corpus gives limits for; the
 starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
 development at 1.5 stops after 10 rounds, with new floor still paying.
-The same commutes between blocks give WHO HEAT's benefit of walking to work
+The same commutes between blocks give WHO HEAT's benefits of walking and cycling to work
 (`--example commute-health-probe`), each worker making ten one-way commutes a week, a gameplay
-default with no corpus count. In play nobody walks to work, as NCHRP 758's baseline gives
-walking none, so HEAT finds nothing; split by Model 26W on the commute probe's values, a block's
-workers would walk 10 to 33 min a week, taking 1.0–1.5% off every worker's mortality risk.
+default with no corpus count. In play nobody walks or cycles to work, as NCHRP 758's baseline
+gives walking and biking none, so HEAT finds nothing; split by Model 26W on the commute probe's
+values, a block's workers would walk 10 to 33 min a week, taking 1.0–1.5% off every worker's
+mortality risk, and every worker would cycle under a minute a week, taking under 0.1% off. The
+two are printed apart, as the pack gives no rule for adding them.
 Run one signalized approach with
   `cargo run --release -p conformance --example arterial`. `--example discharge-causes` varies
   the discharge run one input at a time and releases traffic-design's fifteen-car queue, signals the exit just past the junction so traffic queues beyond the line, and times starts from a standstill as traffic-design times them on the street; `--example two-lane` runs a two-lane approach with
