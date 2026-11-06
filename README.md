@@ -173,6 +173,16 @@ picks. Over 60 years the starter city's 33.28 lane-km cost 9.86 million 2002 dol
 the first 17 years and 43 percent in years 18 to 21, as every street is laid new at the
 founding. The costs are planning-model averages, not a bid for any street, and the game has no
 revenue to set against them yet.
+The same resurfacing sets how much sunlight the streets reflect, the last of
+urban-environment-health's source terms to run (`--example street-albedo-probe`). Each link's
+lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid, rising in a
+straight line to 20% at seven years and held there, and back to 5% when the street is
+resurfaced or rebuilt. The seven years are the source term's own figure, which the pack names
+only in a parameter's name, and the straight line and the restart are gameplay defaults. The
+starter city's 119,808 m² of lanes reflect 0.05 when founded and 0.20 from year 7, drop to 0.07
+in year 20 as most are first resurfaced, and swing between 0.16 and 0.20 after. Junctions have
+no width in the engine and are left out. The engine stops at albedo: no bound corpus carries
+albedo to an air temperature, and the heat effect exports no magnitude.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
