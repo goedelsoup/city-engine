@@ -465,3 +465,8 @@ walked a week and no bound corpus counts the commutes a worker makes in a week, 
 one-way commutes, to work and back on five weekdays, every worker the same. It is used by
 binding::game_heat_commutes through game::HeatDefaults::load, which the commute health probe
 runs.
+
+At 9610c6f2 street-cost-urban-area-size picks the small urban column of HERS-ST's lifecycle
+costs, which give each by urban area size with no population bounds for the three. The
+starter city's nine blocks hold 11,760 dwellings, read as a town and not an
+urbanized area. It is used by binding::game_street_costs through game::StreetCostDefaults::load.

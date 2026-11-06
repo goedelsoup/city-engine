@@ -49,3 +49,18 @@ Read at commit eec5f15, pinned at civic-infrastructure d43dee80916b. The only ch
 C57.91 model's set wayback-20241228130443-http-arxiv-org-pdf-1807-03225, which gains tau_to, the
 rated oil time constant for 5–175 kVA units, as an observed range of 181 to 332 min at
 [inference]. It still exports no load, no aging to failure and no N(t0).
+
+Read at commit f517fd86, pinned at civic-infrastructure 17c6cc000696. The pack now carries 18
+lifecycle costs, each in its own price year's money with its scope quoted from its cost_basis.
+HERS-ST's six national averages are given by urban area size, small urban, small urbanized and
+large urbanized, in thousands of 2002 dollars a lane-mile at [verified]: resurfacing an urban
+minor arterial or collector 205, 233 and 286, an other principal arterial 280, 331 and 416, and
+an interstate, other freeway or expressway 334, 395 and 530; reconstructing them 883, 893 and
+1194, 1169, 1183 and 1734, and 1376, 1388 and 2272. Their scope is "Planning-model national
+average per lane-mile (FHWA HERS-ST 2005, Table 6-1 column D), including improvement and
+right-of-way, excluding unusual cut and fill, excessive structures and non-construction costs.
+Not a bid, estimate or outturn for any project." Maryland's two layer prices, in 2002 dollars a
+lane-mile an inch, and Philadelphia's 2018 rates a mile are at [inference]; Florida's 2021
+additional-lane estimate, Lubbock's five 2022 mains a foot, Fort Worth's 2023 bands by diameter
+and Philadelphia's two 1982 relays are at [verified]. The models, sets and effects are as they
+were.

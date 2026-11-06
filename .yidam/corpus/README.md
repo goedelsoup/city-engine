@@ -53,7 +53,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 24v / 7i / 0o | 2v / 0i / 0o | 112 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 27v / 7i / 0o | 2v / 0i / 0o | 120 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 24v / 2i / 0o | 3v / 0i / 0o | 113 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
@@ -67,7 +67,7 @@ Sorted by: kind, then alphabetically.
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 3 | 10v / 4i / 0o | 2v / 0i / 0o | 54 |
 | [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 4 | 10v / 5i / 1o | 2v / 0i / 0o | 69 |
-| [costs-carry-their-year-and-scope.yml](design-decision/costs-carry-their-year-and-scope.yml) | design-decision | A cost travels in its own price year's dollars with its scope quoted, or not at all | 4 | 4v / 3i / 0o | 2v / 1i / 0o | 42 |
+| [costs-carry-their-year-and-scope.yml](design-decision/costs-carry-their-year-and-scope.yml) | design-decision | A cost travels in its own price year's dollars with its scope quoted, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 46 |
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [idm-desired-gap-floored.yml](design-decision/idm-desired-gap-floored.yml) | design-decision | The engine's IDM floors the dynamic part of the desired gap at zero | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 28 |
@@ -102,6 +102,7 @@ Sorted by: kind, then alphabetically.
 | [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 26v / 13i / 1o | 5v / 0i / 0o | 160 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
+| [street-improvements-priced-in-their-cost-year.yml](design-decision/street-improvements-priced-in-their-cost-year.yml) | design-decision | A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's | 5 | 4v / 3i / 0o | 3v / 1i / 0o | 44 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 9 | 28v / 12i / 0o | 7v / 0i / 0o | 198 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [walkers-apart-from-vehicles.yml](design-decision/walkers-apart-from-vehicles.yml) | design-decision | The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings | 5 | 9v / 6i / 2o | 2v / 0i / 0o | 70 |
@@ -200,6 +201,7 @@ Sorted by: kind, then alphabetically.
 | [signal-discharge-stop-decision-set.yml](engine-choice/signal-discharge-stop-decision-set.yml) | engine-choice | Signal discharge stop decision set: nchrp-731-first-to-stop | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
+| [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
 | [transformer-loss-ratio-draw.yml](engine-choice/transformer-loss-ratio-draw.yml) | engine-choice | Transformer loss ratio: drawn uniformly per transformer | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [ttc-driving-relaxation.yml](engine-choice/ttc-driving-relaxation.yml) | engine-choice | TTC driving relaxation: the 2000 body-force set's τ | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |

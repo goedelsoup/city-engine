@@ -2,7 +2,7 @@
 //! pack's parameter names and units, and the SI structs sim-core runs on.
 
 use pack::defaults::ChoicesFile;
-use pack::units::Unit;
+use pack::units::{Per, Unit};
 use pack::{DistributionKind, Pack, ParameterSet, Tier};
 use sim_core::arsw::Arsw;
 use sim_core::assign::{Bpr, ControlDelay, PedestrianTurns};
@@ -708,6 +708,46 @@ fn hers_rule(set: &ParameterSet, class: &str) -> Result<Improvement, String> {
         ));
     }
     Ok(rule)
+}
+
+/// The part of HERS-ST's lifecycle-cost nodes' names that gives the cost class each urban
+/// functional class of the HERS rule falls in, as the cost lines' labels group them.
+const HERS_COST_CLASSES: [(&str, &str); 5] = [
+    ("urban_interstate", "urban-interstate-freeway"),
+    ("urban_other_freeway_expressway", "urban-interstate-freeway"),
+    ("urban_other_principal_arterial", "urban-other-principal-arterial"),
+    ("urban_minor_arterial", "urban-minor-arterial-collector"),
+    ("urban_collector", "urban-minor-arterial-collector"),
+];
+
+/// What resurfacing and reconstructing a lane-metre of a street of the HERS functional class
+/// `class` costs, with the price year: HERS-ST's national averages from civic-infrastructure's
+/// pack for the class's cost class, at the urban area size the gameplay default
+/// `street-cost-urban-area-size` names, each with its cost's node. In dollars of the price year,
+/// never another's, as the engine holds no price index. The costs are the pack's; the size is
+/// the engine's.
+pub fn game_street_costs(pack: &Pack, defaults: &ChoicesFile, class: &str) -> Result<(u16, [Picked; 2]), String> {
+    let id = "street-cost-urban-area-size";
+    let size = choice_str(defaults, id)?;
+    let (_, line) =
+        HERS_COST_CLASSES.iter().find(|(c, _)| *c == class).ok_or_else(|| format!("no HERS cost class for functional class {class}"))?;
+    let read = |work: &str| -> Result<(u16, Picked), String> {
+        let prefix = format!("lifecycle-cost/us-hers-{line}-{work}-cost-");
+        let found: Vec<_> = pack.costs.iter().filter(|c| c.node.starts_with(&prefix)).collect();
+        let [cost] = found[..] else {
+            return Err(format!("the pack has {} costs at {prefix}*; the game reads one", found.len()));
+        };
+        if cost.unit.per != Per::LaneMile {
+            return Err(format!("{} is in {}; the game prices a lane-mile", cost.node, cost.unit));
+        }
+        let v = cost.get(size).ok_or_else(|| format!("{} has no value for {id} {size:?}", cost.node))?;
+        Ok((cost.unit.year, (cost.node.clone(), cost.unit.to_si(v))))
+    };
+    let ((year, resurface), (rebuilt, reconstruct)) = (read("resurfacing")?, read("reconstruction")?);
+    if rebuilt != year {
+        return Err(format!("{class}'s resurfacing is in {year} dollars and its reconstruction in {rebuilt}'s"));
+    }
+    Ok((year, [resurface, reconstruct]))
 }
 
 /// How the game's water mains break as they age, with the Shamir and Howard set's id: the

@@ -1,0 +1,44 @@
+class: design-decision
+label: A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's
+description: |
+  The game prices each improvement HERS's rule gives a street at HERS-ST's national average a
+  lane-mile for the street's cost class, times the link's lanes and length, and sums them only
+  in the costs' own 2002 dollars. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  and [binding](../../catalog/ce-binding.md) at 1526ce63. The cost classes group interstates
+  with other freeways, and minor arterials with collectors, as the cost lines' labels name
+  them, so the game's collectors and minor arterials resurface at one price. [verified] Source:
+  binding, and [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), read
+  at f517fd86. Reading a functional class of the improvement rule into a cost line's label is
+  the engine's join; the corpus states no such map. [inference]
+  The money stays in 2002 dollars because the engine holds no price index, and Florida's 2021
+  estimate, the one other cost a lane-mile, is not added to them (see [costs carry their year
+  and scope](costs-carry-their-year-and-scope.yml)). [inference] The costs are planning-model
+  averages, "Not a bid, estimate or outturn for any project", so the sums are a budget's scale,
+  not any street's bill. [verified] Source: the pack.
+  Over 60 years the starter city's 33.28 lane-km cost 9859 thousand 2002 dollars, 4.94 thousand
+  a lane-km a year, none of it in the first 17 years and 43 percent in years 18 to 21. [verified]
+  Source: [the street budget probe](../../catalog/ce-street-budget-probe.md). Every street is
+  laid new at the founding and wears out together, so the budget comes in waves; the game has
+  no revenue to set against them yet. [inference]
+properties:
+  status: decided
+  decided_at: 1526ce63
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: costs-carry-their-year-and-scope.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: ../engine-choice/street-cost-urban-area-size.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
