@@ -33,6 +33,12 @@ description: |
   [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md),
   [binding](../../catalog/ce-binding.md) and
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 469de33c.
+  The pack at the pin exports no value in money. urban-land-markets holds a Fort Worth
+  dwelling's market value, a new house's price a square foot of floor and a construction cost
+  in its corpus and waits on a value section, which the schema carries from 7e4cbb59 (see [a
+  value carried as a stock](../design-decision/value-carried-as-a-stock.yml)). [verified]
+  Source: [the assessed-value draft](../../catalog/oq-ulm-assessed-value.md), re-read at
+  02c4fbac.
 properties:
   corpus: urban-land-markets
   pack_commit: adfab44c79a2bcbc817d25b766ea869a366feff0
