@@ -21,6 +21,11 @@ What the engine expects from a corpus, and what it promises in return.
      source prints (`USD2025/account*month`, `USD2025/CCF`, or `USD/100 USD` for an ad-valorem
      rate, with the year levied as a note), with the rate's basis quoted verbatim as its scope.
      The engine converts what a rate is per to SI and never its year;
+   - values, where the corpus has them: what an asset is worth, a market, appraised or taxable
+     value or a sale price, as a value or values by a key the source names, in dated money per
+     dwelling or per square foot of floor (`USD2024/dwelling`, `USD2024/ft^2`), naming the
+     measure node it is a value of, with its basis quoted verbatim as its scope. A value is a
+     stock, so it is never carried as a cost or a revenue;
    - effect tables: design element or condition → mechanism → measure, with sign, magnitude
      and claim tag;
    - the vocabulary of the classes the engine maps game objects onto.

@@ -381,3 +381,74 @@ fn a_revenue_rate_s_unit_fits_its_component_and_its_blocks_join() {
     let pack = load(&v).unwrap();
     assert!((pack.revenues[0].unit.to_si(pack.revenues[0].value.unwrap()) - 0.0228).abs() < 1e-12);
 }
+
+/// A dwelling's market value by jurisdiction, cited to the IDM model's own sources; only the
+/// shape is under test.
+fn with_value(mut v: Value) -> Value {
+    let m = v["models"][0].clone();
+    let source = m["parameter_sets"][0]["parameters"][0]["source"].clone();
+    v["values"] = json!([{
+        "node": m["node"],
+        "label": "a test value",
+        "measure": m["node"],
+        "by_key": [
+            {"key": "a city", "value": 305_370.0, "source": source},
+            {"key": "a county", "value": 290_000.0, "source": source},
+        ],
+        "unit": "USD2024/dwelling",
+        "year_note": "a test note",
+        "tier": "verified",
+        "source": source,
+        "scope": m["formulation"],
+        "jurisdiction": "US",
+    }]);
+    v
+}
+
+#[test]
+fn a_value_keeps_its_price_year_and_is_cited_by_key() {
+    let pack = load(&with_value(traffic_design())).unwrap();
+    let a = &pack.values[0];
+    assert_eq!(a.unit.year, 2024);
+    assert_eq!(a.get("a city"), Some(305_370.0));
+    let cited = pack::spans::cited(&pack);
+    assert!(cited.iter().any(|x| x.location == format!("{} scope", a.node) && x.tier.is_none()));
+    assert!(cited.iter().any(|x| x.location == format!("{} value/a county", a.node) && x.tier == Some(Tier::Verified)));
+    let mut v = with_value(traffic_design());
+    v["values"][0]["tier"] = json!("inference");
+    let pack = load(&v).unwrap();
+    assert!(inference_uses(&pack).iter().any(|u| u.location == format!("value/{}/a city", pack.values[0].node)));
+}
+
+#[test]
+fn a_value_is_dated_money_per_dwelling_or_floor_with_its_measure_and_scope() {
+    let v = with_value(traffic_design());
+    for unit in ["USD/dwelling", "USD2024/m^2", "EUR2024/dwelling", "USD/100 USD"] {
+        let mut b = v.clone();
+        b["values"][0]["unit"] = json!(unit);
+        assert!(matches!(load(&b), Err(LoadError::Schema(_))), "{unit}");
+    }
+    for field in ["scope", "measure"] {
+        let mut b = v.clone();
+        b["values"][0].as_object_mut().unwrap().remove(field);
+        assert!(matches!(load(&b), Err(LoadError::Schema(_))), "{field}");
+    }
+    let mut b = v.clone();
+    b["values"][0]["value"] = json!(1.0);
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))), "a value and values by key");
+    let invalid = |f: &dyn Fn(&mut Value)| {
+        let mut v = with_value(traffic_design());
+        f(&mut v["values"][0]);
+        matches!(load(&v), Err(LoadError::Invalid(_)))
+    };
+    assert!(invalid(&|a| a["unit"] = json!("USD2024/lane-mi")));
+    assert!(invalid(&|a| a["by_key"][1]["key"] = json!("a city")));
+    assert!(invalid(&|a| a["by_key"][1]["value"] = json!(-1.0)));
+    let mut v = with_value(traffic_design());
+    let a = &mut v["values"][0];
+    a.as_object_mut().unwrap().remove("by_key");
+    a["value"] = json!(146.94);
+    a["unit"] = json!("USD2024/ft^2");
+    let pack = load(&v).unwrap();
+    assert!((pack.values[0].unit.to_si(146.94) - 146.94 / (0.3048 * 0.3048)).abs() < 1e-9);
+}

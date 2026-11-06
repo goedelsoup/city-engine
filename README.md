@@ -45,7 +45,10 @@ slice of traffic:
   converted into each other, as the engine holds no price index. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
-  with the year levied as a note.
+  with the year levied as a note. Its value section carries what an asset is worth, a market,
+  appraised or taxable value or a sale price, in dated dollars per dwelling or per square foot of
+  floor, as `USD2024/dwelling` or `USD2024/ft^2`, naming the measure it is; a cost may be per
+  square foot of floor too.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the

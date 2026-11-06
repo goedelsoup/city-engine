@@ -22,6 +22,8 @@ pub struct Pack {
     pub costs: Vec<Cost>,
     #[serde(default)]
     pub revenues: Vec<Revenue>,
+    #[serde(default)]
+    pub values: Vec<AssetValue>,
     pub effects: Vec<Effect>,
     pub scenarios: Vec<Scenario>,
     pub fixtures: Vec<Fixture>,
@@ -150,6 +152,36 @@ pub struct Keyed {
     pub key: String,
     pub value: f64,
     pub source: Source,
+}
+
+/// What an asset is worth, a stock and not a flow: a point value or values by a key the source
+/// names, in its own price year's money per dwelling or per floor area, with the measure it is,
+/// market, appraised or taxable value or a sale price, named as `measure` and its basis quoted
+/// as `scope`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct AssetValue {
+    pub node: String,
+    pub label: String,
+    pub measure: String,
+    #[serde(default)]
+    pub value: Option<f64>,
+    #[serde(default)]
+    pub by_key: Option<Vec<Keyed>>,
+    pub unit: MoneyUnit,
+    #[serde(default)]
+    pub year_note: Option<String>,
+    pub tier: Tier,
+    pub source: Source,
+    pub scope: Source,
+    pub jurisdiction: String,
+}
+
+impl AssetValue {
+    /// The value for `key`, if the line is given by key and has it.
+    pub fn get(&self, key: &str) -> Option<f64> {
+        self.by_key.as_ref()?.iter().find(|k| k.key == key).map(|k| k.value)
+    }
 }
 
 /// One rate line of a revenue instrument as the source publishes it: a point value, values by a
