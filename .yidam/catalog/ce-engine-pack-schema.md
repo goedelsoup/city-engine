@@ -66,3 +66,26 @@ cites each cost's source and each keyed value's at the cost's tier and its scope
 lists inference costs among the inference values, and refuses a key given twice and a cost below
 0; tests in crates/pack/tests/load.rs hold the schema to refusing an undated or non-US money
 unit, a cost without scope, one keyed value, and a value with values by key.
+
+Re-read at 4e721a72. The schema adds a revenues section, "What a city takes in, each line one
+rate of a revenue instrument as the source publishes it: a fixed charge, a volumetric rate or an
+ad-valorem rate, with its scope quoted." A line gives a value, values by key or blocks, which
+are "Rates that apply slice by slice to one period's use, as a volumetric rate in rising blocks:
+each block's lower bound, its upper bound unless it is the last, in the unit the rate is per,
+its rate and the verbatim row it is read from. A bill sums the slices." Of values by key it says
+"A block of use is never a key." The revenueUnit is "A rate in the unit the source prints: USD
+and the year in force over account*month (one account a month) or CCF (100 cubic feet of water),
+or USD/100 USD for an ad-valorem rate on assessed value, a ratio with no price level and so no
+year. The loader converts CCF to cubic metres and USD/100 USD to a ratio, leaves account*month
+as it is, and never converts the year." The year_note holds "The year an ad-valorem rate was
+levied, which its unit cannot carry, or what a dated unit's year leaves out." The scope is "the
+node's rate basis quoted verbatim. A rate leaves with its scope or not at all." The tier is "a
+line by blocks no firmer than the reading that its blocks apply slice by slice." The loader's
+RevenueUnit in crates/pack/src/units.rs parses the same spelling, and its test checks a CCF as
+2.8316846592 cubic metres and $0.6725 per $100 as 0.006725. The loader refuses a unit that does
+not fit the component (fixed over account*month, volumetric over CCF, ad-valorem over USD/100
+USD), an ad-valorem rate without a year_note, blocks on a rate not volumetric, a rate by blocks
+tagged verified, a key given twice, a rate below 0, and blocks that do not start at 0 or do not
+each begin where the one before ends; it cites each line's source, each key's and each block's
+at the line's tier and its scope at either tag, and lists inference rates among the inference
+values. Tests in crates/pack/tests/load.rs hold it to each refusal.
