@@ -207,6 +207,12 @@ the value are the packs'; taxing a flat on a single-family house's value is a ga
 as no bound pack values a flat. A rate is dollars over dollars, so the levy is in the value's
 2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
 not taxed, as no pack gives its value.
+The game gathers these into a budget of four lines (`--example budget-probe`): over 100 years
+it spends 183.4 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
+mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
+dollars in property tax. It totals spending and takings only within a price year, so no year
+holds both sides and the city's balance is not one number; the averages move with the span,
+the streets' to 164.3 thousand and the mains' to 118.7 thousand over 60 years.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
@@ -1050,7 +1056,9 @@ colours centre on the 20 years each street is built for, so a peak hour shows re
 each block by the land rent the quantitative city gives it against the city's mean and rings
 those where the pro forma says new floor would pay, and a street's panel adds its block's prices
 and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips
-follow without traffic restarting, and the HUD says what grew. No overlay models
+follow without traffic restarting, and the HUD says what grew. `M` lists the city's budget, each
+line in its own price year's dollars and the totals within each price year, worked out again as
+development adds dwellings. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
