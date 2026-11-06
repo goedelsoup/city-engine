@@ -6,15 +6,14 @@ city-engine never writes to a corpus.
 `revenue-instrument/water-volumetric-user-charge.yml`, the Fort Worth and HERS-ST
 lifecycle-cost lines the pack exports as costs, and the pack, which exports no revenue
 instrument.
-**Status:** answered in the corpus at civic-infrastructure `a21b4b3`, not yet in its pack.
-Its decision `0682d27` holds Fort Worth's 2025 water service charge by meter size, its
-residential volume blocks per CCF with 10.09 CCF billed a residential account a month, and
-fiscal 2025's property tax rate of $0.6725 per $100 as revenue rates, and exports none of them
-for want of a revenue section; it says how a revenue line would leave: like a cost, but with
-units as printed, blocks carried with their bounds, and an ad-valorem rate as a ratio with its
-year as a note. city-engine's schema carries that shape from `3931b46b`. The rates are 2025
-money beside the 2023 replacement cost, so question 1's hope of no deflator is not met; use by
-dwelling type, the streets' share of the levy and a state fuel-tax distribution stay open.
+**Status:** answered in part at civic-infrastructure `1a28830`, the engine's re-pin. The pack
+exports Fort Worth's 2025 water service charge by meter size, its residential volume blocks per
+CCF at inference, and fiscal 2025's property tax rate of $0.6725 per $100 as a ratio, in the
+revenues section city-engine's schema carries from `3931b46b`, the shape civic-infrastructure's
+decision `0682d27` set. The billed residential average of 10.09 CCF a month leaves only in the
+volume rate's scope. The rates are 2025 money beside the 2023 replacement cost, so question 1's
+hope of no deflator is not met; use by dwelling type, the streets' share of the levy and a state
+fuel-tax distribution stay open. The game bills its dwellings the water charge from `0587bc6f`.
 city-engine wrote nothing to civic-infrastructure.
 
 ---
@@ -66,7 +65,12 @@ Renewed when each would break once a kilometre a year, the starter city's 6.08 k
 146.5 thousand 2023 dollars a year over 100 years, nothing in the first 20 (the
 `water-renewal-probe` example at `49916516`). Its 33.28 lane-km of streets cost 164.3 thousand
 2002 dollars a year over 60 years (the `street-budget-probe` example at `1526ce63`). Its nine
-blocks hold 11,760 dwellings. So the mains alone ask about 12.5 2023 dollars a dwelling a year,
+blocks hold 1,560 dwellings. So the mains alone ask about 94 2023 dollars a dwelling a year,
 which any of the sewer charges above would cover many times over, and the engine cannot say
 whether a water charge would, for want of a water rate and a use. Those figures are evidence
 about the engine and its defaults, not about any city.
+
+Corrected at `978ac358`: the draft as carried over said the nine blocks hold 11,760 dwellings
+and the mains ask about 12.5 2023 dollars a dwelling a year. That count added the 10,200
+dwellings at the trip sites beyond the city's gates, which lie off the map; the blocks hold
+1,560.

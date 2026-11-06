@@ -187,6 +187,15 @@ never renewed (`--example water-renewal-probe`). The level, the cost line and th
 gameplay defaults. The water budget is in 2023 dollars and the streets' in 2002 dollars, and
 with no price index the game sums neither into the other. Breaks are an expectation the viewer
 shows, not events in play, and their repair is not priced.
+The city's water utility bills each of its 1,560 dwellings as one account on a 5/8 by 3/4 inch
+meter using 10.09 CCF a month, Fort Worth's billed residential average, at civic-infrastructure's
+2025 rates: a 13.75 dollar service charge, then 2.28 a CCF for the first 6 and 3.19 for the
+rest, each block's rate on its own slice. That is 40.48 dollars a month, 485.73 a year, and
+757.7 thousand 2025 dollars a year for the city (`--example water-revenue-probe`). The rates are
+the pack's; the meter, the use and one account a dwelling are gameplay defaults. The charges are
+in 2025 dollars and the mains' renewal in 2023's, so the two are shown apart and never netted,
+and the charges pay for the whole utility, with no node to say what share renewal may draw.
+Floor for work is not billed, as the pack's volume rate is residential.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
@@ -1131,11 +1140,12 @@ ambient and aging to failure open. The game runs C57.91 at a steady load that is
 default, so the range does not enter.
 A fifth, to civic-infrastructure, drafted on 2026-11-05, asks for what a city takes in: a water
 charge per account and per unit of water with its price year, what a residential account uses,
-and a revenue instrument for streets. civic-infrastructure answered in its corpus at `a21b4b3`
-with Fort Worth's 2025 water charge and property tax rate, and exported neither for want of a
-revenue section, which the schema carries from `3931b46b` in the shape it decided. The pack at
-the pin still exports no revenue, so the game prices its streets and mains and has nothing to
-set against them.
+and a revenue instrument for streets. It is answered in part at the pin `1a28830`: the pack
+exports Fort Worth's 2025 water service charge by meter size, its residential volume blocks and
+fiscal 2025's property tax rate in the revenues section the schema carries from `3931b46b`, in
+the shape civic-infrastructure decided, and holds use by dwelling type, the streets' share of the
+levy and a fuel-tax distribution open. The game bills its dwellings the water charge; it levies
+no property tax yet, as nothing gives the starter city an assessed value.
 
 ## Commands
 
