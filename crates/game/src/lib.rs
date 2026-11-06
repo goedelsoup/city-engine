@@ -661,6 +661,66 @@ impl PropertyTaxDefaults {
     }
 }
 
+/// Everything the game's budget reads: its streets' improvements and their costs, its mains and
+/// their renewal, its water charge and its property tax.
+#[derive(Debug, Clone)]
+pub struct BudgetDefaults {
+    pub pavement: PavementDefaults,
+    pub streets: StreetCostDefaults,
+    pub water: WaterDefaults,
+    pub renewal: MainRenewalDefaults,
+    pub charges: WaterChargeDefaults,
+    pub tax: PropertyTaxDefaults,
+}
+
+impl BudgetDefaults {
+    /// Reads each from gameplay-defaults.toml and the packs, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let pavement = PavementDefaults::load(root)?;
+        let streets = StreetCostDefaults::load(root, &pavement)?;
+        let water = WaterDefaults::load(root)?;
+        let renewal = MainRenewalDefaults::load(root, &water)?;
+        let charges = WaterChargeDefaults::load(root)?;
+        let tax = PropertyTaxDefaults::load(root)?;
+        Ok(BudgetDefaults { pavement, streets, water, renewal, charges, tax })
+    }
+}
+
+/// Whether a line of the budget is money the city spends or takes in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Side {
+    Spends,
+    Takes,
+}
+
+/// One line of the city's budget: what it spends or takes in a year, in dollars of the line's own
+/// price year, with the nodes its prices come from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BudgetLine {
+    pub label: &'static str,
+    pub side: Side,
+    /// The price year of its dollars.
+    pub year: u16,
+    /// Dollars a year.
+    pub a_year: f64,
+    pub nodes: Vec<String>,
+}
+
+/// The budget's totals by price year, earliest first: what is spent and what is taken in a year,
+/// each summed only over lines in that year's dollars, as the engine holds no price index.
+pub fn by_price_year(lines: &[BudgetLine]) -> Vec<(u16, f64, f64)> {
+    let mut years: Vec<u16> = lines.iter().map(|l| l.year).collect();
+    years.sort_unstable();
+    years.dedup();
+    years
+        .into_iter()
+        .map(|y| {
+            let sum = |side| lines.iter().filter(|l| l.year == y && l.side == side).map(|l| l.a_year).fold(0.0, |s, a| s + a);
+            (y, sum(Side::Spends), sum(Side::Takes))
+        })
+        .collect()
+}
+
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
 /// each transformer at a steady `load` per unit of rating (gameplay default
 /// `transformer-load-per-unit`) at the pack's reference ambient, with its own loss ratio drawn
@@ -2224,6 +2284,47 @@ impl Game {
         dwellings * t.dwelling_year()
     }
 
+    /// The city's budget as `b` sets it: what improving its streets and renewing its mains cost a
+    /// year on average over `years`, and what its water charges and property tax take in a year,
+    /// each line in its own price year's dollars.
+    pub fn budget(&self, b: &BudgetDefaults, years: f64) -> Vec<BudgetLine> {
+        let streets: f64 = self.improvement_costs(&b.pavement, &b.streets, years).iter().flatten().map(|&(_, _, d)| d).sum();
+        let mains: f64 = self.main_replacement_costs(&b.water, &b.renewal, years).iter().flatten().map(|&(_, d)| d).sum();
+        let mut street_nodes: Vec<String> = b.streets.collector.iter().chain(&b.streets.arterial).map(|c| c.0.clone()).collect();
+        street_nodes.sort();
+        street_nodes.dedup();
+        vec![
+            BudgetLine {
+                label: "street improvements",
+                side: Side::Spends,
+                year: b.streets.year,
+                a_year: streets / years,
+                nodes: street_nodes,
+            },
+            BudgetLine {
+                label: "water main renewal",
+                side: Side::Spends,
+                year: b.renewal.year,
+                a_year: mains / years,
+                nodes: vec![b.renewal.cost.0.clone()],
+            },
+            BudgetLine {
+                label: "water charges",
+                side: Side::Takes,
+                year: b.charges.year,
+                a_year: self.water_charges(&b.charges),
+                nodes: b.charges.nodes.to_vec(),
+            },
+            BudgetLine {
+                label: "property tax",
+                side: Side::Takes,
+                year: b.tax.year,
+                a_year: self.property_tax(&b.tax),
+                nodes: b.tax.nodes.to_vec(),
+            },
+        ]
+    }
+
     /// The city's water mains, one under each block of street, in the order of their lower
     /// link's id: each pairs the block's two links, a kilometre for each kilometre of block, and
     /// draws its own a from `w`'s range, in that order from a fixed seed, so the same city lays
@@ -2663,6 +2764,26 @@ mod tests {
         assert!((t.dwelling_year() - 1570.543).abs() < 1e-3);
         let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
         assert!((g.property_tax(&t) - dwellings * 0.006725 * 233538.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_budget_keeps_each_line_in_its_year_and_sums_only_within_one() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let b = BudgetDefaults::load(&root).expect("budget");
+        let lines = g.budget(&b, 100.0);
+        let years: Vec<u16> = lines.iter().map(|l| l.year).collect();
+        assert_eq!(years, [2002, 2023, 2025, 2024]);
+        assert!((lines[2].a_year - g.water_charges(&b.charges)).abs() < 1e-9);
+        assert!((lines[3].a_year - g.property_tax(&b.tax)).abs() < 1e-9);
+        let mains: f64 = g.main_replacement_costs(&b.water, &b.renewal, 100.0).iter().flatten().map(|&(_, d)| d).sum();
+        assert!((lines[1].a_year - mains / 100.0).abs() < 1e-9);
+        let totals = by_price_year(&lines);
+        assert_eq!(totals.iter().map(|t| t.0).collect::<Vec<_>>(), [2002, 2023, 2024, 2025]);
+        assert_eq!((totals[2].1, totals[2].2), (0.0, lines[3].a_year));
+        let mut same = lines.clone();
+        same[1].year = 2002;
+        assert_eq!(by_price_year(&same)[0], (2002, lines[0].a_year + lines[1].a_year, 0.0));
     }
 
     #[test]

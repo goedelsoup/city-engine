@@ -9,7 +9,9 @@
 //! their non-exhaust PM2.5, `W` by the years their pavement would last at the rate traffic is
 //! wearing it now. `L` shades the blocks by the rent their land earns in the quantitative city,
 //! and rings those where the pro forma says new floor would pay for its land. `B` runs a round of
-//! development: the ringed blocks' floor grows, and the game's trips and the prices follow.
+//! development: the ringed blocks' floor grows, and the game's trips and the prices follow. `M`
+//! lists the city's budget, what it spends and takes in a year, each line in its own price
+//! year's dollars and never summed across them.
 //!
 //!     cargo run --release -p viewer
 
@@ -20,6 +22,7 @@ use game::{Game, View, LENS_MAX_SPEED};
 use sim_core::micro::Vehicle;
 use sim_core::network::{LaneGraph, LaneId, LinkId};
 
+mod budget;
 mod inspect;
 mod pm25;
 mod price;
@@ -82,6 +85,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let budget = match budget::Budget::load(&root, &game) {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -92,7 +102,8 @@ fn main() -> AppExit {
         .insert_resource(pm)
         .insert_resource(wear)
         .insert_resource(prices)
-        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin, wear::WearPlugin, price::PricePlugin))
+        .insert_resource(budget)
+        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin, wear::WearPlugin, price::PricePlugin, budget::BudgetPlugin))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
         .run()
@@ -287,7 +298,14 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
     }
 }
 
-fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, prices: Res<price::Prices>, mut text: Query<&mut Text, With<Hud>>) {
+fn hud(
+    city: Res<City>,
+    pm: Res<pm25::Pm25>,
+    wear: Res<wear::Wear>,
+    prices: Res<price::Prices>,
+    budget: Res<budget::Budget>,
+    mut text: Query<&mut Text, With<Hud>>,
+) {
     let Ok(mut text) = text.single_mut() else { return };
     let game = &city.game;
     let lens = game.lens();
@@ -353,7 +371,12 @@ fn hud(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, prices: Res<
             price::SPAN
         ));
     }
-    s.push_str("\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build");
+    if budget.on {
+        s.push_str(&budget.text());
+    }
+    s.push_str(
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  M budget",
+    );
     text.0 = s;
 }
 
