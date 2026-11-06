@@ -24,6 +24,10 @@ description: |
   draft](../../catalog/oq-ci-revenue.md), re-read at 29ccde08. Its pack at the engine's pin
   still exports no revenue, so nothing in the engine reads a rate yet. [verified] Source: the
   same.
+  From civic-infrastructure's 1a28830 the pack carries three rates so, and the game bills its
+  dwellings the water charge (see [water charged in its rates'
+  year](water-charged-in-its-rates-year.yml)). [verified] Source: [the
+  pack](../../catalog/pack-civic-infrastructure.md), read at 6631e1c1.
 properties:
   status: decided
   decided_at: 3931b46b

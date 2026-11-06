@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Water accounts per dwelling: one"
+description: |
+  A gameplay default, not a corpus claim: each dwelling is one water account, so every
+  dwelling of the starter city pays a service charge and bills its own use. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 0587bc6f. Its gap is absent:
+  Fort Worth's rates and its billed use are per account, and no node says how many accounts a
+  dwelling has. [verified] Source: the entry's gap and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md). A building metered as one would pay one
+  service charge and bill its use on higher blocks, so the count moves the city's charges both
+  ways. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-accounts-per-dwelling
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

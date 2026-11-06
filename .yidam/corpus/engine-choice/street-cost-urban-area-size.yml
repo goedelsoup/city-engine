@@ -8,8 +8,10 @@ description: |
   9610c6f2 and [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md).
   Its gap is a selection: the costs are given by urban area size, small urban, small urbanized
   and large urbanized, with no population bounds for the three, and the starter city has no
-  size. [verified] Source: the entry's gap. Its nine blocks hold 11,760 dwellings, read as a
-  town and not an urbanized area. [verified] Source: the entry's rationale. That reading is of
+  size. [verified] Source: the entry's gap. Its nine blocks hold 1,560 dwellings and the sites
+  beyond its gates 10,200 more, read as a town and not an urbanized area. [verified] Source: the
+  entry's rationale, as corrected at 978ac358; at 9610c6f2 it gave 11,760 as the blocks' own,
+  adding the two. That reading is of
   the size names, not of a bound. [inference]
 properties:
   choice_kind: gameplay-default

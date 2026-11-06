@@ -143,6 +143,9 @@ pub enum Unit {
     /// power law's interaction strength read by the engine; already SI.
     #[serde(rename = "m^2")]
     SquareMetre,
+    /// 100 cubic feet, as of water an account uses; SI m³.
+    #[serde(rename = "CCF")]
+    HundredCubicFeet,
     /// An angle in degrees; SI radians.
     #[serde(rename = "deg")]
     Degree,
@@ -337,6 +340,7 @@ impl Unit {
             Unit::PerHourKilometre => 1.0 / 3.6e6,
             Unit::PerKilometreYear => 1.0 / (1000.0 * 365.25 * 86_400.0),
             Unit::Degree => std::f64::consts::PI / 180.0,
+            Unit::HundredCubicFeet => CCF,
             _ => 1.0,
         }
     }
@@ -403,6 +407,7 @@ impl Unit {
             Unit::PerKilometreYear => "1/(km·yr)",
             Unit::SquareMetrePerSecondSquared => "m²/s²",
             Unit::SquareMetre => "m²",
+            Unit::HundredCubicFeet => "CCF",
             Unit::Degree => "°",
         }
     }

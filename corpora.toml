@@ -60,7 +60,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/civic-infrastructure.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "17c6cc000696e41df12a43b58e43ebc3d75cbc3c"
+pack_commit = "1a28830aa76faa166badd854148b043b8a67a8d7"
 
 [corpus.urban-environment-health]
 path     = "../urban-environment-health"
