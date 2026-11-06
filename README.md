@@ -199,6 +199,14 @@ the pack's; the meter, the use and one account a dwelling are gameplay defaults.
 in 2025 dollars and the mains' renewal in 2023's, so the two are shown apart and never netted,
 and the charges pay for the whole utility, with no node to say what share renewal may draw.
 Floor for work is not billed, as the pack's volume rate is residential.
+The city levies civic-infrastructure's fiscal 2025 property tax, 0.6725 dollars per 100, on each
+dwelling's net taxable value from urban-land-markets' pack: Tarrant's 2025 roll's average Fort
+Worth single-family parcel, 233,538 dollars at 2024 prices. That is 1,570.54 a dwelling and
+2,450.0 thousand 2024 dollars a year for the city (`--example property-tax-probe`). The rate and
+the value are the packs'; taxing a flat on a single-family house's value is a gameplay default,
+as no bound pack values a flat. A rate is dollars over dollars, so the levy is in the value's
+2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
+not taxed, as no pack gives its value.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
@@ -1147,8 +1155,8 @@ and a revenue instrument for streets. It is answered in part at the pin `1a28830
 exports Fort Worth's 2025 water service charge by meter size, its residential volume blocks and
 fiscal 2025's property tax rate in the revenues section the schema carries from `3931b46b`, in
 the shape civic-infrastructure decided, and holds use by dwelling type, the streets' share of the
-levy and a fuel-tax distribution open. The game bills its dwellings the water charge; it levies
-no property tax yet, as nothing gives the starter city an assessed value.
+levy and a fuel-tax distribution open. The game bills its dwellings the water charge, and levies
+the property tax once urban-land-markets gives a value to levy on.
 A sixth, to urban-land-markets, drafted on 2026-11-06, asks for that value: what a dwelling
 sells for or is assessed at, and a structure cost, each with its place and year, so the property
 tax has something to levy on and the pro forma's value over cost could be read rather than
@@ -1156,7 +1164,9 @@ picked. It is answered in the corpus at `b61256a`: Tarrant's 2025 roll's average
 single-family parcel, $305,370 of market value at 2024 prices, a new Southern house's $146.94 a
 square foot of floor and NAHB's 2024 construction cost of about $162 a square foot, with
 commercial floor's value open. Nothing leaves its pack until the schema has a value slot, which
-it carries from `7e4cbb59`.
+it carries from `7e4cbb59`. At the pin `22ff2f8` the pack exports those values, with the
+parcel's $233,538 net taxable for the city, and NAHB's figure as a cost; the game levies the
+property tax on the net taxable value.
 
 ## Commands
 
