@@ -573,7 +573,7 @@ value = "small urban"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
 gap = "civic-infrastructure's HERS-ST lifecycle costs (lifecycle-cost/us-hers-urban-*-cost-2002.yml) give each resurfacing and reconstruction cost a lane-mile by urban area size, small urban, small urbanized and large urbanized, and the starter city has no urban area size; the pack holds no population bounds for the three."
-rationale = "The starter city's streets are priced at the small urban column, the cheapest of the three: its sixteen blocks hold about ten thousand dwellings, a town and not an urbanized area, which is the reading of the size names, not a bound from any source. The costs are the pack's, in its 2002 dollars and with its scope; the size is the engine's."
+rationale = "The starter city's streets are priced at the small urban column, the cheapest of the three: its nine blocks hold 11,760 dwellings, a town and not an urbanized area, which is the reading of the size names, not a bound from any source. The costs are the pack's, in its 2002 dollars and with its scope; the size is the engine's."
 used_by = "binding::game_street_costs, through game::StreetCostDefaults::load; game::Game::improvement_costs prices each street's improvements."
 
 [[entry]]
