@@ -1146,6 +1146,10 @@ fiscal 2025's property tax rate in the revenues section the schema carries from 
 the shape civic-infrastructure decided, and holds use by dwelling type, the streets' share of the
 levy and a fuel-tax distribution open. The game bills its dwellings the water charge; it levies
 no property tax yet, as nothing gives the starter city an assessed value.
+A sixth, to urban-land-markets, drafted on 2026-11-06 and not yet carried over, asks for that
+value: what a dwelling sells for or is assessed at, and a structure cost, each with its place and
+year, so the property tax has something to levy on and the pro forma's value over cost could be
+read rather than picked.
 
 ## Commands
 
