@@ -75,8 +75,16 @@ pub struct Choice {
 }
 
 /// Whether `span` writes `value` with its sign: a negative value's minus as `-` or as `−`, as
-/// corpus nodes write it, and a positive value with no minus before it.
+/// corpus nodes write it, and a positive value with no minus before it. A whole number from one
+/// to twelve may be written out as a word instead, as prose writes "seven years".
 fn quotes(span: &str, value: &str) -> bool {
+    const WORDS: [&str; 12] = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    let spelled = value.parse::<usize>().ok().filter(|n| (1..=12).contains(n)).map(|n| WORDS[n - 1]);
+    let lower = span.to_lowercase();
+    let word = |w: &str| lower.split(|ch: char| !ch.is_alphabetic()).any(|t| t == w);
+    if spelled.is_some_and(word) {
+        return true;
+    }
     let (negative, digits) = match value.strip_prefix('-') {
         Some(d) => (true, d),
         None => (false, value),
@@ -188,4 +196,19 @@ pub fn corpora(text: &str) -> Result<Vec<(String, String)>, String> {
     let v: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
     let table = v.get("corpus").and_then(|c| c.as_table()).ok_or("corpora.toml has no [corpus.*] tables")?;
     Ok(table.iter().map(|(name, t)| (name.clone(), t.get("path").and_then(|p| p.as_str()).unwrap_or_default().to_owned())).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::quotes;
+
+    #[test]
+    fn a_small_whole_number_may_be_written_out() {
+        assert!(quotes("it may reach 20% after seven years.", "7"));
+        assert!(quotes("Seven years on.", "7"));
+        assert!(!quotes("it may reach 20% after seventy years.", "7"));
+        assert!(!quotes("after seven years.", "7.5"));
+        assert!(!quotes("after seven years.", "-7"));
+        assert!(quotes("set: 2.1 m²/s².", "2.1"));
+    }
 }

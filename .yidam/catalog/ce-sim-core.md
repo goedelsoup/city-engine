@@ -932,3 +932,7 @@ and blocks, each with its lower bound, its upper bound unless it is the last, an
 monthly_bill sums the fixed charge and each block's rate times the slice of the month's use
 within its bounds. A test holds the bill at no use to the fixed charge and at uses in the first,
 second and last blocks to the sum of their slices.
+At 8ebc9e8c the emission module gains AsphaltAlbedo, a surface's reflectance when laid and the
+reflectance it reaches after a number of years, and at, which rises in a straight line from one
+to the other and then holds. A test holds it at 0.05 laid, 0.125 at 3.5 of 7 years, and 0.20 at
+seven years and at thirty. The crate's 221 tests pass.

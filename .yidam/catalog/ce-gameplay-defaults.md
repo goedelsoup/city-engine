@@ -509,3 +509,11 @@ cost, 162 USD2024/ft^2, both at inference, and not the ratio. Its rationale says
 about 1.55, which is not taken, being a national reading among houses that were built and not
 a city's mean, and that on the starter city growth never stops from 1.5 without a permit. The
 value stays 1.3.
+
+At 8ebc9e8c the file gains asphalt-albedo-aged-years, 7, unexported, quoting the asphalt pavement
+albedo node's "it may reach 20% after seven years", as the pack names the seven years only in a
+parameter's name; and asphalt-albedo-course, linear, absent, a straight line from the initial
+reflectance to the seven-year one, held after, and new asphalt at each resurfacing or
+reconstruction. The loader now takes a whole number from one to twelve written out as a word in
+an unexported span, as the node writes seven; a test in the pack crate holds that seven quotes
+7, and that seventy, 7.5 and -7 are not quoted.

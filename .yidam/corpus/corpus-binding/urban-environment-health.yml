@@ -67,6 +67,13 @@ description: |
   relative risk, reference volume and cap beside its walking ones, and not the age band or the
   speed (see [HEAT commutes a week](../engine-choice/heat-commutes-a-week.yml)). [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) at ff25eb0e.
+  From 8ebc9e8c the game runs the third source term, asphalt pavement albedo, on its lanes'
+  surface, aged from each street's last resurfacing (see [street albedo aged by
+  resurfacing](../design-decision/street-albedo-aged-by-resurfacing.yml)), so every exported
+  source term now runs. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  8ebc9e8c. Neither AirQ+ nor the PM2.5 and noise effects can follow from what the engine
+  computes: the corpus's population node holds an age band and no baseline rate, and no node
+  carries an emission to a concentration or a façade's Lden. [inference]
 properties:
   corpus: urban-environment-health
   pack_commit: 2d04b4626de614d094e28dcb1c3170f2789b720a

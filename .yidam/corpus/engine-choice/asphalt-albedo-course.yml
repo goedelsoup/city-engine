@@ -1,0 +1,31 @@
+class: engine-choice
+label: "Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing"
+description: |
+  A gameplay default, not a corpus claim: a street's albedo rises in a straight line from 5%
+  when laid to 20% at 7 years and is then held, and a resurfacing or reconstruction lays new
+  asphalt that starts again at 5%. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8ebc9e8c and [the street albedo
+  probe](../../catalog/ce-street-albedo-probe.md) at 8ebc9e8c.
+  Its gap is absent: the source term gives a reflectance when laid and at seven years and no
+  course between, and no corpus says what a resurfacing does to a street's reflectance.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 8ebc9e8c. The
+  straight line, the hold at the aged range's top, and the restart are the engine's
+  assumptions, the reflectances the pack's. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: asphalt-albedo-course
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

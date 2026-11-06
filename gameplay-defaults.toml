@@ -285,6 +285,29 @@ rationale = "Tier 2 is the guidebook's own refinement of Tier 1 and the one that
 used_by = "binding::game_non_exhaust_pm25, named in conformance/report.md, and sim_core::emission::NonExhaustPm25. The game reads it through game::EnvironmentDefaults::load, totals it with game::Game::pm25 and spreads it over links with game::Game::link_pm25, which the viewer shades links by."
 
 [[entry]]
+id = "asphalt-albedo-aged-years"
+not_a_corpus_claim = true
+value = 7
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "source-term/asphalt-pavement-albedo.yml"
+span = "it may reach 20% after seven years. Conventional asphalt and concrete pavements reflect 5 to 40 percent. [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at 2d04b462 exports asphalt's solar reflectance initially, 5%, and at seven years, 20%, and names the seven years only in that parameter's name, solar_reflectance_seven_years, not as a value."
+rationale = "A street's asphalt reaches the seven-year reflectance this many years after it was laid. Without the age the two reflectances could not be set against the years the game's streets have stood since they were resurfaced. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_asphalt_albedo, through game::EnvironmentDefaults::load, and game::Game::street_albedo."
+
+[[entry]]
+id = "asphalt-albedo-course"
+not_a_corpus_claim = true
+value = "linear"
+corpus = "urban-environment-health"
+gap_kind = "absent"
+gap = "urban-environment-health's asphalt pavement albedo source term gives conventional asphalt's solar reflectance initially, 5%, rising to 15 to 20% as it ages and reaching 20% after seven years, and no course between, and no corpus says what a resurfacing does to a street's reflectance."
+rationale = "A street's albedo rises in a straight line from the initial reflectance to the seven-year one, and is then held there, the top of the aged range. A resurfacing or a reconstruction, as civic-infrastructure's HERS rule times them in the game, lays new asphalt and starts the street again at the initial reflectance; a street never improved ages from new. The straight line, the hold, and the restart are the engine's assumptions, not corpus findings; the reflectances are the pack's."
+used_by = "binding::game_asphalt_albedo, which takes linear and refuses any other value, through game::EnvironmentDefaults::load; game::Game::street_albedo ages each link's asphalt with sim_core::emission::AsphaltAlbedo."
+
+[[entry]]
 id = "pedestrian-micro-model"
 not_a_corpus_claim = true
 value = "social-force/1995-simulation"

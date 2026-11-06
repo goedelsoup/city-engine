@@ -1,0 +1,32 @@
+---
+name: city-engine street albedo probe
+description: An example that ages the starter city's lane asphalt from new or from its last resurfacing and prints the surface's albedo weighted by area, and the share laid within seven years, year by year.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/street-albedo-probe.rs
+---
+
+Run with `cargo run --release -p game --example street-albedo-probe -- [years...]`, read at
+commit 8ebc9e8c. Its output:
+
+    asphalt albedo set epa-2012: 5% laid, 20% at 7 years, a straight line between; 119808 m² of lanes over 80 links
+      year    0: albedo 0.050, 100.0% of the surface laid within 7 years
+      year    5: albedo 0.157, 100.0% of the surface laid within 7 years
+      year    7: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   10: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   17: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   18: albedo 0.151,  32.6% of the surface laid within 7 years
+      year   20: albedo 0.072,  94.6% of the surface laid within 7 years
+      year   21: albedo 0.084, 100.0% of the surface laid within 7 years
+      year   25: albedo 0.170,  67.4% of the surface laid within 7 years
+      year   30: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   40: albedo 0.162,  35.8% of the surface laid within 7 years
+      year   50: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   60: albedo 0.163,  35.8% of the surface laid within 7 years
+
+The surface is the links' 33.28 lane-km at the level's 3.6 m lane width; junctions have no
+width in the engine. The arterials are first resurfaced in year 18 and the collectors in years
+20 and 21, so the surface is darkest just after, and the swings that follow keep the HERS
+rule's rhythm. Its doc comment says no corpus carries an albedo to an air temperature, so
+nothing printed is a heat anyone feels.
