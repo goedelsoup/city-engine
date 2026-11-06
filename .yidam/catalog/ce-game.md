@@ -615,3 +615,11 @@ mains' costs averaged over a span of years, the charges and the tax a year. by_p
 what is spent and taken in within each price year and never across them. A test holds the lines'
 years to 2002, 2023, 2025 and 2024, the charges, the tax and the mains to their own methods, and
 two lines moved into one year to sum within it. The crate's 65 tests pass.
+
+At 8ebc9e8c EnvironmentDefaults also carries the asphalt albedo with its set's id, and
+Game::street_albedo gives each link's lane surface, its lanes times its length times the level's
+lane width, with its albedo aged from its last resurfacing or reconstruction by a given year, or
+from new, from improvements computed once over a horizon. mean_albedo weights a set of surfaces'
+albedos by area. A test holds the set to epa-2012 at 0.05, 0.20 and 7 years, the surface to the
+lane metres times 3.6 m, every street at 0.05 when new and at 0.20 just before the first
+resurfacing, and some back at 0.05 in its year. The crate's 66 tests pass.

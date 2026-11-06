@@ -354,3 +354,7 @@ At 2d12652a game_property_tax reads civic-infrastructure's one ad-valorem revenu
 refusing a pack with more or none, as dollars a dollar, and the value line of urban-land-markets'
 pack whose label the gameplay default property-tax-base names, refused unless it is per
 dwelling, with the value's year and both nodes.
+At 8ebc9e8c game_asphalt_albedo reads urban-environment-health's asphalt pavement albedo term's one
+set, refusing a pack with more or none, its initial and seven-year solar reflectances as
+fractions, with the years from the gameplay default asphalt-albedo-aged-years, and refuses any
+asphalt-albedo-course but linear.
