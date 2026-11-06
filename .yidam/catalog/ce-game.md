@@ -607,3 +607,11 @@ the value's year, and dwelling_year gives one dwelling's tax a year; Game::prope
 on every dwelling of the city's blocks, and on floor for work not at all. A test holds the rate
 to 0.006725 a dollar, the value to 233538 2024 dollars, a dwelling's tax to 1570.543 and the
 city's to its dwellings times that. The crate's 64 tests pass.
+
+At 19b6537f BudgetDefaults loads the street improvements and costs, the mains and their renewal,
+the water charge and the property tax together, and Game::budget gives a line for each, with its
+side, spends or takes, its price year, its dollars a year and its nodes: the streets' and the
+mains' costs averaged over a span of years, the charges and the tax a year. by_price_year totals
+what is spent and taken in within each price year and never across them. A test holds the lines'
+years to 2002, 2023, 2025 and 2024, the charges, the tax and the mains to their own methods, and
+two lines moved into one year to sum within it. The crate's 65 tests pass.
