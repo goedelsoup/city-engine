@@ -1,0 +1,42 @@
+class: design-decision
+label: A cost travels in its own price year's dollars with its scope quoted, or not at all
+description: |
+  The pack schema has a cost section. Each line gives a value, a spread or values by a key the
+  source names, in a money unit that names its year, as `USD2002/lane-mi*in` or
+  `1000 USD2008/lane-mi`, and it must quote the node's cost basis verbatim as its scope.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 07cdbe3.
+  The loader converts what a cost is per to SI and never its year, and it holds the scope to
+  the corpus as it holds any span. [verified] Source: the same. This widens
+  [money carries its price year](money-carries-its-price-year.yml) from a coefficient on money
+  to money itself: with no price index, a 2002 dollar and a 2008 dollar are different units,
+  and a budget that summed them would add unlike things with no error. [inference]
+  The scope is required because a materials price read as a street's whole cost is a wrong
+  budget that cites a right number. [inference] Values by key are kept apart from ranges so
+  that a lookup the source gives, as by area size or main diameter, is not read as a spread of
+  uncertainty. [inference]
+  The shape is civic-infrastructure's: at d58fb2c it decided the costs stay out until the
+  schema carries money with its price year and the cost's scope, and said how it would carry
+  each line, with its tier capped at inference where the price year is a reading, and with
+  HERS's area sizes, Fort Worth's diameter bands and Philadelphia's mains as values by key. It
+  holds no deflator. [verified] Source: [the pavement-costs
+  draft](../../catalog/oq-ci-pavement-costs.md), re-read at 42ff052. Its pack at the engine's
+  pin still holds every cost as a lifecycle-cost line, so nothing in the engine reads a cost
+  yet. [verified] Source: the same.
+properties:
+  status: decided
+  decided_at: 07cdbe3
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: money-carries-its-price-year.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
