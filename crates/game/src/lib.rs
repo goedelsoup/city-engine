@@ -1160,25 +1160,26 @@ pub struct BlockPm25 {
 pub struct HeatDefaults {
     pub set: String,
     pub walking: sim_core::health::ActiveTravelBenefit,
+    pub cycling: sim_core::health::ActiveTravelBenefit,
     /// One-way commutes a worker makes a week, from the gameplay default `heat-commutes-a-week`.
     pub commutes: f64,
 }
 
 impl HeatDefaults {
-    /// Reads HEAT's walking benefit and the commutes a week under `root`.
+    /// Reads HEAT's walking and cycling benefits and the commutes a week under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
-        let (set, walking) = binding::game_heat_walking(&ueh)?;
-        Ok(HeatDefaults { set, walking, commutes: binding::game_heat_commutes(&defaults)? })
+        let (set, [walking, cycling]) = binding::game_heat(&ueh)?;
+        Ok(HeatDefaults { set, walking, cycling, commutes: binding::game_heat_commutes(&defaults)? })
     }
 
-    /// The share of the week a worker living on each block spends walking to and from work, the
-    /// mean over where its workers work: `commutes[i][j]` the share living on the i-th block and
-    /// working on the j-th, `walk_share[i][j]` the share of those commutes made on foot and
-    /// `walk[i][j]` the walk, s. A block nobody lives on walks none. Only commutes count, not
-    /// any other walking.
-    pub fn commute_walking(&self, commutes: &[Vec<f64>], walk_share: &[Vec<f64>], walk: &[Vec<f64>]) -> Vec<f64> {
+    /// The share of the week a worker living on each block spends walking or cycling to and from
+    /// work, the mean over where its workers work: `commutes[i][j]` the share living on the i-th
+    /// block and working on the j-th, `share[i][j]` the share of those commutes made by the mode
+    /// and `time[i][j]` the trip by it, s. A block nobody lives on goes none. Only commutes
+    /// count, not any other walking or cycling.
+    pub fn commute_activity(&self, commutes: &[Vec<f64>], share: &[Vec<f64>], time: &[Vec<f64>]) -> Vec<f64> {
         const WEEK: f64 = 7.0 * 86_400.0;
         commutes
             .iter()
@@ -1188,8 +1189,8 @@ impl HeatDefaults {
                 if living <= 0.0 {
                     return 0.0;
                 }
-                let walked: f64 = row.iter().enumerate().map(|(j, &c)| c * walk_share[i][j] * walk[i][j]).sum();
-                walked / living * self.commutes / WEEK
+                let spent: f64 = row.iter().enumerate().map(|(j, &c)| c * share[i][j] * time[i][j]).sum();
+                spent / living * self.commutes / WEEK
             })
             .collect()
     }
@@ -2933,7 +2934,7 @@ mod tests {
     }
 
     #[test]
-    fn nobody_walks_to_work_in_play_so_heat_finds_no_benefit_in_the_commute() {
+    fn nobody_walks_or_cycles_to_work_in_play_so_heat_finds_no_benefit_in_the_commute() {
         let root = pack::repo_root().unwrap();
         let h = HeatDefaults::load(&root).unwrap();
         assert_eq!((h.set.as_str(), h.commutes), ("kahlmeier-2017", 10.0));
@@ -2945,18 +2946,25 @@ mod tests {
         // In play every trip drives: the person trip baseline gives walking and biking none.
         let walk_bike = PersonTripDefaults::load(&root).unwrap().baseline.walk_bike;
         assert_eq!(walk_bike, 0.0);
-        let walked = h.commute_walking(&commutes, &vec![vec![walk_bike; n]; n], &times);
+        let walked = h.commute_activity(&commutes, &vec![vec![walk_bike; n]; n], &times);
         assert!(walked.iter().all(|&w| w == 0.0));
-        assert!(walked.iter().all(|&w| h.walking.risk_reduction(w) == 0.0));
+        assert!(walked.iter().all(|&w| h.walking.risk_reduction(w) == 0.0 && h.cycling.risk_reduction(w) == 0.0));
         // Were every commute walked, 168 min a week, HEAT's reference volume, would take 0.11
         // off the risk: ten walks of 16.8 min.
         let walk = vec![vec![16.8 * 60.0; n]; n];
-        let walked = h.commute_walking(&commutes, &vec![vec![1.0; n]; n], &walk);
+        let walked = h.commute_activity(&commutes, &vec![vec![1.0; n]; n], &walk);
         for (i, &w) in walked.iter().enumerate() {
             match commutes[i].iter().sum::<f64>() > 0.0 {
                 true => assert!((h.walking.risk_reduction(w) - 0.11).abs() < 1e-9, "{i}: {w}"),
                 false => assert_eq!(w, 0.0),
             }
+        }
+        // Were every commute cycled, 100 min a week, HEAT's cycling reference volume, would take
+        // 0.10 off the risk: ten rides of 10 min.
+        let ride = vec![vec![10.0 * 60.0; n]; n];
+        let cycled = h.commute_activity(&commutes, &vec![vec![1.0; n]; n], &ride);
+        for (i, &c) in cycled.iter().enumerate().filter(|&(i, _)| commutes[i].iter().sum::<f64>() > 0.0) {
+            assert!((h.cycling.risk_reduction(c) - 0.10).abs() < 1e-9, "{i}: {c}");
         }
     }
 
