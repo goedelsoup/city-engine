@@ -116,3 +116,9 @@ ending with nothing grown. The crate's 8 tests pass.
 
 At 7f376cec the price overlay's docs say the blocks are priced at the times BlockTimes gives,
 the busiest hour's drive as every trip drives, and that a round of development reads them.
+
+At 19b6537f the viewer's M key adds the city's budget to its readout, each line in its own price
+year's dollars and the totals within each price year, with spending averaged over 100 years, a
+drawing choice; it is worked out again when the city's dwellings change. A test holds every
+price year named and the property tax rising after a round of development. The crate's 9 tests
+pass.
