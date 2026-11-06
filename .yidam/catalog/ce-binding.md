@@ -323,3 +323,7 @@ be a gap of kind open, in SI.
 At acb956cb game_heat_walking reads WHO HEAT's walking benefit from the pack's one set of the
 model, and refuses a pack with more than one; game_heat_commutes reads heat-commutes-a-week,
 which must be a gap of kind absent and give a count of 0 or more.
+At c07c5632 game_rolling_noise reads CNOSSOS-EU rolling noise's A_R, B_R and A-weighting for
+each of the eight octave bands from 63 Hz to 8 kHz from the one set of the source term giving
+them, and v_ref from the one set giving it, and refuses a pack where either is given by more
+than one set.

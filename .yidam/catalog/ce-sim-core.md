@@ -913,3 +913,10 @@ against the flow it gives way to, and the rest are unopposed. MesoSim gains
 set_pedestrian_turns and set_crosswalk, which nothing in meso reads. Tests hold the procedure's
 worked right turns, 0.80, 0.50 and 0.40 into one lane at 200, 500 and 1,000 walkers an hour,
 and a give-way movement's factor at its opposing flow.
+
+At c07c5632 emission gains RollingNoise, a vehicle category's CNOSSOS-EU rolling noise by octave
+band, L_WR = A_R + B_R·lg(v/v_ref) with no correction, with a_weighted, the bands' levels each
+with its A-weighting summed as energy, and per_metre, that level plus 10 lg of the vehicles a
+metre; and energy_sum, levels each taken a weight of times added as energy. A test holds the
+level at v_ref to A_R band by band, category 1's 102.580 dB at 70 km/h and 97.635 at 50, 3 dB
+for twice the vehicles a metre, and two equal levels 3 dB above one.

@@ -564,3 +564,11 @@ is split between the blocks either side by the way its traffic runs and the oute
 edge street is beside no block. A test holds each block's figure its kerbs' sum and above 0
 after five minutes, no link beside two blocks, and the blocks together below the city's. It is
 emission beside a block, not a concentration. The crate's 59 tests pass.
+
+At c07c5632 EnvironmentDefaults gains the rolling noise, and Game gains link_noise, each link's
+A-weighted rolling sound power a metre so far, every vehicle at the micro set's v0, its passes
+the metres driven on it over its length, and its vehicles a metre its passes a second over v0;
+and block_noise, a block's four kerbs' sound powers times their lengths added as energy. A
+test holds each link's level to its passes, 3 dB more for twice them, and each block's between
+its loudest kerb's and 10 lg 4 dB above it. It is emission beside a block, not a level in it.
+The crate's 60 tests pass.
