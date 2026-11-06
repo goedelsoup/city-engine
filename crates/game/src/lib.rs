@@ -594,6 +594,40 @@ impl MainRenewalDefaults {
     }
 }
 
+/// What the game's water utility bills: each dwelling has `accounts` accounts (gameplay default
+/// `water-accounts-per-dwelling`), each on a meter of the size `water-meter-size` and using
+/// `used` m³ a month (`water-use-per-account`), billed at civic-infrastructure's fixed charge
+/// and volumetric blocks. In dollars of the rates' year, never another's: not the year of
+/// [`MainRenewalDefaults`]'s cost.
+#[derive(Debug, Clone)]
+pub struct WaterChargeDefaults {
+    /// The rates' year.
+    pub year: u16,
+    pub tariff: sim_core::tariff::Tariff,
+    /// The fixed charge's node and the volumetric rate's.
+    pub nodes: [String; 2],
+    /// What an account uses a month, m³.
+    pub used: f64,
+    /// Accounts a dwelling.
+    pub accounts: f64,
+}
+
+impl WaterChargeDefaults {
+    /// Reads the game's water charge from gameplay-defaults.toml and civic-infrastructure's pack,
+    /// under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (year, tariff, nodes, used, accounts) = binding::game_water_charge(&ci, &defaults)?;
+        Ok(WaterChargeDefaults { year, tariff, nodes, used, accounts })
+    }
+
+    /// One account's bill a year, in dollars of [`year`](Self::year).
+    pub fn account_year(&self) -> f64 {
+        12.0 * self.tariff.monthly_bill(self.used)
+    }
+}
+
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
 /// each transformer at a steady `load` per unit of rating (gameplay default
 /// `transformer-load-per-unit`) at the pack's reference ambient, with its own loss ratio drawn
@@ -2141,6 +2175,14 @@ impl Game {
         mains.iter().map(|m| m.replacements(r, years).into_iter().map(|y| (y, r.cost.1 * m.km * 1000.0)).collect()).collect()
     }
 
+    /// What the city's water utility bills its dwellings a year as `c` charges, in dollars of
+    /// `c`'s rates' year: every dwelling's accounts at one account's bill a year. Floor for work
+    /// is not billed, as the pack's volumetric rate is residential.
+    pub fn water_charges(&self, c: &WaterChargeDefaults) -> f64 {
+        let dwellings: f64 = self.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
+        dwellings * c.accounts * c.account_year()
+    }
+
     /// The city's water mains, one under each block of street, in the order of their lower
     /// link's id: each pairs the block's two links, a kilometre for each kilometre of block, and
     /// draws its own a from `w`'s range, in that order from a fixed seed, so the same city lays
@@ -2553,6 +2595,21 @@ mod tests {
             assert!((dollars - r.cost.1 * m.km * 1000.0).abs() < 1e-6);
             assert!(m.breaks_replaced(&r, 0.0, 100.0) < m.breaks(0.0, 100.0));
         }
+    }
+
+    #[test]
+    fn each_dwelling_is_billed_fort_worth_s_2025_water_charge_on_its_use() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let c = WaterChargeDefaults::load(&root).expect("water charge");
+        assert_eq!((c.year, c.tariff.fixed, c.accounts), (2025, 13.75, 1.0));
+        // 10.09 CCF a month: the 13.75 service charge, 6 CCF at 2.28 and the 4.09 beyond at 3.19.
+        let ccf = 2.8316846592;
+        assert!((c.used / ccf - 10.09).abs() < 1e-3);
+        let bill = 13.75 + 6.0 * 2.28 + (c.used / ccf - 6.0) * 3.19;
+        assert!((c.tariff.monthly_bill(c.used) - bill).abs() < 1e-9);
+        let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
+        assert!((g.water_charges(&c) - dwellings * 12.0 * bill).abs() < 1e-6);
     }
 
     #[test]

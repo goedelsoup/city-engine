@@ -18,6 +18,7 @@ use sim_core::pavement::{Aashto93, Design, Improvement};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::proforma::ProForma;
 use sim_core::social_force::{DesiredSpeed, SocialForce};
+use sim_core::tariff::{self, Tariff};
 use sim_core::transformer::{Aging, Thermal};
 use sim_core::trips::{Intensity, ModeShares, StartTimeProfile, TripRate};
 use sim_core::ttc::Ttc;
@@ -817,6 +818,46 @@ pub fn game_main_renewal(pack: &Pack, defaults: &ChoicesFile, initial: f64) -> R
     }
     let v = cost.get(key).ok_or_else(|| format!("{node} has no value for {key:?}"))?;
     Ok((rate, cost.unit.year, (node.to_string(), cost.unit.to_si(v))))
+}
+
+/// What the game's water utility bills a dwelling's account a month, with the rates' year and
+/// the two lines' nodes, fixed then volumetric: the pack's one fixed charge by meter size at the
+/// gameplay default `water-meter-size`, and its one volumetric rate's blocks, converted to m³.
+/// It also returns what an account uses a month, converted to m³ (`water-use-per-account`), and how many
+/// accounts a dwelling has (`water-accounts-per-dwelling`). In dollars of the rates' year,
+/// never another's. The rates are the pack's; the meter, the use and the accounts are the
+/// engine's.
+pub fn game_water_charge(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Tariff, [String; 2], f64, f64), String> {
+    let one = |component: pack::Component| -> Result<&pack::Revenue, String> {
+        let found: Vec<_> = pack.revenues.iter().filter(|r| r.component == component && r.unit.year.is_some()).collect();
+        match found[..] {
+            [r] => Ok(r),
+            _ => Err(format!("the pack has {} {component:?} water rates; the game reads one", found.len())),
+        }
+    };
+    let (fixed, volume) = (one(pack::Component::Fixed)?, one(pack::Component::Volumetric)?);
+    let year = fixed.unit.year.unwrap_or_default();
+    if volume.unit.year != Some(year) {
+        return Err(format!("{} is in {} and {} in {year}'s dollars", volume.node, volume.unit, fixed.node));
+    }
+    let meter = choice_str(defaults, "water-meter-size")?;
+    let charge = fixed.get(meter).ok_or_else(|| format!("{} has no value for water-meter-size {meter:?}", fixed.node))?;
+    let blocks = volume.blocks.as_deref().ok_or_else(|| format!("{} has no blocks; the game bills use by blocks", volume.node))?;
+    let u = volume.unit;
+    let blocks = blocks
+        .iter()
+        .map(|b| tariff::Block { from: u.quantity_to_si(b.from), to: b.to.map(|t| u.quantity_to_si(t)), rate: u.to_si(b.value) })
+        .collect();
+    let positive = |id: &str, unit: Unit| -> Result<f64, String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        match (c.as_f64(), c.unit) {
+            (Some(v), Some(x)) if x == unit && v > 0.0 => Ok(x.to_si(v)),
+            _ => Err(format!("{id} must be positive in {}", unit.symbol())),
+        }
+    };
+    let used = positive("water-use-per-account", Unit::HundredCubicFeet)?;
+    let accounts = positive("water-accounts-per-dwelling", Unit::Dimensionless)?;
+    Ok((year, Tariff { fixed: fixed.unit.to_si(charge), blocks }, [fixed.node.clone(), volume.node.clone()], used, accounts))
 }
 
 /// Webster's rule for a signal's cycle, from the model's one set, with the set's id: its

@@ -619,6 +619,41 @@ rationale = "A main under a block of the starter city is a distribution main, an
 used_by = "binding::game_main_renewal, through game::MainRenewalDefaults::load."
 
 [[entry]]
+id = "water-meter-size"
+not_a_corpus_claim = true
+value = "5/8\" x 3/4\""
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "Fort Worth's 2025 water service charge (revenue-rate/fort-worth-water-service-charge-fixed-2025.yml) is given by meter size, from 5/8 by 3/4 inch to 10 inch, and the game's dwellings have no meter."
+rationale = "Each dwelling's account is taken to be on the smallest meter, which the node's rate basis names among the residential sizes; it is the engine's reading, not a sizing from any dwelling's demand. It charges 13.75 2025 dollars a month."
+used_by = "binding::game_water_charge, through game::WaterChargeDefaults::load."
+
+[[entry]]
+id = "water-use-per-account"
+not_a_corpus_claim = true
+value = 10.09
+unit = "CCF"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml"
+span = "Billed residential average 10.09 CCF a month over the last three years (p. 9) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack at 1a28830 exports Fort Worth's residential volume blocks and names the billed residential average of 10.09 CCF a month only in their scope, not as a value; the corpus holds use by dwelling type open."
+rationale = "Every account uses Fort Worth's billed residential average a month, 10.09 CCF or 28.57 m³, whatever its dwelling, and so falls in the second block. The figure is the node's; reading it around the pack, and giving it to every account, is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_water_charge, through game::WaterChargeDefaults::load; game::Game::water_charges bills it."
+
+[[entry]]
+id = "water-accounts-per-dwelling"
+not_a_corpus_claim = true
+value = 1.0
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's Fort Worth water rates (revenue-rate/fort-worth-water-volume-rate-residential-2025.yml) are per account and its billed use a volume per account, not per dwelling; no node says how many accounts a dwelling has."
+rationale = "Every dwelling is its own account, so the starter city's apartments are billed as if each had a meter; a master-metered building would pay one service charge and bill its use on higher blocks. It is the simplest count, not a reading of how any city meters."
+used_by = "binding::game_water_charge, through game::WaterChargeDefaults::load; game::Game::water_charges counts accounts by it."
+
+[[entry]]
 id = "water-main-break-coefficient-draw"
 not_a_corpus_claim = true
 value = "uniform"
