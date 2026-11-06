@@ -57,7 +57,7 @@ Sorted by: kind, then alphabetically.
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 24v / 2i / 0o | 3v / 0i / 0o | 113 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
-| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 16v / 2i / 0o | 2v / 0i / 0o | 80 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 17v / 2i / 0o | 2v / 0i / 0o | 83 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 7v / 0i / 0o | 1v / 0i / 0o | 45 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 9v / 7i / 0o | 1v / 0i / 0o | 69 |
@@ -124,7 +124,7 @@ Sorted by: kind, then alphabetically.
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
-| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 46 |
+| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts | 6 | 6v / 4i / 0o | 3v / 0i / 0o | 57 |
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 28 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 30 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
