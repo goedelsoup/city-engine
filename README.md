@@ -1124,6 +1124,10 @@ range of 181 to 332 minutes, and holds DOE's peak loading out for want of a tria
 a printed apex, the starting break rate out for its open standing, and a load shape, an hourly
 ambient and aging to failure open. The game runs C57.91 at a steady load that is a gameplay
 default, so the range does not enter.
+A fifth, to civic-infrastructure, drafted on 2026-11-05 and not yet carried over, asks for what
+a city takes in: a water charge per account and per unit of water with its price year, what a
+residential account uses, and a revenue instrument for streets. The pack at the pin exports no
+revenue, so the game prices its streets and mains and has nothing to set against them.
 
 ## Commands
 
