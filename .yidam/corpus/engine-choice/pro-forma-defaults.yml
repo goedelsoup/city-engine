@@ -26,6 +26,19 @@ description: |
   round grows the mixed block's homes, at 1.3 five, at 1.4 nine with commercial floor too, and at
   1.5, where break-even falls below the mean, growth never stops. [verified] Source: [the
   development probe](../../catalog/ce-development-probe.md) at b9d66286.
+  From 90d820bc the value over cost's entry says urban-land-markets' pack exports one sample's
+  pair, NAHB's 2024 sale price with the lot, 251.34 USD2024/ft^2, and its construction cost, 162
+  USD2024/ft^2, both at inference, which give about 1.55, and that the engine does not take it.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 90d820bc. The
+  engine asked why the Census South price over that cost fell below one, and the corpus answered
+  that the two describe different houses (see [the draft
+  question](../../catalog/oq-ulm-value-over-cost.md)). [verified] Source: the same draft at
+  22c4db6f. The pair is not taken because it is a national reading among houses that were built,
+  which cannot fall far below one, while the default is the starter city's mean; and because at
+  the re-pin the city grows to 1618 dwellings at 1.3 and to 1717509 still growing at 1.5 with no
+  permit, so a reading past 1.5 would end play as a runaway rather than set it. [inference]
+  Source for the counts: [the development probe](../../catalog/ce-development-probe.md) at
+  668b75af.
 properties:
   choice_kind: gameplay-default
   key: pro-forma-value-over-cost

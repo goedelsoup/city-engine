@@ -290,7 +290,9 @@ over cost at the mean, 1.3, the finance rate and the build period stand in for v
 holds open. All five are gameplay defaults. New floor then pays
 only above 1.12 times the mean price, so only the homes beside the northern offices would be
 built on, and the value over cost, with no node to quote, decides that far more than the terms the
-corpus's formulation names. Development acts on them (`--example development-probe`): a round
+corpus's formulation names. urban-land-markets' pack gives one sample's pair, NAHB's 2024 sale
+price with the lot and its construction cost, about 1.55 apart; the engine does not take it, as
+it is a national reading among houses that were built, not a city's mean. Development acts on them (`--example development-probe`): a round
 adds a tenth, rounded up, to each use on a block where new floor of its kind pays, a gameplay
 default with no corpus value, prices the blocks again and puts the grown city's trips into play.
 At the defaults four rounds grow the mixed block's flats from 120 dwellings to 178 and nothing
@@ -1167,6 +1169,12 @@ commercial floor's value open. Nothing leaves its pack until the schema has a va
 it carries from `7e4cbb59`. At the pin `22ff2f8` the pack exports those values, with the
 parcel's $233,538 net taxable for the city, and NAHB's figure as a cost; the game levies the
 property tax on the net taxable value.
+A seventh, to urban-land-markets, drafted on 2026-11-06, asks why that price, $146.94 a square
+foot, falls below NAHB's construction cost of about $162, about 0.91, if the price holds the
+builder's margin and the cost leaves it out. It is answered at the pin `20294f3`: the two
+describe different houses, NAHB's sample selling dearer than the houses Census counts; the pack
+exports NAHB's own sale price with the lot, $251.34 a square foot, and each line's scope says what
+it may be set over. The engine keeps its value over cost of 1.3.
 
 ## Commands
 
@@ -1249,7 +1257,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**216 nodes** · 15 open · 242 sources · claims 1645v / 742i / 34o · edges 458v / 13i / 0o · genesis 2026-10-18
+**216 nodes** · 15 open · 243 sources · claims 1649v / 743i / 34o · edges 458v / 13i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

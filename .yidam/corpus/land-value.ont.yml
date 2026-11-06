@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   urban-land-markets at 22ff2f8 (.yidam/corpus/land-value.ont.yml)
+#   urban-land-markets at 20294f3 (.yidam/corpus/land-value.ont.yml)
 class: land-value
 label: Land Value (mirrored)
 description: The class `land-value` as urban-land-markets declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.

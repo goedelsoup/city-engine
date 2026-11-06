@@ -501,3 +501,11 @@ while the starter city's dwellings are flats, land use 221; its rationale taxes 
 on that net taxable value as the engine's reading, not a claim that a flat is worth a house, at
 1,570.54 2024 dollars a dwelling a year. It is used by binding::game_property_tax through
 game::PropertyTaxDefaults::load.
+
+At 90d820bc pro-forma-value-over-cost's gap says urban-land-markets holds the standing of both
+the gross development value and the construction cost open, and that its pack exports one
+sample's pair, NAHB's 2024 sale price with the lot, 251.34 USD2024/ft^2, and its construction
+cost, 162 USD2024/ft^2, both at inference, and not the ratio. Its rationale says the pair gives
+about 1.55, which is not taken, being a national reading among houses that were built and not
+a city's mean, and that on the starter city growth never stops from 1.5 without a permit. The
+value stays 1.3.

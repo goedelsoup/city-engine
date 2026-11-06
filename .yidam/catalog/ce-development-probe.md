@@ -49,3 +49,9 @@ it: at value over cost 1.2, 1.3 and 1.4 the rounds and floor are as with no perm
 "1.5      0.9734      10       1680          67500       4543 at 17:00    1.0251", against
 "100, still growing" with no permit, the mixed block's floor price still above break-even.
 Its output is evidence about the engine, never about cities.
+
+Run again at 668b75af, the engine's re-pin of urban-land-markets at 20294f3, with the same
+output for value over cost: with no permit
+"1.3      1.1231       4       1618          42500       4416 at 17:00    1.1097" and
+"1.5      0.9734 100, still growing    1717509      140747465    1370551 at 08:00    6.9156",
+and with a permit "1.5      0.9734      10       1680          67500       4543 at 17:00    1.0251".

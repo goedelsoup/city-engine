@@ -47,9 +47,15 @@ description: |
   The game taxes every dwelling on the net taxable value, by the gameplay default
   property-tax-base. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 2d12652a.
+  From 668b75af the engine reads the pack pinned at 20294f3, which adds NAHB's sale price a
+  square foot of finished floor with its lot, 251.34 in USD2024/ft^2 at tier inference, and
+  whose NAHB cost scope says it may be set over that line only, never over the Census South
+  price. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) at 20294f3. The
+  game reads neither line; its value over cost stays a gameplay default. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 90d820bc.
 properties:
   corpus: urban-land-markets
-  pack_commit: 22ff2f8faa5b85b17e3587f043e1657d52d30ca6
+  pack_commit: 20294f3e46f8758cd97c3c4e08cad9786090d86d
 links:
   - target: ../component/pack.yml
     relationship: read-by

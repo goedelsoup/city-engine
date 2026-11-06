@@ -889,8 +889,8 @@ unit = "1"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-gdv.yml"
-gap = "The pro forma needs a gross development value and a construction cost, and urban-land-markets holds both as open: no source gives either. The quantitative city prices a block's floor only against the city's mean, so the engine needs the mean's value over the cost of building a unit of floor."
-rationale = "A city at the mean sells new floor for 1.3 times what it costs to build, so that, after profit, fees and finance, building pays on the dearer blocks and not on the cheaper. The figure is a gameplay value chosen for that, not a claim about any city's prices or costs. The same ratio serves floor for living and for work."
+gap = "The pro forma needs a gross development value and a construction cost, and urban-land-markets holds the standing of both open. Its pack exports one sample's pair, NAHB's 2024 sale price a square foot of finished floor with the lot, 251.34 USD2024/ft^2, and its construction cost, 162 USD2024/ft^2, both at inference, national and among houses that were built, and not the ratio. The quantitative city prices a block's floor only against the city's mean, so the engine needs the mean's value over the cost of building a unit of floor."
+rationale = "A city at the mean sells new floor for 1.3 times what it costs to build, so that, after profit, fees and finance, building pays on the dearer blocks and not on the cheaper. The figure is a gameplay value chosen for that, not a claim about any city's prices or costs. The same ratio serves floor for living and for work. NAHB's pair gives about 1.55, which is not taken: it is a national reading among houses that were built, not a city's mean, and on the starter city growth never stops from 1.5 without a permit."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
