@@ -1,6 +1,6 @@
 ---
 name: city-engine engine-pack schema
-description: "The JSON Schema every corpus's engine pack is held to: units, distributions, parameters, source terms, models, effects, fixtures and scenarios."
+description: "The JSON Schema every corpus's engine pack is held to: units, money units, distributions, parameters, source terms, costs, models, effects, fixtures and scenarios."
 type: document
 location:
   - kind: file
@@ -48,3 +48,21 @@ At 977a300 the loader's Unit enum gains m^2, "An area, or a potential per unit m
 squared, as the time-to-collision power law's interaction strength read by the engine; already
 SI", for a gameplay default; the schema's unit enum does not gain it, since no pack gives a value
 in it.
+
+Read again at 07cdbe3 for the new top-level `costs` and the `$defs` moneyUnit and cost. `costs`
+is "What building, resurfacing or replacing a piece of infrastructure costs, each line in its
+own price year's money and with its scope quoted." A cost carries exactly one of a value, a
+distribution or `by_key`, at least two keyed values each with its own source, and requires
+node, label, unit, tier, source, scope and jurisdiction. Its scope is "the node's cost basis
+quoted verbatim. A cost leaves with its scope or not at all." An optional price_year_note holds
+"What the unit's year leaves out, as the month a price is of." The moneyUnit is "USD then the
+price year, optionally in thousands (1000 USD), over lane-mi*in (a lane-mile of a layer an inch
+thick), lane-mi, ft or mi", and the loader "converts the per-unit to SI (per lane-metre-metre,
+per lane-metre or per metre) and never the year: the engine holds no price index, so dollars of
+different years are different units and are never summed as one." The loader's MoneyUnit in
+crates/pack/src/units.rs parses the same spelling, and its test checks 14,250 dollars a
+lane-mile-inch, a thousand dollars a lane-mile and a dollar a foot back from SI. The loader
+cites each cost's source and each keyed value's at the cost's tier and its scope at either tag,
+lists inference costs among the inference values, and refuses a key given twice and a cost below
+0; tests in crates/pack/tests/load.rs hold the schema to refusing an undated or non-US money
+unit, a cost without scope, one keyed value, and a value with values by key.
