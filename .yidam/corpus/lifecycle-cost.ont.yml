@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   civic-infrastructure at 17c6cc0 (.yidam/corpus/lifecycle-cost.ont.yml)
+#   civic-infrastructure at 1a28830 (.yidam/corpus/lifecycle-cost.ont.yml)
 class: lifecycle-cost
 label: Lifecycle Cost (mirrored)
 description: The class `lifecycle-cost` as civic-infrastructure declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
