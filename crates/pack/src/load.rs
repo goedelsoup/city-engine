@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::model::{Component, Fixture, Pack, Parameter, Revenue, Source};
 use crate::tier::Tier;
+use crate::units::Per;
 
 /// The schema the engine holds every corpus to.
 pub const SCHEMA: &str = include_str!("../../../schema/engine-pack.schema.json");
@@ -154,6 +155,19 @@ fn consistency(pack: &Pack) -> Vec<String> {
     for r in &pack.revenues {
         problems.extend(revenue_problems(r));
     }
+    for v in &pack.values {
+        if !matches!(v.unit.per, Per::Dwelling | Per::SquareFoot) {
+            problems.push(format!("{} value: a value is per dwelling or per ft^2 of floor", v.node));
+        }
+        let mut keys: Vec<&str> = v.by_key.iter().flatten().map(|k| k.key.as_str()).collect();
+        keys.sort_unstable();
+        if keys.windows(2).any(|w| w[0] == w[1]) {
+            problems.push(format!("{} value: a key appears twice", v.node));
+        }
+        if v.value.into_iter().chain(v.by_key.iter().flatten().map(|k| k.value)).any(|x| x < 0.0) {
+            problems.push(format!("{} value: a value is 0 or more", v.node));
+        }
+    }
     for f in &pack.fixtures {
         problems.extend(fixture_refs(pack, f));
     }
@@ -263,6 +277,12 @@ pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
         let blocks = r.blocks.iter().flatten().map(|b| (format!("revenue/{}/from {}", r.node, b.from), b.value, &b.source));
         let one = r.value.map(|v| (format!("revenue/{}", r.node), v, &r.source));
         out.extend(keyed.chain(blocks).chain(one).map(|(location, v, source)| InferenceUse { location, value: Some(v), unit, source }));
+    }
+    for v in pack.values.iter().filter(|v| v.tier == Tier::Inference) {
+        let unit = "money";
+        let keyed = v.by_key.iter().flatten().map(|k| (format!("value/{}/{}", v.node, k.key), k.value, &k.source));
+        let one = v.value.map(|x| (format!("value/{}", v.node), x, &v.source));
+        out.extend(keyed.chain(one).map(|(location, value, source)| InferenceUse { location, value: Some(value), unit, source }));
     }
     for e in &pack.effects {
         if e.tier == Tier::Inference {

@@ -58,7 +58,7 @@ Sorted by: kind, then alphabetically.
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 17v / 2i / 0o | 2v / 0i / 0o | 83 |
-| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 7v / 0i / 0o | 1v / 0i / 0o | 45 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 8v / 0i / 0o | 1v / 0i / 0o | 51 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 9v / 7i / 0o | 1v / 0i / 0o | 69 |
 | [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 12v / 12i / 0o | 1v / 0i / 0o | 98 |
@@ -106,6 +106,7 @@ Sorted by: kind, then alphabetically.
 | [street-improvements-priced-in-their-cost-year.yml](design-decision/street-improvements-priced-in-their-cost-year.yml) | design-decision | A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's | 5 | 4v / 3i / 0o | 3v / 1i / 0o | 44 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 9 | 28v / 12i / 0o | 7v / 0i / 0o | 198 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
+| [value-carried-as-a-stock.yml](design-decision/value-carried-as-a-stock.yml) | design-decision | What an asset is worth travels as a stock in its own price year's dollars per dwelling or floor, naming its measure, or not at all | 5 | 4v / 3i / 0o | 2v / 2i / 0o | 47 |
 | [walkers-apart-from-vehicles.yml](design-decision/walkers-apart-from-vehicles.yml) | design-decision | The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings | 5 | 9v / 6i / 2o | 2v / 0i / 0o | 70 |
 | [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
 | [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 2v / 2i / 0o | 1v / 1i / 0o | 31 |

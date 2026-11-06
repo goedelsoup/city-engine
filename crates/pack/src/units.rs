@@ -159,18 +159,30 @@ pub enum Per {
     LaneMile,
     Foot,
     Mile,
+    /// One dwelling; a count, so never converted.
+    Dwelling,
+    /// A square foot of floor.
+    SquareFoot,
 }
 
 impl Per {
-    const ALL: [(Per, &'static str); 4] =
-        [(Per::LaneMileInch, "lane-mi*in"), (Per::LaneMile, "lane-mi"), (Per::Foot, "ft"), (Per::Mile, "mi")];
+    const ALL: [(Per, &'static str); 6] = [
+        (Per::LaneMileInch, "lane-mi*in"),
+        (Per::LaneMile, "lane-mi"),
+        (Per::Foot, "ft"),
+        (Per::Mile, "mi"),
+        (Per::Dwelling, "dwelling"),
+        (Per::SquareFoot, "ft^2"),
+    ];
 
-    /// Its SI measure in its own: lane-m·m, lane-m or m.
+    /// Its SI measure in its own: lane-m·m, lane-m, m, a dwelling or m².
     fn si(self) -> f64 {
         match self {
             Per::LaneMileInch => 1609.344 * 0.0254,
             Per::LaneMile | Per::Mile => 1609.344,
             Per::Foot => 0.3048,
+            Per::Dwelling => 1.0,
+            Per::SquareFoot => 0.3048 * 0.3048,
         }
     }
 }
@@ -187,13 +199,17 @@ pub struct MoneyUnit {
 
 impl MoneyUnit {
     /// The value in dollars of [`year`](Self::year) per the SI measure of its `per`: per
-    /// lane-metre-metre, per lane-metre or per metre.
+    /// lane-metre-metre, per lane-metre, per metre, per dwelling or per square metre.
     pub fn to_si(self, v: f64) -> f64 {
         v * if self.thousands { 1000.0 } else { 1.0 } / self.per.si()
     }
 
     pub fn parse(s: &str) -> Result<Self, String> {
-        let bad = || format!("{s:?} is not a money unit: USD and a year, optionally in thousands, over lane-mi*in, lane-mi, ft or mi");
+        let bad = || {
+            format!(
+                "{s:?} is not a money unit: USD and a year, optionally in thousands, over lane-mi*in, lane-mi, ft, mi, dwelling or ft^2"
+            )
+        };
         let (thousands, rest) = match s.strip_prefix("1000 ") {
             Some(r) => (true, r),
             None => (false, s),
@@ -491,10 +507,12 @@ mod tests {
         let k = MoneyUnit::parse("1000 USD2008/lane-mi").unwrap();
         assert!((k.to_si(1.609_344) - 1.0).abs() < 1e-12);
         assert!((MoneyUnit::parse("USD2023/ft").unwrap().to_si(0.3048) - 1.0).abs() < 1e-12);
-        for s in ["USD2002/lane-mi*in", "1000 USD2008/lane-mi", "USD1982/ft", "USD2018/mi"] {
+        assert!((MoneyUnit::parse("USD2024/ft^2").unwrap().to_si(0.3048 * 0.3048) - 1.0).abs() < 1e-12);
+        assert_eq!(MoneyUnit::parse("USD2024/dwelling").unwrap().to_si(305_370.0), 305_370.0);
+        for s in ["USD2002/lane-mi*in", "1000 USD2008/lane-mi", "USD1982/ft", "USD2018/mi", "USD2024/dwelling", "USD2024/ft^2"] {
             assert_eq!(MoneyUnit::parse(s).unwrap().to_string(), s);
         }
-        for s in ["USD2002", "EUR2002/ft", "USD02/ft", "100 USD2002/ft", "USD2002/km"] {
+        for s in ["USD2002", "EUR2002/ft", "USD02/ft", "100 USD2002/ft", "USD2002/km", "USD2024/ft2", "USD2024/m^2"] {
             assert!(MoneyUnit::parse(s).is_err(), "{s}");
         }
     }

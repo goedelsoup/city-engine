@@ -88,6 +88,13 @@
         "$ref": "#/$defs/revenue"
       }
     },
+    "values": {
+      "type": "array",
+      "description": "What an asset is worth, each line one measure of value as the source gives it: a market, appraised or taxable value or a sale price, per dwelling or per floor area, with its scope quoted. A stock, never a cost or a revenue. Optional; a corpus without values leaves it out.",
+      "items": {
+        "$ref": "#/$defs/value"
+      }
+    },
     "effects": {
       "type": "array",
       "description": "Effect table: design element or condition -> mechanism -> measure.",
@@ -193,8 +200,8 @@
     },
     "moneyUnit": {
       "type": "string",
-      "pattern": "^(1000 )?USD(19|20)[0-9]{2}/(lane-mi\\*in|lane-mi|ft|mi)$",
-      "description": "Money in one year's US dollars over what it is per: USD then the price year, optionally in thousands (1000 USD), over lane-mi*in (a lane-mile of a layer an inch thick), lane-mi, ft or mi. The loader converts the per-unit to SI (per lane-metre-metre, per lane-metre or per metre) and never the year: the engine holds no price index, so dollars of different years are different units and are never summed as one."
+      "pattern": "^(1000 )?USD(19|20)[0-9]{2}/(lane-mi\\*in|lane-mi|ft|mi|dwelling|ft\\^2)$",
+      "description": "Money in one year's US dollars over what it is per: USD then the price year, optionally in thousands (1000 USD), over lane-mi*in (a lane-mile of a layer an inch thick), lane-mi, ft, mi, dwelling or ft^2 (a square foot of floor). The loader converts the per-unit to SI (per lane-metre-metre, per lane-metre, per metre, per dwelling or per square metre) and never the year: the engine holds no price index, so dollars of different years are different units and are never summed as one."
     },
     "source": {
       "type": "object",
@@ -996,6 +1003,98 @@
           "type": "string",
           "minLength": 1,
           "description": "Where the rate is levied, as the node names it."
+        }
+      }
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "label",
+        "measure",
+        "unit",
+        "tier",
+        "source",
+        "scope",
+        "jurisdiction"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "value"
+          ]
+        },
+        {
+          "required": [
+            "by_key"
+          ]
+        }
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The finding or node the value is read from."
+        },
+        "label": {
+          "type": "string"
+        },
+        "measure": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The market measure the line is a value of, as assessed property value or house sale price."
+        },
+        "value": {
+          "type": "number"
+        },
+        "by_key": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Values the source gives by a key, as jurisdiction or dwelling type: each key as the source names it, its value and the verbatim row it is read from, at the line's tier.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "value",
+              "source"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "number"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "unit": {
+          "$ref": "#/$defs/moneyUnit",
+          "description": "Dated money per dwelling or per ft^2 of floor, as the source counts; the loader refuses any other per."
+        },
+        "year_note": {
+          "type": "string",
+          "description": "What the unit's year leaves out, as the roll a value appears on when its prices are of the year before."
+        },
+        "tier": {
+          "$ref": "#/$defs/tier",
+          "description": "The value's claim tag."
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "scope": {
+          "$ref": "#/$defs/source",
+          "description": "What the value is and what it includes, as the lot or not: the node's basis quoted verbatim. A value leaves with its scope or not at all."
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the value is of, as the node names it."
         }
       }
     }

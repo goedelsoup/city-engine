@@ -1,0 +1,47 @@
+class: design-decision
+label: What an asset is worth travels as a stock in its own price year's dollars per dwelling or floor, naming its measure, or not at all
+description: |
+  The pack schema has a values section. Each line is one measure of what an asset is worth, a
+  market, appraised or taxable value or a sale price, given as a value or values by a key the
+  source names, in a money unit that names its year and is per dwelling or per square foot of
+  floor, as `USD2024/dwelling` or `USD2024/ft^2`; it names the market measure it is a value of
+  and must quote the node's basis verbatim as its scope. [verified] Source: [the
+  schema](../../catalog/ce-engine-pack-schema.md), re-read at 7e4cbb59. The loader converts a
+  square foot to a square metre and never the year, and it refuses a value per anything but a
+  dwelling or floor. [verified] Source: the same.
+  A value is kept out of the cost and revenue sections because it is a stock: a tax rate
+  multiplies it and a pro forma's GDV is one, and read as a cost or a charge it would be summed
+  with flows as if it were paid each year. [inference] The measure is named because market
+  value and net taxable value differ on the same roll, and a levy on the first would overstate
+  what a rate on the second yields. [inference] Neither denominator is converted into the
+  other, as no bound corpus gives a dwelling's floor area. [inference]
+  The shape is urban-land-markets': at 0b7f844 it held a Fort Worth single-family parcel's
+  average market value and net taxable value, a new Southern house's price a square foot of
+  floor and NAHB's construction cost a square foot, exported none for want of a slot, and said a
+  value would leave like a cost, per dwelling or per square foot of floor, by key, naming its
+  measure, with NAHB's figure as a cost and never a value. [verified] Source: [the
+  assessed-value draft](../../catalog/oq-ulm-assessed-value.md), re-read at 02c4fbac. Its pack at
+  the engine's pin exports no value, so nothing in the engine reads one yet. [verified] Source:
+  the same.
+properties:
+  status: decided
+  decided_at: 7e4cbb59
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: costs-carry-their-year-and-scope.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-engine-pack-schema
+  - target: revenue-carried-as-printed-in-its-year.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

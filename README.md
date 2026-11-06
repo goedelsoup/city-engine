@@ -45,7 +45,10 @@ slice of traffic:
   converted into each other, as the engine holds no price index. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
-  with the year levied as a note.
+  with the year levied as a note. Its value section carries what an asset is worth, a market,
+  appraised or taxable value or a sale price, in dated dollars per dwelling or per square foot of
+  floor, as `USD2024/dwelling` or `USD2024/ft^2`, naming the measure it is; a cost may be per
+  square foot of floor too.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
@@ -1146,10 +1149,14 @@ fiscal 2025's property tax rate in the revenues section the schema carries from 
 the shape civic-infrastructure decided, and holds use by dwelling type, the streets' share of the
 levy and a fuel-tax distribution open. The game bills its dwellings the water charge; it levies
 no property tax yet, as nothing gives the starter city an assessed value.
-A sixth, to urban-land-markets, drafted on 2026-11-06 and not yet carried over, asks for that
-value: what a dwelling sells for or is assessed at, and a structure cost, each with its place and
-year, so the property tax has something to levy on and the pro forma's value over cost could be
-read rather than picked.
+A sixth, to urban-land-markets, drafted on 2026-11-06, asks for that value: what a dwelling
+sells for or is assessed at, and a structure cost, each with its place and year, so the property
+tax has something to levy on and the pro forma's value over cost could be read rather than
+picked. It is answered in the corpus at `b61256a`: Tarrant's 2025 roll's average Fort Worth
+single-family parcel, $305,370 of market value at 2024 prices, a new Southern house's $146.94 a
+square foot of floor and NAHB's 2024 construction cost of about $162 a square foot, with
+commercial floor's value open. Nothing leaves its pack until the schema has a value slot, which
+it carries from `7e4cbb59`.
 
 ## Commands
 
@@ -1232,7 +1239,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**213 nodes** · 15 open · 241 sources · claims 1633v / 736i / 34o · edges 452v / 9i / 0o · genesis 2026-10-18
+**214 nodes** · 15 open · 241 sources · claims 1638v / 739i / 34o · edges 454v / 11i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
