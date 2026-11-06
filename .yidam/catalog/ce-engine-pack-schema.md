@@ -89,3 +89,19 @@ tagged verified, a key given twice, a rate below 0, and blocks that do not start
 each begin where the one before ends; it cites each line's source, each key's and each block's
 at the line's tier and its scope at either tag, and lists inference rates among the inference
 values. Tests in crates/pack/tests/load.rs hold it to each refusal.
+
+Re-read at 7e4cbb59. The schema has a values section, "What an asset is worth, each line one
+measure of value as the source gives it: a market, appraised or taxable value or a sale price,
+per dwelling or per floor area, with its scope quoted. A stock, never a cost or a revenue." Each
+line names its node, a label, a measure, "The market measure the line is a value of, as assessed
+property value or house sale price.", a value or values by key, a unit, an optional year_note,
+"What the unit's year leaves out, as the roll a value appears on when its prices are of the year
+before.", a tier, a source, a scope, "the node's basis quoted verbatim. A value leaves with its
+scope or not at all.", and a jurisdiction. The money unit's per now admits dwelling and ft^2, "a
+square foot of floor", converted to per dwelling and per square metre, so a cost may be per
+square foot of floor too; its test reads $305,370 per dwelling unchanged and a dollar per square
+foot as about 10.76 per square metre. The loader refuses a value per anything but a dwelling or
+ft^2, a key given twice and a value below 0; it cites each line's source and each key's at the
+line's tier and its scope at either tag, and lists inference values among the inference values.
+Tests in crates/pack/tests/load.rs hold it to each refusal and check $146.94 per ft^2 converted
+to square metres.
