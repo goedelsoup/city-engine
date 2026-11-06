@@ -39,9 +39,17 @@ description: |
   value carried as a stock](../design-decision/value-carried-as-a-stock.yml)). [verified]
   Source: [the assessed-value draft](../../catalog/oq-ulm-assessed-value.md), re-read at
   02c4fbac.
+  From d33ad110 the engine reads the pack pinned at 22ff2f8, which exports three values and one
+  cost: Fort Worth's 2025 roll's single-family average at 305370 of market value and 233538 net
+  taxable for the city, in USD2024/dwelling, and a new house's 146.94 in USD2024/ft^2, beside
+  NAHB's construction cost of 162 in USD2024/ft^2 as a cost. No value is for a flat or for floor
+  for work. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) at 22ff2f8.
+  The game taxes every dwelling on the net taxable value, by the gameplay default
+  property-tax-base. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 2d12652a.
 properties:
   corpus: urban-land-markets
-  pack_commit: adfab44c79a2bcbc817d25b766ea869a366feff0
+  pack_commit: 22ff2f8faa5b85b17e3587f043e1657d52d30ca6
 links:
   - target: ../component/pack.yml
     relationship: read-by

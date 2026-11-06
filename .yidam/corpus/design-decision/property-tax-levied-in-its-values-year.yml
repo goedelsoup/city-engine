@@ -1,0 +1,33 @@
+class: design-decision
+label: The city's property tax is levied in its value's year and never summed with the water charges
+description: |
+  The game levies civic-infrastructure's fiscal 2025 ad-valorem rate on each dwelling's taxable
+  value from urban-land-markets' pack, and property-tax-probe prints the levy, 2450.0 thousand
+  2024 dollars a year for 1560 dwellings, beside the water charges, 757.7 thousand 2025 dollars
+  a year, without summing the two. [verified] Source: [the property tax
+  probe](../../catalog/ce-property-tax-probe.md) at 2d12652a. The levy is in the value's year
+  because the rate is dollars over dollars and carries no price level, so rate times value is
+  money of the year the value is priced in, 2024 for the 2025 roll, and not of the rate's
+  fiscal year. [inference] This is [a value carried as a stock](value-carried-as-a-stock.yml)
+  run: the rate multiplies the stock to give a flow once a year. [inference]
+  Floor for work is not taxed, as no bound pack gives its value. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 2d12652a and [urban-land-markets'
+  pack](../../catalog/pack-urban-land-markets.md).
+properties:
+  status: decided
+  decided_at: 2d12652a
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: value-carried-as-a-stock.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-property-tax-probe
+  - target: water-charged-in-its-rates-year.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-property-tax-probe
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
