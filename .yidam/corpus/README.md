@@ -53,7 +53,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 29v / 7i / 0o | 2v / 0i / 0o | 127 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 30v / 7i / 0o | 2v / 0i / 0o | 131 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 24v / 2i / 0o | 3v / 0i / 0o | 113 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
@@ -91,7 +91,7 @@ Sorted by: kind, then alphabetically.
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
-| [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 4v / 3i / 0o | 2v / 1i / 0o | 44 |
+| [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 48 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
 | [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 4v / 4i / 0o | 2v / 2i / 0o | 43 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
@@ -108,6 +108,7 @@ Sorted by: kind, then alphabetically.
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [walkers-apart-from-vehicles.yml](design-decision/walkers-apart-from-vehicles.yml) | design-decision | The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings | 5 | 9v / 6i / 2o | 2v / 0i / 0o | 70 |
 | [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
+| [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 2v / 2i / 0o | 1v / 1i / 0o | 31 |
 | [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 5 | 4v / 2i / 0o | 2v / 2i / 0o | 42 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 3v / 2i / 1o | 2v / 0i / 0o | 35 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
@@ -203,19 +204,22 @@ Sorted by: kind, then alphabetically.
 | [signal-discharge-stop-decision-set.yml](engine-choice/signal-discharge-stop-decision-set.yml) | engine-choice | Signal discharge stop decision set: nchrp-731-first-to-stop | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
-| [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
 | [transformer-loss-ratio-draw.yml](engine-choice/transformer-loss-ratio-draw.yml) | engine-choice | Transformer loss ratio: drawn uniformly per transformer | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [ttc-driving-relaxation.yml](engine-choice/ttc-driving-relaxation.yml) | engine-choice | TTC driving relaxation: the 2000 body-force set's τ | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [ttc-interaction-strength.yml](engine-choice/ttc-interaction-strength.yml) | engine-choice | TTC interaction strength: the node's k of 1.5, read as m² | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [ttc-push-cap.yml](engine-choice/ttc-push-cap.yml) | engine-choice | TTC push cap: a walker's drive from rest, and no push between overlapping discs | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 7 | 16v / 23i / 1o | 3v / 0i / 0o | 163 |
+| [water-accounts-per-dwelling.yml](engine-choice/water-accounts-per-dwelling.yml) | engine-choice | Water accounts per dwelling: one | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [water-main-age-at-founding.yml](engine-choice/water-main-age-at-founding.yml) | engine-choice | Water main age at founding: new | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 26 |
 | [water-main-break-coefficient-draw.yml](engine-choice/water-main-break-coefficient-draw.yml) | engine-choice | Water main growth coefficient: drawn uniformly per main | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [water-main-initial-break-rate.yml](engine-choice/water-main-initial-break-rate.yml) | engine-choice | Water main break rate when laid: 0.02 a kilometre a year | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [water-main-replacement-break-rate.yml](engine-choice/water-main-replacement-break-rate.yml) | engine-choice | Water main replacement level: 1 break a km a year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
 | [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
+| [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
+| [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [webster-green-split.yml](engine-choice/webster-green-split.yml) | engine-choice | Webster green split: proportional to flow ratio | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 34 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
