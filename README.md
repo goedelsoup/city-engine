@@ -1124,6 +1124,10 @@ range of 181 to 332 minutes, and holds DOE's peak loading out for want of a tria
 a printed apex, the starting break rate out for its open standing, and a load shape, an hourly
 ambient and aging to failure open. The game runs C57.91 at a steady load that is a gameplay
 default, so the range does not enter.
+A fifth, to civic-infrastructure, drafted on 2026-11-05 and not yet carried over, asks for what
+a city takes in: a water charge per account and per unit of water with its price year, what a
+residential account uses, and a revenue instrument for streets. The pack at the pin exports no
+revenue, so the game prices its streets and mains and has nothing to set against them.
 
 ## Commands
 
@@ -1206,7 +1210,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**208 nodes** · 15 open · 238 sources · claims 1614v / 726i / 34o · edges 440v / 7i / 0o · genesis 2026-10-18
+**208 nodes** · 15 open · 239 sources · claims 1614v / 726i / 34o · edges 440v / 7i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
