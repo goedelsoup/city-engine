@@ -14,8 +14,17 @@ deficiency and reconstruction levels by functional class, the PSR a resurfacing 
 and SN after improvement per inch of overlay. The overlay thicknesses (HERS Table 4-9) stay out
 for want of an inch unit, and the costs, Maryland's and HERS-ST's urban resurfacing and
 reconstruction among them, stay held as lifecycle-cost lines for want of a money unit and cost
-section. NCDOT's age-based schedule stays held and is not exported. city-engine wrote nothing to
-civic-infrastructure.
+section. NCDOT's age-based schedule stays held and is not exported. At civic-infrastructure
+`d58fb2c`, answering a later prompt given inline, the corpus decided the costs stay out until
+the schema carries money with its price year and the cost's scope, and that it would then carry
+each lifecycle-cost line with its year in the unit, its `cost_basis` quoted verbatim as scope,
+its tier capped at `[inference]` where the price year is itself a reading, and HERS's area
+sizes, Fort Worth's diameter bands and Philadelphia's distribution and transmission mains as
+values by key, not as ranges. It holds no deflator. It would bring Maryland's layer prices in
+first, then HERS's six urban costs, FDOT's U18 estimate and the mains. city-engine's schema
+carries that shape from `07cdbe3`: a money unit naming its year, as `USD2002/lane-mi*in` or
+`1000 USD2008/lane-mi`, and a cost section whose every line needs its scope and may give values
+by key. city-engine wrote nothing to civic-infrastructure.
 
 ---
 
