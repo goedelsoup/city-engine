@@ -183,6 +183,15 @@ starter city's 119,808 m² of lanes reflect 0.05 when founded and 0.20 from year
 in year 20 as most are first resurfaced, and swing between 0.16 and 0.20 after. Junctions have
 no width in the engine and are left out. The engine stops at albedo: no bound corpus carries
 albedo to an air temperature, and the heat effect exports no magnitude.
+The first policy lever is a cordon charge, run in a probe (`--example cordon-charge-probe`). A
+charge on each vehicle driving into the office blocks is added to Model 26W's cost of every leg
+that drives one, in the model's 1990 dollars and shared among its riders, and the commutes are
+split again. With 0.903 of the starter city's workers commuting into those blocks, the vehicles
+crossing inward fall 2.9% at a charge of 0.5 1990 dollars, 5.8% at 1, 11.3% at 2 and 21.7% at
+4. The worker, the car's cost and the density are the commute health probe's. travel-demand's
+pack gives the Stockholm and London charges' effect on cordon traffic as a decrease with no
+magnitude, so the probe matches its sign and fits nothing. In play every trip still drives and
+no mode choice runs, so the game's traffic does not answer a charge yet.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
@@ -1275,7 +1284,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**220 nodes** · 15 open · 245 sources · claims 1660v / 751i / 34o · edges 467v / 17i / 0o · genesis 2026-10-18
+**221 nodes** · 15 open · 246 sources · claims 1663v / 755i / 34o · edges 468v / 20i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

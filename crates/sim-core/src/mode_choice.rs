@@ -189,6 +189,21 @@ pub struct Commute {
     pub legs: [Option<Leg>; 6],
 }
 
+impl Commute {
+    /// The commute with a charge on every vehicle that makes it, 1990 dollars, shared among
+    /// those riding: whole on driving alone, a half each on a shared ride of two, and one over
+    /// `occupancy_3plus` each on a shared ride of three or more. Transit, bike and walk drive no
+    /// vehicle of the city's and pay none.
+    pub fn charged(mut self, charge: f64, occupancy_3plus: f64) -> Commute {
+        for (leg, riders) in self.legs.iter_mut().zip([1.0, 2.0, occupancy_3plus]) {
+            if let Some(leg) = leg {
+                leg.cost += charge / riders;
+            }
+        }
+        self
+    }
+}
+
 impl WorkModeChoice {
     /// The tree, with each mode its index in [`Mode::ALL`].
     pub fn tree(&self) -> Result<NestedLogit, String> {
@@ -373,5 +388,37 @@ mod tests {
         assert!(close(vehicles_per_person(&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0], 3.0), 0.5));
         assert!(close(vehicles_per_person(&[0.0, 0.0, 1.0, 0.0, 0.0, 0.0], 4.0), 0.25));
         assert!(close(vehicles_per_person(&[0.4, 0.2, 0.3, 0.05, 0.03, 0.02], 3.0), 0.6));
+    }
+
+    #[test]
+    fn a_charge_is_shared_among_a_vehicle_s_riders_and_cuts_driving() {
+        let leg = |cost: f64| Some(Leg { time: 600.0, out_of_vehicle: 120.0, cost });
+        let c = Commute {
+            income: 40_000.0,
+            vehicles_per_worker: 1.0,
+            cbd: false,
+            employment_density: 0.0,
+            distance: 3000.0,
+            legs: [leg(0.3), leg(0.15), leg(0.1), None, leg(0.0), leg(0.0)],
+        };
+        let charged = c.charged(3.0, 3.5);
+        let cost = charged.legs.map(|l| l.map(|l| l.cost));
+        assert_eq!(cost, [Some(3.3), Some(1.65), Some(0.1 + 3.0 / 3.5), None, Some(0.0), Some(0.0)]);
+        let m = WorkModeChoice {
+            constant: [0.0; 6],
+            cbd: [0.0; 6],
+            employment_density: [0.0; 6],
+            vehicles_per_worker: [0.0; 6],
+            income: [0.0; 6],
+            cost_by_income: -3000.0,
+            time_motorized: -0.0149 / 60.0,
+            time_non_motorized: -0.03 / 60.0,
+            ovt_by_distance: 0.0,
+            motorized_theta: 0.725,
+            shared_ride_theta: 0.242,
+        };
+        let (before, after) = (m.shares(&c).unwrap(), m.shares(&charged).unwrap());
+        assert!(vehicles_per_person(&after, 3.5) < vehicles_per_person(&before, 3.5));
+        assert!(after[4] > before[4] && after[5] > before[5]);
     }
 }

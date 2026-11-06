@@ -936,3 +936,10 @@ At 8ebc9e8c the emission module gains AsphaltAlbedo, a surface's reflectance whe
 reflectance it reaches after a number of years, and at, which rises in a straight line from one
 to the other and then holds. A test holds it at 0.05 laid, 0.125 at 3.5 of 7 years, and 0.20 at
 seven years and at thirty. The crate's 221 tests pass.
+
+At 2e21992b the mode choice module gains Commute::charged, which adds a charge in 1990 dollars
+to the cost of each leg that drives a vehicle, shared among its riders, whole on driving alone,
+a half on a shared ride of two, and one over the occupancy of three or more. A test charges 3
+at an occupancy of 3.5, and holds the three driven legs' costs at 3.3, 1.65 and 0.1 plus 3
+over 3.5, the walk and bike legs unchanged, fewer vehicles a person, and more walking and
+cycling. The crate's 222 tests pass.

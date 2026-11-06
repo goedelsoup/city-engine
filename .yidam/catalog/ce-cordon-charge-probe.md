@@ -1,0 +1,28 @@
+---
+name: city-engine cordon charge probe
+description: An example that charges the commutes crossing into the starter city's office blocks a sum per vehicle in 1990 dollars, splits them with Model 26W, and prints the vehicles crossing inward and the car share at each charge.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/cordon-charge-probe.rs
+---
+
+Run with `cargo run --release -p game --example cordon-charge-probe -- [charges...]`, read at
+commit 2e21992b. Its output:
+
+    Model 26W set table-9-3-model-26w; the core is the blocks [(2, 2), (3, 2), (2, 3)], and 0.903 of the city's workers commute into it across the cordon
+      charge 0.00 1990 dollars: 0.2133 vehicles a worker cross inward, +0.0% against the first; 23.8% of those commutes go by car, 76.2% walk or cycle
+      charge 0.50 1990 dollars: 0.2071 vehicles a worker cross inward, -2.9% against the first; 23.2% of those commutes go by car, 76.8% walk or cycle
+      charge 1.00 1990 dollars: 0.2010 vehicles a worker cross inward, -5.8% against the first; 22.5% of those commutes go by car, 77.5% walk or cycle
+      charge 2.00 1990 dollars: 0.1892 vehicles a worker cross inward, -11.3% against the first; 21.2% of those commutes go by car, 78.8% walk or cycle
+      charge 4.00 1990 dollars: 0.1670 vehicles a worker cross inward, -21.7% against the first; 18.7% of those commutes go by car, 81.3% walk or cycle
+    travel-demand's pack: the Stockholm and London charges' traffic across their cordons, sign decrease, no magnitude exported
+
+The core is the three blocks with offices on them, ITE land use 710, and a commute pays when
+it lives outside them and works inside. The charge is shared among a vehicle's riders, whole
+on driving alone, a half on a shared ride of two, and one over the gameplay default's
+occupancy on three or more. The worker, the car's cost, the bike and the work-zone density are
+the commute health probe's, not level content or corpus values. Its doc comment says that in
+play every trip drives, so the game's traffic does not answer a charge, and that travel-demand's
+Stockholm and London effects are printed for their sign beside the probe's, with nothing fitted
+to them.
