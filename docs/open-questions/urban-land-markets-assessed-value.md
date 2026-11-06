@@ -8,8 +8,17 @@ main when this was drafted: `market-measure/house-sale-price.yml`,
 the pro forma's GDV and construction cost parameter nodes, and Glaeser and Gyourko's findings of
 2003 and 2018. Beside them, civic-infrastructure at `1a28830`, the engine's pin, whose pack
 exports Fort Worth's fiscal 2025 property tax rate of $0.6725 per $100 of assessed value.
-**Status:** drafted on 2026-11-06 and not yet carried over. city-engine wrote nothing to
-urban-land-markets.
+**Status:** answered in the corpus at urban-land-markets `b61256a`, not yet in its pack. Its
+decision `0b7f844` holds Tarrant's 2025 roll's average Fort Worth single-family parcel at
+$305,370 of market value at 2024 prices, $233,538 net taxable for the city, a 2024 median new
+house in the census South at $146.94 a square foot of floor with the lot excluded, and NAHB's
+2024 construction cost of about $162 a square foot as a cost, never a value (1, 2). Commercial
+floor value is in scope and held open (3). The assessment ratio belongs with the tax rate in
+civic-infrastructure, Texas appraising at market value, and a whole-property assessment is its
+own measure, `market-measure/assessed-property-value` (4). A value would leave as a dated dollar
+per dwelling or per square foot of floor by key, naming its measure, with its scope quoted, and
+nothing leaves until the schema has a slot (5); city-engine's schema carries that slot from
+`7e4cbb59`. city-engine wrote nothing to urban-land-markets.
 
 ---
 
