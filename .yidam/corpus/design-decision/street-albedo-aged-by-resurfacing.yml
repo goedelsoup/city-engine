@@ -1,0 +1,34 @@
+class: design-decision
+label: The streets' asphalt albedo is aged from each street's last resurfacing
+description: |
+  The game gives each link's lane surface, its lanes times its length times the level's lane
+  width, the albedo of asphalt aged from new or from its last resurfacing or reconstruction under
+  civic-infrastructure's HERS rule, and weights the surfaces' albedos by area. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 8ebc9e8c. The starter city's 119808 m² of lanes
+  reflect 0.050 when new and 0.200 from year 7, fall to 0.072 in year 20 as most are first
+  resurfaced, and swing between 0.162 and 0.200 after. [verified] Source: [the street
+  albedo probe](../../catalog/ce-street-albedo-probe.md) at 8ebc9e8c.
+  This runs the last of urban-environment-health's three source terms the engine had not run,
+  and the only one fed by civic-infrastructure's maintenance rather than by traffic, so a
+  player's resurfacing darkens the streets it renews. [inference] It stops at albedo: the source
+  term holds no relation from albedo to air temperature, and the heat effect exports no
+  magnitude, so the engine draws no heat or health from it. [inference] Junctions have no width
+  in the engine, so their surface is left out. [inference]
+properties:
+  status: decided
+  decided_at: 8ebc9e8c
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../engine-choice/asphalt-albedo-course.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-street-albedo-probe
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-street-albedo-probe
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
