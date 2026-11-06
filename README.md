@@ -127,7 +127,12 @@ slice of traffic:
   and population AirQ+ would need, so it does not run AirQ+ on them. Each block takes what its
   four kerbs emit, the links with it on their right (`--example block-pm25-probe`): in the
   starter city every block's kerbs carry 1.8 to 2.0 g an hour from 07:00, and the mixed block,
-  with half the dwellings on the same frontage, about twice any other's per dwelling. The city has heavy vehicles,
+  with half the dwellings on the same frontage, about twice any other's per dwelling. The game
+  also emits CNOSSOS-EU rolling noise on each link and beside each block
+  (`--example rolling-noise-probe`), every vehicle a light one at reference conditions passing
+  at the micro set's v0, 72 km/h, since the game has no speed limit: a link's level follows its
+  flow alone, and the blocks' kerbs lie within 0.4 dB of each other. Nothing is propagated, and
+  propulsion noise is not held. The city has heavy vehicles,
   from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
   every hour by the engine's reading. They are 12 m long and want two thirds of a car's speed,
@@ -1021,7 +1026,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 | urban-land-markets | 3 | — | 5 | 32 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
-per vehicle-km, and pavement albedo. The engine runs only the PM2.5 one. Each corpus lists what it left out, and why, in
+per vehicle-km, and pavement albedo. The engine runs the first two. Each corpus lists what it left out, and why, in
 `.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
 is carried as `observed-range`: bounds only, never sampled. The schema carries trip rates per
 1,000 sq ft of gross floor area and of gross leasable area as two units, never mixed, and per
@@ -1042,8 +1047,8 @@ as Zgonnikov's distance term is, without which traffic-design's go probability i
 It also carries vehicles per hour, converted to per second, and a rate per hour and kilometre,
 converted to per second and metre, which MOBIL's fixtures need. traffic-design's pack maps
 all three at the pin. Still not in the schema: a
-coefficient per unit of a measure, as Clifton's slopes are. Some values are held `[open]`, such as AASHTO's layer coefficients, and some
-have units the cited sources leave unstated, such as the 16 CNOSSOS coefficients.
+coefficient per unit of a measure, as Clifton's slopes are. Some values are held `[open]`, such as AASHTO's layer coefficients. The 16 CNOSSOS
+rolling-noise coefficients, once left out for want of a unit, are mapped in dB at `[inference]`.
 
 **Conformance: 20 of 39 outcomes pass**
 ([`conformance/report.md`](conformance/report.md)). Handy's four smart-growth figures pass,
