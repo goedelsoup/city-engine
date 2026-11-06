@@ -41,3 +41,27 @@ walks most and the mixed block (2, 3) least at every density, between 10.0 and 3
 far below HEAT's reference volume of 168 min a week and its cap of 30%; every worker's mean
 risk falls by between 0.0103 and 0.0153. Only commuting walks are counted, not walking to shops
 or for its own sake.
+
+Run at ff25eb0e, it prints cycling beside walking: each pair of blocks' commutes split by Model
+26W's bike share, a ride lasting the bike leg's time at the probe's 15 km/h, and HEAT's cycling
+benefit from the set's reference volume of 100 min a week. The two are printed apart and not
+added. Walking is as before. It printed, in part:
+
+    the engine's mode shares:
+      every worker 0.0 min a week walking, HEAT risk 0.0000 lower; 0.0 cycling, 0.0000 lower
+    Model 26W at employment density 0 in the variable's own unit:
+      (1, 1) 0.150 of workers live here:  19.8 min a week walking to work, HEAT risk 0.0130 lower;   1.2 cycling, 0.0012 lower
+      (2, 3) 0.097 of workers live here:  10.0 min a week walking to work, HEAT risk 0.0066 lower;   0.6 cycling, 0.0006 lower
+      every worker 15.8 min a week walking, HEAT risk 0.0103 lower; 0.9 cycling, 0.0009 lower
+    Model 26W at employment density 24 in the variable's own unit:
+      every worker 16.1 min a week walking, HEAT risk 0.0105 lower; 0.9 cycling, 0.0009 lower
+    Model 26W at employment density 1068 in the variable's own unit:
+      (1, 1) 0.150 of workers live here:  32.9 min a week walking to work, HEAT risk 0.0216 lower;   0.8 cycling, 0.0008 lower
+      (2, 3) 0.097 of workers live here:  13.4 min a week walking to work, HEAT risk 0.0087 lower;   0.3 cycling, 0.0003 lower
+      every worker 23.3 min a week walking, HEAT risk 0.0153 lower; 0.6 cycling, 0.0006 lower
+
+Under the engine's mode shares every block cycles 0.0 min a week. Under Model 26W every worker
+cycles between 0.6 and 0.9 min a week, a seventeenth to a fortieth of the walking, and HEAT's
+cycling benefit is between 0.0006 and 0.0009 off the risk. Cycling falls as the employment
+density rises from 24 to 1068, where walking rises. The corner block (1, 1) cycles most and the
+mixed block (2, 3) least, as with walking.
