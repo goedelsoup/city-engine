@@ -1,0 +1,30 @@
+class: engine-choice
+label: "Water main replacement level: 1 break a km a year"
+description: |
+  A gameplay default, not a corpus claim: the game replaces a water main when it would break
+  once a kilometre a year, fifty times the rate it is laid at, by one wearing as it did from
+  new. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 49916516. Its gap is absent: the pack exports no
+  replacement rule, and Shamir and Howard's optimal replacement time and the repair cost it
+  needs are not held. [verified] Source: the entry's gap. A main then lives 26.1 to 71.9 years,
+  and the city's breaks stay between 12.67 and 19.26 a decade from year 20 on. [verified]
+  Source: [the water renewal probe](../../catalog/ce-water-renewal-probe.md). The level is
+  round, not an optimum, and a game that priced repairs could set it by cost. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-main-replacement-break-rate
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -101,9 +101,11 @@ description: |
   2002 dollars a lane-mile at [verified]. [verified] Source: [the
   pack](../../catalog/pack-civic-infrastructure.md), re-read at the re-pin. The game prices its
   street improvements at the HERS-ST lines (see [street improvements priced in their cost
-  year](../design-decision/street-improvements-priced-in-their-cost-year.yml)); the water mains'
-  costs are held and not yet read. [verified] Source: [the game crate](../../catalog/ce-game.md)
-  at 1526ce63.
+  year](../design-decision/street-improvements-priced-in-their-cost-year.yml)). [verified]
+  Source: [the game crate](../../catalog/ce-game.md) at 1526ce63. From 49916516 it renews its
+  water mains and prices each replacement at Fort Worth's 2023 estimate a foot (see [water mains
+  renewed at a break level](../design-decision/water-mains-renewed-at-a-break-level.yml)).
+  [verified] Source: the game crate at 49916516.
 properties:
   corpus: civic-infrastructure
   pack_commit: 17c6cc000696e41df12a43b58e43ebc3d75cbc3c

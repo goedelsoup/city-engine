@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Water main replacement cost: Fort Worth's 2023 estimate"
+description: |
+  A gameplay default, not a corpus claim: the game prices a replaced main at Fort Worth's 2023
+  replacement estimate a foot. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 49916516. Its gap is a selection among the pack's water main costs: Lubbock's are
+  scoped "new main, not renewal", and Philadelphia's 2018 figures have "No price-year, scope or
+  source" stated. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md), re-read at 49916516. Fort Worth's label
+  names cast iron main replacement, and its inclusions are not stated, so the game prices a
+  main of no material at a cast iron main's estimate. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-main-replacement-cost
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
