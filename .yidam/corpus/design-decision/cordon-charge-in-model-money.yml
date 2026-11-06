@@ -1,0 +1,39 @@
+class: design-decision
+label: A cordon charge is a cost per vehicle in Model 26W's money, shared among its riders
+description: |
+  The engine's first policy lever is a charge on each vehicle that drives into a cordon, added
+  to the cost of each mode choice leg that drives one, in 1990 dollars, the money Model 26W's
+  cost is estimated in, and shared among the vehicle's riders, whole on driving alone, a half on
+  a shared ride of two, and one over the gameplay default's occupancy on three or more.
+  [verified] Source: [the sim-core crate](../../catalog/ce-sim-core.md) at 2e21992b. Holding it in
+  the model's own money keeps it from being summed with the game's other money, which is in
+  other price years. [inference]
+  Charging the commutes that cross into the starter city's three office blocks, which take 0.903
+  of its workers, cuts the vehicles crossing inward by 2.9% at 0.5 1990 dollars, 5.8% at 1, 11.3%
+  at 2 and 21.7% at 4, and the car share of those commutes from 23.8% to 18.7%. [verified] Source:
+  [the cordon charge probe](../../catalog/ce-cordon-charge-probe.md) at 2e21992b. Its worker, car
+  cost, bike and density are the commute health probe's, so the sizes rest on those as much as
+  on the charge. [inference]
+  The sign matches the one travel-demand's pack exports for the Stockholm and London charges,
+  a decrease, and the pack exports no magnitude, so nothing is fitted to them. [verified] Source:
+  the cordon charge probe at 2e21992b, which prints their sign beside its own. The charge acts only in the probe: no mode
+  choice runs in the loop, where every trip drives, so the game's own traffic does not answer it
+  until mode choice drives demand. [inference]
+properties:
+  status: decided
+  decided_at: 2e21992b
+links:
+  - target: ../component/sim-core-mode-choice.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: mode-choice-does-not-split-vehicle-trips.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-cordon-charge-probe
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-cordon-charge-probe
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

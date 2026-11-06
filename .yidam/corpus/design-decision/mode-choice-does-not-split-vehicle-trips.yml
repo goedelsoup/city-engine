@@ -36,6 +36,9 @@ description: |
   a stated unit. [inference]
   From 95a501bc, with the starter city's blocks among the trips' ends, it drives 0.861, 0.855 and
   0.437. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at 95a501bc.
+  It also keeps a cordon charge out of play: the charge acts through the split, so while the loop
+  does not run it the game's traffic does not answer a charge, which only the cordon charge probe
+  runs (see [the charge](cordon-charge-in-model-money.yml)). [inference]
 properties:
   status: decided
   decided_at: "e1668f6"
@@ -48,5 +51,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-game
+  - target: cordon-charge-in-model-money.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-cordon-charge-probe
   - target: ../design-decision.ont.yml
     relationship: instance-of
