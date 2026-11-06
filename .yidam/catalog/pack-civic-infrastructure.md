@@ -75,3 +75,14 @@ Lubbock's five 2022 charges, 45, 65, 89, 106 and 128 dollars a foot from 4 to 12
 "new main, not renewal". Philadelphia's 2018 figures, 1,750,000 dollars a mile for distribution
 and 4,250,000 for transmission, have "No price-year, scope or source" stated, and its two relays
 are 1982 contractor bid prices.
+
+Re-read at the re-pin 1a28830aa76f, 6631e1c1 here. The pack adds a revenues section of three
+lines and changes nothing else. Fort Worth's 2025 water service charge, at verified, is in
+USD2025/account*month by meter size, from 13.75 for the 5/8" x 3/4" meter to 2142.8 for the 10"
+one. Its residential volume rate, at inference, is in USD2025/CCF by blocks, 2.28 from 0 to 6,
+3.19 from 6 to 18, 4.29 from 18 to 30 and 5.37 from 30; its scope quotes "Increasing blocks by
+monthly volume, each applied to its slice of use [inference]" and "Billed residential average
+10.09 CCF a month over the last three years (p. 9) [verified]." Fiscal 2025's property tax
+rate, at verified, is 0.6725 in USD/100 USD, with the year note "Fiscal year 2025, the year
+ended September 30, 2025, as levied", and its scope says "A tax rate is a ratio and carries no
+price level; its year is the year levied."

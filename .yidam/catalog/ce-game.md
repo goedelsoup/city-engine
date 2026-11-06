@@ -594,3 +594,10 @@ commute_walking becomes commute_activity, the share of the week a block's worker
 mode to work from that mode's share and trip time. The HEAT test holds that nobody walks or
 cycles in play and that ten rides of 10 min a week, HEAT's cycling reference volume, take 0.10
 off the risk. The crate's 62 tests pass.
+
+At 0587bc6f WaterChargeDefaults loads the water charge through binding::game_water_charge, with
+the rates' year, and account_year gives one account's bill a year; Game::water_charges bills
+every dwelling of the city's blocks at it, and floor for work not at all. A test holds the
+charge to 2025's 13.75 dollar service charge and one account a dwelling, the bill at 10.09 CCF
+to 13.75 plus 6 CCF at 2.28 and the rest at 3.19, and the city's charges to its dwellings times
+twelve such bills. The crate's 63 tests pass.

@@ -31,3 +31,12 @@ ratio with its year as a note, and that city-engine's schema carries that shape 
 The rates are 2025 money beside the 2023 replacement cost, so the hope of no deflator is not
 met, and use by dwelling type, the streets' share of the levy and a state fuel-tax distribution
 stay open.
+
+Re-read at 6ec8dae1. Its status now says it is answered in part at civic-infrastructure
+1a28830, the engine's re-pin: the pack exports Fort Worth's 2025 water service charge by meter
+size, its residential volume blocks per CCF at inference, and fiscal 2025's property tax rate of
+$0.6725 per $100 as a ratio, the billed residential average of 10.09 CCF a month leaves only in
+the volume rate's scope, and the game bills its dwellings the water charge from 0587bc6f. Its
+evidence now says the blocks hold 1,560 dwellings and the mains ask about 94 2023 dollars a
+dwelling a year, and a closing note says that the draft as carried over said 11,760 and about
+12.5, a count that added the 10,200 dwellings at the trip sites beyond the city's gates.

@@ -480,3 +480,16 @@ Lubbock's being scoped as new main and Philadelphia's 2018 figures having no sta
 water-main-replacement-cost-key takes the 6–8 in band for a distribution main under a block, the
 engine's reading, not a sizing. All three are used by binding::game_main_renewal through
 game::MainRenewalDefaults::load.
+
+At 0587bc6f three entries bill the water. water-meter-size takes the 5/8" x 3/4" meter, a
+selection among Fort Worth's service charges by meter size, the engine's reading and not a
+sizing. water-use-per-account, of kind unexported, gives every account 10.09 CCF a month,
+reading the volume rate node's span "Billed residential average 10.09 CCF a month over the last
+three years (p. 9) [verified]." around the pack, which names it only in the line's scope.
+water-accounts-per-dwelling, of kind absent, gives each dwelling one account, as the rates and
+the use are per account and no node says how many a dwelling has. All three are used by
+binding::game_water_charge through game::WaterChargeDefaults::load.
+
+At 978ac358 street-cost-urban-area-size's rationale says the starter city's nine blocks hold
+1,560 dwellings and the sites beyond its gates 10,200 more; the 11,760 it gave at 9610c6f2 added
+the two.

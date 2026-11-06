@@ -343,3 +343,9 @@ key water-main-replacement-cost-key, refusing a cost not a foot or a mile of mai
 At ff25eb0e active_travel reads WHO HEAT's relative risk, reference volume and cap for a mode,
 walking or cycling, from a set, and game_heat reads both from the pack's one set, refusing a pack
 with more than one; game_heat_walking gives way to it.
+
+At 0587bc6f game_water_charge reads the pack's one fixed and one volumetric revenue rate, in one
+year, refusing a pack with more of either or with the two in different years, takes the fixed
+charge for the meter size the gameplay default water-meter-size names, and converts the
+volumetric blocks to m³ and dollars a m³. It reads water-use-per-account in CCF, converted to
+m³, and water-accounts-per-dwelling, each refused unless positive in its unit.

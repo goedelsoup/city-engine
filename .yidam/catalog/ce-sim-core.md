@@ -926,3 +926,9 @@ replaced each time its rate reaches a level, by one wearing as it did from new, 
 level is never reached and at once if it has been; and between_replaced, the breaks a kilometre
 over a span with those replacements. A test holds the replacements to the life at which the
 rate reaches the level, sooner by the main's age, and the breaks over two lives to twice one.
+
+At 0587bc6f the tariff module holds a utility's charge to one account: a fixed charge a month
+and blocks, each with its lower bound, its upper bound unless it is the last, and its rate.
+monthly_bill sums the fixed charge and each block's rate times the slice of the month's use
+within its bounds. A test holds the bill at no use to the fixed charge and at uses in the first,
+second and last blocks to the sum of their slices.
