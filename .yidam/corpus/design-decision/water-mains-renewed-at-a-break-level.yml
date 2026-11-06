@@ -1,0 +1,42 @@
+class: design-decision
+label: A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets
+description: |
+  The game replaces each water main when its Shamir and Howard break rate reaches a level, by a
+  main wearing as it did from new with the same a, and prices each replacement at a cost a foot
+  times its length, in the cost's own 2023 dollars. [verified] Source: [sim-core](../../catalog/ce-sim-core.md),
+  [the game crate](../../catalog/ce-game.md) and [binding](../../catalog/ce-binding.md) at
+  49916516. Without renewal the exponential grows without bound, past 3,000 breaks in the
+  seventh decade, so a game that runs a century needs a renewal rule the pack does not give.
+  [verified] Source: [the water renewal probe](../../catalog/ce-water-renewal-probe.md). Keeping
+  the same a reads a as the ground's and the main's together, which the model does not say.
+  [inference]
+  Renewed, the city's 6.08 km cost 14652 thousand 2023 dollars over 100 years, 24.10 thousand a
+  km a year, starting in the third decade and peaking in the fourth, as every main is laid new
+  at the founding. [verified] Source: the probe. The streets' costs are in 2002 dollars, so the
+  game holds two budgets in two years' money and sums neither into the other (see [street
+  improvements priced in their cost year](street-improvements-priced-in-their-cost-year.yml)).
+  [inference] Breaks are still an expectation, not events, and their repair is not priced, as
+  the pack holds no repair cost. [verified] Source: the probe and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md).
+properties:
+  status: decided
+  decided_at: "49916516"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-water.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: street-improvements-priced-in-their-cost-year.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: costs-carry-their-year-and-scope.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

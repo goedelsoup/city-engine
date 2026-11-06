@@ -790,6 +790,29 @@ pub fn game_water_mains(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, 
     Ok((set.id.clone(), initial, (lo, hi), age))
 }
 
+/// How the game renews its water mains, with the cost's price year: a main is replaced when its
+/// breaks a kilometre a year reach the gameplay default `water-main-replacement-break-rate`,
+/// which must lie above the rate `initial` a main is laid at, at the cost a metre of main that
+/// civic-infrastructure's lifecycle cost `water-main-replacement-cost` gives for the key
+/// `water-main-replacement-cost-key`, with the cost's node. In dollars of the price year, never
+/// another's. The cost is the pack's; the level, the line and the key are the engine's.
+pub fn game_main_renewal(pack: &Pack, defaults: &ChoicesFile, initial: f64) -> Result<(f64, u16, Picked), String> {
+    let id = "water-main-replacement-break-rate";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let rate = match (c.as_f64(), c.unit) {
+        (Some(v), Some(Unit::PerKilometreYear)) if v > initial => v,
+        _ => return Err(format!("{id} must be a rate in 1/(km*yr) above the {initial} a main is laid at")),
+    };
+    let node = choice_str(defaults, "water-main-replacement-cost")?;
+    let key = choice_str(defaults, "water-main-replacement-cost-key")?;
+    let cost = pack.costs.iter().find(|c| c.node == node).ok_or_else(|| format!("the pack has no cost {node}"))?;
+    if !matches!(cost.unit.per, Per::Foot | Per::Mile) {
+        return Err(format!("{node} is in {}; the game prices a length of main", cost.unit));
+    }
+    let v = cost.get(key).ok_or_else(|| format!("{node} has no value for {key:?}"))?;
+    Ok((rate, cost.unit.year, (node.to_string(), cost.unit.to_si(v))))
+}
+
 /// Webster's rule for a signal's cycle, from the model's one set, with the set's id: its
 /// lost-time multiplier, unit 1, and added constant, s. How the game turns the rule into a plan
 /// is the gameplay defaults': its phases share the cycle in proportion to their critical flow

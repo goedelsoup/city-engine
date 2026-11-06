@@ -1,0 +1,28 @@
+class: engine-choice
+label: "Water main replacement cost band: 6–8 in"
+description: |
+  A gameplay default, not a corpus claim: the game reads Fort Worth's estimate at the 6–8 in
+  band, 350 2023 dollars a foot, as the band under 6 in is. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 49916516 and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md). Its gap is a selection: the estimate is given
+  by diameter band and the game's mains have no diameter. [verified] Source: the entry's gap.
+  The band is the engine's reading of a distribution main under a block, not a sizing from
+  flows or fire demand. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-main-replacement-cost-key
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

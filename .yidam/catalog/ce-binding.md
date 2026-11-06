@@ -334,3 +334,8 @@ arterials, and minor arterials with collectors, as the cost lines' labels group 
 urban area size of street-cost-urban-area-size. It refuses a cost class with more or fewer
 than one cost line for either treatment, a cost not a lane-mile, a size the cost does not give
 and a resurfacing and reconstruction in different years' dollars.
+
+At 49916516 game_main_renewal reads the replacement level from
+water-main-replacement-break-rate, refusing one not in 1/(km*yr) or not above the rate a main is
+laid at, and the cost a metre from the lifecycle cost water-main-replacement-cost names at the
+key water-main-replacement-cost-key, refusing a cost not a foot or a mile of main.

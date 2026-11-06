@@ -64,3 +64,14 @@ lane-mile an inch, and Philadelphia's 2018 rates a mile are at [inference]; Flor
 additional-lane estimate, Lubbock's five 2022 mains a foot, Fort Worth's 2023 bands by diameter
 and Philadelphia's two 1982 relays are at [verified]. The models, sets and effects are as they
 were.
+
+Re-read at commit 49916516 for its water main costs, at the same pin. Fort Worth's replacement
+estimate is given a foot in 2023 dollars by diameter band at [verified]: under 6 in and 6–8 in
+350, 10–12 in 400, 14–16 in 500, 18–24 in 650 and over 24 in 900. Its scope is "Water Utility
+planning estimate of replacement cost per linear foot by diameter, in the City Manager's FY2024
+budget response No. 24-014 (September 7, 2023). Not a bid tabulation or outturn; inclusions
+(engineering, paving, services) not stated." Its label names cast iron main replacement.
+Lubbock's five 2022 charges, 45, 65, 89, 106 and 128 dollars a foot from 4 to 12 in, are scoped
+"new main, not renewal". Philadelphia's 2018 figures, 1,750,000 dollars a mile for distribution
+and 4,250,000 for transmission, have "No price-year, scope or source" stated, and its two relays
+are 1982 contractor bid prices.
