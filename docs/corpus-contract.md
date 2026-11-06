@@ -11,6 +11,11 @@ What the engine expects from a corpus, and what it promises in return.
    - source terms, where the corpus has them: what a unit of activity emits into the
      environment (sound power per vehicle, PM per vehicle-km), with structured parameters as
      for models but no fidelity level;
+   - costs, where the corpus has them: what building, resurfacing or replacing a piece of
+     infrastructure costs, as a value, a spread or values by a key the source names, in the
+     source's own price year's dollars (`USD2002/lane-mi*in`), with the source's cost basis
+     quoted verbatim as its scope. The engine holds no price index, so dollars of different
+     years are never converted into each other;
    - effect tables: design element or condition → mechanism → measure, with sign, magnitude
      and claim tag;
    - the vocabulary of the classes the engine maps game objects onto.

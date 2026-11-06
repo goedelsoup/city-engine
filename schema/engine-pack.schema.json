@@ -74,6 +74,13 @@
         "$ref": "#/$defs/sourceTerm"
       }
     },
+    "costs": {
+      "type": "array",
+      "description": "What building, resurfacing or replacing a piece of infrastructure costs, each line in its own price year's money and with its scope quoted. Optional; a corpus without lifecycle costs leaves it out.",
+      "items": {
+        "$ref": "#/$defs/cost"
+      }
+    },
     "effects": {
       "type": "array",
       "description": "Effect table: design element or condition -> mechanism -> measure.",
@@ -176,6 +183,11 @@
         "m^2/s^2",
         "deg"
       ]
+    },
+    "moneyUnit": {
+      "type": "string",
+      "pattern": "^(1000 )?USD(19|20)[0-9]{2}/(lane-mi\\*in|lane-mi|ft|mi)$",
+      "description": "Money in one year's US dollars over what it is per: USD then the price year, optionally in thousands (1000 USD), over lane-mi*in (a lane-mile of a layer an inch thick), lane-mi, ft or mi. The loader converts the per-unit to SI (per lane-metre-metre, per lane-metre or per metre) and never the year: the engine holds no price index, so dollars of different years are different units and are never summed as one."
     },
     "source": {
       "type": "object",
@@ -405,6 +417,101 @@
           "items": {
             "$ref": "#/$defs/parameterSet"
           }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "label",
+        "unit",
+        "tier",
+        "source",
+        "scope",
+        "jurisdiction"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "value"
+          ]
+        },
+        {
+          "required": [
+            "distribution"
+          ]
+        },
+        {
+          "required": [
+            "by_key"
+          ]
+        }
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The lifecycle-cost node."
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "distribution": {
+          "$ref": "#/$defs/distribution",
+          "description": "A spread the source gives as one, as an observed range. Values that vary by a key the source names, as area size or diameter band, are by_key, never a range."
+        },
+        "by_key": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Values the source gives by a key, as a lookup and not a spread: each key as the source names it, its value and the verbatim row it is read from, at the cost's tier.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "value",
+              "source"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "number"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "unit": {
+          "$ref": "#/$defs/moneyUnit"
+        },
+        "price_year_note": {
+          "type": "string",
+          "description": "What the unit's year leaves out, as the month a price is of."
+        },
+        "tier": {
+          "$ref": "#/$defs/tier",
+          "description": "The figure's claim tag, no firmer than the reading of its price year."
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "scope": {
+          "$ref": "#/$defs/source",
+          "description": "What the figure includes and leaves out: the node's cost basis quoted verbatim. A cost leaves with its scope or not at all."
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the prices are from, as the node names it."
         }
       }
     },

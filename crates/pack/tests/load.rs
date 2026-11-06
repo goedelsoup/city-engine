@@ -235,3 +235,66 @@ fn an_observed_range_gives_bounds_and_is_not_sampled() {
     v["models"][0]["parameter_sets"][0]["parameters"][0]["distribution"] = json!({"kind": "observed-range", "min": 1.0});
     assert!(matches!(load(&v), Err(LoadError::Schema(_))));
 }
+
+/// A cost cited to the IDM model's own sources; only the shape is under test.
+fn with_cost(mut v: Value) -> Value {
+    let m = v["models"][0].clone();
+    let source = m["parameter_sets"][0]["parameters"][0]["source"].clone();
+    v["costs"] = json!([{
+        "node": m["node"],
+        "label": "a test cost",
+        "by_key": [
+            {"key": "small", "value": 10.0, "source": source},
+            {"key": "large", "value": 20.0, "source": source},
+        ],
+        "unit": "1000 USD2008/lane-mi",
+        "price_year_note": "a test note",
+        "tier": "inference",
+        "source": source,
+        "scope": m["formulation"],
+        "jurisdiction": "US",
+    }]);
+    v
+}
+
+#[test]
+fn a_cost_keeps_its_price_year_and_is_cited_by_key_and_surfaced() {
+    let pack = load(&with_cost(traffic_design())).unwrap();
+    let c = &pack.costs[0];
+    assert_eq!((c.unit.thousands, c.unit.year), (true, 2008));
+    assert_eq!(c.get("large"), Some(20.0));
+    let cited = pack::spans::cited(&pack);
+    assert!(cited.iter().any(|x| x.location == format!("{} scope", c.node) && x.tier.is_none()));
+    assert!(cited.iter().any(|x| x.location == format!("{} cost/small", c.node) && x.tier == Some(Tier::Inference)));
+    let uses = inference_uses(&pack);
+    assert!(uses.iter().any(|u| u.location == format!("cost/{}/large", c.node) && u.value == Some(20.0)));
+}
+
+#[test]
+fn a_cost_needs_a_dated_money_unit_its_scope_and_two_keys() {
+    let v = with_cost(traffic_design());
+    for unit in ["USD/lane-mi", "1000 USD2008/km", "EUR2008/ft", "USD2008"] {
+        let mut b = v.clone();
+        b["costs"][0]["unit"] = json!(unit);
+        assert!(matches!(load(&b), Err(LoadError::Schema(_))), "{unit}");
+    }
+    let mut b = v.clone();
+    b["costs"][0].as_object_mut().unwrap().remove("scope");
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))));
+    let mut b = v.clone();
+    b["costs"][0]["by_key"].as_array_mut().unwrap().pop();
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))));
+    let mut b = v.clone();
+    b["costs"][0]["value"] = json!(5.0);
+    assert!(matches!(load(&b), Err(LoadError::Schema(_))), "a value and values by key");
+}
+
+#[test]
+fn a_cost_s_keys_are_distinct_and_its_values_not_negative() {
+    let mut v = with_cost(traffic_design());
+    v["costs"][0]["by_key"][1]["key"] = json!("small");
+    assert!(matches!(load(&v), Err(LoadError::Invalid(_))));
+    let mut v = with_cost(traffic_design());
+    v["costs"][0]["by_key"][1]["value"] = json!(-1.0);
+    assert!(matches!(load(&v), Err(LoadError::Invalid(_))));
+}

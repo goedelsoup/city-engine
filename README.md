@@ -40,7 +40,9 @@ Built so far is the corpus contract's consumer side, with packs from all six cor
 slice of traffic:
 
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
-  every corpus is held to.
+  every corpus is held to. Its cost section carries money in its own price year's dollars, as
+  `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
+  converted into each other, as the engine holds no price index.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
@@ -1086,7 +1088,9 @@ share of a land use's trips made by trucks at `5098ad42`. The game runs both.
 A third, on what building and resurfacing a pavement costs, is answered in part at
 civic-infrastructure's `d2fbe7e2`: its pack exports FHWA's HERS pavement improvement rule
 and the AASHTO layer coefficients, and no cost. The game runs the HERS rule; it reads no layer
-coefficient yet.
+coefficient yet. At `d58fb2c` civic-infrastructure decided to keep its costs out until the
+schema carried money with its price year and each cost's scope. The schema now does, and the
+pin still exports no cost.
 A fourth, to civic-infrastructure, asks for what IEEE C57.91 needs to reach a transformer's
 hot-spot temperature, for a link from insulation aging to failure, and for Shamir and Howard's
 starting break rate and a by material. It is answered in part at the pin `347d678`: the pack
@@ -1179,7 +1183,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**200 nodes** · 15 open · 235 sources · claims 1581v / 710i / 34o · edges 419v / 1i / 0o · genesis 2026-10-18
+**201 nodes** · 15 open · 235 sources · claims 1585v / 713i / 34o · edges 421v / 2i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

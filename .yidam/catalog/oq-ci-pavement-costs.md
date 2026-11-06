@@ -20,3 +20,14 @@ the pack carries the layer coefficients per inch and exports the HERS pavement i
 while "the costs, Maryland's and HERS-ST's urban resurfacing and reconstruction among them, stay
 held as lifecycle-cost lines for want of a money unit and cost section", and HERS's overlay
 thicknesses stay out for want of an inch unit.
+
+Re-read at 42ff052b. Its status now says that at civic-infrastructure d58fb2c, answering a later
+prompt given inline, the corpus decided "the costs stay out until the schema carries money with
+its price year and the cost's scope". It would then carry each lifecycle-cost line "with its
+year in the unit, its `cost_basis` quoted verbatim as scope", its tier capped at the inference
+tag where the price year is itself a reading, and HERS's area sizes, Fort Worth's diameter bands
+and Philadelphia's distribution and transmission mains "as values by key, not as ranges". It
+holds no deflator, and would bring Maryland's layer prices in first, then HERS's six urban costs,
+FDOT's U18 estimate and the mains. The status says city-engine's schema carries that shape from
+07cdbe3, "a money unit naming its year, as `USD2002/lane-mi*in` or `1000 USD2008/lane-mi`, and
+a cost section whose every line needs its scope and may give values by key."
