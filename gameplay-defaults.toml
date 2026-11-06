@@ -588,6 +588,37 @@ rationale = "A water main lies under every block of street, and each breaks 0.02
 used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains lays the mains."
 
 [[entry]]
+id = "water-main-replacement-break-rate"
+not_a_corpus_claim = true
+value = 1.0
+unit = "1/(km*yr)"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's Shamir and Howard exponential break model (model/shamir-howard-exponential-break-model.yml) grows a main's break rate without bound and exports no rule for when a main is replaced; the 1979 paper's optimal replacement time is not held, nor a break's repair cost it would need."
+rationale = "A main is replaced when it would break once a kilometre a year, fifty times the 0.02 it is laid at (water-main-initial-break-rate), and the new main wears as the old one did from new, with the same a. At a of 0.05 to 0.15 that is a life of about 26 to 78 years. It is a round level that keeps breaks within what the game shows, not a figure from any source, and not the optimum Shamir and Howard derived."
+used_by = "binding::game_main_renewal, through game::MainRenewalDefaults::load; game::Main::replacements and game::Game::main_replacement_costs run it."
+
+[[entry]]
+id = "water-main-replacement-cost"
+not_a_corpus_claim = true
+value = "lifecycle-cost/fort-worth-cast-iron-water-main-replacement-estimate-2023.yml"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure's pack exports nine water main costs, Lubbock's five new-main charges a foot, Fort Worth's replacement estimates a foot by diameter, Philadelphia's 2018 replacement costs a mile at inference and its two 1982 relays, and names none for the engine's use."
+rationale = "The game replaces worn mains, so it prices them at a replacement cost, and Fort Worth's 2023 planning estimate is the one given a foot by diameter at verified. Lubbock's charges are scoped as new main, not renewal; Philadelphia's 2018 figures carry no stated scope or source, and its relays are 1982 contractor prices. Fort Worth's are for cast iron, and its inclusions are not stated."
+used_by = "binding::game_main_renewal, through game::MainRenewalDefaults::load; game::Game::main_replacement_costs prices each replacement."
+
+[[entry]]
+id = "water-main-replacement-cost-key"
+not_a_corpus_claim = true
+value = "6–8 in"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "Fort Worth's replacement estimate (lifecycle-cost/fort-worth-cast-iron-water-main-replacement-estimate-2023.yml) is given by diameter band, and the game's mains have no diameter."
+rationale = "A main under a block of the starter city is a distribution main, and the 6 to 8 inch band is taken for one; it is the engine's reading, not a sizing from flows or fire demand. It costs 350 2023 dollars a foot, as the band under 6 inches does."
+used_by = "binding::game_main_renewal, through game::MainRenewalDefaults::load."
+
+[[entry]]
 id = "water-main-break-coefficient-draw"
 not_a_corpus_claim = true
 value = "uniform"

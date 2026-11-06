@@ -552,6 +552,46 @@ impl Main {
     pub fn rate_in(&self, year: f64) -> f64 {
         self.km * self.rate.at(self.age + year)
     }
+
+    /// The city's years in `0..years` at which the main is replaced as `r` renews mains.
+    pub fn replacements(&self, r: &MainRenewalDefaults, years: f64) -> Vec<f64> {
+        self.rate.replacements(self.age, r.replace_at, years)
+    }
+
+    /// Breaks expected in the main over the city's years `from` to `to`, replaced as `r` renews
+    /// mains.
+    pub fn breaks_replaced(&self, r: &MainRenewalDefaults, from: f64, to: f64) -> f64 {
+        self.km * self.rate.between_replaced(self.age, r.replace_at, from, to)
+    }
+}
+
+/// How the game renews its water mains: each is replaced when its breaks a kilometre a year
+/// reach the gameplay default `water-main-replacement-break-rate`, by a main that wears as it
+/// did from new, at the cost a metre of civic-infrastructure's lifecycle cost
+/// `water-main-replacement-cost` for the key `water-main-replacement-cost-key`. In dollars of
+/// the price year, never another's.
+#[derive(Debug, Clone)]
+pub struct MainRenewalDefaults {
+    /// Breaks a kilometre a year at which a main is replaced.
+    pub replace_at: f64,
+    /// The cost's price year.
+    pub year: u16,
+    /// The cost a metre of main, with its node.
+    pub cost: binding::Picked,
+    /// The key the cost is read at.
+    pub key: String,
+}
+
+impl MainRenewalDefaults {
+    /// Reads the game's renewal of mains laid at `w`'s rate from gameplay-defaults.toml and
+    /// civic-infrastructure's pack, under `root`.
+    pub fn load(root: &Path, w: &WaterDefaults) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (replace_at, year, cost) = binding::game_main_renewal(&ci, &defaults, w.initial)?;
+        let key = defaults.get("water-main-replacement-cost-key").and_then(|c| c.as_str()).unwrap_or_default().to_string();
+        Ok(MainRenewalDefaults { replace_at, year, cost, key })
+    }
 }
 
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
@@ -2092,6 +2132,14 @@ impl Game {
         (0..g.link_count()).map(|i| g.link(LinkId(i))).map(|l| l.lanes.len() as f64 * l.length).collect()
     }
 
+    /// What replacing each of the city's mains over `years` costs, in the order of
+    /// [`mains`](Self::mains), each with the city's year it is replaced in and its cost in dollars
+    /// of `r`'s price year: the cost a metre times the main's length.
+    pub fn main_replacement_costs(&self, w: &WaterDefaults, r: &MainRenewalDefaults, years: f64) -> Vec<Vec<(f64, f64)>> {
+        let mains = self.mains(w);
+        mains.iter().map(|m| m.replacements(r, years).into_iter().map(|y| (y, r.cost.1 * m.km * 1000.0)).collect()).collect()
+    }
+
     /// The city's water mains, one under each block of street, in the order of their lower
     /// link's id: each pairs the block's two links, a kilometre for each kilometre of block, and
     /// draws its own a from `w`'s range, in that order from a fixed seed, so the same city lays
@@ -2483,6 +2531,26 @@ mod tests {
             for &(_, _, dollars) in done {
                 assert!((dollars - per * lane_metres).abs() < 1e-6);
             }
+        }
+    }
+
+    #[test]
+    fn a_main_is_replaced_when_it_would_break_once_a_km_a_year_at_fort_worth_s_cost_a_foot() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let w = WaterDefaults::load(&root).expect("water defaults");
+        let r = MainRenewalDefaults::load(&root, &w).expect("main renewal");
+        assert_eq!((r.year, r.replace_at), (2023, 1.0));
+        assert!((r.cost.1 - 350.0 / 0.3048).abs() < 1e-9);
+        let mains = g.mains(&w);
+        let costs = g.main_replacement_costs(&w, &r, 100.0);
+        for (m, done) in mains.iter().zip(&costs) {
+            // A main laid new is first replaced when its rate reaches the level, 50 times its
+            // laid rate, and every main costs its length at the one price.
+            let &(first, dollars) = done.first().expect("each main is replaced within 100 years");
+            assert!((m.rate.at(first) - 1.0).abs() < 1e-9, "{first}");
+            assert!((dollars - r.cost.1 * m.km * 1000.0).abs() < 1e-6);
+            assert!(m.breaks_replaced(&r, 0.0, 100.0) < m.breaks(0.0, 100.0));
         }
     }
 
