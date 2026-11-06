@@ -22,6 +22,10 @@ description: |
   draft](../../catalog/oq-ci-pavement-costs.md), re-read at 42ff052. Its pack at the engine's
   pin still holds every cost as a lifecycle-cost line, so nothing in the engine reads a cost
   yet. [verified] Source: the same.
+  From civic-infrastructure's 17c6cc0 the pack carries 18 costs so, and the game reads
+  HERS-ST's to price its street improvements (see [street improvements priced in their cost
+  year](street-improvements-priced-in-their-cost-year.yml)). [verified] Source: [the
+  pack](../../catalog/pack-civic-infrastructure.md), read at f517fd86.
 properties:
   status: decided
   decided_at: 07cdbe3

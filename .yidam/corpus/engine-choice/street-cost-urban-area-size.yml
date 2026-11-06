@@ -1,0 +1,31 @@
+class: engine-choice
+label: "Street cost urban area size: small urban"
+description: |
+  A gameplay default, not a corpus claim: the game prices its street improvements at the small
+  urban column of HERS-ST's lifecycle costs, the cheapest of the three sizes, resurfacing an
+  urban minor arterial or collector at 205 thousand 2002 dollars a lane-mile and reconstructing
+  it at 883. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  9610c6f2 and [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md).
+  Its gap is a selection: the costs are given by urban area size, small urban, small urbanized
+  and large urbanized, with no population bounds for the three, and the starter city has no
+  size. [verified] Source: the entry's gap. Its nine blocks hold 11,760 dwellings, read as a
+  town and not an urbanized area. [verified] Source: the entry's rationale. That reading is of
+  the size names, not of a bound. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: street-cost-urban-area-size
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
