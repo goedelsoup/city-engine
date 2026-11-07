@@ -1501,8 +1501,23 @@ pub fn heavy_shares(meso: &MesoSim, a: &Assignment, heavy: &[Trips], bpr: Bpr) -
     through.iter().zip(&all).map(|(&h, &f)| if f > 0.0 { (h / f).min(1.0) } else { 0.0 }).collect()
 }
 
+/// The people an hour's trips carry and the time they spend walking and cycling, as the split
+/// by mode gives them, each a second of the hour: only the light vehicles' person trips are
+/// split, and a trip walked or cycled takes its whole length, beyond the gates as well, at the
+/// traveller's walking or cycling speed.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ActiveTravel {
+    /// Person trips a second.
+    pub persons: f64,
+    /// Person-seconds walked a second.
+    pub walking: f64,
+    /// Person-seconds cycled a second.
+    pub cycling: f64,
+}
+
 /// `trips`, the city's in some hour, split by mode as `split` has it, with what each end then
-/// sends in, vehicles a second, in the order of [`StarterCity::ends`]. Each trip's light
+/// sends in, vehicles a second, in the order of [`StarterCity::ends`], and the people the trips
+/// carry and the time they walk and cycle. Each trip's light
 /// vehicles, its rate less its rate in `heavy` if given, become person trips at NCHRP 758's
 /// baseline, divide among the modes by the work mode choice, and drive the vehicles those
 /// trips would ([`vehicles_per_ite_vehicle`]); its heavy vehicles are not split. A trip's car
@@ -1517,7 +1532,7 @@ fn split_trips(
     split: &Split,
     (trips, heavy): (&[Trips], Option<&[Trips]>),
     flows: &[f64],
-) -> Result<(Vec<f64>, Vec<Trips>), String> {
+) -> Result<(Vec<f64>, Vec<Trips>, ActiveTravel), String> {
     let ends = city.ends();
     let end = |on: bool, link: LinkId| {
         ends.iter().position(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).expect("every trip runs between ends")
@@ -1530,6 +1545,7 @@ fn split_trips(
     let (model, s) = (&split.defaults.work.1, &split.defaults);
     let mut rates = vec![0.0; ends.len()];
     let mut out = Vec::with_capacity(trips.len());
+    let mut active = ActiveTravel::default();
     for (k, (t, route)) in trips.iter().zip(&routes).enumerate() {
         let (o, d) = (end(true, t.origin), end(false, t.destination));
         let off_map = split.beyond[o] + split.beyond[d];
@@ -1541,8 +1557,12 @@ fn split_trips(
         let rate = heavy + (t.rate - heavy) * vehicles_per_ite_vehicle(s.baseline, &shares, s.traveller.occupancy_3plus);
         rates[o] += rate;
         out.push(Trips { rate, ..*t });
+        let persons = sim_core::trips::person_trips(t.rate - heavy, s.baseline);
+        active.persons += persons;
+        active.walking += persons * shares[5] * metres / s.traveller.walk_speed;
+        active.cycling += persons * shares[4] * metres / s.traveller.bike_speed;
     }
-    Ok((rates, out))
+    Ok((rates, out, active))
 }
 
 /// What each of the city's ends lies beyond its link, m, in the order of
@@ -1895,6 +1915,8 @@ pub struct Game {
     hours: Vec<(Vec<f64>, Arc<[Trips]>)>,
     /// The same as ITE's rates give them, before any split by mode.
     ite: Vec<(Vec<f64>, Arc<[Trips]>)>,
+    /// What each hour's trips carry and walk and cycle, as split by mode; empty if they are not.
+    active: Vec<ActiveTravel>,
     /// How the trips are split by mode, if they are; see [`set_mode_split`](Self::set_mode_split).
     split: Option<Split>,
     /// Meso as an assignment reads it, its network, signals and stop decision, which nothing in
@@ -1980,6 +2002,7 @@ impl Game {
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
             ite: hours.clone(),
             hours,
+            active: Vec::new(),
             split: None,
             network,
             hour,
@@ -2071,6 +2094,12 @@ impl Game {
         charge * (0..24).map(|h| self.crossing_in(h) * 3600.0).sum::<f64>() * c.days
     }
 
+    /// The people `hour`'s trips carry and the time they walk and cycle, as split by mode; none if
+    /// the trips are not split, as every trip then drives.
+    pub fn active_travel(&self, hour: usize) -> ActiveTravel {
+        self.active.get(hour).copied().unwrap_or_default()
+    }
+
     /// The cordon charged, if the city's trips are split by mode.
     pub fn cordon(&self) -> Option<&Cordon> {
         self.split.as_ref().map(|s| &s.cordon)
@@ -2081,15 +2110,19 @@ impl Game {
     /// assigned at once, as a new game's are, and not on another thread.
     fn resplit(&mut self, at_once: bool) -> Result<(), String> {
         if let Some(split) = &self.split {
+            let mut active = Vec::with_capacity(24);
             self.hours = (0..24)
                 .map(|h| {
                     let heavy = self.fleet.as_ref().map(|(_, hours)| &hours[h][..]);
-                    let (rates, trips) = split_trips(&self.city, &self.network, self.bpr, split, (&self.ite[h].1, heavy), &[])?;
+                    let (rates, trips, a) = split_trips(&self.city, &self.network, self.bpr, split, (&self.ite[h].1, heavy), &[])?;
+                    active.push(a);
                     Ok((rates, trips.into()))
                 })
                 .collect::<Result<_, String>>()?;
+            self.active = active;
         } else {
             self.hours = self.ite.clone();
+            self.active.clear();
         }
         self.set_sources();
         self.pending.clear();
@@ -3617,8 +3650,12 @@ mod tests {
         let kerbs = g.city().kerbs(2, 2);
         let inward = |g: &Game| g.trips_in(g.hour).0.iter().filter(|t| kerbs.contains(&t.destination)).map(|t| t.rate).sum::<f64>();
         let free = inward(&g);
+        let walked = |g: &Game| (0..24).map(|h| g.active_travel(h).walking).sum::<f64>();
+        let (before, persons) = (walked(&g), g.active_travel(g.hour).persons);
+        assert!(before > 0.0 && persons > 0.0);
         g.set_cordon(Cordon { blocks: core.clone(), charge: 4.0 }).unwrap();
         assert!(inward(&g) < free, "{} against {free}", inward(&g));
+        assert!(walked(&g) > before && g.active_travel(g.hour).persons == persons, "a charge walks more of the same people");
         let c = CordonDefaults::load(&root).unwrap();
         assert_eq!((c.days, c.year), (250.0, 1990));
         let crossing: f64 = (0..24).map(|h| g.crossing_in(h) * 3600.0).sum();
@@ -3638,6 +3675,7 @@ mod tests {
         assert!(unsplit.set_cordon(Cordon { blocks: core, charge: 1.0 }).is_err());
         assert!(unsplit.split_at(3, &[]).is_err());
         assert_eq!(unsplit.cordon_takings(&c), 0.0);
+        assert_eq!(unsplit.active_travel(3), ActiveTravel::default());
     }
 
     #[test]
