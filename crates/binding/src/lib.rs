@@ -674,8 +674,9 @@ pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
 /// the design period and the growth factor are gameplay defaults
 /// (`pavement-subgrade-resilient-modulus-psi`, `pavement-reliability-z-r`,
 /// `pavement-terminal-serviceability`, `pavement-design-period-years`,
-/// `pavement-design-growth-factor`). A street starts at the equation's reference initial
-/// serviceability, which is the engine's reading. The pack gives S0 only as a range, so a Z_R
+/// `pavement-design-growth-factor`), and so is the load a street is designed for, its weekday
+/// ESALs as the city is founded (`pavement-design-load`). A street starts at the equation's
+/// reference initial serviceability, which is the engine's reading. The pack gives S0 only as a range, so a Z_R
 /// other than 0 is refused: it would need a pick of S0 as well.
 pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Design), String> {
     let model = pack.models.iter().find(|m| m.node == AASHTO_93_NODE).ok_or("pack has no AASHTO 1993 flexible model")?;
@@ -691,6 +692,11 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Des
         get("pavement-design-period-years")?,
         get("pavement-design-growth-factor")?,
     );
+    let id = "pavement-design-load";
+    match choice_str(defaults, id)? {
+        "founding-esals" => {}
+        other => return Err(format!("{id} is {other}; the game designs a street only for founding-esals")),
+    }
     if z_r != 0.0 {
         return Err(format!("pavement-reliability-z-r is {z_r}; the pack's S0 is a range, so only the mean (0) runs"));
     }

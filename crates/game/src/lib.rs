@@ -453,13 +453,13 @@ impl PavementDefaults {
     }
 
     /// The improvements a street carrying `a_day` ESALs a day gets over `years` on the pavement
-    /// designed for it, each with the years from new at which it is done: its class's rule,
-    /// an arterial's or another's, checked a period at a time, every day of the year carrying
-    /// `a_day`.
-    pub fn improvements(&self, a_day: f64, arterial: bool, years: f64) -> Vec<(f64, Treatment)> {
+    /// designed for `design` ESALs a day, each with the years from new at which it is done: its
+    /// class's rule, an arterial's or another's, checked a period at a time, every day of the
+    /// year carrying `a_day`.
+    pub fn improvements(&self, design: f64, a_day: f64, arterial: bool, years: f64) -> Vec<(f64, Treatment)> {
         let ((_, rule), period) = (self.rule(arterial), self.improvement.2);
         let periods = (years / period).ceil() as usize;
-        let done = rule.over(&self.design.1.pavement(a_day), a_day * 365.0 * period, periods);
+        let done = rule.over(&self.design.1.pavement(design), a_day * 365.0 * period, periods);
         done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
     }
 }
@@ -1958,6 +1958,10 @@ pub struct Game {
     /// The weekday trip ends a day on each link as the city was founded, by link id, which each
     /// transformer is rated for ([`transformers`](Self::transformers)).
     founding_ends: Vec<f64>,
+    /// The cars and heavy vehicles crossing each link in a weekday as the city was founded, by
+    /// link id, which each pavement is designed for ([`design_esals`](Self::design_esals)): kept
+    /// when the demand is first set, none till then.
+    founding_vehicles: Option<Vec<(f64, f64)>>,
 }
 
 impl Game {
@@ -2028,6 +2032,7 @@ impl Game {
             heavy_shares: vec![0.0; links],
             meso_heavy: (vec![0.0; links], vec![0.0; links]),
             founding_ends: Vec::new(),
+            founding_vehicles: None,
         };
         game.founding_ends = game.trip_ends();
         game.set_sources();
@@ -2045,6 +2050,9 @@ impl Game {
     /// for one of the new at once, split by mode if the city's trips are. Refused if a site or
     /// block has no rated land use.
     pub fn set_demand(&mut self, demand: Demand, macro_: &MacroDefaults, fleet: Option<&FleetDefaults>) -> Result<(), String> {
+        if self.founding_vehicles.is_none() {
+            self.founding_vehicles = Some(self.vehicles_a_day());
+        }
         let mut city = self.city.clone();
         city.demand = demand;
         macro_.check(&city)?;
@@ -2508,13 +2516,13 @@ impl Game {
             .collect()
     }
 
-    /// The ESALs each link carries in a weekday, by link id: each hour's trips assigned to
-    /// equilibrium on meso's network as the game routes them, and its heavy trips, if the city
-    /// has any, put on their cheapest routes for each link's heavy share, at `p`'s ESALs a pass.
-    /// Every trip through a link drives its length.
-    pub fn esals_a_day(&self, p: &PavementDefaults) -> Vec<f64> {
+    /// The cars and heavy vehicles crossing each link in a weekday, by link id: each hour's trips
+    /// assigned to equilibrium on meso's network as the game routes them, and its heavy trips, if
+    /// the city has any, put on their cheapest routes for each link's heavy share. Every trip
+    /// through a link drives its length.
+    pub fn vehicles_a_day(&self) -> Vec<(f64, f64)> {
         let links = self.network.graph().link_count();
-        let mut day = vec![0.0; links];
+        let mut day = vec![(0.0, 0.0); links];
         for (h, (_, trips)) in self.hours.iter().enumerate() {
             let (a, _) = route(&self.network, trips, self.bpr);
             let shares = match &self.fleet {
@@ -2522,26 +2530,44 @@ impl Game {
                 None => vec![0.0; links],
             };
             for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.flows) {
-                let share = shares[arc.link.0];
-                day[arc.link.0] += 3600.0 * f * (share * p.esal_heavy + (1.0 - share) * p.esal_car);
+                let (share, link) = (shares[arc.link.0], &mut day[arc.link.0]);
+                link.0 += 3600.0 * f * (1.0 - share);
+                link.1 += 3600.0 * f * share;
             }
         }
         day
     }
 
-    /// Each link's pavement, by link id, designed by `p` for the ESALs it carries in a weekday
-    /// (see [`esals_a_day`](Self::esals_a_day)).
+    /// The ESALs each link carries in a weekday, by link id: its cars and heavy vehicles
+    /// ([`vehicles_a_day`](Self::vehicles_a_day)) at `p`'s ESALs a pass.
+    pub fn esals_a_day(&self, p: &PavementDefaults) -> Vec<f64> {
+        self.vehicles_a_day().iter().map(|&(cars, heavy)| cars * p.esal_car + heavy * p.esal_heavy).collect()
+    }
+
+    /// The ESALs each link's pavement is designed for, by link id: those it carried in a weekday
+    /// as the city was founded (`pavement-design-load`), or carries now if the demand has never
+    /// been set, at `p`'s ESALs a pass.
+    pub fn design_esals(&self, p: &PavementDefaults) -> Vec<f64> {
+        match &self.founding_vehicles {
+            Some(day) => day.iter().map(|&(cars, heavy)| cars * p.esal_car + heavy * p.esal_heavy).collect(),
+            None => self.esals_a_day(p),
+        }
+    }
+
+    /// Each link's pavement, by link id, designed by `p` for its design ESALs (see
+    /// [`design_esals`](Self::design_esals)).
     pub fn pavements(&self, p: &PavementDefaults) -> Vec<Pavement> {
-        self.esals_a_day(p).into_iter().map(|a_day| p.design.1.pavement(a_day)).collect()
+        self.design_esals(p).into_iter().map(|a_day| p.design.1.pavement(a_day)).collect()
     }
 
     /// The improvements each link's pavement gets over `years`, by link id, each with the years
-    /// from new at which it is done (see [`PavementDefaults::improvements`]), every day of the
-    /// year carrying the link's weekday ESALs (see [`esals_a_day`](Self::esals_a_day)), and the
-    /// busiest classed arterials (see [`PavementDefaults::arterials`]).
+    /// from new at which it is done (see [`PavementDefaults::improvements`]): its pavement
+    /// designed for its design ESALs (see [`design_esals`](Self::design_esals)), every day of the
+    /// year carrying the link's weekday ESALs now (see [`esals_a_day`](Self::esals_a_day)), and
+    /// the streets busiest by design classed arterials (see [`PavementDefaults::arterials`]).
     pub fn improvements(&self, p: &PavementDefaults, years: f64) -> Vec<Vec<(f64, Treatment)>> {
-        let a_day = self.esals_a_day(p);
-        a_day.iter().zip(p.arterials(&a_day)).map(|(&a, arterial)| p.improvements(a, arterial, years)).collect()
+        let (design, a_day) = (self.design_esals(p), self.esals_a_day(p));
+        design.iter().zip(&a_day).zip(p.arterials(&design)).map(|((&d, &a), arterial)| p.improvements(d, a, arterial, years)).collect()
     }
 
     /// What each link's improvements over `years` cost, by link id (see
@@ -2549,13 +2575,14 @@ impl Game {
     /// its cost in dollars of `c`'s price year: its class's price a lane-metre times the link's
     /// lanes and length.
     pub fn improvement_costs(&self, p: &PavementDefaults, c: &StreetCostDefaults, years: f64) -> Vec<Vec<(f64, Treatment, f64)>> {
-        let a_day = self.esals_a_day(p);
-        a_day
+        let (design, a_day) = (self.design_esals(p), self.esals_a_day(p));
+        design
             .iter()
-            .zip(p.arterials(&a_day))
+            .zip(&a_day)
+            .zip(p.arterials(&design))
             .zip(self.lane_metres())
-            .map(|((&a, arterial), lane_metres)| {
-                let done = p.improvements(a, arterial, years);
+            .map(|(((&d, &a), arterial), lane_metres)| {
+                let done = p.improvements(d, a, arterial, years);
                 done.into_iter().map(|(y, t)| (y, t, c.per_lane_metre(arterial, t) * lane_metres)).collect()
             })
             .collect()
@@ -3034,6 +3061,39 @@ mod tests {
         let (quiet, busy) =
             (0..day.len()).fold((0, 0), |(q, b), l| (if day[l] < day[q] { l } else { q }, if day[l] > day[b] { l } else { b }));
         assert!(pavements[busy].structure.sn > pavements[quiet].structure.sn);
+    }
+
+    #[test]
+    fn a_street_is_designed_for_the_city_as_founded_and_wears_by_its_traffic_now() {
+        let root = pack::repo_root().expect("repo root");
+        let mut g = Game::load(&root).expect("starter city");
+        let p = PavementDefaults::load(&root).expect("pavement defaults");
+        let (macro_, d) = (MacroDefaults::load(&root).unwrap(), DevelopmentDefaults::load(&root).unwrap());
+        let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
+        // Before the demand is ever set, a street is designed for what it carries.
+        let founded = g.esals_a_day(&p);
+        assert_eq!(g.design_esals(&p), founded);
+        let (demand, _) = d.develop(g.city()).unwrap();
+        g.set_demand(demand, &macro_, Some(&fleet)).unwrap();
+        // After development, it keeps its founding design and carries the city's traffic now.
+        let now = g.esals_a_day(&p);
+        assert_eq!(g.design_esals(&p), founded);
+        assert!(now.iter().zip(&founded).any(|(n, f)| n > f) && now.iter().zip(&founded).any(|(n, f)| n < f));
+        for (pave, &f) in g.pavements(&p).iter().zip(&founded) {
+            assert!((pave.life_esals() / (f * 365.0 * 20.0) - 1.0).abs() < 1e-6);
+        }
+        // A street carrying more than it was designed for is first resurfaced no later than as
+        // founded, and one carrying less no sooner.
+        let first = |done: &[(f64, Treatment)]| done.first().map_or(f64::INFINITY, |&(y, _)| y);
+        let arterials = p.arterials(&founded);
+        for (l, done) in g.improvements(&p, 60.0).iter().enumerate() {
+            let was = first(&p.improvements(founded[l], founded[l], arterials[l], 60.0));
+            if now[l] > founded[l] {
+                assert!(first(done) <= was, "link {l}");
+            } else {
+                assert!(first(done) >= was, "link {l}");
+            }
+        }
     }
 
     #[test]
