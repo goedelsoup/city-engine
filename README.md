@@ -177,7 +177,10 @@ Heavier axle loading wears those pavements faster (`--example pavement-load-prob
 pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
 the streets' mean serviceability after 20 years from 2.5 to 1.26, and twice it to 0.38, every
 street worn out before then. After four rounds of development 24 streets carry more than they
-were built for, and those 24 wear out early. That is civic-infrastructure's sign for axle loading
+were built for, and those 24 wear out early. The city's ESALs still fall a little, because the
+trip distribution draws to each end in proportion to what every end sends: the grown block
+draws more of the industrial gates' heavy trips, fewer of them cross the city to other gates,
+and the links per heavy trip fall from 5.1017 to 5.0981 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
 on pavement condition, though the engine measures serviceability, not the condition index the
 pack names.
 The same resurfacing sets how much sunlight the streets reflect, the last of
