@@ -173,6 +173,13 @@ picks. Over 60 years the starter city's 33.28 lane-km cost 9.86 million 2002 dol
 the first 17 years and 43 percent in years 18 to 21, as every street is laid new at the
 founding. The costs are planning-model averages, not a bid for any street, and the game has no
 revenue to set against them yet.
+Heavier axle loading wears those pavements faster (`--example pavement-load-probe`). On
+pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
+the streets' mean serviceability after 20 years from 2.5 to 1.26, and twice it to 0.38, every
+street worn out before then. After four rounds of development 24 streets carry more than they
+were built for, and those 24 wear out early. That is civic-infrastructure's sign for axle loading
+on pavement condition, though the engine measures serviceability, not the condition index the
+pack names.
 The same resurfacing sets how much sunlight the streets reflect, the last of
 urban-environment-health's source terms to run (`--example street-albedo-probe`). Each link's
 lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid, rising in a
@@ -1329,7 +1336,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**235 nodes** · 15 open · 253 sources · claims 1729v / 786i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
+**235 nodes** · 15 open · 254 sources · claims 1732v / 787i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
