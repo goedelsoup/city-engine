@@ -589,6 +589,16 @@ rationale = "Each trip's car time is its quickest route on empty streets at meso
 used_by = "binding::game_mode_split_car_time, which takes free-flow and refuses any other value, through game::ModeSplitDefaults::load; game::Game::set_mode_split routes each trip on empty streets."
 
 [[entry]]
+id = "cordon-charge-days-a-year"
+not_a_corpus_claim = true
+value = 250
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "travel-demand exports the Stockholm and London charges' effects on traffic across their cordons, with a sign and no magnitude, and no node holds on how many days a year a charge is levied."
+rationale = "250 days, about a year's weekdays, as the game's trips are ITE's weekday rates and every day the charge is levied is one such day. Days the charge is not levied take nothing. It is a gameplay value, not a claim about any charge."
+used_by = "binding::game_cordon_days, through game::CordonDefaults::load, for game::Game::cordon_takings and the budget's cordon charge line."
+
+[[entry]]
 id = "fleet-heavy-length"
 not_a_corpus_claim = true
 value = 12
