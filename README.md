@@ -214,6 +214,12 @@ Inside the zone, on the 12 links along the office blocks, the same charge cuts t
 vehicle-km by only 0.87%, from 4,284.0 to 4,246.8 (`--example zone-vkt-probe`). The sign is the
 decrease travel-demand's pack gives for London, but the engine's cordon charges trips into the
 blocks, not driving in the zone, so traffic passing through pays nothing.
+The game also counts the kilometres its vehicles drive, each trip's whole length. Over the four
+rounds of development the starter city runs before new floor stops paying, its dwellings grow
+from 1,560 to 1,618 on the same land, and the day's trips drive 3.258 km a person trip, falling
+to 3.249 (`--example density-vkt-probe`). That is the sign land-use-activity's pack gives for
+density on vehicle-miles. The day's total rises, though, from 157,282 vehicle-km to 157,302,
+with the trips the new dwellings bring.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
