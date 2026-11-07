@@ -278,18 +278,23 @@ default for a year's weekdays, and takes 2,195.0 thousand 1990 dollars, alone in
 (`--example budget-probe -- 100 4`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
-rises, and the 30 °C reference ambient. Each carries a steady 0.85 of its rating, so every rise
-sits at its ultimate value and the oil time constant, which the pack gives only as a range of
+rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
+0.85 of its rating for the weekday trip ends on its block of street, and afterwards carries
+the trip ends there now on that rating, so development that adds trips to a block loads the
+units on its kerbs; a street meeting a gate serves no block and carries nothing. A steady load
+leaves every rise at its ultimate value and the oil time constant, which the pack gives only as a range of
 181 to 332 minutes, never enters; each draws its own loss ratio uniformly from the pack's 2.67 to 3.57. The starter city's
 24 transformers run their hottest spot at about 95 °C and age at about 0.2 times the normal
 rate, consuming one normal life of 20.5 years in 96 to 104 years (`--example
 transformer-aging-probe`). At full rating the same unit takes 20.5 years, and at 1.3 times it
-takes under one, so the load sets the answer. The load and the draw are gameplay defaults, since
-the pack exports no load. Aging is shown in the viewer; nothing fails in play.
-Replace each unit new as it consumes one normal life, and the city's 40 transformers lose 0.40
-units a year at the default's even load, 1.95 at full rating and 16.8 at 1.2 times it. Holding
-the mean at 0.85 but spreading the loads evenly by 0.3 either side loses 1.53, since a unit ages
-faster than its load rises (`--example transformer-load-probe`). civic-infrastructure's pack
+takes under one, so the load sets the answer. The load, its share by trip ends and the draw are
+gameplay defaults, since the pack exports no load. Aging is shown in the viewer; nothing fails in play.
+Replace each unit new as it consumes one normal life, and the 24 serving trip ends lose 0.24
+units a year at the default's even load, 1.17 at full rating and 10.1 at 1.2 times it. Holding
+the mean at 0.85 but spreading the loads evenly by 0.3 either side loses 0.92, since a unit ages
+faster than its load rises (`--example transformer-load-probe`). Four rounds of development grow
+only the mixed block, and the four units on its kerbs rise from 0.85 to 0.98 of rating, so the
+city loses 0.30 units a year instead of 0.24 (`--example transformer-development-probe`). civic-infrastructure's pack
 says peak-load aging raises SAIDI, with no magnitude, but holds no outage duration and no count
 of customers a unit serves, so the engine stops at units lost, and its draft open question asks
 for both.
@@ -1343,7 +1348,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**235 nodes** · 15 open · 255 sources · claims 1735v / 788i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
+**236 nodes** · 15 open · 256 sources · claims 1744v / 789i / 34o · edges 519v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

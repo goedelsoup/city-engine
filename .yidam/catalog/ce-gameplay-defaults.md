@@ -541,3 +541,14 @@ levied." Its rationale gives "250 days, about a year's weekdays, as the game's t
 weekday rates and every day the charge is levied is one such day", and says it is "a gameplay
 value, not a claim about any charge". Its used_by names binding::game_cordon_days, through
 game::CordonDefaults::load, for game::Game::cordon_takings and the budget's cordon charge line.
+
+At 6ff5294b a new entry, transformer-load-share, has the value "founding-trip-ends", gap_kind
+absent, corpus civic-infrastructure. Its gap says the pack "exports no load on a transformer and
+nothing by which a block's homes or floor would load one: no demand per dwelling or per square
+metre, no count of what one unit serves, and no rule for sizing a unit." Its rationale says a unit
+"is rated, as the city is founded, to carry transformer-load-per-unit for the weekday vehicle trips
+ITE's rates then start and end on that block's two links", that "development that adds trips to a
+block loads the transformers on its kerbs and no others", that "A street that meets a gate serves
+no block and carries nothing", and that both readings "are the engine's stand-ins, not claims from
+any source". transformer-load-per-unit's rationale now says every transformer serving any trip
+ends "is rated to carry a steady 0.85 of its rating, day and night, as the city is founded".

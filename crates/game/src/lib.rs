@@ -757,9 +757,10 @@ pub fn by_price_year(lines: &[BudgetLine]) -> Vec<(u16, f64, f64)> {
 }
 
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
-/// each transformer at a steady `load` per unit of rating (gameplay default
-/// `transformer-load-per-unit`) at the pack's reference ambient, with its own loss ratio drawn
-/// uniformly over the pack's range (`transformer-loss-ratio-draw`).
+/// each transformer at a steady load per unit of rating at the pack's reference ambient, rated
+/// for `load` at the trip ends it served as the city was founded and loaded by those it serves
+/// now (gameplay defaults `transformer-load-per-unit` and `transformer-load-share`), and with its
+/// own loss ratio drawn uniformly over the pack's range (`transformer-loss-ratio-draw`).
 #[derive(Debug, Clone)]
 pub struct PowerDefaults {
     /// The aging set's id and the rated set's.
@@ -768,7 +769,8 @@ pub struct PowerDefaults {
     pub aging: Aging,
     /// The range a transformer's loss ratio is drawn over.
     pub r: (f64, f64),
-    /// The steady load on every transformer, per unit of rating.
+    /// The steady load, per unit of rating, that a transformer serving any trip ends carries as
+    /// the city was founded.
     pub load: f64,
 }
 
@@ -1953,6 +1955,9 @@ pub struct Game {
     /// Metres meso's heavy vehicles drove on each link, at the shares then in effect, to when
     /// the shares last changed; and meso's metres on each link at that time.
     meso_heavy: (Vec<f64>, Vec<f64>),
+    /// The weekday trip ends a day on each link as the city was founded, by link id, which each
+    /// transformer is rated for ([`transformers`](Self::transformers)).
+    founding_ends: Vec<f64>,
 }
 
 impl Game {
@@ -2022,7 +2027,9 @@ impl Game {
             fleet: None,
             heavy_shares: vec![0.0; links],
             meso_heavy: (vec![0.0; links], vec![0.0; links]),
+            founding_ends: Vec::new(),
         };
+        game.founding_ends = game.trip_ends();
         game.set_sources();
         let routes = route(game.lens.meso(), &game.hours[hour].1, game.bpr);
         game.apply(routes);
@@ -2668,14 +2675,41 @@ impl Game {
     }
 
     /// The city's distribution transformers, one serving each block of street, in the order of
-    /// their lower link's id, as its water mains lie: each pairs the block's two links, runs at
-    /// `p`'s load, and draws its own loss ratio from `p`'s range, in that order from a fixed seed.
+    /// their lower link's id, as its water mains lie: each pairs the block's two links and draws
+    /// its own loss ratio from `p`'s range, in that order from a fixed seed. Each is rated to
+    /// carry `p`'s load for the weekday trip ends on its two links as the city was founded
+    /// ([`trip_ends`](Self::trip_ends)), and carries its links' trip ends now on that rating
+    /// (`transformer-load-share`): development that adds trips to a block loads the transformers
+    /// on its kerbs, and a block of street founded with no trip ends carries nothing.
     pub fn transformers(&self, p: &PowerDefaults) -> Vec<Transformer> {
         let mut rng = SplitMix64::new(POWER_SEED);
+        let (now, founded) = (self.trip_ends(), &self.founding_ends);
         self.blocks()
             .into_iter()
-            .map(|links| Transformer { links, load: p.load, r: rng.uniform(p.r.0, p.r.1), thermal: p.thermal, aging: p.aging })
+            .map(|links| {
+                let rated = founded[links[0].0] + founded[links[1].0];
+                let load = if rated > 0.0 { p.load * (now[links[0].0] + now[links[1].0]) / rated } else { 0.0 };
+                Transformer { links, load, r: rng.uniform(p.r.0, p.r.1), thermal: p.thermal, aging: p.aging }
+            })
             .collect()
+    }
+
+    /// The weekday trip ends a day on each link, by link id: the vehicle trips ITE's rates start
+    /// and end there over the day's 24 hours, before any split by mode, so each block's are on
+    /// its kerbs. A gate's links have none, as the trips there start and end beyond the city.
+    pub fn trip_ends(&self) -> Vec<f64> {
+        let mut ends = vec![0.0; self.network.graph().link_count()];
+        for (_, trips) in &self.ite {
+            for t in trips.iter() {
+                ends[t.origin.0] += t.rate * 3600.0;
+                ends[t.destination.0] += t.rate * 3600.0;
+            }
+        }
+        for g in self.city.gates() {
+            ends[g.entry.0] = 0.0;
+            ends[g.exit.0] = 0.0;
+        }
+        ends
     }
 
     /// Each block of street's two links, one each way, the lower id first, in the order of it.
@@ -3165,11 +3199,20 @@ mod tests {
         let g = game();
         let ts = g.transformers(&p);
         assert_eq!(ts.iter().map(|t| t.links).collect::<Vec<_>>(), g.mains(&w).iter().map(|m| m.links).collect::<Vec<_>>());
-        assert!(ts.iter().all(|t| (p.r.0..=p.r.1).contains(&t.r) && t.load == p.load));
+        assert!(ts.iter().all(|t| (p.r.0..=p.r.1).contains(&t.r)));
         assert!(ts.windows(2).any(|q| q[0].r != q[1].r));
         assert_eq!(ts, g.transformers(&p));
-        // Below rated load each runs cooler than the reference and outlives its normal life.
-        let t = &ts[0];
+        // As founded, a unit serving any trip ends is rated to carry p's load, and one serving
+        // none, as a street meeting a gate, carries nothing.
+        let ends = g.trip_ends();
+        assert!(g.city().gates().iter().all(|gate| ends[gate.entry.0] == 0.0 && ends[gate.exit.0] == 0.0));
+        for t in &ts {
+            let served = ends[t.links[0].0] + ends[t.links[1].0] > 0.0;
+            assert!(if served { (t.load - p.load).abs() < 1e-12 } else { t.load == 0.0 });
+        }
+        assert!(ts.iter().any(|t| t.load == 0.0) && ts.iter().any(|t| t.load > 0.0));
+        // Below rated load a unit runs cooler than the reference and outlives its normal life.
+        let t = ts.iter().find(|t| t.load == p.load).expect("a unit serving trip ends");
         assert!(p.load < 1.0 && t.hot_spot() < p.aging.reference && t.life_years() > p.aging.life / YEAR);
         assert!((t.life_used(t.life_years()) - 1.0).abs() < 1e-12);
     }

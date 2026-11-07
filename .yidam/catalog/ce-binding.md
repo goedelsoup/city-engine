@@ -368,3 +368,6 @@ At cd4536ac work_mode_choice_price_year gives 1990 when the pack's nl_income_tra
 nl_income_walk are both in units of one over a thousand 1990 dollars, and refuses the pack
 otherwise; game_cordon_days reads cordon-charge-days-a-year and refuses a value not above 0 or
 above 366.
+
+At 6ff5294b game_transformers reads transformer-load-share and refuses any value but
+founding-trip-ends.

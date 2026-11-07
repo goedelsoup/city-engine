@@ -4,7 +4,10 @@ description: |
   A gameplay default, not a corpus claim: every distribution transformer carries a steady 0.85
   of its rating, day and night, at the pack's 30 °C reference ambient. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
-  [the game](../../catalog/ce-game.md) at f039593.
+  [the game](../../catalog/ce-game.md) at f039593. From 6ff5294b every transformer serving any
+  trip ends is rated to carry 0.85 as the city is founded, and its load afterwards follows its
+  trip ends (see [the load's share](transformer-load-share.yml)). [verified] Source: the same,
+  at 6ff5294b.
   Its gap is open: civic-infrastructure exports no load, and its peak-load node holds DOE's
   assumed first-year peak loading, 50 to 130 percent of nameplate with a median of 85, beside
   measured peaks with a mode of 0.46, and leaves a representative peak and whether the two

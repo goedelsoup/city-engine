@@ -40,3 +40,24 @@ its tier inference. Its doc comment says the pack holds no restoration time and 
 served by a unit, so the engine cannot form SAIDI from units lost and the probe stops there;
 that the pack exports a sign and no magnitude, so nothing is fitted to it; and that the output is
 evidence about the engine, never about cities.
+
+Re-read at 9205b4d8, after game::Game::transformers came to rate each unit for its founding trip
+ends (6ff5294b), the probe takes only the units serving trip ends and prints:
+
+    civic-infrastructure's peak load aging effect on SAIDI: Increase, tier Inference
+    24 transformers serving trip ends, default load 0.85 of rating
+    trial                              units a year hottest °C worn by 20 yr
+    every unit at 0.6                        0.0203       75.1      0 of 24
+    every unit at 0.7                        0.0524       82.6      0 of 24
+    every unit at 0.8                        0.1426       91.0      0 of 24
+    every unit at 0.85                       0.2389       95.5      0 of 24
+    every unit at 0.9                        0.4033      100.1      0 of 24
+    every unit at 1                          1.1688      110.0      0 of 24
+    every unit at 1.1                        3.4319      121.0     24 of 24
+    every unit at 1.2                       10.1130      132.7     24 of 24
+    mean 0.85, spread evenly ±0.1            0.2861      104.4      0 of 24
+    mean 0.85, spread evenly ±0.2            0.4638      114.5      3 of 24
+    mean 0.85, spread evenly ±0.3            0.9156      125.3      6 of 24
+
+At an even 0.85 the 24 units lose 0.2389 units a year, and spread by 0.3 about it 0.9156; the 16
+on streets meeting a gate carry nothing and are left out.

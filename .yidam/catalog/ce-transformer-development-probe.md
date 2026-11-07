@@ -1,0 +1,35 @@
+---
+name: city-engine transformer development probe
+description: An example that runs rounds of development on the starter city and prints, over the transformers serving trip ends, those loaded above and below their founding load, the least and most loaded, the hottest spot and the units lost a year, beside the sign civic-infrastructure's pack exports for peak-load aging on SAIDI.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/transformer-development-probe.rs
+---
+
+Run with `cargo run --release -p game --example transformer-development-probe`, read at commit
+9205b4d8. Its output:
+
+    civic-infrastructure's peak load aging effect on SAIDI: Increase, tier Inference
+    40 transformers, 24 serving trip ends, each rated for 0.85 of rating as founded
+    round  dwellings  work floor m²  above  below  least loaded  most loaded  hottest °C  units a year
+        0       1560          42500      0      0      0.850000       0.8500        95.5        0.2389
+        1       1572          42500      4     20      0.849984       0.8768        97.5        0.2468
+        2       1586          42500      4     20      0.849965       0.9080       100.5        0.2584
+        3       1601          42500      4     20      0.849945       0.9415       103.9        0.2747
+        4       1618          42500      4     20      0.849923       0.9794       107.8        0.2996
+    round 5: new floor pays nowhere; nothing grew
+
+The transformers are game::Game::transformers at the gameplay defaults: each rated, as the city is
+founded, to carry 0.85 of its rating for the weekday trip ends on its block of street, and
+carrying the trip ends there now on that rating. Each round is game::DevelopmentDefaults::develop,
+as the viewer's B runs it, and the game sets the grown demand and works its trips out again.
+Above and below count units whose load lies above or below 0.85 by more than one part in a
+billion. Units a year is the sum over the units serving trip ends of one over a unit's years to
+consume one normal life, as if each is replaced new when it does. Development grows only the
+mixed block at column 2, row 3, and the four units on its kerbs carry it, the most loaded rising
+from 0.8500 to 0.9794 over the four rounds; the other 20 fall below their founding load by under
+one part in ten thousand, which the probe does not explain. The effect is the pack's
+peak-load-aging-raises-saidi, its tier inference. Its doc comment says the pack holds no outage
+duration and no customers a unit serves, so the probe stops at units lost, and that the output is
+evidence about the engine, never about cities.

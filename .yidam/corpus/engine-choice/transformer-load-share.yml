@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Transformer load: rated for the founding trip ends, loaded by today's"
+description: |
+  A gameplay default, not a corpus claim: each distribution transformer is rated, as the city is
+  founded, to carry 0.85 of its rating for the weekday trip ends on its block of street, the
+  vehicle trips ITE's rates start and end on its two links over the day before any split by mode,
+  and carries the trip ends there now on that rating; a unit on a street meeting a gate serves no
+  block and carries nothing. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the game](../../catalog/ce-game.md) at
+  6ff5294b.
+  Its gap is absent: civic-infrastructure exports no load on a transformer, no demand per
+  dwelling or per square metre, no count of what one unit serves and no rule for sizing a unit.
+  [verified] Source: the entry's gap, and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md). That a unit is sized for its founding load
+  and that electrical load grows as vehicle trips do are the engine's stand-ins. [verified]
+  Source: the entry's rationale.
+  As founded, the 24 units serving trip ends carry 0.85 each, as every unit did before, and the
+  16 on streets meeting a gate nothing. [verified] Source: [the transformer aging
+  probe](../../catalog/ce-transformer-aging-probe.md) at 9205b4d8. Four rounds of development
+  grow only the mixed block, and the four units on its kerbs rise from 0.8500 to 0.9794 of
+  rating while the other 20 stay within one part in ten thousand of their founding load, so the
+  city's units lost a year rise from 0.2389 to 0.2996. [verified] Source: [the transformer
+  development probe](../../catalog/ce-transformer-development-probe.md) at 9205b4d8.
+  Shared out by the founding city's mean instead, the units on the office block's kerbs would
+  run above their rating from founding, as its trip ends far exceed a block of flats', which is
+  why each unit is rated for its own. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-load-share
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-transformer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

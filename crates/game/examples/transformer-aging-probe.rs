@@ -1,9 +1,11 @@
 //! The starter city's distribution transformers aging, as the game places them: one serving
-//! each block (`Game::transformers`), each at the steady load of the gameplay default with its
-//! own loss ratio drawn over the pack's range, its hottest-spot temperature from IEEE C57.91's
-//! ultimate rises and its insulation aging by F_AA. It prints the city's spread of hottest-spot
-//! temperature, F_AA and years to consume one normal life, then sweeps the steady load from 0.5
-//! to 1.3 of rating at both ends of the loss ratio's range, to show what the load default moves.
+//! each block (`Game::transformers`), each serving trip ends at the steady load of the gameplay
+//! default as the city is founded, and one serving none at no load, with its own loss ratio
+//! drawn over the pack's range, its hottest-spot temperature from IEEE C57.91's ultimate rises
+//! and its insulation aging by F_AA. It prints the spread of hottest-spot temperature, F_AA and
+//! years to consume one normal life over those serving trip ends, then sweeps the steady load
+//! from 0.5 to 1.3 of rating at both ends of the loss ratio's range, to show what the load
+//! default moves.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example transformer-aging-probe
@@ -14,10 +16,10 @@ fn main() {
     let root = pack::repo_root().expect("repo root");
     let game = Game::load(&root).expect("starter city");
     let p = PowerDefaults::load(&root).expect("power defaults");
-    let ts = game.transformers(&p);
+    let ts: Vec<Transformer> = game.transformers(&p).into_iter().filter(|t| t.load > 0.0).collect();
     let normal = p.aging.life / (365.25 * 86_400.0);
     println!(
-        "{} and {}: {} transformers at {} of rating, {} °C ambient; R from {} to {}; normal life {normal:.2} yr at {} °C",
+        "{} and {}: {} transformers serving trip ends at {} of rating, {} °C ambient; R from {} to {}; normal life {normal:.2} yr at {} °C",
         p.sets[0],
         p.sets[1],
         ts.len(),
