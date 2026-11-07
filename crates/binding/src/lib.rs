@@ -472,6 +472,35 @@ pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(Str
     Ok((set_id.to_owned(), work_mode_choice(set, income_bike)?))
 }
 
+/// The price year of Model 26W's money, the year its income terms' unit names on the set the
+/// gameplay default `macro-work-mode-choice` names: the money a cordon charge on the game's
+/// trips is in, as it is added to the model's cost.
+pub fn work_mode_choice_price_year(pack: &Pack, defaults: &ChoicesFile) -> Result<u16, String> {
+    let (set_id, _) = game_work_mode_choice(pack, defaults)?;
+    let model = pack.models.iter().find(|m| m.node == KOPPELMAN_BHAT_NODE).ok_or("pack has no Koppelman and Bhat nested logit")?;
+    let set = model.parameter_set(&set_id).ok_or_else(|| format!("Koppelman and Bhat's nested logit has no parameter set {set_id}"))?;
+    let years = ["nl_income_transit", "nl_income_walk"]
+        .iter()
+        .map(|name| match set.get(name).map(|p| p.unit) {
+            Some(Unit::PerThousandUsd1990) => Ok(1990),
+            Some(u) => Err(format!("{set_id}/{name} is in {u:?}, which names no price year")),
+            None => Err(format!("{set_id} has no {name}")),
+        })
+        .collect::<Result<Vec<u16>, String>>()?;
+    Ok(years[0])
+}
+
+/// How many days a year a cordon charge is levied, by the gameplay default
+/// `cordon-charge-days-a-year`, as no corpus says: more than none and no more than a year's.
+pub fn game_cordon_days(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "cordon-charge-days-a-year";
+    let days = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if !(days > 0.0 && days <= 366.0) {
+        return Err(format!("{id} is {days}; it must be more than 0 and at most 366"));
+    }
+    Ok(days)
+}
+
 /// NCHRP 758's baseline, from which ITE vehicle trips become person trips (its Eq. 1): the
 /// transit and walk-and-bike shares every set of the model holds, which must agree, at
 /// `occupancy` persons a vehicle, which must lie within the occupancy range every set holds.

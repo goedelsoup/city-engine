@@ -363,3 +363,8 @@ macro-traveller-vehicles-per-worker, macro-work-zone-cbd, macro-work-zone-employ
 per square mile, macro-car-cost-per-km, the three out-of-vehicle and two extra-time entries in
 minutes and macro-bike-speed in km/h, refusing a negative value or a bike that does not move;
 and game_mode_split_car_time refuses any macro-mode-split-car-time but free-flow.
+
+At cd4536ac work_mode_choice_price_year gives 1990 when the pack's nl_income_transit and
+nl_income_walk are both in units of one over a thousand 1990 dollars, and refuses the pack
+otherwise; game_cordon_days reads cordon-charge-days-a-year and refuses a value not above 0 or
+above 366.

@@ -122,3 +122,6 @@ year's dollars and the totals within each price year, with spending averaged ove
 drawing choice; it is worked out again when the city's dwellings change. A test holds every
 price year named and the property tax rising after a round of development. The crate's 9 tests
 pass.
+
+At cd4536ac the readout lists the game's five budget lines, the cordon charge among them, and
+its test names 1990 among the price years. The viewer sets no cordon, so that line reads 0.0.

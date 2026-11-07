@@ -641,3 +641,11 @@ vehicles included, with each car time on its cheapest route at given flows on me
 rather than on empty streets, refused if the trips are not split; the loop still splits on
 empty streets. The split test now also holds that with no flows it gives the trips in play, and
 that at the assignment's flows it drives no more. The crate's 67 tests pass.
+
+At cd4536ac Game::crossing_in gives the vehicles a second, in an hour, whose trips start outside
+the cordon and end inside, 0 with no split; Game::cordon_takings charges each one over the 24
+hours on the days a year CordonDefaults loads, with its price year from the pack. The budget
+gains a fifth line, the cordon charge taken in, in 1990 dollars, with Model 26W's node, and 0 as
+the game loads with no charge. A test holds the line's year and its 0, that the totals sort 1990
+first, that the takings are the charge times the crossings times 250, and that an unsplit game
+takes nothing. The crate's 67 tests pass.

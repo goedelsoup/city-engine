@@ -667,8 +667,27 @@ impl PropertyTaxDefaults {
     }
 }
 
+/// What a cordon charge takes: the days a year it is levied (gameplay default
+/// `cordon-charge-days-a-year`), each a day of the game's trips, and the price year of its
+/// money, Model 26W's, read from the model's units.
+#[derive(Debug, Clone)]
+pub struct CordonDefaults {
+    pub days: f64,
+    pub year: u16,
+}
+
+impl CordonDefaults {
+    /// Reads the days from gameplay-defaults.toml and the year from travel-demand's pack, under
+    /// `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
+        Ok(CordonDefaults { days: binding::game_cordon_days(&defaults)?, year: binding::work_mode_choice_price_year(&td, &defaults)? })
+    }
+}
+
 /// Everything the game's budget reads: its streets' improvements and their costs, its mains and
-/// their renewal, its water charge and its property tax.
+/// their renewal, its water charge, its property tax and its cordon charge.
 #[derive(Debug, Clone)]
 pub struct BudgetDefaults {
     pub pavement: PavementDefaults,
@@ -677,6 +696,7 @@ pub struct BudgetDefaults {
     pub renewal: MainRenewalDefaults,
     pub charges: WaterChargeDefaults,
     pub tax: PropertyTaxDefaults,
+    pub cordon: CordonDefaults,
 }
 
 impl BudgetDefaults {
@@ -688,7 +708,8 @@ impl BudgetDefaults {
         let renewal = MainRenewalDefaults::load(root, &water)?;
         let charges = WaterChargeDefaults::load(root)?;
         let tax = PropertyTaxDefaults::load(root)?;
-        Ok(BudgetDefaults { pavement, streets, water, renewal, charges, tax })
+        let cordon = CordonDefaults::load(root)?;
+        Ok(BudgetDefaults { pavement, streets, water, renewal, charges, tax, cordon })
     }
 }
 
@@ -872,6 +893,13 @@ pub struct Cordon {
     /// The blocks inside, by column and row, from 1.
     pub blocks: Vec<(usize, usize)>,
     pub charge: f64,
+}
+
+impl Cordon {
+    /// Whether `end` is one of the blocks inside.
+    fn holds(&self, end: &End) -> bool {
+        matches!(end.place, Place::Block(c, r) if self.blocks.contains(&(c, r)))
+    }
 }
 
 /// How the game splits its trips by mode, and what each end lies beyond its link: a gate's
@@ -1494,7 +1522,7 @@ fn split_trips(
     let end = |on: bool, link: LinkId| {
         ends.iter().position(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).expect("every trip runs between ends")
     };
-    let inside = |i: usize| matches!(ends[i].place, Place::Block(c, r) if split.cordon.blocks.contains(&(c, r)));
+    let inside = |i: usize| split.cordon.holds(&ends[i]);
     let arcs = assign::arcs_at(network, flows);
     let cost: Vec<f64> = arcs.iter().enumerate().map(|(i, a)| a.time(bpr, flows.get(i).copied().unwrap_or(0.0))).collect();
     let routes = assign::cheapest_routes(network.graph().link_count(), &arcs, trips, &cost);
@@ -2024,6 +2052,25 @@ impl Game {
         self.resplit(false)
     }
 
+    /// The vehicles a second that drive into the cordon's blocks from outside them in `hour`, as
+    /// the trips run; none if the trips are not split by mode, as no cordon is set then.
+    pub fn crossing_in(&self, hour: usize) -> f64 {
+        let Some(split) = &self.split else { return 0.0 };
+        let ends = self.city.ends();
+        let inside = |link: LinkId, on: bool| {
+            ends.iter().any(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) } && split.cordon.holds(e))
+        };
+        self.hours[hour].1.iter().filter(|t| !inside(t.origin, true) && inside(t.destination, false)).map(|t| t.rate).sum()
+    }
+
+    /// What the cordon charge takes in a year as `c` sets it, in dollars of `c`'s year: the
+    /// charge on every vehicle crossing in over a day's hours, each the hour's rate for its
+    /// 3,600 s, on each of `c`'s days.
+    pub fn cordon_takings(&self, c: &CordonDefaults) -> f64 {
+        let charge = self.cordon().map_or(0.0, |k| k.charge);
+        charge * (0..24).map(|h| self.crossing_in(h) * 3600.0).sum::<f64>() * c.days
+    }
+
     /// The cordon charged, if the city's trips are split by mode.
     pub fn cordon(&self) -> Option<&Cordon> {
         self.split.as_ref().map(|s| &s.cordon)
@@ -2519,8 +2566,8 @@ impl Game {
     }
 
     /// The city's budget as `b` sets it: what improving its streets and renewing its mains cost a
-    /// year on average over `years`, and what its water charges and property tax take in a year,
-    /// each line in its own price year's dollars.
+    /// year on average over `years`, and what its water charges, property tax and cordon charge
+    /// take in a year, each line in its own price year's dollars.
     pub fn budget(&self, b: &BudgetDefaults, years: f64) -> Vec<BudgetLine> {
         let streets: f64 = self.improvement_costs(&b.pavement, &b.streets, years).iter().flatten().map(|&(_, _, d)| d).sum();
         let mains: f64 = self.main_replacement_costs(&b.water, &b.renewal, years).iter().flatten().map(|&(_, d)| d).sum();
@@ -2555,6 +2602,13 @@ impl Game {
                 year: b.tax.year,
                 a_year: self.property_tax(&b.tax),
                 nodes: b.tax.nodes.to_vec(),
+            },
+            BudgetLine {
+                label: "cordon charge",
+                side: Side::Takes,
+                year: b.cordon.year,
+                a_year: self.cordon_takings(&b.cordon),
+                nodes: vec![binding::KOPPELMAN_BHAT_NODE.to_owned()],
             },
         ]
     }
@@ -3007,17 +3061,18 @@ mod tests {
         let b = BudgetDefaults::load(&root).expect("budget");
         let lines = g.budget(&b, 100.0);
         let years: Vec<u16> = lines.iter().map(|l| l.year).collect();
-        assert_eq!(years, [2002, 2023, 2025, 2024]);
+        assert_eq!(years, [2002, 2023, 2025, 2024, 1990]);
+        assert_eq!(lines[4].a_year, 0.0, "no cordon is charged as the game loads");
         assert!((lines[2].a_year - g.water_charges(&b.charges)).abs() < 1e-9);
         assert!((lines[3].a_year - g.property_tax(&b.tax)).abs() < 1e-9);
         let mains: f64 = g.main_replacement_costs(&b.water, &b.renewal, 100.0).iter().flatten().map(|&(_, d)| d).sum();
         assert!((lines[1].a_year - mains / 100.0).abs() < 1e-9);
         let totals = by_price_year(&lines);
-        assert_eq!(totals.iter().map(|t| t.0).collect::<Vec<_>>(), [2002, 2023, 2024, 2025]);
-        assert_eq!((totals[2].1, totals[2].2), (0.0, lines[3].a_year));
+        assert_eq!(totals.iter().map(|t| t.0).collect::<Vec<_>>(), [1990, 2002, 2023, 2024, 2025]);
+        assert_eq!((totals[3].1, totals[3].2), (0.0, lines[3].a_year));
         let mut same = lines.clone();
         same[1].year = 2002;
-        assert_eq!(by_price_year(&same)[0], (2002, lines[0].a_year + lines[1].a_year, 0.0));
+        assert_eq!(by_price_year(&same)[1], (2002, lines[0].a_year + lines[1].a_year, 0.0));
     }
 
     #[test]
@@ -3564,6 +3619,11 @@ mod tests {
         let free = inward(&g);
         g.set_cordon(Cordon { blocks: core.clone(), charge: 4.0 }).unwrap();
         assert!(inward(&g) < free, "{} against {free}", inward(&g));
+        let c = CordonDefaults::load(&root).unwrap();
+        assert_eq!((c.days, c.year), (250.0, 1990));
+        let crossing: f64 = (0..24).map(|h| g.crossing_in(h) * 3600.0).sum();
+        assert!(crossing > 0.0 && g.crossing_in(g.hour) <= inward(&g) + 1e-12);
+        assert!((g.cordon_takings(&c) - 4.0 * crossing * 250.0).abs() < 1e-6);
         assert_eq!(g.cordon(), Some(&Cordon { blocks: core.clone(), charge: 4.0 }));
         assert!(g.set_cordon(Cordon { blocks: vec![(9, 9)], charge: 1.0 }).is_err());
         assert!(g.set_cordon(Cordon { blocks: core.clone(), charge: -1.0 }).is_err());
@@ -3577,6 +3637,7 @@ mod tests {
         assert_eq!(unsplit.trips_in(3).0, unsplit.trips_in(3).1);
         assert!(unsplit.set_cordon(Cordon { blocks: core, charge: 1.0 }).is_err());
         assert!(unsplit.split_at(3, &[]).is_err());
+        assert_eq!(unsplit.cordon_takings(&c), 0.0);
     }
 
     #[test]

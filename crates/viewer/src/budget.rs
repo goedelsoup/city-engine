@@ -87,7 +87,7 @@ mod tests {
         let mut game = Game::load(&root).expect("starter city");
         let mut budget = Budget::load(&root, &game).expect("budget");
         let text = budget.text();
-        for y in ["2002", "2023", "2024", "2025"] {
+        for y in ["1990", "2002", "2023", "2024", "2025"] {
             assert!(text.contains(&format!("in {y} dollars")), "{text}");
         }
         let tax = budget.lines[3].a_year;
