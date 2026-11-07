@@ -13,9 +13,14 @@
 //! pay. `B` runs a round of development ([`game::DevelopmentDefaults::develop`]): each ringed
 //! block's floor of the kind that pays grows, the game's trips are worked out again for the grown
 //! city, and the blocks are priced again.
+//!
+//! `P` steps the permit each round of development grows under ([`game::Permit`]), standing in
+//! for land-use regulation, whose limits no corpus gives: the level's own, none in the starter
+//! city, then the most any block holds as the city loads, and then the least any block holds,
+//! under which no block may grow. The steps are control choices.
 
 use bevy::prelude::*;
-use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults};
+use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, Permit, StarterCity};
 use sim_core::network::LinkId;
 use sim_core::proforma::ProForma;
 
@@ -42,6 +47,9 @@ pub struct Prices {
     /// Rounds of development run, and what the last one grew.
     pub rounds: usize,
     pub last: String,
+    /// The permits `P` steps through, the level's own first, and where among them it is.
+    pub permits: [Option<Permit>; 3],
+    pub permit_at: usize,
 }
 
 impl Prices {
@@ -62,7 +70,31 @@ impl Prices {
             fleet,
             rounds: 0,
             last: String::new(),
+            permits: permits(game.city()),
+            permit_at: 0,
         })
+    }
+
+    /// The permit a round of development grows under.
+    pub fn permit(&self) -> Option<Permit> {
+        self.permits[self.permit_at]
+    }
+
+    /// Steps to the next permit, back to the level's own after the last.
+    pub fn step_permit(&mut self) {
+        self.permit_at = (self.permit_at + 1) % self.permits.len();
+    }
+
+    /// The readout's line for the permit.
+    pub fn permit_text(&self) -> String {
+        let step = ["the level's", "the most any block holds", "the least any block holds"][self.permit_at];
+        match self.permit() {
+            None => format!("permit ({step}): none"),
+            Some(p) => {
+                let most = |x: Option<f64>, unit: &str| x.map_or("any".to_string(), |x| format!("{x:.0} {unit}"));
+                format!("permit ({step}): {} and {} for work a block", most(p.dwellings, "dwellings"), most(p.floor_area, "m²"))
+            }
+        }
     }
 
     /// The block link `l` runs past, with it on its right.
@@ -75,7 +107,9 @@ impl Prices {
     pub fn develop(&mut self, game: &mut Game) {
         self.rounds += 1;
         let round = self.rounds;
-        let grown = self.development.develop(game.city()).and_then(|(demand, grown)| {
+        let mut city = game.city().clone();
+        city.demand.permit = self.permit();
+        let grown = self.development.develop(&city).and_then(|(demand, grown)| {
             game.set_demand(demand, &self.macro_, Some(&self.fleet))?;
             self.values = self.development.values(game.city())?;
             Ok(grown)
@@ -105,6 +139,25 @@ impl Prices {
         let (homes, work) = b.residuals(&self.pro_forma);
         homes.into_iter().chain(work).any(|r| r > 0.0)
     }
+}
+
+/// The permits `P` steps through on `city`: its own, then the most dwellings and floor for work
+/// any block holds, then the least any block with each holds.
+fn permits(city: &StarterCity) -> [Option<Permit>; 3] {
+    let mut held: Vec<((usize, usize), [f64; 2])> = Vec::new();
+    for b in &city.demand.blocks {
+        let floor = [b.dwellings.unwrap_or(0.0), b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0)];
+        match held.iter_mut().find(|h| h.0 == (b.column, b.row)) {
+            Some(h) => (h.1[0], h.1[1]) = (h.1[0] + floor[0], h.1[1] + floor[1]),
+            None => held.push(((b.column, b.row), floor)),
+        }
+    }
+    let over = |kind: usize, pick: fn(f64, f64) -> f64| held.iter().map(|h| h.1[kind]).filter(|&x| x > 0.0).reduce(pick);
+    [
+        city.demand.permit,
+        Some(Permit { dwellings: over(0, f64::max), floor_area: over(1, f64::max) }),
+        Some(Permit { dwellings: over(0, f64::min), floor_area: over(1, f64::min) }),
+    ]
 }
 
 /// Where land at `rent` times the mean falls on the colours' scale: 0 at the mean over [`SPAN`]
@@ -139,7 +192,7 @@ pub struct PricePlugin;
 
 impl Plugin for PricePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (toggle, develop, shade.after(crate::draw)));
+        app.add_systems(Update, (toggle, develop, permit, shade.after(crate::draw)));
     }
 }
 
@@ -154,6 +207,13 @@ fn toggle(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
 fn develop(input: Res<ButtonInput<KeyCode>>, mut city: ResMut<City>, mut prices: ResMut<Prices>) {
     if input.just_pressed(KeyCode::KeyB) {
         prices.develop(&mut city.game);
+    }
+}
+
+/// `P` steps the permit.
+fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
+    if input.just_pressed(KeyCode::KeyP) {
+        prices.step_permit();
     }
 }
 
@@ -218,5 +278,24 @@ mod tests {
         }
         prices.develop(&mut game);
         assert!(prices.last.contains("nothing grew"), "{}", prices.last);
+    }
+
+    #[test]
+    fn the_permit_steps_from_the_level_s_through_the_most_and_least_held_and_the_least_stops_growth() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        let mut prices = Prices::load(&root, &game).expect("defaults");
+        assert!(prices.permit().is_none() && prices.permit_text().contains("none"));
+        prices.step_permit();
+        let most = prices.permit().expect("most");
+        assert_eq!((most.dwellings, most.floor_area), (Some(240.0), Some(22500.0)));
+        prices.step_permit();
+        assert!(prices.permit_text().contains("the least any block holds"), "{}", prices.permit_text());
+        let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
+        let before = homes(&game);
+        prices.develop(&mut game);
+        assert!(prices.last.contains("nothing grew") && homes(&game) == before, "{}", prices.last);
+        prices.step_permit();
+        assert_eq!(prices.permit_at, 0);
     }
 }
