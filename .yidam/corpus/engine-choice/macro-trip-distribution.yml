@@ -24,6 +24,15 @@ description: |
   stands for one with homes and work inside it, are the engine's assumptions, not corpus
   findings. [inference] When the city has land uses whose trips the land-use pack generates,
   or a corpus exports a deterrence function, this default narrows or gives way. [inference]
+  With blocks among the ends, what an end draws hangs on what every end sends: in an hour where
+  end i sends r_i of the R all the ends send, end j draws r_j times the sum over the others of
+  r_i / (R - r_i), and the game's weekday arrivals match that to within 1.6e-14 of them.
+  [verified] Source: [the distribution draw probe](../../catalog/ce-distribution-draw-probe.md)
+  at 58edacc3. So four rounds of development at the mixed block lower what each of the 24 ends
+  that held draws, by up to 0.0176%, and turn the industrial gates' heavy trips from gates
+  across the city to the grown block, which lowers the weekday ESALs. [verified] Source: the
+  same. A singly constrained model keeps what each end sends and not what it draws, so growth
+  anywhere moves every end's arrivals; a doubly constrained one would hold both. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-trip-distribution
