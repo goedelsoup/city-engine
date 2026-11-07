@@ -11,7 +11,8 @@
 //! and rings those where the pro forma says new floor would pay for its land. `B` runs a round of
 //! development: the ringed blocks' floor grows, and the game's trips and the prices follow. `M`
 //! lists the city's budget, what it spends and takes in a year, each line in its own price
-//! year's dollars and never summed across them.
+//! year's dollars and never summed across them. `C` steps a charge on the vehicles driving into
+//! the office blocks, and the game splits its trips again under it.
 //!
 //!     cargo run --release -p viewer
 
@@ -23,6 +24,7 @@ use sim_core::micro::Vehicle;
 use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 mod budget;
+mod cordon;
 mod inspect;
 mod pm25;
 mod price;
@@ -92,6 +94,7 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let cordon = cordon::CordonControl::new(&game);
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -103,7 +106,15 @@ fn main() -> AppExit {
         .insert_resource(wear)
         .insert_resource(prices)
         .insert_resource(budget)
-        .add_plugins((inspect::InspectPlugin, pm25::Pm25Plugin, wear::WearPlugin, price::PricePlugin, budget::BudgetPlugin))
+        .insert_resource(cordon)
+        .add_plugins((
+            inspect::InspectPlugin,
+            pm25::Pm25Plugin,
+            wear::WearPlugin,
+            price::PricePlugin,
+            budget::BudgetPlugin,
+            cordon::CordonPlugin,
+        ))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
         .run()
@@ -304,6 +315,7 @@ fn hud(
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
+    cordon: Res<cordon::CordonControl>,
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -371,11 +383,14 @@ fn hud(
             price::SPAN
         ));
     }
+    if let Some(t) = cordon.text(game) {
+        s.push_str(&t);
+    }
     if budget.on {
         s.push_str(&budget.text());
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  M budget",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  M budget  C cordon",
     );
     text.0 = s;
 }

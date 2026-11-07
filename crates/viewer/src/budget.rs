@@ -2,7 +2,7 @@
 //! price year's dollars, and the totals within each price year, from [`Game::budget`] and
 //! [`by_price_year`]. It sums nothing across price years, as the engine holds no price index.
 //! The span spending is averaged over is a drawing choice. It is worked out again whenever the
-//! city's dwellings change, as a round of development changes them.
+//! city's dwellings change, as a round of development changes them, or the cordon's charge does.
 
 use bevy::prelude::*;
 use game::{by_price_year, BudgetDefaults, BudgetLine, Game, Side};
@@ -16,8 +16,9 @@ pub const HORIZON: f64 = 100.0;
 pub struct Budget {
     defaults: BudgetDefaults,
     pub lines: Vec<BudgetLine>,
-    /// The city's dwellings when the lines were worked out.
+    /// The city's dwellings and the cordon's charge when the lines were worked out.
     dwellings: f64,
+    charge: f64,
     pub on: bool,
 }
 
@@ -25,20 +26,24 @@ fn dwellings(game: &Game) -> f64 {
     game.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum()
 }
 
+fn charge(game: &Game) -> f64 {
+    game.cordon().map_or(0.0, |c| c.charge)
+}
+
 impl Budget {
     /// The readout over `game`'s city, its prices read under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
         let defaults = BudgetDefaults::load(root)?;
         let lines = game.budget(&defaults, HORIZON);
-        Ok(Budget { defaults, lines, dwellings: dwellings(game), on: false })
+        Ok(Budget { defaults, lines, dwellings: dwellings(game), charge: charge(game), on: false })
     }
 
-    /// Works the lines out again if `game`'s dwellings have changed since.
+    /// Works the lines out again if `game`'s dwellings or cordon charge have changed since.
     fn refresh(&mut self, game: &Game) {
-        let now = dwellings(game);
-        if now != self.dwellings {
+        let now = (dwellings(game), charge(game));
+        if now != (self.dwellings, self.charge) {
             self.lines = game.budget(&self.defaults, HORIZON);
-            self.dwellings = now;
+            (self.dwellings, self.charge) = now;
         }
     }
 
@@ -82,7 +87,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_readout_follows_the_city_s_dwellings_and_names_each_price_year() {
+    fn the_readout_follows_the_city_s_dwellings_and_cordon_and_names_each_price_year() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
         let mut budget = Budget::load(&root, &game).expect("budget");
@@ -96,5 +101,9 @@ mod tests {
         crate::price::Prices::load(&root, &game).expect("prices").develop(&mut game);
         budget.refresh(&game);
         assert!(budget.lines[3].a_year > tax);
+        assert_eq!(budget.lines[4].a_year, 0.0);
+        crate::cordon::CordonControl::new(&game).step(&mut game);
+        budget.refresh(&game);
+        assert!(budget.lines[4].a_year > 0.0);
     }
 }
