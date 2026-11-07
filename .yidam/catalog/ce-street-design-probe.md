@@ -30,3 +30,14 @@ At f08e97f the probe runs the game's own design, Game::esals_a_day and the desig
 PavementDefaults, with `years` overriding the design period, and no longer prints the one
 pavement, which the game no longer has. At 20 years it printed the same ESALs a day, design
 ESALs and structural numbers as at f0380aa, least 2.1537 and most 3.6286.
+
+Re-run at a0b80ff1, the game at 0e42e235, its heavy trips followed on the assignment's own routes
+rather than each put whole on its cheapest route. Its output:
+
+    80 of 80 links carry ESALs in a day; design over 20 years at growth 1
+    ESALs a day: least 47.3968, quartiles 112.6213 / 191.2306 / 296.4797, most 561.4221
+    design ESALs, millions: least 0.3460, quartiles 0.8221 / 1.3960 / 2.1643, most 4.0984
+    structural number: least 2.3375, quartiles 2.6997 / 2.9477 / 3.1700, most 3.5212
+
+The spread of the links' ESALs a day narrows, least 47.3968 and most 561.4221, its upper quartile
+296.4797 and its median 191.2306.

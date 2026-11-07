@@ -34,3 +34,25 @@ Collectors and minor arterials fall in the same HERS-ST cost class, so every str
 at one price, and none is reconstructed. Nothing is spent for the first 17 years; then 4,239
 thousand dollars, 43 percent of the 60 years' spending, falls in years 18 to 21, as every
 street was laid new at the city's founding and wears out together.
+
+Re-run at a0b80ff1, the game at 0e42e235, its heavy trips followed on the assignment's own routes
+rather than each put whole on its cheapest route. Its output:
+
+    HERS-ST costs, small urban column, thousands of 2002 dollars a lane-mile:
+      urban_collector: resurface 205 (lifecycle-cost/us-hers-urban-minor-arterial-collector-resurfacing-cost-2002.yml), reconstruct 883 (lifecycle-cost/us-hers-urban-minor-arterial-collector-reconstruction-cost-2002.yml)
+      urban_minor_arterial: resurface 205 (lifecycle-cost/us-hers-urban-minor-arterial-collector-resurfacing-cost-2002.yml), reconstruct 883 (lifecycle-cost/us-hers-urban-minor-arterial-collector-reconstruction-cost-2002.yml)
+    80 links, 33.28 lane-km, over 60 yr:
+      year   18: 27 links improved,     1381 thousand 2002 dollars
+      year   20: 48 links improved,     2629 thousand 2002 dollars
+      year   21:  5 links improved,      229 thousand 2002 dollars
+      year   37: 14 links improved,      713 thousand 2002 dollars
+      year   38: 13 links improved,      667 thousand 2002 dollars
+      year   40:  2 links improved,       92 thousand 2002 dollars
+      year   41: 46 links improved,     2537 thousand 2002 dollars
+      year   42:  5 links improved,      229 thousand 2002 dollars
+      year   56: 14 links improved,      713 thousand 2002 dollars
+      year   58: 13 links improved,      667 thousand 2002 dollars
+      in all 9859 thousand 2002 dollars, 164.3 thousand a year, 4.94 thousand a lane-km a year
+
+Fewer links fall due at years 37 and 56 and more at 38 and 58, and one fewer at 20 and 41 and one
+more at 21 and 42; the run's totals are unchanged.
