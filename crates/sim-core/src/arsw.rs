@@ -13,6 +13,14 @@
 //! of its commercial floor or of its land rescales the prices alike and leaves where workers
 //! live and work, and every ratio of one block's price to another's, unchanged. The solver
 //! works on one worker and reports nothing that depends on the scale.
+//!
+//! The paper's own closure, population moving freely between the city and the wider economy at
+//! a reservation utility, is the scale: H workers on the floor and land of one are one worker on
+//! a Hth of each, so productivity rises as H^λ, wages as H^(λ+α−1), amenity as H^η and both
+//! floor prices as H^(λ+α), and every pair's utility moves alike, by θ ln H with
+//! θ = η + λ + α − 1 − (1−β)(λ+α). Where θ is negative the city draws workers until its expected
+//! utility falls to the reservation's, at ln H = (Ū − U₁)/θ for U₁ its utility on one worker
+//! ([`Arsw::open`]), and its prices are those on one worker times H^(λ+α).
 
 /// The model's parameters, travel-time rates per second.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -43,6 +51,29 @@ impl Arsw {
     pub fn land_ratio(&self, floor_ratio: f64) -> f64 {
         floor_ratio.powf(1.0 / (1.0 - self.mu))
     }
+
+    /// How the city's expected utility moves in the log of its workers on fixed floor and land,
+    /// θ = η + λ + α − 1 − (1−β)(λ+α).
+    pub fn utility_in_workers(&self) -> f64 {
+        self.eta + self.lambda + self.alpha - 1.0 - (1.0 - self.beta) * (self.lambda + self.alpha)
+    }
+
+    /// How every price moves in the log of the city's workers on fixed floor and land, λ + α.
+    pub fn price_in_workers(&self) -> f64 {
+        self.lambda + self.alpha
+    }
+
+    /// The workers, against the one the solver works on, that the city `e` draws while workers
+    /// move freely to and from the wider economy at the expected utility `reservation`, on the
+    /// scale [`Equilibrium::utility`] is in. Refused where utility does not fall in workers, as
+    /// the city would then draw without end or empty.
+    pub fn open(&self, e: &Equilibrium, reservation: f64) -> Result<f64, String> {
+        let theta = self.utility_in_workers();
+        if theta >= 0.0 {
+            return Err(format!("utility rises in workers (θ = {theta}), so the open city has no size"));
+        }
+        Ok(((reservation - e.utility) / theta).exp())
+    }
 }
 
 /// A block: its floor space for living and for work, in any unit held for each across the city,
@@ -71,6 +102,9 @@ pub struct Equilibrium {
     pub floor_price: Vec<f64>,
     /// The commercial floor price, q.
     pub commercial_price: Vec<f64>,
+    /// The expected utility of the city's one worker, the log of the sum over pairs of blocks of
+    /// e^(ε u), over ε, up to the Fréchet scale's constant.
+    pub utility: f64,
     pub iterations: usize,
 }
 
@@ -151,7 +185,8 @@ pub fn equilibrium(m: &Arsw, blocks: &[Block], times: &[Vec<f64>]) -> Result<Equ
             workers[i] += DAMPING * (works_here - workers[i]);
         }
         if change < 1e-12 {
-            return Ok(Equilibrium { residents, workers, commutes, wage, floor_price, commercial_price, iterations: it });
+            let utility = (top + total.ln()) / m.epsilon;
+            return Ok(Equilibrium { residents, workers, commutes, wage, floor_price, commercial_price, utility, iterations: it });
         }
     }
     Err("the city's workers did not settle in 100,000 iterations".into())
@@ -235,6 +270,22 @@ mod tests {
         for i in 0..3 {
             assert!((rent[i] / rent[0] - again[i] / again[0]).abs() < 1e-9);
         }
+    }
+
+    #[test]
+    fn workers_on_a_share_of_the_floor_move_utility_by_theta_and_prices_by_lambda_plus_alpha() {
+        let s: f64 = 3.0;
+        let a = line(&M, 60.0, 300.0, [1.0, 1.0, 2.0], 1.0);
+        let b = line(&M, 60.0, 300.0, [1.0 / s, 1.0 / s, 2.0 / s], 1.0 / s);
+        assert!((b.utility - a.utility - M.utility_in_workers() * s.ln()).abs() < 1e-9, "{} {}", a.utility, b.utility);
+        for i in [0, 2] {
+            assert!((b.floor_price[i] / a.floor_price[i] - s.powf(M.price_in_workers())).abs() < 1e-9);
+        }
+        assert!((b.commercial_price[1] / a.commercial_price[1] - s.powf(M.price_in_workers())).abs() < 1e-9);
+        // Held at a's utility, b's city is three workers on a's floor; at b's, a's is a third of one.
+        assert!((M.open(&b, a.utility).unwrap() - 1.0 / s).abs() < 1e-9);
+        assert!((M.open(&a, b.utility).unwrap() - s).abs() < 1e-9);
+        assert!(Arsw { eta: 1.0, ..M }.open(&a, 0.0).is_err());
     }
 
     #[test]
