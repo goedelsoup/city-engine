@@ -16,9 +16,16 @@ description: |
   on the charge. [inference]
   The sign matches the one travel-demand's pack exports for the Stockholm and London charges,
   a decrease, and the pack exports no magnitude, so nothing is fitted to them. [verified] Source:
-  the cordon charge probe at 2e21992b, which prints their sign beside its own. The charge acts only in the probe: no mode
-  choice runs in the loop, where every trip drives, so the game's own traffic does not answer it
-  until mode choice drives demand. [inference]
+  the cordon charge probe at 2e21992b, which prints their sign beside its own.
+  From bc153b57 the charge acts in play: Game::set_cordon charges each vehicle whose trip starts
+  outside a set of blocks and ends inside, and re-splits the game's trips (see [the split in
+  play](mode-choice-splits-play-trips.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at bc153b57. Over the office blocks at 17:00 it cuts the
+  vehicles crossing inward from 188 an hour to 187 at 0.5, 185 at 1, 181 at 2 and 173 at 4, 8.3%.
+  [verified] Source: [the play split probe](../../catalog/ce-play-split-probe.md) at bc153b57.
+  That is less than the probe's cut on commutes, since a trip in play adds its distance beyond the
+  gates to the car's time and cost both, and a charge is then a smaller part of what driving
+  costs. [inference]
 properties:
   status: decided
   decided_at: 2e21992b
@@ -35,5 +42,9 @@ links:
     relationship: related-to
     claim_tag: inference
     source: ce-cordon-charge-probe
+  - target: mode-choice-splits-play-trips.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-play-split-probe
   - target: ../design-decision.ont.yml
     relationship: instance-of

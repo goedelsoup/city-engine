@@ -1,0 +1,49 @@
+class: design-decision
+label: The game splits its trips by mode in play, from ITE's vehicles through NCHRP 758's baseline
+description: |
+  The game loop now runs Model 26W on its demand: each hour's light vehicles, ITE's trip ends for
+  the sites behind the gates and on the blocks, become person trips at NCHRP 758's baseline, are
+  split, and the vehicles they would drive are what the loop routes and runs; heavy vehicles are
+  not split. [verified] Source: [the game crate](../../catalog/ce-game.md) at bc153b57.
+  Each trip's car time is its quickest route on empty streets plus its sites' distance beyond a
+  gate at meso's free speed, and every other value under the split is a gameplay default, the
+  commute probes' figures carried into play (see [the car time](../engine-choice/macro-mode-split-car-time.yml)
+  and [the density](../engine-choice/macro-work-zone-employment-density.yml)). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at bc153b57.
+  Over the day the split runs 42761 of the 49966 vehicles ITE's rates give, 0.856, and 0.852 at
+  17:00. [verified] Source: [the play split probe](../../catalog/ce-play-split-probe.md) at
+  bc153b57. That matches the commute probe's split at the same density, so carrying it into play
+  changed no figure the probe rested on. [inference]
+  This supersedes [vehicle trips not split](mode-choice-does-not-split-vehicle-trips.yml), which
+  held the split out of play until the density scale settled. The scale still holds open, and the
+  decision changes because a policy lever needs the split in play to act on the game's traffic,
+  not because the cut now rests on firmer ground: it rests on the density as much as before,
+  which a level or a settled scale would move. [inference]
+  Splitting ITE's trips of every purpose by a model of trips to work is the engine's assumption.
+  [verified] Source: gameplay defaults at bc153b57, macro-work-mode-choice's rationale.
+properties:
+  status: decided
+  decided_at: bc153b57
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-mode-choice.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: mode-choice-does-not-split-vehicle-trips.yml
+    relationship: supersedes
+    claim_tag: verified
+    source: ce-game
+  - target: cordon-charge-in-model-money.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-play-split-probe
+  - target: ../engine-choice/macro-mode-split-car-time.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

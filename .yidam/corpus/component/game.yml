@@ -111,6 +111,10 @@ description: |
   trips, at NCHRP 758's baseline of 1.035 persons a vehicle, and those become vehicles again,
   with 3 in a shared ride of three or more; no frame runs them either. [verified] Source: [the
   game crate](../../catalog/ce-game.md) at 79cf5ea.
+  From bc153b57 the loop runs both: each hour's light vehicles are split by mode before they are
+  routed, and Game::set_cordon charges those driving into a set of blocks (see [the split in
+  play](../design-decision/mode-choice-splits-play-trips.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at bc153b57.
   From cdbd240 each site of the level carries its distance beyond its gate, which parse requires
   and no frame reads (see [the level content](../design-decision/starter-city-is-level-content.yml)).
   [verified] Source: [the game crate](../../catalog/ce-game.md) at cdbd240.
