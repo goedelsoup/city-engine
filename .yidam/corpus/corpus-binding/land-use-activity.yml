@@ -93,6 +93,17 @@ description: |
   820's, for the starter city's block offices and shopping centre, and spreads both by the NTS
   all-purposes fallback (see [the trip rates](../engine-choice/macro-trip-generation-rates.yml)).
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 95a501bc.
+  **Density against driving.** The pack exports that density decreases vehicle-miles
+  travelled, a sign with no magnitude, its span "The sign is agreed." [verified] Source: [the
+  density VKT probe](../../catalog/ce-density-vkt-probe.md) at b8c9e1f3. Over the 4 rounds of
+  development the [development step](../engine-choice/development-step.yml) runs before new floor
+  pays nowhere, the dwellings grow from 1560 to 1618 on land that does not change, and the
+  kilometres the day's trips drive for each person trip fall from 3.258 to 3.249, while the
+  day's vehicle-kilometres rise from 157282 to 157302 with the trips the new dwellings add.
+  [verified] Source: the same. So the engine gives the pack's sign per person trip and not in
+  total. [inference] The new dwellings' trips are shorter than the city's mean trip, which is all
+  the fall can come from, as the engine has no model of how density changes a trip's length or
+  mode beyond its route and the mode choice. [inference]
 properties:
   corpus: land-use-activity
   pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23
