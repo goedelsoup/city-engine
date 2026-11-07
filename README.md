@@ -364,6 +364,10 @@ A level may set a permit, the most dwellings and floor for work development may 
 block, level content standing in for land-use regulation, which no corpus gives limits for; the
 starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
 development at 1.5 stops after 10 rounds, with new floor still paying.
+A permit that binds keeps a block's price up (`--example regulation-price-probe`). Run to its
+end, development leaves the mixed block at 1.1304 times the other blocks' price of a dwelling's
+floor; under permits of 160, 140 and 120 dwellings it stays at 1.1701, 1.2219 and 1.2848. That
+is the sign urban-land-markets' pack gives for land-use regulation on sale prices.
 The same commutes between blocks give WHO HEAT's benefits of walking and cycling to work
 (`--example commute-health-probe`), each worker making ten one-way commutes a week, a gameplay
 default with no corpus count. In play nobody walks or cycles to work, as NCHRP 758's baseline
