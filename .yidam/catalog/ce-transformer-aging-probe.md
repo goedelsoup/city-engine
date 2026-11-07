@@ -37,3 +37,8 @@ the sweep.
 Run at 2fce6f36, on the bigger grid, it printed "40 transformers at 0.85 of rating" and "the
 city: hottest spot 94.8 to 95.5 °C, F_AA 0.198 to 0.214, one normal life in 96 to 104 yr", and
 the same sweep as before: the city's draws of R span the same range.
+
+Run at 9205b4d8, after game::Game::transformers came to rate each unit for its founding trip ends
+and to load a unit serving none at nothing, the probe takes only the units serving trip ends and
+printed "24 transformers serving trip ends at 0.85 of rating" and "the city: hottest spot 94.8 to
+95.5 °C, F_AA 0.198 to 0.214, one normal life in 96 to 104 yr", and the same sweep as before.

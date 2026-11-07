@@ -661,3 +661,10 @@ At b8c9e1f3 ActiveTravel is renamed Travel and Game::active_travel Game::travel,
 hour's Travel also records driving, the vehicle-metres a second its vehicles drive, heavy
 vehicles' among them, each trip its whole length, beyond the gates as well. The split test now
 also holds that a charge of 4 drives less. The crate's 67 tests pass.
+
+At 6ff5294b Game::trip_ends gives each link's weekday trip ends a day, the vehicle trips ITE's
+rates start and end there over 24 hours before any split by mode, a gate's links none. The game
+keeps each link's as the city is founded, and Game::transformers rates each transformer to carry
+PowerDefaults::load for its two links' founding trip ends and loads it by theirs now, so a unit
+serving none carries nothing. Its transformer test now holds that, as founded, a unit serving trip
+ends carries the default load and one serving none carries nothing. The crate's 67 tests pass.
