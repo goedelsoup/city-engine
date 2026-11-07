@@ -687,3 +687,15 @@ heavy trip whole on its cheapest route at the equilibrium's costs. Every assignm
 for the hour in effect marks that hour's heavy trips and warm starts carry the marked flows;
 set_fleet routes the hour again at once, as the routes then in effect followed none; and
 vehicles_a_day reads its heavy vehicles from the marked flows. The crate's 68 tests pass.
+At 552e390b the game can open the quantitative city. game::founding gives a city's expected
+utility and its mean prices of floor for living and for work and of land, on the solver's one
+worker; game::open_block_values prices a city's blocks with workers moving freely to and from the
+wider economy at a founded city's utility, the city drawing as many as Arsw::open gives and its
+prices those on one worker times the workers to the λ + α, each against the founded city's mean,
+and returns the workers beside them. DevelopmentDefaults gains founded, none as loaded, so
+development holds the city's workers as before; DevelopmentDefaults::open founds it on a city,
+and DevelopmentDefaults::priced gives the values and the workers, one where the city holds them.
+Its test the_open_city_prices_its_founding_as_the_closed_one_and_draws_workers_to_new_floor holds
+that the starter city opened on itself prices every block as held and draws one worker, and that
+after a round of development it draws more and the mixed block's price of a dwelling's floor
+falls. The crate's 69 tests pass.
