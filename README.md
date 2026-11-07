@@ -210,6 +210,10 @@ The split also walks and cycles some trips, and the game counts that time
 probe reads it on a worker whose every commute is the day's mean trip. That worker walks 30.10
 min a week with no charge and 30.72 with it, and HEAT takes 0.01971 and then 0.02011 off the
 risk: about a fiftieth more, against a twelfth off the traffic crossing in.
+Inside the zone, on the 12 links along the office blocks, the same charge cuts the day's
+vehicle-km by only 0.87%, from 4,284.0 to 4,246.8 (`--example zone-vkt-probe`). The sign is the
+decrease travel-demand's pack gives for London, but the engine's cordon charges trips into the
+blocks, not driving in the zone, so traffic passing through pays nothing.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
