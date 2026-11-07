@@ -286,6 +286,13 @@ rate, consuming one normal life of 20.5 years in 96 to 104 years (`--example
 transformer-aging-probe`). At full rating the same unit takes 20.5 years, and at 1.3 times it
 takes under one, so the load sets the answer. The load and the draw are gameplay defaults, since
 the pack exports no load. Aging is shown in the viewer; nothing fails in play.
+Replace each unit new as it consumes one normal life, and the city's 40 transformers lose 0.40
+units a year at the default's even load, 1.95 at full rating and 16.8 at 1.2 times it. Holding
+the mean at 0.85 but spreading the loads evenly by 0.3 either side loses 1.53, since a unit ages
+faster than its load rises (`--example transformer-load-probe`). civic-infrastructure's pack
+says peak-load aging raises SAIDI, with no magnitude, but holds no outage duration and no count
+of customers a unit serves, so the engine stops at units lost, and its draft open question asks
+for both.
 The game can also time the city's signals by Webster's optimum cycle from traffic-design's
 pack, C = (1.5 L + 5 s)/(1 − Y), though nothing in play does: the level's 90 s plan still
 times every junction. Fed the hour whose critical flow ratios sum highest, 08:00 at Y 0.543,
