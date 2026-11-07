@@ -125,3 +125,11 @@ pass.
 
 At cd4536ac the readout lists the game's five budget lines, the cordon charge among them, and
 its test names 1990 among the price years. The viewer sets no cordon, so that line reads 0.0.
+
+At 022c8866 the C key steps a charge on the vehicles driving into the office blocks (ITE 710)
+through 0, 0.5, 1, 2 and 4 1990 dollars, back to none after the last, by Game::set_cordon; the
+steps, the blocks and an amber outline of them are drawing choices. While a charge is set the HUD
+gives it and the vehicles an hour crossing in now, and the budget readout is worked out again
+when the charge changes as well as the dwellings. A test holds each step charging the office
+blocks and the last wrapping to none, and the budget test that its cordon line rises above 0.0
+after a step. The crate's 10 tests pass.
