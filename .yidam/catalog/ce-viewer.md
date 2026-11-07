@@ -133,3 +133,10 @@ gives it and the vehicles an hour crossing in now, and the budget readout is wor
 when the charge changes as well as the dwellings. A test holds each step charging the office
 blocks and the last wrapping to none, and the budget test that its cordon line rises above 0.0
 after a step. The crate's 10 tests pass.
+
+At 466a9622 the P key steps the permit each round of development grows under through the
+level's own, none in the starter city, the most any block holds as the city loads, 240 dwellings
+and 22500 m² for work, and the least any block holds, under which no block grows, back to the
+level's after the last; the steps are control choices. The readout gives the permit once it is
+stepped or the level sets one. A test holds the steps and that a round under the least grows
+nothing. The crate's 11 tests pass.
