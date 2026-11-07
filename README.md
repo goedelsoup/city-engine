@@ -190,8 +190,17 @@ split again. With 0.903 of the starter city's workers commuting into those block
 crossing inward fall 2.9% at a charge of 0.5 1990 dollars, 5.8% at 1, 11.3% at 2 and 21.7% at
 4. The worker, the car's cost and the density are the commute health probe's. travel-demand's
 pack gives the Stockholm and London charges' effect on cordon traffic as a decrease with no
-magnitude, so the probe matches its sign and fits nothing. In play every trip still drives and
-no mode choice runs, so the game's traffic does not answer a charge yet.
+magnitude, so the probe matches its sign and fits nothing.
+Mode choice also runs in play. Each hour's light vehicles, ITE's trip ends, become person trips
+at NCHRP 758's baseline, are split by Model 26W, and the vehicles they would drive are routed;
+heavy vehicles are not split. A trip's car time is its quickest route on empty streets plus its
+distance beyond the gate, so congestion does not feed back. The worker, the car's cost, the
+shared rides, the bike and the density are twelve gameplay defaults, the commute probes'
+figures. Over the day the game runs 42,761 of the 49,966 vehicles ITE's rates give, 0.856
+(`--example play-split-probe`). `Game::set_cordon` puts the charge into play: over the office
+blocks at 17:00 it cuts vehicles crossing inward from 188 an hour to 173 at 4 dollars, 8.3%.
+That is less than in the commute probe, because a trip in play also drives its distance beyond
+the gates, so the charge is a smaller part of what it costs.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
@@ -370,8 +379,8 @@ Run one signalized approach with
   Koppelman and Bhat's Model 26W, on travel-demand's set. The pick between the pack's two
   mode-choice models is a gameplay default. The pack omits bike's income term, whose node
   reads the printed −0.0970 as a likely misprint, so the game reads the node's inferred
-  −0.0097 from a gameplay default quoting it. Nothing in the game runs it: the game's trips are
-  ITE vehicle trips, which already count vehicles rather than people. `--example mode-probe`
+  −0.0097 from a gameplay default quoting it. The game splits its trips with it in play
+  (described with the cordon charge above). `--example mode-probe`
   prints its shares over a probe's commutes. Table 9-3 prints the work-zone density term per
   employee a square mile, and the pack still gives that unit. travel-demand now holds that it
   is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data, and
@@ -387,7 +396,7 @@ Run one signalized approach with
   or biking at 1.02 to 1.05 persons a vehicle, and names no value in that range, so the game
   reads 1.035 from a gameplay default; travel-demand holds no occupancy for a shared ride of
   three or more, so 3 is one too. `assign` gives each trip its cheapest route over the
-  assignment's arcs. Nothing in the game runs these: `--example commute-probe` turns the
+  assignment's arcs. The game runs these in play, and `--example commute-probe` turns the
   busiest hour's ITE trips, routed to equilibrium, into person trips, splits them by Model 26W
   over their routes and counts the vehicles they would drive. Each trip runs between two of
   the city's ends, adding the level's distances behind its gates at meso's free speed, 72 km/h,
