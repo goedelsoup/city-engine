@@ -33,6 +33,11 @@ transformer serving each block, at a steady load that is a gameplay default (0.8
 DOE's median peak held all day), so no time constant enters. The engine now asks, as question 6
 below, for what would let it replace that default.
 
+**Follow-up at city-engine `bc49fce0`:** the game sums the units its transformers lose a year,
+each replaced new as it consumes one normal life, and holds it beside the pack's
+`peak-load-aging-raises-saidi`, a sign with no magnitude. The engine now asks, as question 7
+below, for what would carry units lost on to SAIDI.
+
 ---
 
 city-engine runs Shamir and Howard's exponential break model on a water main under each block of
@@ -89,6 +94,14 @@ node holds a by material as [open].
    also need an hourly residential load shape per unit of peak and the oil time constant; would
    the corpus hold either, or C57.91's Eqs. 14–15 from which τ_TO is computed?
 
+7. The pack exports that peak-load aging raises SAIDI, from the consequence "Outage to all
+   customers served by the unit until it is replaced". To turn units lost into customer minutes
+   an engine needs how long an outage from a lost distribution transformer lasts, until
+   replacement or until service is restored around it, and how many customers one unit serves.
+   Would the corpus hold either, for a residential unit of 5–175 kVA, and the pack export them?
+   And does the corpus hold what share of a lost unit's insulation life is spent at its failure,
+   so a unit is not taken to fail at exactly one normal life (question 4)?
+
 ## Engine evidence
 
 Laid new at 0.02 breaks a km a year (a gameplay default, below every held N0) and each drawing a
@@ -108,3 +121,11 @@ example at `f039593`). Swept over load, that life is some 2,400 to 3,200 years a
 load, not anything the pack exports, decides how fast the engine's insulation ages, and at the
 measured mode of 0.46 it would hardly age at all. That is evidence about the engine's default,
 not about any transformer.
+
+Summed over the city's 40 transformers, each replaced new as it consumes one normal life, the
+city loses 0.3989 units a year when every unit carries 0.85 of rating, 1.9480 at 1.0 and 16.8198
+at 1.2 (the `transformer-load-probe` example at `bc49fce0`). Held at a mean of 0.85 and spread
+evenly by 0.1, 0.2 and 0.3 either side, it loses 0.4775, 0.7738 and 1.5267 units a year, since a
+unit's aging rises faster than its load: how unevenly a city loads its units matters as well as
+their mean. The engine stops at units lost, for want of an outage duration and a count of
+customers. That is evidence about the engine, not about any transformer.
