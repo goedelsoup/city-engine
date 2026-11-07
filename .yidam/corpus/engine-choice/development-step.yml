@@ -33,7 +33,14 @@ description: |
   restricting how much new construction responds to a price rise, so more of a rise in demand is
   price, and no value for what such rules permit. [verified] Source:
   [the pack](../../catalog/pack-urban-land-markets.md) at adfab44c. The engine's prices, only
-  against the mean, cannot show that price rise. [inference]
+  against the mean, cannot show a rise across the city, but they can show one block against the
+  rest. [inference] Run to its end, development leaves the mixed block at 178 dwellings and its
+  price of a dwelling's floor at 1.1304 times the other blocks'; under permits of 160, 140 and
+  120 dwellings it stops at 160, 140 and 120, and the price stays at 1.1701, 1.2219 and 1.2848.
+  [verified] Source: [the regulation price
+  probe](../../catalog/ce-regulation-price-probe.md) at 24a0c73d. So the tighter the permit, the
+  more of the block's draw stays in its price rather than in new dwellings, the sign the pack
+  gives, at tier inference, for land-use regulation on sale prices. [inference]
 properties:
   choice_kind: gameplay-default
   key: development-step
