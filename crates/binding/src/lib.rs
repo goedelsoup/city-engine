@@ -13,7 +13,7 @@ use sim_core::health::ActiveTravelBenefit;
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
-use sim_core::mode_choice::WorkModeChoice;
+use sim_core::mode_choice::{Traveller, WorkModeChoice};
 use sim_core::pavement::{Aashto93, Design, Improvement};
 use sim_core::pedestrian::WeidmannParams;
 use sim_core::proforma::ProForma;
@@ -706,6 +706,62 @@ pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<
         return Err(format!("{id} must be a share from 0 to 1: {share}"));
     }
     Ok((class.to_string(), rule, share))
+}
+
+/// Who makes the game's trips when its work mode choice splits them, by gameplay defaults, as
+/// no corpus holds the city's workers or their trips' costs: household income
+/// (`macro-traveller-income`, 1990 dollars), vehicles a worker
+/// (`macro-traveller-vehicles-per-worker`), whether the work zone is a CBD
+/// (`macro-work-zone-cbd`), work-zone employment density (`macro-work-zone-employment-density`,
+/// handed on as if in the pack's printed employees a square mile, whose scale travel-demand
+/// holds open), a car's cost (`macro-car-cost-per-km`, 1990 dollars), the minutes out of the
+/// vehicle driving alone and in each shared ride (`macro-drive-alone-out-of-vehicle`,
+/// `macro-shared-ride-2-out-of-vehicle`, `macro-shared-ride-3plus-out-of-vehicle`), the
+/// minutes each shared ride adds (`macro-shared-ride-2-extra-time`,
+/// `macro-shared-ride-3plus-extra-time`), and the bike's speed (`macro-bike-speed`, km/h);
+/// with shared rides of three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
+pub fn game_traveller(defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
+    const SQUARE_MILE: f64 = 1609.344 * 1609.344;
+    let number = |id: &str| -> Result<f64, String> {
+        let n = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if n < 0.0 {
+            return Err(format!("{id} is {n}; it cannot be negative"));
+        }
+        Ok(n)
+    };
+    let cbd_id = "macro-work-zone-cbd";
+    let cbd = defaults.get(cbd_id).and_then(|c| c.value.as_bool()).ok_or_else(|| format!("gameplay-defaults.toml has no {cbd_id}"))?;
+    let bike = number("macro-bike-speed")? / 3.6;
+    if bike == 0.0 {
+        return Err("macro-bike-speed is 0; a bike must move".to_owned());
+    }
+    Ok(Traveller {
+        income: number("macro-traveller-income")?,
+        vehicles_per_worker: number("macro-traveller-vehicles-per-worker")?,
+        cbd,
+        employment_density: number("macro-work-zone-employment-density")? / SQUARE_MILE,
+        car_cost: number("macro-car-cost-per-km")? / 1000.0,
+        out_of_vehicle: [
+            number("macro-drive-alone-out-of-vehicle")? * 60.0,
+            number("macro-shared-ride-2-out-of-vehicle")? * 60.0,
+            number("macro-shared-ride-3plus-out-of-vehicle")? * 60.0,
+        ],
+        shared_ride_extra: [number("macro-shared-ride-2-extra-time")? * 60.0, number("macro-shared-ride-3plus-extra-time")? * 60.0],
+        occupancy_3plus,
+        bike_speed: bike,
+        walk_speed,
+    })
+}
+
+/// The car time the game's mode choice reads, by the gameplay default
+/// `macro-mode-split-car-time`: each trip's quickest route on empty streets, and beyond a gate
+/// the site's distance at the same free speed. Only `free-flow` runs.
+pub fn game_mode_split_car_time(defaults: &ChoicesFile) -> Result<(), String> {
+    let id = "macro-mode-split-car-time";
+    match choice_str(defaults, id)? {
+        "free-flow" => Ok(()),
+        other => Err(format!("{id} is {other}; the game reads only free-flow car times")),
+    }
 }
 
 fn choice_str<'a>(defaults: &'a ChoicesFile, id: &str) -> Result<&'a str, String> {

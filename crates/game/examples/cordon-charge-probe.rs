@@ -16,8 +16,8 @@
 //! the printed unit. The city has no transit, so none is open. Vehicles count a shared ride of
 //! three or more at the gameplay default's occupancy.
 //!
-//! In play every trip drives, as no mode choice runs in the loop, so the game's own traffic does
-//! not answer a charge. travel-demand's pack exports the Stockholm and London charges' effects
+//! It splits commutes alone, from inside the city; play splits every trip, the parts beyond the
+//! gates too, and answers a charge through `Game::set_cordon` (the play split probe). travel-demand's pack exports the Stockholm and London charges' effects
 //! on traffic across their cordons with a sign and no magnitude, and the probe prints its own
 //! sign beside theirs; it fits nothing to them. Output is evidence about the engine, never about
 //! cities.
