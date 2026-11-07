@@ -649,8 +649,18 @@ unit = "1"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
 gap = "civic-infrastructure's design-ESAL model takes a traffic growth factor G and exports no value for it; the game's traffic is the same every weekday."
-rationale = "1, no growth: the starter city's demand does not change from day to day, so a street is designed for the traffic it has."
+rationale = "1, no growth: the starter city's demand does not change from day to day, so a street is designed for the traffic it has as the city is founded; pavement-design-load carries growth from development onto it."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
+
+[[entry]]
+id = "pavement-design-load"
+not_a_corpus_claim = true
+value = "founding-esals"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's design-ESAL model accumulates the ESALs a pavement is designed for from a base year's traffic and a growth factor, and exports no rule for which year's traffic a city street is designed for or when it is designed again; no pack says a street is rebuilt thicker as the land beside it grows."
+rationale = "Each street's pavement is designed once, for the weekday ESALs it carries as the city is founded, and then carries the ESALs its traffic brings now: development that adds trips to a street wears its pavement faster and brings its resurfacing sooner, and the street budget pays for that, as the transformers are rated for their founding trip ends and loaded by today's. The streets are classed arterials by the ESALs they were designed for, so a street keeps its class as the city grows. The game keeps the founding loads when the demand is first set, so a city never developed is designed for what it carries. That a street is not designed again as its land grows is the engine's stand-in, not a claim from any source."
+used_by = "binding::game_pavement checks it; game::Game::design_esals gives the founding loads that game::Game::pavements, improvements and improvement_costs design for."
 
 [[entry]]
 id = "pavement-subgrade-resilient-modulus-psi"

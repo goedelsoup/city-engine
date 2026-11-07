@@ -371,3 +371,5 @@ above 366.
 
 At 6ff5294b game_transformers reads transformer-load-share and refuses any value but
 founding-trip-ends.
+
+At 918831c9 game_pavement reads pavement-design-load and refuses any value but founding-esals.

@@ -60,7 +60,7 @@ impl Wear {
         let a_day = game.esals_a_day(&pavement);
         let pavements = a_day.iter().map(|&a| pavement.design.1.pavement(a)).collect();
         let arterials = pavement.arterials(&a_day);
-        let plans = a_day.iter().zip(&arterials).map(|(&a, &arterial)| pavement.improvements(a, arterial, HORIZON)).collect();
+        let plans = a_day.iter().zip(&arterials).map(|(&a, &arterial)| pavement.improvements(a, a, arterial, HORIZON)).collect();
         let mains = game.mains(&WaterDefaults::load(root)?);
         let transformers = game.transformers(&PowerDefaults::load(root)?);
         Ok(Wear { pavement, a_day, pavements, arterials, plans, mains, transformers, on: false, samples: VecDeque::new() })

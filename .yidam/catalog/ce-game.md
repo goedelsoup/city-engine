@@ -668,3 +668,15 @@ keeps each link's as the city is founded, and Game::transformers rates each tran
 PowerDefaults::load for its two links' founding trip ends and loads it by theirs now, so a unit
 serving none carries nothing. Its transformer test now holds that, as founded, a unit serving trip
 ends carries the default load and one serving none carries nothing. The crate's 67 tests pass.
+At 918831c9 Game::vehicles_a_day gives each link's weekday cars and heavy vehicles, each hour's
+trips assigned to equilibrium and its heavy trips put on their cheapest routes, and esals_a_day
+weighs them by the ESALs a pass. The game keeps each link's when the demand is first set, and
+Game::design_esals gives those founding ESALs, or the ESALs now if the demand has never been set.
+Game::pavements designs for the design ESALs, and Game::improvements and improvement_costs design
+each street's pavement for them and class arterials by them, while the street wears by its
+ESALs now; PavementDefaults::improvements takes the design ESALs apart from the load. Its test
+a_street_is_designed_for_the_city_as_founded_and_wears_by_its_traffic_now holds that a city
+never developed is designed for what it carries, that after a round of development the design
+ESALs stay the founding ones, some links carrying more and some less, and that a street carrying
+more is first resurfaced no later than as founded and one carrying less no sooner. The crate's 68
+tests pass.

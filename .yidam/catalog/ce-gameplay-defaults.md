@@ -552,3 +552,12 @@ block loads the transformers on its kerbs and no others", that "A street that me
 no block and carries nothing", and that both readings "are the engine's stand-ins, not claims from
 any source". transformer-load-per-unit's rationale now says every transformer serving any trip
 ends "is rated to carry a steady 0.85 of its rating, day and night, as the city is founded".
+At 918831c9 the file gains pavement-design-load, value founding-esals, gap_kind absent, a
+gameplay default and not a corpus claim. Its gap says civic-infrastructure's design-ESAL model
+"exports no rule for which year's traffic a city street is designed for or when it is designed
+again". Its rationale says "Each street's pavement is designed once, for the weekday ESALs it
+carries as the city is founded, and then carries the ESALs its traffic brings now", that "the
+street budget pays for that", that "a street keeps its class as the city grows", and that "That
+a street is not designed again as its land grows is the engine's stand-in, not a claim from any
+source". pavement-design-growth-factor's rationale now says a street "is designed for the traffic
+it has as the city is founded; pavement-design-load carries growth from development onto it."
