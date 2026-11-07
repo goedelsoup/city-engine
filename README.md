@@ -220,6 +220,11 @@ from 1,560 to 1,618 on the same land, and the day's trips drive 3.258 km a perso
 to 3.249 (`--example density-vkt-probe`). That is the sign land-use-activity's pack gives for
 density on vehicle-miles. The day's total rises, though, from 157,282 vehicle-km to 157,302,
 with the trips the new dwellings bring.
+The new building probe sets one round's new dwellings beside the prices of dwellings around them
+(`--example new-building-probe`). urban-land-markets' pack says new buildings lower rents
+within 250 m by about 6%, against listings 250 to 600 m away. In the engine the block that
+builds falls 3.024% against the far blocks, but the other blocks within 250 m rise 0.050%: the
+sign holds only on the block that builds, where its older dwellings stand beside the new.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
@@ -1318,7 +1323,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**235 nodes** · 15 open · 251 sources · claims 1725v / 782i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
+**235 nodes** · 15 open · 252 sources · claims 1727v / 784i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

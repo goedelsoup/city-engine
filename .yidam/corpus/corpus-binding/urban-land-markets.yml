@@ -53,6 +53,17 @@ description: |
   price. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) at 20294f3. The
   game reads neither line; its value over cost stays a gameplay default. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 90d820bc.
+  **New building against nearby rent.** The pack exports that new buildings lower nearby
+  rents, by about 6% within 250 m against listings 250 to 600 m away. [verified] Source: [the
+  new building probe](../../catalog/ce-new-building-probe.md) at 968e338d. After one round of
+  development, which adds dwellings only on the mixed block, that block's price of a dwelling's
+  floor falls 3.024% against the blocks 250 to 600 m off, while the other blocks within 250 m
+  rise 0.050% against them, and the whole near band, each block weighed alike, falls 0.565%.
+  [verified] Source: the same. So the engine gives the pack's sign only through the block that
+  builds, whose older dwellings stand beside the new; beyond it, the near blocks gain a little,
+  not lose. [inference] The engine has no listings and no market for a flat, only the
+  quantitative city's floor prices across blocks 120 m apart, and its prices are only against
+  the mean, so its 3.024% is not a figure to set against the pack's 6%. [inference]
 properties:
   corpus: urban-land-markets
   pack_commit: 20294f3e46f8758cd97c3c4e08cad9786090d86d
