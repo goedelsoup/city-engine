@@ -1,7 +1,8 @@
 //! What peak load does to the starter city's distribution transformers as a whole, beside
-//! civic-infrastructure's effect that peak-load aging raises SAIDI. Each transformer
-//! (`Game::transformers`) consumes one normal life of insulation in `life_years`; replaced new
-//! each time it does, the city loses the sum of 1/`life_years` units a year. The probe sweeps
+//! civic-infrastructure's effect that peak-load aging raises SAIDI. Each transformer serving
+//! trip ends (`Game::transformers`; one serving none carries nothing) consumes one normal life
+//! of insulation in `life_years`; replaced new each time it does, the city loses the sum of
+//! 1/`life_years` units a year. The probe sweeps
 //! every transformer's steady load as trials, then holds the city's mean load at the gameplay
 //! default and spreads the loads evenly about it, each trial a load plan and not a fit. The
 //! pack holds no restoration time and no customers served by a unit, so the engine cannot form
@@ -19,7 +20,7 @@ fn main() -> Result<(), String> {
     let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
     let e = ci.effects.iter().find(|e| e.id == "peak-load-aging-raises-saidi").ok_or("no peak-load-aging-raises-saidi")?;
     println!("civic-infrastructure's peak load aging effect on SAIDI: {:?}, tier {:?}", e.sign, e.tier);
-    let base = game.transformers(&p);
+    let base: Vec<Transformer> = game.transformers(&p).into_iter().filter(|t| t.load > 0.0).collect();
     let n = base.len();
     let report = |label: String, ts: &[Transformer]| {
         let lost: f64 = ts.iter().map(|t| 1.0 / t.life_years()).sum();
@@ -27,7 +28,7 @@ fn main() -> Result<(), String> {
         let worn = ts.iter().filter(|t| t.life_used(20.0) >= 1.0).count();
         println!("{label:<34} {lost:12.4} {hottest:10.1} {worn:6} of {n}");
     };
-    println!("{n} transformers, default load {} of rating", p.load);
+    println!("{n} transformers serving trip ends, default load {} of rating", p.load);
     println!("{:<34} {:>12} {:>10} {:>12}", "trial", "units a year", "hottest °C", "worn by 20 yr");
     for k in [0.6, 0.7, 0.8, p.load, 0.9, 1.0, 1.1, 1.2] {
         let ts: Vec<Transformer> = base.iter().map(|t| Transformer { load: k, ..t.clone() }).collect();
