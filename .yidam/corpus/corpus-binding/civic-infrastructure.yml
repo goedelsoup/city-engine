@@ -115,6 +115,18 @@ description: |
   dwellings the water charge (see [water charged in its rates'
   year](../design-decision/water-charged-in-its-rates-year.yml)) and levies no property tax.
   [verified] Source: [the game crate](../../catalog/ce-game.md) at 0587bc6f.
+  **Axle loading against pavement condition.** The pack exports that axle loading lowers the
+  pavement condition index, at tier inference and with no magnitude, its node saying surveys
+  report the deterioration as falling PCI. [verified] Source: [the pavement load
+  probe](../../catalog/ce-pavement-load-probe.md) at 3c725ed5. With every link's pavement
+  designed for the city as it loads, the industrial parks' heavy share times 1.5 raises the
+  weekday ESALs from 18641.9 to 27877.8 and lowers the links' mean serviceability after 20 years
+  from 2.5000 to 1.2578, and times 2 to 37113.7 and 0.3771, every one of the 80 links worn out
+  before then. [verified] Source: the same. After 4 rounds of development, 24 links carry more
+  than their pavement was designed for and 56 fewer, and the 24 are those worn out before 20
+  years; the city's weekday ESALs fall to 18634.0, which the probe does not explain. [verified]
+  Source: the same. So the engine gives the pack's sign link by link, in serviceability, not the
+  index the pack names. [inference]
 properties:
   corpus: civic-infrastructure
   pack_commit: 1a28830aa76faa166badd854148b043b8a67a8d7
