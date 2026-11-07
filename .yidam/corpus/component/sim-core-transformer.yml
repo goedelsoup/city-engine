@@ -25,6 +25,12 @@ description: |
   at f039593. Holding the load steady drops the oil time constant, which the pack exports from
   d43dee80 only as a range of 181 to 332 minutes, at the cost of any daily cycle; nothing fails in play, aging is shown in the viewer's link panel.
   [inference]
+  From 6ff5294b the game rates each transformer for the trip ends it served as the city was
+  founded and loads it by those it serves now (see [the load's
+  share](../engine-choice/transformer-load-share.yml)), so the 24 units serving trip ends still
+  run at 0.85 as founded and the 16 on streets meeting a gate carry nothing. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) and [the transformer aging
+  probe](../../catalog/ce-transformer-aging-probe.md) at 9205b4d8.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/transformer.rs

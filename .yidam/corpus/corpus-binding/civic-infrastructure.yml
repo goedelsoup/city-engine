@@ -139,6 +139,14 @@ description: |
   on to SAIDI, since the pack holds no outage duration and no count of customers a unit serves,
   and the engine's draft asks for both. [verified] Source: [the
   draft](../../catalog/oq-ci-transformer-loading.md), re-read at 86ca5180.
+  From 6ff5294b the 16 units on streets meeting a gate carry nothing, and the 24 serving trip
+  ends lose 0.2389 units a year at an even 0.85 and 0.9156 spread by 0.3 about it. [verified]
+  Source: [the transformer load probe](../../catalog/ce-transformer-load-probe.md), re-read at
+  9205b4d8. Rated for its founding trip ends, a unit carries development's growth: four rounds
+  raise the four units on the mixed block's kerbs from 0.8500 to 0.9794 of rating and the city's
+  units lost a year from 0.2389 to 0.2996, the pack's sign carried from land to units lost.
+  [verified] Source: [the transformer development
+  probe](../../catalog/ce-transformer-development-probe.md) at 9205b4d8.
 properties:
   corpus: civic-infrastructure
   pack_commit: 1a28830aa76faa166badd854148b043b8a67a8d7
