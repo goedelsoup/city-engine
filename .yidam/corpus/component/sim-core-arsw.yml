@@ -38,6 +38,13 @@ description: |
     probe](../../catalog/ce-arsw-probe.md) at ec1c8c82. On nine blocks the commute tells the homes
     apart, as on four it could not, and the residential spillovers already favour blocks with homes
     around them over the corners, as the row's end showed. [inference]
+  From 552e390b the equilibrium reports the expected utility of the city's one worker, and the
+  module gives how utility and every price move in the log of the city's workers on fixed floor,
+  θ = η + λ + α − 1 − (1−β)(λ+α) and λ + α, and the workers a city draws at a reservation
+  utility, at ln H = (Ū − U₁)/θ, refusing a θ that is not negative. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 552e390b. At the quantitative city's parameters θ
+  is -0.2063 and λ + α 0.8657. [verified] Source: [the open city
+  probe](../../catalog/ce-open-city-probe.md) at f31b317f.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/arsw.rs

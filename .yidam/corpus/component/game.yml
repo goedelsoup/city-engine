@@ -163,6 +163,10 @@ description: |
   trips worked out again and the current hour's routed at once, with traffic running on (see
   [the development step](../engine-choice/development-step.yml)). [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 957d95fc.
+  From 552e390b the game can price its blocks in the open quantitative city, against a founded
+  city's expected utility and mean prices, and DevelopmentDefaults::open founds development on a
+  city; as loaded, development holds the city's workers. [verified] Source:
+  [the game](../../catalog/ce-game.md) at 552e390b.
 properties:
   crate: game
   source_path: crates/game
