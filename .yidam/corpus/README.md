@@ -37,7 +37,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 13v / 5i / 0o | — | 77 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
-| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 12v / 2i / 0o | — | 60 |
+| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 13v / 2i / 0o | — | 63 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core-proforma.yml](component/sim-core-proforma.yml) | component | sim-core::proforma — whether new floor pays for its land, by block | 1 | 4v / 1i / 0o | — | 37 |
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 7v / 2i / 0o | — | 38 |
@@ -53,7 +53,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 39v / 9i / 0o | 2v / 0i / 0o | 166 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 40v / 9i / 0o | 2v / 0i / 0o | 171 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 26v / 4i / 0o | 3v / 0i / 0o | 124 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
@@ -197,7 +197,8 @@ Sorted by: kind, then alphabetically.
 | [onramp-warm-up.yml](engine-choice/onramp-warm-up.yml) | engine-choice | Onramp warm-up: 900 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [pavement-arterial-class.yml](engine-choice/pavement-arterial-class.yml) | engine-choice | HERS arterial class: urban minor arterial | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-arterial-share.yml](engine-choice/pavement-arterial-share.yml) | engine-choice | Share of streets classed arterials: a third | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 30 |
-| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 28 |
+| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
+| [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 43 |
 | [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: 20 years | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
