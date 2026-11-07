@@ -24,7 +24,12 @@ description: |
   development may leave on any block, level content standing in for land-use regulation, whose
   limits no corpus gives a value for; a block then grows only as far as the permit lets it, and
   the starter city sets none. [verified] Source: [the game crate](../../catalog/ce-game.md) at
-  7a26d0ec. Under a permit of the most any block holds at the start, 240 dwellings and 22500 m²,
+  7a26d0ec. From 466a9622 the player sets one too: the viewer's P key steps the permit through
+  the level's own, the most any block holds as the city loads, 240 dwellings and 22500 m², and
+  the least any block holds, under which no block grows. [verified] Source: [the
+  viewer](../../catalog/ce-viewer.md) at 466a9622. So land-use regulation is now a policy the
+  player can set, beside the cordon charge, at steps the engine chose rather than any a corpus
+  gives. [inference] Under a permit of the most any block holds at the start, 240 dwellings and 22500 m²,
   rounds and floor are as without one at value over cost 1.2 to 1.4, and at 1.5 development
   stops after 10 rounds at 1680 dwellings and 67500 m² rather than still growing after 100.
   [verified] Source: [the development probe](../../catalog/ce-development-probe.md) at
