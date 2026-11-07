@@ -38,6 +38,11 @@ description: |
   [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 022c8866. The steps and the
   blocks are the viewer's drawing choices, and the charge and its effects are the game's.
   [inference]
+  The charge also walks and cycles more: at 4 on the office blocks the day's walking rises from
+  2421.8 to 2471.3 person-hours and its cycling from 477.4 to 483.8, with the person trips
+  unchanged. [verified] Source: [the active travel probe](../../catalog/ce-active-travel-probe.md)
+  at 59544b4d. What HEAT makes of it is read in [the commutes a
+  week](../engine-choice/heat-commutes-a-week.yml). [inference]
 properties:
   status: decided
   decided_at: 2e21992b
