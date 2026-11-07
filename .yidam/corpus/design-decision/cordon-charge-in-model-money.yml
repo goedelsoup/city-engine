@@ -33,6 +33,11 @@ description: |
   crate](../../catalog/ce-game.md) and [the binding crate](../../catalog/ce-binding.md) at
   cd4536ac. So the charge stays in the model's money as it enters the budget, rather than being
   carried to another year by an index the engine does not hold. [inference]
+  From 022c8866 the player sets the charge: the viewer's C key steps it on the office blocks
+  through 0, 0.5, 1, 2 and 4 1990 dollars, and the readout gives the vehicles an hour crossing in.
+  [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 022c8866. The steps and the
+  blocks are the viewer's drawing choices, and the charge and its effects are the game's.
+  [inference]
 properties:
   status: decided
   decided_at: 2e21992b
@@ -57,5 +62,9 @@ links:
     relationship: related-to
     claim_tag: verified
     source: ce-game
+  - target: ../component/viewer.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-viewer
   - target: ../design-decision.ont.yml
     relationship: instance-of
