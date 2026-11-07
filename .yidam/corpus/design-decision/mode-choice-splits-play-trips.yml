@@ -21,6 +21,10 @@ description: |
   which a level or a settled scale would move. [inference]
   Splitting ITE's trips of every purpose by a model of trips to work is the engine's assumption.
   [verified] Source: gameplay defaults at bc153b57, macro-work-mode-choice's rationale.
+  Feeding the traffic the split makes back into its car times moves the busiest hour from 3753
+  to 3752 vehicles an hour (see [the car time](../engine-choice/macro-mode-split-car-time.yml)).
+  [verified] Source: [the congested split probe](../../catalog/ce-congested-split-probe.md) at
+  2d663293. So splitting once on empty streets stands. [inference]
 properties:
   status: decided
   decided_at: bc153b57
