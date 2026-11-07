@@ -533,3 +533,11 @@ entries say the loop reads them.
 At 2d663293 macro-mode-split-car-time keeps free-flow, and its rationale adds that the congested
 split probe moves the busiest hour from 3753 to 3752 vehicles an hour, as the streets run only
 4.3% slower than empty and most of a trip's time is beyond the gates.
+
+At cd4536ac it adds cordon-charge-days-a-year, value 250, gap_kind absent, standing in for
+travel-demand: "travel-demand exports the Stockholm and London charges' effects on traffic across
+their cordons, with a sign and no magnitude, and no node holds on how many days a year a charge is
+levied." Its rationale gives "250 days, about a year's weekdays, as the game's trips are ITE's
+weekday rates and every day the charge is levied is one such day", and says it is "a gameplay
+value, not a claim about any charge". Its used_by names binding::game_cordon_days, through
+game::CordonDefaults::load, for game::Game::cordon_takings and the budget's cordon charge line.

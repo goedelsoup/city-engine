@@ -1,6 +1,6 @@
 ---
 name: city-engine budget probe
-description: An example that lists the starter city's street and mains spending and its water and property tax takings a year, each in its own price year's dollars, and totals them only within each price year.
+description: An example that lists the starter city's street and mains spending and its water, property tax and cordon charge takings a year, each in its own price year's dollars, and totals them only within each price year.
 type: report
 location:
   - kind: file
@@ -24,3 +24,13 @@ Run with `cargo run --release -p game --example budget-probe -- [years]`, read a
 With 60 years given, the streets come to 164.3 and the mains to 118.7 thousand a year: the
 average depends on the span, as renewal does not fall evenly over the years. Its doc comment says the city's balance
 is not one number, the engine holding no price index.
+
+At cd4536ac it takes a second argument, a charge in 1990 dollars on the office blocks, else
+none, and prints a fifth line. Run with `-- 100 4`, the first and last lines change to:
+
+    the cordon on the office blocks charges 4 1990 dollars a vehicle; 2195 vehicles cross in a day, on 250 days a year
+      takes    2195.0 in 1990 dollars  cordon charge        (model/koppelman-bhat-2006-bay-area-work-nested-logit.yml)
+      1990: spends      0.0, takes   2195.0
+
+and the other four lines are as above. With a charge of 0, 2384 vehicles cross in a day and the
+line takes 0.0; with 1, 2339 cross and it takes 584.8.
