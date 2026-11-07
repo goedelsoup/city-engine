@@ -1093,7 +1093,9 @@ those where the pro forma says new floor would pay, and a street's panel adds it
 and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips
 follow without traffic restarting, and the HUD says what grew. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
-development adds dwellings. No overlay models
+development adds dwellings or the cordon's charge changes. `C` steps a charge on the vehicles
+driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
+gives the vehicles an hour crossing in; the game splits its trips again at each step. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
