@@ -1478,24 +1478,25 @@ pub fn heavy_shares(meso: &MesoSim, a: &Assignment, heavy: &[Trips], bpr: Bpr) -
 /// vehicles, its rate less its rate in `heavy` if given, become person trips at NCHRP 758's
 /// baseline, divide among the modes by the work mode choice, and drive the vehicles those
 /// trips would ([`vehicles_per_ite_vehicle`]); its heavy vehicles are not split. A trip's car
-/// time and length are its cheapest route's on `network` with no flow on it, and beyond the
-/// ends it runs to and from the distance `split` gives each, at meso's free speed. A trip from
-/// outside the cordon's blocks to one inside them pays its charge on each vehicle.
+/// time and length are its cheapest route's on `network` at `flows` on its arcs, as an
+/// assignment gives them, or with no flow on it if there are none, and beyond the ends it runs
+/// to and from the distance `split` gives each, at meso's free speed. A trip from outside the
+/// cordon's blocks to one inside them pays its charge on each vehicle.
 fn split_trips(
     city: &StarterCity,
     network: &MesoSim,
     bpr: Bpr,
     split: &Split,
-    trips: &[Trips],
-    heavy: Option<&[Trips]>,
+    (trips, heavy): (&[Trips], Option<&[Trips]>),
+    flows: &[f64],
 ) -> Result<(Vec<f64>, Vec<Trips>), String> {
     let ends = city.ends();
     let end = |on: bool, link: LinkId| {
         ends.iter().position(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).expect("every trip runs between ends")
     };
     let inside = |i: usize| matches!(ends[i].place, Place::Block(c, r) if split.cordon.blocks.contains(&(c, r)));
-    let arcs = assign::arcs_at(network, &[]);
-    let cost: Vec<f64> = arcs.iter().map(|a| a.time(bpr, 0.0)).collect();
+    let arcs = assign::arcs_at(network, flows);
+    let cost: Vec<f64> = arcs.iter().enumerate().map(|(i, a)| a.time(bpr, flows.get(i).copied().unwrap_or(0.0))).collect();
     let routes = assign::cheapest_routes(network.graph().link_count(), &arcs, trips, &cost);
     let free_speed = network.flow_density().free_speed();
     let (model, s) = (&split.defaults.work.1, &split.defaults);
@@ -2036,7 +2037,7 @@ impl Game {
             self.hours = (0..24)
                 .map(|h| {
                     let heavy = self.fleet.as_ref().map(|(_, hours)| &hours[h][..]);
-                    let (rates, trips) = split_trips(&self.city, &self.network, self.bpr, split, &self.ite[h].1, heavy)?;
+                    let (rates, trips) = split_trips(&self.city, &self.network, self.bpr, split, (&self.ite[h].1, heavy), &[])?;
                     Ok((rates, trips.into()))
                 })
                 .collect::<Result<_, String>>()?;
@@ -2245,6 +2246,16 @@ impl Game {
     /// they are, and as ITE's rates give them.
     pub fn trips_in(&self, hour: usize) -> (&[Trips], &[Trips]) {
         (&self.hours[hour].1, &self.ite[hour].1)
+    }
+
+    /// `hour`'s trips split by mode as the game splits them, cordon and all, but each trip's car
+    /// time on its cheapest route at `flows` on meso's arcs, as an assignment of the hour gives
+    /// them, and not on empty streets: what the split would be if the traffic it makes fed back.
+    /// The game runs no such split; refused unless its trips are split by mode.
+    pub fn split_at(&self, hour: usize, flows: &[f64]) -> Result<Vec<Trips>, String> {
+        let split = self.split.as_ref().ok_or("the city's trips are not split by mode")?;
+        let heavy = self.fleet.as_ref().map(|(_, hours)| &hours[hour][..]);
+        Ok(split_trips(&self.city, &self.network, self.bpr, split, (&self.ite[hour].1, heavy), flows)?.1)
     }
 
     /// The assignment whose routes are in effect, and the game time they took effect at.
@@ -3544,6 +3555,9 @@ mod tests {
         let arcs = assign::arcs_at(g.lens().meso(), &a.flows);
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
         assert!((out - sum(split)).abs() < 1e-9, "the routes in effect are the split trips'");
+        assert_eq!(g.split_at(g.hour, &[]).unwrap(), g.trips_in(g.hour).0, "with no flow, the split in play");
+        let congested = sum(&g.split_at(g.hour, &a.flows).unwrap());
+        assert!(congested <= sum(split) + 1e-9, "slower streets drive no more: {congested} against {}", sum(split));
         let core = vec![(2, 2)];
         let kerbs = g.city().kerbs(2, 2);
         let inward = |g: &Game| g.trips_in(g.hour).0.iter().filter(|t| kerbs.contains(&t.destination)).map(|t| t.rate).sum::<f64>();
@@ -3562,6 +3576,7 @@ mod tests {
         );
         assert_eq!(unsplit.trips_in(3).0, unsplit.trips_in(3).1);
         assert!(unsplit.set_cordon(Cordon { blocks: core, charge: 1.0 }).is_err());
+        assert!(unsplit.split_at(3, &[]).is_err());
     }
 
     #[test]

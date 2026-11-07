@@ -635,3 +635,9 @@ or a game with no split. A test holds the split between a half and all of ITE's 
 routes in effect at load to the split trips, fewer vehicles into a block at a charge of 4, and
 a game made without the split running ITE's trips; the lens test now runs 400 s. The crate's
 67 tests pass.
+
+At 2d663293 Game::split_at splits an hour's trips by mode as the game does, cordon and heavy
+vehicles included, with each car time on its cheapest route at given flows on meso's arcs
+rather than on empty streets, refused if the trips are not split; the loop still splits on
+empty streets. The split test now also holds that with no flows it gives the trips in play, and
+that at the assignment's flows it drives no more. The crate's 67 tests pass.
