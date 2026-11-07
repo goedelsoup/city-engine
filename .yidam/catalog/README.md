@@ -16,6 +16,7 @@ Sorted by: type, then slug.
 -->
 | Entry | Type | Description | Obtained | Artifacts | Nodes | Elsewhere |
 |---|---|---|---|---|---|---|
+| [ce-active-travel-probe.md](ce-active-travel-probe.md) | report | An example that sweeps a charge on the starter city's office blocks from none to 4 1990 dollars and prints, over the day, the person trips its light vehicles carry, the hours they walk and cycle, the vehicles crossing in, and WHO HEAT's risk reduction for a worker whose every commute is the day's mean trip. | yes | — | 2 | 0 |
 | [ce-amber-conflict-probe.md](ce-amber-conflict-probe.md) | report | An example that sorts micro's close conflicts in the starter city, as the level has it and with micro's yield-on-amber trial, by the turns of the two vehicles that meet, and those with one left-turner by its place, the line states, post-encroachment time and speeds, with left-turners crossing on amber, over lens route seeds. | yes | — | 1 | 0 |
 | [ce-amber-gap-clears-probe.md](ce-amber-gap-clears-probe.md) | report | When the gap of micro's left-turner standing at the head first clears once the amber of its own line has come on | yes | — | 1 | 0 |
 | [ce-amber-head-window-probe.md](ce-amber-head-window-probe.md) | report | What micro's left-turner at the head of its left turn judges by as the amber of its own line comes on | yes | — | 1 | 0 |

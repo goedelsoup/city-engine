@@ -68,7 +68,7 @@ Sorted by: kind, then alphabetically.
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 3 | 10v / 4i / 0o | 2v / 0i / 0o | 54 |
 | [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 4 | 10v / 5i / 1o | 2v / 0i / 0o | 69 |
-| [cordon-charge-in-model-money.yml](design-decision/cordon-charge-in-model-money.yml) | design-decision | A cordon charge is a cost per vehicle in Model 26W's money, shared among its riders | 7 | 7v / 5i / 0o | 4v / 2i / 0o | 70 |
+| [cordon-charge-in-model-money.yml](design-decision/cordon-charge-in-model-money.yml) | design-decision | A cordon charge is a cost per vehicle in Model 26W's money, shared among its riders | 7 | 8v / 6i / 0o | 4v / 2i / 0o | 75 |
 | [costs-carry-their-year-and-scope.yml](design-decision/costs-carry-their-year-and-scope.yml) | design-decision | A cost travels in its own price year's dollars with its scope quoted, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 46 |
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
@@ -135,7 +135,7 @@ Sorted by: kind, then alphabetically.
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
-| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts | 6 | 6v / 4i / 0o | 3v / 0i / 0o | 57 |
+| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 8v / 6i / 0o | 3v / 0i / 0o | 71 |
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 28 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 30 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
