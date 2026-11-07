@@ -28,7 +28,7 @@ fn main() -> Result<(), String> {
         game.set_cordon(Cordon { blocks: blocks.clone(), charge })?;
         let (mut persons, mut walked, mut cycled, mut crossing) = (0.0, 0.0, 0.0, 0.0);
         for h in 0..24 {
-            let a = game.active_travel(h);
+            let a = game.travel(h);
             persons += a.persons * 3600.0;
             walked += a.walking * 3600.0;
             cycled += a.cycling * 3600.0;

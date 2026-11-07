@@ -656,3 +656,8 @@ cycled taking its whole length, beyond the gates as well, at the traveller's wal
 speed; Game::active_travel gives an hour's, none if the trips are not split. The split test now
 also holds that a charge of 4 walks more with the same person trips, and that an unsplit game
 walks none. The crate's 67 tests pass.
+
+At b8c9e1f3 ActiveTravel is renamed Travel and Game::active_travel Game::travel, and each split
+hour's Travel also records driving, the vehicle-metres a second its vehicles drive, heavy
+vehicles' among them, each trip its whole length, beyond the gates as well. The split test now
+also holds that a charge of 4 drives less. The crate's 67 tests pass.
