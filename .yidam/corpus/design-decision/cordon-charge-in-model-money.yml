@@ -43,6 +43,15 @@ description: |
   unchanged. [verified] Source: [the active travel probe](../../catalog/ce-active-travel-probe.md)
   at 59544b4d. What HEAT makes of it is read in [the commutes a
   week](../engine-choice/heat-commutes-a-week.yml). [inference]
+  Inside the zone, the 12 links along the office blocks, a charge of 4 cuts the day's
+  vehicle-kilometres from 4284.0 to 4246.8, 0.87%, while the vehicles crossing in fall from 2384
+  to 2195; the sign matches the decrease travel-demand's pack exports for London's charge on
+  vehicle-kilometres in its zone, and the pack exports no magnitude. [verified] Source: [the zone
+  VKT probe](../../catalog/ce-zone-vkt-probe.md) at 4f8cd1cd. The cut is small because the game
+  charges only trips into the blocks, and most of what drives along them is passing through or
+  moving between blocks inside, which pay nothing, where London charges driving in the zone at
+  all. [inference] So the engine's cordon is a destination charge, and a zone charge would need
+  a vehicle charged for the links it drives, which the split does not price. [inference]
 properties:
   status: decided
   decided_at: 2e21992b
