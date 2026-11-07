@@ -529,3 +529,7 @@ fed back. All but the density are absent, each the commute probes' figure carrie
 macro-work-mode-choice's rationale now says the loop splits each trip's light vehicles and that
 splitting every purpose by a work model is the engine's assumption, and the two occupancy
 entries say the loop reads them.
+
+At 2d663293 macro-mode-split-car-time keeps free-flow, and its rationale adds that the congested
+split probe moves the busiest hour from 3753 to 3752 vehicles an hour, as the streets run only
+4.3% slower than empty and most of a trip's time is beyond the gates.
