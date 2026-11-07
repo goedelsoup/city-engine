@@ -585,7 +585,7 @@ value = "free-flow"
 corpus = "travel-demand"
 gap_kind = "absent"
 gap = "Model 26W prices driving by its time, and no corpus says which time a game should read for it: the trip's on empty streets, or under the traffic its own choices make."
-rationale = "Each trip's car time is its quickest route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the same speed, weighted by what each sends, so the split does not depend on the traffic it makes and runs once for each hour's demand. Congestion does not feed back into the choice; that is the engine's simplification, not a corpus finding."
+rationale = "Each trip's car time is its quickest route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the same speed, weighted by what each sends, so the split does not depend on the traffic it makes and runs once for each hour's demand. Congestion does not feed back into the choice; that is the engine's simplification, not a corpus finding. The congested split probe, which splits the busiest hour at its own assignment's flows until the split settles, moves it from 3753 to 3752 vehicles an hour, as the streets run only 4.3% slower than empty and most of a trip's time is beyond the gates."
 used_by = "binding::game_mode_split_car_time, which takes free-flow and refuses any other value, through game::ModeSplitDefaults::load; game::Game::set_mode_split routes each trip on empty streets."
 
 [[entry]]
