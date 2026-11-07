@@ -204,6 +204,12 @@ figures. Over the day the game runs 42,761 of the 49,966 vehicles ITE's rates gi
 blocks at 17:00 it cuts vehicles crossing inward from 188 an hour to 173 at 4 dollars, 8.3%.
 That is less than in the commute probe, because a trip in play also drives its distance beyond
 the gates, so the charge is a smaller part of what it costs.
+The split also walks and cycles some trips, and the game counts that time
+(`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,421.8 to
+2,471.3 person-hours and its cycling from 477.4 to 483.8. WHO HEAT is stated per person, so the
+probe reads it on a worker whose every commute is the day's mean trip. That worker walks 30.10
+min a week with no charge and 30.72 with it, and HEAT takes 0.01971 and then 0.02011 off the
+risk: about a fiftieth more, against a twelfth off the traffic crossing in.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
 laid, the rate growing by e^(a·age), each main drawing its own a uniformly from the pack's
