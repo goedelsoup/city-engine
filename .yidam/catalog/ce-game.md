@@ -649,3 +649,10 @@ gains a fifth line, the cordon charge taken in, in 1990 dollars, with Model 26W'
 the game loads with no charge. A test holds the line's year and its 0, that the totals sort 1990
 first, that the takings are the charge times the crossings times 250, and that an unsplit game
 takes nothing. The crate's 67 tests pass.
+
+At 59544b4d each split hour records an ActiveTravel, the person trips its light vehicles carry at
+NCHRP 758's baseline and the person-seconds a second they walk and cycle, each trip walked or
+cycled taking its whole length, beyond the gates as well, at the traveller's walking or cycling
+speed; Game::active_travel gives an hour's, none if the trips are not split. The split test now
+also holds that a charge of 4 walks more with the same person trips, and that an unsplit game
+walks none. The crate's 67 tests pass.
