@@ -38,3 +38,11 @@ constant for 5–175 kVA units as a range of 181 to 332 minutes, maps N(t0)'s un
 for its open standing, keeps DOE's initial peak loading out for want of a triangular kind and a
 printed apex, and holds that θ_H can be run at a steady or stepped load while the hourly ambient
 and the load shape stay open. From the re-pin the engine pins the range and does not use it.
+
+Re-read at 86ca5180. A follow-up records that from bc49fce0 the game sums the units its
+transformers lose a year beside the pack's sign that peak-load aging raises SAIDI. A seventh
+question asks the corpus for how long an outage from a lost residential unit lasts and how many
+customers one serves, and what share of its insulation life a unit has spent when it fails. Its
+new evidence is the `transformer-load-probe` example at bc49fce0, where the 40 transformers lose
+0.3989 units a year at a steady 0.85 of rating, and 0.4775 to 1.5267 when the loads are spread by
+0.1 to 0.3 about that mean.
