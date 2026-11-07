@@ -194,7 +194,10 @@ magnitude, so the probe matches its sign and fits nothing.
 Mode choice also runs in play. Each hour's light vehicles, ITE's trip ends, become person trips
 at NCHRP 758's baseline, are split by Model 26W, and the vehicles they would drive are routed;
 heavy vehicles are not split. A trip's car time is its quickest route on empty streets plus its
-distance beyond the gate, so congestion does not feed back. The worker, the car's cost, the
+distance beyond the gate, so congestion does not feed back. Feeding it back barely matters
+here: splitting the busiest hour at its own assignment's flows until it settles moves it from
+3,753 to 3,752 vehicles an hour, since the streets run 4.3% slower than empty and most of a
+trip's time is beyond the gates (`--example congested-split-probe`). The worker, the car's cost, the
 shared rides, the bike and the density are twelve gameplay defaults, the commute probes'
 figures. Over the day the game runs 42,761 of the 49,966 vehicles ITE's rates give, 0.856
 (`--example play-split-probe`). `Game::set_cordon` puts the charge into play: over the office
