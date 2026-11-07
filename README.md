@@ -183,6 +183,11 @@ draws more of the industrial gates' heavy trips, fewer of them cross the city to
 and the links per heavy trip fall from 5.1017 to 5.0981 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
 on pavement condition, though the engine measures serviceability, not the condition index the
 pack names.
+Each street is designed once, for the weekday ESALs it carries as the city is founded, and
+wears by those it carries now, a gameplay default (`pavement-design-load`), so development
+reaches the street budget (`--example development-budget-probe`): four rounds raise the street
+line from 183.4 to between 185.2 and 186.6 thousand 2002 dollars a year over 100 years, while
+single links swing up to 43.1% over and 23.1% under their design as heavy trips change route.
 The same resurfacing sets how much sunlight the streets reflect, the last of
 urban-environment-health's source terms to run (`--example street-albedo-probe`). Each link's
 lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid, rising in a
