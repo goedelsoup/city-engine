@@ -130,7 +130,7 @@ Sorted by: kind, then alphabetically.
 | [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 38 |
-| [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 5 | 8v / 4i / 0o | 3v / 0i / 0o | 63 |
+| [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 5 | 9v / 5i / 0o | 3v / 0i / 0o | 68 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed | 5 | 18v / 11i / 0o | 3v / 0i / 0o | 103 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |

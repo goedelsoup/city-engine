@@ -1116,7 +1116,9 @@ colours centre on the 20 years each street is built for, so a peak hour shows re
 each block by the land rent the quantitative city gives it against the city's mean and rings
 those where the pro forma says new floor would pay, and a street's panel adds its block's prices
 and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips
-follow without traffic restarting, and the HUD says what grew. `M` lists the city's budget, each
+follow without traffic restarting, and the HUD says what grew. `P` steps the permit each round
+grows under: the level's own, then the most any block holds, then the least, under which no
+block grows. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
 development adds dwellings or the cordon's charge changes. `C` steps a charge on the vehicles
 driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
@@ -1327,7 +1329,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**235 nodes** · 15 open · 253 sources · claims 1728v / 785i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
+**235 nodes** · 15 open · 253 sources · claims 1729v / 786i / 34o · edges 516v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
