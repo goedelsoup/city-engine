@@ -124,8 +124,11 @@ description: |
   from 2.5000 to 1.2578, and times 2 to 37113.7 and 0.3771, every one of the 80 links worn out
   before then. [verified] Source: the same. After 4 rounds of development, 24 links carry more
   than their pavement was designed for and 56 fewer, and the 24 are those worn out before 20
-  years; the city's weekday ESALs fall to 18634.0, which the probe does not explain. [verified]
-  Source: the same. So the engine gives the pack's sign link by link, in serviceability, not the
+  years; the city's weekday ESALs fall to 18634.0. [verified] Source: the same. The fall is the
+  trip distribution's: as the grown block draws more of the industrial gates' heavy trips, fewer
+  run to gates across the city, so the links per heavy trip fall from 5.1017 to 5.0981 and the
+  heavy vehicle-links from 16957.9 to 16950.3, though heavy trips rise. [verified] Source: [the
+  distribution draw probe](../../catalog/ce-distribution-draw-probe.md) at 58edacc3. So the engine gives the pack's sign link by link, in serviceability, not the
   index the pack names. [inference]
   **Peak load against SAIDI.** The pack exports that peak-load aging raises SAIDI, at tier
   inference and with no magnitude, its node's consequence an outage to all customers served by
