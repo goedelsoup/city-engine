@@ -38,9 +38,11 @@ description: |
   0.437. [verified] Source: [the commute probe](../../catalog/ce-commute-probe.md) at 95a501bc.
   It also keeps a cordon charge out of play: the charge acts through the split, so while the loop
   does not run it the game's traffic does not answer a charge, which only the cordon charge probe
-  runs (see [the charge](cordon-charge-in-model-money.yml)). [inference]
+  runs (see [the charge](cordon-charge-in-model-money.yml)). [inference] Superseded at bc153b57
+  by [the split in play](mode-choice-splits-play-trips.yml). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at bc153b57.
 properties:
-  status: decided
+  status: superseded
   decided_at: "e1668f6"
 links:
   - target: ../component/game.yml

@@ -358,3 +358,8 @@ At 8ebc9e8c game_asphalt_albedo reads urban-environment-health's asphalt pavemen
 set, refusing a pack with more or none, its initial and seven-year solar reflectances as
 fractions, with the years from the gameplay default asphalt-albedo-aged-years, and refuses any
 asphalt-albedo-course but linear.
+At bc153b57 game_traveller reads the gameplay defaults macro-traveller-income,
+macro-traveller-vehicles-per-worker, macro-work-zone-cbd, macro-work-zone-employment-density
+per square mile, macro-car-cost-per-km, the three out-of-vehicle and two extra-time entries in
+minutes and macro-bike-speed in km/h, refusing a negative value or a bike that does not move;
+and game_mode_split_car_time refuses any macro-mode-split-car-time but free-flow.

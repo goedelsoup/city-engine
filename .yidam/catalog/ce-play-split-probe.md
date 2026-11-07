@@ -1,0 +1,25 @@
+---
+name: city-engine play split probe
+description: An example that loads the game with its trips split by mode in play, prints the vehicles ITE's rates give and the vehicles the split runs over the day and the busiest hour, and charges a cordon on the office blocks at a sweep of charges.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/play-split-probe.rs
+---
+
+Run with `cargo run --release -p game --example play-split-probe -- [charges...]`, read at
+commit bc153b57. Its output:
+
+    the day: 49966 vehicles by ITE's rates, 42761 split, 0.856 of ITE; 17:00: 4404 and 3753 veh/h, 0.852
+    the cordon: the blocks [(2, 2), (3, 2), (2, 3)]
+      charge 0.00 1990 dollars: 188 veh/h cross inward at 17:00, +0.0% against the first; the city's trips 3753 veh/h
+      charge 0.50 1990 dollars: 187 veh/h cross inward at 17:00, -1.0% against the first; the city's trips 3751 veh/h
+      charge 1.00 1990 dollars: 185 veh/h cross inward at 17:00, -2.0% against the first; the city's trips 3749 veh/h
+      charge 2.00 1990 dollars: 181 veh/h cross inward at 17:00, -4.0% against the first; the city's trips 3745 veh/h
+      charge 4.00 1990 dollars: 173 veh/h cross inward at 17:00, -8.3% against the first; the city's trips 3737 veh/h
+
+It loads the game as the viewer does, so every value under the split is a gameplay default or
+level content, not a corpus value. The cordon is the three blocks with offices on them, ITE
+land use 710, set through Game::set_cordon, and a vehicle crosses inward when its trip starts
+outside them and ends inside. Its doc comment says the output is evidence about the engine and
+its defaults, never about cities.

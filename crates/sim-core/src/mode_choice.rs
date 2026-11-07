@@ -7,6 +7,8 @@
 //! and what it holds is chosen with probability exp(W/θ) / Σ exp(W/θ). With every θ at 1 the
 //! model is the multinomial logit.
 
+use crate::trips::{person_trips, ModeShares};
+
 /// A place in a nested logit's tree: an alternative, by its index into the utilities, or a nest.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Tree {
@@ -202,6 +204,63 @@ impl Commute {
         }
         self
     }
+}
+
+/// Who makes a trip and what each way of making it takes beside the car's time, from which a
+/// [`Commute`] is built for any trip by its car time and length. A vehicle's cost is shared
+/// among its riders as [`Commute::charged`] shares a charge.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Traveller {
+    /// Yearly household income, 1990 dollars.
+    pub income: f64,
+    pub vehicles_per_worker: f64,
+    pub cbd: bool,
+    /// Employees per m² of the work zone.
+    pub employment_density: f64,
+    /// What driving a vehicle costs, 1990 dollars a metre.
+    pub car_cost: f64,
+    /// Time out of the vehicle driving alone, in a shared ride of two, and in one of three or
+    /// more, s.
+    pub out_of_vehicle: [f64; 3],
+    /// How much longer a shared ride of two and one of three or more take than driving alone,
+    /// door to door, s.
+    pub shared_ride_extra: [f64; 2],
+    pub occupancy_3plus: f64,
+    /// m/s.
+    pub bike_speed: f64,
+    /// m/s.
+    pub walk_speed: f64,
+}
+
+impl Traveller {
+    /// The trip `metres` long that takes `car_time` s in the vehicle driving alone, with a charge
+    /// of `charge` 1990 dollars on each vehicle that makes it. Model 26W's time counts in-vehicle
+    /// and out-of-vehicle time, so each leg's time holds both. Biking and walking take the whole
+    /// length at their speeds, out of no vehicle, and cost nothing; transit is not open.
+    pub fn commute(&self, car_time: f64, metres: f64, charge: f64) -> Commute {
+        let alone = car_time + self.out_of_vehicle[0];
+        let times = [alone, alone + self.shared_ride_extra[0], alone + self.shared_ride_extra[1]];
+        let vehicle = self.car_cost * metres;
+        let riders = [1.0, 2.0, self.occupancy_3plus];
+        let drive = |k: usize| Some(Leg { time: times[k], out_of_vehicle: self.out_of_vehicle[k], cost: vehicle / riders[k] });
+        let free = |speed: f64| Some(Leg { time: metres / speed, out_of_vehicle: 0.0, cost: 0.0 });
+        Commute {
+            income: self.income,
+            vehicles_per_worker: self.vehicles_per_worker,
+            cbd: self.cbd,
+            employment_density: self.employment_density,
+            distance: metres,
+            legs: [drive(0), drive(1), drive(2), None, free(self.bike_speed), free(self.walk_speed)],
+        }
+        .charged(charge, self.occupancy_3plus)
+    }
+}
+
+/// Vehicle trips for each of ITE's when its person trips, at NCHRP 758's `baseline`, divide by
+/// `shares`, by [`Mode::ALL`]: the person trips an ITE vehicle trip stands for, times the
+/// vehicles a person trip makes at `shares`.
+pub fn vehicles_per_ite_vehicle(baseline: ModeShares, shares: &[f64; 6], occupancy_3plus: f64) -> f64 {
+    person_trips(1.0, baseline) * vehicles_per_person(shares, occupancy_3plus)
 }
 
 impl WorkModeChoice {
@@ -420,5 +479,32 @@ mod tests {
         let (before, after) = (m.shares(&c).unwrap(), m.shares(&charged).unwrap());
         assert!(vehicles_per_person(&after, 3.5) < vehicles_per_person(&before, 3.5));
         assert!(after[4] > before[4] && after[5] > before[5]);
+    }
+    #[test]
+    fn a_traveller_shares_its_vehicle_and_a_split_counts_vehicles_against_ite() {
+        let t = Traveller {
+            income: 40_000.0,
+            vehicles_per_worker: 1.0,
+            cbd: false,
+            employment_density: 0.0,
+            car_cost: 0.0001,
+            out_of_vehicle: [120.0, 240.0, 360.0],
+            shared_ride_extra: [300.0, 600.0],
+            occupancy_3plus: 3.5,
+            bike_speed: 5.0,
+            walk_speed: 1.25,
+        };
+        let c = t.commute(600.0, 3000.0, 0.0);
+        let legs = c.legs.map(|l| l.map(|l| (l.time, l.out_of_vehicle, l.cost)));
+        assert_eq!(legs[0], Some((720.0, 120.0, 0.3)));
+        assert_eq!(legs[1], Some((1020.0, 240.0, 0.15)));
+        assert_eq!(legs[2], Some((1320.0, 360.0, 0.3 / 3.5)));
+        assert_eq!((legs[3], legs[4], legs[5]), (None, Some((600.0, 0.0, 0.0)), Some((2400.0, 0.0, 0.0))));
+        assert_eq!(t.commute(600.0, 3000.0, 2.0), c.charged(2.0, 3.5));
+        let baseline = ModeShares { occupancy: 1.25, transit: 0.0, walk_bike: 0.2 };
+        let all_alone = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        assert!(close(vehicles_per_ite_vehicle(baseline, &all_alone, 3.5), 1.25 / 0.8));
+        let half_walk = [0.5, 0.0, 0.0, 0.0, 0.0, 0.5];
+        assert!(close(vehicles_per_ite_vehicle(baseline, &half_walk, 3.5), 0.5 * 1.25 / 0.8));
     }
 }

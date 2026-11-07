@@ -19,6 +19,9 @@ description: |
   [vehicle trips not split](../design-decision/mode-choice-does-not-split-vehicle-trips.yml)),
   so it changes no outcome: conformance stays 20 of 37. [verified] Source: the conformance
   report at 1f411d7.
+  From bc153b57 the loop splits the game's trips with it (see [the split in
+  play](../design-decision/mode-choice-splits-play-trips.yml)). [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at bc153b57.
 properties:
   choice_kind: gameplay-default
   key: macro-work-mode-choice
@@ -33,6 +36,10 @@ links:
     source: ce-binding
   - target: ../corpus-binding/travel-demand.yml
     relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/mode-choice-splits-play-trips.yml
+    relationship: related-to
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: ../engine-choice.ont.yml

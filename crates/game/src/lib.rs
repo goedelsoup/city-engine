@@ -36,7 +36,7 @@ use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
-use sim_core::mode_choice::WorkModeChoice;
+use sim_core::mode_choice::{vehicles_per_ite_vehicle, Traveller, WorkModeChoice};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::pavement::{Design, Improvement, Pavement, Treatment};
 use sim_core::rng::SplitMix64;
@@ -838,6 +838,51 @@ impl PersonTripDefaults {
     }
 }
 
+/// How the game splits its trips by mode: its work mode choice, NCHRP 758's baseline at which
+/// a trip's ITE vehicles become person trips, and who makes the trips, by gameplay defaults
+/// (see [`binding::game_traveller`]), walking at the mean of the desired speeds the game's
+/// walkers draw. Each trip's car time is on empty streets (`macro-mode-split-car-time`).
+#[derive(Debug, Clone)]
+pub struct ModeSplitDefaults {
+    pub work: (String, WorkModeChoice),
+    pub baseline: ModeShares,
+    pub traveller: Traveller,
+}
+
+impl ModeSplitDefaults {
+    /// Reads the game's picks from gameplay-defaults.toml and the model and baseline from the
+    /// packs, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        binding::game_mode_split_car_time(&defaults)?;
+        let persons = PersonTripDefaults::load(root)?;
+        let walk = PedestrianDefaults::load(root)?.desired_speed.mean;
+        Ok(ModeSplitDefaults {
+            work: ModeChoiceDefaults::load(root)?.work,
+            baseline: persons.baseline,
+            traveller: binding::game_traveller(&defaults, persons.occupancy_3plus, walk)?,
+        })
+    }
+}
+
+/// A charge on every vehicle that drives into some of the city's blocks from outside them, in
+/// 1990 dollars, the money of the game's work mode choice.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Cordon {
+    /// The blocks inside, by column and row, from 1.
+    pub blocks: Vec<(usize, usize)>,
+    pub charge: f64,
+}
+
+/// How the game splits its trips by mode, and what each end lies beyond its link: a gate's
+/// sites' mean distance, weighted by what each sends in a day, and a block's nothing.
+#[derive(Debug, Clone)]
+struct Split {
+    defaults: ModeSplitDefaults,
+    cordon: Cordon,
+    beyond: Vec<f64>,
+}
+
 /// How a walker would cross where no signal stops traffic: the HCM critical gap, with the id of
 /// the set its start-up time came from, walked at `speed`, the game's clearance speed. Nothing in
 /// the loop runs it: walkers cross only at the junctions, and [`midblock_waits`] reckons what
@@ -1428,6 +1473,74 @@ pub fn heavy_shares(meso: &MesoSim, a: &Assignment, heavy: &[Trips], bpr: Bpr) -
     through.iter().zip(&all).map(|(&h, &f)| if f > 0.0 { (h / f).min(1.0) } else { 0.0 }).collect()
 }
 
+/// `trips`, the city's in some hour, split by mode as `split` has it, with what each end then
+/// sends in, vehicles a second, in the order of [`StarterCity::ends`]. Each trip's light
+/// vehicles, its rate less its rate in `heavy` if given, become person trips at NCHRP 758's
+/// baseline, divide among the modes by the work mode choice, and drive the vehicles those
+/// trips would ([`vehicles_per_ite_vehicle`]); its heavy vehicles are not split. A trip's car
+/// time and length are its cheapest route's on `network` with no flow on it, and beyond the
+/// ends it runs to and from the distance `split` gives each, at meso's free speed. A trip from
+/// outside the cordon's blocks to one inside them pays its charge on each vehicle.
+fn split_trips(
+    city: &StarterCity,
+    network: &MesoSim,
+    bpr: Bpr,
+    split: &Split,
+    trips: &[Trips],
+    heavy: Option<&[Trips]>,
+) -> Result<(Vec<f64>, Vec<Trips>), String> {
+    let ends = city.ends();
+    let end = |on: bool, link: LinkId| {
+        ends.iter().position(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).expect("every trip runs between ends")
+    };
+    let inside = |i: usize| matches!(ends[i].place, Place::Block(c, r) if split.cordon.blocks.contains(&(c, r)));
+    let arcs = assign::arcs_at(network, &[]);
+    let cost: Vec<f64> = arcs.iter().map(|a| a.time(bpr, 0.0)).collect();
+    let routes = assign::cheapest_routes(network.graph().link_count(), &arcs, trips, &cost);
+    let free_speed = network.flow_density().free_speed();
+    let (model, s) = (&split.defaults.work.1, &split.defaults);
+    let mut rates = vec![0.0; ends.len()];
+    let mut out = Vec::with_capacity(trips.len());
+    for (k, (t, route)) in trips.iter().zip(&routes).enumerate() {
+        let (o, d) = (end(true, t.origin), end(false, t.destination));
+        let off_map = split.beyond[o] + split.beyond[d];
+        let car_time = route.iter().map(|&i| cost[i]).sum::<f64>() + off_map / free_speed;
+        let metres = route.iter().map(|&i| network.graph().link(arcs[i].link).length).sum::<f64>() + off_map;
+        let charge = if !inside(o) && inside(d) { split.cordon.charge } else { 0.0 };
+        let shares = model.shares(&s.traveller.commute(car_time, metres, charge))?;
+        let heavy = heavy.map_or(0.0, |h| h[k].rate);
+        let rate = heavy + (t.rate - heavy) * vehicles_per_ite_vehicle(s.baseline, &shares, s.traveller.occupancy_3plus);
+        rates[o] += rate;
+        out.push(Trips { rate, ..*t });
+    }
+    Ok((rates, out))
+}
+
+/// What each of the city's ends lies beyond its link, m, in the order of
+/// [`StarterCity::ends`]: a gate's sites' mean distance, each weighted by what it sends in a
+/// day, and a block's nothing.
+fn beyond(city: &StarterCity, macro_: &MacroDefaults) -> Vec<f64> {
+    city.ends()
+        .iter()
+        .map(|e| match e.place {
+            Place::Gate(gate) => {
+                let (mut sent, mut metres) = (0.0, 0.0);
+                for site in city.sites_at(&gate) {
+                    let n = macro_.departures(site).expect("land is checked on load");
+                    sent += n;
+                    metres += n * site.distance;
+                }
+                if sent > 0.0 {
+                    metres / sent
+                } else {
+                    0.0
+                }
+            }
+            Place::Block(..) => 0.0,
+        })
+        .collect()
+}
+
 /// Each link's turning shares, `(movement's link, share)`, and each sink's share leaving there,
 /// as an assignment gives them.
 #[derive(Debug, Clone, Default)]
@@ -1751,6 +1864,10 @@ pub struct Game {
     /// What each gate sends in, vehicles a second, and the city's trips, in each hour of the
     /// day.
     hours: Vec<(Vec<f64>, Arc<[Trips]>)>,
+    /// The same as ITE's rates give them, before any split by mode.
+    ite: Vec<(Vec<f64>, Arc<[Trips]>)>,
+    /// How the trips are split by mode, if they are; see [`set_mode_split`](Self::set_mode_split).
+    split: Option<Split>,
     /// Meso as an assignment reads it, its network, signals and stop decision, which nothing in
     /// the game changes once it is built: taken then and shared by every assignment's thread,
     /// so that starting one does not copy meso on the frame.
@@ -1795,6 +1912,7 @@ impl Game {
         let fleet = FleetDefaults::load(root, &micro)?;
         let mut game = Game::new(&city, micro, &MesoDefaults::load(root)?, &macro_);
         game.set_fleet(&fleet, &macro_);
+        game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
         Ok(game)
     }
@@ -1827,10 +1945,13 @@ impl Game {
         let network = Arc::new(lens.meso().clone());
         let links = network.graph().link_count();
         let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
+        let hours: Vec<_> = (0..24).map(|h| (end_rates(city, macro_, h), city_trips(city, macro_, h).into())).collect();
         let mut game = Game {
             lens,
             clock: Clock::new(MICRO_STEP, MAX_STEPS_PER_FRAME),
-            hours: (0..24).map(|h| (end_rates(city, macro_, h), city_trips(city, macro_, h).into())).collect(),
+            ite: hours.clone(),
+            hours,
+            split: None,
             network,
             hour,
             bpr: macro_.bpr.1,
@@ -1859,19 +1980,79 @@ impl Game {
     /// Sets the city's demand to `demand`, on the same streets, as a round of development leaves
     /// it: each hour's rates and trips, and the heavy trips if `fleet` is given, are worked out
     /// again, the ends send at the new rates at once, and assignments of the old trips are dropped
-    /// for one of the new at once. Refused if a site or block has no rated land use.
+    /// for one of the new at once, split by mode if the city's trips are. Refused if a site or
+    /// block has no rated land use.
     pub fn set_demand(&mut self, demand: Demand, macro_: &MacroDefaults, fleet: Option<&FleetDefaults>) -> Result<(), String> {
         let mut city = self.city.clone();
         city.demand = demand;
         macro_.check(&city)?;
-        self.hours = (0..24).map(|h| (end_rates(&city, macro_, h), city_trips(&city, macro_, h).into())).collect();
+        self.ite = (0..24).map(|h| (end_rates(&city, macro_, h), city_trips(&city, macro_, h).into())).collect();
+        self.hours = self.ite.clone();
+        if let Some(split) = &mut self.split {
+            split.beyond = beyond(&city, macro_);
+        }
         self.city = city;
         if let Some(f) = fleet {
-            self.set_fleet(f, macro_);
+            self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
+        }
+        self.resplit(false)
+    }
+
+    /// Splits the city's trips by mode, every hour's, by `defaults`, as `split_trips` does,
+    /// with no cordon charged: the ends send at the split's rates at once, and assignments of the
+    /// unsplit trips are dropped for one of the split at once, made before this returns if the
+    /// clock has not yet run.
+    pub fn set_mode_split(&mut self, defaults: ModeSplitDefaults, macro_: &MacroDefaults) -> Result<(), String> {
+        self.split = Some(Split { defaults, cordon: Cordon::default(), beyond: beyond(&self.city, macro_) });
+        self.resplit(self.lens.time() == 0.0)
+    }
+
+    /// Charges the vehicles driving into `cordon`'s blocks from outside them, splitting the
+    /// city's trips again at once. Refused unless the trips are split by mode, as no charge acts
+    /// on them otherwise, or if a block is not the city's or the charge is negative.
+    pub fn set_cordon(&mut self, cordon: Cordon) -> Result<(), String> {
+        let ends = self.city.ends();
+        let split = self.split.as_mut().ok_or("the city's trips are not split by mode, so no charge acts on them")?;
+        if let Some((c, r)) = cordon.blocks.iter().find(|&&(c, r)| !ends.iter().any(|e| e.place == Place::Block(c, r))) {
+            return Err(format!("the city has no block at column {c}, row {r}"));
+        }
+        if cordon.charge.is_nan() || cordon.charge < 0.0 {
+            return Err(format!("a charge of {} is not a charge", cordon.charge));
+        }
+        split.cordon = cordon;
+        self.resplit(false)
+    }
+
+    /// The cordon charged, if the city's trips are split by mode.
+    pub fn cordon(&self) -> Option<&Cordon> {
+        self.split.as_ref().map(|s| &s.cordon)
+    }
+
+    /// Sets each hour's rates and trips from ITE's, split by mode if they are, and starts the
+    /// ends and the assignments over on them; with `at_once`, this hour's new trips are
+    /// assigned at once, as a new game's are, and not on another thread.
+    fn resplit(&mut self, at_once: bool) -> Result<(), String> {
+        if let Some(split) = &self.split {
+            self.hours = (0..24)
+                .map(|h| {
+                    let heavy = self.fleet.as_ref().map(|(_, hours)| &hours[h][..]);
+                    let (rates, trips) = split_trips(&self.city, &self.network, self.bpr, split, &self.ite[h].1, heavy)?;
+                    Ok((rates, trips.into()))
+                })
+                .collect::<Result<_, String>>()?;
+        } else {
+            self.hours = self.ite.clone();
         }
         self.set_sources();
         self.pending.clear();
-        self.started_at = f64::NEG_INFINITY;
+        if at_once {
+            let routes = route(self.lens.meso(), &self.hours[self.hour].1, self.bpr);
+            self.apply(routes);
+            self.turned();
+        } else {
+            self.set_heavy_shares();
+            self.started_at = f64::NEG_INFINITY;
+        }
         self.schedule();
         Ok(())
     }
@@ -2013,10 +2194,15 @@ impl Game {
     /// routed with each assignment, entering micro in each link's heavy share and driving by
     /// `fleet`'s heavy set. Their metres are kept apart on micro, and on meso, which keeps no
     /// vehicle apart, are its metres in each link's share.
+    /// Heavy vehicles are not split by mode.
     pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
-        let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.hours[h].1)).collect();
+        let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.ite[h].1)).collect();
         self.fleet = Some((fleet.heavy, hours));
-        self.set_heavy_shares();
+        if self.split.is_some() {
+            self.resplit(false).expect("the trips were split before");
+        } else {
+            self.set_heavy_shares();
+        }
     }
 
     /// The share of the flow through each link that is heavy, by link id, as the routes in effect
@@ -2053,6 +2239,12 @@ impl Game {
     /// [`StarterCity::ends`].
     pub fn end_rates(&self) -> &[f64] {
         &self.hours[self.hour].0
+    }
+
+    /// The city's trips in `hour` of the day, vehicles a second: as they run, split by mode if
+    /// they are, and as ITE's rates give them.
+    pub fn trips_in(&self, hour: usize) -> (&[Trips], &[Trips]) {
+        (&self.hours[hour].1, &self.ite[hour].1)
     }
 
     /// The assignment whose routes are in effect, and the game time they took effect at.
@@ -3011,7 +3203,7 @@ mod tests {
         // corners.
         assert_eq!((inside, held), (16, 8));
         g.set_speed(LENS_MAX_SPEED);
-        run(&mut g, 300.0);
+        run(&mut g, 400.0);
         let micro = g.lens().micro().log();
         assert!(micro.inserted > 50 && micro.handed_off > 50, "{micro:?}");
         assert!(g.lens().exited() > 100.0, "{:.1} left", g.lens().exited());
@@ -3336,6 +3528,40 @@ mod tests {
         assert!(crosswalks
             .iter()
             .all(|(_, c)| c.pedestrians > 0.0 && c.walked == macro_.walkers.walk + 18.0 / macro_.walkers.clearance_speed));
+    }
+
+    #[test]
+    fn play_splits_the_trips_by_mode_and_a_cordon_charge_cuts_those_driving_in() {
+        let root = pack::repo_root().unwrap();
+        let mut g = Game::load(&root).unwrap();
+        let sum = |t: &[Trips]| t.iter().map(|t| t.rate).sum::<f64>();
+        let (split, ite) = g.trips_in(g.hour);
+        let ratio = sum(split) / sum(ite);
+        assert!(ratio > 0.5 && ratio < 1.0, "{ratio}");
+        assert!((g.end_rates().iter().sum::<f64>() - sum(split)).abs() < 1e-9);
+        let (a, at) = g.assignment();
+        assert_eq!(at, 0.0);
+        let arcs = assign::arcs_at(g.lens().meso(), &a.flows);
+        let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
+        assert!((out - sum(split)).abs() < 1e-9, "the routes in effect are the split trips'");
+        let core = vec![(2, 2)];
+        let kerbs = g.city().kerbs(2, 2);
+        let inward = |g: &Game| g.trips_in(g.hour).0.iter().filter(|t| kerbs.contains(&t.destination)).map(|t| t.rate).sum::<f64>();
+        let free = inward(&g);
+        g.set_cordon(Cordon { blocks: core.clone(), charge: 4.0 }).unwrap();
+        assert!(inward(&g) < free, "{} against {free}", inward(&g));
+        assert_eq!(g.cordon(), Some(&Cordon { blocks: core.clone(), charge: 4.0 }));
+        assert!(g.set_cordon(Cordon { blocks: vec![(9, 9)], charge: 1.0 }).is_err());
+        assert!(g.set_cordon(Cordon { blocks: core.clone(), charge: -1.0 }).is_err());
+        let city = g.city().clone();
+        let mut unsplit = Game::new(
+            &city,
+            MicroDefaults::load(&root).unwrap(),
+            &MesoDefaults::load(&root).unwrap(),
+            &MacroDefaults::load(&root).unwrap(),
+        );
+        assert_eq!(unsplit.trips_in(3).0, unsplit.trips_in(3).1);
+        assert!(unsplit.set_cordon(Cordon { blocks: core, charge: 1.0 }).is_err());
     }
 
     #[test]

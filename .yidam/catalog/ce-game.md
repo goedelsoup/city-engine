@@ -623,3 +623,15 @@ from new, from improvements computed once over a horizon. mean_albedo weights a 
 albedos by area. A test holds the set to epa-2012 at 0.05, 0.20 and 7 years, the surface to the
 lane metres times 3.6 m, every street at 0.05 when new and at 0.20 just before the first
 resurfacing, and some back at 0.05 in its year. The crate's 66 tests pass.
+
+At bc153b57 the game splits its trips by mode in play. ModeSplitDefaults holds Model 26W, NCHRP
+758's baseline and the gameplay defaults' traveller, and Game::load sets it. Each hour's light
+vehicles become person trips, split, and the vehicles they would drive, each trip's car time
+its quickest route on empty streets plus its sites' distance beyond a gate, weighted by what
+each sends, at meso's free speed; heavy vehicles are not split. Game::trips_in gives an hour's
+trips in play beside ITE's. Game::set_cordon charges each vehicle whose trip starts outside a
+set of blocks and ends inside, in 1990 dollars, refusing an unknown block, a negative charge,
+or a game with no split. A test holds the split between a half and all of ITE's vehicles, the
+routes in effect at load to the split trips, fewer vehicles into a block at a charge of 4, and
+a game made without the split running ITE's trips; the lens test now runs 400 s. The crate's
+67 tests pass.

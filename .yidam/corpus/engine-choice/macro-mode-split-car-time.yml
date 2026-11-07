@@ -1,0 +1,33 @@
+class: engine-choice
+label: "Macro mode split car time: free flow"
+description: |
+  A gameplay default, not a corpus claim: each trip's car time, for Model 26W, is its quickest
+  route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the
+  same speed, weighted by what each sends. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at bc153b57. Its gap is absent: Model 26W
+  prices driving by its time, and no corpus says which time a game should read for it, the trip's
+  on empty streets or under the traffic its own choices make. [verified] Source: the same, the
+  entry's gap. So the split runs once for each hour's demand and congestion does not feed back
+  into the choice, the engine's simplification, not a corpus finding; a congested time would cut
+  driving further in a busy hour. [inference] It is read by binding::game_mode_split_car_time,
+  which refuses any other value, and the game routes each trip on empty streets (see [the split in
+  play](../design-decision/mode-choice-splits-play-trips.yml)). [verified] Source: the same, the
+  entry's used_by.
+properties:
+  choice_kind: gameplay-default
+  key: macro-mode-split-car-time
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

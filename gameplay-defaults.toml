@@ -424,8 +424,8 @@ value = "koppelman-bhat-2006/table-9-3-model-26w"
 corpus = "travel-demand"
 gap_kind = "selection"
 gap = "travel-demand exports two mode-choice models, McFadden's 1974 car–bus logit and Koppelman and Bhat's Model 26W, and names neither for the engine's use. Its model nodes hold both as teaching estimates on old data whose values no source read tests for transfer, and holding them unfit to transfer is the corpus's inference."
-rationale = "Model 26W is the only one the pack carries whole, all but one coefficient; McFadden's exports only its constant. Running a 1990 Bay Area work-trip estimate on the game's workers is the engine's assumption, a game's, and no claim that its values transfer. The game's trips are ITE vehicle trips, which already count vehicles rather than people, so the loop does not split them by mode."
-used_by = "binding::game_work_mode_choice, named in conformance/report.md, and game::ModeChoiceDefaults::load, which the mode-split example runs."
+rationale = "Model 26W is the only one the pack carries whole, all but one coefficient; McFadden's exports only its constant. Running a 1990 Bay Area work-trip estimate on the game's workers is the engine's assumption, a game's, and no claim that its values transfer. The game's trips are ITE vehicle trips, which count vehicles rather than people, so the loop turns each trip's light vehicles into person trips at NCHRP 758's baseline, splits those by the model, and runs the vehicles they would drive. Splitting ITE's trips of every purpose by a model of trips to work is the engine's assumption too."
+used_by = "binding::game_work_mode_choice, named in conformance/report.md, and game::ModeChoiceDefaults::load, which the mode-split example runs. The game loop splits its trips with it through game::ModeSplitDefaults::load and game::Game::set_mode_split."
 
 [[entry]]
 id = "koppelman-bhat-2006-model-26w-income-bike"
@@ -449,7 +449,7 @@ corpus = "land-use-activity"
 gap_kind = "selection"
 gap = "land-use-activity exports NCHRP 758's baseline occupancy, for converting ITE vehicle trips to person trips with no baseline data, as a range of 1.02 to 1.05 persons a vehicle, and the model node says the report names no value within it."
 rationale = "The middle of the range, since nothing exported favours either end; the transit and walk-and-bike shares of the baseline, both 0, come from the pack. The range is the report's for a peak hour, and taking it for a day's trips is the engine's assumption, as is taking ITE's sites as the baseline for every site in the city. It is a gameplay value, not a claim about drivers."
-used_by = "binding::game_person_trip_baseline, through game::PersonTripDefaults::load, read by the commute probe. The game loop does not read it."
+used_by = "binding::game_person_trip_baseline, through game::PersonTripDefaults::load, read by the commute probe. The game loop reads it through game::ModeSplitDefaults::load."
 
 [[entry]]
 id = "macro-shared-ride-3plus-occupancy"
@@ -459,7 +459,134 @@ corpus = "travel-demand"
 gap_kind = "absent"
 gap = "travel-demand's Model 26W has a shared ride of three or more as a mode, and no node holds how many ride in one."
 rationale = "Three, the fewest such a ride holds, so that turning persons back into vehicles counts the most vehicles the mode allows and never fewer than ride. It is a gameplay value, not a claim about riders."
-used_by = "binding::game_shared_ride_3plus_occupancy, through game::PersonTripDefaults::load, read by the commute probe. The game loop does not read it."
+used_by = "binding::game_shared_ride_3plus_occupancy, through game::PersonTripDefaults::load, read by the commute probe. The game loop reads it through game::ModeSplitDefaults::load, for the vehicles a split drives and the share of a vehicle's cost and charge each rider pays."
+
+[[entry]]
+id = "macro-traveller-income"
+not_a_corpus_claim = true
+value = 40000
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "Every trip's maker has a household income of 40,000 1990 dollars a year, in the money of the model's estimate. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-traveller-vehicles-per-worker"
+not_a_corpus_claim = true
+value = 1
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "One vehicle a worker, so that every trip's maker has a car to drive. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-work-zone-cbd"
+not_a_corpus_claim = true
+value = false
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W has a term for a work zone in the CBD, and no corpus says whether a city's blocks are one."
+rationale = "No work zone is a CBD, as the starter city is a small grid of nine blocks and not a downtown. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-work-zone-employment-density"
+not_a_corpus_claim = true
+value = 24
+corpus = "travel-demand"
+gap_kind = "open"
+open_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-bike.yml"
+gap = "travel-demand exports Model 26W's employment density terms per employee a square mile, and its density nodes say the label is not the variable's scale and that the scale is not stated."
+rationale = "24, the median of the estimation data in the variable's own unit, handed to the binding as if in the printed unit, so that a split sits in the middle of the data the model was fitted to; every work zone takes it. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about any city's jobs."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-car-cost-per-km"
+not_a_corpus_claim = true
+value = 0.10
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "A vehicle costs 10 1990 cents a km to drive, shared among its riders. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-drive-alone-out-of-vehicle"
+not_a_corpus_claim = true
+value = 2
+unit = "min"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "Two minutes out of the vehicle driving alone, walking to and from it at each end. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-shared-ride-2-extra-time"
+not_a_corpus_claim = true
+value = 5
+unit = "min"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "A shared ride of two takes 5 minutes longer door to door than driving alone, picking up and dropping off. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-shared-ride-2-out-of-vehicle"
+not_a_corpus_claim = true
+value = 4
+unit = "min"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "Four minutes out of the vehicle in a shared ride of two, of its longer trip. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-shared-ride-3plus-extra-time"
+not_a_corpus_claim = true
+value = 10
+unit = "min"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "A shared ride of three or more takes 10 minutes longer door to door than driving alone. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-shared-ride-3plus-out-of-vehicle"
+not_a_corpus_claim = true
+value = 6
+unit = "min"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices a mode by its time and cost to a worker of some household income and vehicles a worker, and no corpus holds the city's workers, their vehicles, or what their trips cost."
+rationale = "Six minutes out of the vehicle in a shared ride of three or more, of its longer trip. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-bike-speed"
+not_a_corpus_claim = true
+value = 15
+unit = "km/h"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices biking by its time, and no corpus holds how fast the city's cyclists ride."
+rationale = "15 km/h over a trip's whole length. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+
+[[entry]]
+id = "macro-mode-split-car-time"
+not_a_corpus_claim = true
+value = "free-flow"
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "Model 26W prices driving by its time, and no corpus says which time a game should read for it: the trip's on empty streets, or under the traffic its own choices make."
+rationale = "Each trip's car time is its quickest route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the same speed, weighted by what each sends, so the split does not depend on the traffic it makes and runs once for each hour's demand. Congestion does not feed back into the choice; that is the engine's simplification, not a corpus finding."
+used_by = "binding::game_mode_split_car_time, which takes free-flow and refuses any other value, through game::ModeSplitDefaults::load; game::Game::set_mode_split routes each trip on empty streets."
 
 [[entry]]
 id = "fleet-heavy-length"
