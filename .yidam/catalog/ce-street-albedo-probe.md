@@ -30,3 +30,23 @@ width in the engine. The arterials are first resurfaced in year 18 and the colle
 20 and 21, so the surface is darkest just after, and the swings that follow keep the HERS
 rule's rhythm. Its doc comment says no corpus carries an albedo to an air temperature, so
 nothing printed is a heat anyone feels.
+
+Re-run at a0b80ff1, the game at 0e42e235, its heavy trips followed on the assignment's own routes
+rather than each put whole on its cheapest route. Its output:
+
+    asphalt albedo set epa-2012: 5% laid, 20% at 7 years, a straight line between; 119808 m² of lanes over 80 links
+      year    0: albedo 0.050, 100.0% of the surface laid within 7 years
+      year    5: albedo 0.157, 100.0% of the surface laid within 7 years
+      year    7: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   10: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   17: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   18: albedo 0.151,  32.6% of the surface laid within 7 years
+      year   20: albedo 0.072,  94.6% of the surface laid within 7 years
+      year   21: albedo 0.084, 100.0% of the surface laid within 7 years
+      year   25: albedo 0.170,  67.4% of the surface laid within 7 years
+      year   30: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   40: albedo 0.165,  34.7% of the surface laid within 7 years
+      year   50: albedo 0.200,   0.0% of the surface laid within 7 years
+      year   60: albedo 0.169,  34.7% of the surface laid within 7 years
+
+The streets reflect 0.072 in year 20, 0.165 in year 40 and 0.169 in year 60.

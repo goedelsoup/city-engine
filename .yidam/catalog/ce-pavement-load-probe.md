@@ -30,3 +30,19 @@ comment says the engine measures serviceability, not the index the pack names; t
 exports a sign and no magnitude, so nothing is fitted to it; and that the output is evidence
 about the engine, never about cities. The probe does not say why development lowers the city's
 weekday ESALs.
+
+Re-run at a0b80ff1, the game at 0e42e235, its heavy trips followed on the assignment's own routes
+rather than each put whole on its cheapest route. Its output:
+
+    civic-infrastructure's axle loading effect on PCI: Decrease, tier Inference
+    pavements designed as the city loads, for 20 years, terminal serviceability 2.5
+    loading                         weekday ESALs  more  less  mean serviceability at 20 yr  links worn out before
+    as designed                           18641.9     0     0                           2.5000        0 of 80
+    heavy share times 1.5                 27877.8    80     0                           1.2496       80 of 80
+    heavy share times 2                   37113.7    80     0                           0.3645       80 of 80
+    after 4 rounds of development         18634.0    22    58                           2.5020       22 of 80
+
+The heavy share times 1.5 now lowers the links' mean serviceability after 20 years to 1.2496 and
+times 2 to 0.3645, every link worn out before then, and after 4 rounds of development 22 links
+carry more than their pavement was designed for and 58 fewer, the 22 those worn out before 20
+years, at a mean serviceability of 2.5020.

@@ -23,6 +23,12 @@
 //! flow, its uniform term rising as its queue takes longer to clear and its incremental term as
 //! its flow nears and passes its capacity, in place of BPR's slowing; see [`ControlDelay`].
 //!
+//! Some trips may be marked, as a class among the trips, to follow on the routes found: they
+//! take every step the trips take, all on the cheapest routes the trips are put on and as long a
+//! step toward them, so their flows are the share of the equilibrium's that Frank–Wolfe's own
+//! routes give them, and the trips' flows are what they would be unmarked. The marked trips do
+//! not price the arcs; the trips do.
+//!
 //! The result is a flow on each arc. Meso counts vehicles by movement, so what it takes from
 //! an assignment is each link's turning shares, and routes belong to the trips that produced
 //! them, not to the vehicles meso loads.
@@ -220,6 +226,9 @@ pub struct Convergence {
 pub struct Assignment {
     /// Vehicles a second on each arc, in the order of the arcs assigned.
     pub flows: Vec<f64>,
+    /// Vehicles a second of the marked trips on each arc, in the same order, or none if no
+    /// trips were marked: see [`assign_meso_marked`].
+    pub marked: Vec<f64>,
     /// How much cheaper all trips would be on the cheapest routes at the final costs, as a
     /// share of what they cost on the routes assigned. Zero at equilibrium.
     pub relative_gap: f64,
@@ -457,9 +466,7 @@ fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
 /// mean of the flows of those before it, at which it is priced. The arcs of the last
 /// assignment, and the assignment; the iterations are those of the last.
 pub fn assign_meso(meso: &MesoSim, trips: &[Trips], bpr: Bpr, until: Convergence, rounds: usize) -> (Vec<Arc>, Assignment) {
-    let arcs = arcs(meso);
-    let a = assign(meso.graph().link_count(), &arcs, trips, bpr, until);
-    settle(meso, trips, bpr, until, rounds, arcs, a)
+    assign_meso_marked(meso, trips, &[], bpr, until, rounds, None)
 }
 
 /// As [`assign_meso`], starting from `flows` on meso's arcs, in their order: an assignment of
@@ -472,18 +479,50 @@ pub fn assign_meso_from(
     rounds: usize,
     flows: &[f64],
 ) -> (Vec<Arc>, Assignment) {
-    let arcs = arcs_at(meso, flows);
-    let a = assign_from(meso.graph().link_count(), &arcs, trips, bpr, until, flows);
-    settle(meso, trips, bpr, until, rounds, arcs, a)
+    assign_meso_marked(meso, trips, &[], bpr, until, rounds, Some((flows, &[])))
+}
+
+/// As [`assign_meso`], following `marked` on the trips' routes (see the module's account): each
+/// marked trip should be some part of a trip between the same links, and the marked flows are
+/// the [`Assignment`]'s `marked`. Starts from `from`'s flows on meso's arcs, in their order, if
+/// given, as [`assign_meso_from`] does, and from its marked flows if there is one for each arc,
+/// else from the marked trips all on their cheapest routes at the costs the flows give.
+pub fn assign_meso_marked(
+    meso: &MesoSim,
+    trips: &[Trips],
+    marked: &[Trips],
+    bpr: Bpr,
+    until: Convergence,
+    rounds: usize,
+    from: Option<(&[f64], &[f64])>,
+) -> (Vec<Arc>, Assignment) {
+    let links = meso.graph().link_count();
+    let (arcs, a) = match from {
+        Some((flows, m)) => {
+            let arcs = arcs_at(meso, flows);
+            let a = descend_from(links, &arcs, trips, marked, bpr, until, flows, m);
+            (arcs, a)
+        }
+        None => {
+            let arcs = arcs(meso);
+            let cost: Vec<f64> = arcs.iter().map(|a| a.time(bpr, 0.0)).collect();
+            let (x, xm) = all_or_nothing(links, &arcs, trips, marked, &cost);
+            let a = descend(links, &arcs, trips, marked, bpr, until, x, xm);
+            (arcs, a)
+        }
+    };
+    settle(meso, trips, marked, bpr, until, rounds, arcs, a)
 }
 
 /// Runs `a`, found on `arcs`, again at the capacities and waits the mean of the rounds' flows
 /// gives, each round from that mean, until no arc's capacity moves by more than 1%, nor its wait
 /// by more than 1% of its free-flow time and wait, or `rounds` more times. The first round's
 /// mean is `a`'s flows, so an assignment that has settled stops at once.
+#[allow(clippy::too_many_arguments)]
 fn settle(
     meso: &MesoSim,
     trips: &[Trips],
+    marked: &[Trips],
     bpr: Bpr,
     until: Convergence,
     rounds: usize,
@@ -491,7 +530,7 @@ fn settle(
     mut a: Assignment,
 ) -> (Vec<Arc>, Assignment) {
     let links = meso.graph().link_count();
-    let mut mean = a.flows.clone();
+    let (mut mean, mut mean_marked) = (a.flows.clone(), a.marked.clone());
     for k in 1..=rounds {
         let next = arcs_at(meso, &mean);
         let settled = |n: &Arc, o: &Arc| {
@@ -501,9 +540,10 @@ fn settle(
             break;
         }
         arcs = next;
-        a = assign_from(links, &arcs, trips, bpr, until, &mean);
+        a = descend_from(links, &arcs, trips, marked, bpr, until, &mean, &mean_marked);
         let w = 1.0 / (k + 1) as f64;
         mean.iter_mut().zip(&a.flows).for_each(|(m, f)| *m += w * (f - *m));
+        mean_marked.iter_mut().zip(&a.marked).for_each(|(m, f)| *m += w * (f - *m));
     }
     (arcs, a)
 }
@@ -512,18 +552,53 @@ fn settle(
 /// Panics if a destination has no arc out of the network or cannot be reached.
 pub fn assign(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence) -> Assignment {
     let cost: Vec<f64> = arcs.iter().map(|a| a.time(bpr, 0.0)).collect();
-    descend(links, arcs, trips, bpr, until, all_or_nothing(links, arcs, trips, &cost))
+    let (x, _) = all_or_nothing(links, arcs, trips, &[], &cost);
+    descend(links, arcs, trips, &[], bpr, until, x, Vec::new())
 }
 
 /// As [`assign`], starting from `flows` on `arcs`, which must carry `trips`: an assignment of
 /// them, as a warm start. Panics if there is not one flow for each arc.
 pub fn assign_from(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence, flows: &[f64]) -> Assignment {
-    assert_eq!(flows.len(), arcs.len(), "a warm start needs one flow for each arc");
-    descend(links, arcs, trips, bpr, until, flows.to_vec())
+    descend_from(links, arcs, trips, &[], bpr, until, flows, &[])
 }
 
-/// Frank–Wolfe from `x`.
-fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Convergence, mut x: Vec<f64>) -> Assignment {
+/// Frank–Wolfe from `flows`, and `marked`'s from `marked_flows` if there is one for each arc,
+/// else from the marked trips all on their cheapest routes at the costs `flows` give.
+#[allow(clippy::too_many_arguments)]
+fn descend_from(
+    links: usize,
+    arcs: &[Arc],
+    trips: &[Trips],
+    marked: &[Trips],
+    bpr: Bpr,
+    until: Convergence,
+    flows: &[f64],
+    marked_flows: &[f64],
+) -> Assignment {
+    assert_eq!(flows.len(), arcs.len(), "a warm start needs one flow for each arc");
+    let xm = if marked.is_empty() {
+        Vec::new()
+    } else if marked_flows.len() == arcs.len() {
+        marked_flows.to_vec()
+    } else {
+        let cost: Vec<f64> = arcs.iter().zip(flows).map(|(a, &v)| a.time(bpr, v)).collect();
+        all_or_nothing(links, arcs, &[], marked, &cost).1
+    };
+    descend(links, arcs, trips, marked, bpr, until, flows.to_vec(), xm)
+}
+
+/// Frank–Wolfe from `x`, `marked` following from `xm`.
+#[allow(clippy::too_many_arguments)]
+fn descend(
+    links: usize,
+    arcs: &[Arc],
+    trips: &[Trips],
+    marked: &[Trips],
+    bpr: Bpr,
+    until: Convergence,
+    mut x: Vec<f64>,
+    mut xm: Vec<f64>,
+) -> Assignment {
     for a in arcs {
         assert!(a.capacity > 0.0 && a.free_time > 0.0, "link {} has an arc without capacity or length", a.link.0);
     }
@@ -532,7 +607,7 @@ fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Converg
     let mut iterations = 0;
     while iterations < until.max_iterations {
         let c = cost(&x);
-        let y = all_or_nothing(links, arcs, trips, &c);
+        let (y, ym) = all_or_nothing(links, arcs, trips, marked, &c);
         let now: f64 = x.iter().zip(&c).map(|(v, t)| v * t).sum();
         let best: f64 = y.iter().zip(&c).map(|(v, t)| v * t).sum();
         relative_gap = if now > 0.0 { (now - best) / now } else { 0.0 };
@@ -543,9 +618,12 @@ fn descend(links: usize, arcs: &[Arc], trips: &[Trips], bpr: Bpr, until: Converg
         for (v, w) in x.iter_mut().zip(&y) {
             *v += lambda * (w - *v);
         }
+        for (v, w) in xm.iter_mut().zip(&ym) {
+            *v += lambda * (w - *v);
+        }
         iterations += 1;
     }
-    Assignment { flows: x, relative_gap, iterations }
+    Assignment { flows: x, marked: xm, relative_gap, iterations }
 }
 
 /// Beckmann's objective: the sum over arcs of each arc's time integrated over its flow.
@@ -645,21 +723,23 @@ pub fn cheapest_routes(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]
         .collect()
 }
 
-/// Every trip on its cheapest route at arc costs `cost`.
-fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<f64> {
+/// Every trip on its cheapest route at arc costs `cost`, and every marked trip on the same
+/// route as a trip between its links: the flows of each, or none of the marked if none are.
+fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], marked: &[Trips], cost: &[f64]) -> (Vec<f64>, Vec<f64>) {
     let Adjacency { first, on, exit } = adjacency(links, arcs);
-    // The trips by origin, lowest first, each origin's in the order given.
-    let mut order: Vec<usize> = (0..trips.len()).collect();
-    order.sort_by_key(|&t| trips[t].origin);
-    let origins: Vec<&[usize]> = order.chunk_by(|&a, &b| trips[a].origin == trips[b].origin).collect();
+    // The trips, then the marked, by origin, lowest first, each origin's in the order given.
+    let all: Vec<(&Trips, bool)> = trips.iter().map(|t| (t, false)).chain(marked.iter().map(|t| (t, true))).collect();
+    let mut order: Vec<usize> = (0..all.len()).collect();
+    order.sort_by_key(|&t| all[t].0.origin);
+    let origins: Vec<&[usize]> = order.chunk_by(|&a, &b| all[a].0.origin == all[b].0.origin).collect();
     let threads = if links < PARALLEL_LINKS { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()) };
     let batch = threads * ORIGINS_A_THREAD;
     let mut vias: Vec<Vec<usize>> = vec![vec![NONE; links]; batch.min(origins.len())];
     // The link each arc is through, to walk a route back by.
     let back: Vec<usize> = arcs.iter().map(|a| a.link.0).collect();
-    let mut flows = vec![0.0; arcs.len()];
+    let (mut flows, mut marks) = (vec![0.0; arcs.len()], vec![0.0; if marked.is_empty() { 0 } else { arcs.len() }]);
     for these in origins.chunks(batch) {
-        let from: Vec<usize> = these.iter().map(|o| trips[o[0]].origin.0).collect();
+        let from: Vec<usize> = these.iter().map(|o| all[o[0]].0.origin.0).collect();
         let run = from.len().div_ceil(threads);
         let (on, first) = (&on, &first);
         let trees = move |from: &[usize], vias: &mut [Vec<usize>]| {
@@ -678,20 +758,21 @@ fn all_or_nothing(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> 
             });
         }
         for ((o, &origin), via) in these.iter().zip(&from).zip(&vias) {
-            for t in o.iter().map(|&t| &trips[t]) {
+            for &(t, is_marked) in o.iter().map(|&t| &all[t]) {
+                let to = if is_marked { &mut marks } else { &mut flows };
                 let d = t.destination.0;
                 let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
                 assert!(d == origin || via[d] != NONE, "link {d} cannot be reached from link {origin}");
-                flows[e] += t.rate;
+                to[e] += t.rate;
                 let mut l = d;
                 while via[l] != NONE {
-                    flows[via[l]] += t.rate;
+                    to[via[l]] += t.rate;
                     l = back[via[l]];
                 }
             }
         }
     }
-    flows
+    (flows, marks)
 }
 
 /// Links at or above which all-or-nothing finds its origins' cheapest routes on the machine's
@@ -788,7 +869,7 @@ mod tests {
         assert_eq!(cheapest_routes(4, &arcs, &both, &cost), vec![vec![0, 2, 4], vec![4]]);
         let costly: Vec<f64> = cost.iter().enumerate().map(|(i, &c)| if i == 2 { 100.0 } else { c }).collect();
         assert_eq!(cheapest_routes(4, &arcs, &trips(0.05), &costly), vec![vec![1, 3, 4]]);
-        let loaded = all_or_nothing(4, &arcs, &trips(0.05), &costly);
+        let (loaded, _) = all_or_nothing(4, &arcs, &trips(0.05), &[], &costly);
         assert_eq!(loaded.iter().map(|&f| f > 0.0).collect::<Vec<_>>(), [false, true, false, true, true]);
     }
 
@@ -812,10 +893,28 @@ mod tests {
     }
 
     #[test]
+    fn marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were() {
+        let arcs = two_routes(30.0, 0.5, 40.0, 0.5);
+        let cost: Vec<f64> = arcs.iter().map(|a| a.free_time).collect();
+        let marked = trips(0.3);
+        let (x, xm) = all_or_nothing(4, &arcs, &trips(1.2), &marked, &cost);
+        let a = descend(4, &arcs, &trips(1.2), &marked, BPR, UNTIL, x, xm);
+        assert_eq!(a.flows, assign(4, &arcs, &trips(1.2), BPR, UNTIL).flows);
+        assert!(a.flows[3] > 0.1, "{:?}", a.flows);
+        for (m, f) in a.marked.iter().zip(&a.flows) {
+            assert!((m - 0.25 * f).abs() < 1e-12, "{:?} of {:?}", a.marked, a.flows);
+        }
+        // A warm start without marked flows puts the marked on the cheapest routes at its costs.
+        let warm = descend_from(4, &arcs, &trips(1.2), &marked, BPR, UNTIL, &a.flows, &[]);
+        assert_eq!(warm.marked.len(), arcs.len());
+        assert!(assign(4, &arcs, &trips(1.2), BPR, UNTIL).marked.is_empty());
+    }
+
+    #[test]
     fn equilibrium_lowers_the_objective_below_all_or_nothing() {
         let arcs = two_routes(30.0, 0.5, 40.0, 0.5);
         let cost: Vec<f64> = arcs.iter().map(|a| a.free_time).collect();
-        let aon = all_or_nothing(4, &arcs, &trips(1.2), &cost);
+        let (aon, _) = all_or_nothing(4, &arcs, &trips(1.2), &[], &cost);
         let a = assign(4, &arcs, &trips(1.2), BPR, UNTIL);
         assert!(objective(&arcs, BPR, &a.flows) < objective(&arcs, BPR, &aon));
     }
@@ -963,7 +1062,7 @@ mod tests {
         assert!(a.flows[3] > 0.1 && a.flows[2] > a.flows[3], "{:?}", a.flows);
         assert!((t1 - t2).abs() < 0.01 * t1, "{t1:.3} s against {t2:.3} s");
         let cost: Vec<f64> = arcs.iter().map(|a| a.time(BPR, 0.0)).collect();
-        assert!(objective(&arcs, BPR, &a.flows) < objective(&arcs, BPR, &all_or_nothing(4, &arcs, &trips(0.8), &cost)));
+        assert!(objective(&arcs, BPR, &a.flows) < objective(&arcs, BPR, &all_or_nothing(4, &arcs, &trips(0.8), &[], &cost).0));
         // The objective's part for an arc is its time integrated over its flow.
         let s = arcs[2];
         let by_hand: f64 = (0..10000).map(|i| s.time(BPR, (i as f64 + 0.5) * 0.4 / 10000.0) * 0.4 / 10000.0).sum();

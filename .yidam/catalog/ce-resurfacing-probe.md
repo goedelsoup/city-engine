@@ -28,3 +28,16 @@ At f609ea7 the probe reports each class. Its output:
     48 of 48 links resurfaced; first at Some(18.0) to Some(21.0) yr
     improvements a link: 2 to 3; reconstructions 0
     year: links improved  18:16  20:23  21:9  37:14  38:2  40:2  41:21  42:9  56:14  58:2
+
+Re-run at a0b80ff1, the game at 0e42e235, its heavy trips followed on the assignment's own routes
+rather than each put whole on its cheapest route. Its output:
+
+    wayback-20260116150128-https-rosap-ntl-bts-gov-view-dot: checked every 1 yr, over 60 yr
+    urban_minor_arterial (resurface below 2.6, reconstruct below 2): 27 links, first resurfaced at Some(18.0) to Some(18.0) yr
+    urban_collector (resurface below 2.4, reconstruct below 1.5): 53 links, first resurfaced at Some(20.0) to Some(21.0) yr
+    80 of 80 links resurfaced; first at Some(18.0) to Some(21.0) yr
+    improvements a link: 2 to 3; reconstructions 0
+    year: links improved  18:27  20:48  21:5  37:14  38:13  40:2  41:46  42:5  56:14  58:13
+
+The first resurfacings run as before, 18 to 21 years; only how many links fall in each later year
+moves.

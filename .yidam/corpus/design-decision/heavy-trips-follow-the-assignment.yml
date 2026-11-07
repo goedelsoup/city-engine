@@ -1,0 +1,38 @@
+class: design-decision
+label: Heavy trips follow the assignment's own routes, as its marked trips
+description: |
+  The game's heavy trips are marked trips of each hour's assignment: every Frank–Wolfe step
+  loads each heavy trip on the same cheapest route as the trips between its links and moves the
+  heavy flows the same step as the rest, so a link's heavy share is the heavy flow through it at
+  the equilibrium Frank–Wolfe reaches, over all the flow through it. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and [the game](../../catalog/ce-game.md) at 0e42e235.
+  The heavy trips do not price the arcs, so the trips' flows, and every turning share the lens
+  takes from them, are bitwise those found unmarked. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 0e42e235, and its test
+  marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were.
+  It supersedes putting each heavy trip whole on its cheapest route at the costs the
+  equilibrium left. As founded the two loadings put the same heavy vehicle-links on the streets
+  but differ by up to 23.5% and 16.2% on a link, and as development runs the old loading moved
+  links' heavy vehicles by up to 20.8% up and 26.8% down while the followed loading moves them by
+  at most 1.7% up and 1.1% down. [verified] Source: [the heavy route
+  probe](../../catalog/ce-heavy-route-probe.md) at a0b80ff1.
+  Routes of nearly equal cost differ in cost by less than the step between their flows, so a
+  trip put whole on the cheapest one jumps between them as development nudges the costs, while
+  the equilibrium's own split among them moves smoothly. [inference]
+  At equilibrium only the total flow on each arc is unique; how the heavy trips share routes of
+  equal cost with the rest is left open, and the engine takes the proportions Frank–Wolfe's own
+  steps give. [inference]
+properties:
+  status: decided
+  decided_at: "0e42e235"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

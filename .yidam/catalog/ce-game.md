@@ -680,3 +680,10 @@ never developed is designed for what it carries, that after a round of developme
 ESALs stay the founding ones, some links carrying more and some less, and that a street carrying
 more is first resurfaced no later than as founded and one carrying less no sooner. The crate's 68
 tests pass.
+At 0e42e235 the game follows its heavy trips on the assignment's own routes. game::route_with
+routes an hour's trips with its heavy trips marked, and heavy_shares gives each link's heavy share
+as the marked flow through it over all the flow through it, at most 1, in place of putting each
+heavy trip whole on its cheapest route at the equilibrium's costs. Every assignment the game runs
+for the hour in effect marks that hour's heavy trips and warm starts carry the marked flows;
+set_fleet routes the hour again at once, as the routes then in effect followed none; and
+vehicles_a_day reads its heavy vehicles from the marked flows. The crate's 68 tests pass.

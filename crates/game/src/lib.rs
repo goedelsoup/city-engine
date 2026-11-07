@@ -1482,23 +1482,21 @@ pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, h
         .collect()
 }
 
-/// The share of the flow through each link that is heavy, by link id: `heavy`, the heavy trips,
-/// each put whole on its cheapest route at the costs `a`'s flows give meso's arcs, over all of
-/// `a`'s flow through the link, and no more than all of it. The heavy trips are not assigned to
-/// equilibrium with the rest, as the assignment keeps no route of any trip: this stands in for
-/// that, so a link's share is an approximation.
-pub fn heavy_shares(meso: &MesoSim, a: &Assignment, heavy: &[Trips], bpr: Bpr) -> Vec<f64> {
+/// The share of the flow through each link that is heavy, by link id: the flow of `a`'s marked
+/// trips, the heavy trips as [`route_with`] follows them on the routes it finds, over all of its
+/// flow through the link, and no more than all of it; all 0 if `a` marked none. The heavy trips
+/// share the routes of the trips between the same ends in the proportions Frank–Wolfe's own
+/// steps put them on, which equilibrium leaves open, so a link's share is one of many the same
+/// flows allow.
+pub fn heavy_shares(meso: &MesoSim, a: &Assignment) -> Vec<f64> {
     let links = meso.graph().link_count();
-    let arcs = assign::arcs_at(meso, &a.flows);
-    let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &f)| arc.time(bpr, f)).collect();
     let (mut all, mut through) = (vec![0.0; links], vec![0.0; links]);
-    for (arc, &f) in arcs.iter().zip(&a.flows) {
-        all[arc.link.0] += f;
+    if a.marked.len() != a.flows.len() {
+        return all;
     }
-    for (t, route) in heavy.iter().zip(assign::cheapest_routes(links, &arcs, heavy, &cost)) {
-        for i in route {
-            through[arcs[i].link.0] += t.rate;
-        }
+    for ((arc, &f), &m) in assign::arcs_at(meso, &a.flows).iter().zip(&a.flows).zip(&a.marked) {
+        all[arc.link.0] += f;
+        through[arc.link.0] += m;
     }
     through.iter().zip(&all).map(|(&h, &f)| if f > 0.0 { (h / f).min(1.0) } else { 0.0 }).collect()
 }
@@ -1636,10 +1634,14 @@ pub fn route(meso: &MesoSim, trips: &[Trips], bpr: Bpr) -> (Assignment, Turns) {
 /// As [`route`], starting from `flows` on meso's arcs if there are any: an assignment of the
 /// same trips on the same network, as a warm start.
 pub fn route_from(meso: &MesoSim, trips: &[Trips], bpr: Bpr, flows: Option<&[f64]>) -> (Assignment, Turns) {
-    let (arcs, a) = match flows {
-        Some(flows) => assign::assign_meso_from(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS, flows),
-        None => assign::assign_meso(meso, trips, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS),
-    };
+    route_with(meso, trips, &[], bpr, flows.map(|f| (f, &[][..])))
+}
+
+/// As [`route_from`], following `heavy`, the heavy trips among `trips`, on the routes found as
+/// the assignment's marked trips (see [`assign::assign_meso_marked`]), from `from`'s flows and
+/// marked flows if given.
+pub fn route_with(meso: &MesoSim, trips: &[Trips], heavy: &[Trips], bpr: Bpr, from: Option<(&[f64], &[f64])>) -> (Assignment, Turns) {
+    let (arcs, a) = assign::assign_meso_marked(meso, trips, heavy, bpr, ASSIGNMENT_CONVERGENCE, ASSIGNMENT_ROUNDS, from);
     let links = meso.graph().link_count();
     let turns = Turns { turns: a.all_turns(&arcs, links), sinks: a.sinks(&arcs, links) };
     (a, turns)
@@ -2007,7 +2009,7 @@ impl Game {
         let lens = Lens::new(micro, meso_city(city, meso, macro_, hour), seed);
         let network = Arc::new(lens.meso().clone());
         let links = network.graph().link_count();
-        let empty = Assignment { flows: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
+        let empty = Assignment { flows: Vec::new(), marked: Vec::new(), relative_gap: f64::INFINITY, iterations: 0 };
         let hours: Vec<_> = (0..24).map(|h| (end_rates(city, macro_, h), city_trips(city, macro_, h).into())).collect();
         let mut game = Game {
             lens,
@@ -2145,7 +2147,7 @@ impl Game {
         self.set_sources();
         self.pending.clear();
         if at_once {
-            let routes = route(self.lens.meso(), &self.hours[self.hour].1, self.bpr);
+            let routes = route_with(self.lens.meso(), &self.hours[self.hour].1, self.heavy_in(self.hour), self.bpr, None);
             self.apply(routes);
             self.turned();
         } else {
@@ -2257,8 +2259,14 @@ impl Game {
     /// another hour's from nothing.
     fn start(&self, hour: usize) -> JoinHandle<(Assignment, Turns)> {
         let (meso, trips, bpr) = (Arc::clone(&self.network), Arc::clone(&self.hours[hour].1), self.bpr);
-        let flows = (hour == self.hour).then(|| self.assignment.flows.clone());
-        thread::spawn(move || route_from(&meso, &trips, bpr, flows.as_deref()))
+        let heavy = self.heavy_in(hour).to_vec();
+        let from = (hour == self.hour).then(|| (self.assignment.flows.clone(), self.assignment.marked.clone()));
+        thread::spawn(move || route_with(&meso, &trips, &heavy, bpr, from.as_ref().map(|(f, m)| (&f[..], &m[..]))))
+    }
+
+    /// The heavy trips in `hour`, none without [`set_fleet`](Self::set_fleet).
+    fn heavy_in(&self, hour: usize) -> &[Trips] {
+        self.fleet.as_ref().map_or(&[], |(_, hours)| &hours[hour][..])
     }
 
     /// Sets each link's turning shares to the flows out of it in `routes`, and each sink's share
@@ -2270,11 +2278,11 @@ impl Game {
         self.set_heavy_shares();
     }
 
-    /// Sets each link's heavy share from the heavy trips this hour and the routes in effect,
-    /// counting meso's heavy metres at the shares that were in effect up to now.
+    /// Sets each link's heavy share from the heavy trips the routes in effect follow, counting
+    /// meso's heavy metres at the shares that were in effect up to now.
     fn set_heavy_shares(&mut self) {
-        let Some((driver, hours)) = &self.fleet else { return };
-        let shares = heavy_shares(&self.network, &self.assignment, &hours[self.hour], self.bpr);
+        let Some((driver, _)) = &self.fleet else { return };
+        let shares = heavy_shares(&self.network, &self.assignment);
         self.meso_heavy = (self.meso_heavy_metres(), self.lens.meso().log().link_metres.clone());
         self.lens.set_heavy(*driver, &shares);
         self.heavy_shares = shares;
@@ -2300,7 +2308,10 @@ impl Game {
         if self.split.is_some() {
             self.resplit(false).expect("the trips were split before");
         } else {
-            self.set_heavy_shares();
+            // The routes in effect followed no heavy trips, nor do those being found.
+            self.pending.clear();
+            let routes = route_with(self.lens.meso(), &self.hours[self.hour].1, self.heavy_in(self.hour), self.bpr, None);
+            self.apply(routes);
         }
     }
 
@@ -2524,11 +2535,8 @@ impl Game {
         let links = self.network.graph().link_count();
         let mut day = vec![(0.0, 0.0); links];
         for (h, (_, trips)) in self.hours.iter().enumerate() {
-            let (a, _) = route(&self.network, trips, self.bpr);
-            let shares = match &self.fleet {
-                Some((_, heavy)) => heavy_shares(&self.network, &a, &heavy[h], self.bpr),
-                None => vec![0.0; links],
-            };
+            let (a, _) = route_with(&self.network, trips, self.heavy_in(h), self.bpr, None);
+            let shares = heavy_shares(&self.network, &a);
             for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.flows) {
                 let (share, link) = (shares[arc.link.0], &mut day[arc.link.0]);
                 link.0 += 3600.0 * f * (1.0 - share);

@@ -49,3 +49,27 @@ between 185.2 and 186.6 thousand 2002 dollars a year over 100 years, and from 16
 167.4 and 170.4 over 60, highest after the first round. The mains do not change, and the water
 charges and property tax grow with the dwellings. Its doc comment says the output is evidence
 about the engine, never about cities.
+
+Re-run at a0b80ff1, the game at 0e42e235, its heavy trips followed on the assignment's own routes,
+spending averaged over 100 years, the rows are:
+
+        0       1560        18641.9            0     0.0%       0.0%       0      0               183.4               146.5               757.7              2450.0                 0.0
+        1       1572        18640.2           25     1.5%      -0.7%       1      1               183.4               146.5               763.6              2468.9                 0.0
+        2       1586        18638.3           24     1.3%      -0.7%       1      1               183.4               146.5               770.4              2490.9                 0.0
+        3       1601        18636.3           20     1.6%      -1.1%       0      3               183.4               146.5               777.6              2514.4                 0.0
+        4       1618        18634.0           22     2.2%      -1.0%       0      7               183.4               146.5               785.9              2541.1                 0.0
+    round 5: new floor pays nowhere; nothing grew
+
+Run with `-- 60`, the rows are:
+
+        0       1560        18641.9            0     0.0%       0.0%       0      0               164.3               118.7               757.7              2450.0                 0.0
+        1       1572        18640.2           25     1.5%      -0.7%       1      1               164.3               118.7               763.6              2468.9                 0.0
+        2       1586        18638.3           24     1.3%      -0.7%       1      1               164.3               118.7               770.4              2490.9                 0.0
+        3       1601        18636.3           20     1.6%      -1.1%       0      3               164.3               118.7               777.6              2514.4                 0.0
+        4       1618        18634.0           22     2.2%      -1.0%       0      7               164.3               118.7               785.9              2541.1                 0.0
+    round 5: new floor pays nowhere; nothing grew
+
+With the heavy trips followed, the most any link's ESALs rose and fell over its design is at most
+2.2% and 1.1%, the links resurfaced sooner number at most 1 and later at most 7, and the street
+line stays at 183.4 thousand 2002 dollars a year over 100 years and 164.3 over 60, to the tenth,
+in every round. The links over design number between 20 and 25.

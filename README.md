@@ -143,8 +143,8 @@ slice of traffic:
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
   every hour by the engine's reading. They are 12 m long and want two thirds of a car's speed,
   gameplay defaults borrowed from traffic-design's freeway on-ramp scenario. The pack gives no
-  daily share for the city's housing, so it sends none. Each link's heavy share comes from putting the
-  heavy trips whole on their cheapest routes at the assignment's costs, an approximation; micro
+  daily share for the city's housing, so it sends none. Each link's heavy share is the heavy trips'
+  flow through it as the assignment follows them on its own routes, over all of it; micro
   spawns heavy vehicles in that share and logs their metres apart, and meso's heavy metres are
   its metres in it. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
@@ -175,9 +175,9 @@ founding. The costs are planning-model averages, not a bid for any street, and t
 revenue to set against them yet.
 Heavier axle loading wears those pavements faster (`--example pavement-load-probe`). On
 pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
-the streets' mean serviceability after 20 years from 2.5 to 1.26, and twice it to 0.38, every
-street worn out before then. After four rounds of development 24 streets carry more than they
-were built for, and those 24 wear out early. The city's ESALs still fall a little, because the
+the streets' mean serviceability after 20 years from 2.5 to 1.25, and twice it to 0.36, every
+street worn out before then. After four rounds of development 22 streets carry more than they
+were built for, and those 22 wear out early. The city's ESALs still fall a little, because the
 trip distribution draws to each end in proportion to what every end sends: the grown block
 draws more of the industrial gates' heavy trips, fewer of them cross the city to other gates,
 and the links per heavy trip fall from 5.1017 to 5.0981 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
@@ -185,9 +185,13 @@ on pavement condition, though the engine measures serviceability, not the condit
 pack names.
 Each street is designed once, for the weekday ESALs it carries as the city is founded, and
 wears by those it carries now, a gameplay default (`pavement-design-load`), so development
-reaches the street budget (`--example development-budget-probe`): four rounds raise the street
-line from 183.4 to between 185.2 and 186.6 thousand 2002 dollars a year over 100 years, while
-single links swing up to 43.1% over and 23.1% under their design as heavy trips change route.
+reaches the street budget (`--example development-budget-probe`), though in the starter city
+too little to show: the street line stays at 183.4 thousand 2002 dollars a year over 100 years
+through four rounds, no link moving more than 2.2% from its design. The heavy trips follow the
+assignment's own routes, as marked trips that take every step its other trips take; each put
+whole on its cheapest route instead, they jumped between nearly tied routes as development
+nudged the costs, swinging links' heavy vehicles by up to 26.8% and raising the street line by
+as much as 1.7% for no reason of the land's (`--example heavy-route-probe`).
 The same resurfacing sets how much sunlight the streets reflect, the last of
 urban-environment-health's source terms to run (`--example street-albedo-probe`). Each link's
 lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid, rising in a
@@ -1356,7 +1360,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**237 nodes** · 15 open · 258 sources · claims 1755v / 791i / 34o · edges 522v / 21i / 0o · genesis 2026-10-18
+**238 nodes** · 15 open · 259 sources · claims 1762v / 793i / 34o · edges 524v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
