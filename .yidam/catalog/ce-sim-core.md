@@ -943,3 +943,11 @@ a half on a shared ride of two, and one over the occupancy of three or more. A t
 at an occupancy of 3.5, and holds the three driven legs' costs at 3.3, 1.65 and 0.1 plus 3
 over 3.5, the walk and bike legs unchanged, fewer vehicles a person, and more walking and
 cycling. The crate's 222 tests pass.
+
+At bc153b57 the mode choice module gains Traveller, a worker's income, vehicles a worker, work
+zone, car cost a metre, out-of-vehicle times, shared rides' extra times, occupancy of three or
+more and bike and walk speeds, whose commute builds a Commute from a car time, a distance and a
+charge, the vehicle's cost and charge shared among its riders and no transit leg; and
+vehicles_per_ite_vehicle, the vehicles a split drives for each vehicle ITE counts, through
+NCHRP 758's baseline. A test holds a traveller's legs and that a split counts fewer vehicles
+than ITE. The crate's 223 tests pass.

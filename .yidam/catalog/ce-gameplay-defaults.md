@@ -517,3 +517,15 @@ reflectance to the seven-year one, held after, and new asphalt at each resurfaci
 reconstruction. The loader now takes a whole number from one to twelve written out as a word in
 an unexported span, as the node writes seven; a test in the pack crate holds that seven quotes
 7, and that seventy, 7.5 and -7 are not quoted.
+
+At bc153b57 the file gains twelve entries for the game's mode split, each not a corpus claim:
+macro-traveller-income, 40000; macro-traveller-vehicles-per-worker, 1; macro-work-zone-cbd,
+false; macro-work-zone-employment-density, 24, open, naming the bike density node; macro-car-cost-per-km,
+0.10; macro-drive-alone-out-of-vehicle, 2 min; macro-shared-ride-2-extra-time, 5 min;
+macro-shared-ride-2-out-of-vehicle, 4 min; macro-shared-ride-3plus-extra-time, 10 min;
+macro-shared-ride-3plus-out-of-vehicle, 6 min; macro-bike-speed, 15 km/h; and
+macro-mode-split-car-time, free-flow, the quickest route on empty streets with no congestion
+fed back. All but the density are absent, each the commute probes' figure carried into play.
+macro-work-mode-choice's rationale now says the loop splits each trip's light vehicles and that
+splitting every purpose by a work model is the engine's assumption, and the two occupancy
+entries say the loop reads them.
