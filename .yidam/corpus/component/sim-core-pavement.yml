@@ -52,6 +52,9 @@ description: |
   reading; the pack exports the rule's triggers and gains, not its deterioration after an
   improvement. [inference] The rule's cost side is not run: no cost is exported. [verified]
   Source: [the pack](../../catalog/pack-civic-infrastructure.md).
+  From 918831c9 the game designs each Pavement for a street's founding ESALs and wears it by
+  its ESALs now (see [the design load](../engine-choice/pavement-design-load.yml)). [verified]
+  Source: [the game crate](../../catalog/ce-game.md) at 918831c9.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/pavement.rs

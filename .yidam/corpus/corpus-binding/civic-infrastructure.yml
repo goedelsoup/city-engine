@@ -128,7 +128,12 @@ description: |
   trip distribution's: as the grown block draws more of the industrial gates' heavy trips, fewer
   run to gates across the city, so the links per heavy trip fall from 5.1017 to 5.0981 and the
   heavy vehicle-links from 16957.9 to 16950.3, though heavy trips rise. [verified] Source: [the
-  distribution draw probe](../../catalog/ce-distribution-draw-probe.md) at 58edacc3. So the engine gives the pack's sign link by link, in serviceability, not the
+  distribution draw probe](../../catalog/ce-distribution-draw-probe.md) at 58edacc3. Designed
+  for the founding ESALs, the streets development loads are resurfaced sooner and the others
+  later, and four rounds raise the street budget from 183.4 to between 185.2 and 186.6 thousand
+  2002 dollars a year over 100 years, the pack's sign carried from land into the budget.
+  [verified] Source: [the development budget
+  probe](../../catalog/ce-development-budget-probe.md) at 3a1c8993. So the engine gives the pack's sign link by link, in serviceability, not the
   index the pack names. [inference]
   **Peak load against SAIDI.** The pack exports that peak-load aging raises SAIDI, at tier
   inference and with no magnitude, its node's consequence an outage to all customers served by

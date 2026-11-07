@@ -8,6 +8,10 @@ description: |
   no value for it, and the starter city's demand is the same every weekday, so a street is
   designed for the traffic it has. [verified] Source: the entry's gap and rationale, and
   [the design period](pavement-design-period-years.yml).
+  From 918831c9 a street is designed for the traffic it has as the city is founded, and
+  pavement-design-load carries development's growth onto it (see [the design
+  load](pavement-design-load.yml)). [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 918831c9.
 properties:
   choice_kind: gameplay-default
   key: pavement-design-growth-factor

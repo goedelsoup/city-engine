@@ -1,0 +1,43 @@
+class: engine-choice
+label: "Pavement design load: designed for the founding ESALs, worn by today's"
+description: |
+  A gameplay default, not a corpus claim: each street's pavement is designed once, for the
+  weekday ESALs it carries as the city is founded, and then wears by the ESALs its traffic brings
+  now, and the streets are classed arterials by the ESALs they were designed for. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game](../../catalog/ce-game.md) at 918831c9.
+  Its gap is absent: civic-infrastructure's design-ESAL model exports no rule for which year's
+  traffic a city street is designed for or when it is designed again. [verified] Source: the
+  entry's gap, and [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md).
+  That a street is not designed again as its land grows is the engine's stand-in. [verified]
+  Source: the entry's rationale.
+  Before, the street budget designed each pavement for the ESALs it carried at the time it was
+  read, so development thickened a loaded street's pavement on paper and never moved its
+  resurfacing. [verified] Source: [the game](../../catalog/ce-game.md) at 918831c9, which
+  separates the design ESALs from the load. Now four rounds of development, growing only the
+  mixed block, leave 24 links carrying more than they were designed for, some links up to 43.1%
+  over their design and others 23.1% under it, and the street line rises from 183.4 to between
+  185.2 and 186.6 thousand 2002 dollars a year over 100 years, highest after the first round.
+  [verified] Source: [the development budget
+  probe](../../catalog/ce-development-budget-probe.md) at 3a1c8993.
+  The links' swings do not grow with the rounds, so they come less from the new homes' traffic
+  than from the heavy trips, each put whole on its cheapest route, turning from one street to
+  another as costs shift. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: pavement-design-load
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-pavement.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
