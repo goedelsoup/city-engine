@@ -26,6 +26,13 @@ description: |
   That is less than the probe's cut on commutes, since a trip in play adds its distance beyond the
   gates to the car's time and cost both, and a charge is then a smaller part of what driving
   costs. [inference]
+  From cd4536ac what the charge takes is a line of the city's budget in 1990 dollars, the year
+  read from the pack's units on Model 26W's income terms, and totalled only with other 1990
+  lines, of which there are none (see [the budget by price
+  year](budget-totalled-only-within-a-price-year.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) and [the binding crate](../../catalog/ce-binding.md) at
+  cd4536ac. So the charge stays in the model's money as it enters the budget, rather than being
+  carried to another year by an index the engine does not hold. [inference]
 properties:
   status: decided
   decided_at: 2e21992b
@@ -46,5 +53,9 @@ links:
     relationship: related-to
     claim_tag: verified
     source: ce-play-split-probe
+  - target: budget-totalled-only-within-a-price-year.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of

@@ -18,6 +18,12 @@ description: |
   and the player reads four. [inference] The spending is an average over a span the caller
   gives, as the costs fall unevenly over the years, and the span changes the figure, which is
   why the probe and the viewer print it. [inference]
+  From cd4536ac a fifth line is the cordon charge taken in, in 1990 dollars, 0 until a charge is
+  set; at a charge of 4 on the office blocks it takes 2195.0 thousand a year, alone in its price
+  year. [verified] Source: [the game crate](../../catalog/ce-game.md) and [the budget
+  probe](../../catalog/ce-budget-probe.md) at cd4536ac. The viewer lists it among the others, at 0.0, as it sets no
+  cordon.
+  [verified] Source: [the viewer](../../catalog/ce-viewer.md) at cd4536ac.
 properties:
   status: decided
   decided_at: 19b6537f
