@@ -951,3 +951,13 @@ charge, the vehicle's cost and charge shared among its riders and no transit leg
 vehicles_per_ite_vehicle, the vehicles a split drives for each vehicle ITE counts, through
 NCHRP 758's baseline. A test holds a traveller's legs and that a split counts fewer vehicles
 than ITE. The crate's 223 tests pass.
+At 0e42e235 sim_core::assign can follow marked trips on the routes it finds. Assignment gains
+marked, the marked trips' flow on each arc, empty when none are marked; assign_meso_marked takes
+the marked trips beside the trips and a warm start of both flows. Every all-or-nothing step loads
+each marked trip on the same cheapest-route tree as the trips from its origin, and Frank–Wolfe
+takes the marked flows the same step as the trips', the settling rounds averaging them alike,
+while only the trips price the arcs, so the trips' flows are bitwise those found unmarked. A warm
+start without marked flows starts them all-or-nothing at the costs the flows give. Its test
+marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were holds that a quarter of a
+single pair's trips, marked, carry a quarter of every arc's flow and leave the flows unchanged.
+The crate's 224 tests pass.
