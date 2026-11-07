@@ -53,7 +53,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 38v / 9i / 0o | 2v / 0i / 0o | 163 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 39v / 9i / 0o | 2v / 0i / 0o | 166 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 26v / 4i / 0o | 3v / 0i / 0o | 124 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 19v / 3i / 0o | 1v / 0i / 0o | 89 |
@@ -158,7 +158,7 @@ Sorted by: kind, then alphabetically.
 | [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 44 |
+| [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 7v / 3i / 0o | 3v / 0i / 0o | 53 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 15v / 5i / 0o | 3v / 0i / 0o | 74 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
