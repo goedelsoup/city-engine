@@ -84,6 +84,11 @@ description: |
     smaller grid the averaging moved the headless run's ten minutes a little, 447 left turns
     against 477 and 104 conflicts under SSAM's screen against 110. [verified] Source:
     [headless](../../catalog/ce-headless.md) at 9841bfa6.
+  From 0e42e235 an assignment can follow marked trips: assign_meso_marked loads each on the
+  same tree as the trips from its origin and steps its flows with theirs, the settling rounds
+  averaging them alike, and Assignment::marked gives them, while only the trips price the arcs.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 0e42e235, and the test
+  marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs

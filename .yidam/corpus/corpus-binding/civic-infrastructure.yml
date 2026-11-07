@@ -133,7 +133,13 @@ description: |
   later, and four rounds raise the street budget from 183.4 to between 185.2 and 186.6 thousand
   2002 dollars a year over 100 years, the pack's sign carried from land into the budget.
   [verified] Source: [the development budget
-  probe](../../catalog/ce-development-budget-probe.md) at 3a1c8993. So the engine gives the pack's sign link by link, in serviceability, not the
+  probe](../../catalog/ce-development-budget-probe.md) at 3a1c8993. That rise was the heavy
+  trips jumping between routes; followed on the assignment's own routes from 0e42e235, the street
+  line stays at 183.4 in every round, and after 4 rounds of development 22 links carry more than
+  they were designed for and 58 fewer, the heavy share times 1.5 lowering the mean
+  serviceability after 20 years to 1.2496 and times 2 to 0.3645. [verified] Source: [the
+  development budget probe](../../catalog/ce-development-budget-probe.md) and [the pavement load
+  probe](../../catalog/ce-pavement-load-probe.md), re-run at a0b80ff1. So the engine gives the pack's sign link by link, in serviceability, not the
   index the pack names. [inference]
   **Peak load against SAIDI.** The pack exports that peak-load aging raises SAIDI, at tier
   inference and with no magnitude, its node's consequence an outage to all customers served by
