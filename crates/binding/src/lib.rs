@@ -1386,7 +1386,9 @@ pub fn game_internal_capture(pack: &Pack, defaults: &ChoicesFile) -> Result<Inte
 /// aging set's B, normal life, exponents m and n, reference hottest-spot and reference ambient,
 /// and the rated set's top-oil and hottest-spot rises and its observed range for the loss ratio
 /// R, which each transformer draws over uniformly (`transformer-loss-ratio-draw`). Each runs at
-/// one steady load per unit of rating (`transformer-load-per-unit`), at the reference ambient.
+/// a steady load per unit of rating, at the reference ambient: rated for the founding city's
+/// weekday trip ends it serves at one load (`transformer-load-per-unit`), and loaded by those it
+/// serves now (`transformer-load-share`).
 /// That the reference ambient is the ambient a transformer runs in, and that a steady load
 /// stands for a day's, are the engine's readings; the values are the pack's but the load. The
 /// range is returned as R's ends.
@@ -1433,6 +1435,11 @@ pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transfor
     match choice_str(defaults, id)? {
         "uniform" => {}
         other => return Err(format!("{id} is {other}; the game draws a transformer's R only uniformly")),
+    }
+    let id = "transformer-load-share";
+    match choice_str(defaults, id)? {
+        "founding-trip-ends" => {}
+        other => return Err(format!("{id} is {other}; the game loads a transformer only by founding-trip-ends")),
     }
     let id = "transformer-load-per-unit";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
