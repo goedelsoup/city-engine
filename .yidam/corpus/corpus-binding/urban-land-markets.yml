@@ -64,6 +64,13 @@ description: |
   not lose. [inference] The engine has no listings and no market for a flat, only the
   quantitative city's floor prices across blocks 120 m apart, and its prices are only against
   the mean, so its 3.024% is not a figure to set against the pack's 6%. [inference]
+  The model node restates the quantitative city's closure as population moving freely between
+  the city and the wider economy at a reservation utility, and says that with agglomeration the
+  model can have many equilibria; the pack at 20294f3e carries neither line. [verified] Source:
+  [the model node](../../catalog/ulm-quantitative-city-closure.md) at 20294f3e. The engine's
+  development holds the city's workers instead, and from 552e390b can open the city at the
+  expected utility it has as founded. [verified] Source: [the game](../../catalog/ce-game.md) at
+  552e390b.
 properties:
   corpus: urban-land-markets
   pack_commit: 20294f3e46f8758cd97c3c4e08cad9786090d86d

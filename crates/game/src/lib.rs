@@ -1140,7 +1140,9 @@ fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefau
 }
 
 /// What a round of development reads: the quantitative city that prices the blocks, how far
-/// apart it takes them, the pro forma that says where new floor pays, and the share a round adds.
+/// apart it takes them, the pro forma that says where new floor pays, the share a round adds, and,
+/// if the city is open, the city as founded, whose expected utility the wider economy holds and
+/// whose mean prices the pro forma's value over cost is read at.
 #[derive(Debug, Clone)]
 pub struct DevelopmentDefaults {
     pub arsw: sim_core::arsw::Arsw,
@@ -1148,6 +1150,9 @@ pub struct DevelopmentDefaults {
     pub pro_forma: sim_core::proforma::ProForma,
     /// The share a round adds to each use whose new floor pays.
     pub step: f64,
+    /// The city as founded where workers move freely to and from the wider economy; none where
+    /// the city holds its workers, as it does unless [`Self::open`] opens it.
+    pub founded: Option<Founding>,
 }
 
 /// A block a round of development grew, and which of its floor.
@@ -1161,7 +1166,7 @@ pub struct Growth {
 
 impl DevelopmentDefaults {
     /// Reads the quantitative city, how far apart its blocks are, the pro forma and the gameplay
-    /// default `development-step` under `root`.
+    /// default `development-step` under `root`, the city holding its workers.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         Ok(DevelopmentDefaults {
@@ -1169,13 +1174,32 @@ impl DevelopmentDefaults {
             times: BlockTimes::load(root)?,
             pro_forma: ProFormaDefaults::load(root)?.0,
             step: binding::game_development_step(&defaults)?,
+            founded: None,
         })
     }
 
-    /// `city`'s blocks under the quantitative city, as [`block_values`] gives them at the
-    /// times between them [`BlockTimes::times`] gives.
+    /// These defaults with the city open, founded as `city`: workers move freely to and from the
+    /// wider economy at the expected utility `city` has, and prices are read against its means.
+    pub fn open(self, city: &StarterCity) -> Result<Self, String> {
+        let founded = founding(city, &self.arsw, &self.times.times(city)?)?;
+        Ok(DevelopmentDefaults { founded: Some(founded), ..self })
+    }
+
+    /// `city`'s blocks under the quantitative city at the times between them
+    /// [`BlockTimes::times`] gives: as [`block_values`] gives them where the city holds its
+    /// workers, and as [`open_block_values`] does where it is open.
     pub fn values(&self, city: &StarterCity) -> Result<Vec<BlockValue>, String> {
-        block_values(city, &self.arsw, &self.times.times(city)?)
+        Ok(self.priced(city)?.0)
+    }
+
+    /// `city`'s blocks as [`Self::values`] gives them, and the workers it holds against those the
+    /// city as founded held, one where the city holds its workers.
+    pub fn priced(&self, city: &StarterCity) -> Result<(Vec<BlockValue>, f64), String> {
+        let times = self.times.times(city)?;
+        match &self.founded {
+            Some(founded) => open_block_values(city, &self.arsw, &times, founded),
+            None => Ok((block_values(city, &self.arsw, &times)?, 1.0)),
+        }
     }
 
     /// One round of development: on each block where new floor for living leaves something for
@@ -1267,7 +1291,8 @@ fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
 }
 
 /// One of the city's blocks under the quantitative city: the shares of the city's workers who
-/// live and work on it, and its prices, each against the mean over the blocks that have one.
+/// live and work on it, and its prices, each against a mean over the blocks that have one, the
+/// city's own or, in the open city, the founded city's.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BlockValue {
     pub column: usize,
@@ -1295,17 +1320,63 @@ impl BlockValue {
 /// time. A block's floor for living is its dwellings and its floor for work its uses' floor
 /// area and leasable area; its land is that of every block and its fundamentals one. `times[i][j]`
 /// is the time from the i-th block to the j-th, s, as [`BlockTimes::times`] gives it. Nothing
-/// acts on the values; they are the model's answer for the city as it stands.
+/// acts on the values; they are the model's answer for the city as it stands, its prices against
+/// its own means, as a city holding its workers would give them.
 pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]) -> Result<Vec<BlockValue>, String> {
     let (cells, blocks, e) = block_equilibrium(city, m, times)?;
     let rent = e.land_rent(m, &blocks);
-    let against_mean = |x: &[f64]| -> Vec<Option<f64>> {
-        let had: Vec<f64> = x.iter().copied().filter(|&v| v > 0.0).collect();
-        let mean = had.iter().sum::<f64>() / had.len() as f64;
-        x.iter().map(|&v| (v > 0.0).then(|| v / mean)).collect()
-    };
-    let (floor, commercial, land) = (against_mean(&e.floor_price), against_mean(&e.commercial_price), against_mean(&rent));
-    Ok(cells
+    let means = [mean_price(&e.floor_price), mean_price(&e.commercial_price), mean_price(&rent)];
+    Ok(valued(&cells, &e, &rent, means.map(|x| 1.0 / x)))
+}
+
+/// What the city as founded sets for the cities development makes of it: its expected utility,
+/// which workers in the wider economy can have, and the mean prices new floor is priced against.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Founding {
+    /// The city's expected utility on the solver's one worker, as [`sim_core::arsw::Equilibrium`]
+    /// gives it.
+    pub utility: f64,
+    /// Its mean price of floor for living and for work, and of its land's rent, on one worker,
+    /// each over the blocks that have one.
+    pub means: [f64; 3],
+}
+
+/// `city` as founded under `m` at `times`, as [`block_values`] takes them.
+pub fn founding(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]) -> Result<Founding, String> {
+    let (_, blocks, e) = block_equilibrium(city, m, times)?;
+    let rent = e.land_rent(m, &blocks);
+    Ok(Founding { utility: e.utility, means: [mean_price(&e.floor_price), mean_price(&e.commercial_price), mean_price(&rent)] })
+}
+
+/// `city`'s blocks as [`block_values`] gives them, but in the open city: workers move freely
+/// between the city and the wider economy at the expected utility the city `founded` had, so the
+/// city draws as many as hold it there ([`sim_core::arsw::Arsw::open`]), and its prices rise or
+/// fall with them, each against the founded city's mean. Returns the values and the workers
+/// against those the founded city held.
+pub fn open_block_values(
+    city: &StarterCity,
+    m: &sim_core::arsw::Arsw,
+    times: &[Vec<f64>],
+    founded: &Founding,
+) -> Result<(Vec<BlockValue>, f64), String> {
+    let (cells, blocks, e) = block_equilibrium(city, m, times)?;
+    let rent = e.land_rent(m, &blocks);
+    let workers = m.open(&e, founded.utility)?;
+    let level = workers.powf(m.price_in_workers());
+    Ok((valued(&cells, &e, &rent, founded.means.map(|x| level / x)), workers))
+}
+
+/// The mean of the prices a city's blocks have, over those that have one.
+fn mean_price(x: &[f64]) -> f64 {
+    let had: Vec<f64> = x.iter().copied().filter(|&v| v > 0.0).collect();
+    had.iter().sum::<f64>() / had.len() as f64
+}
+
+/// The blocks at `cells` under `e`, each price and `rent` times its entry in `scale`, floor for
+/// living, for work and land.
+fn valued(cells: &[(usize, usize)], e: &sim_core::arsw::Equilibrium, rent: &[f64], scale: [f64; 3]) -> Vec<BlockValue> {
+    let priced = |v: f64, k: usize| (v > 0.0).then(|| v * scale[k]);
+    cells
         .iter()
         .enumerate()
         .map(|(i, &(column, row))| BlockValue {
@@ -1313,11 +1384,11 @@ pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f
             row,
             residents: e.residents[i],
             workers: e.workers[i],
-            floor_price: floor[i],
-            commercial_price: commercial[i],
-            land_rent: land[i].unwrap_or(0.0),
+            floor_price: priced(e.floor_price[i], 0),
+            commercial_price: priced(e.commercial_price[i], 1),
+            land_rent: priced(rent[i], 2).unwrap_or(0.0),
         })
-        .collect())
+        .collect()
 }
 
 /// `commutes[i][j]`, the share of the city's workers living on the i-th of its blocks and
@@ -3620,6 +3691,31 @@ mod tests {
             let (homes, work) = b.residuals(&d.pro_forma);
             homes.into_iter().chain(work).all(|r| r <= 0.0)
         }));
+    }
+
+    #[test]
+    fn the_open_city_prices_its_founding_as_the_closed_one_and_draws_workers_to_new_floor() {
+        let root = pack::repo_root().unwrap();
+        let mut city = game().city().clone();
+        let closed = DevelopmentDefaults::load(&root).unwrap();
+        let open = closed.clone().open(&city).unwrap();
+        let ((was, held), (now, drawn)) = (closed.priced(&city).unwrap(), open.priced(&city).unwrap());
+        assert_eq!(held, 1.0);
+        assert!((drawn - 1.0).abs() < 1e-9, "{drawn}");
+        for (a, b) in was.iter().zip(&now) {
+            for (x, y) in [(a.floor_price, b.floor_price), (a.commercial_price, b.commercial_price), (Some(a.land_rent), Some(b.land_rent))]
+            {
+                assert_eq!(x.is_some(), y.is_some());
+                assert!((x.unwrap_or(0.0) - y.unwrap_or(0.0)).abs() < 1e-9, "({}, {})", a.column, a.row);
+            }
+        }
+        // The mixed block's new homes draw workers from the wider economy, and its price of a
+        // dwelling's floor falls from where it was founded.
+        city.demand = closed.develop(&city).unwrap().0;
+        let price = |v: &[BlockValue]| v.iter().find(|b| (b.column, b.row) == (2, 3)).and_then(|b| b.floor_price).unwrap();
+        let (opened, drawn) = open.priced(&city).unwrap();
+        assert!(drawn > 1.0, "{drawn}");
+        assert!(price(&opened) < price(&now), "{} {}", price(&opened), price(&now));
     }
 
     #[test]

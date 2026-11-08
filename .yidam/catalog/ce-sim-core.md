@@ -961,3 +961,15 @@ start without marked flows starts them all-or-nothing at the costs the flows giv
 marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were holds that a quarter of a
 single pair's trips, marked, carry a quarter of every arc's flow and leave the flows unchanged.
 The crate's 224 tests pass.
+At 552e390b the quantitative city reports Equilibrium::utility, the expected utility of the
+city's one worker, the log of the sum over pairs of blocks of e^(ε u), over ε, up to the Fréchet
+scale's constant. Its module comment names the paper's own closure, population moving freely
+between the city and the wider economy at a reservation utility, as the scale; H workers on fixed
+floor and land move every pair's utility alike, by θ ln H with θ = η + λ + α − 1 − (1−β)(λ+α),
+which Arsw::utility_in_workers gives, and every price by H^(λ+α), which Arsw::price_in_workers
+gives. Arsw::open gives the workers a city draws at a reservation utility, at
+ln H = (Ū − U₁)/θ, and refuses a θ that is not negative. Its test
+workers_on_a_share_of_the_floor_move_utility_by_theta_and_prices_by_lambda_plus_alpha holds that
+a city on a third of the floor and land moves utility by θ ln 3 and prices by 3^(λ+α), and that
+each city opened at the other's utility draws three workers or a third of one. The crate's 225
+tests pass.

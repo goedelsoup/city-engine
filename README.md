@@ -399,6 +399,15 @@ A permit that binds keeps a block's price up (`--example regulation-price-probe`
 end, development leaves the mixed block at 1.1304 times the other blocks' price of a dwelling's
 floor; under permits of 160, 140 and 120 dwellings it stays at 1.1701, 1.2219 and 1.2848. That
 is the sign urban-land-markets' pack gives for land-use regulation on sale prices.
+Development holds the city's workers, while the quantitative city's own closure lets them move
+freely to and from the wider economy at a reservation utility. The engine can open it, founded
+on the city as it stands, and then prices rise across the city as it draws workers
+(`--example open-city-probe`). Open, development spreads from round 11 to every block. It never
+stops, though: by round 40 the city holds 218 times its founding workers, as the mixed block's
+price rises in its floor to the 0.701 against a building cost that does not rise at all. Even the
+model's own floor cost, rising to the 0.333, would not catch it. So the game keeps the city
+holding its workers until something bounds the open one; a permit of the most any block holds
+does so only by stopping growth after 11 rounds, before it spreads.
 The same commutes between blocks give WHO HEAT's benefits of walking and cycling to work
 (`--example commute-health-probe`), each worker making ten one-way commutes a week, a gameplay
 default with no corpus count. In play nobody walks or cycles to work, as NCHRP 758's baseline
@@ -1360,7 +1369,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**238 nodes** · 15 open · 259 sources · claims 1762v / 793i / 34o · edges 524v / 21i / 0o · genesis 2026-10-18
+**239 nodes** · 15 open · 261 sources · claims 1776v / 798i / 34o · edges 526v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

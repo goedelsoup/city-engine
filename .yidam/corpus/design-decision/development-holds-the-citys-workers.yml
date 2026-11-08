@@ -1,0 +1,53 @@
+class: design-decision
+label: Development holds the city's workers, with the open city an option it does not take
+description: |
+  The quantitative city can be opened: its equilibrium reports the expected utility of its one
+  worker, and H workers on fixed floor and land move every pair's utility by θ ln H with
+  θ = η + λ + α − 1 − (1−β)(λ+α) and every price by H^(λ+α), so a city open to the wider economy
+  at a reservation utility draws the workers at ln H = (Ū − U₁)/θ. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 552e390b, and its test
+  workers_on_a_share_of_the_floor_move_utility_by_theta_and_prices_by_lambda_plus_alpha. That is
+  the paper's own closure, which urban-land-markets restates as population moving freely between
+  the city and the wider economy at a reservation utility. [verified] Source:
+  [the model node](../../catalog/ulm-quantitative-city-closure.md) at 20294f3e. The game can
+  found the open city on a city as it stands, whose expected utility the wider economy then holds
+  and whose mean prices new floor is read against; development still prices the blocks with the
+  city holding its workers, as it did, and nothing in the game opens it. [verified] Source:
+  [the game](../../catalog/ce-game.md) at 552e390b.
+  **Why not open.** At the quantitative city's parameters θ is -0.2063 and λ + α 0.8657, so the
+  open city has a size. [verified] Open, development on the starter city grows the mixed block's
+  homes for 4 rounds as it does holding the workers, then its floor for work and the offices'
+  beside it, and from round 11 every block's floor of each kind it holds, the city drawing 218
+  times the workers it was founded with by round 40 and still growing. [verified] Over rounds 30
+  to 40 the mixed block's price of a dwelling's floor rose as its dwellings to the 0.701, where
+  the cost of floor on fixed land under the quantitative city's capital share µ rises to the
+  0.333. [verified] Source: [the open city probe](../../catalog/ce-open-city-probe.md) at
+  f31b317f. The pro forma builds a unit of floor at the same cost however much a block holds, so
+  once a round pays in the open city, every later one pays more; even a building cost rising as
+  the quantitative city's own floor supply has it would rise slower than the price and not stop
+  it. [inference] The model node says that with agglomeration the model can have many
+  equilibria, the authors' counterfactuals taking the one nearest the observed, and the engine's
+  development, which lets floor answer price without limit, walks from the observed one to
+  another without end. [inference] That is evidence about the engine's development, never about
+  cities. [inference]
+  **The alternatives.** Open under a permit of the most any block holds at the start,
+  development stops after 11 rounds at 1680 dwellings and 49124 m², before any block but the
+  mixed block and the offices grows; holding its workers, it stops after 4 rounds at 1618
+  dwellings. [verified] Source: [the open city probe](../../catalog/ce-open-city-probe.md) at
+  f31b317f. So a permit bounds the open city only by keeping it from the spread that opening it
+  brings, and the spread awaits a bound the engine does not yet have, one that rises with a
+  block's floor faster than its price does or that comes from outside the city. [inference]
+properties:
+  status: decided
+  decided_at: "552e390b"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-arsw.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
