@@ -275,7 +275,11 @@ dwelling's net taxable value from urban-land-markets' pack: Tarrant's 2025 roll'
 Worth single-family parcel, 233,538 dollars at 2024 prices. That is 1,570.54 a dwelling and
 2,450.0 thousand 2024 dollars a year for the city (`--example property-tax-probe`). The rate and
 the value are the packs'; taxing a flat on a single-family house's value is a gameplay default,
-as no bound pack values a flat. A rate is dollars over dollars, so the levy is in the value's
+as no bound pack values a flat. That value is the founded city's average dwelling's, and each
+dwelling's moves from it with its block's price of a dwelling's floor, as urban-land-markets says
+Texas appraises at market value; so the founded city pays the same, and as the city's workers
+grow from outside the levy rises faster than its dwellings, to 5,623.1 thousand after 40 rounds
+against 5,288.0 with one value for every dwelling (`--example priced-tax-probe`). A rate is dollars over dollars, so the levy is in the value's
 2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
 not taxed, as no pack gives its value.
 The game gathers these into a budget of five lines (`--example budget-probe`): over 100 years
