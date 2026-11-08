@@ -1,0 +1,30 @@
+class: engine-choice
+label: "Lden evening penalty: 5 dB, the node's"
+description: |
+  A gameplay default, not a corpus claim: the game adds 5 dB to each evening hour before it
+  averages a façade's day into an Lden. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 64f8f25d.
+  Its gap is unexported: urban-environment-health's exposure/road-traffic-noise-lden.yml gives
+  the Lden "with a 5 dB penalty added to the evening and 10 dB to the night", at verified, and
+  its pack exports no value for it. [verified] Source: the same, and [its noise
+  nodes](../../catalog/ueh-road-noise-lden-and-ihd-pathway.md) read at 2d04b462.
+  The figure is the node's; reading it around the pack is the engine's, and the entry stands
+  until the pack carries it. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: lden-evening-penalty
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

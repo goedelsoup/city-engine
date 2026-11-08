@@ -175,6 +175,12 @@ description: |
   floor over the founded city's, and Game::budget prices the blocks to levy it (see [the
   decision that a taxable value follows price](../design-decision/taxable-value-follows-price.yml)).
   [verified] Source: [the game](../../catalog/ce-game.md) at 53bf0d0c.
+  From 64f8f25d Game::block_lden takes each kerb's hourly rolling noise and its street's other
+  way to the buildings beside it as an Lden, a block hearing its loudest side, and
+  NoiseExposureDefaults carries urban-environment-health's heart disease effect to a relative
+  risk there (see [the decision to hear road noise as a line at the
+  façade](../design-decision/road-noise-heard-as-a-line-at-the-facade.yml)).
+  [verified] Source: [the game](../../catalog/ce-game.md) at 64f8f25d.
 properties:
   crate: game
   source_path: crates/game
