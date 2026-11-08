@@ -985,3 +985,9 @@ its threshold and its ratio again for every 10 dB above; its test
 noise_risk_is_one_up_to_its_threshold_and_rises_by_its_ratio_each_10_db_above holds that at 1.05
 per 10 dB above 54 dB the risk is 1 at 54 dB, 1.05 at 64 and 1.05² at 74. The crate's 227 tests
 pass.
+
+At 11cc6330 idm::SpeedLimit holds a signed limit, m/s, and the share of a desired speed's excess
+over it that drivers give up; desired_speed takes that share of the excess off a v0 and nothing
+from a v0 at or below the limit, and on gives an IDM set with that v0. Its test
+a_limit_takes_its_share_of_the_excess_off_a_desired_speed_and_nothing_below_it holds both. The
+crate's 228 tests pass.

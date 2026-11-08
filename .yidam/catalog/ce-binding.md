@@ -378,3 +378,9 @@ At 64f8f25d game_lden reads lden-hours as three ordered hours of the day and
 lden-evening-penalty and lden-night-penalty in dB, and game_road_noise_ihd reads the effect
 road-noise-raises-ihd-incidence, refusing a magnitude that is not relative, dimensionless and
 per 10 dB, with its threshold from road-noise-ihd-threshold in dB.
+
+At d00a9875 game_speed_limit reads speed-limit-share, refusing any gap kind but absent and a
+share outside 0 to 1, and refuses a limit that is not above 0 km/h. game_micro_idm_under builds
+the micro IDM set with its v0 the speed drivers choose under a limit if one is given, and the
+meso flow–density curve, start-up, head lag, stood slowing and approach slowing are each built
+from that set.

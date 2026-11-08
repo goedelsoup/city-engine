@@ -580,3 +580,10 @@ road-noise-ischaemic-heart-disease with the span "The curve suggests a threshold
 tier verified. lden-hours, the day from 07:00, the evening from 19:00 and the night from 23:00,
 is absent: the exposure node names the penalties but no hours. They are read by
 binding::game_lden and binding::game_road_noise_ihd.
+
+At d00a9875 it gains speed-limit-share, 40%, absent: traffic-design's speed choice node holds
+that a cut in the signed limit lowered mean speed by 1.34 mph in Edinburgh, from 23.63 mph, and
+from 28.5 to 25.1 mph on 38 Welsh main roads, but no node says how a chosen speed follows a
+limit set below it. Its rationale reads Wales as 3.4 mph of an 8.5 mph excess and Edinburgh as
+1.34 mph of 3.63 mph, 37%. It is read by binding::game_speed_limit and
+binding::game_micro_idm_under.
