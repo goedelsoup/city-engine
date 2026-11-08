@@ -1,0 +1,32 @@
+class: engine-choice
+label: "Road noise IHD threshold: 54 dB, the node's"
+description: |
+  A gameplay default, not a corpus claim: the game raises a dwelling's relative risk of
+  ischaemic heart disease only for the Lden its façade hears above 54 dB. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 64f8f25d.
+  Its gap is unexported: urban-environment-health's
+  exposure-pathway/road-noise-ischaemic-heart-disease.yml says "The curve suggests a threshold
+  at 54 dB", at verified, and its pack exports the effect road-noise-raises-ihd-incidence as
+  0.05 per 10 dB with the threshold only in the basis text. [verified] Source: [its noise
+  nodes](../../catalog/ueh-road-noise-lden-and-ihd-pathway.md) read at 2d04b462.
+  The figure is the node's; reading it around the pack is the engine's, and the entry stands
+  until the pack carries it. [inference] Every façade the game has yet is above it, so it bounds
+  nothing in the starter city. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: road-noise-ihd-threshold
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

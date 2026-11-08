@@ -105,6 +105,47 @@ pub fn energy_sum(levels: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
     (energy > 0.0).then(|| 10.0 * energy.log10())
 }
 
+/// The A-weighted level, dB, at `d` metres, which must be above 0, from a straight road taken as
+/// an endless line of incoherent sources whose sound power a metre is `per_metre`, dB re
+/// 10⁻¹² W/m, on hard ground with nothing between: the power spreads over a half cylinder of
+/// radius `d`, so the level is the power a metre less 10·lg(π·d). Air absorption, the ground's
+/// own effect, screening and the façade's reflection are left out.
+pub fn line_level(per_metre: f64, d: f64) -> f64 {
+    per_metre - 10.0 * (std::f64::consts::PI * d).log10()
+}
+
+/// The day–evening–night level's periods and penalties: the hours of the day at which the day,
+/// the evening and the night begin, and the dB added to the evening's and the night's hours.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Lden {
+    pub day_from: usize,
+    pub evening_from: usize,
+    pub night_from: usize,
+    pub evening_penalty: f64,
+    pub night_penalty: f64,
+}
+
+impl Lden {
+    /// The dB added to the hour beginning at `hour`, 0 to 23.
+    pub fn penalty(&self, hour: usize) -> f64 {
+        let within = |from: usize, to: usize| (hour + 24 - from) % 24 < (to + 24 - from) % 24;
+        if within(self.evening_from, self.night_from) {
+            self.evening_penalty
+        } else if within(self.night_from, self.day_from) {
+            self.night_penalty
+        } else {
+            0.0
+        }
+    }
+
+    /// The day–evening–night level of 24 hourly levels, dB, the first beginning at midnight:
+    /// each hour's energy with its period's penalty, averaged over the 24. An hour with no level,
+    /// nothing having passed, adds no energy.
+    pub fn level(&self, hourly: &[Option<f64>; 24]) -> Option<f64> {
+        energy_sum(hourly.iter().enumerate().filter_map(|(h, l)| l.map(|l| (l + self.penalty(h), 1.0 / 24.0))))
+    }
+}
+
 /// The share of incoming shortwave radiation an asphalt road surface reflects as it ages: its
 /// reflectance when laid, and the reflectance it reaches after `aged_years`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -133,6 +174,22 @@ mod tests {
         let w = [-26.2, -16.1, -8.6, -3.2, 0.0, 1.2, 1.0, -1.1];
         let bands = (0..8).map(|i| Band { a: a[i], b: b[i], a_weighting: w[i] }).collect();
         RollingNoise { bands, v_ref: 70.0 / 3.6 }
+    }
+
+    #[test]
+    fn a_line_s_level_falls_3_db_a_doubling_of_distance_and_lden_weights_its_periods() {
+        assert!((line_level(80.0, 10.0) - (80.0 - 10.0 * (std::f64::consts::PI * 10.0).log10())).abs() < 1e-12);
+        assert!((line_level(80.0, 10.0) - line_level(80.0, 20.0) - 10.0 * 2f64.log10()).abs() < 1e-12);
+        let periods = Lden { day_from: 7, evening_from: 19, night_from: 23, evening_penalty: 5.0, night_penalty: 10.0 };
+        let penalties: Vec<f64> = (0..24).map(|h| periods.penalty(h)).collect();
+        assert_eq!(penalties.iter().filter(|&&p| p == 0.0).count(), 12);
+        assert_eq!(penalties.iter().filter(|&&p| p == 5.0).count(), 4);
+        assert_eq!(penalties.iter().filter(|&&p| p == 10.0).count(), 8);
+        assert_eq!((penalties[6], penalties[7], penalties[19], penalties[23]), (10.0, 0.0, 5.0, 10.0));
+        let flat = periods.level(&[Some(60.0); 24]).unwrap();
+        let expected = 10.0 * ((12.0 + 4.0 * 10f64.powf(0.5) + 8.0 * 10.0) / 24.0).log10() + 60.0;
+        assert!((flat - expected).abs() < 1e-9, "{flat} against {expected}");
+        assert_eq!(periods.level(&[None; 24]), None);
     }
 
     #[test]

@@ -8,8 +8,8 @@ use sim_core::arsw::Arsw;
 use sim_core::assign::{Bpr, ControlDelay, PedestrianTurns};
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
-use sim_core::emission::{AsphaltAlbedo, Band, NonExhaustPm25, RollingNoise, SpeedCorrected};
-use sim_core::health::ActiveTravelBenefit;
+use sim_core::emission::{AsphaltAlbedo, Band, Lden, NonExhaustPm25, RollingNoise, SpeedCorrected};
+use sim_core::health::{ActiveTravelBenefit, NoiseRisk};
 use sim_core::idm::IdmParams;
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
@@ -58,6 +58,7 @@ pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-n
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 pub const ROLLING_NOISE_NODE: &str = "source-term/cnossos-rolling-noise.yml";
 pub const ASPHALT_ALBEDO_NODE: &str = "source-term/asphalt-pavement-albedo.yml";
+pub const ROAD_NOISE_IHD_EFFECT: &str = "road-noise-raises-ihd-incidence";
 /// The octave bands CNOSSOS-EU's coefficients are given for, Hz.
 pub const OCTAVE_BANDS: [u32; 8] = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
 
@@ -651,6 +652,58 @@ pub fn game_asphalt_albedo(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
     let albedo =
         AsphaltAlbedo { initial: si(set, "solar_reflectance_initial")?, aged: si(set, "solar_reflectance_seven_years")?, aged_years };
     Ok((set.id.clone(), albedo))
+}
+
+/// The day–evening–night level's periods and penalties: the hours its day, evening and night
+/// begin, the gameplay default `lden-hours`, and the evening's and the night's penalties,
+/// `lden-evening-penalty` and `lden-night-penalty`, the exposure node's figures, which the pack
+/// does not carry.
+pub fn game_lden(defaults: &ChoicesFile) -> Result<Lden, String> {
+    let id = "lden-hours";
+    let hours: Vec<usize> = defaults
+        .get(id)
+        .and_then(|c| c.value.as_array())
+        .map(|a| a.iter().filter_map(|v| v.as_integer().and_then(|h| usize::try_from(h).ok())).collect())
+        .unwrap_or_default();
+    let [day_from, evening_from, night_from] = hours[..] else {
+        return Err(format!("{id} must give three whole hours, the day's, the evening's and the night's"));
+    };
+    if !(day_from < evening_from && evening_from < night_from && night_from < 24) {
+        return Err(format!("{id} must give the day's, evening's and night's hours in order within a day"));
+    }
+    let db = |id: &str| -> Result<f64, String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        match (c.as_f64(), c.unit) {
+            (Some(v), Some(Unit::Decibel)) => Ok(v),
+            _ => Err(format!("{id} must give a number of dB")),
+        }
+    };
+    Ok(Lden { day_from, evening_from, night_from, evening_penalty: db("lden-evening-penalty")?, night_penalty: db("lden-night-penalty")? })
+}
+
+/// How road traffic noise at a dwelling's façade raises its risk of ischaemic heart disease: the
+/// pack's effect `road-noise-raises-ihd-incidence`, a relative rise per 10 dB of Lden, above the
+/// gameplay default `road-noise-ihd-threshold`, the pathway node's threshold, which the pack
+/// gives only in words; with the effect's id.
+pub fn game_road_noise_ihd(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, NoiseRisk), String> {
+    let effect =
+        pack.effects.iter().find(|e| e.id == ROAD_NOISE_IHD_EFFECT).ok_or_else(|| format!("pack has no effect {ROAD_NOISE_IHD_EFFECT}"))?;
+    let m = effect.magnitude.as_ref().ok_or_else(|| format!("{ROAD_NOISE_IHD_EFFECT} gives no magnitude"))?;
+    if !m.relative || !matches!(m.unit, Unit::Dimensionless) || !m.basis.contains("per 10 dB") {
+        return Err(format!(
+            "{ROAD_NOISE_IHD_EFFECT} must give a relative rise per 10 dB, not {} {} on {}",
+            m.value,
+            m.unit.symbol(),
+            m.basis
+        ));
+    }
+    let id = "road-noise-ihd-threshold";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let threshold = match (c.as_f64(), c.unit) {
+        (Some(v), Some(Unit::Decibel)) => v,
+        _ => return Err(format!("{id} must give a number of dB")),
+    };
+    Ok((effect.id.clone(), NoiseRisk { per_10_db: m.value, threshold }))
 }
 
 /// The AASHTO 1993 flexible design equation's constants, from a set of its model's.

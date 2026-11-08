@@ -16,7 +16,8 @@ edge = 200.0
 # left-turn lane, which runs the whole block.
 lanes = 2
 # Metres a lane takes across the plan, which sets how far a walker crosses: a street is its
-# through lanes each way and one lane between them, five lanes or 18 m. Only walkers read it.
+# through lanes each way and one lane between them, five lanes or 18 m. Walkers read it, and
+# so does how far each way's traffic is from the buildings.
 lane_width = 3.6
 # Metres from each kerb to the buildings, on both sides of every street.
 sidewalk = 3.0

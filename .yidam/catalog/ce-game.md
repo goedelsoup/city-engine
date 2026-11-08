@@ -726,3 +726,13 @@ a_dwelling_s_taxable_value_moves_with_its_price holds that the mixed block's pri
 founded price and above block (1, 1)'s, that 1.21 times the workers raise the tax by 1.21 to the
 λ + α, and that a round of development raises the tax by more than the dwellings. The crate's
 71 tests pass.
+
+At 64f8f25d Grid::facade_distances puts a building 6.6 m from the middle of its own way's
+through lanes and 17.4 m from the other way's, across the sidewalk and the street's lanes.
+NoiseExposureDefaults carries the rolling noise set, the Lden periods and the heart disease
+effect, and Game::block_lden takes each kerb's hourly flows from the game's 24 hourly
+assignments, every vehicle a light one at the micro set's v0, sums each way's line level at the
+façade, weights the day into an Lden, and gives a block the level of its loudest side. Its test
+a_facade_hears_both_ways_of_its_street_and_a_block_hears_its_loudest_side holds the two
+distances, that every block of the nine hears all four sides, that a block's level is its
+loudest side's, and that a façade hears more than its own way alone. The crate's 72 tests pass.

@@ -1173,3 +1173,55 @@ gap_kind = "selection"
 gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and no value for a flat; the starter city's dwellings are flats, land use 221."
 rationale = "Every dwelling is taxed on the single-family average's net taxable value, which is what the city's rate is levied on once its exemptions are taken off; it is the engine's reading, not a claim that a flat is worth a house. It levies 1,570.54 2024 dollars a dwelling a year at civic-infrastructure's rate of 0.6725 per 100."
 used_by = "binding::game_property_tax, through game::PropertyTaxDefaults::load."
+
+[[entry]]
+id = "lden-evening-penalty"
+not_a_corpus_claim = true
+value = 5
+unit = "dB"
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "exposure/road-traffic-noise-lden.yml"
+span = "with a 5 dB penalty added to the evening and 10 dB to the night, held as a long-term, typically annual, average. It is the indicator of WHO's 2018 guideline level for average road traffic noise. [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at 2d04b462 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, the evening's penalty among them."
+rationale = "The evening's hours of a day-evening-night level are taken 5 dB louder than they are. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_lden, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
+
+[[entry]]
+id = "lden-night-penalty"
+not_a_corpus_claim = true
+value = 10
+unit = "dB"
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "exposure/road-traffic-noise-lden.yml"
+span = "with a 5 dB penalty added to the evening and 10 dB to the night, held as a long-term, typically annual, average. It is the indicator of WHO's 2018 guideline level for average road traffic noise. [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at 2d04b462 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, the night's penalty among them."
+rationale = "The night's hours of a day-evening-night level are taken 10 dB louder than they are. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_lden, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
+
+[[entry]]
+id = "lden-hours"
+not_a_corpus_claim = true
+value = [7, 19, 23]
+corpus = "urban-environment-health"
+gap_kind = "absent"
+gap = "urban-environment-health's exposure road-traffic-noise-lden says the level is averaged over 24 hours with penalties added to the evening and the night, and no node says at which hours the day, the evening and the night begin."
+rationale = "The day runs from 07:00, the evening from 19:00 and the night from 23:00, so the day has 12 hours, the evening 4 and the night 8, the hours the game's assignment gives traffic for falling each in one period. These are the hours most often used for the level, but no corpus the engine binds says so, and they are a gameplay value."
+used_by = "binding::game_lden, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
+
+[[entry]]
+id = "road-noise-ihd-threshold"
+not_a_corpus_claim = true
+value = 54
+unit = "dB"
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "exposure-pathway/road-noise-ischaemic-heart-disease.yml"
+span = "The curve suggests a threshold at 54 dB, with 1.05 (1.02–1.08) per 10 dB above it. [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at 2d04b462 exports the effect road-noise-raises-ihd-incidence as 0.05 relative per 10 dB, and gives the threshold it is stated above only in the magnitude's basis, as words, not as a value."
+rationale = "The relative risk of ischaemic heart disease rises by the effect's 5% per 10 dB of a façade's day-evening-night level above 54 dB and not below it, as the cohorts' curve the effect is read from shows. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_road_noise_ihd, through game::NoiseExposureDefaults::load, and the noise exposure probe."

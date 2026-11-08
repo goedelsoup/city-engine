@@ -19,6 +19,10 @@ description: |
   As with PM2.5, the engine stops at emission beside a link and propagates nothing (see
   [no concentration from engine emissions](no-concentration-from-engine-emissions.yml)).
   [inference]
+  From 64f8f25d the game takes that emission to its buildings' façades as an Lden (see [the
+  decision to hear road noise as a line at the
+  façade](road-noise-heard-as-a-line-at-the-facade.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 64f8f25d.
 properties:
   status: decided
   decided_at: c07c5632

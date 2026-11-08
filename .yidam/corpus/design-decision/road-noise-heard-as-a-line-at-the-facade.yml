@@ -1,0 +1,44 @@
+class: design-decision
+label: A street's road noise is heard at its buildings' façades as a line source on hard ground
+description: |
+  The game takes each kerb's rolling noise, and that of the other way of its street, to the
+  buildings beside it as a line source on hard ground spreading over a half cylinder,
+  Lw' − 10·lg(π·d), with no air absorption, ground effect, screening or façade reflection.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at b2881f65. The distances are the
+  level's, 6.6 m to the middle of the near way's through lanes and 17.4 m to the far way's, and
+  each hour's flow is the game's assignment for that hour, so a façade's Lden is the energy sum
+  of both ways weighted over the day, and a block hears the level of its loudest side.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at 64f8f25d.
+  urban-environment-health's exposure is the Lden "at the most exposed façade of the dwelling,
+  outdoors", and its pathway's curve suggests a threshold at 54 dB with 1.05 per 10 dB above it.
+  [verified] Source: [its noise nodes](../../catalog/ueh-road-noise-lden-and-ihd-pathway.md),
+  read at 2d04b462. No bound corpus holds a propagation model for road noise, so the half
+  cylinder is the engine's own: the plainest spreading a line source has, which needs no input
+  but the distance the level already gives. [inference] It differs from the PM2.5 case, where
+  dispersion would need wind, mixing height and a background as gameplay defaults (see [no
+  concentration from engine emissions](no-concentration-from-engine-emissions.yml), which still
+  stands for PM2.5); here the effect is a relative risk at the façade, and nothing is counted as
+  attributable cases. [inference] Leaving out ground effect and screening overstates the level,
+  the more so far from the street. [inference]
+  **What it does.** Every block's façades hear between 65.7 and 67.3 dB, all above the
+  threshold, so every dwelling's relative risk is raised, by 1.0624 to 1.0671. [verified] Forty
+  rounds of growth to 2.2080 times the founding workers raise the average dwelling's level from
+  66.86 to 67.35 dB and the risk over the dwellings from 1.06477 to 1.06732. [verified] Source:
+  [the noise exposure probe](../../catalog/ce-noise-exposure-probe.md) at d0c33d6b. The near way
+  carries most of a façade's level, and with every street alike the city is uniformly loud;
+  where a dwelling stands matters less than how much the city drives. [inference] The figures are
+  evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: 64f8f25d
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

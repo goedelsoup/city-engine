@@ -1,0 +1,32 @@
+class: engine-choice
+label: "Lden hours: day from 07:00, evening from 19:00, night from 23:00"
+description: |
+  A gameplay default, not a corpus claim: the game's Lden takes the day from 07:00, the evening
+  from 19:00 and the night from 23:00, so twelve hours carry no penalty, four the evening's and
+  eight the night's. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 64f8f25d and
+  [sim-core](../../catalog/ce-sim-core.md) at b2881f65.
+  Its gap is absent: urban-environment-health's exposure node names the evening and night
+  penalties but no hours for the periods, and no other bound corpus holds them. [verified]
+  Source: [its noise nodes](../../catalog/ueh-road-noise-lden-and-ihd-pathway.md) read at
+  2d04b462. The hours are the engine's choice, not a claim any corpus makes. [inference] The game's
+  hourly flows follow its assignments, so moving an hour across a boundary shifts a façade's
+  Lden by its flow in that hour and the penalty's difference. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: lden-hours
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
