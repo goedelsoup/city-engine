@@ -151,7 +151,8 @@ slice of traffic:
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
   follow the slower cars (`--example speed-limit-probe`). At 50 km/h the cars want 63.2 km/h, a
   lane carries 1841 vehicles an hour rather than 1928, and the average dwelling hears 1.4 dB less,
-  while the city drives almost as far. The viewer cannot set a limit yet. The
+  while the city drives almost as far. `Game::set_speed_limit` signs or lifts a limit on a
+  running game, which then drives as one loaded with it, and the viewer's `S` key steps it. The
   city has heavy vehicles,
   from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
@@ -1192,7 +1193,9 @@ block grows. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
 development adds dwellings or the cordon's charge changes. `C` steps a charge on the vehicles
 driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
-gives the vehicles an hour crossing in; the game splits its trips again at each step. No overlay models
+gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
+the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
+and heavy vehicles then want and the level the average dwelling hears. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
   the inputs each reads, are in [`docs/scenario-kinds.md`](docs/scenario-kinds.md).
