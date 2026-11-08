@@ -1225,3 +1225,14 @@ tier = "verified"
 gap = "urban-environment-health's pack at 2d04b462 exports the effect road-noise-raises-ihd-incidence as 0.05 relative per 10 dB, and gives the threshold it is stated above only in the magnitude's basis, as words, not as a value."
 rationale = "The relative risk of ischaemic heart disease rises by the effect's 5% per 10 dB of a façade's day-evening-night level above 54 dB and not below it, as the cohorts' curve the effect is read from shows. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
 used_by = "binding::game_road_noise_ihd, through game::NoiseExposureDefaults::load, and the noise exposure probe."
+
+[[entry]]
+id = "speed-limit-share"
+not_a_corpus_claim = true
+value = 40
+unit = "%"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's behavior node on driver speed choice holds that a cut in the signed limit on unchanged streets lowered mean speed by 1.34 mph in Edinburgh, from 23.63 mph, and from 28.5 to 25.1 mph on 38 Welsh main roads, and infers that a 10 mph cut brought a seventh to a third of the cut. No node says how the speed a driver chooses on a free road follows a limit set below it, and the game's streets had no limit to cut from."
+rationale = "A signed limit takes 40% of a desired speed's excess over it off the micro IDM set's v0, and nothing from a v0 at or below it, so every curve built from the set follows. In Wales the mean fell 3.4 mph of its 8.5 mph over the new 20 mph limit, and in Edinburgh 1.34 mph of 3.63 mph, 37%; streets at 24 mph or more fell 2.03 mph and those below 0.72 mph, as a share of the excess would. Reading a mean speed's fall as one in v0 is the engine's, and the game's v0 of 72 km/h is further over any limit it is set than the measured streets were."
+used_by = "binding::game_speed_limit and binding::game_micro_idm_under, through game::Game::load_under, which the speed limit probe runs."

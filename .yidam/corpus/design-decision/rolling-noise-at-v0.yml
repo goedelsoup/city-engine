@@ -23,6 +23,11 @@ description: |
   decision to hear road noise as a line at the
   façade](road-noise-heard-as-a-line-at-the-facade.yml)). [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 64f8f25d.
+  From d00a9875 the game can sign its streets with a limit, and v0 is then the speed drivers
+  choose under it, above the limit, so rolling noise still follows v0 rather than the limit
+  (see [the decision that a limit slows drivers by a share of their
+  excess](signed-limit-slows-drivers-by-a-share-of-their-excess.yml)). [verified] Source: [the
+  game crate](../../catalog/ce-game.md) at d00a9875.
 properties:
   status: decided
   decided_at: c07c5632

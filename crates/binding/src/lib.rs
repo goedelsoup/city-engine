@@ -10,7 +10,7 @@ use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
 use sim_core::emission::{AsphaltAlbedo, Band, Lden, NonExhaustPm25, RollingNoise, SpeedCorrected};
 use sim_core::health::{ActiveTravelBenefit, NoiseRisk};
-use sim_core::idm::IdmParams;
+use sim_core::idm::{IdmParams, SpeedLimit};
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::{Traveller, WorkModeChoice};
@@ -201,8 +201,32 @@ pub fn inference_inputs(set: &ParameterSet) -> Vec<&str> {
 /// The IDM parameters the game's micro tier runs on. Which set to use is a gameplay default
 /// (`micro-idm-parameter-set`), not a corpus claim; the values come from the pack.
 pub fn game_micro_idm(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, IdmParams), String> {
+    game_micro_idm_under(pack, defaults, None)
+}
+
+/// As [`game_micro_idm`], its v0 the speed drivers choose under `limit`, if the streets are
+/// signed with one.
+pub fn game_micro_idm_under(pack: &Pack, defaults: &ChoicesFile, limit: Option<SpeedLimit>) -> Result<(String, IdmParams), String> {
     let (id, set) = game_micro_idm_set(pack, defaults)?;
-    Ok((id, idm(set)?))
+    let p = idm(set)?;
+    Ok((id, limit.map_or(p, |l| l.on(&p))))
+}
+
+/// A signed speed limit of `km_h` over the game's streets, drivers giving up the share of their
+/// desired speed's excess over it that the gameplay default `speed-limit-share` gives, not a
+/// corpus claim.
+pub fn game_speed_limit(defaults: &ChoicesFile, km_h: f64) -> Result<SpeedLimit, String> {
+    let id = "speed-limit-share";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent"));
+    }
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    let share = unit.to_si(v);
+    if !(0.0..=1.0).contains(&share) || km_h.is_nan() || km_h <= 0.0 {
+        return Err(format!("{id} must be a share from 0 to 1, and a limit above 0 km/h, not {share} and {km_h}"));
+    }
+    Ok(SpeedLimit { limit: km_h / 3.6, share })
 }
 
 /// The free-start a of the IDM set the game's micro tier drives with, if the set carries one
@@ -1562,14 +1586,15 @@ pub fn left_turn_gap(pack: &Pack, with_left_turn_lane: bool) -> Result<(String, 
 
 /// The flow–density curve the game's meso tier loads links with. That it is the uniform
 /// equilibrium of the micro IDM set is the gameplay default `meso-vehicle-flow-density`, not a
-/// corpus claim; the IDM values come from the pack, through `micro-idm-parameter-set`.
-pub fn game_meso_flow_density(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, FlowDensity), String> {
+/// corpus claim; the IDM values come from the pack, through `micro-idm-parameter-set`, its v0
+/// the speed drivers choose under `limit` if one is given.
+pub fn game_meso_flow_density(pack: &Pack, defaults: &ChoicesFile, limit: Option<SpeedLimit>) -> Result<(String, FlowDensity), String> {
     let id = "meso-vehicle-flow-density";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     if choice != "micro-idm-equilibrium" {
         return Err(format!("{id} is {choice}; sim-core builds a meso curve only from the micro IDM equilibrium"));
     }
-    let (set, p) = game_micro_idm(pack, defaults)?;
+    let (set, p) = game_micro_idm_under(pack, defaults, limit)?;
     Ok((set, FlowDensity::from_idm(&p)))
 }
 
@@ -1592,11 +1617,12 @@ pub fn game_meso_amber(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, S
 /// set's a; `micro-idm-free-start-acceleration` by its free-start a, as micro's queue heads
 /// move off; `micro-idm-free-acceleration-with-slowing` by the set's a, and charges too what
 /// the set loses slowing from v0 to the speed the vehicle leaves at behind a stand. The IDM
-/// values come from the pack, through `micro-idm-parameter-set`.
-pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, StartUp), String> {
+/// values come from the pack, through `micro-idm-parameter-set`, its v0 the speed drivers
+/// choose under `limit` if one is given.
+pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile, limit: Option<SpeedLimit>) -> Result<(String, StartUp), String> {
     let id = "meso-start-up";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    let (set, p) = game_micro_idm(pack, defaults)?;
+    let (set, p) = game_micro_idm_under(pack, defaults, limit)?;
     match choice {
         "micro-idm-free-acceleration" => Ok((set, StartUp::from_idm(&p))),
         "micro-idm-free-acceleration-with-slowing" => Ok((set, StartUp::from_idm(&p).with_slowing(&p))),
@@ -1616,23 +1642,24 @@ pub fn game_meso_start_up(pack: &Pack, defaults: &ChoicesFile) -> Result<(String
 /// falls behind when its head moves off by the set's free-start a;
 /// `micro-idm-free-start-head-against-capacity` as that queue falls behind one leaving at the
 /// capacity of the curve `meso-vehicle-flow-density` names, carried past capacity as it falls;
-/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`.
-pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, HeadLag)>, String> {
+/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`,
+/// its v0 the speed drivers choose under `limit` if one is given.
+pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile, limit: Option<SpeedLimit>) -> Result<Option<(String, HeadLag)>, String> {
     let id = "meso-head-lag";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     match choice {
         "none" => Ok(None),
         "micro-idm-free-start-head" => {
-            let (set, p) = game_micro_idm(pack, defaults)?;
+            let (set, p) = game_micro_idm_under(pack, defaults, limit)?;
             let (a, _) =
                 game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
             Ok(Some((set, HeadLag::from_idm(&p, a))))
         }
         "micro-idm-free-start-head-against-capacity" => {
-            let (set, p) = game_micro_idm(pack, defaults)?;
+            let (set, p) = game_micro_idm_under(pack, defaults, limit)?;
             let (a, _) =
                 game_micro_free_start(pack, defaults)?.ok_or_else(|| format!("{id} is {choice}, but IDM set {set} has no free-start a"))?;
-            let (_, fd) = game_meso_flow_density(pack, defaults)?;
+            let (_, fd) = game_meso_flow_density(pack, defaults, limit)?;
             Ok(Some((set, HeadLag::against_capacity(&p, a, fd.capacity()))))
         }
         _ => {
@@ -1645,14 +1672,15 @@ pub fn game_meso_head_lag(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<
 /// start, as the gameplay default `meso-stood-slowing` names, not a corpus claim:
 /// `micro-idm-slowing-to-a-stand` charges what the micro IDM set loses slowing from v0 to a
 /// stand on an empty road, as `StartUp::slowing_to_a_stand` reckons it; `none` charges nothing.
-/// The IDM values come from the pack, through `micro-idm-parameter-set`.
-pub fn game_meso_stood_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, f64)>, String> {
+/// The IDM values come from the pack, through `micro-idm-parameter-set`, its v0 the speed
+/// drivers choose under `limit` if one is given.
+pub fn game_meso_stood_slowing(pack: &Pack, defaults: &ChoicesFile, limit: Option<SpeedLimit>) -> Result<Option<(String, f64)>, String> {
     let id = "meso-stood-slowing";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     match choice {
         "none" => Ok(None),
         "micro-idm-slowing-to-a-stand" => {
-            let (set, p) = game_micro_idm(pack, defaults)?;
+            let (set, p) = game_micro_idm_under(pack, defaults, limit)?;
             Ok(Some((set, StartUp::slowing_to_a_stand(&p))))
         }
         _ => {
@@ -1666,13 +1694,18 @@ pub fn game_meso_stood_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Op
 /// `meso-approach-slowing` names, not a corpus claim: `micro-idm-slowing-back-from-a-stand`
 /// charges what the micro IDM set loses slowing from v0 to a stand on an empty road until it is
 /// within one of the link's cells of the stand, as `MesoSim::set_approach_slowing` reckons it;
-/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`.
-pub fn game_meso_approach_slowing(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(String, IdmParams)>, String> {
+/// `none` charges nothing. The IDM values come from the pack, through `micro-idm-parameter-set`,
+/// its v0 the speed drivers choose under `limit` if one is given.
+pub fn game_meso_approach_slowing(
+    pack: &Pack,
+    defaults: &ChoicesFile,
+    limit: Option<SpeedLimit>,
+) -> Result<Option<(String, IdmParams)>, String> {
     let id = "meso-approach-slowing";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     match choice {
         "none" => Ok(None),
-        "micro-idm-slowing-back-from-a-stand" => game_micro_idm(pack, defaults).map(Some),
+        "micro-idm-slowing-back-from-a-stand" => game_micro_idm_under(pack, defaults, limit).map(Some),
         _ => Err(format!(
             "{id} is {choice}; sim-core's meso charges a slowing behind a queue only from the micro IDM set's slowing back from a stand, or nothing"
         )),

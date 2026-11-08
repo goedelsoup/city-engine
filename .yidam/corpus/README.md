@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 7v / 0i / 0o | 2v / 0i / 0o | 50 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 44v / 6i / 0o | 8v / 0i / 0o | 221 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 45v / 6i / 0o | 8v / 0i / 0o | 226 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 8v / 2i / 0o | — | 53 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 16v / 4i / 0o | 2v / 0i / 0o | 105 |
@@ -100,9 +100,10 @@ Sorted by: kind, then alphabetically.
 | [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 48 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
 | [road-noise-heard-as-a-line-at-the-facade.yml](design-decision/road-noise-heard-as-a-line-at-the-facade.yml) | design-decision | A street's road noise is heard at its buildings' façades as a line source on hard ground | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 44 |
-| [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 5v / 4i / 0o | 2v / 2i / 0o | 47 |
+| [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 6v / 4i / 0o | 2v / 2i / 0o | 52 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 30 |
+| [signed-limit-slows-drivers-by-a-share-of-their-excess.yml](design-decision/signed-limit-slows-drivers-by-a-share-of-their-excess.yml) | design-decision | A signed speed limit slows drivers by a share of their desired speed's excess over it | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 43 |
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
@@ -235,6 +236,7 @@ Sorted by: kind, then alphabetically.
 | [signal-discharge-green.yml](engine-choice/signal-discharge-green.yml) | engine-choice | Signal discharge green: 30 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-stop-decision-set.yml](engine-choice/signal-discharge-stop-decision-set.yml) | engine-choice | Signal discharge stop decision set: nchrp-731-first-to-stop | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
+| [speed-limit-share.yml](engine-choice/speed-limit-share.yml) | engine-choice | Speed limit share: drivers give up 40% of their desired speed's excess over a signed limit | 4 | 2v / 3i / 0o | 3v / 0i / 0o | 35 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |

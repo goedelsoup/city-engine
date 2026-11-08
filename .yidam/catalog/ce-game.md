@@ -736,3 +736,12 @@ façade, weights the day into an Lden, and gives a block the level of its loudes
 a_facade_hears_both_ways_of_its_street_and_a_block_hears_its_loudest_side holds the two
 distances, that every block of the nine hears all four sides, that a block's level is its
 loudest side's, and that a façade hears more than its own way alone. The crate's 72 tests pass.
+
+At d00a9875 Game::load_under signs the streets with a limit in km/h if one is given: the micro
+and meso sets are built under it, and the heavy vehicles' set is derived from the cars' with no
+limit and the limit then applied to it. Its test
+a_limit_slows_the_cars_and_every_curve_built_from_them_and_quietens_the_facades holds that under
+50 km/h the cars' v0 loses 0.4 of its excess, that the network's free speed is the new v0, that
+the heavy vehicles' v0, below 50 km/h, is unchanged, that every block's Lden falls, and that a
+limit of −5 km/h is refused. At bfd97023 Game::heavy gives the heavy vehicles' IDM set. The
+crate's 73 tests pass.

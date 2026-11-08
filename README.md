@@ -136,7 +136,7 @@ slice of traffic:
   with half the dwellings on the same frontage, about twice any other's per dwelling. The game
   also emits CNOSSOS-EU rolling noise on each link and beside each block
   (`--example rolling-noise-probe`), every vehicle a light one at reference conditions passing
-  at the micro set's v0, 72 km/h, since the game has no speed limit: a link's level follows its
+  at the micro set's v0, 72 km/h with no speed limit: a link's level follows its
   flow alone, and the blocks' kerbs lie within 0.4 dB of each other. Propulsion noise is not
   held. The game takes each street's two ways to the buildings beside it, 6.6 and 17.4 m away
   across the level's sidewalk and lanes, as a line source on hard ground, with no ground effect
@@ -145,7 +145,13 @@ slice of traffic:
   of urban-environment-health's heart disease effect are read from nodes its pack leaves out,
   and the hours, day from 07:00, evening from 19:00 and night from 23:00, are a gameplay default.
   Every façade in the starter city hears 65.7 to 67.3 dB, so every dwelling's relative risk of
-  ischaemic heart disease is raised by about 1.065, and 40 rounds of growth add half a dB. The
+  ischaemic heart disease is raised by about 1.065, and 40 rounds of growth add half a dB.
+  `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
+  desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
+  Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
+  follow the slower cars (`--example speed-limit-probe`). At 50 km/h the cars want 63.2 km/h, a
+  lane carries 1841 vehicles an hour rather than 1928, and the average dwelling hears 1.4 dB less,
+  while the city drives almost as far. The viewer cannot set a limit yet. The
   city has heavy vehicles,
   from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
@@ -1393,7 +1399,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**246 nodes** · 15 open · 266 sources · claims 1808v / 818i / 34o · edges 545v / 21i / 0o · genesis 2026-10-18
+**248 nodes** · 15 open · 268 sources · claims 1818v / 826i / 34o · edges 550v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

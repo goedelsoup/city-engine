@@ -181,6 +181,11 @@ description: |
   risk there (see [the decision to hear road noise as a line at the
   façade](../design-decision/road-noise-heard-as-a-line-at-the-facade.yml)).
   [verified] Source: [the game](../../catalog/ce-game.md) at 64f8f25d.
+  From d00a9875 Game::load_under signs the streets with a speed limit, the cars' and heavy
+  vehicles' desired speeds each losing a share of their excess over it, and every curve built
+  from the cars' set following (see [the decision that a limit slows drivers by a share of their
+  excess](../design-decision/signed-limit-slows-drivers-by-a-share-of-their-excess.yml)).
+  [verified] Source: [the game](../../catalog/ce-game.md) at d00a9875.
 properties:
   crate: game
   source_path: crates/game
