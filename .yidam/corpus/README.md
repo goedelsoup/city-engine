@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 7v / 0i / 0o | 2v / 0i / 0o | 50 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 43v / 6i / 0o | 8v / 0i / 0o | 215 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 44v / 6i / 0o | 8v / 0i / 0o | 221 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 8v / 2i / 0o | — | 53 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 16v / 4i / 0o | 2v / 0i / 0o | 105 |
@@ -99,7 +99,8 @@ Sorted by: kind, then alphabetically.
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
 | [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 48 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
-| [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 4v / 4i / 0o | 2v / 2i / 0o | 43 |
+| [road-noise-heard-as-a-line-at-the-facade.yml](design-decision/road-noise-heard-as-a-line-at-the-facade.yml) | design-decision | A street's road noise is heard at its buildings' façades as a line source on hard ground | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 44 |
+| [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 5v / 4i / 0o | 2v / 2i / 0o | 47 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 30 |
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
@@ -143,6 +144,9 @@ Sorted by: kind, then alphabetically.
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 30 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
+| [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
+| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 32 |
+| [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
@@ -221,6 +225,7 @@ Sorted by: kind, then alphabetically.
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: a fiftieth more workers a round, from outside the city | 5 | 6v / 3i / 0o | 3v / 0i / 0o | 50 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
+| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 32 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [signal-discharge-approach-length.yml](engine-choice/signal-discharge-approach-length.yml) | engine-choice | Signal discharge approach length: 400 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-arrival-headway.yml](engine-choice/signal-discharge-arrival-headway.yml) | engine-choice | Signal discharge arrival headway: 2.5 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
