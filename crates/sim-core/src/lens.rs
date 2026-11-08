@@ -134,6 +134,20 @@ impl Lens {
         &self.meso
     }
 
+    /// Meso, to set its curve and charges on again; its links held for micro stay held.
+    pub fn meso_mut(&mut self) -> &mut MesoSim {
+        &mut self.meso
+    }
+
+    /// Has micro's vehicles drive by `car`, and its heavy ones, on the road and entering, by
+    /// `heavy` if it is given ([`MicroSim::set_drivers`]).
+    pub fn set_drivers(&mut self, car: IdmParams, heavy: Option<IdmParams>) {
+        self.micro.set_drivers(car, heavy);
+        if heavy.is_some() {
+            self.heavy = heavy;
+        }
+    }
+
     pub fn time(&self) -> f64 {
         self.micro.time()
     }

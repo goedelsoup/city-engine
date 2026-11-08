@@ -1557,7 +1557,19 @@ impl MesoSim {
         self.touched.resize(n, 0);
     }
 
-    /// Forgets what of the next step was worked out ahead of it.
+    /// Loads the links by `fd` from now on, on the cells they were built with. Refused if a wave
+    /// on `fd` would cross more than a cell in a step, as a run built on it would refuse a link
+    /// shorter than a cell.
+    pub fn set_flow_density(&mut self, fd: FlowDensity) -> Result<(), String> {
+        let reach = fd.wave() * self.dt;
+        if let Some((i, l)) = self.links.iter().enumerate().find(|(_, l)| l.cell_length < reach - 1e-9) {
+            return Err(format!("link {i}'s cells are {:.1} m, shorter than a wave's {reach:.1} m step", l.cell_length));
+        }
+        self.fd = fd;
+        self.restart();
+        Ok(())
+    }
+
     /// Charges each vehicle crossing onto a link, beside its start, what IDM set `p` loses
     /// slowing to a stand until it is within one of the link's cells of it, while a cell of the
     /// link past the first is past the critical density and the first is not: the slowing
@@ -1569,6 +1581,7 @@ impl MesoSim {
         self.restart();
     }
 
+    /// Forgets what of the next step was worked out ahead of it.
     fn restart(&mut self) {
         self.ahead = [0; 3];
         self.touched.fill(0);
@@ -2240,6 +2253,18 @@ mod tests {
         let s = sim(g, &links);
         let cells = s.densities(links[0]).len();
         assert_eq!(cells, (200.0 / s.flow_density().wave()).floor() as usize);
+    }
+
+    #[test]
+    fn a_slower_curve_loads_the_cells_already_built_and_a_faster_one_is_refused() {
+        let (g, links) = road(1, 200.0, 2);
+        let mut s = sim(g, &links);
+        let cells = s.densities(links[0]).len();
+        let slow = FlowDensity::from_idm(&IdmParams { v0: 15.0, ..P });
+        assert!(slow.wave() < s.flow_density().wave());
+        s.set_flow_density(slow.clone()).unwrap();
+        assert_eq!((s.flow_density(), s.densities(links[0]).len()), (&slow, cells));
+        assert!(s.set_flow_density(FlowDensity::from_idm(&IdmParams { v0: 30.0, ..P })).is_err());
     }
 
     #[test]

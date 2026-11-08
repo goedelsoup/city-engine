@@ -755,6 +755,23 @@ impl MicroSim {
         &self.p
     }
 
+    /// Has vehicles drive by `p` from now on, those on the road that drove by the run's set as
+    /// well as those inserted after, and the vehicles marked heavy by `heavy` if it is given.
+    pub fn set_drivers(&mut self, p: IdmParams, heavy: Option<IdmParams>) {
+        let old = self.p;
+        for v in &mut self.vehicles {
+            match heavy {
+                Some(h) if v.heavy => v.driver = h,
+                _ if !v.heavy && v.driver == old => v.driver = p,
+                _ => {}
+            }
+        }
+        self.p = p;
+        for d in [Some(p), heavy].into_iter().flatten() {
+            self.lookahead = self.lookahead.max(10.0 * d.desired_gap(d.v0, d.v0));
+        }
+    }
+
     pub fn log(&self) -> &Log {
         &self.log
     }
@@ -2292,6 +2309,26 @@ mod tests {
             sim.place(lane, (i as f64 * spacing + o).rem_euclid(c.ring_length), v_eq, Route::Follow);
         }
         sim
+    }
+
+    #[test]
+    fn new_drivers_take_over_the_cars_and_the_heavy_vehicles_on_the_road() {
+        let p = lankershim();
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([500.0, 0.0]));
+        let link = g.add_link(a, b, 500.0, 1);
+        let lane = g.link(link).lanes[0];
+        let mut sim = MicroSim::new(g, p, 0.1, StopDecision { reaction: 0.0, deceleration: p.b });
+        let truck = IdmParams { v0: p.v0 * 2.0 / 3.0, length: 12.0, ..p };
+        let car = sim.place(lane, 100.0, 10.0, Route::Follow);
+        let heavy = sim.place_as(lane, 300.0, 10.0, Route::Follow, truck);
+        sim.set_heavy(heavy);
+        let (slow, slow_truck) = (IdmParams { v0: 15.0, ..p }, IdmParams { v0: 12.0, ..truck });
+        sim.set_drivers(slow, None);
+        let driver = |sim: &MicroSim, id: u64| *sim.vehicles().iter().find(|v| v.id == id).unwrap().driver();
+        assert_eq!((driver(&sim, car), driver(&sim, heavy), *sim.idm()), (slow, truck, slow));
+        sim.set_drivers(p, Some(slow_truck));
+        assert_eq!((driver(&sim, car), driver(&sim, heavy)), (p, slow_truck));
     }
 
     #[test]
