@@ -48,7 +48,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 13v / 1i / 0o | 4v / 0i / 0o | 75 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 15v / 1i / 0o | 4v / 0i / 0o | 81 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -103,7 +103,7 @@ Sorted by: kind, then alphabetically.
 | [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 6v / 4i / 0o | 2v / 2i / 0o | 52 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 30 |
-| [signed-limit-slows-drivers-by-a-share-of-their-excess.yml](design-decision/signed-limit-slows-drivers-by-a-share-of-their-excess.yml) | design-decision | A signed speed limit slows drivers by a share of their desired speed's excess over it | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 43 |
+| [signed-limit-slows-drivers-by-a-share-of-their-excess.yml](design-decision/signed-limit-slows-drivers-by-a-share-of-their-excess.yml) | design-decision | A signed speed limit slows drivers by a share of their desired speed's excess over it | 4 | 9v / 6i / 0o | 3v / 0i / 0o | 56 |
 | [single-file-lanes.yml](design-decision/single-file-lanes.yml) | design-decision | Micro vehicles keep to their lane; there are no lane changes | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
