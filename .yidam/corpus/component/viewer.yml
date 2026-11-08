@@ -51,6 +51,12 @@ description: |
     From dff6ef89 the B key runs a round of development, the game's trips and the blocks' prices
     follow, and the HUD says what grew; the city's blocks change in play. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at dff6ef89.
+    From c09bc45c the S key steps the limit the streets are signed with through none, 50, 40 and
+    30 km/h, and the readout gives what the cars and heavy vehicles then want and the level the
+    average dwelling hears; the steps are drawing choices. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at c09bc45c. The slowing is the game's (see [the signed
+    limit](../design-decision/signed-limit-slows-drivers-by-a-share-of-their-excess.yml)).
+    [verified] Source: the same.
 properties:
   crate: viewer
   source_path: crates/viewer

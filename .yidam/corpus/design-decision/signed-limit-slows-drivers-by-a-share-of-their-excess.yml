@@ -27,6 +27,15 @@ description: |
   bfd97023. So in the starter city a limit buys quiet at almost no change in how much the city
   drives, and every dwelling stays above the heart disease threshold. [inference] The figures are
   evidence about the engine, never about cities. [inference]
+  **As the game runs.** A limit can be signed or lifted on a running game: meso loads the curve
+  built under it on the cells already built, the vehicles on the road take the new sets, and the
+  trips are split and assigned again. [verified] Source: [sim-core](../../catalog/ce-sim-core.md)
+  at e60bda38 and [the game crate](../../catalog/ce-game.md) at a741ee32. Under 40 km/h such a
+  game drives by the same sets and curve as one loaded with the limit, and every block's Lden
+  matches it within 1e-6. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  a741ee32. A curve faster than the cells were built for is refused, so the cells stay those built
+  with no limit; a limit only slows the curve, so it is never refused. [inference] The viewer's S
+  key steps the limit. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at c09bc45c.
 properties:
   status: decided
   decided_at: d00a9875
@@ -39,5 +48,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-sim-core
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
   - target: ../design-decision.ont.yml
     relationship: instance-of
