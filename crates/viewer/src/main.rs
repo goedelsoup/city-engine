@@ -12,7 +12,8 @@
 //! development: the ringed blocks' floor grows, and the game's trips and the prices follow. `M`
 //! lists the city's budget, what it spends and takes in a year, each line in its own price
 //! year's dollars and never summed across them. `C` steps a charge on the vehicles driving into
-//! the office blocks, and the game splits its trips again under it.
+//! the office blocks, and the game splits its trips again under it. `S` steps the limit the
+//! streets are signed with, and the cars, the trips and the noise at the façades follow.
 //!
 //!     cargo run --release -p viewer
 
@@ -28,6 +29,7 @@ mod cordon;
 mod inspect;
 mod pm25;
 mod price;
+mod speed;
 mod wear;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
@@ -95,6 +97,13 @@ fn main() -> AppExit {
         }
     };
     let cordon = cordon::CordonControl::new(&game);
+    let limit = match speed::SpeedControl::load(&root, &game) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -107,6 +116,7 @@ fn main() -> AppExit {
         .insert_resource(prices)
         .insert_resource(budget)
         .insert_resource(cordon)
+        .insert_resource(limit)
         .add_plugins((
             inspect::InspectPlugin,
             pm25::Pm25Plugin,
@@ -114,6 +124,7 @@ fn main() -> AppExit {
             price::PricePlugin,
             budget::BudgetPlugin,
             cordon::CordonPlugin,
+            speed::SpeedPlugin,
         ))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
@@ -315,7 +326,7 @@ fn hud(
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
-    cordon: Res<cordon::CordonControl>,
+    (cordon, limit): (Res<cordon::CordonControl>, Res<speed::SpeedControl>),
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -389,11 +400,14 @@ fn hud(
     if let Some(t) = cordon.text(game) {
         s.push_str(&t);
     }
+    if let Some(t) = limit.text(game) {
+        s.push_str(&t);
+    }
     if budget.on {
         s.push_str(&budget.text());
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit",
     );
     text.0 = s;
 }
