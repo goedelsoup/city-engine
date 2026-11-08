@@ -33,8 +33,8 @@ pub struct Grid {
     pub edge: f64,
     /// Through lanes in each direction; an approach to a junction has a left-turn lane besides.
     pub lanes: usize,
-    /// Metres a lane takes across the plan. Only walkers read it: it sets how wide a street is
-    /// to cross.
+    /// Metres a lane takes across the plan. It sets how wide a street is to cross, and how far
+    /// a street's traffic is from the buildings either side.
     pub lane_width: f64,
     /// Metres from a street's kerb to the buildings, on either side of every street.
     pub sidewalk: f64,
@@ -43,6 +43,16 @@ pub struct Grid {
     /// traffic-design holds no rule for which lane a turn enters.
     #[serde(default)]
     pub any_lane_turns: bool,
+}
+
+impl Grid {
+    /// Metres from the buildings beside a street to the middle of its through lanes each way,
+    /// the nearer way's and then the farther's: across the sidewalk, then half or all but half
+    /// of the street's through lanes each way and the one lane between them.
+    pub fn facade_distances(&self) -> (f64, f64) {
+        let (half, street) = (self.lanes as f64 * self.lane_width / 2.0, (2 * self.lanes + 1) as f64 * self.lane_width);
+        (self.sidewalk + half, self.sidewalk + street - half)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

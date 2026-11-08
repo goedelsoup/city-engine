@@ -31,7 +31,8 @@ use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
 use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswalk, PedestrianTurns, Trips};
 use sim_core::capture::{Use, UseTrips};
-use sim_core::emission::{energy_sum, AsphaltAlbedo, NonExhaustPm25, RollingNoise};
+use sim_core::emission::{energy_sum, line_level, AsphaltAlbedo, Lden, NonExhaustPm25, RollingNoise};
+use sim_core::health::NoiseRisk;
 use sim_core::idm::IdmParams;
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
@@ -365,6 +366,29 @@ impl EnvironmentDefaults {
             pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)?,
             noise: binding::game_rolling_noise(&ueh)?,
             albedo: binding::game_asphalt_albedo(&ueh, &defaults)?,
+        })
+    }
+}
+
+/// What the game needs to take road noise to a dwelling's façade and to a health risk: light
+/// vehicles' rolling noise, with the ids of its sets, the day–evening–night level's periods and
+/// penalties, and how that level raises the risk of ischaemic heart disease, with the effect's id.
+#[derive(Debug, Clone)]
+pub struct NoiseExposureDefaults {
+    pub rolling: ([String; 2], RollingNoise),
+    pub lden: Lden,
+    pub ihd: (String, NoiseRisk),
+}
+
+impl NoiseExposureDefaults {
+    /// Reads them from urban-environment-health's pack and gameplay-defaults.toml, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
+        Ok(NoiseExposureDefaults {
+            rolling: binding::game_rolling_noise(&ueh)?,
+            lden: binding::game_lden(&defaults)?,
+            ihd: binding::game_road_noise_ihd(&ueh, &defaults)?,
         })
     }
 }
@@ -1473,6 +1497,18 @@ pub struct BlockNoise {
     pub row: usize,
     /// The A-weighted rolling sound power of its kerbs' traffic, dB re 10⁻¹² W, or `None` if
     /// nothing has driven them.
+    pub db: Option<f64>,
+}
+
+/// The road noise at a block's façades, by [`Game::block_lden`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BlockLden {
+    pub column: usize,
+    pub row: usize,
+    /// The day–evening–night level at the façade on each side, dB, in the order of
+    /// [`StarterCity::kerbs`], or `None` where nothing passes it in a day.
+    pub sides: [Option<f64>; 4],
+    /// The level at its most exposed façade, the loudest side's.
     pub db: Option<f64>,
 }
 
@@ -2647,18 +2683,70 @@ impl Game {
     /// the city has any, put on their cheapest routes for each link's heavy share. Every trip
     /// through a link drives its length.
     pub fn vehicles_a_day(&self) -> Vec<(f64, f64)> {
-        let links = self.network.graph().link_count();
-        let mut day = vec![(0.0, 0.0); links];
-        for (h, (_, trips)) in self.hours.iter().enumerate() {
-            let (a, _) = route_with(&self.network, trips, self.heavy_in(h), self.bpr, None);
-            let shares = heavy_shares(&self.network, &a);
-            for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.flows) {
-                let (share, link) = (shares[arc.link.0], &mut day[arc.link.0]);
-                link.0 += 3600.0 * f * (1.0 - share);
-                link.1 += 3600.0 * f * share;
+        let mut day = vec![(0.0, 0.0); self.network.graph().link_count()];
+        for hour in self.vehicles_by_hour() {
+            for (link, (cars, heavy)) in day.iter_mut().zip(hour) {
+                link.0 += 3600.0 * cars;
+                link.1 += 3600.0 * heavy;
             }
         }
         day
+    }
+
+    /// The cars and heavy vehicles crossing each link a second in each hour of a weekday, from
+    /// midnight, by link id, as [`vehicles_a_day`](Self::vehicles_a_day) routes them.
+    pub fn vehicles_by_hour(&self) -> Vec<Vec<(f64, f64)>> {
+        let links = self.network.graph().link_count();
+        self.hours
+            .iter()
+            .enumerate()
+            .map(|(h, (_, trips))| {
+                let mut hour = vec![(0.0, 0.0); links];
+                let (a, _) = route_with(&self.network, trips, self.heavy_in(h), self.bpr, None);
+                let shares = heavy_shares(&self.network, &a);
+                for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.flows) {
+                    let (share, link) = (shares[arc.link.0], &mut hour[arc.link.0]);
+                    link.0 += f * (1.0 - share);
+                    link.1 += f * share;
+                }
+                hour
+            })
+            .collect()
+    }
+
+    /// The road noise at each of the city's blocks' façades in a weekday, in the order of
+    /// [`block_values`]. Each hour every link's vehicles, as
+    /// [`vehicles_by_hour`](Self::vehicles_by_hour) routes them, are a line of light vehicles at
+    /// the micro set's v0, as [`link_noise`](Self::link_noise) takes them, emitting rolling noise;
+    /// a façade hears its kerb's traffic and the other way's on the same street, each from the
+    /// middle of its through lanes ([`Grid::facade_distances`](city::Grid::facade_distances)), by
+    /// [`line_level`]; and its hours make a day–evening–night level by `n`'s periods. A weekday
+    /// is taken for every day of the year.
+    pub fn block_lden(&self, n: &NoiseExposureDefaults) -> Vec<BlockLden> {
+        let (g, v, (_, rolling)) = (self.network.graph(), self.defaults.idm.1.v0, &n.rolling);
+        let (near, far) = self.city.grid.facade_distances();
+        let hours = self.vehicles_by_hour();
+        let power = |h: usize, l: LinkId| {
+            let (cars, heavy) = hours[h][l.0];
+            (cars + heavy > 0.0).then(|| rolling.per_metre(v, (cars + heavy) / v))
+        };
+        block_cells(&self.city)
+            .into_iter()
+            .map(|(column, row)| {
+                let sides = self.city.kerbs(column, row).map(|kerb| {
+                    let (a, b) = (g.link(kerb).from, g.link(kerb).to);
+                    let back = (0..g.link_count()).map(LinkId).find(|&l| g.link(l).from == b && g.link(l).to == a);
+                    let hourly: [Option<f64>; 24] = std::array::from_fn(|h| {
+                        let heard =
+                            [power(h, kerb).map(|p| line_level(p, near)), back.and_then(|l| power(h, l)).map(|p| line_level(p, far))];
+                        energy_sum(heard.into_iter().flatten().map(|db| (db, 1.0)))
+                    });
+                    n.lden.level(&hourly)
+                });
+                let db = sides.iter().flatten().copied().reduce(f64::max);
+                BlockLden { column, row, sides, db }
+            })
+            .collect()
     }
 
     /// The ESALs each link carries in a weekday, by link id: its cars and heavy vehicles
@@ -3109,6 +3197,37 @@ mod tests {
         assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
         assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
         assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
+    }
+
+    #[test]
+    fn a_facade_hears_both_ways_of_its_street_and_a_block_hears_its_loudest_side() {
+        let n = NoiseExposureDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        let g = game();
+        let (near, far) = g.city.grid.facade_distances();
+        assert!((near - 6.6).abs() < 1e-9 && (far - 17.4).abs() < 1e-9, "{near} and {far}");
+        let day = g.vehicles_a_day();
+        let hours = g.vehicles_by_hour();
+        assert_eq!(hours.len(), 24);
+        for (l, (cars, heavy)) in day.iter().enumerate() {
+            let (c, h) = hours.iter().fold((0.0, 0.0), |(c, h), hour| (c + 3600.0 * hour[l].0, h + 3600.0 * hour[l].1));
+            assert!((c - cars).abs() < 1e-6 && (h - heavy).abs() < 1e-6);
+        }
+        let levels = g.block_lden(&n);
+        assert_eq!(levels.len(), 9);
+        let (_, rolling) = &n.rolling;
+        let v = g.defaults.idm.1.v0;
+        for b in &levels {
+            assert!(b.sides.iter().all(Option::is_some), "{b:?}");
+            assert_eq!(b.db, b.sides.iter().flatten().copied().reduce(f64::max));
+            // A side hears at least its kerb's own traffic alone, at the near distance, in the
+            // day's busiest hour, averaged over the day with no penalty.
+            let kerb = g.city.kerbs(b.column, b.row)[0];
+            let busiest = hours.iter().map(|h| h[kerb.0].0 + h[kerb.0].1).fold(0.0, f64::max);
+            let alone = line_level(rolling.per_metre(v, busiest / v), near) - 10.0 * 24f64.log10();
+            assert!(b.sides[0].unwrap() > alone, "{b:?} against {alone}");
+        }
+        let (_, ihd) = &n.ihd;
+        assert_eq!((ihd.per_10_db, ihd.threshold), (0.05, 54.0));
     }
 
     #[test]
