@@ -381,7 +381,7 @@ fn hud(
     }
     if prices.on {
         s.push_str(&format!(
-            "\nland rent in the quantitative city against the city's mean, shown only: dark {:.2} or less, reddest {:.0} or more; ringed white where new floor would pay",
+            "\nland rent in the quantitative city against the founded city's mean, shown only: dark {:.2} or less, reddest {:.0} or more; ringed white where new floor would pay",
             1.0 / price::SPAN,
             price::SPAN
         ));

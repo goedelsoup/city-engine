@@ -167,6 +167,10 @@ description: |
   city's expected utility and mean prices, and DevelopmentDefaults::open founds development on a
   city; as loaded, development holds the city's workers. [verified] Source:
   [the game](../../catalog/ce-game.md) at 552e390b.
+  From aefe17e3 the level's demand holds the city's workers against its founding, and a round of
+  development first grows them by [the regional growth](../engine-choice/regional-growth.yml),
+  then prices the blocks against the founded city's means with the city holding them.
+  [verified] Source: [the game](../../catalog/ce-game.md) at aefe17e3.
 properties:
   crate: game
   source_path: crates/game

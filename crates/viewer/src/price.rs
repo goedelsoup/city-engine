@@ -4,14 +4,14 @@
 //! busiest hour's drive as every trip drives. The prices are only shown: nothing in the game
 //! reads them but a round of development. The closure gives
 //! ratios in any unit of floor, land or workers, so the overlay and the inspect panel show each
-//! price against the city's mean. The scale and the colours are drawing choices. The blocks lie
+//! price against the city's mean as founded, rising with the workers development has grown it. The scale and the colours are drawing choices. The blocks lie
 //! between the streets, so this overlay and those that shade links show together.
 //!
 //! The residual land value pro forma ([`game::ProFormaDefaults`]) says what a unit of new floor
 //! would leave for each block's land at those prices, as a share of what building it costs. The
 //! inspect panel shows it, and the overlay rings each block where new floor of either kind would
-//! pay. `B` runs a round of development ([`game::DevelopmentDefaults::develop`]): each ringed
-//! block's floor of the kind that pays grows, the game's trips are worked out again for the grown
+//! pay. `B` runs a round of development ([`game::DevelopmentDefaults::develop`]): the city's
+//! workers grow by the regional growth, each block's floor of the kind that pays with them grows, the game's trips are worked out again for the grown
 //! city, and the blocks are priced again.
 //!
 //! `P` steps the permit each round of development grows under ([`game::Permit`]), standing in
@@ -26,7 +26,7 @@ use sim_core::proforma::ProForma;
 
 use crate::City;
 
-/// The colours run over this factor either side of the city's mean: land at the mean over it or
+/// The colours run over this factor either side of the founded city's mean: land at the mean over it or
 /// less is dark, and at the mean times it or more the reddest.
 pub const SPAN: f64 = 3.0;
 /// Metres between the outlines that shade a block.
@@ -75,6 +75,11 @@ impl Prices {
         })
     }
 
+    /// The readout's words for the workers `game`'s city holds against those it was founded with.
+    fn workers(&self, game: &Game) -> String {
+        format!("the city's workers {:.2} times its founding", game.city().demand.workers)
+    }
+
     /// The permit a round of development grows under.
     pub fn permit(&self) -> Option<Permit> {
         self.permits[self.permit_at]
@@ -115,7 +120,7 @@ impl Prices {
             Ok(grown)
         });
         self.last = match grown {
-            Ok(g) if g.is_empty() => format!("development round {round}: new floor pays nowhere; nothing grew"),
+            Ok(g) if g.is_empty() => format!("development round {round}: {}; new floor pays nowhere; nothing grew", self.workers(game)),
             Ok(g) => {
                 let blocks: Vec<String> = g
                     .iter()
@@ -128,7 +133,7 @@ impl Prices {
                         format!("({}, {}) {kind}", g.column, g.row)
                     })
                     .collect();
-                format!("development round {round} grew {}", blocks.join(", "))
+                format!("development round {round}: {}; grew {}", self.workers(game), blocks.join(", "))
             }
             Err(e) => format!("development round {round} failed: {e}"),
         };
@@ -173,7 +178,7 @@ pub fn describe(b: &BlockValue, p: &ProForma) -> String {
     let residual = |x: Option<f64>| x.map_or("none".to_string(), |x| format!("{:+.0}%", 100.0 * x));
     let (homes, work) = b.residuals(p);
     format!(
-        "block ({}, {}), against the city's mean: land rent {:.2}, floor price {}, commercial {}\n\
+        "block ({}, {}), against the founded city's mean: land rent {:.2}, floor price {}, commercial {}\n\
          {:.1}% of the city's workers live here, {:.1}% work here\n\
          new floor leaves for land, of its building cost: for living {}, for work {}",
         b.column,
@@ -262,22 +267,27 @@ mod tests {
     }
 
     #[test]
-    fn rounds_of_development_grow_the_paying_blocks_until_none_pays() {
+    fn rounds_of_development_grow_the_city_s_workers_and_the_blocks_that_pay_with_them() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
         let mut prices = Prices::load(&root, &game).expect("defaults");
         let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         let before = homes(&game);
         prices.develop(&mut game);
-        assert!(prices.last.contains("grew") && homes(&game) > before, "{}", prices.last);
-        for _ in 0..20 {
-            if !prices.values.iter().any(|b| prices.pays(b)) {
+        assert!(prices.last.contains("; grew") && homes(&game) > before, "{}", prices.last);
+        assert!(prices.last.contains("1.02 times"), "{}", prices.last);
+        // A round where new floor pays nowhere still grows the workers, and a later one builds.
+        let mut quiet = None;
+        for round in 2..40 {
+            prices.develop(&mut game);
+            if quiet.is_none() && prices.last.contains("nothing grew") {
+                quiet = Some(round);
+            } else if quiet.is_some() && prices.last.contains("; grew") {
                 break;
             }
-            prices.develop(&mut game);
         }
-        prices.develop(&mut game);
-        assert!(prices.last.contains("nothing grew"), "{}", prices.last);
+        assert!(quiet.is_some() && prices.last.contains("; grew"), "{}", prices.last);
+        assert!(game.city().demand.workers > 1.02, "{}", game.city().demand.workers);
     }
 
     #[test]

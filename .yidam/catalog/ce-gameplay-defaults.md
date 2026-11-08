@@ -561,3 +561,13 @@ street budget pays for that", that "a street keeps its class as the city grows",
 a street is not designed again as its land grows is the engine's stand-in, not a claim from any
 source". pavement-design-growth-factor's rationale now says a street "is designed for the traffic
 it has as the city is founded; pavement-design-load carries growth from development onto it."
+At aefe17e3 the file gains regional-growth, value 2 %, gap_kind absent, corpus
+urban-land-markets, a gameplay default and not a corpus claim. Its gap says urban-land-markets'
+quantitative city model "lets population move freely between the city and the wider economy at a
+reservation utility, which the engine's development does not take, as the open city's
+development never stops", and that "No corpus says how many workers the wider economy sends a
+city, or how its draw on them changes, from one round of development to the next." Its rationale
+says "A round of development first adds a fiftieth to the city's workers against those it was
+founded with, then prices its blocks with the city holding them", that "new floor that lowers a
+block's price stops it, every round", and that "The rate is a gameplay value, and a round is a
+player's action, not a period of time." It is read by binding::game_regional_growth.

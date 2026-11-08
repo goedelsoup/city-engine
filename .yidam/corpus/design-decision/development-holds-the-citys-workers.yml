@@ -37,6 +37,14 @@ description: |
   f31b317f. So a permit bounds the open city only by keeping it from the spread that opening it
   brings, and the spread awaits a bound the engine does not yet have, one that rises with a
   block's floor faster than its price does or that comes from outside the city. [inference]
+  **The bound from outside.** From aefe17e3 the city holds its workers within a round but each
+  round first grows them by [a gameplay default](../engine-choice/regional-growth.yml), and new
+  floor is priced against the founded city's means, as in the open city. [verified] Source:
+  [the game](../../catalog/ce-game.md) at aefe17e3. At 2% a round every block has grown by round
+  40, the city holding 2.2080 times its founding workers, and the mean price of a dwelling's floor
+  stays under the pro forma's break-even at 1.1231. [verified] Source: [the regional growth
+  probe](../../catalog/ce-regional-growth-probe.md) at e740a17c. So the spread the open city
+  brings comes without its runaway, at a pace the engine sets rather than the model. [inference]
 properties:
   status: decided
   decided_at: "552e390b"

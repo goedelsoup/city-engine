@@ -140,3 +140,10 @@ and 22500 m² for work, and the least any block holds, under which no block grow
 level's after the last; the steps are control choices. The readout gives the permit once it is
 stepped or the level sets one. A test holds the steps and that a round under the least grows
 nothing. The crate's 11 tests pass.
+At aefe17e3 the land price overlay and the inspect panel show each price against the founded
+city's mean, rising with the workers development has grown it, and B's round first grows the
+city's workers by the regional growth. The readout names the city's workers against its founding
+after each round, whether it grew or not. The test
+rounds_of_development_grow_the_city_s_workers_and_the_blocks_that_pay_with_them holds that the
+first round grows homes with the workers at 1.02 times the founding, and that a round where
+nothing grew is followed by one that grows. The crate's 11 tests pass.
