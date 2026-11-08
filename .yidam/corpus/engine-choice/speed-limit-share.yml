@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Speed limit share: drivers give up 40% of their desired speed's excess over a signed limit"
+description: |
+  A gameplay default, not a corpus claim: where the game's streets are signed with a limit,
+  drivers give up 40% of their desired speed's excess over it, and nothing from a desired speed
+  at or below it. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  and [binding](../../catalog/ce-binding.md) at d00a9875.
+  Its gap is absent: traffic-design holds that a cut in the signed limit lowered mean speed by
+  1.34 mph in Edinburgh, from 23.63 mph, and from 28.5 to 25.1 mph on 38 Welsh main roads, but
+  no node says how the speed a driver chooses follows a limit set below it, and the pinned pack
+  exports neither node. [verified] Source: [its speed choice
+  nodes](../../catalog/td-speed-choice-under-a-signed-limit.md) read at d51c46fb. Read as a share
+  of the excess over the new limit, Wales gives 0.40 and Edinburgh 37%. [inference] That reading
+  fits the signed limit node's finding that streets at 24 mph or more fell 2.03 mph and those
+  below 0.72 mph, since a share of the excess takes most where speed is highest. [inference]
+  Reading a mean speed's fall as one in the IDM's v0 is the engine's, and the game's v0
+  stands further over any limit it is set than the measured streets did. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: speed-limit-share
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,43 @@
+class: design-decision
+label: A signed speed limit slows drivers by a share of their desired speed's excess over it
+description: |
+  The game signs its streets with a limit by lowering the micro IDM set's v0 by a share of its
+  excess over the limit, and nothing where v0 is at or below it. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 11cc6330. The limit is applied to the set when the
+  game loads, so the meso flow–density curve, its start-up, head lag and slowing charges, the
+  assignment's free times and the mode split are each built from the slowed set. Heavy vehicles
+  take their speed as a share of the cars' with no limit, and the limit then takes its share of
+  their own excess. [verified] Source: [the game crate](../../catalog/ce-game.md) at d00a9875.
+  The share is [the speed limit share](../engine-choice/speed-limit-share.yml).
+  traffic-design's signed limit node infers that a sign shifts speed choice without bringing the
+  typical street to the limit. [verified] Source: [its speed choice
+  nodes](../../catalog/td-speed-choice-under-a-signed-limit.md) read at d51c46fb. Taking a share
+  of the excess keeps that: the cars choose a speed over the limit, closer to it the lower their
+  v0 stands. [inference] Rolling noise stays at v0 (see [the decision on rolling noise at
+  v0](rolling-noise-at-v0.yml)), so a façade hears the speed drivers choose, not the limit, which
+  CNOSSOS-EU would take; the fall in noise is therefore smaller than a reading at the limit would
+  give. [inference] It reaches the façades through [the line at the
+  façade](road-noise-heard-as-a-line-at-the-facade.yml). [inference]
+  **What it does.** A limit of 50 km/h takes the cars from 72.0 to 63.2 km/h and leaves the heavy
+  vehicles' 48.0 km/h; a lane's capacity falls from 1928 to 1841 vehicles an hour. [verified]
+  The average dwelling's Lden falls from 66.86 to 65.50 dB, and to 64.10 dB at 30 km/h, and the
+  relative risk over the dwellings from 1.06477 to 1.05772 and 1.05051. [verified] The vehicle-km
+  fall only from 157282 to 157077 at 30 km/h, as the hours walked and cycled rise from 2899.1 to
+  2931.1. [verified] Source: [the speed limit probe](../../catalog/ce-speed-limit-probe.md) at
+  bfd97023. So in the starter city a limit buys quiet at almost no change in how much the city
+  drives, and every dwelling stays above the heart disease threshold. [inference] The figures are
+  evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: d00a9875
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
