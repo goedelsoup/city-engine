@@ -19,6 +19,24 @@ impl ActiveTravelBenefit {
     }
 }
 
+/// A relative risk that rises by a constant ratio for each 10 dB of an exposure above a
+/// threshold, and is 1 at or below it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NoiseRisk {
+    /// The relative rise in risk per 10 dB above the threshold, as a fraction.
+    pub per_10_db: f64,
+    /// The level, dB, above which the risk rises.
+    pub threshold: f64,
+}
+
+impl NoiseRisk {
+    /// The relative risk at `level`, dB: (1 + per_10_db) to the power of a tenth of the dB above
+    /// the threshold, or 1 at or below it.
+    pub fn relative_risk(&self, level: f64) -> f64 {
+        (1.0 + self.per_10_db).powf((level - self.threshold).max(0.0) / 10.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -30,5 +48,14 @@ mod tests {
         assert!((walk.risk_reduction(168.0 / week) - 0.11).abs() < 1e-12);
         assert!(walk.risk_reduction(450.0 / week) < 0.30);
         assert_eq!(walk.risk_reduction(460.0 / week), 0.30);
+    }
+
+    #[test]
+    fn noise_risk_is_one_up_to_its_threshold_and_rises_by_its_ratio_each_10_db_above() {
+        let ihd = NoiseRisk { per_10_db: 0.05, threshold: 54.0 };
+        assert_eq!(ihd.relative_risk(40.0), 1.0);
+        assert_eq!(ihd.relative_risk(54.0), 1.0);
+        assert!((ihd.relative_risk(64.0) - 1.05).abs() < 1e-12);
+        assert!((ihd.relative_risk(74.0) - 1.05 * 1.05).abs() < 1e-12);
     }
 }
