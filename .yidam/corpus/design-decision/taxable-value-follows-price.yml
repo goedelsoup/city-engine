@@ -1,0 +1,41 @@
+class: design-decision
+label: A dwelling's taxable value moves with its block's price of a dwelling's floor
+description: |
+  The game taxes each dwelling the year's tax on the net taxable value that
+  [the property tax base](../engine-choice/property-tax-base.yml) picks, times its block's price
+  of a dwelling's floor over the founded city's mean over its dwellings, 0.9820 of the mean over
+  blocks, so the founded city pays the levy it did, 2450.0 thousand 2024 dollars a year.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at 53bf0d0c and [the priced tax
+  probe](../../catalog/ce-priced-tax-probe.md) at 1536c58b. urban-land-markets says that in Texas
+  every property is appraised at market value as of January 1, and that a homestead's appraised
+  value may rise by at most 10% a year. [verified] Source: [its assessed property value
+  measure](../../catalog/ulm-assessed-property-value.md) at 20294f3e. So a taxable value that
+  follows the price a dwelling would sell at is the reading of Texas appraisal the engine takes,
+  and the price of a dwelling's floor against the founded mean is the only price the engine holds
+  for it. [inference] The cap is left out, as a round is a player's action and not a year.
+  [inference]
+  **What it does.** As development grows the city with its workers from outside, the priced levy
+  stays above one that taxes every dwelling on the same value, by 1.0634 after 40 rounds, when
+  the city holds 2.2080 times its founding workers and 3367 dwellings and a dwelling pays
+  1670.08 against 1570.54, and by as much as 1.1368 in round 39. [verified] At round 40 a
+  dwelling pays between 1652.12 and 1691.61 by its block. [verified] Source: [the priced tax
+  probe](../../catalog/ce-priced-tax-probe.md) at 1536c58b. The levy rises most in rounds that
+  build little, when more workers raise every price, and least in those that build much, when
+  new floor lowers a block's price, so the city's takings now follow the regional growth as well
+  as its dwellings. [inference] The ratio of a dwelling's price to the founded mean is the
+  engine's own, priced in no year's dollars, so the tax stays in the net taxable value's year (see [the decision to levy it in its value's
+  year](property-tax-levied-in-its-values-year.yml)). [inference]
+properties:
+  status: decided
+  decided_at: 53bf0d0c
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

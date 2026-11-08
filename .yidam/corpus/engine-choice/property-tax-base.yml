@@ -11,6 +11,10 @@ description: |
   because it is what the city's rate is levied on once exemptions are taken off, and taxing a
   flat at a house's value is the engine's reading, not a claim that a flat is worth a house.
   [inference]
+  From 53bf0d0c the picked value is the founded city's average dwelling's, and each dwelling's
+  moves from it with its block's price (see [the decision that a taxable value follows
+  price](../design-decision/taxable-value-follows-price.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 53bf0d0c.
 properties:
   choice_kind: gameplay-default
   key: property-tax-base
