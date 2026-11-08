@@ -242,7 +242,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                  `max_acceleration` (the pack's value; who counts as a queue's head, and for how long, is the engine's).\n"
             );
         }
-        let (_, fd) = binding::game_meso_flow_density(pack, defaults)?;
+        let (_, fd) = binding::game_meso_flow_density(pack, defaults, None)?;
         let _ = writeln!(
             report,
             "Game meso tier is a cell transmission model on that set's uniform equilibrium: {:.0} vehicles an hour a lane \
@@ -254,7 +254,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         );
         let (stop_id, stop) = binding::game_meso_amber(pack, defaults)?;
         let v = fd.capacity() / fd.critical();
-        let head_lag = binding::game_meso_head_lag(pack, defaults)?;
+        let head_lag = binding::game_meso_head_lag(pack, defaults, None)?;
         // A queue held back for a slower head has left for its green less the lag when the amber comes.
         let leaving = |g: f64| g - head_lag.as_ref().map_or(0.0, |(_, h)| h.at(g));
         let _ = writeln!(
@@ -269,7 +269,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             fd.leaving_queue_amber(&stop, leaving(8.0)),
             fd.leaving_queue_amber(&stop, leaving(25.0))
         );
-        let (set, start) = binding::game_meso_start_up(pack, defaults)?;
+        let (set, start) = binding::game_meso_start_up(pack, defaults, None)?;
         let _ = writeln!(
             report,
             "Game meso tier charges a vehicle crossing into a link the seconds IDM set `{set}` loses accelerating on an \
@@ -297,7 +297,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                 h.at(25.0)
             );
         }
-        if let Some((set, slowing)) = binding::game_meso_stood_slowing(pack, defaults)? {
+        if let Some((set, slowing)) = binding::game_meso_stood_slowing(pack, defaults, None)? {
             let _ = writeln!(
                 report,
                 "Game meso tier charges each vehicle that stood queued at a red line, beside its start, what IDM set \
@@ -305,7 +305,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
                  `meso-stood-slowing`, not a corpus claim; the IDM values are the pack's).\n"
             );
         }
-        if let Some((set, _)) = binding::game_meso_approach_slowing(pack, defaults)? {
+        if let Some((set, _)) = binding::game_meso_approach_slowing(pack, defaults, None)? {
             let _ = writeln!(
                 report,
                 "Game meso tier charges each vehicle crossing onto a link while a queue stands in its cells ahead of \

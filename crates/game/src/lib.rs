@@ -33,7 +33,7 @@ use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswa
 use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::{energy_sum, line_level, AsphaltAlbedo, Lden, NonExhaustPm25, RollingNoise};
 use sim_core::health::NoiseRisk;
-use sim_core::idm::IdmParams;
+use sim_core::idm::{IdmParams, SpeedLimit};
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
@@ -147,9 +147,15 @@ impl MicroDefaults {
     /// Reads the game's micro picks from gameplay-defaults.toml and their values from
     /// traffic-design's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
+        MicroDefaults::load_under(root, None)
+    }
+
+    /// As [`load`](Self::load), the IDM set's v0 the speed drivers choose under `limit`, if the
+    /// streets are signed with one.
+    pub fn load_under(root: &Path, limit: Option<SpeedLimit>) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         Ok(MicroDefaults {
-            idm: binding::game_micro_idm(&td, &defaults)?,
+            idm: binding::game_micro_idm_under(&td, &defaults, limit)?,
             free_start: binding::game_micro_free_start(&td, &defaults)?,
             stop: binding::game_stop_decision(&td, &defaults)?,
             mobil: binding::game_mobil(&td, &defaults)?,
@@ -184,14 +190,20 @@ impl MesoDefaults {
     /// Reads the game's meso picks from gameplay-defaults.toml, and the IDM and stop-decision
     /// values they are built from from traffic-design's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
+        MesoDefaults::load_under(root, None)
+    }
+
+    /// As [`load`](Self::load), every curve and charge built from the IDM set built with its v0
+    /// the speed drivers choose under `limit`, if the streets are signed with one.
+    pub fn load_under(root: &Path, limit: Option<SpeedLimit>) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         Ok(MesoDefaults {
-            flow_density: binding::game_meso_flow_density(&td, &defaults)?,
+            flow_density: binding::game_meso_flow_density(&td, &defaults, limit)?,
             amber: binding::game_meso_amber(&td, &defaults)?,
-            start_up: binding::game_meso_start_up(&td, &defaults)?,
-            head_lag: binding::game_meso_head_lag(&td, &defaults)?,
-            stood_slowing: binding::game_meso_stood_slowing(&td, &defaults)?,
-            approach_slowing: binding::game_meso_approach_slowing(&td, &defaults)?,
+            start_up: binding::game_meso_start_up(&td, &defaults, limit)?,
+            head_lag: binding::game_meso_head_lag(&td, &defaults, limit)?,
+            stood_slowing: binding::game_meso_stood_slowing(&td, &defaults, limit)?,
+            approach_slowing: binding::game_meso_approach_slowing(&td, &defaults, limit)?,
             left_turn: starter_city_left_turn(&td)?,
             giving_way_delay: binding::game_meso_giving_way_delay(&defaults)?,
         })
@@ -2120,13 +2132,26 @@ pub struct Game {
 impl Game {
     /// The starter city under `root`, on the game's micro and meso defaults.
     pub fn load(root: &Path) -> Result<Self, String> {
+        Game::load_under(root, None)
+    }
+
+    /// As [`load`](Self::load), its streets signed with a limit of `km_h` if one is given, so
+    /// cars and heavy vehicles each drive at the speed their drivers choose under it
+    /// ([`binding::game_speed_limit`]), and every meso curve and charge follows the cars'.
+    pub fn load_under(root: &Path, km_h: Option<f64>) -> Result<Self, String> {
         let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| format!("starter-city.toml: {e}"))?;
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
         let macro_ = MacroDefaults::load(root)?;
         macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
-        let micro = MicroDefaults::load(root)?;
-        let fleet = FleetDefaults::load(root, &micro)?;
-        let mut game = Game::new(&city, micro, &MesoDefaults::load(root)?, &macro_);
+        let limit = km_h.map(|k| traffic_design(root).and_then(|(_, d)| binding::game_speed_limit(&d, k))).transpose()?;
+        let micro = MicroDefaults::load_under(root, limit)?;
+        // A heavy vehicle's speed is a share of the car's it would choose with no limit, and
+        // the limit then takes its own share of the heavy speed's excess over it.
+        let mut fleet = FleetDefaults::load(root, &MicroDefaults::load(root)?)?;
+        if let Some(l) = limit {
+            fleet.heavy = l.on(&fleet.heavy);
+        }
+        let mut game = Game::new(&city, micro, &MesoDefaults::load_under(root, limit)?, &macro_);
         game.set_fleet(&fleet, &macro_);
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
@@ -3197,6 +3222,21 @@ mod tests {
         assert!(total > 0.0 && (links.iter().sum::<f64>() - total).abs() < 1e-9 * total);
         assert!(links.iter().zip(&metres).all(|(&kg, &m)| (kg > 0.0) == (m > 0.0)));
         assert!(links.iter().zip(&metres).filter(|(_, &m)| m > 0.0).count() > 1);
+    }
+
+    #[test]
+    fn a_limit_slows_the_cars_and_every_curve_built_from_them_and_quietens_the_facades() {
+        let root = pack::repo_root().unwrap();
+        let n = NoiseExposureDefaults::load(&root).unwrap();
+        let (free, limited) = (Game::load(&root).unwrap(), Game::load_under(&root, Some(50.0)).unwrap());
+        let (v, w) = (free.defaults.idm.1.v0, limited.defaults.idm.1.v0);
+        assert!((w - (v - 0.4 * (v - 50.0 / 3.6))).abs() < 1e-12, "{v} to {w}");
+        assert!((limited.network.flow_density().free_speed() - w).abs() < 1e-9);
+        let heavy = |g: &Game| g.fleet.as_ref().map(|(p, _)| p.v0).unwrap();
+        assert!(heavy(&free) < 50.0 / 3.6 && heavy(&limited) == heavy(&free));
+        let (loud, quiet) = (free.block_lden(&n), limited.block_lden(&n));
+        assert!(loud.iter().zip(&quiet).all(|(a, b)| b.db.unwrap() < a.db.unwrap()));
+        assert!(Game::load_under(&root, Some(-5.0)).is_err());
     }
 
     #[test]
