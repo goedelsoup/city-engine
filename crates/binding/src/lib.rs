@@ -1228,6 +1228,19 @@ pub fn game_development_step(defaults: &ChoicesFile) -> Result<f64, String> {
     Ok(unit.to_si(v))
 }
 
+/// The share a round of development adds to the city's workers against those it was founded
+/// with, the gameplay default `regional-growth`, as no corpus says how many workers the wider
+/// economy sends a city.
+pub fn game_regional_growth(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "regional-growth";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent"));
+    }
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    Ok(unit.to_si(v))
+}
+
 /// Whether the quantitative city weights the times between two of the game's blocks by mode
 /// share, by the gameplay default `arsw-travel-time`: `mode-share`, the game's, or `walking`,
 /// offered for a trial.

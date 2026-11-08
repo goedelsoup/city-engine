@@ -78,6 +78,14 @@ pub struct Demand {
     /// limits no corpus gives a value for.
     #[serde(default)]
     pub permit: Option<Permit>,
+    /// The city's workers against those it was founded with, one unless set, as rounds of
+    /// development grow them from outside. Prices rise with them; the trips are the blocks'.
+    #[serde(default = "one")]
+    pub workers: f64,
+}
+
+fn one() -> f64 {
+    1.0
 }
 
 /// The most floor a block may hold once development has grown it: dwellings for living and m²
@@ -381,6 +389,9 @@ impl StarterCity {
             if let Some(e) = size_refusal([b.dwellings, b.floor_area, b.leasable_area], "block", &b.land_use) {
                 return Err(e);
             }
+        }
+        if !(city.demand.workers > 0.0 && city.demand.workers.is_finite()) {
+            return Err("demand: the city holds more than no workers against those it was founded with".into());
         }
         if let Some(p) = city.demand.permit {
             if [p.dwellings, p.floor_area].iter().flatten().any(|&x| !(x >= 0.0 && x.is_finite())) {

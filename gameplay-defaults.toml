@@ -1121,6 +1121,17 @@ rationale = "A round of development adds a tenth to each use's size on a block w
 used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."
 
 [[entry]]
+id = "regional-growth"
+not_a_corpus_claim = true
+value = 2
+unit = "%"
+corpus = "urban-land-markets"
+gap_kind = "absent"
+gap = "urban-land-markets' quantitative city model lets population move freely between the city and the wider economy at a reservation utility, which the engine's development does not take, as the open city's development never stops. No corpus says how many workers the wider economy sends a city, or how its draw on them changes, from one round of development to the next."
+rationale = "A round of development first adds a fiftieth to the city's workers against those it was founded with, then prices its blocks with the city holding them, every price against the founded city's mean and rising as the workers to the lambda plus alpha the quantitative city gives, and builds where new floor pays. So the city grows from outside, at a rate the round sets, and new floor that lowers a block's price stops it, every round. The rate is a gameplay value, and a round is a player's action, not a period of time."
+used_by = "binding::game_regional_growth, through game::DevelopmentDefaults::load, which the viewer's B key and the development probes run."
+
+[[entry]]
 id = "arsw-travel-time"
 not_a_corpus_claim = true
 value = "mode-share"

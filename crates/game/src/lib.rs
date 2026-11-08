@@ -1140,9 +1140,10 @@ fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefau
 }
 
 /// What a round of development reads: the quantitative city that prices the blocks, how far
-/// apart it takes them, the pro forma that says where new floor pays, the share a round adds, and,
-/// if the city is open, the city as founded, whose expected utility the wider economy holds and
-/// whose mean prices the pro forma's value over cost is read at.
+/// apart it takes them, the pro forma that says where new floor pays, the share a round adds to a
+/// block's floor and to the city's workers, the city as founded, whose mean prices the pro
+/// forma's value over cost is read at, and whether the city is open, its workers moving freely
+/// to and from the wider economy at the founded city's expected utility.
 #[derive(Debug, Clone)]
 pub struct DevelopmentDefaults {
     pub arsw: sim_core::arsw::Arsw,
@@ -1150,9 +1151,14 @@ pub struct DevelopmentDefaults {
     pub pro_forma: sim_core::proforma::ProForma,
     /// The share a round adds to each use whose new floor pays.
     pub step: f64,
-    /// The city as founded where workers move freely to and from the wider economy; none where
-    /// the city holds its workers, as it does unless [`Self::open`] opens it.
-    pub founded: Option<Founding>,
+    /// The share a round adds to the city's workers against those it was founded with, where the
+    /// city is not open.
+    pub growth: f64,
+    /// The city as founded, the starter city unless [`Self::open`] founds it on another.
+    pub founded: Founding,
+    /// Whether workers move freely to and from the wider economy, as they do not unless
+    /// [`Self::open`] opens the city.
+    pub open: bool,
 }
 
 /// A block a round of development grew, and which of its floor.
@@ -1166,15 +1172,22 @@ pub struct Growth {
 
 impl DevelopmentDefaults {
     /// Reads the quantitative city, how far apart its blocks are, the pro forma and the gameplay
-    /// default `development-step` under `root`, the city holding its workers.
+    /// defaults `development-step` and `regional-growth` under `root`, and founds the city on
+    /// the starter city there, not open.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
+        let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+        let (arsw, times) = (ArswDefaults::load(root)?.0, BlockTimes::load(root)?);
+        let city = StarterCity::parse(&text)?;
+        let founded = founding(&city, &arsw, &times.times(&city)?)?;
         Ok(DevelopmentDefaults {
-            arsw: ArswDefaults::load(root)?.0,
-            times: BlockTimes::load(root)?,
+            arsw,
+            times,
             pro_forma: ProFormaDefaults::load(root)?.0,
             step: binding::game_development_step(&defaults)?,
-            founded: None,
+            growth: binding::game_regional_growth(&defaults)?,
+            founded,
+            open: false,
         })
     }
 
@@ -1182,36 +1195,42 @@ impl DevelopmentDefaults {
     /// wider economy at the expected utility `city` has, and prices are read against its means.
     pub fn open(self, city: &StarterCity) -> Result<Self, String> {
         let founded = founding(city, &self.arsw, &self.times.times(city)?)?;
-        Ok(DevelopmentDefaults { founded: Some(founded), ..self })
+        Ok(DevelopmentDefaults { founded, open: true, ..self })
     }
 
     /// `city`'s blocks under the quantitative city at the times between them
-    /// [`BlockTimes::times`] gives: as [`block_values`] gives them where the city holds its
-    /// workers, and as [`open_block_values`] does where it is open.
+    /// [`BlockTimes::times`] gives: as [`held_block_values`] gives them where the city is not
+    /// open, and as [`open_block_values`] does where it is.
     pub fn values(&self, city: &StarterCity) -> Result<Vec<BlockValue>, String> {
         Ok(self.priced(city)?.0)
     }
 
     /// `city`'s blocks as [`Self::values`] gives them, and the workers it holds against those the
-    /// city as founded held, one where the city holds its workers.
+    /// city as founded held: those its demand gives where the city is not open.
     pub fn priced(&self, city: &StarterCity) -> Result<(Vec<BlockValue>, f64), String> {
         let times = self.times.times(city)?;
-        match &self.founded {
-            Some(founded) => open_block_values(city, &self.arsw, &times, founded),
-            None => Ok((block_values(city, &self.arsw, &times)?, 1.0)),
+        match self.open {
+            true => open_block_values(city, &self.arsw, &times, &self.founded),
+            false => Ok((held_block_values(city, &self.arsw, &times, &self.founded)?, city.demand.workers)),
         }
     }
 
-    /// One round of development: on each block where new floor for living leaves something for
-    /// its land at the prices `city` has now, each use with dwellings grows by the step, rounded
+    /// One round of development: where the city is not open, its workers first grow by the
+    /// regional growth; then on each block where new floor for living leaves something for its
+    /// land at the prices `city` has with them, each use with dwellings grows by the step, rounded
     /// up to whole dwellings, and where new floor for work does, each use with floor or leasable
     /// area grows by it, rounded up to whole square metres. Where the level sets a
     /// [`Permit`], a block's floor of each kind grows only as far as the permit
     /// lets it, by a smaller share rounded down where the step would take it past. Returns the
-    /// city's grown demand and the blocks that grew; the prices are those before the round, and
-    /// the next round solves them again.
+    /// city's grown demand, its workers among it, and the blocks that grew, none in a round where
+    /// new floor pays nowhere though the workers grew; the prices are those before the round's
+    /// new floor, and the next round solves them again.
     pub fn develop(&self, city: &StarterCity) -> Result<(Demand, Vec<Growth>), String> {
         let mut demand = city.demand.clone();
+        if !self.open {
+            demand.workers *= 1.0 + self.growth;
+        }
+        let city = &StarterCity { demand: demand.clone(), ..city.clone() };
         let mut grown = Vec::new();
         let permit = city.demand.permit;
         // The share a block's floor of one kind grows by, and whether that is short of the step,
@@ -1327,6 +1346,22 @@ pub fn block_values(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f
     let rent = e.land_rent(m, &blocks);
     let means = [mean_price(&e.floor_price), mean_price(&e.commercial_price), mean_price(&rent)];
     Ok(valued(&cells, &e, &rent, means.map(|x| 1.0 / x)))
+}
+
+/// `city`'s blocks as [`block_values`] gives them, but priced against the city `founded`'s means
+/// rather than its own, and with the city holding the workers its demand gives against those
+/// `founded` held: on the same floor every share stays and every price rises as the workers to
+/// [`sim_core::arsw::Arsw::price_in_workers`].
+pub fn held_block_values(
+    city: &StarterCity,
+    m: &sim_core::arsw::Arsw,
+    times: &[Vec<f64>],
+    founded: &Founding,
+) -> Result<Vec<BlockValue>, String> {
+    let (cells, blocks, e) = block_equilibrium(city, m, times)?;
+    let rent = e.land_rent(m, &blocks);
+    let level = city.demand.workers.powf(m.price_in_workers());
+    Ok(valued(&cells, &e, &rent, founded.means.map(|x| level / x)))
 }
 
 /// What the city as founded sets for the cities development makes of it: its expected utility,
@@ -3691,6 +3726,39 @@ mod tests {
             let (homes, work) = b.residuals(&d.pro_forma);
             homes.into_iter().chain(work).all(|r| r <= 0.0)
         }));
+    }
+
+    #[test]
+    fn workers_grown_from_outside_raise_every_price_and_bring_back_the_rounds_new_floor_paid_nowhere() {
+        let root = pack::repo_root().unwrap();
+        let d = DevelopmentDefaults::load(&root).unwrap();
+        assert!((d.growth - 0.02).abs() < 1e-15 && !d.open);
+        let mut city = game().city().clone();
+        assert_eq!(city.demand.workers, 1.0);
+        // As founded, the city is priced against its own means, as block_values prices it.
+        let founded = d.values(&city).unwrap();
+        assert_eq!(founded, block_values(&city, &d.arsw, &d.times.times(&city).unwrap()).unwrap());
+        // On the same floor, more workers leave every share and raise every price alike.
+        let grown = StarterCity { demand: Demand { workers: 1.21, ..city.demand.clone() }, ..city.clone() };
+        let level = 1.21f64.powf(d.arsw.price_in_workers());
+        for (a, b) in founded.iter().zip(&d.values(&grown).unwrap()) {
+            assert_eq!((a.residents, a.workers), (b.residents, b.workers));
+            assert!((a.land_rent * level - b.land_rent).abs() < 1e-9);
+            assert!((a.floor_price.unwrap_or(0.0) * level - b.floor_price.unwrap_or(0.0)).abs() < 1e-9);
+        }
+        // Each round grows the workers, and a round where new floor paid nowhere is followed by
+        // one where it pays again, on a block other than the mixed one.
+        let (mut quiet, mut spread) = (false, false);
+        for round in 1..=12 {
+            let (demand, grown) = d.develop(&city).unwrap();
+            assert!((demand.workers - 1.02f64.powi(round)).abs() < 1e-9);
+            quiet |= grown.is_empty();
+            spread |= quiet && grown.iter().any(|g| (g.column, g.row) != (2, 3));
+            city.demand = demand;
+        }
+        assert!(quiet && spread);
+        let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
+        assert!(StarterCity::parse(&text.replacen("[demand]", "[demand]\nworkers = 0.0", 1)).is_err());
     }
 
     #[test]
