@@ -699,3 +699,19 @@ Its test the_open_city_prices_its_founding_as_the_closed_one_and_draws_workers_t
 that the starter city opened on itself prices every block as held and draws one worker, and that
 after a round of development it draws more and the mixed block's price of a dwelling's floor
 falls. The crate's 69 tests pass.
+At aefe17e3 a round of development grows the city's workers from outside. The level's demand
+gains workers, the city's workers against those it was founded with, one unless set, and the
+parse refuses one that is not positive and finite. DevelopmentDefaults gains growth, read from
+the gameplay default regional-growth by binding::game_regional_growth, and founded becomes the
+city as founded, the starter city as loaded, with open saying whether workers move freely to and
+from the wider economy, false as loaded. game::held_block_values prices a city's blocks against a
+founded city's means, every price on one worker times the city's workers to the λ + α. Where the
+city is not open, DevelopmentDefaults::develop first grows demand.workers by growth, then builds
+where new floor pays at the prices the city has with them, and returns the grown workers among
+the demand, a round where nothing grows still growing them. Its test
+workers_grown_from_outside_raise_every_price_and_bring_back_the_rounds_new_floor_paid_nowhere
+holds that the growth is 0.02, that the starter city as founded is priced as block_values prices
+it, that 1.21 times its workers leave every share and raise every price by 1.21 to the λ + α,
+that twelve rounds grow the workers by 1.02 a round, with a round where nothing grew followed by
+one growing a block other than the mixed one, and that the parse refuses 0 workers. The crate's
+70 tests pass.
