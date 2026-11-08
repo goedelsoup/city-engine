@@ -973,3 +973,15 @@ workers_on_a_share_of_the_floor_move_utility_by_theta_and_prices_by_lambda_plus_
 a city on a third of the floor and land moves utility by θ ln 3 and prices by 3^(λ+α), and that
 each city opened at the other's utility draws three workers or a third of one. The crate's 225
 tests pass.
+
+At b2881f65 emission::line_level takes a road's sound power per metre to a distance as a line
+source on hard ground spreading over a half cylinder, Lw' − 10·lg(π·d), with no air absorption,
+ground effect, screening or façade reflection, and emission::Lden weights a day's 24 hourly
+levels into a day–evening–night level, each period from its first hour with its penalty. Its
+test a_line_s_level_falls_3_db_a_doubling_of_distance_and_lden_weights_its_periods holds that
+doubling the distance takes 10·lg 2 dB off, and that with hours 7, 19 and 23 twelve hours carry
+no penalty, four carry 5 dB and eight 10 dB. health::NoiseRisk gives a relative risk of 1 up to
+its threshold and its ratio again for every 10 dB above; its test
+noise_risk_is_one_up_to_its_threshold_and_rises_by_its_ratio_each_10_db_above holds that at 1.05
+per 10 dB above 54 dB the risk is 1 at 54 dB, 1.05 at 64 and 1.05² at 74. The crate's 227 tests
+pass.

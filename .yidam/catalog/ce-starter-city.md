@@ -71,3 +71,6 @@ east and north of it, with flats beside those to the north, and flats on every o
 offices of 20000.0 m² and a shopping centre of 2500.0 m² leasable on (2, 2), offices of 10000.0
 m² on (3, 2) and on (2, 3) with 120 dwellings beside them, and 240 dwellings on each of the six
 others. The header is unchanged, so the bigger grid is level content.
+
+At 64f8f25d the comment on lane_width says that walkers read it and so does how far each way's
+traffic is from the buildings; the values are unchanged.

@@ -571,3 +571,12 @@ says "A round of development first adds a fiftieth to the city's workers against
 founded with, then prices its blocks with the city holding them", that "new floor that lowers a
 block's price stops it, every round", and that "The rate is a gameplay value, and a round is a
 player's action, not a period of time." It is read by binding::game_regional_growth.
+
+At 64f8f25d it gains four values for road noise at the façade. lden-evening-penalty, 5 dB, and
+lden-night-penalty, 10 dB, are unexported, read from urban-environment-health's exposure node
+road-traffic-noise-lden with the span "with a 5 dB penalty added to the evening and 10 dB to the
+night", tier verified. road-noise-ihd-threshold, 54 dB, is unexported, read from the pathway node
+road-noise-ischaemic-heart-disease with the span "The curve suggests a threshold at 54 dB",
+tier verified. lden-hours, the day from 07:00, the evening from 19:00 and the night from 23:00,
+is absent: the exposure node names the penalties but no hours. They are read by
+binding::game_lden and binding::game_road_noise_ihd.

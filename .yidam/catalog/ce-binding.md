@@ -373,3 +373,8 @@ At 6ff5294b game_transformers reads transformer-load-share and refuses any value
 founding-trip-ends.
 
 At 918831c9 game_pavement reads pavement-design-load and refuses any value but founding-esals.
+
+At 64f8f25d game_lden reads lden-hours as three ordered hours of the day and
+lden-evening-penalty and lden-night-penalty in dB, and game_road_noise_ihd reads the effect
+road-noise-raises-ihd-incidence, refusing a magnitude that is not relative, dimensionless and
+per 10 dB, with its threshold from road-noise-ihd-threshold in dB.
