@@ -1,0 +1,50 @@
+class: engine-choice
+label: "Regional growth: a fiftieth more workers a round, from outside the city"
+description: |
+  A gameplay default, not a corpus claim: a round of development first grows the city's workers
+  against those it was founded with by regional-growth, 2 %, then prices the blocks against the
+  founded city's means with the city holding them, every price raised as the workers to the
+  λ + α, and builds where new floor pays. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the game crate](../../catalog/ce-game.md)
+  at aefe17e3. The gap is absent in urban-land-markets: its quantitative city model lets
+  population move freely between the city and the wider economy at a reservation utility, and no
+  corpus says how many workers the wider economy sends a city from one round to the next.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at aefe17e3. The
+  workers are the level's, in its demand, and the viewer's readout names them after each round.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) and [the
+  viewer](../../catalog/ce-viewer.md) at aefe17e3.
+  **What it does.** At 2% a round, rounds where new floor pays nowhere fall among those that
+  build, the first in round 7, and by round 40 every block has grown, the city holding 2.2080
+  times its founding workers, 3367 dwellings against 1560 and 87033 m² of commercial floor
+  against 42500. [verified] The mean price of a dwelling's floor stays between 1.0000 and 1.1164
+  of the founded mean, under the pro forma's break-even at 1.1231. [verified] With no growth
+  development stops after 3 rounds at 1601 dwellings; at 1% a round it grows in 18 of 40 rounds to
+  2124 dwellings, and at 4% in 35 to 7671. [verified] Source: [the regional growth
+  probe](../../catalog/ce-regional-growth-probe.md) at e740a17c. So the city holds its workers
+  within a round, and new floor that would lower a block's price below break-even still stops
+  it, while the wider economy's growth sets how much the city builds over many; the rate, not the
+  pro forma, now bounds development. [inference] Growth spreads to every block as it does in the
+  open city, but at the pace the rate sets rather than one that rises with each round's new
+  floor (see [the decision to hold the workers](../design-decision/development-holds-the-citys-workers.yml)).
+  [inference] A round is a player's action, not a period of time, so the rate is no claim about
+  how fast any city grows. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: regional-growth
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/development-holds-the-citys-workers.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
