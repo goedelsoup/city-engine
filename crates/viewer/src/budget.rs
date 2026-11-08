@@ -2,7 +2,8 @@
 //! price year's dollars, and the totals within each price year, from [`Game::budget`] and
 //! [`by_price_year`]. It sums nothing across price years, as the engine holds no price index.
 //! The span spending is averaged over is a drawing choice. It is worked out again whenever the
-//! city's dwellings change, as a round of development changes them, or the cordon's charge does.
+//! city's dwellings or workers change, as a round of development changes them, the tax following
+//! the prices they set, or the cordon's charge does.
 
 use bevy::prelude::*;
 use game::{by_price_year, BudgetDefaults, BudgetLine, Game, Side};
@@ -16,9 +17,8 @@ pub const HORIZON: f64 = 100.0;
 pub struct Budget {
     defaults: BudgetDefaults,
     pub lines: Vec<BudgetLine>,
-    /// The city's dwellings and the cordon's charge when the lines were worked out.
-    dwellings: f64,
-    charge: f64,
+    /// The city's dwellings, its workers and the cordon's charge when the lines were worked out.
+    held: (f64, f64, f64),
     pub on: bool,
 }
 
@@ -30,20 +30,28 @@ fn charge(game: &Game) -> f64 {
     game.cordon().map_or(0.0, |c| c.charge)
 }
 
+/// What the lines are worked out again on a change of.
+fn held(game: &Game) -> (f64, f64, f64) {
+    (dwellings(game), game.city().demand.workers, charge(game))
+}
+
 impl Budget {
     /// The readout over `game`'s city, its prices read under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
         let defaults = BudgetDefaults::load(root)?;
-        let lines = game.budget(&defaults, HORIZON);
-        Ok(Budget { defaults, lines, dwellings: dwellings(game), charge: charge(game), on: false })
+        let lines = game.budget(&defaults, HORIZON)?;
+        Ok(Budget { defaults, lines, held: held(game), on: false })
     }
 
-    /// Works the lines out again if `game`'s dwellings or cordon charge have changed since.
+    /// Works the lines out again if `game`'s dwellings, workers or cordon charge have changed
+    /// since, keeping the last lines if they cannot be.
     fn refresh(&mut self, game: &Game) {
-        let now = (dwellings(game), charge(game));
-        if now != (self.dwellings, self.charge) {
-            self.lines = game.budget(&self.defaults, HORIZON);
-            (self.dwellings, self.charge) = now;
+        let now = held(game);
+        if now != self.held {
+            if let Ok(lines) = game.budget(&self.defaults, HORIZON) {
+                self.lines = lines;
+            }
+            self.held = now;
         }
     }
 

@@ -24,7 +24,7 @@ fn main() -> Result<(), String> {
         "the cordon on the office blocks charges {charge} {} dollars a vehicle; {crossing:.0} vehicles cross in a day, on {} days a year",
         b.cordon.year, b.cordon.days
     );
-    let lines = game.budget(&b, years);
+    let lines = game.budget(&b, years)?;
     println!("the city's budget, thousands of dollars a year, spending averaged over {years} years:");
     for l in &lines {
         let side = match l.side {

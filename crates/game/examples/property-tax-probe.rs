@@ -8,7 +8,7 @@
 //!
 //!     cargo run --release -p game --example property-tax-probe
 
-use game::{Game, PropertyTaxDefaults, WaterChargeDefaults};
+use game::{DevelopmentDefaults, Game, PropertyTaxDefaults, WaterChargeDefaults};
 
 fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
@@ -18,7 +18,8 @@ fn main() -> Result<(), String> {
     let dwellings: f64 = game.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
     println!("property tax in {} dollars ({}, {}):", t.year, t.nodes[0], t.nodes[1]);
     println!("  {:.4} per 100 of a dwelling's {:.0} taxable: {:.2} a dwelling a year", t.rate * 100.0, t.value, t.dwelling_year());
-    let tax = game.property_tax(&t);
+    let d = DevelopmentDefaults::load(&root)?;
+    let tax = game.property_tax(&t, &d.values(game.city())?, &d.founded);
     println!("  {dwellings:.0} dwellings: {:.1} thousand {} dollars a year", tax / 1e3, t.year);
     let charges = game.water_charges(&c);
     println!(
