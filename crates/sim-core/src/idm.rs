@@ -69,6 +69,29 @@ impl IdmParams {
     }
 }
 
+/// How a signed speed limit moves the speed drivers choose on a free road: by `share` of how far
+/// that speed is above the limit, and not at all below it. Signs alone bring drivers part of the
+/// way to a lower limit, not to it, so the share is under one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SpeedLimit {
+    /// The signed limit, m/s.
+    pub limit: f64,
+    /// The share of a desired speed's excess over the limit that drivers give up.
+    pub share: f64,
+}
+
+impl SpeedLimit {
+    /// The speed a driver who would choose `v0` on a free road chooses under the limit, m/s.
+    pub fn desired_speed(&self, v0: f64) -> f64 {
+        v0 - self.share * (v0 - self.limit).max(0.0)
+    }
+
+    /// `p`, its v0 the desired speed under the limit.
+    pub fn on(&self, p: &IdmParams) -> IdmParams {
+        IdmParams { v0: self.desired_speed(p.v0), ..*p }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct RingConfig {
     pub ring_length: f64,
@@ -229,6 +252,17 @@ mod tests {
 
     fn table_i() -> IdmParams {
         IdmParams { v0: 120.0 / 3.6, t: 1.6, a: 0.73, b: 1.67, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 }
+    }
+
+    #[test]
+    fn a_limit_takes_its_share_of_the_excess_off_a_desired_speed_and_nothing_below_it() {
+        let limit = SpeedLimit { limit: 50.0 / 3.6, share: 0.4 };
+        assert!((limit.desired_speed(72.0 / 3.6) - (72.0 - 0.4 * 22.0) / 3.6).abs() < 1e-12);
+        assert_eq!(limit.desired_speed(40.0 / 3.6), 40.0 / 3.6);
+        assert_eq!(limit.desired_speed(50.0 / 3.6), 50.0 / 3.6);
+        let p = limit.on(&table_i());
+        assert_eq!(IdmParams { v0: table_i().v0, ..p }, table_i());
+        assert!(p.v0 < table_i().v0 && p.v0 > 50.0 / 3.6);
     }
 
     #[test]
