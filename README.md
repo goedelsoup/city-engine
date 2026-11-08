@@ -388,9 +388,10 @@ price with the lot and its construction cost, about 1.55 apart; the engine does 
 it is a national reading among houses that were built, not a city's mean. Development acts on them (`--example development-probe`): a round
 adds a tenth, rounded up, to each use on a block where new floor of its kind pays, a gameplay
 default with no corpus value, prices the blocks again and puts the grown city's trips into play.
-At the defaults four rounds grow the mixed block's flats from 120 dwellings to 178 and nothing
-else; at a value over cost of 1.4 seven rounds grow commercial floor too, and at 1.5, where
-break-even falls below the mean, growth never stops, as prices are only ratios to the mean.
+Before the city's workers grew from outside (below), four rounds at the defaults grew the mixed
+block's flats from 120 dwellings to 178 and nothing else; at a value over cost of 1.4 seven
+rounds grew commercial floor too, and at 1.5, where break-even falls below the mean, growth never
+stopped, as prices were only ratios to the city's own mean.
 A level may set a permit, the most dwellings and floor for work development may leave on a
 block, level content standing in for land-use regulation, which no corpus gives limits for; the
 starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
@@ -408,6 +409,17 @@ price rises in its floor to the 0.701 against a building cost that does not rise
 model's own floor cost, rising to the 0.333, would not catch it. So the game keeps the city
 holding its workers until something bounds the open one; a permit of the most any block holds
 does so only by stopping growth after 11 rounds, before it spreads.
+What bounds it instead comes from outside (`--example regional-growth-probe`). Each round of
+development first grows the city's workers by a fiftieth, the gameplay default
+`regional-growth`, with no corpus count of the workers a wider economy sends a city, and prices
+every block against the city's means as founded, raised as the workers to the λ + α. The city
+holds its workers within a round, so new floor that lowers a block's price below break-even still
+stops it there. Over 40 rounds every block grows, the city reaching 2.2 times its founding
+workers and 3367 dwellings against 1560, with the mean price of a dwelling's floor kept under the
+1.12 break-even; some rounds build nothing, and the next ones build again. With no growth,
+development stops after 3 rounds; at 1% a round it builds in 18 of 40 rounds, and at 4% in 35.
+The rate, not the pro forma, now sets how much the city builds, and a round is a player's action,
+not a period of time.
 The same commutes between blocks give WHO HEAT's benefits of walking and cycling to work
 (`--example commute-health-probe`), each worker making ten one-way commutes a week, a gameplay
 default with no corpus count. In play nobody walks or cycles to work, as NCHRP 758's baseline
