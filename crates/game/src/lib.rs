@@ -210,6 +210,26 @@ impl MesoDefaults {
     }
 }
 
+/// The game's micro and meso defaults with its streets signed with a limit in km/h, if one is
+/// given: the limit, the share of a desired speed's excess over it that drivers give up
+/// ([`binding::game_speed_limit`]), and the micro and meso sets built under it.
+#[derive(Debug, Clone)]
+pub struct SpeedLimitDefaults {
+    pub km_h: Option<f64>,
+    pub limit: Option<SpeedLimit>,
+    pub micro: MicroDefaults,
+    pub meso: MesoDefaults,
+}
+
+impl SpeedLimitDefaults {
+    /// Reads the limit's share from gameplay-defaults.toml and builds the micro and meso
+    /// defaults under a limit of `km_h`, under `root`. Refused if `km_h` is not above 0.
+    pub fn load(root: &Path, km_h: Option<f64>) -> Result<Self, String> {
+        let limit = km_h.map(|k| traffic_design(root).and_then(|(_, d)| binding::game_speed_limit(&d, k))).transpose()?;
+        Ok(SpeedLimitDefaults { km_h, limit, micro: MicroDefaults::load_under(root, limit)?, meso: MesoDefaults::load_under(root, limit)? })
+    }
+}
+
 /// How walkers move on the micro tier, with the id of the social force set the values are read
 /// from, and the desired speeds walkers draw; how long a crossing shows WALK, s, and the speed
 /// its clearance is timed at, m/s; and how many walkers come in at each end of the walkway, a
@@ -2115,6 +2135,10 @@ pub struct Game {
     /// The city's heavy vehicles, if it has any: how they drive, and its heavy trips in each
     /// hour of the day; none until [`set_fleet`](Self::set_fleet).
     fleet: Option<(IdmParams, Vec<Vec<Trips>>)>,
+    /// The limit the streets are signed with, if any, and the heavy set the fleet was given,
+    /// before the limit takes its share of it.
+    limit: Option<SpeedLimit>,
+    free_heavy: Option<IdmParams>,
     /// The share of the flow through each link that is heavy, as the routes in effect have it.
     heavy_shares: Vec<f64>,
     /// Metres meso's heavy vehicles drove on each link, at the shares then in effect, to when
@@ -2143,16 +2167,12 @@ impl Game {
         let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
         let macro_ = MacroDefaults::load(root)?;
         macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
-        let limit = km_h.map(|k| traffic_design(root).and_then(|(_, d)| binding::game_speed_limit(&d, k))).transpose()?;
-        let micro = MicroDefaults::load_under(root, limit)?;
+        let signed = SpeedLimitDefaults::load(root, km_h)?;
+        let mut game = Game::new(&city, signed.micro, &signed.meso, &macro_);
+        game.limit = signed.limit;
         // A heavy vehicle's speed is a share of the car's it would choose with no limit, and
         // the limit then takes its own share of the heavy speed's excess over it.
-        let mut fleet = FleetDefaults::load(root, &MicroDefaults::load(root)?)?;
-        if let Some(l) = limit {
-            fleet.heavy = l.on(&fleet.heavy);
-        }
-        let mut game = Game::new(&city, micro, &MesoDefaults::load_under(root, limit)?, &macro_);
-        game.set_fleet(&fleet, &macro_);
+        game.set_fleet(&FleetDefaults::load(root, &MicroDefaults::load(root)?)?, &macro_);
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
         Ok(game)
@@ -2207,6 +2227,8 @@ impl Game {
             city: city.clone(),
             walkers: None,
             fleet: None,
+            limit: None,
+            free_heavy: None,
             heavy_shares: vec![0.0; links],
             meso_heavy: (vec![0.0; links], vec![0.0; links]),
             founding_ends: Vec::new(),
@@ -2241,7 +2263,9 @@ impl Game {
         }
         self.city = city;
         if let Some(f) = fleet {
-            self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
+            self.free_heavy = Some(f.heavy);
+            self.fleet =
+                Some((self.signed(f.heavy), (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
         }
         self.resplit(false)
     }
@@ -2475,12 +2499,14 @@ impl Game {
 
     /// Gives the city heavy vehicles: `fleet`'s share of the trip ends at its industrial parks,
     /// routed with each assignment, entering micro in each link's heavy share and driving by
-    /// `fleet`'s heavy set. Their metres are kept apart on micro, and on meso, which keeps no
+    /// `fleet`'s heavy set, less the share of its excess the streets' limit takes if they are
+    /// signed with one. Their metres are kept apart on micro, and on meso, which keeps no
     /// vehicle apart, are its metres in each link's share.
     /// Heavy vehicles are not split by mode.
     pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
         let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.ite[h].1)).collect();
-        self.fleet = Some((fleet.heavy, hours));
+        self.free_heavy = Some(fleet.heavy);
+        self.fleet = Some((self.signed(fleet.heavy), hours));
         if self.split.is_some() {
             self.resplit(false).expect("the trips were split before");
         } else {
@@ -3075,6 +3101,44 @@ impl Game {
         self.fleet.as_ref().map(|(p, _)| p)
     }
 
+    /// The limit the streets are signed with, if any.
+    pub fn speed_limit(&self) -> Option<&SpeedLimit> {
+        self.limit.as_ref()
+    }
+
+    /// Signs the streets with `signed`'s limit, or none, as the game runs: the cars on micro and
+    /// those entering drive by its micro set, the heavy vehicles by the fleet's set less the
+    /// limit's share of its excess, meso loads its cells already built by its curve and charges
+    /// by its slowing, and the trips are split and assigned again on the new speeds. Refused,
+    /// with nothing changed, if a wave on the new curve would outrun a meso cell, as one on a
+    /// faster curve than the cells were built for can.
+    pub fn set_speed_limit(&mut self, signed: &SpeedLimitDefaults) -> Result<(), String> {
+        let (m, meso) = (&signed.meso, self.lens.meso_mut());
+        meso.set_flow_density(m.flow_density.1.clone())?;
+        meso.set_start_up(m.start_up.1.clone());
+        if let Some((_, lag)) = &m.head_lag {
+            meso.set_head_lag(lag.clone());
+        }
+        if let Some((_, slowing)) = m.stood_slowing {
+            meso.set_stood_slowing(slowing);
+        }
+        meso.set_approach_slowing(m.approach_slowing.as_ref().map(|a| &a.1));
+        self.limit = signed.limit;
+        let heavy = self.free_heavy.map(|h| self.signed(h));
+        self.lens.set_drivers(signed.micro.idm.1, heavy);
+        if let (Some((driver, _)), Some(h)) = (&mut self.fleet, heavy) {
+            *driver = h;
+        }
+        self.defaults = signed.micro.clone();
+        self.network = Arc::new(self.lens.meso().clone());
+        self.resplit(false)
+    }
+
+    /// `p` less the share of its excess the streets' limit takes, if they are signed with one.
+    fn signed(&self, p: IdmParams) -> IdmParams {
+        self.limit.map_or(p, |l| l.on(&p))
+    }
+
     pub fn city(&self) -> &StarterCity {
         &self.city
     }
@@ -3242,6 +3306,29 @@ mod tests {
         let (loud, quiet) = (free.block_lden(&n), limited.block_lden(&n));
         assert!(loud.iter().zip(&quiet).all(|(a, b)| b.db.unwrap() < a.db.unwrap()));
         assert!(Game::load_under(&root, Some(-5.0)).is_err());
+    }
+
+    #[test]
+    fn a_limit_signed_as_the_game_runs_drives_as_one_loaded_with_it_and_lifts_again() {
+        let root = pack::repo_root().unwrap();
+        let n = NoiseExposureDefaults::load(&root).unwrap();
+        let (mut g, loaded) = (game(), Game::load_under(&root, Some(40.0)).unwrap());
+        let free = (g.defaults.idm.1, *g.heavy().unwrap(), g.block_lden(&n));
+        run(&mut g, 60.0);
+        g.set_speed_limit(&SpeedLimitDefaults::load(&root, Some(40.0)).unwrap()).unwrap();
+        assert_eq!((g.defaults.idm.1, g.heavy(), g.speed_limit()), (loaded.defaults.idm.1, loaded.heavy(), loaded.speed_limit()));
+        assert_eq!(g.lens.meso().flow_density(), loaded.lens.meso().flow_density());
+        assert!(g.lens.micro().vehicles().iter().all(|v| v.heavy() || *v.driver() == g.defaults.idm.1));
+        run(&mut g, 120.0);
+        let (signed, at_load) = (g.block_lden(&n), loaded.block_lden(&n));
+        assert!(signed.iter().zip(&at_load).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 1e-6));
+        let (macro_, fleet) =
+            (MacroDefaults::load(&root).unwrap(), FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap());
+        g.set_demand(g.city.demand.clone(), &macro_, Some(&fleet)).unwrap();
+        assert_eq!(g.heavy(), loaded.heavy());
+        g.set_speed_limit(&SpeedLimitDefaults::load(&root, None).unwrap()).unwrap();
+        assert_eq!((g.defaults.idm.1, *g.heavy().unwrap(), g.speed_limit()), (free.0, free.1, None));
+        assert!(g.block_lden(&n).iter().zip(&free.2).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 1e-6));
     }
 
     #[test]
