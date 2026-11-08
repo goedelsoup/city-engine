@@ -715,3 +715,14 @@ it, that 1.21 times its workers leave every share and raise every price by 1.21 
 that twelve rounds grow the workers by 1.02 a round, with a round where nothing grew followed by
 one growing a block other than the mixed one, and that the parse refuses 0 workers. The crate's
 70 tests pass.
+
+Re-read at 53bf0d0c. Founding gains dwelling_price, the founded city's price of a dwelling's
+floor over its residential floor, against the mean over blocks. Game::property_tax takes the
+blocks' values and the founding, and taxes each dwelling the year's tax on the net taxable value
+times its block's price of a dwelling's floor over that founded price, so the founded city pays
+what it did. BudgetDefaults carries the development defaults and Game::budget prices the blocks
+with them to levy it, returning an error when they cannot be priced. Its test
+a_dwelling_s_taxable_value_moves_with_its_price holds that the mixed block's price is above the
+founded price and above block (1, 1)'s, that 1.21 times the workers raise the tax by 1.21 to the
+λ + α, and that a round of development raises the tax by more than the dwellings. The crate's
+71 tests pass.

@@ -697,6 +697,8 @@ pub struct BudgetDefaults {
     pub charges: WaterChargeDefaults,
     pub tax: PropertyTaxDefaults,
     pub cordon: CordonDefaults,
+    /// What prices the dwellings the tax is levied on.
+    pub development: DevelopmentDefaults,
 }
 
 impl BudgetDefaults {
@@ -709,7 +711,8 @@ impl BudgetDefaults {
         let charges = WaterChargeDefaults::load(root)?;
         let tax = PropertyTaxDefaults::load(root)?;
         let cordon = CordonDefaults::load(root)?;
-        Ok(BudgetDefaults { pavement, streets, water, renewal, charges, tax, cordon })
+        let development = DevelopmentDefaults::load(root)?;
+        Ok(BudgetDefaults { pavement, streets, water, renewal, charges, tax, cordon, development })
     }
 }
 
@@ -1374,13 +1377,19 @@ pub struct Founding {
     /// Its mean price of floor for living and for work, and of its land's rent, on one worker,
     /// each over the blocks that have one.
     pub means: [f64; 3],
+    /// Its price of a dwelling's floor averaged over its dwellings rather than its blocks,
+    /// against the mean over its blocks: what its average dwelling is priced at.
+    pub dwelling_price: f64,
 }
 
 /// `city` as founded under `m` at `times`, as [`block_values`] takes them.
 pub fn founding(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]) -> Result<Founding, String> {
     let (_, blocks, e) = block_equilibrium(city, m, times)?;
     let rent = e.land_rent(m, &blocks);
-    Ok(Founding { utility: e.utility, means: [mean_price(&e.floor_price), mean_price(&e.commercial_price), mean_price(&rent)] })
+    let means = [mean_price(&e.floor_price), mean_price(&e.commercial_price), mean_price(&rent)];
+    let floor: f64 = blocks.iter().map(|b| b.residential_floor).sum();
+    let priced: f64 = blocks.iter().zip(&e.floor_price).map(|(b, p)| b.residential_floor * p).sum();
+    Ok(Founding { utility: e.utility, means, dwelling_price: priced / floor / means[0] })
 }
 
 /// `city`'s blocks as [`block_values`] gives them, but in the open city: workers move freely
@@ -2742,23 +2751,29 @@ impl Game {
     }
 
     /// What the city's property tax levies a year as `t` sets it, in dollars of `t`'s value's
-    /// year: every dwelling at one dwelling's tax. Floor for work is not taxed, as no bound pack
-    /// gives its value.
-    pub fn property_tax(&self, t: &PropertyTaxDefaults) -> f64 {
-        let dwellings: f64 = self.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
-        dwellings * t.dwelling_year()
+    /// year: each dwelling at one dwelling's tax times its block's price of a dwelling's floor in
+    /// `values` over the price of the average dwelling in the city `founded`, so the city as
+    /// founded levies one dwelling's tax on each and a dwelling's taxable value moves with its
+    /// price. Floor for work is not taxed, as no bound pack gives its value.
+    pub fn property_tax(&self, t: &PropertyTaxDefaults, values: &[BlockValue], founded: &Founding) -> f64 {
+        let price =
+            |b: &city::Block| values.iter().find(|v| (v.column, v.row) == (b.column, b.row)).and_then(|v| v.floor_price).unwrap_or(0.0);
+        let blocks = &self.city().demand.blocks;
+        blocks.iter().map(|b| b.dwellings.unwrap_or(0.0) * price(b) / founded.dwelling_price).sum::<f64>() * t.dwelling_year()
     }
 
     /// The city's budget as `b` sets it: what improving its streets and renewing its mains cost a
     /// year on average over `years`, and what its water charges, property tax and cordon charge
-    /// take in a year, each line in its own price year's dollars.
-    pub fn budget(&self, b: &BudgetDefaults, years: f64) -> Vec<BudgetLine> {
+    /// take in a year, each line in its own price year's dollars, the tax at the prices
+    /// development reads.
+    pub fn budget(&self, b: &BudgetDefaults, years: f64) -> Result<Vec<BudgetLine>, String> {
+        let values = b.development.values(self.city())?;
         let streets: f64 = self.improvement_costs(&b.pavement, &b.streets, years).iter().flatten().map(|&(_, _, d)| d).sum();
         let mains: f64 = self.main_replacement_costs(&b.water, &b.renewal, years).iter().flatten().map(|&(_, d)| d).sum();
         let mut street_nodes: Vec<String> = b.streets.collector.iter().chain(&b.streets.arterial).map(|c| c.0.clone()).collect();
         street_nodes.sort();
         street_nodes.dedup();
-        vec![
+        Ok(vec![
             BudgetLine {
                 label: "street improvements",
                 side: Side::Spends,
@@ -2784,7 +2799,7 @@ impl Game {
                 label: "property tax",
                 side: Side::Takes,
                 year: b.tax.year,
-                a_year: self.property_tax(&b.tax),
+                a_year: self.property_tax(&b.tax, &values, &b.development.founded),
                 nodes: b.tax.nodes.to_vec(),
             },
             BudgetLine {
@@ -2794,7 +2809,7 @@ impl Game {
                 a_year: self.cordon_takings(&b.cordon),
                 nodes: vec![binding::KOPPELMAN_BHAT_NODE.to_owned()],
             },
-        ]
+        ])
     }
 
     /// The city's water mains, one under each block of street, in the order of their lower
@@ -3294,8 +3309,36 @@ mod tests {
         assert!((t.rate - 0.006725).abs() < 1e-12);
         assert_eq!((t.value, t.year), (233538.0, 2024));
         assert!((t.dwelling_year() - 1570.543).abs() < 1e-3);
+        // As founded, every dwelling is taxed on the taxable value.
+        let d = DevelopmentDefaults::load(&root).unwrap();
+        let values = d.values(g.city()).unwrap();
         let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
-        assert!((g.property_tax(&t) - dwellings * 0.006725 * 233538.0).abs() < 1e-6);
+        assert!((g.property_tax(&t, &values, &d.founded) - dwellings * 0.006725 * 233538.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_dwelling_s_taxable_value_moves_with_its_price() {
+        let root = pack::repo_root().unwrap();
+        let (t, d) = (PropertyTaxDefaults::load(&root).unwrap(), DevelopmentDefaults::load(&root).unwrap());
+        let mut g = Game::load(&root).unwrap();
+        let founded = g.property_tax(&t, &d.values(g.city()).unwrap(), &d.founded);
+        // The mixed block's dwellings, dearest, pay more than the flats beside the offices'.
+        let values = d.values(g.city()).unwrap();
+        let price = |c: usize, r: usize| values.iter().find(|b| (b.column, b.row) == (c, r)).and_then(|b| b.floor_price).unwrap();
+        assert!(price(2, 3) > d.founded.dwelling_price && price(1, 1) < price(2, 3));
+        // On the same floor, 1.21 times the workers raise every dwelling's tax by 1.21 to the
+        // lambda plus alpha.
+        let grown = StarterCity { demand: Demand { workers: 1.21, ..g.city().demand.clone() }, ..g.city().clone() };
+        let tax = g.property_tax(&t, &d.values(&grown).unwrap(), &d.founded);
+        assert!((tax / founded - 1.21f64.powf(d.arsw.price_in_workers())).abs() < 1e-9, "{}", tax / founded);
+        // A round of development grows the tax by more than its new dwellings alone would.
+        let dwellings = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
+        let before = dwellings(&g);
+        let macro_ = MacroDefaults::load(&root).unwrap();
+        let (demand, _) = d.develop(g.city()).unwrap();
+        g.set_demand(demand, &macro_, None).unwrap();
+        let tax = g.property_tax(&t, &d.values(g.city()).unwrap(), &d.founded);
+        assert!(tax / founded > dwellings(&g) / before, "{} {}", tax / founded, dwellings(&g) / before);
     }
 
     #[test]
@@ -3303,12 +3346,13 @@ mod tests {
         let root = pack::repo_root().expect("repo root");
         let g = Game::load(&root).expect("starter city");
         let b = BudgetDefaults::load(&root).expect("budget");
-        let lines = g.budget(&b, 100.0);
+        let lines = g.budget(&b, 100.0).unwrap();
         let years: Vec<u16> = lines.iter().map(|l| l.year).collect();
         assert_eq!(years, [2002, 2023, 2025, 2024, 1990]);
         assert_eq!(lines[4].a_year, 0.0, "no cordon is charged as the game loads");
         assert!((lines[2].a_year - g.water_charges(&b.charges)).abs() < 1e-9);
-        assert!((lines[3].a_year - g.property_tax(&b.tax)).abs() < 1e-9);
+        let values = b.development.values(g.city()).unwrap();
+        assert!((lines[3].a_year - g.property_tax(&b.tax, &values, &b.development.founded)).abs() < 1e-9);
         let mains: f64 = g.main_replacement_costs(&b.water, &b.renewal, 100.0).iter().flatten().map(|&(_, d)| d).sum();
         assert!((lines[1].a_year - mains / 100.0).abs() < 1e-9);
         let totals = by_price_year(&lines);

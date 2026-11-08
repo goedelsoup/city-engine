@@ -171,6 +171,10 @@ description: |
   development first grows them by [the regional growth](../engine-choice/regional-growth.yml),
   then prices the blocks against the founded city's means with the city holding them.
   [verified] Source: [the game](../../catalog/ce-game.md) at aefe17e3.
+  From 53bf0d0c Game::property_tax taxes each dwelling at its block's price of a dwelling's
+  floor over the founded city's, and Game::budget prices the blocks to levy it (see [the
+  decision that a taxable value follows price](../design-decision/taxable-value-follows-price.yml)).
+  [verified] Source: [the game](../../catalog/ce-game.md) at 53bf0d0c.
 properties:
   crate: game
   source_path: crates/game

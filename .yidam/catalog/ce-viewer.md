@@ -147,3 +147,8 @@ after each round, whether it grew or not. The test
 rounds_of_development_grow_the_city_s_workers_and_the_blocks_that_pay_with_them holds that the
 first round grows homes with the workers at 1.02 times the founding, and that a round where
 nothing grew is followed by one that grows. The crate's 11 tests pass.
+
+Re-read at 53bf0d0c. crates/viewer/src/budget.rs recomputes the budget lines when the city's
+dwellings, its workers or the cordon charge change, the property tax moving with the prices the
+workers set, and keeps the lines it had when the budget cannot be computed. The crate's 11 tests
+pass.

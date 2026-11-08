@@ -18,3 +18,6 @@ Its output:
 Every dwelling is taxed on the single-family average's net taxable value by the gameplay
 default property-tax-base. Its doc comment says floor for work is untaxed, no bound pack giving
 its value.
+
+Re-run at 53bf0d0c, the probe passing the founded city's block values to Game::property_tax, its
+output is the same, the founded city paying the levy it did.
