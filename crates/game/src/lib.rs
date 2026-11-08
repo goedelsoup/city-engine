@@ -3070,6 +3070,11 @@ impl Game {
         &self.defaults
     }
 
+    /// The IDM set heavy vehicles drive by; none without [`set_fleet`](Self::set_fleet).
+    pub fn heavy(&self) -> Option<&IdmParams> {
+        self.fleet.as_ref().map(|(p, _)| p)
+    }
+
     pub fn city(&self) -> &StarterCity {
         &self.city
     }
