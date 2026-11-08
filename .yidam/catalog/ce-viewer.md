@@ -152,3 +152,11 @@ Re-read at 53bf0d0c. crates/viewer/src/budget.rs recomputes the budget lines whe
 dwellings, its workers or the cordon charge change, the property tax moving with the prices the
 workers set, and keeps the lines it had when the budget cannot be computed. The crate's 11 tests
 pass.
+
+At c09bc45c the S key steps the limit the streets are signed with through none, 50, 40 and 30
+km/h, back to none after the last, by Game::set_speed_limit; the steps are drawing choices. While
+a limit is set the readout gives it, the speed the cars and heavy vehicles then want, and the
+level the average dwelling hears at its façade. The test
+each_step_signs_a_lower_limit_quietens_the_dwellings_and_the_last_wraps_to_none holds that each
+step lowers the cars' desired speed and the average dwelling's level and that the last wraps to
+none with the level as unsigned. The crate's 12 tests pass.

@@ -745,3 +745,12 @@ a_limit_slows_the_cars_and_every_curve_built_from_them_and_quietens_the_facades 
 the heavy vehicles' v0, below 50 km/h, is unchanged, that every block's Lden falls, and that a
 limit of −5 km/h is refused. At bfd97023 Game::heavy gives the heavy vehicles' IDM set. The
 crate's 73 tests pass.
+
+At a741ee32 Game::set_speed_limit signs a running game's streets with a limit, or lifts it,
+without restarting the clock: meso takes the curve built under the limit, the vehicles on the
+road take the new IDM sets, and the game splits and assigns its trips again. The heavy vehicles
+keep their set with no limit, so a new fleet or demand is signed with the limit in force. Its
+test a_limit_signed_as_the_game_runs_drives_as_one_loaded_with_it_and_lifts_again holds that
+under 40 km/h the game drives by the same sets and curve as Game::load_under's, that every
+block's Lden matches it within 1e-6 after two minutes, and that lifting the limit restores the
+sets and the levels with none. The crate's 74 tests pass.

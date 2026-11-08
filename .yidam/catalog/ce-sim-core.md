@@ -991,3 +991,11 @@ over it that drivers give up; desired_speed takes that share of the excess off a
 from a v0 at or below the limit, and on gives an IDM set with that v0. Its test
 a_limit_takes_its_share_of_the_excess_off_a_desired_speed_and_nothing_below_it holds both. The
 crate's 228 tests pass.
+
+At e60bda38 MicroSim::set_drivers gives the vehicles on the road a new IDM set, the heavy ones
+the heavy set if one is given and the rest the new set where they drove by the old, and
+MesoSim::set_flow_density loads a new flow–density curve on the cells already built, refusing a
+curve whose wave would cross a cell in less than a step. The tests
+new_drivers_take_over_the_cars_and_the_heavy_vehicles_on_the_road and
+a_slower_curve_loads_the_cells_already_built_and_a_faster_one_is_refused hold both. The crate's
+230 tests pass.
