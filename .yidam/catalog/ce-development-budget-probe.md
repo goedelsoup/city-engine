@@ -73,3 +73,20 @@ With the heavy trips followed, the most any link's ESALs rose and fell over its 
 2.2% and 1.1%, the links resurfaced sooner number at most 1 and later at most 7, and the street
 line stays at 183.4 thousand 2002 dollars a year over 100 years and 164.3 over 60, to the tenth,
 in every round. The links over design number between 20 and 25.
+
+Re-run at 53bf0d0c, the city's workers grown from outside each round by the regional growth and
+each dwelling taxed at its block's price, spending averaged over 100 years, the rows are:
+
+        0       1560        18641.9            0     0.0%       0.0%       0      0               183.4               146.5               757.7              2450.0                 0.0
+        1       1572        18640.2           25     1.5%      -0.7%       1      1               183.4               146.5               763.6              2492.4                 0.0
+        2       1586        18638.3           24     1.3%      -0.7%       1      1               183.4               146.5               770.4              2535.5                 0.0
+        3       1601        18634.9           24     2.4%      -0.9%       1      7               183.4               146.5               777.6              2604.1                 0.0
+        4       1618        18632.6           21     2.8%      -1.0%       2      9               183.8               146.5               785.9              2649.2                 0.0
+        5       1636        18630.2           22     2.3%      -1.4%       0     10               183.4               146.5               794.6              2695.0                 0.0
+        6       1656        18626.2           22     3.5%      -1.9%       2     12               183.8               146.5               804.4              2769.1                 0.0
+    round 7: new floor pays nowhere; nothing grew
+
+Development stops in round 7, where new floor pays nowhere. The property tax rises faster than
+the dwellings, from 2450.0 to 2769.1 thousand 2024 dollars a year by round 6 against 1560 to 1656
+dwellings, while the water charges grow with the dwellings. The street line is 183.4 or 183.8
+thousand 2002 dollars a year, the links resurfaced sooner number at most 2 and later at most 12.
