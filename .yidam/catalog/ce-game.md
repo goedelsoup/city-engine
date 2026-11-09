@@ -989,3 +989,14 @@ walked. The test near_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_
 that every end sends what it did in the busiest hour, that no trip to a gate moves, that the mean
 time of the block-to-block trips falls, and that set_near with none gives back the trips as they
 were. The crate's 97 tests pass.
+At fdfeaebe an end that sends nothing, a gate with no site beyond it, builds a meso source with
+an infinite headway, as a rate of 0 gives, where its empty sum had made it -inf. At cafc1edd
+Game::load_map loads any map under the repository's root as Game::load_under loads the starter
+city, and DevelopmentDefaults::founded_on founds a round of development on another city, its
+prices read against that city's means. The test
+the_larger_city_keeps_most_of_its_trips_on_its_blocks_and_its_gates_with_no_site_send_none holds
+that larger-city.toml has 49 blocks, that more than half of its busiest hour's trips run from a
+block to a block, that 28 of its gates send nothing, and that its meso city builds. The test
+development_founded_on_the_starter_city_is_development_as_loaded holds that founding on the starter
+city gives the founding DevelopmentDefaults::load does, and founding on the larger city another.
+The crate's 99 tests pass.
