@@ -9,7 +9,8 @@
 //! k the mean's value over cost. Building costs and fees are paid at the build period's middle
 //! and the floor sold, less profit, at its end, discounted continuously at the finance rate. The
 //! residual is reported per unit of floor as a share of its construction cost, and nothing here
-//! weighs it against the land's present use.
+//! weighs it against the land's present use. A levy the city charges on building is a share of
+//! construction cost paid with it, as the fees are.
 
 /// The pro forma's parameters, the finance rate per second and the build period in seconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -20,6 +21,8 @@ pub struct ProForma {
     pub profit: f64,
     /// Professional fees, a share of construction cost.
     pub fees: f64,
+    /// A charge the city levies on building, a share of construction cost paid with it.
+    pub levy: f64,
     /// The rate outflows and inflows are discounted at, per second.
     pub finance_rate: f64,
     /// From buying the land to selling the floor, s.
@@ -31,13 +34,23 @@ impl ProForma {
     /// what building it costs; negative where the floor does not pay for its building.
     pub fn residual(&self, price: f64) -> f64 {
         let (sale, build) = self.discounts();
-        self.value_over_cost * price * (1.0 - self.profit) * sale - (1.0 + self.fees) * build
+        self.value_over_cost * price * (1.0 - self.profit) * sale - self.outlay() * build
     }
 
     /// The price against the mean at which new floor leaves nothing for land.
     pub fn break_even(&self) -> f64 {
         let (sale, build) = self.discounts();
-        (1.0 + self.fees) * build / (self.value_over_cost * (1.0 - self.profit) * sale)
+        self.outlay() * build / (self.value_over_cost * (1.0 - self.profit) * sale)
+    }
+
+    /// What building a unit of floor costs whose mean sells for `value`, in `value`'s units.
+    pub fn cost(&self, value: f64) -> f64 {
+        value / self.value_over_cost
+    }
+
+    /// What building costs with fees and the levy, as a share of construction cost.
+    fn outlay(&self) -> f64 {
+        1.0 + self.fees + self.levy
     }
 
     /// The discount on the sale, at the build period's end, and on the building, at its middle.
@@ -54,7 +67,7 @@ mod tests {
     const YEAR: f64 = 365.25 * 86400.0;
 
     fn pro_forma() -> ProForma {
-        ProForma { value_over_cost: 1.3, profit: 0.2, fees: 0.1, finance_rate: 0.06 / YEAR, build_period: 2.0 * YEAR }
+        ProForma { value_over_cost: 1.3, profit: 0.2, fees: 0.1, levy: 0.0, finance_rate: 0.06 / YEAR, build_period: 2.0 * YEAR }
     }
 
     #[test]
@@ -74,5 +87,14 @@ mod tests {
         assert!(p.break_even() > ProForma { finance_rate: 0.0, ..p }.break_even());
         let longer = ProForma { build_period: 4.0 * YEAR, ..p };
         assert!(longer.break_even() > p.break_even());
+    }
+
+    #[test]
+    fn a_levy_is_paid_as_the_fees_are() {
+        let p = ProForma { finance_rate: 0.0, levy: 0.1, ..pro_forma() };
+        assert!((p.residual(1.0) - (1.3 * 0.8 - 1.2)).abs() < 1e-12);
+        assert!(p.break_even() > pro_forma().break_even());
+        assert!((ProForma { fees: 0.2, levy: 0.0, ..p }.residual(1.1) - p.residual(1.1)).abs() < 1e-12);
+        assert!((p.cost(130.0) - 100.0).abs() < 1e-12);
     }
 }
