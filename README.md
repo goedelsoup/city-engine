@@ -159,6 +159,9 @@ slice of traffic:
   every street signed, while the loudest block grows half a dB louder. That block is an office
   block with no dwellings, and signing its street too only moves the traffic onto the next
   street between the office blocks, which reaches 68.54 dB (`--example loudest-block-probe`).
+  The cordon charge does not reach that traffic either: at 4 dollars it cuts the vehicles
+  crossing into the office blocks by 8%, but the traffic past them and the loudest block hardly
+  change, since most of it passes through (`--example cordon-and-limit-probe`).
   The viewer's `H` key signs those streets, and its readout sets the loudest home and the
   loudest block beside the average dwelling. The
   city has heavy vehicles,
