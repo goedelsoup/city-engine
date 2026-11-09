@@ -328,12 +328,17 @@ Inside the zone, on the 12 links along the office blocks, the same charge cuts t
 vehicle-km by only 0.87%, from 4,284.0 to 4,246.8 (`--example zone-vkt-probe`). The sign is the
 decrease travel-demand's pack gives for London, but the engine's cordon charges trips into the
 blocks, not driving in the zone, so traffic passing through pays nothing.
-The game also counts the kilometres its vehicles drive, each trip's whole length. Over the four
-rounds of development the starter city runs before new floor stops paying, its dwellings grow
-from 1,560 to 1,618 on the same land, and the day's trips drive 3.258 km a person trip, falling
-to 3.249 (`--example density-vkt-probe`). That is the sign land-use-activity's pack gives for
-density on vehicle-miles. The day's total rises, though, from 157,282 vehicle-km to 157,302,
-with the trips the new dwellings bring.
+The game also counts the kilometres its vehicles drive, each trip's whole length, and apart
+those of trips with an end on a block. Over the rounds of development a map runs before new
+floor stops paying, the starter city's dwellings grow from 1,560 to 1,656 on the same land and
+the larger city's from 7,680 to 8,432 (`--example density-vkt-probe`, its map an argument).
+Against the dwellings, the kilometres a person trip fall on both, an arc elasticity of −0.16 and
+−0.46, the sign land-use-activity's pack gives for density on vehicle-miles. The blocks' trips'
+kilometres a dwelling rise slightly on the starter city, +0.04, as floor for work grows beside
+the homes, and fall on the larger, −0.65. None of these is the pack's measure, and the pack
+gives a sign and no magnitude, so nothing is fitted to it. A draft prompt asks land-use-activity
+for its elasticities and which of Ewing and Cervero's 2010 and Stevens's 2017 estimates governs
+([docs/open-questions](docs/open-questions/land-use-activity-vmt-elasticities.md)).
 The new building probe sets one round's new dwellings beside the prices of dwellings around them
 (`--example new-building-probe`). urban-land-markets' pack says new buildings lower rents
 within 250 m by about 6%, against listings 250 to 600 m away. In the engine the block that
