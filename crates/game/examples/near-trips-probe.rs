@@ -1,16 +1,18 @@
-//! What making the city's trips near (`Game::set_near`) does to walking, cycling and driving:
-//! the starter city as founded, its trips near, and after `rounds` rounds of development
-//! (`DevelopmentDefaults::develop`, its trips worked out again by `Game::set_demand`) with its
-//! trips not near and near. For each it prints the person trips a day and those walked, with
-//! walking's share, the minutes a week a worker making the gameplay default's commutes at the
-//! day's mean trip walks and cycles, WHO HEAT's reduction in all-cause mortality risk for each,
-//! given apart, and the vehicle-kilometres driven a day. A weekday stands for every day. First
-//! it prints the times between the blocks the near trips are worked out with, and in the
-//! busiest hour the share of the city's trips that run from a block to a block and their mean
-//! time, not near and near.
+//! What making the city's trips near (`Game::set_near`) does to walking, cycling and driving on
+//! `map`, the starter city's file unless another is given (`Game::load_map`): the city as
+//! founded, its trips near, and after `rounds` rounds of development
+//! (`DevelopmentDefaults::develop`, founded on `map` by `DevelopmentDefaults::founded_on`, its
+//! trips worked out again by `Game::set_demand`) with its trips not near and near, with how many
+//! blocks grew. For each it prints the person trips a day
+//! and those walked, with walking's share, the minutes a week a worker making the gameplay
+//! default's commutes at the day's mean trip walks and cycles, WHO HEAT's reduction in all-cause
+//! mortality risk for each, given apart, and the vehicle-kilometres driven a day. A weekday
+//! stands for every day. First it prints the times between the blocks the near trips are worked
+//! out with, and in the busiest hour the share of the city's trips that run from a block to a
+//! block and their mean time, not near and near.
 //! A probe; output is evidence about the engine, never about cities.
 //!
-//!     cargo run --release -p game --example near-trips-probe -- [rounds]
+//!     cargo run --release -p game --example near-trips-probe -- [rounds] [map]
 
 use game::{DevelopmentDefaults, FleetDefaults, Game, HeatDefaults, MacroDefaults, MicroDefaults, NearDefaults, Place, StarterCity};
 
@@ -18,24 +20,30 @@ const WEEK_MIN: f64 = 7.0 * 24.0 * 60.0;
 
 fn main() -> Result<(), String> {
     let rounds: usize = std::env::args().nth(1).map_or(Ok(5), |a| a.parse().map_err(|_| format!("not a count: {a}")))?;
+    let map = std::env::args().nth(2).unwrap_or_else(|| "starter-city.toml".to_string());
     let root = pack::repo_root()?;
+    let load = || Game::load_map(&root, &map, None);
     let (heat, near, d, macro_) =
         (HeatDefaults::load(&root)?, NearDefaults::load(&root)?, DevelopmentDefaults::load(&root)?, MacroDefaults::load(&root)?);
     let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root)?)?;
+    let d = d.founded_on(load()?.city())?;
+    println!("{map}");
     println!("HEAT set {}; {} commutes a week; ARSW nu {} a second", heat.set, heat.commutes, near.nu);
-    let grow = |near_: bool| -> Result<Game, String> {
-        let mut game = Game::load(&root)?;
+    let grow = |near_: bool| -> Result<(String, Game), String> {
+        let mut game = load()?;
         if near_ {
             game.set_near(Some(&near), &macro_, Some(&fleet))?;
         }
+        let mut grew = 0;
         for _ in 0..rounds {
-            let (demand, _) = d.develop(game.city())?;
+            let (demand, grown) = d.develop(game.city())?;
+            grew += grown.len();
             game.set_demand(demand, &macro_, Some(&fleet))?;
         }
-        Ok(game)
+        Ok((format!("{rounds} rounds, {grew} grew{}", if near_ { ", near" } else { "" }), game))
     };
-    let mut cases: Vec<(String, Game)> = vec![("as founded".to_string(), Game::load(&root)?)];
-    let mut near_game = Game::load(&root)?;
+    let mut cases: Vec<(String, Game)> = vec![("as founded".to_string(), load()?)];
+    let mut near_game = load()?;
     near_game.set_near(Some(&near), &macro_, Some(&fleet))?;
     let n = near_game.city().near.clone().ok_or("the trips are not near")?;
     let apart: Vec<f64> = n.times.iter().flatten().copied().collect();
@@ -71,8 +79,8 @@ fn main() -> Result<(), String> {
         );
     }
     cases.push(("trips near".to_string(), near_game));
-    cases.push((format!("{rounds} rounds of development"), grow(false)?));
-    cases.push((format!("{rounds} rounds, trips near"), grow(true)?));
+    cases.push(grow(false)?);
+    cases.push(grow(true)?);
     println!("case                       person trips  trips walked  walked  min walked  min cycled  walking   cycling   vehicle-km");
     println!("                                  a day         a day   share      a week      a week  risk off  risk off       a day");
     for (name, game) in cases {
