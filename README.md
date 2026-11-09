@@ -42,13 +42,17 @@ slice of traffic:
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
   every corpus is held to. Its cost section carries money in its own price year's dollars, as
   `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
-  converted into each other, as the engine holds no price index. Its revenue section carries a
+  converted into each other, as no pack yet exports a price index. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
   with the year levied as a note. Its value section carries what an asset is worth, a market,
   appraised or taxable value or a sale price, in dated dollars per dwelling or per square foot of
   floor, as `USD2024/dwelling` or `USD2024/ft^2`, naming the measure it is; a cost may be per
-  square foot of floor too.
+  square foot of floor too. Its price index section carries a series as its publisher prints
+  it, in unit `index`, with its scope and base quoted, the period each value averages, and its
+  values by year, quarter or month, each with its span and a note where it needs one; a year
+  the source does not print is absent, never filled in. A line carried by a series would be the
+  engine's step, labelled as the engine's.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
 - `crates/sim-core` holds IDM on a single-lane ring, Weidmann speed–density, the
@@ -387,10 +391,13 @@ property tax's. Over five rounds no levy adds 76 dwellings and a levy of 0.2 add
 563.8 thousand, yet the property tax a year after them is 2,695.0 thousand under every levy, as
 the quantitative city holds what residents spend on floor to their income and fewer dwellings
 sell dearer (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
-Until a corpus holds an index carrying money between price years, no account constrains what
-the player builds; the engine has drafted that question for civic-infrastructure
-([docs/open-questions](docs/open-questions/civic-infrastructure-price-index.md)) rather than
-choose an index itself.
+Until a pack exports an index carrying money between price years, no account constrains what
+the player builds. civic-infrastructure answered the engine's question
+([docs/open-questions](docs/open-questions/civic-infrastructure-price-index.md)) by holding
+CPI-U for 1990–2025 and ENR's Construction Cost Index for 1990–2022, exporting neither for want
+of a schema section; the schema now has one, and the engine has asked for the export
+([docs/open-questions](docs/open-questions/civic-infrastructure-price-index-export.md)) rather
+than choose an index itself.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1494,7 +1501,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**258 nodes** · 15 open · 283 sources · claims 1893v / 872i / 34o · edges 576v / 21i / 0o · genesis 2026-10-18
+**259 nodes** · 15 open · 284 sources · claims 1899v / 876i / 34o · edges 578v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

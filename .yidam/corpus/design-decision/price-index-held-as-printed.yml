@@ -1,0 +1,40 @@
+class: design-decision
+label: The pack carries a corpus's price index series as printed, and any conversion by one is the engine's
+description: |
+  The pack schema has an optional price index section. Each series names its node, publisher,
+  scope and base verbatim, or a note on why there is no base, the period each value averages,
+  and its values by year, quarter or month in unit index, each with its span and an optional
+  note. A period the source does not print is absent. The loader refuses a key that does not
+  fit the period or is given twice. [verified] Source: [the
+  schema](../../catalog/ce-engine-pack-schema.md), re-read at 65040e9d. The series' source
+  governs the tier of its values, and each value's span is checked only for appearing verbatim,
+  because a typed list sits in a node's properties, out of reach of any tag. [verified] Source:
+  the schema, re-read at 65040e9d.
+  The shape is the one civic-infrastructure set out when it answered the engine's prompt about
+  an index. It holds CPI-U for 1990 to 2025 and ENR's 20-city Construction Cost Index for 1990
+  to 2022, and exports neither, as the schema had no section for them. [verified] Source: [the
+  draft question](../../catalog/oq-ci-price-index.md), re-read at 94f7742a. The engine now asks
+  for the export. [verified] Source: [the export
+  draft](../../catalog/oq-ci-price-index-export.md) at 94f7742a.
+  This loosens [a coefficient on money carrying its price
+  year](money-carries-its-price-year.yml) only at one point: a dollar of one year still never
+  meets another year's in a unit, but a line may be carried between years by an exported series.
+  When it is, the engine makes that step and labels it as its own, since the corpus holds an
+  index and applies none. [inference] Which series carries which line is a modelling choice the
+  corpus leaves to the engine, so it is a choice the engine must record, not a value it reads.
+  [inference] Until a pack exports a series, [the ledger](city-ledger-kept-by-price-year.yml)
+  stays split by price year. [inference]
+properties:
+  status: decided
+  decided_at: 65040e9d
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

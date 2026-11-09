@@ -452,3 +452,85 @@ fn a_value_is_dated_money_per_dwelling_or_floor_with_its_measure_and_scope() {
     let pack = load(&v).unwrap();
     assert!((pack.values[0].unit.to_si(146.94) - 146.94 / (0.3048 * 0.3048)).abs() < 1e-9);
 }
+
+/// A price index series cited to the IDM model's own source; only the shape is under test.
+fn with_index(mut v: Value) -> Value {
+    let m = v["models"][0].clone();
+    let source = m["parameter_sets"][0]["parameters"][0]["source"].clone();
+    v["price_indices"] = json!([{
+        "node": source["node"],
+        "label": "a test index",
+        "publisher": "a test publisher",
+        "scope": "all items",
+        "base": "1982-84=100",
+        "period": "annual-average",
+        "unit": "index",
+        "values": [
+            {"year": "1990", "value": 130.7, "span": "year: \"1990\""},
+            {"year": "2025", "value": 321.943, "span": "year: \"2025\"", "note": "eleven months"},
+        ],
+        "tier": "verified",
+        "source": source,
+        "jurisdiction": "US",
+    }]);
+    v
+}
+
+#[test]
+fn a_price_index_holds_its_values_by_year_as_printed_and_fills_in_none() {
+    let pack = load(&with_index(traffic_design())).unwrap();
+    let i = &pack.price_indices[0];
+    assert_eq!((i.get("1990"), i.get("2025"), i.get("2002")), (Some(130.7), Some(321.943), None));
+    assert_eq!(i.values[1].note.as_deref(), Some("eleven months"));
+    assert!(pack::spans::cited(&pack).iter().any(|c| c.location == format!("{} price index", i.node) && c.tier == Some(Tier::Verified)));
+    let body = "all items 1982-84=100\n- year: \"1990\"\n  value: 130.7\n".to_string();
+    let bodies = std::collections::BTreeMap::from([(i.node.clone(), body)]);
+    let problems = pack::spans::check(&pack, &bodies);
+    assert!(problems.iter().any(|p| p.contains("price index/2025")), "{problems:?}");
+    assert!(
+        !problems.iter().any(|p| p.contains("price index/1990") || p.contains("price index/scope") || p.contains("price index/base")),
+        "{problems:?}"
+    );
+    let mut v = with_index(traffic_design());
+    v["price_indices"][0]["tier"] = json!("inference");
+    let pack = load(&v).unwrap();
+    assert!(inference_uses(&pack)
+        .iter()
+        .any(|u| u.location == format!("price-index/{}/2025", pack.price_indices[0].node) && u.unit == "index"));
+}
+
+#[test]
+fn a_price_index_is_in_unit_index_with_a_base_or_a_reason_and_one_value_a_period() {
+    let schema = |f: &dyn Fn(&mut Value)| {
+        let mut v = with_index(traffic_design());
+        f(&mut v["price_indices"][0]);
+        matches!(load(&v), Err(LoadError::Schema(_)))
+    };
+    assert!(schema(&|i| i["unit"] = json!("1")));
+    assert!(schema(&|i| {
+        i.as_object_mut().unwrap().remove("base");
+    }));
+    assert!(schema(&|i| i["base_note"] = json!("the page read does not print its base")));
+    assert!(schema(&|i| i["values"] = json!([])));
+    assert!(schema(&|i| i["values"][0]["value"] = json!(0.0)));
+    assert!(schema(&|i| i["values"][0]["year"] = json!("90")));
+    assert!(schema(&|i| i["period"] = json!("weekly")));
+    let invalid = |f: &dyn Fn(&mut Value)| {
+        let mut v = with_index(traffic_design());
+        f(&mut v["price_indices"][0]);
+        matches!(load(&v), Err(LoadError::Invalid(_)))
+    };
+    assert!(invalid(&|i| i["values"][1]["year"] = json!("1990")));
+    assert!(invalid(&|i| i["period"] = json!("quarterly")));
+    assert!(invalid(&|i| {
+        i["period"] = json!("monthly");
+        i["values"][0]["year"] = json!("2003-Q1")
+    }));
+    let mut v = with_index(traffic_design());
+    let i = v["price_indices"][0].as_object_mut().unwrap();
+    i.remove("base");
+    i.insert("base_note".into(), json!("the page read does not print its base"));
+    i.insert("period".into(), json!("quarterly"));
+    i.insert("values".into(), json!([{"year": "2003-Q1", "value": 100.0, "span": "2003 Q1=100"}]));
+    assert!(load(&v).unwrap().price_indices[0].base.is_none());
+}

@@ -105,3 +105,25 @@ ft^2, a key given twice and a value below 0; it cites each line's source and eac
 line's tier and its scope at either tag, and lists inference values among the inference values.
 Tests in crates/pack/tests/load.rs hold it to each refusal and check $146.94 per ft^2 converted
 to square metres.
+
+Re-read at 65040e9d. The schema gains an optional price_indices section, "Price index series as
+their publishers print them, each a list of index values by year, quarter or month on the
+publisher's base, for a reader to carry a line between price years. Held, never applied: a
+conversion made with one is the engine's step and labelled as the engine's." A series names its
+node, a label, a publisher, a scope, "What the series prices, verbatim from the node, character
+for character.", a base or a base_note, "Why no base is given, where the source read does not
+print one.", exactly one of the two, a period of annual-average, january, quarterly or monthly,
+a unit that must be index, its values, a tier, a source and a jurisdiction. Each value has a
+year, a value above 0, a span and an optional note, "What a reader must know of this value
+alone, as a value resting on fewer months or a change in the recipe."; the values are "one per
+period the source prints. A period the source does not print is absent, never filled in." The
+loader refuses a key that does not fit the period, a year for annual-average and january, a year
+and quarter such as 2003-Q1 for quarterly and a year and month for monthly, and a key given
+twice. The span check cites a series' source at its tier and checks its scope, base and each
+value's span only for appearing verbatim in the node, the series' source governing their tier,
+since "A series' scope, base and values sit in its node's typed properties, out of reach of any
+tag". PriceIndex::get gives a printed value or none, and inference series list each value among
+the inference values in unit index. docs/corpus-contract.md now says dollars of different years
+are never converted "unless an exported price index is used, and then the conversion is the
+engine's". Two tests in crates/pack/tests/load.rs hold it to each refusal, a missing year read
+as none and a value's span missing from its node reported. No committed pack has the section.
