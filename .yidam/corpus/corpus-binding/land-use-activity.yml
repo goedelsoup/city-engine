@@ -95,15 +95,21 @@ description: |
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 95a501bc.
   **Density against driving.** The pack exports that density decreases vehicle-miles
   travelled, a sign with no magnitude, its span "The sign is agreed." [verified] Source: [the
-  density VKT probe](../../catalog/ce-density-vkt-probe.md) at b8c9e1f3. Over the 4 rounds of
-  development the [development step](../engine-choice/development-step.yml) runs before new floor
-  pays nowhere, the dwellings grow from 1560 to 1618 on land that does not change, and the
-  kilometres the day's trips drive for each person trip fall from 3.258 to 3.249, while the
-  day's vehicle-kilometres rise from 157282 to 157302 with the trips the new dwellings add.
-  [verified] Source: the same. So the engine gives the pack's sign per person trip and not in
-  total. [inference] The new dwellings' trips are shorter than the city's mean trip, which is all
-  the fall can come from, as the engine has no model of how density changes a trip's length or
-  mode beyond its route and the mode choice. [inference]
+  density VKT probe](../../catalog/ce-density-vkt-probe.md) at 0c4e66d6. On the starter city the
+  [development step](../engine-choice/development-step.yml) grows the dwellings from 1560 to 1656
+  on land that does not change, and the arc elasticities against the dwellings are -0.1577 for
+  the kilometres a person trip, -0.1116 for those a vehicle trip and 0.0363 for the blocks'
+  trips' kilometres a dwelling. [verified] Source: the same. On the [larger
+  city](../../catalog/ce-larger-city.md) the dwellings grow from 7680 to 8432 and the three are
+  -0.4639, -0.3347 and -0.6491. [verified] Source: the density VKT probe at 0c4e66d6. So the
+  engine gives the pack's sign a trip on both maps, and a dwelling only on the larger, where most
+  trips run between blocks. [inference] None of the three is the pack's measure. Each mixes in
+  trips that do not grow, the gates' and the sites', or the trips to floor for work, which grows
+  beside the dwellings, and the engine has no model of how density changes a trip's length or
+  mode beyond its route and the mode choice. [inference] So nothing is fitted to the sign, and
+  the engine asks the corpus for its magnitudes and which estimate governs in [a draft
+  question](../../catalog/oq-lua-vmt-elasticities.md). [verified] Source: the draft question at
+  0c4e66d6.
 properties:
   corpus: land-use-activity
   pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23
