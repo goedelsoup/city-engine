@@ -595,3 +595,9 @@ building a street where there was none. Its rationale holds reconstruction "a fl
 building one costs rather than an estimate of it". street-construction-days is 1 d, absent: the
 pack says nothing of how long building a street takes, and a day is "the shortest wait that
 shows the works at every hour". Both are read by game::StreetBuildingDefaults::load.
+
+At 98f6bd36 it gains ledger-years-per-game-day, 1 yr, absent: civic-infrastructure's pack prices
+a year of each budget line and "says nothing of how a game's clock should run against a budget
+year". Its rationale books "a year of every line of its budget over a game day", as a street's
+works take a day, and holds that "It says nothing of how fast a real city's money moves." It is
+read by game::LedgerDefaults::load.

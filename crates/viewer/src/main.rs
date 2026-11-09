@@ -11,8 +11,10 @@
 //! and rings those where the pro forma says new floor would pay for its land. `B` runs a round of
 //! development: the ringed blocks' floor grows, and the game's trips and the prices follow. `M`
 //! lists the city's budget, what it spends and takes in a year, each line in its own price
-//! year's dollars and never summed across them. `C` steps a charge on the vehicles driving into
-//! the office blocks, and the game splits its trips again under it. `S` steps the limit the
+//! year's dollars and never summed across them, and its ledger, each price year's balance as the
+//! lines are booked while the game's time passes and the streets built are paid for. `C` steps
+//! a charge on the vehicles driving into the office blocks, and the game splits its trips again
+//! under it. `S` steps the limit the
 //! streets are signed with, and the cars, the trips and the noise at the façades follow; `H`
 //! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. `R` turns
 //! build mode on: a click picks segments of the lattice round the grid, the readout gives their
@@ -95,7 +97,7 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
-    let budget = match budget::Budget::load(&root, &game) {
+    let budget = match budget::Budget::load(&root, &mut game) {
         Ok(b) => b,
         Err(e) => {
             eprintln!("viewer: {e}");
@@ -424,7 +426,7 @@ fn hud(
         s.push_str(&t);
     }
     if budget.on {
-        s.push_str(&budget.text());
+        s.push_str(&budget.text(game));
     }
     s.push_str(
         "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit  H home streets  R streets",

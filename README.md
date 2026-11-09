@@ -362,6 +362,14 @@ is what a cordon charge takes, in Model 26W's 1990 dollars, 0 until a charge is 
 the office blocks charges the 2,195 vehicles crossing in a day, on 250 days a year, a gameplay
 default for a year's weekdays, and takes 2,195.0 thousand 1990 dollars, alone in its price year
 (`--example budget-probe -- 100 4`).
+The game keeps a ledger of this money as it plays: an account for each price year, opened at
+nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
+which a street built is charged at its build cost in 2002 dollars as its works start.
+Demolishing gives nothing back, and no account is summed with another. A cross through a block
+is charged 526.7 thousand and the ring 4,916.1 thousand; the ring lowers the street improvements
+a year from 183.4 to 120.6 thousand 2002 dollars, as it takes wear off the grid, while a cross
+through the mixed block lowers the property tax from 2,450.0 to 2,413.1 thousand 2024 dollars,
+the dwellings its strip takes not made up by its price (`--example ledger-probe`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1246,7 +1254,8 @@ follow without traffic restarting, and the HUD says what grew. `P` steps the per
 grows under: the level's own, then the most any block holds, then the least, under which no
 block grows. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
-development adds dwellings or the cordon's charge changes. `C` steps a charge on the vehicles
+development adds dwellings, streets are built or the cordon's charge changes, and under them
+the ledger's balance in each price year and the last street paid for. `C` steps a charge on the vehicles
 driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
 gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
@@ -1459,7 +1468,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**252 nodes** · 15 open · 278 sources · claims 1871v / 853i / 34o · edges 561v / 21i / 0o · genesis 2026-10-18
+**254 nodes** · 15 open · 279 sources · claims 1879v / 857i / 34o · edges 565v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

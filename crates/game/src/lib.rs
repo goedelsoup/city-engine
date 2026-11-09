@@ -851,6 +851,132 @@ pub fn by_price_year(lines: &[BudgetLine]) -> Vec<(u16, f64, f64)> {
         .collect()
 }
 
+/// How fast the city's ledger runs: the budget years a game day stands for (gameplay default
+/// `ledger-years-per-game-day`).
+#[derive(Debug, Clone, Copy)]
+pub struct LedgerDefaults {
+    pub years_per_day: f64,
+}
+
+impl LedgerDefaults {
+    /// Reads it from gameplay-defaults.toml under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let id = "ledger-years-per-game-day";
+        let years = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if !(years > 0.0 && years.is_finite()) {
+            return Err(format!("{id} is {years}; it must be more than 0"));
+        }
+        Ok(LedgerDefaults { years_per_day: years })
+    }
+}
+
+/// A one-off entry in the [`Ledger`]: what it was for, its price year, its dollars, positive
+/// if taken and negative if spent, and the game time it was entered at, s.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LedgerEntry {
+    pub label: &'static str,
+    pub year: u16,
+    pub amount: f64,
+    pub time: f64,
+}
+
+/// The city's running accounts, one for each price year, each opened at nothing. Each line of
+/// the budget books its year's dollars to its price year's account over the game time a budget
+/// year stands for, as the game's time passes, and building streets is charged to their costs'
+/// price year as its works start. No account is summed with another, as the engine holds no
+/// price index. Demolishing a street, or stopping its works, gives nothing back.
+#[derive(Debug, Clone)]
+pub struct Ledger {
+    lines: Vec<BudgetLine>,
+    /// The price year of building streets and the dollars a lane-metre of through lane costs in
+    /// it.
+    building: (u16, f64),
+    /// Budget years a second of game time.
+    rate: f64,
+    accounts: Vec<(u16, f64)>,
+    entries: Vec<LedgerEntry>,
+    /// The game time booked, s.
+    run: f64,
+}
+
+impl Ledger {
+    /// A ledger opened on the budget's `lines`, building streets at the price a lane-metre of
+    /// `b`'s stand-in costs in `c`, and running at `d`'s rate.
+    pub fn new(lines: Vec<BudgetLine>, c: &StreetCostDefaults, b: &StreetBuildingDefaults, d: &LedgerDefaults) -> Self {
+        let mut ledger = Ledger {
+            lines: Vec::new(),
+            building: (c.year, c.per_lane_metre(false, b.stand_in)),
+            rate: d.years_per_day / 86400.0,
+            accounts: Vec::new(),
+            entries: Vec::new(),
+            run: 0.0,
+        };
+        ledger.account(c.year);
+        ledger.set_lines(lines);
+        ledger
+    }
+
+    /// The account for price year `year`, opened at nothing if there is none yet.
+    fn account(&mut self, year: u16) -> &mut f64 {
+        let i = match self.accounts.binary_search_by_key(&year, |a| a.0) {
+            Ok(i) => i,
+            Err(i) => {
+                self.accounts.insert(i, (year, 0.0));
+                i
+            }
+        };
+        &mut self.accounts[i].1
+    }
+
+    /// Books the budget's `lines` from now on in place of those before.
+    pub fn set_lines(&mut self, lines: Vec<BudgetLine>) {
+        for l in &lines {
+            self.account(l.year);
+        }
+        self.lines = lines;
+    }
+
+    /// Books `seconds` of game time of every line.
+    pub fn accrue(&mut self, seconds: f64) {
+        let years = seconds * self.rate;
+        for i in 0..self.lines.len() {
+            let (year, a_year, side) = (self.lines[i].year, self.lines[i].a_year, self.lines[i].side);
+            let sign = if side == Side::Takes { 1.0 } else { -1.0 };
+            *self.account(year) += sign * a_year * years;
+        }
+        self.run += seconds;
+    }
+
+    /// Charges building `lane_metres` of through lane at game time `time`.
+    pub fn charge_building(&mut self, lane_metres: f64, time: f64) {
+        let (year, per) = self.building;
+        let amount = -lane_metres * per;
+        *self.account(year) += amount;
+        self.entries.push(LedgerEntry { label: "building streets", year, amount, time });
+    }
+
+    /// Each price year's balance, earliest first.
+    pub fn accounts(&self) -> &[(u16, f64)] {
+        &self.accounts
+    }
+
+    /// The one-off entries, in the order they were made.
+    pub fn entries(&self) -> &[LedgerEntry] {
+        &self.entries
+    }
+
+    /// The lines it books.
+    pub fn lines(&self) -> &[BudgetLine] {
+        &self.lines
+    }
+
+    /// The budget years booked.
+    pub fn years(&self) -> f64 {
+        self.run * self.rate
+    }
+}
+
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
 /// each transformer at a steady load per unit of rating at the pack's reference ambient, rated
 /// for `load` at the trip ends it served as the city was founded and loaded by those it serves
@@ -2349,6 +2475,8 @@ pub struct Game {
     /// How many times what laying the city reads has changed, as it runs: an opening laid
     /// before the last change is laid again.
     edits: u64,
+    /// The city's ledger, if one is open; see [`open_ledger`](Self::open_ledger).
+    ledger: Option<Ledger>,
 }
 
 impl Game {
@@ -2447,6 +2575,7 @@ impl Game {
             later: None,
             refusal: None,
             edits: 0,
+            ledger: None,
         };
         game.founding_ends = game.trip_ends();
         game.set_sources();
@@ -2578,6 +2707,7 @@ impl Game {
     pub fn frame(&mut self, real_dt: f64) -> Frame {
         let tick = self.clock.tick(real_dt);
         self.take_later();
+        let began = self.lens.time();
         for _ in 0..tick.steps {
             if !self.works.is_empty() {
                 self.open_works();
@@ -2635,6 +2765,9 @@ impl Game {
                 }
             }
             self.schedule();
+        }
+        if let Some(l) = &mut self.ledger {
+            l.accrue(self.lens.time() - began);
         }
         Frame { tick, time: self.lens.time() }
     }
@@ -3554,6 +3687,9 @@ impl Game {
     fn made(&mut self, change: &Change) {
         match change {
             Change::Build(segments, construction) => {
+                if let Some(l) = &mut self.ledger {
+                    l.charge_building(self.city.lane_metres(segments), self.lens.time());
+                }
                 let opens = self.lens.time() + construction;
                 self.works.extend(segments.iter().map(|&s| (s, opens)));
             }
@@ -3582,6 +3718,25 @@ impl Game {
         match done {
             Ok(()) => self.made(&l.change),
             Err(e) => self.refusal = Some(e),
+        }
+    }
+
+    /// Opens `ledger` on the city, in place of any before: from now it books the budget as the
+    /// game's time passes and is charged for the streets [`build`](Self::build) starts.
+    pub fn open_ledger(&mut self, ledger: Ledger) {
+        self.ledger = Some(ledger);
+    }
+
+    /// The city's ledger, if one is open.
+    pub fn ledger(&self) -> Option<&Ledger> {
+        self.ledger.as_ref()
+    }
+
+    /// Has the open ledger, if any, book `lines` from now on, as the city they are the budget
+    /// of changes.
+    pub fn set_ledger_lines(&mut self, lines: Vec<BudgetLine>) {
+        if let Some(l) = &mut self.ledger {
+            l.set_lines(lines);
         }
     }
 
@@ -3773,6 +3928,7 @@ impl Game {
         next.works = std::mem::take(&mut self.works);
         next.edits = self.edits + 1;
         (next.off_frame, next.later, next.refusal) = (self.off_frame, self.later.take(), self.refusal.take());
+        next.ledger = self.ledger.take();
         next.pending.clear();
         next.assigned_at = next.lens.time();
         next.turned();
@@ -3909,6 +4065,50 @@ mod tests {
         assert!(permissive > 10, "{permissive} of {lefts} left turns went after their arrow");
         let least = log.conflicts.iter().map(|c| c.pet).fold(f64::INFINITY, f64::min);
         assert!(least >= g.city().signals.all_red, "least post-encroachment time {least:.2} s");
+    }
+
+    #[test]
+    fn the_ledger_books_each_line_as_time_passes_and_charges_a_build_once_as_its_works_start() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        let d = LedgerDefaults::load(&root).unwrap();
+        assert_eq!(d.years_per_day, 1.0);
+        let budget = BudgetDefaults::load(&root).unwrap();
+        let mut g = game();
+        let lines = g.budget(&budget, 100.0).unwrap();
+        g.open_ledger(Ledger::new(lines.clone(), &budget.streets, &b, &d));
+        let opened: Vec<u16> = g.ledger().unwrap().accounts().iter().map(|a| a.0).collect();
+        assert_eq!(opened, [1990, 2002, 2023, 2024, 2025]);
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 60.0);
+        let l = g.ledger().unwrap();
+        let years = 60.0 / 86400.0;
+        assert!((l.years() - years).abs() < 1e-12);
+        let tax = l.accounts().iter().find(|a| a.0 == 2024).unwrap().1;
+        assert!((tax / (lines[3].a_year * years) - 1.0).abs() < 1e-9, "{tax}");
+        let streets = l.accounts().iter().find(|a| a.0 == 2002).unwrap().1;
+        assert!((streets / (-lines[0].a_year * years) - 1.0).abs() < 1e-9, "{streets}");
+        let cross: Vec<Segment> = [([4, 5], [4, 6]), ([4, 6], [4, 7]), ([3, 6], [4, 6]), ([4, 6], [5, 6])]
+            .into_iter()
+            .map(|(p, q)| Segment::new(p, q).unwrap())
+            .collect();
+        assert!(g.build(&cross[..1], &b).is_err(), "part way across a block");
+        assert!(g.ledger().unwrap().entries().is_empty(), "a refused build is not charged");
+        g.set_laying_off_frame(true);
+        g.build(&cross, &b).unwrap();
+        assert!(g.ledger().unwrap().entries().is_empty(), "charged as the works start, once laid");
+        while g.works().is_empty() {
+            g.frame(1.0 / 60.0);
+        }
+        let l = g.ledger().expect("the ledger is carried as the city is laid again");
+        let cost = g.build_cost(&cross, &budget.streets, &b);
+        assert_eq!(l.entries().len(), 1);
+        let e = &l.entries()[0];
+        assert_eq!((e.label, e.year), ("building streets", 2002));
+        assert!((e.amount + cost).abs() < 1e-6 && e.time >= 60.0);
+        let streets_now = l.accounts().iter().find(|a| a.0 == 2002).unwrap().1;
+        let booked = -lines[0].a_year * l.years();
+        assert!((streets_now - (booked - cost)).abs() < 1e-6, "{streets_now} {booked} {cost}");
     }
 
     #[test]

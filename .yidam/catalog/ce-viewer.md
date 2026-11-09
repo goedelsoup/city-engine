@@ -206,3 +206,10 @@ with 32 segments of works opening in 24 hours. The crate's 15 tests pass.
 At 397bbc40 the price overlay shades "Each block shaded by nested outlines inside its sidewalks,
 each part apart where streets are built across it", each part placed by Part::span, so a block
 cut both ways is shaded in quarters. The crate's 15 tests pass.
+
+At 8a3ebc0a Budget::load opens the game's ledger on the budget's lines, and the readout's lines
+are worked out again when the city's dwellings, workers, links or cordon charge change: "The
+ledger books the lines as they are now, kept so on every frame whether the readout is on or
+not." The module gives "each price year's balance since the game began, each line booked as the game's time
+passes and the streets built charged as their works start, never summed across price years
+either." M shows each balance and the last one-off entry. The crate's 15 tests pass.
