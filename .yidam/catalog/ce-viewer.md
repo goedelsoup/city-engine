@@ -176,3 +176,21 @@ average dwelling's and the loudest block's, which once the homes' streets are si
 with none. The test h_signs_the_streets_beside_homes_alone_and_gives_them_back now holds that
 the H key lowers the loudest home's level as well as the average's, and that a second press
 restores all three. The crate's 13 tests pass.
+
+At f87a6c93 the R key turns build mode on, in crates/viewer/src/streets.rs. In it "the segment
+of the lattice nearest the cursor that a street may be built along" is drawn dashed and a click
+picks it or lets it go; Enter builds the picked segments by Game::build and Escape lets them go.
+Before building, the readout gives their cost by Game::build_cost "and a forecast made off the
+frame: the city laid again with them open ([`Game::laying`]) against the city as it is, the
+vehicles a day on the new streets, the change in vehicle-km a day beside homes and in the level
+the average dwelling hears, and every link shaded by the vehicles a day it gains or loses". A
+click on a street built or being built asks to demolish it, Enter confirming, and a click on a
+built street's junction switches it between signals and giving way. Streets being built are
+drawn hatched with the time left before they open, the game lays the city again off the frame,
+and a click does not inspect while build mode is on. The tests
+a_click_picks_an_open_segment_and_enter_builds_the_ring and
+the_ring_s_forecast_carries_traffic_and_quietens_the_homes hold that a lone segment is refused
+as not yet buildable, that the whole ring builds with 20 segments of works opening in 24 hours,
+that a corner's control switches, and that the ring's forecast carries over 1000 vehicles a day
+on the ring with fewer vehicle-km beside homes and a quieter average dwelling. The crate's 15
+tests pass.
