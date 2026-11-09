@@ -1,0 +1,39 @@
+---
+name: city-engine quarter block probe
+description: An example that builds a cross of streets through a home block and the mixed block of the starter city in turn, and gives each block's quarters, the traffic on the new streets and beside homes, the level at the block, its prices and what a round of development grows, beside the city as founded.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/quarter-block-probe.rs
+---
+
+Run with `cargo run --release -p game --example quarter-block-probe`, read at commit 763af086,
+the game at fbd8d577. Each cross is the four segments of the lattice from the block's sides to
+its middle, built by Game::build with no works time and opened at once; the vehicles a day are
+the equilibrium's for a weekday, the level is Game::block_lden's at the block's most exposed
+façade, the prices are DevelopmentDefaults::values' with the city holding its workers, and the
+round is one call of DevelopmentDefaults::develop. Its output:
+
+    one street across a block leaves 0.8235 of it, a cross 0.6782
+    home block (1, 1) cut both ways: links 80 -> 96, trip ends 25 -> 28, cut Some([SouthWest, SouthEast, NorthWest, NorthEast])
+      SouthWest 221: 40.7 dwellings
+      SouthEast 221: 40.7 dwellings
+      NorthWest 221: 40.7 dwellings
+      NorthEast 221: 40.7 dwellings
+      vehicles a day on the new streets 1060; vehicle-km a day beside homes 15153 -> 14924
+      Lden at the block's most exposed facade 66.82 -> 65.96 dB, over 4 -> 16 sides
+      price of a dwelling's floor 0.9547 -> 1.1494, of a m² of commercial floor none -> none, land rent 0.6731 -> 0.5496
+      a round of development grows (2, 3 L) -> (1, 1 L) (2, 3 L); the block's dwellings after it 240.0 -> 180.0
+    mixed block (2, 3) cut both ways: links 80 -> 96, trip ends 25 -> 28, cut Some([SouthWest, SouthEast, NorthWest, NorthEast])
+      SouthWest 710: 1695.5 m² floor
+      SouthEast 710: 1695.5 m² floor
+      NorthWest 710: 1695.5 m² floor
+      NorthEast 710: 1695.5 m² floor
+      SouthWest 221: 20.3 dwellings
+      SouthEast 221: 20.3 dwellings
+      NorthWest 221: 20.3 dwellings
+      NorthEast 221: 20.3 dwellings
+      vehicles a day on the new streets 1439; vehicle-km a day beside homes 15153 -> 14889
+      Lden at the block's most exposed facade 66.88 -> 65.31 dB, over 4 -> 16 sides
+      price of a dwelling's floor 1.2346 -> 1.4658, of a m² of commercial floor 1.0788 -> 1.2871, land rent 1.6324 -> 1.3191
+      a round of development grows (2, 3 L) -> (3, 2 W) (2, 3 LW); the block's dwellings after it 132.0 -> 92.0

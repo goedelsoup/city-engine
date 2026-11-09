@@ -873,3 +873,23 @@ half 4 kerbs and the block south of the second row's street 5, refuses a block c
 leaves the block standing until the street opens, carries trips on the new street's two links,
 gives the block's level over 8 sides, and that demolishing the street makes the block whole
 again without its strip. The crate's 88 tests pass.
+
+At fbd8d577 a block may be cut both ways. StarterCity::cut gives "How the block at `column` and
+`row` is cut by the streets built across it: none, the halves one street cuts it into, the
+first west or south of the street, or the quarters two cut it into, from the south-west a row
+at a time." Part gains the four quarters, and Part::span gives "Where the part lies on its
+block, as shares of the block's side from its south-west corner". StarterCity::open cuts a block
+"into halves by one street and quarters by two, each street taking its strip of every use on the
+block, a share of what is left of it", and StarterCity::take_down leaves "a block fewer streets
+run across" cut "into fewer parts, or whole again, each use the sum of its parts' split evenly
+between those it now has, the strip a street took not rebuilt." Building is now refused for "one
+that would cross a block only part way", and demolishing for "one left crossing a block only part
+way", in place of a block cut both ways. DevelopmentDefaults::develop is unchanged: it prices the
+block as one and grows each use on it, on every part, by the same step. Its tests
+a_second_street_across_a_block_cuts_it_in_quarters_and_taken_down_leaves_halves and
+development_grows_each_quarter_of_a_block_cut_both_ways_alike hold that a cross through the
+south-west block leaves each quarter a fourth of the square of one street's share, adds three
+trip ends, gives each quarter 4 kerbs, cuts the same opened at once or one street at a time,
+refuses a street left part way, and taken down one way leaves halves; and that a round of
+development on the mixed block cut both ways grows each quarter's dwellings by the step. The
+crate's 90 tests pass.
