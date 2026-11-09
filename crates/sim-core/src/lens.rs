@@ -27,8 +27,8 @@
 //! spread through those cells; what does not fit waits at the link's start.
 
 use crate::handover::spawn_speed;
-use crate::idm::IdmParams;
-use crate::meso::MesoSim;
+use crate::idm::{IdmParams, SpeedLimit};
+use crate::meso::{FlowDensity, MesoSim};
 use crate::micro::{MicroSim, Route};
 use crate::network::{LaneId, LinkId};
 use crate::rng::SplitMix64;
@@ -146,6 +146,15 @@ impl Lens {
         if heavy.is_some() {
             self.heavy = heavy;
         }
+    }
+
+    /// Signs `link` with `limit` on both tiers, or lifts it: meso loads the link by `fd`
+    /// ([`MesoSim::set_link_flow_density`]), refused as there, and micro's vehicles on it drive
+    /// by the limit ([`MicroSim::set_link_limit`]).
+    pub fn set_link_limit(&mut self, link: LinkId, limit: Option<SpeedLimit>, fd: FlowDensity) -> Result<(), String> {
+        self.meso.set_link_flow_density(link, fd)?;
+        self.micro.set_link_limit(link, limit);
+        Ok(())
     }
 
     pub fn time(&self) -> f64 {
@@ -381,8 +390,8 @@ impl Lens {
     /// from downstream; fractions carry upstream, and what does not fit waits at its start.
     fn populate(&mut self, link: LinkId, counts: &[f64]) {
         let (cell, lanes) = (self.meso.cell_length(link), self.micro.graph().link(link).lanes.clone());
-        let jam = self.meso.flow_density().jam();
-        let p = *self.micro.idm();
+        let jam = self.meso.link_flow_density(link).jam();
+        let p = self.micro.link_idm(link);
         let length = self.micro.graph().link(link).length;
         // Where the vehicles already on each of the link's lanes are: those placed here are the
         // only others that can arrive on them.
@@ -429,7 +438,7 @@ impl Lens {
         }
         self.pending[link.0] += carry;
         self.from_density[link.0] = 0.0;
-        self.from_speed[link.0] = spawn_speed(self.micro.idm(), 0.0);
+        self.from_speed[link.0] = spawn_speed(&self.micro.link_idm(link), 0.0);
     }
 
     /// A route from `link`, starting on one of the lanes `from`: links drawn by meso's turning
@@ -563,7 +572,6 @@ impl Lens {
     /// a standstill gap nearer than that spacing puts it, so that at jam a follower stops that
     /// gap short of the line rather than on it, where any creep would hand it into a full link.
     fn set_boundaries(&mut self) {
-        let fd = self.meso.flow_density().clone();
         let at_rest = self.micro.vehicle_length() + self.micro.idm().s0;
         for l in 0..self.inside.len() {
             if self.inside[l] {
@@ -572,6 +580,7 @@ impl Lens {
             let link = LinkId(l);
             let lanes = self.micro.graph().link(link).lanes.len();
             let waiting = self.meso.inbound(link).max(0.0) / (self.meso.cell_length(link) * lanes as f64);
+            let fd = self.meso.link_flow_density(link);
             let k = (self.meso.density(link, 0) + waiting).min(fd.jam());
             let leader = (k > 1e-9).then(|| ((1.0 / k - at_rest).max(0.0), fd.flow(k) / k));
             for i in 0..lanes {
@@ -705,7 +714,6 @@ impl Lens {
     /// Returns the rears of the last vehicles on each lane, as [`Lens::spawn`] reads them, found
     /// in the same pass as those near each link's start.
     fn step_meso(&mut self) -> Vec<f64> {
-        let fd = self.meso.flow_density().clone();
         let dt = self.meso.dt();
         // The vehicles within a cell of each inside link's start, counted in one pass.
         let mut near = vec![0usize; self.inside.len()];
@@ -726,7 +734,7 @@ impl Lens {
             let lanes = &self.micro.graph().link(link).lanes;
             let k = near as f64 / (reach * lanes.len() as f64);
             // A vehicle spawns once half of it is pending, so only those count against room.
-            let room = lanes.len() as f64 * fd.supply(k) * dt - self.pending[l].round().max(0.0);
+            let room = lanes.len() as f64 * self.meso.link_flow_density(link).supply(k) * dt - self.pending[l].round().max(0.0);
             self.meso.set_room(link, room);
         }
         self.meso.step();
@@ -773,7 +781,7 @@ impl Lens {
             let rear = |lane: LaneId| rears[lane.0];
             let free: Vec<LaneId> = lanes.iter().copied().filter(|&lane| rear(lane) > p.s0).collect();
             if self.from_speed[l].is_nan() {
-                self.from_speed[l] = spawn_speed(&p, self.from_density[l]);
+                self.from_speed[l] = spawn_speed(&self.micro.link_idm(link), self.from_density[l]);
             }
             let v = self.from_speed[l];
             // A vehicle enters no faster than v, so where every free lane is crowded at v no insert

@@ -549,6 +549,8 @@ impl<'a> IntoIterator for &'a mut Cells {
 struct LinkState {
     lanes: f64,
     cell_length: f64,
+    /// The curve its cells load by, by index into the run's curves.
+    curve: usize,
     movements: Vec<Movement>,
     /// The link's lane groups; one, of every lane, when the link has no way on.
     groups: Vec<Group>,
@@ -565,7 +567,8 @@ struct LinkState {
 #[derive(Clone)]
 pub struct MesoSim {
     graph: LaneGraph,
-    fd: FlowDensity,
+    /// The curves links load by: the run's first, and any a link is given of its own after.
+    curves: Vec<FlowDensity>,
     dt: f64,
     time: f64,
     links: Vec<LinkState>,
@@ -609,7 +612,7 @@ pub struct MesoSim {
     /// discharges a queue.
     queue_clears_first: bool,
     /// Seconds of amber a queue leaving at the start of a green of each length uses.
-    leaving_amber: Vec<(f64, f64)>,
+    leaving_amber: Vec<(usize, f64, f64)>,
     /// Whether a line has been added since the last step, whose green's length may be new.
     lines_added: bool,
     log: Log,
@@ -826,6 +829,7 @@ impl MesoSim {
                 let state = LinkState {
                     lanes: link.lanes.len() as f64,
                     cell_length: link.length / n as f64,
+                    curve: 0,
                     movements,
                     groups,
                     turns: Vec::new(),
@@ -845,7 +849,7 @@ impl MesoSim {
             .unzip();
         let mut sim = MesoSim {
             graph,
-            fd,
+            curves: vec![fd],
             dt,
             time: 0.0,
             links,
@@ -890,8 +894,14 @@ impl MesoSim {
         self.dt
     }
 
+    /// The run's curve, which every link loads by but those given one of their own.
     pub fn flow_density(&self) -> &FlowDensity {
-        &self.fd
+        &self.curves[0]
+    }
+
+    /// The curve `link` loads by.
+    pub fn link_flow_density(&self, link: LinkId) -> &FlowDensity {
+        &self.curves[self.links[link.0].curve]
     }
 
     pub fn log(&self) -> &Log {
@@ -1064,6 +1074,12 @@ impl MesoSim {
         self.now[link.0].starting.iter().filter(|s| into.get(s.3).is_some_and(|&(i, _)| i == from.0)).map(|s| s.1).sum()
     }
 
+    /// The speed at capacity on the curve `link` loads by, m/s.
+    pub fn capacity_speed(&self, link: LinkId) -> f64 {
+        let fd = self.link_flow_density(link);
+        fd.capacity() / fd.critical()
+    }
+
     /// Seconds of `line`'s amber that vehicles arriving at speed `v` go through: those within
     /// the stopping distance δ·v + v²/(2a) when it comes on, who reach the line within
     /// δ + v/(2a). None without a stop decision.
@@ -1088,17 +1104,18 @@ impl MesoSim {
         let Some(stop) = self.stop else {
             return 0.0;
         };
-        let fd = &self.fd;
+        let fd = self.link_flow_density(self.graph.lane(line.lane).link);
         let g = g - self.head_lag.as_ref().map_or(0.0, |h| h.held_by(g));
         fd.leaving_queue_amber(&stop, g.max(0.0)).min(self.amber_used(line, fd.capacity() / fd.critical()))
     }
 
-    /// The share of the cycle a movement passes flow when its vehicles arrive at the curve's
-    /// speed at capacity: its greens and the amber it uses after each at that speed, less what
-    /// a queue's head costs over each green with a head lag; 1 if it has no line.
+    /// The share of the cycle a movement passes flow when its vehicles arrive at the speed at
+    /// capacity on the curve of the link it leaves: its greens and the amber it uses after each
+    /// at that speed, less what a queue's head costs over each green with a head lag; 1 if it
+    /// has no line.
     pub fn open_share(&self, movement: &Movement) -> f64 {
         movement.signal.map_or(1.0, |s| {
-            let used = self.amber_used(&s, self.fd.capacity() / self.fd.critical());
+            let used = self.amber_used(&s, self.capacity_speed(self.graph.lane(s.lane).link));
             let lag = |g: f64| self.head_lag.as_ref().map_or(0.0, |h| h.held_by(g));
             s.green_share() + s.greens().map(|(a, b)| used - lag((b - a).rem_euclid(s.cycle))).sum::<f64>() / s.cycle
         })
@@ -1519,7 +1536,8 @@ impl MesoSim {
     }
 
     /// Brings up to date what a step needs that changes only as the network is set up: the
-    /// amber a queue leaving at each green's length uses, and the order offers are gathered in.
+    /// amber a queue leaving at each green's length uses on each curve, and the order offers are
+    /// gathered in.
     fn prepare(&mut self) {
         let mut changed = false;
         // Only a line added since the last step can have a green of a length not yet seen.
@@ -1529,11 +1547,12 @@ impl MesoSim {
                     let Some(line) = self.links[i].movements[m].signal else {
                         continue;
                     };
+                    let c = self.links[i].curve;
                     for (a, b) in line.greens() {
                         let g = (b - a).rem_euclid(line.cycle);
-                        if !self.leaving_amber.iter().any(|&(h, _)| h == g) {
+                        if !self.leaving_amber.iter().any(|&(d, h, _)| (d, h) == (c, g)) {
                             let a = self.leaving_queue_amber_after(&line, g);
-                            self.leaving_amber.push((g, a));
+                            self.leaving_amber.push((c, g, a));
                         }
                     }
                 }
@@ -1557,15 +1576,36 @@ impl MesoSim {
         self.touched.resize(n, 0);
     }
 
-    /// Loads the links by `fd` from now on, on the cells they were built with. Refused if a wave
-    /// on `fd` would cross more than a cell in a step, as a run built on it would refuse a link
-    /// shorter than a cell.
+    /// Loads every link by `fd` from now on, on the cells they were built with, forgetting any
+    /// curve a link was given of its own. Refused if a wave on `fd` would cross more than a cell
+    /// in a step, as a run built on it would refuse a link shorter than a cell.
     pub fn set_flow_density(&mut self, fd: FlowDensity) -> Result<(), String> {
         let reach = fd.wave() * self.dt;
         if let Some((i, l)) = self.links.iter().enumerate().find(|(_, l)| l.cell_length < reach - 1e-9) {
             return Err(format!("link {i}'s cells are {:.1} m, shorter than a wave's {reach:.1} m step", l.cell_length));
         }
-        self.fd = fd;
+        self.curves = vec![fd];
+        self.links.iter_mut().for_each(|l| l.curve = 0);
+        self.leaving_amber.clear();
+        self.lines_added = true;
+        self.restart();
+        Ok(())
+    }
+
+    /// Loads `link` by `fd` from now on, on the cells it was built with; the run's curve
+    /// (see [`set_flow_density`](Self::set_flow_density)) loads the rest. Refused, as there, if a
+    /// wave on `fd` would cross more than one of the link's cells in a step.
+    pub fn set_link_flow_density(&mut self, link: LinkId, fd: FlowDensity) -> Result<(), String> {
+        let (reach, cell) = (fd.wave() * self.dt, self.links[link.0].cell_length);
+        if cell < reach - 1e-9 {
+            return Err(format!("link {}'s cells are {cell:.1} m, shorter than a wave's {reach:.1} m step", link.0));
+        }
+        let c = self.curves.iter().position(|c| *c == fd).unwrap_or_else(|| {
+            self.curves.push(fd);
+            self.curves.len() - 1
+        });
+        self.links[link.0].curve = c;
+        self.lines_added = true;
         self.restart();
         Ok(())
     }
@@ -1599,7 +1639,7 @@ impl MesoSim {
             links: &self.links,
             now: &self.now,
             log: &self.log,
-            fd: &self.fd,
+            curves: &self.curves,
             stop: self.stop,
             start_up: self.start_up.as_ref(),
             head_lag: self.head_lag.as_ref(),
@@ -1640,7 +1680,7 @@ struct Inputs<'a> {
     links: &'a [LinkState],
     now: &'a [Moved],
     log: &'a Log,
-    fd: &'a FlowDensity,
+    curves: &'a [FlowDensity],
     stop: Option<StopDecision>,
     start_up: Option<&'a StartUp>,
     head_lag: Option<&'a HeadLag>,
@@ -1650,7 +1690,7 @@ struct Inputs<'a> {
     walked: &'a [[bool; 2]],
     walk_cleared: Option<&'a [[f64; 2]]>,
     queue_clears_first: bool,
-    leaving_amber: &'a [(f64, f64)],
+    leaving_amber: &'a [(usize, f64, f64)],
     feeds: &'a Feeds,
     sources: &'a [(Source, f64)],
     t: f64,
@@ -1660,7 +1700,8 @@ struct Inputs<'a> {
 impl Inputs<'_> {
     /// Link `i`'s own figures, worked out from its state before the step alone.
     fn first(&self, i: usize, w: &mut LinkScratch) {
-        let (l, s, fd, t, dt) = (&self.links[i], &self.now[i], self.fd, self.t, self.dt);
+        let (l, s, t, dt) = (&self.links[i], &self.now[i], self.t, self.dt);
+        let fd = &self.curves[l.curve];
         let (stop, leaving_amber, critical, head_lag) = (self.stop, self.leaving_amber, fd.critical(), self.head_lag);
         // Where each movement's line is in its cycle, worked out once for the step.
         w.phase.clear();
@@ -1754,7 +1795,7 @@ impl Inputs<'_> {
                         return used;
                     }
                     let g = s.green_before(w.phase[m].0).1;
-                    leaving_amber.iter().find(|&&(h, _)| h == g).map_or(used, |&(_, a)| a.min(used))
+                    leaving_amber.iter().find(|&&(c, h, _)| (c, h) == (l.curve, g)).map_or(used, |&(_, _, a)| a.min(used))
                 };
                 // While vehicles that stood queued remain, a slower head holds back the green;
                 // and, with the lag after walkers, a queue at the line once they clear.
@@ -1790,7 +1831,7 @@ impl Inputs<'_> {
     /// which it gathers in the order of its feeds; a movement that gives way is held to its
     /// lanes' capacity at what the movements it gives way to offer.
     fn intake(&self, work: &[LinkScratch], j: usize, w: &mut Intake) {
-        let (all, feeds, fd, t, dt) = (self.links, self.feeds, self.fd, self.t, self.dt);
+        let (all, feeds, t, dt) = (self.links, self.feeds, self.t, self.dt);
         let (l, s) = (&all[j], &self.now[j]);
         let Intake { offers, flows, arriving, lagged, from_sources, .. } = w;
         offers.clear();
@@ -1811,7 +1852,7 @@ impl Inputs<'_> {
                         let q = opposed.iter().map(|&(o, n)| work[o].offered[n]).sum::<f64>() / dt;
                         // A movement its capacity holds back has a queue in its cells, and a
                         // vehicle in a queue is not a lone driver.
-                        let cap = mv.lanes as f64 * y.gap.capacity(q).min(fd.capacity) * dt * open;
+                        let cap = mv.lanes as f64 * y.gap.capacity(q).min(self.curves[all[i].curve].capacity) * dt * open;
                         let wait = if self.giving_way_delay && offer < cap { y.gap.adams_delay(q) } else { 0.0 };
                         (offer.min(cap), wait)
                     } else {
@@ -1914,8 +1955,9 @@ impl Inputs<'_> {
     /// step ends. It reads only what the passes before it worked out, so it can be worked out
     /// again.
     fn second(&self, intake: &[Intake], i: usize, w: &mut LinkScratch, after: After<'_>) {
-        let (l, s, fd, t, dt) = (&self.links[i], &self.now[i], self.fd, self.t, self.dt);
-        let (feeds, jam) = (self.feeds, fd.jam);
+        let (l, s, t, dt) = (&self.links[i], &self.now[i], self.t, self.dt);
+        let (feeds, fd) = (self.feeds, &self.curves[l.curve]);
+        let jam = fd.jam;
         let into = &intake[i];
         let After { state: next, tally, .. } = after;
         next.cells.v.clone_from(&s.cells.v);
@@ -2265,6 +2307,25 @@ mod tests {
         s.set_flow_density(slow.clone()).unwrap();
         assert_eq!((s.flow_density(), s.densities(links[0]).len()), (&slow, cells));
         assert!(s.set_flow_density(FlowDensity::from_idm(&IdmParams { v0: 30.0, ..P })).is_err());
+    }
+
+    #[test]
+    fn a_link_given_a_slower_curve_loads_by_it_and_the_rest_by_the_run_s() {
+        let (g, links) = road(3, 200.0, 2);
+        let mut s = sim(g, &links);
+        let (run, slow) = (s.flow_density().clone(), FlowDensity::from_idm(&IdmParams { v0: 10.0, ..P }));
+        s.set_link_flow_density(links[1], slow.clone()).unwrap();
+        assert_eq!([0, 1, 2].map(|i| s.link_flow_density(links[i]) == &slow), [false, true, false]);
+        assert!(s.set_link_flow_density(links[1], FlowDensity::from_idm(&IdmParams { v0: 30.0, ..P })).is_err());
+        let free: Vec<f64> = crate::assign::arcs(&s).iter().map(|a| a.free_time).collect();
+        assert!((free[1] - 200.0 / 10.0).abs() < 1e-9 && (free[0] - 200.0 / run.free_speed()).abs() < 1e-9, "{free:?}");
+        // The same flow crosses the slower link denser.
+        s.add_source(Source { link: links[0], headway: 6.0, start: 0.0 });
+        s.run_until(600.0);
+        let mean = |l: LinkId| s.densities(l).iter().sum::<f64>() / s.densities(l).len() as f64;
+        assert!(mean(links[1]) > 1.2 * mean(links[2]), "{} against {}", mean(links[1]), mean(links[2]));
+        s.set_flow_density(run.clone()).unwrap();
+        assert_eq!(s.link_flow_density(links[1]), &run);
     }
 
     #[test]

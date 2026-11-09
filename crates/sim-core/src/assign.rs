@@ -280,10 +280,10 @@ impl Assignment {
 }
 
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
-/// its lanes on meso's curve for the share of the cycle its line is open (see
-/// [`MesoSim::open_share`]), and one out of the network for each link with no movement out and
-/// each sink (see [`MesoSim::add_sink`]).
-/// Free-flow time is the link's length at the curve's free speed, and an arc waits the mean of a
+/// its lanes on the curve of the link it leaves (see [`MesoSim::link_flow_density`]) for the
+/// share of the cycle its line is open (see [`MesoSim::open_share`]), and one out of the network
+/// for each link with no movement out and each sink (see [`MesoSim::add_sink`]).
+/// Free-flow time is the link's length at its curve's free speed, and an arc waits the mean of a
 /// lone driver's wait at its line's red; see [`red_wait`]. If meso names a control delay (see
 /// [`MesoSim::set_control_delay`]), an arc with a line is charged it instead of BPR's slowing
 /// and that wait. A movement that gives way is priced as giving way to no flow; see [`arcs_at`].
@@ -309,12 +309,12 @@ pub fn arcs(meso: &MesoSim) -> Vec<Arc> {
 /// cleared as the walk starts.
 pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
     let g = meso.graph();
-    let fd = meso.flow_density();
     let mut arcs = Vec::new();
     // The arc of each movement, by the links it is from and to.
     let mut index = HashMap::new();
     for l in 0..g.link_count() {
         let link = LinkId(l);
+        let fd = meso.link_flow_density(link);
         let free_time = g.link(link).length / fd.free_speed();
         let movements = meso.movements(link);
         if movements.is_empty() || meso.sink(link).is_some() {
@@ -349,6 +349,7 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
         };
         let opposing: Vec<&Movement> = y.to.iter().map(|&(l, o)| meso.movements(l).iter().find(|m| m.to == o).unwrap()).collect();
         let (alone, beside) = shares(meso, m, &opposing);
+        let fd = meso.link_flow_density(arc.link);
         let q: f64 = y.to.iter().map(|o| index.get(o).map_or(0.0, |&i| flows.get(i).copied().unwrap_or(0.0))).sum();
         arc.capacity = m.lanes as f64 * (fd.capacity() * alone + y.gap.capacity(q).min(fd.capacity()) * beside);
         if meso.giving_way_delay() && beside > 0.0 {
@@ -383,8 +384,7 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
 /// The shares of the cycle a movement on `s` is open, as in [`MesoSim::open_share`], and open
 /// while `cw` is walked; sampled at a thousand points of the cycle.
 fn walked_share(meso: &MesoSim, s: &StopLine, cw: &Crosswalk) -> (f64, f64) {
-    let fd = meso.flow_density();
-    let used = meso.amber_used(s, fd.capacity() / fd.critical());
+    let used = meso.amber_used(s, meso.capacity_speed(meso.graph().lane(s.lane).link));
     let (mut open, mut walked) = (0.0, 0.0);
     const N: usize = 1000;
     for k in 0..N {
@@ -409,8 +409,7 @@ pub fn red_wait(meso: &MesoSim, m: &Movement) -> f64 {
     let Some(s) = m.signal else {
         return 0.0;
     };
-    let fd = meso.flow_density();
-    let used = meso.amber_used(&s, fd.capacity() / fd.critical());
+    let used = meso.amber_used(&s, meso.capacity_speed(meso.graph().lane(s.lane).link));
     const N: usize = 1000;
     let dt = s.cycle / N as f64;
     let open = |k: usize| {
@@ -435,13 +434,12 @@ pub fn red_wait(meso: &MesoSim, m: &Movement) -> f64 {
 /// The shares of the cycle `m` is open, as in [`MesoSim::open_share`], while every movement in
 /// `opposing` is red, and while any is not; sampled at a thousand points of the cycle.
 fn shares(meso: &MesoSim, m: &Movement, opposing: &[&Movement]) -> (f64, f64) {
-    let fd = meso.flow_density();
     let lines: Vec<StopLine> = m.signal.iter().chain(opposing.iter().filter_map(|o| o.signal.as_ref())).copied().collect();
     let Some(cycle) = lines.first().map(|l| l.cycle) else {
         return (0.0, 1.0);
     };
     assert!(lines.iter().all(|l| l.cycle == cycle), "a movement and those it gives way to share a cycle");
-    let used = m.signal.map_or(0.0, |s| meso.amber_used(&s, fd.capacity() / fd.critical()));
+    let used = m.signal.map_or(0.0, |s| meso.amber_used(&s, meso.capacity_speed(meso.graph().lane(s.lane).link)));
     let (mut alone, mut beside) = (0.0, 0.0);
     const N: usize = 1000;
     for k in 0..N {

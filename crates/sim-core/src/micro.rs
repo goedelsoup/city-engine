@@ -43,7 +43,7 @@
 //! It brakes for the line by its set's a, as every other vehicle drives, and a lane change is
 //! judged by the set's a.
 
-use crate::idm::IdmParams;
+use crate::idm::{IdmParams, SpeedLimit};
 use crate::network::{LaneGraph, LaneId, LinkId};
 use crate::yielding::GapAcceptance;
 
@@ -88,7 +88,9 @@ pub struct Vehicle {
     driven: f64,
     /// When it was placed, s.
     since: f64,
-    /// Its own driving: IDM's parameters and its length.
+    /// Its own driving with no limit: IDM's parameters and its length.
+    free: IdmParams,
+    /// Its driving as the limit on its link has it.
     driver: IdmParams,
     /// Whether it is a queue's head on its start, driving by the run's free-start a.
     free_start: bool,
@@ -111,9 +113,15 @@ impl Vehicle {
         self.stopping_for
     }
 
-    /// Its IDM parameters and length.
+    /// Its IDM parameters and length, as the limit on its link has them (see
+    /// [`MicroSim::set_link_limit`]).
     pub fn driver(&self) -> &IdmParams {
         &self.driver
+    }
+
+    /// Its IDM parameters and length with no limit.
+    pub fn free(&self) -> &IdmParams {
+        &self.free
     }
 
     /// Whether it is a heavy vehicle; see [`MicroSim::set_heavy`].
@@ -579,6 +587,8 @@ pub struct MicroSim {
     misses: Vec<Miss>,
     next_id: u64,
     log: Log,
+    /// The limit signed on each link, by link id; empty, and none.
+    limits: Vec<Option<SpeedLimit>>,
 }
 
 /// How a step advances a vehicle's speed and position from its acceleration.
@@ -626,6 +636,7 @@ impl MicroSim {
             keep_clear_rest: false,
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
+            limits: Vec::new(),
             vehicles: Vec::new(),
             lane_lists: Vec::new(),
             on_lanes: Vec::new(),
@@ -761,14 +772,49 @@ impl MicroSim {
         let old = self.p;
         for v in &mut self.vehicles {
             match heavy {
-                Some(h) if v.heavy => v.driver = h,
-                _ if !v.heavy && v.driver == old => v.driver = p,
+                Some(h) if v.heavy => v.free = h,
+                _ if !v.heavy && v.free == old => v.free = p,
                 _ => {}
             }
         }
         self.p = p;
         for d in [Some(p), heavy].into_iter().flatten() {
             self.lookahead = self.lookahead.max(10.0 * d.desired_gap(d.v0, d.v0));
+        }
+        self.sign();
+    }
+
+    /// Signs `link` with `limit`, or lifts its limit: a vehicle on it drives by its own set with
+    /// the v0 the limit leaves it (see [`SpeedLimit::on`]), from the step it is first on the link
+    /// at the start of.
+    pub fn set_link_limit(&mut self, link: LinkId, limit: Option<SpeedLimit>) {
+        if self.limits.len() <= link.0 {
+            self.limits.resize(self.graph.link_count(), None);
+        }
+        self.limits[link.0] = limit;
+        self.sign();
+    }
+
+    /// The limit signed on `link`, if any.
+    pub fn link_limit(&self, link: LinkId) -> Option<SpeedLimit> {
+        self.limits.get(link.0).copied().flatten()
+    }
+
+    /// The run's set as the limit on `link` has it.
+    pub fn link_idm(&self, link: LinkId) -> IdmParams {
+        self.link_limit(link).map_or(self.p, |l| l.on(&self.p))
+    }
+
+    /// `p` as the limit on `lane`'s link has it.
+    fn signed(&self, lane: LaneId, p: &IdmParams) -> IdmParams {
+        self.link_limit(self.graph.lane(lane).link).map_or(*p, |l| l.on(p))
+    }
+
+    /// Gives every vehicle its own set as the limit on its link has it.
+    fn sign(&mut self) {
+        for i in 0..self.vehicles.len() {
+            let v = &self.vehicles[i];
+            self.vehicles[i].driver = self.signed(v.lane, &v.free);
         }
     }
 
@@ -1214,6 +1260,7 @@ impl MicroSim {
         }
         let since = self.time();
         self.lookahead = self.lookahead.max(10.0 * driver.desired_gap(driver.v0, driver.v0));
+        let (free, driver) = (driver, self.signed(lane, &driver));
         self.vehicles.push(Vehicle {
             id,
             lane,
@@ -1226,6 +1273,7 @@ impl MicroSim {
             free_since: None,
             driven: 0.0,
             since,
+            free,
             driver,
             free_start: false,
             heavy: false,
@@ -1659,6 +1707,9 @@ impl MicroSim {
             self.feed(self.time());
             return;
         }
+        if !self.limits.is_empty() {
+            self.sign();
+        }
         let t = self.time();
         let mut lanes = self.by_lane();
         self.note_yields(&lanes);
@@ -1692,7 +1743,7 @@ impl MicroSim {
                 }
                 heads[i] = self.free_start.is_some_and(|(_, clear)| a.headway > clear)
                     && (veh.free_start || veh.stopping_for.is_some() || a.latch.is_some())
-                    && veh.driver == self.p;
+                    && veh.free == self.p;
                 let stopping = a.latch.is_some() || (veh.stopping_for.is_some() && !a.release);
                 let driver = match self.free_start {
                     Some((free, _)) if heads[i] && !stopping => IdmParams { a: free, ..veh.driver },
@@ -2329,6 +2380,36 @@ mod tests {
         assert_eq!((driver(&sim, car), driver(&sim, heavy), *sim.idm()), (slow, truck, slow));
         sim.set_drivers(p, Some(slow_truck));
         assert_eq!((driver(&sim, car), driver(&sim, heavy)), (p, slow_truck));
+    }
+
+    #[test]
+    fn a_vehicle_drives_by_the_limit_on_its_link_and_leaves_it_behind() {
+        let p = lankershim();
+        let mut g = LaneGraph::new();
+        let js: Vec<_> = (0..4).map(|i| g.add_junction([i as f64 * 400.0, 0.0])).collect();
+        let links: Vec<LinkId> = js.windows(2).map(|w| g.add_link(w[0], w[1], 400.0, 1)).collect();
+        let lanes: Vec<LaneId> = links.iter().map(|&l| g.link(l).lanes[0]).collect();
+        for w in lanes.windows(2) {
+            g.connect(w[0], w[1]);
+        }
+        let mut sim = MicroSim::new(g, p, 0.1, StopDecision { reaction: 0.0, deceleration: p.b });
+        let limit = SpeedLimit { limit: 8.0, share: 1.0 };
+        sim.set_link_limit(links[1], Some(limit));
+        let id = sim.place(lanes[0], 10.0, p.v0, Route::Path(lanes.clone()));
+        let at = |sim: &MicroSim| sim.vehicles().iter().find(|v| v.id == id).unwrap().clone();
+        let mut slowest_on_the_limit = f64::INFINITY;
+        while sim.vehicles().iter().any(|v| v.id == id) && at(&sim).lane != lanes[2] {
+            sim.step();
+            let v = at(&sim);
+            if v.lane == lanes[1] && v.s > 300.0 {
+                assert_eq!((v.driver().v0, *v.free()), (8.0, p));
+                slowest_on_the_limit = slowest_on_the_limit.min((v.v - 8.0).abs());
+            }
+        }
+        assert!(slowest_on_the_limit < 0.5, "it drives near the limit by its link's end: {slowest_on_the_limit:.2} m/s off");
+        sim.step();
+        assert_eq!(*at(&sim).driver(), p);
+        assert_eq!((sim.link_limit(links[1]), sim.link_idm(links[1]).v0, sim.link_idm(links[0])), (Some(limit), 8.0, p));
     }
 
     #[test]
