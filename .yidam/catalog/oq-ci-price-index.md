@@ -21,3 +21,19 @@ dollars to that corpus, and notes that a commercial floor value is already held 
 urban-land-markets' market-measure/commercial-floor-value.yml at d913d74. Its engine evidence is
 the budget probe at 19b6537f, the ledger probe at 5f8d2744 and the levy probe at baa5b305. Its
 status is open.
+
+Re-read with civic-infrastructure's answer at 783e4cf, read in its engine-pack decision and its
+price-index-class decision. It holds CPI-U, U.S. city average, all items, at verified as BLS's
+annual averages for 1990 to 2025 on "1982-84=100", the 2025 average resting on eleven months,
+and ENR's 20-city Construction Cost Index at verified for 1990 to 2022, its base and 2023 to 2025
+held open. It holds no NHCCI, whose base quarter is "2003 Q1=100". For the street costs it names
+FHWA's re-estimate in 2016 dollars from 2013 to 2015 pay-item data as the steward's own answer,
+FHWA having judged the index updates "became less reliable because of limitations of the
+available indices"; for mains ENR's index, which the water-cost sources use; and for the water
+rates and the property tax the cost carried to the takings' year by its own index with the rate
+left in its year, at inference, the choice being the engine's. It holds and converts nothing, and
+says a conversion made with a held series is the reader's and labelled as the reader's. On the
+shape it says values keyed by year, unit index and not 1, with a note per value, the period, and
+no year filled in, and that nothing is exported because the schema has no section for an index
+series. The pack it computes at that commit differs from the one pinned at 1a28830 in its corpus
+commit alone. Re-read at 94f7742a, the draft's status now says it is answered at 783e4cf.
