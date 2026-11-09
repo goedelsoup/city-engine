@@ -534,3 +534,16 @@ fn a_price_index_is_in_unit_index_with_a_base_or_a_reason_and_one_value_a_period
     i.insert("values".into(), json!([{"year": "2003-Q1", "value": 100.0, "span": "2003 Q1=100"}]));
     assert!(load(&v).unwrap().price_indices[0].base.is_none());
 }
+
+#[test]
+fn civic_infrastructure_exports_cpi_u_to_2025_and_enr_to_2022_and_fills_in_no_year() {
+    let pack = pack::load(&root().join("packs/civic-infrastructure.json")).unwrap();
+    let series = |publisher: &str| pack.price_indices.iter().find(|i| i.publisher == publisher).unwrap();
+    let (cpi, enr) = (series("U.S. Bureau of Labor Statistics"), series("Engineering News-Record"));
+    assert_eq!((cpi.get("1990"), cpi.get("2002"), cpi.get("2025")), (Some(130.7), Some(179.9), Some(321.943)));
+    assert_eq!(cpi.base.as_deref(), Some("1982-84=100"));
+    assert_eq!((enr.get("2002"), enr.get("2022"), enr.get("2023")), (Some(6538.0), Some(13006.84), None));
+    assert!(enr.base.is_none() && enr.base_note.is_some());
+    assert!([cpi, enr].iter().all(|i| i.period == pack::IndexPeriod::AnnualAverage && i.unit == pack::Unit::Index));
+    assert!(cpi.values.iter().find(|v| v.year == "2025").and_then(|v| v.note.as_ref()).is_some());
+}
