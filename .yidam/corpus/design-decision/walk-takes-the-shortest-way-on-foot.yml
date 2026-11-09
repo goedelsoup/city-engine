@@ -1,0 +1,38 @@
+class: design-decision
+label: A trip walked takes the shortest way on foot between its links, closed streets among them, not its drive
+description: |
+  The game walks each trip by the shortest way on foot between its origin and destination links,
+  along any link either way at its length, plus the distances beyond its ends, and drives and
+  cycles it by its cheapest route's length. The walk feeds the work mode choice's walk leg and the
+  minutes walked WHO HEAT counts, and a link closed to vehicles is still walked. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at a4dbc418, and [sim-core](../../catalog/ce-sim-core.md)
+  at a4dbc418, whose LaneGraph::on_foot finds the walk.
+  Walking the drive had a street closed to vehicles lengthen the walks across it as much as the
+  drives, so a closure could only push walking down; a walker is not held to a vehicle's
+  direction or to a modal filter. [inference] Each walk counts the whole of the links it leaves
+  and reaches, as a route's length does, so a walk is never longer than its drive and the mode
+  choice compares the two on one footing. [inference] Cycling keeps the drive's length, as the
+  engine holds no rule for where a cyclist may ride. [inference]
+  **What it does.** As founded the mean trip now walks 29.96 min a week, and WHO HEAT takes
+  0.01962 off the risk. Closing any one of the 16 streets whose closure is let leaves walking
+  between 29.95 and 29.97 min while vehicle-km a day rise from 31694 to as much as 32555, and the
+  four that raise walking most closed together leave it at 29.97 min and the vehicle-km at 34786.
+  [verified] Source: [the on-foot probe](../../catalog/ce-on-foot-probe.md) at bc1c735c. Walks
+  that got shorter raised walking's share but cut each walk's minutes, and on the starter city's
+  short trips a longer drive moves the mode choice too little for a street closed to vehicles to
+  move [the health the trips buy by walking](heat-shown-at-the-mean-trip.yml). [inference] The
+  figures are evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: a4dbc418
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -2098,9 +2098,9 @@ pub fn heavy_shares(meso: &MesoSim, a: &Assignment) -> Vec<f64> {
 
 /// The people an hour's trips carry, the time they spend walking and cycling, and the distance
 /// its vehicles drive, as the split by mode gives them, each a second of the hour: only the
-/// light vehicles' person trips are split, and every trip takes its whole length, its cheapest
-/// route on the city's streets and its ends' distances beyond the gates, a trip walked or cycled
-/// at the traveller's walking or cycling speed.
+/// light vehicles' person trips are split, and every trip driven or cycled takes its whole
+/// length, its cheapest route on the city's streets and its ends' distances beyond the gates, at
+/// the traveller's cycling speed if cycled, and every trip walked its walk at the walking speed.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Travel {
     /// Person trips a second.
@@ -2120,8 +2120,11 @@ pub struct Travel {
 /// trips would ([`vehicles_per_ite_vehicle`]); its heavy vehicles are not split. A trip's car
 /// time and length are its cheapest route's on `network` at `flows` on its arcs, as an
 /// assignment gives them, or with no flow on it if there are none, and beyond the ends it runs
-/// to and from the distance `split` gives each, at meso's free speed. A trip from outside the
-/// cordon's blocks to one inside them pays its charge on each vehicle.
+/// to and from the distance `split` gives each, at meso's free speed. Its walk is the shortest
+/// way on foot between its links ([`LaneGraph::on_foot`](sim_core::network::LaneGraph::on_foot)),
+/// along any street either way and those closed to vehicles too, and the same distances beyond
+/// the ends. A trip from outside the cordon's blocks to one inside them pays its charge on each
+/// vehicle.
 fn split_trips(
     city: &StarterCity,
     network: &MesoSim,
@@ -2143,20 +2146,24 @@ fn split_trips(
     let mut rates = vec![0.0; ends.len()];
     let mut out = Vec::with_capacity(trips.len());
     let mut active = Travel::default();
+    let mut on_foot: Vec<Option<sim_core::network::OnFoot>> = vec![None; network.graph().link_count()];
     for (k, (t, route)) in trips.iter().zip(&routes).enumerate() {
         let (o, d) = (end(true, t.origin), end(false, t.destination));
         let off_map = split.beyond[o] + split.beyond[d];
         let car_time = route.iter().map(|&i| cost[i]).sum::<f64>() + off_map / free_speed;
         let metres = route.iter().map(|&i| network.graph().link(arcs[i].link).length).sum::<f64>() + off_map;
+        let walk =
+            on_foot[t.origin.0].get_or_insert_with(|| network.graph().on_foot(t.origin)).to(network.graph(), t.destination) + off_map;
+        debug_assert!(walk <= metres + 1e-6, "a walk of {walk} m is longer than the drive of {metres} m");
         let charge = if !inside(o) && inside(d) { split.cordon.charge } else { 0.0 };
-        let shares = model.shares(&s.traveller.commute(car_time, metres, charge))?;
+        let shares = model.shares(&s.traveller.commute(car_time, metres, walk, charge))?;
         let heavy = heavy.map_or(0.0, |h| h[k].rate);
         let rate = heavy + (t.rate - heavy) * vehicles_per_ite_vehicle(s.baseline, &shares, s.traveller.occupancy_3plus);
         rates[o] += rate;
         out.push(Trips { rate, ..*t });
         let persons = sim_core::trips::person_trips(t.rate - heavy, s.baseline);
         active.persons += persons;
-        active.walking += persons * shares[5] * metres / s.traveller.walk_speed;
+        active.walking += persons * shares[5] * walk / s.traveller.walk_speed;
         active.cycling += persons * shares[4] * metres / s.traveller.bike_speed;
         active.driving += rate * metres;
     }

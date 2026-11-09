@@ -973,3 +973,9 @@ ring's carried cost, that a tenth of a budget year books the interest the formul
 is owed after the lines are booked, that with a limit of one budget year the ring is refused with
 nothing charged and no works started, and that a ledger that does not borrow refuses nothing. The
 crate's 96 tests pass.
+At a4dbc418 split_trips walks each trip by its shortest way on foot between its origin and
+destination links, sim-core's LaneGraph::on_foot, plus the distances beyond its ends, and drives and
+cycles it by its cheapest route's length as before. The walk feeds the work mode choice's walk leg
+and the minutes walked that Game::active_health counts. A link closed to vehicles is still walked,
+since the graph keeps it; only meso marks it closed. A debug assertion holds that no walk is longer
+than its drive. The crate's 96 tests pass.

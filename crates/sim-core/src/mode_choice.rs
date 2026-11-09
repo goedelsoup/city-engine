@@ -233,24 +233,25 @@ pub struct Traveller {
 }
 
 impl Traveller {
-    /// The trip `metres` long that takes `car_time` s in the vehicle driving alone, with a charge
-    /// of `charge` 1990 dollars on each vehicle that makes it. Model 26W's time counts in-vehicle
-    /// and out-of-vehicle time, so each leg's time holds both. Biking and walking take the whole
-    /// length at their speeds, out of no vehicle, and cost nothing; transit is not open.
-    pub fn commute(&self, car_time: f64, metres: f64, charge: f64) -> Commute {
+    /// The trip `metres` long that takes `car_time` s in the vehicle driving alone, and
+    /// `on_foot` m long walked, with a charge of `charge` 1990 dollars on each vehicle that makes
+    /// it. Model 26W's time counts in-vehicle and out-of-vehicle time, so each leg's time holds
+    /// both. Biking takes the whole length and walking the walk at their speeds, out of no
+    /// vehicle, and cost nothing; transit is not open.
+    pub fn commute(&self, car_time: f64, metres: f64, on_foot: f64, charge: f64) -> Commute {
         let alone = car_time + self.out_of_vehicle[0];
         let times = [alone, alone + self.shared_ride_extra[0], alone + self.shared_ride_extra[1]];
         let vehicle = self.car_cost * metres;
         let riders = [1.0, 2.0, self.occupancy_3plus];
         let drive = |k: usize| Some(Leg { time: times[k], out_of_vehicle: self.out_of_vehicle[k], cost: vehicle / riders[k] });
-        let free = |speed: f64| Some(Leg { time: metres / speed, out_of_vehicle: 0.0, cost: 0.0 });
+        let free = |metres: f64, speed: f64| Some(Leg { time: metres / speed, out_of_vehicle: 0.0, cost: 0.0 });
         Commute {
             income: self.income,
             vehicles_per_worker: self.vehicles_per_worker,
             cbd: self.cbd,
             employment_density: self.employment_density,
             distance: metres,
-            legs: [drive(0), drive(1), drive(2), None, free(self.bike_speed), free(self.walk_speed)],
+            legs: [drive(0), drive(1), drive(2), None, free(metres, self.bike_speed), free(on_foot, self.walk_speed)],
         }
         .charged(charge, self.occupancy_3plus)
     }
@@ -494,13 +495,13 @@ mod tests {
             bike_speed: 5.0,
             walk_speed: 1.25,
         };
-        let c = t.commute(600.0, 3000.0, 0.0);
+        let c = t.commute(600.0, 3000.0, 2500.0, 0.0);
         let legs = c.legs.map(|l| l.map(|l| (l.time, l.out_of_vehicle, l.cost)));
         assert_eq!(legs[0], Some((720.0, 120.0, 0.3)));
         assert_eq!(legs[1], Some((1020.0, 240.0, 0.15)));
         assert_eq!(legs[2], Some((1320.0, 360.0, 0.3 / 3.5)));
-        assert_eq!((legs[3], legs[4], legs[5]), (None, Some((600.0, 0.0, 0.0)), Some((2400.0, 0.0, 0.0))));
-        assert_eq!(t.commute(600.0, 3000.0, 2.0), c.charged(2.0, 3.5));
+        assert_eq!((legs[3], legs[4], legs[5]), (None, Some((600.0, 0.0, 0.0)), Some((2000.0, 0.0, 0.0))));
+        assert_eq!(t.commute(600.0, 3000.0, 2500.0, 2.0), c.charged(2.0, 3.5));
         let baseline = ModeShares { occupancy: 1.25, transit: 0.0, walk_bike: 0.2 };
         let all_alone = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         assert!(close(vehicles_per_ite_vehicle(baseline, &all_alone, 3.5), 1.25 / 0.8));

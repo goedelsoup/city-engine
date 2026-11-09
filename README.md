@@ -157,7 +157,11 @@ slice of traffic:
   `Game::active_health` gives WHO HEAT's benefit of the walking and cycling the day's trips make,
   for a worker making each commute at the mean trip, and `N` shows it too
   (`--example active-health-probe`): walking takes 0.01971 off the risk as founded, and no lever
-  moves it past 0.02011.
+  moves it past 0.02011. A trip walks its shortest way on foot between its links, along any
+  street either way and those closed to vehicles too, rather than its drive, which leaves the
+  founded city walking 29.96 min a week. Closing streets to vehicles, one or four together,
+  moves that by no more than 0.01 min while it adds up to 9.8% to the vehicle-km a day
+  (`--example on-foot-probe`).
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
@@ -1520,7 +1524,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**263 nodes** · 15 open · 286 sources · claims 1921v / 888i / 34o · edges 588v / 21i / 0o · genesis 2026-10-18
+**264 nodes** · 15 open · 287 sources · claims 1924v / 894i / 34o · edges 590v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
