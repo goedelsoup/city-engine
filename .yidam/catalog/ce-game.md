@@ -765,3 +765,12 @@ with dwellings, both ways. Its test streets_signed_beside_homes_slow_alone_quiet
 holds that only the signed links slow, in micro and in meso, that the dwellings hear less, that
 a curve faster than the cells is refused with nothing changed, and that giving the links back
 restores the sets, the curve and the levels. The crate's 75 tests pass.
+
+At fb726313 Game::vehicles_a_day_marked gives the vehicles a weekday of the trips a predicate
+picks crossing each link: each hour's trips are routed as Game::vehicles_by_hour routes them,
+with the picked trips followed along their routes as the assignment marks trips. The links'
+flows are the equilibrium's, and how they divide among trips is one division of many the
+equilibrium allows. Its test marked_trips_divide_each_link_s_vehicles_between_a_class_and_the_rest
+holds that marking every trip gives each link's vehicles a day, marking none gives nothing, and
+the trips from the gates and the rest add up to each link's vehicles within 0.1%. The crate's 76
+tests pass.
