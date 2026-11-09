@@ -170,3 +170,9 @@ than the city's. The test h_signs_the_streets_beside_homes_alone_and_gives_them_
 the key signs those links alone, the city's limit staying none, that the average dwelling hears
 less, and that a second press restores the average and loudest levels. The crate's 13 tests
 pass.
+
+At 8e26446a the speed readout gives the level of the loudest block with dwellings beside the
+average dwelling's and the loudest block's, which once the homes' streets are signed is a block
+with none. The test h_signs_the_streets_beside_homes_alone_and_gives_them_back now holds that
+the H key lowers the loudest home's level as well as the average's, and that a second press
+restores all three. The crate's 13 tests pass.
