@@ -1,0 +1,48 @@
+class: design-decision
+label: The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused
+description: |
+  Once the game's ledger borrows, it owes whatever its accounts, carried into 2025 dollars by
+  [the CPI-U carrier](../engine-choice/ledger-price-index.yml), fall short of nothing; as the
+  game's time passes it books interest on that to the 2025 account at a gameplay default's rate;
+  and Game::build refuses a build that would leave it owing more than a gameplay default's budget
+  years of its lines' carried takings, charging nothing and starting no works. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at cb3d8769. The interest compounds yearly over any
+  span, in sim-core's debt module. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  3e4fdbc8. The viewer's ledger borrows, and M gives what is owed, the rate, the interest paid and
+  the limit; the street tool shows a refused build as it shows any refusal. [verified] Source:
+  [the viewer](../../catalog/ce-viewer.md) at d68f1d4c.
+  Borrowing is the player's choice of how the ledger constrains building, taken over a hard limit
+  at the carried balance, so a street can be built before it is paid for and costs interest
+  until it is. [inference] No bound corpus holds a city's borrowing rate or debt limit, so both
+  are gameplay defaults, [the rate](../engine-choice/ledger-borrowing-rate.yml) and [the
+  limit](../engine-choice/ledger-debt-limit-years.yml). [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at cb3d8769. The debt lives only in the
+  carried balance, which is the game's reckoning, so the per-year accounts the corpus can stand
+  behind still record every dollar, the interest among them as 2025 dollars. [inference]
+  **What it does.** The founded city takes 3272.2 thousand a year carried and may owe up to
+  9816.7. The ring built at once leaves it owing 8797.7, after which one cross could follow
+  before one is refused. At 4% a year it owes nothing after 3.30 budget years and pays 578.5
+  thousand in interest, against 3.09 years at 0% and 3.53 years and 1244.1 at 8%. With a limit of
+  one budget year's takings the city must save 1.99 budget years before the ring is not refused.
+  [verified] Source: [the borrowing probe](../../catalog/ce-borrowing-probe.md) at ed2d2f7b. So
+  the interest lengthens the ring's payback by about a fifteenth at the default rate, and the
+  limit, not the rate, is what makes the player wait. [inference] The figures are evidence about
+  the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: cb3d8769
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
