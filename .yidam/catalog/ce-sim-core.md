@@ -1050,3 +1050,11 @@ a rate a year compounded yearly, the amount times the growth less one, and none 
 owed. The test a_year_in_steps_compounds_to_a_year_s_interest_and_nothing_owed_costs_nothing holds
 that 100 at 0.04 over a year is 4, that 365 steps adding their interest reach 104, and that
 nothing or less owed costs nothing.
+The network module, read at commit a4dbc418, gives LaneGraph::on_foot, the shortest ways on foot
+from a link, along any link either way at its length, from either end of the link, and OnFoot::to,
+the walk to another link, the whole of each link counted as a route's length counts them and the
+shortest way between their ends between them, or the link alone when it is the same. The test
+a_walk_goes_along_any_link_either_way_and_takes_the_shortest holds that a walker goes against a
+direction of two one-way links, 200 m, rather than take the 500 m link the right way and that a link no other reaches is out of reach. The
+mode_choice module's Traveller::commute now takes the walk apart from the drive, biking still the
+drive's length. The crate's 238 tests pass.
