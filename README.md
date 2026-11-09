@@ -185,6 +185,16 @@ slice of traffic:
   rather than 66.86, because a signalled junction costs about 25.6 s straight on at no flow
   and a ring segment 5.7 s. With it open every street but a gate's may be closed, and each
   closure still makes the homes louder (`--example bypass-probe`).
+  The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
+  picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
+  a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
+  the change beside homes, every link shaded by what it gains or loses. A click on a built
+  street asks to demolish it, one on its junction switches its control, and works are drawn
+  hatched with the time before they open. The viewer lays a player's changes on a thread of
+  their own (`Game::set_laying_off_frame`), and works are laid 600 game seconds before they
+  open, so neither holds up the frame: building the ring holds the call 859 ms on the frame and
+  no frame over 7 ms off it, and the ring opened so differs from one laid open at once by at
+  most 0.000 vehicles a day (`--example laying-probe`).
   The viewer's `H` key signs those streets, and its readout sets the loudest home and the
   loudest block beside the average dwelling. The
   city has heavy vehicles,
