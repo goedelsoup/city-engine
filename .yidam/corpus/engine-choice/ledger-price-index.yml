@@ -16,7 +16,9 @@ description: |
   at f717c4d5, and [the draft question](../../catalog/oq-ci-price-index.md) re-read at
   94f7742a. So carrying a street's or a main's cost by CPI-U is a second-best the game takes for
   want of a construction series reaching the takings' years, and the combined balance is the
-  game's reckoning, never a corpus figure. [inference]
+  game's reckoning, never a corpus figure, while [the per-year
+  accounts](../design-decision/city-ledger-kept-by-price-year.yml) stay as [the pack prints its
+  series](../design-decision/price-index-held-as-printed.yml) and its lines. [inference]
   **What the engine supplies.** PriceCarry carries an amount by the ratio of CPI-U's value in
   2025 to its value in the amount's year and fills in no year it does not print; the viewer's M
   gives the budget and the ledger carried beside the per-year accounts, labelled as the game's
@@ -50,9 +52,5 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
-  - target: ../design-decision/price-index-held-as-printed.yml
-    relationship: related-to
-  - target: ../design-decision/city-ledger-kept-by-price-year.yml
-    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

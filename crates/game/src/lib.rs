@@ -942,6 +942,37 @@ impl LedgerDefaults {
     }
 }
 
+/// How the city borrows: whenever the ledger's accounts carried by `carry` are below nothing
+/// it owes the shortfall, in the carried year's dollars, and pays interest on it at `rate` a
+/// budget year (gameplay default `ledger-borrowing-rate`), booked to that year's account; a
+/// build is refused that would leave it owing more than `limit` budget years of its takings,
+/// carried (`ledger-debt-limit-years`).
+#[derive(Debug, Clone)]
+pub struct BorrowingDefaults {
+    pub carry: PriceCarry,
+    pub rate: f64,
+    pub limit: f64,
+}
+
+impl BorrowingDefaults {
+    /// Reads it from gameplay-defaults.toml and civic-infrastructure's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let read = |id: &str| {
+            let v = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+            if !(v >= 0.0 && v.is_finite()) {
+                return Err(format!("{id} is {v}; it must be 0 or more"));
+            }
+            Ok(v)
+        };
+        Ok(BorrowingDefaults {
+            carry: PriceCarry::load(root)?,
+            rate: read("ledger-borrowing-rate")?,
+            limit: read("ledger-debt-limit-years")?,
+        })
+    }
+}
+
 /// A one-off entry in the [`Ledger`]: what it was for, its price year, its dollars, positive
 /// if taken and negative if spent, and the game time it was entered at, s.
 #[derive(Debug, Clone, PartialEq)]
@@ -957,7 +988,9 @@ pub struct LedgerEntry {
 /// year stands for, as the game's time passes, and building streets is charged to their costs'
 /// price year as its works start. No account is summed with another, but
 /// [`carried`](Ledger::carried) gives them carried into one year's dollars by a price index.
-/// Demolishing a street, or stopping its works, gives nothing back.
+/// Demolishing a street, or stopping its works, gives nothing back. Once it
+/// [borrows](Ledger::borrow), it pays interest on what its carried accounts fall short of
+/// nothing and refuses a build past its limit.
 #[derive(Debug, Clone)]
 pub struct Ledger {
     lines: Vec<BudgetLine>,
@@ -970,6 +1003,8 @@ pub struct Ledger {
     entries: Vec<LedgerEntry>,
     /// The game time booked, s.
     run: f64,
+    /// How it borrows, if it does, and the interest it has paid, in the carried year's dollars.
+    borrowing: Option<(BorrowingDefaults, f64)>,
 }
 
 impl Ledger {
@@ -983,6 +1018,7 @@ impl Ledger {
             accounts: Vec::new(),
             entries: Vec::new(),
             run: 0.0,
+            borrowing: None,
         };
         ledger.account(c.year);
         ledger.set_lines(lines);
@@ -1017,7 +1053,62 @@ impl Ledger {
             let sign = if side == Side::Takes { 1.0 } else { -1.0 };
             *self.account(year) += sign * a_year * years;
         }
+        if let Some(owed) = self.owed() {
+            let (b, paid) = self.borrowing.as_ref().expect("owes only if it borrows");
+            let (to, interest) = (b.carry.to, sim_core::debt::interest(owed, b.rate, years));
+            self.borrowing.as_mut().expect("checked above").1 = paid + interest;
+            *self.account(to) -= interest;
+        }
         self.run += seconds;
+    }
+
+    /// Has it borrow by `b` from now on.
+    pub fn borrow(&mut self, b: BorrowingDefaults) {
+        self.account(b.carry.to);
+        self.borrowing = Some((b, 0.0));
+    }
+
+    /// How it borrows, if it does.
+    pub fn borrowing(&self) -> Option<&BorrowingDefaults> {
+        self.borrowing.as_ref().map(|(b, _)| b)
+    }
+
+    /// What it owes, in the carried year's dollars: what its carried accounts fall short of
+    /// nothing, or 0; `None` if it does not borrow or an account's year is not carried.
+    pub fn owed(&self) -> Option<f64> {
+        let (b, _) = self.borrowing.as_ref()?;
+        Some((-self.carried(&b.carry)?).max(0.0))
+    }
+
+    /// The interest it has paid since it began to borrow, in the carried year's dollars.
+    pub fn interest_paid(&self) -> f64 {
+        self.borrowing.as_ref().map_or(0.0, |(_, paid)| *paid)
+    }
+
+    /// The most it may owe after a build, in the carried year's dollars: the limit's budget
+    /// years of its lines' takings, carried; `None` if it does not borrow or a line is not
+    /// carried.
+    pub fn debt_limit(&self) -> Option<f64> {
+        let (b, _) = self.borrowing.as_ref()?;
+        Some(b.limit * carried(&self.lines, &b.carry)?.1)
+    }
+
+    /// Why building `lane_metres` of through lane now is refused, if it is: it would leave the
+    /// city owing more than its [limit](Self::debt_limit).
+    pub fn build_refusal(&self, lane_metres: f64) -> Option<String> {
+        let (b, _) = self.borrowing.as_ref()?;
+        let (year, per) = self.building;
+        let (balance, cost, limit) = (self.carried(&b.carry)?, b.carry.carry(lane_metres * per, year)?, self.debt_limit()?);
+        let owing = (cost - balance).max(0.0);
+        (owing > limit).then(|| {
+            format!(
+                "building would leave the city owing {:.1} thousand {} dollars, past its limit of {:.1} thousand, {} budget years of its takings",
+                owing / 1e3,
+                b.carry.to,
+                limit / 1e3,
+                b.limit
+            )
+        })
     }
 
     /// Charges building `lane_metres` of through lane at game time `time`.
@@ -3846,6 +3937,9 @@ impl Game {
                 if let Some(e) = self.city.build_refusal(segments) {
                     return Err(e);
                 }
+                if let Some(e) = self.ledger.as_ref().and_then(|l| l.build_refusal(self.city.lane_metres(segments))) {
+                    return Err(e);
+                }
                 city.works.extend(segments);
             }
             Change::Demolish(segments) => {
@@ -3931,7 +4025,8 @@ impl Game {
     }
 
     /// Opens `ledger` on the city, in place of any before: from now it books the budget as the
-    /// game's time passes and is charged for the streets [`build`](Self::build) starts.
+    /// game's time passes and is charged for the streets [`build`](Self::build) starts, which
+    /// refuses a build past its debt limit if it [borrows](Ledger::borrow).
     pub fn open_ledger(&mut self, ledger: Ledger) {
         self.ledger = Some(ledger);
     }
@@ -5055,6 +5150,48 @@ mod tests {
         let whole: f64 = ledger.accounts().iter().map(|&(y, v)| c.carry(v, y).unwrap()).sum();
         assert!((ledger.carried(&c).unwrap() - whole).abs() < 1e-6);
         assert!((ledger.carried(&c).unwrap() - (takes - spends)).abs() < 1e-6, "a year booked is a year's balance");
+    }
+
+    #[test]
+    fn the_ledger_borrows_its_carried_shortfall_at_interest_and_refuses_a_build_past_its_limit() {
+        let root = pack::repo_root().expect("repo root");
+        let budget = BudgetDefaults::load(&root).unwrap();
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        let d = LedgerDefaults::load(&root).unwrap();
+        let borrowing = BorrowingDefaults::load(&root).expect("borrowing");
+        assert_eq!((borrowing.rate, borrowing.limit, borrowing.carry.to), (0.04, 3.0, 2025));
+        let open = |limit: f64| {
+            let mut g = game();
+            let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &budget.streets, &b, &d);
+            l.borrow(BorrowingDefaults { limit, ..borrowing.clone() });
+            g.open_ledger(l);
+            g
+        };
+        let mut g = open(3.0);
+        let l = g.ledger().unwrap();
+        let takes = carried(l.lines(), &borrowing.carry).unwrap().1;
+        assert_eq!((l.owed(), l.debt_limit()), (Some(0.0), Some(3.0 * takes)));
+        let ring = g.city().ring();
+        g.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b }).expect("the ring is within the limit");
+        let l = g.ledger().unwrap();
+        let cost = borrowing.carry.carry(-l.entries()[0].amount, l.entries()[0].year).unwrap();
+        assert!((l.owed().unwrap() - cost).abs() < 1e-6, "owes the ring's carried cost");
+        assert!(l.build_refusal(1e9).is_some_and(|e| e.contains("past its limit")));
+        // A tenth of a budget year: the interest on what is owed is booked to the 2025 account.
+        let mut after = l.clone();
+        let (owed, net) = (after.owed().unwrap(), carried(l.lines(), &borrowing.carry).map(|(s, t)| t - s).unwrap());
+        after.accrue(0.1 * 86400.0 / d.years_per_day);
+        let interest = sim_core::debt::interest(owed - 0.1 * net, 0.04, 0.1);
+        assert!((after.interest_paid() - interest).abs() < 1e-6 && interest > 0.0, "{} {interest}", after.interest_paid());
+        assert!((after.owed().unwrap() - (owed - 0.1 * net + interest)).abs() < 1e-6);
+        // With a limit of one budget year's takings the ring is refused and nothing is charged.
+        let mut tight = open(1.0);
+        let ring = tight.city().ring();
+        assert!(tight.build(&ring, &b).is_err_and(|e| e.contains("past its limit")));
+        assert!(tight.ledger().unwrap().entries().is_empty() && tight.works().is_empty());
+        // A ledger that does not borrow owes nothing and refuses nothing.
+        let plain = Ledger::new(game().budget(&budget, 100.0).unwrap(), &budget.streets, &b, &d);
+        assert_eq!((plain.owed(), plain.build_refusal(1e9), plain.interest_paid()), (None, None, 0.0));
     }
 
     #[test]

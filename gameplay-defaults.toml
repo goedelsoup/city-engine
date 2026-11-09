@@ -779,6 +779,28 @@ rationale = "The city's ledger books a year of every line of its budget over a g
 used_by = "game::LedgerDefaults::load; game::Ledger::accrue books each budget line at this rate as game time passes."
 
 [[entry]]
+id = "ledger-borrowing-rate"
+not_a_corpus_claim = true
+value = 0.04
+unit = "1/yr"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's pack holds no rate at which a city borrows, nor does any other corpus the engine binds. Its property tax line notes a debt service share of the Fort Worth rate, $0.1475 of $0.6725, and no interest rate; urban-land-markets' pro forma finance rate is a developer's, not a city's."
+rationale = "The city borrows whatever its ledger's accounts, carried into 2025 dollars by CPI-U (ledger-price-index), fall short of nothing, and pays 4% a budget year on it, compounded yearly and booked to the 2025 account as time passes, so the takings pay the interest and then the debt down. The debt is held in 2025 dollars, a constant price level, so the rate stands for a real one, and 4% is a round figure chosen to make a build's payback visibly longer, not a reading of any bond market. The value is a gameplay one."
+used_by = "game::BorrowingDefaults::load; game::Ledger::accrue charges the interest through sim_core::debt::interest."
+
+[[entry]]
+id = "ledger-debt-limit-years"
+not_a_corpus_claim = true
+value = 3
+unit = "yr"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's pack holds no limit on what a city may owe, nor does any other corpus the engine binds."
+rationale = "A build is refused if it would leave the city owing more than three budget years of its takings, carried into 2025 dollars, so that the founded city, taking 3,272.2 thousand a year carried, can borrow up to about 9.8 million and so build the ring, carried at 8,797.7 thousand, from an empty ledger, but no second ring before paying the first down. A limit scaled to the takings grows as the city does. Running costs are never refused, so a city whose lines spend more than they take can owe past the limit. It is no statutory limit. The value is a gameplay one."
+used_by = "game::BorrowingDefaults::load; game::Ledger::build_refusal, which game::Game::build reads."
+
+[[entry]]
 id = "ledger-price-index"
 not_a_corpus_claim = true
 value = "price-index/bls-cpi-u-us-city-average-annual-average.yml"
