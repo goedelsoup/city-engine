@@ -946,3 +946,15 @@ trip, with WHO HEAT's risk reduction for each, given apart, or none if the trips
 by mode. The test heat_takes_the_day_s_mean_walk_and_ride_per_person_trip_for_each_commute holds
 that it matches those sums worked by hand and that the starter city as loaded walks and cycles
 enough for both reductions to be above none. The crate's 94 tests pass.
+
+PriceCarry, read at commit fa6ee81a, reads the price index series the gameplay default
+ledger-price-index names from civic-infrastructure's pack, through binding::game_ledger_index,
+which requires an annual average in unit index. It carries an amount of one year into the
+series' last printed year by the ratio of the two values, and gives none for a year the series
+does not print. The function carried sums the budget's spends and takes carried that way, and
+Ledger::carried sums the ledger's accounts. The test
+cpi_u_carries_every_price_year_into_2025_dollars_and_fills_in_no_year holds that the carrier is
+BLS's CPI-U to 2025 with its eleven-month note, that 1990 and 2002 are carried by the ratios of
+its printed values worked by hand, that a year it does not print, 1989, is carried to none and
+leaves the budget uncarried, and that the ledger booked one budget year carries to the budget's
+carried takes less its carried spends. The crate's 95 tests pass.
