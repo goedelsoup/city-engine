@@ -42,7 +42,7 @@ slice of traffic:
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
   every corpus is held to. Its cost section carries money in its own price year's dollars, as
   `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
-  converted into each other, as no pack yet exports a price index. Its revenue section carries a
+  converted into each other, and the game carries none by a price index. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
   with the year levied as a note. Its value section carries what an asset is worth, a market,
@@ -394,10 +394,10 @@ sell dearer (`--example levy-probe`). Floor for work is not levied, as no pack p
 Until a pack exports an index carrying money between price years, no account constrains what
 the player builds. civic-infrastructure answered the engine's question
 ([docs/open-questions](docs/open-questions/civic-infrastructure-price-index.md)) by holding
-CPI-U for 1990–2025 and ENR's Construction Cost Index for 1990–2022, exporting neither for want
-of a schema section; the schema now has one, and the engine has asked for the export
-([docs/open-questions](docs/open-questions/civic-infrastructure-price-index-export.md)) rather
-than choose an index itself.
+CPI-U for 1990–2025 and ENR's Construction Cost Index for 1990–2022, and at the engine's
+request ([docs/open-questions](docs/open-questions/civic-infrastructure-price-index-export.md))
+its pack, pinned at `198ab99`, exports both as printed. Which series carries which account is
+the engine's choice, not yet made, so the ledger stays split by price year.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
