@@ -1,16 +1,17 @@
 class: design-decision
 label: The player builds streets on a lattice round the grid, behind works, and the city is laid again as they open
 description: |
-  The game builds streets only along the segments of a lattice: the grid's streets and a line
-  through the band each side of it, at 100, 200, 320, 440, 560 and 660 m each way. As yet a
-  street is built only in the band, along its 20 segments, none across a block, and one that
-  would end at a point where it meets nothing is refused, as is a demolition that would leave
-  one so. [verified] Where a built street meets another the city lays a junction and cuts the
+  The game builds streets only along the segments of a lattice: the grid's streets, a line
+  through the middle of each block, and a line through the band each side of the grid. A street
+  is built along any segment not on a street already, in the band or across a block, and one
+  that would end at a point where it meets nothing is refused, as is a demolition that would
+  leave one so. [verified] The ring round the grid is 32 segments of it. [verified] Source: [the
+  game crate](../../catalog/ce-game.md) at 5cc59f9e. Where a built street meets another the city lays a junction and cuts the
   street it meets; a founded link keeps its id, and the part cut from it is signed and loaded as
   it was. [verified] A built junction runs signals within the grid and gives way in the band
   unless the player chooses; where streets give way the street that was there first keeps its
   way, and every lane that gives way does so by the city's left-turn gap, whatever its
-  movement. [verified] Source: [the game crate](../../catalog/ce-game.md) at d5a28c04. One gap
+  movement. [verified] Source: the game crate at d5a28c04. One gap
   for a through or right movement as for a left turn is the engine's simplification.
   [inference]
   A build starts works, which take one through lane each way from each link of a street they
@@ -47,6 +48,21 @@ description: |
   differs from the ring laid open at once by at most 0.000 vehicles a day on any of its 152
   links. [verified] Source: [the laying probe](../../catalog/ce-laying-probe.md) at f399dc3e,
   whose milliseconds are one machine's and one run's. [inference]
+  **Across a block.** A street built across a block cuts it in two as it opens: the road takes
+  its strip of every use on the block, its width over the block's between the kerbs round it,
+  and the rest of each use is split evenly between the halves, which keep the block's land use
+  and each have their own kerbs and trip end. [verified] As yet a block may be cut only one
+  way, and demolishing the street makes it whole again without the strip. [verified] Source:
+  the game crate at 5cc59f9e. Cut through its middle, a block loses 0.1765 of its floor and
+  dwellings, and the new street carries 1022 vehicles a day across a home block, 1040 across the
+  office block and 833 across the mixed block. [verified] Cutting the office block lowers the
+  level at its most exposed façade from 66.59 to 65.43 dB and the vehicle-km a day beside homes
+  from 15153 to 14817; cutting the home block raises its price of a dwelling's floor from 0.9547
+  to 1.0512 and lowers what land earns from 0.6731 to 0.6103. [verified] Source: [the cut block
+  probe](../../catalog/ce-cut-block-probe.md) at 9c7bab56. That the cut block's prices rise as
+  its floor shrinks reads as the land market pricing the floor the strip took off it.
+  [inference] Halves split evenly by area, one cut a block, the strip taken as the street opens
+  and never rebuilt are the engine's simplifications. [inference]
   **Build mode.** In [the viewer](../../catalog/ce-viewer.md) at f87a6c93 the R key draws the
   nearest buildable segment dashed, a click picks it, Enter builds and Escape lets go; before
   building it shows the cost and a forecast laid off the frame of the vehicles a day on the new
