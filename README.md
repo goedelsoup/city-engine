@@ -407,6 +407,14 @@ thousand, and with it built the carried balance is first not below zero after 4 
 From 2002 to 2022 ENR's index carries the ring's charge 22.3% higher than CPI-U does, so the
 game's payback is likely shorter than a construction series would give (`--example
 carried-ledger-probe`).
+The city borrows what that carried balance falls short of nothing, paying 4% a budget year on
+it, booked to the 2025 account, and a build is refused that would leave it owing more than three
+budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
+borrowing rate or debt limit, and running costs are never refused. The founded city may owe up to
+9,816.7 thousand, so the ring can be built at once, leaving it owing 8,797.7 with room for one
+cross more; at 4% it owes nothing after 3.30 budget years and pays 578.5 thousand in interest,
+against 3.09 years at no interest. Under a limit of one budget year's takings it would have to
+save 1.99 budget years before the ring is allowed (`--example borrowing-probe`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1294,7 +1302,8 @@ the rings, the panel and each round of development then read. `M` lists the city
 line in its own price year's dollars and the totals within each price year, worked out again as
 development adds dwellings, streets are built or the cordon's charge changes, and under them
 the ledger's balance in each price year and the last street paid for, and the budget and the
-balance carried into 2025 dollars by CPI-U, labelled as the game's choice. `C` steps a charge on the vehicles
+balance carried into 2025 dollars by CPI-U, labelled as the game's choice, with what the city
+owes, the interest it has paid and its debt limit, past which the street tool refuses a build. `C` steps a charge on the vehicles
 driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
 gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
