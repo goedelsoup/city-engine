@@ -249,7 +249,7 @@ pub fn outlook(now: &Game, then: &Game, noise: &NoiseExposureDefaults) -> Outloo
         let g = game.lens().meso().graph();
         game.streets_beside_homes().iter().map(|l| (day[l.0].0 + day[l.0].1) * g.link(*l).length / 1e3).sum::<f64>()
     };
-    let lden = |game: &Game| crate::speed::heard(game, noise).map_or(f64::NAN, |h| h.0);
+    let lden = |game: &Game| game.noise_health(noise).map_or(f64::NAN, |h| h.average);
     // A street both ways is two links, each counted.
     Outlook { on_new: on_new / 2.0, beside_homes: (beside(now, &a), beside(then, &b)), lden: (lden(now), lden(then)), links }
 }

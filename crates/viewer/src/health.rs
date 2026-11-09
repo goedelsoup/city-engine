@@ -1,0 +1,112 @@
+//! The health readout: `N` gives what road noise at the dwellings' façades does to their risk of
+//! ischaemic heart disease, by urban-environment-health's effect, from [`Game::noise_health`].
+//! The figures are the game's; working them out again only when the city's dwellings, workers,
+//! streets or speeds change is a drawing choice, since each takes a day of routing.
+
+use bevy::prelude::*;
+use game::{Game, NoiseExposureDefaults, NoiseHealth};
+
+use crate::City;
+
+#[derive(Resource)]
+pub struct Health {
+    noise: NoiseExposureDefaults,
+    pub on: bool,
+    /// What the last working out found, with what the city stood at then.
+    last: Option<(Stand, Option<NoiseHealth>)>,
+}
+
+/// What the city's noise depends on, compared to see whether it must be worked out again: its
+/// dwellings, its workers, its links and the cars' desired speeds on them.
+#[derive(Debug, Clone, PartialEq)]
+struct Stand(f64, f64, usize, Vec<f64>);
+
+fn stand(game: &Game) -> Stand {
+    let city = game.city();
+    let micro = game.lens().micro();
+    let n = micro.graph().link_count();
+    Stand(
+        city.demand.blocks.iter().filter_map(|b| b.dwellings).sum(),
+        city.demand.workers,
+        n,
+        (0..n).map(|l| micro.link_idm(sim_core::network::LinkId(l)).v0).collect(),
+    )
+}
+
+impl Health {
+    pub fn load(root: &std::path::Path) -> Result<Self, String> {
+        Ok(Health { noise: NoiseExposureDefaults::load(root)?, on: false, last: None })
+    }
+
+    /// Works out what road noise does to the dwellings, unless the city stands as it did when
+    /// it was last worked out.
+    fn update(&mut self, game: &Game) {
+        let now = stand(game);
+        if self.last.as_ref().is_none_or(|(s, _)| *s != now) {
+            self.last = Some((now, game.noise_health(&self.noise)));
+        }
+    }
+
+    /// The readout's line, while it is on.
+    pub fn text(&self) -> Option<String> {
+        if !self.on {
+            return None;
+        }
+        let (effect, ihd) = &self.noise.ihd;
+        Some(match self.last.as_ref().and_then(|(_, h)| *h) {
+            Some(h) => format!(
+                "\nroad noise: the average dwelling hears {:.1} dB Lden at its most exposed façade, the loudest home {:.1}; \
+                 {:.0} of {:.0} dwellings above {:.0} dB, where heart disease risk starts to rise; \
+                 risk of ischaemic heart disease over the dwellings {:.1}% above a quiet street's ({effect})",
+                h.average,
+                h.loudest_home,
+                h.above,
+                h.dwellings,
+                ihd.threshold,
+                100.0 * (h.relative_risk - 1.0)
+            ),
+            None => "\nroad noise: the city has no dwellings".to_string(),
+        })
+    }
+}
+
+pub struct HealthPlugin;
+
+impl Plugin for HealthPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Update, toggle);
+    }
+}
+
+/// `N` turns the readout on and off; while it is on, it follows the city.
+fn toggle(input: Res<ButtonInput<KeyCode>>, city: Res<City>, mut health: ResMut<Health>) {
+    if input.just_pressed(KeyCode::KeyN) {
+        health.on = !health.on;
+    }
+    if health.on {
+        health.update(&city.game);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        let mut health = Health::load(&root).expect("defaults");
+        assert!(health.text().is_none());
+        health.on = true;
+        health.update(&game);
+        let free = health.last.clone().and_then(|(_, h)| h).expect("the city has dwellings");
+        assert_eq!(Some(free), game.noise_health(&health.noise));
+        assert!(health.text().is_some_and(|t| t.contains("ischaemic heart disease") && t.contains("road-noise-raises-ihd-incidence")));
+        let limit = game::SpeedLimitDefaults::load(&root, Some(30.0)).expect("a limit");
+        game.set_speed_limit(&limit).expect("signed");
+        health.update(&game);
+        let slow = health.last.clone().and_then(|(_, h)| h).unwrap();
+        assert!(slow.relative_risk < free.relative_risk && slow.average < free.average, "{free:?} to {slow:?}");
+    }
+}
