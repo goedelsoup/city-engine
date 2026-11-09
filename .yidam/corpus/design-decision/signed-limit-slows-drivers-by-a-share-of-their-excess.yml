@@ -83,6 +83,13 @@ description: |
   assignment's, not the only ones the link flows admit. [inference] So the traffic past the
   offices is mostly traffic crossing the starter city from edge to edge, and a lever on it would
   have to act on trips between gates, at the gates or on the streets they cross by. [inference]
+  **With the street closed.** Closing the street between the two office blocks to vehicles, with
+  the homes' streets signed, raises the vehicle-km beside homes from 14927 to 15702 and the
+  average dwelling's Lden from 64.04 to 64.27 dB. [verified] Source: [the modal filter
+  probe](../../catalog/ce-modal-filter-probe.md) at a9751066, by [the closed
+  street](closed-street-takes-no-route.yml). So a limit on the homes' streets and a closure in
+  the office core pull the traffic between gates in opposite directions, and the core's streets
+  are the way across that keeps it off the homes. [inference]
 properties:
   status: decided
   decided_at: d00a9875
