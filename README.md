@@ -370,6 +370,15 @@ is charged 526.7 thousand and the ring 4,916.1 thousand; the ring lowers the str
 a year from 183.4 to 120.6 thousand 2002 dollars, as it takes wear off the grid, while a cross
 through the mixed block lowers the property tax from 2,450.0 to 2,413.1 thousand 2024 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
+The player can levy building homes, a share of construction cost the pro forma pays as it pays
+the fees, so new floor for living breaks even higher: at 1.1231 times the mean with no levy and
+1.3273 with a levy of 0.2. A dwelling is taken to cost the Fort Worth single-family average's
+market value over the value over cost, 234,900 2024 dollars, a gameplay default, and each round
+of development enters the levy on the dwellings it adds in the ledger's 2024 account, the
+property tax's. Over five rounds no levy adds 76 dwellings and a levy of 0.2 adds 12 and takes
+563.8 thousand, yet the property tax a year after them is 2,695.0 thousand under every levy, as
+the quantitative city holds what residents spend on floor to their income and fewer dwellings
+sell dearer (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1252,7 +1261,8 @@ those where the pro forma says new floor would pay, and a street's panel adds it
 and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips
 follow without traffic restarting, and the HUD says what grew. `P` steps the permit each round
 grows under: the level's own, then the most any block holds, then the least, under which no
-block grows. `M` lists the city's budget, each
+block grows. `V` steps a levy on building homes through 0, 5, 10 and 20% of the cost, which
+the rings, the panel and each round of development then read. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
 development adds dwellings, streets are built or the cordon's charge changes, and under them
 the ledger's balance in each price year and the last street paid for. `C` steps a charge on the vehicles
