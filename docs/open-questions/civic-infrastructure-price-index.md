@@ -7,7 +7,15 @@ city-engine never writes to a corpus.
 2025 water rates and property tax rate, and
 `lifecycle-cost/philadelphia-12-inch-water-main-relay-1982.yml`, which carries Walski's ENR
 adjustment. urban-land-markets' 2024 dollars of a dwelling's value come in through the tax.
-**Status:** open.
+**Status:** answered in civic-infrastructure's corpus at `783e4cf`, in its `engine-pack`
+decision and a new `price-index` class: CPI-U held for 1990–2025 and ENR's 20-city
+Construction Cost Index for 1990–2022, its base and its 2023–2025 open, the NHCCI not held;
+for streets FHWA's own re-estimate in 2016 dollars, for mains ENR's index, and rates and taxes
+left in the year they were charged; the corpus holds and converts nothing; values by year in
+unit `index`, not 1, with a note and a period for each and no year filled in. Nothing was
+exported, as the schema had no section for an index. The engine added one at `65040e9d` and
+asks for the export in
+[civic-infrastructure-price-index-export.md](civic-infrastructure-price-index-export.md).
 
 ---
 
