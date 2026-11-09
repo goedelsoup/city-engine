@@ -768,6 +768,17 @@ rationale = "A street the player builds opens a game day after its works start, 
 used_by = "game::StreetBuildingDefaults::load; game::Game::build holds a street's works this long before it opens."
 
 [[entry]]
+id = "ledger-years-per-game-day"
+not_a_corpus_claim = true
+value = 1
+unit = "yr"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's pack prices a year of street improvements, main renewal, water charges and property tax, and says nothing of how a game's clock should run against a budget year, nor does any other corpus the engine binds."
+rationale = "The city's ledger books a year of every line of its budget over a game day, so a street built today is paid for out of a day's taxes, as its works take a day. The game plays its days one at a time and the budget's lines are a year's, and a year to the day lets the player see a year's takings against a build's cost within the day it takes to build. It says nothing of how fast a real city's money moves. The value is a gameplay one."
+used_by = "game::LedgerDefaults::load; game::Ledger::accrue books each budget line at this rate as game time passes."
+
+[[entry]]
 id = "water-main-initial-break-rate"
 not_a_corpus_claim = true
 value = 0.02
