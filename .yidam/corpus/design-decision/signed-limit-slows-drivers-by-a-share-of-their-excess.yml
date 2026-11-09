@@ -36,6 +36,23 @@ description: |
   a741ee32. A curve faster than the cells were built for is refused, so the cells stay those built
   with no limit; a limit only slows the curve, so it is never refused. [inference] The viewer's S
   key steps the limit. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at c09bc45c.
+  **On a single street.** A set of links can be signed with a limit in place of the city's. The
+  vehicles keep their sets with no limit and each link carries its street's limit or else the
+  city's, so a share is not taken twice, and meso loads a signed street by the curve of the cars'
+  free set under its limit. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  7f44a5bc and [the game crate](../../catalog/ce-game.md) at fd25a70b. The charges meso makes for
+  starting and slowing stay the city's on every link, and a vehicle entering from off the map
+  enters at the city's speed; both are simplifications of the engine, small where the signed
+  streets are short. [inference] Each link is heard at the cars' v0 under its own limit.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at fd25a70b. Signing the 44 of
+  the starter city's 80 links that lie beside homes 30 km/h moves 1.5% of the vehicle-km driven
+  on them to the other links, and the average dwelling's Lden falls from 66.86 to 64.04 dB,
+  against 64.10 dB with every street signed. [verified] The loudest block's level rises from
+  67.31 to 67.83 dB, where it falls to 64.53 dB with every street signed. [verified] Source:
+  [the street limit probe](../../catalog/ce-street-limit-probe.md) at 858e3a88. So signing only
+  the homes' streets keeps all of a city-wide limit's quiet for the average dwelling, because the
+  traffic it moves goes past fewer homes, while the street that takes it grows louder.
+  [inference]
 properties:
   status: decided
   decided_at: d00a9875
