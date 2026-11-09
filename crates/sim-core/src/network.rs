@@ -139,6 +139,74 @@ impl LaneGraph {
     pub fn is_route(&self, path: &[LaneId]) -> bool {
         path.iter().all(|l| l.0 < self.lanes.len()) && path.windows(2).all(|w| self.leads_to(w[0], w[1]))
     }
+
+    /// The shortest ways on foot from link `from`: along any link either way, at its length,
+    /// whatever its lanes allow a vehicle, from either end of `from`.
+    pub fn on_foot(&self, from: LinkId) -> OnFoot {
+        let mut beside: Vec<Vec<(usize, f64)>> = vec![Vec::new(); self.junctions.len()];
+        for l in &self.links {
+            beside[l.from.0].push((l.to.0, l.length));
+            beside[l.to.0].push((l.from.0, l.length));
+        }
+        let mut reach = vec![f64::INFINITY; self.junctions.len()];
+        let mut heap = std::collections::BinaryHeap::new();
+        let start = self.link(from);
+        for j in [start.from.0, start.to.0] {
+            reach[j] = 0.0;
+            heap.push(Walked(0.0, j));
+        }
+        while let Some(Walked(d, j)) = heap.pop() {
+            if d > reach[j] {
+                continue;
+            }
+            for &(k, len) in &beside[j] {
+                if d + len < reach[k] {
+                    reach[k] = d + len;
+                    heap.push(Walked(d + len, k));
+                }
+            }
+        }
+        OnFoot { from, reach }
+    }
+}
+
+/// How far a walker from a link has to walk to each junction, from [`LaneGraph::on_foot`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct OnFoot {
+    from: LinkId,
+    /// m, by junction; ∞ where no link reaches.
+    reach: Vec<f64>,
+}
+
+impl OnFoot {
+    /// The walk to link `to` in `g`, m, counting the whole of the link walked from and the link
+    /// walked to as a route's length counts them, and between them the shortest way on foot
+    /// from either end of the one to either end of the other; the link alone if it is the same.
+    pub fn to(&self, g: &LaneGraph, to: LinkId) -> f64 {
+        if to == self.from {
+            return g.link(to).length;
+        }
+        let end = g.link(to);
+        g.link(self.from).length + self.reach[end.from.0].min(self.reach[end.to.0]) + end.length
+    }
+}
+
+/// A junction reached on foot at a distance, nearest first in a heap, then lowest junction.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Walked(f64, usize);
+
+impl Eq for Walked {}
+
+impl Ord for Walked {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        other.0.total_cmp(&self.0).then(other.1.cmp(&self.1))
+    }
+}
+
+impl PartialOrd for Walked {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 #[cfg(test)]
@@ -172,6 +240,25 @@ mod tests {
         assert!(g.leads_to(in0, out) && g.is_route(&[in0, out]));
         assert!(!g.is_path(&[in0, out]));
         assert!(!g.is_route(&[out, in0]));
+    }
+
+    #[test]
+    fn a_walk_goes_along_any_link_either_way_and_takes_the_shortest() {
+        // a → b → c one way, and a long way back from c to a; a walker goes c to a by b.
+        let mut g = LaneGraph::new();
+        let (a, b, c, d) = (g.add_junction([0.0, 0.0]), g.add_junction([1.0, 0.0]), g.add_junction([2.0, 0.0]), g.add_junction([3.0, 0.0]));
+        let ab = g.add_link(a, b, 100.0, 1);
+        let bc = g.add_link(b, c, 100.0, 1);
+        let ca = g.add_link(c, a, 500.0, 1);
+        let cd = g.add_link(c, d, 50.0, 1);
+        let from = g.on_foot(cd);
+        assert_eq!(from.to(&g, ab), 50.0 + 100.0 + 100.0);
+        assert_eq!(from.to(&g, ca), 50.0 + 500.0);
+        assert_eq!(from.to(&g, cd), 50.0);
+        assert_eq!(from.to(&g, bc), 50.0 + 100.0);
+        let e = g.add_junction([4.0, 0.0]);
+        let alone = g.add_link(e, e, 10.0, 1);
+        assert_eq!(g.on_foot(ab).to(&g, alone), f64::INFINITY);
     }
 
     #[test]
