@@ -51,9 +51,12 @@ description: |
   **Across a block.** A street built across a block cuts it in two as it opens: the road takes
   its strip of every use on the block, its width over the block's between the kerbs round it,
   and the rest of each use is split evenly between the halves, which keep the block's land use
-  and each have their own kerbs and trip end. [verified] As yet a block may be cut only one
-  way, and demolishing the street makes it whole again without the strip. [verified] Source:
-  the game crate at 5cc59f9e. Cut through its middle, a block loses 0.1765 of its floor and
+  and each have their own kerbs and trip end. [verified] Demolishing the street makes it whole
+  again without the strip. [verified] Source: the game crate at 5cc59f9e. A second street the
+  other way cuts the block into quarters, taking its strip of what is left, and a street that
+  would cross a block only part way is refused, built or left by a demolition. [verified]
+  Development still prices a cut block as one and grows every part of it by the same step.
+  [verified] Source: the game crate at fbd8d577. Cut through its middle, a block loses 0.1765 of its floor and
   dwellings, and the new street carries 1022 vehicles a day across a home block, 1040 across the
   office block and 833 across the mixed block. [verified] Cutting the office block lowers the
   level at its most exposed façade from 66.59 to 65.43 dB and the vehicle-km a day beside homes
@@ -61,8 +64,15 @@ description: |
   to 1.0512 and lowers what land earns from 0.6731 to 0.6103. [verified] Source: [the cut block
   probe](../../catalog/ce-cut-block-probe.md) at 9c7bab56. That the cut block's prices rise as
   its floor shrinks reads as the land market pricing the floor the strip took off it.
-  [inference] Halves split evenly by area, one cut a block, the strip taken as the street opens
-  and never rebuilt are the engine's simplifications. [inference]
+  [inference] A cross leaves 0.6782 of the block, and through the mixed block its new streets
+  carry 1439 vehicles a day; through a home block its price of a dwelling's floor rises from
+  0.9547 to 1.1494, and a round of development, which on the city as founded grows only the
+  mixed block, grows the crossed home block too. [verified] Source: [the quarter block probe](../../catalog/ce-quarter-block-probe.md) at
+  763af086. Parts split evenly by area, at most one street each way across a block, the strip
+  taken as the street opens and never rebuilt are the engine's simplifications. [inference]
+  Pricing each part as a location of its own would let a cut block draw more for being more
+  places, as the quantitative city chooses among locations with no term for their size; so
+  prices stay with the block. [inference]
   **Build mode.** In [the viewer](../../catalog/ce-viewer.md) at f87a6c93 the R key draws the
   nearest buildable segment dashed, a click picks it, Enter builds and Escape lets go; before
   building it shows the cost and a forecast laid off the frame of the vehicles a day on the new
