@@ -37,6 +37,24 @@ description: |
   length, and block trips leave the grid by it too. [inference] Its effect is the engine's
   give-way ring set against its fully signalled grid, and is evidence about the engine, never
   about cities. [inference]
+  **Laid off the frame.** The city with works done is laid on a thread of its own LAY_LEAD,
+  600 game seconds, before they are due, and taken on as the clock reaches their time, or laid
+  then on the frame if the game was changed meanwhile; a player's build, demolition or change of
+  control may be laid so too, the next refused until it is taken on, and is off by default so
+  that a run repeats. [verified] Source: the game crate at 16bcc79f. Building the ring laid on
+  the frame holds the call 859 ms, and laid off it the worst frame until it is taken on is 7 ms
+  over 37 frames; the works opening's worst frame is 13 ms either way, and the ring opened so
+  differs from the ring laid open at once by at most 0.000 vehicles a day on any of its 152
+  links. [verified] Source: [the laying probe](../../catalog/ce-laying-probe.md) at f399dc3e,
+  whose milliseconds are one machine's and one run's. [inference]
+  **Build mode.** In [the viewer](../../catalog/ce-viewer.md) at f87a6c93 the R key draws the
+  nearest buildable segment dashed, a click picks it, Enter builds and Escape lets go; before
+  building it shows the cost and a forecast laid off the frame of the vehicles a day on the new
+  streets, the change beside homes and in the average dwelling's level, with every link shaded
+  by what it gains or loses. [verified] A click on a built street asks to demolish it, a click
+  on its junction switches its control, and works are drawn hatched with the time before they
+  open. [verified] A forecast laid from the city as it is, not as it will be when the works
+  open, is the engine's simplification. [inference]
 properties:
   status: decided
   decided_at: "b4ededbb"
@@ -49,5 +67,9 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-sim-core
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
   - target: ../design-decision.ont.yml
     relationship: instance-of
