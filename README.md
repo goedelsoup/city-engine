@@ -152,7 +152,11 @@ slice of traffic:
   follow the slower cars (`--example speed-limit-probe`). At 50 km/h the cars want 63.2 km/h, a
   lane carries 1841 vehicles an hour rather than 1928, and the average dwelling hears 1.4 dB less,
   while the city drives almost as far. `Game::set_speed_limit` signs or lifts a limit on a
-  running game, which then drives as one loaded with it, and the viewer's `S` key steps it. The
+  running game, which then drives as one loaded with it, and the viewer's `S` key steps it.
+  `Game::set_street_limit` signs single streets with a limit of their own
+  (`--example street-limit-probe`): the 44 of 80 links beside homes signed 30 km/h move 1.5% of
+  their traffic onto the other streets, and the average dwelling hears 64.04 dB, as quiet as with
+  every street signed, while the loudest block grows half a dB louder. The
   city has heavy vehicles,
   from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
