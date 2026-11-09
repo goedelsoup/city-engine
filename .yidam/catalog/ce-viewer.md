@@ -233,3 +233,11 @@ and the street forecast now take their levels from Game::noise_health too. The t
 n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds holds that the
 readout names the effect and that signing every street 30 km/h lowers the risk it gives. The
 crate's 17 tests pass.
+
+The viewer's health module, read at commit f059c85a, adds to N's readout the minutes a week a
+worker making the commutes at the day's mean trip walks and cycles and WHO HEAT's reduction in
+all-cause mortality risk for each, given apart, from Game::active_health, and works the noise out
+again when the cordon's charge changes too. The test
+n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds holds that the
+readout gives HEAT's reduction and that a cordon charge of 4 makes the noise be worked out again.
+The crate's 17 tests pass.
