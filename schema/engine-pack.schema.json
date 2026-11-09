@@ -95,6 +95,13 @@
         "$ref": "#/$defs/value"
       }
     },
+    "price_indices": {
+      "type": "array",
+      "description": "Price index series as their publishers print them, each a list of index values by year, quarter or month on the publisher's base, for a reader to carry a line between price years. Held, never applied: a conversion made with one is the engine's step and labelled as the engine's. Optional; a corpus without index series leaves it out.",
+      "items": {
+        "$ref": "#/$defs/priceIndex"
+      }
+    },
     "effects": {
       "type": "array",
       "description": "Effect table: design element or condition -> mechanism -> measure.",
@@ -1095,6 +1102,119 @@
           "type": "string",
           "minLength": 1,
           "description": "Where the value is of, as the node names it."
+        }
+      }
+    },
+    "priceIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "label",
+        "publisher",
+        "scope",
+        "period",
+        "unit",
+        "values",
+        "tier",
+        "source",
+        "jurisdiction"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "base"
+          ]
+        },
+        {
+          "required": [
+            "base_note"
+          ]
+        }
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/nodePath",
+          "description": "The node holding the series."
+        },
+        "label": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 3,
+          "description": "What the series prices, verbatim from the node, character for character."
+        },
+        "base": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reference period on which the series is 100, verbatim from the node, as 1982-84=100."
+        },
+        "base_note": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Why no base is given, where the source read does not print one."
+        },
+        "period": {
+          "enum": [
+            "annual-average",
+            "january",
+            "quarterly",
+            "monthly"
+          ],
+          "description": "What each value averages or stands for. A key is a year for annual-average and january, a year and quarter (2003-Q1) for quarterly, and a year and month (2023-09) for monthly."
+        },
+        "unit": {
+          "const": "index",
+          "description": "Points on the publisher's base. Only a ratio of two values of one series is unit 1, and that ratio is the reader's step."
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The values as printed, one per period the source prints. A period the source does not print is absent, never filled in.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "year",
+              "value",
+              "span"
+            ],
+            "properties": {
+              "year": {
+                "type": "string",
+                "pattern": "^[0-9]{4}(-Q[1-4]|-(0[1-9]|1[0-2]))?$"
+              },
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "span": {
+                "type": "string",
+                "minLength": 3,
+                "description": "Verbatim text of the series' node holding this value. The series' source governs its tier."
+              },
+              "note": {
+                "type": "string",
+                "description": "What a reader must know of this value alone, as a value resting on fewer months or a change in the recipe."
+              }
+            }
+          }
+        },
+        "tier": {
+          "$ref": "#/$defs/tier"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the series is measured."
         }
       }
     }

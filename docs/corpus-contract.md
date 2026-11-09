@@ -14,8 +14,8 @@ What the engine expects from a corpus, and what it promises in return.
    - costs, where the corpus has them: what building, resurfacing or replacing a piece of
      infrastructure costs, as a value, a spread or values by a key the source names, in the
      source's own price year's dollars (`USD2002/lane-mi*in`), with the source's cost basis
-     quoted verbatim as its scope. The engine holds no price index, so dollars of different
-     years are never converted into each other;
+     quoted verbatim as its scope. Dollars of different years are never converted into each
+     other unless an exported price index is used, and then the conversion is the engine's;
    - revenues, where the corpus has them: what a city charges or levies, as a value, values by
      a key the source names, or a water rate's usage blocks with their bounds, in the unit the
      source prints (`USD2025/account*month`, `USD2025/CCF`, or `USD/100 USD` for an ad-valorem
@@ -26,6 +26,13 @@ What the engine expects from a corpus, and what it promises in return.
      dwelling or per square foot of floor (`USD2024/dwelling`, `USD2024/ft^2`), naming the
      measure node it is a value of, with its basis quoted verbatim as its scope. A value is a
      stock, so it is never carried as a cost or a revenue;
+   - price indices, where the corpus has them: a series as its publisher prints it, with its
+     publisher, its scope and base quoted verbatim (or a note saying why there is no base),
+     the period each value averages (`annual-average`, `january`, `quarterly`, `monthly`),
+     and its values by year, quarter or month in unit `index`, each with the span it is read
+     from and a note where that value needs one. A period the source does not print is
+     absent, never filled in. The corpus holds a series and applies none; a ratio of two
+     values, and any line carried by it, is the engine's step;
    - effect tables: design element or condition → mechanism → measure, with sign, magnitude
      and claim tag;
    - the vocabulary of the classes the engine maps game objects onto.

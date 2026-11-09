@@ -24,6 +24,8 @@ pub struct Pack {
     pub revenues: Vec<Revenue>,
     #[serde(default)]
     pub values: Vec<AssetValue>,
+    #[serde(default)]
+    pub price_indices: Vec<PriceIndex>,
     pub effects: Vec<Effect>,
     pub scenarios: Vec<Scenario>,
     pub fixtures: Vec<Fixture>,
@@ -182,6 +184,61 @@ impl AssetValue {
     pub fn get(&self, key: &str) -> Option<f64> {
         self.by_key.as_ref()?.iter().find(|k| k.key == key).map(|k| k.value)
     }
+}
+
+/// A price index series as its publisher prints it: values by year, quarter or month on the
+/// publisher's base, held as stated in unit `index`. Nothing here converts a line by it; a ratio
+/// of two of its values is a reader's step.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PriceIndex {
+    pub node: String,
+    pub label: String,
+    pub publisher: String,
+    /// What the series prices, verbatim from the node.
+    pub scope: String,
+    /// The reference period at 100, verbatim from the node, where the source read prints it.
+    #[serde(default)]
+    pub base: Option<String>,
+    /// Why there is no base.
+    #[serde(default)]
+    pub base_note: Option<String>,
+    pub period: IndexPeriod,
+    pub unit: Unit,
+    pub values: Vec<IndexValue>,
+    pub tier: Tier,
+    pub source: Source,
+    pub jurisdiction: String,
+}
+
+impl PriceIndex {
+    /// The value printed for `year` (or year and quarter or month, as the period has it), if
+    /// the source prints one. A missing period is `None`, never filled in.
+    pub fn get(&self, year: &str) -> Option<f64> {
+        self.values.iter().find(|v| v.year == year).map(|v| v.value)
+    }
+}
+
+/// What each value of a series averages or stands for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum IndexPeriod {
+    AnnualAverage,
+    January,
+    Quarterly,
+    Monthly,
+}
+
+/// One value of a series, with the node text it is read from; the series' source governs its
+/// tier.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IndexValue {
+    pub year: String,
+    pub value: f64,
+    pub span: String,
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 /// One rate line of a revenue instrument as the source publishes it: a point value, values by a

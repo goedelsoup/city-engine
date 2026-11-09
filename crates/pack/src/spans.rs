@@ -97,6 +97,9 @@ pub fn cited(pack: &Pack) -> Vec<Cited<'_>> {
             out.push(Cited { location: format!("{} value/{}", v.node, k.key), source: &k.source, tier: Some(v.tier) });
         }
     }
+    for i in &pack.price_indices {
+        out.push(Cited { location: format!("{} price index", i.node), source: &i.source, tier: Some(i.tier) });
+    }
     for s in &pack.scenarios {
         for p in &s.parameters {
             push_param(&mut out, format!("scenario/{}/{}", s.id, p.name), p);
@@ -178,6 +181,18 @@ pub fn check(pack: &Pack, bodies: &BTreeMap<String, String>) -> Vec<String> {
                 problems.push(format!("{at}: no [verified] or [inference] tag governs {governing:?}"))
             }
             _ => {}
+        }
+    }
+    // A series' scope, base and values sit in its node's typed properties, out of reach of any
+    // tag; each must appear verbatim, and the series' source governs their tier.
+    for i in &pack.price_indices {
+        let Some(body) = bodies.get(&i.node) else { continue };
+        let quoted = [("scope", &i.scope)].into_iter().chain(i.base.iter().map(|b| ("base", b)));
+        let values = i.values.iter().map(|v| (v.year.as_str(), &v.span));
+        for (what, span) in quoted.chain(values) {
+            if !body.contains(span.as_str()) {
+                problems.push(format!("{} price index/{what}: span no longer appears verbatim: {span:?}", i.node));
+            }
         }
     }
     problems

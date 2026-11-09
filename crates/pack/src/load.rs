@@ -5,9 +5,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::model::{Component, Fixture, Pack, Parameter, Revenue, Source};
+use crate::model::{Component, Fixture, IndexPeriod, Pack, Parameter, PriceIndex, Revenue, Source};
 use crate::tier::Tier;
-use crate::units::Per;
+use crate::units::{Per, Unit};
 
 /// The schema the engine holds every corpus to.
 pub const SCHEMA: &str = include_str!("../../../schema/engine-pack.schema.json");
@@ -168,6 +168,9 @@ fn consistency(pack: &Pack) -> Vec<String> {
             problems.push(format!("{} value: a value is 0 or more", v.node));
         }
     }
+    for i in &pack.price_indices {
+        problems.extend(index_problems(i));
+    }
     for f in &pack.fixtures {
         problems.extend(fixture_refs(pack, f));
     }
@@ -217,6 +220,27 @@ fn revenue_problems(r: &Revenue) -> Vec<String> {
         if !starts_at_0 || !joined || last.to.is_some_and(|t| t <= last.from) {
             say("blocks start at 0 and each begins where the one before ends, only the last open");
         }
+    }
+    problems
+}
+
+fn index_problems(i: &PriceIndex) -> Vec<String> {
+    let mut problems = Vec::new();
+    if i.unit != Unit::Index {
+        problems.push(format!("{} price index: its values are in unit index", i.node));
+    }
+    let fits = |y: &str| match i.period {
+        IndexPeriod::AnnualAverage | IndexPeriod::January => y.len() == 4,
+        IndexPeriod::Quarterly => y.len() == 7 && y.as_bytes()[5] == b'Q',
+        IndexPeriod::Monthly => y.len() == 7 && y.as_bytes()[5] != b'Q',
+    };
+    if let Some(v) = i.values.iter().find(|v| !fits(&v.year)) {
+        problems.push(format!("{} price index: {} is not a {:?} key", i.node, v.year, i.period));
+    }
+    let mut years: Vec<&str> = i.values.iter().map(|v| v.year.as_str()).collect();
+    years.sort_unstable();
+    if years.windows(2).any(|w| w[0] == w[1]) {
+        problems.push(format!("{} price index: a year appears twice", i.node));
     }
     problems
 }
@@ -283,6 +307,14 @@ pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
         let keyed = v.by_key.iter().flatten().map(|k| (format!("value/{}/{}", v.node, k.key), k.value, &k.source));
         let one = v.value.map(|x| (format!("value/{}", v.node), x, &v.source));
         out.extend(keyed.chain(one).map(|(location, value, source)| InferenceUse { location, value: Some(value), unit, source }));
+    }
+    for i in pack.price_indices.iter().filter(|i| i.tier == Tier::Inference) {
+        out.extend(i.values.iter().map(|v| InferenceUse {
+            location: format!("price-index/{}/{}", i.node, v.year),
+            value: Some(v.value),
+            unit: "index",
+            source: &i.source,
+        }));
     }
     for e in &pack.effects {
         if e.tier == Tier::Inference {
