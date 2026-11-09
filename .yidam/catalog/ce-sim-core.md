@@ -999,3 +999,17 @@ curve whose wave would cross a cell in less than a step. The tests
 new_drivers_take_over_the_cars_and_the_heavy_vehicles_on_the_road and
 a_slower_curve_loads_the_cells_already_built_and_a_faster_one_is_refused hold both. The crate's
 230 tests pass.
+
+At 7f44a5bc a link can carry its own speed. MesoSim keeps a table of flow–density curves and
+each link a curve from it; set_link_flow_density gives one link a curve, refusing one whose wave
+would cross the link's cells in less than a step, and link_flow_density and capacity_speed read
+a link's curve. set_flow_density gives every link the run's curve again and now rebuilds the
+cache of the amber a queue leaving a line needs, which it had left built from the old curve. The
+assignment reads each arc's free time and capacity, and a yield's capacity, from its link's
+curve. MicroSim keeps each vehicle's set with no limit beside the set it drives by;
+set_link_limit signs a link with a limit, a vehicle on it drives by its set under that limit and
+by its free set again once it leaves, and link_idm gives the run's set as signed on a link.
+LensSim::set_link_limit signs a link in both. The tests
+a_link_given_a_slower_curve_loads_by_it_and_the_rest_by_the_run_s and
+a_vehicle_drives_by_the_limit_on_its_link_and_leaves_it_behind hold both. The crate's 232 tests
+pass.

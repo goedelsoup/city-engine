@@ -754,3 +754,14 @@ test a_limit_signed_as_the_game_runs_drives_as_one_loaded_with_it_and_lifts_agai
 under 40 km/h the game drives by the same sets and curve as Game::load_under's, that every
 block's Lden matches it within 1e-6 after two minutes, and that lifting the limit restores the
 sets and the levels with none. The crate's 74 tests pass.
+
+At fd25a70b Game::set_street_limit signs a set of links with a limit in place of the city's, or
+gives them back to it, as the game runs. The vehicles keep their sets with no limit and each
+link carries its street's limit or else the city's, so a share is not taken twice; meso loads a
+signed street by the curve of the cars' free set under its limit, and the charges meso makes
+for starting and slowing stay the city's. Game::block_lden hears each link at the cars' v0 under
+the limit it is signed with. Game::streets_beside_homes gives every link along a kerb of a block
+with dwellings, both ways. Its test streets_signed_beside_homes_slow_alone_quieten_the_homes_and_lift_again
+holds that only the signed links slow, in micro and in meso, that the dwellings hear less, that
+a curve faster than the cells is refused with nothing changed, and that giving the links back
+restores the sets, the curve and the levels. The crate's 75 tests pass.
