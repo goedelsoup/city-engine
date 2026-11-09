@@ -25,6 +25,10 @@ description: |
   at 0.0 at first, as it set no cordon. [verified] Source: [the viewer](../../catalog/ce-viewer.md)
   at cd4536ac. From 022c8866 the viewer's C key sets one, and the readout is worked out again when
   the charge changes. [verified] Source: the viewer at 022c8866.
+  From 98f6bd36 [the city's ledger](city-ledger-kept-by-price-year.yml) books these lines as the
+  game's time passes, each to its own price year's account, and charges the streets built to
+  the street costs' year, so the balances are kept apart as the totals are. [verified] Source:
+  the game crate at 98f6bd36.
 properties:
   status: decided
   decided_at: 19b6537f

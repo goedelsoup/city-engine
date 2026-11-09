@@ -1,0 +1,29 @@
+class: engine-choice
+label: "Ledger years per game day: the city's ledger books a budget year over each game day"
+description: |
+  A gameplay default, not a corpus claim: [the city's
+  ledger](../design-decision/city-ledger-kept-by-price-year.yml) books a year of each budget line
+  over 1 game day, so a line's dollars a year come in or go out as the game's time passes at
+  that rate. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game crate](../../catalog/ce-game.md) at 98f6bd36. Its gap is absent: the pack prices a
+  year of each line and says nothing of how a game's clock should run against a budget year,
+  and no other corpus the engine binds does. [verified] Source: gameplay defaults. A day is
+  chosen because a street's works take one, so the player sees a year's takings against a
+  build's cost within the day it takes to build; it says nothing of how fast a real city's
+  money moves. [inference] The ring is charged 4916.1 thousand 2002 dollars at once, against the
+  starter city's 183.4 thousand 2002 dollars a year on streets, the only other line in that
+  year. [verified] Source: [the ledger probe](../../catalog/ce-ledger-probe.md) at 5f8d2744.
+properties:
+  choice_kind: gameplay-default
+  key: ledger-years-per-game-day
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

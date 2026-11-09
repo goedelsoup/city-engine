@@ -1,0 +1,46 @@
+class: design-decision
+label: The city's ledger keeps an account for each price year and charges a street as its works start
+description: |
+  The game keeps a ledger of the city's money: an account for each price year, each opened at
+  nothing, to which each budget line books its year's dollars as the game's time passes, at a
+  gameplay default's budget years a game day, and to which building streets is charged, at the
+  price Game::build_cost reads, in the street costs' price year as its works start. No account
+  is summed with another, and demolishing a street or stopping its works gives nothing back.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at 98f6bd36. The charge is made
+  where the works start, on the frame or once laid off it, so a build refused part way across a
+  block costs nothing and one laid off the frame is charged once; the ledger books the game time
+  each frame advances, so time [the clock drops past the frame
+  budget](game-clock-drops-time-past-the-frame-budget.yml) is not booked. [verified]
+  Source: the test the_ledger_books_each_line_as_time_passes_and_charges_a_build_once_as_its_works_start.
+  The viewer opens it as the game loads, keeps its lines worked out as the city changes whether
+  M is on or not, and M shows each price year's balance and the last entry. [verified] Source:
+  [the viewer](../../catalog/ce-viewer.md) at 8a3ebc0a.
+  This carries [the budget totalled only within a price
+  year](budget-totalled-only-within-a-price-year.yml) over time: a balance is a sum of like
+  dollars, so the city has five balances, not one, and whether a build pays for itself can be
+  read only within its own price year. [inference] The game's money is gameplay; the default
+  that sets how fast it moves says nothing of a real city's. [inference]
+  In the probe a cross through a home block or the mixed block is charged 526.7 thousand 2002
+  dollars and the ring 4916.1 thousand. With the ring open the street improvements a year fall
+  from 183.4 to 120.6 thousand 2002 dollars, as it takes wear off the grid's streets, so within
+  2002 dollars it lowers a cost it was charged in. With the cross on the mixed block the
+  property tax falls from 2450.0 to 2413.1 thousand 2024 dollars, and after a round of
+  development it is 2476.6 against 2492.4 for the city as founded, so on the probe's evidence a
+  cross takes in less tax, not more. [verified] Source: [the ledger
+  probe](../../catalog/ce-ledger-probe.md) at 5f8d2744. The cross takes its strip of the
+  block's dwellings, and the price development reads does not rise enough to make it up.
+  [inference]
+properties:
+  status: decided
+  decided_at: 98f6bd36
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
