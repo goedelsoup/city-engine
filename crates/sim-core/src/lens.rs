@@ -161,6 +161,16 @@ impl Lens {
         self.micro.time()
     }
 
+    /// Starts both tiers `steps` micro steps on, for a lens that carries on another's, as if it
+    /// had run that long: micro at that step, and meso at the end of the meso step that holds
+    /// it, which it would have run already. Refused once the lens has stepped.
+    pub fn start_at(&mut self, steps: u64) {
+        assert!(self.steps == 0, "only a lens not yet started starts later");
+        self.micro.start_at(steps);
+        self.meso.start_at(steps.div_ceil(self.ratio) as f64 * self.meso.dt());
+        self.steps = steps;
+    }
+
     /// Sets meso's turning shares out of `link`, which the lens also draws routes from.
     pub fn set_turns(&mut self, link: LinkId, shares: &[(LinkId, f64)]) {
         self.meso.set_turns(link, shares);
@@ -974,6 +984,22 @@ mod tests {
         // What meso fed in left at the far end.
         assert!(lens.exited() > 130.0, "{:.1} exited", lens.exited());
         assert!(lens.meso().link_vehicles(links[1]) == 0.0);
+    }
+
+    #[test]
+    fn a_lens_started_later_runs_as_one_started_at_zero() {
+        let (mut from_zero, _) = road(3, 1, 4.0);
+        let (mut later, _) = road(3, 1, 4.0);
+        // Partway through a meso step, which meso has run already.
+        later.start_at(12345);
+        assert!((later.time() - 617.25).abs() < 1e-9 && later.meso().time() == 618.0);
+        for lens in [&mut from_zero, &mut later] {
+            lens.set_inside(&only(3, &[1]));
+        }
+        run(&mut from_zero, 600.0);
+        run(&mut later, 617.25 + 600.0);
+        let (a, b) = (from_zero.exited(), later.exited());
+        assert!(a > 130.0 && (a - b).abs() <= 2.0, "{a:.1} left from zero, {b:.1} later");
     }
 
     #[test]

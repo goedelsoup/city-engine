@@ -684,6 +684,13 @@ impl MicroSim {
         self.steps as f64 * self.dt
     }
 
+    /// Starts the clock `steps` steps on, for a run that carries on another's; refused once it
+    /// has stepped or has vehicles on.
+    pub fn start_at(&mut self, steps: u64) {
+        assert!(self.steps == 0 && self.vehicles.is_empty(), "only a run not yet started starts later");
+        self.steps = steps;
+    }
+
     /// The vehicles, in the order they were put on, and so of their ids.
     pub fn vehicles(&self) -> &[Vehicle] {
         &self.vehicles

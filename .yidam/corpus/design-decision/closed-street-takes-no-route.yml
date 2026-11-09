@@ -40,6 +40,15 @@ description: |
   traffic between gates past none, and closing one moves its traffic onto streets beside homes.
   [inference] A closure that helped would need a way round the homes for the traffic between
   gates, which the starter city's grid does not have outside its core. [inference]
+  **With a way round.** With [a street built round the grid](built-streets-lie-on-a-lattice.yml)
+  open, no street but a gate's is refused, and the traffic between gates drives past no home
+  whichever street is closed. [verified] Closing the street between the office blocks then
+  raises the vehicle-km beside homes from 1883 to 1971 and the average dwelling's Lden from
+  59.20 to 59.28 dB, and each of the 24 closures left raises it, to between 59.26 and 59.71 dB
+  with no limit and from 56.48 dB to between 56.50 and 56.99 dB signed. [verified] Source: [the
+  bypass probe](../../catalog/ce-bypass-probe.md) at cdc25adb. So the way round is what quietens
+  the homes, and a closure on top of it still moves block trips onto streets beside homes.
+  [inference]
 properties:
   status: decided
   decided_at: "adfdabf7"

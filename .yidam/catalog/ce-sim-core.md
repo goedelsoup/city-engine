@@ -1021,3 +1021,10 @@ shares. assign::unreachable names the first trip that has no way to its end. The
 a_closed_link_has_no_arc_into_it_and_no_share_until_it_opens holds that closing a link drops
 the one arc into it, strands the trip bound for it, routes the other as before and drops any
 share given it, and that opening it restores the arcs. The crate's 233 tests pass.
+
+At 25fe771d MicroSim::start_at and MesoSim::start_at start a run's clock later "for a run that
+carries on another's", and LensSim::start_at starts both tiers so many micro steps on, "micro at
+that step, and meso at the end of the meso step that holds it, which it would have run
+already". The test a_lens_started_later_runs_as_one_started_at_zero holds that a lens started at
+step 12345 runs as one started at zero, within two vehicles over ten minutes. The crate's 234
+tests pass.

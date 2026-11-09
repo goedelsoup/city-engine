@@ -26,6 +26,43 @@ pub struct StarterCity {
     /// starts or ends on one.
     #[serde(skip)]
     pub closed: Vec<LinkId>,
+    /// The segments of the lattice built on and open, in the order built, which the game builds
+    /// and the level does not; see [`lattice`](Self::lattice).
+    #[serde(skip)]
+    pub built: Vec<Segment>,
+    /// The segments of the lattice being built on and not yet open: each takes a through lane,
+    /// each way, from a street it will meet where no junction is laid yet.
+    #[serde(skip)]
+    pub works: Vec<Segment>,
+    /// What the player has chosen to control a built street's junction with, by its point on
+    /// the lattice; one not chosen takes [`default_control`](Self::default_control).
+    #[serde(skip)]
+    pub controls: Vec<([usize; 2], Control)>,
+}
+
+/// A stretch of the lattice between two neighbouring points on one of its lines, each point by
+/// its column and row among the lattice's lines, the lesser first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Segment {
+    pub a: [usize; 2],
+    pub b: [usize; 2],
+}
+
+impl Segment {
+    /// The segment between `p` and `q`, whichever comes first; none unless they neighbour on a
+    /// line.
+    pub fn new(p: [usize; 2], q: [usize; 2]) -> Option<Self> {
+        let (a, b) = (p.min(q), p.max(q));
+        (a[0] == b[0] && b[1] == a[1] + 1 || a[1] == b[1] && b[0] == a[0] + 1).then_some(Segment { a, b })
+    }
+}
+
+/// How a built street's junction is controlled: by the city's fixed-time signals, or with the
+/// street that was there first keeping its way and the others giving way to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Control {
+    Signals,
+    GiveWay,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -333,18 +370,14 @@ impl Grid {
     }
 }
 
-/// One direction of one street, from the city's edge to the opposite edge.
-struct Street {
-    links: Vec<LinkId>,
-}
-
 /// The city laid out, before any tier runs on it.
 struct Plan {
     graph: LaneGraph,
     lines: Vec<StopLine>,
     gates: Vec<Gate>,
     conflicts: Vec<(LaneId, LaneId)>,
-    /// Each left-turn lane that gives way, and the oncoming lanes it gives way to.
+    /// Each lane that gives way, and the lanes it gives way to: a left-turn lane to the oncoming
+    /// lanes, and at a junction where streets give way, any lane to those that outrank it.
     yields: Vec<(LaneId, Vec<LaneId>)>,
 }
 
@@ -353,6 +386,82 @@ fn heading(g: &LaneGraph, link: LinkId) -> [i32; 2] {
     let (a, b) = (g.junction(g.link(link).from).position, g.junction(g.link(link).to).position);
     let sign = |d: f64| (d > 0.0) as i32 - (d < 0.0) as i32;
     [sign(b[0] - a[0]), sign(b[1] - a[1])]
+}
+
+/// The conflict points of a junction where streets give way, among `lanes`, each lane into it
+/// with its link and street, and who gives way. The street that was there first keeps its way,
+/// the streets of the junction's other axis give way, and a turn across oncoming traffic gives way
+/// to it. Two lanes conflict where the paths out of them cross or merge, unless they come from the
+/// same approach; each lane gives way to every lane it conflicts with whose movements outrank its
+/// own, by rank: the major street's through and right turns, then its left turns and the minor
+/// street's right turns, then the minor street's through, then its left turns.
+fn give_way(
+    g: &LaneGraph,
+    lanes: &[(LaneId, LinkId, usize)],
+    conflicts: &mut Vec<(LaneId, LaneId)>,
+    yields: &mut Vec<(LaneId, Vec<LaneId>)>,
+) {
+    use std::f64::consts::TAU;
+    let first = lanes.iter().min_by_key(|l| l.2).expect("a junction has lanes into it");
+    let major = |link: LinkId| (heading(g, link)[1] == 0) == (heading(g, first.1)[1] == 0);
+    let angle = |h: [i32; 2]| (h[1] as f64).atan2(h[0] as f64);
+    // Each lane's movements, as where it enters and leaves a circle round the junction: driving on
+    // the right, a vehicle enters just anticlockwise of the leg it comes from, and leaves just
+    // clockwise of the leg it goes to.
+    let movements = |lane: LaneId| {
+        let h = heading(g, g.lane(lane).link);
+        let mut out: Vec<LinkId> = g.successors(lane).iter().map(|&n| g.lane(n).link).collect();
+        out.dedup();
+        out.into_iter()
+            .map(|o| {
+                let k = heading(g, o);
+                (angle([-h[0], -h[1]]) + 0.1, angle(k) - 0.1, o, k)
+            })
+            .collect::<Vec<_>>()
+    };
+    let rank = |lane: LaneId| {
+        let [x, y] = heading(g, g.lane(lane).link);
+        let main = major(g.lane(lane).link);
+        movements(lane)
+            .iter()
+            .map(|m| match (main, m.3 == [x, y], m.3 == [-y, x]) {
+                (true, _, false) => 1,
+                (true, _, true) => 2,
+                (false, false, false) => 2,
+                (false, true, _) => 3,
+                (false, false, true) => 4,
+            })
+            .max()
+            .unwrap_or(1)
+    };
+    let inside = |a: f64, b: f64, x: f64| {
+        let at = (x - a).rem_euclid(TAU);
+        at > 0.0 && at < (b - a).rem_euclid(TAU)
+    };
+    let mut gives: Vec<Vec<LaneId>> = vec![Vec::new(); lanes.len()];
+    for (n, &(a, la, _)) in lanes.iter().enumerate() {
+        for (m, &(b, lb, _)) in lanes.iter().enumerate().skip(n + 1) {
+            if la == lb {
+                continue;
+            }
+            let meet =
+                movements(a).iter().any(|p| movements(b).iter().any(|q| p.2 == q.2 || inside(p.0, p.1, q.0) != inside(p.0, p.1, q.1)));
+            if !meet {
+                continue;
+            }
+            conflicts.push((a, b));
+            match rank(a).cmp(&rank(b)) {
+                std::cmp::Ordering::Greater => gives[n].push(b),
+                std::cmp::Ordering::Less => gives[m].push(a),
+                std::cmp::Ordering::Equal => {}
+            }
+        }
+    }
+    for (&(lane, _, _), to) in lanes.iter().zip(gives) {
+        if !to.is_empty() {
+            yields.push((lane, to));
+        }
+    }
 }
 
 impl StarterCity {
@@ -418,11 +527,163 @@ impl StarterCity {
         Ok(city)
     }
 
+    /// The lines of the lattice streets may be built on, m from the city's south-west corner:
+    /// across, the middle of the band at the west edge, each column's street, and the middle of
+    /// the band at the east edge; up, the same for the south edge, the rows and the north edge.
+    pub fn lattice(&self) -> (Vec<f64>, Vec<f64>) {
+        let Grid { columns, rows, block, edge, .. } = self.grid;
+        let line = |n: usize| {
+            let far = 2.0 * edge + (n - 1) as f64 * block;
+            std::iter::once(edge / 2.0).chain((0..n).map(|c| edge + c as f64 * block)).chain([far - edge / 2.0]).collect()
+        };
+        (line(columns), line(rows))
+    }
+
+    /// Where the lattice's point `p` lies on the plan, m.
+    pub fn point(&self, p: [usize; 2]) -> [f64; 2] {
+        let (xs, ys) = self.lattice();
+        [xs[p[0]], ys[p[1]]]
+    }
+
+    /// Whether the lattice's point `p` lies on one of the streets the city was founded with.
+    pub fn on_street(&self, p: [usize; 2]) -> bool {
+        (1..=self.grid.columns).contains(&p[0]) || (1..=self.grid.rows).contains(&p[1])
+    }
+
+    /// How a built street's junction at `p` is controlled unless the player chooses: by signals
+    /// within the grid, where every junction has them, and by giving way in the band outside it.
+    pub fn default_control(&self, p: [usize; 2]) -> Control {
+        if (1..=self.grid.columns).contains(&p[0]) && (1..=self.grid.rows).contains(&p[1]) {
+            Control::Signals
+        } else {
+            Control::GiveWay
+        }
+    }
+
+    /// How a built street's junction at `p` is controlled: as the player chose, or by default.
+    pub fn control(&self, p: [usize; 2]) -> Control {
+        self.controls.iter().find(|c| c.0 == p).map_or_else(|| self.default_control(p), |c| c.1)
+    }
+
+    /// The segments of the lattice a street may be built along now: none on a street laid, built
+    /// or being built, and, as yet, none across a block.
+    pub fn buildable(&self) -> Vec<Segment> {
+        let Grid { columns, rows, .. } = self.grid;
+        let (xs, ys) = self.lattice();
+        let (min, max) = ([xs[1], ys[1]], [xs[columns], ys[rows]]);
+        let mut all = Vec::new();
+        for i in 0..xs.len() {
+            for j in 0..ys.len() {
+                all.extend(Segment::new([i, j], [i + 1, j]).filter(|_| i + 1 < xs.len()));
+                all.extend(Segment::new([i, j], [i, j + 1]).filter(|_| j + 1 < ys.len()));
+            }
+        }
+        all.retain(|s| {
+            let along = if s.a[1] == s.b[1] { (1..=rows).contains(&s.a[1]) } else { (1..=columns).contains(&s.a[0]) };
+            let (p, q) = (self.point(s.a), self.point(s.b));
+            let mid = [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
+            let across = (0..2).all(|k| min[k] < mid[k] && mid[k] < max[k]);
+            !along && !across && !self.built.contains(s) && !self.works.contains(s)
+        });
+        all
+    }
+
+    /// Why building on `segments` is refused, if it is: one not buildable, or given twice, or a
+    /// street that would end at a point where it meets nothing, neither a street laid nor
+    /// another built.
+    pub fn build_refusal(&self, segments: &[Segment]) -> Option<String> {
+        if segments.is_empty() {
+            return Some("nothing to build".into());
+        }
+        let open = self.buildable();
+        for (n, s) in segments.iter().enumerate() {
+            if !open.contains(s) || segments[..n].contains(s) {
+                return Some(format!("no street can be built from {:?} to {:?}", s.a, s.b));
+            }
+        }
+        let all: Vec<Segment> = self.built.iter().chain(&self.works).chain(segments).copied().collect();
+        self.loose_end(&all).map(|p| format!("the street would end at {p:?} with nothing to meet"))
+    }
+
+    /// Why demolishing `segments`, built or being built, is refused, if it is: one neither, or
+    /// a street left that would end at a point where it meets nothing.
+    pub fn demolish_refusal(&self, segments: &[Segment]) -> Option<String> {
+        if segments.is_empty() {
+            return Some("nothing to demolish".into());
+        }
+        if let Some(s) = segments.iter().find(|s| !self.built.contains(s) && !self.works.contains(s)) {
+            return Some(format!("no street is built from {:?} to {:?}", s.a, s.b));
+        }
+        let left: Vec<Segment> = self.built.iter().chain(&self.works).filter(|s| !segments.contains(s)).copied().collect();
+        self.loose_end(&left).map(|p| format!("a street would be left ending at {p:?} with nothing to meet"))
+    }
+
+    /// A point of `segments` where a street of them would end meeting nothing: one no founded
+    /// street passes that only one of them reaches.
+    fn loose_end(&self, segments: &[Segment]) -> Option<[usize; 2]> {
+        let ends = segments.iter().flat_map(|s| [s.a, s.b]);
+        ends.clone().find(|&p| !self.on_street(p) && ends.clone().filter(|&q| q == p).count() < 2)
+    }
+
+    /// The lane-metres of through lane `segments` would lay, both ways; a left-turn lane on an
+    /// approach to a junction is not counted.
+    pub fn lane_metres(&self, segments: &[Segment]) -> f64 {
+        segments.iter().map(|&s| self.segment_length(s)).sum::<f64>() * (2 * self.grid.lanes) as f64
+    }
+
+    /// The length of the lattice's segment `s`, m.
+    pub fn segment_length(&self, s: Segment) -> f64 {
+        let (p, q) = (self.point(s.a), self.point(s.b));
+        (q[0] - p[0]).abs() + (q[1] - p[1]).abs()
+    }
+
+    /// The built streets as runs over the lattice's points, each from end to end: a run goes on
+    /// through a point no founded street passes where it alone is built, straight or round a
+    /// bend, and ends anywhere else. Of its points only those a junction is needed at are kept,
+    /// its ends and its bends.
+    fn runs(&self) -> Vec<Vec<[usize; 2]>> {
+        let built = &self.built;
+        let touching = |p: [usize; 2]| built.iter().enumerate().filter(|(_, s)| s.a == p || s.b == p).map(|(i, _)| i).collect::<Vec<_>>();
+        let mut used = vec![false; built.len()];
+        let mut runs = Vec::new();
+        for first in 0..built.len() {
+            if used[first] {
+                continue;
+            }
+            used[first] = true;
+            let mut run = vec![built[first].a, built[first].b];
+            for forward in [true, false] {
+                let mut last = first;
+                loop {
+                    let p = if forward { run[run.len() - 1] } else { run[0] };
+                    let at = touching(p);
+                    let next = if !self.on_street(p) && at.len() == 2 { at.into_iter().find(|&s| s != last) } else { None };
+                    let Some(n) = next.filter(|&n| !used[n]) else { break };
+                    used[n] = true;
+                    let q = if built[n].a == p { built[n].b } else { built[n].a };
+                    if forward {
+                        run.push(q);
+                    } else {
+                        run.insert(0, q);
+                    }
+                    last = n;
+                }
+            }
+            let mut kept = vec![run[0]];
+            kept.extend(run.windows(3).filter(|w| (w[0][0] == w[1][0]) != (w[1][0] == w[2][0])).map(|w| w[1]));
+            kept.push(run[run.len() - 1]);
+            runs.push(kept);
+        }
+        runs
+    }
+
     /// The phase that serves `lane`, on an approach to a junction: its street's direction, and
-    /// whether it is the left-turn lane.
+    /// whether it is a left-turn lane, every turn out of which goes left.
     pub fn phase_of(&self, graph: &LaneGraph, lane: LaneId) -> Phase {
-        let east_west = heading(graph, graph.lane(lane).link)[1] == 0;
-        let left = graph.lane(lane).index == self.grid.lanes;
+        let [x, y] = heading(graph, graph.lane(lane).link);
+        let east_west = y == 0;
+        let next = graph.successors(lane);
+        let left = !next.is_empty() && next.iter().all(|&n| heading(graph, graph.lane(n).link) == [-y, x]);
         match (east_west, left) {
             (true, true) => Phase::EastWestLeft,
             (true, false) => Phase::EastWest,
@@ -449,6 +710,13 @@ impl StarterCity {
     /// Opposing through lanes pass side by side, and so do opposing left turns. Where left
     /// turns are permissive, each left-turn lane gives way to the oncoming approach's through
     /// lanes, the kerb lane's right turns among them.
+    ///
+    /// The streets the game builds are laid as the founded ones are, after them, so a founded
+    /// link keeps its id; where a built street meets a founded one, the founded link is cut in
+    /// two, its first part keeping the id unless the cut is in the window at the city's edge,
+    /// where the part at the edge keeps it and with it the gate. A built street's junction runs
+    /// signals or gives way as [`control`](Self::control) says. Where works meet a street at no
+    /// junction yet, each link of it they meet keeps one through lane fewer.
     fn plan(&self) -> Plan {
         let Grid { columns, rows, block, edge, lanes, .. } = self.grid;
         let mut g = LaneGraph::new();
@@ -471,64 +739,194 @@ impl StarterCity {
             chain.push(g.add_junction([x, height]));
             chains.push(chain);
         }
-        let mut signalled = vec![false; g.junction_count()];
-        for j in inner.iter().flatten() {
-            signalled[j.0] = true;
-        }
+        let founded = g.junction_count();
 
-        let mut streets = Vec::new();
+        // The built streets' points, each a junction: one already laid where it is one, else a new
+        // one, which the player's control holds.
+        let runs = self.runs();
+        let mut control = vec![None; founded];
+        for j in inner.iter().flatten() {
+            control[j.0] = Some(Control::Signals);
+        }
+        let mut points: Vec<[usize; 2]> = runs.iter().flatten().copied().collect();
+        points.sort();
+        points.dedup();
+        let mut junction_at = Vec::new();
+        for p in points {
+            let at = self.point(p);
+            let j = (0..g.junction_count()).map(JunctionId).find(|&j| g.junction(j).position == at).unwrap_or_else(|| {
+                control.push(Some(self.control(p)));
+                g.add_junction(at)
+            });
+            junction_at.push((p, j));
+        }
+        let junction = |p: [usize; 2]| junction_at.iter().find(|(q, _)| *q == p).expect("every run's point has a junction").1;
+        // The points works meet a street at, where no junction is laid yet.
+        let worked: Vec<[f64; 2]> = self
+            .works
+            .iter()
+            .flat_map(|s| [s.a, s.b])
+            .filter(|&p| self.on_street(p) && !junction_at.iter().any(|(q, _)| *q == p))
+            .map(|p| self.point(p))
+            .collect();
+
+        // Every directed link, in the order it is added: each window of a chain one link, as the
+        // city was founded, then the rest of each window a built street splits, then the built
+        // streets' own, so a link laid at the founding keeps its id. The part of a split window
+        // that keeps the id is the one at the city's edge, where its gate is, or else the first.
+        let between = |a: [f64; 2], b: [f64; 2], p: [f64; 2]| {
+            let on = (a[0] == b[0] && p[0] == a[0] && (p[1] - a[1]) * (p[1] - b[1]) < 0.0)
+                || (a[1] == b[1] && p[1] == a[1] && (p[0] - a[0]) * (p[0] - b[0]) < 0.0);
+            on.then(|| (p[0] - a[0]).abs() + (p[1] - a[1]).abs())
+        };
+        let at_edge = |j: JunctionId| j.0 >= rows * columns && j.0 < founded;
+        let mut kept = Vec::new();
+        let mut split = Vec::new();
+        let mut streets: Vec<Vec<(usize, bool)>> = Vec::new();
         for chain in chains {
             for nodes in [chain.clone(), chain.into_iter().rev().collect::<Vec<_>>()] {
-                let links: Vec<LinkId> = nodes
-                    .windows(2)
-                    .map(|w| {
-                        let (a, b) = (g.junction(w[0]).position, g.junction(w[1]).position);
-                        let n = if signalled[w[1].0] { lanes + 1 } else { lanes };
-                        g.add_link(w[0], w[1], (b[0] - a[0]).abs() + (b[1] - a[1]).abs(), n)
-                    })
-                    .collect();
-                streets.push(Street { links });
+                let mut street = Vec::new();
+                for w in nodes.windows(2) {
+                    let (a, b) = (g.junction(w[0]).position, g.junction(w[1]).position);
+                    let mut on: Vec<(f64, JunctionId)> =
+                        junction_at.iter().filter_map(|&(_, j)| between(a, b, g.junction(j).position).map(|d| (d, j))).collect();
+                    on.sort_by(|x, y| x.0.total_cmp(&y.0));
+                    let path: Vec<JunctionId> = std::iter::once(w[0]).chain(on.into_iter().map(|(_, j)| j)).chain([w[1]]).collect();
+                    let keep = if at_edge(w[1]) { path.len() - 2 } else { 0 };
+                    for (k, p) in path.windows(2).enumerate() {
+                        if k == keep {
+                            street.push((kept.len(), true));
+                            kept.push((p[0], p[1]));
+                        } else {
+                            street.push((split.len(), false));
+                            split.push((p[0], p[1]));
+                        }
+                    }
+                }
+                streets.push(street);
             }
         }
-        // Who leaves each junction, by heading: the street and the link's place on it.
+        let (k, s) = (kept.len(), split.len());
+        let mut ends: Vec<(JunctionId, JunctionId)> = kept.into_iter().chain(split).collect();
+        let mut streets: Vec<Vec<usize>> =
+            streets.into_iter().map(|st| st.into_iter().map(|(i, first)| if first { i } else { k + i }).collect()).collect();
+        let founded_streets = streets.len();
+        for run in &runs {
+            let nodes: Vec<JunctionId> = run.iter().map(|&p| junction(p)).collect();
+            for nodes in [nodes.clone(), nodes.into_iter().rev().collect::<Vec<_>>()] {
+                streets.push(
+                    nodes
+                        .windows(2)
+                        .map(|w| {
+                            ends.push((w[0], w[1]));
+                            ends.len() - 1
+                        })
+                        .collect(),
+                );
+            }
+        }
+        debug_assert!(ends.len() >= k + s);
+
+        // Where each link leaves its junction, by heading, and how many legs a junction has.
+        let at: Vec<[f64; 2]> = (0..g.junction_count()).map(|j| g.junction(JunctionId(j)).position).collect();
+        let step = |a: JunctionId, b: JunctionId| {
+            let (a, b) = (at[a.0], at[b.0]);
+            let sign = |d: f64| (d > 0.0) as i32 - (d < 0.0) as i32;
+            [sign(b[0] - a[0]), sign(b[1] - a[1])]
+        };
         let mut leaving = vec![Vec::new(); g.junction_count()];
-        for (s, street) in streets.iter().enumerate() {
-            for (k, &link) in street.links.iter().enumerate() {
-                leaving[g.link(link).from.0].push((heading(&g, link), s, k));
-            }
+        for (l, &(a, b)) in ends.iter().enumerate() {
+            leaving[a.0].push((step(a, b), l));
         }
-        let leaves = |j: JunctionId, h: [i32; 2]| {
-            let &(_, s, k) = leaving[j.0].iter().find(|l| l.0 == h).expect("every junction inside the grid has four legs");
-            (s, k)
-        };
-        // The streets to the left and to the right out of the junction `link` ends at.
-        let turns = |g: &LaneGraph, link: LinkId| {
-            let [x, y] = heading(g, link);
-            let j = g.link(link).to;
-            (leaves(j, [-y, x]), leaves(j, [y, -x]))
+        let legs = |j: JunctionId| leaving[j.0].len();
+        let out = |j: JunctionId, h: [i32; 2]| leaving[j.0].iter().find(|o| o.0 == h).map(|o| o.1);
+        // A link into a junction where streets cross has a left-turn lane if there is a street to
+        // its left and its own goes on; a link works meet loses a through lane.
+        let pocket: Vec<bool> = ends
+            .iter()
+            .map(|&(a, b)| {
+                let [x, y] = step(a, b);
+                legs(b) >= 3 && out(b, [x, y]).is_some() && out(b, [-y, x]).is_some()
+            })
+            .collect();
+        let through: Vec<usize> = ends
+            .iter()
+            .enumerate()
+            .map(|(l, &(a, b))| {
+                let (p, q) = (g.junction(a).position, g.junction(b).position);
+                let lost = l < k + s && worked.iter().any(|&w| between(p, q, w).is_some());
+                if lost {
+                    (lanes - 1).max(1)
+                } else {
+                    lanes
+                }
+            })
+            .collect();
+        for (l, &(a, b)) in ends.iter().enumerate() {
+            let (p, q) = (g.junction(a).position, g.junction(b).position);
+            g.add_link(a, b, (q[0] - p[0]).abs() + (q[1] - p[1]).abs(), through[l] + usize::from(pocket[l]));
+        }
+        let lanes_of = |g: &LaneGraph, l: usize| g.link(LinkId(l)).lanes.clone();
+
+        // Through lanes run straight on, each into its own or the nearest, the inner one into the
+        // next link's left-turn lane too.
+        let straight = |g: &mut LaneGraph, a: usize, b: usize| {
+            let (into, out) = (lanes_of(g, a), lanes_of(g, b));
+            let (ti, to) = (through[a], through[b]);
+            for i in 0..ti {
+                g.connect(into[i], out[i.min(to - 1)]);
+            }
+            for &o in &out[ti.min(to)..to] {
+                g.connect(into[ti - 1], o);
+            }
+            if pocket[b] {
+                g.connect(into[ti - 1], out[to]);
+            }
         };
         for street in &streets {
-            for w in street.links.windows(2) {
-                let (into, out) = (g.link(w[0]).lanes.clone(), g.link(w[1]).lanes.clone());
-                for i in 0..lanes {
-                    g.connect(into[i], out[i]);
-                }
-                if let Some(&pocket) = out.get(lanes) {
-                    g.connect(into[lanes - 1], pocket);
-                }
+            for w in street.windows(2) {
+                straight(&mut g, w[0], w[1]);
             }
         }
         for street in &streets {
-            for &link in &street.links[..street.links.len() - 1] {
-                let ((ls, lk), (rs, rk)) = turns(&g, link);
-                let into = g.link(link).lanes.clone();
-                let (left, right) = (g.link(streets[ls].links[lk]).lanes.clone(), g.link(streets[rs].links[rk]).lanes.clone());
-                g.connect(into[lanes], left[lanes - 1]);
-                g.connect(into[0], right[0]);
+            for (n, &link) in street.iter().enumerate() {
+                let j = ends[link].1;
+                if legs(j) < 3 {
+                    continue;
+                }
+                let [x, y] = step(ends[link].0, j);
+                let into = lanes_of(&g, link);
+                let (left, right) = (out(j, [-y, x]), out(j, [y, -x]));
+                let ahead = out(j, [x, y]);
+                if n + 1 == street.len() {
+                    if let Some(a) = ahead {
+                        straight(&mut g, link, a);
+                    }
+                }
+                let turner = if pocket[link] { into[through[link]] } else { into[through[link] - 1] };
+                if let Some(l) = left {
+                    let to = lanes_of(&g, l);
+                    g.connect(turner, to[through[l] - 1]);
+                }
+                if let Some(r) = right {
+                    g.connect(into[0], lanes_of(&g, r)[0]);
+                }
                 if self.grid.any_lane_turns {
                     for i in 0..lanes {
-                        g.connect(into[lanes], left[i]);
-                        g.connect(into[0], right[i]);
+                        if let Some(l) = left {
+                            g.connect(turner, lanes_of(&g, l)[i.min(through[l] - 1)]);
+                        }
+                        if let Some(r) = right {
+                            g.connect(into[0], lanes_of(&g, r)[i.min(through[r] - 1)]);
+                        }
+                    }
+                }
+                // A lane left with nowhere to go, as at the foot of a T, turns where it can.
+                for (i, &lane) in into.iter().enumerate() {
+                    if g.successors(lane).is_empty() {
+                        if let Some(t) = right.or(left).or(ahead) {
+                            g.connect(lane, lanes_of(&g, t)[i.min(through[t] - 1)]);
+                        }
                     }
                 }
             }
@@ -536,15 +934,34 @@ impl StarterCity {
 
         let (cycle, amber) = (self.signals.cycle, self.signals.amber);
         let mut lines = Vec::new();
-        // The lanes into each junction, with the link they are on and their phase.
+        // The lanes into each signalled junction, with the link they are on and their phase, and
+        // into each junction where a lane gives way.
         let mut into = vec![Vec::new(); g.junction_count()];
-        for street in &streets {
-            for &link in &street.links[..street.links.len() - 1] {
-                for &lane in &g.link(link).lanes {
-                    let phase = self.phase_of(&g, lane);
-                    let (green_start, green_end) = self.signals.green(phase);
-                    lines.push(StopLine { lane, cycle, offset: 0.0, green_start, green_end, amber, hold: self.signals.hold(phase) });
-                    into[g.link(link).to.0].push((lane, link, phase));
+        let mut giving = vec![Vec::new(); g.junction_count()];
+        for (s, street) in streets.iter().enumerate() {
+            for &link in street {
+                let j = ends[link].1;
+                if legs(j) < 3 {
+                    continue;
+                }
+                for &lane in &g.link(LinkId(link)).lanes {
+                    match control[j.0] {
+                        Some(Control::Signals) => {
+                            let phase = self.phase_of(&g, lane);
+                            let (green_start, green_end) = self.signals.green(phase);
+                            lines.push(StopLine {
+                                lane,
+                                cycle,
+                                offset: 0.0,
+                                green_start,
+                                green_end,
+                                amber,
+                                hold: self.signals.hold(phase),
+                            });
+                            into[j.0].push((lane, LinkId(link), phase));
+                        }
+                        _ => giving[j.0].push((lane, LinkId(link), s)),
+                    }
                 }
             }
         }
@@ -552,7 +969,7 @@ impl StarterCity {
         // Streets come in pairs, one each way along a chain of junctions, so a street's
         // first link starts where its pair's last link ends. Rows run from the south, west to
         // east and back, then columns from the west, south to north and back.
-        let gates = (0..streets.len())
+        let gates = (0..founded_streets)
             .map(|s| {
                 let (n, back) = (s / 2, s % 2 == 1);
                 let (side, street) = match (n < rows, back) {
@@ -561,7 +978,7 @@ impl StarterCity {
                     (false, false) => (Side::South, n - rows + 1),
                     (false, true) => (Side::North, n - rows + 1),
                 };
-                Gate { entry: streets[s].links[0], exit: *streets[s ^ 1].links.last().unwrap(), side, street }
+                Gate { entry: LinkId(streets[s][0]), exit: LinkId(*streets[s ^ 1].last().unwrap()), side, street }
             })
             .collect();
         let mut yields = Vec::new();
@@ -583,6 +1000,9 @@ impl StarterCity {
                     }
                 }
             }
+        }
+        for lanes in giving.iter().filter(|l| !l.is_empty()) {
+            give_way(&g, lanes, &mut conflicts, &mut yields);
         }
         Plan { graph: g, lines, gates, conflicts, yields }
     }
@@ -780,26 +1200,28 @@ impl StarterCity {
     /// `rates`, vehicles a second, in the order of [`ends`](Self::ends), and each link a block's
     /// trips end on a sink. An end at rate 0 feeds nothing until its sources' rates are set.
     /// Turning shares are left to whoever routes the city's trips. Conflict points belong to
-    /// the micro tier and are not used. A permissive left turn's movement gives way by
-    /// `left_turn` to the movements out of the oncoming lanes its lane gives way to.
+    /// the micro tier and are not used. Each movement out of a lane that gives way gives way by
+    /// `left_turn` to the movements out of the lanes it gives way to.
     pub fn build_meso(&self, build: impl FnOnce(LaneGraph) -> MesoSim, rates: &[f64], left_turn: GapAcceptance) -> MesoSim {
         let plan = self.plan();
         let movement = |g: &LaneGraph, lane: LaneId| -> Vec<(LinkId, LinkId)> {
             g.successors(lane).iter().map(|&n| (g.lane(lane).link, g.lane(n).link)).collect()
         };
-        let yields = plan
-            .yields
-            .iter()
-            .map(|(lane, to)| {
-                let mut opposing = Vec::new();
-                for m in to.iter().flat_map(|&o| movement(&plan.graph, o)) {
-                    if !opposing.contains(&m) {
-                        opposing.push(m);
+        type Movement = (LinkId, LinkId);
+        let mut yields: Vec<(Movement, Vec<Movement>)> = Vec::new();
+        for (lane, to) in &plan.yields {
+            for m in movement(&plan.graph, *lane) {
+                let at = yields.iter().position(|y| y.0 == m).unwrap_or_else(|| {
+                    yields.push((m, Vec::new()));
+                    yields.len() - 1
+                });
+                for o in to.iter().flat_map(|&o| movement(&plan.graph, o)) {
+                    if !yields[at].1.contains(&o) {
+                        yields[at].1.push(o);
                     }
                 }
-                (movement(&plan.graph, *lane)[0], opposing)
-            })
-            .collect::<Vec<_>>();
+            }
+        }
         let mut sim = build(plan.graph);
         for line in plan.lines {
             sim.add_stop_line(line);
@@ -818,5 +1240,112 @@ impl StarterCity {
             }
         }
         sim
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn city() -> StarterCity {
+        let root = pack::repo_root().unwrap();
+        StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap()
+    }
+
+    /// The segments round the grid, in the band between it and the city's edge.
+    fn ring(c: &StarterCity) -> Vec<Segment> {
+        c.buildable()
+    }
+
+    #[test]
+    fn streets_can_be_built_round_the_grid_and_nowhere_on_a_street() {
+        let c = city();
+        let (xs, ys) = c.lattice();
+        assert_eq!(xs, [100.0, 200.0, 320.0, 440.0, 560.0, 660.0]);
+        assert_eq!(ys, xs);
+        let ring = ring(&c);
+        assert_eq!(ring.len(), 20);
+        assert!(ring.iter().all(|s| [s.a, s.b].iter().any(|p| [0, 5].contains(&p[0]) || [0, 5].contains(&p[1]))));
+        assert!(!ring.contains(&Segment::new([0, 1], [1, 1]).unwrap()), "the edge of a gate's street");
+        assert_eq!(Segment::new([0, 1], [1, 2]), None);
+        assert_eq!(c.build_refusal(&ring), None);
+        assert_eq!(c.build_refusal(&ring[..1]).unwrap(), "the street would end at [0, 0] with nothing to meet");
+        let between = Segment::new([0, 1], [0, 2]).unwrap();
+        assert_eq!(c.build_refusal(&[between]), None);
+        assert!(c.build_refusal(&[between, between]).is_some());
+        assert!(c.build_refusal(&[Segment::new([1, 0], [1, 1]).unwrap()]).is_some());
+    }
+
+    #[test]
+    fn a_street_is_demolished_only_where_none_left_would_end_at_nothing() {
+        let mut c = city();
+        c.built = ring(&c);
+        assert_eq!(c.demolish_refusal(&c.built.clone()), None);
+        let corner = c.built.iter().copied().find(|s| s.a == [0, 0]).unwrap();
+        assert_eq!(c.demolish_refusal(&[corner]).unwrap(), "a street would be left ending at [0, 0] with nothing to meet");
+        let between = Segment::new([0, 1], [0, 2]).unwrap();
+        assert_eq!(c.demolish_refusal(&[between]), None);
+        c.built.retain(|&s| s != between);
+        assert!(c.demolish_refusal(&[between]).is_some());
+        assert_eq!(c.lane_metres(&[between]), 120.0 * 4.0);
+    }
+
+    #[test]
+    fn a_ring_keeps_the_founded_links_and_gates_and_gives_way_to_them() {
+        let mut c = city();
+        let before = c.plan();
+        c.built = ring(&c);
+        let p = c.plan();
+        let (g, f) = (&p.graph, &before.graph);
+        // Each street the ring crosses is cut where it does, twice each way, and the ring runs
+        // between them, one link each way, or two round a corner.
+        assert_eq!((g.link_count(), g.junction_count()), (80 + 32 + 40, 32 + 20));
+        assert_eq!(format!("{:?}", p.gates), format!("{:?}", before.gates));
+        for l in (0..80).map(LinkId) {
+            assert!(g.link(l).from == f.link(l).from || g.link(l).to == f.link(l).to, "link {l:?}");
+            assert_eq!(heading(g, l), heading(f, l));
+        }
+        let exits: Vec<LinkId> = p.gates.iter().map(|g| g.exit).collect();
+        for lane in (0..g.lane_count()).map(LaneId) {
+            assert!(!g.successors(lane).is_empty() || exits.contains(&g.lane(lane).link), "{lane:?} leads nowhere");
+        }
+        // The band's junctions give way rather than run signals.
+        assert_eq!(p.lines.len(), before.lines.len());
+        let ring_links = |l: LaneId| g.lane(l).link.0 >= 112;
+        for (lane, to) in &p.yields {
+            if ring_links(*lane) {
+                assert!(to.iter().any(|&o| !ring_links(o)), "{lane:?} on the ring gives way to nothing founded");
+            }
+        }
+        assert!(p.yields.iter().filter(|y| ring_links(y.0)).count() >= 16 * 2 * c.grid.lanes);
+    }
+
+    #[test]
+    fn a_built_junction_the_player_signals_has_lines_on_every_approach() {
+        let mut c = city();
+        c.built = ring(&c);
+        assert_eq!((c.control([0, 1]), c.control([1, 1])), (Control::GiveWay, Control::Signals));
+        let given = c.plan();
+        c.controls.push(([0, 1], Control::Signals));
+        let p = c.plan();
+        let at = (0..p.graph.junction_count()).map(JunctionId).find(|&j| p.graph.junction(j).position == c.point([0, 1])).unwrap();
+        let into: Vec<LaneId> = (0..p.graph.lane_count()).map(LaneId).filter(|&l| p.graph.link(p.graph.lane(l).link).to == at).collect();
+        assert_eq!(p.lines.len(), given.lines.len() + into.len());
+        assert!(p.yields.len() < given.yields.len());
+    }
+
+    #[test]
+    fn works_take_a_through_lane_each_way_from_the_street_they_meet() {
+        let mut c = city();
+        let f = c.plan().graph;
+        c.works = vec![Segment::new([0, 1], [0, 2]).unwrap()];
+        let g = c.plan().graph;
+        let met: Vec<LinkId> = (0..80).map(LinkId).filter(|&l| g.link(l).lanes.len() != f.link(l).lanes.len()).collect();
+        assert_eq!(met.len(), 4, "{met:?}");
+        for l in met {
+            assert_eq!(g.link(l).lanes.len() + 1, f.link(l).lanes.len());
+            assert_eq!(g.junction(g.link(l).from).position[0].min(g.junction(g.link(l).to).position[0]), 0.0);
+        }
+        assert_eq!(g.link_count(), 80);
     }
 }

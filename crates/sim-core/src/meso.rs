@@ -893,6 +893,13 @@ impl MesoSim {
         self.time
     }
 
+    /// Starts the clock at `time`, s, for a run that carries on another's; refused once it has
+    /// stepped.
+    pub fn start_at(&mut self, time: f64) {
+        assert!(self.time == 0.0, "only a run not yet started starts later");
+        self.time = time;
+    }
+
     pub fn dt(&self) -> f64 {
         self.dt
     }

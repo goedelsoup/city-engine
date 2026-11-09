@@ -587,3 +587,11 @@ from 28.5 to 25.1 mph on 38 Welsh main roads, but no node says how a chosen spee
 limit set below it. Its rationale reads Wales as 3.4 mph of an 8.5 mph excess and Edinburgh as
 1.34 mph of 3.63 mph, 37%. It is read by binding::game_speed_limit and
 binding::game_micro_idm_under.
+
+At b4ededbb it gains two entries for the streets the player builds. street-build-cost-stand-in
+is reconstruction, absent: civic-infrastructure's HERS-ST lifecycle costs price resurfacing and
+reconstructing a lane-mile of an urban street that is there, and its pack holds no cost for
+building a street where there was none. Its rationale holds reconstruction "a floor under what
+building one costs rather than an estimate of it". street-construction-days is 1 d, absent: the
+pack says nothing of how long building a street takes, and a day is "the shortest wait that
+shows the works at every hour". Both are read by game::StreetBuildingDefaults::load.

@@ -1,0 +1,53 @@
+class: design-decision
+label: The player builds streets on a lattice round the grid, behind works, and the city is laid again as they open
+description: |
+  The game builds streets only along the segments of a lattice: the grid's streets and a line
+  through the band each side of it, at 100, 200, 320, 440, 560 and 660 m each way. As yet a
+  street is built only in the band, along its 20 segments, none across a block, and one that
+  would end at a point where it meets nothing is refused, as is a demolition that would leave
+  one so. [verified] Where a built street meets another the city lays a junction and cuts the
+  street it meets; a founded link keeps its id, and the part cut from it is signed and loaded as
+  it was. [verified] A built junction runs signals within the grid and gives way in the band
+  unless the player chooses; where streets give way the street that was there first keeps its
+  way, and every lane that gives way does so by the city's left-turn gap, whatever its
+  movement. [verified] Source: [the game crate](../../catalog/ce-game.md) at d5a28c04. One gap
+  for a through or right movement as for a left turn is the engine's simplification.
+  [inference]
+  A build starts works, which take one through lane each way from each link of a street they
+  meet, and the streets open when the clock reaches the end of the [construction
+  time](../engine-choice/street-construction-days.yml); building one costs its lane-metres of
+  through lane at [the reconstruction
+  price](../engine-choice/street-build-cost-stand-in.yml). [verified] Each build, opening,
+  demolition or change of control lays the city again, carrying the clock, the limits,
+  closures, demand, split, fleet and walkers on, and assigning the trips at once; the vehicles
+  and walkers on the streets are taken off. [verified] Source: the game crate at b4ededbb, and
+  [sim-core](../../catalog/ce-sim-core.md) at 25fe771d for starting the lens's tiers where the
+  last left off. The ring founded and built makes 152 links and 52 junctions, the founded links
+  lose 32 lanes while it is built, and demolishing it restores each link's vehicles a day within
+  0.1%. [verified] Source: the game crate at b4ededbb. Dropping the vehicles in flight keeps a
+  rebuild simple at the cost of a gap in the traffic on screen, which the assignment refills.
+  [inference]
+  **The ring as a bypass.** Opened round the starter city's grid, the ring carries 104713
+  vehicles a day, and the vehicle-km beside homes fall from 15153 to 1883, those between gates
+  from 11135 to none; the average dwelling's Lden falls from 66.86 to 59.20 dB, and signed 30
+  km/h, from 64.04 to 56.48 dB. [verified] At no flow a vehicle takes 25.6 s on average straight
+  on along a link into a signalled junction, and 5.7 s along the ring, whose junctions give
+  way. [verified] Source: [the bypass probe](../../catalog/ce-bypass-probe.md) at cdc25adb. So
+  the ring wins the traffic between gates because the grid's signals cost more than its extra
+  length, and block trips leave the grid by it too. [inference] Its effect is the engine's
+  give-way ring set against its fully signalled grid, and is evidence about the engine, never
+  about cities. [inference]
+properties:
+  status: decided
+  decided_at: "b4ededbb"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

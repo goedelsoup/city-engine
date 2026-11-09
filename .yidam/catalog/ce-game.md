@@ -787,3 +787,41 @@ closed street carries no vehicles a day, that no trip starts or ends on it and e
 trips keep their rate, that nothing drives onto it on micro or meso over ten minutes from the
 start, and that opening it again restores the founded trips and each link's vehicles a day
 within 0.1%. The crate's 77 tests pass.
+
+At d5a28c04 city.rs lays the city on a lattice: the grid's streets and a line through the band
+each side of it, halfway to the city's edge, at 100, 200, 320, 440, 560 and 660 m each way.
+StarterCity::buildable gives "the segments of the lattice a street may be built along now: none
+on a street laid, built or being built, and, as yet, none across a block", the 20 segments of
+the band round the grid. A built street that would end at a point where it meets nothing is
+refused, as is a demolition that would leave one so. Where a built street meets another the
+plan lays a junction, cutting the street it meets there, and a founded link keeps its id. A
+built junction is controlled by signals within the grid and by giving way in the band, unless
+the player chooses; where streets give way, "the street that was there first keeps its way, the
+streets of the junction's other axis give way, and a turn across oncoming traffic gives way to
+it", by rank, every lane that gives way by the city's left-turn gap. Works take one through lane
+each way from each link of a street they meet. StarterCity::lane_metres gives the lane-metres
+of through lane segments lay, both ways. Its tests
+streets_can_be_built_round_the_grid_and_nowhere_on_a_street,
+a_street_is_demolished_only_where_none_left_would_end_at_nothing,
+a_ring_keeps_the_founded_links_and_gates_and_gives_way_to_them, which holds that the ring makes
+152 links and 52 junctions, keeps the gates and the founded links' headings, adds no line, and
+that each ring lane that gives way gives way to a founded one,
+a_built_junction_the_player_signals_has_lines_on_every_approach and
+works_take_a_through_lane_each_way_from_the_street_they_meet hold these.
+
+At b4ededbb Game::build starts building streets along segments of the lattice: while the
+works last, StreetBuildingDefaults' construction time, read from street-construction-days, the
+streets they meet keep one through lane fewer each way, "and then the streets open as the clock
+reaches the time". The city is laid again each time, "the clock and the rest of the game's state
+carried on and its trips assigned again at once, with the vehicles and walkers on its streets
+taken off". A part of a founded link cut where a built street meets it "is signed and loaded as
+the link was; a built street is signed with the city's limit, and is designed for what it carries
+as it opens". Game::demolish takes built streets down and Game::set_control chooses a built
+junction's control. Game::build_cost gives the lane-metres of through lane the segments lay at
+"the price a lane-metre of the improvement `b` stands in by, on a street not classed an
+arterial", the improvement read from street-build-cost-stand-in. Its test
+a_ring_takes_lanes_while_it_is_built_then_opens_on_the_clock_and_carries_traffic builds the ring
+with 60 s of works and holds that the clock runs on, the founded links lose 32 lanes during the
+works, a second build is refused, the ring opens with 152 links and carries over 1000 vehicles a
+day, the cost is the lane-metres at the reconstruction price, and that demolishing it restores
+each link's vehicles a day within 0.1%. The crate's 83 tests pass.
