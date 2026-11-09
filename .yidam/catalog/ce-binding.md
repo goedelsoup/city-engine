@@ -384,3 +384,8 @@ share outside 0 to 1, and refuses a limit that is not above 0 km/h. game_micro_i
 the micro IDM set with its v0 the speed drivers choose under a limit if one is given, and the
 meso flow–density curve, start-up, head lag, stood slowing and approach slowing are each built
 from that set.
+
+At 08374a15 game_pro_forma binds no levy, "one is the player's to set", and game_levy_value
+reads the line of urban-land-markets' pack that gameplay default levy-dwelling-value names,
+which must be per dwelling, giving its value in dollars of its year, the year and its node. The
+lookup is the one game_property_tax makes for property-tax-base, now shared.
