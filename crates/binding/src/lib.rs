@@ -1060,17 +1060,31 @@ pub fn game_property_tax(civic: &Pack, land: &Pack, defaults: &ChoicesFile) -> R
         return Err(format!("the pack has {} ad-valorem rates; the game levies one", rates.len()));
     };
     let r = rate.value.ok_or_else(|| format!("{} has no single value", rate.node))?;
-    let id = "property-tax-base";
+    let (v, year, node) = dwelling_value(land, defaults, "property-tax-base")?;
+    Ok((rate.unit.to_si(r), rate.node.clone(), v, year, node))
+}
+
+/// The value a dwelling, in dollars of its year, of the line of urban-land-markets' pack whose
+/// label gameplay default `id` names, which must be per dwelling, with that year and its node.
+fn dwelling_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64, u16, String), String> {
     let label = choice_str(defaults, id)?;
     let value = land.values.iter().find(|v| v.label == label).ok_or_else(|| {
         let labels: Vec<&str> = land.values.iter().map(|v| v.label.as_str()).collect();
         format!("{id} {label:?} is none of the pack's values: {labels:?}")
     })?;
     if value.unit.per != Per::Dwelling {
-        return Err(format!("{id} names {}, in {}; the game levies on a value per dwelling", value.node, value.unit));
+        return Err(format!("{id} names {}, in {}; the game reads a value per dwelling", value.node, value.unit));
     }
     let v = value.value.ok_or_else(|| format!("{} has no single value", value.node))?;
-    Ok((rate.unit.to_si(r), rate.node.clone(), value.unit.to_si(v), value.unit.year, value.node.clone()))
+    Ok((value.unit.to_si(v), value.unit.year, value.node.clone()))
+}
+
+/// What the game's development levy is charged on: the value a dwelling of the line of
+/// urban-land-markets' pack that gameplay default `levy-dwelling-value` names, which must be per
+/// dwelling, in dollars of its year, with that year and its node. The pro forma's value over
+/// cost turns it into what building a dwelling costs.
+pub fn game_levy_value(land: &Pack, defaults: &ChoicesFile) -> Result<(f64, u16, String), String> {
+    dwelling_value(land, defaults, "levy-dwelling-value")
 }
 
 /// Webster's rule for a signal's cycle, from the model's one set, with the set's id: its
@@ -1253,7 +1267,8 @@ pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(St
 /// (`pro-forma-developer-profit`, `pro-forma-professional-fees`), and the mean floor's value over
 /// cost, the finance rate and the build period, which the corpus holds open, from the defaults
 /// that take them. The landowner's premium the pack also exports goes unused, as the engine
-/// weighs no existing-use value, which the corpus holds open.
+/// weighs no existing-use value, which the corpus holds open. No levy is charged: one is the
+/// player's to set.
 pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, String> {
     use pack::defaults::GapKind;
     let model = pack.models.iter().find(|m| m.node == PRO_FORMA_NODE).ok_or("pack has no residual land value pro forma")?;
@@ -1287,6 +1302,7 @@ pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, S
         value_over_cost: value("value-over-cost")?,
         profit: within("developer-profit", "developer_profit")?,
         fees: within("professional-fees", "professional_fees")?,
+        levy: 0.0,
         finance_rate: value("finance-rate")?,
         build_period: value("build-period")?,
     })
