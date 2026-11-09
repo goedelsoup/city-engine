@@ -30,7 +30,10 @@ description: |
   at bc1c735c. Closing streets is not that lever either. [inference] From 6efc2cfc the readout
   also gives the person trips walked and walking's share, and [making the block-to-block trips
   near](near-trips-fall-off-by-arsw-commuting-decay.yml) leaves that share at 0.0935, as founded.
-  [verified] Source: [the near-trips probe](../../catalog/ce-near-trips-probe.md) at 4e2b2a86.
+  [verified] Source: [the near-trips probe](../../catalog/ce-near-trips-probe.md) at 75759d7d. On
+  [a larger map](a-larger-city-keeps-its-trips-on-its-blocks.yml) walking's share is 0.2478 as
+  founded, and near trips and development raise it to 0.2547 while HEAT's risk off falls from
+  0.02006 to 0.01979. [verified] Source: the near-trips probe at 75759d7d.
   The figures are evidence about the engine, never about cities. [inference]
 properties:
   status: decided

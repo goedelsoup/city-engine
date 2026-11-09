@@ -1,0 +1,34 @@
+class: design-decision
+label: A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on
+description: |
+  Beside the starter city the game loads a larger map, 49 blocks with one site beyond each side and
+  none beyond its other 28 gates, by Game::load_map, and a round of development can be founded on
+  it by DevelopmentDefaults::founded_on. [verified] Source: [the larger
+  city](../../catalog/ce-larger-city.md) at cafc1edd, and [the game crate](../../catalog/ce-game.md)
+  at cafc1edd. More than half of its busiest hour's trips run from a block to a block, where the
+  starter city's run 1.4%. [verified] Source: [the near-trips
+  probe](../../catalog/ce-near-trips-probe.md) at 75759d7d.
+  The starter city stays as it is, since the engine's tests, probes and the figures its corpus
+  records are read on it; the larger map is a second level, not a replacement. [inference] A map is
+  level content and not a claim about any city, and this one is laid out only so that the blocks,
+  not the gates, carry the trips. [inference]
+  **What it does.** On the larger city 52.0% of hour 17's vehicle trips run block to block, and
+  walking's share is 0.2478 as founded against the starter city's 0.0935. [Making the trips
+  near](near-trips-fall-off-by-arsw-commuting-decay.yml) brings their mean time from 89.23 s to
+  86.14 s and walking's share to 0.2496, and five rounds of development, in which 36 blocks grow,
+  bring it to 0.2530, or 0.2547 near. Over the same cases the mean trip's minutes walked a week fall
+  from 30.63 to 30.23 and WHO HEAT's risk off from 0.02006 to 0.01979, and vehicle-km a day go from
+  54240 to 54530. [verified] Source: the near-trips probe at 75759d7d. More of the trips are walked
+  but each is shorter, so the minutes a worker walks at the mean trip fall; the health HEAT counts
+  is not raised by nearness on this map. [inference] The figures are evidence about the engine,
+  never about cities. [inference]
+properties:
+  status: decided
+  decided_at: cafc1edd
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
