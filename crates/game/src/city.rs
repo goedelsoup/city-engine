@@ -22,6 +22,10 @@ pub struct StarterCity {
     pub grid: Grid,
     pub signals: Signals,
     pub demand: Demand,
+    /// The links closed to vehicles, which the game closes and the level does not: no trip
+    /// starts or ends on one.
+    #[serde(skip)]
+    pub closed: Vec<LinkId>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -743,7 +747,8 @@ impl StarterCity {
     }
 
     /// Where the city's trips start and end: each gate, in the order of [`gates`](Self::gates),
-    /// then each block with anything on it, by row and then column.
+    /// then each block with anything on it, by row and then column, each on its links that are
+    /// not closed.
     pub fn ends(&self) -> Vec<End> {
         let mut ends: Vec<End> =
             self.gates().into_iter().map(|g| End { on: vec![g.entry], off: vec![g.exit], place: Place::Gate(g) }).collect();
@@ -753,6 +758,10 @@ impl StarterCity {
         for (row, column) in blocks {
             let kerbs = self.kerbs(column, row).to_vec();
             ends.push(End { on: kerbs.clone(), off: kerbs, place: Place::Block(column, row) });
+        }
+        for end in &mut ends {
+            end.on.retain(|l| !self.closed.contains(l));
+            end.off.retain(|l| !self.closed.contains(l));
         }
         ends
     }

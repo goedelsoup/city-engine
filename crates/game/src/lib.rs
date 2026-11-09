@@ -1631,6 +1631,34 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
     distribute(&origins, &destinations, |o, d| !ends.iter().any(|e| e.on.contains(&o) && e.off.contains(&d)))
 }
 
+/// `trips`, between the links of the ends `from`, spread again over the links of `to`, the same
+/// ends in the same order, which send `sent`: what passed between two ends passes between them
+/// still, an equal share between each link one starts trips on and each the other ends them on,
+/// from every end to every other that sends anything, in the order [`city_trips`] gives. As the
+/// city's trips are spread by each end's rate alone, they are the trips `city_trips` gives on
+/// `to`'s links, and the heavy trips among them keep step with them.
+fn respread(from: &[End], to: &[End], sent: &[f64], trips: &[Trips]) -> Vec<Trips> {
+    let end = |link: LinkId, on: bool| {
+        from.iter().position(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).expect("every trip runs between ends")
+    };
+    let mut between = vec![vec![0.0; to.len()]; to.len()];
+    for t in trips {
+        between[end(t.origin, true)][end(t.destination, false)] += t.rate;
+    }
+    let mut out = Vec::new();
+    for (i, (a, row)) in to.iter().zip(&between).enumerate() {
+        for &origin in &a.on {
+            for (j, (b, &rate)) in to.iter().zip(row).enumerate() {
+                if i != j && sent[j] > 0.0 {
+                    let each = rate / (a.on.len() * b.off.len()) as f64;
+                    out.extend(b.off.iter().map(|&destination| Trips { origin, destination, rate: each }));
+                }
+            }
+        }
+    }
+    out
+}
+
 /// The heavy vehicles among `trips`, the city's in `hour`, each trip's rate scaled by its heavy
 /// share: the larger of the shares of its ends' trips that are heavy, an end's being
 /// `share_130` of the departures at it from industrial parks (land use 130), as
@@ -2430,6 +2458,11 @@ impl Game {
                 self.lens.set_source_rate(link, rate / end.on.len() as f64);
             }
         }
+        for &link in &self.city.closed {
+            if self.lens.meso().has_source(link) {
+                self.lens.set_source_rate(link, 0.0);
+            }
+        }
     }
 
     /// Restarts the five-minute clock as the hour turns, and finds when it turns next.
@@ -3188,6 +3221,59 @@ impl Game {
         self.resplit(false)
     }
 
+    /// Closes `links` to vehicles, or opens them again, as a modal filter does: no route enters a
+    /// closed link, on meso or micro, from the routes found next, and no trip starts or ends on
+    /// one, so a block's trips start and end an equal share on each of its kerbs left open (see
+    /// [`StarterCity::ends`]), what passed between two ends passing between them still. The trips
+    /// are split again if they are split by mode, and assigned again at once. Vehicles already on
+    /// a closed link, or bound for it, drive on. Refused, with nothing changed, if a link is not
+    /// the city's or is a gate's, if a block would be left with no kerb open, or if a trip could
+    /// no longer reach its end.
+    pub fn set_closed(&mut self, links: &[LinkId], closed: bool) -> Result<(), String> {
+        let n = self.network.graph().link_count();
+        if let Some(l) = links.iter().find(|l| l.0 >= n) {
+            return Err(format!("the city has no link {}", l.0));
+        }
+        if let Some(g) = self.city.gates().into_iter().find(|g| links.contains(&g.entry) || links.contains(&g.exit)) {
+            return Err(format!("links {} and {} are a gate's, and a gate is never closed", g.entry.0, g.exit.0));
+        }
+        let mut city = self.city.clone();
+        city.closed.retain(|l| !links.contains(l));
+        if closed {
+            city.closed.extend(links);
+        }
+        city.closed.sort_by_key(|l| l.0);
+        city.closed.dedup();
+        let (was, ends) = (self.city.ends(), city.ends());
+        if let Some(e) = ends.iter().find(|e| e.on.is_empty() || e.off.is_empty()) {
+            return Err(format!("{:?} would have no kerb open", e.place));
+        }
+        let mut network = self.lens.meso().clone();
+        for l in (0..n).map(LinkId) {
+            network.set_closed(l, city.closed.contains(&l));
+        }
+        let ite: Vec<(Vec<f64>, Arc<[Trips]>)> = self.ite.iter().map(|(r, t)| (r.clone(), respread(&was, &ends, r, t).into())).collect();
+        let arcs = assign::arcs(&network);
+        if let Some(t) = ite.iter().find_map(|(_, t)| assign::unreachable(n, &arcs, t)) {
+            return Err(format!("the trips from link {} could no longer reach link {}", t.origin.0, t.destination.0));
+        }
+        for l in (0..n).map(LinkId) {
+            self.lens.meso_mut().set_closed(l, city.closed.contains(&l));
+        }
+        self.network = Arc::new(self.lens.meso().clone());
+        if let Some((_, hours)) = &mut self.fleet {
+            hours.iter_mut().zip(&self.ite).for_each(|(h, (r, _))| *h = respread(&was, &ends, r, h));
+        }
+        self.ite = ite;
+        self.city = city;
+        self.resplit(true)
+    }
+
+    /// The links closed to vehicles, in order; see [`set_closed`](Self::set_closed).
+    pub fn closed(&self) -> &[LinkId] {
+        &self.city.closed
+    }
+
     /// Every link along a kerb of a block with dwellings, both ways, in order.
     pub fn streets_beside_homes(&self) -> Vec<LinkId> {
         let g = self.network.graph();
@@ -3465,6 +3551,57 @@ mod tests {
         assert_eq!((g.street_limit(homes[0]), g.lens.micro().link_idm(homes[0])), (None, free.0));
         assert_eq!(g.lens.meso().link_flow_density(homes[0]), &free.1);
         assert!((heard(&g) - free.2).abs() < 1e-6 * free.2);
+    }
+
+    #[test]
+    fn a_closed_street_carries_no_route_and_its_blocks_trips_leave_by_their_other_kerbs() {
+        let mut g = game();
+        let n = g.network.graph().link_count();
+        let kerb = g.city.kerbs(2, 2)[1];
+        let gr = g.network.graph();
+        let back = (0..n).map(LinkId).find(|&l| gr.link(l).from == gr.link(kerb).to && gr.link(l).to == gr.link(kerb).from).unwrap();
+        let mut street = vec![kerb, back];
+        street.sort_by_key(|l| l.0);
+        let (day, ite) = (g.vehicles_a_day(), g.ite.clone());
+        let rate = |t: &[Trips]| t.iter().map(|t| t.rate).sum::<f64>();
+        // A gate, a block's every kerb and a link the city lacks are refused, with nothing changed.
+        let gate = g.city.gates()[0];
+        assert!(g.set_closed(&[gate.entry], true).is_err());
+        assert!(g.set_closed(&g.city.kerbs(1, 1), true).is_err());
+        assert!(g.set_closed(&[LinkId(n)], true).is_err());
+        assert!(g.closed().is_empty() && !g.lens.meso().closed(kerb));
+        g.set_closed(&street, true).unwrap();
+        assert_eq!(g.closed(), &street[..]);
+        assert!(street.iter().all(|&l| g.lens.meso().closed(l) && g.network.closed(l)));
+        let shut = g.vehicles_a_day();
+        for &l in &street {
+            assert_eq!(shut[l.0], (0.0, 0.0), "link {} against {:?}", l.0, day[l.0]);
+            assert!(day[l.0].0 > 0.0);
+        }
+        for (h, (_, t)) in g.ite.iter().enumerate() {
+            assert!(!t.iter().any(|t| street.contains(&t.origin) || street.contains(&t.destination)));
+            assert!((rate(t) - rate(&ite[h].1)).abs() < 1e-9 * rate(&ite[h].1), "hour {h}");
+        }
+        let ends = g.city.ends();
+        assert_eq!(ends.iter().find(|e| e.place == Place::Block(2, 2)).unwrap().on.len(), 3);
+        // From the start, nothing drives onto the closed street, on micro or meso.
+        run(&mut g, 600.0);
+        let metres = g.link_metres();
+        assert!(street.iter().all(|l| metres[l.0] == 0.0), "{:?}", street.iter().map(|l| metres[l.0]).collect::<Vec<_>>());
+        assert!(metres.iter().sum::<f64>() > 0.0);
+        // Opened again, the trips are as founded, and the routes with them.
+        g.set_closed(&street, false).unwrap();
+        assert!(g.closed().is_empty() && !g.lens.meso().closed(kerb));
+        for (h, (_, t)) in g.ite.iter().enumerate() {
+            assert_eq!(t.len(), ite[h].1.len());
+            for (a, b) in t.iter().zip(ite[h].1.iter()) {
+                assert!((a.origin, a.destination) == (b.origin, b.destination) && (a.rate - b.rate).abs() < 1e-12 * b.rate.max(1.0));
+            }
+        }
+        let open = g.vehicles_a_day();
+        for (l, (a, b)) in open.iter().zip(&day).enumerate() {
+            assert!((a.0 + a.1 - b.0 - b.1).abs() < 1e-3 * (b.0 + b.1).max(1.0), "link {l}: {a:?} against {b:?}");
+        }
     }
 
     #[test]
