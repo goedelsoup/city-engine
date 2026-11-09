@@ -8,10 +8,15 @@
 //! the city's ledger ([`Ledger`]): each price year's balance since the game began, each line
 //! booked as the game's time passes and the streets built charged as their works start, and the
 //! accounts carried into one year's dollars the same way. The ledger books the lines as they are now, kept so on
-//! every frame whether the readout is on or not.
+//! every frame whether the readout is on or not. It borrows ([`BorrowingDefaults`]): the readout
+//! gives what the city owes, the interest it has paid and the most it may owe after a build,
+//! past which the street tool's build is refused.
 
 use bevy::prelude::*;
-use game::{by_price_year, carried, BudgetDefaults, BudgetLine, Game, Ledger, LedgerDefaults, PriceCarry, Side, StreetBuildingDefaults};
+use game::{
+    by_price_year, carried, BorrowingDefaults, BudgetDefaults, BudgetLine, Game, Ledger, LedgerDefaults, PriceCarry, Side,
+    StreetBuildingDefaults,
+};
 
 use crate::City;
 
@@ -49,7 +54,9 @@ impl Budget {
         let defaults = BudgetDefaults::load(root)?;
         let lines = game.budget(&defaults, HORIZON)?;
         let (b, d) = (StreetBuildingDefaults::load(root)?, LedgerDefaults::load(root)?);
-        game.open_ledger(Ledger::new(lines.clone(), &defaults.streets, &b, &d));
+        let mut ledger = Ledger::new(lines.clone(), &defaults.streets, &b, &d);
+        ledger.borrow(BorrowingDefaults::load(root)?);
+        game.open_ledger(ledger);
         Ok(Budget { defaults, carry: PriceCarry::load(root)?, lines, held: held(game), on: false })
     }
 
@@ -97,6 +104,16 @@ impl Budget {
             if let Some(all) = l.carried(&self.carry) {
                 s.push_str(&format!("\n  all carried into {} dollars: {:+.1}", self.carry.to, all / 1e3));
             }
+            if let (Some(owed), Some(limit), Some(b)) = (l.owed(), l.debt_limit(), l.borrowing()) {
+                s.push_str(&format!(
+                    "\n  owed {:.1}, at {}% a year, interest paid {:.1}; a build may leave it owing up to {:.1}, {} budget years of its takings, the game's limit",
+                    owed / 1e3,
+                    100.0 * b.rate,
+                    l.interest_paid() / 1e3,
+                    limit / 1e3,
+                    b.limit
+                ));
+            }
             if let Some(e) = l.entries().last() {
                 s.push_str(&format!("\n  last: {} {:+.1} in {} dollars", e.label, e.amount / 1e3, e.year));
             }
@@ -139,6 +156,7 @@ mod tests {
         assert!(text.contains("ledger after 0.00 budget years"), "{text}");
         assert!(text.contains("all carried into 2025 dollars by BLS CPI-U") && text.contains("eleven months"), "{text}");
         assert!(text.contains("all carried into 2025 dollars: +0.0"), "{text}");
+        assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("3 budget years of its takings"), "{text}");
         budget.refresh(&mut game);
         assert_eq!(budget.lines[3].a_year, tax);
         crate::price::Prices::load(&root, &game).expect("prices").develop(&mut game);
