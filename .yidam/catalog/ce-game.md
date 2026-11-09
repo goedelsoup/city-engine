@@ -938,3 +938,11 @@ ischaemic heart disease over the dwellings by NoiseRisk::over, or none for a cit
 dwellings. The test the_dwellings_noise_risk_weights_each_block_s_loudest_side_by_its_dwellings
 holds that it matches each block's risk weighted by its dwellings by hand. The crate's 93 tests
 pass.
+
+Game::active_health, read at commit a41c98ce, sums the day's person trips and the person-seconds
+they walk and cycle from Game::travel, and gives the share of the week a worker walks and
+cycles who makes each of the gameplay default's commutes a week at the day's mean per person
+trip, with WHO HEAT's risk reduction for each, given apart, or none if the trips are not split
+by mode. The test heat_takes_the_day_s_mean_walk_and_ride_per_person_trip_for_each_commute holds
+that it matches those sums worked by hand and that the starter city as loaded walks and cycles
+enough for both reductions to be above none. The crate's 94 tests pass.

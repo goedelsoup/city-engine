@@ -17,7 +17,8 @@
 //! under it. `S` steps the limit the
 //! streets are signed with, and the cars, the trips and the noise at the façades follow; `H`
 //! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. `N` gives
-//! the road noise the dwellings hear and the risk of heart disease it gives them. `R` turns
+//! the road noise the dwellings hear and the risk of heart disease it gives them, and what the
+//! walking and cycling the trips make is worth to health. `R` turns
 //! build mode on: a click picks segments of the lattice round the grid, the readout gives their
 //! cost and a forecast of what they would carry and take off the homes, and Enter builds them;
 //! the city is laid again off the frame, and streets being built are drawn hatched. Vehicles
@@ -439,7 +440,7 @@ fn hud(
     if let Some(t) = streets.text(game) {
         s.push_str(&t);
     }
-    if let Some(t) = health.text() {
+    if let Some(t) = health.text(game) {
         s.push_str(&t);
     }
     if budget.on {

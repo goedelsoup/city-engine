@@ -150,6 +150,10 @@ slice of traffic:
   (`--example noise-health-probe`): every street signed 30 km/h lowers it from 1.06477 to
   1.05051, the streets beside homes alone to 1.05023, and no lever brings a dwelling under the
   threshold. It counts no cases, since the corpus holds no baseline incidence for any city.
+  `Game::active_health` gives WHO HEAT's benefit of the walking and cycling the day's trips make,
+  for a worker making each commute at the mean trip, and `N` shows it too
+  (`--example active-health-probe`): walking takes 0.01971 off the risk as founded, and no lever
+  moves it past 0.02011.
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
@@ -1281,7 +1285,8 @@ and heavy vehicles then want and the level the average dwelling hears; `H` signs
 streets beside homes 30 km/h, and both give the loudest home's and the loudest block's level too.
 `N` gives the level the average dwelling hears, the dwellings above the 54 dB threshold and the
 risk of ischaemic heart disease over them against a quiet street's, worked out again as the
-city's homes, streets or speeds change. Vehicles are shaded
+city's homes, streets, speeds or cordon charge change, and the minutes a week a worker at the
+day's mean trip walks and cycles, with WHO HEAT's reduction in mortality risk for each. Vehicles are shaded
 against the cars' desired speed on their own link. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
@@ -1489,7 +1494,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**257 nodes** · 15 open · 282 sources · claims 1890v / 868i / 34o · edges 574v / 21i / 0o · genesis 2026-10-18
+**258 nodes** · 15 open · 283 sources · claims 1893v / 872i / 34o · edges 576v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

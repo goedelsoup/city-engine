@@ -1767,6 +1767,22 @@ pub struct NoiseHealth {
     pub relative_risk: f64,
 }
 
+/// What the walking and cycling the city's trips make is worth to health by WHO HEAT, by
+/// [`Game::active_health`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ActiveHealth {
+    /// Person trips a day.
+    pub persons: f64,
+    /// The share of the week a worker walks, and cycles, who makes the commutes a week of the
+    /// gameplay default `heat-commutes-a-week`, each walking and cycling the day's mean per
+    /// person trip.
+    pub walking: f64,
+    pub cycling: f64,
+    /// HEAT's reduction in all-cause mortality risk at those shares, walking's and cycling's.
+    pub walking_off: f64,
+    pub cycling_off: f64,
+}
+
 /// Non-exhaust PM2.5 emitted beside a block, by [`Game::block_pm25`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BlockPm25 {
@@ -2750,6 +2766,32 @@ impl Game {
     /// not split, as nothing is counted then.
     pub fn travel(&self, hour: usize) -> Travel {
         self.active.get(hour).copied().unwrap_or_default()
+    }
+
+    /// What the walking and cycling the day's trips make is worth to health by `h`'s WHO HEAT:
+    /// the day's person-seconds walked and cycled over its person trips, by
+    /// [`travel`](Self::travel), made by a worker on each of `h`'s commutes a week, as a share
+    /// of the week, and the risk reduction HEAT gives each. Walking and cycling are given apart,
+    /// as the pack gives no rule for combining them. None if the trips are not split by mode.
+    pub fn active_health(&self, h: &HeatDefaults) -> Option<ActiveHealth> {
+        const WEEK: f64 = 7.0 * 86_400.0;
+        let day = (0..24).map(|hour| self.travel(hour)).fold(Travel::default(), |a, t| Travel {
+            persons: a.persons + t.persons * 3600.0,
+            walking: a.walking + t.walking * 3600.0,
+            cycling: a.cycling + t.cycling * 3600.0,
+            driving: a.driving + t.driving * 3600.0,
+        });
+        if self.split.is_none() || day.persons <= 0.0 {
+            return None;
+        }
+        let (walking, cycling) = (day.walking / day.persons * h.commutes / WEEK, day.cycling / day.persons * h.commutes / WEEK);
+        Some(ActiveHealth {
+            persons: day.persons,
+            walking,
+            cycling,
+            walking_off: h.walking.risk_reduction(walking),
+            cycling_off: h.cycling.risk_reduction(cycling),
+        })
     }
 
     /// The cordon charged, if the city's trips are split by mode.
@@ -5449,6 +5491,24 @@ mod tests {
         let (opened, drawn) = open.priced(&city).unwrap();
         assert!(drawn > 1.0, "{drawn}");
         assert!(price(&opened) < price(&now), "{} {}", price(&opened), price(&now));
+    }
+
+    #[test]
+    fn heat_takes_the_day_s_mean_walk_and_ride_per_person_trip_for_each_commute() {
+        let root = pack::repo_root().unwrap();
+        let h = HeatDefaults::load(&root).unwrap();
+        let g = Game::load(&root).unwrap();
+        let a = g.active_health(&h).expect("the game splits its trips");
+        let (mut persons, mut walked, mut cycled) = (0.0, 0.0, 0.0);
+        for hour in 0..24 {
+            let t = g.travel(hour);
+            (persons, walked, cycled) = (persons + t.persons * 3600.0, walked + t.walking * 3600.0, cycled + t.cycling * 3600.0);
+        }
+        let week = 7.0 * 86_400.0;
+        assert!((a.persons - persons).abs() < 1e-6);
+        assert!((a.walking - walked / persons * 10.0 / week).abs() < 1e-12 && (a.cycling - cycled / persons * 10.0 / week).abs() < 1e-12);
+        assert_eq!((a.walking_off, a.cycling_off), (h.walking.risk_reduction(a.walking), h.cycling.risk_reduction(a.cycling)));
+        assert!(a.walking_off > 0.0 && a.cycling_off > 0.0);
     }
 
     #[test]
