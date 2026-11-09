@@ -2153,6 +2153,8 @@ pub struct Travel {
     pub cycling: f64,
     /// Vehicle-metres driven a second, heavy vehicles' among them.
     pub driving: f64,
+    /// Those of the vehicle-metres driven by trips with an end on a block.
+    pub block_driving: f64,
 }
 
 /// `trips`, the city's in some hour, split by mode as `split` has it, with what each end then
@@ -2209,6 +2211,9 @@ fn split_trips(
         active.walking += persons * shares[5] * walk / s.traveller.walk_speed;
         active.cycling += persons * shares[4] * metres / s.traveller.bike_speed;
         active.driving += rate * metres;
+        if [o, d].iter().any(|&i| matches!(ends[i].place, Place::Block(..))) {
+            active.block_driving += rate * metres;
+        }
     }
     Ok((rates, out, active))
 }
@@ -2997,6 +3002,7 @@ impl Game {
             walking: a.walking + t.walking * 3600.0,
             cycling: a.cycling + t.cycling * 3600.0,
             driving: a.driving + t.driving * 3600.0,
+            block_driving: a.block_driving + t.block_driving * 3600.0,
         });
         if self.split.is_none() || day.persons <= 0.0 {
             return None;
@@ -4435,6 +4441,9 @@ mod tests {
         let (macro_, near) = (MacroDefaults::load(&root).unwrap(), NearDefaults::load(&root).unwrap());
         let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
         let mut game = Game::load(&root).unwrap();
+        // The blocks' trips drive some of the city's vehicle-metres, and the gates' between them the rest.
+        let (all, blocks) = (0..24).map(|h| game.travel(h)).fold((0.0, 0.0), |a, t| (a.0 + t.driving, a.1 + t.block_driving));
+        assert!(blocks > 0.0 && blocks < all, "{blocks} of {all}");
         let free = game.city().clone();
         game.set_near(Some(&near), &macro_, Some(&fleet)).unwrap();
         let n = game.city().near.clone().expect("near");
