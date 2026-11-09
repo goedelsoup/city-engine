@@ -1000,3 +1000,8 @@ block to a block, that 28 of its gates send nothing, and that its meso city buil
 development_founded_on_the_starter_city_is_development_as_loaded holds that founding on the starter
 city gives the founding DevelopmentDefaults::load does, and founding on the larger city another.
 The crate's 99 tests pass.
+At 0f8d2fe0 each split hour's Travel also records block_driving, the vehicle-metres a second
+driven by trips with an end on a block, and ActiveHealth's day sums it. The test
+near_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_blocks_closer holds that on the
+starter city the blocks' trips drive more than none of the day's vehicle-metres and less than
+all of them. The crate's 99 tests pass.
