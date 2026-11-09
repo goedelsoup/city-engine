@@ -64,6 +64,16 @@ description: |
   further streets chases the through traffic from street to street within the office core
   rather than quietening it, and the loudest block is the wrong measure of what a limit does
   to homes. [inference]
+  **With the cordon.** A charge of 4 dollars on the vehicles driving into the office blocks cuts
+  the vehicles a day crossing in from 2384 to 2195, but the vehicle-km past the offices only
+  from 1699 to 1688 with the homes' streets signed, and the loudest block's level only from 67.83
+  to 67.82 dB; signing the homes' streets leaves the crossings in as they were. [verified]
+  Source: [the cordon and limit probe](../../catalog/ce-cordon-and-limit-probe.md) at 428ca9f3.
+  The kerb past 3,2's east side alone carries 3793 vehicles a day with the homes' streets
+  signed. [verified] Source: [the loudest block probe](../../catalog/ce-loudest-block-probe.md)
+  at b33f8af8. So most of the traffic past the offices passes through them rather than ending in
+  them, a charge on driving in does not reach it, and the two levers act on different traffic.
+  [inference]
 properties:
   status: decided
   decided_at: d00a9875
