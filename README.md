@@ -165,7 +165,12 @@ slice of traffic:
   each end sends to the blocks by ARSW's commuting decay in the time between them, its gates'
   share untouched, and `N` gives the trips walked and walking's share. In the starter city only
   1.4% of the busiest hour's trips run block to block, so it leaves walking's share at 0.0935, as
-  founded (`--example near-trips-probe`).
+  founded (`--example near-trips-probe`). `larger-city.toml` is a second map, 49 blocks with one
+  site a side, loaded by `Game::load_map`, on which 52.0% of those trips run block to block and
+  walking's share is 0.2478. There near trips and five rounds of development, founded on that map
+  by `DevelopmentDefaults::founded_on`, raise the share to 0.2547, but the shorter trips walk
+  fewer minutes, and HEAT's risk off falls from 0.02006 to 0.01979
+  (`--example near-trips-probe -- 5 larger-city.toml`).
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
