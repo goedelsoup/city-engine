@@ -202,3 +202,7 @@ that are, or will be, junctions, but not the founded streets' junctions, in orde
 on through a point where it meets nothing and bends not." The test
 a_click_picks_an_open_segment_and_enter_builds_the_ring now holds that the whole ring builds
 with 32 segments of works opening in 24 hours. The crate's 15 tests pass.
+
+At 397bbc40 the price overlay shades "Each block shaded by nested outlines inside its sidewalks,
+each part apart where streets are built across it", each part placed by Part::span, so a block
+cut both ways is shaded in quarters. The crate's 15 tests pass.

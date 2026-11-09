@@ -188,11 +188,14 @@ slice of traffic:
   closure still makes the homes louder (`--example bypass-probe`).
   A street built across a block cuts it in two as it opens: the road takes 0.1765 of its floor
   and dwellings, and the rest splits evenly between two halves that keep its land use, each
-  with its own kerbs and trip end; a block is cut one way only as yet, and demolishing the
-  street makes it whole again without the strip. Across the office block the new street
-  carries 1040 vehicles a day and the block's loudest side falls from 66.59 to 65.43 dB; across
-  a home block its price of a dwelling's floor rises from 0.9547 to 1.0512
-  (`--example cut-block-probe`).
+  with its own kerbs and trip end; demolishing the street makes it whole again without the
+  strip. Across the office block the new street carries 1040 vehicles a day and the block's
+  loudest side falls from 66.59 to 65.43 dB; across a home block its price of a dwelling's
+  floor rises from 0.9547 to 1.0512 (`--example cut-block-probe`). A second street the other
+  way cuts a block into quarters, leaving 0.6782 of it, and one that would cross a block only
+  part way is refused. Prices stay with the block, and development grows each part alike: a
+  cross through a home block raises its price to 1.1494, enough that a round of development
+  grows it (`--example quarter-block-probe`).
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
@@ -1456,7 +1459,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**252 nodes** · 15 open · 277 sources · claims 1868v / 852i / 34o · edges 561v / 21i / 0o · genesis 2026-10-18
+**252 nodes** · 15 open · 278 sources · claims 1871v / 853i / 34o · edges 561v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

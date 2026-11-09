@@ -222,8 +222,8 @@ fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
     }
 }
 
-/// Each block shaded by nested outlines inside its sidewalks, each half apart where a street
-/// is built across it, and ringed in white where new floor would pay.
+/// Each block shaded by nested outlines inside its sidewalks, each part apart where streets
+/// are built across it, and ringed in white where new floor would pay.
 fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
     if !prices.on {
         return;
@@ -232,24 +232,19 @@ fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
     let inset = (grid.street_width() / 2.0 + grid.sidewalk) as f32;
     let (block, edge) = (grid.block as f32, grid.edge as f32);
     for b in &prices.values {
-        let centre = Vec2::new(edge + (b.column as f32 - 0.5) * block, edge + (b.row as f32 - 0.5) * block);
+        let corner = Vec2::new(edge + (b.column - 1) as f32 * block, edge + (b.row - 1) as f32 * block);
         let colour = crate::pm25::colour(dearness(b.land_rent));
-        let quarter = block / 4.0;
-        let parts: Vec<(Vec2, Vec2)> = match city.game.city().cut(b.column, b.row) {
-            None => vec![(centre, Vec2::splat(block))],
-            Some(halves) => halves
-                .iter()
-                .map(|h| {
-                    let (offset, size) = match h {
-                        Part::West => (Vec2::new(-quarter, 0.0), Vec2::new(block / 2.0, block)),
-                        Part::East => (Vec2::new(quarter, 0.0), Vec2::new(block / 2.0, block)),
-                        Part::South => (Vec2::new(0.0, -quarter), Vec2::new(block, block / 2.0)),
-                        _ => (Vec2::new(0.0, quarter), Vec2::new(block, block / 2.0)),
-                    };
-                    (centre + offset, size)
-                })
-                .collect(),
-        };
+        let parts: Vec<(Vec2, Vec2)> = city
+            .game
+            .city()
+            .cut(b.column, b.row)
+            .unwrap_or(vec![Part::Whole])
+            .into_iter()
+            .map(|p| {
+                let [w, s, e, n] = p.span().map(|x| x as f32 * block);
+                (corner + Vec2::new(w + e, s + n) / 2.0, Vec2::new(e - w, n - s))
+            })
+            .collect();
         for (centre, size) in parts {
             let mut side = size - Vec2::splat(2.0 * inset);
             if prices.pays(b) {
