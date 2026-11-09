@@ -2767,6 +2767,24 @@ impl Game {
             .collect()
     }
 
+    /// The vehicles a weekday of the trips `class` picks crossing each link, by link id: each
+    /// hour's trips routed as [`vehicles_by_hour`](Self::vehicles_by_hour) routes them, with the
+    /// picked ones followed along their routes as the assignment marks trips (see
+    /// [`assign_meso_marked`](assign::assign_meso_marked)), cars and heavy vehicles alike. The
+    /// links' flows are the equilibrium's, but how they divide among trips is one of many the
+    /// equilibrium allows.
+    pub fn vehicles_a_day_marked(&self, class: impl Fn(&Trips) -> bool) -> Vec<f64> {
+        let mut day = vec![0.0; self.network.graph().link_count()];
+        for (_, trips) in &self.hours {
+            let marked: Vec<Trips> = trips.iter().filter(|t| class(t)).copied().collect();
+            let (a, _) = route_with(&self.network, trips, &marked, self.bpr, None);
+            for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.marked) {
+                day[arc.link.0] += f * 3600.0;
+            }
+        }
+        day
+    }
+
     /// The road noise at each of the city's blocks' façades in a weekday, in the order of
     /// [`block_values`]. Each hour every link's vehicles, as
     /// [`vehicles_by_hour`](Self::vehicles_by_hour) routes them, are a line of light vehicles at
@@ -3447,6 +3465,24 @@ mod tests {
         assert_eq!((g.street_limit(homes[0]), g.lens.micro().link_idm(homes[0])), (None, free.0));
         assert_eq!(g.lens.meso().link_flow_density(homes[0]), &free.1);
         assert!((heard(&g) - free.2).abs() < 1e-6 * free.2);
+    }
+
+    #[test]
+    fn marked_trips_divide_each_link_s_vehicles_between_a_class_and_the_rest() {
+        let g = game();
+        let day = g.vehicles_a_day();
+        let all = g.vehicles_a_day_marked(|_| true);
+        let none = g.vehicles_a_day_marked(|_| false);
+        let gates: Vec<LinkId> = g.city.ends().into_iter().filter(|e| matches!(e.place, Place::Gate(_))).flat_map(|e| e.on).collect();
+        let (from, rest) =
+            (g.vehicles_a_day_marked(|t| gates.contains(&t.origin)), g.vehicles_a_day_marked(|t| !gates.contains(&t.origin)));
+        for (l, &(cars, heavy)) in day.iter().enumerate() {
+            let total = cars + heavy;
+            assert!((all[l] - total).abs() < 1e-6 * total.max(1.0), "link {l}: {} against {total}", all[l]);
+            assert!(none[l].abs() < 1e-9 && from[l] >= -1e-9 && rest[l] >= -1e-9);
+            assert!((from[l] + rest[l] - total).abs() < 1e-3 * total.max(1.0), "link {l}: {} and {} against {total}", from[l], rest[l]);
+        }
+        assert!(from.iter().sum::<f64>() > 0.0 && rest.iter().sum::<f64>() > 0.0);
     }
 
     #[test]
