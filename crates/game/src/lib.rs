@@ -2132,13 +2132,14 @@ pub struct Game {
     /// shows WALK, s, and whether a vehicle gives way to a walker heading for its half; none
     /// until [`set_walkers`](Self::set_walkers).
     walkers: Option<(Walkers, Vec<Crossing>, f64, bool)>,
-    /// The city's heavy vehicles, if it has any: how they drive, and its heavy trips in each
-    /// hour of the day; none until [`set_fleet`](Self::set_fleet).
+    /// The city's heavy vehicles, if it has any: how they drive with no limit, and its heavy
+    /// trips in each hour of the day; none until [`set_fleet`](Self::set_fleet).
     fleet: Option<(IdmParams, Vec<Vec<Trips>>)>,
-    /// The limit the streets are signed with, if any, and the heavy set the fleet was given,
-    /// before the limit takes its share of it.
+    /// The limit the city's streets are signed with, if any; the limit each link is signed with
+    /// in its place, by link id; and the cars' set with no limit.
     limit: Option<SpeedLimit>,
-    free_heavy: Option<IdmParams>,
+    streets: Vec<Option<SpeedLimit>>,
+    free_car: IdmParams,
     /// The share of the flow through each link that is heavy, as the routes in effect have it.
     heavy_shares: Vec<f64>,
     /// Metres meso's heavy vehicles drove on each link, at the shares then in effect, to when
@@ -2169,10 +2170,12 @@ impl Game {
         macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
         let signed = SpeedLimitDefaults::load(root, km_h)?;
         let mut game = Game::new(&city, signed.micro, &signed.meso, &macro_);
-        game.limit = signed.limit;
+        let free = MicroDefaults::load(root)?;
+        (game.limit, game.free_car) = (signed.limit, free.idm.1);
         // A heavy vehicle's speed is a share of the car's it would choose with no limit, and
         // the limit then takes its own share of the heavy speed's excess over it.
-        game.set_fleet(&FleetDefaults::load(root, &MicroDefaults::load(root)?)?, &macro_);
+        game.set_fleet(&FleetDefaults::load(root, &free)?, &macro_);
+        game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
         Ok(game)
@@ -2185,6 +2188,7 @@ impl Game {
 
     /// As [`new`](Self::new), with `seed` drawing the routes of vehicles entering the lens.
     pub fn with_seed(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults, seed: u64) -> Self {
+        let free_car = defaults.idm.1;
         let mut micro = city.build_streets(
             |g| {
                 let mut sim = MicroSim::new(g, defaults.idm.1, MICRO_STEP, defaults.stop.1);
@@ -2228,7 +2232,8 @@ impl Game {
             walkers: None,
             fleet: None,
             limit: None,
-            free_heavy: None,
+            streets: vec![None; links],
+            free_car,
             heavy_shares: vec![0.0; links],
             meso_heavy: (vec![0.0; links], vec![0.0; links]),
             founding_ends: Vec::new(),
@@ -2263,9 +2268,7 @@ impl Game {
         }
         self.city = city;
         if let Some(f) = fleet {
-            self.free_heavy = Some(f.heavy);
-            self.fleet =
-                Some((self.signed(f.heavy), (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
+            self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
         }
         self.resplit(false)
     }
@@ -2505,8 +2508,7 @@ impl Game {
     /// Heavy vehicles are not split by mode.
     pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
         let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.ite[h].1)).collect();
-        self.free_heavy = Some(fleet.heavy);
-        self.fleet = Some((self.signed(fleet.heavy), hours));
+        self.fleet = Some((fleet.heavy, hours));
         if self.split.is_some() {
             self.resplit(false).expect("the trips were split before");
         } else {
@@ -2768,17 +2770,18 @@ impl Game {
     /// The road noise at each of the city's blocks' façades in a weekday, in the order of
     /// [`block_values`]. Each hour every link's vehicles, as
     /// [`vehicles_by_hour`](Self::vehicles_by_hour) routes them, are a line of light vehicles at
-    /// the micro set's v0, as [`link_noise`](Self::link_noise) takes them, emitting rolling noise;
+    /// the cars' v0 on it, as [`link_noise`](Self::link_noise) takes them, emitting rolling noise;
     /// a façade hears its kerb's traffic and the other way's on the same street, each from the
     /// middle of its through lanes ([`Grid::facade_distances`](city::Grid::facade_distances)), by
     /// [`line_level`]; and its hours make a day–evening–night level by `n`'s periods. A weekday
     /// is taken for every day of the year.
     pub fn block_lden(&self, n: &NoiseExposureDefaults) -> Vec<BlockLden> {
-        let (g, v, (_, rolling)) = (self.network.graph(), self.defaults.idm.1.v0, &n.rolling);
+        let (g, (_, rolling)) = (self.network.graph(), &n.rolling);
         let (near, far) = self.city.grid.facade_distances();
         let hours = self.vehicles_by_hour();
         let power = |h: usize, l: LinkId| {
             let (cars, heavy) = hours[h][l.0];
+            let v = self.lens.micro().link_idm(l).v0;
             (cars + heavy > 0.0).then(|| rolling.per_metre(v, (cars + heavy) / v))
         };
         block_cells(&self.city)
@@ -3052,16 +3055,20 @@ impl Game {
 
     /// The A-weighted rolling sound power a metre of each link's traffic has averaged so far,
     /// dB re 10⁻¹² W/m, by link id, or `None` where nothing has driven it. As CNOSSOS-EU takes
-    /// a road, every vehicle is a light one passing at one speed, v_m, which the game, having no
-    /// speed limit, takes as the micro set's v0. A link's passes are the metres driven on it over
+    /// a road, every vehicle is a light one passing at one speed, v_m, which the game takes as
+    /// the cars' v0 under the limit the link is signed with (see
+    /// [`MicroSim::link_idm`](sim_core::micro::MicroSim::link_idm)). A link's passes are the metres driven on it over
     /// its length, on both tiers; its vehicles a metre are its passes a second over v_m; and their
     /// sound powers add as energy.
     pub fn link_noise(&self, noise: &RollingNoise) -> Vec<Option<f64>> {
-        let (g, t, v) = (self.network.graph(), self.lens.time(), self.defaults.idm.1.v0);
+        let (g, t) = (self.network.graph(), self.lens.time());
         self.link_metres()
             .iter()
             .enumerate()
-            .map(|(l, &m)| (m > 0.0 && t > 0.0).then(|| noise.per_metre(v, m / g.link(LinkId(l)).length / t / v)))
+            .map(|(l, &m)| {
+                let v = self.lens.micro().link_idm(LinkId(l)).v0;
+                (m > 0.0 && t > 0.0).then(|| noise.per_metre(v, m / g.link(LinkId(l)).length / t / v))
+            })
             .collect()
     }
 
@@ -3096,9 +3103,10 @@ impl Game {
         &self.defaults
     }
 
-    /// The IDM set heavy vehicles drive by; none without [`set_fleet`](Self::set_fleet).
-    pub fn heavy(&self) -> Option<&IdmParams> {
-        self.fleet.as_ref().map(|(p, _)| p)
+    /// The IDM set heavy vehicles drive by where the city's limit is signed; none without
+    /// [`set_fleet`](Self::set_fleet).
+    pub fn heavy(&self) -> Option<IdmParams> {
+        self.fleet.as_ref().map(|&(p, _)| self.signed(p))
     }
 
     /// The limit the streets are signed with, if any.
@@ -3124,14 +3132,84 @@ impl Game {
         }
         meso.set_approach_slowing(m.approach_slowing.as_ref().map(|a| &a.1));
         self.limit = signed.limit;
-        let heavy = self.free_heavy.map(|h| self.signed(h));
-        self.lens.set_drivers(signed.micro.idm.1, heavy);
-        if let (Some((driver, _)), Some(h)) = (&mut self.fleet, heavy) {
-            *driver = h;
-        }
         self.defaults = signed.micro.clone();
+        self.sign_streets()?;
         self.network = Arc::new(self.lens.meso().clone());
         self.resplit(false)
+    }
+
+    /// The limit `link` is signed with in place of the city's, if any.
+    pub fn street_limit(&self, link: LinkId) -> Option<SpeedLimit> {
+        self.streets[link.0]
+    }
+
+    /// Signs `links` with `limit` in place of the city's, or gives them back to the city's, as
+    /// the game runs: on them the cars and heavy vehicles give up the limit's share of their
+    /// desired speed's excess over it, meso loads them by the curve of the cars' set so slowed,
+    /// and the trips are split and assigned again. The charges meso makes for starting and
+    /// slowing stay the city's, and the noise beside a link is heard at the cars' speed on it.
+    /// Refused, with nothing changed, if a wave on a link's new curve would outrun one of its
+    /// meso cells.
+    pub fn set_street_limit(&mut self, links: &[LinkId], limit: Option<SpeedLimit>) -> Result<(), String> {
+        if let Some(l) = limit {
+            let (fd, meso) = (FlowDensity::from_idm(&l.on(&self.free_car)), self.lens.meso());
+            let reach = fd.wave() * meso.dt();
+            if let Some(&link) = links.iter().find(|&&k| meso.cell_length(k) < reach - 1e-9) {
+                return Err(format!(
+                    "link {}'s cells are {:.1} m, shorter than a wave's {reach:.1} m step",
+                    link.0,
+                    meso.cell_length(link)
+                ));
+            }
+        }
+        for &link in links {
+            self.streets[link.0] = limit;
+        }
+        self.sign_streets()?;
+        self.network = Arc::new(self.lens.meso().clone());
+        self.resplit(false)
+    }
+
+    /// Every link along a kerb of a block with dwellings, both ways, in order.
+    pub fn streets_beside_homes(&self) -> Vec<LinkId> {
+        let g = self.network.graph();
+        let mut links: Vec<LinkId> = block_cells(&self.city)
+            .into_iter()
+            .filter(|&(column, row)| {
+                self.city.demand.blocks.iter().any(|b| (b.column, b.row) == (column, row) && b.dwellings.is_some_and(|d| d > 0.0))
+            })
+            .flat_map(|(column, row)| self.city.kerbs(column, row))
+            .flat_map(|kerb| {
+                let (a, b) = (g.link(kerb).from, g.link(kerb).to);
+                std::iter::once(kerb).chain((0..g.link_count()).map(LinkId).filter(move |&l| g.link(l).from == b && g.link(l).to == a))
+            })
+            .collect();
+        links.sort_by_key(|l| l.0);
+        links.dedup();
+        links
+    }
+
+    /// Gives micro the cars' and heavy vehicles' sets with no limit, and signs each link with
+    /// its own limit, or else the city's: micro's vehicles on it drive by that limit, and meso
+    /// loads it by the city's curve or, with a limit of its own, the curve of the cars' set
+    /// under it.
+    fn sign_streets(&mut self) -> Result<(), String> {
+        self.lens.set_drivers(self.free_car, self.fleet.as_ref().map(|&(h, _)| h));
+        let mut curves: Vec<(SpeedLimit, FlowDensity)> = Vec::new();
+        for (l, street) in self.streets.iter().enumerate() {
+            let fd = match street {
+                Some(s) => match curves.iter().find(|(k, _)| k == s) {
+                    Some((_, fd)) => fd.clone(),
+                    None => {
+                        curves.push((*s, FlowDensity::from_idm(&s.on(&self.free_car))));
+                        curves[curves.len() - 1].1.clone()
+                    }
+                },
+                None => self.lens.meso().flow_density().clone(),
+            };
+            self.lens.set_link_limit(LinkId(l), street.or(self.limit), fd)?;
+        }
+        Ok(())
     }
 
     /// `p` less the share of its excess the streets' limit takes, if they are signed with one.
@@ -3313,7 +3391,7 @@ mod tests {
         let root = pack::repo_root().unwrap();
         let n = NoiseExposureDefaults::load(&root).unwrap();
         let (mut g, loaded) = (game(), Game::load_under(&root, Some(40.0)).unwrap());
-        let free = (g.defaults.idm.1, *g.heavy().unwrap(), g.block_lden(&n));
+        let free = (g.defaults.idm.1, g.heavy().unwrap(), g.block_lden(&n));
         run(&mut g, 60.0);
         g.set_speed_limit(&SpeedLimitDefaults::load(&root, Some(40.0)).unwrap()).unwrap();
         assert_eq!((g.defaults.idm.1, g.heavy(), g.speed_limit()), (loaded.defaults.idm.1, loaded.heavy(), loaded.speed_limit()));
@@ -3327,8 +3405,48 @@ mod tests {
         g.set_demand(g.city.demand.clone(), &macro_, Some(&fleet)).unwrap();
         assert_eq!(g.heavy(), loaded.heavy());
         g.set_speed_limit(&SpeedLimitDefaults::load(&root, None).unwrap()).unwrap();
-        assert_eq!((g.defaults.idm.1, *g.heavy().unwrap(), g.speed_limit()), (free.0, free.1, None));
+        assert_eq!((g.defaults.idm.1, g.heavy().unwrap(), g.speed_limit()), (free.0, free.1, None));
         assert!(g.block_lden(&n).iter().zip(&free.2).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 1e-6));
+    }
+
+    #[test]
+    fn streets_signed_beside_homes_slow_alone_quieten_the_homes_and_lift_again() {
+        let root = pack::repo_root().unwrap();
+        let n = NoiseExposureDefaults::load(&root).unwrap();
+        let mut g = game();
+        let homes = g.streets_beside_homes();
+        let links = g.lens.meso().graph().link_count();
+        assert!(!homes.is_empty() && homes.len() < links, "{} of {links}", homes.len());
+        let other = (0..links).map(LinkId).find(|l| !homes.contains(l)).unwrap();
+        let heard = |g: &Game| {
+            g.block_lden(&n)
+                .iter()
+                .map(|l| {
+                    let on: f64 =
+                        g.city.demand.blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
+                    on * l.db.unwrap_or(0.0)
+                })
+                .sum::<f64>()
+        };
+        let free = (g.lens.micro().link_idm(homes[0]), g.lens.meso().flow_density().clone(), heard(&g));
+        run(&mut g, 60.0);
+        let limit = SpeedLimitDefaults::load(&root, Some(30.0)).unwrap().limit;
+        g.set_street_limit(&homes, limit).unwrap();
+        assert_eq!(g.street_limit(homes[0]), limit);
+        assert_eq!((g.street_limit(other), g.speed_limit()), (None, None));
+        assert!(g.lens.micro().link_idm(homes[0]).v0 < free.0.v0);
+        assert_eq!(g.lens.micro().link_idm(other), free.0);
+        assert!(g.lens.meso().link_flow_density(homes[0]).free_speed() < free.1.free_speed());
+        assert_eq!(g.lens.meso().link_flow_density(other), &free.1);
+        assert!(heard(&g) < free.2);
+        run(&mut g, 120.0);
+        let signed = (g.lens.micro().link_idm(homes[0]), heard(&g));
+        assert!(g.set_street_limit(&homes, Some(SpeedLimit { limit: 0.0, share: -3.0 })).is_err());
+        assert_eq!((g.street_limit(homes[0]), g.lens.micro().link_idm(homes[0]), heard(&g)), (limit, signed.0, signed.1));
+        g.set_street_limit(&homes, None).unwrap();
+        assert_eq!((g.street_limit(homes[0]), g.lens.micro().link_idm(homes[0])), (None, free.0));
+        assert_eq!(g.lens.meso().link_flow_density(homes[0]), &free.1);
+        assert!((heard(&g) - free.2).abs() < 1e-6 * free.2);
     }
 
     #[test]
