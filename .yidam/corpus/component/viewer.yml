@@ -61,6 +61,9 @@ description: |
     the city's limit, and the readout sets the loudest block's level beside the average
     dwelling's; each vehicle is shaded against the cars' desired speed on its own link. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at b6e109cd.
+    From 8e26446a the readout also gives the loudest block with dwellings, since the loudest
+    block, once the homes' streets are signed, has none. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at 8e26446a.
 properties:
   crate: viewer
   source_path: crates/viewer
