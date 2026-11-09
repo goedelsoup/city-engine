@@ -1087,6 +1087,28 @@ pub fn game_levy_value(land: &Pack, defaults: &ChoicesFile) -> Result<(f64, u16,
     dwelling_value(land, defaults, "levy-dwelling-value")
 }
 
+/// The price index series of civic-infrastructure's pack that gameplay default
+/// `ledger-price-index` names to carry the ledger's dollars between price years, which must be
+/// annual averages in unit index. The series is the pack's; carrying a dollar by it is the
+/// game's step, never the corpus's.
+pub fn game_ledger_index(civic: &Pack, defaults: &ChoicesFile) -> Result<pack::PriceIndex, String> {
+    let id = "ledger-price-index";
+    let node = choice_str(defaults, id)?;
+    let series = civic.price_indices.iter().find(|i| i.node == node).ok_or_else(|| {
+        let nodes: Vec<&str> = civic.price_indices.iter().map(|i| i.node.as_str()).collect();
+        format!("{id} {node:?} is none of the pack's price indices: {nodes:?}")
+    })?;
+    if series.period != pack::IndexPeriod::AnnualAverage || series.unit != Unit::Index {
+        return Err(format!(
+            "{id} names {}, a {:?} series in {}; the game reads annual averages",
+            series.node,
+            series.period,
+            series.unit.symbol()
+        ));
+    }
+    Ok(series.clone())
+}
+
 /// Webster's rule for a signal's cycle, from the model's one set, with the set's id: its
 /// lost-time multiplier, unit 1, and added constant, s. How the game turns the rule into a plan
 /// is the gameplay defaults': its phases share the cycle in proportion to their critical flow

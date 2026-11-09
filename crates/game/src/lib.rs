@@ -753,6 +753,53 @@ impl LevyDefaults {
     }
 }
 
+/// What carries the city's dollars between price years: the price index series of
+/// civic-infrastructure's pack that gameplay default `ledger-price-index` names, and the last
+/// year it prints, into whose dollars every account is carried. A dollar of year `y` is carried
+/// by the series' value in that year over its value in `y`. The series is the corpus's; the
+/// carrying, and which series carries the ledger, are the game's.
+#[derive(Debug, Clone)]
+pub struct PriceCarry {
+    pub series: pack::PriceIndex,
+    /// The year carried to, the last the series prints.
+    pub to: u16,
+}
+
+impl PriceCarry {
+    /// Reads it from gameplay-defaults.toml and civic-infrastructure's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let series = binding::game_ledger_index(&ci, &defaults)?;
+        let to = series
+            .values
+            .iter()
+            .filter_map(|v| v.year.parse::<u16>().ok())
+            .max()
+            .ok_or_else(|| format!("{} prints no year", series.node))?;
+        Ok(PriceCarry { series, to })
+    }
+
+    /// `amount` dollars of `year` in dollars of [`to`](Self::to), or `None` if the series
+    /// prints no value for `year`; no year is filled in.
+    pub fn carry(&self, amount: f64, year: u16) -> Option<f64> {
+        let at = |y: u16| self.series.get(&y.to_string());
+        Some(amount * at(self.to)? / at(year)?)
+    }
+
+    /// The series' note on the year carried to, if it has one.
+    pub fn note(&self) -> Option<&str> {
+        self.series.values.iter().find(|v| v.year == self.to.to_string()).and_then(|v| v.note.as_deref())
+    }
+}
+
+/// What `lines` spend and take in a year, each carried by `c` into its year's dollars and summed,
+/// or `None` if any line's price year is one the series does not print.
+pub fn carried(lines: &[BudgetLine], c: &PriceCarry) -> Option<(f64, f64)> {
+    let sum = |side| lines.iter().filter(|l| l.side == side).map(|l| c.carry(l.a_year, l.year)).sum::<Option<f64>>();
+    Some((sum(Side::Spends)?, sum(Side::Takes)?))
+}
+
 /// What building a street takes: the game days its works last before it opens (gameplay
 /// default `street-construction-days`), here in seconds, and the improvement whose price a
 /// lane-metre stands in for building one (gameplay default `street-build-cost-stand-in`), as
@@ -861,7 +908,7 @@ pub fn mean_albedo(surfaces: &[(f64, f64)]) -> (f64, f64) {
 }
 
 /// The budget's totals by price year, earliest first: what is spent and what is taken in a year,
-/// each summed only over lines in that year's dollars, as the engine holds no price index.
+/// each summed only over lines in that year's dollars. [`carried`] sums them across years.
 pub fn by_price_year(lines: &[BudgetLine]) -> Vec<(u16, f64, f64)> {
     let mut years: Vec<u16> = lines.iter().map(|l| l.year).collect();
     years.sort_unstable();
@@ -908,8 +955,9 @@ pub struct LedgerEntry {
 /// The city's running accounts, one for each price year, each opened at nothing. Each line of
 /// the budget books its year's dollars to its price year's account over the game time a budget
 /// year stands for, as the game's time passes, and building streets is charged to their costs'
-/// price year as its works start. No account is summed with another, as the engine holds no
-/// price index. Demolishing a street, or stopping its works, gives nothing back.
+/// price year as its works start. No account is summed with another, but
+/// [`carried`](Ledger::carried) gives them carried into one year's dollars by a price index.
+/// Demolishing a street, or stopping its works, gives nothing back.
 #[derive(Debug, Clone)]
 pub struct Ledger {
     lines: Vec<BudgetLine>,
@@ -987,6 +1035,12 @@ impl Ledger {
     /// Each price year's balance, earliest first.
     pub fn accounts(&self) -> &[(u16, f64)] {
         &self.accounts
+    }
+
+    /// Every account carried by `c` into its year's dollars and summed, or `None` if an
+    /// account's price year is one the series does not print.
+    pub fn carried(&self, c: &PriceCarry) -> Option<f64> {
+        self.accounts.iter().map(|&(y, balance)| c.carry(balance, y)).sum()
     }
 
     /// The one-off entries, in the order they were made.
@@ -4975,6 +5029,32 @@ mod tests {
         g.set_demand(demand, &macro_, None).unwrap();
         let tax = g.property_tax(&t, &d.values(g.city()).unwrap(), &d.founded);
         assert!(tax / founded > dwellings(&g) / before, "{} {}", tax / founded, dwellings(&g) / before);
+    }
+
+    #[test]
+    fn cpi_u_carries_every_price_year_into_2025_dollars_and_fills_in_no_year() {
+        let root = pack::repo_root().expect("repo root");
+        let c = PriceCarry::load(&root).expect("carry");
+        assert_eq!((c.series.publisher.as_str(), c.to), ("U.S. Bureau of Labor Statistics", 2025));
+        assert!(c.note().is_some_and(|n| n.contains("eleven months")));
+        assert!((c.carry(1000.0, 2002).unwrap() - 1000.0 * 321.943 / 179.9).abs() < 1e-9);
+        assert!((c.carry(1000.0, 1990).unwrap() - 1000.0 * 321.943 / 130.7).abs() < 1e-9);
+        assert_eq!(c.carry(1000.0, 2025), Some(1000.0));
+        assert_eq!(c.carry(1000.0, 1989), None);
+        let b = BudgetDefaults::load(&root).expect("budget");
+        let lines = game().budget(&b, 100.0).unwrap();
+        let (spends, takes) = carried(&lines, &c).unwrap();
+        let each = |side| lines.iter().filter(|l| l.side == side).map(|l| c.carry(l.a_year, l.year).unwrap()).sum::<f64>();
+        assert!((spends - each(Side::Spends)).abs() < 1e-6 && (takes - each(Side::Takes)).abs() < 1e-6);
+        let mut odd = lines.clone();
+        odd[0].year = 1989;
+        assert_eq!(carried(&odd, &c), None);
+        let d = LedgerDefaults::load(&root).unwrap();
+        let mut ledger = Ledger::new(lines.clone(), &b.streets, &StreetBuildingDefaults::load(&root).unwrap(), &d);
+        ledger.accrue(86400.0);
+        let whole: f64 = ledger.accounts().iter().map(|&(y, v)| c.carry(v, y).unwrap()).sum();
+        assert!((ledger.carried(&c).unwrap() - whole).abs() < 1e-6);
+        assert!((ledger.carried(&c).unwrap() - (takes - spends)).abs() < 1e-6, "a year booked is a year's balance");
     }
 
     #[test]
