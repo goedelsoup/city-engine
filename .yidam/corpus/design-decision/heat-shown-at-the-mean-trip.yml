@@ -23,7 +23,12 @@ description: |
   player's levers move the health the trips buy by walking far less than the harm road noise
   does at the façades, because the mode choice answers a slower or dearer drive only weakly on
   the starter city's short trips; a lever that changed walking itself would be needed to move
-  it. [inference] The figures are evidence about the engine, never about cities. [inference]
+  it. [inference] From a4dbc418 a trip walks [its shortest way on
+  foot](walk-takes-the-shortest-way-on-foot.yml), not its drive, and as founded the mean trip
+  walks 29.96 min a week, which a street closed to vehicles, alone or four together, moves by no
+  more than 0.01 min. [verified] Source: [the on-foot probe](../../catalog/ce-on-foot-probe.md)
+  at bc1c735c. Closing streets is not that lever either. [inference] The figures are evidence
+  about the engine, never about cities. [inference]
 properties:
   status: decided
   decided_at: a41c98ce
