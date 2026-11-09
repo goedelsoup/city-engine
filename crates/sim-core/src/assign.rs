@@ -282,7 +282,8 @@ impl Assignment {
 /// The arcs of `meso`'s network: one for each movement out of each link, with the capacity of
 /// its lanes on the curve of the link it leaves (see [`MesoSim::link_flow_density`]) for the
 /// share of the cycle its line is open (see [`MesoSim::open_share`]), and one out of the network
-/// for each link with no movement out and each sink (see [`MesoSim::add_sink`]).
+/// for each link with no movement out and each sink (see [`MesoSim::add_sink`]); none into a
+/// closed link (see [`MesoSim::set_closed`]).
 /// Free-flow time is the link's length at its curve's free speed, and an arc waits the mean of a
 /// lone driver's wait at its line's red; see [`red_wait`]. If meso names a control delay (see
 /// [`MesoSim::set_control_delay`]), an arc with a line is charged it instead of BPR's slowing
@@ -327,7 +328,7 @@ pub fn arcs_at(meso: &MesoSim, flows: &[f64]) -> Vec<Arc> {
                 signal: None,
             });
         }
-        for m in movements {
+        for m in movements.iter().filter(|m| !meso.closed(m.to)) {
             let open = meso.open_share(m);
             assert!(open > 0.0, "the movement from link {l} to link {} is never open", m.to.0);
             index.entry((link, m.to)).or_insert(arcs.len());
@@ -694,6 +695,31 @@ fn adjacency(links: usize, arcs: &[Arc]) -> Adjacency {
         }
     }
     Adjacency { first, on, exit }
+}
+
+/// The first of `trips` whose destination has no arc out of the network or cannot be reached
+/// from its origin over `arcs` on a network of `links` links, if any: a trip [`assign`] would
+/// panic on.
+pub fn unreachable(links: usize, arcs: &[Arc], trips: &[Trips]) -> Option<Trips> {
+    let Adjacency { first, on, exit } = adjacency(links, arcs);
+    let mut from: Option<(usize, Vec<bool>)> = None;
+    trips.iter().copied().find(|t| {
+        let (o, d) = (t.origin.0, t.destination.0);
+        if from.as_ref().is_none_or(|(f, _)| *f != o) {
+            let (mut seen, mut stack) = (vec![false; links], vec![o]);
+            seen[o] = true;
+            while let Some(l) = stack.pop() {
+                for &(to, _) in &on[first[l]..first[l + 1]] {
+                    if !seen[to] {
+                        seen[to] = true;
+                        stack.push(to);
+                    }
+                }
+            }
+            from = Some((o, seen));
+        }
+        exit[d].is_none() || !from.as_ref().is_some_and(|(_, seen)| seen[d])
+    })
 }
 
 /// Each of `trips`' cheapest routes at arc costs `cost`, as the arcs it takes in order, the
@@ -1065,6 +1091,45 @@ mod tests {
         let s = arcs[2];
         let by_hand: f64 = (0..10000).map(|i| s.time(BPR, (i as f64 + 0.5) * 0.4 / 10000.0) * 0.4 / 10000.0).sum();
         assert!((s.integral(BPR, 0.4) - by_hand).abs() < 1e-4 * by_hand, "{} against {by_hand}", s.integral(BPR, 0.4));
+    }
+
+    #[test]
+    fn a_closed_link_has_no_arc_into_it_and_no_share_until_it_opens() {
+        use crate::idm::IdmParams;
+        use crate::meso::FlowDensity;
+        use crate::network::LaneGraph;
+        let p = IdmParams { v0: 20.0, t: 1.0, a: 1.0, b: 1.5, delta: 4.0, s0: 2.0, s1: 0.0, length: 5.0 };
+        let mut g = LaneGraph::new();
+        let b = g.add_junction([200.0, 200.0]);
+        let ends = [[0.0, 200.0], [400.0, 200.0], [200.0, 400.0]].map(|at| g.add_junction(at));
+        let [w, e, n] = [(ends[0], b), (b, ends[1]), (b, ends[2])].map(|(x, y)| g.add_link(x, y, 200.0, 1));
+        g.connect(g.link(w).lanes[0], g.link(e).lanes[0]);
+        g.connect(g.link(w).lanes[0], g.link(n).lanes[0]);
+        let mut meso = MesoSim::new(g, FlowDensity::from_idm(&p), 1.0);
+        let trips = [Trips { origin: w, destination: e, rate: 0.1 }, Trips { origin: w, destination: n, rate: 0.1 }];
+        let open = arcs(&meso);
+        assert_eq!(unreachable(3, &open, &trips), None);
+        meso.set_closed(n, true);
+        assert!(meso.closed(n) && !meso.closed(e));
+        let closed = arcs(&meso);
+        assert_eq!(closed.len(), open.len() - 1);
+        assert!(!closed.iter().any(|a| a.to == Some(n)));
+        // The trip into the closed link has no way there; the other is routed as before.
+        assert_eq!(unreachable(3, &closed, &trips), Some(trips[1]));
+        let (arcs_left, a) = assign_meso(&meso, &trips[..1], BPR, UNTIL, 10);
+        let on = arcs_left.iter().position(|a| (a.link, a.to) == (w, Some(e))).unwrap();
+        assert!((a.flows[on] - 0.1).abs() < 1e-9);
+        // Shares need not name the closed link, and any given it are dropped.
+        let turns = a.turns(&arcs_left, w).unwrap();
+        meso.set_turns(w, &turns);
+        let at = |meso: &MesoSim, to: LinkId| meso.movements(w).iter().position(|m| m.to == to).unwrap();
+        assert_eq!((meso.turns(w)[at(&meso, e)], meso.turns(w)[at(&meso, n)]), (1.0, 0.0));
+        meso.set_turns(w, &[(e, 1.0), (n, 3.0)]);
+        assert_eq!((meso.turns(w)[at(&meso, e)], meso.turns(w)[at(&meso, n)]), (1.0, 0.0));
+        meso.set_closed(n, false);
+        assert_eq!(arcs(&meso), open);
+        meso.set_turns(w, &[(e, 1.0), (n, 3.0)]);
+        assert_eq!(meso.turns(w)[at(&meso, n)], 0.75);
     }
 
     #[test]
