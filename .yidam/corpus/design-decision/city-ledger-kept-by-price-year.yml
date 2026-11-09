@@ -41,10 +41,13 @@ description: |
   rates left as charged. [verified] Source: the draft question, re-read at 94f7742a. The schema
   now has [a section for an index](price-index-held-as-printed.yml), and the engine asks for the
   export. [verified] Source: [the export draft](../../catalog/oq-ci-price-index-export.md) at
-  94f7742a. So the levy and the property tax can be set against each other in one account and
-  nothing can be set against a street built, and until a series is exported no account
-  constrains what the player builds. [inference] ENR's series ends at 2022, so even exported it
-  carries no main cost to the takings' 2024 or 2025. [inference]
+  94f7742a. From the re-pin at 198ab99 the pack exports CPI-U for 1990 to 2025 and ENR's index
+  for 1990 to 2022. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md), re-pinned at 198ab99. So the levy and the
+  property tax can be set against each other in one account and nothing can be set against a
+  street built, and until the engine chooses which series carries which account, no account
+  constrains what the player builds. [inference] ENR's series ends at 2022, so it carries no
+  main cost to the takings' 2024 or 2025. [inference]
 properties:
   status: decided
   decided_at: 98f6bd36
