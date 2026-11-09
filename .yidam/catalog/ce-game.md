@@ -929,3 +929,12 @@ takes 0.05 of 305370 over 1.3 a dwelling, lowers what homes leave for land on ev
 homes and leaves work's alone, and enters a development levy in 2024 equal to the dwellings
 added times that, and that a levy of 1 grows no homes and enters nothing. The crate's 92 tests
 pass.
+
+Game::noise_health, read at commit c3bfb813, takes each block's day–evening–night level at its
+most exposed façade from Game::block_lden for all its dwellings, and gives the dwellings, the
+level the average dwelling hears over those on blocks something passes, the loudest home's and
+the loudest block's, the dwellings above the effect's threshold and the relative risk of
+ischaemic heart disease over the dwellings by NoiseRisk::over, or none for a city with no
+dwellings. The test the_dwellings_noise_risk_weights_each_block_s_loudest_side_by_its_dwellings
+holds that it matches each block's risk weighted by its dwellings by hand. The crate's 93 tests
+pass.

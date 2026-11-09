@@ -1036,3 +1036,11 @@ sells for `value`". The test a_levy_is_paid_as_the_fees_are holds that with no f
 0.1 leaves 1.3 times 0.8 less 1.2, that it raises the break-even, that fees of 0.2 with no levy
 leave what fees of 0.1 and a levy of 0.1 do, and that a unit whose mean sells for 130 costs 100
 at a value over cost of 1.3. The crate's 235 tests pass.
+
+NoiseRisk::over, in sim-core's health module, read at commit 9dc764c1, gives the relative risk
+over a population spread across levels, each level's relative risk weighted by the people or homes
+at it and taken as 1 where nothing is heard, with the number above the threshold, and none for no
+population. The test
+risk_over_a_population_weights_each_level_by_its_number_and_unheard_homes_are_at_one holds that
+300 at 64 dB, 100 at 50 dB and 100 hearing nothing give 300 times 1.05 plus 200, over 500, with
+300 above. The crate's 236 tests pass.
