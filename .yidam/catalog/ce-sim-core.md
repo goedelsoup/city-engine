@@ -1058,3 +1058,11 @@ a_walk_goes_along_any_link_either_way_and_takes_the_shortest holds that a walker
 direction of two one-way links, 200 m, rather than take the 500 m link the right way and that a link no other reaches is out of reach. The
 mode_choice module's Traveller::commute now takes the walk apart from the drive, biking still the
 drive's length. The crate's 238 tests pass.
+The trips module, read at commit 47caf84b, gives distribute_near, which spreads each origin's
+trips as distribute does except over the destinations a time is given to from it. Those keep their
+share of the whole and divide it in proportion to each one's draw times e^(-nu t), nu per second.
+The test near_trips_keep_their_share_and_fall_off_with_time_between_them holds that of an
+origin's 4 trips a gate drawing half its destinations' weight still draws 2, that the two timed
+destinations share the other 2, that at nu 0.001 the one 600 s farther draws e^(-0.6) as much as
+the nearer, and that with nu 0 it is distribute's to within 1e-12. The crate's
+239 tests pass.

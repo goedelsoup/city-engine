@@ -979,3 +979,13 @@ cycles it by its cheapest route's length as before. The walk feeds the work mode
 and the minutes walked that Game::active_health counts. A link closed to vehicles is still walked,
 since the graph keeps it; only meso marks it closed. A debug assertion holds that no walk is longer
 than its drive. The crate's 96 tests pass.
+At 6efc2cfc Game::set_near takes NearDefaults, ARSW's nu read from urban-land-markets' pack and
+the BlockTimes defaults, works the times between the city's blocks out once as BlockTimes::times
+gives them with the trips not near, keeps them and nu on the city as city::Near, and works the
+trips out again as Game::set_demand does. city_trips then spreads each end's trips to the blocks by
+sim-core's distribute_near and those to the gates as before; with no Near it is unchanged. The
+times are kept until set_near is called again. Travel and ActiveHealth carry the person trips
+walked. The test near_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_blocks_closer holds
+that every end sends what it did in the busiest hour, that no trip to a gate moves, that the mean
+time of the block-to-block trips falls, and that set_near with none gives back the trips as they
+were. The crate's 97 tests pass.
