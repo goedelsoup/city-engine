@@ -83,6 +83,12 @@ pub const ASSIGNMENT_LAG: f64 = ASSIGNMENT_INTERVAL;
 /// later.
 pub const ASSIGNMENT_LEAD: f64 = 3600.0;
 
+/// Game seconds before streets being built open that the city with them open starts being laid,
+/// off the frame: an engine setting, like [`ASSIGNMENT_LEAD`]. Laying the starter city takes
+/// about a second and a half, so ten minutes of game time leaves it the time it needs at any
+/// speed the lens runs at.
+pub const LAY_LEAD: f64 = 600.0;
+
 /// When an assignment stops: an engine setting, trading how near equilibrium the routes are
 /// against the time it takes, not a model value or a gameplay default. Kept at 1e-4 on
 /// 2026-10-22 although on a large grid of near-equal routes it leaves arc flows open, to about
@@ -2155,6 +2161,113 @@ struct Pending {
     job: JoinHandle<(Assignment, Turns)>,
 }
 
+/// What laying a city again reads of the game it carries on; see [`Game::laid`].
+struct Basis {
+    city: StarterCity,
+    hour: usize,
+    defaults: MicroDefaults,
+    meso_defaults: MesoDefaults,
+    macro_: MacroDefaults,
+    seed: u64,
+    network: Arc<MesoSim>,
+    hours: Vec<(Vec<f64>, Arc<[Trips]>)>,
+    ite: Vec<(Vec<f64>, Arc<[Trips]>)>,
+    split: Option<Split>,
+    fleet: Option<(IdmParams, Vec<Vec<Trips>>)>,
+    bpr: Bpr,
+    limit: Option<SpeedLimit>,
+    free_car: IdmParams,
+    streets: Vec<Option<SpeedLimit>>,
+    pedestrians: Option<PedestrianDefaults>,
+    founding_ends: Vec<f64>,
+    founding_vehicles: Option<Vec<(f64, f64)>>,
+}
+
+/// A city laid again, its lens not yet started; see [`Game::adopt`].
+struct Laid {
+    game: Game,
+}
+
+/// Streets whose works are done being laid open, off the frame: the game time they open at,
+/// the segments, the city with them open, and the game's edits when the laying started.
+struct Opening {
+    due: f64,
+    done: Vec<Segment>,
+    city: StarterCity,
+    edits: u64,
+    job: JoinHandle<Result<Laid, String>>,
+}
+
+/// A player's change to the streets: segments built, their works lasting so many game seconds,
+/// or demolished, or a lattice point's junction controlled.
+enum Change {
+    Build(Vec<Segment>, f64),
+    Demolish(Vec<Segment>),
+    Control([usize; 2], Control),
+}
+
+/// A change being laid off the frame, with the game's edits when the laying started.
+struct Later {
+    change: Change,
+    edits: u64,
+    job: JoinHandle<Result<Laid, String>>,
+}
+
+/// A city being laid on a thread of its own; see [`Game::laying`].
+pub struct Laying(JoinHandle<Result<Game, String>>);
+
+impl Laying {
+    /// Whether the laying is done, so that [`join`](Self::join) does not wait.
+    pub fn is_finished(&self) -> bool {
+        self.0.is_finished()
+    }
+
+    /// The game laid, waiting for it if need be; refused if a trip could no longer reach its end.
+    pub fn join(self) -> Result<Game, String> {
+        self.0.join().expect("a laying's thread panicked")
+    }
+}
+
+/// The cars and heavy vehicles crossing each link a second in each hour of a weekday on
+/// `network`, as [`Game::vehicles_by_hour`] routes them: `hours`' trips, and `heavy`'s, if any.
+fn by_hour_on(network: &MesoSim, hours: &[(Vec<f64>, Arc<[Trips]>)], heavy: Option<&[Vec<Trips>]>, bpr: Bpr) -> Vec<Vec<(f64, f64)>> {
+    let links = network.graph().link_count();
+    hours
+        .iter()
+        .enumerate()
+        .map(|(h, (_, trips))| {
+            let mut hour = vec![(0.0, 0.0); links];
+            let (a, _) = route_with(network, trips, heavy.map_or(&[], |hours| &hours[h][..]), bpr, None);
+            let shares = heavy_shares(network, &a);
+            for (arc, &f) in assign::arcs_at(network, &a.flows).iter().zip(&a.flows) {
+                let (share, link) = (shares[arc.link.0], &mut hour[arc.link.0]);
+                link.0 += f * (1.0 - share);
+                link.1 += f * share;
+            }
+            hour
+        })
+        .collect()
+}
+
+/// The cars and heavy vehicles crossing each link in a weekday on `network`, as
+/// [`Game::vehicles_a_day`] routes them.
+fn day_on(network: &MesoSim, hours: &[(Vec<f64>, Arc<[Trips]>)], heavy: Option<&[Vec<Trips>]>, bpr: Bpr) -> Vec<(f64, f64)> {
+    let mut day = vec![(0.0, 0.0); network.graph().link_count()];
+    for hour in by_hour_on(network, hours, heavy, bpr) {
+        for (link, (cars, heavy)) in day.iter_mut().zip(hour) {
+            link.0 += 3600.0 * cars;
+            link.1 += 3600.0 * heavy;
+        }
+    }
+    day
+}
+
+/// `v`, by link id, carried on to a city laid again with `n` links: a link of the city before
+/// keeps its own, and a new one starts from none.
+fn carry(v: &[f64], n: usize) -> Vec<f64> {
+    (0..n).map(|l| v.get(l).copied().unwrap_or(0.0)).collect()
+}
+
 pub struct Game {
     lens: Lens,
     clock: Clock,
@@ -2221,6 +2334,17 @@ pub struct Game {
     carried: (Vec<f64>, Vec<f64>),
     /// The streets being built, each segment with the game time it opens at, s.
     works: Vec<(Segment, f64)>,
+    /// The streets whose works are done being laid open, if any.
+    opening: Option<Opening>,
+    /// Whether a player's changes are laid off the frame, the change being laid if one is, and
+    /// why the last was refused once laid, if it was; see
+    /// [`set_laying_off_frame`](Self::set_laying_off_frame).
+    off_frame: bool,
+    later: Option<Later>,
+    refusal: Option<String>,
+    /// How many times what laying the city reads has changed, as it runs: an opening laid
+    /// before the last change is laid again.
+    edits: u64,
 }
 
 impl Game {
@@ -2313,6 +2437,11 @@ impl Game {
             pedestrians: None,
             carried: (vec![0.0; links], vec![0.0; links]),
             works: Vec::new(),
+            opening: None,
+            off_frame: false,
+            later: None,
+            refusal: None,
+            edits: 0,
         };
         game.founding_ends = game.trip_ends();
         game.set_sources();
@@ -2407,6 +2536,7 @@ impl Game {
     /// ends and the assignments over on them; with `at_once`, this hour's new trips are
     /// assigned at once, as a new game's are, and not on another thread.
     fn resplit(&mut self, at_once: bool) -> Result<(), String> {
+        self.edits += 1;
         if let Some(split) = &self.split {
             let mut active = Vec::with_capacity(24);
             self.hours = (0..24)
@@ -2439,8 +2569,9 @@ impl Game {
     /// Advances the city by the game time a frame of `real_dt` seconds owes.
     pub fn frame(&mut self, real_dt: f64) -> Frame {
         let tick = self.clock.tick(real_dt);
+        self.take_later();
         for _ in 0..tick.steps {
-            if self.works.iter().any(|w| self.lens.time() + 1e-9 >= w.1) {
+            if !self.works.is_empty() {
                 self.open_works();
             }
             let t = self.lens.time();
@@ -2590,6 +2721,7 @@ impl Game {
     /// vehicle apart, are its metres in each link's share.
     /// Heavy vehicles are not split by mode.
     pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
+        self.edits += 1;
         let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.ite[h].1)).collect();
         self.fleet = Some((fleet.heavy, hours));
         if self.split.is_some() {
@@ -2778,6 +2910,7 @@ impl Game {
     /// little time to clear, by [`PedestrianDefaults::check`].
     pub fn set_walkers(&mut self, p: &PedestrianDefaults) -> Result<(), String> {
         p.check(&self.city)?;
+        self.edits += 1;
         let (way, crossings) = self.city.walkway();
         let crowd = Crowd::new(p.social_force.1, MICRO_STEP);
         // Walkers come in over the middle half of a sidewalk.
@@ -2821,35 +2954,13 @@ impl Game {
     /// the city has any, put on their cheapest routes for each link's heavy share. Every trip
     /// through a link drives its length.
     pub fn vehicles_a_day(&self) -> Vec<(f64, f64)> {
-        let mut day = vec![(0.0, 0.0); self.network.graph().link_count()];
-        for hour in self.vehicles_by_hour() {
-            for (link, (cars, heavy)) in day.iter_mut().zip(hour) {
-                link.0 += 3600.0 * cars;
-                link.1 += 3600.0 * heavy;
-            }
-        }
-        day
+        day_on(&self.network, &self.hours, self.fleet.as_ref().map(|f| &f.1[..]), self.bpr)
     }
 
     /// The cars and heavy vehicles crossing each link a second in each hour of a weekday, from
     /// midnight, by link id, as [`vehicles_a_day`](Self::vehicles_a_day) routes them.
     pub fn vehicles_by_hour(&self) -> Vec<Vec<(f64, f64)>> {
-        let links = self.network.graph().link_count();
-        self.hours
-            .iter()
-            .enumerate()
-            .map(|(h, (_, trips))| {
-                let mut hour = vec![(0.0, 0.0); links];
-                let (a, _) = route_with(&self.network, trips, self.heavy_in(h), self.bpr, None);
-                let shares = heavy_shares(&self.network, &a);
-                for (arc, &f) in assign::arcs_at(&self.network, &a.flows).iter().zip(&a.flows) {
-                    let (share, link) = (shares[arc.link.0], &mut hour[arc.link.0]);
-                    link.0 += f * (1.0 - share);
-                    link.1 += f * share;
-                }
-                hour
-            })
-            .collect()
+        by_hour_on(&self.network, &self.hours, self.fleet.as_ref().map(|f| &f.1[..]), self.bpr)
     }
 
     /// The vehicles a weekday of the trips `class` picks crossing each link, by link id: each
@@ -3331,15 +3442,7 @@ impl Game {
     /// again at once, with the vehicles and walkers on its streets taken off. Refused, with
     /// nothing changed, where the city refuses it ([`StarterCity::build_refusal`]).
     pub fn build(&mut self, segments: &[Segment], b: &StreetBuildingDefaults) -> Result<(), String> {
-        if let Some(e) = self.city.build_refusal(segments) {
-            return Err(e);
-        }
-        let mut city = self.city.clone();
-        city.works.extend(segments);
-        self.lay(city)?;
-        let opens = self.lens.time() + b.construction;
-        self.works.extend(segments.iter().map(|&s| (s, opens)));
-        Ok(())
+        self.change(Change::Build(segments.to_vec(), b.construction))
     }
 
     /// Demolishes the streets built along `segments`, or stops the works on them, laying the city
@@ -3347,36 +3450,126 @@ impl Game {
     /// ([`StarterCity::demolish_refusal`]), or if a trip could no longer reach its end, as one can
     /// once a street closed beside it has only the built one round it.
     pub fn demolish(&mut self, segments: &[Segment]) -> Result<(), String> {
-        if let Some(e) = self.city.demolish_refusal(segments) {
-            return Err(e);
-        }
-        let mut city = self.city.clone();
-        city.built.retain(|s| !segments.contains(s));
-        city.works.retain(|s| !segments.contains(s));
-        self.lay(city)?;
-        self.works.retain(|w| !segments.contains(&w.0));
-        Ok(())
+        self.change(Change::Demolish(segments.to_vec()))
     }
 
     /// Controls the junction a built street makes at the lattice's point `p` by `control`, laying
     /// the city again if one is laid there. A junction of the founded streets keeps its signals.
     pub fn set_control(&mut self, p: [usize; 2], control: Control) -> Result<(), String> {
-        let (xs, ys) = self.city.lattice();
-        if p[0] >= xs.len() || p[1] >= ys.len() {
-            return Err(format!("the lattice has no point {p:?}"));
-        }
-        if (1..=self.city.grid.columns).contains(&p[0]) && (1..=self.city.grid.rows).contains(&p[1]) {
-            return Err(format!("{p:?} is a junction of the founded streets, which keeps its signals"));
-        }
+        self.change(Change::Control(p, control))
+    }
+
+    /// Has [`build`](Self::build), [`demolish`](Self::demolish) and
+    /// [`set_control`](Self::set_control) lay the city on a thread of their own, as a player's
+    /// changes are laid, so that none holds up the frame: each returns once the city refuses it
+    /// or not, and the frame after the laying is done takes it on, the clock having run on
+    /// meanwhile, or lays it again then if the game was changed meanwhile. While one is being
+    /// laid, another is refused; one refused only when laid is told by
+    /// [`take_refusal`](Self::take_refusal). Off by default, so that a run repeats.
+    pub fn set_laying_off_frame(&mut self, on: bool) {
+        self.off_frame = on;
+    }
+
+    /// Whether a change is being laid off the frame; see
+    /// [`set_laying_off_frame`](Self::set_laying_off_frame).
+    pub fn is_laying(&self) -> bool {
+        self.later.is_some()
+    }
+
+    /// Why the last change laid off the frame was refused once laid, if it was, the reason given
+    /// once.
+    pub fn take_refusal(&mut self) -> Option<String> {
+        self.refusal.take()
+    }
+
+    /// The city `change` makes of this one, and whether it must be laid again; refused, with
+    /// nothing changed, where the city refuses it.
+    fn planned(&self, change: &Change) -> Result<(StarterCity, bool), String> {
         let mut city = self.city.clone();
-        city.controls.retain(|c| c.0 != p);
-        city.controls.push((p, control));
-        let laid = city.built.iter().any(|s| s.a == p || s.b == p);
-        if laid {
-            self.lay(city)
-        } else {
+        match change {
+            Change::Build(segments, _) => {
+                if let Some(e) = self.city.build_refusal(segments) {
+                    return Err(e);
+                }
+                city.works.extend(segments);
+            }
+            Change::Demolish(segments) => {
+                if let Some(e) = self.city.demolish_refusal(segments) {
+                    return Err(e);
+                }
+                city.built.retain(|s| !segments.contains(s));
+                city.works.retain(|s| !segments.contains(s));
+            }
+            &Change::Control(p, control) => {
+                let (xs, ys) = self.city.lattice();
+                if p[0] >= xs.len() || p[1] >= ys.len() {
+                    return Err(format!("the lattice has no point {p:?}"));
+                }
+                if (1..=self.city.grid.columns).contains(&p[0]) && (1..=self.city.grid.rows).contains(&p[1]) {
+                    return Err(format!("{p:?} is a junction of the founded streets, which keeps its signals"));
+                }
+                city.controls.retain(|c| c.0 != p);
+                city.controls.push((p, control));
+                return Ok((city.clone(), city.built.iter().any(|s| s.a == p || s.b == p)));
+            }
+        }
+        Ok((city, true))
+    }
+
+    /// Makes `change`, laying the city again on the frame or, if
+    /// [`set_laying_off_frame`](Self::set_laying_off_frame), off it.
+    fn change(&mut self, change: Change) -> Result<(), String> {
+        if self.later.is_some() {
+            return Err("the city is still being laid".into());
+        }
+        let (city, lay) = self.planned(&change)?;
+        if !lay {
+            self.edits += 1;
             self.city = city;
-            Ok(())
+        } else if self.off_frame {
+            let basis = self.basis(city, self.hour);
+            let job = thread::spawn(move || Game::laid(basis));
+            self.later = Some(Later { change, edits: self.edits, job });
+        } else {
+            self.lay(city)?;
+            self.made(&change);
+        }
+        Ok(())
+    }
+
+    /// What `change` leaves to do once the city is laid: the works it starts, from now, or
+    /// those it stops.
+    fn made(&mut self, change: &Change) {
+        match change {
+            Change::Build(segments, construction) => {
+                let opens = self.lens.time() + construction;
+                self.works.extend(segments.iter().map(|&s| (s, opens)));
+            }
+            Change::Demolish(segments) => self.works.retain(|w| !segments.contains(&w.0)),
+            Change::Control(..) => {}
+        }
+    }
+
+    /// Takes on the change laid off the frame, once it is laid or the game has changed since it
+    /// started, when it is planned and laid again on the frame.
+    fn take_later(&mut self) {
+        if !self.later.as_ref().is_some_and(|l| l.edits != self.edits || l.job.is_finished()) {
+            return;
+        }
+        let l = self.later.take().expect("checked above");
+        let fresh = l.edits == self.edits;
+        let laid = l.job.join().expect("a laying's thread panicked");
+        let done = match laid {
+            Ok(laid) if fresh && laid.game.hour == self.hour => {
+                self.adopt(laid);
+                Ok(())
+            }
+            Err(e) if fresh => Err(e),
+            _ => self.planned(&l.change).and_then(|(city, _)| self.lay(city)),
+        };
+        match done {
+            Ok(()) => self.made(&l.change),
+            Err(e) => self.refusal = Some(e),
         }
     }
 
@@ -3392,15 +3585,37 @@ impl Game {
         self.city.lane_metres(segments) * c.per_lane_metre(false, b.stand_in)
     }
 
-    /// Opens the streets whose works are done.
+    /// Opens the streets whose works are done: [`LAY_LEAD`] before the first are due, the city
+    /// with them open is laid on a thread of its own, and is taken on as the clock reaches
+    /// their time, or laid then on the frame if the game was changed meanwhile.
     fn open_works(&mut self) {
         let now = self.lens.time() + 1e-9;
-        let done: Vec<Segment> = self.works.iter().filter(|w| now >= w.1).map(|w| w.0).collect();
-        let mut city = self.city.clone();
-        city.works.retain(|s| !done.contains(s));
-        city.built.extend(&done);
-        self.lay(city).expect("a street opened takes no route away");
-        self.works.retain(|w| !done.contains(&w.0));
+        if self.opening.as_ref().is_some_and(|o| o.edits != self.edits) {
+            self.opening = None;
+        }
+        if self.opening.is_none() {
+            let Some(due) = self.works.iter().map(|w| w.1).min_by(f64::total_cmp) else { return };
+            if now < due - LAY_LEAD {
+                return;
+            }
+            let done: Vec<Segment> = self.works.iter().filter(|w| w.1 <= due).map(|w| w.0).collect();
+            let mut city = self.city.clone();
+            city.works.retain(|s| !done.contains(s));
+            city.built.extend(&done);
+            let hour = hour_of_day(self.city.demand.starts_at * 3600.0 + due.max(self.lens.time()));
+            let basis = self.basis(city.clone(), hour);
+            let job = thread::spawn(move || Game::laid(basis));
+            self.opening = Some(Opening { due, done, city, edits: self.edits, job });
+        }
+        if self.opening.as_ref().is_some_and(|o| now >= o.due) {
+            let o = self.opening.take().expect("checked above");
+            let laid = o.job.join().expect("a laying's thread panicked");
+            match laid {
+                Ok(laid) if laid.game.hour == self.hour => self.adopt(laid),
+                _ => self.lay(o.city).expect("a street opened takes no route away"),
+            }
+            self.works.retain(|w| !o.done.contains(&w.0));
+        }
     }
 
     /// Lays `city`, its streets built or being built changed, as the game runs: a game is made
@@ -3413,14 +3628,65 @@ impl Game {
     /// the streets are taken off, and the lens's other counts start again. Refused, with nothing
     /// changed, if a trip could no longer reach its end.
     fn lay(&mut self, city: StarterCity) -> Result<(), String> {
-        if self.founding_vehicles.is_none() {
-            self.founding_vehicles = Some(self.vehicles_a_day());
+        let laid = Game::laid(self.basis(city, self.hour))?;
+        self.adopt(laid);
+        Ok(())
+    }
+
+    /// What laying `city` reads of this game, to be laid in `hour`.
+    fn basis(&self, city: StarterCity, hour: usize) -> Basis {
+        Basis {
+            city,
+            hour,
+            defaults: self.defaults.clone(),
+            meso_defaults: self.meso_defaults.clone(),
+            macro_: self.macro_.clone(),
+            seed: self.seed,
+            network: Arc::clone(&self.network),
+            hours: self.hours.clone(),
+            ite: self.ite.clone(),
+            split: self.split.clone(),
+            fleet: self.fleet.clone(),
+            bpr: self.bpr,
+            limit: self.limit,
+            free_car: self.free_car,
+            streets: self.streets.clone(),
+            pedestrians: self.pedestrians.clone(),
+            founding_ends: self.founding_ends.clone(),
+            founding_vehicles: self.founding_vehicles.clone(),
         }
+    }
+
+    /// The half of [`lay`](Self::lay) that reads nothing of the clock, and so can run on a
+    /// thread of its own: the new game, its lens not yet started, with its trips assigned at
+    /// once for `basis`'s hour.
+    fn laid(basis: Basis) -> Result<Laid, String> {
+        let Basis {
+            city,
+            hour,
+            defaults,
+            meso_defaults,
+            macro_,
+            seed,
+            network,
+            hours,
+            ite,
+            split,
+            fleet,
+            bpr,
+            limit,
+            free_car,
+            streets,
+            pedestrians,
+            founding_ends,
+            founding_vehicles,
+        } = basis;
+        let founded = founding_vehicles.unwrap_or_else(|| day_on(&network, &hours, fleet.as_ref().map(|f| &f.1[..]), bpr));
         let mut open = city.clone();
         open.closed.clear();
-        let mut next = Game::with_seed(&open, self.defaults.clone(), &self.meso_defaults, &self.macro_, self.seed);
+        let mut next = Game::with_seed(&open, defaults, &meso_defaults, &macro_, seed);
         next.city = city;
-        let (old, new) = (self.network.graph(), next.network.graph());
+        let (old, new) = (network.graph(), next.network.graph());
         let n = new.link_count();
         // The founded link each link is, or is a part of, if any.
         let parent = |l: LinkId| -> Option<LinkId> {
@@ -3440,41 +3706,20 @@ impl Game {
             next.lens.meso_mut().set_closed(l, true);
         }
         let arcs = assign::arcs(next.lens.meso());
-        if let Some(t) = self.ite.iter().find_map(|(_, t)| assign::unreachable(n, &arcs, t)) {
+        if let Some(t) = ite.iter().find_map(|(_, t)| assign::unreachable(n, &arcs, t)) {
             return Err(format!("the trips from link {} could no longer reach link {}", t.origin.0, t.destination.0));
         }
-        next.lens.start_at((self.lens.time() / MICRO_STEP).round() as u64);
-        next.hour = self.hour;
-        next.clock = self.clock.clone();
-        next.view = self.view;
-        (next.limit, next.free_car) = (self.limit, self.free_car);
-        next.streets = parents.iter().map(|p| p.and_then(|k| self.streets[k.0])).collect();
-        (next.ite, next.hours, next.active) = (self.ite.clone(), self.hours.clone(), self.active.clone());
-        (next.split, next.fleet) = (self.split.clone(), self.fleet.clone());
-        let carry = |v: &[f64], whole: bool| -> Vec<f64> {
-            parents
-                .iter()
-                .enumerate()
-                .map(|(l, p)| {
-                    if l < v.len() {
-                        v[l]
-                    } else if whole {
-                        p.map_or(0.0, |k| v[k.0])
-                    } else {
-                        0.0
-                    }
-                })
-                .collect()
-        };
-        next.founding_ends = carry(&self.founding_ends, false);
-        next.carried = (carry(&self.link_metres(), false), carry(&self.heavy_link_metres(), false));
+        next.hour = hour;
+        (next.limit, next.free_car) = (limit, free_car);
+        next.streets = parents.iter().map(|p| p.and_then(|k| streets[k.0])).collect();
+        (next.ite, next.split, next.fleet) = (ite, split, fleet);
+        next.founding_ends = carry(&founding_ends, n);
         next.sign_streets()?;
         next.network = Arc::new(next.lens.meso().clone());
-        if let Some(p) = &self.pedestrians {
+        if let Some(p) = &pedestrians {
             next.set_walkers(p)?;
         }
         next.resplit(true)?;
-        let founded = self.founding_vehicles.as_ref().expect("kept above");
         let now = next.vehicles_a_day();
         next.founding_vehicles = Some(
             parents
@@ -3486,10 +3731,46 @@ impl Game {
                 })
                 .collect(),
         );
+        Ok(Laid { game: next })
+    }
+
+    /// The half of [`lay`](Self::lay) that reads the clock, on the frame: `laid` takes this
+    /// game's place at its step, with its clock, view, works, metres driven so far and any
+    /// change being laid off the frame, which is then laid again, its
+    /// routes in effect from now and the next assignments owed from now.
+    fn adopt(&mut self, laid: Laid) {
+        let mut next = laid.game;
+        next.lens.start_at((self.lens.time() / MICRO_STEP).round() as u64);
+        next.clock = self.clock.clone();
+        next.view = self.view;
+        let n = next.network.graph().link_count();
+        next.carried = (carry(&self.link_metres(), n), carry(&self.heavy_link_metres(), n));
         next.works = std::mem::take(&mut self.works);
+        next.edits = self.edits + 1;
+        (next.off_frame, next.later, next.refusal) = (self.off_frame, self.later.take(), self.refusal.take());
+        next.pending.clear();
+        next.assigned_at = next.lens.time();
+        next.turned();
+        next.schedule();
         next.place_lens();
         *self = next;
-        Ok(())
+    }
+
+    /// The city with `built` open as well, laid on a thread of its own as
+    /// [`build`](Self::build) would lay it, for a forecast: the game it gives starts from no
+    /// time, its trips assigned for this hour, and carries nothing driven so far. Refused at
+    /// once where the city refuses building `built` ([`StarterCity::build_refusal`]); and when
+    /// joined, if a trip could no longer reach its end.
+    pub fn laying(&self, built: &[Segment]) -> Result<Laying, String> {
+        if !built.is_empty() {
+            if let Some(e) = self.city.build_refusal(built) {
+                return Err(e);
+            }
+        }
+        let mut city = self.city.clone();
+        city.built.extend(built);
+        let basis = self.basis(city, self.hour);
+        Ok(Laying(thread::spawn(move || Game::laid(basis).map(|l| l.game))))
     }
 
     /// The links closed to vehicles, in order; see [`set_closed`](Self::set_closed).
@@ -3521,6 +3802,7 @@ impl Game {
     /// loads it by the city's curve or, with a limit of its own, the curve of the cars' set
     /// under it.
     fn sign_streets(&mut self) -> Result<(), String> {
+        self.edits += 1;
         self.lens.set_drivers(self.free_car, self.fleet.as_ref().map(|&(h, _)| h));
         let mut curves: Vec<(SpeedLimit, FlowDensity)> = Vec::new();
         for (l, street) in self.streets.iter().enumerate() {
@@ -3641,6 +3923,87 @@ mod tests {
         for (a, b) in g.vehicles_a_day().iter().zip(&founded) {
             assert!((a.0 + a.1 - b.0 - b.1).abs() <= 1e-3 * (b.0 + b.1).max(1.0), "{a:?} against {b:?}");
         }
+    }
+
+    #[test]
+    fn streets_open_on_their_time_laid_off_the_frame_or_again_if_the_game_changed_meanwhile() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults { construction: LAY_LEAD + 120.0, ..StreetBuildingDefaults::load(&root).unwrap() };
+        let limit = SpeedLimitDefaults::load(&root, Some(30.0)).unwrap().limit;
+        for change in [false, true] {
+            let mut g = game();
+            g.set_speed(LENS_MAX_SPEED);
+            run(&mut g, 60.0);
+            let ring = g.city().buildable();
+            g.build(&ring, &b).unwrap();
+            let due = 60.0 + b.construction;
+            run(&mut g, due - LAY_LEAD - 1.0);
+            assert!(g.opening.is_none(), "laid before its lead");
+            run(&mut g, due - LAY_LEAD + 1.0);
+            let edits = g.opening.as_ref().map(|o| o.edits);
+            assert_eq!(edits, Some(g.edits), "laid at its lead");
+            let homes = g.streets_beside_homes();
+            if change {
+                g.set_street_limit(&homes, limit).unwrap();
+            }
+            run(&mut g, due - 1.0);
+            assert_eq!((g.works().len(), g.lens().meso().graph().link_count()), (20, 80));
+            run(&mut g, due + 1.0);
+            assert!(g.works().is_empty() && g.opening.is_none());
+            assert_eq!((g.city().built.len(), g.lens().meso().graph().link_count()), (20, 152));
+            assert!(homes.iter().all(|&l| g.street_limit(l) == if change { limit } else { None }));
+            let on_ring: f64 = g.vehicles_a_day()[112..].iter().map(|(c, h)| c + h).sum();
+            assert!(on_ring > 1000.0, "{on_ring:.0} vehicles a day on the ring");
+        }
+    }
+
+    #[test]
+    fn a_change_laid_off_the_frame_is_taken_on_once_laid_or_laid_again_if_the_game_changed() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        let limit = SpeedLimitDefaults::load(&root, Some(30.0)).unwrap().limit;
+        for change in [false, true] {
+            let mut g = game();
+            g.set_laying_off_frame(true);
+            g.set_speed(LENS_MAX_SPEED);
+            run(&mut g, 30.0);
+            let ring = g.city().buildable();
+            g.build(&ring, &b).unwrap();
+            assert!(g.is_laying() && g.works().is_empty() && g.city().works.is_empty());
+            assert_eq!(g.build(&ring, &b), Err("the city is still being laid".into()));
+            let homes = g.streets_beside_homes();
+            if change {
+                g.set_street_limit(&homes, limit).unwrap();
+            }
+            while g.is_laying() {
+                g.frame(1.0 / 60.0);
+                conserved(&g);
+            }
+            assert!(g.take_refusal().is_none());
+            assert_eq!((g.works().len(), g.city().works.len()), (20, 20));
+            let opens = g.works()[0].1;
+            assert!(opens >= 30.0 + b.construction && opens < g.lens().time() + b.construction + 1e-9);
+            assert!(homes.iter().all(|&l| g.street_limit(l) == if change { limit } else { None }));
+            g.demolish(&ring).unwrap();
+            while g.is_laying() {
+                g.frame(1.0 / 60.0);
+            }
+            assert!(g.works().is_empty() && g.city().works.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_laying_forecasts_the_city_with_streets_open_and_refuses_what_the_city_refuses() {
+        let g = game();
+        let ring = g.city().buildable();
+        let now = g.laying(&[]).unwrap().join().unwrap();
+        for (a, b) in now.vehicles_a_day().iter().zip(&g.vehicles_a_day()) {
+            assert!((a.0 + a.1 - b.0 - b.1).abs() <= 1e-3 * (b.0 + b.1).max(1.0), "{a:?} against {b:?}");
+        }
+        let then = g.laying(&ring).unwrap().join().unwrap();
+        assert_eq!((then.lens().meso().graph().link_count(), then.city().built.len()), (152, 20));
+        assert_eq!(g.lens().meso().graph().link_count(), 80, "the game laid nothing");
+        assert!(g.laying(&[ring[0], ring[0]]).is_err(), "built twice");
     }
 
     #[test]

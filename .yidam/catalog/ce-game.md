@@ -825,3 +825,24 @@ with 60 s of works and holds that the clock runs on, the founded links lose 32 l
 works, a second build is refused, the ring opens with 152 links and carries over 1000 vehicles a
 day, the cost is the lane-metres at the reconstruction price, and that demolishing it restores
 each link's vehicles a day within 0.1%. The crate's 83 tests pass.
+
+At 16bcc79f laying the city again is split in two. Game::laid is the half of lay "that reads
+nothing of the clock, and so can run on a thread of its own: the new game, its lens not yet
+started, with its trips assigned at once for `basis`'s hour"; Game::adopt is the half "that
+reads the clock, on the frame", which starts the new lens at the old one's step and carries the
+clock, view, works and metres driven so far. Streets whose works are done open by it, LAY_LEAD
+"before the first are due, the city with them open is laid on a thread of its own, and is taken
+on as the clock reaches their time, or laid then on the frame if the game was changed
+meanwhile". LAY_LEAD is 600 game seconds, "an engine setting, like [`ASSIGNMENT_LEAD`]".
+Game::laying gives "The city with `built` open as well, laid on a thread of its own as"
+Game::build would lay it, "for a forecast". Game::set_laying_off_frame has build,
+demolish and set_control lay the city on a thread "as a player's changes are laid, so that none
+holds up the frame"; while one is being laid another is refused. "Off by default, so that a run
+repeats." Its tests
+streets_open_on_their_time_laid_off_the_frame_or_again_if_the_game_changed_meanwhile,
+a_change_laid_off_the_frame_is_taken_on_once_laid_or_laid_again_if_the_game_changed and
+a_laying_forecasts_the_city_with_streets_open_and_refuses_what_the_city_refuses hold that works
+open on their time with or without a change in the lead, the change carried on; that a change
+laid off the frame is taken on with its works timed from then, a street limit set meanwhile
+kept; and that a laying of the city as it is carries the game's vehicles a day within 0.1%. The
+crate's 86 tests pass.
