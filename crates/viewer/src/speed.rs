@@ -64,18 +64,8 @@ impl SpeedControl {
         }
     }
 
-    /// The level the average dwelling hears at its façade, the loudest block with dwellings' and
-    /// the loudest block's, dB; none if the city has no dwellings.
     fn heard(&self, game: &Game) -> Option<(f64, f64, f64)> {
-        let blocks = &game.city().demand.blocks;
-        let levels = game.block_lden(&self.noise);
-        let (heard, homes, home) = levels.iter().fold((0.0, 0.0, f64::NEG_INFINITY), |(heard, homes, home), l| {
-            let on: f64 = blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
-            let db = l.db.unwrap_or(0.0);
-            (heard + on * db, homes + on, if on > 0.0 { home.max(db) } else { home })
-        });
-        let loudest = levels.iter().filter_map(|l| l.db).fold(f64::NEG_INFINITY, f64::max);
-        (homes > 0.0).then(|| (heard / homes, home, loudest))
+        heard(game, &self.noise)
     }
 
     /// The readout's line, while a limit is set or a step was refused.
@@ -102,6 +92,20 @@ impl SpeedControl {
         });
         Some(format!("\n{}{heavy}{lden}", signed.join("; ")))
     }
+}
+
+/// The level the average dwelling in `game` hears at its façade, by `noise`, the loudest block
+/// with dwellings' and the loudest block's, dB; none if the city has no dwellings.
+pub fn heard(game: &Game, noise: &NoiseExposureDefaults) -> Option<(f64, f64, f64)> {
+    let blocks = &game.city().demand.blocks;
+    let levels = game.block_lden(noise);
+    let (heard, homes, home) = levels.iter().fold((0.0, 0.0, f64::NEG_INFINITY), |(heard, homes, home), l| {
+        let on: f64 = blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
+        let db = l.db.unwrap_or(0.0);
+        (heard + on * db, homes + on, if on > 0.0 { home.max(db) } else { home })
+    });
+    let loudest = levels.iter().filter_map(|l| l.db).fold(f64::NEG_INFINITY, f64::max);
+    (homes > 0.0).then(|| (heard / homes, home, loudest))
 }
 
 pub struct SpeedPlugin;

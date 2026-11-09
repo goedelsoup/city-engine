@@ -14,7 +14,10 @@
 //! year's dollars and never summed across them. `C` steps a charge on the vehicles driving into
 //! the office blocks, and the game splits its trips again under it. `S` steps the limit the
 //! streets are signed with, and the cars, the trips and the noise at the façades follow; `H`
-//! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. Vehicles
+//! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. `R` turns
+//! build mode on: a click picks segments of the lattice round the grid, the readout gives their
+//! cost and a forecast of what they would carry and take off the homes, and Enter builds them;
+//! the city is laid again off the frame, and streets being built are drawn hatched. Vehicles
 //! are shaded by their speed against the cars' desired speed on their link.
 //!
 //!     cargo run --release -p viewer
@@ -32,6 +35,7 @@ mod inspect;
 mod pm25;
 mod price;
 mod speed;
+mod streets;
 mod wear;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
@@ -63,7 +67,7 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
-    let game = match Game::load(&root) {
+    let mut game = match Game::load(&root) {
         Ok(g) => g,
         Err(e) => {
             eprintln!("viewer: {e}");
@@ -106,6 +110,14 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let streets = match streets::Streets::load(&root) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
+    game.set_laying_off_frame(true);
     let speed = game.speed();
     App::new()
         .add_plugins(
@@ -119,6 +131,7 @@ fn main() -> AppExit {
         .insert_resource(budget)
         .insert_resource(cordon)
         .insert_resource(limit)
+        .insert_resource(streets)
         .add_plugins((
             inspect::InspectPlugin,
             pm25::Pm25Plugin,
@@ -127,6 +140,7 @@ fn main() -> AppExit {
             budget::BudgetPlugin,
             cordon::CordonPlugin,
             speed::SpeedPlugin,
+            streets::StreetsPlugin,
         ))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
@@ -329,7 +343,7 @@ fn hud(
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
-    (cordon, limit): (Res<cordon::CordonControl>, Res<speed::SpeedControl>),
+    (cordon, limit, streets): (Res<cordon::CordonControl>, Res<speed::SpeedControl>, Res<streets::Streets>),
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -406,11 +420,14 @@ fn hud(
     if let Some(t) = limit.text(game) {
         s.push_str(&t);
     }
+    if let Some(t) = streets.text(game) {
+        s.push_str(&t);
+    }
     if budget.on {
         s.push_str(&budget.text());
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit  H home streets",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit  H home streets  R streets",
     );
     text.0 = s;
 }

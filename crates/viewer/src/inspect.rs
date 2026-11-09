@@ -43,7 +43,7 @@ impl Plugin for InspectPlugin {
         app.init_resource::<Selected>()
             .init_resource::<Drag>()
             .add_systems(Startup, setup)
-            .add_systems(Update, (pick, (panel, highlight).after(crate::step)));
+            .add_systems(Update, (pick.run_if(not(crate::streets::building)), (panel, highlight).after(crate::step)));
     }
 }
 
@@ -67,7 +67,7 @@ fn setup(mut commands: Commands) {
 }
 
 /// A click picks the nearest vehicle on micro under the cursor, else the nearest junction, else
-/// the link with the nearest lane, else nothing; Escape lets go.
+/// the link with the nearest lane, else nothing; Escape lets go. Not while building streets.
 #[allow(clippy::too_many_arguments)]
 fn pick(
     mouse: Res<ButtonInput<MouseButton>>,
