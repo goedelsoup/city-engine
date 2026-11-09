@@ -160,3 +160,13 @@ level the average dwelling hears at its façade. The test
 each_step_signs_a_lower_limit_quietens_the_dwellings_and_the_last_wraps_to_none holds that each
 step lowers the cars' desired speed and the average dwelling's level and that the last wraps to
 none with the level as unsigned. The crate's 12 tests pass.
+
+At b6e109cd the H key signs the streets beside homes, Game::streets_beside_homes, with the last
+of the S key's limits, 30 km/h, in place of the city's, by Game::set_street_limit, and a second
+press gives them back to the city's limit. The readout gives the links signed, the speed the
+cars want on them, and the loudest block's level beside the average dwelling's, under both keys.
+Each vehicle is now shaded by its speed against the cars' desired speed on its own link rather
+than the city's. The test h_signs_the_streets_beside_homes_alone_and_gives_them_back holds that
+the key signs those links alone, the city's limit staying none, that the average dwelling hears
+less, and that a second press restores the average and loudest levels. The crate's 13 tests
+pass.
