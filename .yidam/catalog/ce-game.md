@@ -774,3 +774,16 @@ equilibrium allows. Its test marked_trips_divide_each_link_s_vehicles_between_a_
 holds that marking every trip gives each link's vehicles a day, marking none gives nothing, and
 the trips from the gates and the rest add up to each link's vehicles within 0.1%. The crate's 76
 tests pass.
+
+At adfdabf7 Game::set_closed closes the city's links to vehicles or opens them again, as a
+modal filter does. The city's ends drop closed links, so a block's trips start and end an equal
+share on each kerb left open. The trips, and the heavy trips in step with them, are spread
+again between the same ends; as each end's trips are spread by its rate alone, that is what
+founding them on the open kerbs gives. The trips are split again and assigned at once. A gate's
+link, a block's every kerb, a link the city lacks, and a closure that strands a trip are
+refused with nothing changed. Its test
+a_closed_street_carries_no_route_and_its_blocks_trips_leave_by_their_other_kerbs holds that a
+closed street carries no vehicles a day, that no trip starts or ends on it and each hour's
+trips keep their rate, that nothing drives onto it on micro or meso over ten minutes from the
+start, and that opening it again restores the founded trips and each link's vehicles a day
+within 0.1%. The crate's 77 tests pass.

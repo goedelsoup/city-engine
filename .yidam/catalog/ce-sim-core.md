@@ -1013,3 +1013,11 @@ LensSim::set_link_limit signs a link in both. The tests
 a_link_given_a_slower_curve_loads_by_it_and_the_rest_by_the_run_s and
 a_vehicle_drives_by_the_limit_on_its_link_and_leaves_it_behind hold both. The crate's 232 tests
 pass.
+
+At a0cf3c94 MesoSim::set_closed closes a link to vehicles or opens it again. The assignment's
+arcs give no way into a closed link, and set_turns sends no vehicle into one whatever share it
+is given, so meso's vehicles keep off it, as do micro's, which draw their routes from meso's
+shares. assign::unreachable names the first trip that has no way to its end. The test
+a_closed_link_has_no_arc_into_it_and_no_share_until_it_opens holds that closing a link drops
+the one arc into it, strands the trip bound for it, routes the other as before and drops any
+share given it, and that opening it restores the arcs. The crate's 233 tests pass.
