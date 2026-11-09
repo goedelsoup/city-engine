@@ -146,6 +146,10 @@ slice of traffic:
   and the hours, day from 07:00, evening from 19:00 and night from 23:00, are a gameplay default.
   Every façade in the starter city hears 65.7 to 67.3 dB, so every dwelling's relative risk of
   ischaemic heart disease is raised by about 1.065, and 40 rounds of growth add half a dB.
+  `Game::noise_health` weights that risk over the dwellings, and the viewer's `N` key shows it
+  (`--example noise-health-probe`): every street signed 30 km/h lowers it from 1.06477 to
+  1.05051, the streets beside homes alone to 1.05023, and no lever brings a dwelling under the
+  threshold. It counts no cases, since the corpus holds no baseline incidence for any city.
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
@@ -1274,7 +1278,10 @@ driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines
 gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
 and heavy vehicles then want and the level the average dwelling hears; `H` signs only the
-streets beside homes 30 km/h, and both give the loudest home's and the loudest block's level too. Vehicles are shaded
+streets beside homes 30 km/h, and both give the loudest home's and the loudest block's level too.
+`N` gives the level the average dwelling hears, the dwellings above the 54 dB threshold and the
+risk of ischaemic heart disease over them against a quiet street's, worked out again as the
+city's homes, streets or speeds change. Vehicles are shaded
 against the cars' desired speed on their own link. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
