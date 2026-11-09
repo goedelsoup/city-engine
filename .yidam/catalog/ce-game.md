@@ -893,3 +893,23 @@ trip ends, gives each quarter 4 kerbs, cuts the same opened at once or one stree
 refuses a street left part way, and taken down one way leaves halves; and that a round of
 development on the mixed block cut both ways grows each quarter's dwellings by the step. The
 crate's 90 tests pass.
+
+At 98f6bd36 the game keeps a ledger. Ledger is "The city's running accounts, one for each price
+year, each opened at nothing. Each line of the budget books its year's dollars to its price
+year's account over the game time a budget year stands for, as the game's time passes, and
+building streets is charged to their costs' price year as its works start. No account is summed
+with another, as the engine holds no price index. Demolishing a street, or stopping its works,
+gives nothing back." LedgerDefaults reads "the budget years a game day stands for (gameplay
+default `ledger-years-per-game-day`)". Ledger::charge_building charges the lane-metres a build
+lays at the price a lane-metre of StreetBuildingDefaults' stand-in costs, the same price
+Game::build_cost reads, to the street costs' price year. Game::open_ledger opens one, and "from
+now it books the budget as the game's time passes" and is charged for the streets Game::build
+starts; Game::frame books the game time each frame advances, and the
+charge is made where the works start, on the frame or once laid off it, so a refused build is
+charged nothing. Game::set_ledger_lines has it book new lines "as the city they are the budget
+of changes", and the ledger is carried when the city is laid again. Its test
+the_ledger_books_each_line_as_time_passes_and_charges_a_build_once_as_its_works_start holds that
+the default is 1, that the ledger opens accounts for 1990, 2002, 2023, 2024 and 2025, that a
+minute of game time books each line a minute's share of a game day of its year, that a build
+refused part way across a block charges nothing, and that a cross laid off the frame is charged
+once, its build cost to the 2002 account, as its works start. The crate's 91 tests pass.

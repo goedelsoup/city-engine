@@ -1,0 +1,51 @@
+---
+name: city-engine ledger probe
+description: An example that opens the city's ledger on the starter city as founded, with a cross of streets built through a home block or the mixed block, and with the ring round the grid, and gives what each build is charged, each budget line a year before and after a round of development, and each price year's balance after one and after ten budget years.
+type: report
+location:
+  - kind: file
+    value: crates/game/examples/ledger-probe.rs
+---
+
+Run with `cargo run --release -p game --example ledger-probe`, read at commit 5f8d2744, the game
+at 98f6bd36. Each case loads the game, sets its demand as founded with the fleet, and opens a
+Ledger on Game::budget's lines with spending averaged over 100 years. Each cross is the four
+segments of the lattice from the block's sides to its middle and the ring is StarterCity::ring,
+each built by Game::build with no works time and opened at once. The round is one call of
+DevelopmentDefaults::develop taken on by Game::set_demand, after which the ledger books the
+lines as they then stand. Each balance is a clone of the ledger booked one budget year and ten
+on from there, at the game's budget years a game day. Its output:
+
+    1 budget years a game day; spending averaged over 100 years; thousands of dollars
+    as founded: 80 links; nothing charged
+      street improvements  2002 dollars a year: open    183.4, after a round of development    183.4
+      water main renewal   2023 dollars a year: open    146.5, after a round of development    146.5
+      water charges        2025 dollars a year: open    757.7, after a round of development    763.6
+      property tax         2024 dollars a year: open   2450.0, after a round of development   2492.4
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -183.4, 2023 -146.5, 2024 +2492.4, 2025 +763.6
+      balance after 10 budget years: 1990 +0.0, 2002 -1833.8, 2023 -1465.2, 2024 +24924.1, 2025 +7635.6
+    cross on home block (1, 1): 96 links; building streets -526.7 in 2002 dollars
+      street improvements  2002 dollars a year: open    184.8, after a round of development    185.7
+      water main renewal   2023 dollars a year: open    152.0, after a round of development    152.0
+      water charges        2025 dollars a year: open    720.2, after a round of development    734.4
+      property tax         2024 dollars a year: open   2450.1, after a round of development   2492.4
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -712.4, 2023 -152.0, 2024 +2492.4, 2025 +734.4
+      balance after 10 budget years: 1990 +0.0, 2002 -2383.4, 2023 -1520.3, 2024 +24924.2, 2025 +7344.2
+    cross on mixed block (2, 3): 96 links; building streets -526.7 in 2002 dollars
+      street improvements  2002 dollars a year: open    205.5, after a round of development    205.6
+      water main renewal   2023 dollars a year: open    156.9, after a round of development    156.9
+      water charges        2025 dollars a year: open    739.0, after a round of development    744.1
+      property tax         2024 dollars a year: open   2413.1, after a round of development   2476.6
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -732.3, 2023 -156.9, 2024 +2476.6, 2025 +744.1
+      balance after 10 budget years: 1990 +0.0, 2002 -2582.9, 2023 -1568.6, 2024 +24766.4, 2025 +7441.3
+    ring: 152 links; building streets -4916.1 in 2002 dollars
+      street improvements  2002 dollars a year: open    120.6, after a round of development    120.6
+      water main renewal   2023 dollars a year: open    201.6, after a round of development    201.6
+      water charges        2025 dollars a year: open    757.7, after a round of development    763.6
+      property tax         2024 dollars a year: open   2450.4, after a round of development   2492.7
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -5036.7, 2023 -201.6, 2024 +2492.7, 2025 +763.6
+      balance after 10 budget years: 1990 +0.0, 2002 -6121.9, 2023 -2016.4, 2024 +24927.4, 2025 +7635.6
