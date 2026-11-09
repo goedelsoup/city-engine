@@ -379,6 +379,10 @@ property tax's. Over five rounds no levy adds 76 dwellings and a levy of 0.2 add
 563.8 thousand, yet the property tax a year after them is 2,695.0 thousand under every levy, as
 the quantitative city holds what residents spend on floor to their income and fewer dwellings
 sell dearer (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
+Until a corpus holds an index carrying money between price years, no account constrains what
+the player builds; the engine has drafted that question for civic-infrastructure
+([docs/open-questions](docs/open-questions/civic-infrastructure-price-index.md)) rather than
+choose an index itself.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1478,7 +1482,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**256 nodes** · 15 open · 280 sources · claims 1886v / 863i / 34o · edges 571v / 21i / 0o · genesis 2026-10-18
+**256 nodes** · 15 open · 281 sources · claims 1887v / 864i / 34o · edges 571v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

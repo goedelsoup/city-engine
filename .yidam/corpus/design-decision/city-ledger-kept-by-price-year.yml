@@ -33,6 +33,11 @@ description: |
   From c24a7290 the ledger also takes [a levy on building
   homes](development-levy-paid-as-fees.yml), entered in 2024 dollars as each round of
   development adds dwellings. [verified] Source: the game crate at c24a7290.
+  The engine has asked civic-infrastructure for an index to carry money between price years
+  rather than choose one. [verified] Source: [the draft
+  question](../../catalog/oq-ci-price-index.md) at a82712fa. So the levy and the property tax
+  can be set against each other in one account and nothing can be set against a street built,
+  and until an index is held no account constrains what the player builds. [inference]
 properties:
   status: decided
   decided_at: 98f6bd36
