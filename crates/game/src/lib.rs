@@ -1750,6 +1750,23 @@ pub struct BlockLden {
     pub db: Option<f64>,
 }
 
+/// What road noise does to the city's dwellings, by [`Game::noise_health`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NoiseHealth {
+    pub dwellings: f64,
+    /// The day–evening–night level the average dwelling hears at its most exposed façade, dB,
+    /// over the dwellings on blocks something passes.
+    pub average: f64,
+    /// The level at the loudest block with dwellings, and at the loudest block, dB.
+    pub loudest_home: f64,
+    pub loudest_block: f64,
+    /// The dwellings whose level is above the effect's threshold.
+    pub above: f64,
+    /// The relative risk of ischaemic heart disease over the dwellings, against none above the
+    /// threshold.
+    pub relative_risk: f64,
+}
+
 /// Non-exhaust PM2.5 emitted beside a block, by [`Game::block_pm25`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BlockPm25 {
@@ -3234,6 +3251,31 @@ impl Game {
             .collect()
     }
 
+    /// What road noise does to the city's dwellings: each block's level at its most exposed
+    /// façade, by [`block_lden`](Self::block_lden), taken for all its dwellings, and the risk of
+    /// ischaemic heart disease it gives them by `n`'s effect, weighted over the dwellings by
+    /// [`NoiseRisk::over`]. None if the city has no dwellings.
+    pub fn noise_health(&self, n: &NoiseExposureDefaults) -> Option<NoiseHealth> {
+        let levels = self.block_lden(n);
+        let blocks = &self.city.demand.blocks;
+        let exposed: Vec<(f64, Option<f64>)> = levels
+            .iter()
+            .map(|l| (blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum(), l.db))
+            .collect();
+        let (_, ihd) = &n.ihd;
+        let (relative_risk, above) = ihd.over(&exposed)?;
+        let heard: Vec<(f64, f64)> = exposed.iter().filter_map(|&(on, db)| db.map(|db| (on, db))).collect();
+        let homes: f64 = heard.iter().map(|&(on, _)| on).sum();
+        Some(NoiseHealth {
+            dwellings: exposed.iter().map(|&(on, _)| on).sum(),
+            average: heard.iter().map(|&(on, db)| on * db).sum::<f64>() / homes,
+            loudest_home: heard.iter().filter(|&&(on, _)| on > 0.0).map(|&(_, db)| db).fold(f64::NEG_INFINITY, f64::max),
+            loudest_block: levels.iter().filter_map(|l| l.db).fold(f64::NEG_INFINITY, f64::max),
+            above,
+            relative_risk,
+        })
+    }
+
     /// The ESALs each link carries in a weekday, by link id: its cars and heavy vehicles
     /// ([`vehicles_a_day`](Self::vehicles_a_day)) at `p`'s ESALs a pass.
     pub fn esals_a_day(&self, p: &PavementDefaults) -> Vec<f64> {
@@ -4642,6 +4684,25 @@ mod tests {
         }
         let (_, ihd) = &n.ihd;
         assert_eq!((ihd.per_10_db, ihd.threshold), (0.05, 54.0));
+    }
+
+    #[test]
+    fn the_dwellings_noise_risk_weights_each_block_s_loudest_side_by_its_dwellings() {
+        let n = NoiseExposureDefaults::load(&pack::repo_root().unwrap()).unwrap();
+        let g = game();
+        let levels = g.block_lden(&n);
+        let h = g.noise_health(&n).expect("the starter city has dwellings");
+        let (_, ihd) = &n.ihd;
+        let (mut homes, mut risk, mut heard) = (0.0, 0.0, 0.0);
+        for l in &levels {
+            let on: f64 = g.city.demand.blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
+            homes += on;
+            risk += on * ihd.relative_risk(l.db.unwrap());
+            heard += on * l.db.unwrap();
+        }
+        assert_eq!(h.dwellings, homes);
+        assert!((h.relative_risk - risk / homes).abs() < 1e-12 && (h.average - heard / homes).abs() < 1e-9);
+        assert!(h.relative_risk > 1.0 && h.loudest_home <= h.loudest_block && h.above <= h.dwellings);
     }
 
     #[test]
