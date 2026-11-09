@@ -74,6 +74,15 @@ description: |
   at b33f8af8. So most of the traffic past the offices passes through them rather than ending in
   them, a charge on driving in does not reach it, and the two levers act on different traffic.
   [inference]
+  **Whose traffic it is.** Of the 12312 vehicles a day past the office blocks with no limit,
+  8722, 71%, travel between two gates, and of the 1850 more that signing the homes' streets
+  sends past them, 1603 do; only 2434 go to or from an office block, and 31 between two other
+  blocks. [verified] Source: [the through traffic probe](../../catalog/ce-through-traffic-probe.md)
+  at 5cfdf0cd, by the marked classes of [the game crate](../../catalog/ce-game.md) at fb726313.
+  The division among trips is one of many the equilibrium allows, so the shares are the
+  assignment's, not the only ones the link flows admit. [inference] So the traffic past the
+  offices is mostly traffic crossing the starter city from edge to edge, and a lever on it would
+  have to act on trips between gates, at the gates or on the streets they cross by. [inference]
 properties:
   status: decided
   decided_at: d00a9875
