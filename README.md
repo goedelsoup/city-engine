@@ -42,7 +42,7 @@ slice of traffic:
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
   every corpus is held to. Its cost section carries money in its own price year's dollars, as
   `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
-  converted into each other, and the game carries none by a price index. Its revenue section carries a
+  converted into each other in a pack, and only the game carries a line by a price index, as its own choice. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
   with the year levied as a note. Its value section carries what an asset is worth, a market,
@@ -51,7 +51,7 @@ slice of traffic:
   square foot of floor too. Its price index section carries a series as its publisher prints
   it, in unit `index`, with its scope and base quoted, the period each value averages, and its
   values by year, quarter or month, each with its span and a note where it needs one; a year
-  the source does not print is absent, never filled in. A line carried by a series would be the
+  the source does not print is absent, never filled in. A line carried by a series is the
   engine's step, labelled as the engine's.
 - `crates/pack` is the loader. It refuses `[open]` claims, validates against the schema, and
   lists every `[inference]` value for debug tools. It also reads `gameplay-defaults.toml`.
@@ -248,7 +248,7 @@ the starter city the 27 arterials are first resurfaced in year 18 and again near
 are gameplay defaults; the corpus gives no rule that places a street in a class. Each
 improvement is priced at HERS-ST's national average a lane-mile from the same pack, for the
 cost class the street's functional class falls in, times the link's lanes and length, in 2002
-dollars and no other year's, as the engine holds no price index (`--example
+dollars, the year its source prints (`--example
 street-budget-probe`). Collectors and minor arterials share a cost class, so every street
 resurfaces at 205 thousand dollars a lane-mile, small urban, the column a gameplay default
 picks. Over 60 years the starter city's 33.28 lane-km cost 9.86 million 2002 dollars, none in
@@ -341,7 +341,7 @@ priced at Fort Worth's 2023 replacement estimate, 350 dollars a foot at the 6–
 first 20 years and most in the fourth decade, and break 133.8 times against some 250,000 if
 never renewed (`--example water-renewal-probe`). The level, the cost line and the band are
 gameplay defaults. The water budget is in 2023 dollars and the streets' in 2002 dollars, and
-with no price index the game sums neither into the other. Breaks are an expectation the viewer
+the game sums neither into the other, but for the one balance carried by CPI-U below. Breaks are an expectation the viewer
 shows, not events in play, and their repair is not priced.
 The city's water utility bills each of its 1,560 dwellings as one account on a 5/8 by 3/4 inch
 meter using 10.09 CCF a month, Fort Worth's billed residential average, at civic-infrastructure's
@@ -391,13 +391,22 @@ property tax's. Over five rounds no levy adds 76 dwellings and a levy of 0.2 add
 563.8 thousand, yet the property tax a year after them is 2,695.0 thousand under every levy, as
 the quantitative city holds what residents spend on floor to their income and fewer dwellings
 sell dearer (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
-Until a pack exports an index carrying money between price years, no account constrains what
-the player builds. civic-infrastructure answered the engine's question
+civic-infrastructure answered the engine's question
 ([docs/open-questions](docs/open-questions/civic-infrastructure-price-index.md)) by holding
 CPI-U for 1990–2025 and ENR's Construction Cost Index for 1990–2022, and at the engine's
 request ([docs/open-questions](docs/open-questions/civic-infrastructure-price-index-export.md))
-its pack, pinned at `198ab99`, exports both as printed. Which series carries which account is
-the engine's choice, not yet made, so the ledger stays split by price year.
+its pack, pinned at `198ab99`, exports both as printed. The game carries every account into
+2025 dollars by CPI-U, the only series that prints all five years, a gameplay default, and gives
+that one balance beside the five, with CPI-U's note that its 2025 rests on eleven months. It is
+a second-best for costs, the game's reckoning and not the corpus's: civic-infrastructure holds
+that CPI-U prices what urban households buy, not what a utility or a city buys, and names a
+construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains.
+Neither reaches the takings' 2024 and 2025. Carried, the founded city spends 483.0 thousand 2025
+dollars a year and takes 3,272.2 thousand; the ring's 4,916.1 thousand 2002 dollars is 8,797.7
+thousand, and with it built the carried balance is first not below zero after 4 budget years.
+From 2002 to 2022 ENR's index carries the ring's charge 22.3% higher than CPI-U does, so the
+game's payback is likely shorter than a construction series would give (`--example
+carried-ledger-probe`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1284,7 +1293,8 @@ block grows. `V` steps a levy on building homes through 0, 5, 10 and 20% of the 
 the rings, the panel and each round of development then read. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
 development adds dwellings, streets are built or the cordon's charge changes, and under them
-the ledger's balance in each price year and the last street paid for. `C` steps a charge on the vehicles
+the ledger's balance in each price year and the last street paid for, and the budget and the
+balance carried into 2025 dollars by CPI-U, labelled as the game's choice. `C` steps a charge on the vehicles
 driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
 gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
@@ -1325,7 +1335,7 @@ same year's money, which needs no price year, and one per km/h, as a speed corre
 travel-demand's pack leaves out, and the slopes of urban-environment-health's Tier 2 speed
 corrections, which its pack maps to per km/h at `[inference]`. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
 US dollars, for Model 26W's three income terms, converted to per 1990 dollar and never to
-another year's, since the engine holds no price index. With it, all 16 of Model 26W's held-out
+another year's, since the engine converts no coefficient by a price index. With it, all 16 of Model 26W's held-out
 coefficients have a unit, and travel-demand's pack maps 15 of them. It leaves out the bike
 income term, whose printed −0.0970 its node reads as a likely misprint for −0.0097. Running
 the model would still need the bike term, and each worker's household income in 1990 dollars, which a scenario would bring.
@@ -1501,7 +1511,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**259 nodes** · 15 open · 284 sources · claims 1902v / 876i / 34o · edges 578v / 21i / 0o · genesis 2026-10-18
+**260 nodes** · 15 open · 285 sources · claims 1911v / 880i / 34o · edges 581v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

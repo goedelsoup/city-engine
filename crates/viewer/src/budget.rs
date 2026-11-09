@@ -1,16 +1,17 @@
 //! The budget readout: `M` lists what the city spends and takes in a year, each line in its own
 //! price year's dollars, and the totals within each price year, from [`Game::budget`] and
-//! [`by_price_year`]. It sums nothing across price years, as the engine holds no price index.
+//! [`by_price_year`], then all of them carried into one year's dollars by the price index
+//! gameplay default `ledger-price-index` names ([`carried`]), the carrying being the game's.
 //! The span spending is averaged over is a drawing choice. It is worked out again whenever the
 //! city's dwellings or workers change, as a round of development changes them, the tax following
 //! the prices they set, its streets do, or the cordon's charge does. Under it the readout gives
 //! the city's ledger ([`Ledger`]): each price year's balance since the game began, each line
-//! booked as the game's time passes and the streets built charged as their works start, never
-//! summed across price years either. The ledger books the lines as they are now, kept so on
+//! booked as the game's time passes and the streets built charged as their works start, and the
+//! accounts carried into one year's dollars the same way. The ledger books the lines as they are now, kept so on
 //! every frame whether the readout is on or not.
 
 use bevy::prelude::*;
-use game::{by_price_year, BudgetDefaults, BudgetLine, Game, Ledger, LedgerDefaults, Side, StreetBuildingDefaults};
+use game::{by_price_year, carried, BudgetDefaults, BudgetLine, Game, Ledger, LedgerDefaults, PriceCarry, Side, StreetBuildingDefaults};
 
 use crate::City;
 
@@ -20,6 +21,7 @@ pub const HORIZON: f64 = 100.0;
 #[derive(Resource)]
 pub struct Budget {
     defaults: BudgetDefaults,
+    carry: PriceCarry,
     pub lines: Vec<BudgetLine>,
     /// The city's dwellings, its workers, its links and the cordon's charge when the lines were
     /// worked out.
@@ -48,7 +50,7 @@ impl Budget {
         let lines = game.budget(&defaults, HORIZON)?;
         let (b, d) = (StreetBuildingDefaults::load(root)?, LedgerDefaults::load(root)?);
         game.open_ledger(Ledger::new(lines.clone(), &defaults.streets, &b, &d));
-        Ok(Budget { defaults, lines, held: held(game), on: false })
+        Ok(Budget { defaults, carry: PriceCarry::load(root)?, lines, held: held(game), on: false })
     }
 
     /// Works the lines out again if `game`'s dwellings, workers, links or cordon charge have
@@ -67,7 +69,7 @@ impl Budget {
     /// The readout's text: a line for each of the budget's, then the totals by price year, then
     /// `game`'s ledger, if it has one open.
     pub fn text(&self, game: &Game) -> String {
-        let mut s = format!("\nbudget, thousands of dollars a year, spending over {HORIZON:.0} years; no sum across price years");
+        let mut s = format!("\nbudget, thousands of dollars a year, spending over {HORIZON:.0} years");
         for l in &self.lines {
             let side = match l.side {
                 Side::Spends => "spends",
@@ -78,10 +80,22 @@ impl Budget {
         for (y, spends, takes) in by_price_year(&self.lines) {
             s.push_str(&format!("\n  {y}: spends {:.1}, takes {:.1}", spends / 1e3, takes / 1e3));
         }
+        let (to, by) = (self.carry.to, &self.carry.series.label);
+        let note = self.carry.note().map_or(String::new(), |n| format!("; {to}: {n}"));
+        if let Some((spends, takes)) = carried(&self.lines, &self.carry) {
+            s.push_str(&format!(
+                "\n  all carried into {to} dollars by {by}, the game's choice, not the corpus's: spends {:.1}, takes {:.1}{note}",
+                spends / 1e3,
+                takes / 1e3
+            ));
+        }
         if let Some(l) = game.ledger() {
             s.push_str(&format!("\nledger after {:.2} budget years, thousands of dollars", l.years()));
             for (y, balance) in l.accounts() {
                 s.push_str(&format!("\n  {y}: {:+.1}", balance / 1e3));
+            }
+            if let Some(all) = l.carried(&self.carry) {
+                s.push_str(&format!("\n  all carried into {} dollars: {:+.1}", self.carry.to, all / 1e3));
             }
             if let Some(e) = l.entries().last() {
                 s.push_str(&format!("\n  last: {} {:+.1} in {} dollars", e.label, e.amount / 1e3, e.year));
@@ -123,6 +137,8 @@ mod tests {
         }
         let tax = budget.lines[3].a_year;
         assert!(text.contains("ledger after 0.00 budget years"), "{text}");
+        assert!(text.contains("all carried into 2025 dollars by BLS CPI-U") && text.contains("eleven months"), "{text}");
+        assert!(text.contains("all carried into 2025 dollars: +0.0"), "{text}");
         budget.refresh(&mut game);
         assert_eq!(budget.lines[3].a_year, tax);
         crate::price::Prices::load(&root, &game).expect("prices").develop(&mut game);

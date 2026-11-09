@@ -3,8 +3,8 @@
 //! tax and cordon charge take in a year, each line in its own price year's dollars. The cordon
 //! is the blocks with offices on them (ITE 710), charged `charge` 1990 dollars a vehicle if
 //! given, else none. It then sums what is
-//! spent and taken in within each price year and never across them: the engine holds no price
-//! index, so the city's balance is not one number. A probe; output is evidence about the
+//! spent and taken in within each price year and never across them; carrying them into one
+//! year's dollars by a price index is the game's choice, which `carried-ledger-probe` shows. A probe; output is evidence about the
 //! engine, never about cities.
 //!
 //!     cargo run --release -p game --example budget-probe -- [years] [charge]

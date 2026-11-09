@@ -609,3 +609,17 @@ founded city's mean "costs that over the pro forma's value over cost, 305,370 ov
 2024 dollars, so a levy is in the same price year as the property tax", and that "It is the
 engine's reading, not a claim that a flat costs what a house does." It is read by
 game::LevyDefaults::load.
+
+At fa6ee81a, its rationale reworded at f717c4d5, the entry ledger-price-index
+gives "price-index/bls-cpi-u-us-city-average-annual-average.yml" from civic-infrastructure, gap
+kind selection. Its gap holds that the pack exports "BLS's CPI-U for 1990 to 2025 and ENR's
+20-city Construction Cost Index for 1990 to 2022, and carries no line by either". Its rationale
+holds that "CPI-U is the only exported series that prints every one of those years, so it alone
+can carry them all into one year's dollars, the last it prints, 2025", that "ENR's index ends at
+2022 and cannot reach the takings", that "civic-infrastructure holds that CPI-U prices what urban
+households buy, not what a utility or a city buys, and names a construction series for each
+cost, FHWA's own re-estimate for streets and ENR's index for mains", so that carrying the street
+and main costs by CPI-U "is a second-best the engine takes for want of a construction series
+reaching the takings' years", and that "the combined balance is the game's reckoning, labelled as
+such, not a corpus figure". It is read by binding::game_ledger_index, through
+game::PriceCarry::load.

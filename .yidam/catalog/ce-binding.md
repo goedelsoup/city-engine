@@ -389,3 +389,7 @@ At 08374a15 game_pro_forma binds no levy, "one is the player's to set", and game
 reads the line of urban-land-markets' pack that gameplay default levy-dwelling-value names,
 which must be per dwelling, giving its value in dollars of its year, the year and its node. The
 lookup is the one game_property_tax makes for property-tax-base, now shared.
+
+binding::game_ledger_index, read at commit fa6ee81a, finds in civic-infrastructure's pack the
+price index series whose node the gameplay default ledger-price-index names, and refuses one
+that is not an annual average in unit index.

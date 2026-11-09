@@ -241,3 +241,9 @@ again when the cordon's charge changes too. The test
 n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds holds that the
 readout gives HEAT's reduction and that a cordon charge of 4 makes the noise be worked out again.
 The crate's 17 tests pass.
+
+The viewer's budget module, read at commit 00c022e6, adds to M's readout the budget's spends and
+takes and the ledger's balance carried into 2025 dollars by CPI-U, beside the per-price-year
+figures, labelled as the game's choice and not the corpus's and carrying CPI-U's note on its
+2025. The test the_readout_follows_the_city_s_dwellings_and_cordon_and_names_each_price_year holds that the readout gives the carried lines and the note.
+The crate's 17 tests pass.
