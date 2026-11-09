@@ -4,7 +4,8 @@
 //! speeds. `H` signs only the streets beside homes with the last of [`LIMITS`], in place of the
 //! city's, by [`Game::set_street_limit`], or gives them back to the city's limit. The readout
 //! gives the limits, the speed the cars and heavy vehicles then want, and the day–evening–night
-//! level the average dwelling hears at its façade with the loudest block's, worked out at each
+//! level the average dwelling hears at its façade with the loudest home's and the loudest
+//! block's, with homes or without, worked out at each
 //! step. The steps are a drawing choice.
 
 use bevy::prelude::*;
@@ -24,8 +25,9 @@ pub struct SpeedControl {
     pub at: usize,
     /// Whether the streets beside homes are signed with the last of [`LIMITS`].
     pub homes: bool,
-    /// The level the average dwelling hears and the loudest block's, dB, as of the last step.
-    lden: Option<(f64, f64)>,
+    /// The level the average dwelling hears, the loudest block with dwellings' and the loudest
+    /// block's, dB, as of the last step.
+    lden: Option<(f64, f64, f64)>,
     /// Why the last step was refused, if it was.
     pub refused: Option<String>,
 }
@@ -62,17 +64,18 @@ impl SpeedControl {
         }
     }
 
-    /// The level the average dwelling hears at its façade and the loudest block's, dB; none if
-    /// the city has no dwellings.
-    fn heard(&self, game: &Game) -> Option<(f64, f64)> {
+    /// The level the average dwelling hears at its façade, the loudest block with dwellings' and
+    /// the loudest block's, dB; none if the city has no dwellings.
+    fn heard(&self, game: &Game) -> Option<(f64, f64, f64)> {
         let blocks = &game.city().demand.blocks;
         let levels = game.block_lden(&self.noise);
-        let (heard, homes) = levels.iter().fold((0.0, 0.0), |(heard, homes), l| {
+        let (heard, homes, home) = levels.iter().fold((0.0, 0.0, f64::NEG_INFINITY), |(heard, homes, home), l| {
             let on: f64 = blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
-            (heard + on * l.db.unwrap_or(0.0), homes + on)
+            let db = l.db.unwrap_or(0.0);
+            (heard + on * db, homes + on, if on > 0.0 { home.max(db) } else { home })
         });
         let loudest = levels.iter().filter_map(|l| l.db).fold(f64::NEG_INFINITY, f64::max);
-        (homes > 0.0).then(|| (heard / homes, loudest))
+        (homes > 0.0).then(|| (heard / homes, home, loudest))
     }
 
     /// The readout's line, while a limit is set or a step was refused.
@@ -94,8 +97,8 @@ impl SpeedControl {
             return None;
         }
         let heavy = game.heavy().map_or(String::new(), |h| format!(", heavy vehicles {:.0} km/h", h.v0 * 3.6));
-        let lden = self.lden.map_or(String::new(), |(average, loudest)| {
-            format!("; the average dwelling hears {average:.1} dB Lden, the loudest block {loudest:.1}")
+        let lden = self.lden.map_or(String::new(), |(average, home, loudest)| {
+            format!("; the average dwelling hears {average:.1} dB Lden, the loudest home {home:.1}, the loudest block {loudest:.1}")
         });
         Some(format!("\n{}{heavy}{lden}", signed.join("; ")))
     }
@@ -157,11 +160,15 @@ mod tests {
         assert!(control.homes && game.speed_limit().is_none());
         assert!(homes.iter().all(|&l| game.street_limit(l).is_some_and(|s| (s.limit - 30.0 / 3.6).abs() < 1e-9)));
         let signed = control.lden.unwrap();
-        assert!(signed.0 < unsigned.0, "{unsigned:?} to {signed:?}");
-        assert!(control.text(&game).is_some_and(|t| t.contains("beside homes signed 30 km/h") && t.contains("loudest block")));
+        assert!(signed.0 < unsigned.0 && signed.1 < unsigned.1, "{unsigned:?} to {signed:?}");
+        assert!(control.text(&game).is_some_and(|t| t.contains("beside homes signed 30 km/h") && t.contains("loudest home")));
         control.toggle_homes(&mut game);
         assert!(!control.homes && homes.iter().all(|&l| game.street_limit(l).is_none()));
         assert!(control.text(&game).is_none());
-        assert!((control.lden.unwrap().0 - unsigned.0).abs() < 1e-6 && (control.lden.unwrap().1 - unsigned.1).abs() < 1e-6);
+        assert!(
+            (control.lden.unwrap().0 - unsigned.0).abs() < 1e-6
+                && (control.lden.unwrap().1 - unsigned.1).abs() < 1e-6
+                && (control.lden.unwrap().2 - unsigned.2).abs() < 1e-6
+        );
     }
 }

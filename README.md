@@ -156,8 +156,11 @@ slice of traffic:
   `Game::set_street_limit` signs single streets with a limit of their own
   (`--example street-limit-probe`): the 44 of 80 links beside homes signed 30 km/h move 1.5% of
   their traffic onto the other streets, and the average dwelling hears 64.04 dB, as quiet as with
-  every street signed, while the loudest block grows half a dB louder. The viewer's `H` key
-  signs those streets, and its readout sets the loudest block beside the average dwelling. The
+  every street signed, while the loudest block grows half a dB louder. That block is an office
+  block with no dwellings, and signing its street too only moves the traffic onto the next
+  street between the office blocks, which reaches 68.54 dB (`--example loudest-block-probe`).
+  The viewer's `H` key signs those streets, and its readout sets the loudest home and the
+  loudest block beside the average dwelling. The
   city has heavy vehicles,
   from its industrial parks only: 0.17 of their trip ends, ITE's weekday daily truck share for
   land use 130 from land-use-activity's pack, a ratio of averages at `[inference]`, held in
@@ -1201,7 +1204,7 @@ driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines
 gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
 and heavy vehicles then want and the level the average dwelling hears; `H` signs only the
-streets beside homes 30 km/h, and both give the loudest block's level too. Vehicles are shaded
+streets beside homes 30 km/h, and both give the loudest home's and the loudest block's level too. Vehicles are shaded
 against the cars' desired speed on their own link. No overlay models
 anything, and their colours and sizes are drawing choices. CI installs the Linux window libraries Bevy links against.
 - `crates/conformance` runs every fixture against sim-core. The scenario kinds it runs, and
@@ -1409,7 +1412,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**248 nodes** · 15 open · 269 sources · claims 1828v / 829i / 34o · edges 551v / 21i / 0o · genesis 2026-10-18
+**248 nodes** · 15 open · 270 sources · claims 1831v / 830i / 34o · edges 551v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

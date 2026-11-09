@@ -53,6 +53,17 @@ description: |
   the homes' streets keeps all of a city-wide limit's quiet for the average dwelling, because the
   traffic it moves goes past fewer homes, while the street that takes it grows louder.
   [inference]
+  **Where the traffic goes.** The block that grows loudest is 3,2, which has no dwellings: its
+  east side rises from 67.29 to 67.83 dB as its kerb's vehicles a day rise from 3410 to 3793,
+  while the loudest block with dwellings falls from 67.31 to 64.54 dB. [verified] Signing that
+  street as well moves its traffic onto the street between the two blocks without dwellings,
+  whose kerb rises from 3654 to 4645 vehicles a day and whose façade reaches 68.54 dB, while the
+  average dwelling gains only from 64.04 to 63.97 dB and the loudest block with dwellings rises
+  from 64.54 to 64.59 dB. [verified] Source: [the loudest block
+  probe](../../catalog/ce-loudest-block-probe.md) at b33f8af8. So in the starter city signing
+  further streets chases the through traffic from street to street within the office core
+  rather than quietening it, and the loudest block is the wrong measure of what a limit does
+  to homes. [inference]
 properties:
   status: decided
   decided_at: d00a9875
