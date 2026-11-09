@@ -223,3 +223,13 @@ the_levy_steps_through_its_shares_and_lowers_what_homes_leave_for_land holds tha
 reads "levy on building homes: 5% of the cost, 11.7 thousand 2024 dollars a dwelling", lowers
 what homes leave for land and leaves work's, and that stepping on returns to none. The crate's
 16 tests pass.
+
+The viewer's health module, read at commit f7e9d3ae, turns a readout on and off on N. It gives
+the level the average dwelling hears, the loudest home's, the dwellings above the threshold and
+the risk of ischaemic heart disease over the dwellings as a percentage above a quiet street's,
+naming the effect, from Game::noise_health, and works it out again only when the city's
+dwellings, workers, links or the cars' desired speeds on them change. The speed limit's readout
+and the street forecast now take their levels from Game::noise_health too. The test
+n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds holds that the
+readout names the effect and that signing every street 30 km/h lowers the risk it gives. The
+crate's 17 tests pass.

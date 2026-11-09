@@ -1,0 +1,45 @@
+class: design-decision
+label: The game shows road noise's risk of heart disease over the dwellings as a relative risk, not as cases
+description: |
+  The game gives each block's dwellings the level at the block's most exposed façade, weights
+  the road noise effect's relative risk of ischaemic heart disease over them, taking it as 1
+  where nothing is heard, and counts the dwellings above the threshold. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 9dc764c1 and [the game
+  crate](../../catalog/ce-game.md) at c3bfb813. The viewer's N shows it, with the level the
+  average dwelling hears, as a percentage above a quiet street's risk, naming the effect, and
+  the speed limit's readout and the street forecast take their levels from the same function.
+  [verified] Source: [the viewer](../../catalog/ce-viewer.md) at f7e9d3ae.
+  It builds on [road noise heard as a line at the façade](road-noise-heard-as-a-line-at-the-facade.yml)
+  and on [the threshold](../engine-choice/road-noise-ihd-threshold.yml). urban-environment-health's
+  WHO AirQ+ turns an attributable proportion into cases only with a baseline incidence and a
+  population at risk from local data, and the corpus holds neither for any city, so the game
+  stops at the relative risk and counts no cases. [inference] Weighting by dwellings stands each
+  dwelling for its residents alike, which no bound corpus gives a number for. [inference]
+  **What it does.** As founded, all 1560 dwellings hear more than the threshold and their risk is
+  1.06477. Every street signed 50, 40 and 30 km/h lowers it to 1.05772, 1.05426 and 1.05051, and
+  only the streets beside homes signed 30 km/h to 1.05023, while the loudest block, which has
+  no dwellings, rises from 67.31 to 67.83 dB. Five rounds of development take the city to 1636
+  dwellings at 1.06487. In no case does a dwelling fall below the threshold. [verified] Source:
+  [the noise health probe](../../catalog/ce-noise-health-probe.md) at dee0ba9a. The player's
+  levers move the risk by about a fifth of its rise and never remove it, because every façade
+  stands 6.6 m from its kerb's traffic; slowing the streets beside homes does as well as slowing
+  them all by sending traffic past blocks nobody lives on. [inference] The figures are evidence
+  about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: c3bfb813
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -16,7 +16,8 @@
 //! a charge on the vehicles driving into the office blocks, and the game splits its trips again
 //! under it. `S` steps the limit the
 //! streets are signed with, and the cars, the trips and the noise at the façades follow; `H`
-//! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. `R` turns
+//! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. `N` gives
+//! the road noise the dwellings hear and the risk of heart disease it gives them. `R` turns
 //! build mode on: a click picks segments of the lattice round the grid, the readout gives their
 //! cost and a forecast of what they would carry and take off the homes, and Enter builds them;
 //! the city is laid again off the frame, and streets being built are drawn hatched. Vehicles
@@ -33,6 +34,7 @@ use sim_core::network::{LaneGraph, LaneId, LinkId};
 
 mod budget;
 mod cordon;
+mod health;
 mod inspect;
 mod pm25;
 mod price;
@@ -112,6 +114,13 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let health = match health::Health::load(&root) {
+        Ok(h) => h,
+        Err(e) => {
+            eprintln!("viewer: {e}");
+            return AppExit::error();
+        }
+    };
     let streets = match streets::Streets::load(&root) {
         Ok(s) => s,
         Err(e) => {
@@ -134,6 +143,7 @@ fn main() -> AppExit {
         .insert_resource(cordon)
         .insert_resource(limit)
         .insert_resource(streets)
+        .insert_resource(health)
         .add_plugins((
             inspect::InspectPlugin,
             pm25::Pm25Plugin,
@@ -143,6 +153,7 @@ fn main() -> AppExit {
             cordon::CordonPlugin,
             speed::SpeedPlugin,
             streets::StreetsPlugin,
+            health::HealthPlugin,
         ))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
@@ -345,7 +356,7 @@ fn hud(
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
-    (cordon, limit, streets): (Res<cordon::CordonControl>, Res<speed::SpeedControl>, Res<streets::Streets>),
+    (cordon, limit, streets, health): (Res<cordon::CordonControl>, Res<speed::SpeedControl>, Res<streets::Streets>, Res<health::Health>),
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -428,11 +439,14 @@ fn hud(
     if let Some(t) = streets.text(game) {
         s.push_str(&t);
     }
+    if let Some(t) = health.text() {
+        s.push_str(&t);
+    }
     if budget.on {
         s.push_str(&budget.text(game));
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  M budget  C cordon  S speed limit  H home streets  R streets",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets",
     );
     text.0 = s;
 }

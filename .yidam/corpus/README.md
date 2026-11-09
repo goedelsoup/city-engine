@@ -95,6 +95,7 @@ Sorted by: kind, then alphabetically.
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
 | [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 51 |
 | [no-currency-units-yet.yml](design-decision/no-currency-units-yet.yml) | design-decision | The pack schema carries no currency until a corpus holds a priced value with its year | 2 | 7v / 4i / 1o | 1v / 0i / 0o | 44 |
+| [noise-risk-shown-over-dwellings.yml](design-decision/noise-risk-shown-over-dwellings.yml) | design-decision | The game shows road noise's risk of heart disease over the dwellings as a relative risk, not as cases | 4 | 3v / 4i / 0o | 3v / 0i / 0o | 45 |
 | [observed-ranges-are-bounds-only.yml](design-decision/observed-ranges-are-bounds-only.yml) | design-decision | Observed ranges are bounds only, never sampled | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
 | [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |

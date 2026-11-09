@@ -9,7 +9,7 @@
 //! step. The steps are a drawing choice.
 
 use bevy::prelude::*;
-use game::{Game, NoiseExposureDefaults, SpeedLimitDefaults};
+use game::{Game, NoiseExposureDefaults, NoiseHealth, SpeedLimitDefaults};
 
 use crate::City;
 
@@ -25,9 +25,8 @@ pub struct SpeedControl {
     pub at: usize,
     /// Whether the streets beside homes are signed with the last of [`LIMITS`].
     pub homes: bool,
-    /// The level the average dwelling hears, the loudest block with dwellings' and the loudest
-    /// block's, dB, as of the last step.
-    lden: Option<(f64, f64, f64)>,
+    /// What road noise does to the dwellings as of the last step.
+    lden: Option<NoiseHealth>,
     /// Why the last step was refused, if it was.
     pub refused: Option<String>,
 }
@@ -64,8 +63,8 @@ impl SpeedControl {
         }
     }
 
-    fn heard(&self, game: &Game) -> Option<(f64, f64, f64)> {
-        heard(game, &self.noise)
+    fn heard(&self, game: &Game) -> Option<NoiseHealth> {
+        game.noise_health(&self.noise)
     }
 
     /// The readout's line, while a limit is set or a step was refused.
@@ -87,25 +86,14 @@ impl SpeedControl {
             return None;
         }
         let heavy = game.heavy().map_or(String::new(), |h| format!(", heavy vehicles {:.0} km/h", h.v0 * 3.6));
-        let lden = self.lden.map_or(String::new(), |(average, home, loudest)| {
-            format!("; the average dwelling hears {average:.1} dB Lden, the loudest home {home:.1}, the loudest block {loudest:.1}")
+        let lden = self.lden.map_or(String::new(), |h| {
+            format!(
+                "; the average dwelling hears {:.1} dB Lden, the loudest home {:.1}, the loudest block {:.1}",
+                h.average, h.loudest_home, h.loudest_block
+            )
         });
         Some(format!("\n{}{heavy}{lden}", signed.join("; ")))
     }
-}
-
-/// The level the average dwelling in `game` hears at its façade, by `noise`, the loudest block
-/// with dwellings' and the loudest block's, dB; none if the city has no dwellings.
-pub fn heard(game: &Game, noise: &NoiseExposureDefaults) -> Option<(f64, f64, f64)> {
-    let blocks = &game.city().demand.blocks;
-    let levels = game.block_lden(noise);
-    let (heard, homes, home) = levels.iter().fold((0.0, 0.0, f64::NEG_INFINITY), |(heard, homes, home), l| {
-        let on: f64 = blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
-        let db = l.db.unwrap_or(0.0);
-        (heard + on * db, homes + on, if on > 0.0 { home.max(db) } else { home })
-    });
-    let loudest = levels.iter().filter_map(|l| l.db).fold(f64::NEG_INFINITY, f64::max);
-    (homes > 0.0).then(|| (heard / homes, home, loudest))
 }
 
 pub struct SpeedPlugin;
@@ -135,21 +123,21 @@ mod tests {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
         let mut control = SpeedControl::load(&root, &game).expect("defaults");
-        let unsigned = control.lden.expect("the city has dwellings").0;
+        let unsigned = control.lden.expect("the city has dwellings").average;
         assert!(control.text(&game).is_none());
         let mut last = (game.defaults().idm.1.v0, unsigned);
         for &km_h in &LIMITS[1..] {
             control.step(&mut game);
             assert_eq!(control.refused, None);
             assert_eq!(game.speed_limit().map(|l| l.limit), km_h.map(|k| k / 3.6));
-            let now = (game.defaults().idm.1.v0, control.lden.unwrap().0);
+            let now = (game.defaults().idm.1.v0, control.lden.unwrap().average);
             assert!(now.0 < last.0 && now.1 < last.1, "{last:?} to {now:?}");
             last = now;
         }
         assert!(control.text(&game).is_some_and(|t| t.contains("signed 30 km/h")));
         control.step(&mut game);
         assert_eq!((control.at, game.speed_limit()), (0, None));
-        assert!((control.lden.unwrap().0 - unsigned).abs() < 1e-6);
+        assert!((control.lden.unwrap().average - unsigned).abs() < 1e-6);
     }
 
     #[test]
@@ -164,15 +152,16 @@ mod tests {
         assert!(control.homes && game.speed_limit().is_none());
         assert!(homes.iter().all(|&l| game.street_limit(l).is_some_and(|s| (s.limit - 30.0 / 3.6).abs() < 1e-9)));
         let signed = control.lden.unwrap();
-        assert!(signed.0 < unsigned.0 && signed.1 < unsigned.1, "{unsigned:?} to {signed:?}");
+        assert!(signed.average < unsigned.average && signed.loudest_home < unsigned.loudest_home, "{unsigned:?} to {signed:?}");
         assert!(control.text(&game).is_some_and(|t| t.contains("beside homes signed 30 km/h") && t.contains("loudest home")));
         control.toggle_homes(&mut game);
         assert!(!control.homes && homes.iter().all(|&l| game.street_limit(l).is_none()));
         assert!(control.text(&game).is_none());
+        let back = control.lden.unwrap();
         assert!(
-            (control.lden.unwrap().0 - unsigned.0).abs() < 1e-6
-                && (control.lden.unwrap().1 - unsigned.1).abs() < 1e-6
-                && (control.lden.unwrap().2 - unsigned.2).abs() < 1e-6
+            (back.average - unsigned.average).abs() < 1e-6
+                && (back.loudest_home - unsigned.loudest_home).abs() < 1e-6
+                && (back.loudest_block - unsigned.loudest_block).abs() < 1e-6
         );
     }
 }
