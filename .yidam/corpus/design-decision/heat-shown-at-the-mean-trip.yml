@@ -1,0 +1,40 @@
+class: design-decision
+label: The game shows WHO HEAT's benefit of its trips' walking and cycling at the day's mean trip, walking and cycling apart
+description: |
+  The game sums the day's person trips and the time they walk and cycle as its trips are split
+  by mode, gives a worker who makes each of the gameplay default's commutes a week at the day's
+  mean per person trip the share of the week walked and cycled, and gives WHO HEAT's reduction
+  in all-cause mortality risk for each, walking and cycling apart. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at a41c98ce. The viewer's N gives them beside the road noise
+  risk. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at f059c85a.
+  It reads [the commutes a week](../engine-choice/heat-commutes-a-week.yml) for a worker made of
+  the mean trip, as the active travel probe did, and counts every trip, not commutes alone,
+  since the game holds trips and not people. [inference] It stops short of deaths prevented,
+  which HEAT reaches only with a population and a mortality rate the corpus holds for no city,
+  and it never adds walking to cycling, as the pack gives no rule for combining them; it sits
+  beside [the noise risk over the dwellings](noise-risk-shown-over-dwellings.yml), which counts
+  no cases for the same reason. [inference]
+  **What it does.** As founded the mean trip walks 30.10 min and cycles 5.93 min a week, and
+  HEAT takes 0.01971 and 0.00593 off the risk. Every street signed 30 km/h raises walking to
+  30.42 min, a cordon charge of 4 1990 dollars to 30.72 min, and five rounds of development
+  leave it at 30.18; across every case walking's reduction lies between 0.01971 and 0.02011,
+  while the noise risk over the dwellings falls from 1.06477 to as low as 1.05023. [verified]
+  Source: [the active health probe](../../catalog/ce-active-health-probe.md) at 9ec74ce3. The
+  player's levers move the health the trips buy by walking far less than the harm road noise
+  does at the façades, because the mode choice answers a slower or dearer drive only weakly on
+  the starter city's short trips; a lever that changed walking itself would be needed to move
+  it. [inference] The figures are evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: a41c98ce
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
