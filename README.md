@@ -173,6 +173,18 @@ slice of traffic:
   better: closed one at a time, each of the 16 that are neither a gate's nor needed by some
   trip makes the average dwelling louder, and the one between the office blocks least
   (`--example closure-sweep-probe`).
+  `Game::build` builds streets along a lattice of the grid's streets and a line through the band
+  round it, as yet only in the band: works take a lane each way from each street they meet, the
+  street opens after a game day, a gameplay default, and the city is laid again as it opens,
+  its clock and state carried on. A built junction gives way in the band and runs signals in
+  the grid unless the player chooses (`Game::set_control`); `Game::demolish` takes a street
+  down, and `Game::build_cost` prices one at HERS-ST's reconstruction of its lane-metres, a
+  gameplay default and a floor, as the pack prices no new street. A ring round the grid, 8960
+  lane-metres at 4.9 million 2002 dollars, takes the traffic between gates off the homes: the
+  vehicle-km beside homes fall from 15153 to 1883 and the average dwelling hears 59.20 dB
+  rather than 66.86, because a signalled junction costs about 25.6 s straight on at no flow
+  and a ring segment 5.7 s. With it open every street but a gate's may be closed, and each
+  closure still makes the homes louder (`--example bypass-probe`).
   The viewer's `H` key signs those streets, and its readout sets the loudest home and the
   loudest block beside the average dwelling. The
   city has heavy vehicles,
