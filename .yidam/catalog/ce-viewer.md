@@ -194,3 +194,11 @@ as not yet buildable, that the whole ring builds with 20 segments of works openi
 that a corner's control switches, and that the ring's forecast carries over 1000 vehicles a day
 on the ring with fewer vehicle-km beside homes and a quieter average dwelling. The crate's 15
 tests pass.
+
+At 5cc59f9e the viewer follows the lattice through blocks. The price overlay shades "Each block
+shaded by nested outlines inside its sidewalks, each half apart where a street is built across
+it". In build mode, the joints drawn are "The lattice points of a street built or being built
+that are, or will be, junctions, but not the founded streets' junctions, in order: a street goes
+on through a point where it meets nothing and bends not." The test
+a_click_picks_an_open_segment_and_enter_builds_the_ring now holds that the whole ring builds
+with 32 segments of works opening in 24 hours. The crate's 15 tests pass.
