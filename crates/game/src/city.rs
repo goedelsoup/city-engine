@@ -601,15 +601,34 @@ impl StarterCity {
                 return Some(format!("no street can be built from {:?} to {:?}", s.a, s.b));
             }
         }
-        let all: Vec<&Segment> = self.built.iter().chain(&self.works).chain(segments).collect();
-        for s in segments {
-            for p in [s.a, s.b] {
-                if !self.on_street(p) && all.iter().filter(|t| t.a == p || t.b == p).count() < 2 {
-                    return Some(format!("the street would end at {p:?} with nothing to meet"));
-                }
-            }
+        let all: Vec<Segment> = self.built.iter().chain(&self.works).chain(segments).copied().collect();
+        self.loose_end(&all).map(|p| format!("the street would end at {p:?} with nothing to meet"))
+    }
+
+    /// Why demolishing `segments`, built or being built, is refused, if it is: one neither, or
+    /// a street left that would end at a point where it meets nothing.
+    pub fn demolish_refusal(&self, segments: &[Segment]) -> Option<String> {
+        if segments.is_empty() {
+            return Some("nothing to demolish".into());
         }
-        None
+        if let Some(s) = segments.iter().find(|s| !self.built.contains(s) && !self.works.contains(s)) {
+            return Some(format!("no street is built from {:?} to {:?}", s.a, s.b));
+        }
+        let left: Vec<Segment> = self.built.iter().chain(&self.works).filter(|s| !segments.contains(s)).copied().collect();
+        self.loose_end(&left).map(|p| format!("a street would be left ending at {p:?} with nothing to meet"))
+    }
+
+    /// A point of `segments` where a street of them would end meeting nothing: one no founded
+    /// street passes that only one of them reaches.
+    fn loose_end(&self, segments: &[Segment]) -> Option<[usize; 2]> {
+        let ends = segments.iter().flat_map(|s| [s.a, s.b]);
+        ends.clone().find(|&p| !self.on_street(p) && ends.clone().filter(|&q| q == p).count() < 2)
+    }
+
+    /// The lane-metres of through lane `segments` would lay, both ways; a left-turn lane on an
+    /// approach to a junction is not counted.
+    pub fn lane_metres(&self, segments: &[Segment]) -> f64 {
+        segments.iter().map(|&s| self.segment_length(s)).sum::<f64>() * (2 * self.grid.lanes) as f64
     }
 
     /// The length of the lattice's segment `s`, m.
@@ -1258,6 +1277,20 @@ mod tests {
     }
 
     #[test]
+    fn a_street_is_demolished_only_where_none_left_would_end_at_nothing() {
+        let mut c = city();
+        c.built = ring(&c);
+        assert_eq!(c.demolish_refusal(&c.built.clone()), None);
+        let corner = c.built.iter().copied().find(|s| s.a == [0, 0]).unwrap();
+        assert_eq!(c.demolish_refusal(&[corner]).unwrap(), "a street would be left ending at [0, 0] with nothing to meet");
+        let between = Segment::new([0, 1], [0, 2]).unwrap();
+        assert_eq!(c.demolish_refusal(&[between]), None);
+        c.built.retain(|&s| s != between);
+        assert!(c.demolish_refusal(&[between]).is_some());
+        assert_eq!(c.lane_metres(&[between]), 120.0 * 4.0);
+    }
+
+    #[test]
     fn a_ring_keeps_the_founded_links_and_gates_and_gives_way_to_them() {
         let mut c = city();
         let before = c.plan();
@@ -1285,6 +1318,20 @@ mod tests {
             }
         }
         assert!(p.yields.iter().filter(|y| ring_links(y.0)).count() >= 16 * 2 * c.grid.lanes);
+    }
+
+    #[test]
+    fn a_built_junction_the_player_signals_has_lines_on_every_approach() {
+        let mut c = city();
+        c.built = ring(&c);
+        assert_eq!((c.control([0, 1]), c.control([1, 1])), (Control::GiveWay, Control::Signals));
+        let given = c.plan();
+        c.controls.push(([0, 1], Control::Signals));
+        let p = c.plan();
+        let at = (0..p.graph.junction_count()).map(JunctionId).find(|&j| p.graph.junction(j).position == c.point([0, 1])).unwrap();
+        let into: Vec<LaneId> = (0..p.graph.lane_count()).map(LaneId).filter(|&l| p.graph.link(p.graph.lane(l).link).to == at).collect();
+        assert_eq!(p.lines.len(), given.lines.len() + into.len());
+        assert!(p.yields.len() < given.yields.len());
     }
 
     #[test]
