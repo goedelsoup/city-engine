@@ -1044,3 +1044,9 @@ population. The test
 risk_over_a_population_weights_each_level_by_its_number_and_unheard_homes_are_at_one holds that
 300 at 64 dB, 100 at 50 dB and 100 hearing nothing give 300 times 1.05 plus 200, over 500, with
 300 above. The crate's 236 tests pass.
+
+The debt module, read at commit 3e4fdbc8, gives the interest on an amount owed over a span of years at
+a rate a year compounded yearly, the amount times the growth less one, and none when nothing is
+owed. The test a_year_in_steps_compounds_to_a_year_s_interest_and_nothing_owed_costs_nothing holds
+that 100 at 0.04 over a year is 4, that 365 steps adding their interest reach 104, and that
+nothing or less owed costs nothing.

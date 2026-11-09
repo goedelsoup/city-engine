@@ -623,3 +623,17 @@ and main costs by CPI-U "is a second-best the engine takes for want of a constru
 reaching the takings' years", and that "the combined balance is the game's reckoning, labelled as
 such, not a corpus figure". It is read by binding::game_ledger_index, through
 game::PriceCarry::load.
+
+At cb3d8769 the entry ledger-borrowing-rate gives 0.04 in 1/yr from civic-infrastructure, gap
+kind absent. Its gap holds that the pack "holds no rate at which a city borrows" and notes "a debt
+service share of the Fort Worth rate, $0.1475 of $0.6725, and no interest rate", the pro forma's
+finance rate being "a developer's, not a city's". Its rationale holds that the city "pays 4% a
+budget year" on what its accounts carried into 2025 dollars fall short of nothing, that "the rate
+stands for a real one", and that 4% is "a round figure chosen to make a build's payback visibly
+longer, not a reading of any bond market". The entry ledger-debt-limit-years gives 3 in yr, gap
+kind absent, its gap that the pack "holds no limit on what a city may owe". Its rationale holds
+that a build is refused that would leave the city "owing more than three budget years of its
+takings, carried into 2025 dollars", so the founded city can "build the ring, carried at 8,797.7
+thousand, from an empty ledger, but no second ring before paying the first down", that "Running
+costs are never refused", and that "It is no statutory limit." Both are read by
+game::BorrowingDefaults::load.

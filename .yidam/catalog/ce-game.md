@@ -958,3 +958,18 @@ BLS's CPI-U to 2025 with its eleven-month note, that 1990 and 2002 are carried b
 its printed values worked by hand, that a year it does not print, 1989, is carried to none and
 leaves the budget uncarried, and that the ledger booked one budget year carries to the budget's
 carried takes less its carried spends. The crate's 95 tests pass.
+
+BorrowingDefaults, read at commit cb3d8769, reads the gameplay defaults ledger-borrowing-rate and
+ledger-debt-limit-years with the CPI-U carrier PriceCarry. Ledger::borrow has a ledger borrow:
+it then owes what its accounts carried into 2025 dollars fall short of nothing, Ledger::accrue
+books interest on that by sim_core::debt::interest to the 2025 account as time passes,
+Ledger::debt_limit is the limit's budget years of its lines' carried takings, and
+Ledger::build_refusal refuses building a length of lane that would leave it owing more, which
+Game::build reads before laying the city. A ledger that does not borrow owes nothing and refuses
+nothing. The test
+the_ledger_borrows_its_carried_shortfall_at_interest_and_refuses_a_build_past_its_limit holds
+that the defaults are 0.04 and 3, that the ring built on an empty ledger leaves it owing the
+ring's carried cost, that a tenth of a budget year books the interest the formula gives on what
+is owed after the lines are booked, that with a limit of one budget year the ring is refused with
+nothing charged and no works started, and that a ledger that does not borrow refuses nothing. The
+crate's 96 tests pass.

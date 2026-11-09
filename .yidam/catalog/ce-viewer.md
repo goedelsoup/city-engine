@@ -247,3 +247,11 @@ takes and the ledger's balance carried into 2025 dollars by CPI-U, beside the pe
 figures, labelled as the game's choice and not the corpus's and carrying CPI-U's note on its
 2025. The test the_readout_follows_the_city_s_dwellings_and_cordon_and_names_each_price_year holds that the readout gives the carried lines and the note.
 The crate's 17 tests pass.
+
+The viewer's budget module, read at commit d68f1d4c, has the ledger it opens borrow by
+BorrowingDefaults, and M gives what is owed, the rate, the interest paid and the most a build may
+leave owing, labelled as the game's limit; the street tool shows a build the limit refuses as it
+shows any refusal. The test
+the_readout_follows_the_city_s_dwellings_and_cordon_and_names_each_price_year holds that the
+readout gives the city owing nothing at 4% a year with a limit of 3 budget years of its takings.
+The crate's 17 tests pass.
