@@ -1,0 +1,34 @@
+class: engine-choice
+label: "Levy dwelling value: the Fort Worth single-family average market value"
+description: |
+  A gameplay default, not a corpus claim: a dwelling selling at the founded city's mean is taken
+  to be worth urban-land-markets' line "Fort Worth single-family average market value, 2025
+  roll", and building it to cost that over the pro forma's value over cost, 305,370 over 1.3, or
+  234,900 2024 dollars, on which [the levy on building
+  homes](../design-decision/development-levy-paid-as-fees.yml) is charged. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 08374a15. Its gap is a selection: the pack gives no
+  cost of building a dwelling, only the single-family average's market and net taxable values,
+  and the value over cost that turns one into a cost is a default the corpus holds open.
+  [verified] Source: the entry's gap. The market value is picked over the net taxable value,
+  which [the property tax base](property-tax-base.yml) reads, because a dwelling is sold at what
+  it is worth, not at what is left after exemptions; it keeps the levy in the tax's price year.
+  [inference] A flat costing what a house does is the engine's reading, not a claim. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: levy-dwelling-value
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,50 @@
+class: design-decision
+label: A levy on building homes is a share of construction cost paid as the fees are, taken into the ledger
+description: |
+  The player can set a levy the city charges on building homes, a share of construction cost
+  that the pro forma adds to the professional fees, so new floor for living breaks even at a
+  higher price and grows on fewer blocks; floor for work is not levied, as no bound pack gives
+  its value. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 4ec53271 and [the
+  game crate](../../catalog/ce-game.md) at c24a7290. Each round of development enters what the
+  levy takes on the dwellings it adds in [the city's
+  ledger](city-ledger-kept-by-price-year.yml), at 2024 dollars, the price year of the value
+  [the levy's dwelling value](../engine-choice/levy-dwelling-value.yml) reads, which is the
+  property tax's too. [verified] Source: the game crate at c24a7290. The viewer's V steps it
+  through 0, 0.05, 0.1 and 0.2 of the cost, a control choice. [verified] Source: [the
+  viewer](../../catalog/ce-viewer.md) at a1cbfff0.
+  urban-land-markets' formulation of the residual lists no levy, so paying one as the fees are
+  paid, at the build period's middle and as a share of cost, is the engine's extension of
+  [the pro forma's parameters](../engine-choice/pro-forma-defaults.yml), not the corpus's.
+  [inference] With levy and tax in one price year, what development pays the city at once and
+  what its dwellings pay each year can be set against each other in one account. [inference]
+  **What it does.** Homes break even at 1.1231 times the mean with no levy, 1.1741 at 0.05,
+  1.2252 at 0.1 and 1.3273 at 0.2. Over five rounds of development no levy adds 76 dwellings,
+  all on the mixed block; 0.05 adds dwellings for four rounds and takes 681.2 thousand 2024
+  dollars, 0.1 takes 963.1 thousand, and 0.2 adds 12 dwellings, in the fourth round alone, and
+  takes 563.8 thousand. Under every levy the property tax a year after five rounds is 2695.0
+  thousand. [verified] Source: [the levy probe](../../catalog/ce-levy-probe.md) at baa5b305.
+  The tax does not fall with the dwellings a levy stops because the quantitative city holds what
+  its residents spend on floor to their income, which the regional growth sets, so fewer
+  dwellings sell at higher prices and their taxable values follow; in this engine a levy takes
+  money at no cost in tax, a property of the model's closure and not evidence about any city.
+  [inference] A rate on development that the city's takings never push back on makes the lever
+  free to pull upward until homes stop, and only the dwellings the player wants built weigh
+  against it. [inference]
+properties:
+  status: decided
+  decided_at: c24a7290
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../component/sim-core-proforma.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

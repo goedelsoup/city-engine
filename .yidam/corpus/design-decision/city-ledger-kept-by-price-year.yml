@@ -30,6 +30,9 @@ description: |
   probe](../../catalog/ce-ledger-probe.md) at 5f8d2744. The cross takes its strip of the
   block's dwellings, and the price development reads does not rise enough to make it up.
   [inference]
+  From c24a7290 the ledger also takes [a levy on building
+  homes](development-levy-paid-as-fees.yml), entered in 2024 dollars as each round of
+  development adds dwellings. [verified] Source: the game crate at c24a7290.
 properties:
   status: decided
   decided_at: 98f6bd36
