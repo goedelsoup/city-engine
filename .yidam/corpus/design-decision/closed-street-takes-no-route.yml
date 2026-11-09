@@ -1,0 +1,49 @@
+class: design-decision
+label: A street closed to vehicles takes no route, and its blocks' trips leave by their other kerbs
+description: |
+  The game can close a set of links to vehicles, its modal filter, and open them again. A
+  closed link has no arc into it in the assignment, and meso sends no vehicle into it whatever
+  turning share it is given, so meso's vehicles keep off it and so do micro's, which draw their
+  routes from meso's shares. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  a0cf3c94. The city's ends drop closed links, so a block's trips start and end an equal share on
+  each kerb left open, in place of [a share on each of its four
+  kerbs](block-trips-split-over-its-kerbs.yml); the trips, and the heavy trips in step with
+  them, are spread again between the same ends, and split and assigned again at once. A gate's
+  link, a block's every kerb, and a closure that strands a trip are refused with nothing changed.
+  [verified] Opening the street again restores the founded trips and each link's vehicles a day
+  within 0.1%. [verified] Source: [the game crate](../../catalog/ce-game.md) at adfdabf7. As
+  each end's trips are spread by its rate alone, spreading them again is what founding them on
+  the open kerbs gives, so no gameplay default is needed. [inference] Vehicles already on a
+  closed link, or bound for it by shares set before, drive on, as the routes in effect change
+  only when the next are set. [inference] The closure stops every vehicle, not through traffic
+  alone, and walkers keep their own way apart from the vehicles, so it does not change where
+  anyone walks. [inference]
+  **Between the office blocks.** Closing the street between blocks 2,2 and 3,2, links 67 and 62,
+  takes its 5795 vehicles a day off it, and the vehicle-km beside homes rise from 15153 to 15836,
+  of which those driven between two gates rise from 11135 to 11418. [verified] With the homes'
+  streets signed 30 km/h the vehicle-km beside homes rise from 14927 to 15702 and those past the
+  offices fall from 1699 to 1187. [verified] The average dwelling's Lden rises from 66.86 to
+  67.09 dB with no limit and from 64.04 to 64.27 dB signed, and block 3,2 grows loudest, at 69.19
+  dB with the street closed and the homes' streets signed. [verified] Source: [the modal filter
+  probe](../../catalog/ce-modal-filter-probe.md) at a9751066. So in the starter city the
+  traffic crossing between gates that the office core carried goes back past the homes rather
+  than onto streets beside none, and a closure in the core makes the homes louder, not quieter.
+  [inference] The figures are evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: "adfdabf7"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-assign.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

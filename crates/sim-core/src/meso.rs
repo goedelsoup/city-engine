@@ -559,6 +559,8 @@ struct LinkState {
     turns: Vec<f64>,
     /// Share of entering vehicles that leave the network as they enter, if the link is a sink.
     sink: Option<f64>,
+    /// Whether the link is closed to vehicles: no route enters it.
+    closed: bool,
     held: bool,
     /// Vehicles a held link can take this step.
     room: f64,
@@ -834,6 +836,7 @@ impl MesoSim {
                     groups,
                     turns: Vec::new(),
                     sink: None,
+                    closed: false,
                     held: false,
                     room: 0.0,
                 };
@@ -1157,19 +1160,40 @@ impl MesoSim {
     }
 
     /// The share of vehicles entering `link` bound for each link out of it. Every movement out
-    /// of the link must be given, and the shares are scaled to sum to one.
+    /// of the link must be given, but one into a closed link, which takes none whatever it is
+    /// given, and the shares are scaled to sum to one.
     pub fn set_turns(&mut self, link: LinkId, shares: &[(LinkId, f64)]) {
+        let closed: Vec<bool> = self.links[link.0].movements.iter().map(|m| self.links[m.to.0].closed).collect();
         let state = &mut self.links[link.0];
-        let total: f64 = shares.iter().map(|s| s.1).sum();
+        let share = |(m, closed): (&Movement, &bool)| match shares.iter().find(|s| s.0 == m.to) {
+            _ if *closed => 0.0,
+            Some(s) => s.1,
+            None => panic!("no share from link {} to link {}", link.0, m.to.0),
+        };
+        let given: Vec<f64> = state.movements.iter().zip(&closed).map(share).collect();
+        let total: f64 = given.iter().sum();
         assert!(total > 0.0, "link {} needs a positive share", link.0);
-        state.turns = state
-            .movements
-            .iter()
-            .map(|m| {
-                shares.iter().find(|s| s.0 == m.to).unwrap_or_else(|| panic!("no share from link {} to link {}", link.0, m.to.0)).1 / total
-            })
-            .collect();
+        state.turns = given.into_iter().map(|s| s / total).collect();
         self.touch(link.0, CHANGED_STATE);
+    }
+
+    /// Closes `link` to vehicles, or opens it again: once closed, the assignment's arcs give no
+    /// way into it ([`arcs_at`](crate::assign::arcs_at)) and no turning share sends a vehicle
+    /// into it, from the next shares set out of each link before it. Vehicles already on it, or
+    /// bound for it by shares set before, drive on; a source on it runs at its rate, which its
+    /// caller sets to 0.
+    pub fn set_closed(&mut self, link: LinkId, closed: bool) {
+        self.links[link.0].closed = closed;
+    }
+
+    /// Whether `link` is closed to vehicles; see [`set_closed`](Self::set_closed).
+    pub fn closed(&self, link: LinkId) -> bool {
+        self.links[link.0].closed
+    }
+
+    /// Whether `link` has a source.
+    pub fn has_source(&self, link: LinkId) -> bool {
+        self.sources.iter().any(|(s, _)| s.link == link)
     }
 
     /// The share of vehicles entering `link` bound for each of its movements, in the order of
