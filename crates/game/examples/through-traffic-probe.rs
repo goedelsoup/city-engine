@@ -20,7 +20,7 @@ use sim_core::network::LinkId;
 fn kind(ends: &[game::End], offices: &[(usize, usize)], t: &Trips) -> usize {
     let at = |link: LinkId, on: bool| ends.iter().find(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).map(|e| e.place);
     let (from, to) = (at(t.origin, true), at(t.destination, false));
-    let office = |p: Option<Place>| matches!(p, Some(Place::Block(c, r)) if offices.contains(&(c, r)));
+    let office = |p: Option<Place>| matches!(p, Some(Place::Block(c, r, _)) if offices.contains(&(c, r)));
     let gate = |p: Option<Place>| matches!(p, Some(Place::Gate(_)));
     if gate(from) && gate(to) {
         0

@@ -846,3 +846,30 @@ open on their time with or without a change in the lead, the change carried on; 
 laid off the frame is taken on with its works timed from then, a street limit set meanwhile
 kept; and that a laying of the city as it is carries the game's vehicles a day within 0.1%. The
 crate's 86 tests pass.
+
+At 5cc59f9e a street may be built across a block. The lattice is now "across, the middle of the
+band at the west edge, each column's street with the middle of each block between two of them,
+and the middle of the band at the east edge; up, the same for the south edge, the rows and the
+north edge. So a line at an odd place is a founded street's, and one at an even place, but for
+the first and last, runs through blocks." StarterCity::ring gives "The segments of the lattice
+along the middle of the band round the grid, which built together make a ring round it", now 32
+segments. StarterCity::open "Opens `segments`, being built or not: each is built on, and a block
+a street now runs across is cut in two, the street taking its strip of every use on the block, a
+share of it" StarterCity::strip, "and the rest of each use split evenly between its halves".
+The strip is "The share of a block's floor a street built across it takes: its width over the
+block's width between the kerbs of the streets round it." StarterCity::take_down makes "a block
+no street runs across any longer" whole again, "each use the sum of its halves', the strip the
+street took not rebuilt." StarterCity::cut gives "How the block at `column` and `row` is cut by a
+street built across it: none, or the halves it is cut into, the first west or south of the
+street", as a Part on each Block; StarterCity::kerbs_of gives the kerbs of "`part` of the block",
+and StarterCity::kerbs both halves', "the half west or south of it first". Each half is a trip
+end of its own. Building is refused for "as yet, a block cut both ways". When the city's ends
+change, Game::laid works the trips out again: "A street that cuts a block or a kerb moves where
+the block's trips start and end." Its tests
+a_street_across_a_block_cuts_it_in_two_and_takes_its_strip and
+a_street_across_a_block_opens_its_halves_trips_onto_it_and_demolished_makes_it_whole hold that
+a cut through the south-west block adds 6 links and 2 junctions and one trip end, gives each
+half 4 kerbs and the block south of the second row's street 5, refuses a block cut both ways,
+leaves the block standing until the street opens, carries trips on the new street's two links,
+gives the block's level over 8 sides, and that demolishing the street makes the block whole
+again without its strip. The crate's 88 tests pass.

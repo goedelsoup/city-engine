@@ -55,6 +55,15 @@ impl Segment {
         let (a, b) = (p.min(q), p.max(q));
         (a[0] == b[0] && b[1] == a[1] + 1 || a[1] == b[1] && b[0] == a[0] + 1).then_some(Segment { a, b })
     }
+
+    /// Whether the segment runs along a line of the founded streets.
+    fn along_street(self) -> bool {
+        if self.a[0] == self.b[0] {
+            self.a[0] % 2 == 1
+        } else {
+            self.a[1] % 2 == 1
+        }
+    }
 }
 
 /// How a built street's junction is controlled: by the city's fixed-time signals, or with the
@@ -252,6 +261,22 @@ pub struct Block {
     /// Gross leasable area, m².
     #[serde(default)]
     pub leasable_area: Option<f64>,
+    /// The part of the block the use stands on, which the game sets as a street cuts it and
+    /// the level does not.
+    #[serde(skip)]
+    pub part: Part,
+}
+
+/// Which of a block's parts a [`Block`]'s use stands on: the whole block, or the half of one
+/// cut by a street built across it ([`StarterCity::cut`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub enum Part {
+    #[default]
+    Whole,
+    West,
+    East,
+    South,
+    North,
 }
 
 impl Land for Block {
@@ -318,8 +343,8 @@ pub struct End {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Place {
     Gate(Gate),
-    /// A block, by its column and row, from 1.
-    Block(usize, usize),
+    /// A block, by its column and row, from 1, and the part of it the trips start and end on.
+    Block(usize, usize, Part),
 }
 
 /// Where one street meets the city's edge: the link vehicles enter on and the link they leave
@@ -528,13 +553,15 @@ impl StarterCity {
     }
 
     /// The lines of the lattice streets may be built on, m from the city's south-west corner:
-    /// across, the middle of the band at the west edge, each column's street, and the middle of
-    /// the band at the east edge; up, the same for the south edge, the rows and the north edge.
+    /// across, the middle of the band at the west edge, each column's street with the middle of
+    /// each block between two of them, and the middle of the band at the east edge; up, the same
+    /// for the south edge, the rows and the north edge. So a line at an odd place is a founded
+    /// street's, and one at an even place, but for the first and last, runs through blocks.
     pub fn lattice(&self) -> (Vec<f64>, Vec<f64>) {
         let Grid { columns, rows, block, edge, .. } = self.grid;
         let line = |n: usize| {
             let far = 2.0 * edge + (n - 1) as f64 * block;
-            std::iter::once(edge / 2.0).chain((0..n).map(|c| edge + c as f64 * block)).chain([far - edge / 2.0]).collect()
+            std::iter::once(edge / 2.0).chain((0..2 * n - 1).map(|c| edge + c as f64 * block / 2.0)).chain([far - edge / 2.0]).collect()
         };
         (line(columns), line(rows))
     }
@@ -547,13 +574,35 @@ impl StarterCity {
 
     /// Whether the lattice's point `p` lies on one of the streets the city was founded with.
     pub fn on_street(&self, p: [usize; 2]) -> bool {
-        (1..=self.grid.columns).contains(&p[0]) || (1..=self.grid.rows).contains(&p[1])
+        p[0] % 2 == 1 || p[1] % 2 == 1
+    }
+
+    /// Whether the lattice's point `p` is a junction of two of the streets the city was founded
+    /// with.
+    pub fn founded_junction(&self, p: [usize; 2]) -> bool {
+        p[0] % 2 == 1 && p[1] % 2 == 1
+    }
+
+    /// The block, by its column and row from 1, that the lattice's segment `s` runs through, if
+    /// it runs through one: half of it, from one of its sides to its middle.
+    pub fn block_of(&self, s: Segment) -> Option<(usize, usize)> {
+        let Grid { columns, rows, .. } = self.grid;
+        let inside = |p: [usize; 2]| (1..2 * columns).contains(&p[0]) && (1..2 * rows).contains(&p[1]);
+        let even = |k: usize| if s.a[k] % 2 == 0 { s.a[k] } else { s.b[k] };
+        (inside(s.a) && inside(s.b) && !s.along_street()).then(|| (even(0) / 2, even(1) / 2))
+    }
+
+    /// How the block at `column` and `row` is cut by a street built across it: none, or the
+    /// halves it is cut into, the first west or south of the street.
+    pub fn cut(&self, column: usize, row: usize) -> Option<[Part; 2]> {
+        let across = self.built.iter().find(|&&s| self.block_of(s) == Some((column, row)))?;
+        Some(if across.a[0] == across.b[0] { [Part::West, Part::East] } else { [Part::South, Part::North] })
     }
 
     /// How a built street's junction at `p` is controlled unless the player chooses: by signals
     /// within the grid, where every junction has them, and by giving way in the band outside it.
     pub fn default_control(&self, p: [usize; 2]) -> Control {
-        if (1..=self.grid.columns).contains(&p[0]) && (1..=self.grid.rows).contains(&p[1]) {
+        if (1..2 * self.grid.columns).contains(&p[0]) && (1..2 * self.grid.rows).contains(&p[1]) {
             Control::Signals
         } else {
             Control::GiveWay
@@ -566,11 +615,9 @@ impl StarterCity {
     }
 
     /// The segments of the lattice a street may be built along now: none on a street laid, built
-    /// or being built, and, as yet, none across a block.
+    /// or being built.
     pub fn buildable(&self) -> Vec<Segment> {
-        let Grid { columns, rows, .. } = self.grid;
         let (xs, ys) = self.lattice();
-        let (min, max) = ([xs[1], ys[1]], [xs[columns], ys[rows]]);
         let mut all = Vec::new();
         for i in 0..xs.len() {
             for j in 0..ys.len() {
@@ -578,19 +625,22 @@ impl StarterCity {
                 all.extend(Segment::new([i, j], [i, j + 1]).filter(|_| j + 1 < ys.len()));
             }
         }
-        all.retain(|s| {
-            let along = if s.a[1] == s.b[1] { (1..=rows).contains(&s.a[1]) } else { (1..=columns).contains(&s.a[0]) };
-            let (p, q) = (self.point(s.a), self.point(s.b));
-            let mid = [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
-            let across = (0..2).all(|k| min[k] < mid[k] && mid[k] < max[k]);
-            !along && !across && !self.built.contains(s) && !self.works.contains(s)
-        });
+        all.retain(|s| !s.along_street() && !self.built.contains(s) && !self.works.contains(s));
         all
     }
 
-    /// Why building on `segments` is refused, if it is: one not buildable, or given twice, or a
+    /// The segments of the lattice along the middle of the band round the grid, which built
+    /// together make a ring round it.
+    pub fn ring(&self) -> Vec<Segment> {
+        let (xs, ys) = self.lattice();
+        let (x, y) = (xs.len() - 1, ys.len() - 1);
+        let band = |s: &Segment| if s.a[1] == s.b[1] { [0, y].contains(&s.a[1]) } else { [0, x].contains(&s.a[0]) };
+        self.buildable().into_iter().filter(band).collect()
+    }
+
+    /// Why building on `segments` is refused, if it is: one not buildable, or given twice, a
     /// street that would end at a point where it meets nothing, neither a street laid nor
-    /// another built.
+    /// another built, or, as yet, a block cut both ways.
     pub fn build_refusal(&self, segments: &[Segment]) -> Option<String> {
         if segments.is_empty() {
             return Some("nothing to build".into());
@@ -602,7 +652,14 @@ impl StarterCity {
             }
         }
         let all: Vec<Segment> = self.built.iter().chain(&self.works).chain(segments).copied().collect();
-        self.loose_end(&all).map(|p| format!("the street would end at {p:?} with nothing to meet"))
+        if let Some(p) = self.loose_end(&all) {
+            return Some(format!("the street would end at {p:?} with nothing to meet"));
+        }
+        let across = |s: &&Segment| self.block_of(**s).map(|b| (b, s.a[0] == s.b[0]));
+        let cuts: Vec<((usize, usize), bool)> = all.iter().filter_map(|s| across(&s)).collect();
+        cuts.iter()
+            .find(|c| cuts.iter().any(|d| d.0 == c.0 && d.1 != c.1))
+            .map(|c| format!("the block at column {}, row {} would be cut both ways", c.0 .0, c.0 .1))
     }
 
     /// Why demolishing `segments`, built or being built, is refused, if it is: one neither, or
@@ -1142,28 +1199,127 @@ impl StarterCity {
         self.demand.sites.iter().filter(move |s| s.side == side && s.street == street)
     }
 
-    /// The kerbs of the block at `column` and `row`, from 1: the four links that run past it
-    /// with it on their right, as the city drives on the right, from the one along its south
-    /// side anticlockwise. No two blocks share a kerb, and no gate's link is one.
-    pub fn kerbs(&self, column: usize, row: usize) -> [LinkId; 4] {
+    /// The kerbs of the block at `column` and `row`, from 1: the links that run past it with
+    /// it on their right, as the city drives on the right, from those along its south side
+    /// anticlockwise, and where a street is built across it, both of that street's, the half
+    /// west or south of it first; see [`kerbs_of`](Self::kerbs_of). No two blocks share a kerb,
+    /// and no gate's link is one.
+    pub fn kerbs(&self, column: usize, row: usize) -> Vec<LinkId> {
+        match self.cut(column, row) {
+            Some(halves) => halves.iter().flat_map(|&h| self.kerbs_of(column, row, h)).collect(),
+            None => self.kerbs_of(column, row, Part::Whole),
+        }
+    }
+
+    /// The kerbs of `part` of the block at `column` and `row`: the links along its sides with
+    /// it on their right, from those along its south side anticlockwise, each side's in the
+    /// order they are driven.
+    pub fn kerbs_of(&self, column: usize, row: usize, part: Part) -> Vec<LinkId> {
         let Grid { columns, rows, block, edge, .. } = self.grid;
         assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
         let g = self.plan().graph;
-        let centre = [edge + (column as f64 - 0.5) * block, edge + (row as f64 - 0.5) * block];
-        // Half a block to the right of the middle of each link, which is the middle of the block
-        // on its right if it runs between two of the block's corners.
-        let kerb = |h: [i32; 2]| {
-            (0..g.link_count())
-                .map(LinkId)
-                .find(|&l| {
-                    let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
-                    let right = [h[1] as f64, -h[0] as f64];
-                    let at = [(a[0] + b[0]) / 2.0 + right[0] * block / 2.0, (a[1] + b[1]) / 2.0 + right[1] * block / 2.0];
-                    heading(&g, l) == h && (at[0] - centre[0]).abs() < 1e-6 && (at[1] - centre[1]).abs() < 1e-6
-                })
-                .expect("a block between four junctions has four kerbs")
+        let (x, y) = (edge + (column - 1) as f64 * block, edge + (row - 1) as f64 * block);
+        let half = block / 2.0;
+        let [x0, y0, x1, y1] = match part {
+            Part::Whole => [x, y, x + block, y + block],
+            Part::West => [x, y, x + half, y + block],
+            Part::East => [x + half, y, x + block, y + block],
+            Part::South => [x, y, x + block, y + half],
+            Part::North => [x, y + half, x + block, y + block],
         };
-        [kerb([-1, 0]), kerb([0, -1]), kerb([1, 0]), kerb([0, 1])]
+        // Each side, by the heading of the links along it with the part on their right, and
+        // where along the plan it lies.
+        let sides = [([-1, 0], 1, y0), ([0, -1], 0, x1), ([1, 0], 1, y1), ([0, 1], 0, x0)];
+        let mut kerbs = Vec::new();
+        for (h, k, at) in sides {
+            let (lo, hi) = if k == 1 { (x0, x1) } else { (y0, y1) };
+            let mut on: Vec<(f64, LinkId)> = (0..g.link_count())
+                .map(LinkId)
+                .filter(|&l| heading(&g, l) == h)
+                .filter_map(|l| {
+                    let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
+                    let along = 1 - k;
+                    let within = |p: [f64; 2]| p[k] == at && p[along] >= lo - 1e-9 && p[along] <= hi + 1e-9;
+                    (within(a) && within(b)).then(|| (a[along] * if h[along] < 0 { -1.0 } else { 1.0 }, l))
+                })
+                .collect();
+            on.sort_by(|p, q| p.0.total_cmp(&q.0));
+            kerbs.extend(on.into_iter().map(|(_, l)| l));
+        }
+        kerbs
+    }
+
+    /// Opens `segments`, being built or not: each is built on, and a block a street now runs
+    /// across is cut in two, the street taking its strip of every use on the block, a share of
+    /// it [`strip`](Self::strip), and the rest of each use split evenly between its halves.
+    pub fn open(&mut self, segments: &[Segment]) {
+        let was: Vec<(usize, usize)> = self.cut_blocks();
+        self.works.retain(|s| !segments.contains(s));
+        let new: Vec<Segment> = segments.iter().filter(|s| !self.built.contains(s)).copied().collect();
+        self.built.extend(new);
+        let keep = 1.0 - self.strip();
+        for (column, row) in self.cut_blocks().into_iter().filter(|b| !was.contains(b)) {
+            let halves = self.cut(column, row).expect("a block a street runs across is cut");
+            let mut blocks = Vec::new();
+            for b in std::mem::take(&mut self.demand.blocks) {
+                if (b.column, b.row) != (column, row) {
+                    blocks.push(b);
+                    continue;
+                }
+                let share = |x: Option<f64>| x.map(|x| x * keep / 2.0);
+                for part in halves {
+                    blocks.push(Block {
+                        dwellings: share(b.dwellings),
+                        floor_area: share(b.floor_area),
+                        leasable_area: share(b.leasable_area),
+                        part,
+                        ..b.clone()
+                    });
+                }
+            }
+            self.demand.blocks = blocks;
+        }
+    }
+
+    /// Takes `segments`, built or being built, down: a block no street runs across any longer
+    /// is whole again, each use the sum of its halves', the strip the street took not rebuilt.
+    pub fn take_down(&mut self, segments: &[Segment]) {
+        self.built.retain(|s| !segments.contains(s));
+        self.works.retain(|s| !segments.contains(s));
+        let cut = self.cut_blocks();
+        let mut blocks: Vec<Block> = Vec::new();
+        for b in std::mem::take(&mut self.demand.blocks) {
+            if b.part == Part::Whole || cut.contains(&(b.column, b.row)) {
+                blocks.push(b);
+                continue;
+            }
+            let add =
+                |x: Option<f64>, y: Option<f64>| if x.is_none() && y.is_none() { None } else { Some(x.unwrap_or(0.0) + y.unwrap_or(0.0)) };
+            match blocks.iter_mut().find(|w| (w.column, w.row, &w.land_use, w.part) == (b.column, b.row, &b.land_use, Part::Whole)) {
+                Some(w) => {
+                    w.dwellings = add(w.dwellings, b.dwellings);
+                    w.floor_area = add(w.floor_area, b.floor_area);
+                    w.leasable_area = add(w.leasable_area, b.leasable_area);
+                }
+                None => blocks.push(Block { part: Part::Whole, ..b }),
+            }
+        }
+        self.demand.blocks = blocks;
+    }
+
+    /// The share of a block's floor a street built across it takes: its width over the block's
+    /// width between the kerbs of the streets round it.
+    pub fn strip(&self) -> f64 {
+        let w = self.grid.street_width();
+        w / (self.grid.block - w)
+    }
+
+    /// The blocks a built street runs across, by column and row.
+    fn cut_blocks(&self) -> Vec<(usize, usize)> {
+        let mut cut: Vec<(usize, usize)> = self.built.iter().filter_map(|&s| self.block_of(s)).collect();
+        cut.sort();
+        cut.dedup();
+        cut
     }
 
     /// Where the city's trips start and end: each gate, in the order of [`gates`](Self::gates),
@@ -1172,12 +1328,12 @@ impl StarterCity {
     pub fn ends(&self) -> Vec<End> {
         let mut ends: Vec<End> =
             self.gates().into_iter().map(|g| End { on: vec![g.entry], off: vec![g.exit], place: Place::Gate(g) }).collect();
-        let mut blocks: Vec<(usize, usize)> = self.demand.blocks.iter().map(|b| (b.row, b.column)).collect();
+        let mut blocks: Vec<(usize, usize, Part)> = self.demand.blocks.iter().map(|b| (b.row, b.column, b.part)).collect();
         blocks.sort();
         blocks.dedup();
-        for (row, column) in blocks {
-            let kerbs = self.kerbs(column, row).to_vec();
-            ends.push(End { on: kerbs.clone(), off: kerbs, place: Place::Block(column, row) });
+        for (row, column, part) in blocks {
+            let kerbs = self.kerbs_of(column, row, part);
+            ends.push(End { on: kerbs.clone(), off: kerbs, place: Place::Block(column, row, part) });
         }
         for end in &mut ends {
             end.on.retain(|l| !self.closed.contains(l));
@@ -1191,7 +1347,9 @@ impl StarterCity {
     pub fn land_at<'a>(&'a self, end: &End) -> Vec<&'a dyn Land> {
         match end.place {
             Place::Gate(g) => self.sites_at(&g).map(|s| s as &dyn Land).collect(),
-            Place::Block(c, r) => self.demand.blocks.iter().filter(|b| b.column == c && b.row == r).map(|b| b as &dyn Land).collect(),
+            Place::Block(c, r, part) => {
+                self.demand.blocks.iter().filter(|b| (b.column, b.row, b.part) == (c, r, part)).map(|b| b as &dyn Land).collect()
+            }
         }
     }
 
@@ -1254,26 +1412,34 @@ mod tests {
 
     /// The segments round the grid, in the band between it and the city's edge.
     fn ring(c: &StarterCity) -> Vec<Segment> {
-        c.buildable()
+        c.ring()
+    }
+
+    /// The street along the band at the west edge between the grid's first two rows.
+    fn between() -> Vec<Segment> {
+        vec![Segment::new([0, 1], [0, 2]).unwrap(), Segment::new([0, 2], [0, 3]).unwrap()]
     }
 
     #[test]
     fn streets_can_be_built_round_the_grid_and_nowhere_on_a_street() {
         let c = city();
         let (xs, ys) = c.lattice();
-        assert_eq!(xs, [100.0, 200.0, 320.0, 440.0, 560.0, 660.0]);
+        assert_eq!(xs, [100.0, 200.0, 260.0, 320.0, 380.0, 440.0, 500.0, 560.0, 660.0]);
         assert_eq!(ys, xs);
         let ring = ring(&c);
-        assert_eq!(ring.len(), 20);
-        assert!(ring.iter().all(|s| [s.a, s.b].iter().any(|p| [0, 5].contains(&p[0]) || [0, 5].contains(&p[1]))));
-        assert!(!ring.contains(&Segment::new([0, 1], [1, 1]).unwrap()), "the edge of a gate's street");
+        assert_eq!(ring.len(), 32);
+        assert!(ring.iter().all(|s| [s.a, s.b].iter().all(|p| [0, 8].contains(&p[0]) || [0, 8].contains(&p[1]))));
+        assert!(!c.buildable().contains(&Segment::new([0, 1], [1, 1]).unwrap()), "the edge of a gate's street");
         assert_eq!(Segment::new([0, 1], [1, 2]), None);
         assert_eq!(c.build_refusal(&ring), None);
         assert_eq!(c.build_refusal(&ring[..1]).unwrap(), "the street would end at [0, 0] with nothing to meet");
-        let between = Segment::new([0, 1], [0, 2]).unwrap();
-        assert_eq!(c.build_refusal(&[between]), None);
-        assert!(c.build_refusal(&[between, between]).is_some());
+        let between = between();
+        assert_eq!(c.build_refusal(&between), None);
+        assert_eq!(c.build_refusal(&between[..1]).unwrap(), "the street would end at [0, 2] with nothing to meet");
+        assert!(c.build_refusal(&[between[0], between[0]]).is_some());
         assert!(c.build_refusal(&[Segment::new([1, 0], [1, 1]).unwrap()]).is_some());
+        let spur = Segment::new([2, 0], [2, 1]).unwrap();
+        assert!(c.buildable().contains(&spur) && c.block_of(spur).is_none(), "a street from the band to the grid between two");
     }
 
     #[test]
@@ -1283,11 +1449,12 @@ mod tests {
         assert_eq!(c.demolish_refusal(&c.built.clone()), None);
         let corner = c.built.iter().copied().find(|s| s.a == [0, 0]).unwrap();
         assert_eq!(c.demolish_refusal(&[corner]).unwrap(), "a street would be left ending at [0, 0] with nothing to meet");
-        let between = Segment::new([0, 1], [0, 2]).unwrap();
-        assert_eq!(c.demolish_refusal(&[between]), None);
-        c.built.retain(|&s| s != between);
-        assert!(c.demolish_refusal(&[between]).is_some());
-        assert_eq!(c.lane_metres(&[between]), 120.0 * 4.0);
+        let between = between();
+        assert_eq!(c.demolish_refusal(&between), None);
+        assert!(c.demolish_refusal(&between[..1]).is_some());
+        c.built.retain(|s| !between.contains(s));
+        assert!(c.demolish_refusal(&between).is_some());
+        assert_eq!(c.lane_metres(&between), 120.0 * 4.0);
     }
 
     #[test]
@@ -1335,10 +1502,52 @@ mod tests {
     }
 
     #[test]
+    fn a_street_across_a_block_cuts_it_in_two_and_takes_its_strip() {
+        let mut c = city();
+        // Up the middle of the south-west block, from the first row's street to the second's.
+        let cut = vec![Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        assert!(cut.iter().all(|s| c.buildable().contains(s) && c.block_of(*s) == Some((1, 1))));
+        assert_eq!(c.build_refusal(&cut[..1]).unwrap(), "the street would end at [2, 2] with nothing to meet");
+        assert_eq!(c.build_refusal(&cut), None);
+        let across = [Segment::new([1, 2], [2, 2]).unwrap(), Segment::new([2, 2], [3, 2]).unwrap()];
+        assert_eq!(
+            c.build_refusal(&[cut.clone(), across.to_vec()].concat()).unwrap(),
+            "the block at column 1, row 1 would be cut both ways"
+        );
+        assert_eq!(c.default_control([2, 1]), Control::Signals);
+        let (before, ends) = (c.plan().graph, c.ends().len());
+        let homes = |c: &StarterCity| {
+            c.demand.blocks.iter().filter(|b| (b.column, b.row) == (1, 1)).map(|b| (b.part, b.dwellings.unwrap())).collect::<Vec<_>>()
+        };
+        assert_eq!(homes(&c), [(Part::Whole, 240.0)]);
+        c.open(&cut);
+        assert_eq!(c.cut(1, 1), Some([Part::West, Part::East]));
+        let strip = c.strip();
+        assert!(strip > 0.0 && strip < 0.5);
+        let half = 240.0 * (1.0 - strip) / 2.0;
+        assert_eq!(homes(&c), [(Part::West, half), (Part::East, half)]);
+        // The two streets it meets are cut, each way, and it runs between them, one link each way.
+        let g = c.plan().graph;
+        assert_eq!((g.link_count(), g.junction_count()), (before.link_count() + 6, before.junction_count() + 2));
+        assert_eq!(c.ends().len(), ends + 1);
+        let (west, east) = (c.kerbs_of(1, 1, Part::West), c.kerbs_of(1, 1, Part::East));
+        assert_eq!((west.len(), east.len()), (4, 4));
+        assert!(west.iter().all(|l| !east.contains(l)));
+        assert_eq!(c.kerbs(1, 1), [west, east].concat());
+        assert!(c.ends().iter().any(|e| e.place == Place::Block(1, 1, Part::East) && e.on.len() == 4));
+        // The block south of the second row's street keeps its kerbs, one of them now cut in two.
+        assert_eq!(c.kerbs(1, 2).len(), 5);
+        // Taken down, the block is whole again, without the strip.
+        c.take_down(&cut);
+        assert_eq!(homes(&c), [(Part::Whole, 2.0 * half)]);
+        assert_eq!((c.cut(1, 1), c.ends().len(), c.plan().graph.link_count()), (None, ends, before.link_count()));
+    }
+
+    #[test]
     fn works_take_a_through_lane_each_way_from_the_street_they_meet() {
         let mut c = city();
         let f = c.plan().graph;
-        c.works = vec![Segment::new([0, 1], [0, 2]).unwrap()];
+        c.works = between();
         let g = c.plan().graph;
         let met: Vec<LinkId> = (0..80).map(LinkId).filter(|&l| g.link(l).lanes.len() != f.link(l).lanes.len()).collect();
         assert_eq!(met.len(), 4, "{met:?}");

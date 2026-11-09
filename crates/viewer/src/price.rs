@@ -20,7 +20,7 @@
 //! under which no block may grow. The steps are control choices.
 
 use bevy::prelude::*;
-use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, Permit, StarterCity};
+use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, Part, Permit, StarterCity};
 use sim_core::network::LinkId;
 use sim_core::proforma::ProForma;
 
@@ -37,7 +37,7 @@ pub struct Prices {
     /// Each block's values, by row and then column from the south-west.
     pub values: Vec<BlockValue>,
     /// Each block's kerbs, as [`game::StarterCity::kerbs`] gives them, in the order of `values`.
-    pub kerbs: Vec<[LinkId; 4]>,
+    pub kerbs: Vec<Vec<LinkId>>,
     pub pro_forma: ProForma,
     pub on: bool,
     development: DevelopmentDefaults,
@@ -222,8 +222,8 @@ fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
     }
 }
 
-/// Each block shaded by nested outlines inside its sidewalks, and ringed in white where new
-/// floor would pay.
+/// Each block shaded by nested outlines inside its sidewalks, each half apart where a street
+/// is built across it, and ringed in white where new floor would pay.
 fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
     if !prices.on {
         return;
@@ -234,13 +234,31 @@ fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
     for b in &prices.values {
         let centre = Vec2::new(edge + (b.column as f32 - 0.5) * block, edge + (b.row as f32 - 0.5) * block);
         let colour = crate::pm25::colour(dearness(b.land_rent));
-        let mut side = block - 2.0 * inset;
-        if prices.pays(b) {
-            gizmos.rect_2d(Isometry2d::from_translation(centre), Vec2::splat(side + HATCH), Color::WHITE);
-        }
-        while side > 0.0 {
-            gizmos.rect_2d(Isometry2d::from_translation(centre), Vec2::splat(side), colour);
-            side -= 2.0 * HATCH;
+        let quarter = block / 4.0;
+        let parts: Vec<(Vec2, Vec2)> = match city.game.city().cut(b.column, b.row) {
+            None => vec![(centre, Vec2::splat(block))],
+            Some(halves) => halves
+                .iter()
+                .map(|h| {
+                    let (offset, size) = match h {
+                        Part::West => (Vec2::new(-quarter, 0.0), Vec2::new(block / 2.0, block)),
+                        Part::East => (Vec2::new(quarter, 0.0), Vec2::new(block / 2.0, block)),
+                        Part::South => (Vec2::new(0.0, -quarter), Vec2::new(block, block / 2.0)),
+                        _ => (Vec2::new(0.0, quarter), Vec2::new(block, block / 2.0)),
+                    };
+                    (centre + offset, size)
+                })
+                .collect(),
+        };
+        for (centre, size) in parts {
+            let mut side = size - Vec2::splat(2.0 * inset);
+            if prices.pays(b) {
+                gizmos.rect_2d(Isometry2d::from_translation(centre), side + HATCH, Color::WHITE);
+            }
+            while side.min_element() > 0.0 {
+                gizmos.rect_2d(Isometry2d::from_translation(centre), side, colour);
+                side -= 2.0 * HATCH;
+            }
         }
     }
 }

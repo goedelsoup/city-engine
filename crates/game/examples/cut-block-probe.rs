@@ -1,0 +1,113 @@
+//! What a street built across a block does (`Game::build` on the two segments through its middle,
+//! opened at once): with each of a home block, the office block and the mixed block cut in turn,
+//! it prints the share of the block the road takes (`StarterCity::strip`), the city's links and
+//! trip ends, the block's uses on each part with their dwellings and floor, the vehicles a day on
+//! the new street, the vehicle-km a day beside homes, the level at the cut block's most exposed
+//! façade (`Game::block_lden`), and its prices of a dwelling's floor and of a m² of commercial
+//! floor with what land earns (`DevelopmentDefaults::values`), each beside the city's as founded.
+//! The links' vehicles are the equilibrium's. A weekday stands for every day, and the city is as
+//! founded apart from the cut.
+//! A probe; output is evidence about the engine, never about cities.
+//!
+//!     cargo run --release -p game --example cut-block-probe
+
+use game::{DevelopmentDefaults, Game, NoiseExposureDefaults, Segment, StreetBuildingDefaults};
+use sim_core::network::{LaneGraph, LinkId};
+
+/// Whether each of `game`'s links is one it built: those no link of `founded` runs along.
+fn built(game: &Game, founded: &Game) -> Vec<bool> {
+    let (g, f) = (game.lens().meso().graph(), founded.lens().meso().graph());
+    let ends = |g: &LaneGraph, l: usize| (g.junction(g.link(LinkId(l)).from).position, g.junction(g.link(LinkId(l)).to).position);
+    (0..g.link_count())
+        .map(|l| {
+            let (a, b) = ends(g, l);
+            !(0..f.link_count()).any(|k| {
+                let (p, q) = ends(f, k);
+                let on = |x: [f64; 2]| (0..2).all(|i| x[i] >= p[i].min(q[i]) && x[i] <= p[i].max(q[i]));
+                on(a) && on(b)
+            })
+        })
+        .collect()
+}
+
+/// The two segments through the middle of block (`column`, `row`), north–south if `across` is
+/// false and east–west if it is true.
+fn through(column: usize, row: usize, across: bool) -> Vec<Segment> {
+    let (x, y) = (2 * column, 2 * row);
+    let line = |p: [usize; 2], q: [usize; 2]| Segment::new(p, q).expect("neighbours on a line");
+    match across {
+        false => vec![line([x, y - 1], [x, y]), line([x, y], [x, y + 1])],
+        true => vec![line([x - 1, y], [x, y]), line([x, y], [x + 1, y])],
+    }
+}
+
+/// The vehicle-km a day on the streets beside `game`'s homes.
+fn beside_homes(game: &Game) -> f64 {
+    let (day, g) = (game.vehicles_a_day(), game.lens().meso().graph());
+    game.streets_beside_homes().iter().map(|l| (day[l.0].0 + day[l.0].1) * g.link(*l).length / 1e3).sum()
+}
+
+fn main() -> Result<(), String> {
+    let root = pack::repo_root()?;
+    let n = NoiseExposureDefaults::load(&root)?;
+    let b = StreetBuildingDefaults::load(&root)?;
+    let d = DevelopmentDefaults::load(&root)?;
+    let founded = Game::load(&root)?;
+    println!("the road takes {:.4} of a block it cuts", founded.city().strip());
+    let price = |p: Option<f64>| p.map_or("none".to_string(), |p| format!("{p:.4}"));
+    let cases = [
+        ("home block (1, 1) cut north-south", 1, 1, false),
+        ("office block (2, 2) cut north-south", 2, 2, false),
+        ("mixed block (2, 3) cut east-west", 2, 3, true),
+    ];
+    for (name, column, row, across) in cases {
+        let mut game = Game::load(&root)?;
+        game.build(&through(column, row, across), &StreetBuildingDefaults { construction: 0.0, ..b })?;
+        game.set_speed(1.0);
+        while !game.works().is_empty() {
+            game.frame(0.01);
+        }
+        let (was, city) = (founded.city(), game.city());
+        println!(
+            "{name}: links {} -> {}, trip ends {} -> {}, cut {:?}",
+            founded.lens().meso().graph().link_count(),
+            game.lens().meso().graph().link_count(),
+            was.ends().len(),
+            city.ends().len(),
+            city.cut(column, row)
+        );
+        for u in city.demand.blocks.iter().filter(|u| (u.column, u.row) == (column, row)) {
+            let size = [("dwellings", u.dwellings), ("m² floor", u.floor_area), ("m² leasable", u.leasable_area)];
+            let size: Vec<String> = size.iter().filter_map(|(k, v)| v.map(|v| format!("{v:.1} {k}"))).collect();
+            println!("  {:?} {}: {}", u.part, u.land_use, size.join(", "));
+        }
+        let day = game.vehicles_a_day();
+        let ours = built(&game, &founded);
+        let on_cut: f64 = (0..day.len()).filter(|&l| ours[l]).map(|l| day[l].0 + day[l].1).sum::<f64>() / 2.0;
+        let lden = |game: &Game| game.block_lden(&n).into_iter().find(|l| (l.column, l.row) == (column, row)).ok_or("no level");
+        let value = |c| d.values(c)?.into_iter().find(|v| (v.column, v.row) == (column, row)).ok_or("no value".to_string());
+        let (l0, l1, v0, v1) = (lden(&founded)?, lden(&game)?, value(was)?, value(city)?);
+        println!(
+            "  vehicles a day on the new street {on_cut:.0}; vehicle-km a day beside homes {:.0} -> {:.0}",
+            beside_homes(&founded),
+            beside_homes(&game)
+        );
+        println!(
+            "  Lden at the block's most exposed facade {:.2} -> {:.2} dB, over {} -> {} sides",
+            l0.db.unwrap_or(f64::NAN),
+            l1.db.unwrap_or(f64::NAN),
+            l0.sides.len(),
+            l1.sides.len()
+        );
+        println!(
+            "  price of a dwelling's floor {} -> {}, of a m² of commercial floor {} -> {}, land rent {:.4} -> {:.4}",
+            price(v0.floor_price),
+            price(v1.floor_price),
+            price(v0.commercial_price),
+            price(v1.commercial_price),
+            v0.land_rent,
+            v1.land_rent
+        );
+    }
+    Ok(())
+}

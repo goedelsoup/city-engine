@@ -50,7 +50,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Control, Crossing, Demand, End, Land, Permit, Place, Segment, StarterCity};
+pub use city::{Control, Crossing, Demand, End, Land, Part, Permit, Place, Segment, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -995,7 +995,7 @@ pub struct Cordon {
 impl Cordon {
     /// Whether `end` is one of the blocks inside.
     fn holds(&self, end: &End) -> bool {
-        matches!(end.place, Place::Block(c, r) if self.blocks.contains(&(c, r)))
+        matches!(end.place, Place::Block(c, r, _) if self.blocks.contains(&(c, r)))
     }
 }
 
@@ -1217,13 +1217,11 @@ fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefau
     let (a, _) = route(&meso, &city_trips(city, macro_, hour), bpr);
     let arcs = assign::arcs_at(&meso, &a.flows);
     let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
-    let kerbs: Vec<[LinkId; 4]> = cells.iter().map(|&(c, r)| city.kerbs(c, r)).collect();
+    let kerbs: Vec<Vec<LinkId>> = cells.iter().map(|&(c, r)| city.kerbs(c, r)).collect();
+    let kerbs = &kerbs;
     let pairs: Vec<(usize, usize, LinkId, LinkId)> = (0..cells.len())
         .flat_map(|i| (0..cells.len()).filter(move |&j| j != i).map(move |j| (i, j)))
-        .flat_map(|(i, j)| {
-            let to = kerbs[j];
-            kerbs[i].into_iter().flat_map(move |o| to.into_iter().map(move |d| (i, j, o, d)))
-        })
+        .flat_map(|(i, j)| kerbs[i].iter().flat_map(move |&o| kerbs[j].iter().map(move |&d| (i, j, o, d))))
         .collect();
     let trips: Vec<Trips> = pairs.iter().map(|&(_, _, origin, destination)| Trips { origin, destination, rate: 1.0 }).collect();
     let routes = assign::cheapest_routes(meso.graph().link_count(), &arcs, &trips, &cost);
@@ -1569,13 +1567,13 @@ pub struct BlockNoise {
 }
 
 /// The road noise at a block's façades, by [`Game::block_lden`].
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct BlockLden {
     pub column: usize,
     pub row: usize,
-    /// The day–evening–night level at the façade on each side, dB, in the order of
+    /// The day–evening–night level at the façade beside each kerb, dB, in the order of
     /// [`StarterCity::kerbs`], or `None` where nothing passes it in a day.
-    pub sides: [Option<f64>; 4],
+    pub sides: Vec<Option<f64>>,
     /// The level at its most exposed façade, the loudest side's.
     pub db: Option<f64>,
 }
@@ -2181,6 +2179,9 @@ struct Basis {
     pedestrians: Option<PedestrianDefaults>,
     founding_ends: Vec<f64>,
     founding_vehicles: Option<Vec<(f64, f64)>>,
+    share_130: f64,
+    /// Whether the city's ends differ from the game's, so its trips are worked out again.
+    recount: bool,
 }
 
 /// A city laid again, its lens not yet started; see [`Game::adopt`].
@@ -2306,6 +2307,9 @@ pub struct Game {
     /// The city's heavy vehicles, if it has any: how they drive with no limit, and its heavy
     /// trips in each hour of the day; none until [`set_fleet`](Self::set_fleet).
     fleet: Option<(IdmParams, Vec<Vec<Trips>>)>,
+    /// The share of land use 130's trips that are heavy, which the heavy trips were worked out
+    /// by; 0 until [`set_fleet`](Self::set_fleet).
+    share_130: f64,
     /// The limit the city's streets are signed with, if any; the limit each link is signed with
     /// in its place, by link id; and the cars' set with no limit.
     limit: Option<SpeedLimit>,
@@ -2424,6 +2428,7 @@ impl Game {
             city: city.clone(),
             walkers: None,
             fleet: None,
+            share_130: 0.0,
             limit: None,
             streets: vec![None; links],
             free_car,
@@ -2472,6 +2477,7 @@ impl Game {
         }
         self.city = city;
         if let Some(f) = fleet {
+            self.share_130 = f.share_130;
             self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
         }
         self.resplit(false)
@@ -2492,7 +2498,9 @@ impl Game {
     pub fn set_cordon(&mut self, cordon: Cordon) -> Result<(), String> {
         let ends = self.city.ends();
         let split = self.split.as_mut().ok_or("the city's trips are not split by mode, so no charge acts on them")?;
-        if let Some((c, r)) = cordon.blocks.iter().find(|&&(c, r)| !ends.iter().any(|e| e.place == Place::Block(c, r))) {
+        if let Some((c, r)) =
+            cordon.blocks.iter().find(|&&(c, r)| !ends.iter().any(|e| matches!(e.place, Place::Block(a, b, _) if (a, b) == (c, r))))
+        {
             return Err(format!("the city has no block at column {c}, row {r}"));
         }
         if cordon.charge.is_nan() || cordon.charge < 0.0 {
@@ -2723,7 +2731,7 @@ impl Game {
     pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
         self.edits += 1;
         let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.ite[h].1)).collect();
-        self.fleet = Some((fleet.heavy, hours));
+        (self.fleet, self.share_130) = (Some((fleet.heavy, hours)), fleet.share_130);
         if self.split.is_some() {
             self.resplit(false).expect("the trips were split before");
         } else {
@@ -3001,16 +3009,21 @@ impl Game {
         block_cells(&self.city)
             .into_iter()
             .map(|(column, row)| {
-                let sides = self.city.kerbs(column, row).map(|kerb| {
-                    let (a, b) = (g.link(kerb).from, g.link(kerb).to);
-                    let back = (0..g.link_count()).map(LinkId).find(|&l| g.link(l).from == b && g.link(l).to == a);
-                    let hourly: [Option<f64>; 24] = std::array::from_fn(|h| {
-                        let heard =
-                            [power(h, kerb).map(|p| line_level(p, near)), back.and_then(|l| power(h, l)).map(|p| line_level(p, far))];
-                        energy_sum(heard.into_iter().flatten().map(|db| (db, 1.0)))
-                    });
-                    n.lden.level(&hourly)
-                });
+                let sides: Vec<Option<f64>> = self
+                    .city
+                    .kerbs(column, row)
+                    .into_iter()
+                    .map(|kerb| {
+                        let (a, b) = (g.link(kerb).from, g.link(kerb).to);
+                        let back = (0..g.link_count()).map(LinkId).find(|&l| g.link(l).from == b && g.link(l).to == a);
+                        let hourly: [Option<f64>; 24] = std::array::from_fn(|h| {
+                            let heard =
+                                [power(h, kerb).map(|p| line_level(p, near)), back.and_then(|l| power(h, l)).map(|p| line_level(p, far))];
+                            energy_sum(heard.into_iter().flatten().map(|db| (db, 1.0)))
+                        });
+                        n.lden.level(&hourly)
+                    })
+                    .collect();
                 let db = sides.iter().flatten().copied().reduce(f64::max);
                 BlockLden { column, row, sides, db }
             })
@@ -3497,15 +3510,14 @@ impl Game {
                 if let Some(e) = self.city.demolish_refusal(segments) {
                     return Err(e);
                 }
-                city.built.retain(|s| !segments.contains(s));
-                city.works.retain(|s| !segments.contains(s));
+                city.take_down(segments);
             }
             &Change::Control(p, control) => {
                 let (xs, ys) = self.city.lattice();
                 if p[0] >= xs.len() || p[1] >= ys.len() {
                     return Err(format!("the lattice has no point {p:?}"));
                 }
-                if (1..=self.city.grid.columns).contains(&p[0]) && (1..=self.city.grid.rows).contains(&p[1]) {
+                if self.city.founded_junction(p) {
                     return Err(format!("{p:?} is a junction of the founded streets, which keeps its signals"));
                 }
                 city.controls.retain(|c| c.0 != p);
@@ -3600,8 +3612,7 @@ impl Game {
             }
             let done: Vec<Segment> = self.works.iter().filter(|w| w.1 <= due).map(|w| w.0).collect();
             let mut city = self.city.clone();
-            city.works.retain(|s| !done.contains(s));
-            city.built.extend(&done);
+            city.open(&done);
             let hour = hour_of_day(self.city.demand.starts_at * 3600.0 + due.max(self.lens.time()));
             let basis = self.basis(city.clone(), hour);
             let job = thread::spawn(move || Game::laid(basis));
@@ -3636,6 +3647,7 @@ impl Game {
     /// What laying `city` reads of this game, to be laid in `hour`.
     fn basis(&self, city: StarterCity, hour: usize) -> Basis {
         Basis {
+            recount: city.ends() != self.city.ends(),
             city,
             hour,
             defaults: self.defaults.clone(),
@@ -3654,6 +3666,7 @@ impl Game {
             pedestrians: self.pedestrians.clone(),
             founding_ends: self.founding_ends.clone(),
             founding_vehicles: self.founding_vehicles.clone(),
+            share_130: self.share_130,
         }
     }
 
@@ -3680,7 +3693,19 @@ impl Game {
             pedestrians,
             founding_ends,
             founding_vehicles,
+            share_130,
+            recount,
         } = basis;
+        // A street that cuts a block or a kerb moves where the block's trips start and end.
+        let (ite, split, fleet) = if recount {
+            let ite: Vec<(Vec<f64>, Arc<[Trips]>)> =
+                (0..24).map(|h| (end_rates(&city, &macro_, h), city_trips(&city, &macro_, h).into())).collect();
+            let split = split.map(|s| Split { beyond: beyond(&city, &macro_), ..s });
+            let fleet = fleet.map(|(p, _)| (p, (0..24).map(|h| heavy_trips(&city, &macro_, share_130, h, &ite[h].1)).collect()));
+            (ite, split, fleet)
+        } else {
+            (ite, split, fleet)
+        };
         let founded = founding_vehicles.unwrap_or_else(|| day_on(&network, &hours, fleet.as_ref().map(|f| &f.1[..]), bpr));
         let mut open = city.clone();
         open.closed.clear();
@@ -3712,7 +3737,7 @@ impl Game {
         next.hour = hour;
         (next.limit, next.free_car) = (limit, free_car);
         next.streets = parents.iter().map(|p| p.and_then(|k| streets[k.0])).collect();
-        (next.ite, next.split, next.fleet) = (ite, split, fleet);
+        (next.ite, next.split, next.fleet, next.share_130) = (ite, split, fleet, share_130);
         next.founding_ends = carry(&founding_ends, n);
         next.sign_streets()?;
         next.network = Arc::new(next.lens.meso().clone());
@@ -3768,7 +3793,7 @@ impl Game {
             }
         }
         let mut city = self.city.clone();
-        city.built.extend(built);
+        city.open(built);
         let basis = self.basis(city, self.hour);
         Ok(Laying(thread::spawn(move || Game::laid(basis).map(|l| l.game))))
     }
@@ -3897,19 +3922,19 @@ mod tests {
         let founded = g.vehicles_a_day();
         let lanes = |g: &Game| (0..80).map(|l| g.lens().micro().graph().link(LinkId(l)).lanes.len()).sum::<usize>();
         let before = lanes(&g);
-        let ring = g.city().buildable();
+        let ring = g.city().ring();
         g.build(&ring, &StreetBuildingDefaults { construction: 60.0, ..b }).unwrap();
         // The clock runs on from where it was; each gate's street loses a lane each way at both
         // ends while the works last.
         assert!((g.lens().time() - 60.0).abs() < 1e-9 && g.speed() == LENS_MAX_SPEED);
         assert_eq!(g.lens().meso().graph().link_count(), 80);
         assert_eq!(before - lanes(&g), 32);
-        assert_eq!(g.works().len(), 20);
+        assert_eq!(g.works().len(), 32);
         assert!(g.build(&ring[..1], &b).is_err(), "built twice");
         run(&mut g, 150.0);
         assert!(g.works().is_empty());
         assert_eq!(g.lens().meso().graph().link_count(), 152);
-        assert_eq!(g.city().built.len(), 20);
+        assert_eq!(g.city().built.len(), 32);
         let on_ring: f64 = g.vehicles_a_day()[112..].iter().map(|(c, h)| c + h).sum();
         assert!(on_ring > 1000.0, "{on_ring:.0} vehicles a day on the ring");
         run(&mut g, 300.0);
@@ -3926,6 +3951,36 @@ mod tests {
     }
 
     #[test]
+    fn a_street_across_a_block_opens_its_halves_trips_onto_it_and_demolished_makes_it_whole() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        let mut g = game();
+        g.set_speed(LENS_MAX_SPEED);
+        let cut = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        g.build(&cut, &StreetBuildingDefaults { construction: 60.0, ..b }).unwrap();
+        let homes =
+            |g: &Game| g.city().demand.blocks.iter().filter(|b| (b.column, b.row) == (1, 1)).filter_map(|b| b.dwellings).sum::<f64>();
+        assert_eq!(homes(&g), 240.0, "the block stands until the street opens");
+        run(&mut g, 120.0);
+        assert!(g.works().is_empty());
+        assert!((homes(&g) - 240.0 * (1.0 - g.city().strip())).abs() < 1e-9);
+        // The new street's two links, last laid, carry trips that start and end on them.
+        let n = g.lens().meso().graph().link_count();
+        assert_eq!(n, 86);
+        let ends = g.trip_ends();
+        assert!(ends[n - 2] > 0.0 && ends[n - 1] > 0.0, "{:?}", &ends[n - 2..]);
+        let day = g.vehicles_a_day();
+        assert!(day[n - 2..].iter().all(|(c, h)| c + h > 0.0));
+        let n_ = NoiseExposureDefaults::load(&root).unwrap();
+        let lden = g.block_lden(&n_);
+        assert_eq!(lden.iter().find(|l| (l.column, l.row) == (1, 1)).unwrap().sides.len(), 8);
+        g.demolish(&cut).unwrap();
+        assert_eq!(g.lens().meso().graph().link_count(), 80);
+        assert!(g.city().demand.blocks.iter().all(|b| b.part == Part::Whole));
+        assert!((homes(&g) - 240.0 * (1.0 - g.city().strip())).abs() < 1e-9, "the strip is not rebuilt");
+    }
+
+    #[test]
     fn streets_open_on_their_time_laid_off_the_frame_or_again_if_the_game_changed_meanwhile() {
         let root = pack::repo_root().unwrap();
         let b = StreetBuildingDefaults { construction: LAY_LEAD + 120.0, ..StreetBuildingDefaults::load(&root).unwrap() };
@@ -3934,7 +3989,7 @@ mod tests {
             let mut g = game();
             g.set_speed(LENS_MAX_SPEED);
             run(&mut g, 60.0);
-            let ring = g.city().buildable();
+            let ring = g.city().ring();
             g.build(&ring, &b).unwrap();
             let due = 60.0 + b.construction;
             run(&mut g, due - LAY_LEAD - 1.0);
@@ -3947,10 +4002,10 @@ mod tests {
                 g.set_street_limit(&homes, limit).unwrap();
             }
             run(&mut g, due - 1.0);
-            assert_eq!((g.works().len(), g.lens().meso().graph().link_count()), (20, 80));
+            assert_eq!((g.works().len(), g.lens().meso().graph().link_count()), (32, 80));
             run(&mut g, due + 1.0);
             assert!(g.works().is_empty() && g.opening.is_none());
-            assert_eq!((g.city().built.len(), g.lens().meso().graph().link_count()), (20, 152));
+            assert_eq!((g.city().built.len(), g.lens().meso().graph().link_count()), (32, 152));
             assert!(homes.iter().all(|&l| g.street_limit(l) == if change { limit } else { None }));
             let on_ring: f64 = g.vehicles_a_day()[112..].iter().map(|(c, h)| c + h).sum();
             assert!(on_ring > 1000.0, "{on_ring:.0} vehicles a day on the ring");
@@ -3967,7 +4022,7 @@ mod tests {
             g.set_laying_off_frame(true);
             g.set_speed(LENS_MAX_SPEED);
             run(&mut g, 30.0);
-            let ring = g.city().buildable();
+            let ring = g.city().ring();
             g.build(&ring, &b).unwrap();
             assert!(g.is_laying() && g.works().is_empty() && g.city().works.is_empty());
             assert_eq!(g.build(&ring, &b), Err("the city is still being laid".into()));
@@ -3980,7 +4035,7 @@ mod tests {
                 conserved(&g);
             }
             assert!(g.take_refusal().is_none());
-            assert_eq!((g.works().len(), g.city().works.len()), (20, 20));
+            assert_eq!((g.works().len(), g.city().works.len()), (32, 32));
             let opens = g.works()[0].1;
             assert!(opens >= 30.0 + b.construction && opens < g.lens().time() + b.construction + 1e-9);
             assert!(homes.iter().all(|&l| g.street_limit(l) == if change { limit } else { None }));
@@ -3995,13 +4050,13 @@ mod tests {
     #[test]
     fn a_laying_forecasts_the_city_with_streets_open_and_refuses_what_the_city_refuses() {
         let g = game();
-        let ring = g.city().buildable();
+        let ring = g.city().ring();
         let now = g.laying(&[]).unwrap().join().unwrap();
         for (a, b) in now.vehicles_a_day().iter().zip(&g.vehicles_a_day()) {
             assert!((a.0 + a.1 - b.0 - b.1).abs() <= 1e-3 * (b.0 + b.1).max(1.0), "{a:?} against {b:?}");
         }
         let then = g.laying(&ring).unwrap().join().unwrap();
-        assert_eq!((then.lens().meso().graph().link_count(), then.city().built.len()), (152, 20));
+        assert_eq!((then.lens().meso().graph().link_count(), then.city().built.len()), (152, 32));
         assert_eq!(g.lens().meso().graph().link_count(), 80, "the game laid nothing");
         assert!(g.laying(&[ring[0], ring[0]]).is_err(), "built twice");
     }
@@ -4208,7 +4263,7 @@ mod tests {
             assert!((rate(t) - rate(&ite[h].1)).abs() < 1e-9 * rate(&ite[h].1), "hour {h}");
         }
         let ends = g.city.ends();
-        assert_eq!(ends.iter().find(|e| e.place == Place::Block(2, 2)).unwrap().on.len(), 3);
+        assert_eq!(ends.iter().find(|e| e.place == Place::Block(2, 2, Part::Whole)).unwrap().on.len(), 3);
         // From the start, nothing drives onto the closed street, on micro or meso.
         run(&mut g, 600.0);
         let metres = g.link_metres();
@@ -4787,7 +4842,7 @@ mod tests {
         let gates = city.gates();
         assert!(ends.iter().zip(&gates).all(|(e, g)| e.place == Place::Gate(*g)));
         let blocks = &ends[gates.len()..];
-        let cells: Vec<Place> = (1..=3).flat_map(|r| (1..=3).map(move |c| Place::Block(c, r))).collect();
+        let cells: Vec<Place> = (1..=3).flat_map(|r| (1..=3).map(move |c| Place::Block(c, r, Part::Whole))).collect();
         assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), cells);
         // Each block's kerbs are four links of its own, none a gate's.
         let mut kerbs: Vec<LinkId> = blocks.iter().flat_map(|e| e.on.clone()).collect();
@@ -4800,7 +4855,7 @@ mod tests {
         // 2,500 m² GLA of LU 820 at 37.01, neither with ITE shares, so NTS's 12.9% at 08:00.
         let per_m2 = 1.0 / (1000.0 * 0.3048 * 0.3048);
         let want = (20_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
-        let at = blocks.iter().position(|e| e.place == Place::Block(2, 2)).unwrap() + gates.len();
+        let at = blocks.iter().position(|e| e.place == Place::Block(2, 2, Part::Whole)).unwrap() + gates.len();
         assert!((end_rates(&city, &macro_, 8)[at] - want).abs() < 1e-12);
         // No trip starts and ends at the same end, and the blocks' trips reach the gates.
         let trips = city_trips(&city, &macro_, 8);

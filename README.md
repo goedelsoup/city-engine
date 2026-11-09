@@ -173,8 +173,9 @@ slice of traffic:
   better: closed one at a time, each of the 16 that are neither a gate's nor needed by some
   trip makes the average dwelling louder, and the one between the office blocks least
   (`--example closure-sweep-probe`).
-  `Game::build` builds streets along a lattice of the grid's streets and a line through the band
-  round it, as yet only in the band: works take a lane each way from each street they meet, the
+  `Game::build` builds streets along a lattice of the grid's streets, a line through the middle
+  of each block and one through the band round the grid: works take a lane each way from each
+  street they meet, the
   street opens after a game day, a gameplay default, and the city is laid again as it opens,
   its clock and state carried on. A built junction gives way in the band and runs signals in
   the grid unless the player chooses (`Game::set_control`); `Game::demolish` takes a street
@@ -185,6 +186,13 @@ slice of traffic:
   rather than 66.86, because a signalled junction costs about 25.6 s straight on at no flow
   and a ring segment 5.7 s. With it open every street but a gate's may be closed, and each
   closure still makes the homes louder (`--example bypass-probe`).
+  A street built across a block cuts it in two as it opens: the road takes 0.1765 of its floor
+  and dwellings, and the rest splits evenly between two halves that keep its land use, each
+  with its own kerbs and trip end; a block is cut one way only as yet, and demolishing the
+  street makes it whole again without the strip. Across the office block the new street
+  carries 1040 vehicles a day and the block's loudest side falls from 66.59 to 65.43 dB; across
+  a home block its price of a dwelling's floor rises from 0.9547 to 1.0512
+  (`--example cut-block-probe`).
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
@@ -1448,7 +1456,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**252 nodes** · 15 open · 276 sources · claims 1863v / 850i / 34o · edges 561v / 21i / 0o · genesis 2026-10-18
+**252 nodes** · 15 open · 277 sources · claims 1868v / 852i / 34o · edges 561v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

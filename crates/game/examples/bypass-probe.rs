@@ -1,5 +1,5 @@
 //! Whether a street built round the starter city's grid (`Game::build` on every segment of
-//! `StarterCity::buildable`, the band between the grid and the city's edge) takes the traffic
+//! `StarterCity::ring`, the band between the grid and the city's edge) takes the traffic
 //! crossing it between its gates off its homes: alone, with the street between the two office
 //! blocks closed to vehicles (`Game::set_closed`), and with each other street closed in turn,
 //! each with the streets beside homes unsigned and signed with a limit (`Game::set_street_limit`
@@ -87,7 +87,7 @@ fn main() -> Result<(), String> {
     let costs = BudgetDefaults::load(&root)?.streets;
     let city = Game::load(&root)?;
     let homes = city.streets_beside_homes();
-    let ring = city.city().buildable();
+    let ring = city.city().ring();
     let g = city.lens().meso().graph();
     let back = |k: LinkId| (0..FOUNDED).map(LinkId).find(|&l| g.link(l).from == g.link(k).to && g.link(l).to == g.link(k).from);
     let mut streets: Vec<Vec<LinkId>> = Vec::new();

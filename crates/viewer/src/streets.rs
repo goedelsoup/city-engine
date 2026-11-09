@@ -279,12 +279,17 @@ pub fn reached(game: &Game, p: Vec2, reach: f32) -> Option<Target> {
     })
 }
 
-/// The lattice points a street built or being built ends at that are not the founded streets'
-/// junctions, in order.
+/// The lattice points of a street built or being built that are, or will be, junctions, but
+/// not the founded streets' junctions, in order: a street goes on through a point where it
+/// meets nothing and bends not.
 fn joints(game: &Game) -> Vec<[usize; 2]> {
     let city = game.city();
-    let founded = |q: [usize; 2]| (1..=city.grid.columns).contains(&q[0]) && (1..=city.grid.rows).contains(&q[1]);
-    let mut points: Vec<[usize; 2]> = city.built.iter().chain(&city.works).flat_map(|s| [s.a, s.b]).filter(|&q| !founded(q)).collect();
+    let all: Vec<Segment> = city.built.iter().chain(&city.works).copied().collect();
+    let junction = |q: [usize; 2]| {
+        let at: Vec<&Segment> = all.iter().filter(|s| s.a == q || s.b == q).collect();
+        city.on_street(q) || at.len() != 2 || (at[0].a[0] == at[0].b[0]) != (at[1].a[0] == at[1].b[0])
+    };
+    let mut points: Vec<[usize; 2]> = all.iter().flat_map(|s| [s.a, s.b]).filter(|&q| !city.founded_junction(q) && junction(q)).collect();
     points.sort();
     points.dedup();
     points
@@ -449,7 +454,7 @@ mod tests {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
         let mut streets = Streets::load(&root).expect("defaults");
-        let ring = game.city().buildable();
+        let ring = game.city().ring();
         let c = game.city().clone();
         let mid = |s: Segment| (plan(c.point(s.a)) + plan(c.point(s.b))) / 2.0;
         assert_eq!(reached(&game, mid(ring[0]), 5.0), Some(Target::Open(ring[0])));
@@ -468,8 +473,8 @@ mod tests {
             streets.click(&mut game, Target::Open(s));
         }
         streets.enter(&mut game);
-        assert_eq!((streets.refused.clone(), streets.picked.len(), game.works().len()), (None, 0, 20));
-        assert!(streets.text(&game).is_some_and(|t| t.contains("streets being built: 20 segments, the first open in 24h 00m")));
+        assert_eq!((streets.refused.clone(), streets.picked.len(), game.works().len()), (None, 0, 32));
+        assert!(streets.text(&game).is_some_and(|t| t.contains("streets being built: 32 segments, the first open in 24h 00m")));
         assert_eq!(reached(&game, mid(ring[0]), 5.0), Some(Target::Built(ring[0])));
         // A built street's corner switches its control; demolishing asks first.
         let corner = joints(&game)[0];
@@ -480,7 +485,7 @@ mod tests {
         streets.click(&mut game, Target::Built(ring[0]));
         assert_eq!(streets.demolishing, Some(ring[0]));
         streets.cancel();
-        assert_eq!((streets.demolishing, game.works().len()), (None, 20));
+        assert_eq!((streets.demolishing, game.works().len()), (None, 32));
     }
 
     #[test]
@@ -488,7 +493,7 @@ mod tests {
         let root = pack::repo_root().expect("repo root");
         let game = Game::load(&root).expect("starter city");
         let streets = Streets::load(&root).expect("defaults");
-        let ring = game.city().buildable();
+        let ring = game.city().ring();
         let now = game.laying(&[]).unwrap().join().unwrap();
         let then = game.laying(&ring).unwrap().join().unwrap();
         let o = outlook(&now, &then, &streets.noise);
