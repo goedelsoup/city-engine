@@ -1,0 +1,42 @@
+class: design-decision
+label: Near trips spread what an end sends to the blocks by ARSW's commuting decay, its gates untouched, as a trial
+description: |
+  Game::set_near works out the times between the city's blocks once, as the quantitative city
+  takes them, and keeps them with ARSW's nu on the city. Its trips are then spread so that what
+  each end sends to the blocks keeps its share of the whole but divides it by each block's draw
+  times e^(-nu t), and what it sends to the gates does not change. With nothing set the trips are
+  as [the gravity default](../engine-choice/macro-trip-distribution.yml) gives them. [verified]
+  Source: [the game crate](../../catalog/ce-game.md) at 6efc2cfc, and
+  [sim-core](../../catalog/ce-sim-core.md) at 47caf84b, whose distribute_near does the spreading.
+  The times are kept until set_near is called again, and the health readout gives the day's
+  person trips walked and walking's share beside WHO HEAT. [verified] Source: the game crate at
+  6efc2cfc, and [the viewer crate](../../catalog/ce-viewer.md) at 6efc2cfc.
+  travel-demand exports no deterrence, and nu is the decay of Berlin's commuting in [the time
+  ARSW takes between blocks](../engine-choice/arsw-travel-time.yml); taking it for every trip
+  between the starter city's blocks is the engine's choice, which is why it is a trial and not the
+  default. [inference] A gate stands for many sites beyond it whose times the engine does not
+  hold, so its share is left alone. [inference]
+  **What it does.** The starter city's 9 blocks lie 0 s to 77 s apart, and in hour 17 only 1.4%
+  of its vehicle trips run block to block; making them near brings their mean time from 38.51 s
+  to 38.29 s. Walking's share stays at 0.0935, the mean trip walks 29.96 min a week and WHO HEAT
+  takes 0.01962 off the risk, as founded, and vehicle-km a day go from 157142 to 157141. After
+  five rounds of development walking's share is 0.0946 near or not. [verified] Source: [the
+  near-trips probe](../../catalog/ce-near-trips-probe.md) at 4e2b2a86. On a city this small,
+  whose trips nearly all leave or enter by a gate, nearness has nothing to work on; a larger
+  city of blocks would be needed before it could move walking or [the health it
+  buys](heat-shown-at-the-mean-trip.yml). [inference] The figures are evidence about the engine,
+  never about cities. [inference]
+properties:
+  status: decided
+  decided_at: 6efc2cfc
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

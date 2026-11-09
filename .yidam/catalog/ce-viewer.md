@@ -255,3 +255,7 @@ shows any refusal. The test
 the_readout_follows_the_city_s_dwellings_and_cordon_and_names_each_price_year holds that the
 readout gives the city owing nothing at 4% a year with a limit of 3 budget years of its takings.
 The crate's 17 tests pass.
+At 6efc2cfc the health readout's walking and cycling line begins with the day's person trips
+walked of all its person trips and walking's share of them, and the test
+n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds holds that it says
+person trips walked. The crate's 17 tests pass.

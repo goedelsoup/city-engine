@@ -74,8 +74,12 @@ impl Health {
         const WEEK_MIN: f64 = 7.0 * 24.0 * 60.0;
         let active = match game.active_health(&self.heat) {
             Some(a) => format!(
-                "\nwalking and cycling: a worker making {:.0} commutes a week at the day's mean trip walks {:.1} min and cycles {:.1} min a week; \
+                "\nwalking and cycling: {:.0} of the day's {:.0} person trips walked, {:.1}%; \
+                 a worker making {:.0} commutes a week at the day's mean trip walks {:.1} min and cycles {:.1} min a week; \
                  WHO HEAT takes {:.2}% and {:.2}% off all-cause mortality risk, given apart",
+                a.walked,
+                a.persons,
+                100.0 * a.walked / a.persons,
                 self.heat.commutes,
                 a.walking * WEEK_MIN,
                 a.cycling * WEEK_MIN,
@@ -122,7 +126,8 @@ mod tests {
         assert_eq!(Some(free), game.noise_health(&health.noise));
         assert!(health.text(&game).is_some_and(|t| t.contains("ischaemic heart disease")
             && t.contains("road-noise-raises-ihd-incidence")
-            && t.contains("WHO HEAT takes")));
+            && t.contains("WHO HEAT takes")
+            && t.contains("person trips walked")));
         let limit = game::SpeedLimitDefaults::load(&root, Some(30.0)).expect("a limit");
         game.set_speed_limit(&limit).expect("signed");
         health.update(&game);

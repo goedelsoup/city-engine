@@ -161,7 +161,11 @@ slice of traffic:
   street either way and those closed to vehicles too, rather than its drive, which leaves the
   founded city walking 29.96 min a week. Closing streets to vehicles, one or four together,
   moves that by no more than 0.01 min while it adds up to 9.8% to the vehicle-km a day
-  (`--example on-foot-probe`).
+  (`--example on-foot-probe`). `Game::set_near`, a trial that is off unless set, spreads what
+  each end sends to the blocks by ARSW's commuting decay in the time between them, its gates'
+  share untouched, and `N` gives the trips walked and walking's share. In the starter city only
+  1.4% of the busiest hour's trips run block to block, so it leaves walking's share at 0.0935, as
+  founded (`--example near-trips-probe`).
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
@@ -1524,7 +1528,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**264 nodes** · 15 open · 287 sources · claims 1924v / 894i / 34o · edges 590v / 21i / 0o · genesis 2026-10-18
+**265 nodes** · 15 open · 288 sources · claims 1928v / 898i / 34o · edges 592v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

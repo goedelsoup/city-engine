@@ -146,6 +146,36 @@ pub fn distribute(origins: &[(LinkId, f64)], destinations: &[(LinkId, f64)], all
     trips
 }
 
+/// [`distribute`]'s trips with those between the pairs `apart` gives a time for, s, falling off
+/// with it: from each origin, the trips to the destinations it times keep their share of the
+/// origin's trips, and spread over them in proportion to each one's attraction times
+/// e^(−`nu` time), `nu` per second; the trips to the destinations it gives no time for are as
+/// [`distribute`] gives them. With `nu` 0 they are [`distribute`]'s.
+pub fn distribute_near(
+    origins: &[(LinkId, f64)],
+    destinations: &[(LinkId, f64)],
+    allowed: impl Fn(LinkId, LinkId) -> bool,
+    apart: impl Fn(LinkId, LinkId) -> Option<f64>,
+    nu: f64,
+) -> Vec<Trips> {
+    let mut trips = Vec::new();
+    for &(origin, rate) in origins {
+        let to: Vec<(LinkId, f64, Option<f64>)> =
+            destinations.iter().filter(|&&(d, a)| a > 0.0 && allowed(origin, d)).map(|&(d, a)| (d, a, apart(origin, d))).collect();
+        let total: f64 = to.iter().map(|d| d.1).sum();
+        let timed: f64 = to.iter().filter(|d| d.2.is_some()).map(|d| d.1).sum();
+        let near: f64 = to.iter().filter_map(|d| d.2.map(|t| d.1 * (-nu * t).exp())).sum();
+        trips.extend(to.into_iter().map(|(destination, a, t)| {
+            let share = match t {
+                Some(t) if near > 0.0 => timed / total * a * (-nu * t).exp() / near,
+                _ => a / total,
+            };
+            Trips { origin, destination, rate: rate * share }
+        }));
+    }
+    trips
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +185,24 @@ mod tests {
         shares[8] = 0.1;
         shares[17] = 0.08;
         StartTimeProfile::new(shares)
+    }
+
+    #[test]
+    fn near_trips_keep_their_share_and_fall_off_with_time_between_them() {
+        let (o, near, far, gate) = (LinkId(0), LinkId(1), LinkId(2), LinkId(3));
+        let to = [(near, 1.0), (far, 1.0), (gate, 2.0)];
+        let apart = |_, d| [(near, 0.0), (far, 600.0)].into_iter().find(|p| p.0 == d).map(|p| p.1);
+        let nu = 0.001;
+        let trips = distribute_near(&[(o, 4.0)], &to, |_, _| true, apart, nu);
+        let rate = |d| trips.iter().find(|t| t.destination == d).unwrap().rate;
+        // The gate keeps half of the origin's trips, and the two timed share the other half.
+        assert!((rate(gate) - 2.0).abs() < 1e-12);
+        assert!((rate(near) + rate(far) - 2.0).abs() < 1e-12);
+        assert!((rate(far) / rate(near) - (-0.6f64).exp()).abs() < 1e-12);
+        let flat = distribute_near(&[(o, 4.0)], &to, |_, _| true, apart, 0.0);
+        for (a, b) in flat.iter().zip(&distribute(&[(o, 4.0)], &to, |_, _| true)) {
+            assert!(a.destination == b.destination && (a.rate - b.rate).abs() < 1e-12);
+        }
     }
 
     #[test]
