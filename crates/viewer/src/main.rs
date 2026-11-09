@@ -409,6 +409,9 @@ fn hud(
     if prices.permit_at > 0 || prices.permit().is_some() {
         s.push_str(&format!("\n{}", prices.permit_text()));
     }
+    if prices.levy_at > 0 {
+        s.push_str(&format!("\n{}", prices.levy_text()));
+    }
     if prices.on {
         s.push_str(&format!(
             "\nland rent in the quantitative city against the founded city's mean, shown only: dark {:.2} or less, reddest {:.0} or more; ringed white where new floor would pay",
@@ -429,7 +432,7 @@ fn hud(
         s.push_str(&budget.text(game));
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit  H home streets  R streets",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  M budget  C cordon  S speed limit  H home streets  R streets",
     );
     text.0 = s;
 }

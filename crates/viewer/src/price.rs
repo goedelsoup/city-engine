@@ -18,11 +18,16 @@
 //! for land-use regulation, whose limits no corpus gives: the level's own, none in the starter
 //! city, then the most any block holds as the city loads, and then the least any block holds,
 //! under which no block may grow. The steps are control choices.
+//!
+//! `V` steps the levy the city charges on building homes through [`LEVIES`], shares of
+//! construction cost, a control choice: new floor for living pays it as it pays the fees, so the
+//! rings and the inspect panel show the residual with it, and each round of development
+//! ([`Game::develop`]) enters what it takes on the dwellings added in the city's ledger, in
+//! dollars of the year of the value [`game::LevyDefaults`] reads.
 
 use bevy::prelude::*;
-use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, Part, Permit, StarterCity};
+use game::{BlockValue, DevelopmentDefaults, FleetDefaults, Game, LevyDefaults, MacroDefaults, MicroDefaults, Part, Permit, StarterCity};
 use sim_core::network::LinkId;
-use sim_core::proforma::ProForma;
 
 use crate::City;
 
@@ -31,6 +36,8 @@ use crate::City;
 pub const SPAN: f64 = 3.0;
 /// Metres between the outlines that shade a block.
 const HATCH: f32 = 2.0;
+/// The levies `V` steps through, shares of what building a home costs.
+pub const LEVIES: [f64; 4] = [0.0, 0.05, 0.1, 0.2];
 
 #[derive(Resource)]
 pub struct Prices {
@@ -38,9 +45,9 @@ pub struct Prices {
     pub values: Vec<BlockValue>,
     /// Each block's kerbs, as [`game::StarterCity::kerbs`] gives them, in the order of `values`.
     pub kerbs: Vec<Vec<LinkId>>,
-    pub pro_forma: ProForma,
     pub on: bool,
     development: DevelopmentDefaults,
+    levy: LevyDefaults,
     /// What [`Game::set_demand`] reads to work the trips out again.
     macro_: MacroDefaults,
     fleet: FleetDefaults,
@@ -50,6 +57,8 @@ pub struct Prices {
     /// The permits `P` steps through, the level's own first, and where among them it is.
     pub permits: [Option<Permit>; 3],
     pub permit_at: usize,
+    /// Where in [`LEVIES`] the levy is.
+    pub levy_at: usize,
 }
 
 impl Prices {
@@ -63,15 +72,16 @@ impl Prices {
         Ok(Prices {
             values,
             kerbs,
-            pro_forma: development.pro_forma,
             on: false,
             development,
+            levy: LevyDefaults::load(root)?,
             macro_,
             fleet,
             rounds: 0,
             last: String::new(),
             permits: permits(game.city()),
             permit_at: 0,
+            levy_at: 0,
         })
     }
 
@@ -102,6 +112,27 @@ impl Prices {
         }
     }
 
+    /// Steps to the next levy, back to none after the last.
+    pub fn step_levy(&mut self) {
+        self.levy_at = (self.levy_at + 1) % LEVIES.len();
+        self.development.levy = LEVIES[self.levy_at];
+    }
+
+    /// The readout's line for the levy.
+    pub fn levy_text(&self) -> String {
+        format!(
+            "levy on building homes: {:.0}% of the cost, {:.1} thousand {} dollars a dwelling",
+            100.0 * self.development.levy,
+            self.development.levy_a_dwelling(&self.levy) / 1e3,
+            self.levy.year
+        )
+    }
+
+    /// What new floor for living and for work would leave for `b`'s land, the levy paid.
+    pub fn residuals(&self, b: &BlockValue) -> (Option<f64>, Option<f64>) {
+        self.development.residuals(b)
+    }
+
     /// The block link `l` runs past, with it on its right.
     pub fn block_beside(&self, l: LinkId) -> Option<&BlockValue> {
         self.kerbs.iter().position(|k| k.contains(&l)).map(|i| &self.values[i])
@@ -112,10 +143,7 @@ impl Prices {
     pub fn develop(&mut self, game: &mut Game) {
         self.rounds += 1;
         let round = self.rounds;
-        let mut city = game.city().clone();
-        city.demand.permit = self.permit();
-        let grown = self.development.develop(&city).and_then(|(demand, grown)| {
-            game.set_demand(demand, &self.macro_, Some(&self.fleet))?;
+        let grown = game.develop(&self.development, &self.levy, self.permit(), &self.macro_, Some(&self.fleet)).and_then(|grown| {
             self.values = self.development.values(game.city())?;
             Ok(grown)
         });
@@ -141,7 +169,7 @@ impl Prices {
 
     /// Whether new floor of either kind on `b` would leave something for its land.
     pub fn pays(&self, b: &BlockValue) -> bool {
-        let (homes, work) = b.residuals(&self.pro_forma);
+        let (homes, work) = self.residuals(b);
         homes.into_iter().chain(work).any(|r| r > 0.0)
     }
 }
@@ -171,12 +199,12 @@ pub fn dearness(rent: f64) -> f64 {
     (0.5 + rent.log10() / (2.0 * SPAN.log10())).clamp(0.0, 1.0)
 }
 
-/// A block's values as the inspect panel shows them, with what new floor would leave for its
-/// land under `p`.
-pub fn describe(b: &BlockValue, p: &ProForma) -> String {
+/// A block's values as the inspect panel shows them, with what new floor for living and for
+/// work would leave for its land, `residuals`.
+pub fn describe(b: &BlockValue, residuals: (Option<f64>, Option<f64>)) -> String {
     let opt = |x: Option<f64>| x.map_or("none".to_string(), |x| format!("{x:.2}"));
     let residual = |x: Option<f64>| x.map_or("none".to_string(), |x| format!("{:+.0}%", 100.0 * x));
-    let (homes, work) = b.residuals(p);
+    let (homes, work) = residuals;
     format!(
         "block ({}, {}), against the founded city's mean: land rent {:.2}, floor price {}, commercial {}\n\
          {:.1}% of the city's workers live here, {:.1}% work here\n\
@@ -197,7 +225,7 @@ pub struct PricePlugin;
 
 impl Plugin for PricePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (toggle, develop, permit, shade.after(crate::draw)));
+        app.add_systems(Update, (toggle, develop, permit, levy, shade.after(crate::draw)));
     }
 }
 
@@ -219,6 +247,13 @@ fn develop(input: Res<ButtonInput<KeyCode>>, mut city: ResMut<City>, mut prices:
 fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
     if input.just_pressed(KeyCode::KeyP) {
         prices.step_permit();
+    }
+}
+
+/// `V` steps the levy.
+fn levy(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
+    if input.just_pressed(KeyCode::KeyV) {
+        prices.step_levy();
     }
 }
 
@@ -276,7 +311,26 @@ mod tests {
         assert!(dearness(dearest.land_rent) > 0.5);
         assert_eq!((dearness(1.0 / SPAN), dearness(1.0), dearness(SPAN * SPAN)), (0.0, 0.5, 1.0));
         assert!(prices.values.iter().any(|b| prices.pays(b)) && !prices.values.iter().all(|b| prices.pays(b)));
-        assert!(describe(dearest, &prices.pro_forma).contains("for living none"));
+        assert!(describe(dearest, prices.residuals(dearest)).contains("for living none"));
+    }
+
+    #[test]
+    fn the_levy_steps_through_its_shares_and_lowers_what_homes_leave_for_land() {
+        let root = pack::repo_root().expect("repo root");
+        let game = Game::load(&root).expect("starter city");
+        let mut prices = Prices::load(&root, &game).expect("defaults");
+        let free: Vec<_> = prices.values.iter().map(|b| prices.residuals(b)).collect();
+        prices.step_levy();
+        assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 11.7 thousand 2024 dollars a dwelling");
+        for (b, f) in prices.values.iter().zip(&free) {
+            let (homes, work) = prices.residuals(b);
+            assert_eq!(work, f.1);
+            assert!(homes.zip(f.0).is_none_or(|(h, f)| h < f));
+        }
+        for _ in 1..LEVIES.len() {
+            prices.step_levy();
+        }
+        assert_eq!((prices.levy_at, prices.residuals(&prices.values[0])), (0, free[0]));
     }
 
     #[test]
