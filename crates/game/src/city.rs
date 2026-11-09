@@ -1447,8 +1447,10 @@ impl StarterCity {
             sim.set_yield(link, to, &opposing, left_turn);
         }
         for (end, &rate) in self.ends().iter().zip(rates) {
+            // An end that sends nothing, a gate with no site beyond it, sends one vehicle never.
+            let headway = if rate > 0.0 { end.on.len() as f64 / rate } else { f64::INFINITY };
             for &link in &end.on {
-                sim.add_source(meso::Source { link, headway: end.on.len() as f64 / rate, start: 0.0 });
+                sim.add_source(meso::Source { link, headway, start: 0.0 });
             }
             if let Place::Block(..) = end.place {
                 for &link in &end.off {
