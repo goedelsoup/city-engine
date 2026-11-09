@@ -13,7 +13,9 @@
 //! lists the city's budget, what it spends and takes in a year, each line in its own price
 //! year's dollars and never summed across them. `C` steps a charge on the vehicles driving into
 //! the office blocks, and the game splits its trips again under it. `S` steps the limit the
-//! streets are signed with, and the cars, the trips and the noise at the façades follow.
+//! streets are signed with, and the cars, the trips and the noise at the façades follow; `H`
+//! signs only the streets beside homes 30 km/h, or gives them back to the city's limit. Vehicles
+//! are shaded by their speed against the cars' desired speed on their link.
 //!
 //!     cargo run --release -p viewer
 
@@ -303,11 +305,12 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
             }
         }
     }
-    let v0 = game.defaults().idm.1.v0;
     for v in micro.vehicles() {
         let (centre, u, len) = vehicle_place(g, v, half, width);
-        // Heavy vehicles are drawn wider as well as longer.
+        // Heavy vehicles are drawn wider as well as longer; every vehicle is shaded against the
+        // cars' desired speed under the limit its link is signed with.
         let wide = if v.heavy() { 0.85 } else { 0.6 };
+        let v0 = micro.link_idm(g.lane(v.lane).link).v0;
         gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * wide), speed_colour(v.v, v0));
     }
     if let Some((walkers, _)) = game.walkers() {
@@ -407,7 +410,7 @@ fn hud(
         s.push_str(&budget.text());
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  M budget  C cordon  S speed limit  H home streets",
     );
     text.0 = s;
 }
