@@ -4969,6 +4969,33 @@ mod tests {
     }
 
     #[test]
+    fn development_grows_each_quarter_of_a_block_cut_both_ways_alike() {
+        let root = pack::repo_root().unwrap();
+        let d = DevelopmentDefaults::load(&root).expect("development defaults");
+        let mut city = game().city().clone();
+        let cross: Vec<Segment> = [([4, 5], [4, 6]), ([4, 6], [4, 7]), ([3, 6], [4, 6]), ([4, 6], [5, 6])]
+            .into_iter()
+            .map(|(p, q)| Segment::new(p, q).unwrap())
+            .collect();
+        assert_eq!(city.build_refusal(&cross), None);
+        city.open(&cross);
+        let homes = |demand: &Demand| {
+            demand
+                .blocks
+                .iter()
+                .filter(|b| (b.column, b.row) == (2, 3))
+                .filter_map(|b| b.dwellings.map(|x| (b.part, x)))
+                .collect::<Vec<_>>()
+        };
+        let before = homes(&city.demand);
+        assert_eq!(before.len(), 4);
+        let (demand, grown) = d.develop(&city).unwrap();
+        assert!(grown.iter().any(|g| (g.column, g.row, g.living) == (2, 3, true)), "{grown:?}");
+        let after = homes(&demand);
+        assert!(after.iter().zip(&before).all(|(a, b)| a.0 == b.0 && a.1 == (b.1 * (1.0 + d.step)).ceil()), "{before:?} {after:?}");
+    }
+
+    #[test]
     fn development_grows_the_mixed_blocks_homes_until_new_floor_no_longer_pays() {
         let root = pack::repo_root().unwrap();
         let d = DevelopmentDefaults::load(&root).expect("development defaults");
