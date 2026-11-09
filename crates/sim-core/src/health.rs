@@ -35,6 +35,17 @@ impl NoiseRisk {
     pub fn relative_risk(&self, level: f64) -> f64 {
         (1.0 + self.per_10_db).powf((level - self.threshold).max(0.0) / 10.0)
     }
+
+    /// The relative risk over a population spread across `exposed`, each a number of people (or
+    /// homes) with the level they are exposed to, dB, or none where nothing is heard: each
+    /// level's [`relative_risk`](Self::relative_risk), 1 where none is heard, weighted by its
+    /// number; with the number exposed above the threshold. None for no population.
+    pub fn over(&self, exposed: &[(f64, Option<f64>)]) -> Option<(f64, f64)> {
+        let all: f64 = exposed.iter().map(|&(n, _)| n).sum();
+        let risk: f64 = exposed.iter().map(|&(n, level)| n * level.map_or(1.0, |db| self.relative_risk(db))).sum();
+        let above: f64 = exposed.iter().filter(|(_, level)| level.is_some_and(|db| db > self.threshold)).map(|&(n, _)| n).sum();
+        (all > 0.0).then(|| (risk / all, above))
+    }
 }
 
 #[cfg(test)]
@@ -57,5 +68,15 @@ mod tests {
         assert_eq!(ihd.relative_risk(54.0), 1.0);
         assert!((ihd.relative_risk(64.0) - 1.05).abs() < 1e-12);
         assert!((ihd.relative_risk(74.0) - 1.05 * 1.05).abs() < 1e-12);
+    }
+
+    #[test]
+    fn risk_over_a_population_weights_each_level_by_its_number_and_unheard_homes_are_at_one() {
+        let ihd = NoiseRisk { per_10_db: 0.05, threshold: 54.0 };
+        let (risk, above) = ihd.over(&[(300.0, Some(64.0)), (100.0, Some(50.0)), (100.0, None)]).unwrap();
+        assert!((risk - (300.0 * 1.05 + 200.0) / 500.0).abs() < 1e-12);
+        assert_eq!(above, 300.0);
+        assert_eq!(ihd.over(&[]), None);
+        assert_eq!(ihd.over(&[(0.0, Some(70.0))]), None);
     }
 }
