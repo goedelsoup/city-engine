@@ -28,8 +28,8 @@ fn main() -> Result<(), String> {
     let bpr = macro_.bpr.1;
     let ends = game.city().ends();
     let core: Vec<(usize, usize)> = game.city().demand.blocks.iter().filter(|b| b.land_use == "710").map(|b| (b.column, b.row)).collect();
-    let inside = |link| ends.iter().any(|e| e.off.contains(&link) && matches!(e.place, Place::Block(c, r) if core.contains(&(c, r))));
-    let outside = |link| ends.iter().any(|e| e.on.contains(&link) && !matches!(e.place, Place::Block(c, r) if core.contains(&(c, r))));
+    let inside = |link| ends.iter().any(|e| e.off.contains(&link) && matches!(e.place, Place::Block(c, r, _) if core.contains(&(c, r))));
+    let outside = |link| ends.iter().any(|e| e.on.contains(&link) && !matches!(e.place, Place::Block(c, r, _) if core.contains(&(c, r))));
     let per_hour = |t: &[Trips]| t.iter().map(|t| t.rate).sum::<f64>() * 3600.0;
     let inward = |t: &[Trips]| t.iter().filter(|t| outside(t.origin) && inside(t.destination)).map(|t| t.rate).sum::<f64>() * 3600.0;
     println!("{hour}:00, the office blocks {core:?}; ITE's rates give {:.0} veh/h", per_hour(game.trips_in(hour).1));

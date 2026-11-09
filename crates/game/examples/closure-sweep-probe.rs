@@ -56,7 +56,7 @@ fn main() -> Result<(), String> {
         .ends()
         .into_iter()
         .filter_map(|e| match e.place {
-            Place::Block(c, r) => Some((c, r)),
+            Place::Block(c, r, _) => Some((c, r)),
             Place::Gate(_) => None,
         })
         .flat_map(|(c, r)| city.city().kerbs(c, r).into_iter().enumerate().map(move |(s, k)| (k, format!("{c},{r} {}", sides[s]))))

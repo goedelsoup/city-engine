@@ -1,5 +1,5 @@
 //! How long laying the starter city again holds up a frame, on the machine it runs on: the ring
-//! round the grid (`StarterCity::buildable`) built by `Game::build` laid on the frame, and laid
+//! round the grid (`StarterCity::ring`) built by `Game::build` laid on the frame, and laid
 //! off it (`Game::set_laying_off_frame`), with the milliseconds the call takes, the worst frame
 //! until the laying is taken on and the frames that takes; and its works opening, laid
 //! `LAY_LEAD` game seconds ahead off the frame, with the worst frame across the opening. Frames
@@ -28,7 +28,7 @@ fn main() -> Result<(), String> {
         let mut game = Game::load(&root)?;
         game.set_speed(LENS_MAX_SPEED);
         game.set_laying_off_frame(off);
-        let ring = game.city().buildable();
+        let ring = game.city().ring();
         let t = Instant::now();
         game.build(&ring, &b)?;
         let call = t.elapsed().as_secs_f64() * 1e3;

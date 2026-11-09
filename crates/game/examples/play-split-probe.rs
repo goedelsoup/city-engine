@@ -42,7 +42,7 @@ fn main() -> Result<(), String> {
     let inside = |link, on: bool| {
         ends.iter()
             .find(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) })
-            .is_some_and(|e| matches!(e.place, Place::Block(c, r) if core.contains(&(c, r))))
+            .is_some_and(|e| matches!(e.place, Place::Block(c, r, _) if core.contains(&(c, r))))
     };
     println!("the cordon: the blocks {core:?}");
     let mut first = None;
