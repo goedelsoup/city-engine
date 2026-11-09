@@ -7,8 +7,12 @@ two nodes, `price-index/bls-cpi-u-us-city-average-annual-average.yml` and
 `price-index/enr-construction-cost-index-20-city-annual-average.yml`, the decision
 `price-index-class`, and the `engine-pack` decision's answer to the engine's earlier prompt
 ([civic-infrastructure-price-index.md](civic-infrastructure-price-index.md)). The engine's
-pack pin is still `1a28830`.
-**Status:** open.
+pack pin was `1a28830`.
+**Status:** answered at `198ab99`, the engine's re-pin: CPI-U exported for 1990–2025 on
+`1982-84=100` and ENR's CCI for 1990–2022 with a note for its unprinted base, notes on CPI-U's
+eleven-month 2025, ENR's 1996 steel and its "12,133", ENR at verified with its `measured-in`
+inference named in the source's note, and FHWA's 2016 rows to come in beside the 2002 lines
+once read. No line is carried by either series.
 
 ---
 
