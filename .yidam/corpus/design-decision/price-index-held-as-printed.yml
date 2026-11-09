@@ -28,8 +28,11 @@ description: |
   When it is, the engine makes that step and labels it as its own, since the corpus holds an
   index and applies none. [inference] Which series carries which line is a modelling choice the
   corpus leaves to the engine, so it is a choice the engine must record, not a value it reads.
-  [inference] Until the engine makes that choice, [the
-  ledger](city-ledger-kept-by-price-year.yml) stays split by price year. [inference]
+  [inference] Until the engine made that choice, [the
+  ledger](city-ledger-kept-by-price-year.yml) stayed split by price year. [inference] From
+  fa6ee81a it carries every account into 2025 dollars by CPI-U, [a gameplay
+  default](../engine-choice/ledger-price-index.yml), the accounts kept by price year beside it.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at fa6ee81a.
 properties:
   status: decided
   decided_at: 65040e9d

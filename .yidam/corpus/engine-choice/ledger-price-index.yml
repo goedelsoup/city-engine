@@ -1,0 +1,58 @@
+class: engine-choice
+label: "Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs"
+description: |
+  A gameplay default, not a corpus claim: from fa6ee81a the series that carries the ledger's
+  accounts into one year's dollars is civic-infrastructure's CPI-U, and the year carried to is
+  the last it prints, 2025. It fills a selection gap: the pack exports CPI-U for 1990 to 2025 and
+  ENR's 20-city Construction Cost Index for 1990 to 2022 and carries no line by either.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the
+  binding crate](../../catalog/ce-binding.md) at fa6ee81a. CPI-U is chosen because it alone
+  prints every account's year, 1990, 2002, 2023, 2024 and 2025; ENR's index cannot reach the
+  takings. [verified] Source: the gameplay defaults at f717c4d5, and the carried ledger probe
+  at f700b3f3, which prints each year's factor.
+  **What it is not.** civic-infrastructure holds that CPI-U prices what urban households buy,
+  not what a utility or a city buys, and names a construction series for each cost, FHWA's own
+  re-estimate for streets and ENR's index for mains. [verified] Source: the gameplay defaults
+  at f717c4d5, and [the draft question](../../catalog/oq-ci-price-index.md) re-read at
+  94f7742a. So carrying a street's or a main's cost by CPI-U is a second-best the game takes for
+  want of a construction series reaching the takings' years, and the combined balance is the
+  game's reckoning, never a corpus figure. [inference]
+  **What the engine supplies.** PriceCarry carries an amount by the ratio of CPI-U's value in
+  2025 to its value in the amount's year and fills in no year it does not print; the viewer's M
+  gives the budget and the ledger carried beside the per-year accounts, labelled as the game's
+  choice and carrying CPI-U's note that its 2025 rests on eleven months. [verified] Source: [the
+  game crate](../../catalog/ce-game.md) at fa6ee81a and [the viewer](../../catalog/ce-viewer.md)
+  at 00c022e6.
+  **What it does.** A 2002 dollar carries to 1.7896 2025 dollars and a 1990 dollar to 2.4632.
+  The founded city's budget carried spends 483.0 thousand a year and takes 3272.2, so its
+  carried balance is never below zero. The ring is charged 4916.1 thousand 2002 dollars, 8797.7
+  thousand carried, and the carried balance is first not below zero after 4 budget years.
+  [verified] Source: [the carried ledger probe](../../catalog/ce-carried-ledger-probe.md) at
+  f700b3f3. Carried from 2002 to 2022, the ring's charge is 7997.3 thousand by CPI-U and 9780.2
+  by ENR's index, 22.3% more. [verified] Source: the carried ledger probe at f700b3f3. On that
+  evidence CPI-U makes a street look about a fifth cheaper than the construction series would
+  over the years both print, so the payback the game shows is likely shorter than a construction
+  series would give, by an amount the game cannot say for 2023 to 2025. [inference] The figures are evidence about the engine, never
+  about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: ledger-price-index
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/price-index-held-as-printed.yml
+    relationship: related-to
+  - target: ../design-decision/city-ledger-kept-by-price-year.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
