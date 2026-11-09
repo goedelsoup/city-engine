@@ -165,6 +165,11 @@ slice of traffic:
   `Game::vehicles_a_day_marked` follows a class of trips along the assignment's routes, and by
   it 71% of the vehicles past the office blocks travel between two of the city's gates, as do
   most of those the homes' limit adds there (`--example through-traffic-probe`).
+  `Game::set_closed` closes streets to vehicles, a modal filter: no route enters a closed link
+  on meso or micro, and a block's trips leave by its other kerbs. Closing the street between the
+  office blocks sends that traffic back past the homes rather than round the edge: the
+  vehicle-km beside homes rise 4.5%, or 5.2% with the homes' streets signed, and the average
+  dwelling hears 0.23 dB more either way (`--example modal-filter-probe`).
   The viewer's `H` key signs those streets, and its readout sets the loudest home and the
   loudest block beside the average dwelling. The
   city has heavy vehicles,
