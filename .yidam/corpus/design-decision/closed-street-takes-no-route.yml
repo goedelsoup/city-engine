@@ -29,6 +29,17 @@ description: |
   traffic crossing between gates that the office core carried goes back past the homes rather
   than onto streets beside none, and a closure in the core makes the homes louder, not quieter.
   [inference] The figures are evidence about the engine, never about cities. [inference]
+  **Every street in turn.** Of the starter city's 40 streets, 16 are a gate's and 8 more, the
+  outer kerbs of the corner blocks, would leave a trip unable to reach its end, so their
+  closure is refused. [verified] Each of the other 16 closed alone raises the average dwelling's
+  Lden, from 66.86 dB to between 67.09 and 67.49 dB with no limit, and from 64.04 dB to between
+  64.27 and 64.78 dB with the homes' streets signed, and the least rise in both is closing the
+  street between the office blocks. [verified] Source: [the closure sweep
+  probe](../../catalog/ce-closure-sweep-probe.md) at b96be086. So in the starter city no single
+  closure quietens the homes: every street left closable lies beside homes or carries the
+  traffic between gates past none, and closing one moves its traffic onto streets beside homes.
+  [inference] A closure that helped would need a way round the homes for the traffic between
+  gates, which the starter city's grid does not have outside its core. [inference]
 properties:
   status: decided
   decided_at: "adfdabf7"
