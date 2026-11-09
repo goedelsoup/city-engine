@@ -27,8 +27,11 @@ description: |
   foot](walk-takes-the-shortest-way-on-foot.yml), not its drive, and as founded the mean trip
   walks 29.96 min a week, which a street closed to vehicles, alone or four together, moves by no
   more than 0.01 min. [verified] Source: [the on-foot probe](../../catalog/ce-on-foot-probe.md)
-  at bc1c735c. Closing streets is not that lever either. [inference] The figures are evidence
-  about the engine, never about cities. [inference]
+  at bc1c735c. Closing streets is not that lever either. [inference] From 6efc2cfc the readout
+  also gives the person trips walked and walking's share, and [making the block-to-block trips
+  near](near-trips-fall-off-by-arsw-commuting-decay.yml) leaves that share at 0.0935, as founded.
+  [verified] Source: [the near-trips probe](../../catalog/ce-near-trips-probe.md) at 4e2b2a86.
+  The figures are evidence about the engine, never about cities. [inference]
 properties:
   status: decided
   decided_at: a41c98ce
