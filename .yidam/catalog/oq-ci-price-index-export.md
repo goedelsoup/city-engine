@@ -24,3 +24,9 @@ urban costs, once read, would come in as USD2016/lane-mi cost lines beside the 2
 any line carried by an exported series is the engine's step, labelled as such, and that ENR's
 series does not reach 2024 or 2025. Its engine evidence is the pack crate's two tests at 65040e9d.
 Its status is open.
+
+Re-read at 8b9123cd. Its status now says it is answered at 198ab99, the
+engine's re-pin: CPI-U exported for 1990 to 2025 on 1982-84=100 and ENR's CCI for 1990 to 2022
+with a note for its unprinted base, notes on CPI-U's eleven-month 2025, ENR's 1996 steel and its
+"12,133", ENR at verified with its measured-in inference named in the source's note, and FHWA's
+2016 rows to come in beside the 2002 lines once read, no line carried by either series.

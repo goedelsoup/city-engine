@@ -16,14 +16,20 @@ description: |
   draft question](../../catalog/oq-ci-price-index.md), re-read at 94f7742a. The engine now asks
   for the export. [verified] Source: [the export
   draft](../../catalog/oq-ci-price-index-export.md) at 94f7742a.
+  From the re-pin at 198ab99 the pack exports both: CPI-U on base "1982-84=100" for 1990 to
+  2025, and ENR's index for 1990 to 2022 with a note in place of its base and none for 2023. Each
+  is at verified. ENR's source notes that its jurisdiction rests on an edge held at inference.
+  [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md),
+  re-pinned at 198ab99. No game line is carried by either yet. [verified] Source: the export
+  draft, re-read at 8b9123cd.
   This loosens [a coefficient on money carrying its price
   year](money-carries-its-price-year.yml) only at one point: a dollar of one year still never
   meets another year's in a unit, but a line may be carried between years by an exported series.
   When it is, the engine makes that step and labels it as its own, since the corpus holds an
   index and applies none. [inference] Which series carries which line is a modelling choice the
   corpus leaves to the engine, so it is a choice the engine must record, not a value it reads.
-  [inference] Until a pack exports a series, [the ledger](city-ledger-kept-by-price-year.yml)
-  stays split by price year. [inference]
+  [inference] Until the engine makes that choice, [the
+  ledger](city-ledger-kept-by-price-year.yml) stays split by price year. [inference]
 properties:
   status: decided
   decided_at: 65040e9d
