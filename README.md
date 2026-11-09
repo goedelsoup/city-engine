@@ -169,7 +169,10 @@ slice of traffic:
   on meso or micro, and a block's trips leave by its other kerbs. Closing the street between the
   office blocks sends that traffic back past the homes rather than round the edge: the
   vehicle-km beside homes rise 4.5%, or 5.2% with the homes' streets signed, and the average
-  dwelling hears 0.23 dB more either way (`--example modal-filter-probe`).
+  dwelling hears 0.23 dB more either way (`--example modal-filter-probe`). No other street does
+  better: closed one at a time, each of the 16 that are neither a gate's nor needed by some
+  trip makes the average dwelling louder, and the one between the office blocks least
+  (`--example closure-sweep-probe`).
   The viewer's `H` key signs those streets, and its readout sets the loudest home and the
   loudest block beside the average dwelling. The
   city has heavy vehicles,
