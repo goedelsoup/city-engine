@@ -50,7 +50,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Control, Crossing, Demand, End, Land, Part, Permit, Place, Segment, StarterCity};
+pub use city::{Control, Crossing, Demand, End, Land, Near, Part, Permit, Place, Segment, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -1502,6 +1502,23 @@ impl BlockTimes {
     }
 }
 
+/// What makes the city's trips near ([`Game::set_near`]): ARSW's semi-elasticity of commuting
+/// in travel time, read from urban-land-markets' pack, and the times between the blocks as the
+/// quantitative city takes them.
+#[derive(Debug, Clone)]
+pub struct NearDefaults {
+    /// Per second.
+    pub nu: f64,
+    pub times: BlockTimes,
+}
+
+impl NearDefaults {
+    /// Reads ARSW's parameters and the block times' defaults under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        Ok(NearDefaults { nu: ArswDefaults::load(root)?.0.nu, times: BlockTimes::load(root)? })
+    }
+}
+
 /// The city's blocks by column and row, from the south-west, a row at a time.
 fn block_cells(city: &StarterCity) -> Vec<(usize, usize)> {
     (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect()
@@ -1916,8 +1933,9 @@ pub struct NoiseHealth {
 /// [`Game::active_health`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ActiveHealth {
-    /// Person trips a day.
+    /// Person trips a day, and those walked.
     pub persons: f64,
+    pub walked: f64,
     /// The share of the week a worker walks, and cycles, who makes the commutes a week of the
     /// gameplay default `heat-commutes-a-week`, each walking and cycling the day's mean per
     /// person trip.
@@ -2004,7 +2022,11 @@ pub fn busiest_hour(city: &StarterCity, macro_: &MacroDefaults) -> usize {
 
 /// The city's trips in `hour`: each end's vehicles spread over the other ends, each drawing as
 /// many as it sends, by the gameplay default `macro-trip-distribution`, and each end's trips
-/// starting and ending an equal share on each of its links. No trip ends where it started.
+/// starting and ending an equal share on each of its links. No trip ends where it started. If the
+/// city's trips are near ([`Game::set_near`]), what an end sends to the blocks keeps its share of
+/// the whole but spreads over them by ARSW's commuting decay, so a near block draws more than a
+/// far one ([`distribute_near`](sim_core::trips::distribute_near)); what it sends to the gates
+/// does not change, as a gate stands for many sites beyond it.
 pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<Trips> {
     let ends = city.ends();
     let rates = end_rates(city, macro_, hour);
@@ -2012,7 +2034,16 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
         ends.iter().zip(&rates).flat_map(|(e, &r)| links(e).iter().map(move |&l| (l, r / links(e).len() as f64))).collect()
     };
     let (origins, destinations) = (spread(|e| &e.on), spread(|e| &e.off));
-    distribute(&origins, &destinations, |o, d| !ends.iter().any(|e| e.on.contains(&o) && e.off.contains(&d)))
+    let allowed = |o, d| !ends.iter().any(|e: &End| e.on.contains(&o) && e.off.contains(&d));
+    let Some(near) = &city.near else { return distribute(&origins, &destinations, allowed) };
+    let block = |link: LinkId, on: bool| {
+        ends.iter().find(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).and_then(|e| match e.place {
+            Place::Block(c, r, _) => Some((c, r)),
+            Place::Gate(_) => None,
+        })
+    };
+    let apart = |o, d| near.time(block(o, true)?, block(d, false)?);
+    sim_core::trips::distribute_near(&origins, &destinations, allowed, apart, near.nu)
 }
 
 /// `trips`, between the links of the ends `from`, spread again over the links of `to`, the same
@@ -2105,6 +2136,8 @@ pub fn heavy_shares(meso: &MesoSim, a: &Assignment) -> Vec<f64> {
 pub struct Travel {
     /// Person trips a second.
     pub persons: f64,
+    /// Person trips walked a second.
+    pub walked: f64,
     /// Person-seconds walked a second.
     pub walking: f64,
     /// Person-seconds cycled a second.
@@ -2163,6 +2196,7 @@ fn split_trips(
         out.push(Trips { rate, ..*t });
         let persons = sim_core::trips::person_trips(t.rate - heavy, s.baseline);
         active.persons += persons;
+        active.walked += persons * shares[5];
         active.walking += persons * shares[5] * walk / s.traveller.walk_speed;
         active.cycling += persons * shares[4] * metres / s.traveller.bike_speed;
         active.driving += rate * metres;
@@ -2843,6 +2877,21 @@ impl Game {
         self.resplit(false)
     }
 
+    /// Makes the city's trips near by `near`, or not with none: the times between its blocks are
+    /// worked out once, as [`BlockTimes::times`] gives them for the city as it stands with its
+    /// trips not near, kept with ARSW's ν on the city, and its trips worked out again as
+    /// [`Self::set_demand`] does on the same demand. The times stay as worked out here when the
+    /// streets or demand change after, until this is called again.
+    pub fn set_near(&mut self, near: Option<&NearDefaults>, macro_: &MacroDefaults, fleet: Option<&FleetDefaults>) -> Result<(), String> {
+        let mut free = self.city.clone();
+        free.near = None;
+        self.city.near = match near {
+            Some(n) => Some(Near { nu: n.nu, cells: block_cells(&free), times: n.times.times(&free)? }),
+            None => None,
+        };
+        self.set_demand(self.city.demand.clone(), macro_, fleet)
+    }
+
     /// Runs a round of development on the city under `permit` as `d` gives it
     /// ([`DevelopmentDefaults::develop`]) and sets its grown demand ([`Self::set_demand`]),
     /// entering what `d`'s levy takes on the dwellings it adds in the open ledger, if any, at
@@ -2929,6 +2978,7 @@ impl Game {
         const WEEK: f64 = 7.0 * 86_400.0;
         let day = (0..24).map(|hour| self.travel(hour)).fold(Travel::default(), |a, t| Travel {
             persons: a.persons + t.persons * 3600.0,
+            walked: a.walked + t.walked * 3600.0,
             walking: a.walking + t.walking * 3600.0,
             cycling: a.cycling + t.cycling * 3600.0,
             driving: a.driving + t.driving * 3600.0,
@@ -2939,6 +2989,7 @@ impl Game {
         let (walking, cycling) = (day.walking / day.persons * h.commutes / WEEK, day.cycling / day.persons * h.commutes / WEEK);
         Some(ActiveHealth {
             persons: day.persons,
+            walked: day.walked,
             walking,
             cycling,
             walking_off: h.walking.risk_reduction(walking),
@@ -4331,6 +4382,47 @@ mod tests {
 
     fn game() -> Game {
         Game::load(&pack::repo_root().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn near_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_blocks_closer() {
+        let root = pack::repo_root().unwrap();
+        let (macro_, near) = (MacroDefaults::load(&root).unwrap(), NearDefaults::load(&root).unwrap());
+        let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
+        let mut game = Game::load(&root).unwrap();
+        let free = game.city().clone();
+        game.set_near(Some(&near), &macro_, Some(&fleet)).unwrap();
+        let n = game.city().near.clone().expect("near");
+        assert_eq!((n.nu, n.cells.len()), (near.nu, 9));
+        let ends = free.ends();
+        let block = |l: LinkId, on: bool| {
+            ends.iter().find(|e| if on { e.on.contains(&l) } else { e.off.contains(&l) }).and_then(|e| match e.place {
+                Place::Block(c, r, _) => Some((c, r)),
+                Place::Gate(_) => None,
+            })
+        };
+        let hour = busiest_hour(&free, &macro_);
+        let (was, now) = (city_trips(&free, &macro_, hour), city_trips(game.city(), &macro_, hour));
+        assert_eq!(was.len(), now.len());
+        let mut sent = std::collections::HashMap::new();
+        let (mut apart_was, mut apart_now, mut between) = (0.0, 0.0, 0.0);
+        for (w, t) in was.iter().zip(&now) {
+            assert_eq!((w.origin, w.destination), (t.origin, t.destination));
+            *sent.entry(w.origin).or_insert(0.0) += w.rate - t.rate;
+            match (block(w.origin, true), block(w.destination, false)) {
+                (Some(a), Some(b)) => {
+                    let s = n.time(a, b).unwrap();
+                    (apart_was, apart_now, between) = (apart_was + w.rate * s, apart_now + t.rate * s, between + w.rate);
+                }
+                _ if block(w.destination, false).is_none() => assert!((w.rate - t.rate).abs() < 1e-12, "a gate's trips moved"),
+                _ => {}
+            }
+        }
+        assert!(sent.values().all(|d: &f64| d.abs() < 1e-9), "an end sends what it did");
+        assert!(between > 0.0 && apart_now < apart_was, "{apart_was} to {apart_now}");
+        game.set_near(None, &macro_, Some(&fleet)).unwrap();
+        assert!(game.city().near.is_none());
+        assert_eq!(city_trips(game.city(), &macro_, hour), was);
     }
 
     fn conserved(g: &Game) {
