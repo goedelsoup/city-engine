@@ -12,6 +12,7 @@
 pub mod arsw;
 pub mod assign;
 pub mod capture;
+pub mod debt;
 pub mod density;
 pub mod discharge;
 pub mod emission;
