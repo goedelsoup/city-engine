@@ -213,3 +213,13 @@ ledger books the lines as they are now, kept so on every frame whether the reado
 not." The module gives "each price year's balance since the game began, each line booked as the game's time
 passes and the streets built charged as their works start, never summed across price years
 either." M shows each balance and the last one-off entry. The crate's 15 tests pass.
+
+At a1cbfff0 V "steps the levy the city charges on building homes through" 0, 0.05, 0.1 and 0.2
+of construction cost, "a control choice: new floor for living pays it as it pays the fees, so the
+rings and the inspect panel show the residual with it", and B's round of development runs
+through Game::develop, so the ledger takes the levy on the dwellings added. The readout shows
+the levy and what it takes a dwelling while one is set. The test
+the_levy_steps_through_its_shares_and_lowers_what_homes_leave_for_land holds that the first step
+reads "levy on building homes: 5% of the cost, 11.7 thousand 2024 dollars a dwelling", lowers
+what homes leave for land and leaves work's, and that stepping on returns to none. The crate's
+16 tests pass.

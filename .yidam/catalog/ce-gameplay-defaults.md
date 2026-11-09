@@ -601,3 +601,11 @@ a year of each budget line and "says nothing of how a game's clock should run ag
 year". Its rationale books "a year of every line of its budget over a game day", as a street's
 works take a day, and holds that "It says nothing of how fast a real city's money moves." It is
 read by game::LedgerDefaults::load.
+
+At 08374a15 it gains levy-dwelling-value, a selection on urban-land-markets naming "Fort Worth
+single-family average market value, 2025 roll". Its gap holds that urban-land-markets' pack
+"gives no cost of building a dwelling", and its rationale that building a dwelling selling at the
+founded city's mean "costs that over the pro forma's value over cost, 305,370 over 1.3, or 234,900
+2024 dollars, so a levy is in the same price year as the property tax", and that "It is the
+engine's reading, not a claim that a flat costs what a house does." It is read by
+game::LevyDefaults::load.

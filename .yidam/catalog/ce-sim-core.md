@@ -1028,3 +1028,11 @@ that step, and meso at the end of the meso step that holds it, which it would ha
 already". The test a_lens_started_later_runs_as_one_started_at_zero holds that a lens started at
 step 12345 runs as one started at zero, within two vehicles over ten minutes. The crate's 234
 tests pass.
+
+At 4ec53271 the residual land value pro forma carries a levy, "A charge the city levies on
+building, a share of construction cost paid with it", added to the fees in both the residual
+and the break-even, and ProForma::cost gives "What building a unit of floor costs whose mean
+sells for `value`". The test a_levy_is_paid_as_the_fees_are holds that with no finance a levy of
+0.1 leaves 1.3 times 0.8 less 1.2, that it raises the break-even, that fees of 0.2 with no levy
+leave what fees of 0.1 and a levy of 0.1 do, and that a unit whose mean sells for 130 costs 100
+at a value over cost of 1.3. The crate's 235 tests pass.

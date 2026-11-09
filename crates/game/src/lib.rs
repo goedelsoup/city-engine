@@ -729,6 +729,30 @@ impl PropertyTaxDefaults {
     }
 }
 
+/// What the game's development levy is charged on: the value of a dwelling selling at the
+/// founded city's mean, read from the line of urban-land-markets' pack that gameplay default
+/// `levy-dwelling-value` names, in dollars of its year. Building a dwelling costs it over the
+/// pro forma's value over cost, and the levy is a share of that.
+#[derive(Debug, Clone)]
+pub struct LevyDefaults {
+    /// A dwelling's value at the mean, in dollars of [`year`](Self::year).
+    pub value: f64,
+    /// The value's price year.
+    pub year: u16,
+    /// The value's node.
+    pub node: String,
+}
+
+impl LevyDefaults {
+    /// Reads it from gameplay-defaults.toml and urban-land-markets' pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
+        let (value, year, node) = binding::game_levy_value(&ulm, &defaults)?;
+        Ok(LevyDefaults { value, year, node })
+    }
+}
+
 /// What building a street takes: the game days its works last before it opens (gameplay
 /// default `street-construction-days`), here in seconds, and the improvement whose price a
 /// lane-metre stands in for building one (gameplay default `street-build-cost-stand-in`), as
@@ -951,9 +975,13 @@ impl Ledger {
     /// Charges building `lane_metres` of through lane at game time `time`.
     pub fn charge_building(&mut self, lane_metres: f64, time: f64) {
         let (year, per) = self.building;
-        let amount = -lane_metres * per;
-        *self.account(year) += amount;
-        self.entries.push(LedgerEntry { label: "building streets", year, amount, time });
+        self.enter(LedgerEntry { label: "building streets", year, amount: -lane_metres * per, time });
+    }
+
+    /// Enters a one-off `entry` in its price year's account.
+    pub fn enter(&mut self, entry: LedgerEntry) {
+        *self.account(entry.year) += entry.amount;
+        self.entries.push(entry);
     }
 
     /// Each price year's balance, earliest first.
@@ -1361,8 +1389,9 @@ fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefau
 /// What a round of development reads: the quantitative city that prices the blocks, how far
 /// apart it takes them, the pro forma that says where new floor pays, the share a round adds to a
 /// block's floor and to the city's workers, the city as founded, whose mean prices the pro
-/// forma's value over cost is read at, and whether the city is open, its workers moving freely
-/// to and from the wider economy at the founded city's expected utility.
+/// forma's value over cost is read at, whether the city is open, its workers moving freely
+/// to and from the wider economy at the founded city's expected utility, and the levy the city
+/// charges on building homes.
 #[derive(Debug, Clone)]
 pub struct DevelopmentDefaults {
     pub arsw: sim_core::arsw::Arsw,
@@ -1378,6 +1407,9 @@ pub struct DevelopmentDefaults {
     /// Whether workers move freely to and from the wider economy, as they do not unless
     /// [`Self::open`] opens the city.
     pub open: bool,
+    /// The levy on building floor for living, a share of its construction cost, none as the
+    /// game loads. Floor for work is not levied, as no bound pack gives its value.
+    pub levy: f64,
 }
 
 /// A block a round of development grew, and which of its floor.
@@ -1407,7 +1439,21 @@ impl DevelopmentDefaults {
             growth: binding::game_regional_growth(&defaults)?,
             founded,
             open: false,
+            levy: 0.0,
         })
+    }
+
+    /// What a unit of new floor for living and for work would leave for `b`'s land, as
+    /// [`BlockValue::residuals`] gives it under the pro forma, the floor for living paying the
+    /// levy as it pays the fees.
+    pub fn residuals(&self, b: &BlockValue) -> (Option<f64>, Option<f64>) {
+        let levied = sim_core::proforma::ProForma { levy: self.levy, ..self.pro_forma };
+        (b.residuals(&levied).0, b.residuals(&self.pro_forma).1)
+    }
+
+    /// What the levy takes on building a dwelling, in dollars of `l`'s year.
+    pub fn levy_a_dwelling(&self, l: &LevyDefaults) -> f64 {
+        self.levy * self.pro_forma.cost(l.value)
     }
 
     /// These defaults with the city open, founded as `city`: workers move freely to and from the
@@ -1436,7 +1482,7 @@ impl DevelopmentDefaults {
 
     /// One round of development: where the city is not open, its workers first grow by the
     /// regional growth; then on each block where new floor for living leaves something for its
-    /// land at the prices `city` has with them, each use with dwellings grows by the step, rounded
+    /// land, levied, at the prices `city` has with them, each use with dwellings grows by the step, rounded
     /// up to whole dwellings, and where new floor for work does, each use with floor or leasable
     /// area grows by it, rounded up to whole square metres. Where the level sets a
     /// [`Permit`], a block's floor of each kind grows only as far as the permit
@@ -1465,7 +1511,7 @@ impl DevelopmentDefaults {
             }
         };
         for b in self.values(city)? {
-            let (homes, work) = b.residuals(&self.pro_forma);
+            let (homes, work) = self.residuals(&b);
             let (mut living, mut work) = (homes.is_some_and(|r| r > 0.0), work.is_some_and(|r| r > 0.0));
             if !(living || work) {
                 continue;
@@ -2610,6 +2656,31 @@ impl Game {
             self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
         }
         self.resplit(false)
+    }
+
+    /// Runs a round of development on the city under `permit` as `d` gives it
+    /// ([`DevelopmentDefaults::develop`]) and sets its grown demand ([`Self::set_demand`]),
+    /// entering what `d`'s levy takes on the dwellings it adds in the open ledger, if any, at
+    /// `l`'s value's price year. Returns the blocks that grew.
+    pub fn develop(
+        &mut self,
+        d: &DevelopmentDefaults,
+        l: &LevyDefaults,
+        permit: Option<Permit>,
+        macro_: &MacroDefaults,
+        fleet: Option<&FleetDefaults>,
+    ) -> Result<Vec<Growth>, String> {
+        let mut city = self.city.clone();
+        city.demand.permit = permit;
+        let (demand, grown) = d.develop(&city)?;
+        let dwellings = |d: &Demand| d.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
+        let added = dwellings(&demand) - dwellings(&city.demand);
+        self.set_demand(demand, macro_, fleet)?;
+        let (amount, time) = (added * d.levy_a_dwelling(l), self.lens.time());
+        if let Some(ledger) = self.ledger.as_mut().filter(|_| amount > 0.0) {
+            ledger.enter(LedgerEntry { label: "development levy", year: l.year, amount, time });
+        }
+        Ok(grown)
     }
 
     /// Splits the city's trips by mode, every hour's, by `defaults`, as `split_trips` does,
@@ -4109,6 +4180,46 @@ mod tests {
         let streets_now = l.accounts().iter().find(|a| a.0 == 2002).unwrap().1;
         let booked = -lines[0].a_year * l.years();
         assert!((streets_now - (booked - cost)).abs() < 1e-6, "{streets_now} {booked} {cost}");
+    }
+
+    #[test]
+    fn a_levy_on_building_homes_slows_them_and_the_ledger_takes_it_on_the_dwellings_added() {
+        let root = pack::repo_root().unwrap();
+        let l = LevyDefaults::load(&root).unwrap();
+        assert_eq!((l.value, l.year), (305370.0, 2024));
+        let (b, budget) = (StreetBuildingDefaults::load(&root).unwrap(), BudgetDefaults::load(&root).unwrap());
+        let macro_ = MacroDefaults::load(&root).unwrap();
+        let free = DevelopmentDefaults::load(&root).unwrap();
+        assert_eq!(free.levy, 0.0);
+        let dwellings = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
+        let round = |d: &DevelopmentDefaults| {
+            let mut g = game();
+            g.open_ledger(Ledger::new(g.budget(&budget, 100.0).unwrap(), &budget.streets, &b, &LedgerDefaults::load(&root).unwrap()));
+            let before = dwellings(&g);
+            let grown = g.develop(d, &l, None, &macro_, None).unwrap();
+            (dwellings(&g) - before, grown, g)
+        };
+        let (added, grown, g) = round(&free);
+        assert!(added > 0.0 && grown.iter().any(|g| g.living));
+        assert!(g.ledger().unwrap().entries().is_empty(), "no levy, nothing taken");
+        let levied = DevelopmentDefaults { levy: 0.05, ..free.clone() };
+        let a_dwelling = levied.levy_a_dwelling(&l);
+        assert!((a_dwelling - 0.05 * 305370.0 / 1.3).abs() < 1e-6);
+        let values = free.values(game().city()).unwrap();
+        for v in &values {
+            let (homes, work) = (free.residuals(v), levied.residuals(v));
+            assert_eq!(homes.1, work.1, "work is not levied");
+            if let (Some(a), Some(b)) = (homes.0, work.0) {
+                assert!(b < a);
+            }
+        }
+        let (added, _, g) = round(&levied);
+        let e = &g.ledger().unwrap().entries()[0];
+        assert_eq!((e.label, e.year), ("development levy", 2024));
+        assert!((e.amount - added * a_dwelling).abs() < 1e-6 && added > 0.0);
+        let (added, grown, g) = round(&DevelopmentDefaults { levy: 1.0, ..free });
+        assert!(added == 0.0 && !grown.iter().any(|g| g.living), "a levy as large as the cost stops homes");
+        assert!(g.ledger().unwrap().entries().is_empty());
     }
 
     #[test]

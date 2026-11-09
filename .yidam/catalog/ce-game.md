@@ -913,3 +913,19 @@ the default is 1, that the ledger opens accounts for 1990, 2002, 2023, 2024 and 
 minute of game time books each line a minute's share of a game day of its year, that a build
 refused part way across a block charges nothing, and that a cross laid off the frame is charged
 once, its build cost to the 2002 account, as its works start. The crate's 91 tests pass.
+
+At c24a7290 DevelopmentDefaults carries "The levy on building floor for living, a share of its
+construction cost, none as the game loads. Floor for work is not levied, as no bound pack gives
+its value." DevelopmentDefaults::residuals gives a block's residuals "the floor for living
+paying the levy as it pays the fees", and a round of development grows homes only where the
+levied residual leaves something for land. LevyDefaults reads the value levy-dwelling-value
+names, and DevelopmentDefaults::levy_a_dwelling gives the levy times what building a dwelling
+of that value costs. Game::develop runs a round under a permit and sets the grown demand,
+"entering what `d`'s levy takes on the dwellings it adds in the open ledger, if any, at `l`'s
+value's price year", through Ledger::enter, which Ledger::charge_building now enters through
+too. Its test a_levy_on_building_homes_slows_them_and_the_ledger_takes_it_on_the_dwellings_added
+holds that the value is 305370 dollars of 2024, that no levy enters nothing, that a levy of 0.05
+takes 0.05 of 305370 over 1.3 a dwelling, lowers what homes leave for land on every block with
+homes and leaves work's alone, and enters a development levy in 2024 equal to the dwellings
+added times that, and that a levy of 1 grows no homes and enters nothing. The crate's 92 tests
+pass.

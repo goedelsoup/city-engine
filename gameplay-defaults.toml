@@ -1207,6 +1207,16 @@ rationale = "Every dwelling is taxed on the single-family average's net taxable 
 used_by = "binding::game_property_tax, through game::PropertyTaxDefaults::load."
 
 [[entry]]
+id = "levy-dwelling-value"
+not_a_corpus_claim = true
+value = "Fort Worth single-family average market value, 2025 roll"
+corpus = "urban-land-markets"
+gap_kind = "selection"
+gap = "A levy on building is a share of construction cost, and urban-land-markets' pack gives no cost of building a dwelling, only what Fort Worth's 2025 roll's average single-family parcel is worth, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and the pro forma's value over cost, which the corpus holds open."
+rationale = "A dwelling selling at the founded city's mean is taken to be worth the single-family average's market value, what it would sell for, not its taxable value, which is less its exemptions; building it costs that over the pro forma's value over cost, 305,370 over 1.3, or 234,900 2024 dollars, so a levy is in the same price year as the property tax. It is the engine's reading, not a claim that a flat costs what a house does."
+used_by = "binding::game_levy_value, through game::LevyDefaults::load."
+
+[[entry]]
 id = "lden-evening-penalty"
 not_a_corpus_claim = true
 value = 5
