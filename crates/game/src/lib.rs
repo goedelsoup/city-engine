@@ -1564,7 +1564,8 @@ pub struct DevelopmentDefaults {
     /// The share a round adds to the city's workers against those it was founded with, where the
     /// city is not open.
     pub growth: f64,
-    /// The city as founded, the starter city unless [`Self::open`] founds it on another.
+    /// The city as founded, the starter city unless [`Self::founded_on`] or [`Self::open`]
+    /// founds it on another.
     pub founded: Founding,
     /// Whether workers move freely to and from the wider economy, as they do not unless
     /// [`Self::open`] opens the city.
@@ -1616,6 +1617,14 @@ impl DevelopmentDefaults {
     /// What the levy takes on building a dwelling, in dollars of `l`'s year.
     pub fn levy_a_dwelling(&self, l: &LevyDefaults) -> f64 {
         self.levy * self.pro_forma.cost(l.value)
+    }
+
+    /// These defaults founded as `city`, not the starter city, open as they were: prices are read
+    /// against its means and, where the city is not open, its workers are those the regional
+    /// growth grows from.
+    pub fn founded_on(self, city: &StarterCity) -> Result<Self, String> {
+        let founded = founding(city, &self.arsw, &self.times.times(city)?)?;
+        Ok(DevelopmentDefaults { founded, ..self })
     }
 
     /// These defaults with the city open, founded as `city`: workers move freely to and from the
@@ -2754,10 +2763,16 @@ impl Game {
     /// cars and heavy vehicles each drive at the speed their drivers choose under it
     /// ([`binding::game_speed_limit`]), and every meso curve and charge follows the cars'.
     pub fn load_under(root: &Path, km_h: Option<f64>) -> Result<Self, String> {
-        let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| format!("starter-city.toml: {e}"))?;
-        let city = StarterCity::parse(&text).map_err(|e| format!("starter-city.toml: {e}"))?;
+        Game::load_map(root, "starter-city.toml", km_h)
+    }
+
+    /// As [`load_under`](Self::load_under), on the map in `file` under `root` rather than the
+    /// starter city.
+    pub fn load_map(root: &Path, file: &str, km_h: Option<f64>) -> Result<Self, String> {
+        let text = std::fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
+        let city = StarterCity::parse(&text).map_err(|e| format!("{file}: {e}"))?;
         let macro_ = MacroDefaults::load(root)?;
-        macro_.check(&city).map_err(|e| format!("starter-city.toml: {e}"))?;
+        macro_.check(&city).map_err(|e| format!("{file}: {e}"))?;
         let signed = SpeedLimitDefaults::load(root, km_h)?;
         let mut game = Game::new(&city, signed.micro, &signed.meso, &macro_);
         let free = MicroDefaults::load(root)?;
@@ -2767,7 +2782,7 @@ impl Game {
         game.set_fleet(&FleetDefaults::load(root, &free)?, &macro_);
         game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
-        game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("starter-city.toml: {e}"))?;
+        game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("{file}: {e}"))?;
         Ok(game)
     }
 
@@ -4382,6 +4397,36 @@ mod tests {
 
     fn game() -> Game {
         Game::load(&pack::repo_root().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn the_larger_city_keeps_most_of_its_trips_on_its_blocks_and_its_gates_with_no_site_send_none() {
+        let root = pack::repo_root().unwrap();
+        let city = StarterCity::parse(&std::fs::read_to_string(root.join("larger-city.toml")).unwrap()).unwrap();
+        let (macro_, meso) = (MacroDefaults::load(&root).unwrap(), MesoDefaults::load(&root).unwrap());
+        macro_.check(&city).unwrap();
+        assert_eq!(block_cells(&city).len(), 49);
+        let hour = busiest_hour(&city, &macro_);
+        let ends = city.ends();
+        let block = |l: LinkId| ends.iter().any(|e| matches!(e.place, Place::Block(..)) && (e.on.contains(&l) || e.off.contains(&l)));
+        let trips = city_trips(&city, &macro_, hour);
+        let all: f64 = trips.iter().map(|t| t.rate).sum();
+        let between: f64 = trips.iter().filter(|t| block(t.origin) && block(t.destination)).map(|t| t.rate).sum();
+        assert!(between > 0.5 * all, "{between} of {all}");
+        // 28 of its 32 gates have no site beyond them, and their sources send nothing.
+        let silent = gate_rates(&city, &macro_, hour).iter().filter(|&&r| r == 0.0).count();
+        assert_eq!(silent, 28);
+        meso_city(&city, &meso, &macro_, hour);
+    }
+
+    #[test]
+    fn development_founded_on_the_starter_city_is_development_as_loaded() {
+        let root = pack::repo_root().unwrap();
+        let d = DevelopmentDefaults::load(&root).unwrap();
+        let city = Game::load(&root).unwrap().city().clone();
+        assert_eq!(d.clone().founded_on(&city).unwrap().founded, d.founded);
+        let larger = StarterCity::parse(&std::fs::read_to_string(root.join("larger-city.toml")).unwrap()).unwrap();
+        assert_ne!(d.founded_on(&larger).unwrap().founded, DevelopmentDefaults::load(&root).unwrap().founded);
     }
 
     #[test]

@@ -1,0 +1,407 @@
+# A larger city: level content, read by crates/game through Game::load_map, beside the
+# starter city. Its values lay out a map; they are not model values and not corpus claims.
+# It is laid out so that most of its trips start and end inside it, on its blocks, rather than
+# at a gate, which the starter city's nine blocks cannot do. Its streets and signals are the
+# starter city's; see starter-city.toml for what each key means.
+
+[grid]
+columns = 8
+rows = 8
+block = 120.0
+edge = 200.0
+lanes = 2
+lane_width = 3.6
+sidewalk = 3.0
+
+[signals]
+cycle = 90.0
+left_arrow = 8.0
+permissive_left = true
+east_west_green = 25.0
+amber = 5.0
+all_red = 1.0
+
+[demand]
+starts_at = 7.0
+
+# One site beyond the middle street on each side: houses to the west, flats to the east and
+# south, and an industrial park to the north, as round the starter city but one a side.
+[[demand.site]]
+side = "west"
+street = 4
+land_use = "210"
+dwellings = 600.0
+distance = 1500.0
+
+[[demand.site]]
+side = "east"
+street = 4
+land_use = "220"
+dwellings = 825.0
+distance = 1000.0
+
+[[demand.site]]
+side = "south"
+street = 4
+land_use = "221"
+dwellings = 1125.0
+distance = 1000.0
+
+[[demand.site]]
+side = "north"
+street = 4
+land_use = "130"
+floor_area = 150000.0
+distance = 3000.0
+
+# Seven blocks across and seven up. Offices and a shopping centre stand on the middle block;
+# offices with flats over them on the eight blocks round it; mid-rise flats on the ring round
+# those; and low-rise flats on the outer ring.
+
+[[demand.block]]
+column = 1
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 3
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 4
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 5
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 6
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 7
+row = 1
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 1
+row = 2
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 2
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 3
+row = 2
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 4
+row = 2
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 5
+row = 2
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 6
+row = 2
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 7
+row = 2
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 1
+row = 3
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 3
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 3
+row = 3
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 3
+row = 3
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 4
+row = 3
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 4
+row = 3
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 5
+row = 3
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 5
+row = 3
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 6
+row = 3
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 7
+row = 3
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 1
+row = 4
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 4
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 3
+row = 4
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 3
+row = 4
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 4
+row = 4
+land_use = "710"
+floor_area = 30000.0
+
+[[demand.block]]
+column = 4
+row = 4
+land_use = "820"
+leasable_area = 5000.0
+
+[[demand.block]]
+column = 5
+row = 4
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 5
+row = 4
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 6
+row = 4
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 7
+row = 4
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 1
+row = 5
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 5
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 3
+row = 5
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 3
+row = 5
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 4
+row = 5
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 4
+row = 5
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 5
+row = 5
+land_use = "710"
+floor_area = 10000.0
+
+[[demand.block]]
+column = 5
+row = 5
+land_use = "221"
+dwellings = 120.0
+
+[[demand.block]]
+column = 6
+row = 5
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 7
+row = 5
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 1
+row = 6
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 6
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 3
+row = 6
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 4
+row = 6
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 5
+row = 6
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 6
+row = 6
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+column = 7
+row = 6
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 1
+row = 7
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 2
+row = 7
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 3
+row = 7
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 4
+row = 7
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 5
+row = 7
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 6
+row = 7
+land_use = "220"
+dwellings = 120.0
+
+[[demand.block]]
+column = 7
+row = 7
+land_use = "220"
+dwellings = 120.0
