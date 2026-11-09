@@ -86,3 +86,15 @@ monthly volume, each applied to its slice of use [inference]" and "Billed reside
 rate, at verified, is 0.6725 in USD/100 USD, with the year note "Fiscal year 2025, the year
 ended September 30, 2025, as levied", and its scope says "A tax rate is a ratio and carries no
 price level; its year is the year levied."
+
+Re-read at the re-pin 198ab99ac40d, a85bfc00 here. The pack adds a price_indices section of two
+series and changes nothing else but its producer's note, which now says no index is "applied to
+any line". BLS's CPI-U, U.S. city average, all items, at verified, runs 1990 to 2025 as annual
+averages on base "1982-84=100", 130.7 in 1990, 179.9 in 2002 and 321.943 in 2025, the last with
+the note "The mean of the eleven months BLS publishes". ENR's 20-city Construction Cost Index, at
+verified, runs 1990 to 2022 as annual averages, 4732 in 1990, 6538 in 2002 and 13006.84 in 2022,
+with no 2023; in place of a base it notes "The base is not printed on the page read", and its
+source's note says "The jurisdiction is a 20-city average of United States cities, which the
+node's measured-in edge holds at inference." Its 1996 value notes the steel changing to "the
+fabricated 20-city price", and its 2021 value is "Printed \"12,133\", with a thousands
+separator, and held as 12133." Every value's span quotes its node's year and value lines.
