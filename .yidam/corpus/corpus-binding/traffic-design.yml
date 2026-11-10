@@ -102,9 +102,21 @@ description: |
   Every conformance outcome matches the baseline. [verified] Source:
   [binding](../../catalog/ce-binding.md) and
   [the conformance report](../../catalog/ce-conformance-report.md) at ecdce135.
+  Re-pinned at 8f81dc03, at 14f6ff14, the pack gives the Lankershim set its free-start clear distance,
+  adds Treiber and Kesting's city-car IDM set, gives Webster's set the FHWA manual's lost times,
+  and adds three models, the gap-acceptance queue delay, HCM 2000's lane-group capacity and MUTCD
+  pedestrian signal timing. [verified] Source: [the pack](../../catalog/pack-traffic-design.md),
+  re-read at 8f81dc03. The game reads the 60 m and the 7 s walk from the pack, retiring
+  [the clear distance](../engine-choice/micro-free-start-clear-distance.yml) and turning
+  [the walk](../engine-choice/pedestrian-walk-interval.yml) into a selection; the lost times and
+  HCM's base flow are printed beside the engine's by the webster timing probe, and the micro
+  set, meso's start-up and macro capacity are kept. Conformance is unchanged. [verified]
+  Source: [binding](../../catalog/ce-binding.md), [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the webster timing
+  probe](../../catalog/ce-webster-timing-probe.md), all at 8f81dc03.
 properties:
   corpus: traffic-design
-  pack_commit: d51c46fb649dba4f437940af64b4c1b0907ee765
+  pack_commit: 14f6ff14dd11e498b35151fff8b01f0ad7653b96
 links:
   - target: ../component/pack.yml
     relationship: read-by

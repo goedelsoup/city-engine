@@ -1,6 +1,13 @@
 class: engine-choice
 label: "Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor"
 description: |
+  From 8f81dc03 the entry is a selection. traffic-design's pack, re-pinned at 14f6ff14, exports MUTCD
+  pedestrian signal timing with walk_minimum, 7 s, and walk_low_volume, 4 s, and names neither
+  for the engine's use; the entry names walk_minimum and the binding reads its value from the
+  pack. [verified] Source: [the pack](../../catalog/pack-traffic-design.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), both at 8f81dc03. The timing's buffer interval,
+  2 s, is not yet added to the crossings' check. [verified] Source: gameplay defaults at 8f81dc03.
+  The rest gives the entry as it was before, when it quoted the node.
   A gameplay default, not a corpus claim: each of the game's crossings lets walkers step off
   for 7 s from the start of the through green it runs beside, and no other time. [verified]
   Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
