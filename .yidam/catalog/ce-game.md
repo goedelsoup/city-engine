@@ -1112,3 +1112,11 @@ the starter city, runs a round, saves and loads again. It holds that the foundin
 the one saved, that founding on the grown city instead gives another, that the blocks' values
 are the same, that a second round grows the same floor on both, and that a dwelling price below
 nothing is refused. The crate's 109 tests pass.
+
+At 296cc5bc Game holds the levy on building homes a player sets, by Game::set_levy, which refuses
+one not finite or below nothing, and read by Game::levy, none unless set. A round of
+development is still levied by the defaults it is given. Game::map writes it as levy in the
+[game] table when one is set, and Game::load_text sets it again. The test
+a_game_saved_with_a_levy_set_loads_again_with_it_set holds that a game with none saves none,
+that a levy of -0.5 is refused with the levy unchanged, that a levy of 0.1 is saved and read
+back, and that one of -0.1 in a map is refused. The crate's 110 tests pass.

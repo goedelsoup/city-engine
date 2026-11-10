@@ -67,8 +67,9 @@ impl Prices {
     /// parameters, the times between the blocks, the pro forma and what a round of development
     /// reads, under `root`.
     pub fn load(root: &std::path::Path, game: &mut Game) -> Result<Self, String> {
-        let development = DevelopmentDefaults::load(root)?.founded_for(game)?;
+        let development = DevelopmentDefaults { levy: game.levy(), ..DevelopmentDefaults::load(root)?.founded_for(game)? };
         game.set_founding(development.founded);
+        let levy_at = LEVIES.iter().position(|&l| l == game.levy()).unwrap_or(0);
         let values = development.values(game.city())?;
         let kerbs = values.iter().map(|b| game.city().kerbs(b.column, b.row)).collect();
         let (macro_, fleet) = (MacroDefaults::load(root)?, FleetDefaults::load(root, &MicroDefaults::load(root)?)?);
@@ -84,7 +85,7 @@ impl Prices {
             last: String::new(),
             permits: permits(game.city()),
             permit_at: 0,
-            levy_at: 0,
+            levy_at,
         })
     }
 
@@ -115,10 +116,11 @@ impl Prices {
         }
     }
 
-    /// Steps to the next levy, back to none after the last.
-    pub fn step_levy(&mut self) {
+    /// Steps to the next levy, back to none after the last, and has `game` hold it.
+    pub fn step_levy(&mut self, game: &mut Game) {
         self.levy_at = (self.levy_at + 1) % LEVIES.len();
         self.development.levy = LEVIES[self.levy_at];
+        game.set_levy(self.development.levy).expect("each of LEVIES is a share");
     }
 
     /// The readout's line for the levy.
@@ -254,9 +256,9 @@ fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
 }
 
 /// `V` steps the levy.
-fn levy(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
+fn levy(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>, mut city: ResMut<City>) {
     if input.just_pressed(KeyCode::KeyV) {
-        prices.step_levy();
+        prices.step_levy(&mut city.game);
     }
 }
 
@@ -323,15 +325,18 @@ mod tests {
         let mut game = Game::load(&root).expect("starter city");
         let mut prices = Prices::load(&root, &mut game).expect("defaults");
         let free: Vec<_> = prices.values.iter().map(|b| prices.residuals(b)).collect();
-        prices.step_levy();
+        prices.step_levy(&mut game);
         assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 11.7 thousand 2024 dollars a dwelling");
+        let mut again = Game::load_text(&root, &game.map().expect("saved"), None).expect("loads again");
+        let reloaded = Prices::load(&root, &mut again).expect("defaults again");
+        assert_eq!((reloaded.levy_at, reloaded.levy_text()), (prices.levy_at, prices.levy_text()));
         for (b, f) in prices.values.iter().zip(&free) {
             let (homes, work) = prices.residuals(b);
             assert_eq!(work, f.1);
             assert!(homes.zip(f.0).is_none_or(|(h, f)| h < f));
         }
         for _ in 1..LEVIES.len() {
-            prices.step_levy();
+            prices.step_levy(&mut game);
         }
         assert_eq!((prices.levy_at, prices.residuals(&prices.values[0])), (0, free[0]));
     }

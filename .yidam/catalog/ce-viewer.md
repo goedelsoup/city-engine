@@ -319,3 +319,9 @@ it. Before, it founded development on the city loaded, which for a saved city th
 the grown city. The test a_saved_map_loads_again_as_the_city_it_was_saved_from now also opens
 prices on the loaded larger city and holds that the founding is the one saved and that a second
 round of development grows the same floor on both. The crate's 23 tests pass.
+
+At 296cc5bc Prices::step_levy has the game hold each levy it steps to, and Prices::load opens the
+development defaults at the levy the game holds, at its step of LEVIES. The test
+the_levy_steps_through_its_shares_and_lowers_what_homes_leave_for_land now also saves the game
+at the first step, loads it again and holds that the prices open at the same step with the same
+readout. The crate's 23 tests pass.
