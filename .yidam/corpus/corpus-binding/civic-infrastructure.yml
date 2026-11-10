@@ -161,9 +161,17 @@ description: |
   units lost a year from 0.2389 to 0.2996, the pack's sign carried from land to units lost.
   [verified] Source: [the transformer development
   probe](../../catalog/ce-transformer-development-probe.md) at 9205b4d8.
+  **Re-pin at 451e3caa.** The pack gives the AASHTO 1993 set's terminal serviceability for major
+  highways, its reliability Z_R at 50 percent and by urban functional class, and the
+  design-ESAL model's periods, a flexible pavement's 15-year initial service life among them.
+  [verified] Source: [the pack](../../catalog/pack-civic-infrastructure.md) at 6864e01c. Three
+  gameplay defaults become selections of them, and the design period falls from 20 years to 15.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 6864e01c. The
+  pack has no fixtures, so conformance has nothing new to run, and stays 20 of 39. [verified]
+  Source: [the conformance report](../../catalog/ce-conformance-report.md) at 6864e01c.
 properties:
   corpus: civic-infrastructure
-  pack_commit: 1a28830aa76faa166badd854148b043b8a67a8d7
+  pack_commit: 451e3caa5473b725745121d534465d327f23840a
 links:
   - target: ../component/pack.yml
     relationship: read-by

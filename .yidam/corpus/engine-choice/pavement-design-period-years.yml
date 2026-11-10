@@ -1,6 +1,22 @@
 class: engine-choice
-label: "Pavement design period: 20 years"
+label: "Pavement design period: the pack's initial service life, 15 years"
 description: |
+  From 6864e01c the entry is a selection. civic-infrastructure's pack, re-pinned at 451e3caa, gives
+  the design-ESAL model's period as a flexible pavement's typical initial service life, 15
+  years, and as AASHTO's analysis periods, 15 to 25 years for low-volume paved roads and 30 to 50
+  for high-volume urban ones, in every truck-factor set. [verified] Source:
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) at 6864e01c. The
+  entry picks y_initial_service_life_flexible from the set pavement-esal-heavy-factor names.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 6864e01c. A design is for its initial service life
+  and the game's improvement rule takes the rehabilitation an analysis period would take in, so
+  the initial life is the period that fits the engine's split. [inference] On the starter city
+  the structural numbers fall to 2.2227 to 3.3580 and the streets are first resurfaced in years
+  14 and 15. [verified] Source: [the street design probe](../../catalog/ce-street-design-probe.md)
+  and [the resurfacing probe](../../catalog/ce-resurfacing-probe.md) at 6864e01c. The street line
+  over 100 years rises from 183.4 to 260.3 thousand 2002 dollars a year. [verified] Source:
+  [the budget probe](../../catalog/ce-budget-probe.md) at 6864e01c. The rest gives the entry
+  while it stood at 20 years.
   A gameplay default, not a corpus claim: each street's pavement is designed for its own weekday
   ESALs over 20 years, so at the day's mean rate it wears out in 20. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and

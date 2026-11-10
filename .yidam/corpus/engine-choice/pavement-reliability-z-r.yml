@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Pavement reliability Z_R: 0, the mean"
+label: "Pavement reliability Z_R: the pack's 0 at 50 percent"
 description: |
   A gameplay default, not a corpus claim: the game reads the AASHTO equation at Z_R 0, so a
   street wears as the equation expects on average, not as a cautious design assumes.
@@ -10,6 +10,15 @@ description: |
   following a street's wear. At 0 the reliability term needs no S0, which the pack gives only as
   a range, and the binding refuses any other Z_R. [verified] Source: the same, the entry's
   rationale and game_pavement.
+  From 6864e01c the entry is a selection of z_r_reliability_50, 0, which civic-infrastructure's pack
+  at 451e3caa exports beside ranges by urban functional class, an urban collector's -1.645 to
+  -0.841 and a local road's -0.841 to 0. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 6864e01c. The game's streets are classed
+  collectors and minor arterials, whose design reliability the pack puts below 0, so the mean is
+  the engine's reading of wear and not a designer's Z_R for them. [inference] Any other Z_R
+  would need S0, which the pack still gives only as a range. [verified] Source: [binding](../../catalog/ce-binding.md)
+  at 6864e01c.
 properties:
   choice_kind: gameplay-default
   key: pavement-reliability-z-r
