@@ -14,6 +14,9 @@ description: |
   the game splits its trips by mode in play (see [the split in
   play](../design-decision/mode-choice-splits-play-trips.yml)). [verified] Source: the same, the
   entry's used_by.
+  From e26546b9 the pack omits the density terms themselves while their nodes hold the unit open, and
+  they enter by [their own default](koppelman-bhat-2006-model-26w-employment-density.yml).
+  [verified] Source: [travel-demand's pack](../../catalog/pack-travel-demand.md), re-read at e26546b9.
 properties:
   choice_kind: gameplay-default
   key: macro-work-zone-employment-density

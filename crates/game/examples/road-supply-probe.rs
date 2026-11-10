@@ -1,6 +1,6 @@
 //! What taking roadspace away and adding it do to the starter city's traffic, set beside the
-//! signs travel-demand's pack exports for each: `roadspace-removal-cuts-screenline-traffic` and
-//! `added-lane-km-raises-vkt`. The screenline runs north to south 1 m west of the grid's second
+//! effects travel-demand's pack exports for each: `roadspace-removal-cuts-screenline-traffic` and
+//! `added-lane-km-raises-vkt`, with the magnitudes it gives them. The screenline runs north to south 1 m west of the grid's second
 //! column of junctions, so the first column of blocks lies west of it and the rest east, and it
 //! crosses each street running east to west there. The probe counts the screenline's traffic
 //! two ways: the vehicles a day on the links that cross it, both ways, and the vehicles a day
@@ -14,8 +14,8 @@
 //! a day and their arc elasticity against the lane-km. The vehicles and vehicle-km are each
 //! hour's trips assigned to equilibrium as the game routes them (`Game::vehicles_a_day`), each
 //! link's vehicles times its length. The day's vehicle trips are ITE's for the city's land and
-//! do not change with its streets. Neither effect gives a magnitude, so nothing is fitted to
-//! either. A weekday stands for every day, and the city is as founded.
+//! do not change with its streets. The magnitudes are printed as the corpus's, with their basis;
+//! nothing is fitted to either. A weekday stands for every day, and the city is as founded.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example road-supply-probe
@@ -62,12 +62,11 @@ fn measure(game: &Game, x: f64) -> (f64, f64, f64, f64) {
 fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
-    let sign = |id: &str| td.effects.iter().find(|e| e.id == id).map(|e| format!("{:?}", e.sign)).ok_or(format!("no {id}"));
-    println!(
-        "travel-demand's roadspace-removal-cuts-screenline-traffic: {}; added-lane-km-raises-vkt: {}",
-        sign("roadspace-removal-cuts-screenline-traffic")?,
-        sign("added-lane-km-raises-vkt")?
-    );
+    for id in ["roadspace-removal-cuts-screenline-traffic", "added-lane-km-raises-vkt"] {
+        let e = td.effects.iter().find(|e| e.id == id).ok_or(format!("no {id}"))?;
+        let m = e.magnitude.as_ref().ok_or(format!("{id} has no magnitude"))?;
+        println!("travel-demand's {id}: {:?}, {} {}, the corpus's, {}", e.sign, m.value, m.unit.symbol(), m.basis);
+    }
     let city = Game::load(&root)?;
     let g = city.lens().meso().graph();
     let xs: Vec<f64> = (0..g.junction_count()).map(|j| g.junction(sim_core::network::JunctionId(j)).position[0]).collect();

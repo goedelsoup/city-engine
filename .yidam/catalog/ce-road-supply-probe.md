@@ -34,3 +34,7 @@ link that crosses the line carries the trip ends on it as well as the traffic cr
 the day's vehicle trips are ITE's for the city's land and do not change with its streets; that
 neither effect gives a magnitude, so nothing is fitted to either; and that the output is
 evidence about the engine, never about cities.
+
+At e26546b9 the probe prints the pack's magnitudes beside its own figures, labelled as the corpus's:
+roadspace removal -10.6%, the median of 62 results on the treated road's prior traffic, and added
+lane-km an elasticity of 1.03 for US metropolitan interstates. Nothing is fitted to them.

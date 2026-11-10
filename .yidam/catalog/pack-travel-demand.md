@@ -36,3 +36,16 @@ Copied again at e6b5260, travel-demand's corpus commit for its pack on main at 0
 pinned at 315c6f3. Its content is that of b85c1cc3 but for its corpus_commit. The five
 employment densities keep their unit, as "unit": "1/(employees/mi^2)", and their tier,
 "tier": "verified".
+
+Copied at e26546b9 from corpus commit dc95d96f. Table 9-3 Model 26W gains nl_income_bike, -0.0097 in
+1/(1000 USD1990), at verified, its tier span saying Table 9-3 prints -0.0970, a misprint. The five
+employment density terms, nl_employment_density_shared_ride_2, _shared_ride_3plus, _transit, _bike
+and _walk, are omitted, each for "its node holds the unit open: the variable's median is 24 and
+maximum 1,068, so not employees per square mile, and per acre or per 1,000 a square mile is not
+stated [open]"; their nodes hold the values 0.0014, 0.0014, 0.0023, 0.0015 and 0.0023 at verified.
+Effects gain magnitudes: stockholm-charge-cuts-cordon-traffic -21.0% (2006 trial against 2005),
+a new stockholm-charge-cuts-cordon-traffic-2013 -22.1% (2013 against 2005),
+london-charge-cuts-zone-vkt -15% and london-charge-cuts-zone-entries -18% (2003 against 2002),
+added-lane-km-raises-vkt 1.03, an elasticity now sourced from valuation/vkt-lane-km-elasticity.yml,
+and roadspace-removal-cuts-screenline-traffic -10.6%, the median of 62 results on the treated
+road's prior traffic.

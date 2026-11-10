@@ -56,7 +56,7 @@ Sorted by: kind, then alphabetically.
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 41v / 9i / 0o | 2v / 0i / 0o | 177 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 35v / 7i / 0o | 3v / 0i / 0o | 155 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 24v / 2i / 0o | 2v / 0i / 0o | 130 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 22v / 7i / 0o | 1v / 0i / 0o | 107 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 26v / 8i / 0o | 1v / 0i / 0o | 123 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 20v / 4i / 0o | 2v / 0i / 0o | 102 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 16v / 2i / 0o | 1v / 0i / 0o | 83 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 34 |
@@ -155,6 +155,7 @@ Sorted by: kind, then alphabetically.
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 28 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 30 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 32 |
@@ -186,7 +187,7 @@ Sorted by: kind, then alphabetically.
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 15v / 5i / 0o | 3v / 0i / 0o | 74 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
-| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 34 |
+| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 13v / 8i / 0o | 2v / 0i / 0o | 82 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
 | [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 10v / 6i / 0o | 3v / 0i / 0o | 93 |

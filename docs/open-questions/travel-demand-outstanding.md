@@ -4,7 +4,18 @@
 never writes to a corpus.
 **Read against:** travel-demand's pack at `e6b5260`, the engine's pin, which matches the
 corpus's computed pack today.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part, read at travel-demand `dc95d96f`, re-pinned at `e26546b`. The
+pack exports `nl_income_bike`, −0.0097 at verified, so `koppelman-bhat-2006-model-26w-income-bike`
+is retired (item 2). The pack follows the density nodes and omits Model 26W's five employment
+density terms while their unit is held open; the game keeps their nodes' values as the open
+default `koppelman-bhat-2006-model-26w-employment-density`, so its split is unchanged (item 1,
+answered by omission). The road supply and charge effects carry magnitudes: roadspace removal
+−10.6% of the treated road's prior traffic, added lane-km an elasticity of 1.03, Stockholm's
+charge −21.0% (2006) and −22.1% (2013), London's −15% of zone vehicle-km and −18% of entries
+(items 9 and 10, in part). The probes print them beside the engine's, labelled as the corpus's,
+and fit nothing to them. Still out: a unit for the density terms, McFadden's price year, which
+model transfers, the traveller, the car time, an assignment and a distribution model, the days
+a year a charge is levied, and commutes a week (items 3 to 8, 10 in part, and 11).
 
 ---
 

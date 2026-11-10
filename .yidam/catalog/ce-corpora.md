@@ -26,3 +26,5 @@ Re-read at ef6c1c99, after re-pinning urban-environment-health at 0362e2c4a18c; 
 are unchanged.
 
 At 8f81dc03 traffic-design's pack_commit moves to 14f6ff14dd11e498b35151fff8b01f0ad7653b96.
+
+At e26546b9 travel-demand's pack_commit moves to dc95d96f682bf47633b66fae14e92df5864a11ef.

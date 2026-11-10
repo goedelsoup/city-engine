@@ -315,8 +315,9 @@ that drives one, in the model's 1990 dollars and shared among its riders, and th
 split again. With 0.903 of the starter city's workers commuting into those blocks, the vehicles
 crossing inward fall 2.9% at a charge of 0.5 1990 dollars, 5.8% at 1, 11.3% at 2 and 21.7% at
 4. The worker, the car's cost and the density are the commute health probe's. travel-demand's
-pack gives the Stockholm and London charges' effect on cordon traffic as a decrease with no
-magnitude, so the probe matches its sign and fits nothing.
+pack gives the Stockholm charge's effect on cordon crossings as −21.0% in its 2006 trial and
+−22.1% in 2013, and London's on entries to its zone as −18%; the probe prints them beside its
+own, labelled as the corpus's, and fits nothing to them.
 Mode choice also runs in play. Each hour's light vehicles, ITE's trip ends, become person trips
 at NCHRP 758's baseline, are split by Model 26W, and the vehicles they would drive are routed;
 heavy vehicles are not split. A trip's car time is its quickest route on empty streets plus its
@@ -337,8 +338,8 @@ probe reads it on a worker whose every commute is the day's mean trip. That work
 min a week with no charge and 30.72 with it, and HEAT takes 0.01971 and then 0.02011 off the
 risk: about a fiftieth more, against a twelfth off the traffic crossing in.
 Inside the zone, on the 12 links along the office blocks, the same charge cuts the day's
-vehicle-km by only 0.87%, from 4,284.0 to 4,246.8 (`--example zone-vkt-probe`). The sign is the
-decrease travel-demand's pack gives for London, but the engine's cordon charges trips into the
+vehicle-km by only 0.87%, from 4,284.0 to 4,246.8 (`--example zone-vkt-probe`). travel-demand's pack
+gives London's zone vehicle-km −15%, 2003 against 2002, and the probe prints it beside its own; the engine's cordon charges trips into the
 blocks, not driving in the zone, so traffic passing through pays nothing.
 The game also counts the kilometres its vehicles drive, each trip's whole length, and apart
 those of trips with an end on a block. Over the rounds of development a map runs before new
@@ -368,7 +369,10 @@ it as they were, 21,037 vehicles a day against 21,033, and the city drives 0.7% 
 pack says traffic across a screenline falls. Opening the ring adds 43% to the lane-km and 6.9%
 to the vehicle-km, an elasticity of 0.19, the pack's sign, but only because trips take its
 longer way round: the engine's trips are ITE's for its land and never answer its streets, so
-it has neither suppressed nor induced traffic. The pack gives no magnitude for either.
+it has neither suppressed nor induced traffic. The pack now gives magnitudes, −10.6% of the
+treated road's prior traffic for roadspace taken away, the median of 62 results, and an
+elasticity of 1.03 for US metropolitan interstates over ten years; the probe prints them beside
+its own as the corpus's, and fits nothing to them.
 The new building probe sets one round's new dwellings beside the prices of dwellings around them
 (`--example new-building-probe`). urban-land-markets' pack says new buildings lower rents
 within 250 m by about 6%, against listings 250 to 600 m away. In the engine the block that
@@ -638,14 +642,13 @@ Run one signalized approach with
   `mode_choice` runs a nested logit over any tree of nests, each nest's θ on the root's scale,
   and on it a work-trip choice among drive alone, two shared rides, transit, bike and walk of
   Koppelman and Bhat's Model 26W, on travel-demand's set. The pick between the pack's two
-  mode-choice models is a gameplay default. The pack omits bike's income term, whose node
-  reads the printed −0.0970 as a likely misprint, so the game reads the node's inferred
-  −0.0097 from a gameplay default quoting it. The game splits its trips with it in play
+  mode-choice models is a gameplay default. Bike's income term is the pack's −0.0097, its
+  node holding the printed −0.0970 a misprint. The game splits its trips with it in play
   (described with the cordon charge above). `--example mode-probe`
   prints its shares over a probe's commutes. Table 9-3 prints the work-zone density term per
-  employee a square mile, and the pack still gives that unit. travel-demand now holds that it
-  is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data, and
-  leaves what the scale is open. So the probes sweep the density over that range, handing each
+  employee a square mile. travel-demand holds that it is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data, and
+  leaves what the scale is open, so its pack omits the five terms, and the game reads their
+  nodes' values from a gameplay default. The probes sweep the density over the data's range, handing each
   value to the binding as if in the printed unit. At the median, drive alone's share on a 1 km
   commute moves from 0.608 to 0.595. At the maximum it falls to 0.111, and on every commute
   to between a ninth and a quarter of what it is at none. The model's travel time counts
@@ -1392,7 +1395,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 | land-use-activity | 8 | — | 27 | 507 | 6 | 8 |
 | urban-environment-health | 2 | 3 | 7 | 66 | 1 | 4 |
 | civic-infrastructure | 5 | — | 12 | 77 | — | 2 |
-| travel-demand | 2 | — | 2 | 28 | — | 6 |
+| travel-demand | 2 | — | 2 | 24 | — | 7 |
 | urban-land-markets | 3 | — | 5 | 32 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
@@ -1409,9 +1412,9 @@ travel-demand's pack leaves out, and the slopes of urban-environment-health's Ti
 corrections, which its pack maps to per km/h at `[inference]`. Money has a unit only with its price year: the schema carries a coefficient per thousand 1990
 US dollars, for Model 26W's three income terms, converted to per 1990 dollar and never to
 another year's, since the engine converts no coefficient by a price index. With it, all 16 of Model 26W's held-out
-coefficients have a unit, and travel-demand's pack maps 15 of them. It leaves out the bike
-income term, whose printed −0.0970 its node reads as a likely misprint for −0.0097. Running
-the model would still need the bike term, and each worker's household income in 1990 dollars, which a scenario would bring.
+coefficients have a unit, and travel-demand's pack mapped 15 of them, leaving out the bike
+income term, which it now exports as −0.0097, the printed −0.0970 a misprint. Running
+the model needs each worker's household income in 1990 dollars, which a scenario would bring.
 McFadden's six stay out, their price year held `[open]`. The schema carries a unit per metre,
 as Zgonnikov's distance term is, without which traffic-design's go probability is near zero.
 It also carries vehicles per hour, converted to per second, and a rate per hour and kilometre,
@@ -1451,8 +1454,8 @@ units, on the Lankershim queue's head and the road past its lines, and on the de
 movement that gives way below its capacity. That last is answered in the corpus, with
 Troutbeck's and Brilon's forms, but not in the pack. One newer draft, to travel-demand, on
 the scale of Model 26W's employment density and whether its travel time counts time out of
-the vehicle, is answered at `e6b5260`, the pin, but for the pack's unit, which still reads
-employees a square mile. The engine has eleven open questions, and each waits on a claim a
+the vehicle, is answered at `e6b5260`, and at the pin `dc95d96f` the pack follows the nodes,
+omitting the density terms while their unit is held open. The engine has eleven open questions, and each waits on a claim a
 corpus holds open or a value its pack omits. At b3f596a7 one closed,
 whether the on-ramp run had a least time between one vehicle's changes, and one opened:
 whether the game's dense crowds can be read as the social force model's while traffic-design
@@ -1584,7 +1587,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 292 sources · claims 1987v / 915i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**267 nodes** · 15 open · 292 sources · claims 1995v / 917i / 34o · edges 595v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

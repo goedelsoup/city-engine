@@ -23,3 +23,6 @@ charges only a trip from outside the blocks to inside them, so one driving throu
 between two blocks inside pays nothing, as London's charge would not have it; that the pack
 exports a sign and no magnitude, so nothing is fitted to it; and that the output is evidence
 about the engine, never about cities.
+
+At e26546b9 the probe prints London's zone vehicle-km magnitude, -15%, 2003 against 2002, beside its
+own, labelled as the corpus's. Nothing is fitted to it.

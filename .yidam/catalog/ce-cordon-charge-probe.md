@@ -26,3 +26,7 @@ the commute health probe's, not level content or corpus values. Its doc comment 
 play every trip drives, so the game's traffic does not answer a charge, and that travel-demand's
 Stockholm and London effects are printed for their sign beside the probe's, with nothing fitted
 to them.
+
+At e26546b9 the probe prints the pack's charge magnitudes beside its own, labelled as the corpus's:
+Stockholm's cordon crossings -21.0% in the 2006 trial and -22.1% in 2013, both against 2005, and
+London's zone entries -18%, 2003 against 2002. Nothing is fitted to them.

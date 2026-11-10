@@ -1,0 +1,28 @@
+class: engine-choice
+label: "Model 26W employment density terms: the nodes' values, their unit held open"
+description: |
+  A gameplay default, not a corpus claim: the game's work mode choice takes Model 26W's five
+  employment density terms, 0.0014 for both shared rides, 0.0023 for transit and walk and 0.0015
+  for bike, against drive alone, in the unit the pack gave them before. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md), both at e26546b9. Its gap is open: travel-demand's pack at
+  dc95d96f omits all five because their nodes hold the unit open, and the nodes hold the values at
+  verified. [verified] Source: [travel-demand's pack](../../catalog/pack-travel-demand.md), re-read
+  at e26546b9. Keeping the values so the split runs as it did, and reading them against
+  [the work zone's 24](macro-work-zone-employment-density.yml), are the engine's choices.
+  [inference] The binding refuses to run if the pack's set carries density terms again while the
+  entry stands. [verified] Source: the binding crate at e26546b9.
+properties:
+  choice_kind: gameplay-default
+  key: koppelman-bhat-2006-model-26w-employment-density
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

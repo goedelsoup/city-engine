@@ -6,7 +6,7 @@
 //! along the blocks inside, kerb to the block (the zone), and on every link of the city. The
 //! game charges a vehicle only for a trip from outside the blocks to inside them; one driving
 //! through, or from one block inside to another, pays nothing, as London's charge would not
-//! have it. The pack exports a sign and no magnitude, so nothing is fitted to it. Output is
+//! have it. The pack's magnitude is printed as the corpus's, with its basis; nothing is fitted to it. Output is
 //! evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example zone-vkt-probe
@@ -20,12 +20,9 @@ fn main() -> Result<(), String> {
     let bpr = macro_.bpr.1;
     let mut game = Game::load(&root)?;
     let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
-    let sign = td
-        .effects
-        .iter()
-        .find(|e| e.id == "london-charge-cuts-zone-vkt")
-        .map(|e| format!("{:?}", e.sign))
-        .ok_or("no london-charge-cuts-zone-vkt")?;
+    let e = td.effects.iter().find(|e| e.id == "london-charge-cuts-zone-vkt").ok_or("no london-charge-cuts-zone-vkt")?;
+    let m = e.magnitude.as_ref().ok_or("london-charge-cuts-zone-vkt has no magnitude")?;
+    let sign = format!("{:?}, {} {}, the corpus's, {}", e.sign, m.value, m.unit.symbol(), m.basis);
     let blocks: Vec<(usize, usize)> = game.city().demand.blocks.iter().filter(|b| b.land_use == "710").map(|b| (b.column, b.row)).collect();
     let zone: Vec<_> = blocks.iter().flat_map(|&(c, r)| game.city().kerbs(c, r)).collect();
     println!("the office blocks {blocks:?}, {} links along them; travel-demand's London zone VKT effect: {sign}", zone.len());

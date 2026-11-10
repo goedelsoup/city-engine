@@ -383,8 +383,8 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
             report,
             "Game workers would choose among drive alone, two shared rides, transit, bike and walk by Koppelman and Bhat's \
              Model 26W on set `{id}`, a motorized nest (θ {}) holding a shared-ride nest (θ {}) (gameplay default \
-             `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for bike's income term, read \
-             from its node's inferred −0.0097 by `koppelman-bhat-2006-model-26w-income-bike`). Nothing in the game runs it: \
+             `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for the employment density \
+             terms, whose unit the pack holds open, read from their nodes by `koppelman-bhat-2006-model-26w-employment-density`). Nothing in the game runs it: \
              its trips are ITE vehicle trips. Turning its shares back into vehicles, a shared ride of three or more would \
              carry {} (gameplay default `macro-shared-ride-3plus-occupancy`, not a corpus claim).\n",
             m.motorized_theta,
