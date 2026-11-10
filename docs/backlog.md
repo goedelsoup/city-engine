@@ -8,10 +8,8 @@ Nothing here is a claim; the corpus records what was built.
 
 Deferred on 2026-11-04 to work across subsystems first.
 
-- **Follow a vehicle.** A key that keeps the selected vehicle centred with its link wholly in
-  view, so it stays on micro; zooming closer than a block hands its link to meso.
-
 Built: trial toggles, `T` and `Y` in the viewer, from 2026-11-09. Any-lane turns is not among
 them, as it is the grid's and the city would be founded again.
 Built: crossings' WALK, each crossing drawn white or red in the viewer, from 2026-11-09.
 Built: missed turns, ringed in the viewer for ten game seconds, from 2026-11-09.
+Built: following a vehicle, `G` in the viewer, from 2026-11-09. The list is empty.

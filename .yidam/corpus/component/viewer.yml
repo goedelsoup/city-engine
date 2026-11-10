@@ -83,6 +83,10 @@ description: |
     **Missed turns.** From f928b22c the start of the lane a vehicle went into when it missed its
     turn is ringed for ten game seconds. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at f928b22c.
+
+    **Follow a vehicle.** From c8f75151 `G` keeps the vehicle clicked centred, zoomed out at
+    least far enough that its link is wholly in view and inside the lens, until `G` again or it
+    leaves micro. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at c8f75151.
 properties:
   crate: viewer
   source_path: crates/viewer
