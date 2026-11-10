@@ -677,3 +677,13 @@ every type's construction time; development-step cites the VOA's £600,000 a hec
 land outside London and £23,000 for agricultural, with the landowner's premium held open; arsw-set
 records the authors' own taking of the pooled set; and arsw-own-block-time records that the
 estimates leave a block's own density out of the spillover sums, which the engine does not yet do.
+
+At 9ab98070 gameplay-defaults.toml gains arsw-own-block-spillover, value out, gap kind open on
+urban-land-markets' model node for the quantitative city. Its gap reads "From 6fd9d823 urban-
+land-markets' model node for the quantitative city holds that its estimates leave a block's own
+density out of the productivity and amenity spillover sums, and infers that counting it at full
+weight is not the specification estimated; whether the counterfactuals put the own block back it
+holds open." Its rationale takes out as the specification the node says was estimated, offers in
+for a trial, and says a city whose only blocks to work in have no workers around them is
+refused. arsw-own-block-time keeps its value of 0 s and now serves the commute within a block
+alone at the defaults.

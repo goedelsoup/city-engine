@@ -158,3 +158,112 @@ walk 89.6 s a block. At the estimates the middle block's land earns 2.1075 times
 block east of it 1.1953, the mixed block 1.6324 and the six flats blocks 0.6638 to 0.6986; the
 flats' floor prices run 0.9415 to 0.9909 and the mixed block's 1.2346. Shorter times flatten
 the flats' prices. Its output is evidence about the engine, never about cities.
+
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    ε 7.7143, ν 0.0987/min, λ 0.0657, δ 0.3594/min, η 0.1444, ρ 0.7376/min; α 0.8, β 0.75, µ 0.75
+    a block's walk is 120 m at 1.34 m/s, 89.6 s
+    the blocks are apart by the drive at the busiest hour and the walk, 1 of trips driving, a block 0 s from itself; s from each block, by column and row, to each
+          0 (  0)    34 ( 90)    47 (179)    34 ( 90)    27 (179)    54 (269)    47 (179)    55 (269)    77 (358)  walking in brackets
+         34 ( 90)     0 (  0)    34 ( 90)    26 (179)    34 ( 90)    27 (179)    54 (269)    47 (179)    54 (269)  walking in brackets
+         47 (179)    34 ( 90)     0 (  0)    55 (269)    27 (179)    34 ( 90)    77 (358)    54 (269)    47 (179)  walking in brackets
+         34 ( 90)    27 (179)    54 (269)     0 (  0)    34 ( 90)    47 (179)    34 ( 90)    26 (179)    54 (269)  walking in brackets
+         27 (179)    34 ( 90)    27 (179)    34 ( 90)     0 (  0)    34 ( 90)    27 (179)    34 ( 90)    27 (179)  walking in brackets
+         55 (269)    26 (179)    34 ( 90)    47 (179)    34 ( 90)     0 (  0)    54 (269)    27 (179)    34 ( 90)  walking in brackets
+         47 (179)    54 (269)    77 (358)    34 ( 90)    27 (179)    55 (269)     0 (  0)    34 ( 90)    47 (179)  walking in brackets
+         54 (269)    47 (179)    54 (269)    27 (179)    34 ( 90)    26 (179)    34 ( 90)     0 (  0)    34 ( 90)  walking in brackets
+         77 (358)    55 (269)    47 (179)    54 (269)    27 (179)    34 ( 90)    47 (179)    34 ( 90)     0 (  0)  walking in brackets
+    the starter city's blocks under game::block_values, by column and row: dwellings and commercial m²
+      (1, 1) 221 240
+      (2, 1) 221 240
+      (3, 1) 221 240
+      (1, 2) 221 240
+      (2, 2) 710 20000
+      (2, 2) 820 2500
+      (3, 2) 710 10000
+      (1, 3) 221 240
+      (2, 3) 710 10000
+      (2, 3) 221 120
+      (3, 3) 221 240
+    estimates: each against the mean over the blocks that have one
+      block   residents  workers  floor price  commercial price  land rent
+      (1, 1)    0.1489   0.0000       0.9474                 -     0.6701
+      (2, 1)    0.1538   0.0000       0.9786                 -     0.6921
+      (3, 1)    0.1467   0.0000       0.9335                 -     0.6603
+      (1, 2)    0.1555   0.0000       0.9894                 -     0.6998
+      (2, 2)    0.0000   0.4383            -            0.8049     2.0344
+      (3, 2)    0.0000   0.2806            -            1.0967     1.2319
+      (1, 3)    0.1485   0.0000       0.9448                 -     0.6683
+      (2, 3)    0.1003   0.2811       1.2757            1.0984     1.6849
+      (3, 3)    0.1463   0.0000       0.9305                 -     0.6582
+    λ = 0: each against the mean over the blocks that have one
+      block   residents  workers  floor price  commercial price  land rent
+      (1, 1)    0.1489   0.0000       0.9476                 -     0.6702
+      (2, 1)    0.1538   0.0000       0.9785                 -     0.6921
+      (3, 1)    0.1467   0.0000       0.9336                 -     0.6603
+      (1, 2)    0.1555   0.0000       0.9894                 -     0.6998
+      (2, 2)    0.0000   0.4514            -            0.8406     2.1010
+      (3, 2)    0.0000   0.2741            -            1.0789     1.1986
+      (1, 3)    0.1485   0.0000       0.9449                 -     0.6683
+      (2, 3)    0.1003   0.2746       1.2754            1.0805     1.6514
+      (3, 3)    0.1463   0.0000       0.9305                 -     0.6582
+    η = 0: each against the mean over the blocks that have one
+      block   residents  workers  floor price  commercial price  land rent
+      (1, 1)    0.1501   0.0000       0.9588                 -     0.6756
+      (2, 1)    0.1507   0.0000       0.9623                 -     0.6781
+      (3, 1)    0.1506   0.0000       0.9619                 -     0.6778
+      (1, 2)    0.1507   0.0000       0.9623                 -     0.6781
+      (2, 2)    0.0000   0.4383            -            0.8050     2.0345
+      (3, 2)    0.0000   0.2806            -            1.0967     1.2319
+      (1, 3)    0.1506   0.0000       0.9617                 -     0.6777
+      (2, 3)    0.0962   0.2811       1.2283            1.0983     1.6664
+      (3, 3)    0.1511   0.0000       0.9648                 -     0.6798
+    λ = η = 0: each against the mean over the blocks that have one
+      block   residents  workers  floor price  commercial price  land rent
+      (1, 1)    0.1501   0.0000       0.9590                 -     0.6757
+      (2, 1)    0.1507   0.0000       0.9622                 -     0.6781
+      (3, 1)    0.1506   0.0000       0.9619                 -     0.6778
+      (1, 2)    0.1507   0.0000       0.9623                 -     0.6781
+      (2, 2)    0.0000   0.4514            -            0.8406     2.1012
+      (3, 2)    0.0000   0.2741            -            1.0789     1.1986
+      (1, 3)    0.1506   0.0000       0.9618                 -     0.6778
+      (2, 3)    0.0962   0.2745       1.2280            1.0804     1.6329
+      (3, 3)    0.1511   0.0000       0.9648                 -     0.6798
+    a row of 9 blocks, offices in the middle, each block's own density in its spillovers: by blocks from the offices, against the next block
+      times ×0.25, 22.4 s a block; with no spillovers each block out holds 1/1.0127 of the one before
+                     d residents floor price     land
+         estimates   1    1.0000      1.0000   1.0000
+                     2    0.9801      0.9801   0.9228
+                     3    0.9392      0.9392   0.7780
+                     4    0.8744      0.8744   0.5845
+             η = 0   1    1.0000      1.0000   1.0000
+                     2    0.9875      0.9875   0.9509
+                     3    0.9752      0.9752   0.9043
+                     4    0.9630      0.9630   0.8599
+      times ×1, 89.6 s a block; with no spillovers each block out holds 1/1.0516 of the one before
+                     d residents floor price     land
+         estimates   1    1.0000      1.0000   1.0000
+                     2    0.9810      0.9810   0.9262
+                     3    0.9045      0.9045   0.6693
+                     4    0.7743      0.7743   0.3595
+             η = 0   1    1.0000      1.0000   1.0000
+                     2    0.9509      0.9509   0.8177
+                     3    0.9043      0.9043   0.6687
+                     4    0.8599      0.8599   0.5468
+      times ×4, 358.2 s a block; with no spillovers each block out holds 1/1.2229 of the one before
+                     d residents floor price     land
+         estimates   1    1.0000      1.0000   1.0000
+                     2    0.7300      0.7300   0.2839
+                     3    0.5277      0.5277   0.0775
+                     4    0.3794      0.3794   0.0207
+             η = 0   1    1.0000      1.0000   1.0000
+                     2    0.8177      0.8177   0.4472
+                     3    0.6687      0.6687   0.2000
+                     4    0.5468      0.5468   0.0894
+
+The starter city's figures move and the row's do not, since the row counts its one block of
+offices' own density. The middle block's land now earns 2.0344 times the mean against 2.1075,
+the mixed block's 1.6849 against 1.6324, and its floor 1.2757 times the others' against 1.2346;
+the offices' share of workers falls to 0.4383 and the others' rise to 0.2806 and 0.2811.

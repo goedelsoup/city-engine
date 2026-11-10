@@ -94,3 +94,27 @@ thousand 2002 dollars a year, the links resurfaced sooner number at most 2 and l
 Read again at 6864e01c, with pavements designed for 15 years. The street line runs 260.3 thousand
 2002 dollars a year at founding, 258.5 after the first round and 260.3 after the sixth, where
 no link has moved more than 4.4% from its design.
+
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    budget lines, thousands of dollars a year, spending averaged over 100 years:
+      street improvements  2002 dollars
+      water main renewal   2023 dollars
+      water charges        2025 dollars
+      property tax         2024 dollars
+      cordon charge        1990 dollars
+    round  dwellings  weekday ESALs  over design  most up  most down  sooner  later street improvements  water main renewal       water charges        property tax       cordon charge
+        0       1560        18631.0            0     0.0%       0.0%       0      0               260.3               146.5               757.7              2450.0                 0.0
+        1       1572        18629.4           25     0.8%      -0.5%       0      0               258.5               146.5               763.6              2492.4                 0.0
+        2       1586        18625.9           25     1.8%      -0.9%       1      0               260.3               146.5               770.4              2562.0                 0.0
+        3       1601        18623.8           21     3.0%      -1.5%       2      0               260.3               146.5               777.6              2606.3                 0.0
+        4       1618        18621.6           22     2.7%      -1.1%       4      0               260.3               146.5               785.9              2651.4                 0.0
+        5       1636        18617.6           25     4.5%      -2.1%       6      0               260.3               146.5               794.6              2726.2                 0.0
+        6       1656        18615.0           24     4.4%      -2.2%       8      0               260.3               146.5               804.4              2773.4                 0.0
+        7       1678        18612.1           24     5.3%      -2.4%       8      0               260.8               146.5               815.0              2821.3                 0.0
+    round 8: new floor pays nowhere; nothing grew
+
+Seven rounds grow the city before new floor pays nowhere, against six, the seventh to 1678
+dwellings.

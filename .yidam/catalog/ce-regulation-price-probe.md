@@ -29,3 +29,20 @@ holds under a rise in demand. Its doc comment says the engine's prices are only 
 city's mean, so the ratio, in which the mean cancels, is all it can show; that the pack exports
 a sign and no magnitude, so nothing is fitted to it; and that the output is evidence about the
 engine, never about cities.
+
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    urban-land-markets' regulation effect on sale price: Increase, tier Inference
+    the mixed block (2, 3) holds 120 dwellings at the start
+    permit, dwellings  rounds  city dwellings  mixed block's dwellings  its price against the others
+                  120       0            1560                      120                        1.3372
+                  140       2            1580                      140                        1.2628
+                  160       3            1600                      160                        1.2011
+                  200       6            1640                      200                        1.1042
+                 none       7            1678                      238                        1.0332
+
+The mixed block's price against the others is 1.3372 at a permit of 120, 1.2011 at 160, and
+1.0332 with none, when 7 rounds take it to 238 dwellings; a permit of 140 now stops at 2 rounds
+rather than 3.
