@@ -6713,4 +6713,24 @@ mod tests {
             assert!(shows_walk(s, c.phase, walk, s.green(c.phase).0 + s.cycle));
         }
     }
+
+    #[test]
+    fn the_lens_keeps_the_last_minute_s_missed_turns_for_a_front_end_to_show() {
+        let mut g = game();
+        g.set_speed(10.0);
+        let (mut seen, mut before) = (0, 0);
+        while g.lens.time() < 600.0 {
+            g.frame(1.0 / 60.0);
+            let now = g.lens.time();
+            let kept: Vec<_> = g.lens.misses().collect();
+            assert!(kept.iter().all(|m| m.t >= now - sim_core::lens::MISSES_KEPT - MICRO_STEP && m.t <= now + 1e-9));
+            assert!(kept.windows(2).all(|w| w[0].t <= w[1].t));
+            let missed = g.lens.micro().log().missed;
+            seen = seen.max(kept.len());
+            assert!(kept.len() <= missed);
+            assert!(missed >= before);
+            before = missed;
+        }
+        assert!(seen > 0, "no turn missed in ten minutes");
+    }
 }
