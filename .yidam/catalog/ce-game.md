@@ -1057,3 +1057,12 @@ signs the city 40 km/h and the streets beside homes 30 km/h, saves the game and 
 It holds that the link closed, the city's limit, every link's limit, the cars' set and every
 hour's trips are the same, and that a map naming link 9999 is refused. The crate's 104 tests
 pass.
+At 43ae203b Game::map sets the saved map's starts_at to the time of day the game has reached, mod
+24 hours, and writes the cordon charged, its charge and its blocks, as [game.cordon], when a
+charge or a block is set. Game::load_text sets it again by Game::set_cordon once the city is
+laid, and a charge set_cordon refuses is refused. The test
+a_game_saved_with_a_cordon_charged_loads_again_charged_at_the_hour_it_reached charges the
+office blocks 2.0, runs the starter city an hour and a half, saves it and loads it again. It
+holds that the cordon is the same, that the time of day is the one reached to within a
+microsecond, that the vehicles crossing in are the same every hour and some cross in at 8, and
+that a charge of -1 is refused. The crate's 105 tests pass.

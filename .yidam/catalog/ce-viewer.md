@@ -303,3 +303,7 @@ signed if every street beside them is. The test a_saved_map_loads_again_as_the_c
 now also steps the limit to 50 km/h, signs the homes, closes a link, saves and loads again, and
 holds that the link is closed and the control is at the same step with the homes signed. The
 crate's 23 tests pass.
+At 43ae203b CordonControl::new starts at the step of CHARGES a loaded game's office blocks are
+charged at. The test a_saved_map_loads_again_as_the_city_it_was_saved_from now also steps the
+cordon to its second step, saves and loads again, and holds that the control is at that step.
+The crate's 23 tests pass.
