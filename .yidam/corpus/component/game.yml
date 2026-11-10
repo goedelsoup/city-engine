@@ -195,8 +195,11 @@ description: |
   front end shows the signal they obey. [verified] Source: [the game](../../catalog/ce-game.md)
   at 602c0d42.
   From 2a301a6e the game writes a city's map as it stands, which it loads again with the same
-  blocks, workers and trips, and refuses to while a street is built or closed, as the map holds
-  neither. [verified] Source: [the game](../../catalog/ce-game.md) at 2a301a6e.
+  blocks, workers and trips. [verified] Source: [the game](../../catalog/ce-game.md) at 2a301a6e.
+  From a8a70bbf the map holds the streets built, the controls chosen and the parts of the blocks
+  they cut, and is refused only while a street is being built or is closed; a map whose streets
+  the founded city would refuse to build is refused on load. [verified] Source: [the
+  game](../../catalog/ce-game.md) at a8a70bbf.
 properties:
   crate: game
   source_path: crates/game

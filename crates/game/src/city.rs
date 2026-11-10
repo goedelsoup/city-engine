@@ -27,16 +27,18 @@ pub struct StarterCity {
     #[serde(skip)]
     pub closed: Vec<LinkId>,
     /// The segments of the lattice built on and open, in the order built, which the game builds
-    /// and the level does not; see [`lattice`](Self::lattice).
-    #[serde(skip)]
+    /// and the level does not, though a map the game saved holds them; see
+    /// [`lattice`](Self::lattice).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub built: Vec<Segment>,
     /// The segments of the lattice being built on and not yet open: each takes a through lane,
     /// each way, from a street it will meet where no junction is laid yet.
     #[serde(skip)]
     pub works: Vec<Segment>,
     /// What the player has chosen to control a built street's junction with, by its point on
-    /// the lattice; one not chosen takes [`default_control`](Self::default_control).
-    #[serde(skip)]
+    /// the lattice; one not chosen takes [`default_control`](Self::default_control). A map the
+    /// game saved holds them, each a `[[control]]` with its point `at` and its `control`.
+    #[serde(default, rename = "control", with = "chosen", skip_serializing_if = "Vec::is_empty")]
     pub controls: Vec<([usize; 2], Control)>,
     /// How a block's trips to the other blocks fall off with the time between them, which the
     /// game sets and the level does not: none unless set, every destination then drawing by its
@@ -65,7 +67,8 @@ impl Near {
 
 /// A stretch of the lattice between two neighbouring points on one of its lines, each point by
 /// its column and row among the lattice's lines, the lesser first.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Segment {
     pub a: [usize; 2],
     pub b: [usize; 2],
@@ -91,10 +94,33 @@ impl Segment {
 
 /// How a built street's junction is controlled: by the city's fixed-time signals, or with the
 /// street that was there first keeping its way and the others giving way to it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Control {
     Signals,
     GiveWay,
+}
+
+/// The controls chosen, as a map holds them: a `[[control]]` each, its point `at` and its
+/// `control`.
+mod chosen {
+    use super::Control;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Deserialize, Serialize)]
+    #[serde(deny_unknown_fields)]
+    struct Chosen {
+        at: [usize; 2],
+        control: Control,
+    }
+
+    pub fn serialize<S: Serializer>(controls: &[([usize; 2], Control)], s: S) -> Result<S::Ok, S::Error> {
+        controls.iter().map(|&(at, control)| Chosen { at, control }).collect::<Vec<_>>().serialize(s)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<([usize; 2], Control)>, D::Error> {
+        Ok(Vec::<Chosen>::deserialize(d)?.into_iter().map(|c| (c.at, c.control)).collect())
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -285,14 +311,15 @@ pub struct Block {
     #[serde(default)]
     pub leasable_area: Option<f64>,
     /// The part of the block the use stands on, which the game sets as a street cuts it and
-    /// the level does not.
-    #[serde(skip)]
+    /// the level does not, though a map the game saved holds it for a block cut.
+    #[serde(default, skip_serializing_if = "Part::is_whole")]
     pub part: Part,
 }
 
 /// Which of a block's parts a [`Block`]'s use stands on: the whole block, the half of one cut
 /// by a street built across it, or the quarter of one cut both ways ([`StarterCity::cut`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Part {
     #[default]
     Whole,
@@ -307,6 +334,10 @@ pub enum Part {
 }
 
 impl Part {
+    fn is_whole(&self) -> bool {
+        *self == Part::Whole
+    }
+
     /// Where the part lies on its block, as shares of the block's side from its south-west
     /// corner: west, south, east and north.
     pub fn span(self) -> [f64; 4] {
@@ -594,22 +625,37 @@ impl StarterCity {
         if !(0.0..24.0).contains(&city.demand.starts_at) {
             return Err("demand: the game starts at an hour from 0 to 24".into());
         }
+        let founded = StarterCity { built: Vec::new(), ..city.clone() };
+        if let Some(e) = (!city.built.is_empty()).then(|| founded.build_refusal(&city.built)).flatten() {
+            return Err(format!("built: {e}"));
+        }
+        for b in &city.demand.blocks {
+            if !city.cut(b.column, b.row).unwrap_or(vec![Part::Whole]).contains(&b.part) {
+                return Err(format!(
+                    "demand: the streets built leave no {:?} part of the block at column {}, row {}",
+                    b.part, b.column, b.row
+                ));
+            }
+        }
+        let (xs, ys) = city.lattice();
+        for (n, &(p, _)) in city.controls.iter().enumerate() {
+            if p[0] >= xs.len() || p[1] >= ys.len() || city.founded_junction(p) || city.controls[..n].iter().any(|c| c.0 == p) {
+                return Err(format!("control: no control can be chosen at {p:?}"));
+            }
+        }
         Ok(city)
     }
 
     /// The map of the city as it stands, as [`parse`](Self::parse) reads it: its grid, signals
-    /// and demand, the blocks' floor as development has grown it. Refused while a street is
-    /// built, being built or closed, or a junction's control chosen, as the map holds none of
-    /// them and would lose them.
+    /// and demand, the blocks' floor as development has grown it and their parts, the streets
+    /// built in the order built and the controls chosen. Refused while a street is being built
+    /// or closed, as the map holds neither and would lose them.
     pub fn map(&self) -> Result<String, String> {
-        if !self.built.is_empty() || !self.works.is_empty() {
-            return Err("the map holds no built streets, so a city with one is not saved".into());
+        if !self.works.is_empty() {
+            return Err("the map holds no streets being built, so a city with one is not saved".into());
         }
         if !self.closed.is_empty() {
             return Err("the map holds no closed streets, so a city with one is not saved".into());
-        }
-        if !self.controls.is_empty() || self.demand.blocks.iter().any(|b| b.part != Part::Whole) {
-            return Err("the map holds whole blocks and no chosen controls, so this city is not saved".into());
         }
         let text = toml::to_string(self).map_err(|e| e.to_string())?;
         Ok(format!("# A city saved from the game, as it stood: its grid, signals and demand.\n\n{text}"))
