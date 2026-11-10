@@ -37,6 +37,11 @@ description: |
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c. The
   engine keeps the zero, since the one time serves both the spillovers and the commute within a
   block, and leaving the own block out would part the two. [inference]
+  From 9ab98070 the own block is left out of the spillover sums by the gameplay default arsw-own-
+  block-spillover, and the own block's time of zero serves the commute within a block alone.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 9ab98070. So
+  the two uses the one time served are parted, as the earlier entry said leaving the own block out
+  would need. [inference]
 properties:
   choice_kind: gameplay-default
   key: arsw-travel-time

@@ -69,6 +69,14 @@ description: |
   defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c. The round still weighs the residual
   against no existing use, since the values are English benchmarks for a typical site and the
   game's blocks carry no such use. [inference]
+  From 9ab98070, with a block's own density out of its spillovers, 7 rounds grow the city to 1678
+  dwellings and 46702 m² of commercial floor, against 6 to 1656, and the mixed block to 238
+  dwellings against 216. [verified] Source: [the development probe](../../catalog/ce-development-
+  probe.md) at 9ab98070. A permit of 140 dwellings on the mixed block now stops it at 2 rounds
+  rather than 3, and with no permit its price against the others falls to 1.0332. [verified]
+  Source: [the regulation price probe](../../catalog/ce-regulation-price-probe.md) at 9ab98070.
+  The mixed block's homes pay more to build once the largest offices no longer lift their own
+  productivity, so development runs a round longer. [inference]
 properties:
   choice_kind: gameplay-default
   key: development-step

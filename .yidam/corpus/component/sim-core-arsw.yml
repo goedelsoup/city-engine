@@ -45,6 +45,16 @@ description: |
   [sim-core](../../catalog/ce-sim-core.md) at 552e390b. At the quantitative city's parameters θ
   is -0.2063 and λ + α 0.8657. [verified] Source: [the open city
   probe](../../catalog/ce-open-city-probe.md) at f31b317f.
+  From 9ab98070 the model says whether a block's own workers and residents count in the densities
+  around it, and the gameplay default arsw-own-block-spillover leaves them out, the specification
+  urban-land-markets' model node holds was estimated; a city where no commute is worth anything is
+  refused. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  9ab98070. On the starter city the middle block's land now earns 2.0344 times the mean against
+  2.1075 and the mixed block's 1.6849 against 1.6324, while the row of nine blocks, whose one
+  block of offices has no workers around it but its own, counts the own block and is unchanged.
+  [verified] Source: [the arsw probe](../../catalog/ce-arsw-probe.md) at 9ab98070. So a block's
+  own density had held the largest block of offices up most, and leaving it out moves land value
+  toward the smaller blocks of work. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/arsw.rs
