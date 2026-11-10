@@ -62,10 +62,13 @@ pub struct Prices {
 }
 
 impl Prices {
-    /// The model's prices on `game`'s blocks, its development founded as `game`'s city, with its parameters, the times between the blocks,
-    /// the pro forma and what a round of development reads, under `root`.
-    pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
-        let development = DevelopmentDefaults::load(root)?.founded_on(game.city())?;
+    /// The model's prices on `game`'s blocks, its development founded as `game`'s city was, as
+    /// the game holds it or else as its city stands, and held so by the game, with its
+    /// parameters, the times between the blocks, the pro forma and what a round of development
+    /// reads, under `root`.
+    pub fn load(root: &std::path::Path, game: &mut Game) -> Result<Self, String> {
+        let development = DevelopmentDefaults::load(root)?.founded_for(game)?;
+        game.set_founding(development.founded);
         let values = development.values(game.city())?;
         let kerbs = values.iter().map(|b| game.city().kerbs(b.column, b.row)).collect();
         let (macro_, fleet) = (MacroDefaults::load(root)?, FleetDefaults::load(root, &MicroDefaults::load(root)?)?);
@@ -300,8 +303,8 @@ mod tests {
     #[test]
     fn every_block_has_a_price_and_its_four_kerbs_find_it() {
         let root = pack::repo_root().expect("repo root");
-        let game = Game::load(&root).expect("starter city");
-        let prices = Prices::load(&root, &game).expect("arsw defaults");
+        let mut game = Game::load(&root).expect("starter city");
+        let prices = Prices::load(&root, &mut game).expect("arsw defaults");
         let g = game.city();
         assert_eq!(prices.values.len(), (g.grid.columns - 1) * (g.grid.rows - 1));
         for (b, k) in prices.values.iter().zip(&prices.kerbs) {
@@ -317,8 +320,8 @@ mod tests {
     #[test]
     fn the_levy_steps_through_its_shares_and_lowers_what_homes_leave_for_land() {
         let root = pack::repo_root().expect("repo root");
-        let game = Game::load(&root).expect("starter city");
-        let mut prices = Prices::load(&root, &game).expect("defaults");
+        let mut game = Game::load(&root).expect("starter city");
+        let mut prices = Prices::load(&root, &mut game).expect("defaults");
         let free: Vec<_> = prices.values.iter().map(|b| prices.residuals(b)).collect();
         prices.step_levy();
         assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 11.7 thousand 2024 dollars a dwelling");
@@ -337,7 +340,7 @@ mod tests {
     fn rounds_of_development_grow_the_city_s_workers_and_the_blocks_that_pay_with_them() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
-        let mut prices = Prices::load(&root, &game).expect("defaults");
+        let mut prices = Prices::load(&root, &mut game).expect("defaults");
         let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         let before = homes(&game);
         prices.develop(&mut game);
@@ -361,7 +364,7 @@ mod tests {
     fn the_permit_steps_from_the_level_s_through_the_most_and_least_held_and_the_least_stops_growth() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load(&root).expect("starter city");
-        let mut prices = Prices::load(&root, &game).expect("defaults");
+        let mut prices = Prices::load(&root, &mut game).expect("defaults");
         assert!(prices.permit().is_none() && prices.permit_text().contains("none"));
         prices.step_permit();
         let most = prices.permit().expect("most");

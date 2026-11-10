@@ -142,7 +142,7 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
-    let prices = match price::Prices::load(&root, &game) {
+    let prices = match price::Prices::load(&root, &mut game) {
         Ok(p) => p,
         Err(e) => {
             eprintln!("viewer: {e}");
@@ -588,12 +588,18 @@ mod tests {
     fn a_saved_map_loads_again_as_the_city_it_was_saved_from() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load_map(&root, "larger-city.toml", None).expect("larger city");
-        price::Prices::load(&root, &game).expect("prices").develop(&mut game);
+        let mut prices = price::Prices::load(&root, &mut game).expect("prices");
+        prices.develop(&mut game);
         let file = "target/viewer-test-saved-city.toml";
         save_map(&game, &root, file).expect("saved");
-        let again = Game::load_map(&root, file, None).expect("loads again");
+        let mut again = Game::load_map(&root, file, None).expect("loads again");
         let floor = |g: &Game| g.city().demand.blocks.iter().map(|b| (b.column, b.row, b.dwellings, b.floor_area)).collect::<Vec<_>>();
         assert_eq!(floor(&again), floor(&game));
+        let mut priced = price::Prices::load(&root, &mut again).expect("prices again");
+        assert_eq!(again.founding(), game.founding());
+        prices.develop(&mut game);
+        priced.develop(&mut again);
+        assert_eq!(floor(&again), floor(&game), "a saved city grows on as it would have");
         let mut signed = Game::load(&root).expect("starter city");
         let mut limit = speed::SpeedControl::load(&root, &signed).expect("limits");
         limit.step(&mut signed);
@@ -640,7 +646,7 @@ mod tests {
     fn the_larger_city_loads_every_part_of_the_viewer_and_develops_and_charges() {
         let root = pack::repo_root().expect("repo root");
         let mut game = Game::load_map(&root, "larger-city.toml", None).expect("larger city");
-        let mut prices = price::Prices::load(&root, &game).expect("prices founded on the larger city");
+        let mut prices = price::Prices::load(&root, &mut game).expect("prices founded on the larger city");
         let g = game.city();
         assert_eq!(prices.values.len(), (g.grid.columns - 1) * (g.grid.rows - 1));
         wear::Wear::load(&root, &game).expect("wear");
