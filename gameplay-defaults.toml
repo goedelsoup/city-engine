@@ -1025,7 +1025,7 @@ value = "pooled-efficient-gmm-division-and-reunification-of-berlin"
 corpus = "urban-land-markets"
 gap_kind = "selection"
 gap = "urban-land-markets exports Ahlfeldt, Redding, Sturm and Wolf's quantitative city with three parameter sets, efficient GMM estimates from Berlin's division, from its reunification, and pooled over both, each with the paper's three chosen shares, and names none for an engine's use. The model node holds open whether the spillover parameters estimated in Berlin hold in other cities."
-rationale = "The pooled set, the one the engine read around the pack before it carried the model, and the one whose rho is estimated with the smallest error. Running a Berlin estimate in the engine's city, at each estimate's mean, is the engine's doing, not a corpus claim."
+rationale = "The pooled set, the one the engine read around the pack before it carried the model, and the one whose rho is estimated with the smallest error. Running a Berlin estimate in the engine's city, at each estimate's mean, is the engine's doing, not a corpus claim. From 6fd9d823 urban-land-markets' model node holds that the authors take the pooled set themselves, to exploit all of the variation in the data, and run their counterfactuals with agglomeration on it."
 used_by = "binding::game_quantitative_city, through game::ArswDefaults::load, which the viewer's prices, a round of development and the arsw, pro forma and development probes read."
 
 [[entry]]
@@ -1059,8 +1059,8 @@ unit = "1/yr"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-finance-rate.yml"
-gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value."
-rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done."
+gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value. From 6fd9d823 its pro forma node holds US builders' debt in mid-2026, NAHB's AD&C survey, at contract rates of 7.0 to 8.1% plus about one point, and infers that 6% a year is below the cost of builders' debt before the equity behind it is priced; the rate stays open."
+rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done. The node's inference says the figure is low for a builder's whole cost of money; it is kept so the game develops as it did, and is not read from NAHB's rates, which price debt alone."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
@@ -1071,8 +1071,8 @@ unit = "yr"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-build-period.yml"
-gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size."
-rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end."
+gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size. From 6fd9d823 its pro forma node holds the Census Survey of Construction's mean time from start to completion in 2025, 7.4 months for one-unit buildings and 19.1 for buildings of 20 or more units, construction alone, and infers that two years exceeds every structure type's construction time; the period stays open."
+rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end. Two years runs past construction alone, which the node's inference says; it is kept as a period that takes in the approvals and sale construction leaves out, and so the game develops as it did."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
@@ -1094,8 +1094,8 @@ unit = "%"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "model/residual-land-value-pro-forma.yml"
-gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time."
-rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time."
+gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time. From 6fd9d823 the pro forma node holds existing-use values for England, the VOA's 2019 typical values, £600,000 a hectare for industrial land outside London and £23,000 for agricultural, and holds the premium a landowner requires open."
+rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time. The VOA's values are English benchmarks for a typical site and the game's city has no such use on its blocks, so the round still weighs the residual against none."
 used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."
 
 [[entry]]
@@ -1127,8 +1127,8 @@ unit = "s"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
-gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by."
-rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks."
+gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by. From 6fd9d823 the node holds that the estimates leave a block's own density out of the spillover sums, and infers that counting it at full weight, a time of zero, is not the specification estimated; whether the counterfactuals put the own block back is held open."
+rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks. The time serves both a block's spillovers and the commute within it, so leaving the own block out of the sums would part the two in the model's code; it is not yet done, and the game runs as it did."
 used_by = "binding::game_own_block_time, through game::BlockTimes::load."
 
 [[entry]]
