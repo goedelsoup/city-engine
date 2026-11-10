@@ -297,3 +297,9 @@ why not. The viewer loads it again given that file. The session's clock, ledger 
 not in the map. The test a_saved_map_loads_again_as_the_city_it_was_saved_from develops the
 larger city a round, saves it, loads it again and holds that the blocks' floor is the same, and
 that the starter city with a street closed is not saved. The crate's 23 tests pass.
+At 5ba0698f K saves by Game::map, so the map holds the streets closed and the limits signed, and
+SpeedControl::load starts at the step of LIMITS the city is signed with, and with the homes
+signed if every street beside them is. The test a_saved_map_loads_again_as_the_city_it_was_saved_from
+now also steps the limit to 50 km/h, signs the homes, closes a link, saves and loads again, and
+holds that the link is closed and the control is at the same step with the homes signed. The
+crate's 23 tests pass.

@@ -89,10 +89,9 @@ struct Save {
     said: Option<String>,
 }
 
-/// Writes the map of `game`'s city as it stands ([`game::StarterCity::map`]) to `file` under
-/// `root`.
+/// Writes the map of `game` as it stands ([`Game::map`]) to `file` under `root`.
 fn save_map(game: &Game, root: &std::path::Path, file: &str) -> Result<(), String> {
-    let map = game.city().map()?;
+    let map = game.map()?;
     let path = root.join(file);
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -595,9 +594,17 @@ mod tests {
         let again = Game::load_map(&root, file, None).expect("loads again");
         let floor = |g: &Game| g.city().demand.blocks.iter().map(|b| (b.column, b.row, b.dwellings, b.floor_area)).collect::<Vec<_>>();
         assert_eq!(floor(&again), floor(&game));
-        let mut closed = Game::load(&root).expect("starter city");
-        assert!((0..80).any(|l| closed.set_closed(&[LinkId(l)], true).is_ok()));
-        assert!(save_map(&closed, &root, file).unwrap_err().contains("closed"));
+        let mut signed = Game::load(&root).expect("starter city");
+        let mut limit = speed::SpeedControl::load(&root, &signed).expect("limits");
+        limit.step(&mut signed);
+        limit.toggle_homes(&mut signed);
+        assert!((0..80).any(|l| signed.set_closed(&[LinkId(l)], true).is_ok()));
+        save_map(&signed, &root, file).expect("saved");
+        let again = Game::load_map(&root, file, None).expect("loads again");
+        assert_eq!(again.city().closed, signed.city().closed);
+        let again_limit = speed::SpeedControl::load(&root, &again).expect("limits");
+        assert_eq!((again_limit.at, again_limit.homes), (limit.at, limit.homes));
+        assert_eq!((limit.at, limit.homes), (1, true));
     }
 
     #[test]

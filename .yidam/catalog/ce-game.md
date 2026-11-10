@@ -1045,3 +1045,15 @@ rounds of development, saves the city and loads the map again. It holds that the
 the controls, the links, the blocks with their parts, the workers and every hour's trips are
 the same, that a city with a street closed is not saved, and that a map with half the street
 across the block is refused for its loose end. The crate's 103 tests pass.
+At 5ba0698f Game::map writes the city's map by StarterCity::map and, in a [game] table, the links
+closed by id, the city's speed limit and each limit streets are signed with in its place with
+their links, each by km/h rounded to a millionth. Game::load_text takes the [game] table out,
+lays the city and then closes those links by Game::set_closed and signs those limits by
+Game::set_street_limit, each limit's share as SpeedLimitDefaults gives it under the root the
+map is loaded under, the city's limit used unless the caller gives one. A link the city does not
+have is refused. StarterCity::map still refuses a city with a link closed. The test
+a_game_saved_with_streets_closed_and_signed_loads_again_closed_and_signed_alike closes a link,
+signs the city 40 km/h and the streets beside homes 30 km/h, saves the game and loads it again.
+It holds that the link closed, the city's limit, every link's limit, the cars' set and every
+hour's trips are the same, and that a map naming link 9999 is refused. The crate's 104 tests
+pass.

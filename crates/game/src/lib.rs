@@ -29,6 +29,7 @@ use std::thread::{self, JoinHandle};
 
 use pack::defaults::{corpora_names, load_choices, ChoicesFile};
 use pack::Pack;
+use serde::{Deserialize, Serialize};
 use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswalk, PedestrianTurns, Trips};
 use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::{energy_sum, line_level, AsphaltAlbedo, Lden, NonExhaustPm25, RollingNoise};
@@ -2753,6 +2754,28 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
     (0..n).map(|l| v.get(l).copied().unwrap_or(0.0)).collect()
 }
 
+/// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
+/// limit the city's streets are signed with, km/h, and each limit streets are signed with in
+/// its place.
+#[derive(Debug, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Saved {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    closed: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    km_h: Option<f64>,
+    #[serde(default, rename = "street", skip_serializing_if = "Vec::is_empty")]
+    streets: Vec<Signed>,
+}
+
+/// A limit, km/h, and the links signed with it in place of the city's.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Signed {
+    km_h: f64,
+    links: Vec<usize>,
+}
+
 pub struct Game {
     lens: Lens,
     clock: Clock,
@@ -2860,9 +2883,19 @@ impl Game {
     }
 
     /// As [`load_map`](Self::load_map), the map read from `text` rather than a file under `root`:
-    /// one [`StarterCity::map`] wrote, say.
+    /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
+    /// laid: the links closed, the city signed with its limit unless `km_h` gives one, and the
+    /// streets signed with theirs, each limit's share as `root`'s defaults give it.
     pub fn load_text(root: &Path, text: &str, km_h: Option<f64>) -> Result<Self, String> {
-        let city = StarterCity::parse(text)?;
+        let mut table: toml::Table = text.parse().map_err(|e: toml::de::Error| e.to_string())?;
+        let (city, saved) = match table.remove("game") {
+            Some(game) => {
+                let saved: Saved = game.try_into().map_err(|e: toml::de::Error| format!("game: {e}"))?;
+                (StarterCity::parse(&toml::to_string(&table).map_err(|e| e.to_string())?)?, saved)
+            }
+            None => (StarterCity::parse(text)?, Saved::default()),
+        };
+        let km_h = km_h.or(saved.km_h);
         let macro_ = MacroDefaults::load(root)?;
         macro_.check(&city)?;
         let signed = SpeedLimitDefaults::load(root, km_h)?;
@@ -2875,7 +2908,47 @@ impl Game {
         game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         game.set_walkers(&PedestrianDefaults::load(root)?)?;
+        let n = game.lens.meso().graph().link_count();
+        let links = |ids: &[usize]| match ids.iter().find(|&&l| l >= n) {
+            Some(l) => Err(format!("game: the city has no link {l}")),
+            None => Ok(ids.iter().map(|&l| LinkId(l)).collect::<Vec<_>>()),
+        };
+        if !saved.closed.is_empty() {
+            game.set_closed(&links(&saved.closed)?, true)?;
+        }
+        for street in &saved.streets {
+            game.set_street_limit(&links(&street.links)?, SpeedLimitDefaults::load(root, Some(street.km_h))?.limit)?;
+        }
         Ok(game)
+    }
+
+    /// The map of the game as it stands, as [`load_text`](Self::load_text) reads it: its city's
+    /// ([`StarterCity::map`]), and in a `[game]` table the links closed, the city's limit and
+    /// the limits streets are signed with in its place, by km/h to a millionth, their shares
+    /// left to the defaults the map is loaded under. Refused while a street is being built.
+    pub fn map(&self) -> Result<String, String> {
+        let mut city = self.city.clone();
+        let closed = std::mem::take(&mut city.closed);
+        let mut text = city.map()?;
+        let km_h = |l: &SpeedLimit| (l.limit * 3.6 * 1e6).round() / 1e6;
+        let mut streets: Vec<Signed> = Vec::new();
+        for (l, limit) in self.streets.iter().enumerate() {
+            let Some(k) = limit.as_ref().map(km_h) else { continue };
+            match streets.iter_mut().find(|s| s.km_h == k) {
+                Some(s) => s.links.push(l),
+                None => streets.push(Signed { km_h: k, links: vec![l] }),
+            }
+        }
+        let game = Saved { closed: closed.iter().map(|l| l.0).collect(), km_h: self.limit.as_ref().map(km_h), streets };
+        if !game.closed.is_empty() || game.km_h.is_some() || !game.streets.is_empty() {
+            #[derive(Serialize)]
+            struct Table<'a> {
+                game: &'a Saved,
+            }
+            text.push('\n');
+            text.push_str(&toml::to_string(&Table { game: &game }).map_err(|e| e.to_string())?);
+        }
+        Ok(text)
     }
 
     /// `city` on the lens, with the whole city in view, at speed 1, its trips assigned.
@@ -4716,12 +4789,35 @@ mod tests {
         for h in 0..24 {
             assert_eq!(trips(&again, h), trips(&g, h), "hour {h}");
         }
-        let mut closed = game();
-        assert!((0..80).any(|l| closed.set_closed(&[LinkId(l)], true).is_ok()));
-        assert!(closed.city().map().unwrap_err().contains("closed"));
         let half = map.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
         assert_ne!(half, map);
         assert!(StarterCity::parse(&half).unwrap_err().starts_with("built: the street would end at [2, 2]"));
+    }
+
+    #[test]
+    fn a_game_saved_with_streets_closed_and_signed_loads_again_closed_and_signed_alike() {
+        let root = pack::repo_root().unwrap();
+        let mut g = game();
+        assert!(!g.map().unwrap().contains("[game]"), "nothing of the game's to save");
+        let shut = (0..80).map(LinkId).find(|&l| g.set_closed(&[l], true).is_ok()).unwrap();
+        assert!(g.city().map().unwrap_err().contains("closed"), "the city alone holds no closures");
+        g.set_speed_limit(&SpeedLimitDefaults::load(&root, Some(40.0)).unwrap()).unwrap();
+        let homes = g.streets_beside_homes();
+        g.set_street_limit(&homes, SpeedLimitDefaults::load(&root, Some(30.0)).unwrap().limit).unwrap();
+        let map = g.map().unwrap();
+        assert!(map.contains("[game]") && map.contains("km_h = 40.0") && map.contains("[[game.street]]"));
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!(again.city().closed, vec![shut]);
+        assert_eq!(again.speed_limit(), g.speed_limit());
+        let n = g.lens().meso().graph().link_count();
+        assert!((0..n).map(LinkId).all(|l| again.street_limit(l) == g.street_limit(l)));
+        assert_eq!(again.defaults().idm.1, g.defaults().idm.1);
+        let trips = |g: &Game, h| g.trips_in(h).0.iter().map(|t| (t.origin, t.destination, t.rate)).collect::<Vec<_>>();
+        for h in 0..24 {
+            assert_eq!(trips(&again, h), trips(&g, h), "hour {h}");
+        }
+        let bad = map.replace("[game]\n", "[game]\nclosed = [9999]\n").replace(&format!("closed = [{}]\n", shut.0), "");
+        assert!(Game::load_text(&root, &bad, None).err().unwrap().contains("no link 9999"));
     }
 
     #[test]

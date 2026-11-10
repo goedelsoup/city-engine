@@ -200,6 +200,9 @@ description: |
   they cut, and is refused only while a street is being built or is closed; a map whose streets
   the founded city would refuse to build is refused on load. [verified] Source: [the
   game](../../catalog/ce-game.md) at a8a70bbf.
+  From 5ba0698f a saved game holds the links closed and the limits signed, city-wide and on
+  streets, made again once the city is laid, each limit by its km/h with its share from the
+  defaults loaded. [verified] Source: [the game](../../catalog/ce-game.md) at 5ba0698f.
 properties:
   crate: game
   source_path: crates/game
