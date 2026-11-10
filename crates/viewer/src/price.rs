@@ -17,7 +17,9 @@
 //! `P` steps the permit each round of development grows under ([`game::Permit`]), standing in
 //! for land-use regulation, whose limits no corpus gives: the level's own, none in the starter
 //! city, then the most any block holds as the city loads, and then the least any block holds,
-//! under which no block may grow. The steps are control choices.
+//! under which no block may grow. The steps are control choices. The game holds the permit
+//! stepped to, so a saved map holds it; opened again, the steps are those of the city as it
+//! loads, at the one saved, and if it is none of them it is a fourth step, the one saved.
 //!
 //! `V` steps the levy the city charges on building homes through [`LEVIES`], shares of
 //! construction cost, a control choice: new floor for living pays it as it pays the fees, so the
@@ -55,7 +57,7 @@ pub struct Prices {
     pub rounds: usize,
     pub last: String,
     /// The permits `P` steps through, the level's own first, and where among them it is.
-    pub permits: [Option<Permit>; 3],
+    pub permits: Vec<Option<Permit>>,
     pub permit_at: usize,
     /// Where in [`LEVIES`] the levy is.
     pub levy_at: usize,
@@ -70,6 +72,11 @@ impl Prices {
         let development = DevelopmentDefaults { levy: game.levy(), ..DevelopmentDefaults::load(root)?.founded_for(game)? };
         game.set_founding(development.founded);
         let levy_at = LEVIES.iter().position(|&l| l == game.levy()).unwrap_or(0);
+        let mut permits = permits(game.city()).to_vec();
+        let permit_at = permits.iter().position(|&p| p == game.permit()).unwrap_or_else(|| {
+            permits.push(game.permit());
+            permits.len() - 1
+        });
         let values = development.values(game.city())?;
         let kerbs = values.iter().map(|b| game.city().kerbs(b.column, b.row)).collect();
         let (macro_, fleet) = (MacroDefaults::load(root)?, FleetDefaults::load(root, &MicroDefaults::load(root)?)?);
@@ -83,8 +90,8 @@ impl Prices {
             fleet,
             rounds: 0,
             last: String::new(),
-            permits: permits(game.city()),
-            permit_at: 0,
+            permits,
+            permit_at,
             levy_at,
         })
     }
@@ -99,14 +106,15 @@ impl Prices {
         self.permits[self.permit_at]
     }
 
-    /// Steps to the next permit, back to the level's own after the last.
-    pub fn step_permit(&mut self) {
+    /// Steps to the next permit, back to the level's own after the last, and has `game` hold it.
+    pub fn step_permit(&mut self, game: &mut Game) {
         self.permit_at = (self.permit_at + 1) % self.permits.len();
+        game.set_permit(self.permit()).expect("each step lets a block hold what some block holds");
     }
 
     /// The readout's line for the permit.
     pub fn permit_text(&self) -> String {
-        let step = ["the level's", "the most any block holds", "the least any block holds"][self.permit_at];
+        let step = ["the level's", "the most any block holds", "the least any block holds", "the one saved"][self.permit_at];
         match self.permit() {
             None => format!("permit ({step}): none"),
             Some(p) => {
@@ -249,9 +257,9 @@ fn develop(input: Res<ButtonInput<KeyCode>>, mut city: ResMut<City>, mut prices:
 }
 
 /// `P` steps the permit.
-fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>) {
+fn permit(input: Res<ButtonInput<KeyCode>>, mut prices: ResMut<Prices>, mut city: ResMut<City>) {
     if input.just_pressed(KeyCode::KeyP) {
-        prices.step_permit();
+        prices.step_permit(&mut city.game);
     }
 }
 
@@ -371,16 +379,36 @@ mod tests {
         let mut game = Game::load(&root).expect("starter city");
         let mut prices = Prices::load(&root, &mut game).expect("defaults");
         assert!(prices.permit().is_none() && prices.permit_text().contains("none"));
-        prices.step_permit();
+        prices.step_permit(&mut game);
         let most = prices.permit().expect("most");
         assert_eq!((most.dwellings, most.floor_area), (Some(240.0), Some(22500.0)));
-        prices.step_permit();
+        prices.step_permit(&mut game);
         assert!(prices.permit_text().contains("the least any block holds"), "{}", prices.permit_text());
         let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         let before = homes(&game);
         prices.develop(&mut game);
         assert!(prices.last.contains("nothing grew") && homes(&game) == before, "{}", prices.last);
-        prices.step_permit();
-        assert_eq!(prices.permit_at, 0);
+        prices.step_permit(&mut game);
+        assert_eq!((prices.permit_at, game.permit()), (0, None));
+        // Saved at the most any block holds, it opens again there; saved at a permit none of the
+        // steps is, as one may be once the city has grown, that is a fourth step, the one saved.
+        prices.step_permit(&mut game);
+        assert_eq!(game.permit(), Some(most));
+        let file = "target/viewer-test-permit-city.toml";
+        let reopen = |g: &Game| {
+            std::fs::write(root.join(file), g.map().expect("map")).expect("saved");
+            let mut again = Game::load_map(&root, file, None).expect("loads again");
+            let opened = Prices::load(&root, &mut again).expect("prices again");
+            (again, opened)
+        };
+        let (_, opened) = reopen(&game);
+        assert_eq!((opened.permit_at, opened.permits.len(), opened.permit()), (1, 3, Some(most)));
+        let other = Permit { dwellings: Some(100.0), floor_area: None };
+        game.set_permit(Some(other)).expect("a permit");
+        let (mut again, mut opened) = reopen(&game);
+        assert_eq!((opened.permit_at, opened.permits.len(), opened.permit()), (3, 4, Some(other)));
+        assert!(opened.permit_text().contains("the one saved"), "{}", opened.permit_text());
+        opened.step_permit(&mut again);
+        assert_eq!((opened.permit_at, again.permit()), (0, None));
     }
 }

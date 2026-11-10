@@ -201,7 +201,7 @@ fn one() -> f64 {
 /// of floor and leasable area together for work, the same on every block. Either may be left
 /// unset, and development grows that floor without a limit. It never takes floor away from a
 /// block that already holds more.
-#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Permit {
     #[serde(default)]

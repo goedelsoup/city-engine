@@ -1328,7 +1328,7 @@ Run one signalized approach with
   `-- target/saved-city.toml`, with the streets built, the controls chosen and the blocks they
   cut, the streets closed, the speed limits signed and the cordon charged, starting at the hour
   of day it reached, the ledger as it had booked it, the streets being built, each to open
-  when it would have, the trials switched, the levy set and the founding its prices are read
+  when it would have, the trials switched, the levy set, the permit chosen and the founding its prices are read
   against, so a grown city grows on as it would have, and `O` opens that saved map in place of
   the city shown, at the speed the viewer had; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
@@ -1348,7 +1348,8 @@ those where the pro forma says new floor would pay, and a street's panel adds it
 and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips
 follow without traffic restarting, and the HUD says what grew. `P` steps the permit each round
 grows under: the level's own, then the most any block holds, then the least, under which no
-block grows. `V` steps a levy on building homes through 0, 5, 10 and 20% of the cost, which
+block grows; a saved map holds the permit stepped to beside the level's own, and opens again at
+it, as a step of its own if the grown city's steps no longer hold it. `V` steps a levy on building homes through 0, 5, 10 and 20% of the cost, which
 the rings, the panel and each round of development then read. `M` lists the city's budget, each
 line in its own price year's dollars and the totals within each price year, worked out again as
 development adds dwellings, streets are built or the cordon's charge changes, and under them
@@ -1572,7 +1573,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 292 sources · claims 1966v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 292 sources · claims 1967v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

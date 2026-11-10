@@ -1130,3 +1130,15 @@ cpi_u_carries_every_price_year_into_2025_dollars_and_fills_in_no_year now also h
 budget year booked closes once with the balances it booked, that a half year more closes none
 and a second half closes another, and that the closes serialise and are carried on from. The
 crate's 110 tests pass.
+
+At 90be4878 Game::develop keeps the map's own permit as the city's, in place of the permit the
+round grew under, so a saved map holds the level's permit as the level set it. The game holds
+the permit a player chose, the map's own until Game::set_permit sets one, which refuses a floor
+below nothing or not finite and changes nothing; Game::permit gives it. A saved map holds it as
+a permit table under the game table when it is not the map's own, a permit with neither floor
+set standing for none. Permit now derives PartialEq. The test
+a_game_saved_with_a_permit_chosen_loads_again_with_it_chosen_and_the_map_s_own_kept holds that
+the starter city saves no permit, that a permit of -1 dwellings is refused, that a round under a
+chosen permit of 40 dwellings leaves the city's own at none and saves the chosen one, which
+loads again, and that choosing none on a map with a permit of its own saves and loads as none.
+The crate's 111 tests pass.

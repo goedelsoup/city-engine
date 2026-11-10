@@ -95,7 +95,7 @@ description: |
     **Save the map.** From 2a301a6e `K` saves the city's map as it stands to
     `target/saved-city.toml`, which the viewer loads again, with the streets built from a8a70bbf
     and those closed and the limits signed from 5ba0698f, and the cordon charged and the hour
-    reached from 43ae203b, the ledger, which the budget carries on from, from 99068aec, the streets being built from e9d58db7, the trials switched from 389c6371, and the city's founding, which the prices found development on, from ff106581, and the levy from 296cc5bc. From a94dc3a9 `O` opens the saved map in place of the city shown, with every readout and control opened on it again. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 2a301a6e.
+    reached from 43ae203b, the ledger, which the budget carries on from, from 99068aec, the streets being built from e9d58db7, the trials switched from 389c6371, and the city's founding, which the prices found development on, from ff106581, and the levy from 296cc5bc, and the permit stepped to, opened again at its step, from 90be4878. From a94dc3a9 `O` opens the saved map in place of the city shown, with every readout and control opened on it again. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 2a301a6e.
 properties:
   crate: viewer
   source_path: crates/viewer
