@@ -339,6 +339,13 @@ the homes, and fall on the larger, −0.65. None of these is the pack's measure,
 gives a sign and no magnitude, so nothing is fitted to it. A draft prompt asks land-use-activity
 for its elasticities and which of Ewing and Cervero's 2010 and Stevens's 2017 estimates governs
 ([docs/open-questions](docs/open-questions/land-use-activity-vmt-elasticities.md)).
+Taking roadspace away and adding it are checked against travel-demand's signs the same way
+(`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
+it as they were, 21,037 vehicles a day against 21,033, and the city drives 0.7% more, where the
+pack says traffic across a screenline falls. Opening the ring adds 43% to the lane-km and 6.9%
+to the vehicle-km, an elasticity of 0.19, the pack's sign, but only because trips take its
+longer way round: the engine's trips are ITE's for its land and never answer its streets, so
+it has neither suppressed nor induced traffic. The pack gives no magnitude for either.
 The new building probe sets one round's new dwellings beside the prices of dwellings around them
 (`--example new-building-probe`). urban-land-markets' pack says new buildings lower rents
 within 250 m by about 6%, against listings 250 to 600 m away. In the engine the block that
