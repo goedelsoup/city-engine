@@ -653,3 +653,10 @@ pack now exports at verified, and adds koppelman-bhat-2006-model-26w-employment-
 entry holding the five density terms' node values, 0.0014, 0.0014, 0.0023, 0.0015 and 0.0023, in
 the unit the pack gave them before, which the pack at dc95d96f omits while their nodes hold the
 unit open.
+
+At 92ad336c the file drops ite-710-pm-entering-share, ite-820-pm-entering-share and
+ite-221-pm-entering-share, which land-use-activity's pack at 5ed7e3a5 now gives as 17%, 48% and
+61%. macro-demand-profile names LU 110, 140, 210, 215, 220, 221, 710 and 820 as having ITE's
+hourly shares, and macro-demand-profile-without-ite-shares now stands for LU 130 alone, whose
+shape the pack still does not give; it notes that 110 and 140 shapes exist and no mix of them is
+given.

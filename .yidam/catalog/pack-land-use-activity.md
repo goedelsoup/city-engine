@@ -61,3 +61,13 @@ its sign and gains a note pointing to the two, neither held as governing.
 destination-accessibility-decreases-vmt gains an elasticity of −0.2 against job accessibility by
 auto, verified, where the 2010 weighted average of 5 studies and the 2017 meta-regression agree;
 its note says distance to downtown is not exported. land-use-mix-vmt-sign-disputed is unchanged.
+
+Re-pinned at commit 92ad336c, at land-use-activity 5ed7e3a58511. The weekday vehicle time-of-day
+set ite-2022 gains hourly shares s_<code>_h00 to s_<code>_h23 for LU 110, 140, 710 and 820, 96
+parameters beside the 96 it held for 210, 215, 220 and 221. The ITE average-rate method gains
+the share entering at the peaks, e_<code>_weekday_am_peak and e_<code>_weekday_pm_peak, in %:
+williston-2025 LU 110 PM 14; ceqa-2022 LU 130 AM 81 and PM 22; sugar-grove-2022 LU 140 AM 76 and
+PM 31 a GFA; spokane-2025 LU 210 AM 25 and PM 63, LU 220 AM 24 and PM 63, LU 221 AM 23 and PM 61;
+msad51-2025 LU 520 AM 54 and PM 46; montgomery-2024 LU 710 AM 88 and PM 17, each verified; and
+palm-beach-county-2022 LU 820 AM 62 and PM 48, each at inference, with r_820_weekday_am_peak 0.84
+per 1,000 sq ft GLA, verified. Nothing is removed or changed. Conformance stays 6 of 6.

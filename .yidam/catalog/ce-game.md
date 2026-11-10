@@ -1147,3 +1147,6 @@ At 2e48c355 the doc of Game::map names the balances each budget year closed
 with and the permit chosen among what a saved map holds, and says the traffic on the streets is
 not saved, the city loaded sending its trips afresh from the hour it reached with its streets
 empty; the doc of Game::load_text names the permit among what it holds. No code changes.
+
+At 92ad336c Game's closing of a street goes through Lens::set_closed, closing its micro lanes to
+entry as well as its meso link.

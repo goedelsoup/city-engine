@@ -170,3 +170,8 @@ set's free_start_clear_distance. Conformance stays 20 of 39, every outcome match
 At e26546b9, with travel-demand re-pinned at dc95d96f, the report says Model 26W's coefficients are the
 pack's but for the employment density terms. Conformance stays 20 of 39, every outcome matching
 the baseline.
+
+At 92ad336c, with land-use-activity re-pinned at 5ed7e3a5, the report gives ITE's hourly shares for
+LU 210, 215, 220, 221, 710 and 820 and NTS's all-purpose profile for 130 alone; LU 710's busiest
+hour is 16:00 with 10.3% and LU 820's 12:00 with 8.9%, where NTS's gave 08:00 with 12.9%.
+Conformance stays 20 of 39, every outcome matching the baseline.

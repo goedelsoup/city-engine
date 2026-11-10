@@ -28,3 +28,5 @@ are unchanged.
 At 8f81dc03 traffic-design's pack_commit moves to 14f6ff14dd11e498b35151fff8b01f0ad7653b96.
 
 At e26546b9 travel-demand's pack_commit moves to dc95d96f682bf47633b66fae14e92df5864a11ef.
+
+At 92ad336c land-use-activity's pack_commit moves to 5ed7e3a58511d729aa9a2d52287476a576b56369.
