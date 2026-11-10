@@ -602,8 +602,14 @@ mod tests {
         let mut cordon = cordon::CordonControl::new(&signed);
         cordon.step(&mut signed);
         cordon.step(&mut signed);
+        budget::Budget::load(&root, &mut signed).expect("budget");
+        signed.frame(0.5);
         save_map(&signed, &root, file).expect("saved");
-        let again = Game::load_map(&root, file, None).expect("loads again");
+        let mut again = Game::load_map(&root, file, None).expect("loads again");
+        budget::Budget::load(&root, &mut again).expect("budget");
+        let booked = |g: &Game| g.ledger().map(|l| (l.years(), l.accounts().to_vec()));
+        assert_eq!(booked(&again), booked(&signed));
+        assert!(signed.ledger().unwrap().years() > 0.0);
         assert_eq!(again.city().closed, signed.city().closed);
         let again_limit = speed::SpeedControl::load(&root, &again).expect("limits");
         assert_eq!((again_limit.at, again_limit.homes), (limit.at, limit.homes));
