@@ -7,7 +7,11 @@ city-engine never writes to a corpus.
 `pathway/destination-accessibility-reduces-vmt.yml` and `pathway/land-use-mix-reduces-vmt.yml`,
 their eight `effect-estimate` nodes, and the findings `finding/ewing-cervero-2010-vmt-elasticities.yml`
 and `finding/stevens-2017-meta-regression.yml`.
-**Status:** drafted; not yet carried over.
+**Status:** answered at `d1f781c`, the engine's re-pin. Density exports two effects with
+elasticities, −0.04 (Ewing and Cervero 2010) and −0.22 (Stevens 2017), neither held as
+governing; destination accessibility exports −0.2 against job accessibility by auto, distance
+to downtown not exported; land-use mix stays `mixed` with no magnitude. The density and
+accessibility probes print them beside the engine's figures from this re-pin, fitted to nothing.
 
 ---
 

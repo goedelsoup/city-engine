@@ -345,16 +345,21 @@ the larger city's from 7,680 to 8,432 (`--example density-vkt-probe`, its map an
 Against the dwellings, the kilometres a person trip fall on both, an arc elasticity of −0.16 and
 −0.46, the sign land-use-activity's pack gives for density on vehicle-miles. The blocks' trips'
 kilometres a dwelling rise slightly on the starter city, +0.04, as floor for work grows beside
-the homes, and fall on the larger, −0.65. None of these is the pack's measure, and the pack
-gives a sign and no magnitude, so nothing is fitted to it. A draft prompt asks land-use-activity
-for its elasticities and which of Ewing and Cervero's 2010 and Stevens's 2017 estimates governs
+the homes, and fall on the larger, −0.65. The pack, pinned at `d1f781c`, gives two elasticities
+of a household's vehicle-miles against its surroundings' density and holds neither as
+governing: −0.04, Ewing and Cervero's 2010 weighted average, and −0.22, Stevens's 2017
+meta-regression controlling for self-selection and publication bias. The probe prints both
+beside its own, labelled as the corpus's, and chooses neither. None of the engine's figures is
+the pack's measure, and nothing is fitted to either
 ([docs/open-questions](docs/open-questions/land-use-activity-vmt-elasticities.md)).
 Destination accessibility is checked across a map's blocks (`--example accessibility-vkt-probe`,
 the larger city unless a map is given). On the larger city a block's trips drive farther on the
 map the farther its mean drive to the floor for work, a slope of +0.16 in logs across its 48
 blocks with dwellings, so blocks nearer work drive less, the pack's sign; the starter city's 7
-are too few to show it, −0.03. The slope compares blocks of one city, not households holding
-other things equal, and nothing is fitted to it.
+are too few to show it, −0.03. The pack gives −0.20 against job accessibility by auto, where
+the 2010 weighted average and the 2017 meta-regression agree, and the probe prints it beside the
+slope. The slope is against time to work, which falls as access rises, and compares blocks of
+one city, not households holding other things equal, so nothing is fitted to it.
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
 it as they were, 21,037 vehicles a day against 21,033, and the city drives 0.7% more, where the
