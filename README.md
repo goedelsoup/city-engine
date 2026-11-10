@@ -1354,7 +1354,8 @@ line in its own price year's dollars and the totals within each price year, work
 development adds dwellings, streets are built or the cordon's charge changes, and under them
 the ledger's balance in each price year and the last street paid for, and the budget and the
 balance carried into 2025 dollars by CPI-U, labelled as the game's choice, with what the city
-owes, the interest it has paid and its debt limit, past which the street tool refuses a build. `C` steps a charge on the vehicles
+owes, the interest it has paid and its debt limit, past which the street tool refuses a build,
+and the carried balance as each of the latest eight budget years closed. `C` steps a charge on the vehicles
 driving into the office blocks through 0, 0.5, 1, 2 and 4 1990 dollars, outlines the blocks and
 gives the vehicles an hour crossing in; the game splits its trips again at each step. `S` steps
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
