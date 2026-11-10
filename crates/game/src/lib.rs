@@ -2833,8 +2833,8 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
 /// limit the city's streets are signed with, km/h, each limit streets are signed with in its
 /// place, the cordon charged, if any, the city's ledger, if one is open, the streets being
-/// built, the trials switched away from the defaults and the city's founding, if the game holds
-/// one.
+/// built, the trials switched away from the defaults, the city's founding, if the game holds
+/// one, and the levy on building homes, if one is set.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
@@ -2854,6 +2854,8 @@ struct Saved {
     trials: Switched,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     founding: Option<Founding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    levy: Option<f64>,
 }
 
 /// The trials switched on and off away from how the game loads them, by name.
@@ -3019,6 +3021,8 @@ pub struct Game {
     /// The city as founded, which development prices against; see
     /// [`set_founding`](Self::set_founding).
     founding: Option<Founding>,
+    /// The levy on building homes a player has set; see [`set_levy`](Self::set_levy).
+    levy: f64,
     /// The trials set, each with whether it is on, kept when the city is laid again.
     trials: Vec<(Trial, bool)>,
 }
@@ -3047,7 +3051,7 @@ impl Game {
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
     /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
     /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
-    /// cordon charged, the trials switched, the founding held, the works started again, each to open when it would
+    /// cordon charged, the trials switched, the founding and levy held, the works started again, each to open when it would
     /// have, before the rest;
     /// the ledger it was saved with is carried on from by the first ledger
     /// [opened](Self::open_ledger).
@@ -3115,6 +3119,9 @@ impl Game {
             }
             game.founding = Some(f);
         }
+        if let Some(levy) = saved.levy {
+            game.set_levy(levy).map_err(|e| format!("game: {e}"))?;
+        }
         for (names, on) in [(&saved.trials.on, true), (&saved.trials.off, false)] {
             for name in names {
                 let t = Trial::ALL.into_iter().find(|t| t.name() == name).ok_or(format!("game: the game has no trial {name:?}"))?;
@@ -3133,7 +3140,8 @@ impl Game {
     /// or how it borrows, which the game opening a ledger on the map gives again, and the streets
     /// being built, each with the game time until it opens, and the trials switched away from
     /// the game's defaults, by name, and the city's founding, if it holds one, so that the city
-    /// grown since is not taken for one founded so. Refused while a change is laid off
+    /// grown since is not taken for one founded so, and the levy set, if any. Refused while a
+    /// change is laid off
     /// the frame, the city not yet as it will stand.
     pub fn map(&self) -> Result<String, String> {
         if self.later.is_some() {
@@ -3169,6 +3177,7 @@ impl Game {
                 off: Trial::ALL.into_iter().filter(|&t| !self.trial(t) && t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
             },
             founding: self.founding,
+            levy: (self.levy > 0.0).then_some(self.levy),
         };
         if !game.closed.is_empty()
             || game.km_h.is_some()
@@ -3178,6 +3187,7 @@ impl Game {
             || !game.works.is_empty()
             || !game.trials.is_empty()
             || game.founding.is_some()
+            || game.levy.is_some()
         {
             #[derive(Serialize)]
             struct Table<'a> {
@@ -3261,6 +3271,7 @@ impl Game {
             ledger: None,
             booked: None,
             founding: None,
+            levy: 0.0,
             trials: Vec::new(),
         };
         game.founding_ends = game.trip_ends();
@@ -4543,6 +4554,24 @@ impl Game {
         self.founding
     }
 
+    /// Holds `levy`, a share of what building a home costs, as the levy on building homes a
+    /// player has set, so that a map saved holds it. A round of development
+    /// ([`develop`](Self::develop)) is levied by the defaults it is given, which a player's
+    /// front end sets from this. Refused, with nothing changed, unless it is finite and at or
+    /// above nothing.
+    pub fn set_levy(&mut self, levy: f64) -> Result<(), String> {
+        if !(levy >= 0.0 && levy.is_finite()) {
+            return Err(format!("a levy of {levy} is not a share of what building costs"));
+        }
+        self.levy = levy;
+        Ok(())
+    }
+
+    /// The levy on building homes a player has set, none unless one is.
+    pub fn levy(&self) -> f64 {
+        self.levy
+    }
+
     /// The city's ledger, if one is open.
     pub fn ledger(&self) -> Option<&Ledger> {
         self.ledger.as_ref()
@@ -5073,6 +5102,20 @@ mod tests {
         assert_eq!(grown(&mut again), grown(&mut g));
         let bad = map.replacen("dwelling_price = ", "dwelling_price = -", 1);
         assert!(Game::load_text(&root, &bad, None).err().unwrap().starts_with("game: a founding of"));
+    }
+
+    #[test]
+    fn a_game_saved_with_a_levy_set_loads_again_with_it_set() {
+        let root = pack::repo_root().unwrap();
+        let mut g = game();
+        assert!(!g.map().unwrap().contains("levy"), "no levy, nothing saved");
+        g.set_levy(0.1).unwrap();
+        assert!(g.set_levy(-0.5).is_err() && g.levy() == 0.1);
+        let map = g.map().unwrap();
+        assert!(map.contains("levy = 0.1"));
+        assert_eq!(Game::load_text(&root, &map, None).unwrap().levy(), 0.1);
+        let bad = map.replace("levy = 0.1", "levy = -0.1");
+        assert_eq!(Game::load_text(&root, &bad, None).err().unwrap(), "game: a levy of -0.1 is not a share of what building costs");
     }
 
     #[test]
