@@ -55,7 +55,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 41v / 9i / 0o | 2v / 0i / 0o | 177 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 35v / 7i / 0o | 3v / 0i / 0o | 155 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 22v / 2i / 0o | 2v / 0i / 0o | 118 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 24v / 2i / 0o | 2v / 0i / 0o | 130 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 22v / 7i / 0o | 1v / 0i / 0o | 107 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 20v / 4i / 0o | 2v / 0i / 0o | 102 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 16v / 2i / 0o | 1v / 0i / 0o | 83 |
@@ -171,7 +171,7 @@ Sorted by: kind, then alphabetically.
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 15v / 9i / 0o | 2v / 0i / 0o | 86 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: free flow | 5 | 5v / 2i / 0o | 4v / 0i / 0o | 45 |
-| [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 43 |
+| [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 52 |
 | [macro-pedestrian-turns.yml](engine-choice/macro-pedestrian-turns.yml) | engine-choice | Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment | 10 | 4v / 3i / 0o | 7v / 0i / 0o | 76 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 36 |
 | [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged the HCM control delay at its flow | 7 | 13v / 11i / 0o | 3v / 0i / 0o | 124 |
@@ -195,7 +195,7 @@ Sorted by: kind, then alphabetically.
 | [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |
 | [meso-walker-holds.yml](engine-choice/meso-walker-holds.yml) | engine-choice | Meso walker holds: meso holds every movement over a crossing half the walkers have in use | 7 | 155v / 143i / 18o | 5v / 0i / 0o | 1569 |
 | [micro-fall-in.yml](engine-choice/micro-fall-in.yml) | engine-choice | Micro falling in: a vehicle refused the lane beside it drops back behind that lane's queue | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 47 |
-| [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 43 |
 | [micro-give-way-at-b-safe.yml](engine-choice/micro-give-way-at-b-safe.yml) | engine-choice | Micro giving way at b_safe: a turner too near its line to stop comfortably still gives way if it can stop harder | 6 | 6v / 2i / 0o | 3v / 0i / 0o | 61 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
 | [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 43v / 29i / 1o | 4v / 0i / 0o | 314 |
@@ -237,7 +237,7 @@ Sorted by: kind, then alphabetically.
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |
 | [pedestrian-route-choice.yml](engine-choice/pedestrian-route-choice.yml) | engine-choice | Pedestrian route choice: a shortest way, drawn among those open | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
-| [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 4v / 2i / 0o | 2v / 0i / 0o | 31 |
+| [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: picks in two exported bands and three defaults of the engine's own | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 59 |
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: a fiftieth more workers a round, from outside the city | 5 | 6v / 3i / 0o | 3v / 0i / 0o | 50 |

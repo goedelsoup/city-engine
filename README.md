@@ -63,8 +63,8 @@ slice of traffic:
   junctions on zero-length connectors, and stop or go at fixed-time stop lines, once the
   green ends, by Gazis–Herman–Maradudin's stopping distance on the pack's NCHRP 731 set. A
   line may have an amber after its green. A queue's head moves off with the pack's free-start
-  a, 1.9 m/s² on the Lankershim set, until a vehicle comes within 60 m ahead, the finding's
-  figure, which the pack names only in a note and so enters as a gameplay default; every other
+  a, 1.9 m/s² on the Lankershim set, until a vehicle comes within 60 m ahead, the set's
+  free-start clear distance; every other
   vehicle drives by the set's a. A lane change is judged by the set's a, a head's own lane as
   well as the one beside it; judged by what it drove, a head saw every lane beside it as better
   and changed lane and back each step, which was over nine in ten of micro's lane changes in the
@@ -487,16 +487,18 @@ of customers a unit serves, so the engine stops at units lost, and its draft ope
 for both.
 The game can also time the city's signals by Webster's optimum cycle from traffic-design's
 pack, C = (1.5 L + 5 s)/(1 − Y), though nothing in play does: the level's 90 s plan still
-times every junction. Fed the hour whose critical flow ratios sum highest, 08:00 at Y 0.543,
+times every junction. Fed the hour whose critical flow ratios sum highest, 08:00 at Y 0.361,
 with each phase's busiest approach anywhere in the city, the engine's own lost time of 4.61 s a
-phase and its meso curve's saturation flow, the rule gives a 71.5 s cycle with 14.9 s arrows
-and through greens of 8.1 and 9.6 s, against the level's 8 and 25 (`--example
-webster-timing-probe`). Routed under it, the mean trip takes 95.4 s against 90.7, the busiest
-signalled movement runs at 0.87 of capacity against 0.49, and an 18 m crossing no longer fits
-its green. The rule times protected phases, and the level's lefts are permissive and turn in
-the through green, which is the likeliest reason it does worse. The split and the design flows
-are gameplay defaults; traffic-design holds lost time and saturation flow as site inputs, not
-values to export.
+phase and its meso curve's saturation flow, the rule gives a 51.1 s cycle with 7.7 s arrows
+and through greens of 5.2 and 6.5 s, against the level's 8 and 25 (`--example
+webster-timing-probe`). Routed under it at 08:00, the mean trip takes 102.5 s against 116.3 and
+the busiest signalled movement runs at 0.27 of capacity against 0.30, but an 18 m crossing no
+longer fits its green, so a level with walkers refuses it. The split and the design flows are
+gameplay defaults. traffic-design's pack now exports the rule's inputs as site inputs, the FHWA
+manual's lost time of 4 s a phase and start-up lost time of 2 s, and HCM 2000's base saturation
+flow, 1900 a lane an hour against the meso curve's 1928; the probe prints them beside the
+engine's, labelled as the corpus's, and the plan keeps the engine's so that it loses what macro
+and meso lose. Nothing is fitted to them.
 Walkers cross only at the junctions, but the game can reckon what crossing between them would
 cost. Each block is given a crossing across the street's 18 m, its critical gap the HCM's
 tc = L/Sp + ts with traffic-design's 3 s start-up and the game's 1.07 m/s clearance speed,
@@ -721,9 +723,10 @@ Run one signalized approach with
   four crossings at each, 18 m kerb to kerb over a street's five lanes; the lane and sidewalk
   widths are level content. A crossing lets walkers step off only in the first 7 s of the
   through green it runs beside, and its clearance is timed at 1.07 m/s, so the game refuses a
-  level whose green, amber and all-red leave a crossing less than its walk and clearance. Both
-  figures are the MUTCD's in traffic-design's nodes, which its pack omits, so they are gameplay
-  defaults quoting them. 60 walkers an hour come in at each end of a sidewalk at the city's
+  level whose green, amber and all-red leave a crossing less than its walk and clearance. The walk
+  is the MUTCD floor traffic-design's pack exports, picked over its low-volume 4 s by a gameplay
+  default; the clearance speed is the MUTCD's in its nodes, which the pack gives only in a
+  formula, so it is a gameplay default quoting them. 60 walkers an hour come in at each end of a sidewalk at the city's
   edge and walk a shortest way to another end drawn at random, keeping only to WALK; no corpus
   holds any of that, so it is gameplay values. They run on the social force kernel at micro's
   step while the lens is on, from a seed of their own, and leave above speed 20. A micro
@@ -1385,7 +1388,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 22 | — | 37 | 162 | 27 | 1 |
+| traffic-design | 25 | — | 42 | 194 | 27 | 1 |
 | land-use-activity | 8 | — | 27 | 507 | 6 | 8 |
 | urban-environment-health | 2 | 3 | 7 | 66 | 1 | 4 |
 | civic-infrastructure | 5 | — | 12 | 77 | — | 2 |
@@ -1581,7 +1584,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 292 sources · claims 1979v / 914i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 292 sources · claims 1987v / 915i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

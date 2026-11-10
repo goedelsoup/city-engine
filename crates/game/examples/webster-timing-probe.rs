@@ -7,7 +7,10 @@
 //! plan and prints the mean trip time, the mean of a trip's waits at red, the busiest signalled
 //! movement's flow over its capacity and the lost time the plan's own greens give, and whether
 //! the level's crossings fit; then the plan Webster's rule would give from each hour's flows. Nothing
-//! in the loop runs the plan.
+//! in the loop runs the plan. Beside the engine's lost time and a lane's capacity on the meso
+//! curve it prints traffic-design's site inputs for them, the FHWA manual's lost time a phase
+//! and start-up lost time and HCM 2000's base saturation flow, labelled as the corpus's; the
+//! plan does not take them, and nothing is fitted to them.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example webster-timing-probe
@@ -64,6 +67,16 @@ fn main() -> Result<(), String> {
         plan.flow_ratios[3],
         plan.lost,
         4.0 * plan.lost
+    );
+    let td = pack::load(&root.join("packs/traffic-design.json")).map_err(|e| e.to_string())?;
+    let (lost, start_up, saturation) = binding::signal_site_inputs(&td)?;
+    let capacity = meso_city(&city, &meso_d, &macro_d, hour).flow_density().capacity();
+    println!(
+        "traffic-design's, not the plan's: lost {lost} s a phase and start-up lost {start_up} s (the FHWA manual's), against \
+         the engine's {:.2} s; base saturation flow {:.0} a lane an hour (HCM 2000's), against the meso curve's {:.0}",
+        plan.lost,
+        saturation * 3600.0,
+        capacity * 3600.0
     );
     print_plan("level", &city.signals);
     print_plan("Webster", &plan.signals);

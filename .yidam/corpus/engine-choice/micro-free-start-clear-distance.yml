@@ -1,6 +1,14 @@
 class: engine-choice
-label: "Micro free-start clear distance: 60 m, the finding's"
+label: "Micro free-start clear distance: 60 m, the finding's (retired)"
 description: |
+  Retired at 8f81dc03. traffic-design's pack, re-pinned at 14f6ff14, gives the Lankershim IDM set
+  free_start_clear_distance, 60 m, and the binding reads it from the set the micro tier drives
+  with, refusing one not positive. [verified] Source: [the pack](../../catalog/pack-traffic-design.md)
+  and [the binding crate](../../catalog/ce-binding.md), both read at 8f81dc03. The gameplay defaults
+  no longer hold the entry, and conformance is unchanged. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md), both at 8f81dc03. The rest gives the entry while
+  it stood.
   A gameplay default, not a corpus claim: a queue's head in the game's micro tier keeps the
   set's free-start a while no vehicle is within 60 m ahead, front to front. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), at d547824.

@@ -60,3 +60,8 @@ about 5 s more a trip, and its busiest signalled movement reaches 0.869 of capac
 0.490. Its east–west green leaves too little time for an 18 m crossing's walk and clearance.
 The plan's own greens give 4.21 s of lost time a phase against the 4.61 s it was planned with,
 since the planning does not iterate.
+
+At 8f81dc03 the probe also prints traffic-design's site inputs, labelled as the corpus's and not the
+plan's: the FHWA manual's lost time 4 s a phase and start-up lost time 2 s against the engine's
+4.61 s, and HCM 2000's base saturation flow, 1900 a lane an hour, against the meso curve's 1928.
+The plan does not take them and nothing is fitted to them.

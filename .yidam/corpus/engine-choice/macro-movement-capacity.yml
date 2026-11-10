@@ -6,7 +6,16 @@ description: |
   cycle its line is green, with no line counting as always green. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from 969a262, and
   [sim-core](../../catalog/ce-sim-core.md), assign::arcs and StopLine::green_share.
-  Its gap is absent. The BPR function divides volume by capacity, and traffic-design exports no
+  From 8f81dc03 its gap is a selection. traffic-design's pack, re-pinned at 14f6ff14, exports
+  HCM 2000's lane-group capacity with a base saturation headway of 1.8947 s at inference, and
+  names neither it nor the meso curve for the engine's use; the entry keeps the meso curve.
+  [verified] Source: [the pack](../../catalog/pack-traffic-design.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), both at 8f81dc03. HCM's base rate, 1900 a
+  lane an hour, is printed beside the curve's 1928 and nothing is fitted to it. [verified]
+  Source: [the webster timing probe](../../catalog/ce-webster-timing-probe.md) at 8f81dc03.
+  Running HCM would need each lane's geometry and its turns' phasing and would part macro from
+  meso, so it waits for a trial. [inference]
+  Before then its gap was absent. The BPR function divides volume by capacity, and traffic-design exports no
   capacity for a street, a lane or a signalized movement; the decisions record names HCM node
   capacity for the macro tier, and no corpus exports it. [verified] Source: the same, and
   [traffic-design's pack](../../catalog/pack-traffic-design.md), pinned at d247ce8c.

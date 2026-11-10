@@ -261,7 +261,7 @@ impl PedestrianDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         let (set, p, speed) = binding::game_social_force(&td, &defaults)?;
-        let (walk, clearance_speed) = binding::game_walk_signals(&defaults)?;
+        let (walk, clearance_speed) = binding::game_walk_signals(&td, &defaults)?;
         let arrivals = binding::game_walker_arrivals(&defaults)?;
         let yield_heading = binding::game_vehicle_yielding(&defaults)?;
         let meso_holds = binding::game_meso_walker_holds(&defaults)?;
@@ -300,8 +300,8 @@ pub struct CrossingWalkers {
 }
 
 impl CrossingWalkers {
-    fn load(defaults: &pack::defaults::ChoicesFile) -> Result<Self, String> {
-        let (walk, clearance_speed) = binding::game_walk_signals(defaults)?;
+    fn load(td: &Pack, defaults: &pack::defaults::ChoicesFile) -> Result<Self, String> {
+        let (walk, clearance_speed) = binding::game_walk_signals(td, defaults)?;
         Ok(CrossingWalkers { arrivals: binding::game_walker_arrivals(defaults)?, walk, clearance_speed })
     }
 }
@@ -340,7 +340,7 @@ impl MacroDefaults {
             bpr: binding::game_assignment(&td, &defaults)?,
             control_delay: binding::game_control_delay(&td, &defaults)?,
             pedestrian_turns: binding::game_pedestrian_turns(&td, &defaults)?,
-            walkers: CrossingWalkers::load(&defaults)?,
+            walkers: CrossingWalkers::load(&td, &defaults)?,
             demand: binding::game_demand_profiles(&lua, &defaults, &codes)?,
             distribution: binding::game_trip_distribution(&defaults)?,
             generation,
@@ -1493,7 +1493,7 @@ impl PedestrianGapDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         let (set, gap) = binding::game_pedestrian_gap(&td, &defaults)?;
-        let (_, speed) = binding::game_walk_signals(&defaults)?;
+        let (_, speed) = binding::game_walk_signals(&td, &defaults)?;
         Ok(PedestrianGapDefaults { set, gap, speed })
     }
 }
