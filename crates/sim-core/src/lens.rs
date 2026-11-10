@@ -146,6 +146,15 @@ impl Lens {
         &mut self.meso
     }
 
+    /// Closes `link` to vehicles, or opens it again: on meso as [`MesoSim::set_closed`], and on
+    /// micro to vehicles that miss their turn ([`MicroSim::close_to_entry`]).
+    pub fn set_closed(&mut self, link: LinkId, closed: bool) {
+        self.meso.set_closed(link, closed);
+        for lane in self.micro.graph().link(link).lanes.clone() {
+            self.micro.close_to_entry(lane, closed);
+        }
+    }
+
     /// Has micro's vehicles drive by `car`, and its heavy ones, on the road and entering, by
     /// `heavy` if it is given ([`MicroSim::set_drivers`]).
     pub fn set_drivers(&mut self, car: IdmParams, heavy: Option<IdmParams>) {
