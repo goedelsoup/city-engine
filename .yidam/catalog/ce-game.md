@@ -1032,3 +1032,16 @@ a_city_saved_after_development_loads_again_with_its_floor_and_its_trips runs thr
 development on the starter city with the fleet, saves it, loads the map again and holds that the
 blocks, the workers and every hour's trips are the same, and that a city with a street closed is
 not saved. The crate's 103 tests pass.
+At a8a70bbf a saved map holds more. StarterCity::map writes the segments built, in the order built,
+each a [[built]] with its points a and b, the controls chosen, each a [[control]] with its point
+at and its control, signals or give-way, and the part of a block a use stands on where a street
+cuts it. StarterCity::parse reads them, and refuses streets that build_refusal would refuse on
+the city with none built, a part the streets built do not leave, and a control at a founded
+junction, off the lattice or chosen twice. A map is refused now only while a street is being
+built or is closed. The test
+a_city_saved_after_building_and_development_loads_again_with_its_streets_floor_and_trips builds
+a street across the block at column 1, row 1 and the ring, chooses signals at [0, 1], runs three
+rounds of development, saves the city and loads the map again. It holds that the streets built,
+the controls, the links, the blocks with their parts, the workers and every hour's trips are
+the same, that a city with a street closed is not saved, and that a map with half the street
+across the block is refused for its loose end. The crate's 103 tests pass.
