@@ -53,12 +53,12 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 41v / 9i / 0o | 2v / 0i / 0o | 177 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 35v / 7i / 0o | 3v / 0i / 0o | 155 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 44v / 9i / 0o | 2v / 0i / 0o | 185 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 38v / 7i / 0o | 3v / 0i / 0o | 162 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 24v / 2i / 0o | 2v / 0i / 0o | 130 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 26v / 8i / 0o | 1v / 0i / 0o | 123 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 20v / 4i / 0o | 2v / 0i / 0o | 102 |
-| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 16v / 2i / 0o | 1v / 0i / 0o | 83 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 17v / 2i / 0o | 1v / 0i / 0o | 87 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 34 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 9v / 7i / 0o | 1v / 0i / 0o | 69 |
@@ -140,21 +140,21 @@ Sorted by: kind, then alphabetically.
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 7v / 3i / 1o | 4v / 0i / 0o | 59 |
 | [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 23v / 15i / 0o | 2v / 0i / 0o | 119 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
-| [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack | 5 | 6v / 0i / 0o | 3v / 0i / 0o | 46 |
-| [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 7v / 2i / 0o | 2v / 0i / 0o | 53 |
+| [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack | 5 | 7v / 1i / 0o | 3v / 0i / 0o | 51 |
+| [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 8v / 3i / 0o | 2v / 0i / 0o | 59 |
 | [asphalt-albedo-aged-years.yml](engine-choice/asphalt-albedo-aged-years.yml) | engine-choice | Asphalt albedo aged years: 7, the node's (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 38 |
-| [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 6 | 13v / 7i / 0o | 3v / 0i / 0o | 87 |
+| [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 6 | 14v / 8i / 0o | 3v / 0i / 0o | 93 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 8v / 6i / 0o | 3v / 0i / 0o | 71 |
-| [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 28 |
-| [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 30 |
-| [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 35 |
+| [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
+| [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
@@ -168,8 +168,8 @@ Sorted by: kind, then alphabetically.
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130, 710 and 820 | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 47 |
-| [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 15v / 9i / 0o | 2v / 0i / 0o | 86 |
+| [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 9v / 3i / 0o | 3v / 0i / 0o | 54 |
+| [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 18v / 9i / 0o | 2v / 0i / 0o | 94 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: free flow | 5 | 5v / 2i / 0o | 4v / 0i / 0o | 45 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 52 |
@@ -207,7 +207,7 @@ Sorted by: kind, then alphabetically.
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
 | [midblock-crossing-speed.yml](engine-choice/midblock-crossing-speed.yml) | engine-choice | Midblock crossing speed: the game's clearance speed | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 31 |
 | [midblock-crossing-wait.yml](engine-choice/midblock-crossing-wait.yml) | engine-choice | Midblock crossing wait: a lone walker's Adams delay for the HCM critical gap | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
-| [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
@@ -224,22 +224,22 @@ Sorted by: kind, then alphabetically.
 | [pavement-arterial-share.yml](engine-choice/pavement-arterial-share.yml) | engine-choice | Share of streets classed arterials: a third | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: 20 years | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 8v / 2i / 0o | 3v / 0i / 0o | 49 |
 | [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-hers-functional-class.yml](engine-choice/pavement-hers-functional-class.yml) | engine-choice | HERS functional class: urban collector | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: 0, the mean | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 30 |
+| [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
-| [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: 2.5 | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 30 |
+| [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: the pack's 2.5 for major highways | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |
 | [pedestrian-route-choice.yml](engine-choice/pedestrian-route-choice.yml) | engine-choice | Pedestrian route choice: a shortest way, drawn among those open | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
-| [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: picks in two exported bands and three defaults of the engine's own | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 59 |
+| [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: picks in two exported bands and three defaults of the engine's own | 4 | 8v / 3i / 0o | 3v / 0i / 0o | 68 |
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: a fiftieth more workers a round, from outside the city | 5 | 6v / 3i / 0o | 3v / 0i / 0o | 50 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
