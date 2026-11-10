@@ -1115,7 +1115,7 @@ impl Ledger {
     /// Charges building `lane_metres` of through lane at game time `time`.
     pub fn charge_building(&mut self, lane_metres: f64, time: f64) {
         let (year, per) = self.building;
-        self.enter(LedgerEntry { label: "building streets", year, amount: -lane_metres * per, time });
+        self.enter(LedgerEntry { label: ENTRY_LABELS[0], year, amount: -lane_metres * per, time });
     }
 
     /// Enters a one-off `entry` in its price year's account.
@@ -1148,6 +1148,72 @@ impl Ledger {
     /// The budget years booked.
     pub fn years(&self) -> f64 {
         self.run * self.rate
+    }
+
+    /// What it has booked, as a saved map holds it.
+    fn booked(&self) -> Booked {
+        Booked {
+            run: self.run,
+            interest: self.interest_paid(),
+            accounts: self.accounts.iter().map(|&(year, balance)| Balance { year, balance }).collect(),
+            entries: self
+                .entries
+                .iter()
+                .map(|e| Entered { label: e.label.to_string(), year: e.year, amount: e.amount, time: e.time })
+                .collect(),
+        }
+    }
+
+    /// Carries on from `b`, a ledger [`checked`](Booked::checked) as a map is read: its balances
+    /// and entries in place of these, its game time booked, and the interest it paid if this
+    /// one borrows.
+    fn carry_on(&mut self, b: &Booked) {
+        for a in &b.accounts {
+            *self.account(a.year) = a.balance;
+        }
+        self.entries = b
+            .entries
+            .iter()
+            .map(|e| LedgerEntry {
+                label: ENTRY_LABELS.into_iter().find(|&l| l == e.label).expect("checked as the map was read"),
+                year: e.year,
+                amount: e.amount,
+                time: e.time,
+            })
+            .collect();
+        self.run = b.run;
+        if let Some((_, paid)) = &mut self.borrowing {
+            *paid = b.interest;
+        }
+    }
+}
+
+impl Booked {
+    /// Why it cannot be carried on from, if it cannot: a time, balance or amount not finite, a
+    /// time or interest below nothing, a price year given twice, or an entry under a label the
+    /// game does not enter.
+    fn checked(&self) -> Result<(), String> {
+        let finite = |v: f64, what: &str| if v.is_finite() { Ok(()) } else { Err(format!("ledger: {what} {v} is not finite")) };
+        for (v, what) in [(self.run, "run"), (self.interest, "interest")] {
+            finite(v, what)?;
+            if v < 0.0 {
+                return Err(format!("ledger: {what} {v} is below nothing"));
+            }
+        }
+        for (i, a) in self.accounts.iter().enumerate() {
+            finite(a.balance, "balance")?;
+            if self.accounts[..i].iter().any(|b| b.year == a.year) {
+                return Err(format!("ledger: the account for {} is given twice", a.year));
+            }
+        }
+        for e in &self.entries {
+            finite(e.amount, "amount")?;
+            finite(e.time, "time")?;
+            if !ENTRY_LABELS.contains(&e.label.as_str()) {
+                return Err(format!("ledger: the game enters nothing as {:?}", e.label));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -2756,7 +2822,7 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
 
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
 /// limit the city's streets are signed with, km/h, each limit streets are signed with in its
-/// place, and the cordon charged, if any.
+/// place, the cordon charged, if any, and the city's ledger, if one is open.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
@@ -2768,7 +2834,44 @@ struct Saved {
     streets: Vec<Signed>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cordon: Option<Charged>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ledger: Option<Booked>,
 }
+
+/// What a ledger has booked: the game time, s, the interest it has paid, in the carried year's
+/// dollars, each price year's balance and its one-off entries.
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Booked {
+    run: f64,
+    #[serde(default)]
+    interest: f64,
+    #[serde(default, rename = "account", skip_serializing_if = "Vec::is_empty")]
+    accounts: Vec<Balance>,
+    #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
+    entries: Vec<Entered>,
+}
+
+/// A price year's balance, dollars.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Balance {
+    year: u16,
+    balance: f64,
+}
+
+/// A one-off entry as [`LedgerEntry`] holds it, its label written out.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Entered {
+    label: String,
+    year: u16,
+    amount: f64,
+    time: f64,
+}
+
+/// The labels the game enters one-off entries under.
+const ENTRY_LABELS: [&str; 2] = ["building streets", "development levy"];
 
 /// A cordon charge, 1990 dollars a vehicle, and the blocks inside, by column and row.
 #[derive(Debug, Deserialize, Serialize)]
@@ -2868,6 +2971,8 @@ pub struct Game {
     edits: u64,
     /// The city's ledger, if one is open; see [`open_ledger`](Self::open_ledger).
     ledger: Option<Ledger>,
+    /// What the ledger a map was saved with had booked, carried on from when one opens.
+    booked: Option<Booked>,
     /// The trials set, each with whether it is on, kept when the city is laid again.
     trials: Vec<(Trial, bool)>,
 }
@@ -2896,7 +3001,8 @@ impl Game {
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
     /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
     /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
-    /// cordon charged.
+    /// cordon charged; the ledger it was saved with is carried on from by the first ledger
+    /// [opened](Self::open_ledger).
     pub fn load_text(root: &Path, text: &str, km_h: Option<f64>) -> Result<Self, String> {
         let mut table: toml::Table = text.parse().map_err(|e: toml::de::Error| e.to_string())?;
         let (city, saved) = match table.remove("game") {
@@ -2934,6 +3040,10 @@ impl Game {
             game.set_cordon(Cordon { blocks: c.blocks.iter().map(|b| (b[0], b[1])).collect(), charge: c.charge })
                 .map_err(|e| format!("game: {e}"))?;
         }
+        if let Some(b) = saved.ledger {
+            b.checked().map_err(|e| format!("game: {e}"))?;
+            game.booked = Some(b);
+        }
         Ok(game)
     }
 
@@ -2941,7 +3051,10 @@ impl Game {
     /// ([`StarterCity::map`]), starting at the time of day it has reached, and in a `[game]`
     /// table the links closed, the city's limit and the limits streets are signed with in its
     /// place, by km/h to a millionth, their shares left to the defaults the map is loaded under,
-    /// and the cordon charged, if any. Refused while a street is being built.
+    /// the cordon charged, if any, and what the city's ledger, if one is open, has booked: its
+    /// game time, its balances, its entries and the interest it has paid, though not its lines
+    /// or how it borrows, which the game opening a ledger on the map gives again. Refused while
+    /// a street is being built.
     pub fn map(&self) -> Result<String, String> {
         let mut city = self.city.clone();
         city.demand.starts_at = self.time_of_day().rem_euclid(86_400.0) / 3600.0;
@@ -2960,8 +3073,14 @@ impl Game {
             .cordon()
             .filter(|c| c.charge > 0.0 || !c.blocks.is_empty())
             .map(|c| Charged { charge: c.charge, blocks: c.blocks.iter().map(|&(c, r)| [c, r]).collect() });
-        let game = Saved { closed: closed.iter().map(|l| l.0).collect(), km_h: self.limit.as_ref().map(km_h), streets, cordon };
-        if !game.closed.is_empty() || game.km_h.is_some() || !game.streets.is_empty() || game.cordon.is_some() {
+        let game = Saved {
+            closed: closed.iter().map(|l| l.0).collect(),
+            km_h: self.limit.as_ref().map(km_h),
+            streets,
+            cordon,
+            ledger: self.ledger.as_ref().map(Ledger::booked),
+        };
+        if !game.closed.is_empty() || game.km_h.is_some() || !game.streets.is_empty() || game.cordon.is_some() || game.ledger.is_some() {
             #[derive(Serialize)]
             struct Table<'a> {
                 game: &'a Saved,
@@ -3042,6 +3161,7 @@ impl Game {
             refusal: None,
             edits: 0,
             ledger: None,
+            booked: None,
             trials: Vec::new(),
         };
         game.founding_ends = game.trip_ends();
@@ -3114,7 +3234,7 @@ impl Game {
         self.set_demand(demand, macro_, fleet)?;
         let (amount, time) = (added * d.levy_a_dwelling(l), self.lens.time());
         if let Some(ledger) = self.ledger.as_mut().filter(|_| amount > 0.0) {
-            ledger.enter(LedgerEntry { label: "development levy", year: l.year, amount, time });
+            ledger.enter(LedgerEntry { label: ENTRY_LABELS[1], year: l.year, amount, time });
         }
         Ok(grown)
     }
@@ -4303,8 +4423,13 @@ impl Game {
 
     /// Opens `ledger` on the city, in place of any before: from now it books the budget as the
     /// game's time passes and is charged for the streets [`build`](Self::build) starts, which
-    /// refuses a build past its debt limit if it [borrows](Ledger::borrow).
-    pub fn open_ledger(&mut self, ledger: Ledger) {
+    /// refuses a build past its debt limit if it [borrows](Ledger::borrow). The first opened on
+    /// a game [read from a map](Self::load_text) saved with a ledger carries on from it: its
+    /// balances, entries and game time booked, and, if it borrows, the interest paid.
+    pub fn open_ledger(&mut self, mut ledger: Ledger) {
+        if let Some(b) = self.booked.take() {
+            ledger.carry_on(&b);
+        }
         self.ledger = Some(ledger);
     }
 
@@ -4861,6 +4986,37 @@ mod tests {
         assert!(g.crossing_in(8) > 0.0, "vehicles cross in at 8");
         let bad = map.replace("charge = 2.0", "charge = -1.0");
         assert!(Game::load_text(&root, &bad, None).err().unwrap().starts_with("game: a charge of -1"));
+    }
+
+    #[test]
+    fn a_game_saved_with_its_ledger_open_carries_on_from_what_it_booked() {
+        let root = pack::repo_root().unwrap();
+        let (b, budget, d) =
+            (StreetBuildingDefaults::load(&root).unwrap(), BudgetDefaults::load(&root).unwrap(), LedgerDefaults::load(&root).unwrap());
+        let open = |g: &mut Game| {
+            let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &budget.streets, &b, &d);
+            l.borrow(BorrowingDefaults::load(&root).unwrap());
+            g.open_ledger(l);
+        };
+        let mut g = game();
+        open(&mut g);
+        g.build(&g.city().ring(), &StreetBuildingDefaults { construction: 0.0, ..b }).unwrap();
+        g.set_speed(LENS_MAX_SPEED);
+        while !g.works().is_empty() || g.time_of_day() < (g.city().demand.starts_at + 1.0) * 3600.0 {
+            g.frame(0.1);
+        }
+        let (l, map) = (g.ledger().unwrap(), g.map().unwrap());
+        assert!(l.interest_paid() > 0.0 && l.entries().len() == 1, "the ring is charged and the city borrows");
+        assert!(map.contains("[game.ledger]") && map.contains("[[game.ledger.entry]]"));
+        let mut again = Game::load_text(&root, &map, None).unwrap();
+        assert!(again.ledger().is_none(), "a map opens no ledger");
+        open(&mut again);
+        let a = again.ledger().unwrap();
+        assert_eq!((a.accounts(), a.entries(), a.years(), a.interest_paid()), (l.accounts(), l.entries(), l.years(), l.interest_paid()));
+        open(&mut again);
+        assert!(again.ledger().unwrap().entries().is_empty(), "only the first ledger opened carries on");
+        let bad = map.replace("label = \"building streets\"", "label = \"a gift\"");
+        assert_eq!(Game::load_text(&root, &bad, None).err().unwrap(), "game: ledger: the game enters nothing as \"a gift\"");
     }
 
     #[test]

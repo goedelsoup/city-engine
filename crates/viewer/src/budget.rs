@@ -10,7 +10,8 @@
 //! accounts carried into one year's dollars the same way. The ledger books the lines as they are now, kept so on
 //! every frame whether the readout is on or not. It borrows ([`BorrowingDefaults`]): the readout
 //! gives what the city owes, the interest it has paid and the most it may owe after a build,
-//! past which the street tool's build is refused.
+//! past which the street tool's build is refused. On a map the game saved, the ledger carries on
+//! from what it had booked when it was saved.
 
 use bevy::prelude::*;
 use game::{
