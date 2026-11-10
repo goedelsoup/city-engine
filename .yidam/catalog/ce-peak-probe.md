@@ -40,3 +40,10 @@ rates as well as NTS's all-purposes shares and NHTS's bins. The game's ratios ar
 for LU 210, 1.19 and 1.19 for 215, 1.10 and 1.26 for 220, and 1.06 and 1.09 for 221, AM then PM;
 LU 130, still on NTS's shares, keeps 1.28 and 0.79. Its output is evidence about the engine,
 never about cities.
+
+Read again at 92ad336c, with land-use-activity at 5ed7e3a5, where LU 710 and 820 take ITE's own
+shares and 820 gains an AM peak rate, 0.84 per 1,000 sq ft GLA from palm-beach-county-2022. The
+game's ratios to ITE's peak-hour rates are 0.63 and 0.78 for LU 710, AM then PM, where NTS's
+shares give 0.92 and 0.60, and 1.01 and 0.93 for LU 820, where NTS's give 5.68 and 0.87. LU 130,
+still on NTS's shares, keeps 1.28 and 0.79, and the housing uses keep theirs. Its output is
+evidence about the engine, never about cities.
