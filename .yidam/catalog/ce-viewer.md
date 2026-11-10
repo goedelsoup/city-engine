@@ -335,3 +335,10 @@ a_session_opened_on_a_saved_map_holds_the_city_as_it_was_saved steps the levy, d
 the cordon and runs half a second on the starter city, saves it and opens a session on the file,
 and holds that the ledger, founding, levy, levy step and cordon step are those saved, and that a
 session on a missing file is refused. The crate's 24 tests pass.
+
+At e4d15403 the budget readout gives a line for the ledger's latest eight budget-year closes,
+CLOSES_SHOWN a drawing choice, each carried into 2025 dollars and summed, earliest first, with
+the years they close, and none before a year has closed. The test
+the_readout_gives_the_ledger_s_latest_closes_carried books ten budget years a day at a time and
+holds that the line gives years 3 to 10 with each carried balance as it stood. The crate's 25
+tests pass.

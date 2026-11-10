@@ -1120,3 +1120,13 @@ development is still levied by the defaults it is given. Game::map writes it as 
 a_game_saved_with_a_levy_set_loads_again_with_it_set holds that a game with none saves none,
 that a levy of -0.5 is refused with the levy unchanged, that a levy of 0.1 is saved and read
 back, and that one of -0.1 in a map is refused. The crate's 110 tests pass.
+
+At e4d15403 Ledger::accrue keeps each price year's balance as each whole budget year booked
+closes, the balances as the booking that reached the year's end left them, since a frame's
+booking is not split there; Ledger::closes gives them, earliest first. A saved map holds them
+under the ledger as close tables, each with its account tables, and a ledger carrying on from
+the map has them again; a closing balance not finite is refused. The test
+cpi_u_carries_every_price_year_into_2025_dollars_and_fills_in_no_year now also holds that a
+budget year booked closes once with the balances it booked, that a half year more closes none
+and a second half closes another, and that the closes serialise and are carried on from. The
+crate's 110 tests pass.

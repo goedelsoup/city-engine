@@ -1006,6 +1006,8 @@ pub struct Ledger {
     run: f64,
     /// How it borrows, if it does, and the interest it has paid, in the carried year's dollars.
     borrowing: Option<(BorrowingDefaults, f64)>,
+    /// Each price year's balance as each whole budget year booked closed.
+    closes: Vec<Vec<(u16, f64)>>,
 }
 
 impl Ledger {
@@ -1020,6 +1022,7 @@ impl Ledger {
             entries: Vec::new(),
             run: 0.0,
             borrowing: None,
+            closes: Vec::new(),
         };
         ledger.account(c.year);
         ledger.set_lines(lines);
@@ -1061,6 +1064,17 @@ impl Ledger {
             *self.account(to) -= interest;
         }
         self.run += seconds;
+        // A frame's booking is not split at a year's end, so a close holds the balances as the
+        // booking that reached it left them.
+        while (self.closes.len() as f64) < (self.years() + 1e-9).floor() {
+            self.closes.push(self.accounts.clone());
+        }
+    }
+
+    /// Each price year's balance as each whole budget year booked closed, earliest first; the
+    /// balances are those the booking that reached the year's end left.
+    pub fn closes(&self) -> &[Vec<(u16, f64)>] {
+        &self.closes
     }
 
     /// Has it borrow by `b` from now on.
@@ -1161,6 +1175,11 @@ impl Ledger {
                 .iter()
                 .map(|e| Entered { label: e.label.to_string(), year: e.year, amount: e.amount, time: e.time })
                 .collect(),
+            closes: self
+                .closes
+                .iter()
+                .map(|c| Closed { accounts: c.iter().map(|&(year, balance)| Balance { year, balance }).collect() })
+                .collect(),
         }
     }
 
@@ -1182,6 +1201,7 @@ impl Ledger {
             })
             .collect();
         self.run = b.run;
+        self.closes = b.closes.iter().map(|c| c.accounts.iter().map(|a| (a.year, a.balance)).collect()).collect();
         if let Some((_, paid)) = &mut self.borrowing {
             *paid = b.interest;
         }
@@ -1205,6 +1225,9 @@ impl Booked {
             if self.accounts[..i].iter().any(|b| b.year == a.year) {
                 return Err(format!("ledger: the account for {} is given twice", a.year));
             }
+        }
+        for a in self.closes.iter().flat_map(|c| &c.accounts) {
+            finite(a.balance, "closing balance")?;
         }
         for e in &self.entries {
             finite(e.amount, "amount")?;
@@ -2895,6 +2918,16 @@ struct Booked {
     accounts: Vec<Balance>,
     #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
     entries: Vec<Entered>,
+    #[serde(default, rename = "close", skip_serializing_if = "Vec::is_empty")]
+    closes: Vec<Closed>,
+}
+
+/// Each price year's balance as a budget year closed.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Closed {
+    #[serde(default, rename = "account")]
+    accounts: Vec<Balance>,
 }
 
 /// A price year's balance, dollars.
@@ -5980,6 +6013,18 @@ mod tests {
         let whole: f64 = ledger.accounts().iter().map(|&(y, v)| c.carry(v, y).unwrap()).sum();
         assert!((ledger.carried(&c).unwrap() - whole).abs() < 1e-6);
         assert!((ledger.carried(&c).unwrap() - (takes - spends)).abs() < 1e-6, "a year booked is a year's balance");
+        // That year closed with the balances it booked, and a half year more closes none.
+        assert_eq!(ledger.closes(), [ledger.accounts().to_vec()]);
+        ledger.accrue(43200.0);
+        assert_eq!(ledger.closes().len(), 1);
+        ledger.accrue(43200.0);
+        assert_eq!(ledger.closes().len(), 2);
+        // A saved map holds the closes, and a ledger carrying on from it has them.
+        let map = toml::to_string(&ledger.booked()).unwrap();
+        assert!(map.contains("[[close]]") && map.contains("[[close.account]]"), "{map}");
+        let mut again = Ledger::new(lines.clone(), &b.streets, &StreetBuildingDefaults::load(&root).unwrap(), &d);
+        again.carry_on(&toml::from_str(&map).unwrap());
+        assert_eq!(again.closes(), ledger.closes());
     }
 
     #[test]
