@@ -32,12 +32,16 @@ pub struct SpeedControl {
 }
 
 impl SpeedControl {
-    /// The game's defaults under each limit, under `root`, with the streets as `game` has them,
-    /// unsigned.
+    /// The game's defaults under each limit, under `root`, with the streets as `game` has them:
+    /// at the step of [`LIMITS`] the city is signed with, none if it is signed with none of
+    /// them, and with the homes signed if every street beside them is, as a saved map may have
+    /// them.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
-        let signed = LIMITS.iter().map(|&k| SpeedLimitDefaults::load(root, k)).collect::<Result<_, _>>()?;
-        let mut control =
-            SpeedControl { signed, noise: NoiseExposureDefaults::load(root)?, at: 0, homes: false, lden: None, refused: None };
+        let signed: Vec<SpeedLimitDefaults> = LIMITS.iter().map(|&k| SpeedLimitDefaults::load(root, k)).collect::<Result<_, _>>()?;
+        let at = signed.iter().position(|s| s.limit.map(|l| l.limit) == game.speed_limit().map(|l| l.limit)).unwrap_or(0);
+        let homes = game.streets_beside_homes();
+        let homes = !homes.is_empty() && homes.iter().all(|&l| game.street_limit(l).is_some());
+        let mut control = SpeedControl { signed, noise: NoiseExposureDefaults::load(root)?, at, homes, lden: None, refused: None };
         control.lden = control.heard(game);
         Ok(control)
     }
