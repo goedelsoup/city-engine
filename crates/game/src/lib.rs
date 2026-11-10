@@ -4677,24 +4677,36 @@ mod tests {
     }
 
     #[test]
-    fn a_city_saved_after_development_loads_again_with_its_floor_and_its_trips() {
+    fn a_city_saved_after_building_and_development_loads_again_with_its_streets_floor_and_trips() {
         let root = pack::repo_root().unwrap();
         let (d, l, macro_) =
             (DevelopmentDefaults::load(&root).unwrap(), LevyDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
         let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
+        let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
         let mut g = game();
+        let across = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        g.build(&across, &b).unwrap();
+        g.build(&g.city().ring(), &b).unwrap();
+        g.set_speed(1.0);
+        while !g.works().is_empty() {
+            g.frame(0.01);
+        }
+        g.set_control([0, 1], Control::Signals).unwrap();
         for _ in 0..3 {
             g.develop(&d, &l, None, &macro_, Some(&fleet)).unwrap();
         }
+        assert!(g.city().demand.blocks.iter().any(|b| (b.column, b.row, b.part) == (1, 1, Part::West)));
         let map = g.city().map().unwrap();
-        assert!(map.starts_with("# A city saved"));
+        assert!(map.starts_with("# A city saved") && map.contains("[[built]]") && map.contains("part = \"west\""));
         let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!((&again.city().built, &again.city().controls), (&g.city().built, &g.city().controls));
+        assert_eq!(again.lens().meso().graph().link_count(), g.lens().meso().graph().link_count());
         let floor = |g: &Game| {
             g.city()
                 .demand
                 .blocks
                 .iter()
-                .map(|b| (b.column, b.row, b.land_use.clone(), b.dwellings, b.floor_area, b.leasable_area))
+                .map(|b| (b.column, b.row, b.part, b.land_use.clone(), b.dwellings, b.floor_area, b.leasable_area))
                 .collect::<Vec<_>>()
         };
         assert_eq!(floor(&again), floor(&g));
@@ -4707,6 +4719,9 @@ mod tests {
         let mut closed = game();
         assert!((0..80).any(|l| closed.set_closed(&[LinkId(l)], true).is_ok()));
         assert!(closed.city().map().unwrap_err().contains("closed"));
+        let half = map.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
+        assert_ne!(half, map);
+        assert!(StarterCity::parse(&half).unwrap_err().starts_with("built: the street would end at [2, 2]"));
     }
 
     #[test]
