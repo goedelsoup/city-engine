@@ -4,7 +4,15 @@
 city-engine never writes to a corpus.
 **Read against:** land-use-activity's pack at `d1f781c`, the engine's pin, which matches the
 corpus's computed pack today.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part, read at land-use-activity `5ed7e3a`, re-pinned at `92ad336`. The
+pack gives ITE's hourly shares for LU 710 and 820, and for 110 and 140, so the offices and
+shopping centre follow their own and the NTS fallback stands for LU 130 alone; 110 and 140 come
+with no mix for a park (item 1, in part). It gives the PM-peak share entering for 710, 820 and
+221, so `ite-710-pm-entering-share`, `ite-820-pm-entering-share` and
+`ite-221-pm-entering-share` are retired (items 5 and 6); retail's 48% is at inference, and
+office's comes from Montgomery's set beside San Mateo's rate, the engine's choice. 820's AM peak
+rate is exported, and the peak probe sets it beside the game's; the capture probe does not run
+the AM yet. Items 2, 3, 4 and 7 to 11 stand.
 
 ---
 

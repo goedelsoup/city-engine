@@ -528,10 +528,11 @@ the trips one sends and the other takes in, scaled in the PM by the walk between
 (`--example internal-capture-probe`). Nothing in the starter city qualifies: each site is one
 land use, and the middle block's offices and shopping centre are two of the three uses the
 method asks for. On a hypothetical development of 200,000 sq ft of office, a 200,000 sq ft shopping
-centre and 600 flats, 23.6% of the PM peak hour's trip ends stay on site with no walk between
-uses, 15.8% with every pair 500 m apart. The picks of ITE rates, retail's even in-out split,
-which the corpus holds open, and three readings of the method are gameplay defaults; the split
-moves the share from 16% to 25%. Nothing in play captures trips.
+centre and 600 flats, 23.3% of the PM peak hour's trip ends stay on site with no walk between
+uses, 15.7% with every pair 500 m apart. Each use's share entering is the pack's, retail's 48%
+at `[inference]`; the picks of ITE rates and three readings of the method are gameplay defaults.
+Swept as a probe, retail's share entering moves the result from 16% to 25%. Nothing in play
+captures trips.
 The game reads urban-land-markets too, for Ciccone and Hall's density production function, by
 which output per worker rises with how densely employment is packed (`--example density-probe`).
 The starter city's blocks hold offices, but nothing in the game counts their workers, so the
@@ -703,12 +704,14 @@ Run one signalized approach with
   and each kerb's at a quarter of what its block's uses send, and macro
   assigns that hour's trips from the start of the hour before, to take effect as it turns. The
   housing uses take land-use-activity's
-  ITE weekday vehicle shares by clock hour, and the industrial park, offices and shopping centre, which ITE has no sheet
-  for, NTS's all-purposes shares; both picks are gameplay defaults. The city is busiest at
-  17:00. `--example peak-probe` sets the trips this gives a site in ITE's peak windows beside
-  ITE's own peak-hour rates: the housing uses get 0.88 to 1.26 times them, where NTS's shares,
-  which every site took before, gave 0.80 to 2.17, and the industrial park keeps 1.28 times
-  ITE's AM rate and 0.79 times its PM one. The city is
+  ITE weekday vehicle shares by clock hour, as do the offices and shopping centre, and the
+  industrial park, which ITE has no sheet for, NTS's all-purposes shares; both picks are
+  gameplay defaults. The city is busiest at 17:00. `--example peak-probe` sets the trips this
+  gives a site in ITE's peak windows beside ITE's own peak-hour rates: the housing uses get 0.88
+  to 1.26 times them, where NTS's shares, which every site took before, gave 0.80 to 2.17; the
+  offices 0.63 and 0.78 and the shopping centre 1.01 and 0.93, AM then PM, where NTS's gave the
+  shopping centre 5.68 times ITE's AM rate; and the industrial park keeps 1.28 times ITE's AM
+  rate and 0.79 times its PM one. The city is
   [`starter-city.toml`](starter-city.toml), a grid of signalized two-way streets with an
   amber long enough to leave no dilemma zone. Its values are level content, not model values.
   Vehicles go straight on or turn. A left turn goes on its own arrow, then on its street's
@@ -1392,7 +1395,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
 | traffic-design | 25 | — | 42 | 194 | 27 | 1 |
-| land-use-activity | 8 | — | 27 | 507 | 6 | 8 |
+| land-use-activity | 8 | — | 28 | 621 | 6 | 8 |
 | urban-environment-health | 2 | 3 | 7 | 66 | 1 | 4 |
 | civic-infrastructure | 5 | — | 12 | 77 | — | 2 |
 | travel-demand | 2 | — | 2 | 24 | — | 7 |
