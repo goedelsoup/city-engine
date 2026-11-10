@@ -22,7 +22,7 @@ fn main() {
     let c = &d.0;
     println!("{}; PM peak rates and the share entering:", c.set);
     for r in &c.pm_rates {
-        println!("  {:12} ITE {} ({}), {:.0}% entering", r.land_use.name(), r.code, r.pick, 100.0 * r.entering);
+        println!("  {:12} ITE {} ({}), {:.0}% entering ({})", r.land_use.name(), r.code, r.pick, 100.0 * r.entering, r.entering_pick);
     }
     let s = c.screen;
     println!(

@@ -236,7 +236,7 @@ not_a_corpus_claim = true
 value = "ite-2022"
 corpus = "land-use-activity"
 gap_kind = "selection"
-gap = "land-use-activity exports two models of when trips come in the day and names neither for the engine's use: ITE's weekday vehicle shares at a site's driveways, all 24 clock hours for LU 210, 215, 220 and 221 in set ite-2022, and the NTS weekday start-time distribution, with DfT's NTS 2025 for England hour by hour for each of five purposes and all purposes together, and FHWA's NHTS 2022 for the United States in five three-hour bins from 06:00 to 22:00."
+gap = "land-use-activity exports two models of when trips come in the day and names neither for the engine's use: ITE's weekday vehicle shares at a site's driveways, all 24 clock hours for LU 110, 140, 210, 215, 220, 221, 710 and 820 in set ite-2022, and the NTS weekday start-time distribution, with DfT's NTS 2025 for England hour by hour for each of five purposes and all purposes together, and FHWA's NHTS 2022 for the United States in five three-hour bins from 06:00 to 22:00."
 rationale = "The game's sites carry ITE land uses and make their trips at ITE's daily rates, and the ITE set gives the vehicle trips of those same land uses for every hour of the clock, so each site's trips follow its own land use's shares. The NTS shares are of person trips by residents of England, and NHTS 2022 has no hours outside 06:00 to 22:00. The shares are used as published: ITE's days sum to 99.9 to 100.2%, so a site makes up to 0.2% more or fewer trips in a day than its daily rate; the game runs hour by hour and never needs the day to sum to exactly 100. That ITE's General Urban/Suburban shares apply to the player's city, that the share of a site's trip ends in an hour is the share of its departures, and that each hour's trips are one steady flow through it, are the engine's assumptions, not corpus findings; the model's formulation is held at [inference], and the shares are the pack's. Land uses the set has no shares for take macro-demand-profile-without-ite-shares."
 used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load and sets each gate's rate each game hour from its sites' land uses."
 
@@ -246,9 +246,9 @@ not_a_corpus_claim = true
 value = "dft-nts-2025/all_purposes"
 corpus = "land-use-activity"
 gap_kind = "absent"
-gap = "ITE has no vehicle time-of-day sheet for LU 130, industrial park, and land-use-activity's pack exports no hourly shape for it, nor for LU 710, general office, or LU 820, shopping centre, whose rates the pack exports with no time-of-day shares. Its industrial-park node says that LU 110 and 140, the uses an industrial park mixes, peak at different hours, so a park's own peak hour depends on its mix, at [inference], and gives no shape."
-rationale = "The starter city's industrial parks, and the offices and shopping centre on its blocks, need some hour-by-hour shape, and the corpus gives none for them. The NTS 2025 all-purposes shares are the pack's only shape with a share for every hour that is not tied to another land use, and they are what the game spread every site's trips by before it took ITE's, so the parks run as they did. A park's trips are not all journeys to work, so no single NTS purpose is preferred. That an English all-purposes person-trip shape stands for an American industrial park's vehicle trips is the engine's assumption, not a corpus finding; the engine's peak probe found it gives LU 130 1.28 times ITE's AM peak-hour rate at 08:00 and 0.79 times its PM one in the busier of 16:00 and 17:00. The shares are the pack's. An office's day and a shop's are not a park's, and the engine has not measured how far the all-purposes shape is from either; that it stands for them is a gameplay stand-in. When the corpus holds a shape for each of LU 130, 710 and 820, or for the uses a park mixes, this entry is deleted."
-used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load for the starter city's LU 130 sites and its LU 710 and 820 blocks."
+gap = "ITE has no vehicle time-of-day sheet for LU 130, industrial park, and land-use-activity's pack at 5ed7e3a5 exports no hourly shape for it. From that pin set ite-2022 gives shares for every hour for LU 110 and 140, the uses an industrial park mixes, and for LU 710 and 820; the industrial-park node says 110 and 140 peak at different hours, so a park's own peak hour depends on its mix, at [inference], and gives no shape and no mix."
+rationale = "The starter city's industrial parks need some hour-by-hour shape, and the corpus gives none for them. The NTS 2025 all-purposes shares are the pack's only shape with a share for every hour that is not tied to another land use, and they are what the game spread every site's trips by before it took ITE's, so the parks run as they did. A park's trips are not all journeys to work, so no single NTS purpose is preferred. That an English all-purposes person-trip shape stands for an American industrial park's vehicle trips is the engine's assumption, not a corpus finding; the engine's peak probe found it gives LU 130 1.28 times ITE's AM peak-hour rate at 08:00 and 0.79 times its PM one in the busier of 16:00 and 17:00. The shares are the pack's. Blending 110's and 140's shapes would need a park's mix, which the node does not give. Until 5ed7e3a5 the offices and shopping centre took this shape too; they now take ITE's own. When the corpus holds a shape for LU 130, or a park's mix, this entry is deleted."
+used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load for the starter city's LU 130 sites."
 
 [[entry]]
 id = "macro-trip-generation-rates"
@@ -980,46 +980,6 @@ gap_kind = "selection"
 gap = "land-use-activity's NCHRP 684 node says the method starts from each use's single-use ITE trips entering and exiting, and names 710 and 820 as the codes its validation used. Its pack exports PM peak rates for several land uses, in sets of their own, and names none of them for the method's office, retail or residential."
 rationale = "General office 710 for office, the shopping centre 820 for retail, and mid-rise multifamily 221 for residential, as flats in a mixed-use development are more often mid-rise than the low-rise 220 or the single-family 210. The rates are the pack's; the picks are the engine's. The pack exports no PM rate for restaurant, cinema or hotel, so the game's developments hold none of them."
 used_by = "binding::game_internal_capture, through game::CaptureDefaults::load. Nothing in the loop captures trips; the internal capture probe sets it on a hypothetical development."
-
-[[entry]]
-id = "ite-710-pm-entering-share"
-not_a_corpus_claim = true
-value = 17
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "unexported"
-omitted_node = "trip-generation-rate/ite-710-weekday-pm-peak.yml"
-span = "a standard deviation of 0.60; 17% of the trips enter. The AM page has 221 studies. [verified]"
-tier = "verified"
-gap = "land-use-activity's pack at 5098ad42 exports ITE 710's PM peak rate and not the share of its trips that enter, which its trip-generation-rate node gives."
-rationale = "The figure is the node's. It stands until the pack carries the split."
-used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide an office's PM trips into entering and exiting."
-
-[[entry]]
-id = "ite-221-pm-entering-share"
-not_a_corpus_claim = true
-value = 61
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "unexported"
-omitted_node = "trip-generation-rate/ite-221-weekday-pm-peak.yml"
-span = "and 61% of trips entering. The fitted curve is T = 0.39(X) + 0.34, R² 0.91. [verified]"
-tier = "verified"
-gap = "land-use-activity's pack at 5098ad42 exports ITE 221's PM peak rate and not the share of its trips that enter, which its trip-generation-rate node gives."
-rationale = "The figure is the node's. It stands until the pack carries the split."
-used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide flats' PM trips into entering and exiting."
-
-[[entry]]
-id = "ite-820-pm-entering-share"
-not_a_corpus_claim = true
-value = 50
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "open"
-open_node = "trip-generation-rate/ite-820-weekday-pm-peak.yml"
-gap = "land-use-activity's 820 node says no ITE 820 page has been read and holds the PM peak's directional split as open."
-rationale = "An even split, as nothing exported leans either way. It is a gameplay value, not a claim about shopping centres; the internal capture probe sweeps the share another use's trips enter to show how much the capture leans on a split."
-used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide retail's PM trips into entering and exiting."
 
 [[entry]]
 id = "nchrp-684-use-cap"

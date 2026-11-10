@@ -1440,6 +1440,8 @@ pub struct PeakRate {
     pub hourly: f64,
     /// The share of them that enter.
     pub entering: f64,
+    /// The `<set>/<parameter>` the share is read from.
+    pub entering_pick: String,
 }
 
 /// NCHRP 684's internal capture estimator as the engine reads it.
@@ -1457,8 +1459,10 @@ pub struct InternalCapture {
 /// NCHRP 684's estimator from its one parameter set: both peaks' capture rates, the PM
 /// proximity lines and the screen, and the ITE PM peak rates of the uses the gameplay default
 /// `nchrp-684-pm-peak-rates` picks, each as `<use>=<set>/<parameter>`, with the share of each
-/// that enters (`ite-<code>-pm-entering-share`). Every value but the entering shares is the
-/// pack's. That a use's shares past one are scaled down together (`nchrp-684-use-cap`), that the
+/// that enters, `e_<code>_weekday_pm_peak`, from the rate's set if it gives one and otherwise
+/// from the one ITE set that does. Every value is the pack's; taking a share from another
+/// jurisdiction's set than the rate's is the engine's choice. That a use's shares past one are
+/// scaled down together (`nchrp-684-use-cap`), that the
 /// PM factor is the lower of a pair's lines held between the floor and one
 /// (`nchrp-684-proximity-form`), and that trips are counted in vehicles throughout
 /// (`nchrp-684-trip-basis`) are the engine's readings; the second is checked against the
@@ -1545,12 +1549,20 @@ pub fn game_internal_capture(pack: &Pack, defaults: &ChoicesFile) -> Result<Inte
         if pm_rates.iter().any(|r| r.land_use == land_use) {
             return Err(format!("{id} picks two rates for {}", land_use.name()));
         }
-        let share = format!("ite-{code}-pm-entering-share");
-        let c = defaults.get(&share).ok_or_else(|| format!("gameplay-defaults.toml has no {share}"))?;
-        let entering = match c.gap_kind {
-            pack::defaults::GapKind::Unexported => unexported(defaults, &share, ps, &format!("enter_{code}_weekday_pm_peak"))?,
-            _ => c.as_f64().zip(c.unit).map(|(v, u)| u.to_si(v)).ok_or_else(|| format!("{share} must give a number and its unit"))?,
+        let share = format!("e_{code}_weekday_pm_peak");
+        let share_set = if ps.get(&share).is_some() {
+            ps
+        } else {
+            match ite.parameter_sets.iter().filter(|s| s.get(&share).is_some()).collect::<Vec<_>>()[..] {
+                [s] => s,
+                [] => return Err(format!("no ITE set gives {share}")),
+                _ => return Err(format!("several ITE sets give {share}, and {sid} none; the game reads one")),
+            }
         };
+        let entering = si(share_set, &share)?;
+        if !(0.0..=1.0).contains(&entering) {
+            return Err(format!("{}/{share} is not a share: {entering}", share_set.id));
+        }
         pm_rates.push(PeakRate {
             land_use,
             pick: rest.to_owned(),
@@ -1558,6 +1570,7 @@ pub fn game_internal_capture(pack: &Pack, defaults: &ChoicesFile) -> Result<Inte
             intensity: intensity(ps, name)?,
             hourly: si(ps, name)?,
             entering,
+            entering_pick: format!("{}/{share}", share_set.id),
         });
     }
     Ok(InternalCapture { set: set.id.clone(), am, pm, proximity, screen, pm_rates })
