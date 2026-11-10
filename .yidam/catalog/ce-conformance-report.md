@@ -166,3 +166,7 @@ context. The outcomes match the baseline.
 
 At 8f81dc03, with traffic-design re-pinned at 14f6ff14, the report names the free-start distance as the
 set's free_start_clear_distance. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At e26546b9, with travel-demand re-pinned at dc95d96f, the report says Model 26W's coefficients are the
+pack's but for the employment density terms. Conformance stays 20 of 39, every outcome matching
+the baseline.

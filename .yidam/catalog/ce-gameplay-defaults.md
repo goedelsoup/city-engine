@@ -647,3 +647,9 @@ pack's two MUTCD walks. macro-movement-capacity becomes a selection beside HCM 2
 capacity, kept on the meso curve. The gaps of pedestrian-clearance-speed, micro-idm-parameter-set,
 meso-start-up, meso-head-lag, meso-giving-way-delay and webster-green-split are rewritten
 against the pack's new models and values, which none of them takes.
+
+At e26546b9 the file drops koppelman-bhat-2006-model-26w-income-bike, whose -0.0097 travel-demand's
+pack now exports at verified, and adds koppelman-bhat-2006-model-26w-employment-density, an open
+entry holding the five density terms' node values, 0.0014, 0.0014, 0.0023, 0.0015 and 0.0023, in
+the unit the pack gave them before, which the pack at dc95d96f omits while their nodes hold the
+unit open.

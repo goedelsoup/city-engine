@@ -405,3 +405,7 @@ At 8f81dc03 game_micro_free_start reads the clear distance from the IDM set's
 free_start_clear_distance; game_walk_signals takes the pack and reads the walk from the MUTCD
 timing's set; and signal_site_inputs returns the FHWA manual's lost times and HCM 2000's base
 saturation flow for the probes alone.
+
+At e26546b9 work_mode_choice reads bike's income term from the set and takes the employment density
+terms as given; game_work_mode_choice gives them from the open default, refusing to run if the
+pack's set carries density terms again.
