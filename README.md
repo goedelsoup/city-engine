@@ -132,10 +132,12 @@ slice of traffic:
   movement's capacity. Micro and meso both log the metres vehicles drive on each link, and
   `emission` charges them non-exhaust PM2.5 at urban-environment-health's Tier 2 factors, the
   first source term the engine runs: road wear at a fixed rate, and tyre and brake wear scaled
-  by their corrections for the trip's mean speed. The set is a gameplay default. Micro logs
+  by their corrections for the trip's mean speed. The set is the one the pack names: its Tier 1
+  context sends vehicle-km disaggregated by speed to Tier 2, and every metre the engine drives
+  has a mean speed. Micro logs
   each vehicle's metres and seconds from when it was placed to when it left, and its metres
   take that mean speed. Meso keeps no vehicle apart from another, so its metres take its mean
-  speed over all its vehicles, an engine stand-in. Tier 1 runs too. The engine stops at grams a
+  speed over all its vehicles, an engine stand-in. The engine stops at grams a
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
   and population AirQ+ would need, so it does not run AirQ+ on them. Each block takes what its
   four kerbs emit, the links with it on their right (`--example block-pm25-probe`): in the
@@ -301,8 +303,8 @@ The same resurfacing sets how much sunlight the streets reflect, the last of
 urban-environment-health's source terms to run (`--example street-albedo-probe`). Each link's
 lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid, rising in a
 straight line to 20% at seven years and held there, and back to 5% when the street is
-resurfaced or rebuilt. The seven years are the source term's own figure, which the pack names
-only in a parameter's name, and the straight line and the restart are gameplay defaults. The
+resurfaced or rebuilt. The seven years are the pack's, and the straight line and the restart
+are gameplay defaults. The
 starter city's 119,808 m² of lanes reflect 0.05 when founded and 0.20 from year 7, drop to 0.07
 in year 20 as most are first resurfaced, and swing between 0.16 and 0.20 after. Junctions have
 no width in the engine and are left out. The engine stops at albedo: no bound corpus carries
@@ -1384,14 +1386,14 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
 | traffic-design | 22 | — | 37 | 162 | 27 | 1 |
-| land-use-activity | 8 | — | 27 | 507 | 6 | 6 |
-| urban-environment-health | 2 | 3 | 6 | 34 | 1 | 4 |
-| civic-infrastructure | 4 | — | 10 | 51 | — | 2 |
+| land-use-activity | 8 | — | 27 | 507 | 6 | 8 |
+| urban-environment-health | 2 | 3 | 7 | 66 | 1 | 4 |
+| civic-infrastructure | 5 | — | 12 | 77 | — | 2 |
 | travel-demand | 2 | — | 2 | 28 | — | 6 |
 | urban-land-markets | 3 | — | 5 | 32 | — | 4 |
 
 Source terms are what a unit of activity emits: rolling noise per vehicle, non-exhaust PM2.5
-per vehicle-km, and pavement albedo. The engine runs the first two. Each corpus lists what it left out, and why, in
+per vehicle-km, and pavement albedo. The engine runs all three. Each corpus lists what it left out, and why, in
 `.yidam/computed/engine-pack-omissions.yml`. A range a source reports with no distribution
 is carried as `observed-range`: bounds only, never sampled. The schema carries trip rates per
 1,000 sq ft of gross floor area and of gross leasable area as two units, never mixed, and per
