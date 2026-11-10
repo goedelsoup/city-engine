@@ -1,7 +1,7 @@
-//! Runs the starter city with no front end, as a front end would drive it: one frame every
-//! 1/60 s of simulated real time, at a game speed.
+//! Runs the starter city, or the map under the repository named third, with no front end, as
+//! a front end would drive it: one frame every 1/60 s of simulated real time, at a game speed.
 //!
-//!     cargo run --release -p game --example headless -- [speed minutes]
+//!     cargo run --release -p game --example headless -- [speed minutes [map.toml]]
 //!
 //! The camera takes in the whole city, so above the lens's top speed everything runs on meso
 //! and below it every vehicle in the city drives on micro. It prints the city each game minute
@@ -12,14 +12,16 @@
 use std::time::Instant;
 
 fn main() -> Result<(), String> {
-    let args: Vec<f64> = std::env::args().skip(1).map(|a| a.parse().map_err(|_| format!("not a number: {a}"))).collect::<Result<_, _>>()?;
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let map = if args.len() == 3 { args.pop().expect("three args") } else { "starter-city.toml".into() };
+    let args: Vec<f64> = args.iter().map(|a| a.parse().map_err(|_| format!("not a number: {a}"))).collect::<Result<_, _>>()?;
     let [speed, minutes] = match args[..] {
         [] => [10.0, 10.0],
         [s, m] => [s, m],
-        _ => return Err("usage: headless [speed minutes]".into()),
+        _ => return Err("usage: headless [speed minutes [map.toml]]".into()),
     };
     let root = pack::repo_root()?;
-    let mut game = game::Game::load(&root)?;
+    let mut game = game::Game::load_map(&root, &map, None)?;
     game.set_speed(speed);
     let d = game.defaults();
     println!(
