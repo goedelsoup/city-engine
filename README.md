@@ -1329,7 +1329,8 @@ Run one signalized approach with
   cut, the streets closed, the speed limits signed and the cordon charged, starting at the hour
   of day it reached, the ledger as it had booked it, the streets being built, each to open
   when it would have, the trials switched, the levy set and the founding its prices are read
-  against, so a grown city grows on as it would have; space pauses, `[` and `]` step the speed, and
+  against, so a grown city grows on as it would have, and `O` opens that saved map in place of
+  the city shown, at the speed the viewer had; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
