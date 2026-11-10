@@ -29,13 +29,17 @@
 use crate::handover::spawn_speed;
 use crate::idm::{IdmParams, SpeedLimit};
 use crate::meso::{FlowDensity, MesoSim};
-use crate::micro::{MicroSim, Route};
+use crate::micro::{MicroSim, Miss, Route};
 use crate::network::{LaneId, LinkId};
 use crate::rng::SplitMix64;
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 /// How many of micro's lookaheads past the link it starts on a route is drawn.
 const ROUTE_AHEAD: f64 = 3.0;
+
+/// How long the lens keeps micro's misses for a front end to show, s: a memory bound, not a
+/// model value.
+pub const MISSES_KEPT: f64 = 60.0;
 /// How many of micro's lookaheads of its route must be left ahead of a vehicle in the lens
 /// before the route is carried on.
 const ROUTE_LEFT: f64 = 2.5;
@@ -74,6 +78,8 @@ pub struct Lens {
     heavy_owed: Vec<f64>,
     /// Micro vehicles whose routes end at a sink, by id; some may have gone.
     leaving: HashSet<u64>,
+    /// Micro's misses over the last [`MISSES_KEPT`] s, oldest first.
+    misses: VecDeque<Miss>,
 }
 
 impl Lens {
@@ -123,6 +129,7 @@ impl Lens {
             heavy_shares: vec![0.0; links],
             heavy_owed: vec![0.0; links],
             leaving: HashSet::new(),
+            misses: VecDeque::new(),
         }
     }
 
@@ -306,6 +313,12 @@ impl Lens {
 
     pub fn is_inside(&self, link: LinkId) -> bool {
         self.inside[link.0]
+    }
+
+    /// Micro's vehicles that missed their route's next lane over the last [`MISSES_KEPT`] s,
+    /// oldest first, each with the lane it went into instead.
+    pub fn misses(&self) -> impl Iterator<Item = &Miss> {
+        self.misses.iter()
     }
 
     /// Vehicles waiting at the cordon to spawn in micro.
@@ -626,7 +639,13 @@ impl Lens {
             self.meso.hand_in(link, 1.0);
         }
         // A vehicle that missed its turn goes on from where it went, if it is still in the lens.
-        for m in self.micro.take_misses() {
+        let misses = self.micro.take_misses();
+        let now = self.micro.time();
+        while self.misses.front().is_some_and(|m| m.t < now - MISSES_KEPT) {
+            self.misses.pop_front();
+        }
+        self.misses.extend(misses.iter().copied());
+        for m in misses {
             let link = self.micro.graph().lane(m.lane).link;
             let here = self.micro.vehicle(m.vehicle).is_some_and(|v| v.lane == m.lane);
             if here && self.inside[link.0] && !self.meso.movements(link).is_empty() {

@@ -1311,7 +1311,8 @@ Run one signalized approach with
   the engine, not for evidence about it. It draws the starter city in 2D: each lane, its stop
   line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0, heavy ones drawn wider,
   meso's links shaded by how full they are, the walkers, and each crossing white while it
-  shows WALK and red while it shows DON'T WALK. The camera's view is the game's
+  shows WALK and red while it shows DON'T WALK, and a magenta ring for ten game seconds where
+  a vehicle missed its turn. The camera's view is the game's
   view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
@@ -1553,7 +1554,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 291 sources · claims 1944v / 908i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 291 sources · claims 1946v / 908i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

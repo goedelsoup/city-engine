@@ -79,6 +79,10 @@ description: |
     **Crossings' WALK.** From cbf33be7 each crossing is drawn white while it shows WALK and red
     while it shows DON'T WALK. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at
     cbf33be7.
+
+    **Missed turns.** From f928b22c the start of the lane a vehicle went into when it missed its
+    turn is ringed for ten game seconds. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at f928b22c.
 properties:
   crate: viewer
   source_path: crates/viewer

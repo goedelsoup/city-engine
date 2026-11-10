@@ -23,7 +23,8 @@
 //! cost and a forecast of what they would carry and take off the homes, and Enter builds them;
 //! the city is laid again off the frame, and streets being built are drawn hatched. `T` picks
 //! one of the game's trials on how the lens's vehicles drive and `Y` flips it. Each crossing is
-//! drawn white while it shows WALK and red while it shows DON'T WALK. Vehicles
+//! drawn white while it shows WALK and red while it shows DON'T WALK, and where a vehicle missed
+//! its turn is ringed in magenta for ten game seconds, fading. Vehicles
 //! are shaded by their speed against the cars' desired speed on their link.
 //!
 //!     cargo run --release -p viewer [-- map.toml]
@@ -48,6 +49,10 @@ mod wear;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
 /// [`LENS_MAX_SPEED`] leave every link to meso.
+/// How long a missed turn stays marked, game s; a drawing choice, within the lens's
+/// [`sim_core::lens::MISSES_KEPT`].
+const MISS_SHOWN: f64 = 10.0;
+
 const SPEEDS: [f64; 10] = [0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 60.0, 300.0, 1200.0];
 /// Metres of a lane a stopped vehicle takes, only to shade a meso link by how full it is.
 const SHADE_SPACING: f64 = 7.5;
@@ -346,6 +351,10 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
         let v0 = micro.link_idm(g.lane(v.lane).link).v0;
         gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * wide), speed_colour(v.v, v0));
     }
+    for (at, age) in miss_marks(game, half, width) {
+        let fade = 1.0 - age / MISS_SHOWN as f32;
+        gizmos.circle_2d(at, 3.0, Color::srgba(1.0, 0.2, 0.8, fade));
+    }
     for (a, b, walk) in crossing_lines(game) {
         let colour = if walk { Color::srgb(0.95, 0.95, 0.95) } else { Color::srgb(0.7, 0.2, 0.15) };
         gizmos.line_2d(a, b, colour);
@@ -358,6 +367,14 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
             gizmos.circle_2d(Vec2::new(p[0] as f32, p[1] as f32), 0.5, colour);
         }
     }
+}
+
+/// Where each vehicle that missed its turn in the last [`MISS_SHOWN`] game seconds went
+/// instead, the start of the lane it went into, and how many seconds ago.
+fn miss_marks(game: &Game, half: f64, width: f64) -> Vec<(Vec2, f32)> {
+    let (lens, now) = (game.lens(), game.lens().time());
+    let g = lens.micro().graph();
+    lens.misses().filter(|m| now - m.t <= MISS_SHOWN).map(|m| (lane_ends(g, m.lane, half, width).0, (now - m.t) as f32)).collect()
 }
 
 /// Each of the walkers' crossings, end to end, and whether it shows WALK.
@@ -544,5 +561,24 @@ mod tests {
             }
         }
         assert!(walk.iter().all(|&w| w) && dont.iter().all(|&d| d));
+    }
+
+    #[test]
+    fn a_missed_turn_is_marked_at_the_lane_it_went_into_for_ten_game_seconds() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        game.set_speed(10.0);
+        let grid = game.city().grid.clone();
+        let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
+        let mut marked = 0;
+        while game.lens().time() < 600.0 {
+            game.frame(1.0 / 60.0);
+            let marks = miss_marks(&game, half, width);
+            assert!(marks.iter().all(|&(_, age)| (0.0..=MISS_SHOWN as f32).contains(&age)));
+            let recent = game.lens().misses().filter(|m| game.lens().time() - m.t <= MISS_SHOWN).count();
+            assert_eq!(marks.len(), recent);
+            marked = marked.max(marks.len());
+        }
+        assert!(marked > 0);
     }
 }
