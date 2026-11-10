@@ -1,6 +1,6 @@
 ---
 name: city-engine headless runs
-description: The game crate's headless example driving the starter city at 60 frames a second.
+description: The game crate's headless example driving the starter city, or a named map from 581a5dde, at 60 frames a second.
 type: report
 location:
   - kind: file
@@ -151,3 +151,14 @@ b_safe: "relative gap 8.8e-5 after 4 iterations; busiest movement at v/c 0.20", 
 smallest gap 2.43 m", "left turns: 587, 17 on amber, 0 on red", and "5118 arrivals after the
 crossing stream; post-encroachment time least 1.25 s, median 34.45 s; 119 under SSAM's 5.0 s
 screen", at 108 game s per real s.
+
+At 581a5dde a third argument names a map under the repository. Run as
+`-- 10 10 larger-city.toml`: "relative gap 9.2e-5 after 3 iterations; busiest movement at v/c
+0.10" and "the lens holds the whole city at speed 10 (top speed 20)". Minute 1 gives "31.7
+vehicles in the city, 11 on micro", the rest waiting at the cordon to spawn in micro, 20.7 after
+minute 1 and 59.0 after minute 3, and 2.3 after minute 5; minute 10 gives "93.7 vehicles in the
+city, 119 on micro; entered 316.7, left 223.0". It printed "left turns: 419, 6 on amber, 0 on
+red" and "2819 arrivals after the crossing stream; post-encroachment time least 1.30 s, median
+44.80 s; 32 under SSAM's 5.0 s screen", and ran 3600 frames and 12000 steps with no game time
+dropped, at 37 game s per real s, against 114 for the starter city with no arguments on the same
+machine.

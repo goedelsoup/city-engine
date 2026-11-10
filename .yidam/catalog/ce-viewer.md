@@ -259,3 +259,11 @@ At 6efc2cfc the health readout's walking and cycling line begins with the day's 
 walked of all its person trips and walking's share of them, and the test
 n_gives_the_dwellings_heart_disease_risk_from_road_noise_and_follows_the_speeds holds that it says
 person trips walked. The crate's 17 tests pass.
+At d1495cf9 the viewer takes a map under the repository as its argument,
+`cargo run --release -p viewer -- larger-city.toml`, and loads the starter city if none is
+named. Its prices and rounds of development are founded on the city it shows, by
+DevelopmentDefaults::founded_on, rather than on the starter city. The test
+the_larger_city_loads_every_part_of_the_viewer_and_develops_and_charges loads the prices, the
+wear, the budget and the limit on larger-city.toml, holds that every block has a price, that a
+round of development grows the dwellings and that the cordon's first charge is set and not
+refused. The crate's 18 tests pass.

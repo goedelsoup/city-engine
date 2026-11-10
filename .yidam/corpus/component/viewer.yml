@@ -64,6 +64,13 @@ description: |
     From 8e26446a the readout also gives the loudest block with dwellings, since the loudest
     block, once the homes' streets are signed, has none. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at 8e26446a.
+
+    **A named map.** From d1495cf9 the viewer shows a map under the repository named as its
+    argument, the starter city if none is, and founds its prices and rounds of development on
+    the city it shows. [verified] A test loads its parts on larger-city.toml, runs a round of
+    development there and sets the cordon's first charge. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at d1495cf9. Nothing in the viewer's keys reads the
+    starter city's layout, so each works on any map the game loads. [inference]
 properties:
   crate: viewer
   source_path: crates/viewer

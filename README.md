@@ -170,7 +170,11 @@ slice of traffic:
   walking's share is 0.2478. There near trips and five rounds of development, founded on that map
   by `DevelopmentDefaults::founded_on`, raise the share to 0.2547, but the shorter trips walk
   fewer minutes, and HEAT's risk off falls from 0.02006 to 0.01979
-  (`--example near-trips-probe -- 5 larger-city.toml`).
+  (`--example near-trips-probe -- 5 larger-city.toml`). The viewer and the headless example
+  take a map too, `cargo run --release -p viewer -- larger-city.toml` and
+  `--example headless -- 10 10 larger-city.toml`, and the viewer founds its prices and rounds of
+  development on the map it shows; the larger city runs at about a third of the starter city's
+  game seconds a real second.
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
@@ -995,7 +999,7 @@ Run one signalized approach with
   the next arrow. A draft question asks traffic-design what pedestrians cost a
   turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
   Drive it with
-  `cargo run --release -p game --example headless -- [speed minutes]`, with the whole city in
+  `cargo run --release -p game --example headless -- [speed minutes [map.toml]]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
   routed as in a given hour; `--example meso -- [minutes]` runs the lens with the whole
   city in view and meso alone from empty at the busiest hour, side by side. Meso gives a
@@ -1468,7 +1472,7 @@ it may be set over. The engine keeps its value over cost of 1.3.
 
 ```sh
 cargo test --workspace                       # unit tests, loader tests
-cargo run --release -p viewer                # the starter city in a window
+cargo run --release -p viewer [-- map.toml]  # the starter city, or a map, in a window
 cargo run --release -p conformance           # run fixtures; writes conformance/report.md;
                                              # exits 1 if any outcome differs from baseline.toml
 cargo run --release -p conformance -- --bless   # accept changed outcomes
@@ -1545,7 +1549,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 291 sources · claims 1938v / 906i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 291 sources · claims 1940v / 907i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
