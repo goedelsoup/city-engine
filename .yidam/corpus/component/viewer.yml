@@ -71,6 +71,10 @@ description: |
     development there and sets the cordon's first charge. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at d1495cf9. Nothing in the viewer's keys reads the
     starter city's layout, so each works on any map the game loads. [inference]
+
+    **Trial toggles.** From d40abded `T` picks one of the game's trials on how the lens's
+    vehicles drive and `Y` flips it, and the readout names every trial away from how the game
+    loads it. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at d40abded.
 properties:
   crate: viewer
   source_path: crates/viewer
