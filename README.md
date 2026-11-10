@@ -1326,8 +1326,8 @@ Run one signalized approach with
   link in view so it stays on micro; `K` saves the map of the city as it stands, its blocks'
   floor grown by development, to `target/saved-city.toml`, which the viewer loads again with
   `-- target/saved-city.toml`, with the streets built, the controls chosen and the blocks they
-  cut, though not while a street is being built or is closed, and not the session's clock or
-  ledger; space pauses, `[` and `]` step the speed, and
+  cut, the streets closed and the speed limits signed, though not while a street is being
+  built, and not the session's clock, ledger or cordon charge; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
