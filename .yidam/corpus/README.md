@@ -45,7 +45,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-ttc.yml](component/sim-core-ttc.yml) | component | sim-core::ttc — walkers that steer by time to collision | 1 | 4v / 1i / 0o | — | 34 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
-| [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
+| [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
 | [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 25v / 2i / 0o | 4v / 0i / 0o | 120 |
@@ -275,7 +275,7 @@ Sorted by: kind, then alphabetically.
 | [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
 | [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
-| [webster-green-split.yml](engine-choice/webster-green-split.yml) | engine-choice | Webster green split: proportional to flow ratio | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 34 |
+| [webster-green-split.yml](engine-choice/webster-green-split.yml) | engine-choice | Webster green split: proportional to flow ratio | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 39 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [active-travel-volume.yml](scenario-kind/active-travel-volume.yml) | scenario-kind | active-travel-volume | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [idm-ring.yml](scenario-kind/idm-ring.yml) | scenario-kind | idm-ring | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
