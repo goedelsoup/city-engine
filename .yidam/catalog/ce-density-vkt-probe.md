@@ -1,29 +1,53 @@
 ---
 name: city-engine density VKT probe
-description: An example that runs rounds of development on the starter city as the viewer's B does and prints, for each, the dwellings, the floor for work, the day's person trips, vehicle-kilometres and kilometres a person trip, beside the sign land-use-activity's pack exports for density on vehicle-miles travelled.
+description: An example that runs rounds of development on a map as the viewer's B does and prints, for each, the dwellings, the floor for work, the day's person trips, vehicle-kilometres, kilometres a person trip and a vehicle trip, and the blocks' trips' vehicle-kilometres and those a dwelling, with arc elasticities against the dwellings, beside the sign land-use-activity's pack exports for density on vehicle-miles travelled.
 type: report
 location:
   - kind: file
     value: crates/game/examples/density-vkt-probe.rs
 ---
 
-Run with `cargo run --release -p game --example density-vkt-probe`, read at commit b8c9e1f3.
-Its output:
+Run with `cargo run --release -p game --example density-vkt-probe` for the starter city and
+`-- 8 larger-city.toml` for the larger city, read at commit 0c4e66d6. Its output:
 
+    starter-city.toml
     land-use-activity's density effect on VMT: Decrease
-    round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip
-        0       1560          42500         48274      157282             3.258              3.678
-        1       1572          42500         48302      157286             3.256              3.677
-        2       1586          42500         48335      157291             3.254              3.675
-        3       1601          42500         48370      157296             3.252              3.673
-        4       1618          42500         48410      157302             3.249              3.671
-    round 5: new floor pays nowhere; nothing grew
+    round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip  blocks' vehicle-km  a dwelling
+        0       1560          42500         48274      157142             3.255              3.682               21763      13.950
+        1       1572          42500         48302      157145             3.253              3.680               21843      13.895
+        2       1586          42500         48335      157149             3.251              3.678               21937      13.831
+        3       1601          44500         48490      157168             3.241              3.670               22395      13.988
+        4       1618          44500         48529      157173             3.239              3.668               22508      13.911
+        5       1636          44500         48571      157178             3.236              3.666               22628      13.831
+        6       1656          46702         48750      157202             3.225              3.657               23152      13.981
+    round 7: new floor pays nowhere; nothing grew
+    arc elasticities against dwellings: -0.1577 a person trip, -0.1116 a vehicle trip, 0.0363 the blocks' a dwelling
 
-Each round is a round of development at the gameplay defaults, after which the game sets its
-demand again and splits its trips by mode. The day's figures sum Game::travel over the 24
-hours, each trip its whole length, its cheapest route on empty streets and its ends' distances
-beyond the gates. The sign is the pack's effect density-decreases-vmt, from the node
-pathway/density-reduces-vmt.yml, its span "The sign is agreed." and its tier verified. Its doc
-comment says the city's land is fixed, so its dwellings and floor for work are its density;
+    larger-city.toml
+    land-use-activity's density effect on VMT: Decrease
+    round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip  blocks' vehicle-km  a dwelling
+        0       7680         115000         39366       54240             1.378              2.013               44389       5.780
+        1       7776         115000         39592       54312             1.372              2.007               44518       5.725
+        2       7888         115000         39855       54396             1.365              2.000               44669       5.663
+        3       8008         115000         40136       54486             1.358              1.992               44829       5.598
+        4       8076         115000         40296       54535             1.353              1.988               44917       5.562
+        5       8144         123000         40939       54745             1.337              1.971               45292       5.561
+        6       8264         123000         41275       54882             1.330              1.963               45509       5.507
+        7       8432         123000         41780       55124             1.319              1.951               45867       5.440
+    round 8: new floor pays nowhere; nothing grew
+    arc elasticities against dwellings: -0.4639 a person trip, -0.3347 a vehicle trip, -0.6491 the blocks' a dwelling
+
+Each round is a round of development at the gameplay defaults, founded on the map it runs on,
+after which the game sets its demand again and splits its trips by mode. The day's figures sum
+Game::travel over the 24 hours, each trip its whole length, its cheapest route on empty streets
+and its ends' distances beyond the gates; the blocks' vehicle-km are Travel's block_driving, the
+trips with an end on a block. The arc elasticities run from the first round to the last. The
+sign is the pack's effect density-decreases-vmt, from the node pathway/density-reduces-vmt.yml,
+its span "The sign is agreed." and its tier verified. Its doc comment says the city's land is
+fixed, so its dwellings and floor for work are its density; that the first two elasticities
+average the gates' trips, which do not grow, with the blocks'; that the third counts trips to
+and from the blocks' floor for work, which grows too, and to and from the sites, which do not;
 that the pack exports a sign and no magnitude, so nothing is fitted to it; and that the output
 is evidence about the engine, never about cities.
+Read before at b8c9e1f3, on the starter city alone, when its four rounds grew its dwellings
+from 1560 to 1618 and its kilometres a person trip fell from 3.258 to 3.249.
