@@ -37,3 +37,33 @@ round is one call of DevelopmentDefaults::develop. Its output:
       Lden at the block's most exposed facade 66.88 -> 65.31 dB, over 4 -> 16 sides
       price of a dwelling's floor 1.2346 -> 1.4658, of a m² of commercial floor 1.0788 -> 1.2871, land rent 1.6324 -> 1.3191
       a round of development grows (2, 3 L) -> (3, 2 W) (2, 3 LW); the block's dwellings after it 132.0 -> 92.0
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    one street across a block leaves 0.8235 of it, a cross 0.6782
+    home block (1, 1) cut both ways: links 80 -> 96, trip ends 25 -> 28, cut Some([SouthWest, SouthEast, NorthWest, NorthEast])
+      SouthWest 221: 40.7 dwellings
+      SouthEast 221: 40.7 dwellings
+      NorthWest 221: 40.7 dwellings
+      NorthEast 221: 40.7 dwellings
+      vehicles a day on the new streets 1062; vehicle-km a day beside homes 15110 -> 14883
+      Lden at the block's most exposed facade 66.82 -> 65.96 dB, over 4 -> 16 sides
+      price of a dwelling's floor 0.9474 -> 1.1681, of a m² of commercial floor none -> none, land rent 0.6701 -> 0.5603
+      a round of development grows (2, 3 L) -> (1, 1 L) (2, 3 L); the block's dwellings after it 240.0 -> 180.0
+    mixed block (2, 3) cut both ways: links 80 -> 96, trip ends 25 -> 28, cut Some([SouthWest, SouthEast, NorthWest, NorthEast])
+      SouthWest 710: 1695.5 m² floor
+      SouthEast 710: 1695.5 m² floor
+      NorthWest 710: 1695.5 m² floor
+      NorthEast 710: 1695.5 m² floor
+      SouthWest 221: 20.3 dwellings
+      SouthEast 221: 20.3 dwellings
+      NorthWest 221: 20.3 dwellings
+      NorthEast 221: 20.3 dwellings
+      vehicles a day on the new streets 1435; vehicle-km a day beside homes 15110 -> 14853
+      Lden at the block's most exposed facade 66.85 -> 65.29 dB, over 4 -> 16 sides
+      price of a dwelling's floor 1.2757 -> 1.5400, of a m² of commercial floor 1.0984 -> 1.3354, land rent 1.6849 -> 1.3866
+      a round of development grows (2, 3 L) -> (3, 2 W) (2, 3 LW); the block's dwellings after it 132.0 -> 92.0
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

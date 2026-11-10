@@ -12,7 +12,8 @@ construction times, 7.4 and 19.1 months, and infers the 6% rate low and the two-
 landowner's premium open (item 3, in part). The model node holds the pooled set to be the
 authors' own (item 8) and the own block left out of the estimated sums, with whether the
 counterfactuals put it back held open (item 7, in part). The engine keeps every default's value,
-and each entry says why; leaving the own block out is not yet done. The other items stand.
+and each entry says why; from city-engine `9ab9807` it leaves the own block out of the spillover
+sums (`arsw-own-block-spillover`). The other items stand.
 
 ---
 
@@ -45,8 +46,10 @@ input the corpus holds open is a default.
 
 ## The quantitative city
 
-7. The time a block's own density was discounted by is held open (`arsw-own-block-time`), as is
-   whether the Berlin estimates hold in other cities.
+7. Whether the counterfactuals put a block's own density back in its spillover sums is held
+   open. The engine leaves it out, as estimated (`arsw-own-block-spillover`), and offers `in`
+   for a trial; a commute within a block takes no time (`arsw-own-block-time`). Whether the
+   Berlin estimates hold in other cities is held open too.
 8. The pack names none of its three sets, division, reunification and pooled (`arsw-set`). The
    engine reads the pooled set.
 9. Its travel time is Berlin's fastest public transport and walking connection weighted with

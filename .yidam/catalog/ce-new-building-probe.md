@@ -35,3 +35,22 @@ magnitude's basis rents of listings within 250 m of the new building against lis
 the city's mean, so the ratio of the bands, in which the mean cancels, is all it can show; that
 nothing is fitted to the pack's magnitude; and that the output is evidence about the engine,
 never about cities.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    urban-land-markets' new building effect on nearby rent: Decrease, magnitude -6 Percent
+    blocks with new dwellings: [(2, 3)]
+      block   metres  price before  after   change
+      (1, 1)     268        0.9474  0.9575   +1.07%
+      (2, 1)     240        0.9786  0.9890   +1.06%
+      (3, 1)     268        0.9335  0.9436   +1.08%
+      (1, 2)     170        0.9894  1.0006   +1.13%
+      (1, 3)     120        0.9448  0.9555   +1.13%
+      (2, 3)       0        1.2757  1.2448   -2.42%
+      (3, 3)     120        0.9305  0.9412   +1.15%
+    within 250 m: 4 blocks besides the grown; 250 to 600 m: 2 blocks
+    against 250 to 600 m: grown blocks -3.456%, other blocks within 250 m +0.046%, all within 250 m -0.654%
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

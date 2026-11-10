@@ -1128,8 +1128,19 @@ corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
 gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by. From 6fd9d823 the node holds that the estimates leave a block's own density out of the spillover sums, and infers that counting it at full weight, a time of zero, is not the specification estimated; whether the counterfactuals put the own block back is held open."
-rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks. The time serves both a block's spillovers and the commute within it, so leaving the own block out of the sums would part the two in the model's code; it is not yet done, and the game runs as it did."
+rationale = "No time: a commute within a block costs nothing, as the engine had it before this entry, and where arsw-own-block-spillover counts a block's own workers and residents they count in full toward its productivity and amenity. A gameplay value, not a claim about blocks. Since arsw-own-block-spillover the time serves the commute within a block alone at the game's defaults."
 used_by = "binding::game_own_block_time, through game::BlockTimes::load."
+
+[[entry]]
+id = "arsw-own-block-spillover"
+not_a_corpus_claim = true
+value = "out"
+corpus = "urban-land-markets"
+gap_kind = "open"
+open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
+gap = "From 6fd9d823 urban-land-markets' model node for the quantitative city holds that its estimates leave a block's own density out of the productivity and amenity spillover sums, and infers that counting it at full weight is not the specification estimated; whether the counterfactuals put the own block back it holds open."
+rationale = "out, the specification the node says was estimated: a block's productivity sums the workers of every other block and its amenity the residents of every other block, each discounted by the time to it, and its own count for nothing there, while arsw-own-block-time still gives the commute within it. in, a block's own counted at arsw-own-block-time, as the engine had it before this entry, is offered for a trial. A city whose only blocks to work in have no workers around them is refused. A gameplay value, not a claim about blocks."
+used_by = "binding::game_own_block_in_spillovers, through binding::game_quantitative_city, which game::ArswDefaults reads for the viewer's prices and B key and the development, arsw and pro forma probes."
 
 [[entry]]
 id = "heat-commutes-a-week"

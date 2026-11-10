@@ -39,3 +39,22 @@ HeatDefaults, and the vehicle-km a day are Game::travel's driving summed over th
     trips near                        39366          9828  0.2496       30.46        3.65   0.01994   0.00365       54029
     5 rounds, 36 grew                 40939         10356  0.2530       30.41        3.60   0.01991   0.00360       54745
     5 rounds, 36 grew, near           40939         10429  0.2547       30.23        3.59   0.01979   0.00359       54530
+
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    starter-city.toml
+    HEAT set kahlmeier-2017; 10 commutes a week; ARSW nu 0.001645 a second
+    9 blocks, 0 s to 77 s apart, 36.8 s on average
+    hour 17, not near: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 37.84 s apart on average
+    hour 17, near: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 37.63 s apart on average
+    case                       person trips  trips walked  walked  min walked  min cycled  walking   cycling   vehicle-km
+                                      a day         a day   share      a week      a week  risk off  risk off       a day
+    as founded                        48270          4512  0.0935       29.96        5.92   0.01961   0.00592      157146
+    trips near                        48270          4513  0.0935       29.96        5.92   0.01961   0.00592      157145
+    5 rounds, 7 grew                  48698          4633  0.0951       30.04        5.90   0.01967   0.00590      157200
+    5 rounds, 7 grew, near            48698          4633  0.0951       30.04        5.90   0.01967   0.00590      157200
+
+Its grown case reads 5 rounds, 7 grew, against 6, with 48698 person trips a day against
+48566, and near trips still change nothing there.

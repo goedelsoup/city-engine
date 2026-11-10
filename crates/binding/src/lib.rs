@@ -1308,7 +1308,8 @@ pub fn game_density_production(pack: &Pack, defaults: &ChoicesFile) -> Result<Ag
 /// Ahlfeldt, Redding, Sturm and Wolf's quantitative city as the engine reads it from
 /// urban-land-markets' pack: the parameter set `arsw-set` names, its six estimates at their means
 /// and its three Cobb-Douglas shares. The rates come per minute of travel time and are read per
-/// second.
+/// second. Whether a block's own density counts in the spillovers around it is the gameplay
+/// default `arsw-own-block-spillover`, as the pack does not say.
 pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Arsw), String> {
     let model = pack.models.iter().find(|m| m.node == ARSW_NODE).ok_or("pack has no quantitative city")?;
     let choice = choice_str(defaults, "arsw-set")?;
@@ -1336,6 +1337,7 @@ pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(St
         alpha: 1.0 - si(set, "one_minus_alpha")?,
         beta: 1.0 - si(set, "one_minus_beta")?,
         mu: 1.0 - si(set, "one_minus_mu")?,
+        own_in_spillovers: game_own_block_in_spillovers(defaults)?,
     };
     Ok((set.id.clone(), arsw))
 }
@@ -1424,8 +1426,21 @@ pub fn game_block_by_mode_share(defaults: &ChoicesFile) -> Result<bool, String> 
     }
 }
 
-/// The time by which a block's own density discounts itself in the quantitative city, s, from
-/// the gameplay default `arsw-own-block-time`, as urban-land-markets holds it open.
+/// Whether a block's own workers and residents count in the densities around it in the
+/// quantitative city, by the gameplay default `arsw-own-block-spillover`: `out`, the game's, or
+/// `in`, at the time `arsw-own-block-time` gives, offered for a trial.
+pub fn game_own_block_in_spillovers(defaults: &ChoicesFile) -> Result<bool, String> {
+    let id = "arsw-own-block-spillover";
+    match defaults.get(id).and_then(|c| c.as_str()) {
+        Some("out") => Ok(false),
+        Some("in") => Ok(true),
+        other => Err(format!("{id} is {other:?}; a block's own density is in its spillovers or out")),
+    }
+}
+
+/// The time a commute within a block takes in the quantitative city, s, and by which its own
+/// density discounts itself if that counts, from the gameplay default `arsw-own-block-time`, as
+/// urban-land-markets holds it open.
 pub fn game_own_block_time(defaults: &ChoicesFile) -> Result<f64, String> {
     let id = "arsw-own-block-time";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;

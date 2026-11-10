@@ -65,3 +65,38 @@ as before:
 "(2, 3)       1.2346   +0.1028            1.0788   -0.0409". At the walk alone on the same tree
 the same block's homes paid +0.0876. k at 1.2 and 1.3 still gives one block's homes.
 Its output is evidence about the engine, never about cities.
+
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    k 1.3, profit 0.2, fees 0.1, finance 0.060/yr, build 2 yr; break-even at 1.1231 times the mean
+      block   floor price  residual  commercial price  residual
+      (1, 1)       0.9474   -0.1620                 -         -
+      (2, 1)       0.9786   -0.1333                 -         -
+      (3, 1)       0.9335   -0.1749                 -         -
+      (1, 2)       0.9894   -0.1233                 -         -
+      (2, 2)            -         -            0.8049   -0.2935
+      (3, 2)            -         -            1.0967   -0.0244
+      (1, 3)       0.9448   -0.1644                 -         -
+      (2, 3)       1.2757   +0.1408            1.0984   -0.0228
+      (3, 3)       0.9305   -0.1776                 -         -
+    k: break-even, and the blocks where new floor for living and for work pays
+               1   1.4600  0 of 7  0 of 3
+             1.1   1.3273  0 of 7  0 of 3
+             1.2   1.2167  1 of 7  0 of 3
+             1.3   1.1231  1 of 7  0 of 3
+             1.5   0.9734  3 of 7  2 of 3
+               2   0.7300  7 of 7  3 of 3
+    finance: break-even, and the blocks where new floor for living and for work pays
+            0/yr   1.0577  1 of 7  2 of 3
+         0.03/yr   1.0899  1 of 7  2 of 3
+         0.06/yr   1.1231  1 of 7  0 of 3
+          0.1/yr   1.1689  1 of 7  0 of 3
+    build: break-even, and the blocks where new floor for living and for work pays
+            1 yr   1.0899  1 of 7  2 of 3
+            2 yr   1.1231  1 of 7  0 of 3
+            4 yr   1.1925  1 of 7  0 of 3
+
+The mixed block's homes pay +0.1408 to build against +0.1029, and at a finance rate of 0.03 a year or a build of 1 year 2 of the 3 blocks with
+work floor now pay where none did.

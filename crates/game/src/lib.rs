@@ -1601,7 +1601,8 @@ impl ProFormaDefaults {
 /// between two blocks weighted by NCHRP 758's baseline mode shares (gameplay default
 /// `arsw-travel-time`, `mode-share`), or the walk alone (`walking`), and a block from itself
 /// the time the gameplay default `arsw-own-block-time` gives, as urban-land-markets holds it
-/// open.
+/// open; that time is the commute within a block, and discounts its own density only if
+/// `arsw-own-block-spillover` counts it.
 #[derive(Debug, Clone)]
 pub struct BlockTimes {
     /// The mean of the walkers' desired speeds, m/s.

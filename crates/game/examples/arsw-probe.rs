@@ -10,8 +10,10 @@
 //! On the row, nine blocks a junction's spacing apart hold homes of equal floor, but for the
 //! middle one, which holds offices. The probe prints how residents and floor and land prices
 //! fall off with distance from the offices at walking times and at times k times as long, with
-//! and without residential spillovers, beside the gradient the model gives with none. Nothing in
-//! the loop runs the model.
+//! and without residential spillovers, beside the gradient the model gives with none. The row's
+//! one block of offices has no workers around it but its own, so there a block's own density
+//! counts in its spillovers whatever `arsw-own-block-spillover` says. Nothing in the loop runs
+//! the model.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example arsw-probe
@@ -88,7 +90,8 @@ fn main() -> Result<(), String> {
             Block { residential_floor, commercial_floor, land: 1.0, productivity: 1.0, amenity: 1.0 }
         })
         .collect();
-    println!("a row of {n} blocks, offices in the middle: by blocks from the offices, against the next block");
+    println!("a row of {n} blocks, offices in the middle, each block's own density in its spillovers: by blocks from the offices, against the next block");
+    let m = Arsw { own_in_spillovers: true, ..m };
     for k in [0.25, 1.0, 4.0] {
         let times: Vec<Vec<f64>> = (0..n).map(|a: usize| (0..n).map(|b: usize| a.abs_diff(b) as f64 * step * k).collect()).collect();
         let bare = (m.nu * step * k / (1.0 + (1.0 - m.beta) * m.epsilon)).exp();

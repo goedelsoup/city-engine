@@ -45,3 +45,35 @@ output:
 Under every levy the city's workers grow by the same regional growth each round, so the tax a
 year after each round is the same within 0.1 thousand whatever dwellings the levy let be built:
 2695.0 thousand after five rounds, with 76 dwellings added under no levy and 12 under 0.2.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    a dwelling worth 305370 2024 dollars at the mean (finding/tad-2025-fort-worth-single-family-value.yml) costs 234900 to build; thousands of 2024 dollars
+    levy 0%: 0.0 a dwelling; homes break even at 1.1231 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +12 dwellings on (2, 3); levy taken so far 0.0; tax 2492.4 a year
+      round 2: +14 dwellings on (2, 3); levy taken so far 0.0; tax 2562.0 a year
+      round 3: +15 dwellings on (2, 3); levy taken so far 0.0; tax 2606.3 a year
+      round 4: +17 dwellings on (2, 3); levy taken so far 0.0; tax 2651.4 a year
+      round 5: +18 dwellings on (2, 3); levy taken so far 0.0; tax 2726.2 a year
+    levy 5%: 11.7 a dwelling; homes break even at 1.1741 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +12 dwellings on (2, 3); levy taken so far 140.9; tax 2492.4 a year
+      round 2: +14 dwellings on (2, 3); levy taken so far 305.4; tax 2562.0 a year
+      round 3: +15 dwellings on (2, 3); levy taken so far 481.5; tax 2606.3 a year
+      round 4: +17 dwellings on (2, 3); levy taken so far 681.2; tax 2651.4 a year
+      round 5: +18 dwellings on (2, 3); levy taken so far 892.6; tax 2726.2 a year
+    levy 10%: 23.5 a dwelling; homes break even at 1.2252 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +12 dwellings on (2, 3); levy taken so far 281.9; tax 2492.4 a year
+      round 2: +14 dwellings on (2, 3); levy taken so far 610.7; tax 2562.0 a year
+      round 3: +15 dwellings on (2, 3); levy taken so far 963.1; tax 2606.3 a year
+      round 4: +0 dwellings on no block; levy taken so far 963.1; tax 2651.4 a year
+      round 5: +17 dwellings on (2, 3); levy taken so far 1362.4; tax 2726.2 a year
+    levy 20%: 47.0 a dwelling; homes break even at 1.3273 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +0 dwellings on no block; levy taken so far 0.0; tax 2492.4 a year
+      round 2: +0 dwellings on no block; levy taken so far 0.0; tax 2562.0 a year
+      round 3: +12 dwellings on (2, 3); levy taken so far 563.8; tax 2606.3 a year
+      round 4: +0 dwellings on no block; levy taken so far 563.8; tax 2651.4 a year
+      round 5: +14 dwellings on (2, 3); levy taken so far 1221.5; tax 2726.2 a year
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

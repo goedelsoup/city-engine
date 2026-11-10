@@ -33,3 +33,23 @@ one part in ten thousand, which the probe does not explain. The effect is the pa
 peak-load-aging-raises-saidi, its tier inference. Its doc comment says the pack holds no outage
 duration and no customers a unit serves, so the probe stops at units lost, and that the output is
 evidence about the engine, never about cities.
+
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    civic-infrastructure's peak load aging effect on SAIDI: Increase, tier Inference
+    40 transformers, 24 serving trip ends, each rated for 0.85 of rating as founded
+    round  dwellings  work floor m²  above  below  least loaded  most loaded  hottest °C  units a year
+        0       1560          42500      0      0      0.850000       0.8500        95.5        0.2389
+        1       1572          42500      4     20      0.849983       0.8769        97.5        0.2468
+        2       1586          44500      8     16      0.849905       0.9653       106.4        0.3176
+        3       1601          44500      8     16      0.849885       0.9989       109.9        0.3441
+        4       1618          44500      8     16      0.849864       1.0368       114.0        0.3855
+        5       1636          46702      8     16      0.849783       1.1396       125.5        0.6725
+        6       1656          46702      8     16      0.849760       1.1841       130.7        0.8603
+        7       1678          46702      8     16      0.849737       1.2330       136.6        1.1869
+    round 8: new floor pays nowhere; nothing grew
+
+Seven rounds grow the city, the most loaded transformer reaching 1.2330 of rating against 1.0770 at
+round 5 before.

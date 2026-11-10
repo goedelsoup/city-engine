@@ -40,3 +40,33 @@ dwelling's risk is raised, by 1.0624 to 1.0671. Forty rounds of growth to 2.2080
 founding workers raise the average dwelling's level from 66.86 to 67.35 dB and the risk over
 the dwellings from 1.06477 to 1.06732. The figures are the engine's; they are evidence about
 the engine, never about cities.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    a façade is 6.6 m from its own way's traffic and 17.4 m from the other way's
+    Lden: day from 07:00, evening from 19:00 at +5 dB, night from 23:00 at +10 dB
+    road-noise-raises-ihd-incidence: 0.05 more risk per 10 dB above 54 dB
+    block   dwellings  south Lden  east Lden  north Lden  west Lden  most exposed  relative risk
+    (1, 1)        240        66.8       66.0        66.1       66.5          66.8         1.0645
+    (2, 1)        240        67.3       66.1        66.4       66.0          67.3         1.0669
+    (3, 1)        240        66.9       66.8        66.2       66.1          66.9         1.0651
+    (1, 2)        240        66.1       66.2        66.0       66.9          66.9         1.0651
+    (2, 2)          0        66.6       66.4        66.5       66.3          66.6         1.0634
+    (3, 2)          0        66.2       67.2        66.1       66.2          67.2         1.0668
+    (1, 3)        240        66.0       65.7        66.4       66.3          66.4         1.0624
+    (2, 3)        120        66.4       65.8        66.8       65.7          66.8         1.0647
+    (3, 3)        240        66.2       66.7        66.4       65.8          66.7         1.0641
+    round  workers  dwellings  average dwelling's Lden  loudest block's  dwellings above threshold  relative risk over dwellings
+        0   1.0000       1560                    66.85            67.28                       1560                       1.06469
+        5   1.1041       1636                    66.87            67.29                       1636                       1.06481
+       10   1.2190       1750                    66.91            67.31                       1750                       1.06500
+       15   1.3459       1927                    66.95            67.37                       1927                       1.06524
+       20   1.4859       2124                    67.01            67.41                       2124                       1.06552
+       25   1.6406       2342                    67.06            67.45                       2342                       1.06581
+       30   1.8114       2582                    67.13            67.52                       2582                       1.06616
+       35   1.9999       2889                    67.21            67.59                       2889                       1.06657
+       40   2.2080       3231                    67.30            67.67                       3231                       1.06703
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.
