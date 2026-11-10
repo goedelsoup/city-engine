@@ -1,6 +1,6 @@
 ---
 name: city-engine density VKT probe
-description: An example that runs rounds of development on a map as the viewer's B does and prints, for each, the dwellings, the floor for work, the day's person trips, vehicle-kilometres, kilometres a person trip and a vehicle trip, and the blocks' trips' vehicle-kilometres and those a dwelling, with arc elasticities against the dwellings, beside the sign land-use-activity's pack exports for density on vehicle-miles travelled.
+description: An example that runs rounds of development on a map as the viewer's B does and prints, for each, the dwellings, the floor for work, the day's person trips, vehicle-kilometres, kilometres a person trip and a vehicle trip, and the blocks' trips' vehicle-kilometres and those a dwelling, with arc elasticities against the dwellings, beside the sign and the two elasticities land-use-activity's pack exports for density on vehicle-miles travelled.
 type: report
 location:
   - kind: file
@@ -51,3 +51,12 @@ that the pack exports a sign and no magnitude, so nothing is fitted to it; and t
 is evidence about the engine, never about cities.
 Read before at b8c9e1f3, on the starter city alone, when its four rounds grew its dwellings
 from 1560 to 1618 and its kilometres a person trip fell from 3.258 to 3.249.
+
+Re-read at 42b63e84, after the re-pin at land-use-activity d1f781c. Under the sign it now prints the
+pack's two density elasticities, labelled as the corpus's with their tier and basis,
+density-decreases-vmt-ewing-cervero-2010 at −0.04 and density-decreases-vmt-stevens-2017 at
+−0.22, both verified. Its rounds and arc elasticities on the starter city are unchanged, −0.1577
+a person trip, −0.1116 a vehicle trip and 0.0363 the blocks' a dwelling. Its doc comment says the
+corpus holds neither as governing, so the probe prints both and chooses neither, that each is a
+household's vehicle-miles against its surroundings' density, that none of the engine's three is
+that, and that nothing is fitted.

@@ -18,3 +18,6 @@ Re-read at 58e49c3, after re-pinning traffic-design: traffic-design b3f596a79646
 
 Re-read at 72d2155, after re-pinning civic-infrastructure at bb0f7f1151d2 and land-use-activity
 at 5098ad42f687; the other four pins are unchanged.
+
+Re-read at 42b63e84, after re-pinning land-use-activity at d1f781c450bb; the other five pins are
+unchanged.

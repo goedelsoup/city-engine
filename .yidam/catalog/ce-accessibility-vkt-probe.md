@@ -1,6 +1,6 @@
 ---
 name: city-engine accessibility VKT probe
-description: An example that prints, for each of a map's blocks with dwellings, the floor-weighted mean free drive time to the other blocks' floor for work and the kilometres a vehicle trip its trips drive on the map, with the slope and rank correlation across the blocks, beside the sign land-use-activity's pack exports for destination accessibility on vehicle-miles travelled.
+description: An example that prints, for each of a map's blocks with dwellings, the floor-weighted mean free drive time to the other blocks' floor for work and the kilometres a vehicle trip its trips drive on the map, with the slope and rank correlation across the blocks, beside the sign and the elasticity land-use-activity's pack exports for destination accessibility on vehicle-miles travelled.
 type: report
 location:
   - kind: file
@@ -47,3 +47,10 @@ blocks give −0.0315 and −0.0283, and Spearman −0.1802 for both. The probe'
 slopes compare blocks of one city and are not a household's elasticity, that the gates' trips
 do not depend on where work lies, and that the pack exports a sign and no magnitude, so
 nothing is fitted to it.
+
+Re-read at 42b63e84, after the re-pin at land-use-activity d1f781c. Beside the sign it now prints the
+pack's elasticity, −0.2 at verified, labelled as the corpus's, against job accessibility by
+auto. On the larger city the slope of log km a vehicle trip on log mean time to work is 0.1580,
+0.2154 to blocks alone, Spearman 0.3813 and 0.5245. Its doc comment says the slopes are against
+time to work, which falls as access to it rises, so their sign runs the other way to the pack's
+elasticity, and that nothing is fitted to it.
