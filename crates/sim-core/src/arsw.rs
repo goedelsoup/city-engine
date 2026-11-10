@@ -43,6 +43,8 @@ pub struct Arsw {
     pub beta: f64,
     /// Capital's share in building floor space, µ; land takes 1 − µ.
     pub mu: f64,
+    /// Whether a block's own workers and residents count in the densities around it.
+    pub own_in_spillovers: bool,
 }
 
 impl Arsw {
@@ -128,7 +130,9 @@ impl Equilibrium {
 
 /// The equilibrium of `blocks`, `times[i][j]` the travel time from i to j in seconds, found by
 /// damped iteration on where workers live and work from an even spread over floor space.
-/// Refused if it does not settle.
+/// `times[i][i]` is the commute within a block, and discounts its own density only if
+/// [`Arsw::own_in_spillovers`]. Refused if it does not settle, or if no commute is worth anything,
+/// as when the only blocks to work in have no workers around them.
 pub fn equilibrium(m: &Arsw, blocks: &[Block], times: &[Vec<f64>]) -> Result<Equilibrium, String> {
     let n = blocks.len();
     if times.len() != n || times.iter().any(|row| row.len() != n) {
@@ -147,7 +151,9 @@ pub fn equilibrium(m: &Arsw, blocks: &[Block], times: &[Vec<f64>]) -> Result<Equ
     let mut workers = spread(|b| b.commercial_floor);
     let mut income = vec![1.0; n];
     let kappa = m.nu / m.epsilon;
-    let around = |i: usize, decay: f64, h: &[f64]| (0..n).map(|s| (-decay * times[i][s]).exp() * h[s] / blocks[s].land).sum::<f64>();
+    let around = |i: usize, decay: f64, h: &[f64]| {
+        (0..n).filter(|&s| m.own_in_spillovers || s != i).map(|s| (-decay * times[i][s]).exp() * h[s] / blocks[s].land).sum::<f64>()
+    };
     const DAMPING: f64 = 0.3;
     for it in 1..=100_000 {
         let mut wage = vec![0.0; n];
@@ -168,6 +174,9 @@ pub fn equilibrium(m: &Arsw, blocks: &[Block], times: &[Vec<f64>]) -> Result<Equ
             }
         }
         let top = utility.iter().flatten().copied().fold(f64::NEG_INFINITY, f64::max);
+        if !top.is_finite() {
+            return Err("no block to live in and block to work in give a worker any utility".into());
+        }
         let mut commutes: Vec<Vec<f64>> = utility.iter().map(|row| row.iter().map(|u| (u - top).exp()).collect()).collect();
         let total: f64 = commutes.iter().flatten().sum();
         commutes.iter_mut().flatten().for_each(|c| *c /= total);
@@ -206,6 +215,7 @@ mod tests {
         alpha: 0.8,
         beta: 0.75,
         mu: 0.75,
+        own_in_spillovers: true,
     };
 
     fn block(residential_floor: f64, commercial_floor: f64) -> Block {
@@ -291,5 +301,18 @@ mod tests {
     #[test]
     fn a_city_with_nowhere_to_work_is_refused() {
         assert!(equilibrium(&M, &[block(1.0, 0.0)], &[vec![0.0]]).is_err());
+    }
+
+    #[test]
+    fn leaving_a_block_s_own_density_out_moves_the_city_and_refuses_one_with_none_around_its_work() {
+        let out = Arsw { own_in_spillovers: false, ..M };
+        let mixed = [block(1.0, 1.0), block(1.0, 3.0)];
+        let apart = [vec![0.0, 120.0], vec![120.0, 0.0]];
+        let (with, without) = (equilibrium(&M, &mixed, &apart).unwrap(), equilibrium(&out, &mixed, &apart).unwrap());
+        assert!(without.workers[1] < with.workers[1] - 1e-6, "{} against {}", without.workers[1], with.workers[1]);
+        let one = [block(1.0, 0.0), block(0.0, 1.0)];
+        let times = [vec![0.0, 60.0], vec![60.0, 0.0]];
+        assert!(equilibrium(&M, &one, &times).is_ok());
+        assert!(equilibrium(&out, &one, &times).is_err());
     }
 }
