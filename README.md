@@ -1401,7 +1401,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 | traffic-design | 25 | — | 42 | 194 | 27 | 1 |
 | land-use-activity | 8 | — | 28 | 621 | 6 | 8 |
 | urban-environment-health | 2 | 3 | 7 | 66 | 1 | 4 |
-| civic-infrastructure | 5 | — | 12 | 77 | — | 2 |
+| civic-infrastructure | 5 | — | 12 | 105 | — | 2 |
 | travel-demand | 2 | — | 2 | 24 | — | 7 |
 | urban-land-markets | 3 | — | 5 | 32 | — | 4 |
 
