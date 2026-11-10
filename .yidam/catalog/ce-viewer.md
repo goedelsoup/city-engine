@@ -312,3 +312,10 @@ At 99068aec the budget's ledger, opened on a game loaded from a saved map, carri
 the saved ledger had booked. The test a_saved_map_loads_again_as_the_city_it_was_saved_from now
 also opens the budget before saving and again after loading, and holds that the ledger's budget
 years and balances are the same. The crate's 23 tests pass.
+
+At ff106581 Prices::load takes the game mutably, founds development by
+DevelopmentDefaults::founded_for and has the game hold that founding, so that a saved map holds
+it. Before, it founded development on the city loaded, which for a saved city that had grown was
+the grown city. The test a_saved_map_loads_again_as_the_city_it_was_saved_from now also opens
+prices on the loaded larger city and holds that the founding is the one saved and that a second
+round of development grows the same floor on both. The crate's 23 tests pass.
