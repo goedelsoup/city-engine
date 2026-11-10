@@ -24,7 +24,9 @@
 //! the city is laid again off the frame, and streets being built are drawn hatched. `T` picks
 //! one of the game's trials on how the lens's vehicles drive and `Y` flips it. Each crossing is
 //! drawn white while it shows WALK and red while it shows DON'T WALK, and where a vehicle missed
-//! its turn is ringed in magenta for ten game seconds, fading. Vehicles
+//! its turn is ringed in magenta for ten game seconds, fading. `G` follows the vehicle clicked:
+//! the camera keeps it centred, zoomed out at least far enough that its link is wholly in view,
+//! so it stays on micro, until `G` again or it leaves micro. Vehicles
 //! are shaded by their speed against the cars' desired speed on their link.
 //!
 //!     cargo run --release -p viewer [-- map.toml]
@@ -71,6 +73,13 @@ struct City {
 
 #[derive(Component)]
 struct Hud;
+
+/// The vehicle `G` keeps in view, if any.
+#[derive(Resource, Default)]
+struct Follow(Option<u64>);
+
+/// How much wider than the followed vehicle's link the view is kept; a drawing choice.
+const FOLLOW_MARGIN: f32 = 1.15;
 
 fn main() -> AppExit {
     let root = match pack::repo_root() {
@@ -154,6 +163,7 @@ fn main() -> AppExit {
         .insert_resource(limit)
         .insert_resource(streets)
         .insert_resource(health)
+        .init_resource::<Follow>()
         .add_plugins((
             inspect::InspectPlugin,
             pm25::Pm25Plugin,
@@ -229,9 +239,16 @@ fn camera(
     window: Query<&Window, With<PrimaryWindow>>,
     mut cam: Query<(&mut Transform, &mut Projection), With<Camera2d>>,
     mut city: ResMut<City>,
+    (selected, mut followed): (Res<inspect::Selected>, ResMut<Follow>),
 ) {
     let (Ok((mut t, mut p)), Ok(w)) = (cam.single_mut(), window.single()) else { return };
     let Projection::Orthographic(o) = p.as_mut() else { return };
+    if input.just_pressed(KeyCode::KeyG) {
+        followed.0 = match (followed.0, *selected) {
+            (None, inspect::Selected::Vehicle(id)) => Some(id),
+            _ => None,
+        };
+    }
     if mouse.pressed(MouseButton::Left) {
         t.translation.x -= motion.delta.x * o.scale;
         t.translation.y += motion.delta.y * o.scale;
@@ -251,6 +268,12 @@ fn camera(
     };
     if notches != 0.0 {
         o.scale = (o.scale * 0.9_f32.powf(notches)).clamp(0.02, 20.0);
+    }
+    if let Some(id) = followed.0 {
+        match follow(&city.game, id, Vec2::new(w.width(), w.height()), o.scale) {
+            Some((c, scale)) => (t.translation, o.scale) = (c.extend(0.0), scale),
+            None => followed.0 = None,
+        }
     }
     let half = Vec2::new(w.width(), w.height()) * o.scale / 2.0;
     let c = t.translation.truncate();
@@ -280,6 +303,22 @@ fn lane_ends(g: &LaneGraph, lane: LaneId, half: f64, width: f64) -> (Vec2, Vec2)
     let right = Vec2::new(u.y, -u.x) * (half - (l.index as f64 + 0.5) * width) as f32;
     let trim = (half as f32).min((b - a).length() / 3.0);
     (a + u * trim + right, b - u * trim + right)
+}
+
+/// Where the camera goes to follow vehicle `id`: its drawn middle, at `scale` widened as far as
+/// a window `size` px across must be to take in both ends of its link, by [`FOLLOW_MARGIN`], so
+/// the link stays inside the lens; none once the vehicle is off micro.
+fn follow(game: &Game, id: u64, size: Vec2, scale: f32) -> Option<(Vec2, f32)> {
+    let micro = game.lens().micro();
+    let (v, g, grid) = (micro.vehicle(id)?, micro.graph(), &game.city().grid);
+    let (c, _, _) = vehicle_place(g, v, grid.street_width() / 2.0, grid.lane_width);
+    let link = g.link(g.lane(v.lane).link);
+    let reach = [link.from, link.to]
+        .iter()
+        .map(|&j| (Vec2::new(g.junction(j).position[0] as f32, g.junction(j).position[1] as f32) - c).abs())
+        .fold(Vec2::ZERO, Vec2::max)
+        * FOLLOW_MARGIN;
+    Some((c, scale.max(2.0 * reach.x / size.x).max(2.0 * reach.y / size.y)))
 }
 
 /// Where a vehicle's middle is drawn, the way it points, and its drawn length.
@@ -395,6 +434,7 @@ type Readouts<'w> = (
     Res<'w, streets::Streets>,
     Res<'w, health::Health>,
     Res<'w, trials::Trials>,
+    Res<'w, Follow>,
 );
 
 fn hud(
@@ -403,7 +443,7 @@ fn hud(
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
-    (cordon, limit, streets, health, trials): Readouts,
+    (cordon, limit, streets, health, trials, followed): Readouts,
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -489,6 +529,9 @@ fn hud(
     if let Some(t) = health.text(game) {
         s.push_str(&t);
     }
+    if let Some(id) = followed.0 {
+        s.push_str(&format!("\nfollowing vehicle {id}, its link kept in view (G lets go)"));
+    }
     if let Some(t) = trials.text(game) {
         s.push_str(&t);
     }
@@ -496,7 +539,7 @@ fn hud(
         s.push_str(&budget.text(game));
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip  G follow",
     );
     text.0 = s;
 }
@@ -580,5 +623,31 @@ mod tests {
             marked = marked.max(marks.len());
         }
         assert!(marked > 0);
+    }
+
+    #[test]
+    fn following_a_vehicle_keeps_it_centred_and_its_link_inside_the_lens() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        while game.lens().micro().vehicles().len() < 20 {
+            game.frame(1.0 / 60.0);
+        }
+        let id = game.lens().micro().vehicles()[10].id;
+        let size = Vec2::new(1280.0, 720.0);
+        // Zoomed in to a few metres a window, the follow widens the view to take in the link.
+        let mut scale = 0.02;
+        for _ in 0..600 {
+            let Some((c, s)) = follow(&game, id, size, scale) else { break };
+            assert!(s >= scale);
+            let half = size * s / 2.0;
+            let view = View { min: [(c.x - half.x) as f64, (c.y - half.y) as f64], max: [(c.x + half.x) as f64, (c.y + half.y) as f64] };
+            game.set_view(view);
+            let micro = game.lens().micro();
+            let link = micro.graph().lane(micro.vehicle(id).expect("on micro").lane).link;
+            assert!(view.links(micro.graph())[link.0] && game.lens().is_inside(link));
+            game.frame(1.0 / 60.0);
+            scale = 0.02;
+        }
+        assert!(follow(&game, u64::MAX, size, 1.0).is_none());
     }
 }
