@@ -346,6 +346,12 @@ the homes, and fall on the larger, −0.65. None of these is the pack's measure,
 gives a sign and no magnitude, so nothing is fitted to it. A draft prompt asks land-use-activity
 for its elasticities and which of Ewing and Cervero's 2010 and Stevens's 2017 estimates governs
 ([docs/open-questions](docs/open-questions/land-use-activity-vmt-elasticities.md)).
+Destination accessibility is checked across a map's blocks (`--example accessibility-vkt-probe`,
+the larger city unless a map is given). On the larger city a block's trips drive farther on the
+map the farther its mean drive to the floor for work, a slope of +0.16 in logs across its 48
+blocks with dwellings, so blocks nearer work drive less, the pack's sign; the starter city's 7
+are too few to show it, −0.03. The slope compares blocks of one city, not households holding
+other things equal, and nothing is fitted to it.
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
 it as they were, 21,037 vehicles a day against 21,033, and the city drives 0.7% more, where the
@@ -1555,7 +1561,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 291 sources · claims 1947v / 908i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 292 sources · claims 1950v / 910i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
