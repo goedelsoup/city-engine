@@ -160,7 +160,7 @@ mod tests {
         assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("3 budget years of its takings"), "{text}");
         budget.refresh(&mut game);
         assert_eq!(budget.lines[3].a_year, tax);
-        crate::price::Prices::load(&root, &game).expect("prices").develop(&mut game);
+        crate::price::Prices::load(&root, &mut game).expect("prices").develop(&mut game);
         budget.refresh(&mut game);
         assert!(budget.lines[3].a_year > tax);
         assert_eq!(game.ledger().expect("ledger").lines()[3].a_year, budget.lines[3].a_year, "the ledger books the lines as they are");
