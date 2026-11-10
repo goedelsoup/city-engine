@@ -23,8 +23,8 @@ not_a_corpus_claim = true
 value = "lankershim-2005-pooled-fit"
 corpus = "traffic-design"
 gap_kind = "selection"
-gap = "traffic-design exports three IDM sets (Table I, for freeways; a refit to Sugiyama's 230 m ring; and a pooled fit to one Los Angeles arterial, Lankershim) and names none as the set for city streets. Its context for the Lankershim fit says it is not a general urban set."
-rationale = "The Lankershim fit is the only exported set fitted to following on a signalized city street, which is where the micro tier runs. It replaced the ring refit, the default while the pack held no urban fit. That a, b and v0 are loosely pinned by the data is accepted. Choosing among the sets is a gameplay decision, not a corpus finding."
+gap = "traffic-design exports four IDM sets (Table I, for freeways; a refit to Sugiyama's 230 m ring; a pooled fit to one Los Angeles arterial, Lankershim; and, from 14f6ff14, Treiber and Kesting's typical values for cars in city traffic, which are not a fit) and names none as the set for city streets. The city set's context says neither it nor the Lankershim fit is offered as the city."
+rationale = "The Lankershim fit is the only exported set fitted to following on a signalized city street, which is where the micro tier runs. It replaced the ring refit, the default while the pack held no urban fit. That a, b and v0 are loosely pinned by the data is accepted. Choosing among the sets is a gameplay decision, not a corpus finding. Treiber and Kesting's city set is not fitted to any data its authors name, so the Lankershim fit stays, and the game drives as it did."
 used_by = "binding::game_micro_idm, named in conformance/report.md and used by the arterial example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
 
 [[entry]]
@@ -37,20 +37,6 @@ open_node = "model/gazis-herman-maradudin-dilemma-zone.yml"
 gap = "traffic-design exports the Gazis–Herman–Maradudin model with one set, NCHRP 731's means for drivers who stopped (δ 1.00 s, a 3.07 m/s²), and labels it macro. Its context says the set describes how a driver who stops brakes, not where drivers choose between stopping and going, and the model node holds whether drivers' choices follow x_c, with these values or any others, as [open]."
 rationale = "When a line stops being green, a micro vehicle stops if the line is at least x_c = v·δ + v²/(2a) away on this set, and otherwise goes through. Using the model as each micro vehicle's choice rule is the engine's assumption, not a corpus finding; the values come from the pack. It replaced a 3.05 m/s² deceleration default with no reaction distance, which the pack did not then cover."
 used_by = "binding::game_stop_decision, named in conformance/report.md and passed to sim_core::micro::MicroSim by the arterial example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
-
-[[entry]]
-id = "micro-free-start-clear-distance"
-not_a_corpus_claim = true
-value = 60
-unit = "m"
-corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "finding/idm-red-light-start-stop.yml"
-span = "One is free when no vehicle is within 60 m ahead throughout it, as for the first car at a red light or on the green, and led otherwise. There are 240 free starts and 1,341 led, and 163 free stops and 1,541 led. [verified]"
-tier = "verified"
-gap = "traffic-design's pack at b3f596a7 exports the pooled Lankershim set's free_start_max_acceleration, the median a fitted to free starts, and names the 60 m that makes a start free only in that value's note, \"with no vehicle within 60 m ahead\", not as a value."
-rationale = "A queue's head in the micro tier moves off with the free-start a only while no vehicle is within this distance ahead, front to front, as the finding's conditions measure it, by the recorded space headway; a vehicle coming within it makes the head led, and it drives by the set's max_acceleration from then on. Without a distance, any vehicle in the run's lookahead, some 700 m, would make a head led that the finding counts as free. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
-used_by = "binding::game_micro_free_start, named in conformance/report.md. The game loop reads it through game::MicroDefaults::load and gives it to the starter city's micro tier."
 
 [[entry]]
 id = "micro-lane-change-rules"
@@ -149,7 +135,7 @@ not_a_corpus_claim = true
 value = "micro-idm-free-start-acceleration"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "A cell transmission model on a curve of equilibria moves a vehicle out of a queue at the curve's speed at once, and needs to know what a stop costs beyond the wait. traffic-design exports no start-up lost time and no lost time per phase, and its IDM sets give acceleration, not the seconds it costs."
+gap = "A cell transmission model on a curve of equilibria moves a vehicle out of a queue at the curve's speed at once, and needs to know what a stop costs beyond the wait. traffic-design's pack at 14f6ff14 exports the FHWA manual's start-up lost time, 2 s, and lost time a phase, 4 s, in Webster's set, as a signal plan's inputs, not what a stop costs each vehicle; its IDM sets give acceleration, not the seconds it costs."
 rationale = "Meso charges a vehicle crossing into a link the seconds the IDM set micro-idm-parameter-set names loses accelerating on an empty road from the speed it leaves at, less those from the speed of the cell it enters. On an empty road micro's vehicle is its queue's head and moves off with the set's free-start a, so the loss is reckoned at that a: about 6.0 s from rest and 1.2 s from the curve's capacity speed on the Lankershim set. micro-idm-free-acceleration reckons it at the set's a, about 3.0 s from rest and 0.6 s from the curve's capacity speed, as the engine did until micro's heads took the free-start a. micro-idm-free-acceleration-with-slowing reckons it at the set's a and adds what the set loses slowing from v0 to the speed the vehicle leaves at behind a stand, down to the table's first speed above rest; it is offered for a trial, not chosen. The vehicle waits that long off the link's cells and then enters as room and capacity allow, so a queue still leaves at capacity and the tiers share one car-following model for the start as they do for the steady state. That the free-road loss is what a vehicle in a queue pays is the engine's assumption; IDM's vehicles behind a leader accelerate less."
 used_by = "binding::game_meso_start_up, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
 
@@ -159,8 +145,8 @@ not_a_corpus_claim = true
 value = "micro-idm-free-start-head"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "A cell transmission model on a curve of equilibria lets a queue leave a line at the curve's capacity from the green's start, whatever its head does. traffic-design exports no start-up lost time and no lost time per phase for an engine to hold a queue back by, and its IDM sets give acceleration, not the seconds a queue loses behind a slow head."
-rationale = "Micro's queue heads move off with the free-start a of the set micro-idm-parameter-set names and the cars behind them with the set's a, so a micro queue falls behind one in which every car moves off by the set's a. Meso holds a queue that stood at a red line back by as much: the engine releases a queue of that set standing s0 apart, once with its head on the free-start a and once on the set's a, and tabulates how much later each car crosses against when it crosses in the second run. While vehicles that stood queued remain, the line passes capacity less the rate at which that lag grows, and macro's share of the cycle a movement is open falls by the lag at its green's end. On the Lankershim set the lag is about 0.8 s 3 s into the green, 1.3 s at 8 s and 1.86 s once settled. none holds nothing back, as the engine did until this default. micro-idm-free-start-head-against-capacity tabulates the same slow-headed queue against one leaving at the capacity of the curve meso-vehicle-flow-density names, its k-th car crossing once k have, since a released queue of the set crosses closer than that capacity once its head is away: the lag rises while the head gathers speed and then falls, and while it falls the queue leaves its congested cells and crosses the line that much faster than capacity, what crosses beyond the next link's capacity waiting off its cells as a start does. It is offered for a trial, not chosen. That a meso queue falls behind as a released micro queue does, whatever its length and arrivals, is the engine's assumption."
+gap = "A cell transmission model on a curve of equilibria lets a queue leave a line at the curve's capacity from the green's start, whatever its head does. traffic-design's pack at 14f6ff14 exports the FHWA manual's start-up lost time, 2 s, as an input to Webster's rule for a phase, and no course for how far a queue falls behind through its green; its IDM sets give acceleration, not the seconds a queue loses behind a slow head."
+rationale = "Micro's queue heads move off with the free-start a of the set micro-idm-parameter-set names and the cars behind them with the set's a, so a micro queue falls behind one in which every car moves off by the set's a. Meso holds a queue that stood at a red line back by as much: the engine releases a queue of that set standing s0 apart, once with its head on the free-start a and once on the set's a, and tabulates how much later each car crosses against when it crosses in the second run. While vehicles that stood queued remain, the line passes capacity less the rate at which that lag grows, and macro's share of the cycle a movement is open falls by the lag at its green's end. On the Lankershim set the lag is about 0.8 s 3 s into the green, 1.3 s at 8 s and 1.86 s once settled. none holds nothing back, as the engine did until this default. micro-idm-free-start-head-against-capacity tabulates the same slow-headed queue against one leaving at the capacity of the curve meso-vehicle-flow-density names, its k-th car crossing once k have, since a released queue of the set crosses closer than that capacity once its head is away: the lag rises while the head gathers speed and then falls, and while it falls the queue leaves its congested cells and crosses the line that much faster than capacity, what crosses beyond the next link's capacity waiting off its cells as a start does. It is offered for a trial, not chosen. That a meso queue falls behind as a released micro queue does, whatever its length and arrivals, is the engine's assumption. The webster timing probe prints the manual's 2 s beside the settled lag; nothing is fitted to it."
 used_by = "binding::game_meso_head_lag, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city."
 
 [[entry]]
@@ -190,7 +176,7 @@ value = "adams-lone-driver"
 corpus = "traffic-design"
 gap_kind = "open"
 open_node = "model/gap-acceptance-queue-delay.yml"
-gap = "A cell transmission model passes a movement that gives way at its gap-acceptance capacity, so a vehicle arriving well below capacity crosses as though the opposing stream were not there. traffic-design holds Adams' delay, the mean wait of a driver with no one queued ahead for its gap in a random stream, but its pack does not export it, and the node holds how far such forms hold within a permissive green as [open]."
+gap = "A cell transmission model passes a movement that gives way at its gap-acceptance capacity, so a vehicle arriving well below capacity crosses as though the opposing stream were not there. traffic-design holds Adams' delay, the mean wait of a driver with no one queued ahead for its gap in a random stream, and its pack at 14f6ff14 exports the model with the time-dependent M/M/1 delay as its formulation and queue factors for M/D/1 and M/M/1, not Adams' form, and the node holds how far such forms hold within a permissive green as [open]."
 rationale = "Meso charges each vehicle crossing on a movement that gives way, while what it gives way to is not all red, Adams' delay (e^(q·T0) − q·T0 − 1)/q at the opposing flow q it measures and the movement's own critical gap T0, and holds it back that long before it enters. The cells already hold any queue at Drew's capacity, so the charge is a lone driver's wait, the node's minimum average delay, not a queueing delay that would count the queue twice. none charges nothing below capacity, as the engine did until this default. That a lone driver's wait in a random stream stands for a vehicle's wait in meso, whatever the opposing stream's platoons, is the engine's assumption. The assignment prices meso's movements, so with adams-lone-driver it charges each arc that gives way the same wait at the flow the assignment puts on what it gives way to, over the share of the movement's open time that any of those is open too, added to its BPR time and not slowed by it, since BPR's slowing is the arc's own flow against its capacity; the wait is found again with the capacities between rounds."
 used_by = "binding::game_meso_giving_way_delay, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city, whose assignment, sim_core::assign::arcs_at, reads it from meso."
 
@@ -209,9 +195,9 @@ id = "macro-movement-capacity"
 not_a_corpus_claim = true
 value = "meso-curve-while-open"
 corpus = "traffic-design"
-gap_kind = "absent"
-gap = "The BPR function divides volume by capacity, and traffic-design exports no capacity for a street, a lane or a signalized movement; the decisions record names HCM node capacity for the macro tier, and no corpus exports it."
-rationale = "Each movement out of a link is priced on its own: the capacity of the lanes that serve it on the meso curve, times the share of the cycle its line is open to meso, its green and the amber meso-amber lets vehicles arriving at the curve's speed at capacity use, no less than meso lets a queue still leaving use, with no line counting as always open. The macro and meso tiers then agree on what a movement can carry, and a turn pocket on a short arrow is not priced as the through lanes are. That BPR applies to a movement rather than a link, and that capacity scales with the time a line is open, are the engine's assumptions, not corpus findings."
+gap_kind = "selection"
+gap = "The BPR function divides volume by capacity. traffic-design's pack at 14f6ff14 exports HCM 2000's lane-group capacity, c = s·g/C, with its base saturation headway, 1.8947 s at [inference], and adjustment factors for lane width, grade, parking, buses, area type and turns, beside the IDM sets meso's curve is drawn from; the decisions record names HCM node capacity for the macro tier, and the pack names neither for the engine's use."
+rationale = "Each movement out of a link is priced on its own: the capacity of the lanes that serve it on the meso curve, times the share of the cycle its line is open to meso, its green and the amber meso-amber lets vehicles arriving at the curve's speed at capacity use, no less than meso lets a queue still leaving use, with no line counting as always open. The macro and meso tiers then agree on what a movement can carry, and a turn pocket on a short arrow is not priced as the through lanes are. That BPR applies to a movement rather than a link, and that capacity scales with the time a line is open, are the engine's assumptions, not corpus findings. HCM's base saturation flow is printed beside meso's capacity by the webster timing probe; running it would need each lane's geometry and its turns' phasing for the factors, and would part macro from meso, so it is left for a trial."
 used_by = "sim_core::assign::arcs, through binding::game_assignment, named in conformance/report.md. The game loop's assignment prices its arcs with it."
 
 [[entry]]
@@ -317,15 +303,11 @@ used_by = "binding::game_social_force, which refuses any other value; sim_core::
 [[entry]]
 id = "pedestrian-walk-interval"
 not_a_corpus_claim = true
-value = 7
-unit = "s"
+value = "walk_minimum"
 corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "design-parameter/walk-interval-duration.yml"
-span = "The MUTCD's guidance is at least 7 s. [verified]"
-tier = "verified"
-gap = "traffic-design's pack at b3f596a7 exports no pedestrian signal timing. Its walk interval node holds the MUTCD's floor and FHWA's ranges by pedestrian volume, 4 to 15 s, in prose."
-rationale = "The game's crossings show WALK for the guidance's floor from the start of the through green that runs beside them. The node holds that the floor usually governs [inference]; taking it, rather than a longer walk the phase would leave room for, is the engine's choice. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+gap_kind = "selection"
+gap = "traffic-design's pack at 14f6ff14 exports MUTCD pedestrian signal timing with two walks, walk_minimum, the guidance's floor of 7 s, and walk_low_volume, the 4 s it allows as low as, and names neither for the engine's use."
+rationale = "The game's crossings show WALK for the guidance's floor from the start of the through green that runs beside them. The node holds that the floor usually governs [inference]; taking it, rather than the low-volume walk or a longer one the phase would leave room for, is the engine's choice. The value is the pack's."
 used_by = "binding::game_walk_signals, through game::PedestrianDefaults::load. The game loop opens each crossing for it, and game::PedestrianDefaults::check, which game::Game::set_walkers runs, refuses a level whose phases leave no room for it and the clearance."
 
 [[entry]]
@@ -338,8 +320,8 @@ gap_kind = "unexported"
 omitted_node = "design-standard/mutcd-pedestrian-walking-speed.yml"
 span = "The pedestrian clearance time should let a pedestrian who leaves the curb at the end of WALK reach the far side, or a median wide enough to wait in, at 3.5 ft/s (about 1.07 m/s). Where slower pedestrians or wheelchair users routinely cross, a lower speed should be considered. Up to 4 ft/s may be used where an extended push-button press gives slower pedestrians a longer clearance time. [verified]"
 tier = "verified"
-gap = "traffic-design's pack at b3f596a7 exports no pedestrian signal timing. Its MUTCD walking speed node holds the speed a crossing's clearance is timed at in prose, in ft/s with the node's own conversion."
-rationale = "The game checks that each crossing's walk and its clearance, the crossing's length at this speed, end before the next phase's green, so a walker who leaves the kerb as WALK ends reaches the far side at it before conflicting traffic is released. The figure is the node's, in its own conversion to m/s; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+gap = "traffic-design's pack at 14f6ff14 exports MUTCD pedestrian signal timing, and gives its walking speed v_p, 3.5 ft/s, only in the timing's formulation, not as a value. Its MUTCD walking speed node holds the speed in prose, in ft/s with the node's own conversion."
+rationale = "The game checks that each crossing's walk and its clearance, the crossing's length at this speed, end before the next phase's green, so a walker who leaves the kerb as WALK ends reaches the far side at it before conflicting traffic is released. The figure is the node's, in its own conversion to m/s; reading it around the pack is the engine's doing, and the entry stands until the pack carries it. The timing's buffer interval, at least 2 s, is not yet added to the check."
 used_by = "binding::game_walk_signals, through game::PedestrianDefaults::load; game::PedestrianDefaults::check, which game::Game::set_walkers runs, refuses a level whose phases leave no room for a crossing's walk and clearance."
 
 [[entry]]
@@ -923,8 +905,8 @@ not_a_corpus_claim = true
 value = "proportional"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "traffic-design exports Webster's rule for a fixed-time signal's cycle, its lost-time multiplier and added constant, and no rule for sharing that cycle among the phases; its Webster node gives the cycle alone. It exports neither of the rule's inputs, the lost time or the saturation flows behind the flow ratios."
-rationale = "A Webster cycle's time less its lost time is shared among the phases in proportion to their critical flow ratios, so each phase runs as near saturation as the others. The lost time is the engine's own: each of four phases loses its green, amber and all-red less the share of the cycle an east-west through movement passes flow at the level's plan, as macro reckons capacity, from the amber it uses and its queue's head lag. The saturation flow is a lane's capacity on the meso curve. The plan gives both left arrows one length, so each takes the larger of their two ratios. The split is the usual companion to Webster's rule, not a rule from the corpus."
+gap = "traffic-design exports Webster's rule for a fixed-time signal's cycle, its lost-time multiplier and added constant, and no rule for sharing that cycle among the phases; its Webster node gives the cycle alone. From 14f6ff14 it exports the rule's inputs as site inputs, the FHWA manual's lost time a phase, 4 s, and HCM 2000's base saturation headway."
+rationale = "A Webster cycle's time less its lost time is shared among the phases in proportion to their critical flow ratios, so each phase runs as near saturation as the others. The lost time is the engine's own: each of four phases loses its green, amber and all-red less the share of the cycle an east-west through movement passes flow at the level's plan, as macro reckons capacity, from the amber it uses and its queue's head lag. The saturation flow is a lane's capacity on the meso curve. The plan gives both left arrows one length, so each takes the larger of their two ratios. The split is the usual companion to Webster's rule, not a rule from the corpus. The webster timing probe prints the manual's 4 s and HCM's base rate beside the engine's; the plan keeps the engine's, so that it loses what macro and meso lose."
 used_by = "binding::game_webster, through game::SignalDefaults::load; game::webster_plan shares the cycle. Nothing in the loop runs the plan: the city's signals keep the level's."
 
 [[entry]]

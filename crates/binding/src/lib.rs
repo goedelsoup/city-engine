@@ -42,6 +42,8 @@ pub const AASHTO_93_NODE: &str = "model/aashto-1993-flexible-structural-number.y
 pub const DESIGN_ESAL_NODE: &str = "model/design-esal-accumulation.yml";
 pub const HERS_IMPROVEMENT_NODE: &str = "model/hers-pavement-improvement.yml";
 pub const WEBSTER_NODE: &str = "model/webster-optimum-cycle-length.yml";
+pub const MUTCD_PEDESTRIAN_TIMING_NODE: &str = "model/mutcd-pedestrian-signal-timing.yml";
+pub const HCM_LANE_GROUP_NODE: &str = "model/hcm-2000-lane-group-capacity.yml";
 pub const PEDESTRIAN_GAP_NODE: &str = "model/hcm-pedestrian-critical-gap.yml";
 pub const TTC_NODE: &str = "model/time-to-collision-power-law.yml";
 pub const NCHRP_684_NODE: &str = "model/nchrp-684-internal-capture-estimator.yml";
@@ -231,14 +233,16 @@ pub fn game_speed_limit(defaults: &ChoicesFile, km_h: f64) -> Result<SpeedLimit,
 
 /// The free-start a of the IDM set the game's micro tier drives with, if the set carries one
 /// (see [`idm_free_start`]), and the clear distance ahead, front to front, within which a
-/// vehicle ends a head's free start: the gameplay default `micro-free-start-clear-distance`,
-/// the finding's 60 m, which the pack names only in the value's note.
+/// vehicle ends a head's free start: the same set's `free_start_clear_distance`, the distance
+/// within which no vehicle may be for its finding to count a start free.
 pub fn game_micro_free_start(pack: &Pack, defaults: &ChoicesFile) -> Result<Option<(f64, f64)>, String> {
-    let Some(a) = idm_free_start(game_micro_idm_set(pack, defaults)?.1)? else { return Ok(None) };
-    let id = "micro-free-start-clear-distance";
-    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
-    Ok(Some((a, c.unit.map_or(v, |u| u.to_si(v)))))
+    let set = game_micro_idm_set(pack, defaults)?.1;
+    let Some(a) = idm_free_start(set)? else { return Ok(None) };
+    let clear = si(set, "free_start_clear_distance")?;
+    if clear <= 0.0 {
+        return Err(format!("{}/free_start_clear_distance must be positive", set.id));
+    }
+    Ok(Some((a, clear)))
 }
 
 fn game_micro_idm_set<'a>(pack: &'a Pack, defaults: &ChoicesFile) -> Result<(String, &'a ParameterSet), String> {
@@ -383,22 +387,44 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
 }
 
 /// When the game's crossings let walkers start, and how fast a crossing's clearance is timed
-/// at: the walk, s, from the gameplay default `pedestrian-walk-interval`, and the clearance
-/// speed, m/s, from `pedestrian-clearance-speed`. Both figures are traffic-design's nodes',
-/// which its pack omits; that walkers step off only on WALK is
-/// `pedestrian-signal-compliance`, read by [`game_walker_arrivals`].
-pub fn game_walk_signals(defaults: &ChoicesFile) -> Result<(f64, f64), String> {
-    let si = |id: &str| -> Result<f64, String> {
-        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-        let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
-        let v = c.unit.map_or(v, |u| u.to_si(v));
-        if v > 0.0 {
-            Ok(v)
-        } else {
-            Err(format!("{id} must be positive"))
+/// at: the walk, s, the MUTCD timing's parameter the gameplay default `pedestrian-walk-interval`
+/// names, and the clearance speed, m/s, from `pedestrian-clearance-speed`, the walking speed
+/// node's figure, which the pack gives only in the timing's formulation. That walkers step off
+/// only on WALK is `pedestrian-signal-compliance`, read by [`game_walker_arrivals`].
+pub fn game_walk_signals(pack: &Pack, defaults: &ChoicesFile) -> Result<(f64, f64), String> {
+    let model = pack.models.iter().find(|m| m.node == MUTCD_PEDESTRIAN_TIMING_NODE).ok_or("pack has no MUTCD pedestrian signal timing")?;
+    let [set] = model.parameter_sets.as_slice() else {
+        return Err(format!("MUTCD pedestrian signal timing has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    };
+    let walk = match choice_str(defaults, "pedestrian-walk-interval")? {
+        name @ ("walk_minimum" | "walk_low_volume") => si(set, name)?,
+        other => return Err(format!("pedestrian-walk-interval is {other}; the game walks walk_minimum or walk_low_volume")),
+    };
+    let id = "pedestrian-clearance-speed";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+    let speed = c.unit.map_or(v, |u| u.to_si(v));
+    if walk > 0.0 && speed > 0.0 {
+        Ok((walk, speed))
+    } else {
+        Err(format!("{}'s walk and {id} must be positive", set.id))
+    }
+}
+
+/// What traffic-design's packs give a signal's lost time and a lane's saturation flow, for the
+/// probes to print beside the engine's own reckoning, which they do not replace: the FHWA
+/// manual's lost time a phase and start-up lost time, s, from Webster's set, and HCM 2000's
+/// base saturation flow, a lane a second, from its base saturation headway.
+pub fn signal_site_inputs(pack: &Pack) -> Result<(f64, f64, f64), String> {
+    let set = |node: &str| -> Result<&ParameterSet, String> {
+        let model = pack.models.iter().find(|m| m.node == node).ok_or_else(|| format!("pack has no {node}"))?;
+        match model.parameter_sets.as_slice() {
+            [set] => Ok(set),
+            sets => Err(format!("{node} has {} parameter sets; the probe reads one", sets.len())),
         }
     };
-    Ok((si("pedestrian-walk-interval")?, si("pedestrian-clearance-speed")?))
+    let (webster, hcm) = (set(WEBSTER_NODE)?, set(HCM_LANE_GROUP_NODE)?);
+    Ok((si(webster, "lost_time_per_phase")?, si(webster, "start_up_lost_time")?, 1.0 / si(hcm, "base_saturation_headway")?))
 }
 
 /// How many walkers come in at each end of the game's walkway, a second: the gameplay default

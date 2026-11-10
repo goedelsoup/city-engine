@@ -41,11 +41,11 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `d51c46fb649d`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**
+Corpus `traffic-design` at `14f6ff14dd11`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**
 
 Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal by Gazis–Herman–Maradudin's x_c on set `nchrp-731-first-to-stop` (δ 1 s, a 3.07 m/s²) (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-set`, not corpus claims; the values are the pack's).
 
-A queue's head moves off with that set's `free_start_max_acceleration`, 1.9 m/s², and keeps it until a vehicle comes within 60 m ahead, front to front (gameplay default `micro-free-start-clear-distance`, the figure its finding names and its pack does not export); every other vehicle, and the head as it brakes for its line, drives by its `max_acceleration` (the pack's value; who counts as a queue's head, and for how long, is the engine's).
+A queue's head moves off with that set's `free_start_max_acceleration`, 1.9 m/s², and keeps it until a vehicle comes within 60 m ahead, front to front, the set's `free_start_clear_distance`, within which no vehicle may be for its finding to count a start free; every other vehicle, and the head as it brakes for its line, drives by its `max_acceleration` (the pack's value; who counts as a queue's head, and for how long, is the engine's).
 
 Game meso tier is a cell transmission model on that set's uniform equilibrium: 1928 vehicles an hour a lane at 41.3 a km, jam at 125.3 a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`, not corpus claims; the curve is derived from the pack's values).
 
