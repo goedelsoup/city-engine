@@ -110,6 +110,19 @@ description: |
   the engine asks the corpus for its magnitudes and which estimate governs in [a draft
   question](../../catalog/oq-lua-vmt-elasticities.md). [verified] Source: the draft question at
   0c4e66d6.
+  **Destination accessibility against driving.** The pack exports that destination
+  accessibility decreases vehicle-miles travelled, a sign with no magnitude, its span "This is
+  the strongest and least disputed of the D effects." [verified] Source: [the accessibility VKT
+  probe](../../catalog/ce-accessibility-vkt-probe.md) at 8ee9260e. Across the larger city's 48
+  blocks with dwellings, the slope of the log of the km a vehicle trip drives on the map against
+  the log of the block's mean free drive time to the floor for work is 0.1580, and 0.2154 for
+  trips to other blocks, with Spearman correlations 0.3813 and 0.5245. [verified] Source: the
+  same. On the starter city's 7 such blocks the slopes are -0.0315 and -0.0283. [verified]
+  Source: the accessibility VKT probe at 8ee9260e. So on the larger city, where most trips run
+  between blocks, blocks nearer work drive less, the pack's sign, and the starter city has too
+  few blocks to show it. [inference] The slopes compare blocks of one city, the trips' ends set
+  by the engine's distribution, and are not a household's elasticity holding other things
+  equal, so nothing is fitted to the sign. [inference]
 properties:
   corpus: land-use-activity
   pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23
