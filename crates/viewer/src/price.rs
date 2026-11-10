@@ -62,10 +62,10 @@ pub struct Prices {
 }
 
 impl Prices {
-    /// The model's prices on `game`'s blocks, with its parameters, the times between the blocks,
+    /// The model's prices on `game`'s blocks, its development founded as `game`'s city, with its parameters, the times between the blocks,
     /// the pro forma and what a round of development reads, under `root`.
     pub fn load(root: &std::path::Path, game: &Game) -> Result<Self, String> {
-        let development = DevelopmentDefaults::load(root)?;
+        let development = DevelopmentDefaults::load(root)?.founded_on(game.city())?;
         let values = development.values(game.city())?;
         let kerbs = values.iter().map(|b| game.city().kerbs(b.column, b.row)).collect();
         let (macro_, fleet) = (MacroDefaults::load(root)?, FleetDefaults::load(root, &MicroDefaults::load(root)?)?);

@@ -1,4 +1,4 @@
-//! The starter city in a window: a thin Bevy front end over [`game::Game`], drawing what the game
+//! A city in a window, the starter city unless a map under the repository is named: a thin Bevy front end over [`game::Game`], drawing what the game
 //! holds and handing it the frame's real time, the camera's view and the speed the keys set. It
 //! models nothing; every colour and size below is a drawing choice, never a value of the engine.
 //!
@@ -24,7 +24,7 @@
 //! the city is laid again off the frame, and streets being built are drawn hatched. Vehicles
 //! are shaded by their speed against the cars' desired speed on their link.
 //!
-//!     cargo run --release -p viewer
+//!     cargo run --release -p viewer [-- map.toml]
 
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::prelude::*;
@@ -72,7 +72,8 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
-    let mut game = match Game::load(&root) {
+    let map = std::env::args().nth(1).unwrap_or_else(|| "starter-city.toml".into());
+    let mut game = match Game::load_map(&root, &map, None) {
         Ok(g) => g,
         Err(e) => {
             eprintln!("viewer: {e}");
@@ -473,5 +474,24 @@ mod tests {
             assert!(u.perp_dot(s - a) < 0.0 && u.perp_dot(e - a) < 0.0);
             assert!(u.dot(s - a) > 0.0 && u.dot(b - e) > 0.0);
         }
+    }
+
+    #[test]
+    fn the_larger_city_loads_every_part_of_the_viewer_and_develops_and_charges() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load_map(&root, "larger-city.toml", None).expect("larger city");
+        let mut prices = price::Prices::load(&root, &game).expect("prices founded on the larger city");
+        let g = game.city();
+        assert_eq!(prices.values.len(), (g.grid.columns - 1) * (g.grid.rows - 1));
+        wear::Wear::load(&root, &game).expect("wear");
+        budget::Budget::load(&root, &mut game).expect("budget");
+        speed::SpeedControl::load(&root, &game).expect("limit");
+        let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
+        let before = homes(&game);
+        prices.develop(&mut game);
+        assert!(prices.last.contains("; grew") && homes(&game) > before, "{}", prices.last);
+        let mut cordon = cordon::CordonControl::new(&game);
+        cordon.step(&mut game);
+        assert!(cordon.charge() > 0.0 && cordon.refused.is_none() && cordon.text(&game).is_some(), "{:?}", cordon.refused);
     }
 }
