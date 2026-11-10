@@ -342,3 +342,12 @@ the years they close, and none before a year has closed. The test
 the_readout_gives_the_ledger_s_latest_closes_carried books ten budget years a day at a time and
 holds that the line gives years 3 to 10 with each carried balance as it stood. The crate's 25
 tests pass.
+
+At 90be4878 Prices::step_permit has the game hold each permit it steps to, and Prices::load opens
+the steps of the city as it loads at the permit the game holds, or, when that is none of them,
+adds it as a fourth step, the one saved. The test
+the_permit_steps_from_the_level_s_through_the_most_and_least_held_and_the_least_stops_growth now
+also saves the game at the most any block holds and holds that the prices open again at that
+step with three steps, and that saved at a permit of 100 dwellings they open at a fourth step
+named the one saved, from which the next step is the level's own, none. The crate's 25 tests
+pass.
