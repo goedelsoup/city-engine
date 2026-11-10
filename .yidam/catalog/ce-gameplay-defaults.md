@@ -637,3 +637,6 @@ takings, carried into 2025 dollars", so the founded city can "build the ring, ca
 thousand, from an empty ledger, but no second ring before paying the first down", that "Running
 costs are never refused", and that "It is no statutory limit." Both are read by
 game::BorrowingDefaults::load.
+
+At ef6c1c99 the file drops asphalt-albedo-aged-years, whose seven years urban-environment-health's pack
+now exports, and emission-non-exhaust-pm25-set, whose tier the pack's tier-1 context now names.

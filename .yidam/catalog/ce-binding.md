@@ -393,3 +393,10 @@ lookup is the one game_property_tax makes for property-tax-base, now shared.
 binding::game_ledger_index, read at commit fa6ee81a, finds in civic-infrastructure's pack the
 price index series whose node the gameplay default ledger-price-index names, and refuses one
 that is not an annual average in unit index.
+
+At ef6c1c99 game_asphalt_albedo reads the age of the aged reflectance from the set's seven_year_age,
+refusing one not in years, in place of the gameplay default asphalt-albedo-aged-years.
+game_non_exhaust_pm25 no longer takes the gameplay defaults. It takes set tier-2, after checking
+that tier-1's context says "its decision tree sends vehicle-km disaggregated by speed to Tier 2",
+and refuses a pack whose context does not. Its doc says every metre the engine drives has a mean
+speed.
