@@ -2,25 +2,17 @@
 
 **For:** a session working in civic-infrastructure. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** civic-infrastructure's pack at `198ab99`, the engine's pin, which matches the
-corpus's computed pack today. It exports 5 models, 2 effects, 18 cost lines, 3 revenue rates
-and 2 price indices.
-**Status:** answered in part, read at civic-infrastructure `451e3ca`, re-pinned at `6864e01`.
-The pack gives a flexible pavement's 15-year initial service life and AASHTO's analysis periods,
-Z_R at 50 percent and by urban class, and a major highway's terminal serviceability 2.5, so
-`pavement-design-period-years`, `pavement-reliability-z-r` and
-`pavement-terminal-serviceability` become selections of them (item 3, in part). The design
-period falls from 20 years to 15, and streets are resurfaced sooner. That a major highway's
-serviceability serves every street, and the mean Z_R where the pack puts a collector's design Z_R
-below it, are the engine's choices. The growth factor, the design load rule and the subgrade
-modulus stand, as do the other items.
+**Read against:** civic-infrastructure's pack at `451e3caa`, the engine's pin, and the corpus's
+main at `71520ba`, whose computed pack is the pin's. It exports 5 models, 2 effects, 18 cost
+lines, 3 revenue rates and 2 price indices.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `b1993c83`.
+Answered items are dropped; the earlier prompts hold their history.
 
 ---
 
 This prompt gathers what the engine still needs from civic-infrastructure. Each item names the
-gameplay default in `gameplay-defaults.toml` that stands in for an answer. Earlier prompts are
-answered, or answered in part; the parts still out are folded in here. Nothing here is a claim
-about infrastructure.
+gameplay default in `gameplay-defaults.toml` that stands in for an answer. Nothing here is a
+claim about infrastructure.
 
 ## Streets
 
@@ -31,26 +23,30 @@ about infrastructure.
 2. The pack prices resurfacing and reconstructing a street that is there, and holds no cost of
    building one where there was none (`street-build-cost-stand-in`). Nothing says how long
    building takes (`street-construction-days`).
-3. The design-ESAL model exports no design period, growth factor or rule for which year's
-   traffic a street is designed for (`pavement-design-period-years`,
-   `pavement-design-growth-factor`, `pavement-design-load`). Nothing gives a city street's
-   subgrade resilient modulus, a reliability Z_R for following wear rather than designing, or
-   the serviceability at which a street is worn out (`pavement-subgrade-resilient-modulus-psi`,
-   `pavement-reliability-z-r`, `pavement-terminal-serviceability`).
+3. The design-ESAL model holds no growth factor for a city street, and nothing says when a
+   street is designed again, or whether it is rebuilt thicker as the land beside it grows
+   (`pavement-design-growth-factor`, `pavement-design-load`). Nothing gives a city's subgrade:
+   the two seasonally adjusted moduli held are FHWA's baseline soils, and they leave the pack
+   for want of a psi unit (`pavement-subgrade-resilient-modulus-psi`). No terminal
+   serviceability is held below a major highway's 2.5, which the engine takes for every street
+   (`pavement-terminal-serviceability`).
 4. HERS exports levels by functional class, and nothing places a street in one: no volume or
-   share of mileage (`pavement-hers-functional-class`, `pavement-arterial-class`,
-   `pavement-arterial-share`). HERS decides at the start of a funding period and gives none
-   (`pavement-improvement-period-years`). HERS-ST's costs are by urban area size, and the game's
-   city has none (`street-cost-urban-area-size`).
+   share of mileage, and nothing says what traffic makes a road high- or low-volume
+   (`pavement-hers-functional-class`, `pavement-arterial-class`, `pavement-arterial-share`).
+   HERS decides at the start of a funding period and gives none
+   (`pavement-improvement-period-years`). HERS-ST's costs are by urban area size, and the
+   game's city has none (`street-cost-urban-area-size`).
 5. The 35 truck factors come in seven sets and the corpus prefers none
    (`pavement-esal-heavy-factor`). The empty truck's factor and the AASHTO load-equivalency
-   equation stay open.
+   equation are held open.
 
 ## Water
 
 6. Shamir and Howard's growth coefficient a is an observed range, 0.05 to 0.15 a year, with no
-   distribution and no value by material, diameter or soil. No break rate at the reference year
-   and no replacement rule are exported (`water-main-initial-break-rate`,
+   distribution and no value by material, diameter or soil. The break rate at the reference
+   year, N(t0), is held open and leaves the pack
+   ([civic-infrastructure-transformer-loading.md](civic-infrastructure-transformer-loading.md)),
+   and no replacement rule is exported (`water-main-initial-break-rate`,
    `water-main-break-coefficient-draw`, `water-main-replacement-break-rate`). Nothing gives a
    main's age or laying year (`water-main-age-at-founding`).
 7. Nine main costs are exported and none is named for a city's use
@@ -67,14 +63,16 @@ about infrastructure.
 10. No rate at which a city borrows and no limit on what it may owe are held. The property tax
     line notes a debt service share of Fort Worth's rate and no interest rate
     (`ledger-borrowing-rate`, `ledger-debt-limit-years`).
-11. Which index carries which line is left to the engine (`ledger-price-index`). The engine
-    carries every line by CPI-U to 2025.
+11. The corpus names FHWA's 2016 re-estimate for street costs and ENR's index for mains, and
+    ENR's ends at 2022: no exported construction series reaches the takings' years, and no
+    source read settles an index for the water rates or the property tax
+    (`ledger-price-index`). The engine carries every line by CPI-U to 2025.
 
 ## Transformers
 
-12. The oil time constant is exported as a range from `d43dee8`. DOE's peak loading is held and
-    not exported, no daily load shape is held, and an hourly ambient series, aging to failure
-    and N(t0) stay open (`transformer-load-per-unit`,
+12. The pack exports no load on a transformer. DOE's assumed peak loading is held and not
+    exported, a representative peak loading is held open, no daily load shape is held, and an
+    hourly ambient series and aging to failure are held open (`transformer-load-per-unit`,
     [civic-infrastructure-transformer-loading.md](civic-infrastructure-transformer-loading.md)).
 13. Nothing says how a block's homes or floor load a transformer: no demand per dwelling or per
     square metre, no count of what one unit serves, no sizing rule (`transformer-load-share`).
@@ -83,3 +81,17 @@ about infrastructure.
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
+
+## Since the pin
+
+civic-infrastructure's main has four commits past `451e3ca`: `54ee744` computes the pack at the
+pin, `797f7ca` refreshes REGEN blocks, and `71520ba` merges the phase. The pack at main is the
+pin's, byte for byte, so nothing here asks for a re-pin. One commit speaks to the items.
+
+- `88ce5a2` (decision, on item 3) records that the pack's Z_R, p_t and Y answer the prompt's
+  design inputs, and says what stays out. "No p_t is held for a local street", held open; the
+  two M_R are "held, omitted for its unit", and "When the schema gains the spelling, they go
+  out as stated"; "No source held gives a city street's growth", held open, "so nothing is
+  exported"; and "What traffic makes a road high- or low-volume" is held open. It reads the
+  design load as "the opening year's traffic carried forward by G over Y" in the model's
+  prose, with no value. Items 1–2 and 4–14 it leaves "unchanged by this amendment".
