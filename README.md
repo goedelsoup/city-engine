@@ -1327,8 +1327,8 @@ Run one signalized approach with
   floor grown by development, to `target/saved-city.toml`, which the viewer loads again with
   `-- target/saved-city.toml`, with the streets built, the controls chosen and the blocks they
   cut, the streets closed, the speed limits signed and the cordon charged, starting at the hour
-  of day it reached, though not while a street is being built, and not the session's
-  ledger; space pauses, `[` and `]` step the speed, and
+  of day it reached, and the ledger as it had booked it, though not while a street is being
+  built; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
