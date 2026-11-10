@@ -1070,3 +1070,10 @@ At abd55f06 the lens keeps micro's misses, each vehicle that missed its route's 
 the lane it went into and when, over the last MISSES_KEPT, 60 s, which its doc comment calls
 "a memory bound, not a model value", and Lens::misses gives them oldest first. Before, it took
 them each step only to carry the vehicles on, and dropped them. The crate's 239 tests pass.
+
+At eaedb311 the social force finds a walker's neighbours by walkers sorted by cell rather than
+by a grid of counts over every cell the walkers span. The grid was rebuilt and prefix-summed
+each step over an area as wide as the whole city, at about 2.07 m a cell. Now the walkers are
+sorted stably by cell and each row of cells a push can come from is a run found by binary
+search, so they are visited in the same order as before and every force is unchanged. The
+crate's 239 tests pass.

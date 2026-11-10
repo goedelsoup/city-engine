@@ -118,10 +118,10 @@ pub struct Crowd {
     threads: usize,
     held: u64,
     // Per-step scratch: desired directions, forces, and the cell grid (walkers sorted by cell,
-    // `first[c]..first[c + 1]` the walkers in cell c).
+    // `cells[k]` the cell of walker `in_cell[k]`, so the walkers in a run of cells are a run).
     e: Vec<V2>,
     force: Vec<V2>,
-    first: Vec<usize>,
+    cells: Vec<usize>,
     in_cell: Vec<usize>,
 }
 
@@ -159,7 +159,7 @@ impl Crowd {
             held: 0,
             e: Vec::new(),
             force: Vec::new(),
-            first: Vec::new(),
+            cells: Vec::new(),
             in_cell: Vec::new(),
         }
     }
@@ -259,7 +259,7 @@ impl Crowd {
             v: &self.v,
             e: &self.e,
             desired: &self.desired,
-            first: &self.first,
+            cells: &self.cells,
             in_cell: &self.in_cell,
             grid,
         };
@@ -351,23 +351,13 @@ impl Crowd {
         let ny = ((hi[1] - lo[1]) / cell) as usize + 1;
         let reach = ((cell + fastest * self.p.ellipse_step) / cell).ceil() as usize;
         let grid = Grid { origin: lo, cell, nx, ny, reach };
-        let cells = nx * ny;
-        self.first.clear();
-        self.first.resize(cells + 1, 0);
+        // Sorted rather than counted into every cell, so a step costs the walkers, not the area.
         let at: Vec<usize> = self.pos.iter().map(|&x| grid.of(x)).map(|(cx, cy)| cy * nx + cx).collect();
-        for &c in &at {
-            self.first[c + 1] += 1;
-        }
-        for c in 0..cells {
-            self.first[c + 1] += self.first[c];
-        }
-        let mut next = self.first.clone();
         self.in_cell.clear();
-        self.in_cell.resize(at.len(), 0);
-        for (i, &c) in at.iter().enumerate() {
-            self.in_cell[next[c]] = i;
-            next[c] += 1;
-        }
+        self.in_cell.extend(0..at.len());
+        self.in_cell.sort_by_key(|&i| at[i]);
+        self.cells.clear();
+        self.cells.extend(self.in_cell.iter().map(|&i| at[i]));
         grid
     }
 }
@@ -380,7 +370,7 @@ struct View<'a> {
     v: &'a [V2],
     e: &'a [V2],
     desired: &'a [f64],
-    first: &'a [usize],
+    cells: &'a [usize],
     in_cell: &'a [usize],
     grid: Grid,
 }
@@ -405,33 +395,33 @@ impl View<'_> {
         let g = &self.grid;
         let (cx, cy) = g.of(x);
         for y in cy.saturating_sub(g.reach)..=(cy + g.reach).min(g.ny - 1) {
-            for c in (y * g.nx + cx.saturating_sub(g.reach))..=(y * g.nx + (cx + g.reach).min(g.nx - 1)) {
-                for &j in &self.in_cell[self.first[c]..self.first[c + 1]] {
-                    if j == i {
-                        continue;
-                    }
-                    let r = sub(x, self.pos[j]);
-                    let rl = norm(r);
-                    let step = norm(self.v[j]) * p.ellipse_step;
-                    // b ≥ √(‖r‖(‖r‖ − step)), so past step + reach the push is below the cut.
-                    if rl >= step + reach || rl < 1e-9 {
-                        continue;
-                    }
-                    let y = [self.e[j][0] * step, self.e[j][1] * step];
-                    let ry = sub(r, y);
-                    let ryl = norm(ry);
-                    let s = rl + ryl;
-                    let b = 0.5 * (s * s - step * step).max(0.0).sqrt();
-                    if b >= reach || b < 1e-9 || ryl < 1e-9 {
-                        continue;
-                    }
-                    // −∇V(b) = (V⁰/σ) e^{−b/σ} ∇b, ∇b = s/(4b) (r/‖r‖ + (r − y)/‖r − y‖).
-                    let k = p.v0_repulsion / p.sigma * (-b / p.sigma).exp() * s / (4.0 * b);
-                    let push = [k * (r[0] / rl + ry[0] / ryl), k * (r[1] / rl + ry[1] / ryl)];
-                    let wgt = self.weight(e, push);
-                    f[0] += wgt * push[0];
-                    f[1] += wgt * push[1];
+            let (c0, c1) = (y * g.nx + cx.saturating_sub(g.reach), y * g.nx + (cx + g.reach).min(g.nx - 1));
+            let run = self.cells.partition_point(|&c| c < c0)..self.cells.partition_point(|&c| c <= c1);
+            for &j in &self.in_cell[run] {
+                if j == i {
+                    continue;
                 }
+                let r = sub(x, self.pos[j]);
+                let rl = norm(r);
+                let step = norm(self.v[j]) * p.ellipse_step;
+                // b ≥ √(‖r‖(‖r‖ − step)), so past step + reach the push is below the cut.
+                if rl >= step + reach || rl < 1e-9 {
+                    continue;
+                }
+                let y = [self.e[j][0] * step, self.e[j][1] * step];
+                let ry = sub(r, y);
+                let ryl = norm(ry);
+                let s = rl + ryl;
+                let b = 0.5 * (s * s - step * step).max(0.0).sqrt();
+                if b >= reach || b < 1e-9 || ryl < 1e-9 {
+                    continue;
+                }
+                // −∇V(b) = (V⁰/σ) e^{−b/σ} ∇b, ∇b = s/(4b) (r/‖r‖ + (r − y)/‖r − y‖).
+                let k = p.v0_repulsion / p.sigma * (-b / p.sigma).exp() * s / (4.0 * b);
+                let push = [k * (r[0] / rl + ry[0] / ryl), k * (r[1] / rl + ry[1] / ryl)];
+                let wgt = self.weight(e, push);
+                f[0] += wgt * push[0];
+                f[1] += wgt * push[1];
             }
         }
         let wall_reach = p.r * (1.0 / NEGLECTED).ln();

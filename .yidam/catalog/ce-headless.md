@@ -162,3 +162,10 @@ red" and "2819 arrivals after the crossing stream; post-encroachment time least 
 44.80 s; 32 under SSAM's 5.0 s screen", and ran 3600 frames and 12000 steps with no game time
 dropped, at 37 game s per real s, against 114 for the starter city with no arguments on the same
 machine.
+
+At eaedb311, with the social force's neighbours found by sorted cells, the headless run's
+output is unchanged but for its last line on both maps. With no arguments the starter city ran
+at 412 game s per real s against 116 at 2284b5f3 on the same machine, and with
+`-- 10 10 larger-city.toml` the larger city at 101 against 37. Sampled at 2284b5f3, the larger
+city's time went mostly to Crowd::step, where the grid was built, and little to the forces
+between walkers.
