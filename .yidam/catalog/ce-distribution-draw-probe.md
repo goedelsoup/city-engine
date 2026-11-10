@@ -48,3 +48,30 @@ while heavy trips rise from 3323.97 to 3324.83 and car vehicle-links rise, and t
 fall from 18641.9 to 18634.0. Its doc comment says that what an end draws hangs on what every end
 sends, and only what it sends is its own, and that the output is evidence about the engine,
 never about cities.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    25 ends; each end's weekday arrivals stray from the closed form by at most 7.3e-15 of them
+    as founded, the city's ends draw 1.000000 of what they send, 3321.48 heavy trips a day, 2826.00 of them gate to gate
+    round  ends held  drawing more  drawing less  most fall  most rise  arrivals / departures  heavy a day  gate to gate
+        1         24             0            24   -0.0039%    0.0000%               1.000000      3321.66       2824.45
+        2         23             0            23   -0.0219%    0.0000%               1.000000      3322.91       2815.07
+        3         23             0            23   -0.0264%    0.0000%               1.000000      3323.14       2813.14
+        4         23             0            23   -0.0313%    0.0000%               1.000000      3323.40       2810.96
+        5         23             0            23   -0.0500%    0.0000%               1.000000      3324.84       2800.42
+        6         23             0            23   -0.0551%    0.0000%               1.000000      3325.16       2797.87
+        7         23             0            23   -0.0606%    0.0000%               1.000000      3325.50       2795.08
+    round 8: new floor pays nowhere; nothing grew
+    round  vehicle trips a day  car vehicle-links  heavy vehicle-links  links per heavy trip  weekday ESALs
+        0              42675.0           196775.2              16948.2                5.1026        18631.0
+        1              42692.7           196857.1              16946.7                5.1019        18629.4
+        2              42789.3           197299.0              16943.1                5.0989        18625.9
+        3              42811.5           197401.4              16941.2                5.0980        18623.8
+        4              42836.6           197517.4              16939.0                5.0969        18621.6
+        5              42946.8           198021.6              16935.0                5.0935        18617.6
+        6              42976.4           198158.2              16932.5                5.0922        18615.0
+        7              43008.9           198308.5              16929.8                5.0909        18612.1
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

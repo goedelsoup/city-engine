@@ -51,3 +51,17 @@ Read again at 6864e01c, with pavements designed for 15 years. The mean serviceab
 is 1.0328 with the heavy share times 1.5 and 0.2275 times 2, against 1.2483 and 0.3650 at 20
 years, all 80 links worn out before; after 6 rounds of development 24 of 80 are worn out early
 and the mean is 2.5041.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    civic-infrastructure's axle loading effect on PCI: Decrease, tier Inference
+    pavements designed as the city loads, for 15 years, terminal serviceability 2.5
+    loading                         weekday ESALs  more  less  mean serviceability at 15 yr  links worn out before
+    as designed                           18631.0     0     0                           2.5000        0 of 80
+    heavy share times 1.5                 27861.6    80     0                           1.0328       80 of 80
+    heavy share times 2                   37092.3    80     0                           0.2275       80 of 80
+    after 7 rounds of development         18612.1    24    56                           2.5034       24 of 80
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

@@ -30,3 +30,21 @@ and 16.2% on a link. As development runs, followed links move by at most 1.7% up
 while cheapest links move by up to 20.8% up and 26.8% down, and the two loadings' heavy
 vehicle-links agree in every round. Its doc comment says the output is evidence about the engine,
 never about cities.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    as founded, cheapest-route heavy vehicles a day stray from followed ones by up to 15.8% and -15.5% on a link
+    round  followed vehicle-links  most up  most down  cheapest vehicle-links  most up  most down
+        0                 16948.2     0.0%       0.0%                 16948.2     0.0%       0.0%
+        1                 16946.7     0.8%      -0.7%                 16946.7    21.2%     -21.4%
+        2                 16943.1     1.5%      -0.8%                 16943.1    21.2%     -12.7%
+        3                 16941.2     2.0%      -1.3%                 16941.2    22.2%     -19.1%
+        4                 16939.0     2.7%      -1.5%                 16939.0    16.4%     -15.8%
+        5                 16935.0     3.8%      -2.2%                 16935.0    17.2%     -18.3%
+        6                 16932.5     4.4%      -2.9%                 16932.5    23.3%     -16.3%
+        7                 16929.8     4.8%      -2.4%                 16929.8    20.5%     -13.9%
+    round 8: new floor pays nowhere; nothing grew
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

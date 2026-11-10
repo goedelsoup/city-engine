@@ -53,3 +53,43 @@ on from there, at the game's budget years a game day. Its output:
 Read again at 6864e01c, with pavements designed for 15 years. The ring lowers the street line from
 260.3 to 174.7 thousand 2002 dollars a year; a cross through the mixed block still lowers the
 property tax from 2450.0 to 2413.1 thousand 2024 dollars.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    1 budget years a game day; spending averaged over 100 years; thousands of dollars
+    as founded: 80 links; nothing charged
+      street improvements  2002 dollars a year: open    260.3, after a round of development    258.5
+      water main renewal   2023 dollars a year: open    146.5, after a round of development    146.5
+      water charges        2025 dollars a year: open    757.7, after a round of development    763.6
+      property tax         2024 dollars a year: open   2450.0, after a round of development   2492.4
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -258.5, 2023 -146.5, 2024 +2492.4, 2025 +763.6
+      balance after 10 budget years: 1990 +0.0, 2002 -2584.8, 2023 -1465.2, 2024 +24924.1, 2025 +7635.6
+    cross on home block (1, 1): 96 links; building streets -526.7 in 2002 dollars
+      street improvements  2002 dollars a year: open    265.6, after a round of development    264.8
+      water main renewal   2023 dollars a year: open    152.0, after a round of development    152.0
+      water charges        2025 dollars a year: open    720.2, after a round of development    734.4
+      property tax         2024 dollars a year: open   2450.1, after a round of development   2492.4
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -791.5, 2023 -152.0, 2024 +2492.4, 2025 +734.4
+      balance after 10 budget years: 1990 +0.0, 2002 -3174.7, 2023 -1520.3, 2024 +24924.4, 2025 +7344.2
+    cross on mixed block (2, 3): 96 links; building streets -526.7 in 2002 dollars
+      street improvements  2002 dollars a year: open    287.3, after a round of development    285.3
+      water main renewal   2023 dollars a year: open    156.9, after a round of development    156.9
+      water charges        2025 dollars a year: open    739.0, after a round of development    744.1
+      property tax         2024 dollars a year: open   2410.7, after a round of development   2476.6
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -812.0, 2023 -156.9, 2024 +2476.6, 2025 +744.1
+      balance after 10 budget years: 1990 +0.0, 2002 -3379.8, 2023 -1568.6, 2024 +24765.5, 2025 +7441.3
+    ring: 152 links; building streets -4916.1 in 2002 dollars
+      street improvements  2002 dollars a year: open    174.7, after a round of development    170.3
+      water main renewal   2023 dollars a year: open    201.6, after a round of development    201.6
+      water charges        2025 dollars a year: open    757.7, after a round of development    763.6
+      property tax         2024 dollars a year: open   2450.6, after a round of development   2493.0
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -5086.4, 2023 -201.6, 2024 +2493.0, 2025 +763.6
+      balance after 10 budget years: 1990 +0.0, 2002 -6618.9, 2023 -2016.4, 2024 +24929.7, 2025 +7635.6
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

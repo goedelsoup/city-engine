@@ -60,3 +60,25 @@ a person trip, −0.1116 a vehicle trip and 0.0363 the blocks' a dwelling. Its d
 corpus holds neither as governing, so the probe prints both and chooses neither, that each is a
 household's vehicle-miles against its surroundings' density, that none of the engine's three is
 that, and that nothing is fitted.
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    starter-city.toml
+    land-use-activity's density effect on VMT: Decrease
+      density-decreases-vmt-ewing-cervero-2010: elasticity -0.04 (Verified), the corpus's, elasticity of household or individual VMT with respect to household/population density; weighted average of 9 studies, 1 controlling for self-selection (Ewing and Cervero 2010, Table 3)
+      density-decreases-vmt-stevens-2017: elasticity -0.22 (Verified), the corpus's, elasticity of household or individual VMT with respect to household/population density; meta-regression controlling for self-selection and publication bias (Stevens 2017, as reprinted in Ewing and Cervero 2017, Table 1, column D)
+    round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip  blocks' vehicle-km  a dwelling
+        0       1560          42500         48270      157146             3.256              3.682               21658      13.883
+        1       1572          42500         48298      157149             3.254              3.681               21738      13.828
+        2       1586          44500         48450      157168             3.244              3.673               22187      13.989
+        3       1601          44500         48485      157172             3.242              3.671               22287      13.920
+        4       1618          44500         48524      157177             3.239              3.669               22400      13.844
+        5       1636          46702         48698      157200             3.228              3.660               22908      14.002
+        6       1656          46702         48744      157207             3.225              3.658               23041      13.913
+        7       1678          46702         48796      157214             3.222              3.655               23187      13.818
+    round 8: new floor pays nowhere; nothing grew
+    arc elasticities against dwellings: -0.1427 a person trip, -0.1009 a vehicle trip, -0.0645 the blocks' a dwelling
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.

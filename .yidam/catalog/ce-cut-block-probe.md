@@ -36,3 +36,33 @@ and the prices are DevelopmentDefaults::values' with the city holding its worker
       vehicles a day on the new street 833; vehicle-km a day beside homes 15153 -> 15002
       Lden at the block's most exposed facade 66.88 -> 66.42 dB, over 4 -> 8 sides
       price of a dwelling's floor 1.2346 -> 1.3373, of a m² of commercial floor 1.0788 -> 1.1788, land rent 1.6324 -> 1.4655
+
+Read again at 9ab98070, which leaves a block's own density out of the quantitative city's
+spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
+
+    the road takes 0.1765 of a block it cuts
+    home block (1, 1) cut north-south: links 80 -> 86, trip ends 25 -> 26, cut Some([West, East])
+      West 221: 98.8 dwellings
+      East 221: 98.8 dwellings
+      vehicles a day on the new street 1015; vehicle-km a day beside homes 15110 -> 15167
+      Lden at the block's most exposed facade 66.82 -> 66.48 dB, over 4 -> 8 sides
+      price of a dwelling's floor 0.9474 -> 1.0566, of a m² of commercial floor none -> none, land rent 0.6701 -> 0.6155
+    office block (2, 2) cut north-south: links 80 -> 86, trip ends 25 -> 26, cut Some([West, East])
+      West 710: 8235.3 m² floor
+      East 710: 8235.3 m² floor
+      West 820: 1029.4 m² leasable
+      East 820: 1029.4 m² leasable
+      vehicles a day on the new street 1030; vehicle-km a day beside homes 15110 -> 14781
+      Lden at the block's most exposed facade 66.60 -> 65.38 dB, over 4 -> 8 sides
+      price of a dwelling's floor none -> none, of a m² of commercial floor 0.8049 -> 0.9038, land rent 2.0344 -> 1.8812
+    mixed block (2, 3) cut east-west: links 80 -> 86, trip ends 25 -> 26, cut Some([South, North])
+      South 710: 4117.6 m² floor
+      North 710: 4117.6 m² floor
+      South 221: 49.4 dwellings
+      North 221: 49.4 dwellings
+      vehicles a day on the new street 824; vehicle-km a day beside homes 15110 -> 14960
+      Lden at the block's most exposed facade 66.85 -> 66.42 dB, over 4 -> 8 sides
+      price of a dwelling's floor 1.2757 -> 1.3919, of a m² of commercial floor 1.0984 -> 1.2119, land rent 1.6849 -> 1.5264
+
+The figures that move are those the quantitative city's prices or the development they drive
+reach.
