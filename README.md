@@ -1310,7 +1310,8 @@ Run one signalized approach with
 - `crates/viewer` is a thin Bevy 0.17 front end over the game, for watching and play-testing
   the engine, not for evidence about it. It draws the starter city in 2D: each lane, its stop
   line in the signal's colour, micro's vehicles coloured by their speed against IDM's v0, heavy ones drawn wider,
-  meso's links shaded by how full they are, and the walkers. The camera's view is the game's
+  meso's links shaded by how full they are, the walkers, and each crossing white while it
+  shows WALK and red while it shows DON'T WALK. The camera's view is the game's
   view, so panning and zooming moves the lens; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
