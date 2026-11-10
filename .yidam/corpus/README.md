@@ -40,7 +40,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 13v / 2i / 0o | — | 63 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core-proforma.yml](component/sim-core-proforma.yml) | component | sim-core::proforma — whether new floor pays for its land, by block | 1 | 4v / 1i / 0o | — | 37 |
-| [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 7v / 2i / 0o | — | 38 |
+| [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 9v / 3i / 0o | — | 45 |
 | [sim-core-transformer.yml](component/sim-core-transformer.yml) | component | sim-core::transformer — IEEE C57.91's insulation aging at a steady load | 1 | 5v / 1i / 0o | — | 39 |
 | [sim-core-ttc.yml](component/sim-core-ttc.yml) | component | sim-core::ttc — walkers that steer by time to collision | 1 | 4v / 1i / 0o | — | 34 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
