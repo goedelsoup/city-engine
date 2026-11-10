@@ -205,6 +205,10 @@ description: |
   defaults loaded. [verified] Source: [the game](../../catalog/ce-game.md) at 5ba0698f.
   From 43ae203b it holds the cordon charged too, and starts at the time of day it reached.
   [verified] Source: [the game](../../catalog/ce-game.md) at 43ae203b.
+  From 99068aec it holds what an open ledger has booked, its balances, entries, time and
+  interest paid, and the first ledger opened on the loaded game carries on from that; its lines
+  and how it borrows come from whatever opens it. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 99068aec.
 properties:
   crate: game
   source_path: crates/game
