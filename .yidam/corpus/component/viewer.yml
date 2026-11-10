@@ -87,6 +87,10 @@ description: |
     **Follow a vehicle.** From c8f75151 `G` keeps the vehicle clicked centred, zoomed out at
     least far enough that its link is wholly in view and inside the lens, until `G` again or it
     leaves micro. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at c8f75151.
+
+    **Save the map.** From 2a301a6e `K` saves the city's map as it stands to
+    `target/saved-city.toml`, which the viewer loads again; the session's clock and ledger are not
+    saved. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 2a301a6e.
 properties:
   crate: viewer
   source_path: crates/viewer

@@ -194,6 +194,9 @@ description: |
   From 602c0d42 the game says which crossings show WALK, by the rule its walkers read, so a
   front end shows the signal they obey. [verified] Source: [the game](../../catalog/ce-game.md)
   at 602c0d42.
+  From 2a301a6e the game writes a city's map as it stands, which it loads again with the same
+  blocks, workers and trips, and refuses to while a street is built or closed, as the map holds
+  neither. [verified] Source: [the game](../../catalog/ce-game.md) at 2a301a6e.
 properties:
   crate: game
   source_path: crates/game
