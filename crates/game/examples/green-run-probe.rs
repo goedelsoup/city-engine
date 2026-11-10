@@ -1,7 +1,7 @@
 //! A right turn's greens one by one on both tiers, in the starter city from empty at the busiest
 //! hour over `minutes` of game time (default 60): the lens with walkers and meso alone held for the
-//! crossings it has in use, stepped as the link probe steps them. For each link given (default 4
-//! and 24, the two the heavy-green probe found most of the heavy right-turn greens from a gate out
+//! crossings it has in use, stepped as the link probe steps them. For each link given (default 5
+//! and 15, the two the heavy-green probe finds most of the heavy right-turn greens from a gate out
 //! of), its signalled right turn's greens end when its line, green or amber, turns red. For each
 //! green it prints the time it ended; the seconds it was open, and of them those a crossing held
 //! the turn, the one over the link's end or over the start of the link it goes to; and on each
@@ -55,7 +55,7 @@ fn main() -> Result<(), String> {
     let minutes: f64 = args.next().map_or(Ok(60.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let mut links: Vec<usize> = args.map(|a| a.parse().map_err(|e| format!("{a}: {e}"))).collect::<Result<_, String>>()?;
     if links.is_empty() {
-        links = vec![4, 24];
+        links = vec![5, 15];
     }
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
