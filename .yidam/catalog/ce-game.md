@@ -1013,3 +1013,9 @@ by Trial::default_on, which is on for let in, fall in and give way at b_safe as 
 reads them and off for the rest. The ten setters, Game::set_keep_clear among them, go through
 set_trial. The test a_trial_set_holds_when_the_city_is_laid_again sets keep clear on and let in
 off, closes a street and holds that the lens keeps both. The crate's 100 tests pass.
+At 602c0d42 Game::walk_shown gives whether each of the walkers' crossings shows WALK at the
+lens's time, by the rule the walkers' step reads, now the one function shows_walk: for the walk
+time from the start of the crossing's phase's green. The test
+each_crossing_shows_walk_for_its_walk_time_from_its_phase_s_green_once_a_cycle holds that each
+crossing shows WALK for its walk time, within one micro step, once a cycle. The crate's 101
+tests pass.

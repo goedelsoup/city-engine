@@ -22,7 +22,8 @@
 //! build mode on: a click picks segments of the lattice round the grid, the readout gives their
 //! cost and a forecast of what they would carry and take off the homes, and Enter builds them;
 //! the city is laid again off the frame, and streets being built are drawn hatched. `T` picks
-//! one of the game's trials on how the lens's vehicles drive and `Y` flips it. Vehicles
+//! one of the game's trials on how the lens's vehicles drive and `Y` flips it. Each crossing is
+//! drawn white while it shows WALK and red while it shows DON'T WALK. Vehicles
 //! are shaded by their speed against the cars' desired speed on their link.
 //!
 //!     cargo run --release -p viewer [-- map.toml]
@@ -345,6 +346,10 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
         let v0 = micro.link_idm(g.lane(v.lane).link).v0;
         gizmos.rect_2d(Isometry2d::new(centre, Rot2::radians(u.y.atan2(u.x))), Vec2::new(len, width as f32 * wide), speed_colour(v.v, v0));
     }
+    for (a, b, walk) in crossing_lines(game) {
+        let colour = if walk { Color::srgb(0.95, 0.95, 0.95) } else { Color::srgb(0.7, 0.2, 0.15) };
+        gizmos.line_2d(a, b, colour);
+    }
     if let Some((walkers, _)) = game.walkers() {
         let crowd = walkers.crowd();
         for i in 0..crowd.len() {
@@ -353,6 +358,17 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
             gizmos.circle_2d(Vec2::new(p[0] as f32, p[1] as f32), 0.5, colour);
         }
     }
+}
+
+/// Each of the walkers' crossings, end to end, and whether it shows WALK.
+fn crossing_lines(game: &Game) -> Vec<(Vec2, Vec2, bool)> {
+    let Some((walkers, _)) = game.walkers() else { return Vec::new() };
+    let (way, shown) = (walkers.walkway(), game.walk_shown());
+    let at = |i: usize| Vec2::new(way.node(i)[0] as f32, way.node(i)[1] as f32);
+    (0..way.node_count())
+        .flat_map(|i| way.ways(i).iter().filter(move |w| w.to > i).filter_map(move |w| w.crossing.map(|c| (i, w.to, c))))
+        .map(|(a, b, c)| (at(a), at(b), shown[c]))
+        .collect()
 }
 
 /// The controls whose lines the readout gives.
@@ -508,5 +524,25 @@ mod tests {
         let mut cordon = cordon::CordonControl::new(&game);
         cordon.step(&mut game);
         assert!(cordon.charge() > 0.0 && cordon.refused.is_none() && cordon.text(&game).is_some(), "{:?}", cordon.refused);
+    }
+
+    #[test]
+    fn each_crossing_is_drawn_once_and_shows_walk_as_the_game_says() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        let crossings = game.walkers().expect("walkers").1.len();
+        let lines = crossing_lines(&game);
+        assert_eq!(lines.len(), crossings);
+        assert_eq!(lines.iter().filter(|l| l.2).count(), game.walk_shown().iter().filter(|&&w| w).count());
+        // Over a minute every crossing shows WALK at some frame and DON'T WALK at another.
+        let (mut walk, mut dont) = (vec![false; crossings], vec![false; crossings]);
+        for _ in 0..3600 {
+            game.frame(1.0 / 60.0);
+            for (c, l) in crossing_lines(&game).iter().enumerate() {
+                walk[c] |= l.2;
+                dont[c] |= !l.2;
+            }
+        }
+        assert!(walk.iter().all(|&w| w) && dont.iter().all(|&d| d));
     }
 }

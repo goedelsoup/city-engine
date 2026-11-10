@@ -1282,6 +1282,14 @@ impl ModeSplitDefaults {
     }
 }
 
+/// Whether a crossing beside `phase`'s traffic shows WALK at `t`, s on the lens's clock: for
+/// `walk` s from the start of its phase's green.
+fn shows_walk(signals: &city::Signals, phase: city::Phase, walk: f64, t: f64) -> bool {
+    let at = t.rem_euclid(signals.cycle);
+    let (start, _) = signals.green(phase);
+    at >= start && at < start + walk
+}
+
 /// A switch on how the lens's vehicles drive: a trial, off unless set, or a gameplay default
 /// that may be switched off for one. See [`Game::set_trial`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -3150,11 +3158,7 @@ impl Game {
                         walkers.restart_at(t);
                     }
                     let s = &self.city.signals;
-                    let at = t.rem_euclid(s.cycle);
-                    walkers.step(|c| {
-                        let (start, _) = s.green(crossings[c].phase);
-                        at >= start && at < start + *walk
-                    });
+                    walkers.step(|c| shows_walk(s, crossings[c].phase, *walk, t));
                 }
                 // The lens's vehicles give way, on its next step, to anyone on a crossing beside
                 // the lanes they drive on, or heading for them if `heading`; with no one on the
@@ -3509,6 +3513,13 @@ impl Game {
     /// The city's walkers and its crossings, in the walkway's order, if it has any.
     pub fn walkers(&self) -> Option<(&Walkers, &[Crossing])> {
         self.walkers.as_ref().map(|(w, c, _, _)| (w, c.as_slice()))
+    }
+
+    /// Whether each of the walkers' crossings shows WALK now, as the walkers read it on the
+    /// lens's next step; none without walkers.
+    pub fn walk_shown(&self) -> Vec<bool> {
+        let Some((_, crossings, walk, _)) = &self.walkers else { return Vec::new() };
+        crossings.iter().map(|c| shows_walk(&self.city.signals, c.phase, *walk, self.lens.time())).collect()
     }
 
     /// Metres driven on each link so far, summed over vehicles and over both of the lens's
@@ -6685,5 +6696,21 @@ mod tests {
         g.set_closed(&[kerb, back], true).unwrap();
         assert!(g.trial(Trial::KeepClear) && !g.trial(Trial::LetIn));
         assert!(g.lens.micro().keep_clear() && !g.lens.micro().let_in());
+    }
+
+    #[test]
+    fn each_crossing_shows_walk_for_its_walk_time_from_its_phase_s_green_once_a_cycle() {
+        let g = game();
+        let (_, crossings) = g.walkers().expect("walkers");
+        let walk = g.pedestrians.as_ref().expect("pedestrians").walk;
+        let shown = g.walk_shown();
+        assert_eq!(shown.len(), crossings.len());
+        let s = &g.city.signals;
+        let steps = (s.cycle / MICRO_STEP).round() as usize;
+        for c in crossings {
+            let on = (0..steps).filter(|&i| shows_walk(s, c.phase, walk, i as f64 * MICRO_STEP)).count();
+            assert!((on as f64 * MICRO_STEP - walk).abs() <= MICRO_STEP, "{on} steps for {walk} s");
+            assert!(shows_walk(s, c.phase, walk, s.green(c.phase).0 + s.cycle));
+        }
     }
 }
