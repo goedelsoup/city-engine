@@ -275,29 +275,6 @@ rationale = "The game's sites make a weekday's trips, which the start-time profi
 used_by = "binding::game_trip_generation and sim_core::trips::TripRate. The game reads it through game::MacroDefaults::load and makes each gate's trips from the sites starter-city.toml puts behind it, and each block's from the uses it puts on it."
 
 [[entry]]
-id = "emission-non-exhaust-pm25-set"
-not_a_corpus_claim = true
-value = "tier-2"
-corpus = "urban-environment-health"
-gap_kind = "selection"
-gap = "urban-environment-health exports the non-exhaust PM2.5 source term with two sets, the EMEP/EEA guidebook's Tier 1 factors for road wear and for tyre and brake wear together, and its Tier 2 factors by wear type with mass fractions and speed corrections, and names neither for the engine's use."
-rationale = "Tier 2 is the guidebook's own refinement of Tier 1 and the one that sees a city's speeds: below 40 km/h its tyre and brake corrections are 1.39 and 1.67, against 1 at about 80 and 65 km/h, which Tier 1's single rate averages away. Its V is each trip's mean speed, which the set's context says is not the constant travelling speed. From the engine's own trip record, micro keeps each vehicle's metres and seconds from when it was placed to when it left, and the game takes that as V for that vehicle's metres; meso keeps no vehicle apart from another, so its metres take its mean speed over all its vehicles, an engine stand-in recorded as its own design decision. Since urban-environment-health a4a940be the pack exports every Tier 2 factor, with EF_R and the two slopes at [inference]. The engine holds each correction's line between its flat values instead of at the breakpoints the guidebook gives in round km/h, which the pack does not export as values; each line meets its flat values within a km/h of them. Tier 1 stays runnable by setting this to tier-1. The source term is for passenger cars, and every vehicle the engine drives is one; that the guidebook's fleet-average factors apply to the player's city is the engine's assumption, not a corpus finding. The factors are the pack's."
-used_by = "binding::game_non_exhaust_pm25, named in conformance/report.md, and sim_core::emission::NonExhaustPm25. The game reads it through game::EnvironmentDefaults::load, totals it with game::Game::pm25 and spreads it over links with game::Game::link_pm25, which the viewer shades links by."
-
-[[entry]]
-id = "asphalt-albedo-aged-years"
-not_a_corpus_claim = true
-value = 7
-corpus = "urban-environment-health"
-gap_kind = "unexported"
-omitted_node = "source-term/asphalt-pavement-albedo.yml"
-span = "it may reach 20% after seven years. Conventional asphalt and concrete pavements reflect 5 to 40 percent. [verified]"
-tier = "verified"
-gap = "urban-environment-health's pack at 2d04b462 exports asphalt's solar reflectance initially, 5%, and at seven years, 20%, and names the seven years only in that parameter's name, solar_reflectance_seven_years, not as a value."
-rationale = "A street's asphalt reaches the seven-year reflectance this many years after it was laid. Without the age the two reflectances could not be set against the years the game's streets have stood since they were resurfaced. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
-used_by = "binding::game_asphalt_albedo, through game::EnvironmentDefaults::load, and game::Game::street_albedo."
-
-[[entry]]
 id = "asphalt-albedo-course"
 not_a_corpus_claim = true
 value = "linear"

@@ -598,36 +598,39 @@ pub fn game_heavy_driver(car: IdmParams, defaults: &ChoicesFile) -> Result<IdmPa
     Ok(IdmParams { length, v0: car.v0 * ratio, ..car })
 }
 
+/// What tier-1's context says sends vehicle-km disaggregated by speed, as the engine's are, to
+/// Tier 2.
+pub const NON_EXHAUST_PM25_TIER_RULE: &str = "its decision tree sends vehicle-km disaggregated by speed to Tier 2";
+
 /// The non-exhaust PM2.5 the game's vehicles emit per vehicle-metre driven, from the source
-/// term's set named by the gameplay default `emission-non-exhaust-pm25-set`. The pick is the
-/// engine's; the factors come from the pack. Tier 1's are a rate per distance. Tier 2's are
-/// each wear's total suspended particulate factor times its PM2.5 share, with tyre and brake
-/// wear scaled by the set's speed corrections, which take a trip's mean speed.
-pub fn game_non_exhaust_pm25(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, NonExhaustPm25), String> {
-    let id = "emission-non-exhaust-pm25-set";
-    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+/// term's set the guidebook names for vehicle-km disaggregated by speed: tier-1's context says
+/// its decision tree sends them to Tier 2, and every metre the engine drives has a mean speed.
+/// The factors come from the pack. Tier 1's rate per distance stays in `NonExhaustPm25`, unread.
+/// Tier 2's are each wear's total suspended particulate factor times its
+/// PM2.5 share, with tyre and brake wear scaled by the set's speed corrections, which take a
+/// trip's mean speed.
+pub fn game_non_exhaust_pm25(pack: &Pack) -> Result<(String, NonExhaustPm25), String> {
     let term = pack.source_terms.iter().find(|t| t.node == NON_EXHAUST_PM25_NODE).ok_or("pack has no non-exhaust PM2.5 source term")?;
+    let names = |s: &&ParameterSet| s.id == "tier-1" && s.context.as_deref().is_some_and(|c| c.contains(NON_EXHAUST_PM25_TIER_RULE));
+    if !term.parameter_sets.iter().any(|s| names(&s)) {
+        return Err(format!("non-exhaust PM2.5's tier-1 context no longer says \"{NON_EXHAUST_PM25_TIER_RULE}\""));
+    }
+    let choice = "tier-2";
     let set =
         term.parameter_sets.iter().find(|s| s.id == choice).ok_or_else(|| format!("non-exhaust PM2.5 has no parameter set {choice}"))?;
-    let pm = match choice {
-        "tier-1" => NonExhaustPm25::Tier1 { road: si(set, "ef_pm25_road")?, tyre_and_brake: si(set, "ef_pm25_tyre_and_brake")? },
-        "tier-2" => {
-            let wear = |tsp: &str, share: &str, part: &str, line: &str| -> Result<SpeedCorrected, String> {
-                Ok(SpeedCorrected {
-                    factor: si(set, tsp)? * si(set, share)?,
-                    intercept: si(set, &format!("s_{part}_v_{line}_intercept"))?,
-                    slope: si(set, &format!("s_{part}_v_{line}_slope"))?,
-                    slow: si(set, &format!("s_{part}_v_below_40"))?,
-                    fast: si(set, &format!("s_{part}_v_above_{}", &line[6..]))?,
-                })
-            };
-            NonExhaustPm25::Tier2 {
-                road: si(set, "ef_r")? * si(set, "f_r_pm25")?,
-                tyre: wear("ef_tsp_t", "f_t_pm25", "t", "40_to_90")?,
-                brake: wear("ef_tsp_b", "f_b_pm25", "b", "40_to_95")?,
-            }
-        }
-        _ => return Err(format!("{id} is {choice}; sim-core runs tier-1 and tier-2")),
+    let wear = |tsp: &str, share: &str, part: &str, line: &str| -> Result<SpeedCorrected, String> {
+        Ok(SpeedCorrected {
+            factor: si(set, tsp)? * si(set, share)?,
+            intercept: si(set, &format!("s_{part}_v_{line}_intercept"))?,
+            slope: si(set, &format!("s_{part}_v_{line}_slope"))?,
+            slow: si(set, &format!("s_{part}_v_below_40"))?,
+            fast: si(set, &format!("s_{part}_v_above_{}", &line[6..]))?,
+        })
+    };
+    let pm = NonExhaustPm25::Tier2 {
+        road: si(set, "ef_r")? * si(set, "f_r_pm25")?,
+        tyre: wear("ef_tsp_t", "f_t_pm25", "t", "40_to_90")?,
+        brake: wear("ef_tsp_b", "f_b_pm25", "b", "40_to_95")?,
     };
     Ok((choice.to_owned(), pm))
 }
@@ -659,22 +662,26 @@ pub fn game_rolling_noise(pack: &Pack) -> Result<([String; 2], RollingNoise), St
 }
 
 /// How the game's asphalt reflects shortwave radiation as it ages, from the source term's one
-/// set: its reflectance when laid and at seven years, with the set's id. The seven years are the
-/// gameplay default `asphalt-albedo-aged-years`, the node's figure, which the pack names only in
-/// the parameter's name, and the course between is `asphalt-albedo-course`, the engine's.
+/// set: its reflectance when laid and at seven years, and the age of the second,
+/// `seven_year_age`, with the set's id. The course between is the gameplay default
+/// `asphalt-albedo-course`, the engine's.
 pub fn game_asphalt_albedo(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, AsphaltAlbedo), String> {
     let term = pack.source_terms.iter().find(|t| t.node == ASPHALT_ALBEDO_NODE).ok_or("pack has no asphalt pavement albedo source term")?;
     let [set] = term.parameter_sets.as_slice() else {
         return Err(format!("asphalt pavement albedo has {} sets; the game reads one", term.parameter_sets.len()));
     };
-    let id = "asphalt-albedo-aged-years";
-    let aged_years = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no number {id}"))?;
     match choice_str(defaults, "asphalt-albedo-course")? {
         "linear" => {}
         other => return Err(format!("asphalt-albedo-course is {other}; sim-core runs linear")),
     }
-    let albedo =
-        AsphaltAlbedo { initial: si(set, "solar_reflectance_initial")?, aged: si(set, "solar_reflectance_seven_years")?, aged_years };
+    let albedo = AsphaltAlbedo {
+        initial: si(set, "solar_reflectance_initial")?,
+        aged: si(set, "solar_reflectance_seven_years")?,
+        aged_years: match set.get("seven_year_age") {
+            Some(p) if p.unit == Unit::Year && p.value.is_some_and(|v| v > 0.0) => p.value.unwrap_or_default(),
+            _ => return Err(format!("{}/seven_year_age must be a positive number of years", set.id)),
+        },
+    };
     Ok((set.id.clone(), albedo))
 }
 

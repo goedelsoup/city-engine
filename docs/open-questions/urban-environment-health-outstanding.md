@@ -4,7 +4,15 @@
 city-engine never writes to a corpus.
 **Read against:** urban-environment-health's pack at `2d04b46`, the engine's pin, which matches
 the corpus's computed pack today.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part, read at urban-environment-health `0362e2c`, re-pinned at
+`ef6c1c9`. The pack exports asphalt's `seven_year_age`, 7 yr, so `asphalt-albedo-aged-years` is
+retired (item 6, in part). Tier-1's context names the tier: vehicle-km disaggregated by speed go
+to Tier 2, which the engine's are, so `emission-non-exhaust-pm25-set` is retired (item 3).
+CNOSSOS's eu-2021 is now said to be category 1, light motor vehicles, and the Tier 2 factors the
+medium ICE car (item 1, in part). Still out: the Lden hours, which the exposure node holds and
+the pack does not, the penalties and the threshold, which wait on the pack's format (items 4
+and 5); asphalt's course and resurfacing (6); and commutes a week, which the corpus leaves to a
+sibling (7).
 
 ---
 

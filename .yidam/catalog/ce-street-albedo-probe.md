@@ -50,3 +50,7 @@ rather than each put whole on its cheapest route. Its output:
       year   60: albedo 0.169,  34.7% of the surface laid within 7 years
 
 The streets reflect 0.072 in year 20, 0.165 in year 40 and 0.169 in year 60.
+
+At ef6c1c99 its doc says the surface ages over the pack's seven_year_age by the gameplay default
+asphalt-albedo-course, no longer naming asphalt-albedo-aged-years. Its output is unchanged, 5%
+laid and 20% at 7 years.

@@ -44,3 +44,12 @@ reference volume 100 min/week, the cap 45 % at 447 min/week, the cycling age ban
 the cycling speed 14 km/h. AirQ+'s set gains age_lower_adults, 30 years. The non-exhaust term's
 Tier 2 factors are now said to describe one vehicle class, the medium ICE passenger car. No
 model, term or effect is added or removed, and no value already pinned changes.
+
+Re-read at ef6c1c99, pinned at urban-environment-health 0362e2c4a18c. The asphalt albedo set epa-2012
+gains seven_year_age, 7 yr, at verified, so the age of the seven-year reflectance is now a value.
+CNOSSOS's set eu-2021 gains a context, that its coefficients "are for category 1 (light motor
+vehicles)". The non-exhaust term's set tier-1 gains a context naming the tier: "its decision tree
+sends vehicle-km disaggregated by speed to Tier 2, leaving Tier 1's defaults for vehicle-km
+alone", at verified. Tier-2's context adds that Tier 1's passenger cars are "small or larger
+family cars" and its factors equal the medium ICE rows. No model, term or effect is added or
+removed, and no value already pinned changes.

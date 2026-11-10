@@ -74,9 +74,21 @@ description: |
   8ebc9e8c. Neither AirQ+ nor the PM2.5 and noise effects can follow from what the engine
   computes: the corpus's population node holds an age band and no baseline rate, and no node
   carries an emission to a concentration or a façade's Lden. [inference]
+  Re-pinned at ef6c1c99, at 0362e2c4, the pack exports asphalt's seven_year_age, 7 yr, gives
+  CNOSSOS's eu-2021 the context that its coefficients are for category 1, light motor vehicles,
+  and gives non-exhaust tier-1 a context that sends vehicle-km disaggregated by speed to Tier 2.
+  [verified] Source: [the pack](../../catalog/pack-urban-environment-health.md), re-read at
+  ef6c1c99. The game reads the age and the tier from the pack, and the gameplay defaults that
+  stood in for them are retired (see [the aged years](../engine-choice/asphalt-albedo-aged-years.yml)
+  and [the PM2.5 set](../engine-choice/emission-non-exhaust-pm25-set.yml)). Conformance is
+  unchanged, 1 of 1 against this pack. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md), both at ef6c1c99. The day, evening and night
+  hours stand in the exposure node and not the pack, and the noise effect's threshold and the
+  Lden penalties wait on the pack's format, so those defaults stand. [inference]
 properties:
   corpus: urban-environment-health
-  pack_commit: 2d04b4626de614d094e28dcb1c3170f2789b720a
+  pack_commit: 0362e2c4a18c641fad337f2ffa9a993279ed8c92
 links:
   - target: ../component/pack.yml
     relationship: read-by

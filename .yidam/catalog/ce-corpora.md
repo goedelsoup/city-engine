@@ -21,3 +21,6 @@ at 5098ad42f687; the other four pins are unchanged.
 
 Re-read at 42b63e84, after re-pinning land-use-activity at d1f781c450bb; the other five pins are
 unchanged.
+
+Re-read at ef6c1c99, after re-pinning urban-environment-health at 0362e2c4a18c; the other five pins
+are unchanged.

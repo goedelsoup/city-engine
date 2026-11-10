@@ -159,3 +159,7 @@ red. The outcomes match the baseline, 20 of 39 passing.
 At f1004db5 a paragraph says the macro scales a movement across a walked crossing by HCM 2000's
 pedestrian adjustment for permitted turns on traffic-design's set hcm-2000, naming the gameplay
 default macro-pedestrian-turns. The outcomes match the baseline.
+
+At ef6c1c99 the PM2.5 paragraph no longer names a gameplay default. It says the set tier-2 is the one
+tier-1's context names for the engine's vehicle-km, each with a mean speed, and quotes that
+context. The outcomes match the baseline.
