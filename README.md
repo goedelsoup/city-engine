@@ -176,8 +176,10 @@ slice of traffic:
   (`--example near-trips-probe -- 5 larger-city.toml`). The viewer and the headless example
   take a map too, `cargo run --release -p viewer -- larger-city.toml` and
   `--example headless -- 10 10 larger-city.toml`, and the viewer founds its prices and rounds of
-  development on the map it shows; the larger city runs at about a third of the starter city's
-  game seconds a real second.
+  development on the map it shows. The walkers' neighbours are found among them sorted by cell,
+  not in a grid over the whole city, so the starter city's headless run goes at about 410 game
+  seconds a real second and the larger city's at about 100, from 116 and 37 before, on the
+  same machine and with the same output.
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
