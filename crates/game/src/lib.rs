@@ -2755,8 +2755,8 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
 }
 
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
-/// limit the city's streets are signed with, km/h, and each limit streets are signed with in
-/// its place.
+/// limit the city's streets are signed with, km/h, each limit streets are signed with in its
+/// place, and the cordon charged, if any.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
@@ -2766,6 +2766,16 @@ struct Saved {
     km_h: Option<f64>,
     #[serde(default, rename = "street", skip_serializing_if = "Vec::is_empty")]
     streets: Vec<Signed>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cordon: Option<Charged>,
+}
+
+/// A cordon charge, 1990 dollars a vehicle, and the blocks inside, by column and row.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Charged {
+    charge: f64,
+    blocks: Vec<[usize; 2]>,
 }
 
 /// A limit, km/h, and the links signed with it in place of the city's.
@@ -2884,8 +2894,9 @@ impl Game {
 
     /// As [`load_map`](Self::load_map), the map read from `text` rather than a file under `root`:
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
-    /// laid: the links closed, the city signed with its limit unless `km_h` gives one, and the
-    /// streets signed with theirs, each limit's share as `root`'s defaults give it.
+    /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
+    /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
+    /// cordon charged.
     pub fn load_text(root: &Path, text: &str, km_h: Option<f64>) -> Result<Self, String> {
         let mut table: toml::Table = text.parse().map_err(|e: toml::de::Error| e.to_string())?;
         let (city, saved) = match table.remove("game") {
@@ -2919,15 +2930,21 @@ impl Game {
         for street in &saved.streets {
             game.set_street_limit(&links(&street.links)?, SpeedLimitDefaults::load(root, Some(street.km_h))?.limit)?;
         }
+        if let Some(c) = saved.cordon {
+            game.set_cordon(Cordon { blocks: c.blocks.iter().map(|b| (b[0], b[1])).collect(), charge: c.charge })
+                .map_err(|e| format!("game: {e}"))?;
+        }
         Ok(game)
     }
 
     /// The map of the game as it stands, as [`load_text`](Self::load_text) reads it: its city's
-    /// ([`StarterCity::map`]), and in a `[game]` table the links closed, the city's limit and
-    /// the limits streets are signed with in its place, by km/h to a millionth, their shares
-    /// left to the defaults the map is loaded under. Refused while a street is being built.
+    /// ([`StarterCity::map`]), starting at the time of day it has reached, and in a `[game]`
+    /// table the links closed, the city's limit and the limits streets are signed with in its
+    /// place, by km/h to a millionth, their shares left to the defaults the map is loaded under,
+    /// and the cordon charged, if any. Refused while a street is being built.
     pub fn map(&self) -> Result<String, String> {
         let mut city = self.city.clone();
+        city.demand.starts_at = self.time_of_day().rem_euclid(86_400.0) / 3600.0;
         let closed = std::mem::take(&mut city.closed);
         let mut text = city.map()?;
         let km_h = |l: &SpeedLimit| (l.limit * 3.6 * 1e6).round() / 1e6;
@@ -2939,8 +2956,12 @@ impl Game {
                 None => streets.push(Signed { km_h: k, links: vec![l] }),
             }
         }
-        let game = Saved { closed: closed.iter().map(|l| l.0).collect(), km_h: self.limit.as_ref().map(km_h), streets };
-        if !game.closed.is_empty() || game.km_h.is_some() || !game.streets.is_empty() {
+        let cordon = self
+            .cordon()
+            .filter(|c| c.charge > 0.0 || !c.blocks.is_empty())
+            .map(|c| Charged { charge: c.charge, blocks: c.blocks.iter().map(|&(c, r)| [c, r]).collect() });
+        let game = Saved { closed: closed.iter().map(|l| l.0).collect(), km_h: self.limit.as_ref().map(km_h), streets, cordon };
+        if !game.closed.is_empty() || game.km_h.is_some() || !game.streets.is_empty() || game.cordon.is_some() {
             #[derive(Serialize)]
             struct Table<'a> {
                 game: &'a Saved,
@@ -4818,6 +4839,28 @@ mod tests {
         }
         let bad = map.replace("[game]\n", "[game]\nclosed = [9999]\n").replace(&format!("closed = [{}]\n", shut.0), "");
         assert!(Game::load_text(&root, &bad, None).err().unwrap().contains("no link 9999"));
+    }
+
+    #[test]
+    fn a_game_saved_with_a_cordon_charged_loads_again_charged_at_the_hour_it_reached() {
+        let root = pack::repo_root().unwrap();
+        let mut g = game();
+        let offices: Vec<(usize, usize)> =
+            g.city().demand.blocks.iter().filter(|b| b.land_use == "710").map(|b| (b.column, b.row)).collect();
+        g.set_cordon(Cordon { blocks: offices.clone(), charge: 2.0 }).unwrap();
+        g.set_speed(LENS_MAX_SPEED);
+        while g.time_of_day() < (g.city().demand.starts_at + 1.5) * 3600.0 {
+            g.frame(0.1);
+        }
+        let map = g.map().unwrap();
+        assert!(map.contains("[game.cordon]") && map.contains("charge = 2.0"));
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!(again.cordon(), g.cordon());
+        assert!((again.time_of_day() - g.time_of_day().rem_euclid(86_400.0)).abs() < 1e-6);
+        assert!((0..24).all(|h| again.crossing_in(h) == g.crossing_in(h)));
+        assert!(g.crossing_in(8) > 0.0, "vehicles cross in at 8");
+        let bad = map.replace("charge = 2.0", "charge = -1.0");
+        assert!(Game::load_text(&root, &bad, None).err().unwrap().starts_with("game: a charge of -1"));
     }
 
     #[test]

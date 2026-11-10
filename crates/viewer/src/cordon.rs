@@ -23,10 +23,14 @@ pub struct CordonControl {
 }
 
 impl CordonControl {
-    /// The office blocks of `game`'s city, uncharged.
+    /// The office blocks of `game`'s city, at the step of [`CHARGES`] they are charged at, as a
+    /// saved map may have them, or uncharged.
     pub fn new(game: &Game) -> Self {
-        let blocks = game.city().demand.blocks.iter().filter(|b| b.land_use == "710").map(|b| (b.column, b.row)).collect();
-        CordonControl { blocks, at: 0, refused: None }
+        let blocks: Vec<(usize, usize)> =
+            game.city().demand.blocks.iter().filter(|b| b.land_use == "710").map(|b| (b.column, b.row)).collect();
+        let charged = game.cordon().filter(|c| c.blocks == blocks).map_or(0.0, |c| c.charge);
+        let at = CHARGES.iter().position(|&c| c == charged).unwrap_or(0);
+        CordonControl { blocks, at, refused: None }
     }
 
     pub fn charge(&self) -> f64 {
