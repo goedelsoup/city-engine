@@ -83,7 +83,7 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
 
-Read again at 9ab98070 on larger-city.toml, with . Its output:
+Read again at 9ab98070 on larger-city.toml, run with 8 rounds and the map as arguments. Its output:
 
     larger-city.toml
     land-use-activity's density effect on VMT: Decrease
