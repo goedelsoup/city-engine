@@ -75,6 +75,10 @@ description: |
     **Trial toggles.** From d40abded `T` picks one of the game's trials on how the lens's
     vehicles drive and `Y` flips it, and the readout names every trial away from how the game
     loads it. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at d40abded.
+
+    **Crossings' WALK.** From cbf33be7 each crossing is drawn white while it shows WALK and red
+    while it shows DON'T WALK. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at
+    cbf33be7.
 properties:
   crate: viewer
   source_path: crates/viewer
