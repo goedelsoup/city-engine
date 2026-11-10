@@ -10,7 +10,8 @@
 //! accounts carried into one year's dollars the same way. The ledger books the lines as they are now, kept so on
 //! every frame whether the readout is on or not. It borrows ([`BorrowingDefaults`]): the readout
 //! gives what the city owes, the interest it has paid and the most it may owe after a build,
-//! past which the street tool's build is refused. On a map the game saved, the ledger carries on
+//! past which the street tool's build is refused, and the ledger's latest budget-year closes, carried
+//! ([`closes`]). On a map the game saved, the ledger carries on
 //! from what it had booked when it was saved.
 
 use bevy::prelude::*;
@@ -105,6 +106,9 @@ impl Budget {
             if let Some(all) = l.carried(&self.carry) {
                 s.push_str(&format!("\n  all carried into {} dollars: {:+.1}", self.carry.to, all / 1e3));
             }
+            if let Some(closes) = closes(l, &self.carry) {
+                s.push_str(&format!("\n  {closes}"));
+            }
             if let (Some(owed), Some(limit), Some(b)) = (l.owed(), l.debt_limit(), l.borrowing()) {
                 s.push_str(&format!(
                     "\n  owed {:.1}, at {}% a year, interest paid {:.1}; a build may leave it owing up to {:.1}, {} budget years of its takings, the game's limit",
@@ -121,6 +125,23 @@ impl Budget {
         }
         s
     }
+}
+
+/// How many of the ledger's latest budget-year closes the readout gives; a drawing choice.
+pub const CLOSES_SHOWN: usize = 8;
+
+/// The readout's line for the ledger's latest [`CLOSES_SHOWN`] budget-year closes, each
+/// carried by `c` into one year's dollars and summed, earliest first; `None` before a year has
+/// closed or if a close's price year is not carried.
+fn closes(l: &Ledger, c: &PriceCarry) -> Option<String> {
+    let all = l.closes();
+    let from = all.len().saturating_sub(CLOSES_SHOWN);
+    let carried: Option<Vec<String>> = all[from..]
+        .iter()
+        .map(|close| close.iter().map(|&(y, v)| c.carry(v, y)).sum::<Option<f64>>().map(|v| format!("{:+.1}", v / 1e3)))
+        .collect();
+    let carried = carried.filter(|v| !v.is_empty())?;
+    Some(format!("closed budget years {} to {}, carried into {} dollars: {}", from + 1, all.len(), c.to, carried.join(", ")))
 }
 
 pub struct BudgetPlugin;
@@ -168,5 +189,22 @@ mod tests {
         crate::cordon::CordonControl::new(&game).step(&mut game);
         budget.refresh(&mut game);
         assert!(budget.lines[4].a_year > 0.0);
+    }
+
+    #[test]
+    fn the_readout_gives_the_ledger_s_latest_closes_carried() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        let budget = Budget::load(&root, &mut game).expect("budget");
+        let mut l = game.ledger().expect("ledger").clone();
+        assert_eq!(closes(&l, &budget.carry), None);
+        let a_day = 86400.0 / LedgerDefaults::load(&root).expect("ledger").years_per_day;
+        let mut each = Vec::new();
+        for _ in 0..10 {
+            l.accrue(a_day);
+            each.push(format!("{:+.1}", l.carried(&budget.carry).expect("carried") / 1e3));
+        }
+        let line = closes(&l, &budget.carry).expect("ten years closed");
+        assert_eq!(line, format!("closed budget years 3 to 10, carried into 2025 dollars: {}", each[2..].join(", ")));
     }
 }
