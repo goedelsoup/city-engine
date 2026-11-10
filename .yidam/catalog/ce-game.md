@@ -1079,3 +1079,17 @@ the starter city, builds the ring, runs an hour, saves and loads again. It holds
 opens no ledger, that the first ledger opened then has the same balances, entries, budget
 years and interest paid, that a second opened carries on from nothing, and that an entry
 labelled as a gift is refused. The crate's 106 tests pass.
+
+At e9d58db7 Game::map no longer refuses a game with streets being built. It writes the city
+without its works and puts each in a [[game.work]] table, its segment's ends and the game
+seconds until it opens. Game::load_text refuses a time below nothing or not finite and ends
+that are no segment of the lattice, then starts the works again, those opening together as one
+build, before closing links and signing limits, so that link ids are the saved game's. No
+ledger is open then, so nothing is charged for them again. Game::map is refused while a change
+is being laid off the frame. The test
+a_game_saved_while_streets_are_built_loads_again_with_them_opening_when_they_would builds two
+segments of the ring to open in 600 s, runs 60 s, builds the rest to open in 1200 s and saves.
+It holds that the map has a [[game.work]] table, that the loaded game has the same works with
+the same time left to within a microsecond and the same links, that running it until the
+works are done builds the whole ring, and that a time below nothing is refused. The crate's
+107 tests pass.

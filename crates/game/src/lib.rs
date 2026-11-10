@@ -2822,7 +2822,8 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
 
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
 /// limit the city's streets are signed with, km/h, each limit streets are signed with in its
-/// place, the cordon charged, if any, and the city's ledger, if one is open.
+/// place, the cordon charged, if any, the city's ledger, if one is open, and the streets being
+/// built.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
@@ -2836,6 +2837,17 @@ struct Saved {
     cordon: Option<Charged>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     ledger: Option<Booked>,
+    #[serde(default, rename = "work", skip_serializing_if = "Vec::is_empty")]
+    works: Vec<Work>,
+}
+
+/// A segment being built and the game seconds until it opens.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Work {
+    a: [usize; 2],
+    b: [usize; 2],
+    opens_in: f64,
 }
 
 /// What a ledger has booked: the game time, s, the interest it has paid, in the carried year's
@@ -3001,7 +3013,8 @@ impl Game {
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
     /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
     /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
-    /// cordon charged; the ledger it was saved with is carried on from by the first ledger
+    /// cordon charged, the works started again, each to open when it would have, before the rest;
+    /// the ledger it was saved with is carried on from by the first ledger
     /// [opened](Self::open_ledger).
     pub fn load_text(root: &Path, text: &str, km_h: Option<f64>) -> Result<Self, String> {
         let mut table: toml::Table = text.parse().map_err(|e: toml::de::Error| e.to_string())?;
@@ -3025,6 +3038,22 @@ impl Game {
         game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         game.set_walkers(&PedestrianDefaults::load(root)?)?;
+        // The works start again as they were, each group opening when it did; no ledger is open
+        // yet, so nothing is charged for them twice.
+        let mut works: Vec<(f64, Vec<Segment>)> = Vec::new();
+        for w in &saved.works {
+            if !(w.opens_in >= 0.0 && w.opens_in.is_finite()) {
+                return Err(format!("game: works open in {} s, not a time from now", w.opens_in));
+            }
+            let s = Segment::new(w.a, w.b).ok_or(format!("game: works from {:?} to {:?} are no segment of the lattice", w.a, w.b))?;
+            match works.iter_mut().find(|g| g.0 == w.opens_in) {
+                Some(g) => g.1.push(s),
+                None => works.push((w.opens_in, vec![s])),
+            }
+        }
+        for (opens_in, segments) in works {
+            game.change(Change::Build(segments, opens_in)).map_err(|e| format!("game: works: {e}"))?;
+        }
         let n = game.lens.meso().graph().link_count();
         let links = |ids: &[usize]| match ids.iter().find(|&&l| l >= n) {
             Some(l) => Err(format!("game: the city has no link {l}")),
@@ -3053,10 +3082,15 @@ impl Game {
     /// place, by km/h to a millionth, their shares left to the defaults the map is loaded under,
     /// the cordon charged, if any, and what the city's ledger, if one is open, has booked: its
     /// game time, its balances, its entries and the interest it has paid, though not its lines
-    /// or how it borrows, which the game opening a ledger on the map gives again. Refused while
-    /// a street is being built.
+    /// or how it borrows, which the game opening a ledger on the map gives again, and the streets
+    /// being built, each with the game time until it opens. Refused while a change is laid off
+    /// the frame, the city not yet as it will stand.
     pub fn map(&self) -> Result<String, String> {
+        if self.later.is_some() {
+            return Err("the city is still being laid, so it is not saved until it is".into());
+        }
         let mut city = self.city.clone();
+        city.works.clear();
         city.demand.starts_at = self.time_of_day().rem_euclid(86_400.0) / 3600.0;
         let closed = std::mem::take(&mut city.closed);
         let mut text = city.map()?;
@@ -3079,8 +3113,15 @@ impl Game {
             streets,
             cordon,
             ledger: self.ledger.as_ref().map(Ledger::booked),
+            works: self.works.iter().map(|(s, opens)| Work { a: s.a, b: s.b, opens_in: (opens - self.lens.time()).max(0.0) }).collect(),
         };
-        if !game.closed.is_empty() || game.km_h.is_some() || !game.streets.is_empty() || game.cordon.is_some() || game.ledger.is_some() {
+        if !game.closed.is_empty()
+            || game.km_h.is_some()
+            || !game.streets.is_empty()
+            || game.cordon.is_some()
+            || game.ledger.is_some()
+            || !game.works.is_empty()
+        {
             #[derive(Serialize)]
             struct Table<'a> {
                 game: &'a Saved,
@@ -4938,6 +4979,35 @@ mod tests {
         let half = map.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
         assert_ne!(half, map);
         assert!(StarterCity::parse(&half).unwrap_err().starts_with("built: the street would end at [2, 2]"));
+    }
+
+    #[test]
+    fn a_game_saved_while_streets_are_built_loads_again_with_them_opening_when_they_would() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        let mut g = game();
+        let ring = g.city().ring();
+        let (first, rest) = ring.split_at(2);
+        g.build(first, &StreetBuildingDefaults { construction: 600.0, ..b }).unwrap();
+        g.set_speed(LENS_MAX_SPEED);
+        while g.lens().time() < 60.0 {
+            g.frame(0.1);
+        }
+        g.build(rest, &StreetBuildingDefaults { construction: 1200.0, ..b }).unwrap();
+        let map = g.map().unwrap();
+        assert!(map.contains("[[game.work]]"));
+        let mut again = Game::load_text(&root, &map, None).unwrap();
+        let left = |g: &Game| g.works().iter().map(|(s, opens)| (*s, opens - g.lens().time())).collect::<Vec<_>>();
+        assert_eq!(again.city().works, g.city().works);
+        assert!(left(&again).iter().zip(left(&g)).all(|(a, b)| a.0 == b.0 && (a.1 - b.1).abs() < 1e-6));
+        assert_eq!(again.lens().meso().graph().link_count(), g.lens().meso().graph().link_count());
+        again.set_speed(LENS_MAX_SPEED);
+        while !again.works().is_empty() {
+            again.frame(0.1);
+        }
+        assert_eq!(again.city().built.len(), ring.len());
+        let bad = map.replacen("opens_in = ", "opens_in = -", 1);
+        assert!(Game::load_text(&root, &bad, None).err().unwrap().starts_with("game: works open in -"));
     }
 
     #[test]
