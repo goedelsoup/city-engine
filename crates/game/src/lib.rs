@@ -2879,6 +2879,10 @@ struct Saved {
     founding: Option<Founding>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     levy: Option<f64>,
+    /// The permit a player chose, when it is not the map's own; one with neither floor set
+    /// stands for none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    permit: Option<Permit>,
 }
 
 /// The trials switched on and off away from how the game loads them, by name.
@@ -3056,6 +3060,9 @@ pub struct Game {
     founding: Option<Founding>,
     /// The levy on building homes a player has set; see [`set_levy`](Self::set_levy).
     levy: f64,
+    /// The permit a player has chosen, the map's own until one is; see
+    /// [`set_permit`](Self::set_permit).
+    permit: Option<Permit>,
     /// The trials set, each with whether it is on, kept when the city is laid again.
     trials: Vec<(Trial, bool)>,
 }
@@ -3155,6 +3162,9 @@ impl Game {
         if let Some(levy) = saved.levy {
             game.set_levy(levy).map_err(|e| format!("game: {e}"))?;
         }
+        if let Some(p) = saved.permit {
+            game.set_permit((p.dwellings.is_some() || p.floor_area.is_some()).then_some(p)).map_err(|e| format!("game: {e}"))?;
+        }
         for (names, on) in [(&saved.trials.on, true), (&saved.trials.off, false)] {
             for name in names {
                 let t = Trial::ALL.into_iter().find(|t| t.name() == name).ok_or(format!("game: the game has no trial {name:?}"))?;
@@ -3211,6 +3221,7 @@ impl Game {
             },
             founding: self.founding,
             levy: (self.levy > 0.0).then_some(self.levy),
+            permit: (self.permit != self.city.demand.permit).then(|| self.permit.unwrap_or(Permit { dwellings: None, floor_area: None })),
         };
         if !game.closed.is_empty()
             || game.km_h.is_some()
@@ -3221,6 +3232,7 @@ impl Game {
             || !game.trials.is_empty()
             || game.founding.is_some()
             || game.levy.is_some()
+            || game.permit.is_some()
         {
             #[derive(Serialize)]
             struct Table<'a> {
@@ -3305,6 +3317,7 @@ impl Game {
             booked: None,
             founding: None,
             levy: 0.0,
+            permit: city.demand.permit,
             trials: Vec::new(),
         };
         game.founding_ends = game.trip_ends();
@@ -3359,6 +3372,7 @@ impl Game {
 
     /// Runs a round of development on the city under `permit` as `d` gives it
     /// ([`DevelopmentDefaults::develop`]) and sets its grown demand ([`Self::set_demand`]),
+    /// keeping the map's own permit as the city's, so a map saved holds it and not `permit`,
     /// entering what `d`'s levy takes on the dwellings it adds in the open ledger, if any, at
     /// `l`'s value's price year. Returns the blocks that grew.
     pub fn develop(
@@ -3371,7 +3385,8 @@ impl Game {
     ) -> Result<Vec<Growth>, String> {
         let mut city = self.city.clone();
         city.demand.permit = permit;
-        let (demand, grown) = d.develop(&city)?;
+        let (mut demand, grown) = d.develop(&city)?;
+        demand.permit = self.city.demand.permit;
         let dwellings = |d: &Demand| d.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         let added = dwellings(&demand) - dwellings(&city.demand);
         self.set_demand(demand, macro_, fleet)?;
@@ -4605,6 +4620,25 @@ impl Game {
         self.levy
     }
 
+    /// Holds `permit` as the permit a player has chosen, so that a map saved holds it beside the
+    /// map's own. A round of development ([`develop`](Self::develop)) grows under the permit it
+    /// is given, which a player's front end sets from this. Refused, with nothing changed, if a
+    /// floor it lets a block hold is below nothing or not finite.
+    pub fn set_permit(&mut self, permit: Option<Permit>) -> Result<(), String> {
+        if let Some(p) = permit {
+            if [p.dwellings, p.floor_area].iter().flatten().any(|&x| !(x >= 0.0 && x.is_finite())) {
+                return Err(format!("a permit of {p:?} does not let a block hold 0 or more of its floor"));
+            }
+        }
+        self.permit = permit;
+        Ok(())
+    }
+
+    /// The permit a player has chosen, the map's own unless one is.
+    pub fn permit(&self) -> Option<Permit> {
+        self.permit
+    }
+
     /// The city's ledger, if one is open.
     pub fn ledger(&self) -> Option<&Ledger> {
         self.ledger.as_ref()
@@ -5149,6 +5183,32 @@ mod tests {
         assert_eq!(Game::load_text(&root, &map, None).unwrap().levy(), 0.1);
         let bad = map.replace("levy = 0.1", "levy = -0.1");
         assert_eq!(Game::load_text(&root, &bad, None).err().unwrap(), "game: a levy of -0.1 is not a share of what building costs");
+    }
+
+    #[test]
+    fn a_game_saved_with_a_permit_chosen_loads_again_with_it_chosen_and_the_map_s_own_kept() {
+        let root = pack::repo_root().unwrap();
+        let mut g = game();
+        assert_eq!(g.permit(), None);
+        assert!(!g.map().unwrap().contains("permit"), "the map's own, nothing saved");
+        let most = Permit { dwellings: Some(40.0), floor_area: None };
+        assert!(g.set_permit(Some(Permit { dwellings: Some(-1.0), floor_area: None })).is_err() && g.permit().is_none());
+        g.set_permit(Some(most)).unwrap();
+        let (d, l, m) =
+            (DevelopmentDefaults::load(&root).unwrap(), LevyDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        g.develop(&d.founded_on(g.city()).unwrap(), &l, g.permit(), &m, None).unwrap();
+        assert_eq!(g.city().demand.permit, None, "a round keeps the map's own permit");
+        let map = g.map().unwrap();
+        assert!(map.contains("[game.permit]") && !map.contains("[demand.permit]"), "{map}");
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!((again.permit(), again.city().demand.permit), (Some(most), None));
+        // Choosing none on a map with a permit of its own is saved as a permit with no floor set.
+        let mut own = Game::load_text(&root, &map.replace("[game.permit]", "[demand.permit]"), None).unwrap();
+        assert_eq!(own.permit(), Some(most));
+        own.set_permit(None).unwrap();
+        let map = own.map().unwrap();
+        assert!(map.contains("[game.permit]") && map.contains("[demand.permit]"));
+        assert_eq!(Game::load_text(&root, &map, None).unwrap().permit(), None);
     }
 
     #[test]
