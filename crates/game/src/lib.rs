@@ -2822,8 +2822,8 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
 
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
 /// limit the city's streets are signed with, km/h, each limit streets are signed with in its
-/// place, the cordon charged, if any, the city's ledger, if one is open, and the streets being
-/// built.
+/// place, the cordon charged, if any, the city's ledger, if one is open, the streets being
+/// built and the trials switched away from the defaults.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
@@ -2839,6 +2839,24 @@ struct Saved {
     ledger: Option<Booked>,
     #[serde(default, rename = "work", skip_serializing_if = "Vec::is_empty")]
     works: Vec<Work>,
+    #[serde(default, skip_serializing_if = "Switched::is_empty")]
+    trials: Switched,
+}
+
+/// The trials switched on and off away from how the game loads them, by name.
+#[derive(Debug, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Switched {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    on: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    off: Vec<String>,
+}
+
+impl Switched {
+    fn is_empty(&self) -> bool {
+        self.on.is_empty() && self.off.is_empty()
+    }
 }
 
 /// A segment being built and the game seconds until it opens.
@@ -3013,7 +3031,8 @@ impl Game {
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
     /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
     /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
-    /// cordon charged, the works started again, each to open when it would have, before the rest;
+    /// cordon charged, the trials switched, the works started again, each to open when it would
+    /// have, before the rest;
     /// the ledger it was saved with is carried on from by the first ledger
     /// [opened](Self::open_ledger).
     pub fn load_text(root: &Path, text: &str, km_h: Option<f64>) -> Result<Self, String> {
@@ -3073,6 +3092,12 @@ impl Game {
             b.checked().map_err(|e| format!("game: {e}"))?;
             game.booked = Some(b);
         }
+        for (names, on) in [(&saved.trials.on, true), (&saved.trials.off, false)] {
+            for name in names {
+                let t = Trial::ALL.into_iter().find(|t| t.name() == name).ok_or(format!("game: the game has no trial {name:?}"))?;
+                game.set_trial(t, on);
+            }
+        }
         Ok(game)
     }
 
@@ -3083,7 +3108,8 @@ impl Game {
     /// the cordon charged, if any, and what the city's ledger, if one is open, has booked: its
     /// game time, its balances, its entries and the interest it has paid, though not its lines
     /// or how it borrows, which the game opening a ledger on the map gives again, and the streets
-    /// being built, each with the game time until it opens. Refused while a change is laid off
+    /// being built, each with the game time until it opens, and the trials switched away from
+    /// the game's defaults, by name. Refused while a change is laid off
     /// the frame, the city not yet as it will stand.
     pub fn map(&self) -> Result<String, String> {
         if self.later.is_some() {
@@ -3114,6 +3140,10 @@ impl Game {
             cordon,
             ledger: self.ledger.as_ref().map(Ledger::booked),
             works: self.works.iter().map(|(s, opens)| Work { a: s.a, b: s.b, opens_in: (opens - self.lens.time()).max(0.0) }).collect(),
+            trials: Switched {
+                on: Trial::ALL.into_iter().filter(|&t| self.trial(t) && !t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
+                off: Trial::ALL.into_iter().filter(|&t| !self.trial(t) && t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
+            },
         };
         if !game.closed.is_empty()
             || game.km_h.is_some()
@@ -3121,6 +3151,7 @@ impl Game {
             || game.cordon.is_some()
             || game.ledger.is_some()
             || !game.works.is_empty()
+            || !game.trials.is_empty()
         {
             #[derive(Serialize)]
             struct Table<'a> {
@@ -4979,6 +5010,25 @@ mod tests {
         let half = map.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
         assert_ne!(half, map);
         assert!(StarterCity::parse(&half).unwrap_err().starts_with("built: the street would end at [2, 2]"));
+    }
+
+    #[test]
+    fn a_game_saved_with_trials_switched_loads_again_with_them_switched() {
+        let root = pack::repo_root().unwrap();
+        let mut g = game();
+        let (off, on) = (
+            Trial::ALL.into_iter().find(|t| g.trial(*t)).expect("a trial on by default"),
+            Trial::ALL.into_iter().find(|t| !g.trial(*t)).expect("a trial off by default"),
+        );
+        g.set_trial(off, false);
+        g.set_trial(on, true);
+        let map = g.map().unwrap();
+        assert!(map.contains("[game.trials]"));
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert!(Trial::ALL.iter().all(|&t| again.trial(t) == g.trial(t)));
+        assert!(!game().map().unwrap().contains("[game.trials]"), "nothing switched, nothing saved");
+        let bad = map.replace(&format!("{:?}", on.name()), "\"fly\"");
+        assert_eq!(Game::load_text(&root, &bad, None).err().unwrap(), "game: the game has no trial \"fly\"");
     }
 
     #[test]
