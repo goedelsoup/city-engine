@@ -640,3 +640,10 @@ game::BorrowingDefaults::load.
 
 At ef6c1c99 the file drops asphalt-albedo-aged-years, whose seven years urban-environment-health's pack
 now exports, and emission-non-exhaust-pm25-set, whose tier the pack's tier-1 context now names.
+
+At 8f81dc03 the file drops micro-free-start-clear-distance, whose 60 m traffic-design's pack now
+exports, and turns pedestrian-walk-interval into a selection naming walk_minimum, 7 s, of the
+pack's two MUTCD walks. macro-movement-capacity becomes a selection beside HCM 2000's lane-group
+capacity, kept on the meso curve. The gaps of pedestrian-clearance-speed, micro-idm-parameter-set,
+meso-start-up, meso-head-lag, meso-giving-way-delay and webster-green-split are rewritten
+against the pack's new models and values, which none of them takes.

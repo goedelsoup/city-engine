@@ -71,3 +71,14 @@ receiving-lane factor 0.6 and the screening time 5 s. The arrival-type-3 set giv
 R_p 1.000. Its omissions at d51c46fb still leave out model/gap-acceptance-queue-delay.yml for
 "no parameter set: no parameter node is a parameter-of it, and none is curated", read with
 `git show`. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At 14f6ff14, copied at 8f81dc03, the pack gives the Lankershim IDM set free_start_clear_distance 60 m,
+and adds a fourth IDM set, treiber-kesting-2013-city-cars, Treiber and Kesting's typical values
+for cars in city traffic, whose context says "neither is offered as the city". Webster's set
+fhwa-hop-08-024-signal-timing-manual gains lost_time_per_phase 4 s and start_up_lost_time 2 s.
+Three models are new. model/gap-acceptance-queue-delay.yml has sets m-d-1 (C 0.5) and m-m-1
+(C 1) under the time-dependent M/M/1 delay, not Adams' form. model/hcm-2000-lane-group-capacity.yml
+has set hcm-2000 with base_saturation_headway 1.8947 s at inference and factors for lane width,
+grade, parking, buses, area type and turns. model/mutcd-pedestrian-signal-timing.yml has set
+mutcd-11th-edition with walk_minimum 7 s, walk_low_volume 4 s and buffer_interval 2 s, its
+walking speed of 3.5 ft/s given only in the formulation.

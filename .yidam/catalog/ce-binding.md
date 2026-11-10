@@ -400,3 +400,8 @@ game_non_exhaust_pm25 no longer takes the gameplay defaults. It takes set tier-2
 that tier-1's context says "its decision tree sends vehicle-km disaggregated by speed to Tier 2",
 and refuses a pack whose context does not. Its doc says every metre the engine drives has a mean
 speed.
+
+At 8f81dc03 game_micro_free_start reads the clear distance from the IDM set's
+free_start_clear_distance; game_walk_signals takes the pack and reads the walk from the MUTCD
+timing's set; and signal_site_inputs returns the FHWA manual's lost times and HCM 2000's base
+saturation flow for the probes alone.
