@@ -1,6 +1,14 @@
 class: engine-choice
-label: "Asphalt albedo aged years: 7, the node's"
+label: "Asphalt albedo aged years: 7, the node's (retired)"
 description: |
+  Retired at ef6c1c99. urban-environment-health's pack, re-pinned at 0362e2c4, exports the age as
+  seven_year_age, 7 yr, at verified, and the binding reads it, refusing one not in years.
+  [verified] Source: [the pack](../../catalog/pack-urban-environment-health.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at ef6c1c99. The gameplay defaults no longer hold
+  the entry, and the street albedo probe's output is unchanged. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the street albedo
+  probe](../../catalog/ce-street-albedo-probe.md), both at ef6c1c99. The rest gives the entry
+  while it stood.
   A gameplay default, not a corpus claim: a street's asphalt reaches its seven-year solar
   reflectance 7 years after it was laid. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 8ebc9e8c.

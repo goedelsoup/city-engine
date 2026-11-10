@@ -1,6 +1,18 @@
 class: engine-choice
-label: "Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed"
+label: "Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired)"
 description: |
+  Retired at ef6c1c99. urban-environment-health's pack, re-pinned at 0362e2c4, gives set tier-1
+  a context naming the tier: "its decision tree sends vehicle-km disaggregated by speed to Tier
+  2, leaving Tier 1's defaults for vehicle-km alone", at verified. [verified] Source:
+  [the pack](../../catalog/pack-urban-environment-health.md), re-read at ef6c1c99. The binding
+  now takes tier-2 and refuses a pack whose tier-1 context no longer says so, and the gameplay
+  defaults no longer hold the selection. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  both at ef6c1c99. That every metre the engine drives has a mean speed, so its vehicle-km are
+  disaggregated by speed in the guidebook's sense, is the engine's reading of its own record.
+  [inference] The pick and the PM2.5 the game charges are unchanged. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md), regenerated at ef6c1c99.
+  The rest gives the selection's history while it stood.
   A gameplay default, not a corpus claim: every vehicle the game drives emits non-exhaust
   PM2.5 at the tier-1 set of urban-environment-health's source term, road wear and tyre and
   brake wear together, on every metre it drives on micro or meso. [verified] Source:
