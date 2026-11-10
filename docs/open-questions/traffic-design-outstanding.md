@@ -4,7 +4,20 @@
 never writes to a corpus.
 **Read against:** traffic-design's pack at `d51c46fb`, the engine's pin, which matches the
 corpus's computed pack today.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part, read at traffic-design `14f6ff14`, re-pinned at `8f81dc0`. The
+Lankershim set exports `free_start_clear_distance`, 60 m, so `micro-free-start-clear-distance` is
+retired (item 19). MUTCD pedestrian signal timing exports the walk's floor, 7 s, and the
+low-volume 4 s, so `pedestrian-walk-interval` is a selection of `walk_minimum`; the clearance
+speed stays a default, the 3.5 ft/s given only in the formulation, and the 2 s buffer is not yet
+in the crossings' check (item 11, in part). Webster's set exports the FHWA manual's lost time a
+phase, 4 s, and start-up lost time, 2 s, and HCM 2000's lane-group capacity exports a base
+saturation headway and its adjustment factors (items 2 and 4); the engine prints both beside
+its own in the webster timing probe and keeps meso's lost times and macro's capacity on the meso
+curve, so `macro-movement-capacity` becomes a selection. The gap-acceptance model is exported
+with the time-dependent M/M/1 delay and two queue factors, not Adams' form, and the engine keeps
+its default (item 5, in part). Treiber and Kesting's city-car IDM set is exported and named for
+no city, and the engine keeps Lankershim (item 17, in part). Still out: items 1, 3, 6 to 10,
+12 to 16, 18 and 20 to 27.
 
 ---
 
