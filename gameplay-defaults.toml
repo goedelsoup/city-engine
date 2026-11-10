@@ -590,12 +590,11 @@ used_by = "binding::game_esals_per_vehicle, named in conformance/report.md, thro
 [[entry]]
 id = "pavement-design-period-years"
 not_a_corpus_claim = true
-value = 20
-unit = "yr"
+value = "y_initial_service_life_flexible"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "civic-infrastructure's design-ESAL model (model/design-esal-accumulation.yml) accumulates a pavement's ESALs over a design period Y and exports no value for it; no pack gives a city street's design period."
-rationale = "Each street's pavement is designed for its own weekday ESALs over 20 years, a round design period for a flexible pavement, chosen for the game and not read as a standard. Before, every street had the structural number 4.61 of the AASHTO 1993 equation's worked example; designed for their own traffic the starter city's streets take 2.15 to 3.63 (street-design-probe at f0380aa), so the borrowed pavement lasted centuries on most of them."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 451e3caa exports the design-ESAL model's period Y as a flexible pavement's typical initial service life, 15 years, and as ranges for analysis periods, 15 to 25 years for low-volume paved roads and 30 to 50 for high-volume urban ones, in every truck-factor set."
+rationale = "Each street's pavement is designed for its own weekday ESALs over the initial service life, read from the set pavement-esal-heavy-factor picks; the periods are the same in every set. A design is for its initial service life rather than an analysis period, which may take rehabilitation in; taking it so is the engine's choice. Before 451e3caa the game designed for 20 years, its own round figure."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
 
 [[entry]]
@@ -632,23 +631,21 @@ used_by = "binding::game_pavement, through game::PavementDefaults::load."
 [[entry]]
 id = "pavement-reliability-z-r"
 not_a_corpus_claim = true
-value = 0.0
-unit = "1"
+value = "z_r_reliability_50"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "The AASHTO 1993 equation's reliability term Z_R is a designer's choice, and nothing in civic-infrastructure picks one for following a street's wear rather than designing it."
-rationale = "Zero, the mean: a street wears as the equation expects on average, not as a cautious design assumes. It also leaves out the overall standard deviation S0, which the pack gives only as a range."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 451e3caa exports Z_R at 50 percent reliability, 0, and ranges by urban functional class, a local road's from -0.841 to 0; it picks none for following a street's wear rather than designing it."
+rationale = "The mean: a street wears as the equation expects on average, not as a cautious design assumes. It also leaves out the overall standard deviation S0, which the pack gives only as a range. 0 is the upper end of a local road's range. Picking 50 percent is the engine's choice; the value is the pack's."
 used_by = "binding::game_pavement, which refuses any other value, through game::PavementDefaults::load."
 
 [[entry]]
 id = "pavement-terminal-serviceability"
 not_a_corpus_claim = true
-value = 2.5
-unit = "1"
+value = "p_t_major_highway"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "No pack gives the serviceability at which a city street is worn out."
-rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at 2.5, the fall of 1.7 that the equation's worked example in civic-infrastructure designs for. It is borrowed for the game, not read as a standard."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 451e3caa exports the AASHTO 1993 equation's terminal serviceability p_t only as 2.5, the floor recommended for design of major highways, and no p_t for a city street."
+rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at the pack's 2.5, a fall of 1.7, the delta_psi the pack exports with it. Taking a major highway's floor for every street in the game is the engine's choice; the value is the pack's."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::PavementDefaults::life_esals and the viewer's wear overlay read it."
 
 [[entry]]

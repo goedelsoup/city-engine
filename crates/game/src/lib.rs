@@ -5890,12 +5890,12 @@ mod tests {
         assert!(esals.iter().zip(&heavy).any(|(&e, &h)| e > 0.0 && h == 0.0));
         let worst = (0..esals.len()).max_by(|&a, &b| esals[a].total_cmp(&esals[b])).unwrap();
         assert!(heavy[worst] > 0.0);
-        // Each link's pavement is built for 20 years of its weekday ESALs, so minutes of traffic
+        // Each link's pavement is built for 15 years of its weekday ESALs, so minutes of traffic
         // are nothing to it, and a busier link's is stronger.
         let (day, pavements) = (g.esals_a_day(&p), g.pavements(&p));
         assert!(day.iter().all(|&d| d > 0.0));
         for ((&d, pave), &e) in day.iter().zip(&pavements).zip(&esals) {
-            assert!((pave.life_esals() / (d * 365.0 * 20.0) - 1.0).abs() < 1e-6);
+            assert!((pave.life_esals() / (d * 365.0 * 15.0) - 1.0).abs() < 1e-6);
             assert!(e < 1e-4 * pave.life_esals() && pave.serviceability(e) > pave.terminal);
         }
         let (quiet, busy) =
@@ -5920,7 +5920,7 @@ mod tests {
         assert_eq!(g.design_esals(&p), founded);
         assert!(now.iter().zip(&founded).any(|(n, f)| n > f) && now.iter().zip(&founded).any(|(n, f)| n < f));
         for (pave, &f) in g.pavements(&p).iter().zip(&founded) {
-            assert!((pave.life_esals() / (f * 365.0 * 20.0) - 1.0).abs() < 1e-6);
+            assert!((pave.life_esals() / (f * 365.0 * 15.0) - 1.0).abs() < 1e-6);
         }
         // A street carrying more than it was designed for is first resurfaced no later than as
         // founded, and one carrying less no sooner.

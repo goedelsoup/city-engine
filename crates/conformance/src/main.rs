@@ -496,10 +496,11 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              its own weekday ESALs over {} years at growth factor {}, its structural number the one the equation gives \
              for them on a {} psi subgrade, read at the mean (Z_R 0), new at {} and worn out at {}. A heavy vehicle \
              brings {heavy} ESAL (`{heavy_id}`) and a car {car} (`{car_id}`) each time it drives a street's length, the \
-             design-ESAL model's truck factors (gameplay defaults `pavement-design-period-years`, \
-             `pavement-design-growth-factor`, `pavement-subgrade-resilient-modulus-psi`, `pavement-reliability-z-r`, \
-             `pavement-terminal-serviceability` and `pavement-esal-heavy-factor`, not corpus claims; the equation's \
-             constants and the factors are the pack's).\n",
+             design-ESAL model's truck factors. The design period, Z_R and terminal serviceability are the pack's, \
+             picked by gameplay defaults `pavement-design-period-years`, `pavement-reliability-z-r` and \
+             `pavement-terminal-serviceability`, as are the truck factors by `pavement-esal-heavy-factor`; the growth \
+             factor and modulus are gameplay defaults `pavement-design-growth-factor` and \
+             `pavement-subgrade-resilient-modulus-psi`, not corpus claims; the equation's constants are the pack's.\n",
             p.years, p.growth, p.mr_psi, p.initial, p.terminal
         );
     }

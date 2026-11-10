@@ -256,19 +256,22 @@ slice of traffic:
   its metres in it. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
 truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for
-its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 20-year design
+its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 15-year design
 period with no growth, as civic-infrastructure's design-ESAL model accumulates them, and the
 structural number the pack's AASHTO 1993 flexible equation gives for them, on a 7,500 psi
 subgrade at mean reliability, worn out at serviceability 2.5. The starter city's streets take
-2.15 to 3.63 (`--example street-design-probe`). The factors are the pack's, at `[inference]`
-for their unit; taking class 9's for the game's heavy vehicle, the period, the growth and the
-subgrade are gameplay defaults. The game then improves each street by FHWA HERS's pavement
+2.22 to 3.36 (`--example street-design-probe`). The factors are the pack's, at `[inference]`
+for their unit, and so are the period, a flexible pavement's initial service life, the
+reliability and the terminal serviceability, a major highway's, each picked by a gameplay
+default; that a major highway's serviceability serves every street is the engine's choice.
+Taking class 9's factor for the game's heavy vehicle, the growth and the subgrade are gameplay
+defaults. The game then improves each street by FHWA HERS's pavement
 improvement rule from the same pack, checked once a year: a street is resurfaced, 1.8 PSR up to
 4.3, when it would end the year below its deficiency level, and reconstructed to 4.6 when it is
 already below its reconstruction level. The third of streets with the most weekday ESALs are
 classed minor arterials, at levels of 2.6 and 2.0, and the rest collectors, at 2.4 and 1.5. In
-the starter city the 27 arterials are first resurfaced in year 18 and again near years 37 and
-56, the 53 collectors in year 20 or 21 and again in years 40 to 42, and none is reconstructed
+the starter city the 27 arterials are first resurfaced in year 14 and the 53 collectors in
+year 15, each again about every 14 to 16 years, and none is reconstructed
 (`--example resurfacing-probe`). The classes, the share classed arterials and the yearly check
 are gameplay defaults; the corpus gives no rule that places a street in a class. Each
 improvement is priced at HERS-ST's national average a lane-mile from the same pack, for the
@@ -276,25 +279,25 @@ cost class the street's functional class falls in, times the link's lanes and le
 dollars, the year its source prints (`--example
 street-budget-probe`). Collectors and minor arterials share a cost class, so every street
 resurfaces at 205 thousand dollars a lane-mile, small urban, the column a gameplay default
-picks. Over 60 years the starter city's 33.28 lane-km cost 9.86 million 2002 dollars, none in
-the first 17 years and 43 percent in years 18 to 21, as every street is laid new at the
+picks. Over 60 years the starter city's 33.28 lane-km cost 14.10 million 2002 dollars, none in
+the first 13 years and 30 percent in years 14 and 15, as every street is laid new at the
 founding. The costs are planning-model averages, not a bid for any street, and the game has no
 revenue to set against them yet.
 Heavier axle loading wears those pavements faster (`--example pavement-load-probe`). On
 pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
-the streets' mean serviceability after 20 years from 2.5 to 1.25, and twice it to 0.36, every
-street worn out before then. After four rounds of development 22 streets carry more than they
-were built for, and those 22 wear out early. The city's ESALs still fall a little, because the
+the streets' mean serviceability after 15 years from 2.5 to 1.03, and twice it to 0.23, every
+street worn out before then. After six rounds of development 24 streets carry more than they
+were built for, and those 24 wear out early. The city's ESALs still fall a little, because the
 trip distribution draws to each end in proportion to what every end sends: the grown block
 draws more of the industrial gates' heavy trips, fewer of them cross the city to other gates,
-and the links per heavy trip fall from 5.1017 to 5.0981 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
+and the links per heavy trip fall from 5.1026 to 5.0922 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
 on pavement condition, though the engine measures serviceability, not the condition index the
 pack names.
 Each street is designed once, for the weekday ESALs it carries as the city is founded, and
 wears by those it carries now, a gameplay default (`pavement-design-load`), so development
 reaches the street budget (`--example development-budget-probe`), though in the starter city
-too little to show: the street line stays at 183.4 thousand 2002 dollars a year over 100 years
-through four rounds, no link moving more than 2.2% from its design. The heavy trips follow the
+too little to show: the street line stays within 1% of 260.3 thousand 2002 dollars a year over
+100 years through six rounds, no link moving more than 4.4% from its design. The heavy trips follow the
 assignment's own routes, as marked trips that take every step its other trips take; each put
 whole on its cheapest route instead, they jumped between nearly tied routes as development
 nudged the costs, swinging links' heavy vehicles by up to 26.8% and raising the street line by
@@ -305,8 +308,9 @@ lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid,
 straight line to 20% at seven years and held there, and back to 5% when the street is
 resurfaced or rebuilt. The seven years are the pack's, and the straight line and the restart
 are gameplay defaults. The
-starter city's 119,808 m² of lanes reflect 0.05 when founded and 0.20 from year 7, drop to 0.07
-in year 20 as most are first resurfaced, and swing between 0.16 and 0.20 after. Junctions have
+starter city's 119,808 m² of lanes reflect 0.05 when founded and 0.20 from year 7, drop to 0.10
+by year 17 as all are first resurfaced in years 14 and 15, and swing between 0.09 and 0.20
+after. Junctions have
 no width in the engine and are left out. The engine stops at albedo: no bound corpus carries
 albedo to an air temperature, and the heat effect exports no magnitude.
 The first policy lever is a cordon charge, run in a probe (`--example cordon-charge-probe`). A
@@ -417,21 +421,21 @@ against 5,288.0 with one value for every dwelling (`--example priced-tax-probe`)
 2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
 not taxed, as no pack gives its value.
 The game gathers these into a budget of five lines (`--example budget-probe`): over 100 years
-it spends 183.4 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
+it spends 260.3 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
 mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
 dollars in property tax. It totals spending and takings only within a price year, so no year
 holds both sides and the city's balance is not one number; the averages move with the span,
-the streets' to 164.3 thousand and the mains' to 118.7 thousand over 60 years. The fifth line
+the streets' to 235.0 thousand and the mains' to 118.7 thousand over 60 years. The fifth line
 is what a cordon charge takes, in Model 26W's 1990 dollars, 0 until a charge is set: 4 dollars on
-the office blocks charges the 2,195 vehicles crossing in a day, on 250 days a year, a gameplay
-default for a year's weekdays, and takes 2,195.0 thousand 1990 dollars, alone in its price year
+the office blocks charges the 2,158 vehicles crossing in a day, on 250 days a year, a gameplay
+default for a year's weekdays, and takes 2,158.0 thousand 1990 dollars, alone in its price year
 (`--example budget-probe -- 100 4`).
 The game keeps a ledger of this money as it plays: an account for each price year, opened at
 nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
 which a street built is charged at its build cost in 2002 dollars as its works start.
 Demolishing gives nothing back, and no account is summed with another. A cross through a block
 is charged 526.7 thousand and the ring 4,916.1 thousand; the ring lowers the street improvements
-a year from 183.4 to 120.6 thousand 2002 dollars, as it takes wear off the grid, while a cross
+a year from 260.3 to 174.7 thousand 2002 dollars, as it takes wear off the grid, while a cross
 through the mixed block lowers the property tax from 2,450.0 to 2,413.1 thousand 2024 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
 The player can levy building homes, a share of construction cost the pro forma pays as it pays
@@ -1359,7 +1363,7 @@ Run one signalized approach with
   of link per hour over the last five game minutes: emission along links, not a
   concentration. `W` shades each link by the years its pavement would last if the last five game
 minutes' loads held day and night, a projection from a moment of the day, not a forecast; its
-colours centre on the 20 years each street is built for, so a peak hour shows red. `L` shades
+colours centre on the 15 years each street is built for, so a peak hour shows red. `L` shades
 each block by the land rent the quantitative city gives it against the city's mean and rings
 those where the pro forma says new floor would pay, and a street's panel adds its block's prices
 and residuals. `B` runs a round of development: the ringed blocks' floor grows, the game's trips

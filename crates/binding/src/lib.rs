@@ -794,14 +794,16 @@ pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
 
 /// How the game's streets are built and wear: the AASHTO 1993 equation from the pack's one set,
 /// and the design each street's pavement takes for its own traffic, with the serviceability at
-/// which it is worn out. The subgrade modulus, the reliability Z_R, the terminal serviceability,
-/// the design period and the growth factor are gameplay defaults
-/// (`pavement-subgrade-resilient-modulus-psi`, `pavement-reliability-z-r`,
-/// `pavement-terminal-serviceability`, `pavement-design-period-years`,
-/// `pavement-design-growth-factor`), and so is the load a street is designed for, its weekday
-/// ESALs as the city is founded (`pavement-design-load`). A street starts at the equation's
-/// reference initial serviceability, which is the engine's reading. The pack gives S0 only as a range, so a Z_R
-/// other than 0 is refused: it would need a pick of S0 as well.
+/// which it is worn out. The reliability Z_R and the terminal serviceability are the AASHTO set's
+/// parameters the gameplay defaults `pavement-reliability-z-r` and
+/// `pavement-terminal-serviceability` name, and the design period the parameter
+/// `pavement-design-period-years` names in the design-ESAL set `pavement-esal-heavy-factor`
+/// picks. The subgrade modulus and the growth factor are gameplay defaults
+/// (`pavement-subgrade-resilient-modulus-psi`, `pavement-design-growth-factor`), and so is the
+/// load a street is designed for, its weekday ESALs as the city is founded
+/// (`pavement-design-load`). A street starts at the equation's reference initial serviceability,
+/// which is the engine's reading. The pack gives S0 only as a range, so a Z_R other than 0 is
+/// refused: it would need a pick of S0 as well.
 pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Design), String> {
     let model = pack.models.iter().find(|m| m.node == AASHTO_93_NODE).ok_or("pack has no AASHTO 1993 flexible model")?;
     let [set] = model.parameter_sets.as_slice() else {
@@ -809,11 +811,18 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Des
     };
     let eq = aashto_93(set)?;
     let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
+    let esal_set = {
+        let id = "pavement-esal-heavy-factor";
+        let pick = choice_str(defaults, id)?;
+        let (name, _) = pick.split_once('/').ok_or_else(|| format!("{id}: {pick} must be <set>/<parameter>"))?;
+        let model = pack.models.iter().find(|m| m.node == DESIGN_ESAL_NODE).ok_or("pack has no design-ESAL model")?;
+        model.parameter_set(name).ok_or_else(|| format!("the design-ESAL model has no parameter set {name}"))?
+    };
     let (mr_psi, z_r, terminal, years, growth) = (
         get("pavement-subgrade-resilient-modulus-psi")?,
-        get("pavement-reliability-z-r")?,
-        get("pavement-terminal-serviceability")?,
-        get("pavement-design-period-years")?,
+        si(set, choice_str(defaults, "pavement-reliability-z-r")?)?,
+        si(set, choice_str(defaults, "pavement-terminal-serviceability")?)?,
+        si(esal_set, choice_str(defaults, "pavement-design-period-years")?)? / Unit::Year.to_si(1.0),
         get("pavement-design-growth-factor")?,
     );
     let id = "pavement-design-load";
