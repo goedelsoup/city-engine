@@ -95,9 +95,25 @@ description: |
   its blocks' trips then start and end on kerbs that do not cross; that is where the engine
   puts a trip's ends, not traffic suppressed. [inference] Making trips answer roadspace would
   need a magnitude, and the pack gives none. [inference]
+  Re-pinned at e26546b9, at dc95d96f, the pack exports Model 26W's bike income term, -0.0097 at
+  verified, and omits the five employment density terms while their nodes hold the unit open.
+  [verified] Source: [the pack](../../catalog/pack-travel-demand.md), re-read at e26546b9. The game
+  reads bike's income from the pack, retiring its default, and the density terms from
+  [an open default](../engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) holding
+  the nodes' values, so the split is unchanged. [verified] Source: [binding](../../catalog/ce-binding.md)
+  and [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at e26546b9. The road supply and
+  charge effects now carry magnitudes: roadspace removal -10.6%, added lane-km an elasticity of
+  1.03, Stockholm's charge -21.0% in its 2006 trial and -22.1% in 2013, and London's -15% of its
+  zone's vehicle-km and -18% of entries. [verified] Source: the pack at e26546b9. The probes print
+  them beside the engine's, labelled as the corpus's, and fit nothing to them. [verified]
+  Source: [the road supply probe](../../catalog/ce-road-supply-probe.md), [the zone vkt
+  probe](../../catalog/ce-zone-vkt-probe.md) and [the cordon charge
+  probe](../../catalog/ce-cordon-charge-probe.md) at e26546b9. Against the engine's 0.1862 for the
+  ring, the corpus's 1.03 is for US metropolitan interstates over ten years, so the two do not
+  measure one thing; trips that answer roadspace remain the engine's to build. [inference]
 properties:
   corpus: travel-demand
-  pack_commit: e6b5260277e3d89200b14b2121654cfe61cb9577
+  pack_commit: dc95d96f682bf47633b66fae14e92df5864a11ef
 links:
   - target: ../component/pack.yml
     relationship: read-by
