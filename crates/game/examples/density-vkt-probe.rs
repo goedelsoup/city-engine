@@ -1,6 +1,8 @@
 //! What rounds of development do to the distance `map`'s trips drive, the starter city's file
-//! unless another is given (`Game::load_map`), set beside the sign land-use-activity's pack
-//! exports for density on vehicle-miles travelled. Each round grows the blocks where new floor
+//! unless another is given (`Game::load_map`), set beside the sign and the two elasticities
+//! land-use-activity's pack exports for density on vehicle-miles travelled, Ewing and Cervero's
+//! 2010 weighted average and Stevens's 2017 meta-regression, neither of which the corpus holds as
+//! governing, so the probe prints both and chooses neither. Each round grows the blocks where new floor
 //! pays, as the viewer's `B` does, development founded on `map`
 //! (`DevelopmentDefaults::founded_on`), and the game works its trips out again and splits them
 //! by mode; the probe sums over the day the person trips the light vehicles carry, the
@@ -12,8 +14,9 @@
 //! vehicle trip and, for the blocks' trips, a dwelling. The first two average the gates' trips
 //! with the blocks', and the gates' do not grow. The third counts the trips to and from the
 //! blocks' floor for work, which grows too, and those to and from the sites, which do not. The
-//! pack exports a sign and no magnitude, so nothing is fitted to it. Output is evidence about
-//! the engine, never about cities.
+//! corpus's elasticities are of a household's VMT against its own surroundings' density, other
+//! things equal, and none of the engine's three is that, so they are set beside them and nothing
+//! is fitted to them. Output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example density-vkt-probe -- [rounds] [map]
 
@@ -32,6 +35,11 @@ fn main() -> Result<(), String> {
         lua.effects.iter().find(|e| e.id == "density-decreases-vmt").map(|e| format!("{:?}", e.sign)).ok_or("no density-decreases-vmt")?;
     println!("{map}");
     println!("land-use-activity's density effect on VMT: {sign}");
+    for id in ["density-decreases-vmt-ewing-cervero-2010", "density-decreases-vmt-stevens-2017"] {
+        let e = lua.effects.iter().find(|e| e.id == id).ok_or(format!("no {id}"))?;
+        let m = e.magnitude.as_ref().ok_or(format!("{id} has no magnitude"))?;
+        println!("  {id}: elasticity {} ({:?}), the corpus's, {}", m.value, e.tier, m.basis);
+    }
     println!(
         "round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip  blocks' vehicle-km  a dwelling"
     );

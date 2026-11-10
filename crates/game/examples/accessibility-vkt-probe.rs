@@ -1,7 +1,7 @@
 //! How far the trips leaving each of `map`'s blocks drive against how near the block lies to the
 //! city's floor for work, the larger city's file unless another is given (`Game::load_map`), set
-//! beside the sign land-use-activity's pack exports for destination accessibility on
-//! vehicle-miles travelled. A block's nearness to work is the mean, over every other block's
+//! beside the sign and the elasticity land-use-activity's pack exports for destination
+//! accessibility on vehicle-miles travelled, taken against job accessibility by auto. A block's nearness to work is the mean, over every other block's
 //! floor for work and weighted by it, of the free drive time to it from the block's first kerb
 //! to that block's first, its cheapest route with the streets empty. A block's driving is the
 //! vehicle trips leaving its kerbs over the day as the game splits them by mode
@@ -12,8 +12,9 @@
 //! to other blocks alone, and Spearman's rank correlation of the same two. A slope above zero
 //! says that blocks farther from work drive farther. The slopes compare blocks of one city and
 //! are not a household's elasticity, which holds other things equal; the gates' trips do not
-//! depend on where work lies. The pack exports a sign and no magnitude, so nothing is fitted to
-//! it. Output is evidence about the engine, never about cities.
+//! depend on where work lies. The slopes are against time to work, which falls as access to it
+//! rises, so their sign runs the other way to the pack's elasticity, and they are set beside it
+//! and nothing is fitted to it. Output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example accessibility-vkt-probe -- [map]
 
@@ -60,9 +61,10 @@ fn main() -> Result<(), String> {
     let game = Game::load_map(&root, &map, None)?;
     let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
     let id = "destination-accessibility-decreases-vmt";
-    let sign = lua.effects.iter().find(|e| e.id == id).map(|e| format!("{:?}", e.sign)).ok_or(format!("no {id}"))?;
+    let effect = lua.effects.iter().find(|e| e.id == id).ok_or(format!("no {id}"))?;
+    let m = effect.magnitude.as_ref().ok_or(format!("{id} has no magnitude"))?;
     println!("{map}");
-    println!("land-use-activity's {id}: {sign}");
+    println!("land-use-activity's {id}: {:?}, elasticity {} ({:?}), the corpus's, {}", effect.sign, m.value, effect.tier, m.basis);
     let (city, meso) = (game.city(), game.lens().meso());
     let g = meso.graph();
     let arcs = assign::arcs_at(meso, &[]);
