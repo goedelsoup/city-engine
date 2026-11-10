@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 7v / 0i / 0o | 2v / 0i / 0o | 50 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 47v / 7i / 0o | 8v / 0i / 0o | 234 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 48v / 7i / 0o | 8v / 0i / 0o | 237 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 8v / 2i / 0o | — | 53 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
@@ -48,7 +48,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 5v / 1i / 0o | — | 36 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 23v / 2i / 0o | 4v / 0i / 0o | 111 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 24v / 2i / 0o | 4v / 0i / 0o | 115 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
