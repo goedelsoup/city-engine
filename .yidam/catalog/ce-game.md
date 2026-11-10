@@ -1066,3 +1066,16 @@ office blocks 2.0, runs the starter city an hour and a half, saves it and loads 
 holds that the cordon is the same, that the time of day is the one reached to within a
 microsecond, that the vehicles crossing in are the same every hour and some cross in at 8, and
 that a charge of -1 is refused. The crate's 105 tests pass.
+
+At 99068aec Game::map also writes a [game.ledger] table when a ledger is open, holding the game
+time it has booked, each price year's balance, its one-off entries and the interest it has
+paid. Game::load_text checks it, refusing a time, balance or amount not finite, a time or
+interest below nothing, a price year given twice and an entry under a label the game does not
+enter, and holds it until a ledger is opened. Game::open_ledger has the first ledger opened
+after that carry on from it, its balances, entries and time booked taken in, and the interest
+paid if it borrows. Its lines and how it borrows are not saved. The test
+a_game_saved_with_its_ledger_open_carries_on_from_what_it_booked opens a borrowing ledger on
+the starter city, builds the ring, runs an hour, saves and loads again. It holds that a map
+opens no ledger, that the first ledger opened then has the same balances, entries, budget
+years and interest paid, that a second opened carries on from nothing, and that an entry
+labelled as a gift is refused. The crate's 106 tests pass.

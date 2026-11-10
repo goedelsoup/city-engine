@@ -307,3 +307,8 @@ At 43ae203b CordonControl::new starts at the step of CHARGES a loaded game's off
 charged at. The test a_saved_map_loads_again_as_the_city_it_was_saved_from now also steps the
 cordon to its second step, saves and loads again, and holds that the control is at that step.
 The crate's 23 tests pass.
+
+At 99068aec the budget's ledger, opened on a game loaded from a saved map, carries on from what
+the saved ledger had booked. The test a_saved_map_loads_again_as_the_city_it_was_saved_from now
+also opens the budget before saving and again after loading, and holds that the ledger's budget
+years and balances are the same. The crate's 23 tests pass.
