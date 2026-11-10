@@ -1773,6 +1773,15 @@ impl DevelopmentDefaults {
         Ok(DevelopmentDefaults { founded, ..self })
     }
 
+    /// These defaults founded as `game`'s city was: as the game holds it ([`Game::founding`]),
+    /// or as its city stands if it holds none, open as they were.
+    pub fn founded_for(self, game: &Game) -> Result<Self, String> {
+        match game.founding() {
+            Some(founded) => Ok(DevelopmentDefaults { founded, ..self }),
+            None => self.founded_on(game.city()),
+        }
+    }
+
     /// These defaults with the city open, founded as `city`: workers move freely to and from the
     /// wider economy at the expected utility `city` has, and prices are read against its means.
     pub fn open(self, city: &StarterCity) -> Result<Self, String> {
@@ -1948,7 +1957,8 @@ pub fn held_block_values(
 
 /// What the city as founded sets for the cities development makes of it: its expected utility,
 /// which workers in the wider economy can have, and the mean prices new floor is priced against.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Founding {
     /// The city's expected utility on the solver's one worker, as [`sim_core::arsw::Equilibrium`]
     /// gives it.
@@ -2823,7 +2833,8 @@ fn carry(v: &[f64], n: usize) -> Vec<f64> {
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
 /// limit the city's streets are signed with, km/h, each limit streets are signed with in its
 /// place, the cordon charged, if any, the city's ledger, if one is open, the streets being
-/// built and the trials switched away from the defaults.
+/// built, the trials switched away from the defaults and the city's founding, if the game holds
+/// one.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
@@ -2841,6 +2852,8 @@ struct Saved {
     works: Vec<Work>,
     #[serde(default, skip_serializing_if = "Switched::is_empty")]
     trials: Switched,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    founding: Option<Founding>,
 }
 
 /// The trials switched on and off away from how the game loads them, by name.
@@ -3003,6 +3016,9 @@ pub struct Game {
     ledger: Option<Ledger>,
     /// What the ledger a map was saved with had booked, carried on from when one opens.
     booked: Option<Booked>,
+    /// The city as founded, which development prices against; see
+    /// [`set_founding`](Self::set_founding).
+    founding: Option<Founding>,
     /// The trials set, each with whether it is on, kept when the city is laid again.
     trials: Vec<(Trial, bool)>,
 }
@@ -3031,7 +3047,7 @@ impl Game {
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
     /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
     /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
-    /// cordon charged, the trials switched, the works started again, each to open when it would
+    /// cordon charged, the trials switched, the founding held, the works started again, each to open when it would
     /// have, before the rest;
     /// the ledger it was saved with is carried on from by the first ledger
     /// [opened](Self::open_ledger).
@@ -3092,6 +3108,13 @@ impl Game {
             b.checked().map_err(|e| format!("game: {e}"))?;
             game.booked = Some(b);
         }
+        if let Some(f) = saved.founding {
+            let all = [f.utility, f.dwelling_price, f.means[0], f.means[1], f.means[2]];
+            if !(all.iter().all(|v| v.is_finite()) && f.dwelling_price > 0.0 && f.means.iter().all(|&m| m > 0.0)) {
+                return Err(format!("game: a founding of {all:?} is not one a city has"));
+            }
+            game.founding = Some(f);
+        }
         for (names, on) in [(&saved.trials.on, true), (&saved.trials.off, false)] {
             for name in names {
                 let t = Trial::ALL.into_iter().find(|t| t.name() == name).ok_or(format!("game: the game has no trial {name:?}"))?;
@@ -3109,7 +3132,8 @@ impl Game {
     /// game time, its balances, its entries and the interest it has paid, though not its lines
     /// or how it borrows, which the game opening a ledger on the map gives again, and the streets
     /// being built, each with the game time until it opens, and the trials switched away from
-    /// the game's defaults, by name. Refused while a change is laid off
+    /// the game's defaults, by name, and the city's founding, if it holds one, so that the city
+    /// grown since is not taken for one founded so. Refused while a change is laid off
     /// the frame, the city not yet as it will stand.
     pub fn map(&self) -> Result<String, String> {
         if self.later.is_some() {
@@ -3144,6 +3168,7 @@ impl Game {
                 on: Trial::ALL.into_iter().filter(|&t| self.trial(t) && !t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
                 off: Trial::ALL.into_iter().filter(|&t| !self.trial(t) && t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
             },
+            founding: self.founding,
         };
         if !game.closed.is_empty()
             || game.km_h.is_some()
@@ -3152,6 +3177,7 @@ impl Game {
             || game.ledger.is_some()
             || !game.works.is_empty()
             || !game.trials.is_empty()
+            || game.founding.is_some()
         {
             #[derive(Serialize)]
             struct Table<'a> {
@@ -3234,6 +3260,7 @@ impl Game {
             edits: 0,
             ledger: None,
             booked: None,
+            founding: None,
             trials: Vec::new(),
         };
         game.founding_ends = game.trip_ends();
@@ -4505,6 +4532,17 @@ impl Game {
         self.ledger = Some(ledger);
     }
 
+    /// Holds `f` as the city as founded, which development prices it against, so that a map
+    /// saved holds it and a game loaded from it is priced as this one is, however it has grown.
+    pub fn set_founding(&mut self, f: Founding) {
+        self.founding = Some(f);
+    }
+
+    /// The city as founded, if the game holds it: as set, or as read from a map.
+    pub fn founding(&self) -> Option<Founding> {
+        self.founding
+    }
+
     /// The city's ledger, if one is open.
     pub fn ledger(&self) -> Option<&Ledger> {
         self.ledger.as_ref()
@@ -5010,6 +5048,31 @@ mod tests {
         let half = map.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
         assert_ne!(half, map);
         assert!(StarterCity::parse(&half).unwrap_err().starts_with("built: the street would end at [2, 2]"));
+    }
+
+    #[test]
+    fn a_game_saved_after_development_grows_again_as_the_game_it_was_saved_from() {
+        let root = pack::repo_root().unwrap();
+        let (l, macro_) = (LevyDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let mut g = game();
+        let d = DevelopmentDefaults::load(&root).unwrap().founded_for(&g).unwrap();
+        g.set_founding(d.founded);
+        g.develop(&d, &l, None, &macro_, None).unwrap();
+        let map = g.map().unwrap();
+        assert!(map.contains("[game.founding]"));
+        let mut again = Game::load_text(&root, &map, None).unwrap();
+        let held = DevelopmentDefaults::load(&root).unwrap().founded_for(&again).unwrap();
+        assert_eq!(held.founded, d.founded);
+        let anew = DevelopmentDefaults::load(&root).unwrap().founded_on(again.city()).unwrap();
+        assert_ne!(anew.founded, d.founded, "the city grown is not the city founded");
+        assert_eq!(held.values(again.city()).unwrap(), d.values(g.city()).unwrap());
+        let grown = |g: &mut Game| {
+            g.develop(&d, &l, None, &macro_, None).unwrap();
+            g.city().demand.blocks.iter().map(|b| (b.dwellings, b.floor_area)).collect::<Vec<_>>()
+        };
+        assert_eq!(grown(&mut again), grown(&mut g));
+        let bad = map.replacen("dwelling_price = ", "dwelling_price = -", 1);
+        assert!(Game::load_text(&root, &bad, None).err().unwrap().starts_with("game: a founding of"));
     }
 
     #[test]

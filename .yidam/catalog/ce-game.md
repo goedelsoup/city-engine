@@ -1101,3 +1101,14 @@ a_game_saved_with_trials_switched_loads_again_with_them_switched switches off a 
 default and on one off by default, saves and loads again. It holds that every trial is as it
 was, that a game with none switched writes no such table, and that a trial named fly is
 refused. The crate's 108 tests pass.
+
+At ff106581 Founding derives serde. Game holds a founding, set by Game::set_founding and read by
+Game::founding, and Game::map writes it in a [game.founding] table. Game::load_text reads it
+back and refuses one with a value not finite or a mean or dwelling price at or below nothing.
+DevelopmentDefaults::founded_for founds the defaults on the founding a game holds, and on its
+city as it stands only if it holds none. The test
+a_game_saved_after_development_grows_again_as_the_game_it_was_saved_from founds development on
+the starter city, runs a round, saves and loads again. It holds that the founding read back is
+the one saved, that founding on the grown city instead gives another, that the blocks' values
+are the same, that a second round grows the same floor on both, and that a dwelling price below
+nothing is refused. The crate's 109 tests pass.

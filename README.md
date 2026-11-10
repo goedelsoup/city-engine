@@ -1328,7 +1328,8 @@ Run one signalized approach with
   `-- target/saved-city.toml`, with the streets built, the controls chosen and the blocks they
   cut, the streets closed, the speed limits signed and the cordon charged, starting at the hour
   of day it reached, the ledger as it had booked it, the streets being built, each to open
-  when it would have, and the trials switched; space pauses, `[` and `]` step the speed, and
+  when it would have, the trials switched and the founding its prices are read against, so a
+  grown city grows on as it would have; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
@@ -1569,7 +1570,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 292 sources · claims 1962v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 292 sources · claims 1963v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

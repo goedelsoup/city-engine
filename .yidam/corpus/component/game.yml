@@ -215,6 +215,9 @@ description: |
   at e9d58db7.
   From 389c6371 it holds the trials switched away from the defaults too, by name. [verified]
   Source: [the game](../../catalog/ce-game.md) at 389c6371.
+  From ff106581 it holds the city's founding as well, which development prices against, so that a
+  city grown before it was saved is priced and grows on as it would have, not as one founded as
+  it stood. [verified] Source: [the game](../../catalog/ce-game.md) at ff106581.
 properties:
   crate: game
   source_path: crates/game
