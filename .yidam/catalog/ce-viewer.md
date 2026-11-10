@@ -278,3 +278,8 @@ that are crossings, white while Game::walk_shown says it shows WALK and red whil
 DON'T WALK. The test each_crossing_is_drawn_once_and_shows_walk_as_the_game_says holds that
 there is a line for each crossing and that over a minute of frames each shows both. The crate's
 20 tests pass.
+At f928b22c the viewer rings the start of the lane a vehicle went into when it missed its
+turn, from Lens::misses, in magenta, fading over MISS_SHOWN, ten game seconds, a drawing choice.
+The test a_missed_turn_is_marked_at_the_lane_it_went_into_for_ten_game_seconds runs ten game
+minutes and holds that the marks are the lens's misses of the last ten seconds and that some
+are drawn. The crate's 21 tests pass.

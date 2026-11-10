@@ -1019,3 +1019,7 @@ time from the start of the crossing's phase's green. The test
 each_crossing_shows_walk_for_its_walk_time_from_its_phase_s_green_once_a_cycle holds that each
 crossing shows WALK for its walk time, within one micro step, once a cycle. The crate's 101
 tests pass.
+At abd55f06 the test the_lens_keeps_the_last_minute_s_missed_turns_for_a_front_end_to_show runs
+the starter city for ten game minutes at speed 10 and holds that the misses the lens keeps lie
+within the last 60 s, in order, number no more than micro has logged, and that some turn is
+missed. The crate's 102 tests pass.

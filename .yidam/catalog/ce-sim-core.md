@@ -1066,3 +1066,7 @@ origin's 4 trips a gate drawing half its destinations' weight still draws 2, tha
 destinations share the other 2, that at nu 0.001 the one 600 s farther draws e^(-0.6) as much as
 the nearer, and that with nu 0 it is distribute's to within 1e-12. The crate's
 239 tests pass.
+At abd55f06 the lens keeps micro's misses, each vehicle that missed its route's next lane with
+the lane it went into and when, over the last MISSES_KEPT, 60 s, which its doc comment calls
+"a memory bound, not a model value", and Lens::misses gives them oldest first. Before, it took
+them each step only to carry the vehicles on, and dropped them. The crate's 239 tests pass.
