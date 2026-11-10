@@ -21,7 +21,8 @@
 //! walking and cycling the trips make is worth to health. `R` turns
 //! build mode on: a click picks segments of the lattice round the grid, the readout gives their
 //! cost and a forecast of what they would carry and take off the homes, and Enter builds them;
-//! the city is laid again off the frame, and streets being built are drawn hatched. Vehicles
+//! the city is laid again off the frame, and streets being built are drawn hatched. `T` picks
+//! one of the game's trials on how the lens's vehicles drive and `Y` flips it. Vehicles
 //! are shaded by their speed against the cars' desired speed on their link.
 //!
 //!     cargo run --release -p viewer [-- map.toml]
@@ -41,6 +42,7 @@ mod pm25;
 mod price;
 mod speed;
 mod streets;
+mod trials;
 mod wear;
 
 /// The speeds `]` and `[` step through, game seconds a real second. Those above
@@ -156,6 +158,7 @@ fn main() -> AppExit {
             speed::SpeedPlugin,
             streets::StreetsPlugin,
             health::HealthPlugin,
+            trials::TrialsPlugin,
         ))
         .add_systems(Startup, setup)
         .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
@@ -352,13 +355,22 @@ fn draw(city: Res<City>, pm: Res<pm25::Pm25>, wear: Res<wear::Wear>, mut gizmos:
     }
 }
 
+/// The controls whose lines the readout gives.
+type Readouts<'w> = (
+    Res<'w, cordon::CordonControl>,
+    Res<'w, speed::SpeedControl>,
+    Res<'w, streets::Streets>,
+    Res<'w, health::Health>,
+    Res<'w, trials::Trials>,
+);
+
 fn hud(
     city: Res<City>,
     pm: Res<pm25::Pm25>,
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
-    (cordon, limit, streets, health): (Res<cordon::CordonControl>, Res<speed::SpeedControl>, Res<streets::Streets>, Res<health::Health>),
+    (cordon, limit, streets, health, trials): Readouts,
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -444,11 +456,14 @@ fn hud(
     if let Some(t) = health.text(game) {
         s.push_str(&t);
     }
+    if let Some(t) = trials.text(game) {
+        s.push_str(&t);
+    }
     if budget.on {
         s.push_str(&budget.text(game));
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip",
     );
     text.0 = s;
 }

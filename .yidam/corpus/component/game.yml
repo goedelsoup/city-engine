@@ -186,6 +186,11 @@ description: |
   from the cars' set following (see [the decision that a limit slows drivers by a share of their
   excess](../design-decision/signed-limit-slows-drivers-by-a-share-of-their-excess.yml)).
   [verified] Source: [the game](../../catalog/ce-game.md) at d00a9875.
+  From 0d6cae4a the game keeps the trials set on how the lens's vehicles drive, Game::set_trial,
+  and sets them again on the lens it lays after a street is built or closed, where before a
+  trial set was lost when the city was laid again. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 0d6cae4a. No probe before it both set a trial and built or
+  closed a street, so no figure measured under a trial was measured without it. [inference]
 properties:
   crate: game
   source_path: crates/game

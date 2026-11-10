@@ -267,3 +267,9 @@ the_larger_city_loads_every_part_of_the_viewer_and_develops_and_charges loads th
 wear, the budget and the limit on larger-city.toml, holds that every block has a price, that a
 round of development grows the dwellings and that the cordon's first charge is set and not
 refused. The crate's 18 tests pass.
+At d40abded crates/viewer/src/trials.rs adds the trial toggles: `T` picks the next of
+game::Trial::ALL and `Y` flips the one picked by Game::set_trial. The readout gives the trial
+picked and every trial away from how the game loads it. The test
+t_picks_each_trial_in_turn_and_y_flips_it_and_the_readout_names_those_away holds that `Y` with
+nothing picked changes nothing, that the readout then says nothing, and that picking wraps
+after the last. The crate's 19 tests pass.

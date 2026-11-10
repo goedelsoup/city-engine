@@ -974,6 +974,14 @@ impl MicroSim {
         self.keep_clear = on;
     }
 
+    pub fn keep_clear(&self) -> bool {
+        self.keep_clear
+    }
+
+    pub fn let_in(&self) -> bool {
+        self.let_in
+    }
+
     /// With [`set_keep_clear`](Self::set_keep_clear), judges the room past the line by where
     /// the lane's rearmost vehicle would come to rest braking at its own b from its speed now,
     /// whatever that speed, rather than by where it is and whether it all but stands. A gameplay

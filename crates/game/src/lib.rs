@@ -1282,6 +1282,77 @@ impl ModeSplitDefaults {
     }
 }
 
+/// A switch on how the lens's vehicles drive: a trial, off unless set, or a gameplay default
+/// that may be switched off for one. See [`Game::set_trial`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Trial {
+    WalkerHoldsReckoned,
+    YieldOnAmber,
+    YieldOnAmberStoppable,
+    YieldOnAmberReach,
+    WaitForCourse,
+    LetIn,
+    FallIn,
+    GiveWayAtBSafe,
+    KeepClear,
+    KeepClearRest,
+}
+
+impl Trial {
+    pub const ALL: [Trial; 10] = [
+        Trial::WalkerHoldsReckoned,
+        Trial::YieldOnAmber,
+        Trial::YieldOnAmberStoppable,
+        Trial::YieldOnAmberReach,
+        Trial::WaitForCourse,
+        Trial::LetIn,
+        Trial::FallIn,
+        Trial::GiveWayAtBSafe,
+        Trial::KeepClear,
+        Trial::KeepClearRest,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Trial::WalkerHoldsReckoned => "walker holds reckoned",
+            Trial::YieldOnAmber => "yield on amber",
+            Trial::YieldOnAmberStoppable => "yield on amber while stoppable",
+            Trial::YieldOnAmberReach => "yield on amber within reach",
+            Trial::WaitForCourse => "wait for course",
+            Trial::LetIn => "let in",
+            Trial::FallIn => "fall in",
+            Trial::GiveWayAtBSafe => "give way at b_safe",
+            Trial::KeepClear => "keep clear",
+            Trial::KeepClearRest => "keep clear by rest",
+        }
+    }
+
+    /// Whether the game has it on as loaded, by `defaults`.
+    pub fn default_on(self, defaults: &MicroDefaults) -> bool {
+        match self {
+            Trial::LetIn => defaults.let_in,
+            Trial::FallIn => defaults.fall_in,
+            Trial::GiveWayAtBSafe => defaults.give_way_at_b_safe,
+            _ => false,
+        }
+    }
+
+    fn apply(self, lens: &mut Lens, on: bool) {
+        match self {
+            Trial::WalkerHoldsReckoned => lens.set_walker_holds_reckoned(on),
+            Trial::YieldOnAmber => lens.set_yield_on_amber(on),
+            Trial::YieldOnAmberStoppable => lens.set_yield_on_amber_stoppable(on),
+            Trial::YieldOnAmberReach => lens.set_yield_on_amber_reach(on),
+            Trial::WaitForCourse => lens.set_wait_for_course(on),
+            Trial::LetIn => lens.set_let_in(on),
+            Trial::FallIn => lens.set_fall_in(on),
+            Trial::GiveWayAtBSafe => lens.set_give_way_at_b_safe(on),
+            Trial::KeepClear => lens.set_keep_clear(on),
+            Trial::KeepClearRest => lens.set_keep_clear_rest(on),
+        }
+    }
+}
+
 /// A charge on every vehicle that drives into some of the city's blocks from outside them, in
 /// 1990 dollars, the money of the game's work mode choice.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -2756,6 +2827,8 @@ pub struct Game {
     edits: u64,
     /// The city's ledger, if one is open; see [`open_ledger`](Self::open_ledger).
     ledger: Option<Ledger>,
+    /// The trials set, each with whether it is on, kept when the city is laid again.
+    trials: Vec<(Trial, bool)>,
 }
 
 impl Game {
@@ -2861,6 +2934,7 @@ impl Game {
             refusal: None,
             edits: 0,
             ledger: None,
+            trials: Vec::new(),
         };
         game.founding_ends = game.trip_ends();
         game.set_sources();
@@ -3325,53 +3399,66 @@ impl Game {
         &self.lens
     }
 
+    /// Sets `trial` on or off for the lens's vehicles. It holds when the city is laid again, as
+    /// after a street is built or closed.
+    pub fn set_trial(&mut self, trial: Trial, on: bool) {
+        trial.apply(&mut self.lens, on);
+        self.trials.retain(|&(t, _)| t != trial);
+        self.trials.push((trial, on));
+    }
+
+    /// Whether `trial` is on: as last set, or as the game has it by its defaults.
+    pub fn trial(&self, trial: Trial) -> bool {
+        self.trials.iter().find(|&&(t, _)| t == trial).map_or(trial.default_on(&self.defaults), |&(_, on)| on)
+    }
+
     /// Lets the lens's vehicles giving way count one held for walkers, and those behind it, as
     /// not arriving, as a trial; see [`Lens::set_walker_holds_reckoned`]. Off by default, and
     /// nothing in the game turns it on.
     pub fn set_walker_holds_reckoned(&mut self, on: bool) {
-        self.lens.set_walker_holds_reckoned(on);
+        self.set_trial(Trial::WalkerHoldsReckoned, on);
     }
 
     /// Lets the lens's vehicles giving way judge a line early in its amber by their gap, as a
     /// trial; see [`Lens::set_yield_on_amber`]. Off by default, and nothing in the game turns
     /// it on.
     pub fn set_yield_on_amber(&mut self, on: bool) {
-        self.lens.set_yield_on_amber(on);
+        self.set_trial(Trial::YieldOnAmber, on);
     }
 
     /// Lets the lens's vehicles judge a line in its amber, with yield on amber, only while they
     /// could still stop, as a trial; see [`Lens::set_yield_on_amber_stoppable`]. Off by
     /// default, and nothing in the game turns it on.
     pub fn set_yield_on_amber_stoppable(&mut self, on: bool) {
-        self.lens.set_yield_on_amber_stoppable(on);
+        self.set_trial(Trial::YieldOnAmberStoppable, on);
     }
 
     /// Lets the lens's vehicles judge a line in its amber, with yield on amber, while they could
     /// still reach it within the amber, as a trial; see [`Lens::set_yield_on_amber_reach`]. Off
     /// by default, and nothing in the game turns it on.
     pub fn set_yield_on_amber_reach(&mut self, on: bool) {
-        self.lens.set_yield_on_amber_reach(on);
+        self.set_trial(Trial::YieldOnAmberReach, on);
     }
 
     /// Lets the lens's vehicles off course stop at their lane's end and wait to change toward
     /// their route rather than miss their turn, as a trial; see [`Lens::set_wait_for_course`].
     /// Off by default, and nothing in the game turns it on.
     pub fn set_wait_for_course(&mut self, on: bool) {
-        self.lens.set_wait_for_course(on);
+        self.set_trial(Trial::WaitForCourse, on);
     }
 
     /// Lets the lens's vehicles hold back to let in a vehicle off course beside them ahead; see
     /// [`Lens::set_let_in`]. On in the game by the gameplay default `micro-let-in`, read into
     /// [`MicroDefaults`]; off turns it off for a trial.
     pub fn set_let_in(&mut self, on: bool) {
-        self.lens.set_let_in(on);
+        self.set_trial(Trial::LetIn, on);
     }
 
     /// Lets the lens's vehicles off course slow to fall in behind the lane nearer their course;
     /// see [`Lens::set_fall_in`]. On in the game by the gameplay default `micro-fall-in`, read into
     /// [`MicroDefaults`]; off turns it off for a trial.
     pub fn set_fall_in(&mut self, on: bool) {
-        self.lens.set_fall_in(on);
+        self.set_trial(Trial::FallIn, on);
     }
 
     /// Lets the lens's vehicles too near a giving-way line to stop comfortably still give way
@@ -3379,21 +3466,21 @@ impl Game {
     /// gameplay default `micro-give-way-at-b-safe`, read into [`MicroDefaults`]; off turns it off
     /// for a trial.
     pub fn set_give_way_at_b_safe(&mut self, on: bool) {
-        self.lens.set_give_way_at_b_safe(on);
+        self.set_trial(Trial::GiveWayAtBSafe, on);
     }
 
     /// Lets the lens's vehicles keep a junction clear, holding at their line while the lane past
     /// it has no room, as a trial; see [`Lens::set_keep_clear`]. Off by default, and nothing in
     /// the game turns it on.
     pub fn set_keep_clear(&mut self, on: bool) {
-        self.lens.set_keep_clear(on);
+        self.set_trial(Trial::KeepClear, on);
     }
 
     /// Lets keeping clear judge the room by where the rearmost vehicle past the line would come
     /// to rest, as a trial; see [`Lens::set_keep_clear_rest`]. Off by default, and nothing in the
     /// game turns it on.
     pub fn set_keep_clear_rest(&mut self, on: bool) {
-        self.lens.set_keep_clear_rest(on);
+        self.set_trial(Trial::KeepClearRest, on);
     }
 
     /// Puts walkers on the city's sidewalks and crossings, on `p`, from the next step on. They
@@ -4312,6 +4399,10 @@ impl Game {
         next.edits = self.edits + 1;
         (next.off_frame, next.later, next.refusal) = (self.off_frame, self.later.take(), self.refusal.take());
         next.ledger = self.ledger.take();
+        for &(trial, on) in &self.trials {
+            trial.apply(&mut next.lens, on);
+        }
+        next.trials = std::mem::take(&mut self.trials);
         next.pending.clear();
         next.assigned_at = next.lens.time();
         next.turned();
@@ -6577,5 +6668,22 @@ mod tests {
         city.signals.east_west_green = 15.0;
         let e = p.check(&city).unwrap_err();
         assert!(e.contains("EastWest"), "{e}");
+    }
+
+    #[test]
+    fn a_trial_set_holds_when_the_city_is_laid_again() {
+        let mut g = game();
+        assert!(Trial::ALL.iter().all(|&t| g.trial(t) == t.default_on(&g.defaults)));
+        assert!(g.trial(Trial::LetIn) && !g.trial(Trial::KeepClear));
+        g.set_trial(Trial::KeepClear, true);
+        g.set_let_in(false);
+        assert!(g.lens.micro().keep_clear() && !g.lens.micro().let_in());
+        let n = g.network.graph().link_count();
+        let kerb = g.city.kerbs(2, 2)[1];
+        let gr = g.network.graph();
+        let back = (0..n).map(LinkId).find(|&l| gr.link(l).from == gr.link(kerb).to && gr.link(l).to == gr.link(kerb).from).unwrap();
+        g.set_closed(&[kerb, back], true).unwrap();
+        assert!(g.trial(Trial::KeepClear) && !g.trial(Trial::LetIn));
+        assert!(g.lens.micro().keep_clear() && !g.lens.micro().let_in());
     }
 }

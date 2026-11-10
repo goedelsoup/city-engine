@@ -93,6 +93,9 @@ slice of traffic:
   some 1.8% more time a vehicle in the city, and the game's least post-encroachment time over
   20 minutes rises from 1.10 s to 1.25 s (`--example trials-together-probe`, `--example
   pet-probe`). Figures below measured before e63e0128 were measured without it.
+  Each of these, and the trials that are off unless set, is a `game::Trial`, set by
+  `Game::set_trial` and kept when the city is laid again after a street is built or closed; the
+  viewer's `T` picks one and `Y` flips it.
   Figures below measured on the game before letting in became its default, at 915d272, were
   measured without it, and those before falling in did, at 30b8e38, without falling in. A lane is on course if it leads on to the
   link the route takes next, onto a lane there that leads on to the link after, so a vehicle
@@ -1549,7 +1552,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 291 sources · claims 1940v / 907i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 291 sources · claims 1942v / 908i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
