@@ -32,3 +32,5 @@ At e26546b9 travel-demand's pack_commit moves to dc95d96f682bf47633b66fae14e92df
 At 92ad336c land-use-activity's pack_commit moves to 5ed7e3a58511d729aa9a2d52287476a576b56369.
 
 At 6864e01c civic-infrastructure's pack_commit moves to 451e3caa5473b725745121d534465d327f23840a.
+
+At 93a6e37c urban-land-markets' pack_commit moves to 6fd9d823f96170e6ec96110363330efa9be60421.

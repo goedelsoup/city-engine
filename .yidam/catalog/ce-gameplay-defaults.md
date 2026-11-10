@@ -667,3 +667,13 @@ p_t_major_highway, 2.5; z_r_reliability_50, 0; and y_initial_service_life_flexib
 in place of the 20 the entry gave as the engine's own round figure. Taking a major highway's p_t
 for every street and a design for the initial service life rather than an analysis period are
 recorded as the engine's choices.
+
+At 93a6e37c, against urban-land-markets' pack at 6fd9d823, five entries keep their values and say
+what the corpus now holds beside them. pro-forma-finance-rate cites NAHB's AD&C contract rates of
+7.0 to 8.1% plus about one point and the node's inference that 6% is below the cost of builders'
+debt; pro-forma-build-period cites the Census Survey of Construction's 7.4 months for one-unit
+buildings and 19.1 for buildings of 20 or more units, and the inference that two years exceeds
+every type's construction time; development-step cites the VOA's £600,000 a hectare for industrial
+land outside London and £23,000 for agricultural, with the landowner's premium held open; arsw-set
+records the authors' own taking of the pooled set; and arsw-own-block-time records that the
+estimates leave a block's own density out of the spillover sums, which the engine does not yet do.

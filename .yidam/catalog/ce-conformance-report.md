@@ -179,3 +179,6 @@ Conformance stays 20 of 39, every outcome matching the baseline.
 At 6864e01c, with civic-infrastructure re-pinned at 451e3caa, the report designs each street over
 15 years and says the design period, Z_R and terminal serviceability are the pack's, picked by
 gameplay defaults. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At 93a6e37c, with urban-land-markets re-pinned at 6fd9d823, only that pack's commit changes in the
+report. Conformance stays 20 of 39, every outcome matching the baseline.
