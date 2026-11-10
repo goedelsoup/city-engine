@@ -109,7 +109,14 @@ description: |
   mode beyond its route and the mode choice. [inference] So nothing is fitted to the sign, and
   the engine asks the corpus for its magnitudes and which estimate governs in [a draft
   question](../../catalog/oq-lua-vmt-elasticities.md). [verified] Source: the draft question at
-  0c4e66d6.
+  0c4e66d6. At the re-pin d1f781c450bb, 42b63e84 here, the pack answers it with two more
+  density effects, an elasticity of −0.04 from a weighted average of 9 studies and −0.22 from a
+  meta-regression controlling for self-selection and publication bias, each verified, and
+  holds neither as governing. [verified] Source: [the pack](../../catalog/pack-land-use-activity.md)
+  re-read at 42b63e84. The probe prints both beside its own figures, labelled as the corpus's,
+  and chooses neither; its figures are unchanged. [verified] Source: the density VKT probe
+  re-read at 42b63e84. Each is a household's vehicle-miles against its surroundings' density
+  and none of the engine's three is that, so nothing is fitted to either. [inference]
   **Destination accessibility against driving.** The pack exports that destination
   accessibility decreases vehicle-miles travelled, a sign with no magnitude, its span "This is
   the strongest and least disputed of the D effects." [verified] Source: [the accessibility VKT
@@ -122,10 +129,15 @@ description: |
   between blocks, blocks nearer work drive less, the pack's sign, and the starter city has too
   few blocks to show it. [inference] The slopes compare blocks of one city, the trips' ends set
   by the engine's distribution, and are not a household's elasticity holding other things
-  equal, so nothing is fitted to the sign. [inference]
+  equal, so nothing is fitted to the sign. [inference] At the re-pin d1f781c450bb the effect
+  gains an elasticity of −0.2 against job accessibility by auto, verified, where the 2010
+  weighted average of 5 studies and the 2017 meta-regression agree, and distance to downtown is
+  not exported. [verified] Source: the pack re-read at 42b63e84. The probe prints it beside the
+  slopes, which are against time to work and so run the other way in sign as access rises, and
+  fits nothing to it. [verified] Source: the accessibility VKT probe re-read at 42b63e84.
 properties:
   corpus: land-use-activity
-  pack_commit: 5098ad42f687a84a4b6e7b57dde81b7025021b23
+  pack_commit: d1f781c450bb02ce3777a6370b135ab19809cad0
 links:
   - target: ../component/pack.yml
     relationship: read-by

@@ -51,3 +51,13 @@ tier span reads "ratio of averages and not a share measured at any site. [infere
 are also given for 110 (PM peak 0.015), 130 (AM and PM peak 0.12), 210 (PM peak 0.032), 710
 (daily 0.0092) and 820 (daily 0.0024), and none for 215, 220 or 221. Conformance is unchanged,
 6 of 6.
+
+Re-pinned at commit 42b63e84, at land-use-activity d1f781c450bb. It holds 8 models, 5 scenarios, 6
+fixtures and 8 effects; only the effects changed. Two are new, density-decreases-vmt-ewing-cervero-2010
+with an elasticity of −0.04 whose basis is a weighted average of 9 studies, 1 controlling for
+self-selection, and density-decreases-vmt-stevens-2017 with −0.22 from a meta-regression
+controlling for self-selection and publication bias, each verified. density-decreases-vmt keeps
+its sign and gains a note pointing to the two, neither held as governing.
+destination-accessibility-decreases-vmt gains an elasticity of −0.2 against job accessibility by
+auto, verified, where the 2010 weighted average of 5 studies and the 2017 meta-regression agree;
+its note says distance to downtown is not exported. land-use-mix-vmt-sign-disputed is unchanged.

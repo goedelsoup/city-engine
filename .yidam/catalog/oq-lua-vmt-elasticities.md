@@ -16,3 +16,9 @@ which estimate governs or whether both are exported, which measure of destinatio
 accessibility the effect stands for, and whether the mix effect stays a sign. It says the
 engine would set any elasticity beside what it does and fit nothing to it. Its engine evidence
 is the density VKT probe at 0c4e66d6. Nothing in it has been written to land-use-activity.
+
+Re-read at 1110e5f5. Its status says it is answered at d1f781c, the engine's
+re-pin. Density exports two effects with elasticities, −0.04 and −0.22, neither held as
+governing; destination accessibility exports −0.2 against job accessibility by auto, distance
+to downtown not exported; land-use mix stays mixed with no magnitude. The density and
+accessibility probes print them beside the engine's figures, fitted to nothing.
