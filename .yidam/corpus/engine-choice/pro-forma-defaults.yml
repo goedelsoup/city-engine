@@ -39,6 +39,15 @@ description: |
   permit, so a reading past 1.5 would end play as a runaway rather than set it. [inference]
   Source for the counts: [the development probe](../../catalog/ce-development-probe.md) at
   668b75af.
+  From 93a6e37c, against urban-land-markets at 6fd9d823, the finance rate's entry cites the pro
+  forma node's NAHB AD&C contract rates for builders' debt, 7.0 to 8.1% plus about one point, and
+  the node's inference that 6% is below that debt's cost, and the build period's cites the Census
+  Survey of Construction's 7.4 months for one-unit buildings and 19.1 for buildings of 20 or more
+  units, and the inference that two years exceeds every type's construction time. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c. Both stay open
+  and keep their values, the rate because NAHB's price debt alone and not the equity behind it, the
+  period because it takes in the approvals and sale construction leaves out; by the probe's range
+  they move break-even less than the value over cost does. [inference]
 properties:
   choice_kind: gameplay-default
   key: pro-forma-value-over-cost

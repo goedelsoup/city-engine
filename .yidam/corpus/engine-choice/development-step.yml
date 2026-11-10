@@ -63,6 +63,12 @@ description: |
   rounds at 1601 dwellings. [verified] Source: [the regional growth
   probe](../../catalog/ce-regional-growth-probe.md) at e740a17c. The step sets how much a paying
   block adds in a round; the regional growth, how often a block pays. [inference]
+  From 93a6e37c the step's entry cites the pro forma node's existing-use values, the VOA's
+  £600,000 a hectare for industrial land outside London and £23,000 for agricultural, with the
+  premium a landowner requires held open. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c. The round still weighs the residual
+  against no existing use, since the values are English benchmarks for a typical site and the
+  game's blocks carry no such use. [inference]
 properties:
   choice_kind: gameplay-default
   key: development-step

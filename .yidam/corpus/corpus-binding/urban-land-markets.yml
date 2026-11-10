@@ -71,9 +71,13 @@ description: |
   development holds the city's workers instead, and from 552e390b can open the city at the
   expected utility it has as founded. [verified] Source: [the game](../../catalog/ce-game.md) at
   552e390b.
+  Re-pinned at 93a6e37c at 6fd9d823, a pack whose values are those at 20294f3e; five gameplay
+  defaults now cite what its pro forma and model nodes hold beside them, and none changes value.
+  [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c.
 properties:
   corpus: urban-land-markets
-  pack_commit: 20294f3e46f8758cd97c3c4e08cad9786090d86d
+  pack_commit: 6fd9d823f96170e6ec96110363330efa9be60421
 links:
   - target: ../component/pack.yml
     relationship: read-by
