@@ -8,7 +8,7 @@
 //! oncoming traffic, by a gap acceptance the caller gives. Right turns go from the kerb lane on
 //! the through green, and never on red. Plan positions are drawn with y up.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, StopLine};
 use sim_core::network::{JunctionId, LaneGraph, LaneId, LinkId};
@@ -16,7 +16,7 @@ use sim_core::trips::Intensity;
 use sim_core::walkway::Walkway;
 use sim_core::yielding::GapAcceptance;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct StarterCity {
     pub grid: Grid,
@@ -97,7 +97,7 @@ pub enum Control {
     GiveWay,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Grid {
     pub columns: usize,
@@ -128,7 +128,7 @@ impl Grid {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Signals {
     pub cycle: f64,
@@ -144,7 +144,7 @@ pub struct Signals {
     pub all_red: f64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Demand {
     /// The hour of the day the game starts, from midnight.
@@ -175,7 +175,7 @@ fn one() -> f64 {
 /// of floor and leasable area together for work, the same on every block. Either may be left
 /// unset, and development grows that floor without a limit. It never takes floor away from a
 /// block that already holds more.
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Permit {
     #[serde(default)]
@@ -194,7 +194,7 @@ pub trait Land {
 }
 
 /// A side of the city, where its streets meet the edge.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Side {
     North,
@@ -206,7 +206,7 @@ pub enum Side {
 /// A site beyond the city's edge, reached by the gate where one street meets it: its land use,
 /// its size, in one of dwellings, floor area or leasable area, and how far beyond the gate it
 /// lies.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Site {
     pub side: Side,
@@ -268,7 +268,7 @@ impl Land for Site {
 /// size, in one of dwellings, floor area or leasable area. A block may hold several uses. Its
 /// trips start and end at its kerbs, the four links that run past it with it on their right,
 /// an equal share at each.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Block {
     /// The block, from 1: counted from the west, and from the south.
@@ -595,6 +595,24 @@ impl StarterCity {
             return Err("demand: the game starts at an hour from 0 to 24".into());
         }
         Ok(city)
+    }
+
+    /// The map of the city as it stands, as [`parse`](Self::parse) reads it: its grid, signals
+    /// and demand, the blocks' floor as development has grown it. Refused while a street is
+    /// built, being built or closed, or a junction's control chosen, as the map holds none of
+    /// them and would lose them.
+    pub fn map(&self) -> Result<String, String> {
+        if !self.built.is_empty() || !self.works.is_empty() {
+            return Err("the map holds no built streets, so a city with one is not saved".into());
+        }
+        if !self.closed.is_empty() {
+            return Err("the map holds no closed streets, so a city with one is not saved".into());
+        }
+        if !self.controls.is_empty() || self.demand.blocks.iter().any(|b| b.part != Part::Whole) {
+            return Err("the map holds whole blocks and no chosen controls, so this city is not saved".into());
+        }
+        let text = toml::to_string(self).map_err(|e| e.to_string())?;
+        Ok(format!("# A city saved from the game, as it stood: its grid, signals and demand.\n\n{text}"))
     }
 
     /// The lines of the lattice streets may be built on, m from the city's south-west corner:

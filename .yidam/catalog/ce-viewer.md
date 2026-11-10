@@ -291,3 +291,9 @@ Following stops on G again or once the vehicle leaves micro. The test
 following_a_vehicle_keeps_it_centred_and_its_link_inside_the_lens follows a vehicle from a
 zoom of 0.02 for ten game seconds and holds that its link is in view and inside the lens each
 frame. The crate's 22 tests pass.
+At 2a301a6e K saves the map of the city as it stands to target/saved-city.toml under the
+repository root, which git ignores, by StarterCity::map, and the readout says it was saved or
+why not. The viewer loads it again given that file. The session's clock, ledger and choices are
+not in the map. The test a_saved_map_loads_again_as_the_city_it_was_saved_from develops the
+larger city a round, saves it, loads it again and holds that the blocks' floor is the same, and
+that the starter city with a street closed is not saved. The crate's 23 tests pass.

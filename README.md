@@ -1323,7 +1323,10 @@ Run one signalized approach with
   shows WALK and red while it shows DON'T WALK, and a magenta ring for ten game seconds where
   a vehicle missed its turn. The camera's view is the game's
   view, so panning and zooming moves the lens, and `G` follows the vehicle clicked, keeping its
-  link in view so it stays on micro; space pauses, `[` and `]` step the speed, and
+  link in view so it stays on micro; `K` saves the map of the city as it stands, its blocks'
+  floor grown by development, to `target/saved-city.toml`, which the viewer loads again with
+  `-- target/saved-city.toml`, though not while a street is built or closed, and not the
+  session's clock or ledger; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
   leader, next turn, whether it is on course and whom it lets in or falls in behind, with its
   route drawn; clicking a junction shows each approach's signals, vehicles and queues; and
@@ -1564,7 +1567,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 292 sources · claims 1954v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 292 sources · claims 1956v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

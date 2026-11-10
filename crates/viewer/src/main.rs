@@ -78,6 +78,38 @@ struct Hud;
 #[derive(Resource, Default)]
 struct Follow(Option<u64>);
 
+/// Where `K` saves the city's map, under the repository root: in `target`, which git ignores, and
+/// loaded again with `-- target/saved-city.toml`.
+const SAVED: &str = "target/saved-city.toml";
+
+/// The repository root `K` saves under, and what the last save said, if any.
+#[derive(Resource)]
+struct Save {
+    root: std::path::PathBuf,
+    said: Option<String>,
+}
+
+/// Writes the map of `game`'s city as it stands ([`game::StarterCity::map`]) to `file` under
+/// `root`.
+fn save_map(game: &Game, root: &std::path::Path, file: &str) -> Result<(), String> {
+    let map = game.city().map()?;
+    let path = root.join(file);
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(&path, map).map_err(|e| e.to_string())
+}
+
+/// Saves the city's map on `K`.
+fn save(input: Res<ButtonInput<KeyCode>>, city: Res<City>, mut save: ResMut<Save>) {
+    if input.just_pressed(KeyCode::KeyK) {
+        save.said = Some(match save_map(&city.game, &save.root, SAVED) {
+            Ok(()) => format!("saved the map to {SAVED}; the viewer loads it with -- {SAVED}"),
+            Err(e) => format!("not saved: {e}"),
+        });
+    }
+}
+
 /// How much wider than the followed vehicle's link the view is kept; a drawing choice.
 const FOLLOW_MARGIN: f32 = 1.15;
 
@@ -164,6 +196,7 @@ fn main() -> AppExit {
         .insert_resource(streets)
         .insert_resource(health)
         .init_resource::<Follow>()
+        .insert_resource(Save { root, said: None })
         .add_plugins((
             inspect::InspectPlugin,
             pm25::Pm25Plugin,
@@ -177,7 +210,7 @@ fn main() -> AppExit {
             trials::TrialsPlugin,
         ))
         .add_systems(Startup, setup)
-        .add_systems(Update, (keys, camera, (step, draw, hud).chain()).chain())
+        .add_systems(Update, (keys, save, camera, (step, draw, hud).chain()).chain())
         .run()
 }
 
@@ -435,6 +468,7 @@ type Readouts<'w> = (
     Res<'w, health::Health>,
     Res<'w, trials::Trials>,
     Res<'w, Follow>,
+    Res<'w, Save>,
 );
 
 fn hud(
@@ -443,7 +477,7 @@ fn hud(
     wear: Res<wear::Wear>,
     prices: Res<price::Prices>,
     budget: Res<budget::Budget>,
-    (cordon, limit, streets, health, trials, followed): Readouts,
+    (cordon, limit, streets, health, trials, followed, saved): Readouts,
     mut text: Query<&mut Text, With<Hud>>,
 ) {
     let Ok(mut text) = text.single_mut() else { return };
@@ -535,11 +569,14 @@ fn hud(
     if let Some(t) = trials.text(game) {
         s.push_str(&t);
     }
+    if let Some(t) = &saved.said {
+        s.push_str(&format!("\n{t}"));
+    }
     if budget.on {
         s.push_str(&budget.text(game));
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip  G follow",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip  G follow  K save",
     );
     text.0 = s;
 }
@@ -547,6 +584,21 @@ fn hud(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_saved_map_loads_again_as_the_city_it_was_saved_from() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load_map(&root, "larger-city.toml", None).expect("larger city");
+        price::Prices::load(&root, &game).expect("prices").develop(&mut game);
+        let file = "target/viewer-test-saved-city.toml";
+        save_map(&game, &root, file).expect("saved");
+        let again = Game::load_map(&root, file, None).expect("loads again");
+        let floor = |g: &Game| g.city().demand.blocks.iter().map(|b| (b.column, b.row, b.dwellings, b.floor_area)).collect::<Vec<_>>();
+        assert_eq!(floor(&again), floor(&game));
+        let mut closed = Game::load(&root).expect("starter city");
+        assert!((0..80).any(|l| closed.set_closed(&[LinkId(l)], true).is_ok()));
+        assert!(save_map(&closed, &root, file).unwrap_err().contains("closed"));
+    }
 
     #[test]
     fn a_kerb_lane_runs_right_of_its_street_and_short_of_the_junctions() {

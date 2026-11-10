@@ -2856,9 +2856,15 @@ impl Game {
     /// starter city.
     pub fn load_map(root: &Path, file: &str, km_h: Option<f64>) -> Result<Self, String> {
         let text = std::fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
-        let city = StarterCity::parse(&text).map_err(|e| format!("{file}: {e}"))?;
+        Game::load_text(root, &text, km_h).map_err(|e| format!("{file}: {e}"))
+    }
+
+    /// As [`load_map`](Self::load_map), the map read from `text` rather than a file under `root`:
+    /// one [`StarterCity::map`] wrote, say.
+    pub fn load_text(root: &Path, text: &str, km_h: Option<f64>) -> Result<Self, String> {
+        let city = StarterCity::parse(text)?;
         let macro_ = MacroDefaults::load(root)?;
-        macro_.check(&city).map_err(|e| format!("{file}: {e}"))?;
+        macro_.check(&city)?;
         let signed = SpeedLimitDefaults::load(root, km_h)?;
         let mut game = Game::new(&city, signed.micro, &signed.meso, &macro_);
         let free = MicroDefaults::load(root)?;
@@ -2868,7 +2874,7 @@ impl Game {
         game.set_fleet(&FleetDefaults::load(root, &free)?, &macro_);
         game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
-        game.set_walkers(&PedestrianDefaults::load(root)?).map_err(|e| format!("{file}: {e}"))?;
+        game.set_walkers(&PedestrianDefaults::load(root)?)?;
         Ok(game)
     }
 
@@ -4668,6 +4674,39 @@ mod tests {
         let streets_now = l.accounts().iter().find(|a| a.0 == 2002).unwrap().1;
         let booked = -lines[0].a_year * l.years();
         assert!((streets_now - (booked - cost)).abs() < 1e-6, "{streets_now} {booked} {cost}");
+    }
+
+    #[test]
+    fn a_city_saved_after_development_loads_again_with_its_floor_and_its_trips() {
+        let root = pack::repo_root().unwrap();
+        let (d, l, macro_) =
+            (DevelopmentDefaults::load(&root).unwrap(), LevyDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
+        let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
+        let mut g = game();
+        for _ in 0..3 {
+            g.develop(&d, &l, None, &macro_, Some(&fleet)).unwrap();
+        }
+        let map = g.city().map().unwrap();
+        assert!(map.starts_with("# A city saved"));
+        let again = Game::load_text(&root, &map, None).unwrap();
+        let floor = |g: &Game| {
+            g.city()
+                .demand
+                .blocks
+                .iter()
+                .map(|b| (b.column, b.row, b.land_use.clone(), b.dwellings, b.floor_area, b.leasable_area))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(floor(&again), floor(&g));
+        assert_eq!(again.city().demand.workers, g.city().demand.workers);
+        assert!(g.city().demand.workers > 1.0, "development has grown the workers");
+        let trips = |g: &Game, h| g.trips_in(h).0.iter().map(|t| (t.origin, t.destination, t.rate)).collect::<Vec<_>>();
+        for h in 0..24 {
+            assert_eq!(trips(&again, h), trips(&g, h), "hour {h}");
+        }
+        let mut closed = game();
+        assert!((0..80).any(|l| closed.set_closed(&[LinkId(l)], true).is_ok()));
+        assert!(closed.city().map().unwrap_err().contains("closed"));
     }
 
     #[test]

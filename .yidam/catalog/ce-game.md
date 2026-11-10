@@ -1023,3 +1023,12 @@ At abd55f06 the test the_lens_keeps_the_last_minute_s_missed_turns_for_a_front_e
 the starter city for ten game minutes at speed 10 and holds that the misses the lens keeps lie
 within the last 60 s, in order, number no more than micro has logged, and that some turn is
 missed. The crate's 102 tests pass.
+At 2a301a6e StarterCity::map writes the city's map as it stands, as TOML that
+StarterCity::parse reads: its grid, signals and demand, the blocks' floor and the workers as
+development has grown them. It refuses while a street is built, being built or closed, a
+junction's control is chosen or a block is cut, since the map holds none of them. Game::load_text
+loads a map from text, and Game::load_map reads its file and calls it. The test
+a_city_saved_after_development_loads_again_with_its_floor_and_its_trips runs three rounds of
+development on the starter city with the fleet, saves it, loads the map again and holds that the
+blocks, the workers and every hour's trips are the same, and that a city with a street closed is
+not saved. The crate's 103 tests pass.
