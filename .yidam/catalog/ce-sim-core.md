@@ -1077,3 +1077,8 @@ each step over an area as wide as the whole city, at about 2.07 m a cell. Now th
 sorted stably by cell and each row of cells a push can come from is a run found by binary
 search, so they are visited in the same order as before and every force is unchanged. The
 crate's 239 tests pass.
+
+At caef109c cheapest_routes grows one tree an origin rather than one a trip. It takes the trips
+in order of origin, grows each origin's tree once and walks every trip of it back from its
+destination, putting each route where its trip was. A tree depends on its origin alone, so
+every route is the one it was. The crate's 239 tests pass, in 3.61 s against 8.88 s before.
