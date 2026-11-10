@@ -30,6 +30,13 @@ description: |
   Source: [the TTC encounter probe](../../catalog/ce-ttc-encounter-probe.md) at 977a300.
   With no fluctuations, nothing frees a pair once their repulsion balances their drives, so the
   game's walkers could lock where flows cross at a corner. [inference]
+  From eaedb311 a step finds each walker's neighbours among the walkers sorted by cell, not in
+  a grid of counts over all the area they span, and visits them in the same order, so its
+  forces are unchanged. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  eaedb311. The headless run's output is the same on both maps, and the starter city runs at
+  412 game s per real s against 116 and the larger city at 101 against 37. [verified] Source:
+  [the headless run](../../catalog/ce-headless.md) at eaedb311. So the walkers' grid, not their
+  pushes, had set the game's speed on a whole city. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/social_force.rs
