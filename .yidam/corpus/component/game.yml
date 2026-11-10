@@ -218,6 +218,8 @@ description: |
   From ff106581 it holds the city's founding as well, which development prices against, so that a
   city grown before it was saved is priced and grows on as it would have, not as one founded as
   it stood. [verified] Source: [the game](../../catalog/ce-game.md) at ff106581.
+  From 296cc5bc it holds the levy on building homes a player set too. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 296cc5bc.
 properties:
   crate: game
   source_path: crates/game
