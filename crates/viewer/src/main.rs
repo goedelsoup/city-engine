@@ -599,12 +599,16 @@ mod tests {
         limit.step(&mut signed);
         limit.toggle_homes(&mut signed);
         assert!((0..80).any(|l| signed.set_closed(&[LinkId(l)], true).is_ok()));
+        let mut cordon = cordon::CordonControl::new(&signed);
+        cordon.step(&mut signed);
+        cordon.step(&mut signed);
         save_map(&signed, &root, file).expect("saved");
         let again = Game::load_map(&root, file, None).expect("loads again");
         assert_eq!(again.city().closed, signed.city().closed);
         let again_limit = speed::SpeedControl::load(&root, &again).expect("limits");
         assert_eq!((again_limit.at, again_limit.homes), (limit.at, limit.homes));
         assert_eq!((limit.at, limit.homes), (1, true));
+        assert_eq!((cordon::CordonControl::new(&again).at, cordon.at), (2, 2));
     }
 
     #[test]
