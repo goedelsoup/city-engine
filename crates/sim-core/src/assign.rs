@@ -728,23 +728,29 @@ pub fn unreachable(links: usize, arcs: &[Arc], trips: &[Trips]) -> Option<Trips>
 pub fn cheapest_routes(links: usize, arcs: &[Arc], trips: &[Trips], cost: &[f64]) -> Vec<Vec<usize>> {
     let Adjacency { first, on, exit } = adjacency(links, arcs);
     let (mut dist, mut heap, mut via) = (vec![f64::INFINITY; links], BinaryHeap::new(), vec![NONE; links]);
-    trips
-        .iter()
-        .map(|t| {
-            let (o, d) = (t.origin.0, t.destination.0);
+    // One tree an origin: a tree depends on its origin alone, so its trips are taken together.
+    let mut order: Vec<usize> = (0..trips.len()).collect();
+    order.sort_by_key(|&k| trips[k].origin);
+    let mut routes = vec![Vec::new(); trips.len()];
+    let mut grown = None;
+    for k in order {
+        let (o, d) = (trips[k].origin.0, trips[k].destination.0);
+        if grown != Some(o) {
             tree(&on, &first, cost, o, &mut dist, &mut heap, &mut via);
-            let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
-            assert!(d == o || via[d] != NONE, "link {d} cannot be reached from link {o}");
-            let mut route = vec![e];
-            let mut l = d;
-            while via[l] != NONE {
-                route.push(via[l]);
-                l = arcs[via[l]].link.0;
-            }
-            route.reverse();
-            route
-        })
-        .collect()
+            grown = Some(o);
+        }
+        let e = exit[d].unwrap_or_else(|| panic!("link {d} is a destination with no way out of the network"));
+        assert!(d == o || via[d] != NONE, "link {d} cannot be reached from link {o}");
+        let mut route = vec![e];
+        let mut l = d;
+        while via[l] != NONE {
+            route.push(via[l]);
+            l = arcs[via[l]].link.0;
+        }
+        route.reverse();
+        routes[k] = route;
+    }
+    routes
 }
 
 /// Every trip on its cheapest route at arc costs `cost`, and every marked trip on the same

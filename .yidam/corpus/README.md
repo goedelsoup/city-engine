@@ -25,7 +25,7 @@ Sorted by: kind, then alphabetically.
 | [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 47v / 7i / 0o | 8v / 0i / 0o | 234 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 8v / 2i / 0o | — | 53 |
-| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 16v / 4i / 0o | 2v / 0i / 0o | 105 |
+| [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
 | [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
 | [sim-core-density.yml](component/sim-core-density.yml) | component | sim-core::density — output per worker over zones by density | 1 | 4v / 1i / 0o | — | 27 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |

@@ -179,7 +179,8 @@ slice of traffic:
   development on the map it shows. The walkers' neighbours are found among them sorted by cell,
   not in a grid over the whole city, so the starter city's headless run goes at about 410 game
   seconds a real second and the larger city's at about 100, from 116 and 37 before, on the
-  same machine and with the same output.
+  same machine and with the same output. The routes the game splits trips on grow one tree an
+  origin, not one a trip, so the larger city loads in about 2.7 s, from about 6.
   `Game::load_under` signs the streets with a speed limit, and drivers give up 40% of their
   desired speed's excess over it, a gameplay default read from traffic-design's Welsh and
   Edinburgh falls in mean speed; every meso curve, the assignment, the mode split and the noise
@@ -1563,7 +1564,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**266 nodes** · 15 open · 292 sources · claims 1952v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
+**266 nodes** · 15 open · 292 sources · claims 1954v / 911i / 34o · edges 593v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

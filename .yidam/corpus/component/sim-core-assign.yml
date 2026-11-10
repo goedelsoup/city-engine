@@ -89,6 +89,11 @@ description: |
   averaging them alike, and Assignment::marked gives them, while only the trips price the arcs.
   [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 0e42e235, and the test
   marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were.
+  From caef109c cheapest_routes grows one tree an origin, not one a trip, and every route is
+  the one it was. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at caef109c.
+  Loading the larger city, whose trips the game routes this way to split them by mode, takes
+  2.68 s against 5.78 to 6.06 s before, with the headless run's output unchanged. [verified] Source:
+  [the headless run](../../catalog/ce-headless.md) at caef109c.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/assign.rs

@@ -169,3 +169,8 @@ at 412 game s per real s against 116 at 2284b5f3 on the same machine, and with
 `-- 10 10 larger-city.toml` the larger city at 101 against 37. Sampled at 2284b5f3, the larger
 city's time went mostly to Crowd::step, where the grid was built, and little to the forces
 between walkers.
+
+At caef109c, with one cheapest-route tree an origin, the headless run's output is unchanged
+but for its last line on both maps. Run with `-- 10 0`, which loads the city and steps none of
+it, the larger city took 2.68 s of real time against 5.78 to 6.06 s at 74603e8f on the same
+machine, and the starter city 0.33 s against 0.37 s.
