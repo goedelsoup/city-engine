@@ -82,3 +82,22 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at 9ab98070 on larger-city.toml, with . Its output:
+
+    larger-city.toml
+    land-use-activity's density effect on VMT: Decrease
+      density-decreases-vmt-ewing-cervero-2010: elasticity -0.04 (Verified), the corpus's, elasticity of household or individual VMT with respect to household/population density; weighted average of 9 studies, 1 controlling for self-selection (Ewing and Cervero 2010, Table 3)
+      density-decreases-vmt-stevens-2017: elasticity -0.22 (Verified), the corpus's, elasticity of household or individual VMT with respect to household/population density; meta-regression controlling for self-selection and publication bias (Stevens 2017, as reprinted in Ewing and Cervero 2017, Table 1, column D)
+    round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip  blocks' vehicle-km  a dwelling
+        0       7680         115000         39347       54225             1.378              2.014               44333       5.772
+        1       7776         115000         39573       54297             1.372              2.008               44463       5.718
+        2       7888         115000         39836       54381             1.365              2.000               44615       5.656
+        3       8008         115000         40117       54472             1.358              1.993               44776       5.591
+        4       8076         115000         40277       54520             1.354              1.988               44865       5.555
+        5       8144         123000         40918       54730             1.338              1.972               45237       5.555
+        6       8336         123000         41507       55007             1.325              1.958               45654       5.477
+    round 7: new floor pays nowhere; nothing grew
+    arc elasticities against dwellings: -0.4772 a person trip, -0.3436 a vehicle trip, -0.6418 the blocks' a dwelling
+
+The larger city grows from 7680 dwellings to 8336 over six rounds, against 8432 before.
