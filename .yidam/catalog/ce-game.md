@@ -1005,3 +1005,11 @@ driven by trips with an end on a block, and ActiveHealth's day sums it. The test
 near_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_blocks_closer holds that on the
 starter city the blocks' trips drive more than none of the day's vehicle-metres and less than
 all of them. The crate's 99 tests pass.
+At 0d6cae4a Game::set_trial sets a Trial, one of ten switches on how the lens's vehicles
+drive, from walker holds reckoned to keep clear by rest, and the game keeps those set and sets
+them again on the lens it lays when a street is built or closed; before, the new lens took them
+from MicroDefaults and a trial set was lost. Game::trial gives whether one is on, as last set or
+by Trial::default_on, which is on for let in, fall in and give way at b_safe as MicroDefaults
+reads them and off for the rest. The ten setters, Game::set_keep_clear among them, go through
+set_trial. The test a_trial_set_holds_when_the_city_is_laid_again sets keep clear on and let in
+off, closes a street and holds that the lens keeps both. The crate's 100 tests pass.
