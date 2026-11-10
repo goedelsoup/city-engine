@@ -402,7 +402,7 @@ impl EnvironmentDefaults {
         let (_, defaults) = traffic_design(root)?;
         let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
         Ok(EnvironmentDefaults {
-            pm25: binding::game_non_exhaust_pm25(&ueh, &defaults)?,
+            pm25: binding::game_non_exhaust_pm25(&ueh)?,
             noise: binding::game_rolling_noise(&ueh)?,
             albedo: binding::game_asphalt_albedo(&ueh, &defaults)?,
         })

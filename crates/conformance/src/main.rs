@@ -462,7 +462,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         );
     }
     if pack.source_terms.iter().any(|t| t.node == binding::NON_EXHAUST_PM25_NODE) {
-        let (id, pm) = binding::game_non_exhaust_pm25(pack, defaults)?;
+        let (id, pm) = binding::game_non_exhaust_pm25(pack)?;
         let how = match pm {
             NonExhaustPm25::Tier1 { road, tyre_and_brake } => format!(
                 "{:.4} g a vehicle-kilometre from road wear and {:.4} from tyre and brake wear, on every metre each tier drives them",
@@ -482,8 +482,9 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         };
         let _ = writeln!(
             report,
-            "Game vehicles emit non-exhaust PM2.5 by set `{id}`, {how} (gameplay default `emission-non-exhaust-pm25-set`, not a \
-             corpus claim; the factors are the pack's).\n"
+            "Game vehicles emit non-exhaust PM2.5 by set `{id}`, {how}. The set is the one tier-1's context names for the \
+             engine's vehicle-km, each with a mean speed: \"{}\". The factors are the pack's.\n",
+            binding::NON_EXHAUST_PM25_TIER_RULE
         );
     }
     if pack.models.iter().any(|m| m.node == binding::AASHTO_93_NODE) {

@@ -1,8 +1,8 @@
 //! How much of the sunlight on the starter city's streets their asphalt reflects as it ages and
 //! is resurfaced. Each link's pavement is improved as the resurfacing probe improves it
 //! (`Game::improvements`), and its lanes' surface takes urban-environment-health's asphalt
-//! albedo, aged from new or from its last resurfacing (`Game::street_albedo`) by the gameplay
-//! defaults `asphalt-albedo-aged-years` and `asphalt-albedo-course`. It prints the surface's
+//! albedo, aged from new or from its last resurfacing (`Game::street_albedo`) over the pack's
+//! `seven_year_age` by the gameplay default `asphalt-albedo-course`. It prints the surface's
 //! albedo weighted by area, and the share of it laid within the aged years, in each of the
 //! years given, else 0, 5, 7, 10, then every ten to 60 and the years about the first
 //! resurfacings. Junctions have no width in the engine and are not counted. No corpus carries an
