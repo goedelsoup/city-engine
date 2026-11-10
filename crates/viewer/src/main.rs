@@ -103,9 +103,71 @@ fn save_map(game: &Game, root: &std::path::Path, file: &str) -> Result<(), Strin
 fn save(input: Res<ButtonInput<KeyCode>>, city: Res<City>, mut save: ResMut<Save>) {
     if input.just_pressed(KeyCode::KeyK) {
         save.said = Some(match save_map(&city.game, &save.root, SAVED) {
-            Ok(()) => format!("saved the map to {SAVED}; the viewer loads it with -- {SAVED}"),
+            Ok(()) => format!("saved the map to {SAVED}; O opens it, as does the viewer started with -- {SAVED}"),
             Err(e) => format!("not saved: {e}"),
         });
+    }
+}
+
+/// A city as the viewer holds it: the game, laying its changes off the frame, and every readout
+/// and control over it, each opened on it as it loads.
+struct Session {
+    game: Game,
+    pm: pm25::Pm25,
+    wear: wear::Wear,
+    prices: price::Prices,
+    budget: budget::Budget,
+    cordon: cordon::CordonControl,
+    limit: speed::SpeedControl,
+    health: health::Health,
+    streets: streets::Streets,
+}
+
+/// The city of the map `file` under `root`, as the viewer holds it.
+fn session(root: &std::path::Path, file: &str) -> Result<Session, String> {
+    let mut game = Game::load_map(root, file, None)?;
+    let (pm, wear) = (pm25::Pm25::load(root)?, wear::Wear::load(root, &game)?);
+    let prices = price::Prices::load(root, &mut game)?;
+    let budget = budget::Budget::load(root, &mut game)?;
+    let cordon = cordon::CordonControl::new(&game);
+    let limit = speed::SpeedControl::load(root, &game)?;
+    let (health, streets) = (health::Health::load(root)?, streets::Streets::load(root)?);
+    game.set_laying_off_frame(true);
+    Ok(Session { game, pm, wear, prices, budget, cordon, limit, health, streets })
+}
+
+/// Opens the map `K` saved on `O`, in place of the city shown: every readout and control opened
+/// on it again, nothing selected or followed, at the speed and pause the viewer had.
+#[allow(clippy::too_many_arguments)]
+fn open(
+    input: Res<ButtonInput<KeyCode>>,
+    mut commands: Commands,
+    mut city: ResMut<City>,
+    mut save: ResMut<Save>,
+    mut selected: ResMut<inspect::Selected>,
+    mut follow: ResMut<Follow>,
+) {
+    if !input.just_pressed(KeyCode::KeyO) {
+        return;
+    }
+    match session(&save.root, SAVED) {
+        Ok(s) => {
+            let mut game = s.game;
+            game.set_speed(if city.paused { 0.0 } else { city.speed });
+            city.game = game;
+            city.dropped = 0.0;
+            commands.insert_resource(s.pm);
+            commands.insert_resource(s.wear);
+            commands.insert_resource(s.prices);
+            commands.insert_resource(s.budget);
+            commands.insert_resource(s.cordon);
+            commands.insert_resource(s.limit);
+            commands.insert_resource(s.health);
+            commands.insert_resource(s.streets);
+            (*selected, follow.0) = (inspect::Selected::None, None);
+            save.said = Some(format!("opened the map saved to {SAVED}"));
+        }
+        Err(e) => save.said = Some(format!("not opened: {e}")),
     }
 }
 
@@ -121,79 +183,28 @@ fn main() -> AppExit {
         }
     };
     let map = std::env::args().nth(1).unwrap_or_else(|| "starter-city.toml".into());
-    let mut game = match Game::load_map(&root, &map, None) {
-        Ok(g) => g,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    let pm = match pm25::Pm25::load(&root) {
-        Ok(p) => p,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    let wear = match wear::Wear::load(&root, &game) {
-        Ok(w) => w,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    let prices = match price::Prices::load(&root, &mut game) {
-        Ok(p) => p,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    let budget = match budget::Budget::load(&root, &mut game) {
-        Ok(b) => b,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    let cordon = cordon::CordonControl::new(&game);
-    let limit = match speed::SpeedControl::load(&root, &game) {
+    let session = match session(&root, &map) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("viewer: {e}");
             return AppExit::error();
         }
     };
-    let health = match health::Health::load(&root) {
-        Ok(h) => h,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    let streets = match streets::Streets::load(&root) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("viewer: {e}");
-            return AppExit::error();
-        }
-    };
-    game.set_laying_off_frame(true);
-    let speed = game.speed();
+    let speed = session.game.speed();
     App::new()
         .add_plugins(
             DefaultPlugins.set(WindowPlugin { primary_window: Some(Window { title: "city-engine".into(), ..default() }), ..default() }),
         )
         .insert_resource(ClearColor(Color::srgb(0.11, 0.12, 0.13)))
-        .insert_resource(City { game, speed, paused: false, dropped: 0.0 })
-        .insert_resource(pm)
-        .insert_resource(wear)
-        .insert_resource(prices)
-        .insert_resource(budget)
-        .insert_resource(cordon)
-        .insert_resource(limit)
-        .insert_resource(streets)
-        .insert_resource(health)
+        .insert_resource(City { game: session.game, speed, paused: false, dropped: 0.0 })
+        .insert_resource(session.pm)
+        .insert_resource(session.wear)
+        .insert_resource(session.prices)
+        .insert_resource(session.budget)
+        .insert_resource(session.cordon)
+        .insert_resource(session.limit)
+        .insert_resource(session.streets)
+        .insert_resource(session.health)
         .init_resource::<Follow>()
         .insert_resource(Save { root, said: None })
         .add_plugins((
@@ -209,7 +220,7 @@ fn main() -> AppExit {
             trials::TrialsPlugin,
         ))
         .add_systems(Startup, setup)
-        .add_systems(Update, (keys, save, camera, (step, draw, hud).chain()).chain())
+        .add_systems(Update, (keys, save, open, camera, (step, draw, hud).chain()).chain())
         .run()
 }
 
@@ -575,7 +586,7 @@ fn hud(
         s.push_str(&budget.text(game));
     }
     s.push_str(
-        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip  G follow  K save",
+        "\n\nspace pause  [ ] speed  drag/arrows pan  scroll zoom  F fit  click inspect  E PM2.5  W wear  L land  B build  P permit  V levy  N noise health  M budget  C cordon  S speed limit  H home streets  R streets  T trial  Y flip  G follow  K save  O open saved",
     );
     text.0 = s;
 }
@@ -621,6 +632,25 @@ mod tests {
         assert_eq!((again_limit.at, again_limit.homes), (limit.at, limit.homes));
         assert_eq!((limit.at, limit.homes), (1, true));
         assert_eq!((cordon::CordonControl::new(&again).at, cordon.at), (2, 2));
+    }
+
+    #[test]
+    fn a_session_opened_on_a_saved_map_holds_the_city_as_it_was_saved() {
+        let root = pack::repo_root().expect("repo root");
+        let mut s = session(&root, "starter-city.toml").expect("starter city");
+        s.prices.step_levy(&mut s.game);
+        s.prices.develop(&mut s.game);
+        s.cordon.step(&mut s.game);
+        s.game.frame(0.5);
+        let file = "target/viewer-test-session-city.toml";
+        save_map(&s.game, &root, file).expect("saved");
+        let again = session(&root, file).expect("opens again");
+        let booked = |g: &Game| g.ledger().map(|l| (l.years(), l.accounts().to_vec()));
+        assert_eq!(booked(&again.game), booked(&s.game));
+        assert_eq!((again.game.founding(), again.game.levy()), (s.game.founding(), s.game.levy()));
+        assert_eq!((again.prices.levy_at, again.cordon.at), (s.prices.levy_at, s.cordon.at));
+        assert!(s.game.levy() > 0.0 && s.cordon.at > 0);
+        assert!(session(&root, "target/no-such-saved-city.toml").is_err());
     }
 
     #[test]
