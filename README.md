@@ -1388,7 +1388,7 @@ anything, and their colours and sizes are drawing choices. CI installs the Linux
 
 | Pack | Models | Source terms | Parameter sets | Parameter values | Fixtures | Effects |
 |---|---|---|---|---|---|---|
-| traffic-design | 22 | — | 37 | 162 | 27 | 1 |
+| traffic-design | 25 | — | 42 | 194 | 27 | 1 |
 | land-use-activity | 8 | — | 27 | 507 | 6 | 8 |
 | urban-environment-health | 2 | 3 | 7 | 66 | 1 | 4 |
 | civic-infrastructure | 5 | — | 12 | 77 | — | 2 |
