@@ -77,6 +77,24 @@ description: |
   the draft asks that it say the scale is unstated. [verified] Source:
   [the mode choice models](../../catalog/tdem-mode-choice-models.md) and
   [the draft](../../catalog/oq-tdem-employment-density-scale.md).
+  **Road supply against traffic.** The pack exports that roadspace taken away decreases the
+  traffic across a screenline, counting the treated road and its alternative routes, and that
+  added lane-km increase vehicle-km travelled, each a sign with no magnitude. [verified] Source:
+  [the road supply probe](../../catalog/ce-road-supply-probe.md) at 4814f678. In the starter
+  city, closing either of the two streets that can close across a screenline by the grid's
+  second column leaves the vehicles a day on trips across it at 21037 against 21033 as founded,
+  and raises the day's vehicle-km by +0.7%, from 31694 to 31913 and 31918. [verified] Source:
+  the same. Opening the ring takes the lane-km from 33.28 to 47.52 and the vehicle-km to 33868,
+  an arc elasticity of 0.1862, while the vehicle trips go from 42683 to 42728. [verified]
+  Source: the same. So the engine misses the first sign and gives the second by another
+  mechanism: its trips are ITE's for the city's land and do not answer its streets, so taking a
+  street away only moves traffic onto longer routes, and adding the ring raises vehicle-km only
+  by drawing trips onto its longer way round. [inference] The pathway the second sign comes from
+  says little of the rise is diverted from other roads, which is all the engine's is.
+  [inference] The links crossing the line count 1.4% fewer vehicles when a street closes, since
+  its blocks' trips then start and end on kerbs that do not cross; that is where the engine
+  puts a trip's ends, not traffic suppressed. [inference] Making trips answer roadspace would
+  need a magnitude, and the pack gives none. [inference]
 properties:
   corpus: travel-demand
   pack_commit: e6b5260277e3d89200b14b2121654cfe61cb9577
