@@ -3091,7 +3091,7 @@ impl Game {
     /// one [`Game::map`] wrote, say. What its `[game]` table holds is made once the city is
     /// laid: the links closed, the city signed with its limit unless `km_h` gives one, the
     /// streets signed with theirs, each limit's share as `root`'s defaults give it, and the
-    /// cordon charged, the trials switched, the founding and levy held, the works started again, each to open when it would
+    /// cordon charged, the trials switched, the founding, levy and permit held, the works started again, each to open when it would
     /// have, before the rest;
     /// the ledger it was saved with is carried on from by the first ledger
     /// [opened](Self::open_ledger).
@@ -3179,11 +3179,14 @@ impl Game {
     /// table the links closed, the city's limit and the limits streets are signed with in its
     /// place, by km/h to a millionth, their shares left to the defaults the map is loaded under,
     /// the cordon charged, if any, and what the city's ledger, if one is open, has booked: its
-    /// game time, its balances, its entries and the interest it has paid, though not its lines
+    /// game time, its balances, its entries, the interest it has paid and the balances each
+    /// budget year closed with, though not its lines
     /// or how it borrows, which the game opening a ledger on the map gives again, and the streets
     /// being built, each with the game time until it opens, and the trials switched away from
     /// the game's defaults, by name, and the city's founding, if it holds one, so that the city
-    /// grown since is not taken for one founded so, and the levy set, if any. Refused while a
+    /// grown since is not taken for one founded so, the levy set, if any, and the permit chosen,
+    /// if it is not the map's own. The traffic on the streets is not saved: the city loaded
+    /// sends its trips afresh from the hour it reached, its streets empty. Refused while a
     /// change is laid off
     /// the frame, the city not yet as it will stand.
     pub fn map(&self) -> Result<String, String> {
