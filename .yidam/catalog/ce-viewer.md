@@ -283,3 +283,11 @@ turn, from Lens::misses, in magenta, fading over MISS_SHOWN, ten game seconds, a
 The test a_missed_turn_is_marked_at_the_lane_it_went_into_for_ten_game_seconds runs ten game
 minutes and holds that the marks are the lens's misses of the last ten seconds and that some
 are drawn. The crate's 21 tests pass.
+
+At c8f75151 G follows the vehicle clicked. Each frame the camera centres on its drawn middle
+and widens its zoom only as far as the window must to take in both ends of its link, by
+FOLLOW_MARGIN, 1.15, a drawing choice, so the link stays wholly in view and inside the lens.
+Following stops on G again or once the vehicle leaves micro. The test
+following_a_vehicle_keeps_it_centred_and_its_link_inside_the_lens follows a vehicle from a
+zoom of 0.02 for ten game seconds and holds that its link is in view and inside the lens each
+frame. The crate's 22 tests pass.
