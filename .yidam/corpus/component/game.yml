@@ -220,6 +220,9 @@ description: |
   it stood. [verified] Source: [the game](../../catalog/ce-game.md) at ff106581.
   From 296cc5bc it holds the levy on building homes a player set too. [verified] Source: [the
   game](../../catalog/ce-game.md) at 296cc5bc.
+  From e4d15403 its ledger keeps each price year's balance as each whole budget year closes, and
+  a saved map holds those closes. [verified] Source: [the game](../../catalog/ce-game.md) at
+  e4d15403.
 properties:
   crate: game
   source_path: crates/game
