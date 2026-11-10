@@ -4,7 +4,15 @@
 city-engine never writes to a corpus.
 **Read against:** urban-land-markets' pack at `20294f3`, the engine's pin, which matches the
 corpus's computed pack today. Its main is at `d913d74`.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part, read at urban-land-markets `6fd9d82`, re-pinned at `93a6e37`.
+The pack's values are unchanged; its nodes now answer beside four items. The pro forma node gives
+NAHB's AD&C rates for builders' debt, 7.0 to 8.1% plus about a point, and the Census's
+construction times, 7.4 and 19.1 months, and infers the 6% rate low and the two-year period long
+(item 2, in part); it gives the VOA's existing-use values for English land and holds the
+landowner's premium open (item 3, in part). The model node holds the pooled set to be the
+authors' own (item 8) and the own block left out of the estimated sums, with whether the
+counterfactuals put it back held open (item 7, in part). The engine keeps every default's value,
+and each entry says why; leaving the own block out is not yet done. The other items stand.
 
 ---
 
