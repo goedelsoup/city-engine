@@ -14,6 +14,11 @@ description: |
   [verified] Source: [the Webster timing probe](../../catalog/ce-webster-timing-probe.md) at
   8640f3d. A split by protected-phase ratios ignores the lefts that turn in the through green, which
   is the likeliest reason the plan routes worse than the level's. [inference]
+  Read again at de981664 the split gives the arrows 7.6 s each and the through phases 5.1 and
+  6.5 s, and the plan routes better than the level's, 102.6 s a trip against 116.9. [verified]
+  Source: [the Webster timing probe](../../catalog/ce-webster-timing-probe.md) at de981664. With
+  lighter critical ratios the arrows' surplus is smaller, so the split no longer costs the plan
+  its routing; it still leaves the crossings short. [inference]
 properties:
   choice_kind: gameplay-default
   key: webster-green-split
