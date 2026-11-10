@@ -1093,3 +1093,11 @@ It holds that the map has a [[game.work]] table, that the loaded game has the sa
 the same time left to within a microsecond and the same links, that running it until the
 works are done builds the whole ring, and that a time below nothing is refused. The crate's
 107 tests pass.
+
+At 389c6371 Game::map writes a [game.trials] table when any trial is switched away from how the game
+loads it, with the names of those switched on and of those switched off; Game::load_text sets
+each again by Game::set_trial and refuses a name the game has no trial by. The test
+a_game_saved_with_trials_switched_loads_again_with_them_switched switches off a trial on by
+default and on one off by default, saves and loads again. It holds that every trial is as it
+was, that a game with none switched writes no such table, and that a trial named fly is
+refused. The crate's 108 tests pass.
