@@ -226,6 +226,9 @@ description: |
   From 90be4878 it holds the permit a player chose apart from the map's own, which a round of
   development no longer replaces, and a saved map holds both. [verified] Source: [the
   game](../../catalog/ce-game.md) at 90be4878.
+  A saved map holds no traffic: the city loaded sends its trips afresh from the hour it
+  reached, its streets empty. [verified] Source: [the game](../../catalog/ce-game.md) at
+  2e48c355.
 properties:
   crate: game
   source_path: crates/game

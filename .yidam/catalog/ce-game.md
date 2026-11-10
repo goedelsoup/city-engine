@@ -1142,3 +1142,8 @@ the starter city saves no permit, that a permit of -1 dwellings is refused, that
 chosen permit of 40 dwellings leaves the city's own at none and saves the chosen one, which
 loads again, and that choosing none on a map with a permit of its own saves and loads as none.
 The crate's 111 tests pass.
+
+At 2e48c355 the doc of Game::map names the balances each budget year closed
+with and the permit chosen among what a saved map holds, and says the traffic on the streets is
+not saved, the city loaded sending its trips afresh from the hour it reached with its streets
+empty; the doc of Game::load_text names the permit among what it holds. No code changes.
