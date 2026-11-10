@@ -653,3 +653,27 @@ pack now exports at verified, and adds koppelman-bhat-2006-model-26w-employment-
 entry holding the five density terms' node values, 0.0014, 0.0014, 0.0023, 0.0015 and 0.0023, in
 the unit the pack gave them before, which the pack at dc95d96f omits while their nodes hold the
 unit open.
+
+At 92ad336c the file drops ite-710-pm-entering-share, ite-820-pm-entering-share and
+ite-221-pm-entering-share, which land-use-activity's pack at 5ed7e3a5 now gives as 17%, 48% and
+61%. macro-demand-profile names LU 110, 140, 210, 215, 220, 221, 710 and 820 as having ITE's
+hourly shares, and macro-demand-profile-without-ite-shares now stands for LU 130 alone, whose
+shape the pack still does not give; it notes that 110 and 140 shapes exist and no mix of them is
+given.
+
+At 6864e01c pavement-terminal-serviceability, pavement-reliability-z-r and
+pavement-design-period-years become selections against civic-infrastructure's pack at 451e3caa:
+p_t_major_highway, 2.5; z_r_reliability_50, 0; and y_initial_service_life_flexible, 15 years,
+in place of the 20 the entry gave as the engine's own round figure. Taking a major highway's p_t
+for every street and a design for the initial service life rather than an analysis period are
+recorded as the engine's choices.
+
+At 93a6e37c, against urban-land-markets' pack at 6fd9d823, five entries keep their values and say
+what the corpus now holds beside them. pro-forma-finance-rate cites NAHB's AD&C contract rates of
+7.0 to 8.1% plus about one point and the node's inference that 6% is below the cost of builders'
+debt; pro-forma-build-period cites the Census Survey of Construction's 7.4 months for one-unit
+buildings and 19.1 for buildings of 20 or more units, and the inference that two years exceeds
+every type's construction time; development-step cites the VOA's £600,000 a hectare for industrial
+land outside London and £23,000 for agricultural, with the landowner's premium held open; arsw-set
+records the authors' own taking of the pooled set; and arsw-own-block-time records that the
+estimates leave a block's own density out of the spillover sums, which the engine does not yet do.

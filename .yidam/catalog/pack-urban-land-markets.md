@@ -47,3 +47,9 @@ foot of finished floor, lot included, typical new single-family home", 251.34 in
 measured as market-measure/house-sale-price.yml at tier inference. The NAHB cost's scope note now
 ends "Set it over the NAHB sale price line only, its own sample; never over the Census South
 price." The pack exports no ratio of value to cost.
+
+Re-read at 6fd9d82, the engine's re-pin at 93a6e37c. The pack's models, sets, values and effects
+are those at 20294f3; only its corpus commit moved. What changed is in the nodes it names: the
+pro forma node now gives builders' debt rates, construction times and existing-use values that
+the pack does not export, and the quantitative city's node holds the pooled set to be the
+authors' own and the own block left out of the estimated sums.

@@ -1,6 +1,13 @@
 class: engine-choice
-label: "ITE 710 PM entering share: the node's 17%"
+label: "ITE 710 PM entering share: the node's 17% (retired)"
 description: |
+  Retired at 92ad336c. land-use-activity's pack, re-pinned at 5ed7e3a5, gives ITE 710's PM-peak
+  share entering, 17% in set montgomery-2024, at verified, and the binding reads it as e_710_weekday_pm_peak
+  from the rate's set or from the one ITE set that gives it. [verified] Source: [the
+  pack](../../catalog/pack-land-use-activity.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at 92ad336c. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 92ad336c. The rest gives the entry
+  while it stood.
   A gameplay default, not a corpus claim: 17% of a general office's PM peak-hour trips enter.
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at cece9b5.
   Its gap is an omission: land-use-activity's pack exports ITE 710's PM rate and not the share

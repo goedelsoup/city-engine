@@ -41,3 +41,8 @@ rather than each put whole on its cheapest route. Its output:
 
 The spread of the links' ESALs a day narrows, least 47.3968 and most 561.4221, its upper quartile
 296.4797 and its median 191.2306.
+
+Read again at 6864e01c, with the design period the pack's 15 years in place of 20. Design ESALs
+run from 0.2560 to 3.0687 million, quartiles 0.6175, 1.0491 and 1.6154, and structural numbers
+from 2.2227 to 3.3580, quartiles 2.5743, 2.8112 and 3.0200, against 2.3322 to 3.5202 at 20
+years. The weekday ESALs are unchanged.

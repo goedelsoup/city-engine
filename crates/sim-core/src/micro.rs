@@ -59,8 +59,10 @@ pub enum Route {
     /// Each lane need only be one that some lane of the one before's link connects to
     /// ([`LaneGraph::is_route`]): a vehicle whose lane does not connect to its next one is off
     /// course, and must change lane on the way. One that reaches its lane's end off course
-    /// misses: it goes on to the lane's first successor, as the graph's builder connected them,
-    /// its path ends there, and the run records a [`Miss`].
+    /// misses: it goes on to the lane's first successor not closed to entry
+    /// ([`close_to_entry`](MicroSim::close_to_entry)), as the graph's builder connected them, or
+    /// if all are, to an open successor of another lane of its link, or else to the first; its
+    /// path ends there, and the run records a [`Miss`].
     Path(Vec<LaneId>),
     /// At each lane end, the lane's only successor; it leaves where there is none or several.
     Follow,
@@ -564,6 +566,8 @@ pub struct MicroSim {
     outside: Vec<Option<Option<(f64, f64)>>>,
     /// Lanes no vehicle changes into.
     closed: Vec<bool>,
+    /// Lanes no vehicle that misses its turn goes on to, while another successor is open.
+    shut: Vec<bool>,
     /// The politeness of a vehicle changing out of each lane, where it is not the run's.
     politeness_out: Vec<Option<f64>>,
     /// Whether the IDM's desired gap is floored, as [`IdmParams::desired_gap_with`].
@@ -613,6 +617,7 @@ impl MicroSim {
         let yields = vec![None; graph.lane_count()];
         let outside = vec![None; graph.lane_count()];
         let closed = vec![false; graph.lane_count()];
+        let shut = vec![false; graph.lane_count()];
         let politeness_out = vec![None; graph.lane_count()];
         let mut predecessors = vec![Vec::new(); graph.lane_count()];
         for l in 0..graph.lane_count() {
@@ -656,6 +661,7 @@ impl MicroSim {
             feeds: Vec::new(),
             outside,
             closed,
+            shut,
             politeness_out,
             gap_floor: true,
             walker_holds_reckoned: false,
@@ -1112,6 +1118,12 @@ impl MicroSim {
         self.closed[lane.0] = closed;
     }
 
+    /// Closes `lane` to vehicles that miss their turn, or opens it again: one goes on to another
+    /// successor where it has one open. Vehicles routed onto it still drive it.
+    pub fn close_to_entry(&mut self, lane: LaneId, closed: bool) {
+        self.shut[lane.0] = closed;
+    }
+
     /// Gives a vehicle changing out of `lane` the politeness `p` in MOBIL's incentive, in
     /// place of the run's, or the run's again with None.
     pub fn set_politeness_out_of(&mut self, lane: LaneId, p: Option<f64>) {
@@ -1346,6 +1358,19 @@ impl MicroSim {
     /// vehicle's own lane that is where it goes if it stays in it: its next lane, or the lane it
     /// misses to. Further on, it is the route's lane, as the vehicle will have changed lane to
     /// follow it; past a miss, the first successor.
+    /// Where a vehicle off course at `lane`'s end goes: its first successor not closed to entry;
+    /// if none is open, the first open successor of another lane of its link, as a driver
+    /// swerves at the line rather than drive a closed street; otherwise its first.
+    fn missed_onto(&self, lane: LaneId) -> Option<LaneId> {
+        let open = |l: &&LaneId| !self.shut[l.0];
+        let next = self.graph.successors(lane);
+        next.iter()
+            .find(open)
+            .or_else(|| self.graph.link_of(lane).lanes.iter().flat_map(|&l| self.graph.successors(l)).find(open))
+            .or(next.first())
+            .copied()
+    }
+
     fn next_lane(&self, route: &Route, leg: usize, lane: LaneId, k: usize) -> Option<LaneId> {
         match route {
             Route::Path(path) => {
@@ -1356,9 +1381,9 @@ impl MicroSim {
                 if (k > 0 && path.get(at) == Some(&lane)) || (k == 0 && path.get(at + 1).is_none()) {
                     path.get(at + 1).copied()
                 } else if on_link && path.get(at + 1).is_some() {
-                    self.onward(path, at, lane).or_else(|| self.graph.successors(lane).first().copied())
+                    self.onward(path, at, lane).or_else(|| self.missed_onto(lane))
                 } else {
-                    self.graph.successors(lane).first().copied()
+                    self.missed_onto(lane)
                 }
             }
             Route::Follow => match self.graph.successors(lane) {
@@ -2943,6 +2968,21 @@ mod tests {
         assert!(log.missed > 10 && log.missed + log.lane_changes <= log.inserted, "{log:?}");
         let misses = sim.take_misses();
         assert!(misses.len() == log.missed && misses.iter().all(|m| m.lane == straight));
+    }
+
+    #[test]
+    fn a_vehicle_that_misses_its_turn_onto_a_lane_closed_to_entry_swerves_to_another_lanes_way_on() {
+        // The kerb lane leads only straight on, closed: off course, a vehicle takes the outer
+        // lane's turn at the line rather than drive the closed street.
+        let (mut sim, straight, turn) = fork();
+        sim.close_to_entry(straight, true);
+        sim.run_until(300.0);
+        let log = sim.log().clone();
+        assert!(log.exited > 50, "{} exited", log.exited);
+        assert_eq!((log.route_changes, log.missed), (0, 0), "{log:?}");
+        let (ahead, left) = (sim.graph().lane(straight).link, sim.graph().lane(turn).link);
+        assert_eq!(log.link_metres[ahead.0], 0.0);
+        assert!(log.link_metres[left.0] > 0.0);
     }
 
     #[test]

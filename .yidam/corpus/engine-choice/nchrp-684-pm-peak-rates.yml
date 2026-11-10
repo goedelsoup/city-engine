@@ -13,6 +13,17 @@ description: |
   housing. [verified] Source: the entry's rationale.
   Taking 221 for flats in a mixed-use development, over 220 or 210, is a judgement of what such
   developments hold, and with 220's 0.51 the flats would make about a third more trips. [inference]
+  At the re-pin 5ed7e3a5 the pack gives each use's PM-peak share entering, and from 92ad336c the
+  game reads them in place of three gameplay defaults: office 17% from montgomery-2024, retail
+  48% from palm-beach-county-2022 at inference, and residential 61% from spokane-2025. [verified]
+  Source: [binding](../../catalog/ce-binding.md) and [the internal capture
+  probe](../../catalog/ce-internal-capture-probe.md) at 5819f202. Office's share comes from
+  another jurisdiction's set than its rate, which is the engine's choice; the pack gives no 710
+  share in San Mateo's set. [verified] Source: the same. On the hypothetical development 23.3% of
+  trip ends stay on site, against 23.6% at the even retail split. [verified] Source: the
+  internal capture probe at 5819f202. The pack also gives 820's AM peak rate now, 0.84 per 1,000
+  sq ft GLA, which the game does not yet run. [verified] Source: [the
+  pack](../../catalog/pack-land-use-activity.md) at 92ad336c.
 properties:
   choice_kind: gameplay-default
   key: nchrp-684-pm-peak-rates

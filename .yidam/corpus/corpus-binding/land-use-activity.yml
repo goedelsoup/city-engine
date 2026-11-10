@@ -135,9 +135,16 @@ description: |
   not exported. [verified] Source: the pack re-read at 42b63e84. The probe prints it beside the
   slopes, which are against time to work and so run the other way in sign as access rises, and
   fits nothing to it. [verified] Source: the accessibility VKT probe re-read at 42b63e84.
+  At the re-pin 5ed7e3a58511 the pack gives ITE's hourly shares for LU 110, 140, 710 and 820 and
+  the peak-hour shares entering for the uses it rates, and 820's AM peak rate. [verified] Source: [the
+  pack](../../catalog/pack-land-use-activity.md) re-read at 92ad336c. The game's offices and
+  shopping centre follow ITE's shapes, the internal capture estimator reads its shares entering
+  from the pack, and three gameplay defaults are retired. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at
+  92ad336c. Conformance stays 6 of 6. [verified] Source: the pack's entry at 92ad336c.
 properties:
   corpus: land-use-activity
-  pack_commit: d1f781c450bb02ce3777a6370b135ab19809cad0
+  pack_commit: 5ed7e3a58511d729aa9a2d52287476a576b56369
 links:
   - target: ../component/pack.yml
     relationship: read-by

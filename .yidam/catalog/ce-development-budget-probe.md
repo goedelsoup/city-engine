@@ -90,3 +90,7 @@ Development stops in round 7, where new floor pays nowhere. The property tax ris
 the dwellings, from 2450.0 to 2769.1 thousand 2024 dollars a year by round 6 against 1560 to 1656
 dwellings, while the water charges grow with the dwellings. The street line is 183.4 or 183.8
 thousand 2002 dollars a year, the links resurfaced sooner number at most 2 and later at most 12.
+
+Read again at 6864e01c, with pavements designed for 15 years. The street line runs 260.3 thousand
+2002 dollars a year at founding, 258.5 after the first round and 260.3 after the sixth, where
+no link has moved more than 4.4% from its design.

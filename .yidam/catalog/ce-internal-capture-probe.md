@@ -72,3 +72,9 @@ Retail's entering share, which the default sets even, moves the share from 16.4%
 at 0.6 and back to 18.9% at 0.9: it peaks where retail's sending and receiving come nearest to
 balancing its partners', so the open split moves the result by more than a walk of 300 m does.
 The AM cannot be run, as the pack has no AM rate for 820.
+
+At 5819f202, with land-use-activity at 5ed7e3a5, the probe prints where each use's share entering
+comes from: office 17% from montgomery-2024, retail 48% from palm-beach-county-2022 and
+residential 61% from spokane-2025. Retail's entering trips are 326.4 and exiting 353.6; 1202
+trip ends, 23.3% internal and 922 reaching the street, against 23.6% and 918 at an even split.
+The sweep of retail's share is unchanged and now runs beside the pack's inferred 48%.

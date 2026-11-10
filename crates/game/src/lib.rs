@@ -4426,7 +4426,7 @@ impl Game {
             return Err(format!("the trips from link {} could no longer reach link {}", t.origin.0, t.destination.0));
         }
         for l in (0..n).map(LinkId) {
-            self.lens.meso_mut().set_closed(l, city.closed.contains(&l));
+            self.lens.set_closed(l, city.closed.contains(&l));
         }
         self.network = Arc::new(self.lens.meso().clone());
         if let Some((_, hours)) = &mut self.fleet {
@@ -4798,7 +4798,7 @@ impl Game {
         };
         let parents: Vec<Option<LinkId>> = (0..n).map(LinkId).map(parent).collect();
         for &l in &next.city.closed {
-            next.lens.meso_mut().set_closed(l, true);
+            next.lens.set_closed(l, true);
         }
         let arcs = assign::arcs(next.lens.meso());
         if let Some(t) = ite.iter().find_map(|(_, t)| assign::unreachable(n, &arcs, t)) {
@@ -5890,12 +5890,12 @@ mod tests {
         assert!(esals.iter().zip(&heavy).any(|(&e, &h)| e > 0.0 && h == 0.0));
         let worst = (0..esals.len()).max_by(|&a, &b| esals[a].total_cmp(&esals[b])).unwrap();
         assert!(heavy[worst] > 0.0);
-        // Each link's pavement is built for 20 years of its weekday ESALs, so minutes of traffic
+        // Each link's pavement is built for 15 years of its weekday ESALs, so minutes of traffic
         // are nothing to it, and a busier link's is stronger.
         let (day, pavements) = (g.esals_a_day(&p), g.pavements(&p));
         assert!(day.iter().all(|&d| d > 0.0));
         for ((&d, pave), &e) in day.iter().zip(&pavements).zip(&esals) {
-            assert!((pave.life_esals() / (d * 365.0 * 20.0) - 1.0).abs() < 1e-6);
+            assert!((pave.life_esals() / (d * 365.0 * 15.0) - 1.0).abs() < 1e-6);
             assert!(e < 1e-4 * pave.life_esals() && pave.serviceability(e) > pave.terminal);
         }
         let (quiet, busy) =
@@ -5920,7 +5920,7 @@ mod tests {
         assert_eq!(g.design_esals(&p), founded);
         assert!(now.iter().zip(&founded).any(|(n, f)| n > f) && now.iter().zip(&founded).any(|(n, f)| n < f));
         for (pave, &f) in g.pavements(&p).iter().zip(&founded) {
-            assert!((pave.life_esals() / (f * 365.0 * 20.0) - 1.0).abs() < 1e-6);
+            assert!((pave.life_esals() / (f * 365.0 * 15.0) - 1.0).abs() < 1e-6);
         }
         // A street carrying more than it was designed for is first resurfaced no later than as
         // founded, and one carrying less no sooner.
@@ -6251,7 +6251,12 @@ mod tests {
         let ft = 0.3048;
         assert!((c.proximity.factor(Use::Office, Use::Retail, 1000.0 * ft) - 0.76).abs() < 1e-9);
         let codes: Vec<(&str, f64)> = c.pm_rates.iter().map(|r| (r.code.as_str(), r.entering)).collect();
-        assert_eq!(codes, [("710", 0.17), ("820", 0.5), ("221", 0.61)]);
+        assert_eq!(codes, [("710", 0.17), ("820", 0.48), ("221", 0.61)]);
+        let picks: Vec<&str> = c.pm_rates.iter().map(|r| r.entering_pick.as_str()).collect();
+        assert_eq!(
+            picks,
+            ["montgomery-2024/e_710_weekday_pm_peak", "palm-beach-county-2022/e_820_weekday_pm_peak", "spokane-2025/e_221_weekday_pm_peak"]
+        );
         // 600 flats make 234 trip ends in the PM peak hour, 61% of them entering.
         let t = d.pm_trips(&[(Use::Residential, 600.0)]).unwrap();
         assert!((t.enter[Use::Residential as usize] - 234.0 * 0.61).abs() < 1e-9);
@@ -6290,7 +6295,8 @@ mod tests {
         let tc = city.grid.street_width() / p.speed + p.gap.start_up;
         assert!(ws.iter().all(|w| w.length == city.grid.street_width() && (w.critical_gap - tc).abs() < 1e-12 && w.flow > 0.0));
         ws.sort_by(|a, b| a.flow.total_cmp(&b.flow));
-        assert!(ws.windows(2).all(|w| w[0].wait <= w[1].wait));
+        // Equal flows summed in another order differ in their last bits, and so may their waits.
+        assert!(ws.windows(2).all(|w| w[0].wait <= w[1].wait * (1.0 + 1e-12)));
         assert!(ws[0].wait > 0.0);
     }
 
@@ -6421,9 +6427,9 @@ mod tests {
         assert_eq!(kerbs.len(), 36);
         assert!(!gates.iter().any(|g| kerbs.contains(&g.entry) || kerbs.contains(&g.exit)));
         // The middle block is 20,000 m² of LU 710 at 10.84 trip ends per 1,000 sq ft and
-        // 2,500 m² GLA of LU 820 at 37.01, neither with ITE shares, so NTS's 12.9% at 08:00.
+        // 2,500 m² GLA of LU 820 at 37.01, each at its ITE share at 08:00, 8.9% and 2.3%.
         let per_m2 = 1.0 / (1000.0 * 0.3048 * 0.3048);
-        let want = (20_000.0 * 10.84 + 2_500.0 * 37.01) * per_m2 / 2.0 * 0.129 / 3600.0;
+        let want = (20_000.0 * 10.84 * 0.089 + 2_500.0 * 37.01 * 0.023) * per_m2 / 2.0 / 3600.0;
         let at = blocks.iter().position(|e| e.place == Place::Block(2, 2, Part::Whole)).unwrap() + gates.len();
         assert!((end_rates(&city, &macro_, 8)[at] - want).abs() < 1e-12);
         // No trip starts and ends at the same end, and the blocks' trips reach the gates.

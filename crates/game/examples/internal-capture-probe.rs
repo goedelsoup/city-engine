@@ -3,9 +3,9 @@
 //! centre and 600 mid-rise flats on 40 acres. The probe screens it and the starter city's
 //! sites; prints each use's ITE trips entering and exiting, the balanced internal trips with no
 //! walk between the uses, and the share of trip ends that stay on site; then that share as every
-//! pair's walk lengthens, and, as a probe beside the defaults, as the share of retail's trips
-//! that enter, which the corpus holds open, runs from 0.1 to 0.9. Nothing in the loop captures
-//! trips.
+//! pair's walk lengthens, and, as a probe beside the pack's, as the share of retail's trips that
+//! enter, which the pack gives only at inference, runs from 0.1 to 0.9. Nothing in the loop
+//! captures trips.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example internal-capture-probe
@@ -22,7 +22,7 @@ fn main() {
     let c = &d.0;
     println!("{}; PM peak rates and the share entering:", c.set);
     for r in &c.pm_rates {
-        println!("  {:12} ITE {} ({}), {:.0}% entering", r.land_use.name(), r.code, r.pick, 100.0 * r.entering);
+        println!("  {:12} ITE {} ({}), {:.0}% entering ({})", r.land_use.name(), r.code, r.pick, 100.0 * r.entering, r.entering_pick);
     }
     let s = c.screen;
     println!(

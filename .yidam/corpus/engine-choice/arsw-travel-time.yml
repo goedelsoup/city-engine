@@ -31,6 +31,12 @@ description: |
   [the development probe](../../catalog/ce-development-probe.md) at 7f376cec. So shorter times
   flatten the flats' prices, and development stops sooner on a city that prices its own
   congestion. [inference]
+  From 93a6e37c the own block's entry records that the model node at 6fd9d823 holds the estimates
+  to leave a block's own density out of the spillover sums, and infers that counting it at a time
+  of zero is not the specification estimated; whether the counterfactuals put it back stays open.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c. The
+  engine keeps the zero, since the one time serves both the spillovers and the commute within a
+  block, and leaving the own block out would part the two. [inference]
 properties:
   choice_kind: gameplay-default
   key: arsw-travel-time

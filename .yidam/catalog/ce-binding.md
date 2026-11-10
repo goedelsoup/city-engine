@@ -409,3 +409,12 @@ saturation flow for the probes alone.
 At e26546b9 work_mode_choice reads bike's income term from the set and takes the employment density
 terms as given; game_work_mode_choice gives them from the open default, refusing to run if the
 pack's set carries density terms again.
+
+At 92ad336c game_internal_capture reads each use's PM-peak share entering as e_<code>_weekday_pm_peak
+from the rate's set if it gives one and otherwise from the one ITE set that does, refusing if
+none or several do or if the value is not a share, and records the pick in PeakRate's
+entering_pick. Office takes montgomery-2024's share beside san-mateo-2025's rate.
+
+At 6864e01c game_pavement reads Z_R and the terminal serviceability from the AASHTO set by the
+parameters their defaults name, and the design period, in years, from the design-ESAL set the
+pavement-esal-heavy-factor pick names. The subgrade modulus and the growth factor stay defaults.

@@ -236,7 +236,7 @@ not_a_corpus_claim = true
 value = "ite-2022"
 corpus = "land-use-activity"
 gap_kind = "selection"
-gap = "land-use-activity exports two models of when trips come in the day and names neither for the engine's use: ITE's weekday vehicle shares at a site's driveways, all 24 clock hours for LU 210, 215, 220 and 221 in set ite-2022, and the NTS weekday start-time distribution, with DfT's NTS 2025 for England hour by hour for each of five purposes and all purposes together, and FHWA's NHTS 2022 for the United States in five three-hour bins from 06:00 to 22:00."
+gap = "land-use-activity exports two models of when trips come in the day and names neither for the engine's use: ITE's weekday vehicle shares at a site's driveways, all 24 clock hours for LU 110, 140, 210, 215, 220, 221, 710 and 820 in set ite-2022, and the NTS weekday start-time distribution, with DfT's NTS 2025 for England hour by hour for each of five purposes and all purposes together, and FHWA's NHTS 2022 for the United States in five three-hour bins from 06:00 to 22:00."
 rationale = "The game's sites carry ITE land uses and make their trips at ITE's daily rates, and the ITE set gives the vehicle trips of those same land uses for every hour of the clock, so each site's trips follow its own land use's shares. The NTS shares are of person trips by residents of England, and NHTS 2022 has no hours outside 06:00 to 22:00. The shares are used as published: ITE's days sum to 99.9 to 100.2%, so a site makes up to 0.2% more or fewer trips in a day than its daily rate; the game runs hour by hour and never needs the day to sum to exactly 100. That ITE's General Urban/Suburban shares apply to the player's city, that the share of a site's trip ends in an hour is the share of its departures, and that each hour's trips are one steady flow through it, are the engine's assumptions, not corpus findings; the model's formulation is held at [inference], and the shares are the pack's. Land uses the set has no shares for take macro-demand-profile-without-ite-shares."
 used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load and sets each gate's rate each game hour from its sites' land uses."
 
@@ -246,9 +246,9 @@ not_a_corpus_claim = true
 value = "dft-nts-2025/all_purposes"
 corpus = "land-use-activity"
 gap_kind = "absent"
-gap = "ITE has no vehicle time-of-day sheet for LU 130, industrial park, and land-use-activity's pack exports no hourly shape for it, nor for LU 710, general office, or LU 820, shopping centre, whose rates the pack exports with no time-of-day shares. Its industrial-park node says that LU 110 and 140, the uses an industrial park mixes, peak at different hours, so a park's own peak hour depends on its mix, at [inference], and gives no shape."
-rationale = "The starter city's industrial parks, and the offices and shopping centre on its blocks, need some hour-by-hour shape, and the corpus gives none for them. The NTS 2025 all-purposes shares are the pack's only shape with a share for every hour that is not tied to another land use, and they are what the game spread every site's trips by before it took ITE's, so the parks run as they did. A park's trips are not all journeys to work, so no single NTS purpose is preferred. That an English all-purposes person-trip shape stands for an American industrial park's vehicle trips is the engine's assumption, not a corpus finding; the engine's peak probe found it gives LU 130 1.28 times ITE's AM peak-hour rate at 08:00 and 0.79 times its PM one in the busier of 16:00 and 17:00. The shares are the pack's. An office's day and a shop's are not a park's, and the engine has not measured how far the all-purposes shape is from either; that it stands for them is a gameplay stand-in. When the corpus holds a shape for each of LU 130, 710 and 820, or for the uses a park mixes, this entry is deleted."
-used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load for the starter city's LU 130 sites and its LU 710 and 820 blocks."
+gap = "ITE has no vehicle time-of-day sheet for LU 130, industrial park, and land-use-activity's pack at 5ed7e3a5 exports no hourly shape for it. From that pin set ite-2022 gives shares for every hour for LU 110 and 140, the uses an industrial park mixes, and for LU 710 and 820; the industrial-park node says 110 and 140 peak at different hours, so a park's own peak hour depends on its mix, at [inference], and gives no shape and no mix."
+rationale = "The starter city's industrial parks need some hour-by-hour shape, and the corpus gives none for them. The NTS 2025 all-purposes shares are the pack's only shape with a share for every hour that is not tied to another land use, and they are what the game spread every site's trips by before it took ITE's, so the parks run as they did. A park's trips are not all journeys to work, so no single NTS purpose is preferred. That an English all-purposes person-trip shape stands for an American industrial park's vehicle trips is the engine's assumption, not a corpus finding; the engine's peak probe found it gives LU 130 1.28 times ITE's AM peak-hour rate at 08:00 and 0.79 times its PM one in the busier of 16:00 and 17:00. The shares are the pack's. Blending 110's and 140's shapes would need a park's mix, which the node does not give. Until 5ed7e3a5 the offices and shopping centre took this shape too; they now take ITE's own. When the corpus holds a shape for LU 130, or a park's mix, this entry is deleted."
+used_by = "binding::game_demand_profiles, named in conformance/report.md. The game reads it through game::MacroDefaults::load for the starter city's LU 130 sites."
 
 [[entry]]
 id = "macro-trip-generation-rates"
@@ -590,12 +590,11 @@ used_by = "binding::game_esals_per_vehicle, named in conformance/report.md, thro
 [[entry]]
 id = "pavement-design-period-years"
 not_a_corpus_claim = true
-value = 20
-unit = "yr"
+value = "y_initial_service_life_flexible"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "civic-infrastructure's design-ESAL model (model/design-esal-accumulation.yml) accumulates a pavement's ESALs over a design period Y and exports no value for it; no pack gives a city street's design period."
-rationale = "Each street's pavement is designed for its own weekday ESALs over 20 years, a round design period for a flexible pavement, chosen for the game and not read as a standard. Before, every street had the structural number 4.61 of the AASHTO 1993 equation's worked example; designed for their own traffic the starter city's streets take 2.15 to 3.63 (street-design-probe at f0380aa), so the borrowed pavement lasted centuries on most of them."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 451e3caa exports the design-ESAL model's period Y as a flexible pavement's typical initial service life, 15 years, and as ranges for analysis periods, 15 to 25 years for low-volume paved roads and 30 to 50 for high-volume urban ones, in every truck-factor set."
+rationale = "Each street's pavement is designed for its own weekday ESALs over the initial service life, read from the set pavement-esal-heavy-factor picks; the periods are the same in every set. A design is for its initial service life rather than an analysis period, which may take rehabilitation in; taking it so is the engine's choice. Before 451e3caa the game designed for 20 years, its own round figure."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
 
 [[entry]]
@@ -632,23 +631,21 @@ used_by = "binding::game_pavement, through game::PavementDefaults::load."
 [[entry]]
 id = "pavement-reliability-z-r"
 not_a_corpus_claim = true
-value = 0.0
-unit = "1"
+value = "z_r_reliability_50"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "The AASHTO 1993 equation's reliability term Z_R is a designer's choice, and nothing in civic-infrastructure picks one for following a street's wear rather than designing it."
-rationale = "Zero, the mean: a street wears as the equation expects on average, not as a cautious design assumes. It also leaves out the overall standard deviation S0, which the pack gives only as a range."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 451e3caa exports Z_R at 50 percent reliability, 0, and ranges by urban functional class, a local road's from -0.841 to 0; it picks none for following a street's wear rather than designing it."
+rationale = "The mean: a street wears as the equation expects on average, not as a cautious design assumes. It also leaves out the overall standard deviation S0, which the pack gives only as a range. 0 is the upper end of a local road's range. Picking 50 percent is the engine's choice; the value is the pack's."
 used_by = "binding::game_pavement, which refuses any other value, through game::PavementDefaults::load."
 
 [[entry]]
 id = "pavement-terminal-serviceability"
 not_a_corpus_claim = true
-value = 2.5
-unit = "1"
+value = "p_t_major_highway"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "No pack gives the serviceability at which a city street is worn out."
-rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at 2.5, the fall of 1.7 that the equation's worked example in civic-infrastructure designs for. It is borrowed for the game, not read as a standard."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 451e3caa exports the AASHTO 1993 equation's terminal serviceability p_t only as 2.5, the floor recommended for design of major highways, and no p_t for a city street."
+rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at the pack's 2.5, a fall of 1.7, the delta_psi the pack exports with it. Taking a major highway's floor for every street in the game is the engine's choice; the value is the pack's."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::PavementDefaults::life_esals and the viewer's wear overlay read it."
 
 [[entry]]
@@ -982,46 +979,6 @@ rationale = "General office 710 for office, the shopping centre 820 for retail, 
 used_by = "binding::game_internal_capture, through game::CaptureDefaults::load. Nothing in the loop captures trips; the internal capture probe sets it on a hypothetical development."
 
 [[entry]]
-id = "ite-710-pm-entering-share"
-not_a_corpus_claim = true
-value = 17
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "unexported"
-omitted_node = "trip-generation-rate/ite-710-weekday-pm-peak.yml"
-span = "a standard deviation of 0.60; 17% of the trips enter. The AM page has 221 studies. [verified]"
-tier = "verified"
-gap = "land-use-activity's pack at 5098ad42 exports ITE 710's PM peak rate and not the share of its trips that enter, which its trip-generation-rate node gives."
-rationale = "The figure is the node's. It stands until the pack carries the split."
-used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide an office's PM trips into entering and exiting."
-
-[[entry]]
-id = "ite-221-pm-entering-share"
-not_a_corpus_claim = true
-value = 61
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "unexported"
-omitted_node = "trip-generation-rate/ite-221-weekday-pm-peak.yml"
-span = "and 61% of trips entering. The fitted curve is T = 0.39(X) + 0.34, R² 0.91. [verified]"
-tier = "verified"
-gap = "land-use-activity's pack at 5098ad42 exports ITE 221's PM peak rate and not the share of its trips that enter, which its trip-generation-rate node gives."
-rationale = "The figure is the node's. It stands until the pack carries the split."
-used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide flats' PM trips into entering and exiting."
-
-[[entry]]
-id = "ite-820-pm-entering-share"
-not_a_corpus_claim = true
-value = 50
-unit = "%"
-corpus = "land-use-activity"
-gap_kind = "open"
-open_node = "trip-generation-rate/ite-820-weekday-pm-peak.yml"
-gap = "land-use-activity's 820 node says no ITE 820 page has been read and holds the PM peak's directional split as open."
-rationale = "An even split, as nothing exported leans either way. It is a gameplay value, not a claim about shopping centres; the internal capture probe sweeps the share another use's trips enter to show how much the capture leans on a split."
-used_by = "binding::game_internal_capture, through game::CaptureDefaults::load, to divide retail's PM trips into entering and exiting."
-
-[[entry]]
 id = "nchrp-684-use-cap"
 not_a_corpus_claim = true
 value = "scale-pro-rata"
@@ -1068,7 +1025,7 @@ value = "pooled-efficient-gmm-division-and-reunification-of-berlin"
 corpus = "urban-land-markets"
 gap_kind = "selection"
 gap = "urban-land-markets exports Ahlfeldt, Redding, Sturm and Wolf's quantitative city with three parameter sets, efficient GMM estimates from Berlin's division, from its reunification, and pooled over both, each with the paper's three chosen shares, and names none for an engine's use. The model node holds open whether the spillover parameters estimated in Berlin hold in other cities."
-rationale = "The pooled set, the one the engine read around the pack before it carried the model, and the one whose rho is estimated with the smallest error. Running a Berlin estimate in the engine's city, at each estimate's mean, is the engine's doing, not a corpus claim."
+rationale = "The pooled set, the one the engine read around the pack before it carried the model, and the one whose rho is estimated with the smallest error. Running a Berlin estimate in the engine's city, at each estimate's mean, is the engine's doing, not a corpus claim. From 6fd9d823 urban-land-markets' model node holds that the authors take the pooled set themselves, to exploit all of the variation in the data, and run their counterfactuals with agglomeration on it."
 used_by = "binding::game_quantitative_city, through game::ArswDefaults::load, which the viewer's prices, a round of development and the arsw, pro forma and development probes read."
 
 [[entry]]
@@ -1102,8 +1059,8 @@ unit = "1/yr"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-finance-rate.yml"
-gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value."
-rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done."
+gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value. From 6fd9d823 its pro forma node holds US builders' debt in mid-2026, NAHB's AD&C survey, at contract rates of 7.0 to 8.1% plus about one point, and infers that 6% a year is below the cost of builders' debt before the equity behind it is priced; the rate stays open."
+rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done. The node's inference says the figure is low for a builder's whole cost of money; it is kept so the game develops as it did, and is not read from NAHB's rates, which price debt alone."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
@@ -1114,8 +1071,8 @@ unit = "yr"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "parameter/residual-land-value-pro-forma-build-period.yml"
-gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size."
-rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end."
+gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size. From 6fd9d823 its pro forma node holds the Census Survey of Construction's mean time from start to completion in 2025, 7.4 months for one-unit buildings and 19.1 for buildings of 20 or more units, construction alone, and infers that two years exceeds every structure type's construction time; the period stays open."
+rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end. Two years runs past construction alone, which the node's inference says; it is kept as a period that takes in the approvals and sale construction leaves out, and so the game develops as it did."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
@@ -1137,8 +1094,8 @@ unit = "%"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "model/residual-land-value-pro-forma.yml"
-gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time."
-rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time."
+gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time. From 6fd9d823 the pro forma node holds existing-use values for England, the VOA's 2019 typical values, £600,000 a hectare for industrial land outside London and £23,000 for agricultural, and holds the premium a landowner requires open."
+rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time. The VOA's values are English benchmarks for a typical site and the game's city has no such use on its blocks, so the round still weighs the residual against none."
 used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."
 
 [[entry]]
@@ -1170,8 +1127,8 @@ unit = "s"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
-gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by."
-rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks."
+gap = "The quantitative city's productivity and amenity sum densities discounted by travel time, a block's own among them, and urban-land-markets' model node holds open the time a block's own density was discounted by. From 6fd9d823 the node holds that the estimates leave a block's own density out of the spillover sums, and infers that counting it at full weight, a time of zero, is not the specification estimated; whether the counterfactuals put the own block back is held open."
+rationale = "No time: a block's own workers and residents count in full toward its productivity and amenity, and a commute within a block costs nothing, as the engine had it before this entry. A gameplay value, not a claim about blocks. The time serves both a block's spillovers and the commute within it, so leaving the own block out of the sums would part the two in the model's code; it is not yet done, and the game runs as it did."
 used_by = "binding::game_own_block_time, through game::BlockTimes::load."
 
 [[entry]]

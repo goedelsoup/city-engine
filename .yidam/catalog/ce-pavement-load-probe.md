@@ -46,3 +46,8 @@ The heavy share times 1.5 now lowers the links' mean serviceability after 20 yea
 times 2 to 0.3645, every link worn out before then, and after 4 rounds of development 22 links
 carry more than their pavement was designed for and 58 fewer, the 22 those worn out before 20
 years, at a mean serviceability of 2.5020.
+
+Read again at 6864e01c, with pavements designed for 15 years. The mean serviceability at 15 years
+is 1.0328 with the heavy share times 1.5 and 0.2275 times 2, against 1.2483 and 0.3650 at 20
+years, all 80 links worn out before; after 6 rounds of development 24 of 80 are worn out early
+and the mean is 2.5041.

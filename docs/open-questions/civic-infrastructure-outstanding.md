@@ -5,7 +5,15 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure's pack at `198ab99`, the engine's pin, which matches the
 corpus's computed pack today. It exports 5 models, 2 effects, 18 cost lines, 3 revenue rates
 and 2 price indices.
-**Status:** drafted; not yet carried over.
+**Status:** answered in part, read at civic-infrastructure `451e3ca`, re-pinned at `6864e01`.
+The pack gives a flexible pavement's 15-year initial service life and AASHTO's analysis periods,
+Z_R at 50 percent and by urban class, and a major highway's terminal serviceability 2.5, so
+`pavement-design-period-years`, `pavement-reliability-z-r` and
+`pavement-terminal-serviceability` become selections of them (item 3, in part). The design
+period falls from 20 years to 15, and streets are resurfaced sooner. That a major highway's
+serviceability serves every street, and the mean Z_R where the pack puts a collector's design Z_R
+below it, are the engine's choices. The growth factor, the design load rule and the subgrade
+modulus stand, as do the other items.
 
 ---
 

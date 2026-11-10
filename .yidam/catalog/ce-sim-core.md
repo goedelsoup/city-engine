@@ -1082,3 +1082,8 @@ At caef109c cheapest_routes grows one tree an origin rather than one a trip. It 
 in order of origin, grows each origin's tree once and walks every trip of it back from its
 destination, putting each route where its trip was. A tree depends on its origin alone, so
 every route is the one it was. The crate's 239 tests pass, in 3.61 s against 8.88 s before.
+
+At 166b6f1f the micro model keeps lanes closed to entry, set by close_to_entry. A vehicle that
+misses its path's next lane takes an open successor of its own lane, then of another lane on
+its link, before the first successor, so a closed street is not driven when the way on runs
+through it. Lens::set_closed closes a link in meso and its lanes in micro together.

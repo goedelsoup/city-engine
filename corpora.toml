@@ -24,7 +24,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/land-use-activity.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "d1f781c450bb02ce3777a6370b135ab19809cad0"
+pack_commit = "5ed7e3a58511d729aa9a2d52287476a576b56369"
 
 [corpus.travel-demand]
 path     = "../travel-demand"
@@ -48,7 +48,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/urban-land-markets.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "20294f3e46f8758cd97c3c4e08cad9786090d86d"
+pack_commit = "6fd9d823f96170e6ec96110363330efa9be60421"
 
 [corpus.civic-infrastructure]
 path     = "../civic-infrastructure"
@@ -60,7 +60,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/civic-infrastructure.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "198ab99ac40d427b457c5f0106654ce0f1840732"
+pack_commit = "451e3caa5473b725745121d534465d327f23840a"
 
 [corpus.urban-environment-health]
 path     = "../urban-environment-health"
