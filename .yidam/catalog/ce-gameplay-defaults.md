@@ -660,3 +660,10 @@ ite-221-pm-entering-share, which land-use-activity's pack at 5ed7e3a5 now gives 
 hourly shares, and macro-demand-profile-without-ite-shares now stands for LU 130 alone, whose
 shape the pack still does not give; it notes that 110 and 140 shapes exist and no mix of them is
 given.
+
+At 6864e01c pavement-terminal-serviceability, pavement-reliability-z-r and
+pavement-design-period-years become selections against civic-infrastructure's pack at 451e3caa:
+p_t_major_highway, 2.5; z_r_reliability_50, 0; and y_initial_service_life_flexible, 15 years,
+in place of the 20 the entry gave as the engine's own round figure. Taking a major highway's p_t
+for every street and a design for the initial service life rather than an analysis period are
+recorded as the engine's choices.

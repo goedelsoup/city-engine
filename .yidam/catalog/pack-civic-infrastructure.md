@@ -98,3 +98,13 @@ source's note says "The jurisdiction is a 20-city average of United States citie
 node's measured-in edge holds at inference." Its 1996 value notes the steel changing to "the
 fabricated 20-city price", and its 2021 value is "Printed \"12,133\", with a thousands
 separator, and held as 12133." Every value's span quotes its node's year and value lines.
+
+Copied at 6864e01c from corpus commit 451e3caa. The AASHTO 1993 flexible set gains delta_psi 1.7,
+p_t_major_highway 2.5, "the floor recommended for design of major highways", and
+z_r_reliability_50 0, each verified, and Z_R as ranges by urban functional class, for interstate
+and freeway, principal arterial, collector and local, the collector's -1.645 to -0.841 and the
+local's -0.841 to 0. Every
+design-ESAL truck-factor set gains the period Y: y_initial_service_life_flexible 15 yr, a flexible
+pavement's typical initial service life, and ranges, y_low_volume_paved 15 to 25 yr and
+y_high_volume_urban 30 to 50 yr, AASHTO's analysis periods, each verified. Nothing is removed or
+changed; the pack holds 5 models, 12 sets and 105 values. There are no fixtures.

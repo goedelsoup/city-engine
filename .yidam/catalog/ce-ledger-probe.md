@@ -49,3 +49,7 @@ on from there, at the game's budget years a game day. Its output:
       cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
       balance after 1 budget year: 1990 +0.0, 2002 -5036.7, 2023 -201.6, 2024 +2492.7, 2025 +763.6
       balance after 10 budget years: 1990 +0.0, 2002 -6121.9, 2023 -2016.4, 2024 +24927.4, 2025 +7635.6
+
+Read again at 6864e01c, with pavements designed for 15 years. The ring lowers the street line from
+260.3 to 174.7 thousand 2002 dollars a year; a cross through the mixed block still lowers the
+property tax from 2450.0 to 2413.1 thousand 2024 dollars.

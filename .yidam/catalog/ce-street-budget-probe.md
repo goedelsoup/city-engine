@@ -56,3 +56,7 @@ rather than each put whole on its cheapest route. Its output:
 
 Fewer links fall due at years 37 and 56 and more at 38 and 58, and one fewer at 20 and 41 and one
 more at 21 and 42; the run's totals are unchanged.
+
+Read again at 6864e01c, with pavements designed for 15 years. Over 60 years the 33.28 lane-km cost
+14099 thousand 2002 dollars, 235.0 thousand a year and 7.06 thousand a lane-km a year, against
+9859, 164.3 and 4.94 at 20 years; the first spending is 1381 thousand in year 14 and 2858 in year 15.

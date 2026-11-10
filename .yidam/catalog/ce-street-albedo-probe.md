@@ -54,3 +54,7 @@ The streets reflect 0.072 in year 20, 0.165 in year 40 and 0.169 in year 60.
 At ef6c1c99 its doc says the surface ages over the pack's seven_year_age by the gameplay default
 asphalt-albedo-course, no longer naming asphalt-albedo-aged-years. Its output is unchanged, 5%
 laid and 20% at 7 years.
+
+Read again at 6864e01c, with every street first resurfaced in year 14 or 15. The albedo is 0.100
+in year 17, 0.094 in year 30 and 0.100 in year 60, between 0.094 and 0.200 at the years the
+probe prints after year 7.

@@ -41,3 +41,7 @@ rather than each put whole on its cheapest route. Its output:
 
 The first resurfacings run as before, 18 to 21 years; only how many links fall in each later year
 moves.
+
+Read again at 6864e01c, with pavements designed for 15 years. The 27 minor arterials are first
+resurfaced in year 14 and the 53 collectors in year 15, against 18 and 20 to 21 at 20 years;
+each link is improved 3 to 4 times in 60 years, against 2 to 3, and none is reconstructed.

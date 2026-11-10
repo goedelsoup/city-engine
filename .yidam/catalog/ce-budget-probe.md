@@ -34,3 +34,8 @@ none, and prints a fifth line. Run with `-- 100 4`, the first and last lines cha
 
 and the other four lines are as above. With a charge of 0, 2384 vehicles cross in a day and the
 line takes 0.0; with 1, 2339 cross and it takes 584.8.
+
+Read again at 6864e01c, with pavements designed for 15 years and land-use-activity at 5ed7e3a5.
+Over 100 years the street line spends 260.3 thousand 2002 dollars a year, against 183.4, and
+235.0 over 60 years; the other lines are unchanged. 2349 vehicles cross the office cordon in a
+day uncharged, and at a charge of 4 the line takes 2158.0 thousand 1990 dollars.
