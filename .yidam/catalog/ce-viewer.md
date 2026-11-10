@@ -273,3 +273,8 @@ picked and every trial away from how the game loads it. The test
 t_picks_each_trial_in_turn_and_y_flips_it_and_the_readout_names_those_away holds that `Y` with
 nothing picked changes nothing, that the readout then says nothing, and that picking wraps
 after the last. The crate's 19 tests pass.
+At cbf33be7 the viewer draws each of the walkers' crossings end to end, from the walkway's ways
+that are crossings, white while Game::walk_shown says it shows WALK and red while it shows
+DON'T WALK. The test each_crossing_is_drawn_once_and_shows_walk_as_the_game_says holds that
+there is a line for each crossing and that over a minute of frames each shows both. The crate's
+20 tests pass.
