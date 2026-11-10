@@ -70,6 +70,14 @@ description: |
   ITE's General Urban/Suburban shares fit the player's city, and that a share of a site's trip
   ends is the share of its departures, are the engine's assumptions, not corpus findings.
   [inference]
+  At the re-pin 5ed7e3a5 the pack gives ite-2022 shares for LU 110, 140, 710 and 820 as well, and
+  from 92ad336c the starter city's block offices and shopping centre follow their own. [verified]
+  Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), both at 92ad336c. LU 710 is now busiest at
+  16:00 with 10.3% and LU 820 at 12:00 with 8.9%, where NTS's shape put both at 08:00 with 12.9%.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  92ad336c. Only LU 130 keeps [the shares without ITE's](macro-demand-profile-without-ite-shares.yml).
+  [verified] Source: the same.
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile

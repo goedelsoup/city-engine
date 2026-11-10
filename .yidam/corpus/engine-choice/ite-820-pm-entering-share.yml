@@ -1,6 +1,13 @@
 class: engine-choice
-label: "ITE 820 PM entering share: an even split"
+label: "ITE 820 PM entering share: an even split (retired)"
 description: |
+  Retired at 92ad336c. land-use-activity's pack, re-pinned at 5ed7e3a5, gives ITE 820's PM-peak
+  share entering, 48% in set palm-beach-county-2022, at inference, and the binding reads it as e_820_weekday_pm_peak
+  from the rate's set or from the one ITE set that gives it. [verified] Source: [the
+  pack](../../catalog/pack-land-use-activity.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at 92ad336c. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 92ad336c. The rest gives the entry
+  while it stood.
   A gameplay default, not a corpus claim: half of a shopping centre's PM peak-hour trips enter.
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at cece9b5.
   Its gap is an open claim: land-use-activity's 820 node says no ITE 820 page has been read and
