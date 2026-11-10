@@ -325,3 +325,13 @@ development defaults at the levy the game holds, at its step of LEVIES. The test
 the_levy_steps_through_its_shares_and_lowers_what_homes_leave_for_land now also saves the game
 at the first step, loads it again and holds that the prices open at the same step with the same
 readout. The crate's 23 tests pass.
+
+At a94dc3a9 the viewer builds a city in one place, a Session holding the game and every readout
+and control over it, by session(root, map), which startup uses and so does the new key O. O
+opens target/saved-city.toml in place of the city shown, putting a new resource for each readout
+and control, clearing the selection and the vehicle followed and keeping the speed and pause the
+viewer had, and the corner says whether it opened. K's message now names O. The test
+a_session_opened_on_a_saved_map_holds_the_city_as_it_was_saved steps the levy, develops, charges
+the cordon and runs half a second on the starter city, saves it and opens a session on the file,
+and holds that the ledger, founding, levy, levy step and cordon step are those saved, and that a
+session on a missing file is refused. The crate's 24 tests pass.
