@@ -18,8 +18,8 @@
 //!
 //! It splits commutes alone, from inside the city; play splits every trip, the parts beyond the
 //! gates too, and answers a charge through `Game::set_cordon` (the play split probe). travel-demand's pack exports the Stockholm and London charges' effects
-//! on traffic across their cordons with a sign and no magnitude, and the probe prints its own
-//! sign beside theirs; it fits nothing to them. Output is evidence about the engine, never about
+//! on traffic across their cordons with magnitudes, and the probe prints its own change beside
+//! theirs, labelled as the corpus's; it fits nothing to them. Output is evidence about the engine, never about
 //! cities.
 //!
 //!     cargo run --release -p game --example cordon-charge-probe -- [charges...]
@@ -97,6 +97,11 @@ fn main() -> Result<(), String> {
             100.0 * walk_bike / crossing
         );
     }
-    println!("travel-demand's pack: the Stockholm and London charges' traffic across their cordons, sign decrease, no magnitude exported");
+    let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
+    for id in ["stockholm-charge-cuts-cordon-traffic", "stockholm-charge-cuts-cordon-traffic-2013", "london-charge-cuts-zone-entries"] {
+        let e = td.effects.iter().find(|e| e.id == id).ok_or(format!("no {id}"))?;
+        let m = e.magnitude.as_ref().ok_or(format!("{id} has no magnitude"))?;
+        println!("travel-demand's {id}: {:?}, {} {}, the corpus's, {}", e.sign, m.value, m.unit.symbol(), m.basis);
+    }
     Ok(())
 }

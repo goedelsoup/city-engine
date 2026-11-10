@@ -123,11 +123,11 @@ From: `model/weidmann-speed-density-function.yml`
 
 ## `packs/travel-demand.json`
 
-Corpus `travel-demand` at `e6b5260277e3`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
+Corpus `travel-demand` at `dc95d96f682b`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
 
 Game trips go from each edge gate of the city to every other gate's exit in proportion to what that gate sends in, a gravity model with no deterrence, `gravity-without-deterrence` (gameplay default `macro-trip-distribution`, not a corpus claim; this corpus exports no trip distribution).
 
-Game workers would choose among drive alone, two shared rides, transit, bike and walk by Koppelman and Bhat's Model 26W on set `table-9-3-model-26w`, a motorized nest (θ 0.725) holding a shared-ride nest (θ 0.242) (gameplay default `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for bike's income term, read from its node's inferred −0.0097 by `koppelman-bhat-2006-model-26w-income-bike`). Nothing in the game runs it: its trips are ITE vehicle trips. Turning its shares back into vehicles, a shared ride of three or more would carry 3 (gameplay default `macro-shared-ride-3plus-occupancy`, not a corpus claim).
+Game workers would choose among drive alone, two shared rides, transit, bike and walk by Koppelman and Bhat's Model 26W on set `table-9-3-model-26w`, a motorized nest (θ 0.725) holding a shared-ride nest (θ 0.242) (gameplay default `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for the employment density terms, whose unit the pack holds open, read from their nodes by `koppelman-bhat-2006-model-26w-employment-density`). Nothing in the game runs it: its trips are ITE vehicle trips. Turning its shares back into vehicles, a shared ride of three or more would carry 3 (gameplay default `macro-shared-ride-3plus-occupancy`, not a corpus claim).
 
 
 ## `packs/urban-environment-health.json`

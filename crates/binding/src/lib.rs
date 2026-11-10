@@ -472,11 +472,11 @@ pub fn game_meso_walker_holds(defaults: &ChoicesFile) -> Result<bool, String> {
     }
 }
 
-/// Model 26W's coefficients from `set`, in SI, with `income_bike`, which the pack omits, given.
-/// Each mode's terms are read by its suffix: `shared_ride_2`, `shared_ride_3plus`, `transit`,
-/// `bike` and `walk`; vehicles per worker is one term for both shared rides, and the shared
-/// rides have no income term.
-pub fn work_mode_choice(set: &ParameterSet, income_bike: f64) -> Result<WorkModeChoice, String> {
+/// Model 26W's coefficients from `set`, in SI, with the employment density terms, which the pack
+/// omits, given by mode, drive alone first. Each mode's terms are read by its suffix:
+/// `shared_ride_2`, `shared_ride_3plus`, `transit`, `bike` and `walk`; vehicles per worker is
+/// one term for both shared rides, and the shared rides have no income term.
+pub fn work_mode_choice(set: &ParameterSet, employment_density: [f64; 6]) -> Result<WorkModeChoice, String> {
     const MODES: [&str; 5] = ["shared_ride_2", "shared_ride_3plus", "transit", "bike", "walk"];
     let by_mode = |term: &str| -> Result<[f64; 6], String> {
         let mut a = [0.0; 6];
@@ -489,7 +489,7 @@ pub fn work_mode_choice(set: &ParameterSet, income_bike: f64) -> Result<WorkMode
     Ok(WorkModeChoice {
         constant: by_mode("constant")?,
         cbd: by_mode("cbd")?,
-        employment_density: by_mode("employment_density")?,
+        employment_density,
         vehicles_per_worker: [
             0.0,
             vpw_shared,
@@ -498,7 +498,7 @@ pub fn work_mode_choice(set: &ParameterSet, income_bike: f64) -> Result<WorkMode
             si(set, "nl_vehicles_per_worker_bike")?,
             si(set, "nl_vehicles_per_worker_walk")?,
         ],
-        income: [0.0, 0.0, 0.0, si(set, "nl_income_transit")?, income_bike, si(set, "nl_income_walk")?],
+        income: [0.0, 0.0, 0.0, si(set, "nl_income_transit")?, si(set, "nl_income_bike")?, si(set, "nl_income_walk")?],
         cost_by_income: si(set, "nl_cost_by_income")?,
         time_motorized: si(set, "nl_time_motorized")?,
         time_non_motorized: si(set, "nl_time_non_motorized")?,
@@ -509,8 +509,10 @@ pub fn work_mode_choice(set: &ParameterSet, income_bike: f64) -> Result<WorkMode
 }
 
 /// How the game's workers would choose a mode: Koppelman and Bhat's Model 26W on the set the
-/// gameplay default `macro-work-mode-choice` names, with `income_bike` from the entry that
-/// quotes its node. The pick is the engine's; every other coefficient comes from the pack.
+/// gameplay default `macro-work-mode-choice` names, with the employment density terms from
+/// `koppelman-bhat-2006-model-26w-employment-density`, the nodes' values, which the pack omits
+/// while their unit is held open. The pick is the engine's; every other coefficient comes from
+/// the pack.
 pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, WorkModeChoice), String> {
     let id = "macro-work-mode-choice";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -519,8 +521,20 @@ pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(Str
         .ok_or_else(|| format!("{id} is {choice}; sim-core runs only Koppelman and Bhat's Model 26W"))?;
     let model = pack.models.iter().find(|m| m.node == KOPPELMAN_BHAT_NODE).ok_or("pack has no Koppelman and Bhat nested logit")?;
     let set = model.parameter_set(set_id).ok_or_else(|| format!("Koppelman and Bhat's nested logit has no parameter set {set_id}"))?;
-    let income_bike = unexported(defaults, "koppelman-bhat-2006-model-26w-income-bike", set, "nl_income_bike")?;
-    Ok((set_id.to_owned(), work_mode_choice(set, income_bike)?))
+    let density = "koppelman-bhat-2006-model-26w-employment-density";
+    if set.parameters.iter().any(|p| p.name.starts_with("nl_employment_density_")) {
+        return Err(format!(
+            "the pack's set {set_id} now carries employment density terms; delete gameplay default {density} and read the pack's"
+        ));
+    }
+    let c = defaults.get(density).ok_or_else(|| format!("gameplay-defaults.toml has no {density}"))?;
+    let unit = c.unit.ok_or_else(|| format!("{density} must give its unit"))?;
+    let values: Vec<f64> = c.value.as_array().into_iter().flatten().filter_map(|v| v.as_float()).collect();
+    let [sr2, sr3p, transit, bike, walk] = values[..] else {
+        return Err(format!("{density} must give five numbers, for shared ride 2, shared ride 3+, transit, bike and walk"));
+    };
+    let employment_density = [0.0, sr2, sr3p, transit, bike, walk].map(|v| unit.to_si(v));
+    Ok((set_id.to_owned(), work_mode_choice(set, employment_density)?))
 }
 
 /// The price year of Model 26W's money, the year its income terms' unit names on the set the
