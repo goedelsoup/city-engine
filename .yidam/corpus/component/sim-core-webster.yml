@@ -28,6 +28,14 @@ description: |
   which the flow ratios do not see, so the plan likely gives the arrows too much and the through
   phases too little. Webster also knows nothing of the pedestrian minimum greens the level's
   crossings need. [inference]
+  Read again at de981664, on the starter city's demand with ITE's shapes for offices and shops, Y
+  at 08:00 is 0.356 and the plan a 50.7 s cycle, with arrows of 7.6 s and through greens of 5.1
+  and 6.5 s. Routed under it, the mean trip takes 102.6 s against the level's 116.9, and the
+  busiest signalled movement runs at 0.267 of capacity against 0.296; an 18 m crossing still does
+  not fit its east–west green. [verified] Source: [the Webster timing
+  probe](../../catalog/ce-webster-timing-probe.md) at de981664. So the plan now routes better than
+  the level's, which the crossings still refuse, and the read at 8640f3d no longer describes the
+  city. [inference]
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/webster.rs
