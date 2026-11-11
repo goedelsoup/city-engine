@@ -96,3 +96,14 @@ household_combination_daily 0.038, each in 1/dwelling and verified, each node's 
 it, qrfm-household-trucks, reads destinations a household as destinations an occupied dwelling and
 holds origins equal to destinations, and exports no truck share of ITE's housing rates. Nothing is
 removed or changed.
+
+Its nodes, read at f966ab0, hold more in prose than the pack carries. The industrial-park node
+adds LU 150 Warehousing: "Mixes with 46 to 48% of the floor in warehousing reach 3.37", 130's
+daily rate, "But no such mix gives 130's peak hours, and it misses them in both directions".
+Mixing ITE's peak-hour rates by floor area gives 1.3 to 1.4 times 130's 0.34, and spreading the
+mixed day by the mixed shape gives 0.79 to 0.92 of 130's AM rate and 0.73 to 0.84 of its PM
+rate, so "the corpus names no mix", each at inference. The NCHRP 684 node holds that "When
+several rows and columns exceed their totals, the report sets no order", verified, and that "The
+NCHRP 8-51 tool caps the row or column with the largest excess first, at total − 1, re-ranks, and
+stops after five passes", verified, a rule it holds as "the authors' practice, not the report's
+text", at inference.
