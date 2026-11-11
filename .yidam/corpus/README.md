@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 44v / 9i / 0o | 2v / 0i / 0o | 185 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 38v / 7i / 0o | 3v / 0i / 0o | 162 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 40v / 7i / 0o | 3v / 0i / 0o | 168 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 24v / 2i / 0o | 2v / 0i / 0o | 130 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 26v / 8i / 0o | 1v / 0i / 0o | 123 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
@@ -168,13 +168,13 @@ Sorted by: kind, then alphabetically.
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 9v / 3i / 0o | 3v / 0i / 0o | 54 |
-| [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 18v / 9i / 0o | 2v / 0i / 0o | 94 |
+| [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 58 |
+| [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 19v / 9i / 0o | 2v / 0i / 0o | 97 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: free flow | 5 | 5v / 2i / 0o | 4v / 0i / 0o | 45 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 52 |
 | [macro-pedestrian-turns.yml](engine-choice/macro-pedestrian-turns.yml) | engine-choice | Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment | 10 | 4v / 3i / 0o | 7v / 0i / 0o | 76 |
-| [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 36 |
+| [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged the HCM control delay at its flow | 7 | 13v / 11i / 0o | 3v / 0i / 0o | 124 |
 | [macro-shared-ride-2-extra-time.yml](engine-choice/macro-shared-ride-2-extra-time.yml) | engine-choice | Macro shared ride of two, extra time: 5 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [macro-shared-ride-2-out-of-vehicle.yml](engine-choice/macro-shared-ride-2-out-of-vehicle.yml) | engine-choice | Macro shared ride of two, out of vehicle: 4 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
@@ -184,7 +184,7 @@ Sorted by: kind, then alphabetically.
 | [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 7v / 3i / 0o | 3v / 0i / 0o | 53 |
-| [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 15v / 5i / 0o | 3v / 0i / 0o | 74 |
+| [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
@@ -210,7 +210,7 @@ Sorted by: kind, then alphabetically.
 | [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 37 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-density-interval.yml](engine-choice/onramp-density-interval.yml) | engine-choice | Onramp density interval: 2 vehicles per km and lane | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-duration.yml](engine-choice/onramp-duration.yml) | engine-choice | Onramp duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
