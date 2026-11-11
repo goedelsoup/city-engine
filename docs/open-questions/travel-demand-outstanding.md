@@ -2,10 +2,10 @@
 
 **For:** a session working in travel-demand. Its maintainer carries this over; city-engine
 never writes to a corpus.
-**Read against:** travel-demand's pack at `dc95d96f`, the engine's pin, and the corpus's main
-at `9284fa6`.
+**Read against:** travel-demand's pack at `0bebf6c4`, the engine's pin, and the corpus's main
+at `2699f7a`.
 **Status:** this prompt gathers what is still open against travel-demand, refreshed at
-city-engine `b1993c83`. Items answered are dropped; the earlier prompts and this file's history
+city-engine `5d50eabf`. Items answered are dropped; the earlier prompts and this file's history
 hold what was answered and when.
 
 ---
@@ -35,18 +35,19 @@ claim about travel. Engine figures are evidence about the engine.
 
 ## Who travels
 
-Model 26W prices a mode for a worker of some income and vehicles a worker. No corpus holds the
-city's workers, their vehicles, or what their trips cost. So all of these are the engine's own:
-income (`macro-traveller-income`), vehicles a worker (`macro-traveller-vehicles-per-worker`),
-car cost a km (`macro-car-cost-per-km`), out-of-vehicle and extra times for driving alone and
-shared rides (`macro-drive-alone-out-of-vehicle`, `macro-shared-ride-2-extra-time`,
-`macro-shared-ride-2-out-of-vehicle`, `macro-shared-ride-3plus-extra-time`,
-`macro-shared-ride-3plus-out-of-vehicle`), how many ride in a shared ride of three or more
-(`macro-shared-ride-3plus-occupancy`), bike speed (`macro-bike-speed`), and whether the blocks
-are a CBD work zone (`macro-work-zone-cbd`).
+The game reads Model 26W's estimation sample for the times out of the vehicle, the shared rides'
+extra times and the bike speed, and picks its cost occupancy, 3.5, for a shared ride of three or
+more (`macro-shared-ride-3plus-occupancy`). The rest of the worker is still the engine's own.
 
-4. Does the corpus hold, or would it take in, the values Koppelman and Bhat's own data set
-   carries for these, or any source's typical values, labelled as typical?
+4. The pack withholds three of the sample's values for a unit the engine's schema does not yet
+   carry: household income, a median of 55.0 thousand 1990 dollars (`macro-traveller-income`);
+   vehicles a worker, a median of 1.00 (`macro-traveller-vehicles-per-worker`); and drive
+   alone's cost, 9.19 cents a mile plus 6.2 a trip outside the CBDs (`macro-car-cost-per-km`).
+   These wait on the engine, which would add 1000 USD1990, veh/worker and a money-per-distance
+   unit; nothing more is asked of the corpus for them.
+   The pack exports the sample's 28.9% of workers in a CBD zone, which is a share and not a
+   zone's status (`macro-work-zone-cbd`). Would the corpus say what makes a work zone a CBD, in
+   terms a generic city's blocks could be read by?
 5. Which car time should a mode choice read: a trip's time on empty streets, or under the
    traffic its own choices make (`macro-mode-split-car-time`)?
 
@@ -76,8 +77,9 @@ default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-travel-demand's main has moved from `dc95d96` to `9284fa6`, and nothing it adds speaks to an
-item here. `51c1b0c` (compute: engine-pack — 3 files at dc95d96) writes the pack the engine
-already carries; the engine's `packs/travel-demand.json` is byte for byte the computed pack on
-main. `541ac64` and `9284fa6` refresh REGEN blocks, and `3ad76a7` merges the phase whose
-commits up to `dc95d96` the pin already reads. No re-pin is owed.
+city-engine re-pinned travel-demand at `0bebf6c4` (city-engine `5d50eabf`). The pin reads the
+engine-pack-estimation-sample-set phase, whose second set for Model 26W answers item 4 of the
+last prompt in large part: six defaults retired, the occupancy became a selection, and what stays
+out is held for the engine's units. Since the pin main has moved only by that phase's operational
+commits and its merge: `0e7d0ff` computes the pack at `0bebf6c`, `b02fcd9` refreshes REGEN
+blocks, and `2699f7a` merges the phase.

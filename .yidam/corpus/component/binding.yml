@@ -33,7 +33,10 @@ description: |
   gameplay defaults give (see [the baseline
   occupancy](../engine-choice/macro-person-trip-baseline-occupancy.yml) and [the shared-ride
   occupancy](../engine-choice/macro-shared-ride-3plus-occupancy.yml)). [verified] Source:
-  [the binding crate](../../catalog/ce-binding.md) at 79cf5ea.
+  [the binding crate](../../catalog/ce-binding.md) at 79cf5ea. From 5d50eabf the shared-ride
+  occupancy is read from travel-demand's pack, at the parameter its selection names, and
+  game_traveller reads the traveller's times and bike speed from the same set. [verified]
+  Source: the binding crate at 5d50eabf.
 properties:
   crate: binding
   source_path: crates/binding

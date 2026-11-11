@@ -387,10 +387,12 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              `macro-work-mode-choice`, not a corpus claim; the coefficients are the pack's, but for the employment density \
              terms, whose unit the pack holds open, read from their nodes by `koppelman-bhat-2006-model-26w-employment-density`). Nothing in the game runs it: \
              its trips are ITE vehicle trips. Turning its shares back into vehicles, a shared ride of three or more would \
-             carry {} (gameplay default `macro-shared-ride-3plus-occupancy`, not a corpus claim).\n",
+             carry {}, the pack's estimation-sample occupancy that gameplay default `macro-shared-ride-3plus-occupancy` picks \
+             (the pick, not the value, is the engine's). Its times out of the vehicle, its shared rides' extra times and its \
+             bike speed are read from the same set.\n",
             m.motorized_theta,
             m.shared_ride_theta,
-            binding::game_shared_ride_3plus_occupancy(defaults)?
+            binding::game_shared_ride_3plus_occupancy(pack, defaults)?
         );
     }
     if pack.models.iter().any(|m| m.node == binding::NCHRP_758_NODE) {

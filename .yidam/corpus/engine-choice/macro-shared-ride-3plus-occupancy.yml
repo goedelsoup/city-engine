@@ -1,6 +1,14 @@
 class: engine-choice
-label: "Macro shared-ride 3+ occupancy: three persons"
+label: "Macro shared-ride 3+ occupancy: 3.5, the estimation sample's cost occupancy"
 description: |
+  From 5d50eabf a selection, not a corpus claim: travel-demand's pack, re-pinned at 0bebf6c, exports
+  two occupancies for the mode in Model 26W's estimation sample, sample_sr3_cost_occupancy, 3.5
+  persons/veh at inference, the riders the sample splits a car's cost among, and
+  sample_sr3_recorded_occupancy, 3.9 at verified, and names neither for the engine. [verified]
+  Source: [the pack](../../catalog/pack-travel-demand.md), read at 5d50eabf. The entry picks the cost occupancy, and the binding reads it from
+  the pack, refusing a bare number. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding crate](../../catalog/ce-binding.md) at 5d50eabf. Picking it, so a
+  rider's share of a car's cost is the one Model 26W was fitted to, and using it to count
+  vehicles too, is the engine's choice. [inference] The rest gives the entry while it gave 3.
   A gameplay default, not a corpus claim: each of Model 26W's shared rides of three or more
   carries 3 persons when the game would turn a split's riders back into vehicles. [verified]
   Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and

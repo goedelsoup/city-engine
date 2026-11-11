@@ -11,6 +11,11 @@ description: |
   ModeSplitDefaults, when the game splits its trips by mode in play (see [the split in
   play](../design-decision/mode-choice-splits-play-trips.yml)). [verified] Source: the same, the
   entry's used_by.
+  At the re-pin at 5d50eabf the gap names the estimation sample's drive-alone cost, 9.19 cents a
+  mile plus 6.2 a trip outside the CBDs, which the pack withholds for want of a unit of money over
+  a distance. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf. Its per-trip part has no place in
+  the engine's per-km figure, so the value is unchanged. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-car-cost-per-km

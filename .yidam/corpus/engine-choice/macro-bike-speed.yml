@@ -1,6 +1,13 @@
 class: engine-choice
-label: "Macro bike speed: 15 km/h"
+label: "Macro bike speed: 15 km/h (retired)"
 description: |
+  Retired at 5d50eabf. travel-demand's pack, re-pinned at 0bebf6c, carries Model 26W's estimation
+  sample as a second set, mtc-1990-estimation-sample, which exports sample_bike_speed, 15.0 km/h over in-vehicle and out-of-vehicle time together, at verified, and the
+  binding reads it there. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and [the binding crate](../../catalog/ce-binding.md), both read at 5d50eabf. The gameplay
+  defaults no longer hold the entry, which gave 15 km/h. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf. That the
+  game's workers share the sample's value is the engine's reading; the corpus holds the sample's
+  values typical of the data the coefficients were fitted to. [inference] The rest gives the entry
+  while it stood.
   A gameplay default, not a corpus claim: a cyclist rides at 15 km/h over a trip's whole length.
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at bc153b57. Its
   gap is absent: Model 26W prices biking by its time, and no corpus holds how fast the city's

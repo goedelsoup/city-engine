@@ -16,6 +16,10 @@ description: |
   2195.0 thousand 1990 dollars a year. [verified] Source: [the budget
   probe](../../catalog/ce-budget-probe.md) at cd4536ac. The takings scale with the days, so the
   figure is the default's as much as the charge's. [inference]
+  At the re-pin at 5d50eabf the gap says the charges' effects carry magnitudes, on weekday
+  crossings, vehicle-km or entries, and still no node holds on how many days a year a charge is
+  levied. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  5d50eabf. The value is unchanged.
 properties:
   choice_kind: gameplay-default
   key: cordon-charge-days-a-year

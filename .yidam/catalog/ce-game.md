@@ -1153,3 +1153,8 @@ entry as well as its meso link.
 
 At 33d6ecd2 MesoDefaults::load_under requires traffic-design's cell transmission model and reads
 meso-merge-shares and meso-lane-group-diverge before building the meso tier's curve and charges.
+
+At 5d50eabf PersonTripDefaults::load and ModeSplitDefaults::load load the travel-demand pack and
+pass it to the binding. The warm-start test now allows the assignment one step, with each flow
+within 2% of the largest: it prices the routes at their own flows, not the settled mean they were
+found at, so a gap just under the tolerance may take one more. The crate's 111 tests pass.
