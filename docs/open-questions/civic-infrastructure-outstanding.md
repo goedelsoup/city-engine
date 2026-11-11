@@ -2,10 +2,10 @@
 
 **For:** a session working in civic-infrastructure. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** civic-infrastructure's pack at `451e3caa`, the engine's pin, and the corpus's
-main at `71520ba`, whose computed pack is the pin's. It exports 5 models, 2 effects, 18 cost
+**Read against:** civic-infrastructure's pack at `e80554f`, the engine's pin, and the corpus's
+main at `f680bfe`, whose computed pack is the pin's. It exports 5 models, 2 effects, 44 cost
 lines, 3 revenue rates and 2 price indices.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `b1993c83`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `ff669afd`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -17,11 +17,12 @@ claim about infrastructure.
 ## Streets
 
 1. The HERS overlay thicknesses (Table 4-9) stay out for want of an inch unit
-   ([civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md)), and
-   FHWA's 2016 rows are to sit beside the 2002 lines once read
-   ([civic-infrastructure-price-index-export.md](civic-infrastructure-price-index-export.md)).
-2. The pack prices resurfacing and reconstructing a street that is there, and holds no cost of
-   building one where there was none (`street-build-cost-stand-in`). Nothing says how long
+   ([civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md)).
+   FHWA's 2016 rows now sit beside the 2002 lines.
+2. The pack prices resurfacing, reconstructing, adding a lane to and re-aligning a street that
+   is there, and FHWA's 2016 lines a new alignment, each scoped as not the cost of a road where
+   none was; it holds no cost of building one where there was none
+   (`street-build-cost-stand-in`). Nothing says how long
    building takes (`street-construction-days`).
 3. The design-ESAL model holds no growth factor for a city street, and nothing says when a
    street is designed again, or whether it is rebuilt thicker as the land beside it grows
@@ -35,7 +36,8 @@ claim about infrastructure.
    (`pavement-hers-functional-class`, `pavement-arterial-class`, `pavement-arterial-share`).
    HERS decides at the start of a funding period and gives none
    (`pavement-improvement-period-years`). HERS-ST's costs are by urban area size, and the
-   game's city has none (`street-cost-urban-area-size`).
+   game's city has none (`street-cost-urban-area-size`); the 2016 lines add major urbanized,
+   whose bounds the corpus holds open.
 5. The 35 truck factors come in seven sets and the corpus prefers none
    (`pavement-esal-heavy-factor`). The empty truck's factor and the AASHTO load-equivalency
    equation are held open.
@@ -63,8 +65,8 @@ claim about infrastructure.
 10. No rate at which a city borrows and no limit on what it may owe are held. The property tax
     line notes a debt service share of Fort Worth's rate and no interest rate
     (`ledger-borrowing-rate`, `ledger-debt-limit-years`).
-11. The corpus names FHWA's 2016 re-estimate for street costs and ENR's index for mains, and
-    ENR's ends at 2022: no exported construction series reaches the takings' years, and no
+11. The corpus names FHWA's 2016 re-estimate for street costs, now exported with no line carried
+    between 2002 and 2016 dollars, and ENR's index for mains, and ENR's ends at 2022: no exported construction series reaches the takings' years, and no
     source read settles an index for the water rates or the property tax
     (`ledger-price-index`). The engine carries every line by CPI-U to 2025.
 
@@ -84,14 +86,16 @@ default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-civic-infrastructure's main has four commits past `451e3ca`: `54ee744` computes the pack at the
-pin, `797f7ca` refreshes REGEN blocks, and `71520ba` merges the phase. The pack at main is the
-pin's, byte for byte, so nothing here asks for a re-pin. One commit speaks to the items.
+The engine re-pinned at `ff669afd` to `e80554f`. Two phases on civic-infrastructure's main
+answer parts of items 1, 2 and 11, and change no line the engine reads.
 
-- `88ce5a2` (decision, on item 3) records that the pack's Z_R, p_t and Y answer the prompt's
-  design inputs, and says what stays out. "No p_t is held for a local street", held open; the
-  two M_R are "held, omitted for its unit", and "When the schema gains the spelling, they go
-  out as stated"; "No source held gives a city street's growth", held open, "so nothing is
-  exported"; and "What traffic makes a road high- or low-volume" is held open. It reads the
-  design load as "the opening year's traffic carried forward by G over Y" in the model's
-  prose, with no value. Items 1–2 and 4–14 it leaves "unchanged by this amendment".
+- street-build-cost (`7cf4219`) exports HERS-ST 2002's added-lane and re-alignment costs, each
+  scoped "not the cost of a road where none was", and names neither for the engine: "the pack
+  gives candidates, and the selection, if the engine makes one, is a gameplay default". The
+  days a build takes are still unheld (item 2).
+- hers-2016-costs (`e80554f`) exports FHWA's 2016 re-estimate for five urban classes by four
+  works, "Beside the 2002 lines, not in place of them", with no line converted between years
+  (items 1 and 11). The overlay thicknesses still wait on an inch unit (item 1).
+
+The engine still prices streets from the 2002 lines at reconstruction; its gaps now name the
+new lines.
