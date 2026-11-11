@@ -431,3 +431,11 @@ At 5d50eabf the binding adds MTC_1990_SAMPLE_SET and estimation_sample. game_tra
 travel-demand pack and reads the out-of-vehicle times, the shared rides' extra times and the bike
 speed from the sample set; game_shared_ride_3plus_occupancy takes the pack and reads the
 sample-set parameter its selection names, refusing a bare number.
+
+At bcdfe582 the binding adds ARSW_AUTHORS_SET and CICCONE_HALL_ZONE_RULE. game_quantitative_city reads
+the one set whose context begins "The set the authors use", refusing none or more than one, and
+no longer reads arsw-set. game_density_production takes only the pack and sums the relation by γ
+once the set's context says a model summing it zone by zone with no capital to move reads gamma.
+game_pro_forma reads the bands from the one set carrying developer_profit and professional_fees,
+and value_over_cost from the one set carrying it, NAHB's 2024 set, in 1; the finance rate and the
+build period are read as unexported entries.

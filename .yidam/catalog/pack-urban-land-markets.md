@@ -53,3 +53,14 @@ are those at 20294f3; only its corpus commit moved. What changed is in the nodes
 pro forma node now gives builders' debt rates, construction times and existing-use values that
 the pack does not export, and the quantitative city's node holds the pooled set to be the
 authors' own and the own block left out of the estimated sums.
+
+Re-read at bcdfe582, pinned at urban-land-markets ea7287ecb494821a. The pro forma gains a second set,
+nahb-2024-new-home-price-breakdown, with value_over_cost 1.34 in 1, a point at inference. The
+quantitative city's three sets and Ciccone and Hall's set now carry context: the pooled set is
+the one the authors use, at verified, and a model summing the relation zone by zone with no
+capital to move reads gamma, at inference. Costs gain NAHB's construction cost per dwelling,
+428215 USD2024/dwelling, and values gain the Dallas–Fort Worth apartment price, 183000
+USD2026/dwelling, both at inference and scoped against the pairings an engine would make. The
+omissions list the finance rate, 7.01 to 8.09 percent a year, and the build period, 7.5 to 21.7
+months, both at inference and withheld for a unit the schema lacked. Every ARSW and Ciccone–Hall
+parameter, the effects and the bands are unchanged.

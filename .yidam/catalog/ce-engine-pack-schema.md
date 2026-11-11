@@ -127,3 +127,7 @@ the inference values in unit index. docs/corpus-contract.md now says dollars of 
 are never converted "unless an exported price index is used, and then the conversion is the
 engine's". Two tests in crates/pack/tests/load.rs hold it to each refusal, a missing year read
 as none and a value's span missing from its node reported. No committed pack has the section.
+
+At bcdfe582 the unit enum adds mo, the Julian month, a twelfth of yr, and %/yr, a rate in percent a
+year converted to per second; crates/pack/src/units.rs adds Month and PercentPerYear, each tested
+against yr and 1/yr.
