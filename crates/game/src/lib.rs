@@ -433,7 +433,7 @@ impl NoiseExposureDefaults {
         let ueh = pack::load(&root.join("packs/urban-environment-health.json")).map_err(|e| e.to_string())?;
         Ok(NoiseExposureDefaults {
             rolling: binding::game_rolling_noise(&ueh)?,
-            lden: binding::game_lden(&defaults)?,
+            lden: binding::game_lden(&ueh, &defaults)?,
             ihd: binding::game_road_noise_ihd(&ueh, &defaults)?,
         })
     }
@@ -6178,25 +6178,92 @@ mod tests {
         assert_eq!(by_price_year(&same)[1], (2002, lines[0].a_year + lines[1].a_year, 0.0));
     }
 
+    /// urban-environment-health's pack as it would be once it carries the Lden exposure and the
+    /// IHD effect's threshold in the places city-engine's schema gives them, with the spans its
+    /// generator holds for them; the shape is under test, not the corpus.
+    fn ueh_with_lden(root: &Path) -> Pack {
+        let mut ueh = pack::load(&root.join("packs/urban-environment-health.json")).unwrap();
+        let src = |span: &str| pack::Source { node: binding::LDEN_NODE.into(), span: span.into(), tier_span: None, note: None };
+        let period = |name: &str, start: &str, end: &str| pack::Period {
+            name: name.into(),
+            start: start.into(),
+            end: end.into(),
+            movable: true,
+            tier: pack::Tier::Verified,
+            source: src("by default 07.00 to 19.00, 19.00 to 23.00 and 23.00 to 07.00 local time."),
+        };
+        let template = ueh.source_terms[0].parameter_sets[0].parameters[0].clone();
+        let penalty = |name: &str, value: f64| pack::Parameter {
+            name: name.into(),
+            value: Some(value),
+            unit: pack::Unit::Decibel,
+            tier: pack::Tier::Verified,
+            source: src("with a 5 dB penalty"),
+            ..template.clone()
+        };
+        ueh.exposures.push(pack::Exposure {
+            node: binding::LDEN_NODE.into(),
+            label: "Lden".into(),
+            metric: "Lden".into(),
+            unit: pack::Unit::Decibel,
+            parameters: vec![penalty("evening_penalty", 5.0), penalty("night_penalty", 10.0)],
+            periods: vec![period("day", "07:00", "19:00"), period("evening", "19:00", "23:00"), period("night", "23:00", "07:00")],
+        });
+        let effect = ueh.effects.iter_mut().find(|e| e.id == binding::ROAD_NOISE_IHD_EFFECT).unwrap();
+        effect.magnitude.as_mut().unwrap().threshold = Some(pack::Threshold {
+            value: 54.0,
+            unit: pack::Unit::Decibel,
+            tier: pack::Tier::Verified,
+            source: src("The curve suggests a threshold at 54 dB,"),
+        });
+        ueh
+    }
+
+    #[test]
+    fn the_lden_and_its_ihd_threshold_come_from_the_pack_once_it_carries_them_and_its_defaults_must_go() {
+        let root = pack::repo_root().unwrap();
+        let (_, mut defaults) = traffic_design(&root).unwrap();
+        let ueh = pack::load(&root.join("packs/urban-environment-health.json")).unwrap();
+        let (from_defaults, (_, risk)) =
+            (binding::game_lden(&ueh, &defaults).unwrap(), binding::game_road_noise_ihd(&ueh, &defaults).unwrap());
+        let carried = ueh_with_lden(&root);
+        assert!(binding::game_lden(&carried, &defaults).unwrap_err().contains("delete the gameplay default lden-hours"));
+        assert!(binding::game_road_noise_ihd(&carried, &defaults)
+            .unwrap_err()
+            .contains("delete the gameplay default road-noise-ihd-threshold"));
+        defaults
+            .entries
+            .retain(|c| !["lden-hours", "lden-evening-penalty", "lden-night-penalty", "road-noise-ihd-threshold"].contains(&c.id.as_str()));
+        let l = binding::game_lden(&carried, &defaults).unwrap();
+        let f = &from_defaults;
+        assert_eq!(
+            (l.day_from, l.evening_from, l.night_from, l.evening_penalty, l.night_penalty),
+            (f.day_from, f.evening_from, f.night_from, f.evening_penalty, f.night_penalty)
+        );
+        assert_eq!(binding::game_road_noise_ihd(&carried, &defaults).unwrap().1.threshold, risk.threshold);
+        assert!(binding::game_lden(&ueh, &defaults).is_err(), "neither the pack nor a default gives the hours");
+    }
+
     #[test]
     fn streets_are_laid_dark_and_brighten_until_each_is_resurfaced() {
         let root = pack::repo_root().expect("repo root");
         let g = Game::load(&root).expect("starter city");
         let p = PavementDefaults::load(&root).expect("pavement defaults");
         let (set, a) = EnvironmentDefaults::load(&root).expect("environment defaults").albedo;
-        assert_eq!(set, "epa-2012");
-        assert_eq!((a.initial, a.aged, a.aged_years), (0.05, 0.20, 7.0));
+        assert_eq!(set, "roesler-sen-2016");
+        assert_eq!((a.alpha_0, a.a, a.b), (0.1214, 0.1056, 0.0152));
         let done = g.improvements(&p, 60.0);
         let new = g.street_albedo(&a, &done, 0.0);
         let (area, mean) = mean_albedo(&new);
         let lanes: f64 = g.lane_metres().iter().sum();
         assert!((area - lanes * g.city().grid.lane_width).abs() < 1e-6);
-        assert!(new.iter().all(|&(_, albedo)| albedo == 0.05) && (mean - 0.05).abs() < 1e-12);
+        assert!(new.iter().all(|&(_, albedo)| albedo == 0.1214) && (mean - 0.1214).abs() < 1e-12);
         let first = done.iter().filter_map(|d| d.first().map(|&(y, _)| y)).fold(f64::INFINITY, f64::min);
         let before = g.street_albedo(&a, &done, first - 0.5);
-        assert!(before.iter().all(|&(_, albedo)| albedo == 0.20), "every street is aged before the first resurfacing at {first}");
+        let aged = a.at(first - 0.5);
+        assert!(before.iter().all(|&(_, albedo)| albedo == aged), "every street is aged before the first resurfacing at {first}");
         let after = g.street_albedo(&a, &done, first);
-        assert!(after.iter().any(|&(_, albedo)| albedo == 0.05) && mean_albedo(&after).1 < 0.20);
+        assert!(after.iter().any(|&(_, albedo)| albedo == 0.1214) && mean_albedo(&after).1 < aged);
         assert_eq!(mean_albedo(&[]), (0.0, 0.0));
     }
 

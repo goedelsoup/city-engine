@@ -146,20 +146,19 @@ impl Lden {
     }
 }
 
-/// The share of incoming shortwave radiation an asphalt road surface reflects as it ages: its
-/// reflectance when laid, and the reflectance it reaches after `aged_years`.
+/// The share of incoming shortwave radiation an asphalt road surface reflects as it ages, in
+/// the aging model's form α(N) = α0 + A·N^B, N the years since it was laid.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct AsphaltAlbedo {
-    pub initial: f64,
-    pub aged: f64,
-    pub aged_years: f64,
+    pub alpha_0: f64,
+    pub a: f64,
+    pub b: f64,
 }
 
 impl AsphaltAlbedo {
-    /// The surface's albedo `years` after it was laid: rising in a straight line from
-    /// `initial` to `aged` over `aged_years`, then held at `aged`.
+    /// The surface's albedo `years` after it was laid, α0 when laid and never before.
     pub fn at(&self, years: f64) -> f64 {
-        self.initial + (self.aged - self.initial) * (years / self.aged_years).clamp(0.0, 1.0)
+        self.alpha_0 + self.a * years.max(0.0).powf(self.b)
     }
 }
 
@@ -227,11 +226,11 @@ mod tests {
     }
 
     #[test]
-    fn asphalt_brightens_from_laid_to_aged_and_then_holds() {
-        let a = AsphaltAlbedo { initial: 0.05, aged: 0.20, aged_years: 7.0 };
-        assert_eq!(a.at(0.0), 0.05);
-        assert!((a.at(3.5) - 0.125).abs() < 1e-12);
-        assert_eq!(a.at(7.0), 0.20);
-        assert_eq!(a.at(30.0), 0.20);
+    fn asphalt_brightens_almost_at_once_and_then_barely() {
+        let a = AsphaltAlbedo { alpha_0: 0.1214, a: 0.1056, b: 0.0152 };
+        assert_eq!((a.at(0.0), a.at(-1.0)), (0.1214, 0.1214));
+        assert!((a.at(1.0) - 0.2270).abs() < 1e-12);
+        assert!(a.at(1.0 / 365.25) > 0.21, "nearly a step within the first year");
+        assert!((a.at(8.0) - 0.2304).abs() < 1e-4 && a.at(30.0) < 0.233);
     }
 }

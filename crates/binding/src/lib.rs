@@ -65,6 +65,7 @@ pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm
 pub const ROLLING_NOISE_NODE: &str = "source-term/cnossos-rolling-noise.yml";
 pub const ASPHALT_ALBEDO_NODE: &str = "source-term/asphalt-pavement-albedo.yml";
 pub const ROAD_NOISE_IHD_EFFECT: &str = "road-noise-raises-ihd-incidence";
+pub const LDEN_NODE: &str = "exposure/road-traffic-noise-lden.yml";
 /// The octave bands CNOSSOS-EU's coefficients are given for, Hz.
 pub const OCTAVE_BANDS: [u32; 8] = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
 
@@ -742,37 +743,60 @@ pub fn game_rolling_noise(pack: &Pack) -> Result<([String; 2], RollingNoise), St
     Ok(([coefficients.id.clone(), reference.id.clone()], RollingNoise { bands, v_ref: si(reference, "v_ref")? }))
 }
 
-/// How the game's asphalt reflects shortwave radiation as it ages, from the source term's one
-/// set: its reflectance when laid and at seven years, and the age of the second,
-/// `seven_year_age`, with the set's id. The course between is the gameplay default
-/// `asphalt-albedo-course`, the engine's; that a resurfacing restarts the street at the first is
-/// the set's context.
+/// How the game's asphalt reflects shortwave radiation as it ages: the aging model's α0, A and
+/// B from the source term's set the gameplay default `asphalt-albedo-set` names, with the set's
+/// id. That an overlay restarts the course is the set's context; that a reconstruction does
+/// too, and that one site's course is every street's, are the engine's.
 pub fn game_asphalt_albedo(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, AsphaltAlbedo), String> {
     let term = pack.source_terms.iter().find(|t| t.node == ASPHALT_ALBEDO_NODE).ok_or("pack has no asphalt pavement albedo source term")?;
-    let [set] = term.parameter_sets.as_slice() else {
-        return Err(format!("asphalt pavement albedo has {} sets; the game reads one", term.parameter_sets.len()));
-    };
-    match choice_str(defaults, "asphalt-albedo-course")? {
-        "linear" => {}
-        other => return Err(format!("asphalt-albedo-course is {other}; sim-core runs linear")),
-    }
-    let albedo = AsphaltAlbedo {
-        initial: si(set, "solar_reflectance_initial")?,
-        aged: si(set, "solar_reflectance_seven_years")?,
-        aged_years: match set.get("seven_year_age") {
-            Some(p) if p.unit == Unit::Year && p.value.is_some_and(|v| v > 0.0) => p.value.unwrap_or_default(),
-            _ => return Err(format!("{}/seven_year_age must be a positive number of years", set.id)),
-        },
-    };
+    let id = choice_str(defaults, "asphalt-albedo-set")?;
+    let set = term.parameter_sets.iter().find(|s| s.id == id).ok_or_else(|| format!("asphalt pavement albedo has no set {id}"))?;
+    let albedo = AsphaltAlbedo { alpha_0: si(set, "aging_alpha_0")?, a: si(set, "aging_a")?, b: si(set, "aging_b")? };
     Ok((set.id.clone(), albedo))
 }
 
 /// The day–evening–night level's periods and penalties: the hours its day, evening and night
-/// begin, the gameplay default `lden-hours`, and the evening's and the night's penalties,
-/// `lden-evening-penalty` and `lden-night-penalty`, the exposure node's figures, which the pack
-/// does not carry.
-pub fn game_lden(defaults: &ChoicesFile) -> Result<Lden, String> {
-    let id = "lden-hours";
+/// begin, and the evening's and the night's penalties. They are the pack's exposure
+/// `road-traffic-noise-lden` when it carries one, and until then the gameplay defaults
+/// `lden-hours`, `lden-evening-penalty` and `lden-night-penalty`, the exposure node's figures
+/// read around the pack. A pack that carries them while a default still stands is refused, so
+/// the default is deleted as the pack fills its gap.
+pub fn game_lden(pack: &Pack, defaults: &ChoicesFile) -> Result<Lden, String> {
+    const IDS: [&str; 3] = ["lden-hours", "lden-evening-penalty", "lden-night-penalty"];
+    if let Some(x) = pack.exposures.iter().find(|x| x.node == LDEN_NODE) {
+        if let Some(id) = IDS.iter().find(|id| defaults.get(id).is_some()) {
+            return Err(format!("the pack carries {LDEN_NODE}; delete the gameplay default {id}"));
+        }
+        let period = |name: &str| -> Result<(usize, &str, &str), String> {
+            let p = x.period(name).ok_or_else(|| format!("{LDEN_NODE} has no {name} period"))?;
+            match (p.start_hour(), p.start.ends_with(":00")) {
+                (Some(h), true) => Ok((h, p.start.as_str(), p.end.as_str())),
+                _ => Err(format!("{LDEN_NODE}'s {name} must start on the hour, not at {}", p.start)),
+            }
+        };
+        let [(day_from, day_start, day_end), (evening_from, evening_start, evening_end), (night_from, night_start, night_end)] =
+            [period("day")?, period("evening")?, period("night")?];
+        if day_end != evening_start || evening_end != night_start || night_end != day_start {
+            return Err(format!("{LDEN_NODE}'s day, evening and night must each end where the next begins"));
+        }
+        if !(day_from < evening_from && evening_from < night_from) {
+            return Err(format!("{LDEN_NODE}'s day, evening and night must begin in order within a day"));
+        }
+        let db = |name: &str| -> Result<f64, String> {
+            match x.get(name) {
+                Some(p) if p.unit == Unit::Decibel && p.value.is_some() => Ok(p.value.unwrap_or_default()),
+                _ => Err(format!("{LDEN_NODE}/{name} must give a number of dB")),
+            }
+        };
+        return Ok(Lden {
+            day_from,
+            evening_from,
+            night_from,
+            evening_penalty: db("evening_penalty")?,
+            night_penalty: db("night_penalty")?,
+        });
+    }
+    let id = IDS[0];
     let hours: Vec<usize> = defaults
         .get(id)
         .and_then(|c| c.value.as_array())
@@ -791,13 +815,14 @@ pub fn game_lden(defaults: &ChoicesFile) -> Result<Lden, String> {
             _ => Err(format!("{id} must give a number of dB")),
         }
     };
-    Ok(Lden { day_from, evening_from, night_from, evening_penalty: db("lden-evening-penalty")?, night_penalty: db("lden-night-penalty")? })
+    Ok(Lden { day_from, evening_from, night_from, evening_penalty: db(IDS[1])?, night_penalty: db(IDS[2])? })
 }
 
 /// How road traffic noise at a dwelling's façade raises its risk of ischaemic heart disease: the
 /// pack's effect `road-noise-raises-ihd-incidence`, a relative rise per 10 dB of Lden, above the
-/// gameplay default `road-noise-ihd-threshold`, the pathway node's threshold, which the pack
-/// gives only in words; with the effect's id.
+/// effect's threshold when the pack carries one, and until then the gameplay default
+/// `road-noise-ihd-threshold`, the pathway node's threshold, which the pack gives only in words;
+/// with the effect's id. A pack that carries the threshold while the default stands is refused.
 pub fn game_road_noise_ihd(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, NoiseRisk), String> {
     let effect =
         pack.effects.iter().find(|e| e.id == ROAD_NOISE_IHD_EFFECT).ok_or_else(|| format!("pack has no effect {ROAD_NOISE_IHD_EFFECT}"))?;
@@ -811,10 +836,15 @@ pub fn game_road_noise_ihd(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
         ));
     }
     let id = "road-noise-ihd-threshold";
-    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    let threshold = match (c.as_f64(), c.unit) {
-        (Some(v), Some(Unit::Decibel)) => v,
-        _ => return Err(format!("{id} must give a number of dB")),
+    let threshold = match (&m.threshold, defaults.get(id)) {
+        (Some(_), Some(_)) => return Err(format!("{ROAD_NOISE_IHD_EFFECT} carries its threshold; delete the gameplay default {id}")),
+        (Some(t), None) if t.unit == Unit::Decibel => t.value,
+        (Some(t), None) => return Err(format!("{ROAD_NOISE_IHD_EFFECT}'s threshold must be in dB, not {}", t.unit.symbol())),
+        (None, c) => match c.map(|c| (c.as_f64(), c.unit)) {
+            Some((Some(v), Some(Unit::Decibel))) => v,
+            Some(_) => return Err(format!("{id} must give a number of dB")),
+            None => return Err(format!("gameplay-defaults.toml has no {id}")),
+        },
     };
     Ok((effect.id.clone(), NoiseRisk { per_10_db: m.value, threshold }))
 }

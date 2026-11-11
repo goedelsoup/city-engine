@@ -547,3 +547,68 @@ fn civic_infrastructure_exports_cpi_u_to_2025_and_enr_to_2022_and_fills_in_no_ye
     assert!([cpi, enr].iter().all(|i| i.period == pack::IndexPeriod::AnnualAverage && i.unit == pack::Unit::Index));
     assert!(cpi.values.iter().find(|v| v.year == "2025").and_then(|v| v.note.as_ref()).is_some());
 }
+
+/// An exposure and an effect's threshold, cited to the IDM model's own sources; only the shape is
+/// under test.
+fn with_exposure(mut v: Value) -> Value {
+    let m = v["models"][0].clone();
+    let mut penalty = m["parameter_sets"][0]["parameters"][0].clone();
+    penalty["name"] = json!("evening_penalty");
+    penalty["value"] = json!(5);
+    penalty["unit"] = json!("dB");
+    penalty["tier"] = json!("inference");
+    let source = m["formulation"].clone();
+    v["exposures"] = json!([{
+        "node": m["node"],
+        "label": "a test exposure",
+        "metric": "Lden",
+        "unit": "dB",
+        "parameters": [penalty],
+        "periods": [
+            {"name": "day", "start": "07:00", "end": "19:00", "movable": true, "tier": "verified", "source": source},
+            {"name": "night", "start": "23:00", "end": "07:00", "tier": "inference", "source": source},
+        ],
+    }]);
+    v["effects"] = json!([{
+        "id": "a-test-effect",
+        "cause": m["node"],
+        "mechanism": m["node"],
+        "measure": m["node"],
+        "sign": "increase",
+        "magnitude": {"value": 0.05, "unit": "1", "relative": true, "basis": "per 10 dB",
+                      "threshold": {"value": 54, "unit": "dB", "tier": "inference", "source": source}},
+        "tier": "verified",
+        "source": source,
+    }]);
+    v
+}
+
+#[test]
+fn an_exposure_and_a_threshold_load_and_are_cited_and_surfaced() {
+    let pack = load(&with_exposure(traffic_design())).unwrap();
+    let x = &pack.exposures[0];
+    assert_eq!((x.metric.as_str(), x.unit), ("Lden", pack::Unit::Decibel));
+    assert_eq!(x.get("evening_penalty").and_then(|p| p.value), Some(5.0));
+    let (day, night) = (x.period("day").unwrap(), x.period("night").unwrap());
+    assert_eq!((day.start_hour(), day.movable, night.start_hour(), night.movable), (Some(7), true, Some(23), false));
+    let t = pack.effects[0].magnitude.as_ref().and_then(|m| m.threshold.as_ref()).unwrap();
+    assert_eq!((t.value, t.unit), (54.0, pack::Unit::Decibel));
+    let at = |l: &str| pack::spans::cited(&pack).iter().any(|c| c.location == l);
+    let node = x.node.clone();
+    assert!(at(&format!("exposure/{node}/period/day")) && at("effect/a-test-effect/threshold"));
+    let surfaced: Vec<String> = inference_uses(&pack).iter().map(|u| u.location.clone()).collect();
+    for l in [format!("exposure/{node}/evening_penalty"), format!("exposure/{node}/period/night"), "effect/a-test-effect/threshold".into()]
+    {
+        assert!(surfaced.contains(&l), "{l}");
+    }
+}
+
+#[test]
+fn a_period_needs_a_clock_time() {
+    let mut v = with_exposure(traffic_design());
+    v["exposures"][0]["periods"][0]["start"] = json!("7.00");
+    assert!(matches!(load(&v), Err(LoadError::Schema(_))));
+    let mut v = with_exposure(traffic_design());
+    v["effects"][0]["magnitude"]["threshold"].as_object_mut().unwrap().remove("source");
+    assert!(matches!(load(&v), Err(LoadError::Schema(_))));
+}

@@ -26,6 +26,8 @@ pub struct Pack {
     pub values: Vec<AssetValue>,
     #[serde(default)]
     pub price_indices: Vec<PriceIndex>,
+    #[serde(default)]
+    pub exposures: Vec<Exposure>,
     pub effects: Vec<Effect>,
     pub scenarios: Vec<Scenario>,
     pub fixtures: Vec<Fixture>,
@@ -410,6 +412,63 @@ pub struct Magnitude {
     #[serde(default)]
     pub relative: bool,
     pub basis: String,
+    #[serde(default)]
+    pub threshold: Option<Threshold>,
+}
+
+/// The level below which a magnitude's value is not applied; what holds below it is the
+/// magnitude's basis's to say.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Threshold {
+    pub value: f64,
+    pub unit: Unit,
+    pub tier: Tier,
+    pub source: Source,
+}
+
+/// An exposure indicator as its node defines it: its penalties as parameters, and the parts of
+/// the day it is taken over.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Exposure {
+    pub node: String,
+    pub label: String,
+    pub metric: String,
+    pub unit: Unit,
+    pub parameters: Vec<Parameter>,
+    pub periods: Vec<Period>,
+}
+
+impl Exposure {
+    pub fn get(&self, name: &str) -> Option<&Parameter> {
+        self.parameters.iter().find(|p| p.name == name)
+    }
+
+    pub fn period(&self, name: &str) -> Option<&Period> {
+        self.periods.iter().find(|p| p.name == name)
+    }
+}
+
+/// A named part of the day, from `start` to `end` local time as HH:MM, past midnight when `end`
+/// is earlier; `movable` when the corpus says a jurisdiction may move it.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Period {
+    pub name: String,
+    pub start: String,
+    pub end: String,
+    #[serde(default)]
+    pub movable: bool,
+    pub tier: Tier,
+    pub source: Source,
+}
+
+impl Period {
+    /// The hour `start` falls in, 0 to 23.
+    pub fn start_hour(&self) -> Option<usize> {
+        self.start.split(':').next()?.parse().ok().filter(|h| *h < 24)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
