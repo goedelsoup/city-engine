@@ -82,3 +82,18 @@ has set hcm-2000 with base_saturation_headway 1.8947 s at inference and factors 
 grade, parking, buses, area type and turns. model/mutcd-pedestrian-signal-timing.yml has set
 mutcd-11th-edition with walk_minimum 7 s, walk_low_volume 4 s and buffer_interval 2 s, its
 walking speed of 3.5 ft/s given only in the formulation.
+
+Re-read at 33d6ecd2, pinned at traffic-design 9359308cac36. The pack adds one model,
+model/cell-transmission-model.yml, "Cell transmission model", at macro and meso, its formulation
+"q = min{vk, q_max, w(k_j − k)}, with free-flow speed v, capacity q_max, backward wave speed w ≤ v
+and jam density k_j", verified, and one set, daganzo-1993, with wave_speed_ratio δ 0.25, unit 1,
+verified, "a reasonable value". The node, read at the same pin, gives Daganzo's sending and
+receiving functions, S_I = min{Q_I, n_I} and R_I = min{Q_I, δ_I[N_I − n_I]}; a merge by
+y_k = mid{S_Bk, R_Ek − S_Ck, p_k·R_Ek}, with p_k + p_ck = 1 (Eq. 7b), giving no p_k; a diverge by
+y_Bk = min{S_Bk, R_Ek/β_Ek, R_Ck/β_Ck}, "so a blocked branch holds both (FIFO; Eq. 9b)"; and a
+signal that on green sends min{R, S} (Eq. 8). "The papers give no free-flow speed, capacity or jam
+density in real units, and no field calibration." MOBIL's set kesting-treiber-helbing-2007 gains
+v_crit 60 km/h, verified, "given as \"e.g.\", not as a measured value". The MOBIL node holds the
+authors' simulator's junction rule in prose, "a teaching simulator's slider defaults, not values
+the paper states or any data fits", and the IDM node the simulator's floor on s*, neither exported.
+Nothing else is added, removed or changed; the pack holds 26 models.

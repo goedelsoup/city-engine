@@ -709,3 +709,12 @@ new-alignment lines and their scope, "not the cost of a road where none was", an
 names none for the engine's use; its rationale adds that re-alignment is scoped as not this cost
 either. ledger-price-index's gap says FHWA's 2016 re-estimate is exported for five urban classes
 beside the 2002 lines, carrying no line between years. No value changes.
+
+At 33d6ecd2 meso-model is retired: traffic-design exports the cell transmission model the meso
+tier runs. Two entries record where the tier departs from it, both absent: meso-merge-shares,
+in-proportion-to-offers, since Eq. 7b gives no p_k, and meso-lane-group-diverge,
+lane-group-share, since Eq. 9b holds a whole cell and nothing of lane groups. Four gaps follow the
+pack: meso-vehicle-flow-density names the trapezoid and δ 0.25 and the v, q_max and k_j no corpus
+gives; micro-lane-change-rules says v_crit is exported, as the preprint's example;
+micro-give-way-at-b-safe says the simulator's junction rule is held in prose and not exported;
+meso-amber says the cell transmission model charges no lost time. No value changes.

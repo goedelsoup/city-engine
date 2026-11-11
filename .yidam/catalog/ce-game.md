@@ -1150,3 +1150,6 @@ empty; the doc of Game::load_text names the permit among what it holds. No code 
 
 At 92ad336c Game's closing of a street goes through Lens::set_closed, closing its micro lanes to
 entry as well as its meso link.
+
+At 33d6ecd2 MesoDefaults::load_under requires traffic-design's cell transmission model and reads
+meso-merge-shares and meso-lane-group-diverge before building the meso tier's curve and charges.
