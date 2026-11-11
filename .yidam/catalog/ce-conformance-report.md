@@ -198,3 +198,6 @@ baseline.
 
 At f9b44eba, with traffic-design re-pinned at 0bd97e7, only the corpus header moves, to
 0bd97e7bbd96. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At 42dbc87c, with land-use-activity re-pinned at f966ab0, only the corpus header moves, to
+f966ab0498ef. Conformance stays 20 of 39, every outcome matching the baseline.

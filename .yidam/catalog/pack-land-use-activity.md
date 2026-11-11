@@ -85,3 +85,14 @@ holds that ITE's 1.3 to 1.4 "can stand in for the whole factor, not for the occu
 neither the report nor the corpus names a point in 1.02 to 1.05, at inference. The NCHRP 684 node
 writes step 4a's proportional reduction as I_ij × (Total_i / Σ_j I_ij), for one use in one
 direction, and takes the reduced I_ij off the partner's internal trips too, each at inference.
+
+Re-read at 42dbc87c, pinned at land-use-activity f966ab0498ef. The pack gains a model,
+model/qrfm-1996-commercial-vehicle-trip-generation.yml, labelled "QRFM 1996 — commercial vehicle
+trip generation per household, by vehicle class, a regional default", at macro, formulated as
+"D_c(z) = r_c × H(z), for each class c in {four-tire, single unit, combination}". Its one set,
+fhwa-1996, holds household_four_tire_daily 0.251, household_single_unit_daily 0.099 and
+household_combination_daily 0.038, each in 1/dwelling and verified, each node's tier span reading
+"commercial vehicle trip destinations per household per day". The sibling's phase that exported
+it, qrfm-household-trucks, reads destinations a household as destinations an occupied dwelling and
+holds origins equal to destinations, and exports no truck share of ITE's housing rates. Nothing is
+removed or changed.

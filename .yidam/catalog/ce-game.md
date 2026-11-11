@@ -1169,3 +1169,13 @@ price above the closed city's on the same floor, not below its founding. A 5% le
 At f9b44eba PedestrianGapDefaults::load takes its speed from the critical gap set, not from the
 clearance speed. midblock_waits is unchanged; its test holds the gap at the street's width over the
 set's speed plus the start-up time. The crate's 111 tests pass.
+
+At 42dbc87c the game adds HeavyEnds, the industrial park's ITE truck share and the heavy trip ends a
+dwelling makes a day, and FleetDefaults carries it in place of share_130. MacroDefaults::rate gives
+a land use's trip rate. heavy_trips takes HeavyEnds and adds, at each land whose rate counts
+dwellings, the heavy trip ends a dwelling over its rate's trip ends a dwelling, held at one: 0.0291
+at 210, 0.0381 at 215, 0.0407 at 220 and 0.0604 at 221, each in every hour. The heavy vehicles
+test, now heavy_vehicles_drive_from_the_industrial_parks_and_the_homes_on_both_tiers, finds link
+heavy shares from 0.075 to 0.186 and holds the most above twice the least, where it held four
+times. a_home_sends_the_qrfm_trucks_at_its_own_land_uses_rate holds the 0.274 and the order of the
+four shares below the park's. The crate's 112 tests pass.
