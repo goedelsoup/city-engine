@@ -4,7 +4,7 @@
 //! albedo, aged from new or from its last resurfacing (`Game::street_albedo`) along the aging
 //! model's course in the set the gameplay default `asphalt-albedo-set` names. It prints the
 //! surface's albedo weighted by area, and the share of it laid within a year, in each of the
-//! years given, else 0, 5, 7, 10, then every ten to 60 and the years about the first
+//! years given, else 0, half a year, 5, 10, then every ten to 60 and the years about the first
 //! resurfacings. Junctions have no width in the engine and are not counted. No corpus carries an
 //! albedo to an air temperature, so nothing here is a heat anyone feels. Output is evidence about
 //! the engine, never about cities.
@@ -18,7 +18,7 @@ fn main() -> Result<(), String> {
     let mut years: Vec<f64> =
         std::env::args().skip(1).map(|a| a.parse().map_err(|_| format!("not a number: {a}"))).collect::<Result<_, _>>()?;
     if years.is_empty() {
-        years = vec![0.0, 5.0, 7.0, 10.0, 17.0, 18.0, 20.0, 21.0, 25.0, 30.0, 40.0, 50.0, 60.0];
+        years = vec![0.0, 0.5, 5.0, 10.0, 14.0, 15.0, 16.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0];
     }
     let game = Game::load(&root)?;
     let p = PavementDefaults::load(&root)?;
