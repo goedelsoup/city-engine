@@ -37,6 +37,12 @@ description: |
   set loses reaching speed (see [the start-up default](meso-start-up.yml)); with it the gap on
   one lane falls to within about 0.5 s a vehicle at most arrival rates. [verified] Source:
   [the green probe](../../catalog/ce-green-probe.md), re-run at 4e28d95.
+  At the re-pin 9359308c traffic-design exports Daganzo's cell transmission model, its trapezoid
+  q = min{vk, q_max, w(k_j − k)} and one wave-speed ratio δ 0.25, and gives no free-flow speed,
+  capacity or jam density in real units; the gap says so. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both
+  at 33d6ecd2. The engine's curve is not the trapezoid, and its backward wave is not δ·v;
+  running the trapezoid at δ would need a v, q_max and k_j no corpus exports, and is a trial for
+  its own phase. [inference]
 properties:
   choice_kind: gameplay-default
   key: meso-vehicle-flow-density

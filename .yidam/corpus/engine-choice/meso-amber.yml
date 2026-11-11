@@ -66,6 +66,9 @@ description: |
   [drivers differing at yellow](../../catalog/td-driver-indecision-at-yellow.md). So meso and
   micro agree with each other at the line more than either agrees with that corpus.
   [inference]
+  At the re-pin 9359308c the cell transmission model traffic-design exports charges no lost time,
+  sending min{R, S} on green (Eq. 8); the gap says so, and that Webster's set exports a signal
+  plan's lost times as inputs only. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 33d6ecd2.
 properties:
   choice_kind: gameplay-default
   key: meso-amber

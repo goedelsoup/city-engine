@@ -182,3 +182,7 @@ gameplay defaults. Conformance stays 20 of 39, every outcome matching the baseli
 
 At 93a6e37c, with urban-land-markets re-pinned at 6fd9d823, only that pack's commit changes in the
 report. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At 33d6ecd2 the meso line names traffic-design's cell transmission model,
+model/cell-transmission-model.yml, and the defaults meso-vehicle-flow-density, meso-merge-shares
+and meso-lane-group-diverge; no outcome or figure moves, 20 of 39 passing.

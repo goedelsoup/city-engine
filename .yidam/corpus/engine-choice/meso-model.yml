@@ -1,6 +1,15 @@
 class: engine-choice
-label: "Meso model: a cell transmission model"
+label: "Meso model: a cell transmission model (retired)"
 description: |
+  Retired at 33d6ecd2. traffic-design's pack, re-pinned at 9359308c, exports Daganzo's cell
+  transmission model at macro and meso, and the meso tier now requires it. [verified] Source:
+  [traffic-design's pack](../../catalog/pack-traffic-design.md) and [the binding crate](../../catalog/ce-binding.md), both read at 33d6ecd2. The model's sending and receiving functions are what
+  sim_core::meso's demand and supply compute for any concave curve, so the tier runs a corpus
+  model; where it departs from Daganzo, at merges and at diverges, two gameplay defaults now say
+  so (see [the merge shares](meso-merge-shares.yml) and [the lane-group
+  diverge](meso-lane-group-diverge.yml)). [inference] The gameplay defaults no longer hold the
+  entry, and no figure moves. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 33d6ecd2. The rest gives the entry
+  while it stood, and its probes' findings hold of the tier as before.
   A gameplay default, not a corpus claim: the meso tier's network loading is to be a cell
   transmission model. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md).
   It stands in for a model no corpus holds: no corpus has a meso (network-loading) model, so

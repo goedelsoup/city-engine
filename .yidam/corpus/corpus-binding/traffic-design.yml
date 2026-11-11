@@ -114,9 +114,16 @@ description: |
   Source: [binding](../../catalog/ce-binding.md), [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) and [the webster timing
   probe](../../catalog/ce-webster-timing-probe.md), all at 8f81dc03.
+  Re-pinned at 33d6ecd2, at 9359308c, the pack adds Daganzo's cell transmission model at macro
+  and meso, with δ 0.25, and MOBIL's v_crit, 60 km/h. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), re-read at
+  33d6ecd2. The meso tier now requires the model, so meso-model retires, and the engine's merge
+  and lane-group diverge become gameplay defaults of their own; the keep-right rules read v_crit
+  from the set. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 33d6ecd2. No figure moves, and
+  conformance holds 20 of 39. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at 33d6ecd2.
 properties:
   corpus: traffic-design
-  pack_commit: 14f6ff14dd11e498b35151fff8b01f0ad7653b96
+  pack_commit: 9359308cac36aa4e1f282b3ac993d335edb0cae8
 links:
   - target: ../component/pack.yml
     relationship: read-by

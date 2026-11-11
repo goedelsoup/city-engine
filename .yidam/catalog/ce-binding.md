@@ -421,3 +421,8 @@ pavement-esal-heavy-factor pick names. The subgrade modulus and the growth facto
 
 At 3503c53a game_asphalt_albedo's doc says that a resurfacing restarts the street at the first
 reflectance is the set's context; its reads are unchanged.
+
+At 33d6ecd2 the binding adds CTM_NODE and meso_model, which requires the cell transmission model
+at meso, and game_meso_merge_shares and game_meso_lane_group_diverge, which refuse any value but
+in-proportion-to-offers and lane-group-share. mobil_keep_right reads v_crit from the set and no
+longer takes it as an argument.

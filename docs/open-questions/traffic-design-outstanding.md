@@ -2,10 +2,10 @@
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
-**Read against:** traffic-design's pack at `14f6ff14`, the engine's pin, and the corpus's main
-at `35c53464`.
+**Read against:** traffic-design's pack at `9359308c`, the engine's pin, and the corpus's main
+at `8b1529df`.
 **Status:** this prompt gathers what is still open against traffic-design, refreshed at
-city-engine `b1993c83`. Items answered are dropped; earlier prompts hold their history.
+city-engine `33d6ecd2`. Items answered are dropped; earlier prompts hold their history.
 
 ---
 
@@ -19,22 +19,24 @@ about streets. Engine figures are evidence about the engine.
 
 The items are grouped by how much of the game rests on them, the first most.
 
-## 1. Signals and lost time on the meso tier
+## 1. Merges, lane groups and lost time on the meso tier
 
-The meso tier is a cell transmission model, and no corpus holds one (`meso-model`,
-`meso-vehicle-flow-density`). Its lost times are the engine's own: how much of the amber counts
-(`meso-amber`), what a start costs a vehicle (`meso-start-up`, `meso-head-lag`), and the slowing
-coming down to a queue and behind one (`meso-stood-slowing`, `meso-approach-slowing`).
+The meso tier runs traffic-design's cell transmission model (`meso-vehicle-flow-density`), and
+departs from it at merges and lane groups (`meso-merge-shares`, `meso-lane-group-diverge`). Its
+lost times are the engine's own: how much of the amber counts (`meso-amber`), what a start costs
+a vehicle (`meso-start-up`, `meso-head-lag`), and the slowing coming down to a queue and behind
+one (`meso-stood-slowing`, `meso-approach-slowing`).
 
-1. Would the corpus take in a network-loading model with a flow–density relation for vehicles,
-   such as Daganzo's cell transmission model? It holds no such node and has read no source
-   for one.
+1. The model merges two cells into one by Eq. 7b and gives no p_k, and it holds nothing of lanes
+   or lane groups within a cell, so a blocked branch holds the whole cell (Eq. 9b). Does a
+   source the corpus holds say how a cell fed by more than two movements shares its room, or how
+   far a queue in one lane group holds back the others?
 2. Webster's set exports a start-up lost time of 2 s and 4 s a phase, as a signal plan's inputs.
    Still out: a value for the extension of effective green, for which HCM 2000 prints no
    default and the FHWA manual names yellow extension with no value; a deceleration lost time,
    a term in neither source; and what a stop costs each vehicle in a queue, or how far a queue
-   falls behind a slow head through its green. Does a source the corpus holds give any of
-   these?
+   falls behind a slow head through its green. The cell transmission model charges none of
+   them. Does a source the corpus holds give any of these?
 3. Webster's node gives the cycle and no rule for sharing it among phases
    (`webster-green-split`). The pack's HCM 2000 lane-group capacity shares green by equal
    degree of saturation at 0.90, which its appendix says is no standard. Would the corpus say
@@ -91,13 +93,16 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     whether choices follow x_0 and x_c is held open (`micro-stop-decision-set`). What amber the
     game should use once streets have speed limits rests on it
     (`design-decision/starter-city-amber-is-dilemma-free.yml`).
-13. Lane changing: MOBIL's politeness p is held open (`micro-lane-change-politeness`), and the
-    pack names neither the symmetric nor the keep-right rules, the latter needing a v_crit no
-    source states (`micro-lane-change-rules`). A lane change's duration is not stated either.
+13. Lane changing: MOBIL's politeness p is held open (`micro-lane-change-politeness`). The pack
+    now carries the keep-right rules' v_crit, 60 km/h, as the preprint's example, and still
+    names neither the symmetric nor the keep-right rules for a city street
+    (`micro-lane-change-rules`). A lane change's duration is held only in prose, as the authors'
+    simulator's timers.
 14. Route-driven lane changes on city streets, letting a driver in and dropping back behind a
     queue are outside MOBIL, and the corpus holds them only for motorway off-ramps
     (`micro-lane-change-for-route`, `micro-let-in`, `micro-fall-in`). How hard a turning driver
-    brakes to give way is not held either (`micro-give-way-at-b-safe`).
+    brakes to give way is held only in prose, as the authors' simulator's junction rule, and is
+    not exported (`micro-give-way-at-b-safe`).
 15. Turning speed: the fastest-path speed-radius model is held in mph with R in ft, and kept
     out for its unit, so nothing sets the speed a micro vehicle takes a turn at
     (`design-decision/zero-length-connectors.yml`). Like item 10, it waits on the schema.
@@ -105,7 +110,7 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
 ## 6. Heavy vehicles on city streets
 
 16. No corpus exports how a heavy vehicle drives on a city street; Treiber and Kesting's only
-    truck column is for freeways. The engine borrows the on-ramp scenario's 12 m and its
+    truck column is for freeways, and the authors' simulator's trucks are held only in prose. The engine borrows the on-ramp scenario's 12 m and its
     desired speed ratio, which were chosen for a freeway run (`fleet-heavy-length`,
     `fleet-heavy-desired-speed-ratio`).
 
@@ -133,18 +138,18 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     they would choose (`speed-limit-share`).
 23. Whether protected-only phasing, kept apart from protected/permissive, reduces pedestrian
     crashes is not held (`design-decision/starter-city-left-turns-permissive.yml`).
-24. In the IDM, whether the authors' code floored the gap is held open; the source states no
-    floor on s* ([traffic-design-three-units.md](traffic-design-three-units.md)).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-traffic-design's main has moved from `14f6ff14` to `35c53464`, and nothing in the move answers
-or speaks to an item above. The commits are operational and a merge: `df29674a` recomputes the
-engine pack at `14f6ff14`, and the pack it writes is byte-identical to the engine's copy;
-`652872e1` and `fd41a742` re-run idm-ring and ngsim-arterial; `6dc12f90` and `35c53464` refresh
-REGEN blocks; and `61022e91` merges the engine-pack-outstanding phase, whose decision is
-unchanged since the pin. No corpus node and no decision differs between the two. No re-pin is
-called for.
+city-engine re-pinned traffic-design at `9359308c` (city-engine `33d6ecd2`). That pin takes in
+the engine-pack-cell-transmission phase (`f13f0f8e`), which exports Daganzo's cell transmission
+model at macro and meso with its one stated wave-speed ratio, and MOBIL's v_crit of 60 km/h. The
+engine now runs meso as that model, so the earlier ask for a network-loading model is dropped,
+and reads v_crit from the pack. The same phase answers the floor on s* from the authors' code,
+in prose, and the engine already floors the gap, so that item is dropped too. It holds the
+authors' lane-change timers, give-way rule and truck derivation in prose, and items 13, 14 and
+16 now say so. Since the pin, main has moved only by operational commits: `729b4cd2` computes
+the pack at `9359308c`, and `d17800e3` and `8b1529df` refresh REGEN blocks.

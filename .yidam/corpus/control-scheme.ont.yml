@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   traffic-design at 14f6ff1 (.yidam/corpus/control-scheme.ont.yml)
+#   traffic-design at 9359308 (.yidam/corpus/control-scheme.ont.yml)
 class: control-scheme
 label: Control Scheme (mirrored)
 description: The class `control-scheme` as traffic-design declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.

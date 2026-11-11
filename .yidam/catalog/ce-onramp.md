@@ -114,3 +114,6 @@ intervals. The p 0 peaks were 1,708–1,977 at width 1, 1,631–1,794 at 2, 1,66
 nothing up to 20. At width 1 and 50, where the intervals from 9 to 17 a km and lane held 25 to
 55 cells each, most of them were left out and the peaks fell to 727–1,708 at p 0 and 499–786
 at p 1, at densities from 4 to 12, wherever a single interval reached 50 cells.
+
+At 33d6ecd2 the --keep-right probe reads v_crit, 60 km/h, from MOBIL's set rather than writing it
+in; its figures do not move.
