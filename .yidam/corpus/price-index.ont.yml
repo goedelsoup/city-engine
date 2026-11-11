@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   civic-infrastructure at e80554f (.yidam/corpus/price-index.ont.yml)
+#   civic-infrastructure at 9db9476 (.yidam/corpus/price-index.ont.yml)
 class: price-index
 label: Price Index (mirrored)
 description: The class `price-index` as civic-infrastructure declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
