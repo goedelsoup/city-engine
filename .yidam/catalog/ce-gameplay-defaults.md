@@ -759,3 +759,13 @@ and that the NCHRP 8-51 tool caps the row or column with the largest excess firs
 one trip, re-ranks and stops after five passes, a rule the node holds as the authors' practice.
 The rationale says the engine's exiting and entering shares are two matrices each capped by its
 own rows, so no row cap meets a column cap, and that the minus-one limit counts whole trips.
+
+At 52587c9b asphalt-albedo-course is retired and asphalt-albedo-set added, a selection of
+roesler-sen-2016 among urban-environment-health's two asphalt albedo sets. Its rationale says it
+is the only exported set that carries a course, so the straight line the engine drew between
+epa-2012's values goes with the default that drew it; that one site's course is every street's,
+that the course runs through its first year as its functional form does, and that a
+reconstruction restarts it are the engine's. The gaps of lden-evening-penalty,
+lden-night-penalty, lden-hours and road-noise-ihd-threshold now name the pack at f370452 and say
+its generator curates their figures under awaiting_format for the places the schema now accepts,
+and each used_by says its binding refuses it once the pack carries them.

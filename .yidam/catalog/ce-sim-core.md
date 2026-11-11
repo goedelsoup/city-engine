@@ -1087,3 +1087,7 @@ At 166b6f1f the micro model keeps lanes closed to entry, set by close_to_entry. 
 misses its path's next lane takes an open successor of its own lane, then of another lane on
 its link, before the first successor, so a closed street is not driven when the way on runs
 through it. Lens::set_closed closes a link in meso and its lanes in micro together.
+
+At 52587c9b emission::AsphaltAlbedo takes the aging model's form, α0 + A·N^B with N the years since
+the surface was laid, held at α0 before then, in place of a straight line from an initial to an
+aged reflectance over a number of years.

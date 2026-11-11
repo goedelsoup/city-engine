@@ -1,6 +1,6 @@
 ---
 name: city-engine engine-pack schema
-description: "The JSON Schema every corpus's engine pack is held to: units, money units, distributions, parameters, source terms, costs, models, effects, fixtures and scenarios."
+description: "The JSON Schema every corpus's engine pack is held to: units, money units, distributions, parameters, source terms, costs, models, exposures, effects, fixtures and scenarios."
 type: document
 location:
   - kind: file
@@ -131,3 +131,14 @@ as none and a value's span missing from its node reported. No committed pack has
 At bcdfe582 the unit enum adds mo, the Julian month, a twelfth of yr, and %/yr, a rate in percent a
 year converted to per second; crates/pack/src/units.rs adds Month and PercentPerYear, each tested
 against yr and 1/yr.
+
+At 52587c9b the schema adopts the places urban-environment-health's engine-pack decision proposed,
+both optional so a pack without them stays valid. A top-level exposures array holds one entry
+per exposure node, with its node, label, metric, unit, parameters held as a parameter set's are,
+and periods, each a name, a local start and end as HH:MM, a movable flag, a tier and a source;
+a period runs past midnight when its end is earlier than its start. An effect's magnitude may
+carry a threshold, a value, unit, tier and source, the level below which the value is not
+applied. crates/pack/src/model.rs adds Exposure, Period and Threshold; check-spans holds each
+period's and threshold's span, and inference_uses surfaces those at inference. Two tests in
+crates/pack/tests/load.rs load both shapes and refuse a period without a clock time and a
+threshold without a source. No committed pack has either yet.

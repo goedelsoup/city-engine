@@ -1179,3 +1179,9 @@ test, now heavy_vehicles_drive_from_the_industrial_parks_and_the_homes_on_both_t
 heavy shares from 0.075 to 0.186 and holds the most above twice the least, where it held four
 times. a_home_sends_the_qrfm_trucks_at_its_own_land_uses_rate holds the 0.274 and the order of the
 four shares below the park's. The crate's 112 tests pass.
+
+At 52587c9b NoiseExposureDefaults::load passes urban-environment-health's pack to game_lden, and
+EnvironmentDefaults::load's albedo is roesler-sen-2016's course. A test builds the pack as it would
+be with the Lden exposure and the IHD threshold in the schema's new places, and holds that the
+bindings refuse it while the four defaults stand and, with them removed, read the same periods,
+penalties and threshold the defaults give. The crate's 113 tests pass.
