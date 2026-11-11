@@ -334,7 +334,7 @@ mod tests {
         let mut prices = Prices::load(&root, &mut game).expect("defaults");
         let free: Vec<_> = prices.values.iter().map(|b| prices.residuals(b)).collect();
         prices.step_levy(&mut game);
-        assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 11.7 thousand 2024 dollars a dwelling");
+        assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 11.4 thousand 2024 dollars a dwelling");
         let mut again = Game::load_text(&root, &game.map().expect("saved"), None).expect("loads again");
         let reloaded = Prices::load(&root, &mut again).expect("defaults again");
         assert_eq!((reloaded.levy_at, reloaded.levy_text()), (prices.levy_at, prices.levy_text()));

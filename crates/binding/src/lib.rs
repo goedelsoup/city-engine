@@ -1281,9 +1281,13 @@ pub fn game_ttc(pack: &Pack, defaults: &ChoicesFile) -> Result<([String; 2], Ttc
     Ok(([set.id.clone(), drive_id.to_owned()], p, speed))
 }
 
+/// What the Ciccone–Hall set's context says a model like the engine's, summing the relation
+/// zone by zone with no capital to move, reads.
+pub const CICCONE_HALL_ZONE_RULE: &str = "zone by zone, with no capital to move, reads gamma";
+
 /// Ciccone and Hall's density production function as the engine reads it, from
 /// urban-land-markets' one set: γ, θ's estimate and standard error, and the elasticity the game
-/// sums the relation by (`ciccone-hall-elasticity`).
+/// sums the relation by, γ, as the set's context says a model summing it zone by zone reads.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Agglomeration {
     pub set: String,
@@ -1295,7 +1299,7 @@ pub struct Agglomeration {
 /// The density production function. γ is the relation's own elasticity, county by county; θ
 /// is the one estimated on the summed density index, which the node puts slightly above γ.
 /// Nothing in the loop has employment to sum it over.
-pub fn game_density_production(pack: &Pack, defaults: &ChoicesFile) -> Result<Agglomeration, String> {
+pub fn game_density_production(pack: &Pack) -> Result<Agglomeration, String> {
     let model = pack.models.iter().find(|m| m.node == CICCONE_HALL_NODE).ok_or("pack has no Ciccone–Hall density production function")?;
     let [set] = model.parameter_sets.as_slice() else {
         return Err(format!("the density production function has {} parameter sets; the game reads one", model.parameter_sets.len()));
@@ -1313,28 +1317,30 @@ pub fn game_density_production(pack: &Pack, defaults: &ChoicesFile) -> Result<Ag
         }
         _ => return Err(format!("{}/theta is not a normal distribution; the game reads its estimate and standard error", set.id)),
     };
+    if !set.context.as_deref().is_some_and(|c| c.contains(CICCONE_HALL_ZONE_RULE)) {
+        return Err(format!("{}'s context no longer says \"{CICCONE_HALL_ZONE_RULE}\"", set.id));
+    }
     let gamma = si(set, "gamma")?;
-    let id = "ciccone-hall-elasticity";
-    let elasticity = match choice_str(defaults, id)? {
-        "gamma" => gamma,
-        other => return Err(format!("{id} is {other}; the game sums the relation only by γ")),
-    };
-    Ok(Agglomeration { set: set.id.clone(), gamma, theta, production: DensityProduction { elasticity } })
+    Ok(Agglomeration { set: set.id.clone(), gamma, theta, production: DensityProduction { elasticity: gamma } })
 }
 
+/// What the context of the quantitative city's set the authors run their counterfactuals on
+/// begins with.
+pub const ARSW_AUTHORS_SET: &str = "The set the authors use";
+
 /// Ahlfeldt, Redding, Sturm and Wolf's quantitative city as the engine reads it from
-/// urban-land-markets' pack: the parameter set `arsw-set` names, its six estimates at their means
+/// urban-land-markets' pack: the one parameter set whose context says the authors use it
+/// ([`ARSW_AUTHORS_SET`]), its six estimates at their means
 /// and its three Cobb-Douglas shares. The rates come per minute of travel time and are read per
 /// second. Whether a block's own density counts in the spillovers around it is the gameplay
 /// default `arsw-own-block-spillover`, as the pack does not say.
 pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Arsw), String> {
     let model = pack.models.iter().find(|m| m.node == ARSW_NODE).ok_or("pack has no quantitative city")?;
-    let choice = choice_str(defaults, "arsw-set")?;
-    let set = model
-        .parameter_sets
-        .iter()
-        .find(|s| s.id == choice)
-        .ok_or_else(|| format!("the quantitative city has no parameter set {choice}"))?;
+    let named: Vec<_> =
+        model.parameter_sets.iter().filter(|s| s.context.as_deref().is_some_and(|c| c.starts_with(ARSW_AUTHORS_SET))).collect();
+    let [set] = named.as_slice() else {
+        return Err(format!("{} of the quantitative city's sets say \"{ARSW_AUTHORS_SET}\"; the game reads one", named.len()));
+    };
     let estimate = |name: &str| -> Result<f64, String> {
         let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
         match &p.distribution {
@@ -1361,17 +1367,25 @@ pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(St
 
 /// The residual land value pro forma as the engine reads it around urban-land-markets' pack:
 /// the developer's profit and the professional fees picked within the bands the pack exports
-/// (`pro-forma-developer-profit`, `pro-forma-professional-fees`), and the mean floor's value over
-/// cost, the finance rate and the build period, which the corpus holds open, from the defaults
-/// that take them. The landowner's premium the pack also exports goes unused, as the engine
-/// weighs no existing-use value, which the corpus holds open. No levy is charged: one is the
-/// player's to set.
+/// (`pro-forma-developer-profit`, `pro-forma-professional-fees`), the mean floor's value over
+/// cost from the set that carries it, NAHB's 2024 sale price less its lot over construction
+/// cost, and the finance rate and the build period, which the corpus holds and the pack omits
+/// for their units, from the defaults that read them around it. As the ratio is net of the lot,
+/// the residual is what new floor leaves beyond a lot priced as NAHB's sample priced it. The
+/// landowner's premium the pack also exports goes unused, as the engine weighs no existing-use
+/// value, which the corpus holds open. No levy is charged: one is the player's to set.
 pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, String> {
     use pack::defaults::GapKind;
     let model = pack.models.iter().find(|m| m.node == PRO_FORMA_NODE).ok_or("pack has no residual land value pro forma")?;
-    let [set] = model.parameter_sets.as_slice() else {
-        return Err(format!("the pro forma has {} parameter sets; the game reads one", model.parameter_sets.len()));
+    let carrying = |names: &[&str]| -> Result<&ParameterSet, String> {
+        let found: Vec<_> = model.parameter_sets.iter().filter(|s| names.iter().all(|n| s.get(n).is_some())).collect();
+        match found.as_slice() {
+            [set] => Ok(*set),
+            _ => Err(format!("{} of the pro forma's sets carry {}; the game reads one", found.len(), names.join(" and "))),
+        }
     };
+    let set = carrying(&["developer_profit", "professional_fees"])?;
+    let ratio = carrying(&["value_over_cost"])?;
     let entry = |name: &str, kind: GapKind| -> Result<(String, f64), String> {
         let id = format!("pro-forma-{name}");
         let c = defaults.get(&id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -1381,7 +1395,7 @@ pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, S
         let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
         Ok((id, unit.to_si(v)))
     };
-    let value = |name: &str| entry(name, GapKind::Open).map(|(_, v)| v);
+    let value = |name: &str| entry(name, GapKind::Unexported).map(|(_, v)| v);
     let within = |name: &str, parameter: &str| -> Result<f64, String> {
         let (id, v) = entry(name, GapKind::Selection)?;
         let p = set.get(parameter).ok_or_else(|| format!("parameter set {} has no {parameter}", set.id))?;
@@ -1396,7 +1410,13 @@ pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, S
         Ok(v)
     };
     Ok(ProForma {
-        value_over_cost: value("value-over-cost")?,
+        value_over_cost: {
+            let p = ratio.get("value_over_cost").expect("checked above");
+            if p.unit != Unit::Dimensionless {
+                return Err(format!("{}/value_over_cost must be in 1, not {}", ratio.id, p.unit.symbol()));
+            }
+            si(ratio, "value_over_cost")?
+        },
         profit: within("developer-profit", "developer_profit")?,
         fees: within("professional-fees", "professional_fees")?,
         levy: 0.0,

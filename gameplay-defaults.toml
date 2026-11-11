@@ -953,26 +953,6 @@ rationale = "The engine counts trips in vehicles throughout, as one occupancy an
 used_by = "binding::game_internal_capture, through game::CaptureDefaults::load."
 
 [[entry]]
-id = "ciccone-hall-elasticity"
-not_a_corpus_claim = true
-value = "gamma"
-corpus = "urban-land-markets"
-gap_kind = "selection"
-gap = "urban-land-markets exports two elasticities for Ciccone and Hall's density production function, γ, the relation's own, county by county, and θ, the one estimated on the density index summed to a state, which its node puts slightly above γ under a common capital rental price. The node does not say which a model summing the relation over its own zones should use."
-rationale = "The game sums q/a = (n/a)^γ zone by zone, which is the relation γ belongs to; θ also takes in capital's response, which the game has no capital to give. The density probe runs θ beside it. Choosing γ is the engine's choice, not a corpus claim."
-used_by = "binding::game_density_production, through game::DensityDefaults::load. Nothing in the loop has employment to sum the relation over."
-
-[[entry]]
-id = "arsw-set"
-not_a_corpus_claim = true
-value = "pooled-efficient-gmm-division-and-reunification-of-berlin"
-corpus = "urban-land-markets"
-gap_kind = "selection"
-gap = "urban-land-markets exports Ahlfeldt, Redding, Sturm and Wolf's quantitative city with three parameter sets, efficient GMM estimates from Berlin's division, from its reunification, and pooled over both, each with the paper's three chosen shares, and names none for an engine's use. The model node holds open whether the spillover parameters estimated in Berlin hold in other cities."
-rationale = "The pooled set, the one the engine read around the pack before it carried the model, and the one whose rho is estimated with the smallest error. Running a Berlin estimate in the engine's city, at each estimate's mean, is the engine's doing, not a corpus claim. From 6fd9d823 urban-land-markets' model node holds that the authors take the pooled set themselves, to exploit all of the variation in the data, and run their counterfactuals with agglomeration on it."
-used_by = "binding::game_quantitative_city, through game::ArswDefaults::load, which the viewer's prices, a round of development and the arsw, pro forma and development probes read."
-
-[[entry]]
 id = "pro-forma-developer-profit"
 not_a_corpus_claim = true
 value = 20
@@ -984,41 +964,31 @@ rationale = "The band's upper end, which builds less, as the engine took it befo
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
 [[entry]]
-id = "pro-forma-value-over-cost"
-not_a_corpus_claim = true
-value = 1.3
-unit = "1"
-corpus = "urban-land-markets"
-gap_kind = "open"
-open_node = "parameter/residual-land-value-pro-forma-gdv.yml"
-gap = "The pro forma needs a gross development value and a construction cost, and urban-land-markets holds the standing of both open. Its pack exports one sample's pair, NAHB's 2024 sale price a square foot of finished floor with the lot, 251.34 USD2024/ft^2, and its construction cost, 162 USD2024/ft^2, both at inference, national and among houses that were built, and not the ratio. The quantitative city prices a block's floor only against the city's mean, so the engine needs the mean's value over the cost of building a unit of floor."
-rationale = "A city at the mean sells new floor for 1.3 times what it costs to build, so that, after profit, fees and finance, building pays on the dearer blocks and not on the cheaper. The figure is a gameplay value chosen for that, not a claim about any city's prices or costs. The same ratio serves floor for living and for work. NAHB's pair gives about 1.55, which is not taken: it is a national reading among houses that were built, not a city's mean, and on the starter city growth never stops from 1.5 without a permit."
-used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
-
-[[entry]]
 id = "pro-forma-finance-rate"
 not_a_corpus_claim = true
-value = 0.06
-unit = "1/yr"
+value = 8.09
+unit = "%/yr"
 corpus = "urban-land-markets"
-gap_kind = "open"
-open_node = "parameter/residual-land-value-pro-forma-finance-rate.yml"
-gap = "urban-land-markets holds the finance rate at which the pro forma's outflows and inflows are discounted as open; no source gives a value. From 6fd9d823 its pro forma node holds US builders' debt in mid-2026, NAHB's AD&C survey, at contract rates of 7.0 to 8.1% plus about one point, and infers that 6% a year is below the cost of builders' debt before the equity behind it is priced; the rate stays open."
-rationale = "Six percent a year, a round rate for a gameplay default. The engine discounts continuously, e^(−rt), which is its choice of how the formulation's discounting is done. The node's inference says the figure is low for a builder's whole cost of money; it is kept so the game develops as it did, and is not read from NAHB's rates, which price debt alone."
+gap_kind = "unexported"
+omitted_node = "parameter/residual-land-value-pro-forma-finance-rate.yml"
+span = "US builders' typical loans in the second quarter of 2026 carried contract rates of 7.01 to 8.09 percent a year, pre-sold construction to land development, plus about one point in fees (../finding/nahb-adc-2026q2-loan-terms-and-rates.yml). [inference]"
+tier = "inference"
+gap = "urban-land-markets holds the finance rate as a debt rate, as English practice prices equity through the profit term, at US builders' contract rates of 7.01 to 8.09 percent a year in the second quarter of 2026, at inference; its pack at ea7287e omits it, as 'percent a year' has no engine unit."
+rationale = "The band's upper end, 8.09 percent a year, which builds less, as pro-forma-developer-profit picks its band's. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it. The engine discounts continuously, e^(−rt), its choice of how the formulation's discounting is done. The node says the NAHB rates are nominal and go with costs and values that rise over the build; the engine's do not rise, so the rate prices the debt more dearly than the node pairs it, which is the engine's reading."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
-
 [[entry]]
 id = "pro-forma-build-period"
 not_a_corpus_claim = true
-value = 2
-unit = "yr"
+value = 21.7
+unit = "mo"
 corpus = "urban-land-markets"
-gap_kind = "open"
-open_node = "parameter/residual-land-value-pro-forma-build-period.yml"
-gap = "urban-land-markets holds the build period as open; no source gives a value, and the node says it varies with scheme size. From 6fd9d823 its pro forma node holds the Census Survey of Construction's mean time from start to completion in 2025, 7.4 months for one-unit buildings and 19.1 for buildings of 20 or more units, construction alone, and infers that two years exceeds every structure type's construction time; the period stays open."
-rationale = "Two years for any block, a gameplay value. The engine takes building costs as paid at the period's middle and the floor as sold at its end. Two years runs past construction alone, which the node's inference says; it is kept as a period that takes in the approvals and sale construction leaves out, and so the game develops as it did."
+gap_kind = "unexported"
+omitted_node = "parameter/residual-land-value-pro-forma-build-period.yml"
+span = "So from permit to completion is about 7.5 months for a house built for sale and 21.7 for a large apartment building, means of different buildings added, not one building's timeline. [inference]"
+tier = "inference"
+gap = "urban-land-markets holds the build period from permit to completion at about 7.5 months for a house built for sale and 21.7 for a large apartment building, at inference, and holds the time to win permission and the time to let as open; its pack at ea7287e omits it, as 'months' has no engine unit."
+rationale = "21.7 months, the large apartment building's, as the starter city's dwellings are flats, land use 221; the same period serves floor for work. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it. The engine takes building costs as paid at the period's middle and the floor as sold at its end. The time to win permission and to let, which the corpus holds open, is left out."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
-
 [[entry]]
 id = "pro-forma-professional-fees"
 not_a_corpus_claim = true
@@ -1038,8 +1008,8 @@ unit = "%"
 corpus = "urban-land-markets"
 gap_kind = "open"
 open_node = "model/residual-land-value-pro-forma.yml"
-gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time. From 6fd9d823 the pro forma node holds existing-use values for England, the VOA's 2019 typical values, £600,000 a hectare for industrial land outside London and £23,000 for agricultural, and holds the premium a landowner requires open."
-rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round weighs the residual against no existing-use value, which the corpus holds open, and so against no landowner's premium either. The step is a gameplay value, and a round is a player's action, not a period of time. The VOA's values are English benchmarks for a typical site and the game's city has no such use on its blocks, so the round still weighs the residual against none."
+gap = "The residual land value pro forma says whether development proceeds on a site, not how much is built when it does, and urban-land-markets' pro forma node holds open how fast a block adds floor when its residual turns positive. Its supply-response nodes give how a metropolitan area's housing stock answers its prices over decades, which says nothing of what one block adds at a time. From ea7287e the pro forma node holds that a built-on site's existing-use value is its land and building together, the price less the option, about 4% of price across US sales and 12% where one exists; the existing-use value parameter still gives no ratio of it to GDV or to construction cost and holds a general value open, the premium a landowner requires is still held open, and the exported landowner_premium stays a 10–20% band."
+rationale = "A round of development adds a tenth to each use's size on a block where new floor of its kind leaves something for land, rounded up to whole dwellings and square metres, and the prices are solved again before the next. The round adds floor to a standing block and demolishes nothing, so it weighs the residual against no existing-use value, which the corpus holds open as a general value, and so against no landowner's premium either. As the pack's value over cost is net of the lot, the residual is already net of a lot priced as NAHB's sample priced it, which is the engine's reading. The step is a gameplay value, and a round is a player's action, not a period of time."
 used_by = "binding::game_development_step, through game::DevelopmentDefaults::load, which the viewer's B key and the development probe run."
 
 [[entry]]
@@ -1103,7 +1073,7 @@ not_a_corpus_claim = true
 value = "Fort Worth single-family average net taxable value for the city, 2025 roll"
 corpus = "urban-land-markets"
 gap_kind = "selection"
-gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and no value for a flat; the starter city's dwellings are flats, land use 221."
+gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and from ea7287e a Dallas–Fort Worth apartment's average sale price, 183,000 USD2026 a unit (finding/matthews-2026q1-dfw-apartment-price-and-cap-rate.yml), a metro price over all classes whose scope says it is not Fort Worth's. No line is a flat's taxable value on a roll; the starter city's dwellings are flats, land use 221."
 rationale = "Every dwelling is taxed on the single-family average's net taxable value, which is what the city's rate is levied on once its exemptions are taken off; it is the engine's reading, not a claim that a flat is worth a house. It levies 1,570.54 2024 dollars a dwelling a year at civic-infrastructure's rate of 0.6725 per 100."
 used_by = "binding::game_property_tax, through game::PropertyTaxDefaults::load."
 
@@ -1113,8 +1083,8 @@ not_a_corpus_claim = true
 value = "Fort Worth single-family average market value, 2025 roll"
 corpus = "urban-land-markets"
 gap_kind = "selection"
-gap = "A levy on building is a share of construction cost, and urban-land-markets' pack gives no cost of building a dwelling, only what Fort Worth's 2025 roll's average single-family parcel is worth, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and the pro forma's value over cost, which the corpus holds open."
-rationale = "A dwelling selling at the founded city's mean is taken to be worth the single-family average's market value, what it would sell for, not its taxable value, which is less its exemptions; building it costs that over the pro forma's value over cost, 305,370 over 1.3, or 234,900 2024 dollars, so a levy is in the same price year as the property tax. It is the engine's reading, not a claim that a flat costs what a house does."
+gap = "A levy on building is a share of construction cost. From ea7287e urban-land-markets' pack gives a construction cost per dwelling, NAHB's 428,215 USD2024 for a typical 2024 single-family house of 2,647 square feet, whose scope sets it over neither the Fort Worth roll nor the Dallas–Fort Worth apartment price, and the pro forma's value over cost, 1.34, at inference; and what Fort Worth's 2025 roll's average single-family parcel is worth, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml)."
+rationale = "A dwelling selling at the founded city's mean is taken to be worth the single-family average's market value, what it would sell for, not its taxable value, which is less its exemptions; building it costs that over the pack's value over cost, 305,370 over 1.34, or 227,888 2024 dollars, so a levy is in the same price year as the property tax. NAHB's construction cost is not read, as its scope forbids setting it over the roll, and it would put a dwelling's cost above its value. It is the engine's reading, not a claim that a flat costs what a house does."
 used_by = "binding::game_levy_value, through game::LevyDefaults::load."
 
 [[entry]]

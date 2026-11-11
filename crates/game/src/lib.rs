@@ -1560,12 +1560,11 @@ impl CaptureDefaults {
 pub struct DensityDefaults(pub binding::Agglomeration);
 
 impl DensityDefaults {
-    /// Reads the relation from urban-land-markets' pack, and the elasticity the game sums it by
-    /// from gameplay-defaults.toml, under `root`.
+    /// Reads the relation, and the elasticity the game sums it by, from urban-land-markets' pack
+    /// under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
-        let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
-        binding::game_density_production(&ulm, &defaults).map(DensityDefaults)
+        binding::game_density_production(&ulm).map(DensityDefaults)
     }
 }
 
@@ -1576,8 +1575,8 @@ impl DensityDefaults {
 pub struct ArswDefaults(pub sim_core::arsw::Arsw);
 
 impl ArswDefaults {
-    /// Reads the parameter set gameplay-defaults.toml names, its six Berlin estimates and three
-    /// shares, from urban-land-markets' pack under `root`.
+    /// Reads the parameter set the authors use, its six Berlin estimates and three shares, from
+    /// urban-land-markets' pack under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
@@ -1593,8 +1592,8 @@ pub struct ProFormaDefaults(pub sim_core::proforma::ProForma);
 
 impl ProFormaDefaults {
     /// Reads the developer's profit and the professional fees, picked within the pack's bands,
-    /// and the mean floor's value over cost, the finance rate and the build period from
-    /// gameplay-defaults.toml, under `root`, around urban-land-markets' pack.
+    /// and the mean floor's value over cost from urban-land-markets' pack, and the finance rate
+    /// and the build period from gameplay-defaults.toml, under `root`, around the pack.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
@@ -5369,7 +5368,7 @@ mod tests {
         assert!(g.ledger().unwrap().entries().is_empty(), "no levy, nothing taken");
         let levied = DevelopmentDefaults { levy: 0.05, ..free.clone() };
         let a_dwelling = levied.levy_a_dwelling(&l);
-        assert!((a_dwelling - 0.05 * 305370.0 / 1.3).abs() < 1e-6);
+        assert!((a_dwelling - 0.05 * 305370.0 / 1.34).abs() < 1e-6);
         let values = free.values(game().city()).unwrap();
         for v in &values {
             let (homes, work) = (free.residuals(v), levied.residuals(v));
@@ -6525,8 +6524,8 @@ mod tests {
         let root = pack::repo_root().unwrap();
         let p = ProFormaDefaults::load(&root).expect("pro forma defaults").0;
         let year = 365.25 * 86400.0;
-        assert_eq!((p.value_over_cost, p.profit, p.fees), (1.3, 0.2, 0.1));
-        assert!((p.finance_rate * year - 0.06).abs() < 1e-15 && (p.build_period / year - 2.0).abs() < 1e-12);
+        assert_eq!((p.value_over_cost, p.profit, p.fees), (1.34, 0.2, 0.1));
+        assert!((p.finance_rate * year - 0.0809).abs() < 1e-15 && (p.build_period / year - 21.7 / 12.0).abs() < 1e-12);
         // The profit and the fees are picks within the bands the pack exports, and a pick outside
         // one is refused.
         let (_, mut defaults) = traffic_design(&root).unwrap();
@@ -6583,7 +6582,10 @@ mod tests {
         assert!((d.step - 0.1).abs() < 1e-15);
         let mut city = game().city().clone();
         let (demand, grown) = d.develop(&city).unwrap();
-        assert_eq!(grown, vec![Growth { column: 2, row: 3, living: true, work: false }]);
+        assert_eq!(
+            grown,
+            vec![Growth { column: 3, row: 2, living: false, work: true }, Growth { column: 2, row: 3, living: true, work: true }]
+        );
         let homes = |demand: &Demand| demand.blocks.iter().filter(|b| (b.column, b.row) == (2, 3)).find_map(|b| b.dwellings);
         assert_eq!((homes(&city.demand), homes(&demand)), (Some(120.0), Some(132.0)));
         let mut rounds = 0;
@@ -6651,13 +6653,14 @@ mod tests {
                 assert!((x.unwrap_or(0.0) - y.unwrap_or(0.0)).abs() < 1e-9, "({}, {})", a.column, a.row);
             }
         }
-        // The mixed block's new homes draw workers from the wider economy, and its price of a
-        // dwelling's floor falls from where it was founded.
+        // The new floor draws workers from the wider economy, and they raise the mixed block's
+        // price of a dwelling's floor above the closed city's on the same floor.
         city.demand = closed.develop(&city).unwrap().0;
         let price = |v: &[BlockValue]| v.iter().find(|b| (b.column, b.row) == (2, 3)).and_then(|b| b.floor_price).unwrap();
         let (opened, drawn) = open.priced(&city).unwrap();
+        let (kept, _) = closed.priced(&city).unwrap();
         assert!(drawn > 1.0, "{drawn}");
-        assert!(price(&opened) < price(&now), "{} {}", price(&opened), price(&now));
+        assert!(price(&opened) > price(&kept), "{} {}", price(&opened), price(&kept));
     }
 
     #[test]
@@ -6723,7 +6726,8 @@ mod tests {
         assert!(with("dwellings = -1.0").is_err());
         assert!(with("floor_area = 1.0\nheight = 1.0").is_err());
         // The mixed block's 120 flats grow to 132 and 146, then by less than the step to the
-        // permit's 150, and no further, though new floor there still pays.
+        // permit's 150, and no further, though new floor there still pays; the rounds go on while
+        // offices still pay.
         let mut city = with("dwellings = 150.0").unwrap();
         let homes = |demand: &Demand| demand.blocks.iter().filter(|b| (b.column, b.row) == (2, 3)).find_map(|b| b.dwellings);
         let mut held = vec![homes(&city.demand).unwrap()];
@@ -6736,6 +6740,7 @@ mod tests {
             held.push(homes(&city.demand).unwrap());
             assert!(held.len() < 20, "development did not stop");
         }
+        held.dedup();
         assert_eq!(held, vec![120.0, 132.0, 146.0, 150.0]);
         let mixed = d.values(&city).unwrap().into_iter().find(|b| (b.column, b.row) == (2, 3)).unwrap();
         assert!(mixed.residuals(&d.pro_forma).0.unwrap() > 0.0);
