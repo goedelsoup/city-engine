@@ -111,9 +111,19 @@ description: |
   probe](../../catalog/ce-cordon-charge-probe.md) at e26546b9. Against the engine's 0.1862 for the
   ring, the corpus's 1.03 is for US metropolitan interstates over ten years, so the two do not
   measure one thing; trips that answer roadspace remain the engine's to build. [inference]
+  Re-pinned at 5d50eabf, at 0bebf6c, the pack carries Model 26W's estimation sample as a second
+  set, mtc-1990-estimation-sample, of its variables' values in the 1990 data and no coefficient.
+  [verified] Source: [the pack](../../catalog/pack-travel-demand.md), re-read at 5d50eabf. The
+  game reads its out-of-vehicle times, 3.0 min driving alone and in either shared ride, its shared
+  rides' extra times, 5.0 and 7.0 min, and its bike speed, 15.0 km/h, retiring six defaults, and a
+  selection picks its cost occupancy, 3.5, for a shared ride of three or more. [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf. Household income, vehicles a
+  worker and drive alone's cost stay defaults, the pack withholding the sample's values for units
+  the schema lacks. [verified] Source: the pack at 5d50eabf.
 properties:
   corpus: travel-demand
-  pack_commit: dc95d96f682bf47633b66fae14e92df5864a11ef
+  pack_commit: 0bebf6c404590d7290a73232a5cb8aefc288102d
 links:
   - target: ../component/pack.yml
     relationship: read-by

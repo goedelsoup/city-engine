@@ -1,6 +1,13 @@
 class: engine-choice
-label: "Macro shared ride of two, extra time: 5 min"
+label: "Macro shared ride of two, extra time: 5 min (retired)"
 description: |
+  Retired at 5d50eabf. travel-demand's pack, re-pinned at 0bebf6c, carries Model 26W's estimation
+  sample as a second set, mtc-1990-estimation-sample, which exports sample_sr2_extra_ivt, 5.0 min, at verified, and the
+  binding reads it there. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and [the binding crate](../../catalog/ce-binding.md), both read at 5d50eabf. The gameplay
+  defaults no longer hold the entry, which gave 5 min. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf. That the
+  game's workers share the sample's value is the engine's reading; the corpus holds the sample's
+  values typical of the data the coefficients were fitted to. [inference] The rest gives the entry
+  while it stood.
   A gameplay default, not a corpus claim: a shared ride of two takes 5 min longer door to door
   than driving alone. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at bc153b57. Its gap is absent: Model 26W
