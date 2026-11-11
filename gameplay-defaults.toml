@@ -266,8 +266,8 @@ not_a_corpus_claim = true
 value = "linear"
 corpus = "urban-environment-health"
 gap_kind = "absent"
-gap = "urban-environment-health's asphalt pavement albedo source term gives conventional asphalt's solar reflectance initially, 5%, rising to 15 to 20% as it ages and reaching 20% after seven years, and no course between, and no corpus says what a resurfacing does to a street's reflectance."
-rationale = "A street's albedo rises in a straight line from the initial reflectance to the seven-year one, and is then held there, the top of the aged range. A resurfacing or a reconstruction, as civic-infrastructure's HERS rule times them in the game, lays new asphalt and starts the street again at the initial reflectance; a street never improved ages from new. The straight line, the hold, and the restart are the engine's assumptions, not corpus findings; the reflectances are the pack's."
+gap = "urban-environment-health's asphalt pavement albedo source term gives conventional asphalt's solar reflectance initially, 5%, rising to 15 to 20% as it ages and reaching 20% after seven years, and no course between: its set's context says \"No course from asphalt's initial to its aged reflectance is held, in the chapter or in Pomerantz et al. 2000, so a straight line between them is a reader's assumption.\" The same context holds that a street resurfaced with asphalt concrete starts again at the fresh value, and that a chip seal does not."
+rationale = "A street's albedo rises in a straight line from the initial reflectance to the seven-year one, and is then held there, the top of the aged range. The straight line and the hold are the engine's assumptions, not corpus findings; the reflectances are the pack's. A resurfacing, as civic-infrastructure's HERS rule times it in the game, restarts the street at the initial reflectance, as the pack's context holds for an asphalt-concrete resurfacing, since that rule always resurfaces with a flexible overlay; that a reconstruction restarts it too is the engine's. A street never improved ages from new."
 used_by = "binding::game_asphalt_albedo, which takes linear and refuses any other value, through game::EnvironmentDefaults::load; game::Game::street_albedo ages each link's asphalt with sim_core::emission::AsphaltAlbedo."
 
 [[entry]]
@@ -1183,7 +1183,7 @@ gap_kind = "unexported"
 omitted_node = "exposure/road-traffic-noise-lden.yml"
 span = "with a 5 dB penalty added to the evening and 10 dB to the night, held as a long-term, typically annual, average. It is the indicator of WHO's 2018 guideline level for average road traffic noise. [verified]"
 tier = "verified"
-gap = "urban-environment-health's pack at 2d04b462 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, the evening's penalty among them."
+gap = "urban-environment-health's pack at 5ad1102 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, the evening's penalty among them."
 rationale = "The evening's hours of a day-evening-night level are taken 5 dB louder than they are. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
 used_by = "binding::game_lden, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
 
@@ -1197,7 +1197,7 @@ gap_kind = "unexported"
 omitted_node = "exposure/road-traffic-noise-lden.yml"
 span = "with a 5 dB penalty added to the evening and 10 dB to the night, held as a long-term, typically annual, average. It is the indicator of WHO's 2018 guideline level for average road traffic noise. [verified]"
 tier = "verified"
-gap = "urban-environment-health's pack at 2d04b462 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, the night's penalty among them."
+gap = "urban-environment-health's pack at 5ad1102 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, the night's penalty among them."
 rationale = "The night's hours of a day-evening-night level are taken 10 dB louder than they are. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
 used_by = "binding::game_lden, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
 
@@ -1206,9 +1206,12 @@ id = "lden-hours"
 not_a_corpus_claim = true
 value = [7, 19, 23]
 corpus = "urban-environment-health"
-gap_kind = "absent"
-gap = "urban-environment-health's exposure road-traffic-noise-lden says the level is averaged over 24 hours with penalties added to the evening and the night, and no node says at which hours the day, the evening and the night begin."
-rationale = "The day runs from 07:00, the evening from 19:00 and the night from 23:00, so the day has 12 hours, the evening 4 and the night 8, the hours the game's assignment gives traffic for falling each in one period. These are the hours most often used for the level, but no corpus the engine binds says so, and they are a gameplay value."
+gap_kind = "unexported"
+omitted_node = "exposure/road-traffic-noise-lden.yml"
+span = "The day is 12 hours, the evening 4 and the night 8, by default 07.00 to 19.00, 19.00 to 23.00 and 23.00 to 07.00 local time. A Member State chooses when the day starts, and may shorten the evening by one or two hours and lengthen the day or night to match, the same for all sources. The façade level is of incident sound, without the reflection from the façade itself. [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at 5ad1102 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures, Annex I's default hours among them, which a Member State may move."
+rationale = "The day runs from 07:00, the evening from 19:00 and the night from 23:00, so the day has 12 hours, the evening 4 and the night 8, the node's default hours, the hours the game's assignment gives traffic for falling each in one period. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries them."
 used_by = "binding::game_lden, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
 
 [[entry]]
@@ -1221,7 +1224,7 @@ gap_kind = "unexported"
 omitted_node = "exposure-pathway/road-noise-ischaemic-heart-disease.yml"
 span = "The curve suggests a threshold at 54 dB, with 1.05 (1.02–1.08) per 10 dB above it. [verified]"
 tier = "verified"
-gap = "urban-environment-health's pack at 2d04b462 exports the effect road-noise-raises-ihd-incidence as 0.05 relative per 10 dB, and gives the threshold it is stated above only in the magnitude's basis, as words, not as a value."
+gap = "urban-environment-health's pack at 5ad1102 exports the effect road-noise-raises-ihd-incidence as 0.05 relative per 10 dB, and gives the threshold it is stated above only in the magnitude's basis, as words, not as a value."
 rationale = "The relative risk of ischaemic heart disease rises by the effect's 5% per 10 dB of a façade's day-evening-night level above 54 dB and not below it, as the cohorts' curve the effect is read from shows. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
 used_by = "binding::game_road_noise_ihd, through game::NoiseExposureDefaults::load, and the noise exposure probe."
 
