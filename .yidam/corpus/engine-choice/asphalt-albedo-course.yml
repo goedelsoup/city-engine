@@ -7,10 +7,13 @@ description: |
   defaults](../../catalog/ce-gameplay-defaults.md) at 8ebc9e8c and [the street albedo
   probe](../../catalog/ce-street-albedo-probe.md) at 8ebc9e8c.
   Its gap is absent: the source term gives a reflectance when laid and at seven years and no
-  course between, and no corpus says what a resurfacing does to a street's reflectance.
-  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 8ebc9e8c. The
-  straight line, the hold at the aged range's top, and the restart are the engine's
-  assumptions, the reflectances the pack's. [inference]
+  course between, and its set's context says no course is held. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 3503c53a. The same context holds that a
+  street resurfaced with asphalt concrete starts again at the fresh value, and the game's
+  resurfacing is always a flexible overlay, so its restart on a resurfacing is the pack's.
+  [inference] Source: [the pack](../../catalog/pack-urban-environment-health.md), re-read at
+  3503c53a. The straight line, the hold at the aged range's top, and the restart on a
+  reconstruction are the engine's assumptions, the reflectances the pack's. [inference]
 properties:
   choice_kind: gameplay-default
   key: asphalt-albedo-course

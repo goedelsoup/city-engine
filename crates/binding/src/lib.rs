@@ -704,7 +704,8 @@ pub fn game_rolling_noise(pack: &Pack) -> Result<([String; 2], RollingNoise), St
 /// How the game's asphalt reflects shortwave radiation as it ages, from the source term's one
 /// set: its reflectance when laid and at seven years, and the age of the second,
 /// `seven_year_age`, with the set's id. The course between is the gameplay default
-/// `asphalt-albedo-course`, the engine's.
+/// `asphalt-albedo-course`, the engine's; that a resurfacing restarts the street at the first is
+/// the set's context.
 pub fn game_asphalt_albedo(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, AsphaltAlbedo), String> {
     let term = pack.source_terms.iter().find(|t| t.node == ASPHALT_ALBEDO_NODE).ok_or("pack has no asphalt pavement albedo source term")?;
     let [set] = term.parameter_sets.as_slice() else {

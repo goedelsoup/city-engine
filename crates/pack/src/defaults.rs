@@ -74,9 +74,19 @@ pub struct Choice {
     pub fixtures: Vec<String>,
 }
 
+/// Whether `span` writes `value`, or every element of an array value, as [`quotes`] reads it.
+fn quotes_value(span: &str, value: &toml::Value) -> bool {
+    match value {
+        toml::Value::Array(items) => !items.is_empty() && items.iter().all(|v| quotes_value(span, v)),
+        toml::Value::String(s) => quotes(span, s),
+        v => quotes(span, &v.to_string()),
+    }
+}
+
 /// Whether `span` writes `value` with its sign: a negative value's minus as `-` or as `−`, as
 /// corpus nodes write it, and a positive value with no minus before it. A whole number from one
-/// to twelve may be written out as a word instead, as prose writes "seven years".
+/// to twelve may be written out as a word instead, as prose writes "seven years", and a number
+/// may be written with leading or trailing zeros, as a clock writes 7 o'clock "07.00".
 fn quotes(span: &str, value: &str) -> bool {
     const WORDS: [&str; 12] = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
     let spelled = value.parse::<usize>().ok().filter(|n| (1..=12).contains(n)).map(|n| WORDS[n - 1]);
@@ -90,11 +100,21 @@ fn quotes(span: &str, value: &str) -> bool {
         None => (false, value),
     };
     let number = |ch: char| ch.is_ascii_digit() || ch == '.';
-    span.match_indices(digits).any(|(at, _)| {
+    let written = span.match_indices(digits).any(|(at, _)| {
         let before = span[..at].chars().next_back();
         let signed = matches!(before, Some('-' | '−'));
         signed == negative && !before.is_some_and(number) && !span[at + digits.len()..].starts_with(number)
-    })
+    });
+    let Ok(wanted) = digits.parse::<f64>() else { return written };
+    written
+        || span.char_indices().any(|(at, ch)| {
+            let before = span[..at].chars().next_back();
+            if !ch.is_ascii_digit() || before.is_some_and(number) || matches!(before, Some('-' | '−')) != negative {
+                return false;
+            }
+            let token: String = span[at..].chars().take_while(|&c| number(c)).collect();
+            token.trim_end_matches('.').parse::<f64>().is_ok_and(|n| n == wanted)
+        })
 }
 
 pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, String> {
@@ -123,7 +143,7 @@ pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, 
                 (Some(_), Some(span), Some(t)) if !span.contains(t.tag()) => {
                     problems.push(format!("{}: span must carry the tag of its tier, {t}", c.id))
                 }
-                (Some(_), Some(span), Some(_)) if !quotes(span, &c.value.to_string()) => {
+                (Some(_), Some(span), Some(_)) if !quotes_value(span, &c.value) => {
                     problems.push(format!("{}: the value {} must appear in the span it is read from", c.id, c.value))
                 }
                 (Some(_), Some(_), Some(_)) => {}
@@ -200,7 +220,7 @@ pub fn corpora(text: &str) -> Result<Vec<(String, String)>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::quotes;
+    use super::{quotes, quotes_value};
 
     #[test]
     fn a_small_whole_number_may_be_written_out() {
@@ -210,5 +230,18 @@ mod tests {
         assert!(!quotes("after seven years.", "7.5"));
         assert!(!quotes("after seven years.", "-7"));
         assert!(quotes("set: 2.1 m²/s².", "2.1"));
+    }
+
+    #[test]
+    fn a_number_may_carry_leading_and_trailing_zeros_and_an_array_needs_each() {
+        let hours = "by default 07.00 to 19.00, 19.00 to 23.00 and 23.00 to 07.00 local time.";
+        assert!(quotes(hours, "7"));
+        assert!(!quotes(hours, "17"));
+        assert!(!quotes("a slope of -1.00.", "1"));
+        assert!(quotes("1.00 vehicle a worker", "1"));
+        let array = |v: &[i64]| toml::Value::Array(v.iter().map(|&h| toml::Value::Integer(h)).collect());
+        assert!(quotes_value(hours, &array(&[7, 19, 23])));
+        assert!(!quotes_value(hours, &array(&[7, 19, 22])));
+        assert!(!quotes_value(hours, &array(&[])));
     }
 }

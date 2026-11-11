@@ -57,7 +57,7 @@ Sorted by: kind, then alphabetically.
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 38v / 7i / 0o | 3v / 0i / 0o | 162 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 24v / 2i / 0o | 2v / 0i / 0o | 130 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 26v / 8i / 0o | 1v / 0i / 0o | 123 |
-| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 20v / 4i / 0o | 2v / 0i / 0o | 102 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 17v / 2i / 0o | 1v / 0i / 0o | 87 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 34 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
@@ -143,7 +143,7 @@ Sorted by: kind, then alphabetically.
 | [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack | 5 | 7v / 1i / 0o | 3v / 0i / 0o | 51 |
 | [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 9v / 4i / 0o | 2v / 0i / 0o | 64 |
 | [asphalt-albedo-aged-years.yml](engine-choice/asphalt-albedo-aged-years.yml) | engine-choice | Asphalt albedo aged years: 7, the node's (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
-| [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 6 | 16v / 9i / 0o | 3v / 0i / 0o | 101 |
@@ -158,7 +158,7 @@ Sorted by: kind, then alphabetically.
 | [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
-| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 32 |
+| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
 | [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 33 |
 | [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to three budget years of its carried takings | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 31 |

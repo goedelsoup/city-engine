@@ -86,9 +86,18 @@ description: |
   report](../../catalog/ce-conformance-report.md), both at ef6c1c99. The day, evening and night
   hours stand in the exposure node and not the pack, and the noise effect's threshold and the
   Lden penalties wait on the pack's format, so those defaults stand. [inference]
+  Re-pinned at 3503c53a, at 5ad1102, the pack gives asphalt's epa-2012 set a context: no course
+  from the initial to the aged reflectance is held, a street resurfaced with asphalt concrete
+  starts again at the fresh value, and a chip seal does not. [verified] Source: [the
+  pack](../../catalog/pack-urban-environment-health.md), re-read at 3503c53a. The game's
+  resurfacing restart is now the pack's, its course and its reconstruction restart still the
+  engine's, and the Lden hours default now quotes the exposure node's Annex I hours as unexported
+  (see [the course](../engine-choice/asphalt-albedo-course.yml) and [the
+  hours](../engine-choice/lden-hours.yml)). No value the engine reads moved. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 3503c53a.
 properties:
   corpus: urban-environment-health
-  pack_commit: 0362e2c4a18c641fad337f2ffa9a993279ed8c92
+  pack_commit: 5ad1102259b4c2a31d0503ed6263d0dd5d8c4746
 links:
   - target: ../component/pack.yml
     relationship: read-by

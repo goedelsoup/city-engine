@@ -687,3 +687,11 @@ holds open." Its rationale takes out as the specification the node says was esti
 for a trial, and says a city whose only blocks to work in have no workers around them is
 refused. arsw-own-block-time keeps its value of 0 s and now serves the commute within a block
 alone at the defaults.
+
+At 3503c53a asphalt-albedo-course's gap quotes the epa-2012 set's context, that no course is held,
+and its rationale takes the restart on a resurfacing from that context, leaving a reconstruction's
+restart the engine's. lden-hours becomes unexported, naming exposure/road-traffic-noise-lden.yml
+and quoting "The day is 12 hours, the evening 4 and the night 8, by default 07.00 to 19.00, 19.00
+to 23.00 and 23.00 to 07.00 local time" at verified; its value, [7, 19, 23], is unchanged. The
+loader (crates/pack/src/defaults.rs) now reads a number in a span by value, so 07.00 states 7, and
+requires each element of an array value to be stated.
