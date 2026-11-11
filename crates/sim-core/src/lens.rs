@@ -44,6 +44,11 @@ pub const MISSES_KEPT: f64 = 60.0;
 /// before the route is carried on.
 const ROUTE_LEFT: f64 = 2.5;
 
+/// Links at or above which a micro step works out its share of the next meso step on a thread
+/// of its own; below it the thread costs more than the share. The two touch nothing in common,
+/// so the result is the same either way.
+const OVERLAP_LINKS: usize = 4096;
+
 pub struct Lens {
     micro: MicroSim,
     meso: MesoSim,
@@ -636,10 +641,15 @@ impl Lens {
             // links it changes to be worked out again, so the two run at once.
             let (micro, meso) = (&mut self.micro, &mut self.meso);
             let (part, parts) = ((self.steps % self.ratio) as usize, self.ratio as usize);
-            std::thread::scope(|s| {
-                s.spawn(|| meso.work_ahead(part, parts));
+            if meso.graph().link_count() < OVERLAP_LINKS {
+                meso.work_ahead(part, parts);
                 micro.step();
-            });
+            } else {
+                std::thread::scope(|s| {
+                    s.spawn(|| meso.work_ahead(part, parts));
+                    micro.step();
+                });
+            }
         } else {
             self.micro.step();
         }
