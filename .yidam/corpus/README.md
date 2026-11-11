@@ -53,7 +53,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 46v / 9i / 0o | 2v / 0i / 0o | 190 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 42v / 7i / 0o | 3v / 0i / 0o | 174 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 30v / 2i / 0o | 2v / 0i / 0o | 144 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
@@ -66,9 +66,9 @@ Sorted by: kind, then alphabetically.
 | [block-trips-split-over-its-kerbs.yml](design-decision/block-trips-split-over-its-kerbs.yml) | design-decision | A block's trips start and end at its four kerbs, an equal share on each | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [budget-totalled-only-within-a-price-year.yml](design-decision/budget-totalled-only-within-a-price-year.yml) | design-decision | The city's budget is shown line by line and totalled only within a price year | 5 | 7v / 2i / 0o | 2v / 2i / 0o | 53 |
-| [built-streets-lie-on-a-lattice.yml](design-decision/built-streets-lie-on-a-lattice.yml) | design-decision | The player builds streets on a lattice round the grid, behind works, and the city is laid again as they open | 4 | 20v / 9i / 0o | 3v / 0i / 0o | 101 |
+| [built-streets-lie-on-a-lattice.yml](design-decision/built-streets-lie-on-a-lattice.yml) | design-decision | The player builds streets on a lattice round the grid, behind works, and the city is laid again as they open | 4 | 21v / 9i / 0o | 3v / 0i / 0o | 104 |
 | [check-diff-reads-mirrored-class-names.yml](design-decision/check-diff-reads-mirrored-class-names.yml) | design-decision | check-diff asks about engine types against the corpora's class names, mirrored and merged | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 38 |
-| [city-ledger-kept-by-price-year.yml](design-decision/city-ledger-kept-by-price-year.yml) | design-decision | The city's ledger keeps an account for each price year and charges a street as its works start | 3 | 12v / 6i / 0o | 2v / 0i / 0o | 74 |
+| [city-ledger-kept-by-price-year.yml](design-decision/city-ledger-kept-by-price-year.yml) | design-decision | The city's ledger keeps an account for each price year and charges a street as its works start | 3 | 14v / 7i / 0o | 2v / 0i / 0o | 81 |
 | [closed-street-takes-no-route.yml](design-decision/closed-street-takes-no-route.yml) | design-decision | A street closed to vehicles takes no route, and its blocks' trips leave by their other kerbs | 4 | 10v / 8i / 0o | 3v / 0i / 0o | 69 |
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 3 | 10v / 4i / 0o | 2v / 0i / 0o | 54 |
 | [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 4 | 10v / 5i / 1o | 2v / 0i / 0o | 69 |
@@ -85,7 +85,7 @@ Sorted by: kind, then alphabetically.
 | [idm-desired-gap-floored.yml](design-decision/idm-desired-gap-floored.yml) | design-decision | The engine's IDM floors the dynamic part of the desired gap at zero | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 5v / 0i / 0o | 2v / 1i / 0o | 36 |
-| [ledger-borrows-its-carried-shortfall.yml](design-decision/ledger-borrows-its-carried-shortfall.yml) | design-decision | The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused | 4 | 5v / 4i / 0o | 3v / 0i / 0o | 48 |
+| [ledger-borrows-its-carried-shortfall.yml](design-decision/ledger-borrows-its-carried-shortfall.yml) | design-decision | The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 57 |
 | [lens-max-speed-is-an-engine-setting.yml](design-decision/lens-max-speed-is-an-engine-setting.yml) | design-decision | The lens empties above game speed 20, an engine setting | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [lens-spawns-what-meso-sends.yml](design-decision/lens-spawns-what-meso-sends.yml) | design-decision | The lens spawns the vehicles meso sends, not headways from its flow | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 29 |
 | [meso-counts-vehicles-by-movement.yml](design-decision/meso-counts-vehicles-by-movement.yml) | design-decision | The meso tier counts vehicles by the movement each will take, not by route | 2 | 25v / 11i / 0o | 1v / 0i / 0o | 138 |
@@ -164,9 +164,9 @@ Sorted by: kind, then alphabetically.
 | [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 33 |
-| [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to three budget years of its carried takings | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 31 |
-| [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 4 | 7v / 3i / 0o | 3v / 0i / 0o | 60 |
-| [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
+| [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings | 3 | 5v / 2i / 0o | 2v / 0i / 0o | 40 |
+| [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 4 | 10v / 5i / 0o | 3v / 0i / 0o | 74 |
+| [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [levy-dwelling-value.yml](engine-choice/levy-dwelling-value.yml) | engine-choice | Levy dwelling value: the Fort Worth single-family average market value | 4 | 3v / 3i / 0o | 3v / 0i / 0o | 40 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 36 |
@@ -228,10 +228,10 @@ Sorted by: kind, then alphabetically.
 | [onramp-warm-up.yml](engine-choice/onramp-warm-up.yml) | engine-choice | Onramp warm-up: 900 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [pavement-arterial-class.yml](engine-choice/pavement-arterial-class.yml) | engine-choice | HERS arterial class: urban minor arterial | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-arterial-share.yml](engine-choice/pavement-arterial-share.yml) | engine-choice | Share of streets classed arterials: a third | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 30 |
-| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
+| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 8v / 2i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 38 |
+| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 9v / 2i / 0o | 3v / 0i / 0o | 53 |
+| [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-hers-functional-class.yml](engine-choice/pavement-hers-functional-class.yml) | engine-choice | HERS functional class: urban collector | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 37 |
@@ -239,7 +239,7 @@ Sorted by: kind, then alphabetically.
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
-| [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: the pack's 2.5 for major highways | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
+| [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |
 | [pedestrian-route-choice.yml](engine-choice/pedestrian-route-choice.yml) | engine-choice | Pedestrian route choice: a shortest way, drawn among those open | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 29 |
@@ -261,7 +261,8 @@ Sorted by: kind, then alphabetically.
 | [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [speed-limit-share.yml](engine-choice/speed-limit-share.yml) | engine-choice | Speed limit share: drivers give up 40% of their desired speed's excess over a signed limit | 4 | 3v / 4i / 0o | 3v / 0i / 0o | 40 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
-| [street-build-cost-stand-in.yml](engine-choice/street-build-cost-stand-in.yml) | engine-choice | Street build cost stand-in: a built street costs what reconstructing its lanes does | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 35 |
+| [street-build-cost-stand-in.yml](engine-choice/street-build-cost-stand-in.yml) | engine-choice | Street build cost stand-in: a built street costs what reconstructing its lanes does (retired) | 3 | 6v / 2i / 0o | 2v / 0i / 0o | 41 |
+| [street-build-cost.yml](engine-choice/street-build-cost.yml) | engine-choice | Street build cost: FDOT's U01 two-lane undivided arterial, shared over its two lanes | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
 | [street-construction-days.yml](engine-choice/street-construction-days.yml) | engine-choice | Street construction days: a built street opens a game day after its works start | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
@@ -273,8 +274,9 @@ Sorted by: kind, then alphabetically.
 | [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 7 | 16v / 23i / 1o | 3v / 0i / 0o | 163 |
 | [water-accounts-per-dwelling.yml](engine-choice/water-accounts-per-dwelling.yml) | engine-choice | Water accounts per dwelling: one | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [water-main-age-at-founding.yml](engine-choice/water-main-age-at-founding.yml) | engine-choice | Water main age at founding: new | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 26 |
-| [water-main-break-coefficient-draw.yml](engine-choice/water-main-break-coefficient-draw.yml) | engine-choice | Water main growth coefficient: drawn uniformly per main | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
-| [water-main-initial-break-rate.yml](engine-choice/water-main-initial-break-rate.yml) | engine-choice | Water main break rate when laid: 0.02 a kilometre a year | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [water-main-break-coefficient-draw.yml](engine-choice/water-main-break-coefficient-draw.yml) | engine-choice | Water main growth coefficient: drawn uniformly per main | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
+| [water-main-break-set.yml](engine-choice/water-main-break-set.yml) | engine-choice | Water main break set: the restated range for a, not Kleiner and Rajani's network fit | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 35 |
+| [water-main-initial-break-rate.yml](engine-choice/water-main-initial-break-rate.yml) | engine-choice | Water main break rate when laid: 0.02 a kilometre a year | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [water-main-replacement-break-rate.yml](engine-choice/water-main-replacement-break-rate.yml) | engine-choice | Water main replacement level: 1 break a km a year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
 | [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
