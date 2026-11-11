@@ -1158,3 +1158,10 @@ At 5d50eabf PersonTripDefaults::load and ModeSplitDefaults::load load the travel
 pass it to the binding. The warm-start test now allows the assignment one step, with each flow
 within 2% of the largest: it prices the routes at their own flows, not the settled mean they were
 found at, so a gap just under the tolerance may take one more. The crate's 111 tests pass.
+
+At bcdfe582 DensityDefaults::load reads only urban-land-markets' pack, and ProFormaDefaults reads the
+value over cost from it. The pro forma test holds 1.34, 0.0809 a year and 21.7 months. Round one
+of development now grows offices on (3,2) and (2,3) and homes on (2,3). The permit test drops a
+repeated 150, as rounds go on while offices pay. The open-city test holds the mixed block's floor
+price above the closed city's on the same floor, not below its founding. A 5% levy is
+0.05 × 305,370 / 1.34 a dwelling. The crate's 111 tests pass.

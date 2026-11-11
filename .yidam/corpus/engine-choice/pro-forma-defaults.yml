@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Pro forma parameters: picks in two exported bands and three defaults of the engine's own"
+label: "Pro forma parameters: picks in two exported bands, the pack's value over cost, and two unexported entries"
 description: |
   A gameplay default, not a corpus claim: the engine runs the residual land value pro forma with
   the developer's profit at 20% of gross development value, new floor at the city's mean worth
@@ -48,9 +48,23 @@ description: |
   and keep their values, the rate because NAHB's price debt alone and not the equity behind it, the
   period because it takes in the approvals and sale construction leaves out; by the probe's range
   they move break-even less than the value over cost does. [inference]
+  At the re-pin at bcdfe582, against urban-land-markets at ea7287e, the value over cost is read
+  from the pack, NAHB's 2024 set, as 1.34, and the entry pro-forma-value-over-cost, which gave
+  1.3, is retired; the bands come from the one set carrying developer_profit and
+  professional_fees. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and [the
+  pack](../../catalog/pack-urban-land-markets.md) at bcdfe582. The finance rate and the build
+  period become unexported entries, the rate 8.09 %/yr, the upper end of the parameter node's
+  7.01 to 8.09 percent a year, and the period 21.7 mo, the node's permit-to-completion time for a
+  large apartment building, each in a unit the engine adds for it. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at bcdfe582. Round one of development now
+  grows offices on (3,2) and (2,3) and homes on (2,3). [verified] Source: [the
+  game](../../catalog/ce-game.md) at bcdfe582. The rate is a debt rate and nominal while the
+  engine's costs do not rise, so it overstates carrying cost; the period is the longest type's,
+  and both lean toward a dearer pro forma, which the higher value over cost more than offsets.
+  [inference]
 properties:
   choice_kind: gameplay-default
-  key: pro-forma-value-over-cost
+  key: pro-forma-finance-rate
 links:
   - target: ../component/sim-core-proforma.yml
     relationship: constrains

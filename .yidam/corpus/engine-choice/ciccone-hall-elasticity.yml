@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Ciccone–Hall elasticity: summed by γ"
+label: "Ciccone–Hall elasticity: summed by γ (retired)"
 description: |
   A gameplay default, not a corpus claim: the game sums Ciccone and Hall's density production
   function zone by zone at γ, 1.036, and not at θ. [verified] Source:
@@ -13,6 +13,15 @@ description: |
   move a thousandfold rise's gain from 25% to 64%, more than the choice between γ and θ's
   estimate does. [verified] Source: [the density probe](../../catalog/ce-density-probe.md) at
   c4fcc11c.
+  Retired at bcdfe582. urban-land-markets' pack, re-pinned at ea7287e, gives Ciccone and Hall's
+  set a context saying a model summing the relation zone by zone with no capital to move reads
+  gamma, and the binding's game_density_production takes the elasticity from the pack once the
+  set's context says so. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md)
+  and [the binding crate](../../catalog/ce-binding.md), both read at bcdfe582. The gameplay
+  defaults no longer hold the entry, and the game sums by γ as before. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at bcdfe582. The pack holds the
+  reading at inference, so the engine's sum is as well founded as the corpus's own reading and
+  no better. [inference] The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: ciccone-hall-elasticity

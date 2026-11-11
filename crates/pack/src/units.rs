@@ -149,6 +149,12 @@ pub enum Unit {
     /// An angle in degrees; SI radians.
     #[serde(rename = "deg")]
     Degree,
+    /// The Julian month, a twelfth of the Julian year.
+    #[serde(rename = "mo")]
+    Month,
+    /// A rate in percent a year, as a loan's interest; SI per second.
+    #[serde(rename = "%/yr")]
+    PercentPerYear,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -356,6 +362,8 @@ impl Unit {
             Unit::PerHourKilometre => 1.0 / 3.6e6,
             Unit::PerKilometreYear => 1.0 / (1000.0 * 365.25 * 86_400.0),
             Unit::Degree => std::f64::consts::PI / 180.0,
+            Unit::Month => 365.25 * 86_400.0 / 12.0,
+            Unit::PercentPerYear => 0.01 / (365.25 * 86_400.0),
             Unit::HundredCubicFeet => CCF,
             _ => 1.0,
         }
@@ -425,6 +433,8 @@ impl Unit {
             Unit::SquareMetre => "m²",
             Unit::HundredCubicFeet => "CCF",
             Unit::Degree => "°",
+            Unit::Month => "mo",
+            Unit::PercentPerYear => "%/yr",
         }
     }
 }
@@ -473,6 +483,8 @@ mod tests {
         assert!(close(Unit::PerKilometreYear.to_si(0.02) * 1000.0 * 31_557_600.0, 0.02));
         assert!(close(Unit::SquareMetrePerSecondSquared.to_si(2.1), 2.1));
         assert!(close(Unit::Degree.to_si(180.0), std::f64::consts::PI));
+        assert!(close(Unit::Month.to_si(12.0), Unit::Year.to_si(1.0)));
+        assert!(close(Unit::PercentPerYear.to_si(8.0), Unit::PerYear.to_si(0.08)));
         for u in [
             Unit::KilometrePerHour,
             Unit::Percent,
@@ -494,6 +506,8 @@ mod tests {
             Unit::VehiclesPerHour,
             Unit::PerHourKilometre,
             Unit::PerKilometreYear,
+            Unit::Month,
+            Unit::PercentPerYear,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }

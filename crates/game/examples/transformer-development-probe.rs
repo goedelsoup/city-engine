@@ -15,7 +15,7 @@
 use game::{DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, PowerDefaults, StarterCity, Transformer};
 
 fn main() -> Result<(), String> {
-    let rounds: usize = std::env::args().nth(1).map_or(Ok(8), |a| a.parse().map_err(|_| format!("not a count: {a}")))?;
+    let rounds: usize = std::env::args().nth(1).map_or(Ok(12), |a| a.parse().map_err(|_| format!("not a count: {a}")))?;
     let root = pack::repo_root()?;
     let d = DevelopmentDefaults::load(&root)?;
     let macro_ = MacroDefaults::load(&root)?;

@@ -729,3 +729,13 @@ over the recorded 3.9. The gaps of macro-traveller-income, macro-traveller-vehic
 and macro-car-cost-per-km name the sample's values the pack withholds for a unit; macro-work-zone-cbd
 names the sample's 28.9% share; cordon-charge-days-a-year says the charges' effects carry
 magnitudes; and the two employment density entries name the new pin. Those values do not change.
+
+At bcdfe582 three urban-land-markets entries are retired. pro-forma-value-over-cost (1.3) is now
+read from the pack as 1.34. arsw-set and ciccone-hall-elasticity are now read by their sets'
+context, with the same set and γ. pro-forma-finance-rate becomes unexported, 8.09 %/yr where it
+was 0.06 a year: the upper end of the parameter node's 7.01 to 8.09 percent a year, a debt
+rate. pro-forma-build-period becomes unexported, 21.7 mo where it was 2 yr: the node's
+permit-to-completion time for a large apartment building. The gaps of development-step,
+property-tax-base and levy-dwelling-value name what the pin adds: a built-on site's existing-use
+value, the Dallas–Fort Worth apartment price, and NAHB's construction cost. levy-dwelling-value's
+rationale now gives 305,370 over 1.34, or 227,888 2024 dollars.

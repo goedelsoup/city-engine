@@ -23,7 +23,7 @@
 use game::{DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, StarterCity};
 
 fn main() -> Result<(), String> {
-    let rounds: usize = std::env::args().nth(1).map_or(Ok(8), |a| a.parse().map_err(|_| format!("not a count: {a}")))?;
+    let rounds: usize = std::env::args().nth(1).map_or(Ok(12), |a| a.parse().map_err(|_| format!("not a count: {a}")))?;
     let map = std::env::args().nth(2).unwrap_or_else(|| "starter-city.toml".to_string());
     let root = pack::repo_root()?;
     let macro_ = MacroDefaults::load(&root)?;

@@ -173,8 +173,8 @@ slice of traffic:
   founded (`--example near-trips-probe`). `larger-city.toml` is a second map, 49 blocks with one
   site a side, loaded by `Game::load_map`, on which 53.6% of those trips run block to block and
   walking's share is 0.2756. There near trips and five rounds of development, founded on that map
-  by `DevelopmentDefaults::founded_on`, raise the share to 0.2838, but the shorter trips walk
-  fewer minutes, and HEAT's risk off falls from 0.02181 to 0.02156
+  by `DevelopmentDefaults::founded_on`, raise the share to 0.2853, but the shorter trips walk
+  fewer minutes, and HEAT's risk off falls from 0.02181 to 0.02154
   (`--example near-trips-probe -- 5 larger-city.toml`). The viewer and the headless example
   take a map too, `cargo run --release -p viewer -- larger-city.toml` and
   `--example headless -- 10 10 larger-city.toml`, and the viewer founds its prices and rounds of
@@ -286,18 +286,18 @@ revenue to set against them yet.
 Heavier axle loading wears those pavements faster (`--example pavement-load-probe`). On
 pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
 the streets' mean serviceability after 15 years from 2.5 to 1.03, and twice it to 0.23, every
-street worn out before then. After seven rounds of development 24 streets carry more than they
-were built for, and those 24 wear out early. The city's ESALs still fall a little, because the
+street worn out before then. After nine rounds of development 25 streets carry more than they
+were built for, and those 25 wear out early. The city's ESALs still fall a little, because the
 trip distribution draws to each end in proportion to what every end sends: the grown block
 draws more of the industrial gates' heavy trips, fewer of them cross the city to other gates,
-and the links per heavy trip fall from 5.1026 to 5.0909 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
+and the links per heavy trip fall from 5.1026 to 5.0873 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
 on pavement condition, though the engine measures serviceability, not the condition index the
 pack names.
 Each street is designed once, for the weekday ESALs it carries as the city is founded, and
 wears by those it carries now, a gameplay default (`pavement-design-load`), so development
 reaches the street budget (`--example development-budget-probe`), though in the starter city
-too little to show: the street line stays within 1.3% of 261.0 thousand 2002 dollars a year over
-100 years through seven rounds, no link moving more than 5.4% from its design. The heavy trips follow the
+too little to show: the street line stays within 0.7% of 261.0 thousand 2002 dollars a year over
+100 years through nine rounds, no link moving more than 5.6% from its design. The heavy trips follow the
 assignment's own routes, as marked trips that take every step its other trips take; each put
 whole on its cheapest route instead, they jumped between nearly tied routes as development
 nudged the costs, swinging links' heavy vehicles by up to 23.3% and raising the street line by
@@ -347,11 +347,11 @@ gives London's zone vehicle-km −15%, 2003 against 2002, and the probe prints i
 blocks, not driving in the zone, so traffic passing through pays nothing.
 The game also counts the kilometres its vehicles drive, each trip's whole length, and apart
 those of trips with an end on a block. Over the rounds of development a map runs before new
-floor stops paying, the starter city's dwellings grow from 1,560 to 1,678 on the same land and
+floor stops paying, the starter city's dwellings grow from 1,560 to 1,750 on the same land and
 the larger city's from 7,680 to 8,336 (`--example density-vkt-probe`, its map an argument).
 Against the dwellings, the kilometres a person trip fall on both, an arc elasticity of −0.15 and
 −0.50, the sign land-use-activity's pack gives for density on vehicle-miles. The blocks' trips'
-kilometres a dwelling fall on both too, −0.07 on the starter city, though floor for work grows
+kilometres a dwelling fall on both too, −0.08 on the starter city, though floor for work grows
 beside the homes, and −0.66 on the larger. The pack, pinned at `d1f781c`, gives two elasticities
 of a household's vehicle-miles against its surroundings' density and holds neither as
 governing: −0.04, Ewing and Cervero's 2010 weighted average, and −0.22, Stevens's 2017
@@ -380,7 +380,7 @@ its own as the corpus's, and fits nothing to them.
 The new building probe sets one round's new dwellings beside the prices of dwellings around them
 (`--example new-building-probe`). urban-land-markets' pack says new buildings lower rents
 within 250 m by about 6%, against listings 250 to 600 m away. In the engine the block that
-builds falls 3.456% against the far blocks, but the other blocks within 250 m rise 0.046%: the
+builds falls 3.424% against the far blocks, but the other blocks within 250 m rise 0.058%: the
 sign holds only on the block that builds, where its older dwellings stand beside the new.
 A water main lies under every block of street, both its links, and breaks by Shamir and
 Howard's exponential model from civic-infrastructure's pack: 0.02 times a kilometre a year when
@@ -439,12 +439,12 @@ a year from 261.0 to 174.9 thousand 2002 dollars, as it takes wear off the grid,
 through the mixed block lowers the property tax from 2,450.0 to 2,410.7 thousand 2024 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
 The player can levy building homes, a share of construction cost the pro forma pays as it pays
-the fees, so new floor for living breaks even higher: at 1.1231 times the mean with no levy and
-1.3273 with a levy of 0.2. A dwelling is taken to cost the Fort Worth single-family average's
-market value over the value over cost, 234,900 2024 dollars, a gameplay default, and each round
+the fees, so new floor for living breaks even higher: at 1.1040 times the mean with no levy and
+1.3047 with a levy of 0.2. A dwelling is taken to cost the Fort Worth single-family average's
+market value over the value over cost, 227,888 2024 dollars, a gameplay default, and each round
 of development enters the levy on the dwellings it adds in the ledger's 2024 account, the
 property tax's. Over five rounds no levy adds 76 dwellings and a levy of 0.2 adds 26 and takes
-1,221.5 thousand, yet the property tax a year after them is 2,726.2 thousand under every levy, as
+1,185.0 thousand, yet the property tax a year after them is 2,726.2 thousand under every levy, as
 the quantitative city holds what residents spend on floor to their income and fewer dwellings
 sell dearer (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
 civic-infrastructure answered the engine's question
@@ -487,9 +487,9 @@ gameplay defaults, since the pack exports no load. Aging is shown in the viewer;
 Replace each unit new as it consumes one normal life, and the 24 serving trip ends lose 0.24
 units a year at the default's even load, 1.17 at full rating and 10.1 at 1.2 times it. Holding
 the mean at 0.85 but spreading the loads evenly by 0.3 either side loses 0.92, since a unit ages
-faster than its load rises (`--example transformer-load-probe`). Seven rounds of development grow
-the mixed block and, twice, a block of offices, and the eight units on their kerbs rise from 0.85 to as much as 1.23 of rating, so the
-city loses 1.19 units a year instead of 0.24 (`--example transformer-development-probe`). civic-infrastructure's pack
+faster than its load rises (`--example transformer-load-probe`). Nine rounds of development grow
+the mixed block, three times a block of offices and, in the last, two blocks of homes, and the 16 units on their kerbs rise from 0.85 to as much as 1.35 of rating, so the
+city loses 3.42 units a year instead of 0.24 (`--example transformer-development-probe`). civic-infrastructure's pack
 says peak-load aging raises SAIDI, with no magnitude, but holds no outage duration and no count
 of customers a unit serves, so the engine stops at units lost, and its draft open question asks
 for both.
@@ -569,37 +569,39 @@ prices and nothing in play acts on them.
 At those prices it runs the residual land value pro forma, what a unit of new floor would leave
 for a block's land after its building cost, fees, the developer's profit and finance
 (`--example pro-forma-probe`). The pack exports its profit and fees as bands guidance
-prescribes, 15–20% and 8–20%, and the engine picks 20% and 10% within them; new floor's value
-over cost at the mean, 1.3, the finance rate and the build period stand in for values the corpus
-holds open. All five are gameplay defaults. New floor then pays
-only above 1.12 times the mean price, so only the homes beside the northern offices would be
-built on, and the value over cost, with no node to quote, decides that far more than the terms the
-corpus's formulation names. urban-land-markets' pack gives one sample's pair, NAHB's 2024 sale
-price with the lot and its construction cost, about 1.55 apart; the engine does not take it, as
-it is a national reading among houses that were built, not a city's mean. Development acts on them (`--example development-probe`): a round
+prescribes, 15–20% and 8–20%, and the engine picks 20% and 10% within them, gameplay defaults.
+New floor's value over cost, 1.34, is the pack's, from NAHB's 2024 price breakdown at inference.
+The finance rate, 8.09% a year, the top of NAHB's contract rates for builders' debt, and the build
+period, 21.7 months, a large apartment building's permit to completion, are read from nodes the
+pack leaves out, as its schema lacked their units. New floor then pays only above 1.10 times the
+mean price, so only the homes beside the northern offices would be built on. Each term moves
+that: a value over cost of 1.3 puts break-even at 1.14 and 1.5 at 0.99, a rate of 0 to 10% a year
+at 1.03 to 1.12, and a build period of 1 to 4 years at 1.07 to 1.21. Development acts on them (`--example development-probe`): a round
 adds a tenth, rounded up, to each use on a block where new floor of its kind pays, a gameplay
 default with no corpus value, prices the blocks again and puts the grown city's trips into play.
 Before the city's workers grew from outside (below), four rounds at the defaults grew the mixed
 block's flats from 120 dwellings to 178 and nothing else; at a value over cost of 1.4 seven
 rounds grew commercial floor too, and at 1.5, where break-even falls below the mean, growth never
-stopped, as prices were only ratios to the city's own mean.
+stopped, as prices were only ratios to the city's own mean. At the pack's value over cost, nine
+rounds grow the mixed block's flats from 120 dwellings to 262, offices on it and the block beside
+from 42,500 m² to 49,124, and in the last round two blocks of homes, before new floor pays nowhere.
 A level may set a permit, the most dwellings and floor for work development may leave on a
 block, level content standing in for land-use regulation, which no corpus gives limits for; the
 starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
 development at 1.5 stops after 8 rounds, with new floor still paying.
 A permit that binds keeps a block's price up (`--example regulation-price-probe`). Run to its
-end, development leaves the mixed block at 1.0332 times the other blocks' price of a dwelling's
-floor; under permits of 160, 140 and 120 dwellings it stays at 1.2011, 1.2628 and 1.3372. That
+end, development leaves the mixed block at 1.0084 times the other blocks' price of a dwelling's
+floor; under permits of 160, 140 and 120 dwellings it stays at 1.2015, 1.2628 and 1.3375. That
 is the sign urban-land-markets' pack gives for land-use regulation on sale prices.
 Development holds the city's workers, while the quantitative city's own closure lets them move
 freely to and from the wider economy at a reservation utility. The engine can open it, founded
 on the city as it stands, and then prices rise across the city as it draws workers
-(`--example open-city-probe`). Open, development spreads from round 7 to every block. It never
-stops, though: by round 40 the city holds 322 times its founding workers, as the mixed block's
-price rises in its floor to the 0.417 against a building cost that does not rise at all. Even the
-model's own floor cost, rising to the 0.333, would not catch it. So the game keeps the city
+(`--example open-city-probe`). Open, development spreads from round 5 to every block. It never
+stops, though: by round 40 the city holds 359 times its founding workers, as the mixed block's
+price rises in its floor to the 0.332 against a building cost that does not rise at all. The
+model's own floor cost, rising to the 0.333, would only just keep pace. So the game keeps the city
 holding its workers until something bounds the open one; a permit of the most any block holds
-does so only by stopping growth after 10 rounds, with homes grown on the mixed block alone.
+does so only by stopping growth after 8 rounds, with homes grown on the mixed block alone.
 What bounds it instead comes from outside (`--example regional-growth-probe`). Each round of
 development first grows the city's workers by a fiftieth, the gameplay default
 `regional-growth`, with no corpus count of the workers a wider economy sends a city, and prices
@@ -607,8 +609,8 @@ every block against the city's means as founded, raised as the workers to the λ
 holds its workers within a round, so new floor that lowers a block's price below break-even still
 stops it there. Over 40 rounds every block grows, the city reaching 2.2 times its founding
 workers and 3231 dwellings against 1560, with the mean price of a dwelling's floor kept under the
-1.12 break-even; some rounds build nothing, and the next ones build again. With no growth,
-development stops after 3 rounds; at 1% a round it builds in 17 of 40 rounds, and at 4% in 39.
+1.10 break-even; some rounds build nothing, and the next ones build again. With no growth,
+development stops after 4 rounds; at 1% a round it builds in 17 of 40 rounds, and at 4% in 37.
 The rate, not the pro forma, now sets how much the city builds, and a round is a player's action,
 not a period of time.
 The same commutes between blocks give WHO HEAT's benefits of walking and cycling to work
@@ -1519,7 +1521,8 @@ foot, falls below NAHB's construction cost of about $162, about 0.91, if the pri
 builder's margin and the cost leaves it out. It is answered at the pin `20294f3`: the two
 describe different houses, NAHB's sample selling dearer than the houses Census counts; the pack
 exports NAHB's own sale price with the lot, $251.34 a square foot, and each line's scope says what
-it may be set over. The engine keeps its value over cost of 1.3.
+it may be set over. The engine kept its value over cost of 1.3 until the pin `ea7287e`, where the
+pack exports NAHB's 2024 value over cost, 1.34, and the engine reads it.
 
 ## Commands
 
@@ -1602,7 +1605,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**269 nodes** · 15 open · 292 sources · claims 2089v / 944i / 34o · edges 599v / 21i / 0o · genesis 2026-10-18
+**269 nodes** · 15 open · 292 sources · claims 2101v / 949i / 34o · edges 599v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

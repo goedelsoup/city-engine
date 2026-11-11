@@ -351,3 +351,6 @@ also saves the game at the most any block holds and holds that the prices open a
 step with three steps, and that saved at a permit of 100 dwellings they open at a fourth step
 named the one saved, from which the next step is the level's own, none. The crate's 25 tests
 pass.
+
+At bcdfe582 the levy test reads 11.4 thousand 2024 dollars a dwelling at 5%, the value over cost being
+the pack's 1.34. The crate's 25 tests pass.

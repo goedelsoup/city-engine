@@ -37,6 +37,10 @@ description: |
   occupancy is read from travel-demand's pack, at the parameter its selection names, and
   game_traveller reads the traveller's times and bike speed from the same set. [verified]
   Source: the binding crate at 5d50eabf.
+  From bcdfe582 the binding picks urban-land-markets' sets by what they say: the quantitative
+  city's by the context beginning "The set the authors use", Ciccone and Hall's elasticity once
+  the context says a zone-by-zone sum reads gamma, and the pro forma's two sets by the parameters
+  each carries. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at bcdfe582.
 properties:
   crate: binding
   source_path: crates/binding
