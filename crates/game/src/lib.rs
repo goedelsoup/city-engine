@@ -44,7 +44,7 @@ use sim_core::pavement::{Design, Improvement, Pavement, Treatment};
 use sim_core::rng::SplitMix64;
 use sim_core::social_force::{Crowd, DesiredSpeed, SocialForce};
 use sim_core::transformer::{Aging, Thermal};
-use sim_core::trips::{departures, distribute, hour_of_day, ModeShares, StartTimeProfile, TripRate};
+use sim_core::trips::{departures, distribute, hour_of_day, Intensity, ModeShares, StartTimeProfile, TripRate};
 use sim_core::ttc::Ttc;
 use sim_core::walkway::Walkers;
 use sim_core::water::BreakRate;
@@ -354,13 +354,17 @@ impl MacroDefaults {
     /// land use's rate.
     pub fn departures(&self, site: &(impl Land + ?Sized)) -> Result<f64, String> {
         let (intensity, size) = site.size();
-        let (_, rate) = self
-            .generation
+        Ok(departures(self.rate(site.land_use())?.trip_ends(intensity, size)?))
+    }
+
+    /// The rate `land_use`'s trips are generated at.
+    pub fn rate(&self, land_use: &str) -> Result<&TripRate, String> {
+        self.generation
             .1
             .iter()
-            .find(|(code, _)| *code == site.land_use())
-            .ok_or_else(|| format!("no trip rate for land use {}", site.land_use()))?;
-        Ok(departures(rate.trip_ends(intensity, size)?))
+            .find(|(code, _)| code == land_use)
+            .map(|(_, rate)| rate)
+            .ok_or_else(|| format!("no trip rate for land use {land_use}"))
     }
 
     /// When the trips of `land_use` start.
@@ -435,12 +439,20 @@ impl NoiseExposureDefaults {
     }
 }
 
-/// The game's heavy vehicles: the share of the trip ends at an industrial park (land use 130) they
-/// make, land-use-activity's ITE truck share, and how they drive, gameplay defaults
+/// Which of a land's trip ends are heavy: the share of an industrial park's (land use 130),
+/// land-use-activity's ITE truck share, and the heavy trip ends a dwelling makes a day, from its
+/// QRFM truck rates.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HeavyEnds {
+    pub share_130: f64,
+    pub per_dwelling: f64,
+}
+
+/// The game's heavy vehicles: which trip ends they make, and how they drive, gameplay defaults
 /// (`fleet-heavy-length`, `fleet-heavy-desired-speed-ratio`).
 #[derive(Debug, Clone, Copy)]
 pub struct FleetDefaults {
-    pub share_130: f64,
+    pub ends: HeavyEnds,
     pub heavy: IdmParams,
 }
 
@@ -451,7 +463,10 @@ impl FleetDefaults {
         let (_, defaults) = traffic_design(root)?;
         let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
         Ok(FleetDefaults {
-            share_130: binding::game_heavy_share_land_use_130(&lua)?.1,
+            ends: HeavyEnds {
+                share_130: binding::game_heavy_share_land_use_130(&lua)?.1,
+                per_dwelling: binding::game_heavy_ends_a_dwelling(&lua)?.1,
+            },
             heavy: binding::game_heavy_driver(micro.idm.1, &defaults)?,
         })
     }
@@ -2267,12 +2282,13 @@ fn respread(from: &[End], to: &[End], sent: &[f64], trips: &[Trips]) -> Vec<Trip
 }
 
 /// The heavy vehicles among `trips`, the city's in `hour`, each trip's rate scaled by its heavy
-/// share: the larger of the shares of its ends' trips that are heavy, an end's being
-/// `share_130` of the departures at it from industrial parks (land use 130), as
-/// land-use-activity's pack has it.
-pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, hour: usize, trips: &[Trips]) -> Vec<Trips> {
-    let ends = city.ends();
-    let shares: Vec<f64> = ends
+/// share: the larger of the shares of its ends' trips that are heavy. An end's heavy departures
+/// are `ends.share_130` of those from industrial parks (land use 130), and, from a land counted
+/// in dwellings, `ends.per_dwelling` over its rate's trip ends a dwelling; a daily share is
+/// taken to hold in each hour.
+pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, ends: HeavyEnds, hour: usize, trips: &[Trips]) -> Vec<Trips> {
+    let city_ends = city.ends();
+    let shares: Vec<f64> = city_ends
         .iter()
         .map(|e| {
             let (mut heavy, mut all) = (0.0, 0.0);
@@ -2280,7 +2296,11 @@ pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, h
                 let n = macro_.departures_in(land, hour).expect("land is checked on load");
                 all += n;
                 if land.land_use() == "130" {
-                    heavy += share_130 * n;
+                    heavy += ends.share_130 * n;
+                }
+                let rate = macro_.rate(land.land_use()).expect("land is checked on load");
+                if rate.intensity == Intensity::Dwellings {
+                    heavy += (ends.per_dwelling / rate.daily).min(1.0) * n;
                 }
             }
             if all > 0.0 {
@@ -2290,7 +2310,7 @@ pub fn heavy_trips(city: &StarterCity, macro_: &MacroDefaults, share_130: f64, h
             }
         })
         .collect();
-    let at = |f: &dyn Fn(&End) -> bool| ends.iter().position(f).map_or(0.0, |i| shares[i]);
+    let at = |f: &dyn Fn(&End) -> bool| city_ends.iter().position(f).map_or(0.0, |i| shares[i]);
     trips
         .iter()
         .map(|t| {
@@ -2767,7 +2787,7 @@ struct Basis {
     pedestrians: Option<PedestrianDefaults>,
     founding_ends: Vec<f64>,
     founding_vehicles: Option<Vec<(f64, f64)>>,
-    share_130: f64,
+    heavy_ends: HeavyEnds,
     /// Whether the city's ends differ from the game's, so its trips are worked out again.
     recount: bool,
 }
@@ -3013,9 +3033,9 @@ pub struct Game {
     /// The city's heavy vehicles, if it has any: how they drive with no limit, and its heavy
     /// trips in each hour of the day; none until [`set_fleet`](Self::set_fleet).
     fleet: Option<(IdmParams, Vec<Vec<Trips>>)>,
-    /// The share of land use 130's trips that are heavy, which the heavy trips were worked out
-    /// by; 0 until [`set_fleet`](Self::set_fleet).
-    share_130: f64,
+    /// Which trip ends are heavy, which the heavy trips were worked out by; none until
+    /// [`set_fleet`](Self::set_fleet).
+    heavy_ends: HeavyEnds,
     /// The limit the city's streets are signed with, if any; the limit each link is signed with
     /// in its place, by link id; and the cars' set with no limit.
     limit: Option<SpeedLimit>,
@@ -3301,7 +3321,7 @@ impl Game {
             city: city.clone(),
             walkers: None,
             fleet: None,
-            share_130: 0.0,
+            heavy_ends: HeavyEnds { share_130: 0.0, per_dwelling: 0.0 },
             limit: None,
             streets: vec![None; links],
             free_car,
@@ -3356,8 +3376,8 @@ impl Game {
         }
         self.city = city;
         if let Some(f) = fleet {
-            self.share_130 = f.share_130;
-            self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.share_130, h, &self.ite[h].1)).collect()));
+            self.heavy_ends = f.ends;
+            self.fleet = Some((f.heavy, (0..24).map(|h| heavy_trips(&self.city, macro_, f.ends, h, &self.ite[h].1)).collect()));
         }
         self.resplit(false)
     }
@@ -3680,8 +3700,8 @@ impl Game {
     /// Heavy vehicles are not split by mode.
     pub fn set_fleet(&mut self, fleet: &FleetDefaults, macro_: &MacroDefaults) {
         self.edits += 1;
-        let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.share_130, h, &self.ite[h].1)).collect();
-        (self.fleet, self.share_130) = (Some((fleet.heavy, hours)), fleet.share_130);
+        let hours = (0..24).map(|h| heavy_trips(&self.city, macro_, fleet.ends, h, &self.ite[h].1)).collect();
+        (self.fleet, self.heavy_ends) = (Some((fleet.heavy, hours)), fleet.ends);
         if self.split.is_some() {
             self.resplit(false).expect("the trips were split before");
         } else {
@@ -4740,7 +4760,7 @@ impl Game {
             pedestrians: self.pedestrians.clone(),
             founding_ends: self.founding_ends.clone(),
             founding_vehicles: self.founding_vehicles.clone(),
-            share_130: self.share_130,
+            heavy_ends: self.heavy_ends,
         }
     }
 
@@ -4767,7 +4787,7 @@ impl Game {
             pedestrians,
             founding_ends,
             founding_vehicles,
-            share_130,
+            heavy_ends,
             recount,
         } = basis;
         // A street that cuts a block or a kerb moves where the block's trips start and end.
@@ -4775,7 +4795,7 @@ impl Game {
             let ite: Vec<(Vec<f64>, Arc<[Trips]>)> =
                 (0..24).map(|h| (end_rates(&city, &macro_, h), city_trips(&city, &macro_, h).into())).collect();
             let split = split.map(|s| Split { beyond: beyond(&city, &macro_), ..s });
-            let fleet = fleet.map(|(p, _)| (p, (0..24).map(|h| heavy_trips(&city, &macro_, share_130, h, &ite[h].1)).collect()));
+            let fleet = fleet.map(|(p, _)| (p, (0..24).map(|h| heavy_trips(&city, &macro_, heavy_ends, h, &ite[h].1)).collect()));
             (ite, split, fleet)
         } else {
             (ite, split, fleet)
@@ -4811,7 +4831,7 @@ impl Game {
         next.hour = hour;
         (next.limit, next.free_car) = (limit, free_car);
         next.streets = parents.iter().map(|p| p.and_then(|k| streets[k.0])).collect();
-        (next.ite, next.split, next.fleet, next.share_130) = (ite, split, fleet, share_130);
+        (next.ite, next.split, next.fleet, next.heavy_ends) = (ite, split, fleet, heavy_ends);
         next.founding_ends = carry(&founding_ends, n);
         next.sign_streets()?;
         next.network = Arc::new(next.lens.meso().clone());
@@ -6329,14 +6349,26 @@ mod tests {
     }
 
     #[test]
-    fn heavy_vehicles_drive_from_the_industrial_parks_on_both_tiers() {
+    fn a_home_sends_the_qrfm_trucks_at_its_own_land_uses_rate() {
+        let root = pack::repo_root().expect("repo root");
+        let macro_ = MacroDefaults::load(&root).unwrap();
+        let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
+        // Single-unit and combination destinations a household a day, each truck leaving again.
+        assert!((fleet.ends.per_dwelling - 2.0 * (0.099 + 0.038)).abs() < 1e-12);
+        let share = |code: &str| fleet.ends.per_dwelling / macro_.rate(code).unwrap().daily;
+        assert!(share("221") > share("220") && share("220") > share("210") && share("210") > 0.02);
+        assert!(share("221") < fleet.ends.share_130);
+    }
+
+    #[test]
+    fn heavy_vehicles_drive_from_the_industrial_parks_and_the_homes_on_both_tiers() {
         let mut g = game();
         let shares = g.heavy_shares().to_vec();
         assert!(shares.iter().all(|s| (0.0..=1.0).contains(s)));
-        // The park's trips reach every block, so every link carries some, but most on the way
-        // to and from the park.
+        // The park's trips and the homes' trucks reach every block, so every link carries some,
+        // but most on the way to and from the park, whose share is several times a home's.
         let (least, most) = shares.iter().fold((f64::INFINITY, 0.0f64), |(a, b), &s| (a.min(s), b.max(s)));
-        assert!(most > 0.1 && most > 4.0 * least, "heavy shares from {least:.3} to {most:.3}");
+        assert!(least > 0.0 && most > 0.1 && most > 2.0 * least, "heavy shares from {least:.3} to {most:.3}");
         g.set_speed(LENS_MAX_SPEED);
         g.set_view(middle(&g));
         run(&mut g, 600.0);
