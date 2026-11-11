@@ -58,6 +58,13 @@ description: |
   [inference] From cb3d8769 [the city borrows](ledger-borrows-its-carried-shortfall.yml) what
   that balance falls short of nothing, at interest, and a build past its debt limit is refused.
   [verified] Source: the game crate at cb3d8769.
+  From ffeec9a4 building streets is charged at [FDOT's new
+  construction](../engine-choice/street-build-cost.yml), in a 2021 account: a cross 1278.1
+  thousand 2021 dollars and the ring 11928.8, and the 2002 account keeps only the street
+  improvements. [verified] Source: the ledger probe at ffeec9a4. With the ring built the carried
+  balance is first not below zero after 6 budget years. [verified] Source: the carried ledger
+  probe at c9dc8154. So the city now keeps six balances, and a build's cost is read in a year
+  none of its budget lines is priced in. [inference]
 properties:
   status: decided
   decided_at: 98f6bd36
