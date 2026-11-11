@@ -36,6 +36,10 @@ description: |
   over the years both print, so the payback the game shows is likely shorter than a construction
   series would give, by an amount the game cannot say for 2023 to 2025. [inference] The figures are evidence about the engine, never
   about cities. [inference]
+  At the re-pin e80554f the pack exports FHWA's 2016 re-estimate for five urban classes beside
+  the 2002 lines, carrying no line between years, and the gap says so; the engine still prices
+  streets from the 2002 lines, so the index's choice stands. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  both at ff669afd.
 properties:
   choice_kind: gameplay-default
   key: ledger-price-index

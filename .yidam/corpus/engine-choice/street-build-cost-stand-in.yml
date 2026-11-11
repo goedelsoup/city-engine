@@ -13,6 +13,12 @@ description: |
   costs rather than an estimate of it. [inference] The ring round the starter city's grid lays
   8960 lane-metres and costs 4916090 dollars of 2002 at it. [verified] Source: [the bypass
   probe](../../catalog/ce-bypass-probe.md) at cdc25adb.
+  At the re-pin e80554f the pack adds HERS-ST 2002's added-lane and re-alignment lines and
+  FHWA's 2016 re-estimate with a new alignment, each scoped as not the cost of a road where none
+  was; the gap names them, and the pack still holds no cost for building a street where there
+  was none. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at ff669afd. Pricing a build at re-alignment or
+  new alignment would raise every build several times over and is a gameplay choice the export
+  does not oblige. [inference]
 properties:
   choice_kind: gameplay-default
   key: street-build-cost-stand-in
