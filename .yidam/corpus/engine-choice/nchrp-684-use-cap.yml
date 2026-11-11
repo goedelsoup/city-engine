@@ -11,6 +11,12 @@ description: |
   neither pair into it. [verified] Source: [the internal capture probe](../../catalog/ce-internal-capture-probe.md) at cece9b5.
   Balancing keeps most pairs below either share, so the reading of the cap matters only where a
   use receives from several large partners at once. [inference]
+  At the re-pin f3e8e5bb the node's step 4a caps a use's balanced internal trips at its total,
+  scaling its interchanges in proportion, I_ij × (Total_i / Σ_j I_ij), for one use in one
+  direction, and takes the reduced I_ij off the partner's internal trips too. [verified] Source:
+  [land-use-activity's pack](../../catalog/pack-land-use-activity.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 5a50200c. The engine scales a use's shares before balancing instead, so
+  it departs from step 4a and captures no more than it; what the corpus leaves absent is only
+  the order of a row cap and a column cap when both bind. [inference]
 properties:
   choice_kind: gameplay-default
   key: nchrp-684-use-cap

@@ -2,9 +2,9 @@
 
 **For:** a session working in land-use-activity. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** land-use-activity's pack at `5ed7e3a5`, the engine's pin, and the corpus's
-main at `e868446`.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `b1993c83`.
+**Read against:** land-use-activity's pack at `f3e8e5bb`, the engine's pin, and the corpus's
+main at `8200c8d`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `5a50200c`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -17,40 +17,29 @@ Nothing here is a claim about land use.
 
 1. ITE has no vehicle time-of-day sheet for LU 130, and the pack exports no hourly shape for
    it, so the game spreads an industrial park's trips by the NTS all-purposes fallback
-   (`macro-demand-profile-without-ite-shares`). The industrial park node finds 110's shape
-   comes nearer 130's own peak hours than 140's, and holds open which, if either, stands in
-   for 130; it gives no park's mix of the two. Would the corpus name a shape for 130, or a
-   mix of 110 and 140 an engine may blend?
+   (`macro-demand-profile-without-ite-shares`). The industrial-park node now holds that no
+   blend of 110 and 140 fits a park. Would the corpus hold a shape for 130 itself?
 2. The pack exports two models of when trips come, ITE's shares at a site's driveways and the
    NTS start times, and names neither (`macro-demand-profile`). Does the corpus hold either as
    the one for a generic city's weekday?
 
-## Rates and their selections
-
-3. The pack's ITE sets give rates for overlapping land uses, and the corpus names none for an
-   engine's use (`macro-trip-generation-rates`). Would the corpus name a set, or say none
-   should be preferred, as its NCHRP 684 node does for that method's rates?
-4. NCHRP 758's baseline occupancy is a range, 1.02 to 1.05, with no value named in it
-   (`macro-person-trip-baseline-occupancy`). The engine takes 1.035. Would the corpus name a
-   value, or say whether ITE's 1.3 to 1.4 persons a vehicle at its office sites should stand
-   in for the baseline?
-
 ## NCHRP 684's internal capture
 
-5. The report caps a use's internal trips at its total and reduces that use's interchanges in
-   proportion, and the node holds open whether the trips taken from those interchanges come
-   off the partner uses' totals as well (`nchrp-684-use-cap`). Does a source the corpus
-   holds settle it?
+3. Step 4a caps a use's balanced internal trips at its total, for one use in one direction,
+   exiting over a row or entering over a column (`nchrp-684-use-cap`). When both a row cap and
+   a column cap bind on the same interchange, in which order do they apply, or does the report
+   settle it?
 
 ## Heavy vehicles from housing
 
-6. Truck shares are held for 110, 130, 140, 210, 710 and 820, and 210's only for the PM peak.
-   None is held for 220 or 221, so the game's housing sends no heavy vehicles. Does a source
-   the corpus holds give a daily share for housing?
+4. Truck shares are held for 110, 130, 140, 210, 710 and 820, and 210's only for the PM peak.
+   None is exported for 220 or 221, so the game's housing sends no heavy vehicles. The corpus
+   now holds QRFM 1996's heavy commercial trip ends a household a day, at inference, and does
+   not export it. Would the pack carry it, under its own model or as a share?
 
 ## Smaller points
 
-7. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
+5. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
    revised to gross floor area ([land-use-activity-area-units.md](land-use-activity-area-units.md)).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
@@ -60,15 +49,16 @@ it now prints beside its probes are not part of this prompt; see
 
 ## Since the pin
 
-Nothing on land-use-activity's main since `5ed7e3a5` answers an item here, and the pack its
-main computes is byte-for-byte the engine's copy.
+The engine re-pinned at `5a50200c` to `f3e8e5bb`, whose pack adds LU 945's hourly shares, which
+no game land use reads. The phase engine-defaults-b1993c8 (`3d91af8`) answered this prompt's
+earlier items in prose, and none changes a parameter:
 
-- `096e03d` recomputes the pack at the pin itself; the only change from the one before is LU
-  140's entering shares renamed `e_140_weekday_am_peak_gfa` and `e_140_weekday_pm_peak_gfa`.
-- `19d7dc6` merges the phase engine-own-defaults, whose content is the pin's: "entering
-  shares, 820's AM rate and four hourly shapes now in the pack; 130's shape and a housing
-  truck share still open" (items 1 and 6).
-- `c72dbb6`, in the phase atus-travel-decline (`e868446`), revises the NHTS 2022 finding: rates
-  collected before 2020 "may over-predict trips now, most of all at retail land uses, by about
-  a fifth on the ATUS evidence". It touches no exported rate and no item, but bears on the
-  rates `macro-trip-generation-rates` selects.
+- no blend of 110 and 140 fits LU 130 (earlier item 1 narrows to a shape for 130);
+- no ITE rate set is preferred over another (earlier item 3, dropped);
+- neither the report nor the corpus names an occupancy point, and ITE's 1.3 to 1.4 stands for
+  the whole factor at an office, not the occupancy (earlier item 4, dropped);
+- a capped interchange comes off the partner's internal trips too (earlier item 5, dropped;
+  item 3 above asks what remains).
+
+The engine's gap texts now say so. Its own share-scaling reading of the cap departs from step
+4a; that is the engine's to change, not a question for the corpus.
