@@ -55,7 +55,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 46v / 9i / 0o | 2v / 0i / 0o | 190 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 40v / 7i / 0o | 3v / 0i / 0o | 168 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 24v / 2i / 0o | 2v / 0i / 0o | 130 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 27v / 2i / 0o | 2v / 0i / 0o | 137 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 26v / 8i / 0o | 1v / 0i / 0o | 123 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 17v / 2i / 0o | 1v / 0i / 0o | 87 |
@@ -188,20 +188,22 @@ Sorted by: kind, then alphabetically.
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
-| [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 13v / 8i / 0o | 2v / 0i / 0o | 82 |
+| [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 14v / 8i / 0o | 2v / 0i / 0o | 85 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
 | [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 10v / 6i / 0o | 3v / 0i / 0o | 93 |
-| [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model | 3 | 11v / 5i / 0o | 2v / 0i / 0o | 117 |
+| [meso-lane-group-diverge.yml](engine-choice/meso-lane-group-diverge.yml) | engine-choice | Meso lane-group diverge: each group on its own, a held movement holding its group by its share | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
+| [meso-merge-shares.yml](engine-choice/meso-merge-shares.yml) | engine-choice | Meso merge shares: in proportion to what each movement offers | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 27 |
+| [meso-model.yml](engine-choice/meso-model.yml) | engine-choice | Meso model: a cell transmission model (retired) | 3 | 13v / 6i / 0o | 2v / 0i / 0o | 126 |
 | [meso-start-up.yml](engine-choice/meso-start-up.yml) | engine-choice | Meso start-up: each start charged the time micro's IDM set loses reaching speed, at its free-start a | 4 | 26v / 19i / 0o | 2v / 0i / 0o | 223 |
-| [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 53 |
+| [meso-vehicle-flow-density.yml](engine-choice/meso-vehicle-flow-density.yml) | engine-choice | Meso flow–density curve: the micro IDM set's uniform equilibrium | 3 | 7v / 6i / 0o | 2v / 0i / 0o | 59 |
 | [meso-walker-holds.yml](engine-choice/meso-walker-holds.yml) | engine-choice | Meso walker holds: meso holds every movement over a crossing half the walkers have in use | 7 | 155v / 143i / 18o | 5v / 0i / 0o | 1569 |
 | [micro-fall-in.yml](engine-choice/micro-fall-in.yml) | engine-choice | Micro falling in: a vehicle refused the lane beside it drops back behind that lane's queue | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 47 |
 | [micro-free-start-clear-distance.yml](engine-choice/micro-free-start-clear-distance.yml) | engine-choice | Micro free-start clear distance: 60 m, the finding's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 43 |
-| [micro-give-way-at-b-safe.yml](engine-choice/micro-give-way-at-b-safe.yml) | engine-choice | Micro giving way at b_safe: a turner too near its line to stop comfortably still gives way if it can stop harder | 6 | 6v / 2i / 0o | 3v / 0i / 0o | 61 |
+| [micro-give-way-at-b-safe.yml](engine-choice/micro-give-way-at-b-safe.yml) | engine-choice | Micro giving way at b_safe: a turner too near its line to stop comfortably still gives way if it can stop harder | 6 | 7v / 2i / 0o | 3v / 0i / 0o | 65 |
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
 | [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 43v / 29i / 1o | 4v / 0i / 0o | 314 |
 | [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 4 | 7v / 2i / 1o | 3v / 0i / 0o | 54 |
-| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 5 | 23v / 12i / 0o | 3v / 0i / 0o | 166 |
+| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 5 | 24v / 12i / 0o | 3v / 0i / 0o | 170 |
 | [micro-let-in.yml](engine-choice/micro-let-in.yml) | engine-choice | Micro letting in: a vehicle holds back for one refused the lane beside it | 5 | 18v / 14i / 0o | 3v / 0i / 0o | 169 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
