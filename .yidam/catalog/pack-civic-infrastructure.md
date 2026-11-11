@@ -108,3 +108,17 @@ design-ESAL truck-factor set gains the period Y: y_initial_service_life_flexible
 pavement's typical initial service life, and ranges, y_low_volume_paved 15 to 25 yr and
 y_high_volume_urban 30 to 50 yr, AASHTO's analysis periods, each verified. Nothing is removed or
 changed; the pack holds 5 models, 12 sets and 105 values. There are no fixtures.
+
+Re-read at ff669afd, pinned at civic-infrastructure e80554f85c17. The costs grow from 18 lines to
+44, each verified, by key and in the United States; none is removed or changed. Six are HERS-ST
+2002's, in 1000 USD2002/lane-mi by small urban, small urbanized and large urbanized: an added lane
+(Table 6-1 column F) and a re-alignment (column H) for the interstate and freeway, other principal
+arterial, and minor arterial and collector groups. Their scopes say "Not a bid, estimate or outturn
+for any project, and not the cost of a road where none was." Twenty are FHWA's 2016 re-estimate
+for the 24th Conditions and Performance report, in 1000 USD2016/lane-mi, for other principal
+arterial, minor arterial, major collector, minor collector and local streets, by resurfacing,
+typical reconstruction, an added lane and a new alignment, with a fourth size, major urbanized.
+Their scopes say the costs were "re-estimated for HERS from 2013–2015 State pay-item data; what it
+includes and excludes is not stated", and the new-alignment node calls its line the nearest in
+that edition to a street built where there was none, "and not that cost", at inference. No line is
+carried between 2002 and 2016 dollars. Models, effects, revenues and price indices are unchanged.

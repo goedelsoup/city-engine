@@ -703,3 +703,9 @@ park's mix. macro-trip-generation-rates says no set is preferred and pre-2020 ra
 over-predict. macro-person-trip-baseline-occupancy says no point in 1.02 to 1.05 is named.
 nchrp-684-use-cap quotes step 4a, and its rationale says that scaling a use's shares before
 balancing departs from step 4a, which caps the balanced trips, and captures no more than it.
+
+At ff669afd street-build-cost-stand-in's gap names the pack's added-lane, re-alignment and
+new-alignment lines and their scope, "not the cost of a road where none was", and says the pack
+names none for the engine's use; its rationale adds that re-alignment is scoped as not this cost
+either. ledger-price-index's gap says FHWA's 2016 re-estimate is exported for five urban classes
+beside the 2002 lines, carrying no line between years. No value changes.
