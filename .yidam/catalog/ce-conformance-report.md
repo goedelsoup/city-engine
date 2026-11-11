@@ -204,3 +204,9 @@ f966ab0498ef. Conformance stays 20 of 39, every outcome matching the baseline.
 
 At 52587c9b, with urban-environment-health re-pinned at f370452, only the corpus header moves, to
 f3704525b268. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At ffeec9a4, with civic-infrastructure re-pinned at 9db9476, the corpus header moves to
+9db9476cb6ac, and the water mains paragraph names its set
+shamir-and-howard-1979-and-tabesh-et-al-2009-restated-range and says the gameplay default
+water-main-break-set picks it. The pavement paragraph reads as before, worn out at 2.5.
+Conformance stays 20 of 39, every outcome matching the baseline.

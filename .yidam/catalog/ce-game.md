@@ -1185,3 +1185,13 @@ EnvironmentDefaults::load's albedo is roesler-sen-2016's course. A test builds t
 be with the Lden exposure and the IHD threshold in the schema's new places, and holds that the
 bindings refuse it while the four defaults stand and, with them removed, read the same periods,
 penalties and threshold the defaults give. The crate's 113 tests pass.
+
+At ffeec9a4 StreetBuildingDefaults holds the construction time, a price year and a cost a
+lane-metre, read through binding::game_street_build_cost from civic-infrastructure's pack and
+shared over BUILT_STREET_LANES, 2, in place of a treatment priced by the street costs.
+Game::build_cost takes only the building defaults, lane-metres times that cost, and Ledger::new
+takes the building defaults in place of the street costs, so a build is booked to its price
+year's account, 2021, a sixth account beside 1990, 2002, 2023, 2024 and 2025. At FDOT U01's
+4285161.73 2021 dollars a mile, a lane-metre costs about 1331.3 and the ring's 8960 lane-metres
+about 11928.8 thousand, 14172.7 thousand carried into 2025 dollars. The ledger and borrowing
+tests now read the build in 2021 and a debt limit of 5 budget years. The crate's 113 tests pass.

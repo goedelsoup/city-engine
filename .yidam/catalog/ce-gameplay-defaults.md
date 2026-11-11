@@ -769,3 +769,20 @@ reconstruction restarts it are the engine's. The gaps of lden-evening-penalty,
 lden-night-penalty, lden-hours and road-noise-ihd-threshold now name the pack at f370452 and say
 its generator curates their figures under awaiting_format for the places the schema now accepts,
 and each used_by says its binding refuses it once the pack carries them.
+
+At ffeec9a4 street-build-cost-stand-in is retired and street-build-cost added, a selection of
+FDOT's U01 two-lane undivided urban arterial among civic-infrastructure's five new-construction
+models, shared over the starter grid's two lanes; its rationale says U01 carries bike lanes the
+game's streets lack and no right of way or design, so taking it for a grid street is the engine's
+reading. water-main-break-set is added, a selection of the restated range over Kleiner and
+Rajani's fit, whose N(t0) its node holds as a network rate in a calendar year and not new pipe's.
+pavement-terminal-serviceability names SUDAS's major collector or arterial value, the same 2.5,
+and its rationale says taking the upper class's floor for every street is the engine's choice.
+The gaps of pavement-esal-heavy-factor, pavement-design-period-years,
+pavement-design-growth-factor, street-construction-days, ledger-price-index,
+water-main-initial-break-rate and water-main-break-coefficient-draw name what the pack at 9db9476
+adds and why the game does not read it: SUDAS's mixes give no car's factor, its 50 years and
+1.692 are an analysis period at 2% growth, FDOT gives no time to build, and the NHCCI is quarterly
+from 2003 Q1 to 2025 Q2. ledger-debt-limit-years rises from 3 to 5 budget years, so the ring,
+now 14172.7 thousand carried against takings of 3272.2 thousand a year, still fits from an empty
+ledger and a second ring does not.

@@ -459,3 +459,11 @@ game_road_noise_ihd reads the effect's magnitude threshold, in dB, when it carri
 refuses a pack that carries its figures while lden-hours, lden-evening-penalty,
 lden-night-penalty or road-noise-ihd-threshold still stands, and otherwise reads the defaults as
 before.
+
+At ffeec9a4 game_pavement reads the AASHTO 1993 equation from the one set of the model that
+carries it, refusing a model where none or more than one does, and its terminal serviceability
+from the set and parameter the gameplay default pavement-terminal-serviceability names as
+<set>/<parameter>. game_water_mains reads the set the default water-main-break-set names, not the
+model's only set. game_street_build_cost is new: it finds the cost the default street-build-cost
+names, refuses one not priced a mile or without a single value, and returns its price year and
+its cost a metre with the node and value it read.
