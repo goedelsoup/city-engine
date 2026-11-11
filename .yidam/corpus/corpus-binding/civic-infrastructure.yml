@@ -169,9 +169,14 @@ description: |
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 6864e01c. The
   pack has no fixtures, so conformance has nothing new to run, and stays 20 of 39. [verified]
   Source: [the conformance report](../../catalog/ce-conformance-report.md) at 6864e01c.
+  Re-pinned at ff669afd, at e80554f, the pack's costs grow from 18 lines to 44, HERS-ST 2002's
+  added lane and re-alignment and FHWA's 2016 re-estimate for five urban classes, and none the
+  engine reads changes. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), re-read at ff669afd. The build-cost stand-in
+  and the ledger index keep their values, their gaps naming the new lines, and conformance is
+  unchanged. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at ff669afd.
 properties:
   corpus: civic-infrastructure
-  pack_commit: 451e3caa5473b725745121d534465d327f23840a
+  pack_commit: e80554f85c17f06906feef19918b74e80eac0f85
 links:
   - target: ../component/pack.yml
     relationship: read-by

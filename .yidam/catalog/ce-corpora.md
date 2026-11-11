@@ -38,3 +38,5 @@ At 93a6e37c urban-land-markets' pack_commit moves to 6fd9d823f96170e6ec961103633
 At 3503c53a urban-environment-health's pack_commit moves to 5ad1102259b4c2a31d0503ed6263d0dd5d8c4746.
 
 At 5a50200c land-use-activity's pack_commit moves to f3e8e5bb120d417aea9dfd4925572cb4f6255847.
+
+At ff669afd civic-infrastructure's pack_commit moves to e80554f85c17f06906feef19918b74e80eac0f85.
