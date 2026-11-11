@@ -1,12 +1,12 @@
 //! What a walker would wait to cross the starter city's streets between its junctions, where no
 //! signal stops traffic: each block given a crossing across the street's whole width, its
-//! critical gap the HCM's, tc = L/Sp + ts, with traffic-design's start-up time and the game's
-//! clearance speed, and the wait Adams' delay for that gap in the block's two-way flow as the
+//! critical gap the HCM's, tc = L/Sp + ts, with the start-up time and walking speed of the
+//! traffic-design set `midblock-crossing-gap-set` names, and the wait Adams' delay for that gap in the block's two-way flow as the
 //! assignment routes it under the level's plan (`game::midblock_waits`). It prints each block at
 //! the busiest hour beside the mean wait for WALK at a signalled crossing, (C − walk)²/2C for a
 //! walker arriving at random, then the spread of waits over the day; and, as probes beside the
-//! defaults, the same at the 4 ft/s NCHRP 562 walked and with a refuge halving the crossing, each
-//! half waited out in one direction's flow. Nothing in the loop crosses so.
+//! defaults, the same at the other set's walking speed and with a refuge halving the crossing,
+//! each half waited out in one direction's flow. Nothing in the loop crosses so.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example midblock-crossing-probe
@@ -33,8 +33,15 @@ fn main() {
     // A refuge halves the crossing; each half is waited out in one direction's flow, taken here
     // as half the block's.
     let refuge = |m: &MidblockWait| 2.0 * p.gap.wait(m.length / 2.0, p.speed, m.flow / 2.0);
-    let ft4 = 4.0 * 0.3048;
-    println!("{hour}:00, each block: veh/h both ways, wait s (default | at 4 ft/s | with a refuge)");
+    let td = pack::load(&root.join("packs/traffic-design.json")).expect("traffic-design pack");
+    let (other, other_speed) = td
+        .models
+        .iter()
+        .find(|m| m.node == binding::PEDESTRIAN_GAP_NODE)
+        .and_then(|m| m.parameter_sets.iter().find(|s| s.id != p.set))
+        .and_then(|s| Some((s.id.clone(), s.get("walking_speed")?.value?)))
+        .expect("a second critical gap set with a walking speed");
+    println!("{hour}:00, each block: veh/h both ways, wait s (default | at {other}'s {other_speed} m/s | with a refuge)");
     for m in &ws {
         println!(
             "  links {:2} and {:2}  {:6.0}   {:9.1} | {:9.1} | {:7.1}",
@@ -42,7 +49,7 @@ fn main() {
             m.links[1].0,
             m.flow * 3600.0,
             m.wait,
-            p.gap.wait(m.length, ft4, m.flow),
+            p.gap.wait(m.length, other_speed, m.flow),
             refuge(m)
         );
     }

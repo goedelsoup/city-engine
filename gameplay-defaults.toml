@@ -869,14 +869,14 @@ rationale = "A walker arriving at random where nothing stops traffic waits Adams
 used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits gives each block's wait. Nothing in the loop crosses away from the signals: walkers keep to the crossings at junctions."
 
 [[entry]]
-id = "midblock-crossing-speed"
+id = "midblock-crossing-gap-set"
 not_a_corpus_claim = true
-value = "pedestrian-clearance-speed"
+value = "elderly-over-20-percent"
 corpus = "traffic-design"
 gap_kind = "selection"
-gap = "traffic-design's HCM critical gap takes a walking speed Sp that the pack does not export. Its node reports NCHRP 562 applying it at 4 ft/s, and its finding has walkers accepting gaps shorter than the critical gap even at 3.5 ft/s."
-rationale = "A crossing's critical gap is walked at the speed the game already times its signalled crossings' clearance by, the gameplay default pedestrian-clearance-speed, so a crossing away from a signal and one at it take a walker the same time to clear. The slower of the two speeds the node names gives the longer gap. Reusing the clearance speed is the engine's choice, not a corpus claim."
-used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits walks each crossing at it."
+gap = "traffic-design's HCM critical gap carries two sets from the TCQSM, which differ only in the walking speed Sp: 1.0 m/s where the elderly are over 20 percent of walkers and 1.2 m/s where they are 20 percent or less. The game's city carries no ages, so nothing in it says which applies."
+rationale = "The slower set, as the slower speed gives the longer gap and so the longer wait, and is the nearer of the two to the 1.07 m/s the game times its signalled crossings' clearance by. Picking it is the engine's choice; both speeds are the pack's."
+used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits walks each crossing at the set's speed, and the midblock crossing probe sets the other set's beside it."
 
 [[entry]]
 id = "ttc-interaction-strength"
