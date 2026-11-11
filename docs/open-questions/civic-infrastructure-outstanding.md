@@ -2,10 +2,10 @@
 
 **For:** a session working in civic-infrastructure. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** civic-infrastructure's pack at `e80554f`, the engine's pin, and the corpus's
-main at `f680bfe`, whose computed pack is the pin's. It exports 5 models, 2 effects, 44 cost
-lines, 3 revenue rates and 2 price indices.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `ff669afd`.
+**Read against:** civic-infrastructure's pack at `9db9476`, the engine's pin, and the corpus's
+main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
+2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `ffeec9a4`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -19,18 +19,21 @@ claim about infrastructure.
 1. The HERS overlay thicknesses (Table 4-9) stay out for want of an inch unit
    ([civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md)).
    FHWA's 2016 rows now sit beside the 2002 lines.
-2. The pack prices resurfacing, reconstructing, adding a lane to and re-aligning a street that
-   is there, and FHWA's 2016 lines a new alignment, each scoped as not the cost of a road where
-   none was; it holds no cost of building one where there was none
-   (`street-build-cost-stand-in`). Nothing says how long
-   building takes (`street-construction-days`).
-3. The design-ESAL model holds no growth factor for a city street, and nothing says when a
-   street is designed again, or whether it is rebuilt thicker as the land beside it grows
-   (`pavement-design-growth-factor`, `pavement-design-load`). Nothing gives a city's subgrade:
-   the two seasonally adjusted moduli held are FHWA's baseline soils, and they leave the pack
-   for want of a psi unit (`pavement-subgrade-resilient-modulus-psi`). No terminal
-   serviceability is held below a major highway's 2.5, which the engine takes for every street
-   (`pavement-terminal-serviceability`).
+2. FDOT's five new-construction models price a street where there was none, and the engine
+   builds at U01's, a two-lane undivided arterial with 4-ft bike lanes, shared over its two
+   lanes (`street-build-cost`). Still unheld: how long building a street takes, which FDOT does
+   not give (`street-construction-days`); what right of way and design add, which none of the
+   five prices; and a local or collector street's cost, without the bike lanes the game's
+   streets lack.
+3. The only growth factor exported is SUDAS's 1.692, for a 50-year analysis period at 2% a year;
+   none is held for the 15-year initial service life the engine designs for, or for traffic
+   that does not grow, and nothing says when a street is designed again, or whether it is
+   rebuilt thicker as the land beside it grows (`pavement-design-growth-factor`,
+   `pavement-design-load`). Nothing gives a city's subgrade: the two seasonally adjusted moduli
+   held are FHWA's baseline soils, and they leave the pack for want of a psi unit
+   (`pavement-subgrade-resilient-modulus-psi`). SUDAS gives terminal serviceability by city
+   street class, and the engine takes the major collector or arterial's 2.5 for every street
+   until a street has a class (item 4; `pavement-terminal-serviceability`).
 4. HERS exports levels by functional class, and nothing places a street in one: no volume or
    share of mileage, and nothing says what traffic makes a road high- or low-volume
    (`pavement-hers-functional-class`, `pavement-arterial-class`, `pavement-arterial-share`).
@@ -38,19 +41,21 @@ claim about infrastructure.
    (`pavement-improvement-period-years`). HERS-ST's costs are by urban area size, and the
    game's city has none (`street-cost-urban-area-size`); the 2016 lines add major urbanized,
    whose bounds the corpus holds open.
-5. The 35 truck factors come in seven sets and the corpus prefers none
-   (`pavement-esal-heavy-factor`). The empty truck's factor and the AASHTO load-equivalency
-   equation are held open.
+5. The truck factors come in eight sets and the corpus prefers none
+   (`pavement-esal-heavy-factor`). SUDAS's city-street truck mixes give no car's factor, so a
+   game with cars and one heavy vehicle cannot take its set whole. The empty truck's factor and
+   the AASHTO load-equivalency equation are held open.
 
 ## Water
 
-6. Shamir and Howard's growth coefficient a is an observed range, 0.05 to 0.15 a year, with no
-   distribution and no value by material, diameter or soil. The break rate at the reference
-   year, N(t0), is held open and leaves the pack
-   ([civic-infrastructure-transformer-loading.md](civic-infrastructure-transformer-loading.md)),
-   and no replacement rule is exported (`water-main-initial-break-rate`,
-   `water-main-break-coefficient-draw`, `water-main-replacement-break-rate`). Nothing gives a
-   main's age or laying year (`water-main-age-at-founding`).
+6. Shamir and Howard's model now has two sets, and the engine reads the restated range, a 0.05
+   to 0.15 a year with no distribution and no value by material, diameter or soil
+   (`water-main-break-set`, `water-main-break-coefficient-draw`). Kleiner and Rajani's N(t0),
+   0.054 a km a year, is the whole network's rate in 1973, which its node says is not the rate
+   of new pipe; the engine grows each main's rate from when it is laid and needs that rate
+   (`water-main-initial-break-rate`). No replacement rule is exported
+   (`water-main-replacement-break-rate`), and nothing gives a main's age or laying year
+   (`water-main-age-at-founding`).
 7. Nine main costs are exported and none is named for a city's use
    (`water-main-replacement-cost`). Fort Worth's is by diameter band, and the game's mains have
    none (`water-main-replacement-cost-key`).
@@ -65,10 +70,12 @@ claim about infrastructure.
 10. No rate at which a city borrows and no limit on what it may owe are held. The property tax
     line notes a debt service share of Fort Worth's rate and no interest rate
     (`ledger-borrowing-rate`, `ledger-debt-limit-years`).
-11. The corpus names FHWA's 2016 re-estimate for street costs, now exported with no line carried
-    between 2002 and 2016 dollars, and ENR's index for mains, and ENR's ends at 2022: no exported construction series reaches the takings' years, and no
-    source read settles an index for the water rates or the property tax
-    (`ledger-price-index`). The engine carries every line by CPI-U to 2025.
+11. The pack exports three series. ENR's ends at 2022, and the NHCCI is quarterly from 2003 Q1 to
+    2025 Q2, with no annual value, no 2002 and no whole 2025, so no construction series carries
+    the ledger's 2002 and 2021 street dollars to 2025. No source read settles an index for the
+    water rates or the property tax (`ledger-price-index`). The engine carries every line by
+    CPI-U to 2025; an annual NHCCI, or the corpus's word on averaging its quarters, would let
+    the street lines be carried by a construction series.
 
 ## Transformers
 
@@ -86,16 +93,16 @@ default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-The engine re-pinned at `ff669afd` to `e80554f`. Two phases on civic-infrastructure's main
-answer parts of items 1, 2 and 11, and change no line the engine reads.
+The engine re-pinned at `ffeec9a4` to `9db9476`. Four phases on civic-infrastructure's main
+answer parts of items 2, 3, 5, 6 and 11; `d8b44cf`, main's tip, changes no line in the pack.
 
-- street-build-cost (`7cf4219`) exports HERS-ST 2002's added-lane and re-alignment costs, each
-  scoped "not the cost of a road where none was", and names neither for the engine: "the pack
-  gives candidates, and the selection, if the engine makes one, is a gameplay default". The
-  days a build takes are still unheld (item 2).
-- hers-2016-costs (`e80554f`) exports FHWA's 2016 re-estimate for five urban classes by four
-  works, "Beside the 2002 lines, not in place of them", with no line converted between years
-  (items 1 and 11). The overlay thicknesses still wait on an inch unit (item 1).
-
-The engine still prices streets from the 2002 lines at reconstruction; its gaps now name the
-new lines.
+- sudas-city-pavement (`2aa356d`) gives SUDAS 2019's terminal serviceability by street class,
+  a 50-year analysis period, a growth factor at 2% and three urban truck mixes (items 3 and 5).
+  The engine reads the terminal serviceability from SUDAS's set, still 2.5, and keeps its own
+  design period, growth factor and truck factors.
+- shamir-howard-fit (`fb29096`) exports Kleiner and Rajani's fit beside the restated range
+  (item 6). The engine keeps the range and its own rate for new pipe.
+- fdot-new-construction (`6322870`) prices a street where there was none (item 2). The engine
+  builds at U01's cost and retires its reconstruction stand-in, and a build is booked to a
+  2021 account.
+- nhcci (`9c8c1b9`) exports FHWA's NHCCI quarterly (item 11). The engine keeps CPI-U.

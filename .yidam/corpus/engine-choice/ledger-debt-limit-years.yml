@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Ledger debt limit: a build may leave the city owing up to three budget years of its carried takings"
+label: "Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings"
 description: |
   A gameplay default, not a corpus claim: from cb3d8769 Game::build refuses a build that would
   leave the city owing more than 3 budget years of its lines' takings carried into 2025 dollars;
@@ -15,6 +15,15 @@ description: |
   what decides whether the player builds now or waits, more than [the
   rate](ledger-borrowing-rate.yml) does, when [the city
   borrows](../design-decision/ledger-borrows-its-carried-shortfall.yml). [inference]
+  From ffeec9a4 the limit is 5 budget years. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at ffeec9a4. [The build
+  cost](street-build-cost.yml) is now FDOT's new construction and the ring 14172.7 thousand
+  carried, past three years of the takings' 3272.2 thousand, so five keeps what the limit was set
+  for: the ring from an empty ledger, and no second ring before paying the first down.
+  [verified] Source: the same, and [the game crate](../../catalog/ce-game.md) at ffeec9a4.
+  The founded city may now owe up to 16361.2 thousand, and the ring leaves room for one cross
+  after it; with a limit of one budget year's takings the city must save 4.12 budget years
+  before the ring is not refused. [verified] Source: the borrowing probe at ffeec9a4.
 properties:
   choice_kind: gameplay-default
   key: ledger-debt-limit-years

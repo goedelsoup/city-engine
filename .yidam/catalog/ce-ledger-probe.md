@@ -93,3 +93,43 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Run at ffeec9a4, where a built street is charged at FDOT U01 new construction in 2021 dollars, it
+printed:
+
+    1 budget years a game day; spending averaged over 100 years; thousands of dollars
+    as founded: 80 links; nothing charged
+      street improvements  2002 dollars a year: open    262.9, after a round of development    262.2
+      water main renewal   2023 dollars a year: open    146.5, after a round of development    146.5
+      water charges        2025 dollars a year: open    757.7, after a round of development    763.6
+      property tax         2024 dollars a year: open   2450.0, after a round of development   2518.5
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -262.2, 2021 +0.0, 2023 -146.5, 2024 +2518.5, 2025 +763.6
+      balance after 10 budget years: 1990 +0.0, 2002 -2621.5, 2021 +0.0, 2023 -1465.2, 2024 +25184.6, 2025 +7635.6
+    cross on home block (1, 1): 96 links; building streets -1278.1 in 2021 dollars
+      street improvements  2002 dollars a year: open    269.8, after a round of development    267.6
+      water main renewal   2023 dollars a year: open    152.0, after a round of development    152.0
+      water charges        2025 dollars a year: open    720.2, after a round of development    734.4
+      property tax         2024 dollars a year: open   2450.1, after a round of development   2518.5
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -267.6, 2021 -1278.1, 2023 -152.0, 2024 +2518.5, 2025 +734.4
+      balance after 10 budget years: 1990 +0.0, 2002 -2676.3, 2021 -1278.1, 2023 -1520.3, 2024 +25184.8, 2025 +7344.2
+    cross on mixed block (2, 3): 96 links; building streets -1278.1 in 2021 dollars
+      street improvements  2002 dollars a year: open    266.6, after a round of development    265.5
+      water main renewal   2023 dollars a year: open    156.9, after a round of development    156.9
+      water charges        2025 dollars a year: open    739.0, after a round of development    744.1
+      property tax         2024 dollars a year: open   2410.7, after a round of development   2476.6
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -265.5, 2021 -1278.1, 2023 -156.9, 2024 +2476.6, 2025 +744.1
+      balance after 10 budget years: 1990 +0.0, 2002 -2655.1, 2021 -1278.1, 2023 -1568.6, 2024 +24765.5, 2025 +7441.3
+    ring: 152 links; building streets -11928.8 in 2021 dollars
+      street improvements  2002 dollars a year: open    182.8, after a round of development    179.5
+      water main renewal   2023 dollars a year: open    201.6, after a round of development    201.6
+      water charges        2025 dollars a year: open    757.7, after a round of development    763.6
+      property tax         2024 dollars a year: open   2450.6, after a round of development   2519.0
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -179.5, 2021 -11928.8, 2023 -201.6, 2024 +2519.0, 2025 +763.6
+      balance after 10 budget years: 1990 +0.0, 2002 -1795.1, 2021 -11928.8, 2023 -2016.4, 2024 +25190.4, 2025 +7635.6
+
+Each build is booked to a 2021 account; a cross costs 1278.1 and the ring 11928.8 there, and the
+2002 account keeps only street improvements.

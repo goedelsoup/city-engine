@@ -820,32 +820,35 @@ pub fn carried(lines: &[BudgetLine], c: &PriceCarry) -> Option<(f64, f64)> {
 }
 
 /// What building a street takes: the game days its works last before it opens (gameplay
-/// default `street-construction-days`), here in seconds, and the improvement whose price a
-/// lane-metre stands in for building one (gameplay default `street-build-cost-stand-in`), as
-/// HERS-ST's costs price none for a street not there before.
+/// default `street-construction-days`), here in seconds, and what a lane-metre of through lane
+/// costs, with its price year: the new construction a mile that `street-build-cost` names in
+/// civic-infrastructure's pack, a cross-section of [`BUILT_STREET_LANES`] lanes, spread over
+/// them.
 #[derive(Debug, Clone, Copy)]
 pub struct StreetBuildingDefaults {
     pub construction: f64,
-    pub stand_in: Treatment,
+    /// The cost's price year.
+    pub year: u16,
+    /// Dollars of the price year a lane-metre of through lane.
+    pub per_lane_metre: f64,
 }
 
+/// The lanes of the cross-section `street-build-cost` names, FDOT's two-lane undivided arterial,
+/// over which its price a metre of street is spread.
+pub const BUILT_STREET_LANES: f64 = 2.0;
+
 impl StreetBuildingDefaults {
-    /// Reads both from gameplay-defaults.toml under `root`.
+    /// Reads both from gameplay-defaults.toml and civic-infrastructure's pack, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
         let id = "street-construction-days";
         let days = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
         if !(days > 0.0 && days.is_finite()) {
             return Err(format!("{id} is {days}; it must be more than 0"));
         }
-        let id = "street-build-cost-stand-in";
-        let stand_in = match defaults.get(id).and_then(|c| c.as_str()) {
-            Some("reconstruction") => Treatment::Reconstruct,
-            Some("resurfacing") => Treatment::Resurface,
-            Some(other) => return Err(format!("{id} is {other}; it must be reconstruction or resurfacing")),
-            None => return Err(format!("gameplay-defaults.toml has no {id}")),
-        };
-        Ok(StreetBuildingDefaults { construction: days * 86400.0, stand_in })
+        let (year, (_, per_metre)) = binding::game_street_build_cost(&ci, &defaults)?;
+        Ok(StreetBuildingDefaults { construction: days * 86400.0, year, per_lane_metre: per_metre / BUILT_STREET_LANES })
     }
 }
 
@@ -1029,12 +1032,12 @@ pub struct Ledger {
 }
 
 impl Ledger {
-    /// A ledger opened on the budget's `lines`, building streets at the price a lane-metre of
-    /// `b`'s stand-in costs in `c`, and running at `d`'s rate.
-    pub fn new(lines: Vec<BudgetLine>, c: &StreetCostDefaults, b: &StreetBuildingDefaults, d: &LedgerDefaults) -> Self {
+    /// A ledger opened on the budget's `lines`, building streets at `b`'s price a lane-metre,
+    /// and running at `d`'s rate.
+    pub fn new(lines: Vec<BudgetLine>, b: &StreetBuildingDefaults, d: &LedgerDefaults) -> Self {
         let mut ledger = Ledger {
             lines: Vec::new(),
-            building: (c.year, c.per_lane_metre(false, b.stand_in)),
+            building: (b.year, b.per_lane_metre),
             rate: d.years_per_day / 86400.0,
             accounts: Vec::new(),
             entries: Vec::new(),
@@ -1042,7 +1045,7 @@ impl Ledger {
             borrowing: None,
             closes: Vec::new(),
         };
-        ledger.account(c.year);
+        ledger.account(b.year);
         ledger.set_lines(lines);
         ledger
     }
@@ -4684,11 +4687,10 @@ impl Game {
         &self.works
     }
 
-    /// What building `segments` costs, in dollars of `c`'s price year: the lane-metres of
-    /// through lane they lay ([`StarterCity::lane_metres`]) at the price a lane-metre of the
-    /// improvement `b` stands in by, on a street not classed an arterial.
-    pub fn build_cost(&self, segments: &[Segment], c: &StreetCostDefaults, b: &StreetBuildingDefaults) -> f64 {
-        self.city.lane_metres(segments) * c.per_lane_metre(false, b.stand_in)
+    /// What building `segments` costs, in dollars of `b`'s price year: the lane-metres of
+    /// through lane they lay ([`StarterCity::lane_metres`]) at `b`'s price a lane-metre.
+    pub fn build_cost(&self, segments: &[Segment], b: &StreetBuildingDefaults) -> f64 {
+        self.city.lane_metres(segments) * b.per_lane_metre
     }
 
     /// Opens the streets whose works are done: [`LAY_LEAD`] before the first are due, the city
@@ -5093,9 +5095,9 @@ mod tests {
         let budget = BudgetDefaults::load(&root).unwrap();
         let mut g = game();
         let lines = g.budget(&budget, 100.0).unwrap();
-        g.open_ledger(Ledger::new(lines.clone(), &budget.streets, &b, &d));
+        g.open_ledger(Ledger::new(lines.clone(), &b, &d));
         let opened: Vec<u16> = g.ledger().unwrap().accounts().iter().map(|a| a.0).collect();
-        assert_eq!(opened, [1990, 2002, 2023, 2024, 2025]);
+        assert_eq!(opened, [1990, 2002, 2021, 2023, 2024, 2025]);
         g.set_speed(LENS_MAX_SPEED);
         run(&mut g, 60.0);
         let l = g.ledger().unwrap();
@@ -5118,14 +5120,16 @@ mod tests {
             g.frame(1.0 / 60.0);
         }
         let l = g.ledger().expect("the ledger is carried as the city is laid again");
-        let cost = g.build_cost(&cross, &budget.streets, &b);
+        let cost = g.build_cost(&cross, &b);
         assert_eq!(l.entries().len(), 1);
         let e = &l.entries()[0];
-        assert_eq!((e.label, e.year), ("building streets", 2002));
+        assert_eq!((e.label, e.year), ("building streets", 2021));
         assert!((e.amount + cost).abs() < 1e-6 && e.time >= 60.0);
+        let building = l.accounts().iter().find(|a| a.0 == 2021).unwrap().1;
+        assert!((building + cost).abs() < 1e-6, "{building} {cost}");
         let streets_now = l.accounts().iter().find(|a| a.0 == 2002).unwrap().1;
         let booked = -lines[0].a_year * l.years();
-        assert!((streets_now - (booked - cost)).abs() < 1e-6, "{streets_now} {booked} {cost}");
+        assert!((streets_now - booked).abs() < 1e-6, "{streets_now} {booked}");
     }
 
     #[test]
@@ -5340,7 +5344,7 @@ mod tests {
         let (b, budget, d) =
             (StreetBuildingDefaults::load(&root).unwrap(), BudgetDefaults::load(&root).unwrap(), LedgerDefaults::load(&root).unwrap());
         let open = |g: &mut Game| {
-            let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &budget.streets, &b, &d);
+            let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &b, &d);
             l.borrow(BorrowingDefaults::load(&root).unwrap());
             g.open_ledger(l);
         };
@@ -5377,7 +5381,7 @@ mod tests {
         let dwellings = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         let round = |d: &DevelopmentDefaults| {
             let mut g = game();
-            g.open_ledger(Ledger::new(g.budget(&budget, 100.0).unwrap(), &budget.streets, &b, &LedgerDefaults::load(&root).unwrap()));
+            g.open_ledger(Ledger::new(g.budget(&budget, 100.0).unwrap(), &b, &LedgerDefaults::load(&root).unwrap()));
             let before = dwellings(&g);
             let grown = g.develop(d, &l, None, &macro_, None).unwrap();
             (dwellings(&g) - before, grown, g)
@@ -5409,7 +5413,9 @@ mod tests {
     fn a_ring_takes_lanes_while_it_is_built_then_opens_on_the_clock_and_carries_traffic() {
         let root = pack::repo_root().unwrap();
         let b = StreetBuildingDefaults::load(&root).unwrap();
-        assert_eq!((b.construction, b.stand_in), (24.0 * 3600.0, Treatment::Reconstruct));
+        assert_eq!((b.construction, b.year), (24.0 * 3600.0, 2021));
+        // FDOT's U01, $4,285,161.73 a mile of two lanes.
+        assert!((b.per_lane_metre * 1609.344 * 2.0 / 4285161.73 - 1.0).abs() < 1e-12, "{}", b.per_lane_metre);
         let mut g = game();
         g.set_speed(LENS_MAX_SPEED);
         run(&mut g, 60.0);
@@ -5433,9 +5439,8 @@ mod tests {
         assert!(on_ring > 1000.0, "{on_ring:.0} vehicles a day on the ring");
         run(&mut g, 300.0);
         assert!(g.lens().exited() > 50.0, "{:.1} left since the ring opened", g.lens().exited());
-        let c = BudgetDefaults::load(&root).unwrap().streets;
-        let cost = g.build_cost(&ring, &c, &b);
-        assert!((cost / (g.city().lane_metres(&ring) * c.per_lane_metre(false, Treatment::Reconstruct)) - 1.0).abs() < 1e-12);
+        let cost = g.build_cost(&ring, &b);
+        assert!((cost / (g.city().lane_metres(&ring) * b.per_lane_metre) - 1.0).abs() < 1e-12);
         // Taken down again, the city carries what it was founded to.
         g.demolish(&ring).unwrap();
         assert_eq!(g.lens().meso().graph().link_count(), 80);
@@ -6095,7 +6100,7 @@ mod tests {
         odd[0].year = 1989;
         assert_eq!(carried(&odd, &c), None);
         let d = LedgerDefaults::load(&root).unwrap();
-        let mut ledger = Ledger::new(lines.clone(), &b.streets, &StreetBuildingDefaults::load(&root).unwrap(), &d);
+        let mut ledger = Ledger::new(lines.clone(), &StreetBuildingDefaults::load(&root).unwrap(), &d);
         ledger.accrue(86400.0);
         let whole: f64 = ledger.accounts().iter().map(|&(y, v)| c.carry(v, y).unwrap()).sum();
         assert!((ledger.carried(&c).unwrap() - whole).abs() < 1e-6);
@@ -6109,7 +6114,7 @@ mod tests {
         // A saved map holds the closes, and a ledger carrying on from it has them.
         let map = toml::to_string(&ledger.booked()).unwrap();
         assert!(map.contains("[[close]]") && map.contains("[[close.account]]"), "{map}");
-        let mut again = Ledger::new(lines.clone(), &b.streets, &StreetBuildingDefaults::load(&root).unwrap(), &d);
+        let mut again = Ledger::new(lines.clone(), &StreetBuildingDefaults::load(&root).unwrap(), &d);
         again.carry_on(&toml::from_str(&map).unwrap());
         assert_eq!(again.closes(), ledger.closes());
     }
@@ -6121,18 +6126,18 @@ mod tests {
         let b = StreetBuildingDefaults::load(&root).unwrap();
         let d = LedgerDefaults::load(&root).unwrap();
         let borrowing = BorrowingDefaults::load(&root).expect("borrowing");
-        assert_eq!((borrowing.rate, borrowing.limit, borrowing.carry.to), (0.04, 3.0, 2025));
+        assert_eq!((borrowing.rate, borrowing.limit, borrowing.carry.to), (0.04, 5.0, 2025));
         let open = |limit: f64| {
             let mut g = game();
-            let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &budget.streets, &b, &d);
+            let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &b, &d);
             l.borrow(BorrowingDefaults { limit, ..borrowing.clone() });
             g.open_ledger(l);
             g
         };
-        let mut g = open(3.0);
+        let mut g = open(5.0);
         let l = g.ledger().unwrap();
         let takes = carried(l.lines(), &borrowing.carry).unwrap().1;
-        assert_eq!((l.owed(), l.debt_limit()), (Some(0.0), Some(3.0 * takes)));
+        assert_eq!((l.owed(), l.debt_limit()), (Some(0.0), Some(5.0 * takes)));
         let ring = g.city().ring();
         g.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b }).expect("the ring is within the limit");
         let l = g.ledger().unwrap();
@@ -6152,7 +6157,7 @@ mod tests {
         assert!(tight.build(&ring, &b).is_err_and(|e| e.contains("past its limit")));
         assert!(tight.ledger().unwrap().entries().is_empty() && tight.works().is_empty());
         // A ledger that does not borrow owes nothing and refuses nothing.
-        let plain = Ledger::new(game().budget(&budget, 100.0).unwrap(), &budget.streets, &b, &d);
+        let plain = Ledger::new(game().budget(&budget, 100.0).unwrap(), &b, &d);
         assert_eq!((plain.owed(), plain.build_refusal(1e9), plain.interest_paid()), (None, None, 0.0));
     }
 

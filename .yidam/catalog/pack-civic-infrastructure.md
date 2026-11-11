@@ -122,3 +122,26 @@ Their scopes say the costs were "re-estimated for HERS from 2013–2015 State pa
 includes and excludes is not stated", and the new-alignment node calls its line the nearest in
 that edition to a street built where there was none, "and not that cost", at inference. No line is
 carried between 2002 and 2016 dollars. Models, effects, revenues and price indices are unchanged.
+
+Re-read at ffeec9a4, pinned at civic-infrastructure 9db9476cb6ac. The pack holds 5 models, 15 sets
+and 132 values, 49 costs and 3 price indices. Five costs are added, FDOT's Long Range Estimating
+cost-per-mile models for new construction of one mile of urban arterial, each verified, in
+USD2021/mi, October 2021: U01, 2-lane undivided with 4-ft bike lanes, 4285161.73; U02, 3-lane
+with a center lane, 4838900.28; U03, 4-lane undivided, 5263198.95; U07, 5-lane with a 12-ft
+center turn lane, 6106970.11; and U08, 6-lane divided with a 22-ft median, 9009892.98. Each
+source note says "One mile of new road built where there was none, every lane of it; generic, not
+a cost anyone paid." None prices right of way or design, and none gives a time to build. The
+AASHTO 1993 flexible model gains a second set, wayback-20250626082346-https-www-intrans-iastate-edu-wp,
+Iowa SUDAS 2019's terminal serviceability by city street class, each verified:
+p_t_local_residential_street 2.0, p_t_minor_collector_street 2.25 and
+p_t_major_collector_arterial_street 2.5; it carries no equation. Every design-ESAL set gains
+y_city_street_analysis_period 50 yr and g_two_percent_fifty_years 1.692, at inference, a growth
+factor derived at 2% a year over 50 years, and an eighth set, sudas-2019-iowa-urban-truck-mixes-flexible,
+gives composite factors tf_type_a, tf_type_b and tf_type_c for three urban truck mixes and no
+light vehicle's factor. The Shamir and Howard model's one set becomes two:
+kleiner-and-rajani-2002-ottawa-carleton-cast-and-ductile-iron-time-only-1973-98, a 0.027 1/yr
+and n_t0 0.054 1/(km*yr), whose node says the latter is the whole network's rate in 1973 and "not
+the rate of new pipe", and shamir-and-howard-1979-and-tabesh-et-al-2009-restated-range, a as an
+observed range of 0.05 to 0.15 1/yr. A third price index, FHWA's National Highway Construction
+Cost Index, is quarterly from 2003 Q1 to 2025 Q2, with a quarter field, no annual value, and a
+base_note in place of a printed base. Nothing else is removed or changed; there are no fixtures.

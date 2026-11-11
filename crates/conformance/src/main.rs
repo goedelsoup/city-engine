@@ -529,7 +529,8 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
              of street, {age} years old when the city is founded, breaking {initial} times a kilometre a year when laid, \
              its rate growing by e^(a·age) with its own a drawn uniformly from {lo} to {hi} a year from a fixed seed \
              (gameplay defaults `water-main-initial-break-rate`, `water-main-break-coefficient-draw` and \
-             `water-main-age-at-founding`, not corpus claims; the range for a is the pack's).\n"
+             `water-main-age-at-founding`, not corpus claims; the range for a is the pack's, in the set gameplay default \
+             `water-main-break-set` picks).\n"
         );
     }
     if pack.models.iter().any(|m| m.node == binding::C57_91_NODE) {

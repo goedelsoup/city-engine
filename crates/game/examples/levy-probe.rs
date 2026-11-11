@@ -34,7 +34,7 @@ fn main() -> Result<(), String> {
     for share in LEVIES {
         let d = DevelopmentDefaults { levy: share, ..free.clone() };
         let mut game = Game::load(&root)?;
-        game.open_ledger(Ledger::new(game.budget(&budget, 100.0)?, &budget.streets, &b, &l));
+        game.open_ledger(Ledger::new(game.budget(&budget, 100.0)?, &b, &l));
         let tax = |g: &Game| -> Result<f64, String> { Ok(g.property_tax(&budget.tax, &d.values(g.city())?, &d.founded)) };
         let dwellings = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         println!(

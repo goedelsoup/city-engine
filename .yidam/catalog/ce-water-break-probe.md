@@ -34,3 +34,15 @@ Run at 2fce6f36, on the bigger grid, it printed:
 
 The city's breaks scale with its 40 mains as before with 24; by year 50 they come some 330 times
 as often as at its founding.
+
+Run at ffeec9a4, where gameplay default water-main-break-set names the set, it printed:
+
+    shamir-and-howard-1979-and-tabesh-et-al-2009-restated-range: 40 mains, 6.08 km, laid at 0.02 breaks/km/yr and 0 yr old; a from 0.0544 to 0.1498 /yr (range 0.05 to 0.15)
+    years  0 to 10:    0.122 breaks/yr at the start,      2.14 over the span; most in main 29 (a 0.1498): 0.09
+    years 10 to 20:    0.348 breaks/yr at the start,      6.36 over the span; most in main 29 (a 0.1498): 0.41
+    years 20 to 30:    1.060 breaks/yr at the start,     20.05 over the span; most in main 29 (a 0.1498): 1.85
+    years 30 to 40:    3.417 breaks/yr at the start,     66.59 over the span; most in main 29 (a 0.1498): 8.29
+    years 40 to 50:   11.568 breaks/yr at the start,    231.33 over the span; most in main 29 (a 0.1498): 37.07
+    years 50 to 60:   40.841 breaks/yr at the start,    834.97 over the span; most in main 29 (a 0.1498): 165.76
+
+Only the set's name moves; every figure is as at 2fce6f36.

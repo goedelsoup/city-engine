@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Water main break set: the restated range for a, not Kleiner and Rajani's network fit"
+description: |
+  A gameplay default, not a corpus claim: the game's mains grow their break rate by e^(a·age)
+  with a drawn from shamir-and-howard-1979-and-tabesh-et-al-2009-restated-range, an observed
+  range of 0.05 to 0.15 a year. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md), both at ffeec9a4.
+  Its gap is a selection: civic-infrastructure's pack at 9db9476 exports a second set for Shamir
+  and Howard's model, kleiner-and-rajani-2002-ottawa-carleton-cast-and-ductile-iron-time-only-1973-98,
+  with a 0.027 a year and N(t0) 0.054 a kilometre a year, and names neither set for the engine.
+  [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), re-read at ffeec9a4. Its node holds N(t0) as the whole network's
+  rate in 1973 and "not the rate of new pipe", and the game grows each main's rate from when it is
+  laid, so the fit's N(t0) cannot stand for [the rate when laid](water-main-initial-break-rate.yml),
+  and its a is one fit for one city's iron. [inference] Taking the range over the fit is the
+  engine's choice; the values are the pack's. [inference] The game's mains break as before.
+  [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  ffeec9a4.
+properties:
+  choice_kind: gameplay-default
+  key: water-main-break-set
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/sim-core-water.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

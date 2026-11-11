@@ -30,7 +30,7 @@ fn main() -> Result<(), String> {
     let borrowing = BorrowingDefaults::load(&root)?;
     let step = STEP * 86400.0 / d.years_per_day;
     let open = |game: &mut Game, rate: f64, limit: f64| -> Result<(), String> {
-        let mut l = Ledger::new(game.budget(&budget, 100.0)?, &budget.streets, &b, &d);
+        let mut l = Ledger::new(game.budget(&budget, 100.0)?, &b, &d);
         l.borrow(BorrowingDefaults { rate, limit, ..borrowing.clone() });
         game.open_ledger(l);
         Ok(())

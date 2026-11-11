@@ -40,6 +40,20 @@ description: |
   the 2002 lines, carrying no line between years, and the gap says so; the engine still prices
   streets from the 2002 lines, so the index's choice stands. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
   both at ff669afd.
+  From ffeec9a4 civic-infrastructure's pack at 9db9476 exports a third series, FHWA's NHCCI,
+  quarterly from 2003 Q1 to 2025 Q2, with no annual value; it reaches neither 2002 nor a whole
+  2025, so the entry keeps CPI-U and its gap names the NHCCI. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at ffeec9a4. A build is now booked to a 2021 account, which CPI-U also prints.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at ffeec9a4. A construction
+  series would carry the build's 2021 dollars to 2025 nearer what a city pays than CPI-U does;
+  averaging the NHCCI's quarters into years is a step the engine does not take. [inference]
+  With the ring charged 11928.8 thousand 2021 dollars, 14172.7 carried, the carried balance is
+  first not below zero after 6 budget years. Carried from its own year, 2021, to 2022, the
+  ring's charge is 12883.4 thousand by CPI-U and 12787.9 by ENR's index, ENR's 0.7% less.
+  [verified] Source: the carried ledger probe at c9dc8154. So over the one year both series
+  print from the build's year they nearly agree, and the fifth by which CPI-U understated a 2002
+  charge no longer bears on what the game shows for a build; how they part from 2022 to 2025,
+  which ENR's index does not print, the game cannot say. [inference]
 properties:
   choice_kind: gameplay-default
   key: ledger-price-index

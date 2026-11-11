@@ -56,7 +56,7 @@ impl Budget {
         let defaults = BudgetDefaults::load(root)?;
         let lines = game.budget(&defaults, HORIZON)?;
         let (b, d) = (StreetBuildingDefaults::load(root)?, LedgerDefaults::load(root)?);
-        let mut ledger = Ledger::new(lines.clone(), &defaults.streets, &b, &d);
+        let mut ledger = Ledger::new(lines.clone(), &b, &d);
         ledger.borrow(BorrowingDefaults::load(root)?);
         game.open_ledger(ledger);
         Ok(Budget { defaults, carry: PriceCarry::load(root)?, lines, held: held(game), on: false })
@@ -178,7 +178,7 @@ mod tests {
         assert!(text.contains("ledger after 0.00 budget years"), "{text}");
         assert!(text.contains("all carried into 2025 dollars by BLS CPI-U") && text.contains("eleven months"), "{text}");
         assert!(text.contains("all carried into 2025 dollars: +0.0"), "{text}");
-        assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("3 budget years of its takings"), "{text}");
+        assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("5 budget years of its takings"), "{text}");
         budget.refresh(&mut game);
         assert_eq!(budget.lines[3].a_year, tax);
         crate::price::Prices::load(&root, &mut game).expect("prices").develop(&mut game);

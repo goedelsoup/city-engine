@@ -216,9 +216,10 @@ slice of traffic:
   street opens after a game day, a gameplay default, and the city is laid again as it opens,
   its clock and state carried on. A built junction gives way in the band and runs signals in
   the grid unless the player chooses (`Game::set_control`); `Game::demolish` takes a street
-  down, and `Game::build_cost` prices one at HERS-ST's reconstruction of its lane-metres, a
-  gameplay default and a floor, as the pack prices no new street. A ring round the grid, 8960
-  lane-metres at 4.9 million 2002 dollars, takes the traffic between gates off the homes: the
+  down, and `Game::build_cost` prices one at FDOT's U01 new construction of a two-lane urban
+  arterial, shared over its two lanes, about 1,331 2021 dollars a lane-metre, a gameplay default
+  picking one of the five models civic-infrastructure's pack exports. A ring round the grid, 8960
+  lane-metres at 11.9 million 2021 dollars, takes the traffic between gates off the homes: the
   vehicle-km beside homes fall from 14913 to 1798 and the average dwelling hears 58.97 dB
   rather than 66.79, because a signalled junction costs about 25.6 s straight on at no flow
   and a ring segment 5.7 s. With it open every street but a gate's may be closed, and each
@@ -266,8 +267,9 @@ structural number the pack's AASHTO 1993 flexible equation gives for them, on a 
 subgrade at mean reliability, worn out at serviceability 2.5. The starter city's streets take
 2.89 to 3.41 (`--example street-design-probe`). The factors are the pack's, at `[inference]`
 for their unit, and so are the period, a flexible pavement's initial service life, the
-reliability and the terminal serviceability, a major highway's, each picked by a gameplay
-default; that a major highway's serviceability serves every street is the engine's choice.
+reliability and the terminal serviceability, Iowa SUDAS's for a major collector or arterial,
+each picked by a gameplay default; that the upper class's serviceability serves every street,
+where SUDAS gives a local street 2.0 and a minor collector 2.25, is the engine's choice.
 Taking class 9's factor for the game's heavy vehicle, the growth and the subgrade are gameplay
 defaults. The game then improves each street by FHWA HERS's pavement
 improvement rule from the same pack, checked once a year: a street is resurfaced, 1.8 PSR up to
@@ -439,9 +441,9 @@ default for a year's weekdays, and takes 2,099.0 thousand 1990 dollars, alone in
 (`--example budget-probe -- 100 4`).
 The game keeps a ledger of this money as it plays: an account for each price year, opened at
 nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
-which a street built is charged at its build cost in 2002 dollars as its works start.
+which a street built is charged at its build cost in 2021 dollars as its works start.
 Demolishing gives nothing back, and no account is summed with another. A cross through a block
-is charged 526.7 thousand and the ring 4,916.1 thousand; the ring lowers the street improvements
+is charged 1,278.1 thousand and the ring 11,928.8 thousand; the ring lowers the street improvements
 a year from 262.9 to 182.8 thousand 2002 dollars, as it takes wear off the grid, while a cross
 through the mixed block lowers the property tax from 2,450.0 to 2,410.7 thousand 2024 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
@@ -459,25 +461,26 @@ civic-infrastructure answered the engine's question
 CPI-U for 1990–2025 and ENR's Construction Cost Index for 1990–2022, and at the engine's
 request ([docs/open-questions](docs/open-questions/civic-infrastructure-price-index-export.md))
 its pack, pinned at `198ab99`, exports both as printed. The game carries every account into
-2025 dollars by CPI-U, the only series that prints all five years, a gameplay default, and gives
-that one balance beside the five, with CPI-U's note that its 2025 rests on eleven months. It is
+2025 dollars by CPI-U, the only series that prints all six years, a gameplay default, and gives
+that one balance beside the six, with CPI-U's note that its 2025 rests on eleven months. It is
 a second-best for costs, the game's reckoning and not the corpus's: civic-infrastructure holds
 that CPI-U prices what urban households buy, not what a utility or a city buys, and names a
 construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains.
-Neither reaches the takings' 2024 and 2025. Carried, the founded city spends 625.2 thousand 2025
-dollars a year and takes 3,272.2 thousand; the ring's 4,916.1 thousand 2002 dollars is 8,797.7
-thousand, and with it built the carried balance is first not below zero after 4 budget years.
-From 2002 to 2022 ENR's index carries the ring's charge 22.3% higher than CPI-U does, so the
-game's payback is likely shorter than a construction series would give (`--example
+Neither reaches the takings' 2024 and 2025; at `9db9476` the pack adds FHWA's NHCCI, quarterly
+from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 625.2 thousand 2025
+dollars a year and takes 3,272.2 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
+thousand, and with it built the carried balance is first not below zero after 6 budget years.
+From 2021 to 2022 ENR's index carries the ring's charge 0.7% lower than CPI-U does, so over the
+one year both print from the build's own year the two series nearly agree (`--example
 carried-ledger-probe`).
 The city borrows what that carried balance falls short of nothing, paying 4% a budget year on
-it, booked to the 2025 account, and a build is refused that would leave it owing more than three
+it, booked to the 2025 account, and a build is refused that would leave it owing more than five
 budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
 borrowing rate or debt limit, and running costs are never refused. The founded city may owe up to
-9,816.7 thousand, so the ring can be built at once, leaving it owing 8,797.7 with room for one
-cross more; at 4% it owes nothing after 3.44 budget years and pays 603.7 thousand in interest,
-against 3.22 years at no interest. Under a limit of one budget year's takings it would have to
-save 2.09 budget years before the ring is allowed (`--example borrowing-probe`).
+16,361.2 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for one
+cross more; at 4% it owes nothing after 5.79 budget years and pays 1,664.8 thousand in interest,
+against 5.18 years at no interest. Under a limit of one budget year's takings it would have to
+save 4.12 budget years before the ring is allowed (`--example borrowing-probe`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1613,7 +1616,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**273 nodes** · 15 open · 292 sources · claims 2138v / 961i / 34o · edges 609v / 21i / 0o · genesis 2026-10-18
+**275 nodes** · 15 open · 292 sources · claims 2166v / 970i / 34o · edges 615v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

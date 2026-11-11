@@ -1,0 +1,41 @@
+class: engine-choice
+label: "Street build cost: FDOT's U01 two-lane undivided arterial, shared over its two lanes"
+description: |
+  A gameplay default, not a corpus claim: a street the player builds costs FDOT's U01 model, new
+  construction of one mile of 2-lane undivided urban arterial with 4-ft bike lanes, 4285161.73
+  dollars of 2021 a mile, shared over its two lanes, about 1331.3 a lane-metre, and the ledger
+  books it to its 2021 account. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md),
+  [the binding crate](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md),
+  all at ffeec9a4.
+  Its gap is a selection: civic-infrastructure's pack at 9db9476 exports five such models, U01,
+  U02, U03, U07 and U08, by cross-section, each "One mile of new road built where there was none,
+  every lane of it; generic, not a cost anyone paid", and names none for the engine; none prices
+  right of way or design, or gives a time to build. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), re-read at
+  ffeec9a4. The starter grid's streets carry one lane each way, as U01's cross-section does, so
+  U01 is the nearest; that a Florida arterial's generic estimate, with bike lanes the game's
+  streets lack, prices a grid street, and that its cost shares evenly over its lanes, are the
+  engine's reading. [inference]
+  The selection retires [the reconstruction stand-in](street-build-cost-stand-in.yml), a floor no
+  corpus offered as a build's cost, for a cost the corpus holds as one. [inference] The ring's
+  8960 lane-metres cost about 11928.8 thousand 2021 dollars, 14172.7 thousand carried into 2025
+  dollars, where the stand-in charged 4916.1 thousand 2002 dollars. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at ffeec9a4 and [the carried ledger
+  probe](../../catalog/ce-carried-ledger-probe.md) for the stand-in's charge.
+properties:
+  choice_kind: gameplay-default
+  key: street-build-cost
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

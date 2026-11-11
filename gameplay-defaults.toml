@@ -527,8 +527,8 @@ not_a_corpus_claim = true
 value = "nhi-05-037-main-highway-2006/tf_class_9"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure exports 35 truck factors, ESALs per vehicle pass, in seven sets under its design-ESAL model (model/design-esal-accumulation.yml), by FHWA vehicle class or vehicle type, and prefers none; the game has one heavy vehicle and cars."
-rationale = "NHI-05-037 is the source of the AASHTO 1993 set the game's streets wear by, and its set is the one that gives both a light vehicle's factor (0.0008) and every FHWA truck class's. Class 9, the five-axle tractor-semitrailer, is the commonest truck class, and its 1.09 sits near the 1.0 the game ran on before any corpus held a figure. The game's heavy vehicle is 12 m long, nearer a single-unit truck than a tractor-semitrailer, so taking class 9's factor for it is the engine's reading. The car's factor is the set's light-vehicle one. The factors are the pack's, at [inference] for their unit."
+gap = "civic-infrastructure exports truck factors, ESALs per vehicle pass, in eight sets under its design-ESAL model (model/design-esal-accumulation.yml), by FHWA vehicle class or vehicle type, and prefers none; the game has one heavy vehicle and cars. The eighth, at 9db9476, is Iowa SUDAS 2019's composite factors for three urban truck mixes (sudas-2019-iowa-urban-truck-mixes-flexible), which gives no car's factor."
+rationale = "NHI-05-037 is the source of the AASHTO 1993 set the game's streets wear by, and its set is the one that gives both a light vehicle's factor (0.0008) and every FHWA truck class's; SUDAS's city-street mixes give no light vehicle's, so the car would need a factor from another set. Class 9, the five-axle tractor-semitrailer, is the commonest truck class, and its 1.09 sits near the 1.0 the game ran on before any corpus held a figure. The game's heavy vehicle is 12 m long, nearer a single-unit truck than a tractor-semitrailer, so taking class 9's factor for it is the engine's reading. The car's factor is the set's light-vehicle one. The factors are the pack's, at [inference] for their unit."
 used_by = "binding::game_esals_per_vehicle, named in conformance/report.md, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
 
 [[entry]]
@@ -537,8 +537,8 @@ not_a_corpus_claim = true
 value = "y_initial_service_life_flexible"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure's pack at 451e3caa exports the design-ESAL model's period Y as a flexible pavement's typical initial service life, 15 years, and as ranges for analysis periods, 15 to 25 years for low-volume paved roads and 30 to 50 for high-volume urban ones, in every truck-factor set."
-rationale = "Each street's pavement is designed for its own weekday ESALs over the initial service life, read from the set pavement-esal-heavy-factor picks; the periods are the same in every set. A design is for its initial service life rather than an analysis period, which may take rehabilitation in; taking it so is the engine's choice. Before 451e3caa the game designed for 20 years, its own round figure."
+gap = "civic-infrastructure's pack exports the design-ESAL model's period Y as a flexible pavement's typical initial service life, 15 years, as ranges for analysis periods, 15 to 25 years for low-volume paved roads and 30 to 50 for high-volume urban ones, and since 9db9476 as SUDAS's city-street analysis period, 50 years, in every truck-factor set."
+rationale = "Each street's pavement is designed for its own weekday ESALs over the initial service life, read from the set pavement-esal-heavy-factor picks; the periods are the same in every set. A design is for its initial service life rather than an analysis period, which may take rehabilitation in; taking it so is the engine's choice. SUDAS's 50 years is an analysis period with its growth factor, not a design life the game's resurfacing rule wears through. Before 451e3caa the game designed for 20 years, its own round figure."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
 
 [[entry]]
@@ -548,8 +548,8 @@ value = 1.0
 unit = "1"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's design-ESAL model takes a traffic growth factor G and exports no value for it; the game's traffic is the same every weekday."
-rationale = "1, no growth: the starter city's demand does not change from day to day, so a street is designed for the traffic it has as the city is founded; pavement-design-load carries growth from development onto it."
+gap = "civic-infrastructure's design-ESAL model takes a traffic growth factor G, and at 9db9476 exports one value for it, 1.692 at inference, derived for SUDAS's 50-year analysis period at 2% a year growth; it exports none for the 15-year service life the game designs for, nor for traffic that does not grow, and the game's traffic is the same every weekday."
+rationale = "1, no growth: the pack's 1.692 is for a period and a growth rate the game does not use, and the starter city's demand does not change from day to day, so a street is designed for the traffic it has as the city is founded; pavement-design-load carries growth from development onto it."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
 
 [[entry]]
@@ -585,11 +585,11 @@ used_by = "binding::game_pavement, which refuses any other value, through game::
 [[entry]]
 id = "pavement-terminal-serviceability"
 not_a_corpus_claim = true
-value = "p_t_major_highway"
+value = "wayback-20250626082346-https-www-intrans-iastate-edu-wp/p_t_major_collector_arterial_street"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure's pack at 451e3caa exports the AASHTO 1993 equation's terminal serviceability p_t only as 2.5, the floor recommended for design of major highways, and no p_t for a city street."
-rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at the pack's 2.5, a fall of 1.7, the delta_psi the pack exports with it. Taking a major highway's floor for every street in the game is the engine's choice; the value is the pack's."
+gap = "civic-infrastructure's pack at 9db9476 exports the AASHTO 1993 equation's terminal serviceability p_t in two sets: the equation's own, 2.5 as the floor recommended for design of major highways, and Iowa SUDAS 2019's by city street class, 2.0 for a local residential street, 2.25 for a minor collector and 2.5 for a major collector or arterial. The game's streets wear by one p_t, and the pack names none for the engine's use."
+rationale = "A street starts at the equation's reference initial serviceability, 4.2, and is worn out at SUDAS's 2.5 for a major collector or arterial, a fall of 1.7, the delta_psi the equation's set exports. It is the same 2.5 the game wore streets to before SUDAS was held, now read as a city street's rather than a major highway's. The game's streets are classed collectors or arterials (pavement-hers-functional-class, pavement-arterial-class), and taking the upper class's floor for all of them, rather than each street its own class's, is the engine's choice; the value is the pack's."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::PavementDefaults::life_esals and the viewer's wear overlay read it."
 
 [[entry]]
@@ -645,14 +645,14 @@ rationale = "The starter city's streets are priced at the small urban column, th
 used_by = "binding::game_street_costs, through game::StreetCostDefaults::load; game::Game::improvement_costs prices each street's improvements."
 
 [[entry]]
-id = "street-build-cost-stand-in"
+id = "street-build-cost"
 not_a_corpus_claim = true
-value = "reconstruction"
+value = "lifecycle-cost/florida-u01-urban-arterial-two-lane-undivided-new-construction-estimate-2021.yml"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "civic-infrastructure's HERS-ST lifecycle costs (lifecycle-cost/us-hers-urban-*-cost-2002.yml) price resurfacing and reconstructing a lane-mile of an urban street that is there, an added lane (column F) and a re-alignment (column H), and FHWA's 2016 re-estimate (lifecycle-cost/us-cp24-hers-urban-*-cost-2016.yml) adds a new alignment; each added-lane, re-alignment and new-alignment line is scoped \"not the cost of a road where none was\", and the pack holds no cost for building a street where there was none and names none for the engine's use."
-rationale = "A street the player builds costs what reconstructing its lane-metres of through lane costs on a street not classed an arterial, at the urban area size the game prices its streets at. Reconstruction lays a pavement anew on a street there already, and leaves out land, earthworks and drainage a new street needs, so it is a floor under what building one costs rather than an estimate of it. Re-alignment, the nearest line the 2002 costs give, is several times reconstruction a lane-mile, and is scoped as not this cost either. The prices are the pack's, in its 2002 dollars; the stand-in is the engine's."
-used_by = "game::StreetBuildingDefaults::load; game::Game::build_cost prices the streets the game builds."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 9db9476 exports FDOT's five urban new-construction models, each a cost a mile of a street built where there was none, in October 2021 dollars, by cross-section from U01's two-lane undivided arterial to U08's six-lane divided one, and names none for the engine's use; none prices right of way or design."
+rationale = "A street the player builds costs U01's 4,285,161.73 2021 dollars a mile, shared over its two lanes, so 1,331 dollars a lane-metre: the starter grid's streets carry one lane each way, as U01's two-lane undivided cross-section does. U01 is a Florida arterial's generic estimate and carries 4-ft bike lanes the game's streets lack, without right of way or design, so taking it for a grid street is the engine's reading. The cost is the pack's; the pick and the share over lanes are the engine's. Before 9db9476 a built street cost what reconstructing its lane-metres did, in 2002 dollars, as a floor."
+used_by = "binding::game_street_build_cost, through game::StreetBuildingDefaults::load; game::Game::build_cost prices the streets the game builds, and game::Ledger books the build to its 2021 account."
 
 [[entry]]
 id = "street-construction-days"
@@ -661,7 +661,7 @@ value = 1
 unit = "d"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's pack prices street improvements and water mains and says nothing of how long building a street takes, nor does any other corpus the engine binds."
+gap = "civic-infrastructure's pack prices street improvements, new streets and water mains and says nothing of how long building a street takes; FDOT's new-construction models (street-build-cost) give no time to build, nor does any other corpus the engine binds."
 rationale = "A street the player builds opens a game day after its works start, so the works and the lanes they take are seen through a whole day's traffic before it opens. Building a real street takes months; the game plays its days one at a time, and a day is the shortest wait that shows the works at every hour. The value is a gameplay one."
 used_by = "game::StreetBuildingDefaults::load; game::Game::build holds a street's works this long before it opens."
 
@@ -690,12 +690,12 @@ used_by = "game::BorrowingDefaults::load; game::Ledger::accrue charges the inter
 [[entry]]
 id = "ledger-debt-limit-years"
 not_a_corpus_claim = true
-value = 3
+value = 5
 unit = "yr"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
 gap = "civic-infrastructure's pack holds no limit on what a city may owe, nor does any other corpus the engine binds."
-rationale = "A build is refused if it would leave the city owing more than three budget years of its takings, carried into 2025 dollars, so that the founded city, taking 3,272.2 thousand a year carried, can borrow up to about 9.8 million and so build the ring, carried at 8,797.7 thousand, from an empty ledger, but no second ring before paying the first down. A limit scaled to the takings grows as the city does. Running costs are never refused, so a city whose lines spend more than they take can owe past the limit. It is no statutory limit. The value is a gameplay one."
+rationale = "A build is refused if it would leave the city owing more than five budget years of its takings, carried into 2025 dollars, so that the founded city, taking 3,272.2 thousand a year carried, can borrow up to about 16.4 million and so build the ring, carried at 14,172.7 thousand, from an empty ledger, but no second ring before paying the first down. Before the game priced a built street by FDOT's new construction, at civic-infrastructure 9db9476, the ring cost 8,797.7 thousand carried and the limit was three years. A limit scaled to the takings grows as the city does. Running costs are never refused, so a city whose lines spend more than they take can owe past the limit. It is no statutory limit. The value is a gameplay one."
 used_by = "game::BorrowingDefaults::load; game::Ledger::build_refusal, which game::Game::build reads."
 
 [[entry]]
@@ -704,8 +704,8 @@ not_a_corpus_claim = true
 value = "price-index/bls-cpi-u-us-city-average-annual-average.yml"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure's pack exports two price index series, BLS's CPI-U for 1990 to 2025 and ENR's 20-city Construction Cost Index for 1990 to 2022, and carries no line by either. Its engine-pack decision says which index carries which line is the engine's modelling choice: for street costs the steward's answer is FHWA's own re-estimate in 2016 dollars, which the pack now exports for five urban classes beside the 2002 lines, carrying no line between years; for mains ENR's index fits, short of 2023 to 2025; for water rates and the property tax no source read settles it."
-rationale = "The ledger's accounts are in 1990, 2002, 2023, 2024 and 2025 dollars, and CPI-U is the only exported series that prints every one of those years, so it alone can carry them all into one year's dollars, the last it prints, 2025. ENR's index ends at 2022 and cannot reach the takings. civic-infrastructure holds that CPI-U prices what urban households buy, not what a utility or a city buys, and names a construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains, so carrying the street and main costs by CPI-U is a second-best the engine takes for want of a construction series reaching the takings' years, and the combined balance is the game's reckoning, labelled as such, not a corpus figure. CPI-U's 2025 rests on eleven months, and the readout says so. The accounts stay kept by price year beside the combined balance."
+gap = "civic-infrastructure's pack exports three price index series, BLS's CPI-U for 1990 to 2025, ENR's 20-city Construction Cost Index for 1990 to 2022 and, since 9db9476, FHWA's National Highway Construction Cost Index quarterly from 2003 Q1 to 2025 Q2, with no year's value, no 2002 and no whole 2025, and carries no line by any. Its engine-pack decision says which index carries which line is the engine's modelling choice: for street costs the steward's answer is FHWA's own re-estimate in 2016 dollars, which the pack now exports for five urban classes beside the 2002 lines, carrying no line between years; for mains ENR's index fits, short of 2023 to 2025; for water rates and the property tax no source read settles it."
+rationale = "The ledger's accounts are in 1990, 2002, 2021, 2023, 2024 and 2025 dollars, and CPI-U is the only exported series that prints every one of those years, so it alone can carry them all into one year's dollars, the last it prints, 2025. ENR's index ends at 2022 and cannot reach the takings; the NHCCI is quarterly, starts after 2002 and stops before 2025 ends, and the engine would have to average its quarters into years, which it does not. civic-infrastructure holds that CPI-U prices what urban households buy, not what a utility or a city buys, and names a construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains, so carrying the street and main costs by CPI-U is a second-best the engine takes for want of a construction series reaching the takings' years, and the combined balance is the game's reckoning, labelled as such, not a corpus figure. CPI-U's 2025 rests on eleven months, and the readout says so. The accounts stay kept by price year beside the combined balance."
 used_by = "binding::game_ledger_index; game::PriceCarry::load reads the series, game::carried and game::Ledger::carried carry the budget and the ledger's accounts into its last year's dollars, and the viewer's M gives the combined balance."
 
 [[entry]]
@@ -715,9 +715,19 @@ value = 0.02
 unit = "1/(km*yr)"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's Shamir and Howard exponential break model (model/shamir-howard-exponential-break-model.yml) exports the growth coefficient a as an observed range and no break rate λ(t0) at the reference year, for any material or age."
+gap = "civic-infrastructure's Shamir and Howard exponential break model (model/shamir-howard-exponential-break-model.yml) exports, at 9db9476, Kleiner and Rajani's 2002 Ottawa-Carleton fit, N(t0) 0.054 a km a year, but that is the whole network's rate in 1973, not the rate of new pipe; the restated-range set the game reads (water-main-break-set) exports no break rate λ(t0), for any material or age."
 rationale = "A water main lies under every block of street, and each breaks 0.02 times a kilometre a year when it is laid, a round small rate for a new main that the model then grows by e^(a·age). It is not a figure from any source. At a of 0.1 the rate passes 1 a kilometre a year at about 39 years; the model is run past any span it was fitted on."
 used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains lays the mains."
+
+[[entry]]
+id = "water-main-break-set"
+not_a_corpus_claim = true
+value = "shamir-and-howard-1979-and-tabesh-et-al-2009-restated-range"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure's Shamir and Howard exponential break model (model/shamir-howard-exponential-break-model.yml) exports two parameter sets at 9db9476: Kleiner and Rajani's 2002 fit for Ottawa-Carleton's cast and ductile iron, a 0.027 a year with N(t0) 0.054 a km a year in 1973, and the restated range, a 0.05 to 0.15 a year, from Shamir and Howard 1979 and Tabesh et al. 2009; the pack names neither for the engine's use."
+rationale = "The game lays new mains and grows each one's break rate from when it is laid, so it reads the restated range for a and keeps its own rate for new pipe (water-main-initial-break-rate). Kleiner and Rajani's N(t0) is the node's own network rate in a calendar year, which it says is not the rate of new pipe, and its a is one fit for one city's iron. Taking the range over the fit is the engine's choice; the values are the pack's."
+used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains draws each main's a from the set."
 
 [[entry]]
 id = "water-main-replacement-break-rate"
@@ -791,7 +801,7 @@ not_a_corpus_claim = true
 value = "uniform"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure exports the Shamir and Howard growth coefficient a as an observed range of 0.05 to 0.15 a year, with no distribution over it and no value by material, diameter or soil."
+gap = "civic-infrastructure exports the Shamir and Howard growth coefficient a in its restated-range set (water-main-break-set) as an observed range of 0.05 to 0.15 a year, with no distribution over it and no value by material, diameter or soil."
 rationale = "Each main draws its own a uniformly over the pack's range, from a fixed seed in the order the mains are laid, so mains of one age age differently and the same city always draws the same coefficients. A uniform draw assumes nothing about where in the range a main falls; it is not a distribution from any source."
 used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains draws a main's a."
 

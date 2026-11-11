@@ -28,6 +28,15 @@ description: |
   the interest lengthens the ring's payback by about a fifteenth at the default rate, and the
   limit, not the rate, is what makes the player wait. [inference] The figures are evidence about
   the engine, never about cities. [inference]
+  From ffeec9a4 [the build cost](../engine-choice/street-build-cost.yml) is FDOT's new
+  construction and the limit 5 budget years: the founded city may owe up to 16361.2 thousand,
+  the ring built at once leaves it owing 14172.7, and one cross could still follow. At 4% a year
+  it owes nothing after 5.79 budget years and pays 1664.8 thousand in interest, against 5.18
+  years at 0% and 6.60 years and 3893.7 at 8%. With a limit of one budget year's takings the
+  city must save 4.12 budget years before the ring is not refused. [verified] Source: the
+  borrowing probe at ffeec9a4. So at the default rate the interest now lengthens the payback by
+  about a ninth, more than before, as the dearer ring is owed for longer, and the limit is still
+  what makes the player wait. [inference]
 properties:
   status: decided
   decided_at: cb3d8769

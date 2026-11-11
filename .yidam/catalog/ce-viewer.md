@@ -354,3 +354,7 @@ pass.
 
 At bcdfe582 the levy test reads 11.4 thousand 2024 dollars a dwelling at 5%, the value over cost being
 the pack's 1.34. The crate's 25 tests pass.
+
+At ffeec9a4 the streets panel prices a build with the building defaults alone and names their
+price year, and no longer loads the street costs. The budget test reads a debt limit of 5 budget
+years of takings. The crate's 25 tests pass.

@@ -13,6 +13,8 @@ description: |
   money moves. [inference] The ring is charged 4916.1 thousand 2002 dollars at once, against the
   starter city's 183.4 thousand 2002 dollars a year on streets, the only other line in that
   year. [verified] Source: [the ledger probe](../../catalog/ce-ledger-probe.md) at 5f8d2744.
+  From ffeec9a4 the ring is charged 11928.8 thousand 2021 dollars at once, to an account no
+  budget line books to. [verified] Source: the ledger probe at ffeec9a4.
 properties:
   choice_kind: gameplay-default
   key: ledger-years-per-game-day

@@ -864,11 +864,11 @@ pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
     })
 }
 
-/// How the game's streets are built and wear: the AASHTO 1993 equation from the pack's one set,
-/// and the design each street's pavement takes for its own traffic, with the serviceability at
-/// which it is worn out. The reliability Z_R and the terminal serviceability are the AASHTO set's
-/// parameters the gameplay defaults `pavement-reliability-z-r` and
-/// `pavement-terminal-serviceability` name, and the design period the parameter
+/// How the game's streets are built and wear: the AASHTO 1993 equation from the one set of the
+/// pack's that carries it, and the design each street's pavement takes for its own traffic, with
+/// the serviceability at which it is worn out. The reliability Z_R is the equation set's
+/// parameter the gameplay default `pavement-reliability-z-r` names, the terminal serviceability
+/// the `<set>/<parameter>` that `pavement-terminal-serviceability` names, and the design period the parameter
 /// `pavement-design-period-years` names in the design-ESAL set `pavement-esal-heavy-factor`
 /// picks. The subgrade modulus and the growth factor are gameplay defaults
 /// (`pavement-subgrade-resilient-modulus-psi`, `pavement-design-growth-factor`), and so is the
@@ -878,10 +878,17 @@ pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
 /// refused: it would need a pick of S0 as well.
 pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Design), String> {
     let model = pack.models.iter().find(|m| m.node == AASHTO_93_NODE).ok_or("pack has no AASHTO 1993 flexible model")?;
-    let [set] = model.parameter_sets.as_slice() else {
-        return Err(format!("the AASHTO 1993 flexible model has {} sets; the game reads one", model.parameter_sets.len()));
+    let carrying: Vec<_> = model.parameter_sets.iter().filter(|s| aashto_93(s).is_ok()).collect();
+    let [set] = carrying[..] else {
+        return Err(format!("{} of the AASHTO 1993 flexible model's sets carry the equation; the game reads one", carrying.len()));
     };
     let eq = aashto_93(set)?;
+    let terminal = {
+        let id = "pavement-terminal-serviceability";
+        let pick = choice_str(defaults, id)?;
+        let (name, p) = pick.split_once('/').ok_or_else(|| format!("{id}: {pick} must be <set>/<parameter>"))?;
+        si(model.parameter_set(name).ok_or_else(|| format!("the AASHTO 1993 flexible model has no parameter set {name}"))?, p)?
+    };
     let get = |id: &str| defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
     let esal_set = {
         let id = "pavement-esal-heavy-factor";
@@ -890,10 +897,9 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Des
         let model = pack.models.iter().find(|m| m.node == DESIGN_ESAL_NODE).ok_or("pack has no design-ESAL model")?;
         model.parameter_set(name).ok_or_else(|| format!("the design-ESAL model has no parameter set {name}"))?
     };
-    let (mr_psi, z_r, terminal, years, growth) = (
+    let (mr_psi, z_r, years, growth) = (
         get("pavement-subgrade-resilient-modulus-psi")?,
         si(set, choice_str(defaults, "pavement-reliability-z-r")?)?,
-        si(set, choice_str(defaults, "pavement-terminal-serviceability")?)?,
         si(esal_set, choice_str(defaults, "pavement-design-period-years")?)? / Unit::Year.to_si(1.0),
         get("pavement-design-growth-factor")?,
     );
@@ -1071,18 +1077,31 @@ pub fn game_street_costs(pack: &Pack, defaults: &ChoicesFile, class: &str) -> Re
     Ok((year, [resurface, reconstruct]))
 }
 
+/// What building a street where there was none costs a metre of street, with the price year and
+/// the cost's node: the lifecycle cost the gameplay default `street-build-cost` names, a price
+/// a mile of new construction. In dollars of the price year, never another's. The cost is the
+/// pack's; which cross-section prices the game's streets is the engine's.
+pub fn game_street_build_cost(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Picked), String> {
+    let node = choice_str(defaults, "street-build-cost")?;
+    let cost = pack.costs.iter().find(|c| c.node == node).ok_or_else(|| format!("the pack has no cost {node}"))?;
+    if cost.unit.per != Per::Mile {
+        return Err(format!("{node} is in {}; the game prices a length of street", cost.unit));
+    }
+    let v = cost.value.ok_or_else(|| format!("{node} has no single value"))?;
+    Ok((cost.unit.year, (node.to_string(), cost.unit.to_si(v))))
+}
+
 /// How the game's water mains break as they age, with the Shamir and Howard set's id: the
 /// break rate a kilometre a year when a main is laid (`water-main-initial-break-rate`), each
-/// main's own growth coefficient a drawn uniformly over the pack's observed range for a
-/// (`water-main-break-coefficient-draw`), and how many years old the mains are when the city is
-/// founded (`water-main-age-at-founding`). The range is the pack's; the starting rate, the draw
-/// and the age are the engine's. The rate is returned a kilometre a year, the range a year and
+/// main's own growth coefficient a drawn uniformly (`water-main-break-coefficient-draw`) over the
+/// observed range for a in the set `water-main-break-set` names, and how many years old the
+/// mains are when the city is founded (`water-main-age-at-founding`). The range is the pack's;
+/// the set, the starting rate, the draw and the age are the engine's. The rate is returned a kilometre a year, the range a year and
 /// the age in years.
 pub fn game_water_mains(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, f64, (f64, f64), f64), String> {
     let model = pack.models.iter().find(|m| m.node == SHAMIR_HOWARD_NODE).ok_or("pack has no Shamir and Howard break model")?;
-    let [set] = model.parameter_sets.as_slice() else {
-        return Err(format!("the Shamir and Howard model has {} sets; the game reads one", model.parameter_sets.len()));
-    };
+    let name = choice_str(defaults, "water-main-break-set")?;
+    let set = model.parameter_set(name).ok_or_else(|| format!("the Shamir and Howard model has no parameter set {name}"))?;
     let p = set.get("a").ok_or_else(|| format!("parameter set {} has no a", set.id))?;
     let range = match &p.distribution {
         Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max),
