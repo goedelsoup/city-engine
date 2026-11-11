@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   traffic-design at 9359308 (.yidam/corpus/vehicle-type.ont.yml)
+#   traffic-design at 0bd97e7 (.yidam/corpus/vehicle-type.ont.yml)
 class: vehicle-type
 label: Vehicle Type (mirrored)
 description: The class `vehicle-type` as traffic-design declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
