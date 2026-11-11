@@ -58,6 +58,8 @@ pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-d
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
 pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-nested-logit.yml";
+/// Model 26W's second set: the values of its variables in the sample it was estimated on.
+pub const MTC_1990_SAMPLE_SET: &str = "mtc-1990-estimation-sample";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 pub const ROLLING_NOISE_NODE: &str = "source-term/cnossos-rolling-noise.yml";
 pub const ASPHALT_ALBEDO_NODE: &str = "source-term/asphalt-pavement-albedo.yml";
@@ -602,11 +604,27 @@ pub fn game_person_trip_baseline(pack: &Pack, defaults: &ChoicesFile) -> Result<
     person_trip_baseline(pack, occupancy)
 }
 
-/// Persons in each of the game's shared rides of three or more, by the gameplay default
-/// `macro-shared-ride-3plus-occupancy`; no corpus holds one.
-pub fn game_shared_ride_3plus_occupancy(defaults: &ChoicesFile) -> Result<f64, String> {
+/// Model 26W's estimation sample, the set holding its variables' values in the data it was fitted to.
+fn estimation_sample(pack: &Pack) -> Result<&ParameterSet, String> {
+    let model = pack.models.iter().find(|m| m.node == KOPPELMAN_BHAT_NODE).ok_or("pack has no Koppelman and Bhat nested logit")?;
+    model
+        .parameter_set(MTC_1990_SAMPLE_SET)
+        .ok_or_else(|| format!("Koppelman and Bhat's nested logit has no parameter set {MTC_1990_SAMPLE_SET}"))
+}
+
+/// Persons in each of the game's shared rides of three or more: the occupancy of Model 26W's
+/// estimation sample that the gameplay default `macro-shared-ride-3plus-occupancy` picks,
+/// `koppelman-bhat-2006/mtc-1990-estimation-sample/<parameter>`. The pick is the engine's; the
+/// value is the pack's.
+pub fn game_shared_ride_3plus_occupancy(pack: &Pack, defaults: &ChoicesFile) -> Result<f64, String> {
     let id = "macro-shared-ride-3plus-occupancy";
-    let n = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let choice = choice_str(defaults, id)?;
+    let name = choice
+        .strip_prefix("koppelman-bhat-2006/")
+        .and_then(|rest| rest.strip_prefix(MTC_1990_SAMPLE_SET))
+        .and_then(|rest| rest.strip_prefix('/'))
+        .ok_or_else(|| format!("{id} is {choice}; it must name a parameter of koppelman-bhat-2006/{MTC_1990_SAMPLE_SET}"))?;
+    let n = si(estimation_sample(pack)?, name)?;
     if n < 3.0 {
         return Err(format!("{id} is {n}; a shared ride of three or more holds at least three"));
     }
@@ -878,19 +896,19 @@ pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<
     Ok((class.to_string(), rule, share))
 }
 
-/// Who makes the game's trips when its work mode choice splits them, by gameplay defaults, as
-/// no corpus holds the city's workers or their trips' costs: household income
+/// Who makes the game's trips when its work mode choice splits them. The minutes out of the
+/// vehicle driving alone and in either shared ride, the minutes each shared ride adds, and the
+/// bike's speed over a trip's whole time are Model 26W's estimation sample's, from the pack,
+/// typical of the data its coefficients were fitted to; that the game's workers share them is
+/// the engine's reading. The rest are gameplay defaults, as no corpus exports the city's
+/// workers or their trips' costs: household income
 /// (`macro-traveller-income`, 1990 dollars), vehicles a worker
 /// (`macro-traveller-vehicles-per-worker`), whether the work zone is a CBD
 /// (`macro-work-zone-cbd`), work-zone employment density (`macro-work-zone-employment-density`,
 /// handed on as if in the pack's printed employees a square mile, whose scale travel-demand
-/// holds open), a car's cost (`macro-car-cost-per-km`, 1990 dollars), the minutes out of the
-/// vehicle driving alone and in each shared ride (`macro-drive-alone-out-of-vehicle`,
-/// `macro-shared-ride-2-out-of-vehicle`, `macro-shared-ride-3plus-out-of-vehicle`), the
-/// minutes each shared ride adds (`macro-shared-ride-2-extra-time`,
-/// `macro-shared-ride-3plus-extra-time`), and the bike's speed (`macro-bike-speed`, km/h);
-/// with shared rides of three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
-pub fn game_traveller(defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
+/// holds open) and a car's cost (`macro-car-cost-per-km`, 1990 dollars); with shared rides of
+/// three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
+pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
     const SQUARE_MILE: f64 = 1609.344 * 1609.344;
     let number = |id: &str| -> Result<f64, String> {
         let n = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -901,9 +919,10 @@ pub fn game_traveller(defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: 
     };
     let cbd_id = "macro-work-zone-cbd";
     let cbd = defaults.get(cbd_id).and_then(|c| c.value.as_bool()).ok_or_else(|| format!("gameplay-defaults.toml has no {cbd_id}"))?;
-    let bike = number("macro-bike-speed")? / 3.6;
-    if bike == 0.0 {
-        return Err("macro-bike-speed is 0; a bike must move".to_owned());
+    let sample = estimation_sample(pack)?;
+    let bike = si(sample, "sample_bike_speed")?;
+    if bike <= 0.0 {
+        return Err(format!("{MTC_1990_SAMPLE_SET}/sample_bike_speed is {bike}; a bike must move"));
     }
     Ok(Traveller {
         income: number("macro-traveller-income")?,
@@ -911,12 +930,8 @@ pub fn game_traveller(defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: 
         cbd,
         employment_density: number("macro-work-zone-employment-density")? / SQUARE_MILE,
         car_cost: number("macro-car-cost-per-km")? / 1000.0,
-        out_of_vehicle: [
-            number("macro-drive-alone-out-of-vehicle")? * 60.0,
-            number("macro-shared-ride-2-out-of-vehicle")? * 60.0,
-            number("macro-shared-ride-3plus-out-of-vehicle")? * 60.0,
-        ],
-        shared_ride_extra: [number("macro-shared-ride-2-extra-time")? * 60.0, number("macro-shared-ride-3plus-extra-time")? * 60.0],
+        out_of_vehicle: [si(sample, "sample_da_ovt")?, si(sample, "sample_sr_ovt")?, si(sample, "sample_sr_ovt")?],
+        shared_ride_extra: [si(sample, "sample_sr2_extra_ivt")?, si(sample, "sample_sr3_extra_ivt")?],
         occupancy_3plus,
         bike_speed: bike,
         walk_speed,
