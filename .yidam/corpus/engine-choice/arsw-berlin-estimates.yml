@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Quantitative city parameters: Berlin's pooled set, picked from the pack"
+label: "Quantitative city parameters: Berlin's pooled set, picked from the pack (retired)"
 description: |
   A gameplay default, not a corpus claim: the engine runs Ahlfeldt, Redding, Sturm and Wolf's
   quantitative city on the pooled efficient GMM set, one of the three urban-land-markets' pack
@@ -29,6 +29,14 @@ description: |
   run their counterfactuals with agglomeration on it. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c. So the engine's pick is the
   authors' own. [inference]
+  Retired at bcdfe582. urban-land-markets' pack, re-pinned at ea7287e, gives the quantitative
+  city's pooled set a context beginning "The set the authors use", at verified, and the binding's
+  game_quantitative_city reads the one set whose context begins so, refusing none or more than
+  one. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at bcdfe582. The gameplay defaults no longer
+  hold the entry, and the set read is the one it picked. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at bcdfe582. The rest gives the entry while
+  it stood. [inference]
 properties:
   choice_kind: gameplay-default
   key: arsw-set

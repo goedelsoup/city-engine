@@ -75,9 +75,16 @@ description: |
   defaults now cite what its pro forma and model nodes hold beside them, and none changes value.
   [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) and [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 93a6e37c.
+  Re-pinned at bcdfe582, at ea7287e, the pack carries NAHB's 2024 set with value_over_cost 1.34,
+  names the authors' set and the zone-by-zone reading of Ciccone and Hall by context, and adds
+  NAHB's construction cost and the Dallas–Fort Worth apartment price. [verified] Source: [the
+  pack](../../catalog/pack-urban-land-markets.md), re-read at bcdfe582. Three gameplay defaults
+  retire, and the finance rate and build period become unexported entries in the engine's new mo
+  and %/yr units. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at bcdfe582.
 properties:
   corpus: urban-land-markets
-  pack_commit: 6fd9d823f96170e6ec96110363330efa9be60421
+  pack_commit: ea7287ecb494821a28293561e79e0dc97ad1aa03
 links:
   - target: ../component/pack.yml
     relationship: read-by

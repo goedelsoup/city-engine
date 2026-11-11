@@ -14,6 +14,12 @@ description: |
   which [the property tax base](property-tax-base.yml) reads, because a dwelling is sold at what
   it is worth, not at what is left after exemptions; it keeps the levy in the tax's price year.
   [inference] A flat costing what a house does is the engine's reading, not a claim. [inference]
+  At the re-pin at bcdfe582 the value over cost is the pack's 1.34, so a dwelling's cost is
+  305,370 over 1.34, or 227,888 2024 dollars; the gap names NAHB's construction cost, which the
+  engine does not read. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the
+  game](../../catalog/ce-game.md) at bcdfe582. NAHB's cost is a national new home's, so it would
+  not stand for a Fort Worth dwelling's any better than the market value does. [inference]
 properties:
   choice_kind: gameplay-default
   key: levy-dwelling-value

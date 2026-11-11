@@ -15,6 +15,12 @@ description: |
   moves from it with its block's price (see [the decision that a taxable value follows
   price](../design-decision/taxable-value-follows-price.yml)). [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 53bf0d0c.
+  At the re-pin at bcdfe582 the gap names the Dallas–Fort Worth apartment price, 183000
+  USD2026/dwelling, which the pack now carries, and the value is unchanged. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the
+  pack](../../catalog/pack-urban-land-markets.md) at bcdfe582. The price is an apartment's sale
+  price, not a taxable value, so it gives no better base than the line it would replace.
+  [inference]
 properties:
   choice_kind: gameplay-default
   key: property-tax-base
