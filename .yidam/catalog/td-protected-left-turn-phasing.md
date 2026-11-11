@@ -30,3 +30,11 @@ arrow's end. It holds, verified to the manual, "A red clearance after the protec
 permitted but not required." Of what drivers do as the arrow ends it gives only the authors'
 guess, "pedestrians crossing against the signal during the arrow, or drivers turning fast as the
 arrow ends", and "Neither is observed. [open]".
+
+Read again at 0bd97e7, the engine's pin from f9b44eba, with nothing written. The node now holds
+Chen, Chen and Ewing's study of 68 New York City intersections. Its abstract says "the
+protected-only signal phasing does reduce the left-turn crashes and pedestrian crashes" and that
+"this reduction was offset by a possible increase in over-taking crashes", verified. The node
+reads that as the pedestrian benefit's direction under protected-only, for New York. It gives no
+size, no interval and no split of the 68 sites by form, and holds the size and its reach outside a
+city that bans right turn on red open.

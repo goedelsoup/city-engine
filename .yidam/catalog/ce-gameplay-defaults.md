@@ -745,3 +745,10 @@ value elderly-over-20-percent. Its gap says the pack's two TCQSM sets differ onl
 1.0 m/s where the elderly are over 20 percent of walkers and 1.2 m/s otherwise, and that the game's
 city carries no ages. Its rationale takes the slower set, the longer gap, as the nearer of the two
 to the 1.07 m/s clearance speed.
+
+At 8f32dc12 two gaps name traffic-design's readings at 0bd97e7, and no value changes.
+midblock-crossing-wait's gap says the node reads the TCQSM's restatement of the HCM 2000's
+unsignalized delay as Adams' delay with the pedestrian as the minor stream, with a 30 s impatience
+threshold, and that the pack exports neither. speed-limit-share's gap cites DfT's 2024 free-flow
+compliance, 76% of cars over the limit at 20 mph through-route sites and 43% on 30 mph roads, as
+a share of drivers over a limit, not how far a chosen speed falls under one.
