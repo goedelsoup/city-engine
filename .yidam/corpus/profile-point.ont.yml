@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   land-use-activity at 5098ad4 (.yidam/corpus/profile-point.ont.yml)
+#   land-use-activity at f3e8e5b (.yidam/corpus/profile-point.ont.yml)
 class: profile-point
 label: Profile Point (mirrored)
 description: The class `profile-point` as land-use-activity declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.

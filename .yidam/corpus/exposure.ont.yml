@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   urban-environment-health at 2d04b46 (.yidam/corpus/exposure.ont.yml)
+#   urban-environment-health at 5ad1102 (.yidam/corpus/exposure.ont.yml)
 class: exposure
 label: Exposure (mirrored)
 description: The class `exposure` as urban-environment-health declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.

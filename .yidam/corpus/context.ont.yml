@@ -1,9 +1,9 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   land-use-activity at 5098ad4 (.yidam/corpus/context.ont.yml)
-#   traffic-design at d51c46f (.yidam/corpus/context.ont.yml)
-#   travel-demand at e6b5260 (.yidam/corpus/context.ont.yml)
-#   urban-environment-health at 2d04b46 (.yidam/corpus/context.ont.yml)
+#   land-use-activity at f3e8e5b (.yidam/corpus/context.ont.yml)
+#   traffic-design at 14f6ff1 (.yidam/corpus/context.ont.yml)
+#   travel-demand at dc95d96 (.yidam/corpus/context.ont.yml)
+#   urban-environment-health at 5ad1102 (.yidam/corpus/context.ont.yml)
 class: context
 label: Context (mirrored)
 description: The class `context` as land-use-activity, traffic-design, travel-demand, urban-environment-health declare it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
