@@ -95,9 +95,18 @@ description: |
   (see [the course](../engine-choice/asphalt-albedo-course.yml) and [the
   hours](../engine-choice/lden-hours.yml)). No value the engine reads moved. [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 3503c53a.
+  Re-pinned at 52587c9b, at f370452, the pack adds roesler-sen-2016, a second asphalt albedo set
+  carrying Roesler and Sen 2016's aging course, and the game ages its streets on it (see [the
+  albedo set](../engine-choice/asphalt-albedo-set.yml)). [verified] Source: [the
+  pack](../../catalog/pack-urban-environment-health.md), re-read at 52587c9b. The engine's schema
+  adopts the corpus's proposed places for the Lden's figures and the 54 dB threshold (see
+  [exposures and thresholds](../design-decision/exposures-and-thresholds-in-the-pack.yml)); the
+  pack does not yet emit them, so their defaults stand. Conformance stays 20 of 39. [verified]
+  Source: [its omissions](../../catalog/ueh-engine-pack-omissions.md) and [the conformance
+  report](../../catalog/ce-conformance-report.md) at 52587c9b.
 properties:
   corpus: urban-environment-health
-  pack_commit: 5ad1102259b4c2a31d0503ed6263d0dd5d8c4746
+  pack_commit: f3704525b2684c6695c83866812aab35d016a16f
 links:
   - target: ../component/pack.yml
     relationship: read-by

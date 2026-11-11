@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing"
+label: "Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing (retired)"
 description: |
   A gameplay default, not a corpus claim: a street's albedo rises in a straight line from 5%
   when laid to 20% at 7 years and is then held, and a resurfacing or reconstruction lays new
@@ -14,6 +14,14 @@ description: |
   [inference] Source: [the pack](../../catalog/pack-urban-environment-health.md), re-read at
   3503c53a. The straight line, the hold at the aged range's top, and the restart on a
   reconstruction are the engine's assumptions, the reflectances the pack's. [inference]
+  Retired at 52587c9b. urban-environment-health's pack, re-pinned at f370452, exports a second
+  set, roesler-sen-2016, that carries a course of its own, so the binding's game_asphalt_albedo
+  takes the aging model from the set that [the albedo set](asphalt-albedo-set.yml) names and
+  sim-core no longer draws a straight line. [verified] Source: [the
+  pack](../../catalog/pack-urban-environment-health.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at 52587c9b. The gameplay defaults no longer hold
+  the entry. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  52587c9b. The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: asphalt-albedo-course

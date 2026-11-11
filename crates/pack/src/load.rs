@@ -140,6 +140,11 @@ fn consistency(pack: &Pack) -> Vec<String> {
             check_param(&format!("scenario {}", s.id), p);
         }
     }
+    for x in &pack.exposures {
+        for p in &x.parameters {
+            check_param(&format!("exposure {}", x.node), p);
+        }
+    }
     for c in &pack.costs {
         let mut keys: Vec<&str> = c.by_key.iter().flatten().map(|k| k.key.as_str()).collect();
         keys.sort_unstable();
@@ -316,7 +321,23 @@ pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
             source: &i.source,
         }));
     }
+    for x in &pack.exposures {
+        for p in &x.parameters {
+            push_param(&mut out, format!("exposure/{}/{}", x.node, p.name), p);
+        }
+        for p in x.periods.iter().filter(|p| p.tier == Tier::Inference) {
+            out.push(InferenceUse { location: format!("exposure/{}/period/{}", x.node, p.name), value: None, unit: "", source: &p.source });
+        }
+    }
     for e in &pack.effects {
+        if let Some(t) = e.magnitude.as_ref().and_then(|m| m.threshold.as_ref()).filter(|t| t.tier == Tier::Inference) {
+            out.push(InferenceUse {
+                location: format!("effect/{}/threshold", e.id),
+                value: Some(t.value),
+                unit: t.unit.symbol(),
+                source: &t.source,
+            });
+        }
         if e.tier == Tier::Inference {
             out.push(InferenceUse {
                 location: format!("effect/{}", e.id),

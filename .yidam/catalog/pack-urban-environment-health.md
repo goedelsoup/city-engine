@@ -60,3 +60,16 @@ the chapter or in Pomerantz et al. 2000, so a straight line between them is a re
 assumption", at inference; "A street resurfaced with asphalt concrete starts again at the fresh
 value", at inference; and a chip seal is a resurfacing that does not restart, at verified. No
 model, term, set, value or effect is added or removed, and no value already pinned changes.
+
+Re-read at 52587c9b, pinned at urban-environment-health f3704525b268. The asphalt pavement
+albedo source term gains a second set, ahead of epa-2012, roesler-sen-2016, labelled
+"roesler-sen-2016-impact-of-pavements-urban-heat-island". It holds aging_alpha_0 0.1214, aging_a
+0.1056 and aging_b 0.0152, each in 1 and verified, for Roesler and Sen 2016's α(N) = α0 + A·N^B,
+N the age in years, fitted to four sections at a test track in Rantoul, Illinois, aged 0, 1, 7
+and 8 years, with an RMSE of 0.0025, at verified. Its context holds the curve nearly a step, the
+first year's shape the functional form's and not the data's, an asphalt overlay restarting the
+course, and the three values a course of their own and not one between epa-2012's, each at
+inference. The pack has no exposures section and no magnitude threshold; the sibling's generator
+holds the Lden penalties of 5 and 10 dB, Annex I's default hours and the 54 dB threshold in its
+omissions file under awaiting_format, outside the pack. Nothing is removed, and no value already
+pinned changes.

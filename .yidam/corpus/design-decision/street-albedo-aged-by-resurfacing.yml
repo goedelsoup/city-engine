@@ -14,6 +14,12 @@ description: |
   term holds no relation from albedo to air temperature, and the heat effect exports no
   magnitude, so the engine draws no heat or health from it. [inference] Junctions have no width
   in the engine, so their surface is left out. [inference]
+  From 52587c9b the surface ages along roesler-sen-2016's course (see [the albedo
+  set](../engine-choice/asphalt-albedo-set.yml)). The lanes reflect 0.121 when new and 0.226 at
+  half a year, hold at 0.229 to 0.231 from year 5, and dip only in the years most are first
+  resurfaced, to 0.196 in year 14 and 0.156 in year 15, before 0.227 in year 16. [verified]
+  Source: [the street albedo probe](../../catalog/ce-street-albedo-probe.md) at a7aff897. On
+  this course a resurfacing darkens a street for months, not years. [inference]
 properties:
   status: decided
   decided_at: 8ebc9e8c

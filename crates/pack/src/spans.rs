@@ -105,8 +105,19 @@ pub fn cited(pack: &Pack) -> Vec<Cited<'_>> {
             push_param(&mut out, format!("scenario/{}/{}", s.id, p.name), p);
         }
     }
+    for x in &pack.exposures {
+        for p in &x.parameters {
+            push_param(&mut out, format!("exposure/{}/{}", x.node, p.name), p);
+        }
+        for p in &x.periods {
+            out.push(Cited { location: format!("exposure/{}/period/{}", x.node, p.name), source: &p.source, tier: Some(p.tier) });
+        }
+    }
     for e in &pack.effects {
         out.push(Cited { location: format!("effect/{}", e.id), source: &e.source, tier: Some(e.tier) });
+        if let Some(t) = e.magnitude.as_ref().and_then(|m| m.threshold.as_ref()) {
+            out.push(Cited { location: format!("effect/{}/threshold", e.id), source: &t.source, tier: Some(t.tier) });
+        }
     }
     for f in &pack.fixtures {
         let t = &f.target;
@@ -134,6 +145,7 @@ pub fn named_nodes(pack: &Pack) -> BTreeSet<String> {
     for (node, _) in pack.parameterised() {
         nodes.insert(node.to_owned());
     }
+    nodes.extend(pack.exposures.iter().map(|x| x.node.clone()));
     for e in &pack.effects {
         nodes.extend([e.cause.clone(), e.mechanism.clone(), e.measure.clone()]);
     }

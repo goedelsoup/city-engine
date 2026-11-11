@@ -1,0 +1,32 @@
+class: design-decision
+label: An exposure's definition and an effect's threshold get places of their own in the pack
+description: |
+  The pack has an optional exposures section, one entry per exposure node with its penalties as
+  parameters and its periods as local start and end times, each period with its tier and source,
+  and an effect's magnitude may carry a threshold with its own value, unit, tier and source.
+  Both are held to the same span, tier and open-claim checks as the rest. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md) at 52587c9b.
+  The places are the ones urban-environment-health's engine-pack decision proposed, adopted as
+  proposed, with a tier required on each period, as on every other value. [verified] Source:
+  [its omissions](../../catalog/ueh-engine-pack-omissions.md), read at f370452, which hold the
+  six figures waiting for them. An exposure's definition is not a model's parameter, so a node
+  invented to carry it would misplace it, and a threshold in a magnitude's basis is words the
+  engine cannot read. [inference]
+  Existing packs are unchanged and still load at pack_format 1, and no committed pack has either
+  place yet; until one does, the four noise defaults stand, and the binding refuses each once the
+  pack carries its figure. [verified] Source: [the binding crate](../../catalog/ce-binding.md)
+  at 52587c9b.
+properties:
+  status: decided
+  decided_at: 52587c9b
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

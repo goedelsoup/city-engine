@@ -310,14 +310,15 @@ trucks by 23.3%, raising the street line then by as much as 1.7% for no reason o
 (`--example heavy-route-probe`).
 The same resurfacing sets how much sunlight the streets reflect, the last of
 urban-environment-health's source terms to run (`--example street-albedo-probe`). Each link's
-lanes, 3.6 m wide, take asphalt's solar reflectance from the pack: 5% when laid, rising in a
-straight line to 20% at seven years and held there, and back to 5% when the street is
-resurfaced or rebuilt. The seven years are the pack's, and the straight line and the restart
-are gameplay defaults. The
-starter city's 119,808 m² of lanes reflect 0.05 when founded and 0.20 from year 7, drop to 0.10
-by year 17 as all are first resurfaced in years 14 and 15, and read 0.15 to 0.20 at
-the later years the probe prints, as the streets resurface in smaller groups. Junctions have
-no width in the engine and are left out. The engine stops at albedo: no bound corpus carries
+lanes, 3.6 m wide, take asphalt's solar reflectance from the pack's roesler-sen-2016 set,
+Roesler and Sen 2016's course at one test track, α(N) = 0.1214 + 0.1056·N^0.0152 over N years
+since the lanes were laid: 12.1% when laid, 22.7% at a year and barely more after, and back to
+the start when the street is resurfaced or rebuilt. Taking that set, that one site's course is
+every street's, and the restart on a rebuild are gameplay defaults. The starter city's 119,808
+m² of lanes reflect 0.121 when founded and 0.226 at half a year, hold at 0.229 to 0.231 from
+year 5, and dip only in the years most are first resurfaced, to 0.196 in year 14 and 0.156 in
+year 15, before 0.227 in year 16; on this course a resurfacing darkens a street for months.
+Junctions have no width in the engine and are left out. The engine stops at albedo: no bound corpus carries
 albedo to an air temperature, and the heat effect exports no magnitude.
 The first policy lever is a cordon charge, run in a probe (`--example cordon-charge-probe`). A
 charge on each vehicle driving into the office blocks is added to Model 26W's cost of every leg
@@ -1612,7 +1613,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**271 nodes** · 15 open · 292 sources · claims 2120v / 956i / 34o · edges 604v / 21i / 0o · genesis 2026-10-18
+**273 nodes** · 15 open · 292 sources · claims 2138v / 961i / 34o · edges 609v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

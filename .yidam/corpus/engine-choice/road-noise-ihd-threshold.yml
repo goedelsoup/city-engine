@@ -12,6 +12,14 @@ description: |
   The figure is the node's; reading it around the pack is the engine's, and the entry stands
   until the pack carries it. [inference] Every façade the game has yet is above it, so it bounds
   nothing in the starter city. [inference]
+  At f370452 the pack still gives the threshold only in words; urban-environment-health's
+  generator holds the 54 dB under awaiting_format for an effect's magnitude.threshold, which the
+  engine's schema accepts from 52587c9b. [verified] Source: [its
+  omissions](../../catalog/ueh-engine-pack-omissions.md) read at the pin, and [the
+  schema](../../catalog/ce-engine-pack-schema.md) at 52587c9b. The binding reads the effect's
+  threshold once it carries one and refuses this default while it stands beside it, so the entry
+  is deleted when the pack fills its gap. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at 52587c9b.
 properties:
   choice_kind: gameplay-default
   key: road-noise-ihd-threshold

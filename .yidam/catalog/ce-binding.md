@@ -449,3 +449,13 @@ fhwa-1996 set, refuses a truck rate not counted per dwelling, and returns twice 
 household_single_unit_daily and household_combination_daily, 0.274 heavy trip ends a dwelling a
 day, with the two parameters it read. The doubling, a truck that arrives leaving again, and
 leaving the four-tire vans and pickups to drive as cars, are the engine's reading.
+
+At 52587c9b game_asphalt_albedo reads aging_alpha_0, aging_a and aging_b from the set the gameplay
+default asphalt-albedo-set names, and no longer reads asphalt-albedo-course or refuses a source
+term with more than one set. game_lden takes the pack and reads the exposure LDEN_NODE's
+evening_penalty, night_penalty and day, evening and night periods when the pack carries them,
+refusing periods that do not start on the hour, do not meet end to start, or are out of order;
+game_road_noise_ihd reads the effect's magnitude threshold, in dB, when it carries one. Each
+refuses a pack that carries its figures while lden-hours, lden-evening-penalty,
+lden-night-penalty or road-noise-ihd-threshold still stands, and otherwise reads the defaults as
+before.
