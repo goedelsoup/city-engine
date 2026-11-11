@@ -1,6 +1,6 @@
 # Mirrored by `cargo run -p pack --bin mirror-ontologies`; do not edit.
 # Names only, from:
-#   land-use-activity at f3e8e5b (.yidam/corpus/effect-estimate.ont.yml)
+#   land-use-activity at f966ab0 (.yidam/corpus/effect-estimate.ont.yml)
 class: effect-estimate
 label: Effect Estimate (mirrored)
 description: The class `effect-estimate` as land-use-activity declares it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
