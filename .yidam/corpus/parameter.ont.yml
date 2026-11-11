@@ -5,7 +5,7 @@
 #   traffic-design at 9359308 (.yidam/corpus/parameter.ont.yml)
 #   travel-demand at 0bebf6c (.yidam/corpus/parameter.ont.yml)
 #   urban-environment-health at 5ad1102 (.yidam/corpus/parameter.ont.yml)
-#   urban-land-markets at 6fd9d82 (.yidam/corpus/parameter.ont.yml)
+#   urban-land-markets at ea7287e (.yidam/corpus/parameter.ont.yml)
 class: parameter
 label: Parameter (mirrored)
 description: The class `parameter` as civic-infrastructure, land-use-activity, traffic-design, travel-demand, urban-environment-health, urban-land-markets declare it, mirrored by name only so that `yidam check-diff` knows the name. It is not a class of this corpus, holds no instances, and makes no claim.
