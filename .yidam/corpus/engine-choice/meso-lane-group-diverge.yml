@@ -1,0 +1,26 @@
+class: engine-choice
+label: "Meso lane-group diverge: each group on its own, a held movement holding its group by its share"
+description: |
+  A gameplay default, not a corpus claim: a link's last cell sends to its movements lane group by
+  lane group, and within a group a held movement holds the others back by its share of the
+  group's demand. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding crate](../../catalog/ce-binding.md), both at 33d6ecd2.
+  Its gap is absent: traffic-design's cell transmission model diverges a cell by y_Bk = min{S_Bk,
+  R_Ek/β_Ek, R_Ck/β_Ck}, so a blocked branch holds both (FIFO; Eq. 9b), and holds nothing of
+  lanes or lane groups within a cell. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), re-read at 33d6ecd2. So a queue
+  in a turning lane of its own does not hold the through traffic beside it, as Eq. 9b's cell
+  would; the groups and the partial hold are the engine's. [inference] The reader refuses any
+  other value. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 33d6ecd2.
+properties:
+  choice_kind: gameplay-default
+  key: meso-lane-group-diverge
+links:
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../component/sim-core-meso.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

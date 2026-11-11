@@ -37,6 +37,10 @@ description: |
   green. [verified] Source: [the PET probe](../../catalog/ce-pet-probe.md) at e63e0128. The
   harder braking is a vehicle stopping at b_safe where it would before have turned, and stays
   a single step's worst. [inference]
+  At the re-pin 9359308c traffic-design's MOBIL node holds the authors' simulator's junction rule
+  in prose, as a teaching simulator's slider defaults, not values the paper states or any data
+  fits, and the pack does not carry it; the gap says so, and the value stands. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 33d6ecd2.
 properties:
   choice_kind: gameplay-default
   key: micro-give-way-at-b-safe
