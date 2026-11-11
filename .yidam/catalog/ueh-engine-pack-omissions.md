@@ -16,3 +16,17 @@ per-vehicle statement on the node". That node holds open "Whether the road-wear 
 vehicle-kilometre, as the tyre and brake ones are"; the A_R nodes note "The table states no
 unit; L_WR is a sound power level in dB." The Tier 2 speed factors the corpus holds are the two
 below 40 km/h; no node gives one at or above it.
+
+Read again at the pin f3704525b268. A new list, awaiting_format, holds six figures the pack has no
+place for, each with the place urban-environment-health's engine-pack decision proposes for it,
+its node, span and tier, all verified. On exposure/road-traffic-noise-lden.yml, an
+evening_penalty of 5 dB on "with a 5 dB penalty" and a night_penalty of 10 dB on "added to the
+evening and 10 dB to the night", proposed as exposures[...].parameters; and the day 07:00-19:00,
+the evening 19:00-23:00 and the night 23:00-07:00 in local time on "by default 07.00 to 19.00,
+19.00 to 23.00 and 23.00 to 07.00 local time.", proposed as exposures[...].periods, each noting
+"The act's default; a Member State chooses when the day starts and may shorten the evening by
+one or two hours, lengthening the day or night to match." On
+exposure-pathway/road-noise-ischaemic-heart-disease.yml, 54 dB on "The curve suggests a
+threshold at 54 dB,", proposed as effects[road-noise-raises-ihd-incidence].magnitude.threshold,
+noting "Suggested by the curve, not estimated as a parameter; the effect's basis also says none
+below about 55 dB."
