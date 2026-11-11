@@ -121,9 +121,16 @@ description: |
   from the set. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 33d6ecd2. No figure moves, and
   conformance holds 20 of 39. [verified] Source: [the conformance
   report](../../catalog/ce-conformance-report.md) at 33d6ecd2.
+  Re-pinned at f9b44eba, at 0bd97e7, the pack's HCM pedestrian critical gap carries two TCQSM
+  sets, with walking speeds 1.0 and 1.2 m/s by the elderly's share, in place of nchrp-562.
+  [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), re-read at
+  f9b44eba. midblock-crossing-speed retires and midblock-crossing-gap-set picks the slower set.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at f9b44eba.
+  Conformance holds 20 of 39. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at f9b44eba.
 properties:
   corpus: traffic-design
-  pack_commit: 9359308cac36aa4e1f282b3ac993d335edb0cae8
+  pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
 links:
   - target: ../component/pack.yml
     relationship: read-by

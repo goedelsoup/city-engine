@@ -24,6 +24,11 @@ description: |
   Because the gap grows with the crossing and the wait grows exponentially with the gap, the
   street's width and any refuge matter more to a walker's wait than the flow's size within a
   peak. [inference]
+  From f9b44eba game_pedestrian_gap reads ts and Sp from the traffic-design set that
+  [the gap set](../engine-choice/midblock-crossing-gap-set.yml) names, elderly-over-20-percent at
+  1.0 m/s, and the speed default retires; the 18 m street needs a 21.0 s gap. [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the midblock crossing
+  probe](../../catalog/ce-midblock-crossing-probe.md) at f9b44eba.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/yielding.rs

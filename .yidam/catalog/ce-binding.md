@@ -439,3 +439,7 @@ once the set's context says a model summing it zone by zone with no capital to m
 game_pro_forma reads the bands from the one set carrying developer_profit and professional_fees,
 and value_over_cost from the one set carrying it, NAHB's 2024 set, in 1; the finance rate and the
 build period are read as unexported entries.
+
+At f9b44eba game_pedestrian_gap reads the critical gap set midblock-crossing-gap-set names, refusing
+an id the model lacks, and returns its start-up time and its walking speed, each held to its unit.
+It no longer reads midblock-crossing-speed.

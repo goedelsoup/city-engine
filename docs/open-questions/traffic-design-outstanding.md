@@ -2,17 +2,17 @@
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
-**Read against:** traffic-design's pack at `9359308c`, the engine's pin, and the corpus's main
-at `8b1529df`.
+**Read against:** traffic-design's pack at `0bd97e7b`, the engine's pin, and the corpus's main
+at `8325b005`.
 **Status:** this prompt gathers what is still open against traffic-design, refreshed at
-city-engine `33d6ecd2`. Items answered are dropped; earlier prompts hold their history.
+city-engine `1ed4ccb4`. Items answered are dropped; earlier prompts hold their history.
 
 ---
 
 This prompt gathers in one place what the engine still needs from traffic-design. Each item
 says what the engine runs in place of an answer. That is a gameplay default in
 `gameplay-defaults.toml`, labelled as not a corpus claim, or an engine-corpus node. Where an
-earlier prompt is answered in part, the part still out is folded in here. Three items are held
+earlier prompt is answered in part, the part still out is folded in here. Two items are held
 out of the pack only for a unit the engine's schema does not yet carry, ft/s or mph; those wait
 on the engine, and are kept so that each default is accounted for. Nothing here is a claim
 about streets. Engine figures are evidence about the engine.
@@ -82,10 +82,11 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
 10. MUTCD pedestrian signal timing gives its clearance walking speed, 3.5 ft/s, only in the
     formulation (`pedestrian-clearance-speed`). The corpus keeps it out until the engine's
     schema carries ft/s, which it does not yet; nothing more is asked of the corpus here.
-11. The HCM critical gap for a midblock crossing takes a walking speed Sp, held at 4 ft/s and
-    kept out for the same unit (`midblock-crossing-speed`). The HCM's pedestrian delay is in
-    its Chapter 18, which the corpus has not read (`midblock-crossing-wait`). Would the corpus
-    read and export that delay?
+11. The HCM critical gap for a midblock crossing now carries the TCQSM's walking speeds, and the
+    game reads the slower set (`midblock-crossing-gap-set`). The node reads the TCQSM's
+    unsignalized delay as Adams' delay with the walker as the minor stream, with a 30 s
+    impatience threshold, and the pack exports neither, so the engine keeps Adams' delay as its
+    own default (`midblock-crossing-wait`). Would the pack export that delay and the threshold?
 
 ## 5. Drivers' choices the pack leaves open
 
@@ -133,23 +134,25 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     (`design-decision/conflict-points-named-by-the-builder.yml`).
 21. Which bottleneck condition a design should assume for a given use is not held beyond
     Seyfried's flows (`divergence/macro-bottleneck-capacity.yml`).
-22. The corpus holds mean speeds before and after a cut in the limit, and the 85th percentile
-    against the posted limit, and no share of drivers keeping to a limit set below the speed
-    they would choose (`speed-limit-share`).
-23. Whether protected-only phasing, kept apart from protected/permissive, reduces pedestrian
-    crashes is not held (`design-decision/starter-city-left-turns-permissive.yml`).
+22. The corpus now holds DfT's free-flow compliance, 76% of cars over a 20 mph limit on
+    through routes, a share of drivers over a limit. The engine needs a different quantity: how
+    far a driver's chosen speed falls when a limit is set below it, which it takes as 40% of the
+    excess (`speed-limit-share`). Does a source the corpus holds give that, or the speed
+    distribution above a limit from which it could be read?
+23. Chen, Chen and Ewing's abstract gives protected-only phasing fewer pedestrian crashes in New
+    York, offset by overtaking crashes, with no size
+    (`design-decision/starter-city-left-turns-permissive.yml`). How large is the effect, and does
+    it hold outside a city that bans right turn on red?
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-city-engine re-pinned traffic-design at `9359308c` (city-engine `33d6ecd2`). That pin takes in
-the engine-pack-cell-transmission phase (`f13f0f8e`), which exports Daganzo's cell transmission
-model at macro and meso with its one stated wave-speed ratio, and MOBIL's v_crit of 60 km/h. The
-engine now runs meso as that model, so the earlier ask for a network-loading model is dropped,
-and reads v_crit from the pack. The same phase answers the floor on s* from the authors' code,
-in prose, and the engine already floors the gap, so that item is dropped too. It holds the
-authors' lane-change timers, give-way rule and truck derivation in prose, and items 13, 14 and
-16 now say so. Since the pin, main has moved only by operational commits: `729b4cd2` computes
-the pack at `9359308c`, and `d17800e3` and `8b1529df` refresh REGEN blocks.
+city-engine re-pinned traffic-design at `0bd97e7b` (city-engine `f9b44eba`). That pin takes in
+the engine-pack-crossing-delay-and-shares phase (`459ff088`). The critical gap's walking speed
+now comes from the pack, so `midblock-crossing-speed` retires for a selection between the two
+TCQSM sets, and the 18 m street's gap goes from 19.8 to 21.0 s. The phase's readings of the
+crossing delay, DfT's compliance and Chen 2015 are held in nodes. The engine's gap texts now
+cite them (`8f32dc12`), and items 11, 22 and 23 above say what remains. Since the pin, main has
+moved only by operational commits.

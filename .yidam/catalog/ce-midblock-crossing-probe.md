@@ -75,3 +75,10 @@ The 18 m street needs a gap of 19.8 s. From 21:00 to 06:00 every block is quicke
 than waiting for WALK, and from 15:00 to 18:00 and at 07:00 and 08:00 none is; at 17:00 the
 waits are 119 to 297 s against 38.3 s at a signal. A refuge cuts the busiest hour's waits to
 14 to 22 s, below the signal's on every block, and the faster walk to about two thirds.
+
+At f9b44eba the probe walks the set midblock-crossing-gap-set names, elderly-over-20-percent at
+1 m/s, and sets the other set's 1.2 m/s beside it in place of 4 ft/s. The 18 m street needs a gap
+of 21.0 s, where main at 40be2fd3 gave 19.8 s at 1.07 m/s. At 17:00 the waits run 71.6 to 292.7 s,
+median 134.1, where main's ran 59.6 to 227.8, median 108.7; at 1.2 m/s they run 44.4 to 153.4, and
+a refuge gives 10.9 to 21.9. At 07:00 and 08:00 no block is quicker to cross than waiting 38.3 s
+for WALK, where main had 4, and at 20:00 28 of 40 are, where main had 35.

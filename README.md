@@ -509,13 +509,14 @@ engine's, labelled as the corpus's, and the plan keeps the engine's so that it l
 and meso lose. Nothing is fitted to them.
 Walkers cross only at the junctions, but the game can reckon what crossing between them would
 cost. Each block is given a crossing across the street's 18 m, its critical gap the HCM's
-tc = L/Sp + ts with traffic-design's 3 s start-up and the game's 1.07 m/s clearance speed,
-19.8 s, and a walker arriving at random waits Adams' delay for that gap in the block's routed
+tc = L/Sp + ts with traffic-design's 3 s start-up and the 1.0 m/s of its slower TCQSM set,
+21.0 s, and a walker arriving at random waits Adams' delay for that gap in the block's routed
 two-way flow (`--example midblock-crossing-probe`). From 21:00 to 06:00 every block is quicker
 than the 38.3 s a walker waits for WALK at a signal; at the peaks four at most are, and at 17:00 the
-waits run from 60 to 228 s. A refuge halving the crossing brings them to 10 to 19 s. The wait's
-form and the speed are gameplay defaults, the pack exporting no delay, and the corpus holds the
-HCM's critical gap conservative against the gaps walkers accept.
+waits run from 72 to 293 s, or 44 to 153 s at the other set's 1.2 m/s. A refuge halving the
+crossing brings them to 11 to 22 s. The wait's form and the choice of set are gameplay defaults,
+the pack exporting no delay though the corpus reads the TCQSM's as Adams', and the corpus holds
+the HCM's critical gap conservative against the gaps walkers accept.
 The game's walkers move by the social force model, and the game can set them beside walkers
 that steer by traffic-design's time-to-collision power law, E = k τ⁻² e^(−τ/τ0), which repels
 two walkers by how soon they would touch rather than how near they are (`--example
@@ -1605,7 +1606,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**269 nodes** · 15 open · 292 sources · claims 2101v / 949i / 34o · edges 599v / 21i / 0o · genesis 2026-10-18
+**270 nodes** · 15 open · 292 sources · claims 2114v / 953i / 34o · edges 602v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

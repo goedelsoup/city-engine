@@ -17,6 +17,11 @@ description: |
   [the midblock crossing probe](../../catalog/ce-midblock-crossing-probe.md) at 1d29459. Walkers who
   accept shorter gaps than the critical one would wait far less at the peaks, so these waits
   are an upper reading. [inference]
+  From 0bd97e7 traffic-design's node reads the TCQSM's restatement of the HCM 2000's delay at an
+  unsignalized crossing as Adams' delay with the pedestrian as the minor stream, with a 30 s
+  impatience threshold, and its pack exports neither. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8f32dc12. So the wait's form is the one the
+  corpus reads, and the default stands only until the pack exports it. [inference]
 properties:
   choice_kind: gameplay-default
   key: midblock-crossing-wait

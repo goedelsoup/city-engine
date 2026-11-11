@@ -15,6 +15,11 @@ description: |
   below 0.72 mph, since a share of the excess takes most where speed is highest. [inference]
   Reading a mean speed's fall as one in the IDM's v0 is the engine's, and the game's v0
   stands further over any limit it is set than the measured streets did. [inference]
+  From 0bd97e7 traffic-design holds DfT's 2024 free-flow compliance, 76% of cars over the limit
+  at 20 mph through-route sites and 43% on 30 mph roads. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8f32dc12. That is a share of drivers over a
+  limit, not the share of a desired speed's excess a limit takes off, so the default's value is
+  untouched by it. [inference]
 properties:
   choice_kind: gameplay-default
   key: speed-limit-share

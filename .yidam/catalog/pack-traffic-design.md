@@ -97,3 +97,10 @@ v_crit 60 km/h, verified, "given as \"e.g.\", not as a measured value". The MOBI
 authors' simulator's junction rule in prose, "a teaching simulator's slider defaults, not values
 the paper states or any data fits", and the IDM node the simulator's floor on s*, neither exported.
 Nothing else is added, removed or changed; the pack holds 26 models.
+
+Re-read at f9b44eba, pinned at traffic-design 0bd97e7bbd960c2f. The HCM pedestrian critical gap's
+formulation now reads "tcg = Lx/Sp + tps, the pedestrian critical gap (TCQSM Eq 3-5, from the HCM
+2000)", verified. Its one set, nchrp-562, is replaced by two from the TCQSM,
+elderly-over-20-percent with walking_speed 1.0 m/s and elderly-20-percent-or-less with 1.2 m/s,
+each verified and each with the start-up time of 3 s, verified. Nothing else is added, removed or
+changed; the pack holds 26 models.

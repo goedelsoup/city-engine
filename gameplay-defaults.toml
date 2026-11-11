@@ -864,19 +864,19 @@ not_a_corpus_claim = true
 value = "adams-lone-walker"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "traffic-design exports the HCM's critical gap for a pedestrian crossing where no signal stops traffic, tc = L/Sp + ts, with its start-up time, and no delay. Its node says the HCM computes average pedestrian delay from the critical gap and the traffic flow, a formula the node did not read, and its gap-acceptance node holds Adams' delay for a driver as a model the pack does not export."
+gap = "traffic-design exports the HCM's critical gap for a pedestrian crossing where no signal stops traffic, tc = L/Sp + ts, with its start-up time, and no delay. From 0bd97e7 its node reads the TCQSM's restatement of the HCM 2000's delay at an unsignalized crossing as Adams' delay with the pedestrian as the minor stream, with a 30 s impatience threshold, and the pack exports neither the delay nor the threshold."
 rationale = "A walker arriving at random where nothing stops traffic waits Adams' delay, (e^(q·tc) − q·tc − 1)/q, for a gap of the critical gap in the traffic q over every lane it crosses, both ways together, as the game already charges a lone driver giving way. Every block is given such a crossing, across the street's full width from kerb to kerb with no refuge, carrying the block's two-way flow as the assignment routes it under the level's plan. Taking a walker's wait as a lone driver's, and the traffic as random, is the engine's assumption; the node holds the HCM's critical gap to be conservative against the gaps walkers were seen to accept."
 used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits gives each block's wait. Nothing in the loop crosses away from the signals: walkers keep to the crossings at junctions."
 
 [[entry]]
-id = "midblock-crossing-speed"
+id = "midblock-crossing-gap-set"
 not_a_corpus_claim = true
-value = "pedestrian-clearance-speed"
+value = "elderly-over-20-percent"
 corpus = "traffic-design"
 gap_kind = "selection"
-gap = "traffic-design's HCM critical gap takes a walking speed Sp that the pack does not export. Its node reports NCHRP 562 applying it at 4 ft/s, and its finding has walkers accepting gaps shorter than the critical gap even at 3.5 ft/s."
-rationale = "A crossing's critical gap is walked at the speed the game already times its signalled crossings' clearance by, the gameplay default pedestrian-clearance-speed, so a crossing away from a signal and one at it take a walker the same time to clear. The slower of the two speeds the node names gives the longer gap. Reusing the clearance speed is the engine's choice, not a corpus claim."
-used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits walks each crossing at it."
+gap = "traffic-design's HCM critical gap carries two sets from the TCQSM, which differ only in the walking speed Sp: 1.0 m/s where the elderly are over 20 percent of walkers and 1.2 m/s where they are 20 percent or less. The game's city carries no ages, so nothing in it says which applies."
+rationale = "The slower set, as the slower speed gives the longer gap and so the longer wait, and is the nearer of the two to the 1.07 m/s the game times its signalled crossings' clearance by. Picking it is the engine's choice; both speeds are the pack's."
+used_by = "binding::game_pedestrian_gap, through game::PedestrianGapDefaults::load; game::midblock_waits walks each crossing at the set's speed, and the midblock crossing probe sets the other set's beside it."
 
 [[entry]]
 id = "ttc-interaction-strength"
@@ -1149,6 +1149,6 @@ value = 40
 unit = "%"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "traffic-design's behavior node on driver speed choice holds that a cut in the signed limit on unchanged streets lowered mean speed by 1.34 mph in Edinburgh, from 23.63 mph, and from 28.5 to 25.1 mph on 38 Welsh main roads, and infers that a 10 mph cut brought a seventh to a third of the cut. No node says how the speed a driver chooses on a free road follows a limit set below it, and the game's streets had no limit to cut from."
+gap = "traffic-design's behavior node on driver speed choice holds that a cut in the signed limit on unchanged streets lowered mean speed by 1.34 mph in Edinburgh, from 23.63 mph, and from 28.5 to 25.1 mph on 38 Welsh main roads, and infers that a 10 mph cut brought a seventh to a third of the cut. No node says how the speed a driver chooses on a free road follows a limit set below it, and the game's streets had no limit to cut from. From 0bd97e7 a finding holds DfT's 2024 free-flow compliance, 76% of cars over the limit at England's 20 mph through-route sites and 43% on 30 mph roads: a share of drivers over a limit, not how far a driver's chosen speed falls under one."
 rationale = "A signed limit takes 40% of a desired speed's excess over it off the micro IDM set's v0, and nothing from a v0 at or below it, so every curve built from the set follows. In Wales the mean fell 3.4 mph of its 8.5 mph over the new 20 mph limit, and in Edinburgh 1.34 mph of 3.63 mph, 37%; streets at 24 mph or more fell 2.03 mph and those below 0.72 mph, as a share of the excess would. Reading a mean speed's fall as one in v0 is the engine's, and the game's v0 of 72 km/h is further over any limit it is set than the measured streets were."
 used_by = "binding::game_speed_limit and binding::game_micro_idm_under, through game::Game::load_under, which the speed limit probe runs."

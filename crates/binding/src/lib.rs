@@ -1213,30 +1213,31 @@ pub fn game_webster(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Webs
     Ok((set.id.clone(), Webster { lost_time_coefficient: si(set, "lost_time_coefficient")?, constant: si(set, "constant")? }))
 }
 
-/// How a walker crosses where no signal stops traffic, with the id of the set read: the HCM
-/// critical gap's start-up time from traffic-design's one set, a walker's wait for that gap
-/// Adams' delay (`midblock-crossing-wait`), walked at the speed the game times its crossings'
-/// clearance by (`midblock-crossing-speed`). Nothing in the loop crosses so.
-pub fn game_pedestrian_gap(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, PedestrianGap), String> {
+/// How a walker crosses where no signal stops traffic, with the id of the set read and the
+/// walking speed Sp in m/s: the HCM critical gap's start-up time and walking speed from the
+/// traffic-design set `midblock-crossing-gap-set` names, and a walker's wait for that gap
+/// Adams' delay (`midblock-crossing-wait`). Nothing in the loop crosses so.
+pub fn game_pedestrian_gap(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, PedestrianGap, f64), String> {
     let model = pack.models.iter().find(|m| m.node == PEDESTRIAN_GAP_NODE).ok_or("pack has no HCM pedestrian critical gap")?;
-    let [set] = model.parameter_sets.as_slice() else {
-        return Err(format!("the pedestrian critical gap has {} parameter sets; the game reads one", model.parameter_sets.len()));
-    };
-    let p = set.get("start_up_time").ok_or_else(|| format!("parameter set {} has no start_up_time", set.id))?;
-    if p.unit != Unit::Second {
-        return Err(format!("{}/start_up_time must be in s, not {}", set.id, p.unit.symbol()));
+    let id = "midblock-crossing-gap-set";
+    let chosen = choice_str(defaults, id)?;
+    let set = model
+        .parameter_sets
+        .iter()
+        .find(|s| s.id == chosen)
+        .ok_or_else(|| format!("{id} is {chosen}; the pedestrian critical gap has no such set"))?;
+    for (name, unit) in [("start_up_time", Unit::Second), ("walking_speed", Unit::MetrePerSecond)] {
+        let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+        if p.unit != unit {
+            return Err(format!("{}/{name} must be in {}, not {}", set.id, unit.symbol(), p.unit.symbol()));
+        }
     }
     let id = "midblock-crossing-wait";
     match choice_str(defaults, id)? {
         "adams-lone-walker" => {}
         other => return Err(format!("{id} is {other}; the game times a walker's wait for a gap only by Adams' delay")),
     }
-    let id = "midblock-crossing-speed";
-    match choice_str(defaults, id)? {
-        "pedestrian-clearance-speed" => {}
-        other => return Err(format!("{id} is {other}; the game walks a crossing's critical gap only at its clearance speed")),
-    }
-    Ok((set.id.clone(), PedestrianGap { start_up: si(set, "start_up_time")? }))
+    Ok((set.id.clone(), PedestrianGap { start_up: si(set, "start_up_time")? }, si(set, "walking_speed")?))
 }
 
 /// Walkers under the time-to-collision power law, with the ids of the law's set and of the

@@ -1482,7 +1482,7 @@ struct Split {
 }
 
 /// How a walker would cross where no signal stops traffic: the HCM critical gap, with the id of
-/// the set its start-up time came from, walked at `speed`, the game's clearance speed. Nothing in
+/// the set its start-up time came from, walked at `speed`, that set's walking speed. Nothing in
 /// the loop runs it: walkers cross only at the junctions, and [`midblock_waits`] reckons what
 /// crossing between them would cost.
 #[derive(Debug, Clone)]
@@ -1493,12 +1493,11 @@ pub struct PedestrianGapDefaults {
 }
 
 impl PedestrianGapDefaults {
-    /// Reads the start-up time from traffic-design's pack, and the speed and how a walker waits
-    /// from gameplay-defaults.toml, under `root`.
+    /// Reads the start-up time and walking speed from traffic-design's pack, and which set and
+    /// how a walker waits from gameplay-defaults.toml, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
-        let (set, gap) = binding::game_pedestrian_gap(&td, &defaults)?;
-        let (_, speed) = binding::game_walk_signals(&td, &defaults)?;
+        let (set, gap, speed) = binding::game_pedestrian_gap(&td, &defaults)?;
         Ok(PedestrianGapDefaults { set, gap, speed })
     }
 }
@@ -2670,7 +2669,7 @@ pub struct MidblockWait {
 }
 
 /// The wait to cross each block of `city` in `hour`, as the gameplay defaults
-/// `midblock-crossing-wait` and `midblock-crossing-speed` have it: a crossing across the whole
+/// `midblock-crossing-wait` and `midblock-crossing-gap-set` have it: a crossing across the whole
 /// street, in the two-way flow the assignment routes along the block under the level's plan.
 pub fn midblock_waits(
     city: &StarterCity,
@@ -6293,7 +6292,7 @@ mod tests {
         let (meso, macro_) = (MesoDefaults::load(&root).unwrap(), MacroDefaults::load(&root).unwrap());
         let p = PedestrianGapDefaults::load(&root).expect("pedestrian gap defaults");
         let mut ws = midblock_waits(&city, &meso, &macro_, &p, busiest_hour(&city, &macro_));
-        // Every link lies in one block, crossed at the street's width and the clearance speed.
+        // Every link lies in one block, crossed at the street's width and the set's walking speed.
         let mut links: Vec<usize> = ws.iter().flat_map(|w| w.links.map(|l| l.0)).collect();
         links.sort();
         assert!(links.iter().enumerate().all(|(i, &l)| i == l), "{links:?}");

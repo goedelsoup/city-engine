@@ -1165,3 +1165,7 @@ of development now grows offices on (3,2) and (2,3) and homes on (2,3). The perm
 repeated 150, as rounds go on while offices pay. The open-city test holds the mixed block's floor
 price above the closed city's on the same floor, not below its founding. A 5% levy is
 0.05 × 305,370 / 1.34 a dwelling. The crate's 111 tests pass.
+
+At f9b44eba PedestrianGapDefaults::load takes its speed from the critical gap set, not from the
+clearance speed. midblock_waits is unchanged; its test holds the gap at the street's width over the
+set's speed plus the start-up time. The crate's 111 tests pass.

@@ -46,7 +46,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
-| [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 4v / 1i / 0o | — | 32 |
+| [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
 | [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 25v / 2i / 0o | 4v / 0i / 0o | 120 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
@@ -55,7 +55,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 46v / 9i / 0o | 2v / 0i / 0o | 190 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 40v / 7i / 0o | 3v / 0i / 0o | 168 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 27v / 2i / 0o | 2v / 0i / 0o | 137 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 30v / 2i / 0o | 2v / 0i / 0o | 144 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 19v / 2i / 0o | 1v / 0i / 0o | 94 |
@@ -118,7 +118,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms-beside-models.yml](design-decision/source-terms-beside-models.yml) | design-decision | Source terms get a section of their own, beside models | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 26 |
 | [starter-city-amber-is-dilemma-free.yml](design-decision/starter-city-amber-is-dilemma-free.yml) | design-decision | The starter city's amber leaves no dilemma zone for the engine's drivers | 2 | 5v / 3i / 2o | 1v / 0i / 0o | 33 |
 | [starter-city-is-level-content.yml](design-decision/starter-city-is-level-content.yml) | design-decision | The starter city is level content, not a gameplay default | 2 | 13v / 9i / 0o | 1v / 0i / 0o | 76 |
-| [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 26v / 13i / 1o | 5v / 0i / 0o | 160 |
+| [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 27v / 14i / 1o | 5v / 0i / 0o | 166 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
 | [street-albedo-aged-by-resurfacing.yml](design-decision/street-albedo-aged-by-resurfacing.yml) | design-decision | The streets' asphalt albedo is aged from each street's last resurfacing | 4 | 2v / 3i / 0o | 1v / 2i / 0o | 34 |
@@ -207,8 +207,9 @@ Sorted by: kind, then alphabetically.
 | [micro-let-in.yml](engine-choice/micro-let-in.yml) | engine-choice | Micro letting in: a vehicle holds back for one refused the lane beside it | 5 | 18v / 14i / 0o | 3v / 0i / 0o | 169 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
-| [midblock-crossing-speed.yml](engine-choice/midblock-crossing-speed.yml) | engine-choice | Midblock crossing speed: the game's clearance speed | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 31 |
-| [midblock-crossing-wait.yml](engine-choice/midblock-crossing-wait.yml) | engine-choice | Midblock crossing wait: a lone walker's Adams delay for the HCM critical gap | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
+| [midblock-crossing-gap-set.yml](engine-choice/midblock-crossing-gap-set.yml) | engine-choice | Midblock crossing gap set: the TCQSM's slower walkers | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
+| [midblock-crossing-speed.yml](engine-choice/midblock-crossing-speed.yml) | engine-choice | Midblock crossing speed: the game's clearance speed (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 39 |
+| [midblock-crossing-wait.yml](engine-choice/midblock-crossing-wait.yml) | engine-choice | Midblock crossing wait: a lone walker's Adams delay for the HCM critical gap | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
@@ -255,7 +256,7 @@ Sorted by: kind, then alphabetically.
 | [signal-discharge-green.yml](engine-choice/signal-discharge-green.yml) | engine-choice | Signal discharge green: 30 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-stop-decision-set.yml](engine-choice/signal-discharge-stop-decision-set.yml) | engine-choice | Signal discharge stop decision set: nchrp-731-first-to-stop | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [signal-discharge-time-step.yml](engine-choice/signal-discharge-time-step.yml) | engine-choice | Signal discharge time step: 0.05 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
-| [speed-limit-share.yml](engine-choice/speed-limit-share.yml) | engine-choice | Speed limit share: drivers give up 40% of their desired speed's excess over a signed limit | 4 | 2v / 3i / 0o | 3v / 0i / 0o | 35 |
+| [speed-limit-share.yml](engine-choice/speed-limit-share.yml) | engine-choice | Speed limit share: drivers give up 40% of their desired speed's excess over a signed limit | 4 | 3v / 4i / 0o | 3v / 0i / 0o | 40 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [street-build-cost-stand-in.yml](engine-choice/street-build-cost-stand-in.yml) | engine-choice | Street build cost stand-in: a built street costs what reconstructing its lanes does | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 35 |
 | [street-construction-days.yml](engine-choice/street-construction-days.yml) | engine-choice | Street construction days: a built street opens a game day after its works start | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |

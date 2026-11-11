@@ -195,3 +195,6 @@ stays 20 of 39, every outcome matching the baseline.
 At bcdfe582, with urban-land-markets re-pinned at ea7287e, only the corpus header moves, to
 ea7287ecb494. The corpus has no fixtures. Conformance stays 20 of 39, every outcome matching the
 baseline.
+
+At f9b44eba, with traffic-design re-pinned at 0bd97e7, only the corpus header moves, to
+0bd97e7bbd96. Conformance stays 20 of 39, every outcome matching the baseline.
