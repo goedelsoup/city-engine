@@ -57,7 +57,7 @@ Sorted by: kind, then alphabetically.
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 42v / 7i / 0o | 3v / 0i / 0o | 174 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 30v / 2i / 0o | 2v / 0i / 0o | 144 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
-| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 19v / 2i / 0o | 1v / 0i / 0o | 94 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 34 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
@@ -77,6 +77,7 @@ Sorted by: kind, then alphabetically.
 | [development-holds-the-citys-workers.yml](design-decision/development-holds-the-citys-workers.yml) | design-decision | Development holds the city's workers, with the open city an option it does not take | 3 | 9v / 5i / 0o | 2v / 0i / 0o | 61 |
 | [development-levy-paid-as-fees.yml](design-decision/development-levy-paid-as-fees.yml) | design-decision | A levy on building homes is a share of construction cost paid as the fees are, taken into the ledger | 4 | 4v / 4i / 0o | 3v / 0i / 0o | 50 |
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
+| [exposures-and-thresholds-in-the-pack.yml](design-decision/exposures-and-thresholds-in-the-pack.yml) | design-decision | An exposure's definition and an effect's threshold get places of their own in the pack | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 32 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [heat-shown-at-the-mean-trip.yml](design-decision/heat-shown-at-the-mean-trip.yml) | design-decision | The game shows WHO HEAT's benefit of its trips' walking and cycling at the day's mean trip, walking and cycling apart | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 51 |
 | [heavy-trips-follow-the-assignment.yml](design-decision/heavy-trips-follow-the-assignment.yml) | design-decision | Heavy trips follow the assignment's own routes, as its marked trips | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 38 |
@@ -122,7 +123,7 @@ Sorted by: kind, then alphabetically.
 | [starter-city-left-turns-permissive.yml](design-decision/starter-city-left-turns-permissive.yml) | design-decision | The starter city's left turns are permissive after their arrow, giving way by Fambro's headways | 6 | 27v / 14i / 1o | 5v / 0i / 0o | 166 |
 | [starter-city-left-turns-protected-only.yml](design-decision/starter-city-left-turns-protected-only.yml) | design-decision | The starter city's left turns are protected-only, and right turns go only on green | 2 | 12v / 6i / 0o | 1v / 0i / 0o | 65 |
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
-| [street-albedo-aged-by-resurfacing.yml](design-decision/street-albedo-aged-by-resurfacing.yml) | design-decision | The streets' asphalt albedo is aged from each street's last resurfacing | 4 | 2v / 3i / 0o | 1v / 2i / 0o | 34 |
+| [street-albedo-aged-by-resurfacing.yml](design-decision/street-albedo-aged-by-resurfacing.yml) | design-decision | The streets' asphalt albedo is aged from each street's last resurfacing | 4 | 3v / 4i / 0o | 1v / 2i / 0o | 40 |
 | [street-improvements-priced-in-their-cost-year.yml](design-decision/street-improvements-priced-in-their-cost-year.yml) | design-decision | A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's | 5 | 4v / 3i / 0o | 3v / 1i / 0o | 44 |
 | [taxable-value-follows-price.yml](design-decision/taxable-value-follows-price.yml) | design-decision | A dwelling's taxable value moves with its block's price of a dwelling's floor | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 41 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 9 | 28v / 12i / 0o | 7v / 0i / 0o | 198 |
@@ -144,7 +145,8 @@ Sorted by: kind, then alphabetically.
 | [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack (retired) | 5 | 9v / 2i / 0o | 3v / 0i / 0o | 59 |
 | [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 9v / 4i / 0o | 2v / 0i / 0o | 64 |
 | [asphalt-albedo-aged-years.yml](engine-choice/asphalt-albedo-aged-years.yml) | engine-choice | Asphalt albedo aged years: 7, the node's (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
-| [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
+| [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing (retired) | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
+| [asphalt-albedo-set.yml](engine-choice/asphalt-albedo-set.yml) | engine-choice | Asphalt albedo set: Roesler and Sen 2016's aging course, new at each resurfacing | 4 | 2v / 3i / 0o | 3v / 0i / 0o | 39 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 6 | 16v / 9i / 0o | 3v / 0i / 0o | 101 |
@@ -158,9 +160,9 @@ Sorted by: kind, then alphabetically.
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
-| [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
-| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
-| [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
+| [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
+| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
+| [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 33 |
 | [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to three budget years of its carried takings | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 31 |
 | [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 4 | 7v / 3i / 0o | 3v / 0i / 0o | 60 |
@@ -247,7 +249,7 @@ Sorted by: kind, then alphabetically.
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 41 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: a fiftieth more workers a round, from outside the city | 5 | 6v / 3i / 0o | 3v / 0i / 0o | 50 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
-| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 32 |
+| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [signal-discharge-approach-length.yml](engine-choice/signal-discharge-approach-length.yml) | engine-choice | Signal discharge approach length: 400 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-arrival-headway.yml](engine-choice/signal-discharge-arrival-headway.yml) | engine-choice | Signal discharge arrival headway: 2.5 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
