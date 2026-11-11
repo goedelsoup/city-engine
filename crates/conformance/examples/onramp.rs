@@ -12,7 +12,7 @@
 //!
 //! The source's run is under MOBIL's symmetric rules. `--keep-right` runs the asymmetric ones
 //! instead, as a probe of how far the rules move the engine's peak, not as the source's run:
-//! Δa_bias is the set's, and v_crit is 60 km/h, the source's own example in its Eq. 5.
+//! Δa_bias and v_crit, 60 km/h, the source's own example in its Eq. 5, are the set's.
 //!
 //! Two more flags replace a harness rule's reading with another, each as a probe:
 //! `--merge-when-safe` has ramp vehicles leave the merge lane whenever it is safe, whatever
@@ -141,7 +141,7 @@ fn main() -> Result<(), String> {
     let model = td.models.iter().find(|m| m.node == binding::MOBIL_NODE).ok_or("pack has no MOBIL model")?;
     let set = model.parameter_set("kesting-treiber-helbing-2007").ok_or("MOBIL has no kesting-treiber-helbing-2007 set")?;
     let politeness = args.first().copied().unwrap_or(0.0);
-    let mobil = if keep_right { binding::mobil_keep_right(set, politeness, 60.0 / 3.6)? } else { binding::mobil(set, politeness)? };
+    let mobil = if keep_right { binding::mobil_keep_right(set, politeness)? } else { binding::mobil(set, politeness)? };
     let step = args.get(1).map_or(rule(&rules, "onramp-inflow-step"), |s| Ok(s / 3600.0))?;
 
     // The source's run, as the pack's scenario states it; p 0 and p 1 differ only in p.

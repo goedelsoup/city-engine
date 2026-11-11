@@ -204,6 +204,9 @@ impl MesoDefaults {
     /// the speed drivers choose under `limit`, if the streets are signed with one.
     pub fn load_under(root: &Path, limit: Option<SpeedLimit>) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
+        binding::meso_model(&td)?;
+        binding::game_meso_merge_shares(&defaults)?;
+        binding::game_meso_lane_group_diverge(&defaults)?;
         Ok(MesoDefaults {
             flow_density: binding::game_meso_flow_density(&td, &defaults, limit)?,
             amber: binding::game_meso_amber(&td, &defaults)?,

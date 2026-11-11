@@ -32,6 +32,7 @@ pub const HCM_PEDESTRIAN_TURN_NODE: &str = "model/hcm-2000-pedestrian-bicycle-tu
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
+pub const CTM_NODE: &str = "model/cell-transmission-model.yml";
 pub const WEIDMANN_NODE: &str = "model/weidmann-speed-density-function.yml";
 pub const SOCIAL_FORCE_NODE: &str = "model/social-force-model.yml";
 pub const HANDY_NODE: &str = "model/handy-2013-smart-growth-adjustment.yml";
@@ -113,10 +114,10 @@ pub fn mobil(set: &ParameterSet, politeness: f64) -> Result<Mobil, String> {
     Ok(Mobil { politeness, b_safe: si(set, "b_safe")?, threshold: si(set, "delta_a_th")?, keep_right: None })
 }
 
-/// MOBIL's asymmetric, keep-right rules on a pack set's b_safe, Δa_th and Δa_bias, with a
-/// politeness and a critical speed, m/s, the pack does not supply.
-pub fn mobil_keep_right(set: &ParameterSet, politeness: f64, v_crit: f64) -> Result<Mobil, String> {
-    let bias = si(set, "delta_a_bias")?;
+/// MOBIL's asymmetric, keep-right rules on a pack set's b_safe, Δa_th, Δa_bias and critical
+/// speed v_crit, with a politeness the pack does not supply.
+pub fn mobil_keep_right(set: &ParameterSet, politeness: f64) -> Result<Mobil, String> {
+    let (bias, v_crit) = (si(set, "delta_a_bias")?, si(set, "v_crit")?);
     Ok(Mobil { keep_right: Some(KeepRight { bias, v_crit }), ..mobil(set, politeness)? })
 }
 
@@ -1707,10 +1708,47 @@ pub fn left_turn_gap(pack: &Pack, with_left_turn_lane: bool) -> Result<(String, 
     Ok((id.to_owned(), GapAcceptance { critical_gap: si(set, "critical_gap")?, turn_headway: si(set, headway)? }))
 }
 
-/// The flow–density curve the game's meso tier loads links with. That it is the uniform
-/// equilibrium of the micro IDM set is the gameplay default `meso-vehicle-flow-density`, not a
-/// corpus claim; the IDM values come from the pack, through `micro-idm-parameter-set`, its v0
-/// the speed drivers choose under `limit` if one is given.
+/// The cell transmission model the game's meso tier runs, Daganzo's, which the pack must export
+/// at meso. Its formulation's sending and receiving functions are sim-core's demand and supply.
+pub fn meso_model(pack: &Pack) -> Result<&pack::Model, String> {
+    let model = pack.models.iter().find(|m| m.node == CTM_NODE).ok_or("pack has no cell transmission model")?;
+    if !model.fidelity.contains(&pack::Fidelity::Meso) {
+        return Err(format!("{CTM_NODE} is not exported at meso"));
+    }
+    Ok(model)
+}
+
+/// How, by the gameplay default `meso-merge-shares`, a link that several movements feed shares
+/// what its first cell can take: `in-proportion-to-offers`, each movement's p_k in Daganzo's
+/// merge its share of what all offer. The pack's merge leaves p_k free; sim-core runs only this.
+pub fn game_meso_merge_shares(defaults: &ChoicesFile) -> Result<String, String> {
+    let (id, runs) = ("meso-merge-shares", "in-proportion-to-offers");
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != runs {
+        return Err(format!("{id} is {choice}; sim-core's meso merges only {runs}"));
+    }
+    Ok(choice.to_owned())
+}
+
+/// How, by the gameplay default `meso-lane-group-diverge`, a link's last cell sends to its
+/// movements: `lane-group-share`, each group on its own and a held movement holding the others
+/// in its group back by its share of that demand, where the pack's diverge holds the whole cell.
+/// sim-core runs only this.
+pub fn game_meso_lane_group_diverge(defaults: &ChoicesFile) -> Result<String, String> {
+    let (id, runs) = ("meso-lane-group-diverge", "lane-group-share");
+    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if choice != runs {
+        return Err(format!("{id} is {choice}; sim-core's meso diverges only by {runs}"));
+    }
+    Ok(choice.to_owned())
+}
+
+/// The flow–density curve the game's meso tier loads links with. The pack's cell transmission
+/// model gives a wave-speed ratio and no free-flow speed, capacity or jam density, so that the
+/// curve is the uniform equilibrium of the micro IDM set, not Daganzo's trapezoid, is the
+/// gameplay default `meso-vehicle-flow-density`, not a corpus claim; the IDM values come from
+/// the pack, through `micro-idm-parameter-set`, its v0 the speed drivers choose under `limit`
+/// if one is given.
 pub fn game_meso_flow_density(pack: &Pack, defaults: &ChoicesFile, limit: Option<SpeedLimit>) -> Result<(String, FlowDensity), String> {
     let id = "meso-vehicle-flow-density";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;

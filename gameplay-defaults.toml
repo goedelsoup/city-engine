@@ -44,7 +44,7 @@ not_a_corpus_claim = true
 value = "symmetric"
 corpus = "traffic-design"
 gap_kind = "selection"
-gap = "traffic-design exports MOBIL's formulation, which states two sets of rules, symmetric (Eq. 3) and asymmetric keep-right (Eq. 6 and 7), and names neither for the engine's use. The asymmetric rules need a v_crit below which traffic counts as congested, which the formulation gives only as an example and the pack does not export."
+gap = "traffic-design exports MOBIL's formulation, which states two sets of rules, symmetric (Eq. 3) and asymmetric keep-right (Eq. 6 and 7), and names neither for the engine's use. From 9359308c its set carries the asymmetric rules' v_crit, 60 km/h, below which traffic counts as congested, which its node gives as the preprint's example, \"not as a measured value\"."
 rationale = "Symmetric rules need only what the pack exports, b_safe and Δa_th, and assume no keep-right law; the engine's cities do not yet say which side drivers pass on. The exported Δa_bias belongs to the asymmetric rules and goes unused. Choosing the rules is a gameplay decision, not a corpus finding."
 used_by = "binding::game_mobil, named in conformance/report.md and used by the two-lane example. The game loop reads it through game::MicroDefaults::load and drives the starter city with it."
 
@@ -95,19 +95,29 @@ not_a_corpus_claim = true
 value = "b-safe"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "A micro turner in a lane that gives way, too near its end to stop by the run's stopping decision, as one that changes into that lane late is, can no longer give way, and so turns across the oncoming flow whatever the gap. traffic-design's gap acceptance says when a driver waiting at the line takes a gap, and its stopping decision how a driver decides to stop at a signal; no corpus holds how hard a turning driver brakes to give way."
+gap = "A micro turner in a lane that gives way, too near its end to stop by the run's stopping decision, as one that changes into that lane late is, can no longer give way, and so turns across the oncoming flow whatever the gap. traffic-design's gap acceptance says when a driver waiting at the line takes a gap, and its stopping decision how a driver decides to stop at a signal; no corpus exports how hard a turning driver brakes to give way. traffic-design's MOBIL node holds the authors' simulator's junction rule in prose, as \"a teaching simulator's slider defaults, not values the paper states or any data fits\", and its pack does not carry it."
 rationale = "A vehicle in a lane that gives way, too near its end to stop by the stopping decision, still gives way while braking at MOBIL's b_safe from its speed, with no reaction time, would stop it at the end, so it judges its gap as one that could stop comfortably does; one that could not stop even so goes on as before. Without it, on the starter city with the HCM control delay routing traffic, a southbound left turner changed into its lane 63 m from the line at 17.8 m/s and turned 0.70 s ahead of oncoming vehicles, under the city's 1 s all-red. Weighing a change of lane into a lane that gives way the same way, so one that could not stop there for want of a gap stays in its lane, keeps such a turner out. With letting in and falling in, over 60 minutes at the busiest hour on four seeds, it cut micro's conflicts under 1 s of post-encroachment time from 0.75 to 0.25 a run, left missed turns at about 181, and took some 1.8% more time a vehicle in the city; the hardest braking in a step rose from 38.9 to 64.4 m/s². Over the first 20 minutes of the game's own run the least post-encroachment time rose from 1.10 s to 1.25 s, that of turners moving off from standing. Giving way at b_safe is the engine's assumption, not a corpus finding; b_safe is the pack's. `none`, as until this default, is offered for a trial and is not the game's."
 used_by = "binding::game_give_way_at_b_safe, which takes b-safe or none and refuses any other value, through game::MicroDefaults::load; game::Game::with_seed sets it on the starter city's micro tier with sim_core::micro::MicroSim::set_give_way_at_b_safe, which gives_way and change_lanes read."
 
 [[entry]]
-id = "meso-model"
+id = "meso-merge-shares"
 not_a_corpus_claim = true
-value = "cell-transmission"
+value = "in-proportion-to-offers"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "No corpus holds a meso (network-loading) model, so the meso tier has no corpus model to run."
-rationale = "A cell transmission model propagates queues between links with few parameters, and it can take its speed-density relation from the corpus models that serve meso (Weidmann for pedestrians)."
-used_by = "sim_core::meso::MesoSim, the meso tier, named in conformance/report.md. game::meso_city loads the starter city on it as the game loop's meso tier, under the lens, and the meso example runs that against the micro tier."
+gap = "traffic-design's cell transmission model merges two cells into one by y_k = mid{S_Bk, R_Ek − S_Ck, p_k·R_Ek}, with p_k + p_ck = 1 (Eq. 7b), and gives no p_k; its pack exports the model with its wave-speed ratio only."
+rationale = "A link that several movements and sources feed shares what its first cell can take in proportion to what each offers, so each movement's p_k is its share of all that is offered; when the first cell has room for all, every movement sends what it offers, as Eq. 7b does. Setting p_k so, and sharing among more than two, is the engine's reading, not a corpus finding."
+used_by = "binding::game_meso_merge_shares, which takes in-proportion-to-offers and refuses any other value, through game::MesoDefaults::load; sim_core::meso::MesoSim shares a link's first cell so."
+
+[[entry]]
+id = "meso-lane-group-diverge"
+not_a_corpus_claim = true
+value = "lane-group-share"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's cell transmission model diverges one cell into two by y_Bk = min{S_Bk, R_Ek/β_Ek, R_Ck/β_Ck}, so a blocked branch holds both (FIFO; Eq. 9b), and holds nothing of lanes or lane groups within a cell."
+rationale = "A link's lanes fall into lane groups, each with its own density in every cell, so vehicles queued in one group do not slow another; within a group, a held movement holds the others back by its share of the group's demand, not wholly as Eq. 9b's cell does. A turning lane that serves only its own movement thus lets through traffic pass a queue in it, as a street's lanes do. The lane groups and the partial hold are the engine's, not corpus findings."
+used_by = "binding::game_meso_lane_group_diverge, which takes lane-group-share and refuses any other value, through game::MesoDefaults::load; sim_core::meso::MesoSim sends a link's last cell so."
 
 [[entry]]
 id = "meso-vehicle-flow-density"
@@ -115,8 +125,8 @@ not_a_corpus_claim = true
 value = "micro-idm-equilibrium"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "A cell transmission model needs a flow–density relation for vehicles. traffic-design exports none for meso: the one vehicle model it tags meso is the BPR volume-delay function, which gives speed against volume over capacity and says nothing of density, and it exports no capacity, jam density or wave speed for a street."
-rationale = "The meso curve is the uniform equilibrium of the IDM set the micro tier drives with, the set micro-idm-parameter-set names, so the two tiers share one steady state and the cordon handover's spawn speed, which is that equilibrium, joins them without a jump. Its capacity and jam density follow from the pack's values; taking them from a car-following fit at all is the engine's assumption, not a corpus finding."
+gap = "A cell transmission model needs a flow–density relation for vehicles. From 9359308c traffic-design exports Daganzo's cell transmission model at macro and meso, q = min{vk, q_max, w(k_j − k)}, with one wave-speed ratio δ = w/v of 0.25 that its source gives as \"a reasonable value\" in an illustration; its node says \"The papers give no free-flow speed, capacity or jam density in real units, and no field calibration\", and no corpus exports a v, q_max or k_j for a street."
+rationale = "The meso curve is the uniform equilibrium of the IDM set the micro tier drives with, the set micro-idm-parameter-set names, so the two tiers share one steady state and the cordon handover's spawn speed, which is that equilibrium, joins them without a jump. Its capacity and jam density follow from the pack's values; taking them from a car-following fit at all is the engine's assumption, not a corpus finding. The curve is not Daganzo's trapezoid, and its backward wave is not δ·v: running the trapezoid at δ needs a v, q_max and k_j the pack does not give."
 used_by = "binding::game_meso_flow_density, named in conformance/report.md, and read by game::MesoDefaults::load for game::meso_city."
 
 [[entry]]
@@ -125,7 +135,7 @@ not_a_corpus_claim = true
 value = "micro-stop-decision"
 corpus = "traffic-design"
 gap_kind = "absent"
-gap = "A cell transmission model passes a signalized movement's flow while its line is open, and needs to know how much of the amber counts. traffic-design exports no lost time and no extension of effective green, and its yellow change interval node gives the interval's length, not how much of it drivers use."
+gap = "A cell transmission model passes a signalized movement's flow while its line is open, and needs to know how much of the amber counts. traffic-design exports lost times only as a signal plan's inputs, the FHWA manual's start-up and a phase's in Webster's set, and no extension of effective green; its cell transmission model, exported from 9359308c, charges none; and its yellow change interval node gives the interval's length, not how much of it drivers use."
 rationale = "Meso lets through the amber micro's vehicles would use: by micro-stop-decision-set's Gazis–Herman–Maradudin stopping distance, vehicles within x_c = v·δ + v²/(2a) of the line when it turns amber go through and reach it within δ + v/(2a), so a movement stays open that long into the amber, no longer than the amber, at the speed of its vehicles in the link's last cell on the meso curve. While vehicles that stood queued at the line when it turned green remain, the speed judged is each one's own on the meso curve's wave of a queue leaving, at its distance from the line that long into the green, as micro's vehicles behind the line are still gathering speed when the amber comes; after a short green they are slower, and fewer go. The tiers then follow one rule at the line. That every driver within x_c goes and every driver beyond it stops is the engine's assumption, as it is for micro; traffic-design holds that drivers at one distance choose differently, the Type II dilemma zone."
 used_by = "binding::game_meso_amber, named in conformance/report.md, read by game::MesoDefaults::load and set on the meso tier by game::meso_city; macro-movement-capacity prices a movement's arc with the same amber."
 

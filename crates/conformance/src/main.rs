@@ -245,9 +245,10 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let (_, fd) = binding::game_meso_flow_density(pack, defaults, None)?;
         let _ = writeln!(
             report,
-            "Game meso tier is a cell transmission model on that set's uniform equilibrium: {:.0} vehicles an hour a lane \
-             at {:.1} a km, jam at {:.1} a km (gameplay defaults `meso-model` and `meso-vehicle-flow-density`, not corpus \
-             claims; the curve is derived from the pack's values).\n",
+            "Game meso tier is traffic-design's cell transmission model (`model/cell-transmission-model.yml`) on that set's \
+             uniform equilibrium: {:.0} vehicles an hour a lane at {:.1} a km, jam at {:.1} a km (gameplay defaults \
+             `meso-vehicle-flow-density`, `meso-merge-shares` and `meso-lane-group-diverge`, not corpus claims; the curve \
+             is derived from the pack's values).\n",
             fd.capacity() * 3600.0,
             fd.critical() * 1000.0,
             fd.jam() * 1000.0
