@@ -70,3 +70,9 @@ output:
     74,75      refused: links 75 and 74 are a gate's, and a gate is never closed
     straight on at no flow: 25.6 s on average along a link into a signalled junction (96 arcs), 5.7 s along the ring (50 arcs)
     the ring lays 8960 lane-metres of through lane, costing 4916090 dollars of 2002 at the price of Reconstruct
+
+Run at ffeec9a4 its last line read:
+
+    the ring lays 8960 lane-metres of through lane, costing 11928789 dollars of 2021 at the price of new construction
+
+and every other line was as before.

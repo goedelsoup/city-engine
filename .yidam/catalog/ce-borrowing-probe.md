@@ -26,3 +26,19 @@ budget years. Its output:
       at 4% a year: nothing owed after 3.30 budget years, interest paid 578.5
       at 8% a year: nothing owed after 3.53 budget years, interest paid 1244.1
     limit 1 budget year of takings: the ring is first not refused after 1.99 budget years saved, the ledger at +5550.6 carried
+
+Run at ffeec9a4, where a built street is charged at FDOT U01 new construction in 2021 dollars and
+the limit is 5 budget years of takings, it printed:
+
+    borrowing at 4% a budget year, limit 5 budget years of takings, in 2025 dollars carried by CPI-U; thousands of dollars
+    as founded: takes 3272.2 and spends 625.2 a year carried; limit 16361.2
+    ring built: owed 14172.7 of a limit 16361.1; takes 3272.2 and spends 533.4 a year carried
+      crosses of 960 lane-metres that could follow it at once before one is refused: 1
+      at 0% a year: nothing owed after 5.18 budget years, interest paid 0.0
+      at 2% a year: nothing owed after 5.46 budget years, interest paid 778.4
+      at 4% a year: nothing owed after 5.79 budget years, interest paid 1664.8
+      at 8% a year: nothing owed after 6.60 budget years, interest paid 3893.7
+    limit 1 budget year of takings: the ring is first not refused after 4.12 budget years saved, the ledger at +10905.7 carried
+
+The ring now owes 14172.7 carried against a limit of 16361.1, and pays it back in 5.18 to 6.60
+budget years by the rate.
