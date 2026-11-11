@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 46v / 9i / 0o | 2v / 0i / 0o | 190 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 40v / 7i / 0o | 3v / 0i / 0o | 168 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 42v / 7i / 0o | 3v / 0i / 0o | 174 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 30v / 2i / 0o | 2v / 0i / 0o | 144 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
@@ -80,6 +80,7 @@ Sorted by: kind, then alphabetically.
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [heat-shown-at-the-mean-trip.yml](design-decision/heat-shown-at-the-mean-trip.yml) | design-decision | The game shows WHO HEAT's benefit of its trips' walking and cycling at the day's mean trip, walking and cycling apart | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 51 |
 | [heavy-trips-follow-the-assignment.yml](design-decision/heavy-trips-follow-the-assignment.yml) | design-decision | Heavy trips follow the assignment's own routes, as its marked trips | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 38 |
+| [homes-send-the-qrfm-trucks.yml](design-decision/homes-send-the-qrfm-trucks.yml) | design-decision | Homes send the QRFM's single-unit and combination trucks, twice their destinations a dwelling | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 35 |
 | [idm-desired-gap-floored.yml](design-decision/idm-desired-gap-floored.yml) | design-decision | The engine's IDM floors the dynamic part of the desired gap at zero | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 5v / 0i / 0o | 2v / 1i / 0o | 36 |
@@ -213,7 +214,7 @@ Sorted by: kind, then alphabetically.
 | [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 37 |
+| [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 5v / 3i / 0o | 3v / 0i / 0o | 43 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-density-interval.yml](engine-choice/onramp-density-interval.yml) | engine-choice | Onramp density interval: 2 vehicles per km and lane | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-duration.yml](engine-choice/onramp-duration.yml) | engine-choice | Onramp duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |

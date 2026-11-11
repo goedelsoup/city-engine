@@ -148,9 +148,15 @@ description: |
   set is preferred, that no occupancy point is named, and how step 4a caps NCHRP 684's balanced
   trips, and five gameplay gaps follow with no value changed. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
   5a50200c.
+  Re-pinned at 42dbc87c, at f966ab0, the pack adds the QRFM 1996 household commercial vehicle
+  model, whose single-unit and combination rates the game reads as its homes' heavy trip ends,
+  and nothing else changes. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md), re-read at 42dbc87c,
+  and [binding](../../catalog/ce-binding.md). Conformance stays 20 of 39, every outcome matching
+  the baseline. [verified] Source: [the
+  conformance report](../../catalog/ce-conformance-report.md) at 42dbc87c.
 properties:
   corpus: land-use-activity
-  pack_commit: f3e8e5bb120d417aea9dfd4925572cb4f6255847
+  pack_commit: f966ab0498eff15cb38c72b31b4a984f8440c5e5
 links:
   - target: ../component/pack.yml
     relationship: read-by

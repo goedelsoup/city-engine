@@ -2,9 +2,9 @@
 
 **For:** a session working in land-use-activity. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** land-use-activity's pack at `f3e8e5bb`, the engine's pin, and the corpus's
-main at `8200c8d`.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `5a50200c`.
+**Read against:** land-use-activity's pack at `f966ab04`, the engine's pin, and the corpus's
+main at `84838be`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `4f50476f`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -15,31 +15,13 @@ Nothing here is a claim about land use.
 
 ## When trips come in the day
 
-1. ITE has no vehicle time-of-day sheet for LU 130, and the pack exports no hourly shape for
-   it, so the game spreads an industrial park's trips by the NTS all-purposes fallback
-   (`macro-demand-profile-without-ite-shares`). The industrial-park node now holds that no
-   blend of 110 and 140 fits a park. Would the corpus hold a shape for 130 itself?
-2. The pack exports two models of when trips come, ITE's shares at a site's driveways and the
+1. The pack exports two models of when trips come, ITE's shares at a site's driveways and the
    NTS start times, and names neither (`macro-demand-profile`). Does the corpus hold either as
    the one for a generic city's weekday?
 
-## NCHRP 684's internal capture
-
-3. Step 4a caps a use's balanced internal trips at its total, for one use in one direction,
-   exiting over a row or entering over a column (`nchrp-684-use-cap`). When both a row cap and
-   a column cap bind on the same interchange, in which order do they apply, or does the report
-   settle it?
-
-## Heavy vehicles from housing
-
-4. Truck shares are held for 110, 130, 140, 210, 710 and 820, and 210's only for the PM peak.
-   None is exported for 220 or 221, so the game's housing sends no heavy vehicles. The corpus
-   now holds QRFM 1996's heavy commercial trip ends a household a day, at inference, and does
-   not export it. Would the pack carry it, under its own model or as a share?
-
 ## Smaller points
 
-5. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
+2. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
    revised to gross floor area ([land-use-activity-area-units.md](land-use-activity-area-units.md)).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
@@ -49,16 +31,17 @@ it now prints beside its probes are not part of this prompt; see
 
 ## Since the pin
 
-The engine re-pinned at `5a50200c` to `f3e8e5bb`, whose pack adds LU 945's hourly shares, which
-no game land use reads. The phase engine-defaults-b1993c8 (`3d91af8`) answered this prompt's
-earlier items in prose, and none changes a parameter:
+The engine re-pinned at `42dbc87c` to `f966ab04`, whose pack adds the QRFM 1996 household
+commercial vehicle model. Three of the last prompt's five items are answered:
 
-- no blend of 110 and 140 fits LU 130 (earlier item 1 narrows to a shape for 130);
-- no ITE rate set is preferred over another (earlier item 3, dropped);
-- neither the report nor the corpus names an occupancy point, and ITE's 1.3 to 1.4 stands for
-  the whole factor at an office, not the occupancy (earlier item 4, dropped);
-- a capped interchange comes off the partner's internal trips too (earlier item 5, dropped;
-  item 3 above asks what remains).
-
-The engine's gap texts now say so. Its own share-scaling reading of the cap departs from step
-4a; that is the engine's to change, not a question for the corpus.
+- QRFM's household truck rates now export under their own model, per occupied dwelling
+  (earlier item 4). The game's homes send twice the single-unit and combination destinations a
+  dwelling as heavy trip ends, over each housing land use's ITE rate, which is the engine's
+  reading; the four-tire vans and pickups drive as cars.
+- NCHRP 684 sets no order when a row cap and a column cap both bind, and the authors' NCHRP 8-51
+  tool caps the largest excess first, at total less one trip, for five passes (earlier item 3).
+  The engine caps exiting and entering shares as two matrices before balancing, so no row cap
+  meets a column cap; `nchrp-684-use-cap` keeps its value and its gap says why.
+- A warehousing mix can give an industrial park's day but not its peak hours, so the corpus
+  holds no shape for LU 130 (earlier item 1). The game keeps spreading 130's trips by the NTS
+  fallback (`macro-demand-profile-without-ite-shares`), whose gap now says so.

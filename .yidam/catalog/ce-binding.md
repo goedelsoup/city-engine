@@ -443,3 +443,9 @@ build period are read as unexported entries.
 At f9b44eba game_pedestrian_gap reads the critical gap set midblock-crossing-gap-set names, refusing
 an id the model lacks, and returns its start-up time and its walking speed, each held to its unit.
 It no longer reads midblock-crossing-speed.
+
+At 42dbc87c the binding adds QRFM_NODE and game_heavy_ends_a_dwelling, which reads the QRFM model's
+fhwa-1996 set, refuses a truck rate not counted per dwelling, and returns twice the sum of
+household_single_unit_daily and household_combination_daily, 0.274 heavy trip ends a dwelling a
+day, with the two parameters it read. The doubling, a truck that arrives leaving again, and
+leaving the four-tire vans and pickups to drive as cars, are the engine's reading.

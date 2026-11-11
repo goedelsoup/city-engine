@@ -1,0 +1,35 @@
+class: design-decision
+label: Homes send the QRFM's single-unit and combination trucks, twice their destinations a dwelling
+description: |
+  The game's homes send heavy vehicles. A dwelling makes 0.274 heavy trip ends a weekday, twice
+  the QRFM 1996 household rates of 0.099 single-unit and 0.038 combination truck destinations a
+  day, and at each land whose ITE rate counts dwellings that figure over the rate's trip ends a
+  dwelling is the share of its trips that are heavy, held in every hour as the industrial park's
+  is. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md) at
+  f966ab0, [binding](../../catalog/ce-binding.md) and [the game](../../catalog/ce-game.md) at
+  42dbc87c.
+  The shares come to 0.0291 at 210, 0.0381 at 215, 0.0407 at 220 and 0.0604 at 221, and the
+  starter city's link heavy shares then run from 0.075 to 0.186. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 42dbc87c.
+  It supersedes the homes sending none, which held while the pack gave no truck share for
+  housing. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md),
+  where the sibling still exports no share of ITE's housing rates.
+  The doubling is the engine's reading: the pack's rates count destinations, and the sibling
+  holds origins equal to them, so each truck that arrives at a home leaves it again. [inference]
+  The 0.251 four-tire destinations are vans and pickups, which the game drives as cars, so they
+  stay in the light trips; a QRFM rate taken from a regional total and set over one land use's
+  ITE rate is a ratio of averages from two surveys, not one survey's share. [inference]
+properties:
+  status: decided
+  decided_at: "42dbc87c"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

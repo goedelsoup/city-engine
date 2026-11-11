@@ -56,6 +56,7 @@ pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-mode
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
+pub const QRFM_NODE: &str = "model/qrfm-1996-commercial-vehicle-trip-generation.yml";
 pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
 pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-nested-logit.yml";
 /// Model 26W's second set: the values of its variables in the sample it was estimated on.
@@ -644,6 +645,27 @@ pub fn game_heavy_share_land_use_130(pack: &Pack) -> Result<Picked, String> {
         return Err(format!("{set}/{name} is {share}; a share lies from 0 to 1"));
     }
     Ok((format!("{set}/{name}"), share))
+}
+
+/// The heavy vehicle trip ends a dwelling makes a weekday, with the `<set>/<parameter>`s they came
+/// from: twice land-use-activity's QRFM single-unit and combination truck destinations a
+/// household a day, a truck that arrives leaving again. The four-tire destinations are vans and
+/// pickups, which drive as cars, and are left out. That a household is a dwelling is the pack's
+/// unit; the doubling and the classes are the engine's reading.
+pub fn game_heavy_ends_a_dwelling(pack: &Pack) -> Result<Picked, String> {
+    let set = "fhwa-1996";
+    let model = pack.models.iter().find(|m| m.node == QRFM_NODE).ok_or("pack has no QRFM commercial vehicle trip generation")?;
+    let ps = model.parameter_set(set).ok_or_else(|| format!("the QRFM's trip generation has no parameter set {set}"))?;
+    let names = ["household_single_unit_daily", "household_combination_daily"];
+    let mut ends = 0.0;
+    for name in names {
+        let p = ps.get(name).ok_or_else(|| format!("parameter set {set} has no {name}"))?;
+        if p.unit != Unit::PerDwellingUnit {
+            return Err(format!("{set}/{name} is per {:?}, not per dwelling", p.unit));
+        }
+        ends += 2.0 * si(ps, name)?;
+    }
+    Ok((names.map(|n| format!("{set}/{n}")).join(" + "), ends))
 }
 
 /// How a heavy vehicle drives: `car`, the game's micro set, with the length of the gameplay

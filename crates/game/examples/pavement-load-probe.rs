@@ -13,7 +13,7 @@
 //!
 //!     cargo run --release -p game --example pavement-load-probe
 
-use game::{DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, PavementDefaults};
+use game::{DevelopmentDefaults, FleetDefaults, Game, HeavyEnds, MacroDefaults, MicroDefaults, PavementDefaults};
 use sim_core::pavement::Pavement;
 
 fn main() -> Result<(), String> {
@@ -43,7 +43,8 @@ fn main() -> Result<(), String> {
     };
     report("as designed", &game);
     for k in [1.5, 2.0] {
-        let heavier = FleetDefaults { share_130: fleet.share_130 * k, ..fleet };
+        let ends = HeavyEnds { share_130: fleet.ends.share_130 * k, per_dwelling: fleet.ends.per_dwelling * k };
+        let heavier = FleetDefaults { ends, ..fleet };
         game.set_demand(game.city().demand.clone(), &macro_, Some(&heavier))?;
         report(&format!("heavy share times {k}"), &game);
     }

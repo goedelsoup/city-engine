@@ -752,3 +752,10 @@ unsignalized delay as Adams' delay with the pedestrian as the minor stream, with
 threshold, and that the pack exports neither. speed-limit-share's gap cites DfT's 2024 free-flow
 compliance, 76% of cars over the limit at 20 mph through-route sites and 43% on 30 mph roads, as
 a share of drivers over a limit, not how far a chosen speed falls under one.
+
+At 42dbc87c nchrp-684-use-cap's gap and rationale change, and its value, scale-pro-rata, does not.
+The gap now says that the report sets no order when several rows and columns exceed their totals,
+and that the NCHRP 8-51 tool caps the row or column with the largest excess first, at total less
+one trip, re-ranks and stops after five passes, a rule the node holds as the authors' practice.
+The rationale says the engine's exiting and entering shares are two matrices each capped by its
+own rows, so no row cap meets a column cap, and that the minus-one limit counts whole trips.

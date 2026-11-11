@@ -12,14 +12,14 @@
 //!     cargo run --release -p game --example distribution-draw-probe -- [rounds]
 
 use game::{
-    city_trips, end_rates, heavy_trips, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, PavementDefaults, Place,
-    StarterCity,
+    city_trips, end_rates, heavy_trips, DevelopmentDefaults, FleetDefaults, Game, HeavyEnds, MacroDefaults, MicroDefaults,
+    PavementDefaults, Place, StarterCity,
 };
 
 /// Each end's weekday departures and arrivals, trips a day, in the order of `ends`; the most
 /// any end's arrivals stray from the closed form, as a share of them; and the day's heavy trips,
 /// all of them and those that run from one gate to another, across the city.
-fn day(city: &StarterCity, macro_: &MacroDefaults, share_130: f64) -> (Vec<f64>, Vec<f64>, f64, f64, f64) {
+fn day(city: &StarterCity, macro_: &MacroDefaults, heavy_ends: HeavyEnds) -> (Vec<f64>, Vec<f64>, f64, f64, f64) {
     let ends = city.ends();
     let (mut sent, mut drawn, mut formula, mut heavy) = (vec![0.0; ends.len()], vec![0.0; ends.len()], vec![0.0; ends.len()], 0.0);
     let mut across = 0.0;
@@ -32,7 +32,7 @@ fn day(city: &StarterCity, macro_: &MacroDefaults, share_130: f64) -> (Vec<f64>,
             let j = ends.iter().position(|e| e.off.contains(&t.destination)).expect("a trip ends at an end");
             drawn[j] += t.rate * 3600.0;
         }
-        for t in heavy_trips(city, macro_, share_130, h, &trips) {
+        for t in heavy_trips(city, macro_, heavy_ends, h, &trips) {
             heavy += t.rate * 3600.0;
             if gate(t.origin) && gate(t.destination) {
                 across += t.rate * 3600.0;
@@ -58,7 +58,7 @@ fn main() -> Result<(), String> {
     let mut game = Game::load(&root)?;
     game.set_demand(game.city().demand.clone(), &macro_, Some(&fleet))?;
     let mut city = game.city().clone();
-    let (sent0, drawn0, stray, heavy0, across0) = day(&city, &macro_, fleet.share_130);
+    let (sent0, drawn0, stray, heavy0, across0) = day(&city, &macro_, fleet.ends);
     println!("{} ends; each end's weekday arrivals stray from the closed form by at most {stray:.1e} of them", sent0.len());
     let draw = |s: &[f64], a: &[f64]| a.iter().sum::<f64>() / s.iter().sum::<f64>();
     println!(
@@ -83,7 +83,7 @@ fn main() -> Result<(), String> {
         }
         game.set_demand(demand.clone(), &macro_, Some(&fleet))?;
         city.demand = demand;
-        let (sent, drawn, stray, heavy, across) = day(&city, &macro_, fleet.share_130);
+        let (sent, drawn, stray, heavy, across) = day(&city, &macro_, fleet.ends);
         assert!(stray < 1e-9, "arrivals stray from the closed form by {stray}");
         let held: Vec<usize> = (0..sent.len()).filter(|&j| (sent[j] - sent0[j]).abs() <= 1e-9 * sent0[j].max(1.0)).collect();
         let change: Vec<f64> = held.iter().filter(|&&j| drawn0[j] > 0.0).map(|&j| drawn[j] / drawn0[j] - 1.0).collect();

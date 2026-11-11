@@ -9,18 +9,20 @@
 //!
 //!     cargo run --release -p game --example heavy-route-probe -- [rounds]
 
-use game::{city_trips, heavy_trips, route_with, DevelopmentDefaults, FleetDefaults, Game, MacroDefaults, MicroDefaults, StarterCity};
+use game::{
+    city_trips, heavy_trips, route_with, DevelopmentDefaults, FleetDefaults, Game, HeavyEnds, MacroDefaults, MicroDefaults, StarterCity,
+};
 use sim_core::assign;
 
 /// Each link's heavy vehicles a day in `city`, by link id: followed on the trips' routes, and
 /// each heavy trip whole on its cheapest route.
-fn heavy_a_day(game: &Game, city: &StarterCity, macro_: &MacroDefaults, share_130: f64) -> (Vec<f64>, Vec<f64>) {
+fn heavy_a_day(game: &Game, city: &StarterCity, macro_: &MacroDefaults, ends: HeavyEnds) -> (Vec<f64>, Vec<f64>) {
     let meso = game.lens().meso();
     let links = meso.graph().link_count();
     let (mut followed, mut cheapest) = (vec![0.0; links], vec![0.0; links]);
     for h in 0..24 {
         let trips = city_trips(city, macro_, h);
-        let heavy = heavy_trips(city, macro_, share_130, h, &trips);
+        let heavy = heavy_trips(city, macro_, ends, h, &trips);
         let (a, _) = route_with(meso, &trips, &heavy, macro_.bpr.1, None);
         let arcs = assign::arcs_at(meso, &a.flows);
         for (arc, &m) in arcs.iter().zip(&a.marked) {
@@ -51,7 +53,7 @@ fn main() -> Result<(), String> {
     let d = DevelopmentDefaults::load(&root)?;
     let game = Game::load(&root)?;
     let mut city = game.city().clone();
-    let (f0, c0) = heavy_a_day(&game, &city, &macro_, fleet.share_130);
+    let (f0, c0) = heavy_a_day(&game, &city, &macro_, fleet.ends);
     let apart = moved(&c0, &f0);
     println!(
         "as founded, cheapest-route heavy vehicles a day stray from followed ones by up to {:.1}% and {:.1}% on a link",
@@ -67,7 +69,7 @@ fn main() -> Result<(), String> {
             }
             city.demand = demand;
         }
-        let (f, c) = heavy_a_day(&game, &city, &macro_, fleet.share_130);
+        let (f, c) = heavy_a_day(&game, &city, &macro_, fleet.ends);
         let ((fu, fd), (cu, cd)) = (moved(&f, &f0), moved(&c, &c0));
         println!(
             "{round:>5}  {:>22.1}  {fu:>6.1}%  {fd:>8.1}%  {:>22.1}  {cu:>6.1}%  {cd:>8.1}%",

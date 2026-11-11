@@ -17,6 +17,12 @@ description: |
   [land-use-activity's pack](../../catalog/pack-land-use-activity.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 5a50200c. The engine scales a use's shares before balancing instead, so
   it departs from step 4a and captures no more than it; what the corpus leaves absent is only
   the order of a row cap and a column cap when both bind. [inference]
+  At the re-pin f966ab0 the gap records that the report sets no order when several rows and
+  columns exceed their totals, and that the NCHRP 8-51 tool caps the row or column with the
+  largest excess first, at total less one trip, re-ranks and stops after five passes, a rule the
+  node holds as the authors' practice. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 42dbc87c.
+  The engine's exiting and entering shares are two matrices, each capped by its own rows, so no
+  row cap meets a column cap and the tool's order has nothing to rank; the value stays. [inference]
 properties:
   choice_kind: gameplay-default
   key: nchrp-684-use-cap
