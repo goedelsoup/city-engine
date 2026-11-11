@@ -695,3 +695,11 @@ and quoting "The day is 12 hours, the evening 4 and the night 8, by default 07.0
 to 23.00 and 23.00 to 07.00 local time" at verified; its value, [7, 19, 23], is unchanged. The
 loader (crates/pack/src/defaults.rs) now reads a number in a span by value, so 07.00 states 7, and
 requires each element of an array value to be stated.
+
+At 5a50200c five land-use-activity gaps are rewritten and no value changes.
+macro-demand-profile adds LU 945 to the set's uses. macro-demand-profile-without-ite-shares says
+the corpus holds that no blend of 110 and 140 fits LU 130, and its rationale no longer waits on a
+park's mix. macro-trip-generation-rates says no set is preferred and pre-2020 rates may
+over-predict. macro-person-trip-baseline-occupancy says no point in 1.02 to 1.05 is named.
+nchrp-684-use-cap quotes step 4a, and its rationale says that scaling a use's shares before
+balancing departs from step 4a, which caps the balanced trips, and captures no more than it.

@@ -71,3 +71,17 @@ PM 31 a GFA; spokane-2025 LU 210 AM 25 and PM 63, LU 220 AM 24 and PM 63, LU 221
 msad51-2025 LU 520 AM 54 and PM 46; montgomery-2024 LU 710 AM 88 and PM 17, each verified; and
 palm-beach-county-2022 LU 820 AM 62 and PM 48, each at inference, with r_820_weekday_am_peak 0.84
 per 1,000 sq ft GLA, verified. Nothing is removed or changed. Conformance stays 6 of 6.
+
+Re-read at 5a50200c, pinned at land-use-activity f3e8e5bb120d. The set ite-2022 gains LU 945's
+24 hourly shares, s_945_h00 to s_945_h23, in %, each verified; the set now covers LU 110, 140,
+210, 215, 220, 221, 710, 820 and 945. Nothing else is added, removed or changed, and no LU 945
+daily rate is exported. Its nodes, read at the same pin, hold more in prose than the pack carries.
+The industrial-park node holds that no blend of 110's and 140's shapes fits a park: "weighted to
+match 130's splits, about 0.4 to 0.5 on 110, the blend gives 0.91 and 0.75 of 130's peak rates",
+and it names no mix, at inference. The ITE average-rate node holds that no exported rate is given
+by two sets, so "none is to be preferred over another", and that rates collected before 2020 may
+over-predict trips now, most at retail, by about a fifth, each at inference. The NCHRP 758 node
+holds that ITE's 1.3 to 1.4 "can stand in for the whole factor, not for the occupancy", and that
+neither the report nor the corpus names a point in 1.02 to 1.05, at inference. The NCHRP 684 node
+writes step 4a's proportional reduction as I_ij × (Total_i / Σ_j I_ij), for one use in one
+direction, and takes the reduced I_ij off the partner's internal trips too, each at inference.
