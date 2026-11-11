@@ -116,9 +116,9 @@ done < <(invocations)
 
 echo "built in $((built - started)) s, ran in $(($(date +%s) - built)) s"
 echo "${#changed[@]} changed (listed in $out/changed.txt):"
-printf '  %s\n' ${changed[@]+"${changed[@]}"}
+[ ${#changed[@]} -eq 0 ] || printf '  %s\n' "${changed[@]}"
 echo "timing probes, to read by eye:"
-printf '  %s\n' ${timed[@]+"${timed[@]}"}
+[ ${#timed[@]} -eq 0 ] || printf '  %s\n' "${timed[@]}"
 if [ ${#failed[@]} -gt 0 ]; then
   echo "${#failed[@]} failed or timed out:"
   printf '  %s\n' "${failed[@]}"
