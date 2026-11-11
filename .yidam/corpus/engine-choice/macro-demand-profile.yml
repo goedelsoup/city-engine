@@ -78,6 +78,9 @@ description: |
   [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
   92ad336c. Only LU 130 keeps [the shares without ITE's](macro-demand-profile-without-ite-shares.yml).
   [verified] Source: the same.
+  At the re-pin f3e8e5bb the set adds LU 945's hourly shares, and the gap names it; no game
+  land use is 945, so nothing the game runs moves. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at
+  5a50200c.
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile

@@ -142,9 +142,15 @@ description: |
   from the pack, and three gameplay defaults are retired. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) and [binding](../../catalog/ce-binding.md) at
   92ad336c. Conformance stays 6 of 6. [verified] Source: the pack's entry at 92ad336c.
+  Re-pinned at 5a50200c, at f3e8e5bb, the pack adds LU 945's hourly shares to ite-2022 and
+  nothing else, and no game land use reads them. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md), re-read at 5a50200c.
+  Its nodes now say in prose that no blend of 110 and 140 fits an industrial park, that no ITE
+  set is preferred, that no occupancy point is named, and how step 4a caps NCHRP 684's balanced
+  trips, and five gameplay gaps follow with no value changed. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  5a50200c.
 properties:
   corpus: land-use-activity
-  pack_commit: 5ed7e3a58511d729aa9a2d52287476a576b56369
+  pack_commit: f3e8e5bb120d417aea9dfd4925572cb4f6255847
 links:
   - target: ../component/pack.yml
     relationship: read-by

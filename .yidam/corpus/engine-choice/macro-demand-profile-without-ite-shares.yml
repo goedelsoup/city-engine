@@ -34,6 +34,10 @@ description: |
   shapes for 110 and 140 exist and that no mix of them for a park is given. [verified] Source:
   the same. Mixing them by a park's floor space would be a second default with no corpus
   behind it, so the NTS shape stays. [inference]
+  At the re-pin f3e8e5bb the industrial-park node holds that no blend of 110's and 140's shapes
+  fits a park, weighted to 130's entering splits it gives 0.91 and 0.75 of 130's peak-hour
+  rates, and names no mix; the gap says so, and the default now waits on a shape for LU 130
+  alone. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md), both at 5a50200c.
 properties:
   choice_kind: gameplay-default
   key: macro-demand-profile-without-ite-shares
