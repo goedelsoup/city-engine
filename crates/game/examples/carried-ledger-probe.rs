@@ -5,9 +5,9 @@
 //! (`StarterCity::ring`) built at once, what is charged, each account and the carried balance
 //! after 1 and after `years` budget years, and the first whole budget year, up to 200, at which
 //! the carried balance is not below zero. Spending is averaged over 100 years, as the viewer's
-//! is. Last it carries the ring's charge from 2002 to 2022 by CPI-U and by ENR's Construction
-//! Cost Index, both as civic-infrastructure's pack prints them, to show how far the series part
-//! over a street's cost; the game carries by CPI-U alone. A weekday stands for every day.
+//! is. Last it carries the ring's charge from its price year to 2022, ENR's last, by CPI-U and by
+//! ENR's Construction Cost Index, both as civic-infrastructure's pack prints them, to show how far
+//! the series part over a street's cost; the game carries by CPI-U alone. A weekday stands for every day.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example carried-ledger-probe -- [years]
@@ -81,11 +81,12 @@ fn main() -> Result<(), String> {
     let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
     let enr = ci.price_indices.iter().find(|s| s.node.contains("enr-")).ok_or("no ENR series")?;
     let cpi = &c.series;
-    if let Some((amount, 2002)) = ring_charge {
-        let by = |s: &pack::PriceIndex| Some(amount * s.get("2022")? / s.get("2002")?);
+    if let Some((amount, year)) = ring_charge {
+        let from = year.to_string();
+        let by = |s: &pack::PriceIndex| Some(amount * s.get("2022")? / s.get(&from)?);
         if let (Some(a), Some(e)) = (by(cpi), by(enr)) {
             println!(
-                "the ring's charge {:+.1} in 2002 dollars, in 2022 dollars: by CPI-U {:+.1}, by ENR's CCI {:+.1}; ENR's {:.1}% more",
+                "the ring's charge {:+.1} in {year} dollars, in 2022 dollars: by CPI-U {:+.1}, by ENR's CCI {:+.1}; ENR's {:+.1}% against CPI-U's",
                 amount / 1e3,
                 a / 1e3,
                 e / 1e3,
