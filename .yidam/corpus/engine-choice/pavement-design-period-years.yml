@@ -29,6 +29,10 @@ description: |
   they had was 4.61. [verified] Source: [the street design probe](../../catalog/ce-street-design-probe.md)
   at f08e97f. The wear overlay's years now read against it: at 07:00 most streets wear faster
   than it, as a peak hour should. [inference]
+  From ffeec9a4 every truck-factor set in civic-infrastructure's pack at 9db9476 also carries
+  y_city_street_analysis_period, SUDAS's 50 years; it is an analysis period with its 2% growth,
+  not a design life the game's resurfacing rule wears through, so the entry keeps the 15-year
+  initial service life. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at ffeec9a4.
 properties:
   choice_kind: gameplay-default
   key: pavement-design-period-years

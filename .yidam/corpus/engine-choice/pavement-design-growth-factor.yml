@@ -12,6 +12,11 @@ description: |
   pavement-design-load carries development's growth onto it (see [the design
   load](pavement-design-load.yml)). [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 918831c9.
+  From ffeec9a4 civic-infrastructure's pack at 9db9476 exports one growth factor,
+  g_two_percent_fifty_years 1.692, at inference, derived at 2% a year over SUDAS's 50-year
+  analysis period, and none for the 15 years the game designs for or for traffic that does not
+  grow; the entry keeps 1 and its gap names the pack's. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at ffeec9a4.
 properties:
   choice_kind: gameplay-default
   key: pavement-design-growth-factor

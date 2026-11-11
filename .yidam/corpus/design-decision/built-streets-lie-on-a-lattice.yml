@@ -18,7 +18,10 @@ description: |
   meet, and the streets open when the clock reaches the end of the [construction
   time](../engine-choice/street-construction-days.yml); building one costs its lane-metres of
   through lane at [the reconstruction
-  price](../engine-choice/street-build-cost-stand-in.yml). [verified] Each build, opening,
+  price](../engine-choice/street-build-cost-stand-in.yml). [verified] From ffeec9a4 its
+  lane-metres are priced at [FDOT's new construction](../engine-choice/street-build-cost.yml)
+  and booked to the 2021 account. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at ffeec9a4. Each build, opening,
   demolition or change of control lays the city again, carrying the clock, the limits,
   closures, demand, split, fleet and walkers on, and assigning the trips at once; the vehicles
   and walkers on the streets are taken off. [verified] Source: the game crate at b4ededbb, and

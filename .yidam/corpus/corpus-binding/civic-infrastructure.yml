@@ -174,9 +174,20 @@ description: |
   engine reads changes. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), re-read at ff669afd. The build-cost stand-in
   and the ledger index keep their values, their gaps naming the new lines, and conformance is
   unchanged. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at ff669afd.
+  **Re-pin at 9db9476.** The pack adds FDOT's five urban new-construction costs, SUDAS 2019's
+  terminal serviceability by city street class, its 50-year analysis period and growth factor and
+  urban truck mixes, Kleiner and Rajani's fit as a second Shamir and Howard set, and FHWA's NHCCI.
+  [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), re-read at ffeec9a4. A built street is priced at [FDOT's
+  U01](../engine-choice/street-build-cost.yml), retiring the reconstruction stand-in; the AASHTO
+  equation and the terminal serviceability are read from the sets that carry them, still 2.5; and
+  the mains read [the restated range](../engine-choice/water-main-break-set.yml) by name.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at ffeec9a4. The pack has no fixtures, and conformance
+  stays 20 of 39. [verified] Source: [the conformance
+  report](../../catalog/ce-conformance-report.md) at ffeec9a4.
 properties:
   corpus: civic-infrastructure
-  pack_commit: e80554f85c17f06906feef19918b74e80eac0f85
+  pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
 links:
   - target: ../component/pack.yml
     relationship: read-by
