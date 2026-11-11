@@ -20,7 +20,7 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 7v / 0i / 0o | 2v / 0i / 0o | 50 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 8v / 0i / 0o | 2v / 0i / 0o | 53 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 59v / 7i / 0o | 8v / 0i / 0o | 269 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
@@ -56,7 +56,7 @@ Sorted by: kind, then alphabetically.
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 46v / 9i / 0o | 2v / 0i / 0o | 190 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 40v / 7i / 0o | 3v / 0i / 0o | 168 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 27v / 2i / 0o | 2v / 0i / 0o | 137 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 26v / 8i / 0o | 1v / 0i / 0o | 123 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 22v / 4i / 0o | 2v / 0i / 0o | 111 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 17v / 2i / 0o | 1v / 0i / 0o | 87 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 34 |
@@ -145,7 +145,7 @@ Sorted by: kind, then alphabetically.
 | [asphalt-albedo-aged-years.yml](engine-choice/asphalt-albedo-aged-years.yml) | engine-choice | Asphalt albedo aged years: 7, the node's (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
-| [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 38 |
+| [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays | 6 | 16v / 9i / 0o | 3v / 0i / 0o | 101 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
@@ -155,7 +155,7 @@ Sorted by: kind, then alphabetically.
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 35 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
-| [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
+| [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
@@ -166,28 +166,28 @@ Sorted by: kind, then alphabetically.
 | [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [levy-dwelling-value.yml](engine-choice/levy-dwelling-value.yml) | engine-choice | Levy dwelling value: the Fort Worth single-family average market value | 4 | 2v / 2i / 0o | 3v / 0i / 0o | 34 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
-| [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 29 |
-| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 36 |
+| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 36 |
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 58 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 19v / 9i / 0o | 2v / 0i / 0o | 97 |
-| [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
+| [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
 | [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: free flow | 5 | 5v / 2i / 0o | 4v / 0i / 0o | 45 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 52 |
 | [macro-pedestrian-turns.yml](engine-choice/macro-pedestrian-turns.yml) | engine-choice | Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment | 10 | 4v / 3i / 0o | 7v / 0i / 0o | 76 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged the HCM control delay at its flow | 7 | 13v / 11i / 0o | 3v / 0i / 0o | 124 |
-| [macro-shared-ride-2-extra-time.yml](engine-choice/macro-shared-ride-2-extra-time.yml) | engine-choice | Macro shared ride of two, extra time: 5 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-shared-ride-2-out-of-vehicle.yml](engine-choice/macro-shared-ride-2-out-of-vehicle.yml) | engine-choice | Macro shared ride of two, out of vehicle: 4 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
-| [macro-shared-ride-3plus-extra-time.yml](engine-choice/macro-shared-ride-3plus-extra-time.yml) | engine-choice | Macro shared ride of three or more, extra time: 10 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: three persons | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
-| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [macro-shared-ride-2-extra-time.yml](engine-choice/macro-shared-ride-2-extra-time.yml) | engine-choice | Macro shared ride of two, extra time: 5 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
+| [macro-shared-ride-2-out-of-vehicle.yml](engine-choice/macro-shared-ride-2-out-of-vehicle.yml) | engine-choice | Macro shared ride of two, out of vehicle: 4 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
+| [macro-shared-ride-3plus-extra-time.yml](engine-choice/macro-shared-ride-3plus-extra-time.yml) | engine-choice | Macro shared ride of three or more, extra time: 10 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
+| [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: 3.5, the estimation sample's cost occupancy | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 40 |
+| [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
+| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: a gravity model with no deterrence between the city's gates | 4 | 7v / 3i / 0o | 3v / 0i / 0o | 53 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
-| [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
-| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 37 |
+| [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 34 |
+| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 14v / 8i / 0o | 2v / 0i / 0o | 85 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
 | [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 10v / 6i / 0o | 3v / 0i / 0o | 93 |
