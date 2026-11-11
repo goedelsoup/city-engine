@@ -739,3 +739,9 @@ permit-to-completion time for a large apartment building. The gaps of developmen
 property-tax-base and levy-dwelling-value name what the pin adds: a built-on site's existing-use
 value, the Dallas–Fort Worth apartment price, and NAHB's construction cost. levy-dwelling-value's
 rationale now gives 305,370 over 1.34, or 227,888 2024 dollars.
+
+At f9b44eba midblock-crossing-speed is removed and midblock-crossing-gap-set added, a selection with
+value elderly-over-20-percent. Its gap says the pack's two TCQSM sets differ only in walking speed,
+1.0 m/s where the elderly are over 20 percent of walkers and 1.2 m/s otherwise, and that the game's
+city carries no ages. Its rationale takes the slower set, the longer gap, as the nearer of the two
+to the 1.07 m/s clearance speed.
