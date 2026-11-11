@@ -426,3 +426,8 @@ At 33d6ecd2 the binding adds CTM_NODE and meso_model, which requires the cell tr
 at meso, and game_meso_merge_shares and game_meso_lane_group_diverge, which refuse any value but
 in-proportion-to-offers and lane-group-share. mobil_keep_right reads v_crit from the set and no
 longer takes it as an argument.
+
+At 5d50eabf the binding adds MTC_1990_SAMPLE_SET and estimation_sample. game_traveller takes the
+travel-demand pack and reads the out-of-vehicle times, the shared rides' extra times and the bike
+speed from the sample set; game_shared_ride_3plus_occupancy takes the pack and reads the
+sample-set parameter its selection names, refusing a bare number.

@@ -49,3 +49,18 @@ london-charge-cuts-zone-vkt -15% and london-charge-cuts-zone-entries -18% (2003 
 added-lane-km-raises-vkt 1.03, an elasticity now sourced from valuation/vkt-lane-km-elasticity.yml,
 and roadspace-removal-cuts-screenline-traffic -10.6%, the median of 62 results on the treated
 road's prior traffic.
+
+Re-read at 5d50eabf, pinned at travel-demand 0bebf6c404590d72. Model 26W gains a second set,
+mtc-1990-estimation-sample, curated from two finding nodes on the 1990 Bay Area work sample: its
+parameters carry no symbol and none is a coefficient. sample_da_ovt is 3.0 min and sample_sr_ovt
+3.0 min, out of the vehicle driving alone and in either shared ride; sample_sr2_extra_ivt 5.0 min
+and sample_sr3_extra_ivt 7.0 min, the extra in-vehicle time of the two shared rides; sample_bike_speed
+15.0 km/h over in-vehicle and out-of-vehicle time together and sample_bike_ivt_speed 17.4 km/h in
+the vehicle; sample_cbd_share 28.9%, the workers in a CBD zone; all at verified.
+sample_sr3_cost_occupancy is 3.5 persons/veh, the riders the sample splits a car's cost among, at
+inference, and sample_sr3_recorded_occupancy 3.9 persons/veh, the mean the workers who chose a
+shared ride of three or more recorded, at verified. The omissions list three sample values withheld
+for a unit the schema lacks: household income, median 55.0 thousand 1990 dollars, for want of
+1000 USD1990; vehicles a worker, median 1.00, for want of veh/worker; and drive alone's cost, 9.19
+cents a mile plus 6.2 a trip outside the CBDs, for want of money over a distance. Table 9-3's set,
+the effects and McFadden 1974 are unchanged.

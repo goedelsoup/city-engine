@@ -186,3 +186,8 @@ report. Conformance stays 20 of 39, every outcome matching the baseline.
 At 33d6ecd2 the meso line names traffic-design's cell transmission model,
 model/cell-transmission-model.yml, and the defaults meso-vehicle-flow-density, meso-merge-shares
 and meso-lane-group-diverge; no outcome or figure moves, 20 of 39 passing.
+
+At 5d50eabf, with travel-demand re-pinned at 0bebf6c, the report's shared ride of three or more
+carries 3.5, the pack's estimation-sample occupancy a gameplay default picks, and says the times
+out of the vehicle, the extra times and the bike speed are read from the same set. Conformance
+stays 20 of 39, every outcome matching the baseline.

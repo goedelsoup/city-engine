@@ -718,3 +718,14 @@ pack: meso-vehicle-flow-density names the trapezoid and δ 0.25 and the v, q_max
 gives; micro-lane-change-rules says v_crit is exported, as the preprint's example;
 micro-give-way-at-b-safe says the simulator's junction rule is held in prose and not exported;
 meso-amber says the cell transmission model charges no lost time. No value changes.
+
+At 5d50eabf six travel-demand entries are retired, their values now read from Model 26W's
+estimation sample: macro-drive-alone-out-of-vehicle (2 min, now 3.0),
+macro-shared-ride-2-out-of-vehicle (4, now 3.0), macro-shared-ride-3plus-out-of-vehicle (6, now
+3.0), macro-shared-ride-2-extra-time (5, now 5.0), macro-shared-ride-3plus-extra-time (10, now
+7.0) and macro-bike-speed (15 km/h, now 15.0). macro-shared-ride-3plus-occupancy becomes a
+selection of the set's sample_sr3_cost_occupancy, 3.5 where it was 3, the cost occupancy picked
+over the recorded 3.9. The gaps of macro-traveller-income, macro-traveller-vehicles-per-worker
+and macro-car-cost-per-km name the sample's values the pack withholds for a unit; macro-work-zone-cbd
+names the sample's 28.9% share; cordon-charge-days-a-year says the charges' effects carry
+magnitudes; and the two employment density entries name the new pin. Those values do not change.
