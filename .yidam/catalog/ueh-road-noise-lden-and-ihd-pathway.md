@@ -24,3 +24,9 @@ packs/urban-environment-health.json exports the effect road-noise-raises-ihd-inc
 relative per 10 dB at inference, with the threshold only in its basis text, and exports neither
 the 5 dB nor the 10 dB penalty. Its figures are urban-environment-health's claims; this corpus
 cites them only for what the engine reads around the pack.
+
+Read again at 5ad1102. exposure/road-traffic-noise-lden.yml holds Annex I's default hours: "The
+day is 12 hours, the evening 4 and the night 8, by default 07.00 to 19.00, 19.00 to 23.00 and 23.00
+to 07.00 local time. A Member State chooses when the day starts, and may shorten the evening by one
+or two hours and lengthen the day or night to match", at verified, held since 4fb28bf. The pack
+still exports none of the node's figures.

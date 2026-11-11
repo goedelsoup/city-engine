@@ -418,3 +418,6 @@ entering_pick. Office takes montgomery-2024's share beside san-mateo-2025's rate
 At 6864e01c game_pavement reads Z_R and the terminal serviceability from the AASHTO set by the
 parameters their defaults name, and the design period, in years, from the design-ESAL set the
 pavement-esal-heavy-factor pick names. The subgrade modulus and the growth factor stay defaults.
+
+At 3503c53a game_asphalt_albedo's doc says that a resurfacing restarts the street at the first
+reflectance is the set's context; its reads are unchanged.

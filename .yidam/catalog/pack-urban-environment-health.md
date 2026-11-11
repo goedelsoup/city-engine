@@ -53,3 +53,10 @@ sends vehicle-km disaggregated by speed to Tier 2, leaving Tier 1's defaults for
 alone", at verified. Tier-2's context adds that Tier 1's passenger cars are "small or larger
 family cars" and its factors equal the medium ICE rows. No model, term or effect is added or
 removed, and no value already pinned changes.
+
+Re-read at 3503c53a, pinned at urban-environment-health 5ad1102259b4. The asphalt albedo set
+epa-2012 gains a context: "No course from asphalt's initial to its aged reflectance is held, in
+the chapter or in Pomerantz et al. 2000, so a straight line between them is a reader's
+assumption", at inference; "A street resurfaced with asphalt concrete starts again at the fresh
+value", at inference; and a chip seal is a resurfacing that does not restart, at verified. No
+model, term, set, value or effect is added or removed, and no value already pinned changes.
