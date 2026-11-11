@@ -36,7 +36,7 @@ fn main() -> Result<(), String> {
     let mut ring_charge = None;
     for (name, ring) in [("as founded", false), ("ring", true)] {
         let mut game = Game::load(&root)?;
-        game.open_ledger(Ledger::new(game.budget(&budget, 100.0)?, &budget.streets, &b, &l));
+        game.open_ledger(Ledger::new(game.budget(&budget, 100.0)?, &b, &l));
         if ring {
             let segments = game.city().ring();
             game.build(&segments, &StreetBuildingDefaults { construction: 0.0, ..b })?;

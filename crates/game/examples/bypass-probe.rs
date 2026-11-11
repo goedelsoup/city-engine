@@ -17,7 +17,7 @@
 //!
 //!     cargo run --release -p game --example bypass-probe -- [km/h]
 
-use game::{BudgetDefaults, Game, NoiseExposureDefaults, Place, SpeedLimitDefaults, StreetBuildingDefaults};
+use game::{Game, NoiseExposureDefaults, Place, SpeedLimitDefaults, StreetBuildingDefaults};
 use sim_core::assign::{arcs, Bpr};
 use sim_core::network::{LaneGraph, LinkId};
 
@@ -84,7 +84,6 @@ fn main() -> Result<(), String> {
     let n = NoiseExposureDefaults::load(&root)?;
     let limit = SpeedLimitDefaults::load(&root, Some(km_h))?.limit;
     let b = StreetBuildingDefaults::load(&root)?;
-    let costs = BudgetDefaults::load(&root)?.streets;
     let city = Game::load(&root)?;
     let homes = city.streets_beside_homes();
     let ring = city.city().ring();
@@ -184,10 +183,9 @@ fn main() -> Result<(), String> {
     );
     let metres = city.city().lane_metres(&ring);
     println!(
-        "the ring lays {metres:.0} lane-metres of through lane, costing {:.0} dollars of {} at the price of {:?}",
-        city.build_cost(&ring, &costs, &b),
-        costs.year,
-        b.stand_in
+        "the ring lays {metres:.0} lane-metres of through lane, costing {:.0} dollars of {} at the price of new construction",
+        city.build_cost(&ring, &b),
+        b.year
     );
     Ok(())
 }

@@ -17,7 +17,7 @@ use std::thread::{self, JoinHandle};
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
-use game::{BudgetDefaults, Control, Game, NoiseExposureDefaults, Segment, StreetBuildingDefaults, StreetCostDefaults};
+use game::{Control, Game, NoiseExposureDefaults, Segment, StreetBuildingDefaults};
 use sim_core::network::LinkId;
 
 use crate::City;
@@ -63,7 +63,6 @@ pub struct Outlook {
 pub struct Streets {
     pub on: bool,
     building: StreetBuildingDefaults,
-    costs: StreetCostDefaults,
     noise: NoiseExposureDefaults,
     /// The segments picked to build, in order.
     pub picked: Vec<Segment>,
@@ -86,7 +85,6 @@ impl Streets {
         Ok(Streets {
             on: false,
             building: StreetBuildingDefaults::load(root)?,
-            costs: BudgetDefaults::load(root)?.streets,
             noise: NoiseExposureDefaults::load(root)?,
             picked: Vec::new(),
             demolishing: None,
@@ -192,12 +190,11 @@ impl Streets {
             if !self.picked.is_empty() {
                 let city = game.city();
                 s.push_str(&format!(
-                    "\n{} segments picked: {:.0} lane-metres, {:.0} dollars of {} at the price of {:?}",
+                    "\n{} segments picked: {:.0} lane-metres, {:.0} dollars of {} at the price of new construction",
                     self.picked.len(),
                     city.lane_metres(&self.picked),
-                    game.build_cost(&self.picked, &self.costs, &self.building),
-                    self.costs.year,
-                    self.building.stand_in
+                    game.build_cost(&self.picked, &self.building),
+                    self.building.year
                 ));
                 if let Some(e) = city.build_refusal(&self.picked) {
                     s.push_str(&format!("; not yet buildable: {e}"));

@@ -41,7 +41,7 @@ fn main() -> Result<(), String> {
     for (name, segments) in cases {
         let mut game = Game::load(&root)?;
         game.set_demand(game.city().demand.clone(), &macro_, Some(&fleet))?;
-        game.open_ledger(Ledger::new(game.budget(&budget, 100.0)?, &budget.streets, &b, &l));
+        game.open_ledger(Ledger::new(game.budget(&budget, 100.0)?, &b, &l));
         if !segments.is_empty() {
             game.build(&segments, &StreetBuildingDefaults { construction: 0.0, ..b })?;
             game.set_speed(1.0);
