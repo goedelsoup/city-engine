@@ -119,6 +119,12 @@ description: |
   [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md). The permissive
   period was chosen for what the engine can run, as protected-only turns were, and adopts no
   finding on safety either way. [inference]
+  At 0bd97e7 traffic-design reads Chen, Chen and Ewing's abstract on 68 New York City
+  intersections, "the protected-only signal phasing does reduce the left-turn crashes and
+  pedestrian crashes", offset by "a possible increase in over-taking crashes", and gives no size.
+  [verified] Source: [protected left-turn phasing](../../catalog/td-protected-left-turn-phasing.md).
+  The direction weighs against a permissive period for walkers, but with no size the engine has
+  nothing to set against the delay the period saves. [inference]
   **The delay below capacity.** At b3f596a7 traffic-design holds Troutbeck and Brilon's delay
   to a giving-way stream in model/gap-acceptance-queue-delay.yml, but the pack leaves it out
   for "no parameter set: no parameter node is a parameter-of it, and none is curated", and
