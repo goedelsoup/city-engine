@@ -16,7 +16,7 @@ use game::{BudgetDefaults, DevelopmentDefaults, FleetDefaults, Game, MacroDefaul
 
 fn main() -> Result<(), String> {
     let number = |n: usize, or: f64| std::env::args().nth(n).map_or(Ok(or), |y| y.parse().map_err(|_| format!("not a number: {y}")));
-    let (years, rounds) = (number(1, 100.0)?, number(2, 8.0)? as usize);
+    let (years, rounds) = (number(1, 100.0)?, number(2, 12.0)? as usize);
     let root = pack::repo_root()?;
     let b = BudgetDefaults::load(&root)?;
     let d = DevelopmentDefaults::load(&root)?;
