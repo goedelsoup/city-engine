@@ -172,9 +172,10 @@ slice of traffic:
   1.6% of the busiest hour's trips run block to block, so it leaves walking's share at 0.0983, as
   founded (`--example near-trips-probe`). `larger-city.toml` is a second map, 49 blocks with one
   site a side, loaded by `Game::load_map`, on which 53.6% of those trips run block to block and
-  walking's share is 0.2745. There near trips and five rounds of development, founded on that map
-  by `DevelopmentDefaults::founded_on`, raise the share to 0.2771, but the shorter trips walk
-  fewer minutes, and HEAT's risk off falls from 0.02178 to 0.02165
+  walking's share is 0.2775. Near trips spread its blocks' trips farther apart than the gravity
+  model does, so with five rounds of development, founded on that map by
+  `DevelopmentDefaults::founded_on`, they lower the share to 0.2770, while the trips walked are
+  longer and HEAT's risk off rises from 0.02161 to 0.02165
   (`--example near-trips-probe -- 5 larger-city.toml`). The viewer and the headless example
   take a map too, `cargo run --release -p viewer -- larger-city.toml` and
   `--example headless -- 10 10 larger-city.toml`, and the viewer founds its prices and rounds of
@@ -220,7 +221,7 @@ slice of traffic:
   arterial, shared over its two lanes, about 1,331 2021 dollars a lane-metre, a gameplay default
   picking one of the five models civic-infrastructure's pack exports. A ring round the grid, 8960
   lane-metres at 11.9 million 2021 dollars, takes the traffic between gates off the homes: the
-  vehicle-km beside homes fall from 14913 to 1798 and the average dwelling hears 58.97 dB
+  vehicle-km beside homes fall from 14912 to 1798 and the average dwelling hears 58.97 dB
   rather than 66.79, because a signalled junction costs about 25.6 s straight on at no flow
   and a ring segment 5.7 s. With it open every street but a gate's may be closed, and each
   closure still makes the homes louder (`--example bypass-probe`).
@@ -228,7 +229,7 @@ slice of traffic:
   and dwellings, and the rest splits evenly between two halves that keep its land use, each
   with its own kerbs and trip end; demolishing the street makes it whole again without the
   strip. Across the office block the new street carries 1004 vehicles a day and the block's
-  loudest side falls from 66.54 to 65.32 dB; across a home block its price of a dwelling's
+  loudest side falls from 66.54 to 65.31 dB; across a home block its price of a dwelling's
   floor rises from 0.9489 to 1.0583 (`--example cut-block-probe`). A second street the other
   way cuts a block into quarters, leaving 0.6782 of it, and one that would cross a block only
   part way is refused. Prices stay with the block, and development grows each part alike: a
@@ -292,9 +293,9 @@ revenue to set against them yet.
 Heavier axle loading wears those pavements faster (`--example pavement-load-probe`). On
 pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
 the streets' mean serviceability after 15 years from 2.5 to 1.47, and twice it to 0.39, every
-street worn out before then. Development in the starter city stops after 777 rounds, when 52
+street worn out before then. Development in the starter city stops after 870 rounds, when 52
 streets carry more than they were built for and wear out early, and the city's ESALs have risen
-from 26,901.7 to 515,009.7 a weekday. Over 12 rounds they rise 0.03%, to 26,909.4, as the grown
+from 26,901.3 to 1,036,819.0 a weekday. Over 12 rounds they rise 0.03%, to 26,909.0, as the grown
 homes send trucks of their own, though gate-to-gate trucks
 fall, because the trip distribution draws to each end in proportion to what every end sends: the grown block
 draws more of the industrial gates' heavy trips, fewer of them cross the city to other gates,
@@ -304,8 +305,8 @@ pack names.
 Each street is designed once, for the weekday ESALs it carries as the city is founded, and
 wears by those it carries now, a gameplay default (`pavement-design-load`), so development
 reaches the street budget (`--example development-budget-probe`), though in the starter city
-too little to show: the street line stays within 1.7% of 262.9 thousand 2002 dollars a year over
-100 years through 12 rounds, no link moving more than 0.7% from its design. The heavy trips follow the
+too little to show: the street line stays within 1.2% of 261.9 thousand 2002 dollars a year over
+100 years through 12 rounds, no link moving more than 0.8% from its design. The heavy trips follow the
 assignment's own routes, as marked trips that take every step its other trips take; each put
 whole on its cheapest route instead, they jump between nearly tied routes as development
 nudges the costs, swinging links' heavy vehicles by up to 17.0%, and before the homes sent
@@ -346,13 +347,13 @@ blocks at 17:00 it cuts vehicles crossing inward from 218 an hour to 199 at 4 do
 That is less than in the commute probe, because a trip in play also drives its distance beyond
 the gates, so the charge is a smaller part of what it costs.
 The split also walks and cycles some trips, and the game counts that time
-(`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,443.2 to
-2,490.8 person-hours and its cycling from 485.4 to 491.6. WHO HEAT is stated per person, so the
+(`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,443.1 to
+2,490.7 person-hours and its cycling from 485.4 to 491.6. WHO HEAT is stated per person, so the
 probe reads it on a worker whose every commute is the day's mean trip. That worker walks 31.41
 min a week with no charge and 32.02 with it, and HEAT takes 0.02057 and then 0.02097 off the
 risk: about a fiftieth more, against a twelfth off the traffic crossing in.
 Inside the zone, on the 12 links along the office blocks, the same charge cuts the day's
-vehicle-km by only 0.97%, from 4,205.1 to 4,164.4 (`--example zone-vkt-probe`). travel-demand's pack
+vehicle-km by only 0.97%, from 4,206.1 to 4,165.1 (`--example zone-vkt-probe`). travel-demand's pack
 gives London's zone vehicle-km −15%, 2003 against 2002, and the probe prints it beside its own; the engine's cordon charges trips into the
 blocks, not driving in the zone, so traffic passing through pays nothing.
 The game also counts the kilometres its vehicles drive, each trip's whole length, and apart
@@ -378,7 +379,7 @@ slope. The slope is against time to work, which falls as access rises, and compa
 one city, not households holding other things equal, so nothing is fitted to it.
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
-it as they were, 20,806 vehicles a day against 20,800, and the city drives 0.7% more, where the
+it as they were, 20,805 vehicles a day against 20,799, and the city drives 0.7% more, where the
 pack says traffic across a screenline falls. Opening the ring adds 43% to the lane-km and 6.9%
 to the vehicle-km, an elasticity of 0.19, the pack's sign, but only because trips take its
 longer way round: the engine's trips are ITE's for its land and never answer its streets, so
@@ -430,21 +431,21 @@ against 2,732.7 with one value for every dwelling (`--example priced-tax-probe`)
 2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
 not taxed, as no pack gives its value.
 The game gathers these into a budget of five lines (`--example budget-probe`): over 100 years
-it spends 262.9 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
+it spends 261.9 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
 mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
 dollars in property tax. It totals spending and takings only within a price year, so no year
 holds both sides and the city's balance is not one number; the averages move with the span,
 the streets' to 235.0 thousand and the mains' to 118.7 thousand over 60 years. The fifth line
 is what a cordon charge takes, in Model 26W's 1990 dollars, 0 until a charge is set: 4 dollars on
-the office blocks charges the 2,099 vehicles crossing in a day, on 250 days a year, a gameplay
-default for a year's weekdays, and takes 2,099.0 thousand 1990 dollars, alone in its price year
+the office blocks charges the 2,100 vehicles crossing in a day, on 250 days a year, a gameplay
+default for a year's weekdays, and takes 2,099.9 thousand 1990 dollars, alone in its price year
 (`--example budget-probe -- 100 4`).
 The game keeps a ledger of this money as it plays: an account for each price year, opened at
 nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
 which a street built is charged at its build cost in 2021 dollars as its works start.
 Demolishing gives nothing back, and no account is summed with another. A cross through a block
 is charged 1,278.1 thousand and the ring 11,928.8 thousand; the ring lowers the street improvements
-a year from 262.9 to 182.8 thousand 2002 dollars, as it takes wear off the grid, while a cross
+a year from 261.9 to 182.7 thousand 2002 dollars, as it takes wear off the grid, while a cross
 through the mixed block lowers the property tax from 2,450.0 to 2,410.7 thousand 2024 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
 The player can levy building homes, a share of construction cost the pro forma pays as it pays
@@ -467,7 +468,7 @@ a second-best for costs, the game's reckoning and not the corpus's: civic-infras
 that CPI-U prices what urban households buy, not what a utility or a city buys, and names a
 construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains.
 Neither reaches the takings' 2024 and 2025; at `9db9476` the pack adds FHWA's NHCCI, quarterly
-from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 625.2 thousand 2025
+from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 623.6 thousand 2025
 dollars a year and takes 3,272.2 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
 thousand, and with it built the carried balance is first not below zero after 6 budget years.
 From 2021 to 2022 ENR's index carries the ring's charge 0.7% lower than CPI-U does, so over the
@@ -603,7 +604,7 @@ starter city sets none. Under a permit of the most any block holds, 240 dwelling
 development at 1.5 stops after 87 rounds and at 1.4 after 95, every block at its permit.
 A permit that binds keeps a block's price up (`--example regulation-price-probe`). After 100
 rounds development leaves the mixed block at 1.0527 times the other blocks' price of a dwelling's
-floor; under permits of 160, 140 and 120 dwellings it stays at 1.1915, 1.2527 and 1.3263. That
+floor; under permits of 160, 140 and 120 dwellings it stays at 1.1916, 1.2527 and 1.3263. That
 is the sign urban-land-markets' pack gives for land-use regulation on sale prices.
 Development holds the city's workers, while the quantitative city's own closure lets them move
 freely to and from the wider economy at a reservation utility. The engine can open it, founded
@@ -781,7 +782,7 @@ Run one signalized approach with
   without, and meso's 111.9 against 107.9; those entering in minutes 40 to 60 take about 239 s on
   micro and 162 on meso, against 130 when meso saw no walkers. With letting in the game's
   default, micro's take 121.6 s and 113.3, and on the game's seed those entering in minutes 40
-  to 60 take about 230 s (`--example link-probe`), a little less than without it
+  to 60 take about 235 s (`--example link-probe`), a little less than without it
   (`--example late-hour-probe`). Micro's queue head moves off
   again from a stand each time walkers clear, which meso does not charge; charging meso's head
   lag from then, a sim-core trial off in the game, brings meso to about 168 s, still far short of micro
@@ -794,7 +795,7 @@ Run one signalized approach with
   right-turners, micro's queues discharge at least as fast, and walkers hold them about as long;
   the gap lies mostly at red (`--example turner-time-probe`, `meso-turner-time-probe`,
   `saturation-probe`). Most right-turn queues clear in a green on both tiers, but micro carries
-  about 0.6 more right-turners on each link from a gate through the cycle, most still moving as
+  about 0.2 more right-turners on each link from a gate through the cycle, most still moving as
   the green ends (`--example residual-queue-probe`), 20 m or more back from the line rather than
   standing at it (`--example green-end-probe`), mostly in a line of right-turners still drawing
   up in their one lane (`--example behind-probe`). From a gate both tiers send as many
@@ -826,13 +827,13 @@ Run one signalized approach with
   straight and right movements use it alike (`--example amber-pass-probe`).
   In the green, meso's extra left-turners go once the walkers clear, where micro's oncoming
   straight-on traffic fills more of the time (`--example left-clear-probe`).
-  That traffic shares a lane with right-turners and waits behind one held for walkers, 2.51 s
+  That traffic shares a lane with right-turners and waits behind one held for walkers, 2.44 s
   each between signals, where meso's straight-on queue is its own (`--example straight-hold-probe`).
   Micro still sends more straight on, but 92 of those are missed turns and meso loses none
   at its lines (`--example turn-account-probe`).
   Over route seeds micro's links between signals take on 404 fewer vehicles than meso's, mostly
   on hops between signals (`--example interior-entry-probe`).
-  Missed turns cost it at most 23 of those hops, on one seed of six; on the others they add hops
+  Missed turns cost it at most 3 of those hops, on one seed of six; on the others they add hops
   (`--example miss-route-probe`).
   The lens's route draws give meso's turning shares (`--example share-draw-probe`), and meso
   sends in them (`--example meso-share-probe`): most of the shortfall is micro's vehicles still on
@@ -865,7 +866,7 @@ Run one signalized approach with
   By the part of their own line's cycle, micro sends more left-turners than meso in the arrow
   and fewer on amber, where its standing left-turner stops; over the cycle the tiers send as
   many from a gate (`--example left-when-probe`).
-  Micro's larger arrow is its larger stock: it holds 0.07 to 0.34 more left-bound vehicles than
+  Micro's larger arrow is its larger stock: it holds 0.08 to 0.35 more left-bound vehicles than
   meso as every part of the cycle begins, and still sends a smaller share of those waiting as
   the arrow begins (`--example left-carry-probe`).
   Followed cycle by cycle, the left-turners micro's arrow leaves are mostly still moving up to
@@ -880,16 +881,16 @@ Run one signalized approach with
   reading of the manual puts a yellow arrow there, and bounds its critical gap to arrivals once
   the opposing queue has cleared, so neither tier's rule for those 6 s rests on the corpus.
   Built with left turns protected only, so the arrow ends in its own amber, the tiers' left
-  stocks nearly agree: micro's exceeds meso's by 0.04 to 0.07 a left turn a cycle, against
-  0.24 to 0.30 as the level has them (`--example protected-only-probe`).
+  stocks nearly agree: micro's exceeds meso's by 0.03 to 0.07 a left turn a cycle, against
+  0.27 to 0.34 as the level has them (`--example protected-only-probe`).
   Those 6 s are not where most of the split lies: a trial that shows a permissive left's line
-  its arrow's amber and all-red there (`Signals::arrow_amber`, off) leaves micro's excess at 0.26
-  to 0.32, no less than without it, and meso sends more than micro in the permissive green (`--example arrow-amber-probe`).
+  its arrow's amber and all-red there (`Signals::arrow_amber`, off) leaves micro's excess at 0.25
+  to 0.30, little less than without it, and meso sends more than micro in the permissive green (`--example arrow-amber-probe`).
   In that green neither tier sends much while the oncoming queue discharges; meso sends nearly
   three times micro's in the amber from a gate, and more mid-green between signals as walkers clear,
   both far below the gaps' capacity (`--example permissive-green-probe`).
   Letting micro's left-turner giving way go early in the amber, as meso's flow does
-  (`MicroSim::set_yield_on_amber`, off), cuts micro's excess from 0.24 to 0.30 to 0.06 to 0.15,
+  (`MicroSim::set_yield_on_amber`, off), cuts micro's excess from 0.27 to 0.34 to 0.04 to 0.17,
   though a few then reach their line after the all-red (`--example amber-yield-probe`).
   Mid-green micro is not short of left-turners at its line: most of its surplus over meso stands
   there behind one giving way, and its shortfall is in how often that one goes, mostly while
@@ -900,7 +901,7 @@ Run one signalized approach with
   Holding meso's left turn while the queue it gives way to discharges, after Fambro's model
   (`MesoSim::set_queue_clears_first`, off), takes about half that gap out of the first 3 s but
   none of the hour's: meso sends what it holds later in the green (`--example clears-first-probe`).
-  With both trials on, micro's excess is 0.06 to 0.13, nearly all of the cut micro's own
+  With both trials on, micro's excess is 0.03 to 0.16, nearly all of the cut micro's own
   (`--example paired-trials-probe`).
   Micro's left-turners spend 36 to 37 s on their link against meso's 23 to 27, standing about
   twice as long, though meso charges its start-up and slowing beyond the line
@@ -943,8 +944,8 @@ Run one signalized approach with
   between signals it is slower once its gap is clear (`--example left-head-hold-probe`).
   Room on the link it goes to is alike on both, and does not account for it
   (`--example left-exit-room-probe`).
-  Between signals its head stands at its line longer once its gap is clear, 2.26 s a spell
-  against 1.76 s (`--example left-clear-head-probe`).
+  Between signals its head stands at its line longer once its gap is clear, 2.25 s a spell
+  against 1.77 s (`--example left-clear-head-probe`).
   Those spells are mostly its own amber, more often between signals, and on green a pull-away
   more often on the free start (`--example left-spell-end-probe`).
   In its own amber micro's sends about two-fifths of meso's, most of its shortfall from a gate
@@ -973,8 +974,8 @@ Run one signalized approach with
   misses but cuts what micro sends over the hour by a seventh (`--example wait-course-probe`).
   Letting such a vehicle in instead, another, spares a sixth of the misses and keeps what
   leaves the city over the hour (`--example let-in-probe`); it is now the game's, the gameplay
-  default `micro-let-in`. With walkers it saves every vehicle about 1% of its time in the city
-  over the hour, 211.8 s against 214.3 on the mean of eight seeds (`--example late-hour-probe`).
+  default `micro-let-in`. With walkers it saves every vehicle about 0.3% of its time in the city
+  over the hour, 212.1 s against 212.8 on the mean of eight seeds (`--example late-hour-probe`).
   Nearly all of that falls on the links between signals, four-fifths of it standing
   (`--example let-in-cost-probe`).
   The holding back itself takes only a thirtieth of it, and of the vehicles held back for,
@@ -998,12 +999,12 @@ Run one signalized approach with
   turn puts there, and a third had paths naming the kerb lane they never reached
   (`--example came-on-probe`).
   With all three trials on, falling in, any-lane turns and keeping clear, micro misses about a third
-  as many turns as with letting in alone, for some 9.5% more time a vehicle, and close conflicts
+  as many turns as with letting in alone, for some 11.3% more time a vehicle, and close conflicts
   stay under one a run (`--example trials-together-probe`).
   Falling in is now the game's too, the gameplay default `micro-fall-in`; in the headless run over
   ten minutes it leaves the city's counts and smallest gap as they were.
   The left turns between signals it still misses come on off course beside a queue for the turn
-  reaching some 91 m back of 120, five in six of them held back for to no avail
+  reaching some 101 m back of 120, five in six of them held back for to no avail
   (`--example left-miss-probe`).
   Over the hour the left turn between signals sends as many as meso's with or without it, though one
   seed's hardest stop rises by a quarter (`--example let-in-hour-probe`).
@@ -1043,22 +1044,22 @@ Run one signalized approach with
   gives them no amplitude. Over that hour 40 of micro's 11,165 vehicles reaching a lane's end
   drove over a crossing in use, unable to stop; legs ran at 3.99 m/s against 5.53 without
   walkers, and 178 vehicles were on micro at the end, 105 of them standing, against 138 and 109.
-  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 89% of
+  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 90% of
   the time a vehicle was held for them fell on right turns from the kerb lane, and through
-  vehicles stood behind those turners, 6,461 vehicle-seconds. Micro records why it kept each
-  from the lane beside (`MicroSim::kept_lanes`): MOBIL refused that lane for 300 of them, and
-  for 6,161 never weighed it, since the vehicle turns right at the junction after and the lane
+  vehicles stood behind those turners, 7,782 vehicle-seconds. Micro records why it kept each
+  from the lane beside (`MicroSim::kept_lanes`): MOBIL refused that lane for 76 of them, and
+  for 7,706 never weighed it, since the vehicle turns right at the junction after and the lane
   beside leads only onto lanes of the next link that do not, and a lane is on course only if it
   leads on two links ahead. Tried one link ahead, or with one change back allowed, the course
   freed them, to 782 and 413 vehicle-seconds, but missed 118 and 76 turns against 17, so it
   stays. Until micro took a vehicle's
   course by link they could not change lane at all, as the lens draws a path lane by lane, and
   stood 16,929; with walkers the city's vehicles then stood 223,342 vehicle-seconds more than
-  without, and now 92,125. Over a third of what is left is the kerb lane standing at red, from
-  113,767 to 149,111 vehicle-seconds, as a turn held through its green leaves a queue.
-  Left-turn pockets stood at red 50,429 against 42,038: a left turner giving way to the
+  without, and now 91,452. Over a third of what is left is the kerb lane standing at red, from
+  118,677 to 161,132 vehicle-seconds, as a turn held through its green leaves a queue.
+  Left-turn pockets stood at red 45,952 against 45,530: a left turner giving way to the
   oncoming right-turners walkers hold is held by the same walkers, though micro counts it as
-  giving way. Left turns on the permissive green fell from 1,433 to 861, and more waited for
+  giving way. Left turns on the permissive green fell from 1,495 to 817, and more waited for
   the next arrow. A draft question asks traffic-design what pedestrians cost a
   turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
   Drive it with
