@@ -23,3 +23,16 @@ level content, not a corpus value. The cordon is the three blocks with offices o
 land use 710, set through Game::set_cordon, and a vehicle crosses inward when its trip starts
 outside them and ends inside. Its doc comment says the output is evidence about the engine and
 its defaults, never about cities.
+
+Read again at 0340dddb, every hour split at the busiest hour's settled congested flows. Its output:
+
+    the day: 49959 vehicles by ITE's rates, 42122 split, 0.843 of ITE; 17:00: 4456 and 3729 veh/h, 0.837
+    the cordon: the blocks [(2, 2), (3, 2), (2, 3)]
+      charge 0.00 1990 dollars: 218 veh/h cross inward at 17:00, +0.0% against the first; the city's trips 3729 veh/h
+      charge 0.50 1990 dollars: 216 veh/h cross inward at 17:00, -1.0% against the first; the city's trips 3727 veh/h
+      charge 1.00 1990 dollars: 213 veh/h cross inward at 17:00, -2.1% against the first; the city's trips 3724 veh/h
+      charge 2.00 1990 dollars: 209 veh/h cross inward at 17:00, -4.2% against the first; the city's trips 3720 veh/h
+      charge 4.00 1990 dollars: 199 veh/h cross inward at 17:00, -8.7% against the first; the city's trips 3710 veh/h
+
+The split runs 0.843 of ITE's vehicles over the day and 3729 an hour at 17:00, and a charge of 4 cuts
+the 218 crossing inward at 17:00 by 8.7%.
