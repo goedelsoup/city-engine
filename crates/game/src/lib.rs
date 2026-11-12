@@ -3460,12 +3460,9 @@ impl Game {
             permit: (self.permit != self.city.demand.permit).then(|| self.permit.unwrap_or(Permit { dwellings: None, floor_area: None })),
             settled: match (&self.city.deterrence, &self.gravity) {
                 (Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. }), _)
-                | (_, Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. })) => Some(Settled {
-                    b: *b,
-                    c: *c,
-                    blocks: d.cells.iter().map(|&(c, r)| [c, r]).collect(),
-                    times: d.times.clone(),
-                }),
+                | (_, Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. })) => {
+                    Some(Settled { b: *b, c: *c, blocks: d.cells.iter().map(|&(c, r)| [c, r]).collect(), times: d.times.clone() })
+                }
                 _ => None,
             },
         };
