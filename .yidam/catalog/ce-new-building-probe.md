@@ -54,3 +54,24 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    urban-land-markets' new building effect on nearby rent: Decrease, magnitude -6 Percent
+    blocks with new dwellings: [(2, 3)]
+      block   metres  price before  after   change
+      (1, 1)     268        0.9489  0.9563   +0.79%
+      (2, 1)     240        0.9801  0.9877   +0.78%
+      (3, 1)     268        0.9349  0.9423   +0.79%
+      (1, 2)     170        0.9908  0.9987   +0.79%
+      (1, 3)     120        0.9462  0.9537   +0.79%
+      (2, 3)       0        1.2673  1.2733   +0.47%
+      (3, 3)     120        0.9318  0.9392   +0.79%
+    within 250 m: 4 blocks besides the grown; 250 to 600 m: 2 blocks
+    against 250 to 600 m: grown blocks -0.309%, other blocks within 250 m +0.002%, all within 250 m -0.060%
+
+A round now grows the mixed block by one dwelling rather than a tenth, so the blocks around it
+move by 0.79% where they moved by about 2.1%.
