@@ -1,0 +1,34 @@
+class: engine-choice
+label: "Trip distribution feedback: settled when a pass would move less than 0.001 of the hour's block-to-block trips"
+description: |
+  A gameplay default, not a corpus claim: the gravity model's drive is settled by feedback from
+  assignment, the busiest hour's trips spread, assigned to user equilibrium and spread again on
+  the times averaged by the method of successive averages, until a pass moves less than 0.001 in 1
+  of the hour's block-to-block trips or SETTLING_PASSES, 50, are run. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 8317988e, and [the game
+  crate](../../catalog/ce-game.md) at 8317988e, settled_in.
+  Its gap is an absence: travel-demand holds that a gravity model's times are iterated with
+  assignment until the trip tables stop changing, and gives no measure of when they have.
+  [verified] Source: the entry's gap. The measure, the averaging and reading one hour's times for
+  the day are the engine's. [inference]
+  On the starter city and the larger city a settle from free flow takes 2 passes. [verified]
+  Source: [the settling probe](../../catalog/ce-settling-probe.md) at 9966c864. Over development
+  run to its end it takes 1 to 3 passes to round 650, then 5 and 7, and all 50 at round 800, so
+  that settle ends short of the measure; that was read by a run outside the repository, not a
+  probe. [verified] Source: [the pavement load probe](../../catalog/ce-pavement-load-probe.md) at
+  9966c864. How a settle starts, and what a saved map keeps of it, is [a decision of its
+  own](../design-decision/a-settle-starts-from-the-drive-last-settled-on.yml).
+properties:
+  choice_kind: gameplay-default
+  key: trip-distribution-feedback
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

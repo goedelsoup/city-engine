@@ -1,0 +1,32 @@
+class: design-decision
+label: A settle starts from the drive the city last settled on, and a saved map holds that drive
+description: |
+  settled_in starts the times from the city's own gamma deterrence wherever it holds a finite
+  drive between two cells and from free flow elsewhere, and when a pass would move less than [the
+  feedback's](../engine-choice/trip-distribution-feedback.yml) share it keeps the times that pass
+  started from, so a city nothing has changed keeps its drive in one pass. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 307f70f9. A saved map's game table holds the
+  drive as game.settled, and a loaded game puts it back when b and c are the defaults' and the
+  blocks are the settled cells, so it has the trips it was saved with; a map without it settles
+  from free flow. [verified] Source: the same. While near trips are set the gravity model's drive
+  is kept aside and settled again from when they are dropped. [verified] Source: the same.
+  The alternative was to settle every time from free flow, which reaches one drive for one city
+  but costs more passes each round. [inference] A settle so started is path dependent within the
+  feedback's share: a speed limit's levels, once lifted, agree only to within a hundredth of a dB.
+  [verified] Source: the same, whose tests hold it.
+  **What it does.** Development on the starter city, run as the pavement load probe runs it, now
+  stops after 870 rounds rather than 777, and loads the pavements with 1036819.0 weekday ESALs
+  against 515009.7. [verified] Source: [the pavement load
+  probe](../../catalog/ce-pavement-load-probe.md) at 9966c864. That reading changed with the
+  gravity model and the warm start together, and which of the two moved it is not separated.
+  [inference] The figures are evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: 307f70f9
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
