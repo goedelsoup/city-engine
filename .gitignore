@@ -81,6 +81,11 @@ dist/
 # the index in git, and `.yidam/index.lock` is the only part that travels (#895).
 .yidam/index/
 
+# The corpora `.yidam/tonpa.toml` depends on, as `yidam tonpa install` unpacks them: a build
+# product of the declaration and `tonpa.lock`, which are committed, and rebuilt from the
+# sibling's git objects at the pinned commit. Hundreds of files per corpus.
+.yidam/tonpa/*/
+
 # `yidam export --format bundle` output. Built by `release.yml` and attached to the release as
 # `bundle.yiz`; consumers fetch it from there, never from the tree.
 .yidam/bundle.yiz

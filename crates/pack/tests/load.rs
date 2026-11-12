@@ -39,6 +39,21 @@ fn corpora_toml_pins_each_pack_at_its_corpus_commit() {
     }
 }
 
+/// check-diff reads each corpus's classes from its tonpa dependency, so that dependency is
+/// pinned at the commit the pack came from: a re-pin moves both or neither.
+#[test]
+fn tonpa_pins_each_corpus_at_its_pack_commit() {
+    let read = |p: &str| -> toml::Table { toml::from_str(&std::fs::read_to_string(root().join(p)).unwrap()).unwrap() };
+    let (corpora, tonpa) = (read("corpora.toml"), read(".yidam/tonpa.toml"));
+    let deps = tonpa["dependencies"].as_table().unwrap();
+    for (name, c) in corpora["corpus"].as_table().unwrap() {
+        let Some(commit) = c.get("pack_commit").and_then(|p| p.as_str()) else { continue };
+        let dep = deps.get(name).unwrap_or_else(|| panic!("{name}: no tonpa dependency"));
+        assert_eq!(dep["path"].as_str(), c["path"].as_str(), "{name}: path");
+        assert_eq!(dep["rev"].as_str(), Some(commit), "{name}: rev");
+    }
+}
+
 #[test]
 fn an_open_tier_is_refused_by_name() {
     let mut v = traffic_design();

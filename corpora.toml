@@ -2,6 +2,10 @@
 # owning one question. The engine consumes what a corpus publishes (an engine pack and its
 # conformance fixtures, see docs/corpus-contract.md) and never edits a corpus. A corpus without
 # a pack entry publishes nothing the engine reads yet.
+#
+# Each corpus with a pack is also a tonpa dependency in .yidam/tonpa.toml, pinned at the same
+# commit so check-diff reads its classes as of the pack. A refresh that sets pack_commit moves
+# that pin too: `yidam tonpa add ../<corpus>@<pack_commit>`. A test holds the two equal.
 
 [corpus.traffic-design]
 path     = "../traffic-design"

@@ -1544,11 +1544,9 @@ cargo run --release -p conformance           # run fixtures; writes conformance/
                                              # exits 1 if any outcome differs from baseline.toml
 cargo run --release -p conformance -- --bless   # accept changed outcomes
 cargo run -p pack --bin check-spans          # fail if any cited span is no longer verbatim
-cargo run -p pack --bin mirror-ontologies    # copy the corpora's class names for check-diff
-cargo run -p pack --bin mirror-ontologies -- --check   # fail if that mirror is behind its pins
 cargo run -p pack --bin pack-inspect -- --inference   # list [inference] values in use
 cargo run -p conformance --bin engine-state  # each pin, pack counts and outcomes per corpus
-mise run engine-checks                       # check-spans, the mirror check and conformance, after a re-pin
+mise run engine-checks                       # check-spans, the tonpa pins and conformance, after a re-pin
 ```
 
 `engine-state` reads the baseline rather than running fixtures. `yidam run engine-state`
@@ -1560,13 +1558,15 @@ and held in the baseline like a pass or a fail.
 
 `check-spans` reads each corpus through its own pinned CLI (`<corpus>/.yidam/bin/yidam`).
 
-`mirror-ontologies` reads each corpus's `.ont.yml` files at its pinned commit with `git show`,
-and writes their names, merged by class, into `.yidam/corpus/`. Each mirrored file opens with
-a header naming the corpora and commits it came from, so `yidam check-diff` can ask whether a
-type the engine adds under `crates/` is one some corpus names. It never gates.
-`.yidam/authorship.yml` leaves `crates/pack` and `crates/conformance` out of that question.
-Re-run the mirror on every re-pin, then `mise run engine-checks`. That task is not part of
-`mise run ci`, because it reads the sibling corpora and a CI checkout has none.
+Each corpus is also a [tonpa](.yidam/.vendor/prelude/guidelines/directories.md) dependency in
+`.yidam/tonpa.toml`, a path pinned to the commit its pack came from. `yidam tonpa install`
+reads each corpus's `.yidam/corpus/` out of its git objects at that commit into
+`.yidam/tonpa/<name>/`, which git ignores, so `yidam check-diff` can ask whether a type the
+engine adds under `crates/` is one some corpus names. It never gates.
+`.yidam/authorship.yml` leaves `crates/pack` and `crates/conformance` out of that question. A
+test holds each `rev` equal to its `pack_commit`. On every re-pin, move it with
+`yidam tonpa add ../<corpus>@<pack_commit>`, then run `mise run engine-checks`. That task is
+not part of `mise run ci`, because it reads the sibling corpora and a CI checkout has none.
 
 ## Layout
 
@@ -1590,8 +1590,7 @@ Re-run the mirror on every re-pin, then `mise run engine-checks`. That task is n
 This repository also keeps a yidam corpus about the engine itself. It asks *what the engine is
 built to do, why it is built this way, and how well it reproduces what the corpora claim*. Its
 nodes are components, design decisions, contract terms, scenario kinds, corpus bindings,
-divergences and engine choices. Beside those seven classes, `.yidam/corpus/` holds the
-corpora's class names, mirrored for `check-diff`, with no instances. It holds no claim about cities, and exports nothing to the
+divergences and engine choices. It holds no claim about cities, and exports nothing to the
 engine or to any corpus. The plan is in
 [`docs/proposals/engine-corpus.md`](docs/proposals/engine-corpus.md).
 
