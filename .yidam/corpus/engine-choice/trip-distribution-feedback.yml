@@ -18,6 +18,10 @@ description: |
   probe. [verified] Source: [the pavement load probe](../../catalog/ce-pavement-load-probe.md) at
   9966c864. How a settle starts, and what a saved map keeps of it, is [a decision of its
   own](../design-decision/a-settle-starts-from-the-drive-last-settled-on.yml).
+  From 0340dddb the game's settle splits the trips by mode inside it, as [the split's car
+  time](macro-mode-split-car-time.yml) says, and a saved map holds the settled flows as well as the
+  drive. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 0340dddb,
+  the entry's used_by. The value is unchanged.
 properties:
   choice_kind: gameplay-default
   key: trip-distribution-feedback

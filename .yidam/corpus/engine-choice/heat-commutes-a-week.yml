@@ -1,5 +1,5 @@
 class: engine-choice
-label: "HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts"
+label: "HEAT commutes a week: 5.7 one-way commutes a worker, the walk to work WHO HEAT counts"
 description: |
   A gameplay default, not a corpus claim: from acb956cb a worker makes 10 one-way commutes a
   week, to work and back on five weekdays, every worker the same, so that WHO HEAT's walking
@@ -49,6 +49,21 @@ description: |
   commuting journeys a week for England's workers in 2013/14, which the engine has not yet taken
   up. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at d585e146.
   The value is unchanged.
+  **Taken up.** From 0340dddb the value is 5.7, a gap of kind unexported whose omitted node is
+  travel-demand's finding/dft-2017-england-commuting-trips-per-worker-week.yml, at verified, its
+  corpus now travel-demand, in place of an absent 10. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 0340dddb. So it now stands in for
+  travel-demand's node rather than for a count urban-environment-health does not hold, and the
+  figures above, read at 10, are history. [inference] Every figure a week in the commute health
+  probe is 0.57 of what 10 commutes gave: under Model 26W every worker walks 9.0, 9.2 and 13.3 min a
+  week at employment densities 0, 24 and 1068, and the engine's mode shares still walk and cycle
+  none. [verified] Source: [the commute health probe](../../catalog/ce-commute-health-probe.md) at
+  0340dddb. In play the mean worker walks 17.92 min a week and cycles 3.56 uncharged, HEAT taking
+  0.01173 and 0.00356 off the risk, and 18.27 and 3.61, 0.01196 and 0.00361, at a charge of 4,
+  which cuts the vehicles crossing in a day from 2291 to 2099. [verified] Source: [the active travel
+  probe](../../catalog/ce-active-travel-probe.md) at 0340dddb. The worker is still a reading of the
+  engine's mean trip, a commute a week now England's 2013/14 rate rather than five weekdays' round
+  trips. [inference]
 properties:
   choice_kind: gameplay-default
   key: heat-commutes-a-week
@@ -61,7 +76,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-binding
-  - target: ../corpus-binding/urban-environment-health.yml
+  - target: ../corpus-binding/travel-demand.yml
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
