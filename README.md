@@ -718,9 +718,20 @@ Run one signalized approach with
   and LU 820 per leasable area, the picks a gameplay default, since the pack exports nine
   jurisdictions' sets and names none. Half, because every trip runs from one end to another
   and makes an end at each. The blocks add about 7% to the sites' daily trip ends. Each end's
-  trips go to every other end in proportion to what that end sends, a
-  gravity model with no deterrence (a gameplay default, since no corpus exports a trip
-  distribution), so which way vehicles turn is the assignment's, not the level's. The city's
+  trips go to every other end by NCHRP 365's gamma gravity model, from travel-demand's pack:
+  what goes to the gates in proportion to what each gate sends, as a gate stands for many
+  sites beyond it, and what goes to the blocks spread over them in proportion to what each
+  sends times the friction factor t^b e^(ct) of the drive between them. Each block's trips are
+  drawn by home-based work's curve, b −0.020 and c −0.123 a minute, and the model is singly
+  constrained, each end sending what it sends and drawing what it is given: both gameplay
+  defaults, since the pack gives each trip purpose its own curve and travel-demand holds the
+  form open. The drive is fed back, as the corpus has it: the busiest hour's trips are spread on
+  the drive on empty streets, assigned, and spread again on the drive averaged over the passes
+  so far until a pass moves less than 0.1% of the trips between the blocks, a gameplay
+  default; on the starter city that takes two passes (`--example settling-probe`). The
+  blocks are about half a minute to a minute and a half apart, so the curve draws a block's
+  trips only a little nearer: in the busiest hour their mean drive falls from 37.2 s to 36.9 s.
+  Which way vehicles turn is the assignment's, not the level's. The city's
   demand follows the time of day: each game hour every site and block use sends that hour's
   share of its day's trips by its own land use, each gate's stream runs at what its sites send
   and each kerb's at a quarter of what its block's uses send, and macro
