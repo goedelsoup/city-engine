@@ -1091,3 +1091,9 @@ through it. Lens::set_closed closes a link in meso and its lanes in micro togeth
 At 52587c9b emission::AsphaltAlbedo takes the aging model's form, α0 + A·N^B with N the years since
 the surface was laid, held at α0 before then, in place of a straight line from an initial to an
 aged reflectance over a number of years.
+
+At c7decf31 proforma's ProForma gains cost_timing, the share of the build period elapsed at the
+mean construction dollar, and discounts the building's cost and fees over that share of the
+period rather than half of it. ProForma::growth gives the share floor grows by at a price, the
+price over break-even raised to an elasticity, less one, and nothing where the price is at or
+below break-even. The crate's 243 tests pass.

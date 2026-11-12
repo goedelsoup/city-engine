@@ -358,3 +358,7 @@ the pack's 1.34. The crate's 25 tests pass.
 At ffeec9a4 the streets panel prices a build with the building defaults alone and names their
 price year, and no longer loads the street costs. The budget test reads a debt limit of 5 budget
 years of takings. The crate's 25 tests pass.
+
+At fdbf2d89 the levy test reads 8.3 thousand 2025 dollars a dwelling at 5%, and the development
+test reads workers 1.01 times the founding after round 1, which grows only (2, 3) homes, and floor
+for work growing within eleven rounds. The crate's 25 tests pass.

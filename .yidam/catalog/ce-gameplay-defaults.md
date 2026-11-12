@@ -786,3 +786,15 @@ adds and why the game does not read it: SUDAS's mixes give no car's factor, its 
 from 2003 Q1 to 2025 Q2. ledger-debt-limit-years rises from 3 to 5 budget years, so the ring,
 now 14172.7 thousand carried against takings of 3272.2 thousand a year, still fits from an empty
 ledger and a second ring does not.
+
+At c7decf31 pro-forma-developer-profit and pro-forma-professional-fees are retired for
+pro-forma-profit-and-fees, a selection of the gla-2015-toolkit set, 20% and 12%, a pair one
+appraisal tool sets together. pro-forma-finance-rate, 8.09 %/yr, and pro-forma-build-period,
+21.7 mo, become selections at the bands' upper ends, and pro-forma-cost-timing, 0.40, a selection
+at the band's end nearest an even spread. development-step is retired for development-round-years,
+1 yr, absent as no corpus says how long a player's round is, and floor-supply-years, 2000 and 2010,
+unexported, quoting the elasticity node's decade of floorspace growth at inference.
+regional-growth becomes a selection, 0.97 %/yr, the band's middle, in place of an absent 2%.
+arsw-own-block-time is retired, as the pack carries Berlin's time. levy-dwelling-value is retired
+for levy-dwelling-cost, a selection of the permit valuation per new dwelling in buildings of five
+or more units, as the starter city's dwellings are flats.

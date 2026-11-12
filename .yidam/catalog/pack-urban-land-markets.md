@@ -64,3 +64,23 @@ USD2026/dwelling, both at inference and scoped against the pairings an engine wo
 omissions list the finance rate, 7.01 to 8.09 percent a year, and the build period, 7.5 to 21.7
 months, both at inference and withheld for a unit the schema lacked. Every ARSW and Ciccone–Hall
 parameter, the effects and the bands are unchanged.
+
+Re-read at c7decf31, pinned at urban-land-markets adfc721cc76a. The quantitative city gains two
+sets. berlin-2006-replication-matrix carries own_block_travel_time, 0.916 min, verified, Berlin's
+median time from a block to itself, with one_minus_alpha 0.2, one_minus_beta 0.25 and
+one_minus_mu 0.25. dallas-fort-worth-payroll-jobs-2024-2026 carries regional_growth, a band of
+0.84 to 1.1 %/yr at inference, with the same three shares. The pro forma gains five sets.
+gla-2015-toolkit gives developer_profit 20 % and professional_fees 12 %, verified points.
+nahb-ad-c-financing-survey-q2-2026 gives finance_rate, 7.01 to 8.09 %/yr.
+us-census-2025-permit-to-start-and-start-to-completion gives build_period, 7.5 to 21.7 mo, and
+cost_timing, 0.38 to 0.4 in 1. redevelopment-option-us-sales-restated-in-the-detroit-paper gives
+existing_use_value, 0.88 to 0.96 in 1. Each of those bands is at inference.
+baum-snow-and-han-2024-us-census-tracts gives floor_supply_elasticity, normal with mean 0.42 and
+sd 0.16 in 1, verified. In english-viability-guidance the landowner premium's band widens from
+10 to 20 % to 10 to 25 %. Values grow from 5 to 11, adding Tarrant's 2025 appraised values per
+square foot of gross floor in Fort Worth, low-rise office 115.88, mid- to high-rise office 69.7,
+retail 117.2 and apartments 144.32 USD2025/ft^2, each verified, and Dallas–Fort Worth office and
+retail transaction prices over the twelve months to Q1 2026, 320 and 372 USD2026/ft^2, at
+inference. Costs grow from 2 to 4 with the Census Bureau's Fort Worth permit valuations for
+2025, 294051 USD2025/dwelling for a single-family unit and 166349 for a unit in buildings of five
+or more, both verified. The effects are unchanged.

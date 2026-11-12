@@ -1195,3 +1195,18 @@ year's account, 2021, a sixth account beside 1990, 2002, 2023, 2024 and 2025. At
 4285161.73 2021 dollars a mile, a lane-metre costs about 1331.3 and the ring's 8960 lane-metres
 about 11928.8 thousand, 14172.7 thousand carried into 2025 dollars. The ledger and borrowing
 tests now read the build in 2021 and a debt limit of 5 budget years. The crate's 113 tests pass.
+
+At c7decf31 DevelopmentDefaults holds a round, a year in seconds, and an elasticity a round,
+0.042, read through binding::game_development_pace, in place of a step, and its growth is the
+round's share of the regional growth, about 0.0097. DevelopmentDefaults::growths gives a block's
+share for living, from the levied pro forma at its floor price, and for work, from the pro forma at
+its commercial price; develop grows each use by its block's share, rounded up, and down where a
+permit would be passed. LevyDefaults holds a cost, its year and its node, 166349 2025 dollars from
+the Fort Worth permit valuation for buildings of five or more units. BlockTimes reads the own
+block's time from urban-land-markets' pack, 0.916 minutes, so a block's commute to itself now
+takes 54.96 s on the diagonal of the times. The tests now hold that round 1 grows only the mixed
+block's homes, 120 to 121; that floor for work, which pays nowhere as founded, comes to pay as the
+workers grow; that at a decade's elasticity a round and no regional growth the rounds stop, and a
+permit of 150 dwellings holds the mixed block there; and that the open city's mixed block prices
+its dwellings' floor above the closed city's holding its founding's workers. The crate's 113
+tests pass.

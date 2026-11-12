@@ -210,3 +210,6 @@ At ffeec9a4, with civic-infrastructure re-pinned at 9db9476, the corpus header m
 shamir-and-howard-1979-and-tabesh-et-al-2009-restated-range and says the gameplay default
 water-main-break-set picks it. The pavement paragraph reads as before, worn out at 2.5.
 Conformance stays 20 of 39, every outcome matching the baseline.
+
+At fdbf2d89, with urban-land-markets re-pinned at adfc721, only the corpus header moves, to
+adfc721cc76a. Conformance stays 20 of 39, every outcome matching the baseline.
