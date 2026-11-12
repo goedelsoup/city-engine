@@ -141,7 +141,7 @@ slice of traffic:
   link: no bound corpus carries dispersion to a concentration, nor the background, incidence
   and population AirQ+ would need, so it does not run AirQ+ on them. Each block takes what its
   four kerbs emit, the links with it on their right (`--example block-pm25-probe`): in the
-  starter city every block's kerbs carry 1.57 to 1.65 g an hour from 07:00, and the mixed block,
+  starter city every block's kerbs carry 1.56 to 1.66 g an hour from 07:00, and the mixed block,
   with half the dwellings on the same frontage, about twice any other's per dwelling. The game
   also emits CNOSSOS-EU rolling noise on each link and beside each block
   (`--example rolling-noise-probe`), every vehicle a light one at reference conditions passing
@@ -157,25 +157,25 @@ slice of traffic:
   ischaemic heart disease is raised by about 1.064, and 40 rounds of growth add 0.05 dB.
   `Game::noise_health` weights that risk over the dwellings, and the viewer's `N` key shows it
   (`--example noise-health-probe`): every street signed 30 km/h lowers it from 1.06440 to
-  1.05018, the streets beside homes alone to 1.04989, and no lever brings a dwelling under the
+  1.05018, the streets beside homes alone to 1.04988, and no lever brings a dwelling under the
   threshold. It counts no cases, since the corpus holds no baseline incidence for any city.
   `Game::active_health` gives WHO HEAT's benefit of the walking and cycling the day's trips make,
   for a worker making each commute at the mean trip, and `N` shows it too
-  (`--example active-health-probe`): walking takes 0.02057 off the risk as founded, and no lever
-  moves it past 0.02097. A trip walks its shortest way on foot between its links, along any
+  (`--example active-health-probe`): walking takes 0.01173 off the risk as founded, and no lever
+  moves it past 0.01196. A trip walks its shortest way on foot between its links, along any
   street either way and those closed to vehicles too, rather than its drive, which leaves the
-  founded city walking 31.41 min a week. Closing streets to vehicles, one or four together,
+  founded city walking 17.92 min a week. Closing streets to vehicles, one or four together,
   moves that by no more than 0.02 min while it adds up to 8.0% to the vehicle-km a day
   (`--example on-foot-probe`). `Game::set_near`, a trial that is off unless set, spreads what
   each end sends to the blocks by ARSW's commuting decay in the time between them, its gates'
   share untouched, and `N` gives the trips walked and walking's share. In the starter city only
-  1.6% of the busiest hour's trips run block to block, so it leaves walking's share at 0.0983, as
+  1.6% of the busiest hour's trips run block to block, so it leaves walking's share at 0.0984, as
   founded (`--example near-trips-probe`). `larger-city.toml` is a second map, 49 blocks with one
   site a side, loaded by `Game::load_map`, on which 53.6% of those trips run block to block and
-  walking's share is 0.2775. Near trips spread its blocks' trips farther apart than the gravity
+  walking's share is 0.2776. Near trips spread its blocks' trips farther apart than the gravity
   model does, so with five rounds of development, founded on that map by
-  `DevelopmentDefaults::founded_on`, they lower the share to 0.2770, while the trips walked are
-  longer and HEAT's risk off rises from 0.02161 to 0.02165
+  `DevelopmentDefaults::founded_on`, they lower the share to 0.2771, while the trips walked are
+  longer and HEAT's risk off rises from 0.01232 to 0.01235
   (`--example near-trips-probe -- 5 larger-city.toml`). The viewer and the headless example
   take a map too, `cargo run --release -p viewer -- larger-city.toml` and
   `--example headless -- 10 10 larger-city.toml`, and the viewer founds its prices and rounds of
@@ -221,7 +221,7 @@ slice of traffic:
   arterial, shared over its two lanes, about 1,331 2021 dollars a lane-metre, a gameplay default
   picking one of the five models civic-infrastructure's pack exports. A ring round the grid, 8960
   lane-metres at 11.9 million 2021 dollars, takes the traffic between gates off the homes: the
-  vehicle-km beside homes fall from 14912 to 1798 and the average dwelling hears 58.97 dB
+  vehicle-km beside homes fall from 14909 to 1802 and the average dwelling hears 58.97 dB
   rather than 66.79, because a signalled junction costs about 25.6 s straight on at no flow
   and a ring segment 5.7 s. With it open every street but a gate's may be closed, and each
   closure still makes the homes louder (`--example bypass-probe`).
@@ -229,7 +229,7 @@ slice of traffic:
   and dwellings, and the rest splits evenly between two halves that keep its land use, each
   with its own kerbs and trip end; demolishing the street makes it whole again without the
   strip. Across the office block the new street carries 1004 vehicles a day and the block's
-  loudest side falls from 66.54 to 65.31 dB; across a home block its price of a dwelling's
+  loudest side falls from 66.54 to 65.32 dB; across a home block its price of a dwelling's
   floor rises from 0.9489 to 1.0583 (`--example cut-block-probe`). A second street the other
   way cuts a block into quarters, leaving 0.6782 of it, and one that would cross a block only
   part way is refused. Prices stay with the block, and development grows each part alike: a
@@ -293,9 +293,9 @@ revenue to set against them yet.
 Heavier axle loading wears those pavements faster (`--example pavement-load-probe`). On
 pavements built for the city as it loads, a heavy share 1.5 times the industrial parks' lowers
 the streets' mean serviceability after 15 years from 2.5 to 1.47, and twice it to 0.39, every
-street worn out before then. Development in the starter city stops after 870 rounds, when 52
+street worn out before then. Development in the starter city stops after 788 rounds, when 52
 streets carry more than they were built for and wear out early, and the city's ESALs have risen
-from 26,901.3 to 1,036,819.0 a weekday. Over 12 rounds they rise 0.03%, to 26,909.0, as the grown
+from 26,901.3 to 538,539.4 a weekday. Over 12 rounds they rise 0.03%, to 26,909.0, as the grown
 homes send trucks of their own, though gate-to-gate trucks
 fall, because the trip distribution draws to each end in proportion to what every end sends: the grown block
 draws more of the industrial gates' heavy trips, fewer of them cross the city to other gates,
@@ -305,8 +305,8 @@ pack names.
 Each street is designed once, for the weekday ESALs it carries as the city is founded, and
 wears by those it carries now, a gameplay default (`pavement-design-load`), so development
 reaches the street budget (`--example development-budget-probe`), though in the starter city
-too little to show: the street line stays within 1.2% of 261.9 thousand 2002 dollars a year over
-100 years through 12 rounds, no link moving more than 0.8% from its design. The heavy trips follow the
+too little to show: the street line stays within 1.2% of 261.5 thousand 2002 dollars a year over
+100 years through 12 rounds, no link moving more than 0.9% from its design. The heavy trips follow the
 assignment's own routes, as marked trips that take every step its other trips take; each put
 whole on its cheapest route instead, they jump between nearly tied routes as development
 nudges the costs, swinging links' heavy vehicles by up to 17.0%, and before the homes sent
@@ -335,25 +335,28 @@ pack gives the Stockholm charge's effect on cordon crossings as −21.0% in its 
 own, labelled as the corpus's, and fits nothing to them.
 Mode choice also runs in play. Each hour's light vehicles, ITE's trip ends, become person trips
 at NCHRP 758's baseline, are split by Model 26W, and the vehicles they would drive are routed;
-heavy vehicles are not split. A trip's car time is its quickest route on empty streets plus its
-distance beyond the gate, so congestion does not feed back. Feeding it back barely matters
-here: splitting the busiest hour at its own assignment's flows until it settles moves it from
-3,730 to 3,729 vehicles an hour, since the streets run 4.3% slower than empty and most of a
-trip's time is beyond the gates (`--example congested-split-probe`). The worker, the car's cost and the
+heavy vehicles are not split. A trip's car time is its quickest route at the settled congested
+flows plus its distance beyond the gate: the split runs inside the gravity model's feedback
+settle on the busiest hour, each pass splitting the spread trips at the car times of the flows
+averaged so far and assigning them, and every hour is then split at the busiest hour's settled
+flows, the gameplay default `macro-mode-split-car-time`. Splitting again at the assignment's
+own flows round after round leaves the busiest hour at 3,729 vehicles an hour, its largest
+change 0.000, as the split in play is already settled at its own traffic; the streets run 4.3% slower than empty and most of a trip's time is beyond
+the gates (`--example congested-split-probe`). The worker, the car's cost and the
 density are five gameplay defaults, the commute probes' figures; the shared rides' times and the
-bike's speed are Model 26W's estimation sample's, from travel-demand's pack. Over the day the game runs 42,129 of the 49,959 vehicles ITE's rates give, 0.843
+bike's speed are Model 26W's estimation sample's, from travel-demand's pack. Over the day the game runs 42,122 of the 49,959 vehicles ITE's rates give, 0.843
 (`--example play-split-probe`). `Game::set_cordon` puts the charge into play: over the office
 blocks at 17:00 it cuts vehicles crossing inward from 218 an hour to 199 at 4 dollars, 8.7%.
 That is less than in the commute probe, because a trip in play also drives its distance beyond
 the gates, so the charge is a smaller part of what it costs.
 The split also walks and cycles some trips, and the game counts that time
-(`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,443.1 to
-2,490.7 person-hours and its cycling from 485.4 to 491.6. WHO HEAT is stated per person, so the
-probe reads it on a worker whose every commute is the day's mean trip. That worker walks 31.41
-min a week with no charge and 32.02 with it, and HEAT takes 0.02057 and then 0.02097 off the
+(`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,445.7 to
+2,493.3 person-hours and its cycling from 485.9 to 492.2. WHO HEAT is stated per person, so the
+probe reads it on a worker whose every commute is the day's mean trip. That worker walks 17.92
+min a week with no charge and 18.27 with it, and HEAT takes 0.01173 and then 0.01196 off the
 risk: about a fiftieth more, against a twelfth off the traffic crossing in.
 Inside the zone, on the 12 links along the office blocks, the same charge cuts the day's
-vehicle-km by only 0.97%, from 4,206.1 to 4,165.1 (`--example zone-vkt-probe`). travel-demand's pack
+vehicle-km by only 0.98%, from 4,205.7 to 4,164.7 (`--example zone-vkt-probe`). travel-demand's pack
 gives London's zone vehicle-km −15%, 2003 against 2002, and the probe prints it beside its own; the engine's cordon charges trips into the
 blocks, not driving in the zone, so traffic passing through pays nothing.
 The game also counts the kilometres its vehicles drive, each trip's whole length, and apart
@@ -379,7 +382,7 @@ slope. The slope is against time to work, which falls as access rises, and compa
 one city, not households holding other things equal, so nothing is fitted to it.
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
-it as they were, 20,805 vehicles a day against 20,799, and the city drives 0.7% more, where the
+it as they were, 20,801 vehicles a day against 20,795, and the city drives 0.7% more, where the
 pack says traffic across a screenline falls. Opening the ring adds 43% to the lane-km and 6.9%
 to the vehicle-km, an elasticity of 0.19, the pack's sign, but only because trips take its
 longer way round: the engine's trips are ITE's for its land and never answer its streets, so
@@ -431,21 +434,22 @@ against 2,732.7 with one value for every dwelling (`--example priced-tax-probe`)
 2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
 not taxed, as no pack gives its value.
 The game gathers these into a budget of five lines (`--example budget-probe`): over 100 years
-it spends 261.9 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
+it spends 261.5 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
 mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
 dollars in property tax. It totals spending and takings only within a price year, so no year
 holds both sides and the city's balance is not one number; the averages move with the span,
 the streets' to 235.0 thousand and the mains' to 118.7 thousand over 60 years. The fifth line
 is what a cordon charge takes, in Model 26W's 1990 dollars, 0 until a charge is set: 4 dollars on
-the office blocks charges the 2,100 vehicles crossing in a day, on 250 days a year, a gameplay
-default for a year's weekdays, and takes 2,099.9 thousand 1990 dollars, alone in its price year
+the office blocks charges the 2,099 vehicles crossing in a day, on 250 days a year, London's charging days read
+from a travel-demand node its pack leaves out, at `[inference]`, over Stockholm's some 225,
+which rest on a question its node holds open, and takes 2,099.3 thousand 1990 dollars, alone in its price year
 (`--example budget-probe -- 100 4`).
 The game keeps a ledger of this money as it plays: an account for each price year, opened at
 nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
 which a street built is charged at its build cost in 2021 dollars as its works start.
 Demolishing gives nothing back, and no account is summed with another. A cross through a block
 is charged 1,278.1 thousand and the ring 11,928.8 thousand; the ring lowers the street improvements
-a year from 261.9 to 182.7 thousand 2002 dollars, as it takes wear off the grid, while a cross
+a year from 261.5 to 182.9 thousand 2002 dollars, as it takes wear off the grid, while a cross
 through the mixed block lowers the property tax from 2,450.0 to 2,410.7 thousand 2024 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
 The player can levy building homes, a share of construction cost the pro forma pays as it pays
@@ -468,7 +472,7 @@ a second-best for costs, the game's reckoning and not the corpus's: civic-infras
 that CPI-U prices what urban households buy, not what a utility or a city buys, and names a
 construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains.
 Neither reaches the takings' 2024 and 2025; at `9db9476` the pack adds FHWA's NHCCI, quarterly
-from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 623.6 thousand 2025
+from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 622.8 thousand 2025
 dollars a year and takes 3,272.2 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
 thousand, and with it built the carried balance is first not below zero after 6 budget years.
 From 2021 to 2022 ENR's index carries the ring's charge 0.7% lower than CPI-U does, so over the
@@ -479,8 +483,8 @@ it, booked to the 2025 account, and a build is refused that would leave it owing
 budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
 borrowing rate or debt limit, and running costs are never refused. The founded city may owe up to
 16,361.2 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for one
-cross more; at 4% it owes nothing after 5.79 budget years and pays 1,664.8 thousand in interest,
-against 5.18 years at no interest. Under a limit of one budget year's takings it would have to
+cross more; at 4% it owes nothing after 5.78 budget years and pays 1,662.8 thousand in interest,
+against 5.17 years at no interest. Under a limit of one budget year's takings it would have to
 save 4.12 budget years before the ring is allowed (`--example borrowing-probe`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
@@ -625,10 +629,10 @@ every block of homes by 27; over 40 rounds the city reaches 1.47 times its found
 a round it builds in every one of 40. The growth, not the pro forma, keeps the city building,
 and a round is a year whose growth the game's clock and ledger do not yet follow.
 The same commutes between blocks give WHO HEAT's benefits of walking and cycling to work
-(`--example commute-health-probe`), each worker making ten one-way commutes a week, a gameplay
-default with no corpus count. In play nobody walks or cycles to work, as NCHRP 758's baseline
+(`--example commute-health-probe`), each worker making 5.7 one-way commutes a week, read from
+travel-demand's node for the DfT National Travel Survey's commuting trips a worker, at `[verified]`. In play nobody walks or cycles to work, as NCHRP 758's baseline
 gives walking and biking none, so HEAT finds nothing; split by Model 26W on the commute probe's
-values, a block's workers would walk 10 to 33 min a week, taking 1.0–1.5% off every worker's
+values, a block's workers would walk 6 to 19 min a week, taking 0.6–0.9% off every worker's
 mortality risk, and every worker would cycle under a minute a week, taking under 0.1% off. The
 two are printed apart, as the pack gives no rule for adding them.
 Run one signalized approach with
@@ -731,7 +735,8 @@ Run one signalized approach with
   so far until a pass would move less than 0.1% of the trips between the blocks, a gameplay
   default, the drive it would move them from kept; on the starter city that takes two passes
   (`--example settling-probe`). Each settle after starts from the drive the city last settled
-  on, so one with nothing changed keeps it in a pass, and a saved map holds it. The
+  on, so one with nothing changed keeps it in a pass, and a saved map holds it and the
+  flows it settled to; a map saved without them settles again, split. The
   blocks are about half a minute to a minute and a half apart, so the curve draws a block's
   trips only a little nearer: in the busiest hour their mean drive falls from 36.9 s to 36.7 s.
   Which way vehicles turn is the assignment's, not the level's. The city's
@@ -1044,22 +1049,22 @@ Run one signalized approach with
   gives them no amplitude. Over that hour 40 of micro's 11,165 vehicles reaching a lane's end
   drove over a crossing in use, unable to stop; legs ran at 3.99 m/s against 5.53 without
   walkers, and 178 vehicles were on micro at the end, 105 of them standing, against 138 and 109.
-  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 90% of
+  `--example held-probe -- [minutes]` splits what the walkers cost. Over that hour 89% of
   the time a vehicle was held for them fell on right turns from the kerb lane, and through
-  vehicles stood behind those turners, 7,782 vehicle-seconds. Micro records why it kept each
-  from the lane beside (`MicroSim::kept_lanes`): MOBIL refused that lane for 76 of them, and
-  for 7,706 never weighed it, since the vehicle turns right at the junction after and the lane
+  vehicles stood behind those turners, 6,437 vehicle-seconds. Micro records why it kept each
+  from the lane beside (`MicroSim::kept_lanes`): MOBIL refused that lane for 142 of them, and
+  for 6,296 never weighed it, since the vehicle turns right at the junction after and the lane
   beside leads only onto lanes of the next link that do not, and a lane is on course only if it
   leads on two links ahead. Tried one link ahead, or with one change back allowed, the course
   freed them, to 782 and 413 vehicle-seconds, but missed 118 and 76 turns against 17, so it
   stays. Until micro took a vehicle's
   course by link they could not change lane at all, as the lens draws a path lane by lane, and
   stood 16,929; with walkers the city's vehicles then stood 223,342 vehicle-seconds more than
-  without, and now 91,452. Over a third of what is left is the kerb lane standing at red, from
-  118,677 to 161,132 vehicle-seconds, as a turn held through its green leaves a queue.
-  Left-turn pockets stood at red 45,952 against 45,530: a left turner giving way to the
+  without, and now 98,416. Over a third of what is left is the kerb lane standing at red, from
+  118,677 to 159,518 vehicle-seconds, as a turn held through its green leaves a queue.
+  Left-turn pockets stood at red 52,970 against 45,530: a left turner giving way to the
   oncoming right-turners walkers hold is held by the same walkers, though micro counts it as
-  giving way. Left turns on the permissive green fell from 1,495 to 817, and more waited for
+  giving way. Left turns on the permissive green fell from 1,495 to 832, and more waited for
   the next arrow. A draft question asks traffic-design what pedestrians cost a
   turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
   Drive it with
@@ -1233,7 +1238,7 @@ Run one signalized approach with
   vehicles that came on to micro off course, 38 to 58 an hour at either hour with walkers or without, most of them where
   the queue in the lane they needed reached the cordon, and how many misses share a 90 s
   signal cycle with another on the same link against as many independent ones, by kind too), `--example pet-probe -- [minutes]` splits the post-encroachment times under SSAM's
-  screen by the two movements and how each crossed its line, and counts the permissive left turns that came on to their lane inside their stopping distance (37 of 22,608 over 24 seeds' first hours, the only ones under the 1 s all-red) and the arrivals after a vehicle on amber that was still on the point at the next green, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to what came just before (over twelve seeds the smallest gap runs from 2.35 m to 2.71 m, and the game's draw has 2.50 m),
+  screen by the two movements and how each crossed its line, and counts the permissive left turns that came on to their lane inside their stopping distance (37 of 22,608 over 24 seeds' first hours, the only ones under the 1 s all-red) and the arrivals after a vehicle on amber that was still on the point at the next green, `--example close-probe -- [minutes]` puts each pair micro finds inside s0 down to what came just before (over twelve seeds of an earlier demand the smallest gap ran from 2.35 m to 2.71 m; the game's draw now has 1.28 m, a follower at 0.31 m/s closing on a leader on a lane ahead),
   `--example turns-probe` counts the lens's lane
   changes and missed turns over 30 minutes from the busiest hour, without walkers unless WALKERS is set, weighs micro's turns, and those its vehicles meant to take, against the shares in force as each vehicle left its link (a run crossing an hour ends on the next hour's) and the routes it drew against meso's shares, beside how far sampling alone would leave them, runs meso on the lens's turns, and takes LEFT and ACCEL to widen
   the arrows or raise micro's acceleration and GRID to run a larger grid, and `--example green-probe` runs one signalized
@@ -1383,7 +1388,7 @@ Run one signalized approach with
   cut, the streets closed, the speed limits signed and the cordon charged, starting at the hour
   of day it reached, the ledger as it had booked it, the streets being built, each to open
   when it would have, the trials switched, the levy set, the permit chosen, the founding its prices are read
-  against and the drive between its blocks the gravity model last settled on, so a grown city grows on as it would have, though not the traffic on its streets,
+  against and the drive between its blocks and the flows the gravity model last settled on, so a grown city grows on as it would have, though not the traffic on its streets,
   which starts afresh from that hour; `O` opens that saved map in place of the city shown, at
   the speed the viewer had; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
