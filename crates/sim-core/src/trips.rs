@@ -12,7 +12,7 @@
 //! start in each.
 //!
 //! Where trips go (macro): an origin's trips spread over destinations in proportion to what
-//! each attracts.
+//! each attracts, and to how little the time to it deters them.
 
 use crate::assign::Trips;
 use crate::network::LinkId;
@@ -149,14 +149,15 @@ pub fn distribute(origins: &[(LinkId, f64)], destinations: &[(LinkId, f64)], all
 /// [`distribute`]'s trips with those between the pairs `apart` gives a time for, s, falling off
 /// with it: from each origin, the trips to the destinations it times keep their share of the
 /// origin's trips, and spread over them in proportion to each one's attraction times
-/// e^(−`nu` time), `nu` per second; the trips to the destinations it gives no time for are as
-/// [`distribute`] gives them. With `nu` 0 they are [`distribute`]'s.
+/// `falloff`(time), e^(−ν time) for a semi-elasticity ν per second, say, or a
+/// [`gamma_friction`]; the trips to the destinations it gives no time for are as [`distribute`]
+/// gives them. With a `falloff` that is 1 at every time they are [`distribute`]'s.
 pub fn distribute_near(
     origins: &[(LinkId, f64)],
     destinations: &[(LinkId, f64)],
     allowed: impl Fn(LinkId, LinkId) -> bool,
     apart: impl Fn(LinkId, LinkId) -> Option<f64>,
-    nu: f64,
+    falloff: impl Fn(f64) -> f64,
 ) -> Vec<Trips> {
     let mut trips = Vec::new();
     for &(origin, rate) in origins {
@@ -164,16 +165,24 @@ pub fn distribute_near(
             destinations.iter().filter(|&&(d, a)| a > 0.0 && allowed(origin, d)).map(|&(d, a)| (d, a, apart(origin, d))).collect();
         let total: f64 = to.iter().map(|d| d.1).sum();
         let timed: f64 = to.iter().filter(|d| d.2.is_some()).map(|d| d.1).sum();
-        let near: f64 = to.iter().filter_map(|d| d.2.map(|t| d.1 * (-nu * t).exp())).sum();
+        let near: f64 = to.iter().filter_map(|d| d.2.map(|t| d.1 * falloff(t))).sum();
         trips.extend(to.into_iter().map(|(destination, a, t)| {
             let share = match t {
-                Some(t) if near > 0.0 => timed / total * a * (-nu * t).exp() / near,
+                Some(t) if near > 0.0 => timed / total * a * falloff(t) / near,
                 _ => a / total,
             };
             Trips { origin, destination, rate: rate * share }
         }));
     }
     trips
+}
+
+/// The gamma friction factor of a trip `t` apart, NCHRP Report 365's F = a × t^`b` × e^(`c` × t)
+/// with `c` per the unit `t` is in, its scale a left out as it cancels when an origin's trips
+/// are shared among its destinations. A unit of `t` other than the minutes the report reads
+/// times in scales every factor by the same amount, and so shares them the same way.
+pub fn gamma_friction(t: f64, b: f64, c: f64) -> f64 {
+    t.powf(b) * (c * t).exp()
 }
 
 #[cfg(test)]
@@ -193,16 +202,30 @@ mod tests {
         let to = [(near, 1.0), (far, 1.0), (gate, 2.0)];
         let apart = |_, d| [(near, 0.0), (far, 600.0)].into_iter().find(|p| p.0 == d).map(|p| p.1);
         let nu = 0.001;
-        let trips = distribute_near(&[(o, 4.0)], &to, |_, _| true, apart, nu);
+        let trips = distribute_near(&[(o, 4.0)], &to, |_, _| true, apart, |t| (-nu * t).exp());
         let rate = |d| trips.iter().find(|t| t.destination == d).unwrap().rate;
         // The gate keeps half of the origin's trips, and the two timed share the other half.
         assert!((rate(gate) - 2.0).abs() < 1e-12);
         assert!((rate(near) + rate(far) - 2.0).abs() < 1e-12);
         assert!((rate(far) / rate(near) - (-0.6f64).exp()).abs() < 1e-12);
-        let flat = distribute_near(&[(o, 4.0)], &to, |_, _| true, apart, 0.0);
+        let flat = distribute_near(&[(o, 4.0)], &to, |_, _| true, apart, |_| 1.0);
         for (a, b) in flat.iter().zip(&distribute(&[(o, 4.0)], &to, |_, _| true)) {
             assert!(a.destination == b.destination && (a.rate - b.rate).abs() < 1e-12);
         }
+    }
+
+    #[test]
+    fn gamma_friction_shares_trips_the_same_in_seconds_as_in_minutes() {
+        let (o, near, far) = (LinkId(0), LinkId(1), LinkId(2));
+        let to = [(near, 1.0), (far, 1.0)];
+        let share = |unit: f64| {
+            let apart = |_, d| [(near, 2.0 * unit), (far, 5.0 * unit)].into_iter().find(|p| p.0 == d).map(|p| p.1);
+            let trips = distribute_near(&[(o, 1.0)], &to, |_, _| true, apart, |t| gamma_friction(t, -1.285, -0.094 / unit));
+            trips.iter().find(|t| t.destination == near).unwrap().rate
+        };
+        let f = |t: f64| gamma_friction(t, -1.285, -0.094);
+        assert!((share(1.0) - f(2.0) / (f(2.0) + f(5.0))).abs() < 1e-12);
+        assert!((share(60.0) - share(1.0)).abs() < 1e-12);
     }
 
     #[test]

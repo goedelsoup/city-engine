@@ -233,12 +233,34 @@ used_by = "sim_core::assign::PedestrianTurns and sim_core::assign::arcs_at, thro
 [[entry]]
 id = "macro-trip-distribution"
 not_a_corpus_claim = true
-value = "gravity-without-deterrence"
+value = "home-based-work"
+corpus = "travel-demand"
+gap_kind = "selection"
+gap = "travel-demand exports NCHRP 365's gravity model with Table 14's gamma friction factors for three trip purposes, home-based work, home-based other and non-home-based, and names none for a city whose trips carry no purpose."
+rationale = "The city's trips are the vehicles each end sends, with no purpose, and its mode split is a model of work trips, Koppelman and Bhat's Model 26W, so every trip takes home-based work's b and c. A block's trips to the other blocks spread over them by each one's attraction times the friction factor of the busiest hour's drive between them, kerb to kerb, with no terminal time: the pack exports none, and with home-based work's b a time added at both ends scales every factor almost alike. A gate's trips keep their share, as a gate stands for many sites beyond it, and no trip ends where it started. Picking the purpose is a gameplay decision, not a corpus finding; the values come from the pack. It replaced a gravity model with no deterrence, the engine's while no pack exported a distribution."
+used_by = "binding::game_trip_distribution, named in conformance/report.md, through game::MacroDefaults::load; game::settled sets the friction factor and the times it reads on the city, and game::city_trips spreads the trips by them through sim_core::trips::distribute_near and gamma_friction."
+
+[[entry]]
+id = "macro-trip-distribution-form"
+not_a_corpus_claim = true
+value = "singly-constrained"
+corpus = "travel-demand"
+gap_kind = "open"
+open_node = "model/nchrp-365-1998-gamma-gravity-model.yml"
+gap = "travel-demand's gravity model gives the singly constrained form, and holds open whether NCHRP 365 uses it or the doubly constrained form, which balances what each destination draws to its attractions."
+rationale = "Each end sends the trips it generates, shared among the others by attraction and friction, so a block nearer the rest draws more than it sends. Balancing what each block draws is left out. The form is the engine's choice, not a corpus finding."
+used_by = "binding::game_trip_distribution, which takes singly-constrained and refuses any other value, through game::MacroDefaults::load."
+
+[[entry]]
+id = "trip-distribution-feedback"
+not_a_corpus_claim = true
+value = 0.001
+unit = "1"
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "travel-demand holds destination choice as a choice travellers make, and how it shifts when a road is taken out of service, but its pack exports no trip distribution model and no deterrence function; no other corpus exports one."
-rationale = "Each of the city's edge gates sends its trips to every other gate's exit in proportion to what that gate sends in, so the city's edges stay balanced and nothing the packs do not export is needed. With no deterrence a near gate draws no more than a far one, and no trip leaves where it came in. Both are the engine's assumptions, not corpus findings."
-used_by = "binding::game_trip_distribution, named in conformance/report.md, and sim_core::trips::distribute. The game loop reads it through game::MacroDefaults::load and assigns the trips it gives."
+gap = "travel-demand holds that the times a gravity model's friction factors read are iterated with assignment until the trip tables stop changing, and gives no measure of when they have."
+rationale = "The busiest hour's trips are spread on the drive between the blocks on empty streets, assigned to user equilibrium, and spread again on the times averaged over the passes so far, the method of successive averages, until a pass moves less than this share of the hour's trips between the blocks, or for at most 50 passes. The busiest hour's times then spread every hour's trips. The measure, the averaging and reading one hour's times for the day are the engine's, not corpus findings."
+used_by = "binding::game_trip_distribution, through game::MacroDefaults::load, read by game::settled."
 
 [[entry]]
 id = "macro-demand-profile"
