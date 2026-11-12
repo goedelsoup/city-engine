@@ -58,3 +58,43 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 Its grown case reads 5 rounds, 7 grew, against 6, with 48698 person trips a day against
 48566, and near trips still change nothing there.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    starter-city.toml
+    HEAT set kahlmeier-2017; 10 commutes a week; ARSW nu 0.001645 a second
+    9 blocks, 26 s to 77 s apart, 43.0 s on average
+    hour 17, not near: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 37.84 s apart on average
+    hour 17, near: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 37.63 s apart on average
+    case                       person trips  trips walked  walked  min walked  min cycled  walking   cycling   vehicle-km
+                                      a day         a day   share      a week      a week  risk off  risk off       a day
+    as founded                        46671          4588  0.0983       31.41        6.24   0.02057   0.00624      155432
+    trips near                        46671          4588  0.0983       31.41        6.24   0.02057   0.00624      155431
+    5 rounds, 6 grew                  46682          4591  0.0984       31.41        6.24   0.02057   0.00624      155433
+    5 rounds, 6 grew, near            46682          4592  0.0984       31.41        6.24   0.02057   0.00624      155432
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output with the larger city:
+
+    larger-city.toml
+    HEAT set kahlmeier-2017; 10 commutes a week; ARSW nu 0.001645 a second
+    49 blocks, 25 s to 263 s apart, 99.4 s on average
+    hour 17, not near: 0.5400 of 1.0080 vehicles a second run block to block, 53.6%, 86.97 s apart on average
+    hour 17, near: 0.5400 of 1.0080 vehicles a second run block to block, 53.6%, 84.03 s apart on average
+    case                       person trips  trips walked  walked  min walked  min cycled  walking   cycling   vehicle-km
+                                      a day         a day   share      a week      a week  risk off  risk off       a day
+    as founded                        37641         10331  0.2745       33.26        3.96   0.02178   0.00396       52928
+    trips near                        37642         10415  0.2767       33.08        3.95   0.02166   0.00395       52716
+    5 rounds, 40 grew                 37730         10370  0.2748       33.25        3.96   0.02177   0.00396       52954
+    5 rounds, 40 grew, near           37732         10454  0.2771       33.07        3.94   0.02165   0.00394       52742
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.

@@ -34,3 +34,20 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    road-noise-raises-ihd-incidence: 0.05 more risk per 10 dB above 54 dB
+    case                               dwellings  average Lden  loudest home  loudest block  above threshold  relative risk
+    as founded                              1560         66.79         67.22          67.22             1560        1.06440
+    every street 50 km/h                    1560         65.43         65.86          65.86             1560        1.05737
+    every street 40 km/h                    1560         64.76         65.21          65.21             1560        1.05393
+    every street 30 km/h                    1560         64.04         64.47          64.47             1560        1.05018
+    streets beside homes 30 km/h            1560         63.98         64.47          67.75             1560        1.04989
+    after 5 rounds of development           1565         66.79         67.22          67.22             1565        1.06440
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.

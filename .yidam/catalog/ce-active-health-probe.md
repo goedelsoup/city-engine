@@ -37,3 +37,22 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    HEAT set kahlmeier-2017; 10 commutes a week
+    case                           person trips  min walked  min cycled  walking   cycling   noise IHD
+                                          a day      a week      a week  risk off  risk off  relative risk
+    as founded                            46671       31.41        6.24   0.02057   0.00624        1.06440
+    every street 50 km/h                  46671       31.56        6.28   0.02067   0.00628        1.05737
+    every street 40 km/h                  46671       31.65        6.30   0.02072   0.00630        1.05393
+    every street 30 km/h                  46671       31.74        6.32   0.02078   0.00632        1.05018
+    streets beside homes 30 km/h          46671       31.45        6.25   0.02059   0.00625        1.04989
+    cordon 4 1990 dollars                 46671       32.02        6.32   0.02097   0.00632        1.06432
+    after 5 rounds of development         46683       31.41        6.24   0.02057   0.00624        1.06440
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.

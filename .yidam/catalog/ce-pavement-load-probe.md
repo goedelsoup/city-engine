@@ -65,3 +65,19 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    civic-infrastructure's axle loading effect on PCI: Decrease, tier Inference
+    pavements designed as the city loads, for 15 years, terminal serviceability 2.5
+    loading                         weekday ESALs  more  less  mean serviceability at 15 yr  links worn out before
+    as designed                           26901.7     0     0                           2.5000        0 of 80
+    heavy share times 1.5                 40269.5    80     0                           1.4685       80 of 80
+    heavy share times 2                   53637.3    80     0                           0.3915       80 of 80
+    after 777 rounds of development       515009.7    52    28                           1.1230       52 of 80
+
+Development now stops after 777 rounds rather than 9, so the last row is the city 777 years on
+at the regional growth's pace; the figures that move are those the development round reaches.

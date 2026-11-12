@@ -101,3 +101,31 @@ Read again at 9ab98070 on larger-city.toml, run with 8 rounds and the map as arg
     arc elasticities against dwellings: -0.4772 a person trip, -0.3436 a vehicle trip, -0.6418 the blocks' a dwelling
 
 The larger city grows from 7680 dwellings to 8336 over six rounds, against 8432 before.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    starter-city.toml
+    land-use-activity's density effect on VMT: Decrease
+      density-decreases-vmt-ewing-cervero-2010: elasticity -0.04 (Verified), the corpus's, elasticity of household or individual VMT with respect to household/population density; weighted average of 9 studies, 1 controlling for self-selection (Ewing and Cervero 2010, Table 3)
+      density-decreases-vmt-stevens-2017: elasticity -0.22 (Verified), the corpus's, elasticity of household or individual VMT with respect to household/population density; meta-regression controlling for self-selection and publication bias (Stevens 2017, as reprinted in Ewing and Cervero 2017, Table 1, column D)
+    round  dwellings  work floor m²  person trips  vehicle-km  km a person trip  km a vehicle trip  blocks' vehicle-km  a dwelling
+        0       1560          42500         46671      155432             3.330              3.689               21257      13.626
+        1       1561          42500         46673      155432             3.330              3.689               21263      13.622
+        2       1562          42500         46675      155432             3.330              3.689               21270      13.617
+        3       1563          42500         46678      155432             3.330              3.689               21276      13.613
+        4       1564          42500         46680      155432             3.330              3.689               21283      13.608
+        5       1565          42504         46682      155433             3.330              3.689               21290      13.604
+        6       1566          42514         46685      155433             3.329              3.689               21299      13.601
+        7       1567          42531         46688      155433             3.329              3.688               21308      13.598
+        8       1568          42555         46692      155433             3.329              3.688               21319      13.596
+        9       1569          42585         46696      155434             3.329              3.688               21331      13.595
+       10       1570          42622         46700      155434             3.328              3.688               21344      13.595
+       11       1571          42665         46705      155435             3.328              3.688               21358      13.595
+       12       1572          42714         46710      155435             3.328              3.687               21373      13.596
+    arc elasticities against dwellings: -0.1062 a person trip, -0.0733 a vehicle trip, -0.2896 the blocks' a dwelling
+
+Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
+about one dwelling each.

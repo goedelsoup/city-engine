@@ -77,3 +77,38 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    a dwelling costs 166349 2025 dollars to build (finding/census-bps-2025-fort-worth-permit-valuation.yml); the levy in thousands of 2025 dollars, the tax in thousands of 2024
+    levy 0%: 0.0 a dwelling; homes break even at 1.1406 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +1 dwellings on (2, 3); levy taken so far 0.0; tax 2470.6 a year
+      round 2: +1 dwellings on (2, 3); levy taken so far 0.0; tax 2491.3 a year
+      round 3: +1 dwellings on (2, 3); levy taken so far 0.0; tax 2512.3 a year
+      round 4: +1 dwellings on (2, 3); levy taken so far 0.0; tax 2533.3 a year
+      round 5: +1 dwellings on (2, 3); levy taken so far 0.0; tax 2554.6 a year
+    levy 5%: 8.3 a dwelling; homes break even at 1.1915 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +1 dwellings on (2, 3); levy taken so far 8.3; tax 2470.6 a year
+      round 2: +1 dwellings on (2, 3); levy taken so far 16.6; tax 2491.3 a year
+      round 3: +1 dwellings on (2, 3); levy taken so far 25.0; tax 2512.3 a year
+      round 4: +1 dwellings on (2, 3); levy taken so far 33.3; tax 2533.3 a year
+      round 5: +1 dwellings on (2, 3); levy taken so far 41.6; tax 2554.6 a year
+    levy 10%: 16.6 a dwelling; homes break even at 1.2425 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +1 dwellings on (2, 3); levy taken so far 16.6; tax 2470.6 a year
+      round 2: +1 dwellings on (2, 3); levy taken so far 33.3; tax 2491.3 a year
+      round 3: +1 dwellings on (2, 3); levy taken so far 49.9; tax 2512.3 a year
+      round 4: +1 dwellings on (2, 3); levy taken so far 66.5; tax 2533.3 a year
+      round 5: +1 dwellings on (2, 3); levy taken so far 83.2; tax 2554.6 a year
+    levy 20%: 33.3 a dwelling; homes break even at 1.3443 times the mean; 1560 dwellings, tax 2450.0 a year
+      round 1: +0 dwellings on no block; levy taken so far 0.0; tax 2470.6 a year
+      round 2: +0 dwellings on no block; levy taken so far 0.0; tax 2491.3 a year
+      round 3: +0 dwellings on no block; levy taken so far 0.0; tax 2512.2 a year
+      round 4: +0 dwellings on no block; levy taken so far 0.0; tax 2533.3 a year
+      round 5: +0 dwellings on no block; levy taken so far 0.0; tax 2554.6 a year
+
+The dwelling's cost is now Fort Worth's 2025 permit valuation for a flat (gameplay default
+levy-dwelling-cost), so the levy takes less a dwelling and homes break even lower. A round grows
+one dwelling on (2, 3) at levies up to 10%, and none at 20%.
