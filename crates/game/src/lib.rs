@@ -3465,7 +3465,13 @@ impl Game {
         if self.city.deterrence.as_ref() == Some(&d) {
             return Ok(());
         }
+        let unsplit = d.flows.is_empty() && self.split.is_some();
         self.city.deterrence = Some(d);
+        // A map saved before the split was settled with the trips settles again from its times.
+        if unsplit {
+            self.resettle_split()?;
+            return self.resplit(false);
+        }
         if !self.city.closed.is_empty() {
             self.retrip_open(macro_);
             return self.resplit(false);
@@ -5729,6 +5735,24 @@ mod tests {
         assert_eq!(again.city().built.len(), ring.len());
         let bad = map.replacen("opens_in = ", "opens_in = -", 1);
         assert!(Game::load_text(&root, &bad, None).err().unwrap().starts_with("game: works open in -"));
+    }
+
+    #[test]
+    fn a_map_saved_with_its_settled_flows_splits_on_them_and_one_saved_without_settles_them_again() {
+        let root = pack::repo_root().unwrap();
+        let g = game();
+        let map = g.map().unwrap();
+        assert!(map.contains("[[game.settled.flows]]"));
+        let trips = |g: &Game, h| g.trips_in(h).0.iter().map(|t| t.rate).collect::<Vec<_>>();
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert!((0..24).all(|h| trips(&again, h) == trips(&g, h)));
+        let mut table: toml::Table = map.parse().unwrap();
+        table["game"]["settled"].as_table_mut().unwrap().remove("flows");
+        let old = Game::load_text(&root, &toml::to_string(&table).unwrap(), None).unwrap();
+        assert_eq!(old.city().deterrence.as_ref().map(|d| d.flows.len()), g.city().deterrence.as_ref().map(|d| d.flows.len()));
+        let h = g.hour;
+        let moved: f64 = trips(&old, h).iter().zip(trips(&g, h)).map(|(a, b)| (a - b).abs()).sum();
+        assert!(moved < 2.0 * g.macro_.distribution.settled * trips(&g, h).iter().sum::<f64>(), "{moved}");
     }
 
     #[test]
