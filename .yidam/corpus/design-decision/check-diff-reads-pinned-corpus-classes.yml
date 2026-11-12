@@ -1,0 +1,34 @@
+class: design-decision
+label: check-diff asks about engine types against the corpora's classes, read from pinned tonpa dependencies
+description: |
+  `yidam check-diff` reads the corpora's class names from six tonpa path dependencies, each
+  pinned to the commit its corpus's pack came from, rather than from class files mirrored into
+  this corpus. [verified] Source: [the tonpa pins](../../catalog/ce-tonpa-pins.md) at 4e2e050.
+  yidam 0.25.0 added the pin to a path dependency, read from the sibling's git objects at that
+  commit, and made check-diff load every resolved dependency's classes beside the local
+  ontology. [verified] Source: [the overlay proposal](../../catalog/ce-yidam-overlay.md)
+  named the need; goedelsoup/yidam#1466 closed it.
+  Over HEAD~400..HEAD, check-diff's report is the same line for line under the mirror and under
+  the pins, and matches nothing with neither, so the 5 matches come from the corpora's classes.
+  [verified] Source: [the tonpa pins](../../catalog/ce-tonpa-pins.md).
+  The mirror's costs go with it: 67 class files that outnumbered this corpus's 7 classes, a
+  merge that lost which corpus declares which property, and a refresh commit rewriting up to 58
+  files on every re-pin. A re-pin now moves one `rev`, and a test holds it at `pack_commit`.
+  [inference]
+  The packs themselves stay copied under packs/: a dependency carries a corpus's
+  `.yidam/corpus/`, and a pack is written to `.yidam/computed/`. [verified] Source:
+  [the tonpa pins](../../catalog/ce-tonpa-pins.md).
+properties:
+  status: decided
+  decided_at: 4e2e050
+links:
+  - target: check-diff-reads-mirrored-class-names.yml
+    relationship: supersedes
+    claim_tag: verified
+    source: ce-tonpa-pins
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-tonpa-pins
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

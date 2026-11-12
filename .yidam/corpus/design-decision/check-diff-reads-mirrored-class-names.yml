@@ -27,7 +27,7 @@ description: |
   each re-pin until it is re-run; `--check` reports that. Neither matters to check-diff, which
   matches by name alone and never gates. [inference]
 properties:
-  status: decided
+  status: superseded
   decided_at: c386f89
 links:
   - target: ../component/pack.yml
