@@ -39,3 +39,28 @@ Read again at 6864e01c, with pavements designed for 15 years and land-use-activi
 Over 100 years the street line spends 260.3 thousand 2002 dollars a year, against 183.4, and
 235.0 over 60 years; the other lines are unchanged. 2349 vehicles cross the office cordon in a
 day uncharged, and at a charge of 4 the line takes 2158.0 thousand 1990 dollars.
+
+Read again at 0340dddb, cordon-charge-days-a-year still 250. Its output:
+
+    the cordon on the office blocks charges 0 1990 dollars a vehicle; 2291 vehicles cross in a day, on 250 days a year
+    the city's budget, thousands of dollars a year, spending averaged over 100 years:
+      spends    261.5 in 2002 dollars  street improvements  (lifecycle-cost/us-hers-urban-minor-arterial-collector-reconstruction-cost-2002.yml, lifecycle-cost/us-hers-urban-minor-arterial-collector-resurfacing-cost-2002.yml)
+      spends    146.5 in 2023 dollars  water main renewal   (lifecycle-cost/fort-worth-cast-iron-water-main-replacement-estimate-2023.yml)
+      takes     757.7 in 2025 dollars  water charges        (revenue-rate/fort-worth-water-service-charge-fixed-2025.yml, revenue-rate/fort-worth-water-volume-rate-residential-2025.yml)
+      takes    2450.0 in 2024 dollars  property tax         (revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml, finding/tad-2025-fort-worth-single-family-value.yml)
+      takes       0.0 in 1990 dollars  cordon charge        (model/koppelman-bhat-2006-bay-area-work-nested-logit.yml)
+    by price year, summed only within one:
+      1990: spends      0.0, takes      0.0
+      2002: spends    261.5, takes      0.0
+      2023: spends    146.5, takes      0.0
+      2024: spends      0.0, takes   2450.0
+      2025: spends      0.0, takes    757.7
+
+Run with `-- 100 4`, the first and cordon lines are:
+
+    the cordon on the office blocks charges 4 1990 dollars a vehicle; 2099 vehicles cross in a day, on 250 days a year
+      takes    2099.3 in 1990 dollars  cordon charge        (model/koppelman-bhat-2006-bay-area-work-nested-logit.yml)
+      1990: spends      0.0, takes   2099.3
+
+Uncharged, 2291 vehicles cross the office cordon in a day; at a charge of 4, 2099 cross and the line
+takes 2099.3 thousand 1990 dollars a year.

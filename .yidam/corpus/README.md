@@ -98,7 +98,7 @@ Sorted by: kind, then alphabetically.
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 6v / 2i / 0o | 1v / 0i / 0o | 43 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 4 | 9v / 5i / 0o | 2v / 1i / 0o | 61 |
-| [mode-choice-splits-play-trips.yml](design-decision/mode-choice-splits-play-trips.yml) | design-decision | The game splits its trips by mode in play, from ITE's vehicles through NCHRP 758's baseline | 6 | 5v / 3i / 0o | 4v / 1i / 0o | 53 |
+| [mode-choice-splits-play-trips.yml](design-decision/mode-choice-splits-play-trips.yml) | design-decision | The game splits its trips by mode in play, from ITE's vehicles through NCHRP 758's baseline | 6 | 7v / 4i / 0o | 4v / 1i / 0o | 60 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
 | [near-trips-fall-off-by-arsw-commuting-decay.yml](design-decision/near-trips-fall-off-by-arsw-commuting-decay.yml) | design-decision | Near trips spread what an end sends to the blocks by ARSW's commuting decay, its gates untouched, as a trial | 3 | 6v / 4i / 0o | 2v / 0i / 0o | 51 |
@@ -151,14 +151,14 @@ Sorted by: kind, then alphabetically.
 | [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing (retired) | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [asphalt-albedo-set.yml](engine-choice/asphalt-albedo-set.yml) | engine-choice | Asphalt albedo set: Roesler and Sen 2016's aging course, new at each resurfacing | 4 | 2v / 3i / 0o | 3v / 0i / 0o | 39 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
-| [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 5v / 2i / 0o | 3v / 0i / 0o | 46 |
+| [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 7v / 3i / 0o | 3v / 0i / 0o | 54 |
 | [development-pace.yml](engine-choice/development-pace.yml) | engine-choice | Development pace: a year's round, at a tenth of the floor supply elasticity's decade | 7 | 8v / 3i / 0o | 4v / 0i / 0o | 64 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays (retired) | 6 | 17v / 10i / 0o | 3v / 0i / 0o | 108 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
-| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: ten one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 9v / 6i / 0o | 3v / 0i / 0o | 75 |
+| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: 5.7 one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 12v / 8i / 0o | 3v / 0i / 0o | 90 |
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 35 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
@@ -179,7 +179,7 @@ Sorted by: kind, then alphabetically.
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 58 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 19v / 9i / 0o | 2v / 0i / 0o | 97 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
-| [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: free flow | 5 | 7v / 2i / 0o | 4v / 0i / 0o | 51 |
+| [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: settled congested, split inside the gravity model's settle | 5 | 11v / 3i / 0o | 4v / 0i / 0o | 67 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 52 |
 | [macro-pedestrian-turns.yml](engine-choice/macro-pedestrian-turns.yml) | engine-choice | Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment | 10 | 4v / 3i / 0o | 7v / 0i / 0o | 76 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 40 |
@@ -274,7 +274,7 @@ Sorted by: kind, then alphabetically.
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [transformer-load-share.yml](engine-choice/transformer-load-share.yml) | engine-choice | Transformer load: rated for the founding trip ends, loaded by today's | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [transformer-loss-ratio-draw.yml](engine-choice/transformer-loss-ratio-draw.yml) | engine-choice | Transformer loss ratio: drawn uniformly per transformer | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
-| [trip-distribution-feedback.yml](engine-choice/trip-distribution-feedback.yml) | engine-choice | Trip distribution feedback: settled when a pass would move less than 0.001 of the hour's block-to-block trips | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 34 |
+| [trip-distribution-feedback.yml](engine-choice/trip-distribution-feedback.yml) | engine-choice | Trip distribution feedback: settled when a pass would move less than 0.001 of the hour's block-to-block trips | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 38 |
 | [ttc-driving-relaxation.yml](engine-choice/ttc-driving-relaxation.yml) | engine-choice | TTC driving relaxation: the 2000 body-force set's τ | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [ttc-interaction-strength.yml](engine-choice/ttc-interaction-strength.yml) | engine-choice | TTC interaction strength: the node's k of 1.5, read as m² | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [ttc-push-cap.yml](engine-choice/ttc-push-cap.yml) | engine-choice | TTC push cap: a walker's drive from rest, and no push between overlapping discs | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |

@@ -188,12 +188,12 @@ pub fn game_heat(pack: &Pack) -> Result<(String, [ActiveTravelBenefit; 2]), Stri
 }
 
 /// How many one-way commutes a worker makes a week, by the gameplay default
-/// `heat-commutes-a-week`; no corpus holds it.
+/// `heat-commutes-a-week`, which reads it around travel-demand's pack from the node it omits.
 pub fn game_heat_commutes(defaults: &ChoicesFile) -> Result<f64, String> {
     let id = "heat-commutes-a-week";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if c.gap_kind != pack::defaults::GapKind::Absent {
-        return Err(format!("{id} must be a gap of kind Absent"));
+    if c.gap_kind != pack::defaults::GapKind::Unexported {
+        return Err(format!("{id} must be a gap of kind Unexported"));
     }
     match (c.as_f64(), c.unit) {
         (Some(v), Some(unit)) if v >= 0.0 => Ok(unit.to_si(v)),
@@ -562,7 +562,8 @@ pub fn work_mode_choice_price_year(pack: &Pack, defaults: &ChoicesFile) -> Resul
 }
 
 /// How many days a year a cordon charge is levied, by the gameplay default
-/// `cordon-charge-days-a-year`, as no corpus says: more than none and no more than a year's.
+/// `cordon-charge-days-a-year`, which reads it around travel-demand's pack from the node it
+/// omits: more than none and no more than a year's.
 pub fn game_cordon_days(defaults: &ChoicesFile) -> Result<f64, String> {
     let id = "cordon-charge-days-a-year";
     let days = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -998,13 +999,14 @@ pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64,
 }
 
 /// The car time the game's mode choice reads, by the gameplay default
-/// `macro-mode-split-car-time`: each trip's quickest route on empty streets, and beyond a gate
-/// the site's distance at the same free speed. Only `free-flow` runs.
+/// `macro-mode-split-car-time`: each trip's quickest route at the flows the gravity model's
+/// feedback settled the split trips on, and beyond a gate the site's distance at meso's free
+/// speed. Only `settled-congested` runs.
 pub fn game_mode_split_car_time(defaults: &ChoicesFile) -> Result<(), String> {
     let id = "macro-mode-split-car-time";
     match choice_str(defaults, id)? {
-        "free-flow" => Ok(()),
-        other => Err(format!("{id} is {other}; the game reads only free-flow car times")),
+        "settled-congested" => Ok(()),
+        other => Err(format!("{id} is {other}; the game reads only settled-congested car times")),
     }
 }
 

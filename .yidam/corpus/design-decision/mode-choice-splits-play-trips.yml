@@ -25,6 +25,13 @@ description: |
   to 3752 vehicles an hour (see [the car time](../engine-choice/macro-mode-split-car-time.yml)).
   [verified] Source: [the congested split probe](../../catalog/ce-congested-split-probe.md) at
   2d663293. So splitting once on empty streets stands. [inference]
+  From 0340dddb that no longer stands: each trip's car time is its quickest route at the flows the
+  busiest hour's settle leaves, the split run inside the settle (see [the car
+  time](../engine-choice/macro-mode-split-car-time.yml)). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 0340dddb. Over the day the split runs 0.843 of ITE's vehicles
+  and 3729 an hour at 17:00, and a charge of 4 cuts the 218 crossing inward at 17:00 by 8.7%.
+  [verified] Source: [the play split probe](../../catalog/ce-play-split-probe.md) at 0340dddb. The
+  decision to split in play is unchanged; only the times it reads are. [inference]
 properties:
   status: decided
   decided_at: bc153b57

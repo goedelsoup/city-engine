@@ -49,12 +49,15 @@ pub struct StarterCity {
 
 /// How a block's trips to the other blocks fall off with the time between them: by `falloff`,
 /// `times[i][j]` from the i-th of `cells` to the j-th, s, each cell a block by its column and
-/// row.
+/// row. `flows` are the vehicles a second the settle left on each movement of the open streets,
+/// by the link it is from and the link it turns into, at which the game's mode split reads its
+/// car times; none if the trips were settled unsplit, or not by feedback.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Deterrence {
     pub falloff: Falloff,
     pub cells: Vec<(usize, usize)>,
     pub times: Vec<Vec<f64>>,
+    pub flows: Vec<(LinkId, Option<LinkId>, f64)>,
 }
 
 /// What a trip's time, s, weighs a destination by.

@@ -815,3 +815,16 @@ journeys a week for England's workers in 2013/14. Each says the engine has not y
 
 At dbf70a4a trip-distribution-feedback says that each settle starts from the drive its city last
 settled on and that a saved map holds that drive, with the value unchanged.
+
+At 0340dddb three entries take up what travel-demand holds at 3f87979. macro-mode-split-car-time
+becomes settled-congested, still absent: the split runs inside trip-distribution-feedback's settle,
+each pass splitting the busiest hour's spread trips at the car times of the flows averaged over the
+passes so far and assigning the split trips, and every hour is then split at the busiest hour's
+settled flows. Its gap says the corpus names no hour whose congestion the day's split reads and no
+way to interleave the split with the feedback. heat-commutes-a-week becomes 5.7, unexported, its
+omitted_node finding/dft-2017-england-commuting-trips-per-worker-week.yml, at verified, its corpus
+now travel-demand, in place of an absent 10. cordon-charge-days-a-year keeps 250 and becomes
+unexported, its omitted_node policy-instrument/london-congestion-charge.yml, at inference, London's
+count taken over Stockholm's as Stockholm's rests on a question its node holds open.
+trip-distribution-feedback's used_by says the game's settle splits the trips inside it and that a
+saved map holds the settled flows.

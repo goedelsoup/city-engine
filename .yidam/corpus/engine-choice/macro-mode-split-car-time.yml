@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Macro mode split car time: free flow"
+label: "Macro mode split car time: settled congested, split inside the gravity model's settle"
 description: |
   A gameplay default, not a corpus claim: each trip's car time, for Model 26W, is its quickest
   route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the
@@ -27,6 +27,22 @@ description: |
   defaults](../../catalog/ce-gameplay-defaults.md) at d585e146. The trips' distribution is now so
   settled, by [the feedback default](trip-distribution-feedback.yml), while the split still reads
   empty streets. [verified] Source: the same. The value is unchanged.
+  **Split inside the settle.** From 0340dddb the value is settled-congested, its gap still absent:
+  the split runs inside [the feedback default's](trip-distribution-feedback.yml) settle, each pass
+  splitting the busiest hour's spread trips at the car times of the flows averaged over the passes so
+  far and assigning the split trips, and every hour is then split at the busiest hour's settled
+  flows. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 0340dddb.
+  The gap says the corpus names no hour whose congestion the day's split reads and no way to
+  interleave the split with the feedback, so both are the engine's. [verified] Source: the same. A
+  split settle stops only once it holds flows, and only when a pass would also move less than the
+  feedback's share of all the hour's split trips; a saved map holds the flows, and from 5d2664a1 one
+  without them settles again split. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  0340dddb and 5d2664a1. Rounds of the congested split probe's own move nothing from the split in
+  play, 3729 vehicles an hour and 218.0 crossing inward uncharged, 3710 and 199.0 at a charge of 4,
+  the streets 4.3% and 4.2% longer at the flows than empty. [verified] Source: [the congested split
+  probe](../../catalog/ce-congested-split-probe.md) at 0340dddb. So the split in play is already
+  where splitting again at its own traffic would settle it, as the corpus's feedback asks, and the
+  figures above at 2d663293 are the free-flow split this replaces. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-mode-split-car-time

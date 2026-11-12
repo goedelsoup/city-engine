@@ -25,3 +25,18 @@ heat-commutes-a-week, and the risk reductions are HEAT's at those minutes as a s
 week. Its doc comment says the game holds trips, not people, so the worker is a reading of the
 engine's mean trip and not of anyone in the city, that walking and cycling are printed apart
 and not added, and that the output is evidence about the engine, never about cities.
+
+Read again at 0340dddb, with heat-commutes-a-week at 5.7 and the split read at the settled congested
+car times. Its output:
+
+    HEAT set kahlmeier-2017; 5.7 commutes a week; the office blocks [(2, 2), (3, 2), (2, 3)]
+    charge  person trips  walked h  cycled h  cross in  min walked  min cycled  walking   cycling
+                       a day      a day     a day     a day     a week     a week  risk off  risk off
+       0.0         46671    2445.7     485.9      2291       17.92        3.56   0.01173   0.00356
+       0.5         46671    2451.3     486.7      2268       17.96        3.57   0.01176   0.00357
+       1.0         46671    2457.0     487.4      2245       18.00        3.57   0.01179   0.00357
+       2.0         46671    2468.7     488.9      2198       18.09        3.58   0.01185   0.00358
+       4.0         46671    2493.3     492.2      2099       18.27        3.61   0.01196   0.00361
+
+The minutes a week fall with the commutes, to 17.92 walked and 3.56 cycled uncharged, and 18.27 and
+3.61 at a charge of 4, which cuts the vehicles crossing in a day from 2291 to 2099.
