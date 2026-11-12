@@ -81,3 +81,21 @@ floor-supply-years and regional-growth). Its output:
 
 Development now stops after 777 rounds rather than 9, so the last row is the city 777 years on
 at the regional growth's pace; the figures that move are those the development round reaches.
+
+Read again at 9966c864, the game at 307f70f9, where the trips are spread by the settled gamma
+gravity model and each settle after a round of development starts from the drive the city last
+settled on. Its output:
+
+    civic-infrastructure's axle loading effect on PCI: Decrease, tier Inference
+    pavements designed as the city loads, for 15 years, terminal serviceability 2.5
+    loading                         weekday ESALs  more  less  mean serviceability at 15 yr  links worn out before
+    as designed                           26901.3     0     0                           2.5000        0 of 80
+    heavy share times 1.5                 40268.9    80     0                           1.4685       80 of 80
+    heavy share times 2                   53636.5    80     0                           0.3917       80 of 80
+    after 870 rounds of development      1036819.0    52    28                           1.1497       52 of 80
+
+Development now stops after 870 rounds rather than 777, and the city then loads its pavements with
+1036819.0 weekday ESALs against 515009.7; the designed and multiplied loads move in the first
+decimal. A run outside the repository timing the same development found each settle taking 1 to 3
+passes to round 650, 5 and 7 at rounds 700 and 750, and all 50 of SETTLING_PASSES at round 800,
+which ends a settle short of the feedback's share; the probe does not report that.

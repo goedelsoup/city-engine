@@ -98,3 +98,37 @@ floor-supply-years and regional-growth). Its output with the larger city:
 
 The figures that move are those the development round's pace, the regional growth or the
 own-block time reach.
+
+Read again at 9966c864, the game at 307f70f9, where the city's trips are spread by the settled
+gamma gravity model and set_near keeps it aside while near trips are set. Its output:
+
+    starter-city.toml
+    HEAT set kahlmeier-2017; 10 commutes a week; ARSW nu 0.001645 a second
+    9 blocks, 26 s to 77 s apart, 43.0 s on average
+    hour 17, gravity: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 37.53 s apart on average
+    hour 17, near: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 37.63 s apart on average
+    case                       person trips  trips walked  walked  min walked  min cycled  walking   cycling   vehicle-km
+                                      a day         a day   share      a week      a week  risk off  risk off       a day
+    as founded                        46671          4588  0.0983       31.41        6.24   0.02057   0.00624      155431
+    trips near                        46671          4588  0.0983       31.41        6.24   0.02057   0.00624      155431
+    5 rounds, 6 grew                  46682          4592  0.0984       31.41        6.24   0.02057   0.00624      155432
+    5 rounds, 6 grew, near            46682          4592  0.0984       31.41        6.24   0.02057   0.00624      155432
+
+Its output with the larger city:
+
+    larger-city.toml
+    HEAT set kahlmeier-2017; 10 commutes a week; ARSW nu 0.001645 a second
+    49 blocks, 25 s to 263 s apart, 99.3 s on average
+    hour 17, gravity: 0.5400 of 1.0080 vehicles a second run block to block, 53.6%, 82.91 s apart on average
+    hour 17, near: 0.5400 of 1.0080 vehicles a second run block to block, 53.6%, 84.00 s apart on average
+    case                       person trips  trips walked  walked  min walked  min cycled  walking   cycling   vehicle-km
+                                      a day         a day   share      a week      a week  risk off  risk off       a day
+    as founded                        37643         10447  0.2775       33.01        3.94   0.02161   0.00394       52639
+    trips near                        37642         10415  0.2767       33.08        3.95   0.02166   0.00395       52716
+    5 rounds, 40 grew                 37732         10485  0.2779       33.00        3.94   0.02161   0.00394       52665
+    5 rounds, 40 grew, near           37732         10454  0.2770       33.07        3.94   0.02165   0.00394       52742
+
+The case without near trips is now the gravity model's. On the starter city near trips leave the
+day's figures as they were. On the larger city they spread the block-to-block trips farther than
+the gravity model does, 84.00 s against 82.91 s, and walk fewer, 10415 trips a day against 10447,
+with more vehicle-km, 52716 against 52639.

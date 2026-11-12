@@ -812,3 +812,6 @@ times assignment gives, fed back until the trip tables settle, in choice/mode-ch
 cordon-charge-days-a-year's says its nodes hold, at inference, about 250 days a year for London's
 charge and about 225 for Stockholm's. heat-commutes-a-week's says it holds 5.7 one-way commuting
 journeys a week for England's workers in 2013/14. Each says the engine has not yet taken it up.
+
+At dbf70a4a trip-distribution-feedback says that each settle starts from the drive its city last
+settled on and that a saved map holds that drive, with the value unchanged.

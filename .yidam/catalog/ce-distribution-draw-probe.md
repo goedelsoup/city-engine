@@ -1,6 +1,6 @@
 ---
 name: city-engine distribution draw probe
-description: An example that checks each end's weekday arrivals in the starter city against the closed form of the singly constrained gravity model the game distributes trips by, then runs rounds of development and prints, over the ends whose departures held, those drawing more and less and the most either moved, beside the day's heavy trips, those running gate to gate, the car and heavy vehicle-links, the links per heavy trip and the weekday ESALs.
+description: An example that checks each end's weekday arrivals in the starter city against the sum spreading by what each end sends alone gives, and how far the gamma gravity model's arrivals stray from it, then runs rounds of development and prints, over the ends whose departures held, those drawing more and less and the most either moved, beside the day's heavy trips, those running gate to gate, the car and heavy vehicle-links, the links per heavy trip and the weekday ESALs.
 type: report
 location:
   - kind: file
@@ -113,3 +113,42 @@ floor-supply-years and regional-growth). Its output:
 
 Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
 about one dwelling each.
+
+Read again at 9966c864, the probe at 270b0457 and the game at 307f70f9. Under the gamma gravity
+model each block weighs its trips to the others by the drive between them, so the probe no longer
+asserts that the arrivals match the sum spreading by what each end sends alone gives, and prints how
+far they stray from it each round; it reads the game's settled city after each round of development.
+Its output:
+
+    25 ends; each end's weekday arrivals stray from the closed form by at most 2.0e-3 of them
+    as founded, the city's ends draw 1.000000 of what they send, 4865.95 heavy trips a day, 3886.72 of them gate to gate
+    round  ends held  drawing more  drawing less  most fall  most rise  arrivals / departures   stray  heavy a day  gate to gate
+        1         24             0            24   -0.0005%    0.0000%               1.000000  2.0e-3      4866.07       3886.54
+        2         24             0            24   -0.0010%    0.0000%               1.000000  2.0e-3      4866.19       3886.35
+        3         24             0            24   -0.0015%    0.0000%               1.000000  2.0e-3      4866.31       3886.17
+        4         24             0            24   -0.0021%    0.0000%               1.000000  2.0e-3      4866.43       3885.99
+        5         23             0            23   -0.0026%    0.0000%               1.000000  2.0e-3      4866.57       3885.78
+        6         23             0            23   -0.0032%    0.0000%               1.000000  2.0e-3      4866.71       3885.55
+        7         23             0            23   -0.0040%    0.0000%               1.000000  2.0e-3      4866.87       3885.28
+        8         23             0            23   -0.0047%    0.0000%               1.000000  2.0e-3      4867.05       3884.98
+        9         23             0            23   -0.0056%    0.0000%               1.000000  2.0e-3      4867.25       3884.65
+       10         23             0            23   -0.0065%    0.0000%               1.000000  2.0e-3      4867.46       3884.28
+       11         23             0            23   -0.0075%    0.0000%               1.000000  2.0e-3      4867.68       3883.89
+       12         23             0            23   -0.0086%    0.0000%               1.000000  2.0e-3      4867.92       3883.46
+    round  vehicle trips a day  car vehicle-links  heavy vehicle-links  links per heavy trip  weekday ESALs
+        0              42128.6           186528.7              24543.2                5.0439        26901.3
+        1              42130.0           186534.6              24543.6                5.0438        26901.8
+        2              42131.4           186540.6              24544.1                5.0438        26902.3
+        3              42132.8           186546.5              24544.5                5.0438        26902.7
+        4              42134.2           186552.5              24544.9                5.0437        26903.2
+        5              42135.8           186559.0              24545.4                5.0437        26903.7
+        6              42137.6           186566.5              24545.9                5.0436        26904.3
+        7              42139.6           186575.1              24546.5                5.0436        26904.9
+        8              42141.9           186584.7              24547.1                5.0435        26905.6
+        9              42144.3           186595.3              24547.8                5.0435        26906.4
+       10              42147.1           186607.0              24548.6                5.0434        26907.2
+       11              42150.0           186619.6              24549.4                5.0433        26908.1
+       12              42153.2           186633.1              24550.2                5.0433        26909.0
+
+The arrivals stray from the sum with no deterrence by 2.0e-3 of them as founded and in every round,
+and the ends still draw what they send.

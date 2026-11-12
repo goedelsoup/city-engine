@@ -25,3 +25,19 @@ game::city_trips on the parsed city and on the settled one. Its output:
 
 The share of trips run block to block does not move, as a gate's trips keep their share. The
 times on this machine are not part of what the probe reports about the engine.
+
+Read again at 9966c864, the game at 307f70f9, where only the cells holding a block's end are
+settled and a settle starts from the drive the city last settled on; the parsed map carries none,
+so the probe's settle starts from free flow as before. Its output:
+
+    starter-city.toml: table-14/hbw b -0.02 c -0.002050 per s, settled below 0.001 of the hour's trips moved
+    2 passes, 0.06 s on this machine
+    hour 17, by what each end sends: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 36.9 s apart on average
+    hour 17, gravity: 0.0201 of 1.2378 vehicles a second run block to block, 1.6%, 36.7 s apart on average
+
+    larger-city.toml: table-14/hbw b -0.02 c -0.002050 per s, settled below 0.001 of the hour's trips moved
+    2 passes, 0.75 s on this machine
+    hour 17, by what each end sends: 0.5400 of 1.0080 vehicles a second run block to block, 53.6%, 85.9 s apart on average
+    hour 17, gravity: 0.5400 of 1.0080 vehicles a second run block to block, 53.6%, 81.9 s apart on average
+
+The mean drives fall by a few tenths of a second from the reading at f5d6edaa.

@@ -1227,3 +1227,20 @@ them to the ends of the city with closures, as a loaded game does. The tests now
 game founds its city settled under a gamma deterrence over 9 cells, that the gravity and the near
 trips both draw a city's blocks closer than spreading by what each end sends, and that
 set_near(None) restores the settled deterrence and trips. The crate's 113 tests pass.
+
+At 9f141f89 settled_in settles only the cells holding a block's end, sorted and with none twice,
+as settled_cells gives them, rather than every cell of the open streets.
+
+At 307f70f9 settled_in starts the times from the city's own gamma deterrence where it holds a
+finite drive between two cells and from free flow elsewhere, and when a pass would move less than
+trip-distribution-feedback's share it returns the city with the times that pass started from, so
+settling a city nothing has changed keeps its drive in one pass. While near trips are set the game
+keeps the gravity model's deterrence aside in Game's gravity, and set_near(None) settles again from
+it. A saved map's game table holds the settled drive as game.settled, its b, c, blocks and times,
+from the city's deterrence or the one kept aside; load_text puts it back when b and c are the
+defaults', the blocks are the settled cells and the times fit, and computes the trips from it as
+set_demand does, so a loaded game has the trips it was saved with, and a map without it settles
+from free flow. The tests now hold that a settled city settled again keeps its drive in a pass and
+that one settled from free flow reaches it, that a map whose streets are closed saves only its
+settled drive in the game's table, and that a speed limit's levels agree, once lifted, to within a
+hundredth of a dB, as each settle starts from where its city stood. The crate's 114 tests pass.
