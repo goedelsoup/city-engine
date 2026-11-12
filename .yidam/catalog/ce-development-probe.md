@@ -232,3 +232,10 @@ floor-supply-years and regional-growth). Its output:
                 1.5      1.0190      87       1680          67500       4626 at 17:00    2.1136
 
 The output is the one recorded for the re-pin before the comparison ran, line for line.
+
+Read again at c95bf3f6, which corrects the line that follows the round table when the probe reaches its
+100 rounds: it had said the round after grew nothing, a round it never ran, and now reads
+
+    100 rounds grew the city, still growing
+
+The rest of the output is unchanged.
