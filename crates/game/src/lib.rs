@@ -1779,8 +1779,25 @@ pub const SETTLING_PASSES: usize = 50;
 /// then spread every hour's trips ([`city_trips`]). The drive is read on the city's streets as
 /// built and open, at the city's limit, so closing a street does not move it. Returns the city
 /// and the passes made. Any deterrence `city` carries is replaced, one on another friction
-/// factor read as no settling.
+/// factor read as no settling. The trips are not split by mode here; the game splits them
+/// inside the feedback ([`Game::set_mode_split`]).
 pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaults) -> (StarterCity, usize) {
+    settled_with(city, meso_, macro_, None).expect("unsplit trips settle without fail")
+}
+
+/// As [`settled_in`], with the busiest hour's trips split by mode by `split`, if given, inside
+/// the feedback, its heavy trips by `heavy` if given left unsplit: each pass splits the hour's
+/// trips at the car times of the flows averaged over the passes so far, the method of successive
+/// averages, those the city was last settled on to start with or none, and assigns the split
+/// trips; it is settled when a pass would also move less than the feedback's share of all the
+/// hour's split trips. The flows kept are the city's deterrence's, at which every hour's trips
+/// are then split ([`split_trips`]).
+fn settled_with(
+    city: &StarterCity,
+    meso_: &MesoDefaults,
+    macro_: &MacroDefaults,
+    split: Option<(&Split, Option<HeavyEnds>)>,
+) -> Result<(StarterCity, usize), String> {
     let d = &macro_.distribution;
     let closed = city.closed.clone();
     let mut open = city.clone();
@@ -1790,9 +1807,11 @@ pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaul
     let meso = meso_unrouted(&open, meso_, macro_, hour);
     let bpr = macro_.bpr.1;
     let arcs = assign::arcs(&meso);
+    let keys: Vec<(LinkId, Option<LinkId>)> = arcs.iter().map(|a| (a.link, a.to)).collect();
     let free: Vec<f64> = arcs.iter().map(|arc| arc.time(bpr, 0.0)).collect();
     let falloff = Falloff::Gamma { b: d.b, c: d.c };
     let mut times = cheapest_drives(&open, &cells, &meso, &arcs, &free);
+    let mut flows: Vec<f64> = Vec::new();
     if let Some(was) = city.deterrence.as_ref().filter(|w| w.falloff == falloff) {
         for (i, &a) in cells.iter().enumerate() {
             for (j, &b) in cells.iter().enumerate() {
@@ -1801,9 +1820,18 @@ pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaul
                 }
             }
         }
+        if split.is_some() {
+            flows = flows_on(&keys, &was.flows);
+        }
     }
     let mut city = open;
-    city.deterrence = Some(Deterrence { falloff, cells: cells.clone(), times: times.clone() });
+    let kept = |flows: &[f64]| -> Vec<(LinkId, Option<LinkId>, f64)> {
+        if split.is_none() {
+            return Vec::new();
+        }
+        keys.iter().zip(flows).map(|(&(l, to), &f)| (l, to, f)).collect()
+    };
+    city.deterrence = Some(Deterrence { falloff, cells: cells.clone(), times: times.clone(), flows: kept(&flows) });
     let between = |trips: &[Trips], city: &StarterCity| -> Vec<f64> {
         let blocks: Vec<bool> = city.ends().iter().map(|e| matches!(e.place, Place::Block(..))).collect();
         let ends = city.ends();
@@ -1811,9 +1839,19 @@ pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaul
             |l: LinkId, on: bool| ends.iter().zip(&blocks).any(|(e, &b)| b && if on { e.on.contains(&l) } else { e.off.contains(&l) });
         trips.iter().map(|t| if on_block(t.origin, true) && on_block(t.destination, false) { t.rate } else { 0.0 }).collect()
     };
-    let mut trips = city_trips(&city, macro_, hour);
+    // The hour's trips as spread on `city`'s times, and as split at `flows` if the game splits them.
+    let hour_trips = |city: &StarterCity, flows: &[f64]| -> Result<(Vec<Trips>, Vec<Trips>), String> {
+        let trips = city_trips(city, macro_, hour);
+        let Some((s, heavy)) = split else { return Ok((trips.clone(), trips)) };
+        let heavy = heavy.map(|e| heavy_trips(city, macro_, e, hour, &trips));
+        let s = Split { beyond: beyond(city, macro_), ..s.clone() };
+        let (_, split, _) = split_trips(city, &meso, bpr, &s, (&trips, heavy.as_deref()), flows)?;
+        Ok((trips, split))
+    };
+    let moved = |was: &[f64], now: &[f64]| -> (f64, f64) { (was.iter().zip(now).map(|(w, n)| (w - n).abs()).sum(), was.iter().sum()) };
+    let (mut trips, mut routed) = hour_trips(&city, &flows)?;
     for pass in 1..=SETTLING_PASSES {
-        let (a, _) = route(&meso, &trips, bpr);
+        let (a, _) = route(&meso, &routed, bpr);
         let arcs = assign::arcs_at(&meso, &a.flows);
         let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
         let congested = cheapest_drives(&city, &cells, &meso, &arcs, &cost);
@@ -1826,18 +1864,40 @@ pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaul
                 }
             }
         }
+        // With no flows to start from, the first pass's are taken whole.
+        let next_flows: Vec<f64> = if flows.len() == a.flows.len() {
+            flows.iter().zip(&a.flows).map(|(&f, &n)| f + step * (n - f)).collect()
+        } else {
+            a.flows.clone()
+        };
         let mut stepped = city.clone();
-        stepped.deterrence.as_mut().expect("set above").times = next.clone();
-        let after = city_trips(&stepped, macro_, hour);
-        let (was, now) = (between(&trips, &city), between(&after, &city));
-        let moved: f64 = was.iter().zip(&now).map(|(w, n)| (w - n).abs()).sum();
-        let total: f64 = was.iter().sum();
-        if total <= 0.0 || moved < d.settled * total {
-            return (StarterCity { closed, ..city }, pass);
+        let deterrence = stepped.deterrence.as_mut().expect("set above");
+        deterrence.times = next.clone();
+        deterrence.flows = kept(&next_flows);
+        let (after, after_routed) = hour_trips(&stepped, &next_flows)?;
+        let (blocks, block_total) = moved(&between(&trips, &city), &between(&after, &city));
+        let (all, all_total) =
+            moved(&routed.iter().map(|t| t.rate).collect::<Vec<_>>(), &after_routed.iter().map(|t| t.rate).collect::<Vec<_>>());
+        let still = |m: f64, total: f64| total > 0.0 && m >= d.settled * total;
+        // A split settle has flows to keep only from its first pass on, if it started with none.
+        let unsplit = split.is_some() && flows.len() != keys.len();
+        if !(still(blocks, block_total) || unsplit || (split.is_some() && still(all, all_total))) {
+            return Ok((StarterCity { closed, ..city }, pass));
         }
-        (city, times, trips) = (stepped, next, after);
+        (city, times, flows, trips, routed) = (stepped, next, next_flows, after, after_routed);
     }
-    (StarterCity { closed, ..city }, SETTLING_PASSES)
+    Ok((StarterCity { closed, ..city }, SETTLING_PASSES))
+}
+
+/// `flows`, kept by the link each movement is from and the one it turns into, on the movements
+/// `keys` names, in their order; none on a movement they do not hold, and none at all if they
+/// hold none.
+fn flows_on(keys: &[(LinkId, Option<LinkId>)], flows: &[(LinkId, Option<LinkId>, f64)]) -> Vec<f64> {
+    if flows.is_empty() {
+        return Vec::new();
+    }
+    let by: std::collections::HashMap<(LinkId, Option<LinkId>), f64> = flows.iter().map(|&(l, to, f)| ((l, to), f)).collect();
+    keys.iter().map(|k| by.get(k).copied().unwrap_or(0.0)).collect()
 }
 
 /// `city` with its trips spread by the game's gravity model, as [`settled_in`] gives it.
@@ -1887,14 +1947,14 @@ pub struct Growth {
 
 impl DevelopmentDefaults {
     /// Reads the quantitative city, how far apart its blocks are, the pro forma, the pace and the
-    /// regional growth under `root`, and founds the city on the starter city there, not open.
+    /// regional growth under `root`, and founds the city on the starter city there as the game
+    /// loads it ([`Game::load`]), its trips settled as the game splits them, not open.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
-        let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
         let (arsw, times) = (ArswDefaults::load(root)?.0, BlockTimes::load(root)?);
         let (round, elasticity, _) = binding::game_development_pace(&ulm, &defaults)?;
-        let city = StarterCity::parse(&text)?;
+        let city = Game::load(root)?.city().clone();
         let founded = founding(&city, &arsw, &times.times(&city)?)?;
         Ok(DevelopmentDefaults {
             arsw,
@@ -3068,6 +3128,19 @@ struct Settled {
     c: f64,
     blocks: Vec<[usize; 2]>,
     times: Vec<Vec<f64>>,
+    /// The vehicles a second on each movement the trips were split at, if the game split them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    flows: Vec<SettledFlow>,
+}
+
+/// A movement's vehicles a second in [`Settled`]: from link `link`, into link `to` if it turns.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct SettledFlow {
+    link: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    to: Option<usize>,
+    flow: f64,
 }
 
 /// The trials switched on and off away from how the game loads them, by name.
@@ -3304,6 +3377,8 @@ impl Game {
         game.set_fleet(&FleetDefaults::load(root, &free)?, &macro_);
         game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
+        // The city is founded on its trips as the game splits them, settled again split.
+        game.founding_ends = game.trip_ends();
         game.set_walkers(&PedestrianDefaults::load(root)?)?;
         // The works start again as they were, each group opening when it did; no ledger is open
         // yet, so nothing is charged for them twice.
@@ -3385,7 +3460,8 @@ impl Game {
         {
             return Ok(());
         }
-        let d = Deterrence { falloff, cells, times: s.times };
+        let flows = s.flows.iter().map(|f| (LinkId(f.link), f.to.map(LinkId), f.flow)).collect();
+        let d = Deterrence { falloff, cells, times: s.times, flows };
         if self.city.deterrence.as_ref() == Some(&d) {
             return Ok(());
         }
@@ -3460,9 +3536,13 @@ impl Game {
             permit: (self.permit != self.city.demand.permit).then(|| self.permit.unwrap_or(Permit { dwellings: None, floor_area: None })),
             settled: match (&self.city.deterrence, &self.gravity) {
                 (Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. }), _)
-                | (_, Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. })) => {
-                    Some(Settled { b: *b, c: *c, blocks: d.cells.iter().map(|&(c, r)| [c, r]).collect(), times: d.times.clone() })
-                }
+                | (_, Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. })) => Some(Settled {
+                    b: *b,
+                    c: *c,
+                    blocks: d.cells.iter().map(|&(c, r)| [c, r]).collect(),
+                    times: d.times.clone(),
+                    flows: d.flows.iter().map(|&(l, to, flow)| SettledFlow { link: l.0, to: to.map(|t| t.0), flow }).collect(),
+                }),
                 _ => None,
             },
         };
@@ -3590,7 +3670,7 @@ impl Game {
         city.demand = demand;
         macro_.check(&city)?;
         if !matches!(city.deterrence, Some(Deterrence { falloff: Falloff::Exponential { .. }, .. })) {
-            city = settled(&city, &self.meso_defaults, macro_);
+            city = self.settle(&city, macro_, fleet.map(|f| f.ends))?;
         }
         self.ite = (0..24).map(|h| (end_rates(&city, macro_, h), city_trips(&city, macro_, h).into())).collect();
         self.hours = self.ite.clone();
@@ -3643,11 +3723,12 @@ impl Game {
                 let mut city = self.city.clone();
                 if !matches!(city.deterrence, Some(Deterrence { falloff: Falloff::Gamma { .. }, .. })) {
                     city.deterrence = self.gravity.take();
-                    city = settled(&city, &self.meso_defaults, macro_);
+                    city = self.settle(&city, macro_, fleet.map(|f| f.ends))?;
                 }
                 let times = n.times.times(&city)?;
                 self.gravity = city.deterrence.take();
-                city.deterrence = Some(Deterrence { falloff: Falloff::Exponential { nu: n.nu }, cells: block_cells(&city), times });
+                city.deterrence =
+                    Some(Deterrence { falloff: Falloff::Exponential { nu: n.nu }, cells: block_cells(&city), times, flows: Vec::new() });
                 city
             }
             None => {
@@ -3655,7 +3736,7 @@ impl Game {
                 if let Some(g) = self.gravity.take() {
                     city.deterrence = Some(g);
                 }
-                settled(&city, &self.meso_defaults, macro_)
+                self.settle(&city, macro_, fleet.map(|f| f.ends))?
             }
         };
         self.set_demand(self.city.demand.clone(), macro_, fleet)
@@ -3694,6 +3775,7 @@ impl Game {
     /// clock has not yet run.
     pub fn set_mode_split(&mut self, defaults: ModeSplitDefaults, macro_: &MacroDefaults) -> Result<(), String> {
         self.split = Some(Split { defaults, cordon: Cordon::default(), beyond: beyond(&self.city, macro_) });
+        self.resettle_split()?;
         self.resplit(self.lens.time() == 0.0)
     }
 
@@ -3712,6 +3794,7 @@ impl Game {
             return Err(format!("a charge of {} is not a charge", cordon.charge));
         }
         split.cordon = cordon;
+        self.resettle_split()?;
         self.resplit(false)
     }
 
@@ -3774,17 +3857,51 @@ impl Game {
         self.split.as_ref().map(|s| &s.cordon)
     }
 
+    /// `city` with its trips spread by the game's gravity model ([`settled`]), split by mode
+    /// inside the feedback if the game splits them, its heavy trips by `heavy`, or by the ends
+    /// it keeps them by if it keeps any, left unsplit.
+    fn settle(&self, city: &StarterCity, macro_: &MacroDefaults, heavy: Option<HeavyEnds>) -> Result<StarterCity, String> {
+        let heavy = heavy.or(self.fleet.as_ref().map(|_| self.heavy_ends));
+        Ok(settled_with(city, &self.meso_defaults, macro_, self.split.as_ref().map(|s| (s, heavy)))?.0)
+    }
+
+    /// The flows the gravity model was last settled on, on the game's movements in the order
+    /// [`assign::arcs`] gives them, at whose car times every hour's trips are split; none, so
+    /// empty streets, if the trips were settled unsplit.
+    fn settled_flows(&self) -> Vec<f64> {
+        let d = match (&self.city.deterrence, &self.gravity) {
+            (Some(d @ Deterrence { falloff: Falloff::Gamma { .. }, .. }), _)
+            | (_, Some(d @ Deterrence { falloff: Falloff::Gamma { .. }, .. })) => d,
+            _ => return Vec::new(),
+        };
+        let keys: Vec<(LinkId, Option<LinkId>)> = assign::arcs(&self.network).iter().map(|a| (a.link, a.to)).collect();
+        flows_on(&keys, &d.flows)
+    }
+
+    /// Settles the gravity model again with the trips split as the game now splits them, unless
+    /// near trips are set, and works each hour's trips out again, as [`Self::set_demand`] does.
+    fn resettle_split(&mut self) -> Result<(), String> {
+        if matches!(self.city.deterrence, Some(Deterrence { falloff: Falloff::Exponential { .. }, .. })) {
+            return Ok(());
+        }
+        let macro_ = self.macro_.clone();
+        self.city = self.settle(&self.city, &macro_, None)?;
+        self.retrip_open(&macro_);
+        Ok(())
+    }
+
     /// Sets each hour's rates and trips from ITE's, split by mode if they are, and starts the
     /// ends and the assignments over on them; with `at_once`, this hour's new trips are
     /// assigned at once, as a new game's are, and not on another thread.
     fn resplit(&mut self, at_once: bool) -> Result<(), String> {
         self.edits += 1;
         if let Some(split) = &self.split {
+            let flows = self.settled_flows();
             let mut active = Vec::with_capacity(24);
             self.hours = (0..24)
                 .map(|h| {
                     let heavy = self.fleet.as_ref().map(|(_, hours)| &hours[h][..]);
-                    let (rates, trips, a) = split_trips(&self.city, &self.network, self.bpr, split, (&self.ite[h].1, heavy), &[])?;
+                    let (rates, trips, a) = split_trips(&self.city, &self.network, self.bpr, split, (&self.ite[h].1, heavy), &flows)?;
                     active.push(a);
                     Ok((rates, trips.into()))
                 })
@@ -4645,7 +4762,7 @@ impl Game {
         self.network = Arc::new(self.lens.meso().clone());
         if !matches!(self.city.deterrence, Some(Deterrence { falloff: Falloff::Exponential { .. }, .. })) {
             let macro_ = self.macro_.clone();
-            self.city = settled(&self.city, &self.meso_defaults, &macro_);
+            self.city = self.settle(&self.city, &macro_, None)?;
             self.retrip_open(&macro_);
         }
         self.resplit(false)
@@ -5063,7 +5180,10 @@ impl Game {
         // their trips; ARSW's near trips keep the times worked out when they were set.
         let (city, recount) = match city.deterrence {
             Some(Deterrence { falloff: Falloff::Exponential { .. }, .. }) => (city, recount),
-            _ => (settled(&city, &meso_defaults, &macro_), true),
+            _ => {
+                let heavy = fleet.as_ref().map(|_| heavy_ends);
+                (settled_with(&city, &meso_defaults, &macro_, split.as_ref().map(|s| (s, heavy)))?.0, true)
+            }
         };
         // A street that cuts a block or a kerb moves where the block's trips start and end.
         let (ite, split, fleet) = if recount {
@@ -5245,16 +5365,39 @@ mod tests {
         let root = pack::repo_root().unwrap();
         let (macro_, meso) = (MacroDefaults::load(&root).unwrap(), MesoDefaults::load(&root).unwrap());
         let g = game();
-        let (again, passes) = settled_in(g.city(), &meso, &macro_);
+        let split = Some((g.split.as_ref().unwrap(), Some(g.heavy_ends)));
+        let (again, passes) = settled_with(g.city(), &meso, &macro_, split).unwrap();
         assert_eq!((again.deterrence.as_ref(), passes), (g.city().deterrence.as_ref(), 1));
         let mut cold = g.city().clone();
         cold.deterrence = None;
-        let (cold, passes) = settled_in(&cold, &meso, &macro_);
+        let (unsplit, _) = settled_in(&cold, &meso, &macro_);
+        assert!(unsplit.deterrence.unwrap().flows.is_empty());
+        let (cold, passes) = settled_with(&cold, &meso, &macro_, split).unwrap();
         assert!(passes > 1, "{passes}");
         let hour = busiest_hour(&cold, &macro_);
         let (a, b) = (city_trips(&cold, &macro_, hour), city_trips(g.city(), &macro_, hour));
         let moved: f64 = a.iter().zip(&b).map(|(x, y)| (x.rate - y.rate).abs()).sum();
         assert!(moved < 2.0 * macro_.distribution.settled * b.iter().map(|t| t.rate).sum::<f64>(), "{moved}");
+    }
+
+    #[test]
+    fn every_hour_s_split_reads_the_car_times_of_the_flows_the_settle_left_not_empty_streets() {
+        let g = game();
+        let d = g.city().deterrence.as_ref().unwrap();
+        assert!(d.flows.iter().any(|&(_, _, f)| f > 0.0));
+        let flows = g.settled_flows();
+        assert_eq!(flows.len(), assign::arcs(&g.network).len());
+        let split = g.split.as_ref().unwrap();
+        let hour = busiest_hour(g.city(), &g.macro_);
+        let heavy = g.fleet.as_ref().map(|(_, hours)| &hours[hour][..]);
+        let at = |flows: &[f64]| -> Vec<f64> {
+            let (_, trips, _) = split_trips(g.city(), &g.network, g.bpr, split, (&g.ite[hour].1, heavy), flows).unwrap();
+            trips.iter().map(|t| t.rate).collect()
+        };
+        let settled = at(&flows);
+        assert_eq!(settled, g.hours[hour].1.iter().map(|t| t.rate).collect::<Vec<_>>());
+        // The settled streets are slower than empty ones, so fewer drive.
+        assert!(settled.iter().sum::<f64>() < at(&[]).iter().sum::<f64>());
     }
 
     #[test]
@@ -5740,11 +5883,13 @@ mod tests {
         assert!(g.lens().exited() > 50.0, "{:.1} left since the ring opened", g.lens().exited());
         let cost = g.build_cost(&ring, &b);
         assert!((cost / (g.city().lane_metres(&ring) * b.per_lane_metre) - 1.0).abs() < 1e-12);
-        // Taken down again, the city carries what it was founded to.
+        // Taken down again, the city carries what it was founded to, near enough: its settle
+        // starts from the ring's drive and flows, and stops within its tolerance of where the
+        // founding's did.
         g.demolish(&ring).unwrap();
         assert_eq!(g.lens().meso().graph().link_count(), 80);
         for (a, b) in g.vehicles_a_day().iter().zip(&founded) {
-            assert!((a.0 + a.1 - b.0 - b.1).abs() <= 1e-3 * (b.0 + b.1).max(1.0), "{a:?} against {b:?}");
+            assert!((a.0 + a.1 - b.0 - b.1).abs() <= 5e-3 * (b.0 + b.1).max(1.0), "{a:?} against {b:?}");
         }
     }
 
@@ -7104,7 +7249,7 @@ mod tests {
         }
         let week = 7.0 * 86_400.0;
         assert!((a.persons - persons).abs() < 1e-6);
-        assert!((a.walking - walked / persons * 10.0 / week).abs() < 1e-12 && (a.cycling - cycled / persons * 10.0 / week).abs() < 1e-12);
+        assert!((a.walking - walked / persons * 5.7 / week).abs() < 1e-12 && (a.cycling - cycled / persons * 5.7 / week).abs() < 1e-12);
         assert_eq!((a.walking_off, a.cycling_off), (h.walking.risk_reduction(a.walking), h.cycling.risk_reduction(a.cycling)));
         assert!(a.walking_off > 0.0 && a.cycling_off > 0.0);
     }
@@ -7113,7 +7258,7 @@ mod tests {
     fn nobody_walks_or_cycles_to_work_in_play_so_heat_finds_no_benefit_in_the_commute() {
         let root = pack::repo_root().unwrap();
         let h = HeatDefaults::load(&root).unwrap();
-        assert_eq!((h.set.as_str(), h.commutes), ("kahlmeier-2017", 10.0));
+        assert_eq!((h.set.as_str(), h.commutes), ("kahlmeier-2017", 5.7));
         let (d, city) = (DevelopmentDefaults::load(&root).unwrap(), game().city().clone());
         let times = d.times.times(&city).unwrap();
         let commutes = block_commutes(&city, &d.arsw, &times).unwrap();
@@ -7126,8 +7271,8 @@ mod tests {
         assert!(walked.iter().all(|&w| w == 0.0));
         assert!(walked.iter().all(|&w| h.walking.risk_reduction(w) == 0.0 && h.cycling.risk_reduction(w) == 0.0));
         // Were every commute walked, 168 min a week, HEAT's reference volume, would take 0.11
-        // off the risk: ten walks of 16.8 min.
-        let walk = vec![vec![16.8 * 60.0; n]; n];
+        // off the risk: 5.7 walks of 168/5.7 min.
+        let walk = vec![vec![168.0 / 5.7 * 60.0; n]; n];
         let walked = h.commute_activity(&commutes, &vec![vec![1.0; n]; n], &walk);
         for (i, &w) in walked.iter().enumerate() {
             match commutes[i].iter().sum::<f64>() > 0.0 {
@@ -7136,8 +7281,8 @@ mod tests {
             }
         }
         // Were every commute cycled, 100 min a week, HEAT's cycling reference volume, would take
-        // 0.10 off the risk: ten rides of 10 min.
-        let ride = vec![vec![10.0 * 60.0; n]; n];
+        // 0.10 off the risk: 5.7 rides of 100/5.7 min.
+        let ride = vec![vec![100.0 / 5.7 * 60.0; n]; n];
         let cycled = h.commute_activity(&commutes, &vec![vec![1.0; n]; n], &ride);
         for (i, &c) in cycled.iter().enumerate().filter(|&(i, _)| commutes[i].iter().sum::<f64>() > 0.0) {
             assert!((h.cycling.risk_reduction(c) - 0.10).abs() < 1e-9, "{i}: {c}");
@@ -7248,9 +7393,9 @@ mod tests {
         let arcs = assign::arcs_at(g.lens().meso(), &a.flows);
         let out: f64 = arcs.iter().zip(&a.flows).filter(|(arc, _)| arc.to.is_none()).map(|(_, f)| f).sum();
         assert!((out - sum(split)).abs() < 1e-9, "the routes in effect are the split trips'");
-        assert_eq!(g.split_at(g.hour, &[]).unwrap(), g.trips_in(g.hour).0, "with no flow, the split in play");
-        let congested = sum(&g.split_at(g.hour, &a.flows).unwrap());
-        assert!(congested <= sum(split) + 1e-9, "slower streets drive no more: {congested} against {}", sum(split));
+        assert_eq!(g.split_at(g.hour, &g.settled_flows()).unwrap(), g.trips_in(g.hour).0, "at the settled flows, the split in play");
+        let (congested, empty) = (sum(&g.split_at(g.hour, &a.flows).unwrap()), sum(&g.split_at(g.hour, &[]).unwrap()));
+        assert!(congested <= empty + 1e-9, "slower streets drive no more: {congested} against {empty}");
         let core = vec![(2, 2)];
         let kerbs = g.city().kerbs(2, 2);
         let inward = |g: &Game| g.trips_in(g.hour).0.iter().filter(|t| kerbs.contains(&t.destination)).map(|t| t.rate).sum::<f64>();

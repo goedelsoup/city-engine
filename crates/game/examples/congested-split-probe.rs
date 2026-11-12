@@ -1,7 +1,9 @@
-//! What the game's mode split would do to the starter city's busiest hour if the traffic it
-//! makes fed back into it. In play each trip's car time is its quickest route on empty streets
-//! (the gameplay default `macro-mode-split-car-time`, free-flow), so the split runs once for
-//! each hour's demand. Here the hour's trips are split at the flows their own assignment gives,
+//! How far the game's mode split of the starter city's busiest hour is from the split the
+//! traffic it makes in that hour alone would settle. In play each trip's car time is its
+//! quickest route at the flows the gravity model's feedback settled the busiest hour's split
+//! trips on (the gameplay default `macro-mode-split-car-time`, settled-congested), the flows
+//! averaged over the feedback's passes with the trips spread again on each. Here the hour's
+//! trips, as spread in play, are split at the flows their own assignment gives,
 //! routed again, and split again, averaging each trip's rate over the rounds (the method of
 //! successive averages), for the rounds given, else 8; with no charge, and with a charge of 4
 //! 1990 dollars on vehicles driving into the blocks with offices on them (ITE 710). Each round
@@ -9,7 +11,7 @@
 //! assignment's relative gap and the largest change in a trip's rate, then how much longer the
 //! vehicles' time on the city's streets is at the last assignment's flows than it would be on
 //! empty streets at the same flows. The game runs no such
-//! split; output is evidence about the engine and its defaults, never about cities.
+//! split, its trips held spread; output is evidence about the engine and its defaults, never about cities.
 //!
 //!     cargo run --release -p game --example congested-split-probe -- [rounds]
 
@@ -37,7 +39,7 @@ fn main() -> Result<(), String> {
         game.set_cordon(Cordon { blocks: core.clone(), charge })?;
         let mut trips = game.trips_in(hour).0.to_vec();
         println!("charge {charge:.2} 1990 dollars");
-        println!("  free flow:  {:.0} veh/h, {:.1} cross inward", per_hour(&trips), inward(&trips));
+        println!("  in play:    {:.0} veh/h, {:.1} cross inward", per_hour(&trips), inward(&trips));
         let mut last = None;
         for k in 1..=rounds {
             let (a, _) = route(game.lens().meso(), &trips, bpr);

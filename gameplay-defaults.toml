@@ -260,7 +260,7 @@ corpus = "travel-demand"
 gap_kind = "absent"
 gap = "travel-demand holds that the times a gravity model's friction factors read are iterated with assignment until the trip tables stop changing, and gives no measure of when they have."
 rationale = "The busiest hour's trips are spread on the drive between the blocks the city was last settled on, or on empty streets between blocks it was not, assigned to user equilibrium, and spread again on the times averaged over the passes so far, the method of successive averages, until a pass would move less than this share of the hour's trips between the blocks, the times it would move them from kept, or for at most 50 passes. The busiest hour's times then spread every hour's trips, and a saved map holds them. The measure, the averaging, starting from the last settled drive and reading one hour's times for the day are the engine's, not corpus findings."
-used_by = "binding::game_trip_distribution, through game::MacroDefaults::load, read by game::settled; game::Game::map saves the settled times and game::Game::load_text spreads the trips on them."
+used_by = "binding::game_trip_distribution, through game::MacroDefaults::load, read by game::settled and by the game's settle, which splits the trips by mode inside it when the game splits them (macro-mode-split-car-time); game::Game::map saves the settled times and flows and game::Game::load_text spreads and splits the trips on them."
 
 [[entry]]
 id = "macro-demand-profile"
@@ -504,21 +504,24 @@ used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for g
 [[entry]]
 id = "macro-mode-split-car-time"
 not_a_corpus_claim = true
-value = "free-flow"
+value = "settled-congested"
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "Model 26W prices driving by its time. travel-demand holds, at its pin, that mode choice reads the congested times assignment gives, fed back into distribution and mode choice until the trip tables settle, free-flow times only the first estimate, in choice/mode-choice.yml, which its pack does not export; the engine has not yet taken it up."
-rationale = "Each trip's car time is its quickest route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the same speed, weighted by what each sends, so the split does not depend on the traffic it makes and runs once for each hour's demand. Congestion does not feed back into the choice; that is the engine's simplification, not a corpus finding. The congested split probe, which splits the busiest hour at its own assignment's flows until the split settles, moves it from 3753 to 3752 vehicles an hour, as the streets run only 4.3% slower than empty and most of a trip's time is beyond the gates."
-used_by = "binding::game_mode_split_car_time, which takes free-flow and refuses any other value, through game::ModeSplitDefaults::load; game::Game::set_mode_split routes each trip on empty streets."
+gap = "Model 26W prices driving by its time. travel-demand holds, at its pin, that mode choice reads the congested times assignment gives from the trips it splits, fed back into distribution and mode choice until the trip tables settle, free-flow times only the first estimate, in choice/mode-choice.yml. It names no hour whose congestion the day's split reads, and no way to interleave the split with the feedback."
+rationale = "The split runs inside trip-distribution-feedback's settle: each pass splits the busiest hour's spread trips at the car times of the flows averaged over the passes so far, those the city was last settled on to start with or empty streets, assigns the split trips, and averages their flows in by the same step as the times; it settles when a pass would also move less than the feedback's share of all the hour's split trips. Every hour's trips are then split at the busiest hour's settled flows, a trip's car time its quickest route at them, and beyond a gate its sites' mean distance at meso's free speed, weighted by what each sends. Heavy vehicles are not split. Reading one hour's congestion for the day, the averaging and the interleaving are the engine's, not corpus findings."
+used_by = "binding::game_mode_split_car_time, which takes settled-congested and refuses any other value, through game::ModeSplitDefaults::load; game::Game::set_mode_split and game::Game::set_cordon settle the trips again split, and a saved map holds the settled flows."
 
 [[entry]]
 id = "cordon-charge-days-a-year"
 not_a_corpus_claim = true
 value = 250
 corpus = "travel-demand"
-gap_kind = "absent"
-gap = "travel-demand exports the Stockholm and London charges' effects on traffic across and inside their cordons, each with a magnitude whose basis is weekday crossings, vehicle-km or entries. At its pin its nodes hold, at inference, that London's charge ran on about 250 days a year and Stockholm's on about 225, in policy-instrument/london-congestion-charge.yml and stockholm-congestion-tax.yml, which its pack does not export; the engine has not yet taken them up."
-rationale = "250 days, about a year's weekdays, as the game's trips are ITE's weekday rates and every day the charge is levied is one such day. Days the charge is not levied take nothing. It is a gameplay value, not a claim about any charge."
+gap_kind = "unexported"
+omitted_node = "policy-instrument/london-congestion-charge.yml"
+span = "On the calendar those rules give 249 charging days in 2005 and 2006, 251 in 2004 and 253 under 2003's rules over a full year, so a charging weekday is about 1/250 of a year's charges. [inference]"
+tier = "inference"
+gap = "travel-demand exports the Stockholm and London charges' effects on traffic across and inside their cordons, each with a magnitude whose basis is weekday crossings, vehicle-km or entries. Its nodes hold, at its pin, that a London charging weekday is about 1/250 of a year's charges, and Stockholm's about 1/225 on a count that rests on which holiday rules applied, which it holds open; its pack exports neither."
+rationale = "London's 250 days, as the game's trips are ITE's weekday rates and every day the charge is levied is one such day. Days the charge is not levied take nothing. London's count is taken over Stockholm's because Stockholm's rests on a question its node holds open. The figure is the node's; reading it around the pack, and reading London's days for any cordon, are the engine's doing, and the entry stands until the pack carries it."
 used_by = "binding::game_cordon_days, through game::CordonDefaults::load, for game::Game::cordon_takings and the budget's cordon charge line."
 
 [[entry]]
@@ -1083,12 +1086,15 @@ used_by = "binding::game_own_block_in_spillovers, through binding::game_quantita
 [[entry]]
 id = "heat-commutes-a-week"
 not_a_corpus_claim = true
-value = 10
+value = 5.7
 unit = "1"
-corpus = "urban-environment-health"
-gap_kind = "absent"
-gap = "WHO HEAT's walking benefit is stated per minutes walked a week, and urban-environment-health holds no count of the commutes a worker makes in a week. travel-demand holds, at its pin, that England's workers made 5.7 one-way commuting journeys a week in 2013/14, in finding/dft-2017-england-commuting-trips-per-worker-week.yml, which its pack does not export; the engine has not yet taken it up."
-rationale = "Ten one-way commutes a week, to work and back on five weekdays, every worker the same, with no days off, home working or trips made on the way. A commute's walk is the walk between the block a worker lives on and the block they work on. A gameplay value, not a claim about workers."
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "finding/dft-2017-england-commuting-trips-per-worker-week.yml"
+span = "In the National Travel Survey, commuting trips per worker in England fell from 7.1 journeys a week in 1988/92 to 5.7 in 2013/14. [verified]"
+tier = "verified"
+gap = "WHO HEAT's walking benefit is stated per minutes walked a week, and urban-environment-health holds no count of the commutes a worker makes in a week. travel-demand holds, at its pin, that England's workers made 5.7 one-way commuting journeys a week in 2013/14, and that a city with no data of its own could take it as a modern English mean, at inference; its pack does not export the finding."
+rationale = "5.7 one-way commutes a week, England's survey mean, every worker the same. A commute's walk is the walk between the block a worker lives on and the block they work on. The figure is the node's; reading it around the pack, and for every worker of a city that is not England's, are the engine's doing, and the entry stands until the pack carries it. It replaced ten, to work and back on five weekdays, a gameplay value."
 used_by = "binding::game_heat_commutes, through game::HeatDefaults::load, which the commute health probe runs."
 
 [[entry]]
