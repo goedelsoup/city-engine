@@ -25,7 +25,13 @@ fn main() -> Result<(), String> {
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
     let mut city = StarterCity::parse(&text)?;
     let start = city.clone();
-    println!("step {}, break-even at {:.4} times the mean", d.step, d.pro_forma.break_even());
+    println!(
+        "a round of {} yr, elasticity {} a round, workers {:+.4} a round; break-even at {:.4} times the mean",
+        d.round / (365.25 * 86400.0),
+        d.elasticity,
+        d.growth,
+        d.pro_forma.break_even()
+    );
     let sizes = |c: &StarterCity| {
         let homes: f64 = c.demand.blocks.iter().filter_map(|b| b.dwellings).sum();
         let work: f64 = c.demand.blocks.iter().map(|b| b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0)).sum();
