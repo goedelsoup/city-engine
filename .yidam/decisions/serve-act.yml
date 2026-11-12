@@ -1,0 +1,16 @@
+id: serve-act
+summary: A server started against this corpus may write proposals wherever a git author identity resolves
+context: |
+  `[serve] act` was unset, so `yidam serve --mcp` declared no `act` capability and served the
+  read tools only. yidam 0.24.0 added `act = "when-identity"` and made it the default for new
+  derivations: the server serves `propose` and `cycle` where a git author identity resolves,
+  starts read-only where none does, and says why at startup and in each refusal. An HTTP bind
+  beyond loopback is treated as a missing identity. `act = true` instead refuses to start when
+  either condition fails.
+decision: |
+  `[serve] act = "when-identity"` in .yidam/config.toml.
+rationale: |
+  Asked for by the repository's elector, adopting the upstream default on re-vendoring to
+  cli/v0.25.0. A proposal is a `propose/*` branch, never a commit to main, so writing one
+  binds nothing a person has not merged. `when-identity` keeps a server read-only on a machine
+  with no identity rather than failing to start, which `true` would.

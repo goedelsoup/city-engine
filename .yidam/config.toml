@@ -120,7 +120,11 @@ paths = [
 # git author identity must resolve in the corpus being served, and every listening socket
 # must be loopback. Both are checked at startup and both fail the server rather than
 # quietly downgrading it.
-# act = true
+#
+# `"when-identity"` (yidam 0.24.0) serves `propose` and `cycle` where an identity resolves
+# and starts with the read tools only where it does not, saying why. See
+# .yidam/decisions/serve-act.yml.
+act = "when-identity"
 
 # Whether `search_sources` and `resolve_source` answer from each source pack's recorded
 # fixtures rather than asking the publisher. `false` is the default: absent, they ask, as
