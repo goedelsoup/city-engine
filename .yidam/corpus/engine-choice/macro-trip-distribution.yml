@@ -1,38 +1,30 @@
 class: engine-choice
-label: "Macro trip distribution: a gravity model with no deterrence between the city's gates"
+label: "Macro trip distribution: NCHRP 365's gamma gravity model, home-based work's curve for every trip"
 description: |
-  A gameplay default, not a corpus claim: each of the city's edge gates sends its trips to
-  every other gate's exit in proportion to what that gate sends in, a singly constrained
-  gravity model with no deterrence, and no trip leaves where it came in. [verified] Source:
-  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), from a332d8a, and
-  [the binding crate](../../catalog/ce-binding.md), game_trip_distribution, which refuses any
-  value sim-core does not run.
-  Its gap is an absence: travel-demand holds destination choice as a choice travellers make,
-  and how it shifts when a road is taken out of service, but its pack exports no trip
-  distribution model and no deterrence function, and no other corpus exports one. [verified]
-  Source: the same, and [travel-demand's pack](../../catalog/pack-travel-demand.md), whose two
-  models are mode choice.
-  The rationale is that the city's edges stay balanced and nothing the packs do not export is
-  needed. [verified] Source: the entry's rationale. sim-core's distribute runs it, and the game
-  gives each gate's exit the attraction of its own gate's rate. [verified] Source:
-  [sim-core](../../catalog/ce-sim-core.md) at 21abdbf, and
-  [the game crate](../../catalog/ce-game.md) at 2813fda, city_trips.
-  It replaces the level's turning streams, so which way vehicles turn is now the assignment's:
-  about two vehicles in five turn, and the headless run's left turns in ten minutes rise from
-  81 to 190. [verified] Source: the same, and [the headless runs](../../catalog/ce-headless.md).
-  That a near gate draws no more than a far one, and that a city of through-traffic gates
-  stands for one with homes and work inside it, are the engine's assumptions, not corpus
-  findings. [inference] When the city has land uses whose trips the land-use pack generates,
-  or a corpus exports a deterrence function, this default narrows or gives way. [inference]
-  With blocks among the ends, what an end draws hangs on what every end sends: in an hour where
-  end i sends r_i of the R all the ends send, end j draws r_j times the sum over the others of
-  r_i / (R - r_i), and the game's weekday arrivals match that to within 1.6e-14 of them.
-  [verified] Source: [the distribution draw probe](../../catalog/ce-distribution-draw-probe.md)
-  at 58edacc3. So four rounds of development at the mixed block lower what each of the 24 ends
-  that held draws, by up to 0.0176%, and turn the industrial gates' heavy trips from gates
-  across the city to the grown block, which lowers the weekday ESALs. [verified] Source: the
-  same. A singly constrained model keeps what each end sends and not what it draws, so growth
-  anywhere moves every end's arrivals; a doubly constrained one would hold both. [inference]
+  A gameplay default, not a corpus claim: every trip the city's ends send takes home-based work's
+  friction factor from travel-demand's NCHRP 365 gravity model, F = t^b e^(ct), and a block's trips
+  to the other blocks spread over them by each one's attraction times the factor of the busiest
+  hour's drive between them, while a gate's trips keep their share and no trip ends where it
+  started. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  8317988e, and [the game crate](../../catalog/ce-game.md) at 8317988e, city_trips.
+  Its gap is a selection: the pack's table-14 set gives b and c for home-based work, home-based
+  other and non-home-based trips, home-based work's hbw_b -0.020 in 1 and hbw_c -0.123 per min, and
+  names none for trips that carry no purpose. [verified] Source: [travel-demand's
+  pack](../../catalog/pack-travel-demand.md) at 459d0f05. The city's mode split is a model of work
+  trips, which is the engine's reason for home-based work. [inference] Which form the model takes
+  is [its own default](macro-trip-distribution-form.yml), and how the drive it reads is settled is
+  [the feedback's](trip-distribution-feedback.yml).
+  It replaced a gravity model with no deterrence, under which each end's arrivals matched the sum
+  spreading by what each sends alone gives. Under the gamma model they stray from that sum by
+  2.0e-3 of them as founded and through twelve rounds of development, in which the most any held
+  end's draw falls is 0.0086% and the weekday ESALs go from 26901.3 to 26909.0. [verified] Source:
+  [the distribution draw probe](../../catalog/ce-distribution-draw-probe.md) at 9966c864. On the
+  starter city the settled model brings the mean drive of the busiest hour's 1.6% of trips run
+  block to block from 36.9 s to 36.7 s, and on [the larger
+  map](../design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml), where 53.6% run block
+  to block, from 85.9 s to 81.9 s. [verified] Source: [the settling
+  probe](../../catalog/ce-settling-probe.md) at 9966c864. A gate stands for many sites beyond it
+  whose drives the engine does not hold, so its share is left alone. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-trip-distribution

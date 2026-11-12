@@ -11,10 +11,12 @@ description: |
   The times are kept until set_near is called again, and the health readout gives the day's
   person trips walked and walking's share beside WHO HEAT. [verified] Source: the game crate at
   6efc2cfc, and [the viewer crate](../../catalog/ce-viewer.md) at 6efc2cfc.
-  travel-demand exports no deterrence, and nu is the decay of Berlin's commuting in [the time
-  ARSW takes between blocks](../engine-choice/arsw-travel-time.yml); taking it for every trip
-  between the starter city's blocks is the engine's choice, which is why it is a trial and not the
-  default. [inference] A gate stands for many sites beyond it whose times the engine does not
+  nu is the decay of Berlin's commuting in [the time ARSW takes between
+  blocks](../engine-choice/arsw-travel-time.yml); taking it for every trip between the starter
+  city's blocks is the engine's choice, which is why it is a trial and not the default, now that
+  travel-demand exports NCHRP 365's gravity model and the default spreads trips by it. [inference]
+  While near trips are set the gravity model's settled drive is kept aside, and dropping them
+  settles it again from there. [verified] Source: the game crate at 307f70f9. A gate stands for many sites beyond it whose times the engine does not
   hold, so its share is left alone. [inference]
   **What it does.** The starter city's 9 blocks lie 0 s to 77 s apart, and in hour 17 only 1.4%
   of its vehicle trips run block to block; making them near brings their mean time from 38.51 s
@@ -27,7 +29,11 @@ description: |
   buys](heat-shown-at-the-mean-trip.yml). [inference] On [the larger
   map](a-larger-city-keeps-its-trips-on-its-blocks.yml), whose blocks lie up to 262 s apart, near
   trips raise walking's share from 0.2478 to 0.2496 and lower the minutes walked a week from 30.63
-  to 30.46. [verified] Source: the near-trips probe at 75759d7d. The figures are evidence about
+  to 30.46. [verified] Source: the near-trips probe at 75759d7d. Against the gravity model the
+  trial no longer draws the larger map's trips nearer: near trips spread them 84.00 s apart on
+  average against its 82.91 s, walk 10415 trips a day against 10447 and drive 52716 vehicle-km
+  against 52639, while on the starter city they leave the day's figures as they were. [verified]
+  Source: the near-trips probe at 9966c864. The figures are evidence about
   the engine, never about cities. [inference]
 properties:
   status: decided

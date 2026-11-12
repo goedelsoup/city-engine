@@ -21,6 +21,12 @@ description: |
   same. So in the starter city the default changes almost nothing: feeding congestion back
   would matter only where the streets are a larger and slower part of a trip, as a level with
   its homes and jobs inside the map might make them. [inference]
+  At the re-pin at d585e146 the gap says travel-demand holds, in choice/mode-choice.yml and outside
+  its pack, that mode choice reads the congested times assignment gives, fed back until the trip
+  tables settle, which the engine has not yet taken up. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at d585e146. The trips' distribution is now so
+  settled, by [the feedback default](trip-distribution-feedback.yml), while the split still reads
+  empty streets. [verified] Source: the same. The value is unchanged.
 properties:
   choice_kind: gameplay-default
   key: macro-mode-split-car-time
