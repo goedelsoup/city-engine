@@ -1263,3 +1263,13 @@ that a map saved with its flows splits on them exactly and one saved without set
 within twice the feedback's share, and that a ring taken down again carries what the city was
 founded to within half a percent, its settle starting from the ring's drive. At 5d2664a1 the crate's
 116 tests pass.
+
+At fa40c0cb load_text lays the city on its saved drive before Game::new, through
+Settled::deterrence, which takes the drive when b and c are the defaults', the blocks are the
+settled cells and the times fit, so the game's first settle, the split's, starts from it rather
+than from free flow, and resettle finds the drive already laid. retrip_open leaves each hour's trips
+as city_trips gives them while no link is closed, rather than sharing them out again over the same
+kerbs, so they stand alike to the last bit whichever way a game came to the same drive. Timed on
+maps saved from a development run's 650th and 750th rounds, a load takes 5.8 s and 4.2 s against
+some 25 s before, its split settle running 12 and 6 passes from the saved drive. The crate's 116
+tests pass.
