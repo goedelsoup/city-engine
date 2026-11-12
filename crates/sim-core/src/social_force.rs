@@ -125,7 +125,7 @@ pub struct Crowd {
     threads: usize,
     held: u64,
     /// The walls by cell, built at the first step after a wall is added; `None` scans them all.
-    wall_grid: Option<WallGrid>,
+    wall_grid: Option<Box<WallGrid>>,
     /// Whether a step may use the wall grid; off only to test it against scanning every wall.
     culled: bool,
     // Per-step scratch: desired directions, forces, and the cell grid (walkers sorted by cell,
@@ -351,7 +351,7 @@ impl Crowd {
         }));
         let grid = self.grid();
         if self.culled && self.wall_grid.is_none() && !self.walls.is_empty() {
-            self.wall_grid = Some(WallGrid::new(&self.walls, self.p.r * (1.0 / NEGLECTED).ln()));
+            self.wall_grid = Some(Box::new(WallGrid::new(&self.walls, self.p.r * (1.0 / NEGLECTED).ln())));
         }
         self.force.clear();
         self.force.resize(n, [0.0; 2]);
@@ -367,7 +367,7 @@ impl Crowd {
             cells: &self.cells,
             in_cell: &self.in_cell,
             grid,
-            wall_grid: self.wall_grid.as_ref().filter(|_| self.culled),
+            wall_grid: self.wall_grid.as_deref().filter(|_| self.culled),
         };
         if threads == 1 {
             for (i, f) in self.force.iter_mut().enumerate() {
@@ -402,7 +402,7 @@ impl Crowd {
     /// Whether a step from `from` to `to` crosses no wall, known from the wall grid alone: false
     /// when it may cross one, or when the grid cannot say, and `hold` then scans every wall.
     fn clear(&self, from: V2, to: V2) -> bool {
-        let Some(g) = self.wall_grid.as_ref().filter(|_| self.culled) else { return false };
+        let Some(g) = self.wall_grid.as_deref().filter(|_| self.culled) else { return false };
         if (to[0] - from[0]).abs() > WALL_SLACK || (to[1] - from[1]).abs() > WALL_SLACK {
             return false;
         }
