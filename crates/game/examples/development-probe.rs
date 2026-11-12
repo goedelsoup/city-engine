@@ -58,7 +58,11 @@ fn main() -> Result<(), String> {
             .collect();
         show(round, &city, &grew.join(" "));
     }
-    println!("{rounds} rounds grew the city; the round after grew nothing");
+    if rounds == ROUNDS {
+        println!("{ROUNDS} rounds grew the city, still growing");
+    } else {
+        println!("{rounds} rounds grew the city; the round after grew nothing");
+    }
     println!("  block   floor before  after  price before  after  residual  commercial before  after  price before  after  residual");
     let (before, after) = (d.values(&start)?, d.values(&city)?);
     let floor = |c: &StarterCity, col, row| -> (f64, f64) {
