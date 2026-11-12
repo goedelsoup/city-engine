@@ -1244,3 +1244,22 @@ from free flow. The tests now hold that a settled city settled again keeps its d
 that one settled from free flow reaches it, that a map whose streets are closed saves only its
 settled drive in the game's table, and that a speed limit's levels agree, once lifted, to within a
 hundredth of a dB, as each settle starts from where its city stood. The crate's 114 tests pass.
+
+At 0340dddb the game splits its trips by mode inside the gravity model's settle. settled_in keeps
+its signature and settles unsplit; settled_with takes the split and the heavy vehicles' ends, and
+each pass splits the busiest hour's trips at the car times of the flows averaged over the passes so
+far, assigns the split trips, and averages their flows in by the same step as the times, the first
+pass's taken whole when it starts with none. A split settle stops only once it holds flows, and only
+when a pass would also move less than the feedback's share of all the hour's split trips.
+Deterrence carries the flows, by the link each movement is from and the one it turns into, and
+resplit splits every hour at them, mapped onto the game's movements, in place of empty streets. Every
+settle the game makes passes its split: set_demand, set_near, set_speed_limit and laying, and
+set_mode_split and set_cordon now settle again split. A saved map's game.settled holds the flows as
+well, and at 5d2664a1 one without them settles again split from its saved times. DevelopmentDefaults::load
+founds on the starter city as Game::load leaves it, and load_text takes the founding's trip ends
+after the split settle. The tests hold that every hour's split reads the settled flows and drives
+fewer than on empty streets, that a city settled again split keeps its drive and flows in a pass,
+that a map saved with its flows splits on them exactly and one saved without settles them again to
+within twice the feedback's share, and that a ring taken down again carries what the city was
+founded to within half a percent, its settle starting from the ring's drive. At 5d2664a1 the crate's
+116 tests pass.

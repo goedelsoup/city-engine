@@ -488,3 +488,7 @@ selection of home-based-work, home-based-other or non-home-based, a pack without
 NCHRP_365_GRAVITY_NODE, model/nchrp-365-1998-gamma-gravity-model.yml, or a set without that
 purpose's b and c, and trip-distribution-feedback outside 0 to 1. c is carried in SI, per second.
 It replaces the check that macro-trip-distribution named gravity-without-deterrence.
+
+At 0340dddb game_mode_split_car_time takes settled-congested and refuses any other value, in place
+of free-flow. game_heat_commutes requires heat-commutes-a-week to be a gap of kind unexported, in
+place of absent.
