@@ -1766,7 +1766,16 @@ pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaul
     let closed = city.closed.clone();
     let mut open = city.clone();
     open.closed.clear();
-    let cells = block_cells(&open);
+    let mut cells: Vec<(usize, usize)> = open
+        .ends()
+        .iter()
+        .filter_map(|e| match e.place {
+            Place::Block(c, r, _) => Some((c, r)),
+            Place::Gate(_) => None,
+        })
+        .collect();
+    cells.sort_unstable_by_key(|&(c, r)| (r, c));
+    cells.dedup();
     let hour = busiest_hour(&open, macro_);
     let meso = meso_unrouted(&open, meso_, macro_, hour);
     let bpr = macro_.bpr.1;
