@@ -727,10 +727,12 @@ Run one signalized approach with
   defaults, since the pack gives each trip purpose its own curve and travel-demand holds the
   form open. The drive is fed back, as the corpus has it: the busiest hour's trips are spread on
   the drive on empty streets, assigned, and spread again on the drive averaged over the passes
-  so far until a pass moves less than 0.1% of the trips between the blocks, a gameplay
-  default; on the starter city that takes two passes (`--example settling-probe`). The
+  so far until a pass would move less than 0.1% of the trips between the blocks, a gameplay
+  default, the drive it would move them from kept; on the starter city that takes two passes
+  (`--example settling-probe`). Each settle after starts from the drive the city last settled
+  on, so one with nothing changed keeps it in a pass, and a saved map holds it. The
   blocks are about half a minute to a minute and a half apart, so the curve draws a block's
-  trips only a little nearer: in the busiest hour their mean drive falls from 37.2 s to 36.9 s.
+  trips only a little nearer: in the busiest hour their mean drive falls from 36.9 s to 36.7 s.
   Which way vehicles turn is the assignment's, not the level's. The city's
   demand follows the time of day: each game hour every site and block use sends that hour's
   share of its day's trips by its own land use, each gate's stream runs at what its sites send
@@ -1379,8 +1381,8 @@ Run one signalized approach with
   `-- target/saved-city.toml`, with the streets built, the controls chosen and the blocks they
   cut, the streets closed, the speed limits signed and the cordon charged, starting at the hour
   of day it reached, the ledger as it had booked it, the streets being built, each to open
-  when it would have, the trials switched, the levy set, the permit chosen and the founding its prices are read
-  against, so a grown city grows on as it would have, though not the traffic on its streets,
+  when it would have, the trials switched, the levy set, the permit chosen, the founding its prices are read
+  against and the drive between its blocks the gravity model last settled on, so a grown city grows on as it would have, though not the traffic on its streets,
   which starts afresh from that hour; `O` opens that saved map in place of the city shown, at
   the speed the viewer had; space pauses, `[` and `]` step the speed, and
   a corner shows the clock and counts. Clicking a vehicle shows its speed, lane, signal,
