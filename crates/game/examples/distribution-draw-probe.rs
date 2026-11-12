@@ -1,12 +1,14 @@
 //! Why development elsewhere moves the trips at a block that did not grow. Each end of the
 //! city's trips sends what its own land makes, and `game::city_trips` spreads them by the
-//! gameplay default `macro-trip-distribution`: every end draws on every other in proportion to
-//! what that end sends, and no trip ends where it started. In an hour where end i sends r_i of
-//! the R all the ends send, end j then draws r_j times the sum, over the other ends i, of
-//! r_i / (R - r_i), so what an end draws hangs on what every end sends, and only what it sends
-//! is its own. The probe checks each end's weekday arrivals against that sum, then, round by
-//! round as the viewer's `B` runs development, counts the ends whose departures held and whose
-//! arrivals rose or fell, the most either moved, and the heavy vehicles of the day.
+//! game's gravity model (`game::settled`): every end draws on every other in proportion to
+//! what that end sends, a block's trips to the other blocks weighed by the friction factor of
+//! the drive between them, and no trip ends where it started. With no friction, in an hour
+//! where end i sends r_i of the R all the ends send, end j would draw r_j times the sum, over
+//! the other ends i, of r_i / (R - r_i), so what an end draws hangs on what every end sends,
+//! and only what it sends is its own. The probe gives how far each end's weekday arrivals
+//! stray from that sum, then, round by round as the viewer's `B` runs development, counts the
+//! ends whose departures held and whose arrivals rose or fell, the most either moved, how far
+//! the arrivals stray, and the heavy vehicles of the day.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example distribution-draw-probe -- [rounds]
@@ -57,7 +59,7 @@ fn main() -> Result<(), String> {
     let p = PavementDefaults::load(&root)?;
     let mut game = Game::load(&root)?;
     game.set_demand(game.city().demand.clone(), &macro_, Some(&fleet))?;
-    let mut city = game.city().clone();
+    let city = game.city().clone();
     let (sent0, drawn0, stray, heavy0, across0) = day(&city, &macro_, fleet.ends);
     println!("{} ends; each end's weekday arrivals stray from the closed form by at most {stray:.1e} of them", sent0.len());
     let draw = |s: &[f64], a: &[f64]| a.iter().sum::<f64>() / s.iter().sum::<f64>();
@@ -74,17 +76,17 @@ fn main() -> Result<(), String> {
     };
     let mut loads = vec![load(&game)];
     let mut heavies = vec![heavy0];
-    println!("round  ends held  drawing more  drawing less  most fall  most rise  arrivals / departures  heavy a day  gate to gate");
+    println!(
+        "round  ends held  drawing more  drawing less  most fall  most rise  arrivals / departures   stray  heavy a day  gate to gate"
+    );
     for round in 1..=rounds {
-        let (demand, grown) = d.develop(&city)?;
+        let (demand, grown) = d.develop(game.city())?;
         if grown.is_empty() {
             println!("round {round}: new floor pays nowhere; nothing grew");
             break;
         }
-        game.set_demand(demand.clone(), &macro_, Some(&fleet))?;
-        city.demand = demand;
-        let (sent, drawn, stray, heavy, across) = day(&city, &macro_, fleet.ends);
-        assert!(stray < 1e-9, "arrivals stray from the closed form by {stray}");
+        game.set_demand(demand, &macro_, Some(&fleet))?;
+        let (sent, drawn, stray, heavy, across) = day(game.city(), &macro_, fleet.ends);
         let held: Vec<usize> = (0..sent.len()).filter(|&j| (sent[j] - sent0[j]).abs() <= 1e-9 * sent0[j].max(1.0)).collect();
         let change: Vec<f64> = held.iter().filter(|&&j| drawn0[j] > 0.0).map(|&j| drawn[j] / drawn0[j] - 1.0).collect();
         let more = change.iter().filter(|&&c| c > 1e-12).count();
@@ -92,7 +94,7 @@ fn main() -> Result<(), String> {
         let fall = change.iter().copied().fold(0.0, f64::min);
         let rise = change.iter().copied().fold(0.0, f64::max);
         println!(
-            "{round:>5}  {:>9}  {more:>12}  {less:>12}  {:>8.4}%  {:>8.4}%  {:>21.6}  {heavy:>11.2}  {across:>12.2}",
+            "{round:>5}  {:>9}  {more:>12}  {less:>12}  {:>8.4}%  {:>8.4}%  {:>21.6}  {stray:>6.1e}  {heavy:>11.2}  {across:>12.2}",
             held.len(),
             fall * 100.0,
             rise * 100.0,
