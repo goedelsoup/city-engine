@@ -27,8 +27,8 @@ fn key(a: &Arc) -> (usize, i64) {
 fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
-    let city = StarterCity::parse(&text)?;
     let (meso_d, macro_d) = (MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let city = game::settled(&StarterCity::parse(&text)?, &meso_d, &macro_d);
     let hour = busiest_hour(&city, &macro_d);
     let meso = meso_city(&city, &meso_d, &macro_d, hour);
     let trips = city_trips(&city, &macro_d, hour);

@@ -207,7 +207,7 @@ fn main() -> Result<(), String> {
     let g = game.lens().micro().graph();
     println!("{} links, {} lanes; built and assigned in {built:.1} s", g.link_count(), g.lane_count());
     let hour = game::busiest_hour(&city, &macro_);
-    let trips = game::city_trips(&city, &macro_, hour);
+    let trips = game::city_trips(game.city(), &macro_, hour);
     let started = Instant::now();
     let (a, _) = game::route(game.lens().meso(), &trips, macro_.bpr.1);
     println!(

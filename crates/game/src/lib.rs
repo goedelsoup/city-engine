@@ -1720,14 +1720,7 @@ fn block_cells(city: &StarterCity) -> Vec<(usize, usize)> {
 /// other's, at the arc costs of `city`'s busiest hour routed to user equilibrium, its trips
 /// spread by the game's gravity model ([`settled`]) if it carries no deterrence.
 fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefaults, macro_: &MacroDefaults) -> Vec<Vec<f64>> {
-    let spread;
-    let city = match city.deterrence {
-        Some(_) => city,
-        None => {
-            spread = settled(city, meso_, macro_);
-            &spread
-        }
-    };
+    let city = &*spread(city, meso_, macro_);
     let hour = busiest_hour(city, macro_);
     let meso = meso_city(city, meso_, macro_, hour);
     let bpr = macro_.bpr.1;
@@ -1775,7 +1768,7 @@ pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaul
     open.closed.clear();
     let cells = block_cells(&open);
     let hour = busiest_hour(&open, macro_);
-    let meso = meso_city(&open, meso_, macro_, hour);
+    let meso = meso_unrouted(&open, meso_, macro_, hour);
     let bpr = macro_.bpr.1;
     let arcs = assign::arcs(&meso);
     let free: Vec<f64> = arcs.iter().map(|arc| arc.time(bpr, 0.0)).collect();
@@ -2608,8 +2601,26 @@ pub fn route_with(meso: &MesoSim, trips: &[Trips], heavy: &[Trips], bpr: Bpr, fr
 /// charging each start the time micro's IDM set loses reaching speed, each queue at a red line
 /// what its slower head costs and each vehicle giving way the wait for its gap, if the defaults
 /// say so, its ends sending and
-/// its trips routed as in `hour`.
+/// its trips routed as in `hour`, spread by the game's gravity model ([`settled`]) if `city`
+/// carries no deterrence.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> MesoSim {
+    let city = &*spread(city, meso, macro_);
+    let mut sim = meso_unrouted(city, meso, macro_, hour);
+    let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
+    turns.set_on(&mut sim);
+    sim
+}
+
+/// `city` as [`settled`] spreads its trips if it carries no deterrence, or as it is.
+fn spread<'a>(city: &'a StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults) -> std::borrow::Cow<'a, StarterCity> {
+    match city.deterrence {
+        Some(_) => std::borrow::Cow::Borrowed(city),
+        None => std::borrow::Cow::Owned(settled(city, meso, macro_)),
+    }
+}
+
+/// [`meso_city`] with its turns not yet routed.
+fn meso_unrouted(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> MesoSim {
     let rates = end_rates(city, macro_, hour);
     let mut sim = city.build_meso(
         |g| {
@@ -2636,8 +2647,6 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             sim.set_crosswalk(link, Some(crosswalk));
         }
     }
-    let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
-    turns.set_on(&mut sim);
     sim
 }
 
@@ -2712,6 +2721,7 @@ fn critical_approaches(
     macro_: &MacroDefaults,
     hour: usize,
 ) -> Result<([JunctionId; 4], [f64; 4], f64), String> {
+    let city = &*spread(city, meso, macro_);
     let sim = meso_city(city, meso, macro_, hour);
     let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     let (g, fd) = (sim.graph(), sim.flow_density());
@@ -2745,6 +2755,7 @@ fn critical_approaches(
 /// highest, as the gameplay default `webster-design-flows` has it: the hour a plan
 /// too short would saturate first. Refused as [`webster_plan`] is for that hour.
 pub fn webster_design_plan(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, w: &Webster) -> Result<WebsterPlan, String> {
+    let city = &*spread(city, meso, macro_);
     let mut ys = Vec::new();
     for h in 0..24 {
         ys.push(critical_approaches(city, meso, macro_, h)?.1.iter().sum::<f64>());
@@ -2802,6 +2813,7 @@ pub fn midblock_waits(
     p: &PedestrianGapDefaults,
     hour: usize,
 ) -> Vec<MidblockWait> {
+    let city = &*spread(city, meso, macro_);
     let sim = meso_city(city, meso, macro_, hour);
     let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     let mut on = vec![0.0; sim.graph().link_count()];
@@ -3382,14 +3394,7 @@ impl Game {
 
     /// As [`new`](Self::new), with `seed` drawing the routes of vehicles entering the lens.
     pub fn with_seed(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults, seed: u64) -> Self {
-        let spread;
-        let city = match city.deterrence {
-            Some(_) => city,
-            None => {
-                spread = settled(city, meso, macro_);
-                &spread
-            }
-        };
+        let city = &*spread(city, meso, macro_);
         let free_car = defaults.idm.1;
         let mut micro = city.build_streets(
             |g| {

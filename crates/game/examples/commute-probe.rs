@@ -68,8 +68,8 @@ fn main() -> Result<(), String> {
     let scale: f64 = std::env::args().nth(1).map_or(Ok(0.0), |a| a.parse().map_err(|e| format!("{a}: {e}")))?;
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
-    let city = StarterCity::parse(&text)?;
     let (meso_d, macro_d) = (MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let city = game::settled(&StarterCity::parse(&text)?, &meso_d, &macro_d);
     let (persons, (set, model)) = (PersonTripDefaults::load(&root)?, ModeChoiceDefaults::load(&root)?.work);
     let walk_speed = PedestrianDefaults::load(&root)?.desired_speed.mean;
     let hour = busiest_hour(&city, &macro_d);
