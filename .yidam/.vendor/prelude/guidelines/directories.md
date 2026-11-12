@@ -46,8 +46,8 @@ the directory is absent. [why](directories.evidence.md#created-on-first-use)
 Agent definitions for agents that operate in this repository.
 
 **What belongs here:** Agent definitions (system prompts, role descriptions, capability
-declarations) for named agents whose purpose is specific to this domain. Generic agents
-inherited from yidam live in `.yidam/.vendor/prelude/`; domain-specific agents live here.
+declarations) for named agents whose purpose is specific to this domain. The prelude ships
+no agents; every definition here is this repository's own.
 
 ---
 
@@ -240,6 +240,7 @@ artifacts:                     # optional; what was actually obtained
     media_type: application/pdf
     retrieved: 2026-08-22
     from: 0                    # which `location` it came from, or a URL
+    resource: eo_oh.csv        # optional; which file or query at that location
     vault: sources             # optional; overrides the route its kind takes. `none` = local only
     redistributable: false     # whether they may leave this machine at all
     readings:                  # optional; written by `yidam catalog-extract`
@@ -304,6 +305,9 @@ artifacts:                     # optional; what was actually obtained
     case-insensitive and a content-addressed store is not.
     `catalog-artifact-malformed` reports the rest: a digest of the wrong length or alphabet, or a
     `from:` index naming a location the entry does not declare.
+  - `resource` names **which file or query at that location** these bytes are, when it serves
+    several. A new digest supersedes only a record with the same `from:` and `resource:`.
+    [why](directories.evidence.md#resource-key)
   - `vault` says **where these bytes may be kept**, and is optional. Omitted, the artifact goes
     wherever the config routes its kind: a lone vault that declares no `holds` takes
     everything, and where there are several, the one whose `holds` lists `catalog` takes it.
@@ -327,7 +331,7 @@ Run `yidam schema` to emit JSON Schema for this shape (and for corpus nodes and 
 definitions) into `.yidam/schemas/`, then `yidam schema --settings` for the editor mapping that
 validates them as you type.
 
-**Relationship to `.yidam/corpus/`:** Corpus nodes link to catalog nodes as edges. A corpus
+**Relationship to `.yidam/corpus/`:** Corpus nodes cite catalog nodes by link. A corpus
 node on a concept that draws on a source writes `[Pearl 2009](../../catalog/pearl-2009.md)`
 rather than embedding a full citation.
 
@@ -736,6 +740,11 @@ link resolution, neither of which anything compared against `yidam`'s own, and e
 could disagree with `yidam graph` about the same corpus without any gate noticing.
 [why](directories.evidence.md#resolved-corpus-is-handed-over)
 
+**A list reaches a step item by item, and a list of records field by field.** Each item is a
+`prop` row keyed `<key>[<i>]`, and each field of a record — the shape `fields:` declares — is
+keyed `<key>[<i>].<field>` with its kind and value. Nesting deeper than that states its kind
+and no value, because the class contract gives it no shape to resolve.
+
 **It is sliced to what the step reads, and `exists` is not.** The file describes exactly the nodes
 the step's `reads` admit, so it grants no view the scratch tree does not already grant. But
 whether a link's target *is there in the repository* is answered against the whole input commit,
@@ -941,8 +950,8 @@ by re-vendoring — which is why `yidam lint` reports a broken link here at info
 than as a violation of this repository. See `.yidam/authorship.yml` above, of which this
 directory is the built-in instance.
 
-**Note:** Paths to inherited skills and agents use `.yidam/.vendor/prelude/` — for example, the
-bootstrap skill lives at `.yidam/.vendor/prelude/skills/bootstrap.md` after genesis.
+**Note:** Paths to inherited files use `.yidam/.vendor/prelude/` — for example, the glossary
+lives at `.yidam/.vendor/prelude/GLOSSARY.md` after genesis.
 
 ---
 
@@ -976,10 +985,10 @@ mise run yidam-vendor-status    # what you are pinned to, and what is newer
 mise run yidam-vendor-update    # fetch, replace prelude/ and mise.yidam.toml, re-pin .yidam.toml
 ```
 
-The update replaces `.yidam/.vendor/prelude/` wholesale, rewrites `.yidam.toml`, and replaces
-`mise.yidam.toml`. It touches nothing else — `corpus/`, `catalog/`, `decisions/`, `skills/`,
-`crates/`, and every other top-level file are domain-owned and are never overwritten by an
-update.
+The update replaces `.yidam/.vendor/prelude/` wholesale, rewrites `.yidam.toml` and
+`mise.yidam.toml`, and edits marked regions: the yidam pin in `mise.toml` and the `YIDAM:`
+regions of `.claude/CLAUDE.md` and `.github/workflows/ci.yml`. It seeds a missing
+`.yidam/lint-baseline.yml`. Corpus, catalog, decisions, skills and crates are untouched.
 
 **`.yidam/.vendor/domains/` is replaced by a decision rather than a copy.** The domain
 libraries are not part of the prelude; the update reads `prelude_domains` from
@@ -1042,6 +1051,10 @@ What makes such a report actionable, in rough order of value:
   not an issue.
 - **Whether you worked around it**, and where, so the workaround can be removed when the fix
   lands.
+
+**Cite the issue as `goedelsoup/yidam#<n>` in the commit that carries the workaround.**
+`phase settle` drafts a report when a phase adds files outside the directories above and cites
+none. `yidam cohort` counts citations.
 
 Do not send corpus content. A finding is about the template; the domain material that exposed it
 usually should not leave the repository, and often may not.

@@ -12,7 +12,7 @@
 
 [yidam]
 origin    = "/Users/cparent/Code/goedelsoup/yidam"
-commit    = "6ca345d88b48d0b77071e8843a3a00ba09d8fbd3"
-template  = "v0.13.0"
-committed = "2026-10-29"
-cli       = "0.22.0 (6ca345d8)"
+commit    = "72bc19bcc3797ab5b0502b44b1253a9f546305ff"
+template  = "v0.15.0"
+committed = "2026-11-11"
+cli       = "0.25.0 (72bc19bc)"
