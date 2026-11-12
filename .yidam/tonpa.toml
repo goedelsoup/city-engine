@@ -12,7 +12,7 @@ rev = "0bd97e7bbd960c2fd257688de43c23005cecd4e8"
 
 [dependencies.travel-demand]
 path = "../travel-demand"
-rev = "0bebf6c404590d7290a73232a5cb8aefc288102d"
+rev = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
 
 [dependencies.urban-environment-health]
 path = "../urban-environment-health"
