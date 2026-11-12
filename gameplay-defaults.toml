@@ -233,12 +233,34 @@ used_by = "sim_core::assign::PedestrianTurns and sim_core::assign::arcs_at, thro
 [[entry]]
 id = "macro-trip-distribution"
 not_a_corpus_claim = true
-value = "gravity-without-deterrence"
+value = "home-based-work"
+corpus = "travel-demand"
+gap_kind = "selection"
+gap = "travel-demand exports NCHRP 365's gravity model with Table 14's gamma friction factors for three trip purposes, home-based work, home-based other and non-home-based, and names none for a city whose trips carry no purpose."
+rationale = "The city's trips are the vehicles each end sends, with no purpose, and its mode split is a model of work trips, Koppelman and Bhat's Model 26W, so every trip takes home-based work's b and c. A block's trips to the other blocks spread over them by each one's attraction times the friction factor of the busiest hour's drive between them, kerb to kerb, with no terminal time: the pack exports none, and with home-based work's b a time added at both ends scales every factor almost alike. A gate's trips keep their share, as a gate stands for many sites beyond it, and no trip ends where it started. Picking the purpose is a gameplay decision, not a corpus finding; the values come from the pack. It replaced a gravity model with no deterrence, the engine's while no pack exported a distribution."
+used_by = "binding::game_trip_distribution, named in conformance/report.md, through game::MacroDefaults::load; game::settled sets the friction factor and the times it reads on the city, and game::city_trips spreads the trips by them through sim_core::trips::distribute_near and gamma_friction."
+
+[[entry]]
+id = "macro-trip-distribution-form"
+not_a_corpus_claim = true
+value = "singly-constrained"
+corpus = "travel-demand"
+gap_kind = "open"
+open_node = "model/nchrp-365-1998-gamma-gravity-model.yml"
+gap = "travel-demand's gravity model gives the singly constrained form, and holds open whether NCHRP 365 uses it or the doubly constrained form, which balances what each destination draws to its attractions."
+rationale = "Each end sends the trips it generates, shared among the others by attraction and friction, so a block nearer the rest draws more than it sends. Balancing what each block draws is left out. The form is the engine's choice, not a corpus finding."
+used_by = "binding::game_trip_distribution, which takes singly-constrained and refuses any other value, through game::MacroDefaults::load."
+
+[[entry]]
+id = "trip-distribution-feedback"
+not_a_corpus_claim = true
+value = 0.001
+unit = "1"
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "travel-demand holds destination choice as a choice travellers make, and how it shifts when a road is taken out of service, but its pack exports no trip distribution model and no deterrence function; no other corpus exports one."
-rationale = "Each of the city's edge gates sends its trips to every other gate's exit in proportion to what that gate sends in, so the city's edges stay balanced and nothing the packs do not export is needed. With no deterrence a near gate draws no more than a far one, and no trip leaves where it came in. Both are the engine's assumptions, not corpus findings."
-used_by = "binding::game_trip_distribution, named in conformance/report.md, and sim_core::trips::distribute. The game loop reads it through game::MacroDefaults::load and assigns the trips it gives."
+gap = "travel-demand holds that the times a gravity model's friction factors read are iterated with assignment until the trip tables stop changing, and gives no measure of when they have."
+rationale = "The busiest hour's trips are spread on the drive between the blocks the city was last settled on, or on empty streets between blocks it was not, assigned to user equilibrium, and spread again on the times averaged over the passes so far, the method of successive averages, until a pass would move less than this share of the hour's trips between the blocks, the times it would move them from kept, or for at most 50 passes. The busiest hour's times then spread every hour's trips, and a saved map holds them. The measure, the averaging, starting from the last settled drive and reading one hour's times for the day are the engine's, not corpus findings."
+used_by = "binding::game_trip_distribution, through game::MacroDefaults::load, read by game::settled; game::Game::map saves the settled times and game::Game::load_text spreads the trips on them."
 
 [[entry]]
 id = "macro-demand-profile"
@@ -485,7 +507,7 @@ not_a_corpus_claim = true
 value = "free-flow"
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "Model 26W prices driving by its time, and no corpus says which time a game should read for it: the trip's on empty streets, or under the traffic its own choices make."
+gap = "Model 26W prices driving by its time. travel-demand holds, at its pin, that mode choice reads the congested times assignment gives, fed back into distribution and mode choice until the trip tables settle, free-flow times only the first estimate, in choice/mode-choice.yml, which its pack does not export; the engine has not yet taken it up."
 rationale = "Each trip's car time is its quickest route on empty streets at meso's free speed, and beyond a gate its sites' mean distance at the same speed, weighted by what each sends, so the split does not depend on the traffic it makes and runs once for each hour's demand. Congestion does not feed back into the choice; that is the engine's simplification, not a corpus finding. The congested split probe, which splits the busiest hour at its own assignment's flows until the split settles, moves it from 3753 to 3752 vehicles an hour, as the streets run only 4.3% slower than empty and most of a trip's time is beyond the gates."
 used_by = "binding::game_mode_split_car_time, which takes free-flow and refuses any other value, through game::ModeSplitDefaults::load; game::Game::set_mode_split routes each trip on empty streets."
 
@@ -495,7 +517,7 @@ not_a_corpus_claim = true
 value = 250
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "travel-demand exports the Stockholm and London charges' effects on traffic across and inside their cordons, each with a magnitude whose basis is weekday crossings, vehicle-km or entries, and no node holds on how many days a year a charge is levied."
+gap = "travel-demand exports the Stockholm and London charges' effects on traffic across and inside their cordons, each with a magnitude whose basis is weekday crossings, vehicle-km or entries. At its pin its nodes hold, at inference, that London's charge ran on about 250 days a year and Stockholm's on about 225, in policy-instrument/london-congestion-charge.yml and stockholm-congestion-tax.yml, which its pack does not export; the engine has not yet taken them up."
 rationale = "250 days, about a year's weekdays, as the game's trips are ITE's weekday rates and every day the charge is levied is one such day. Days the charge is not levied take nothing. It is a gameplay value, not a claim about any charge."
 used_by = "binding::game_cordon_days, through game::CordonDefaults::load, for game::Game::cordon_takings and the budget's cordon charge line."
 
@@ -1065,7 +1087,7 @@ value = 10
 unit = "1"
 corpus = "urban-environment-health"
 gap_kind = "absent"
-gap = "WHO HEAT's walking benefit is stated per minutes walked a week, and urban-environment-health holds no count of the commutes a worker makes in a week, nor does any bound corpus; land-use-activity's ITE rates and travel-demand's Model 26W are per weekday trip."
+gap = "WHO HEAT's walking benefit is stated per minutes walked a week, and urban-environment-health holds no count of the commutes a worker makes in a week. travel-demand holds, at its pin, that England's workers made 5.7 one-way commuting journeys a week in 2013/14, in finding/dft-2017-england-commuting-trips-per-worker-week.yml, which its pack does not export; the engine has not yet taken it up."
 rationale = "Ten one-way commutes a week, to work and back on five weekdays, every worker the same, with no days off, home working or trips made on the way. A commute's walk is the walk between the block a worker lives on and the block they work on. A gameplay value, not a claim about workers."
 used_by = "binding::game_heat_commutes, through game::HeatDefaults::load, which the commute health probe runs."
 

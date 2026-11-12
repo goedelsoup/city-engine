@@ -14,8 +14,8 @@ use sim_core::assign::{self, Assignment, Convergence};
 fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
-    let city = StarterCity::parse(&text)?;
     let (meso_d, macro_d) = (MesoDefaults::load(&root)?, MacroDefaults::load(&root)?);
+    let city = game::settled(&StarterCity::parse(&text)?, &meso_d, &macro_d);
     let bpr = macro_d.bpr.1;
     // One step of the assignment reports the relative gap of the flows it starts from.
     let once = Convergence { max_iterations: 1, relative_gap: 0.0 };

@@ -1097,3 +1097,8 @@ mean construction dollar, and discounts the building's cost and fees over that s
 period rather than half of it. ProForma::growth gives the share floor grows by at a price, the
 price over break-even raised to an elasticity, less one, and nothing where the price is at or
 below break-even. The crate's 243 tests pass.
+
+At 8317988e trips::distribute_near takes its friction factor as a closure of the time in place
+of ARSW's nu, so the near trips pass e^(-nu t) and the gravity model the gamma curve. The new
+trips::gamma_friction gives t^b e^(c t), and a test holds that it shares trips alike whether
+the times are in seconds or minutes with c scaled to match. The crate's 244 tests pass.

@@ -1,0 +1,28 @@
+class: engine-choice
+label: "Macro trip distribution form: singly constrained, what each end sends kept and what it draws free"
+description: |
+  A gameplay default, not a corpus claim: the gravity model is singly constrained, so each end
+  sends the trips it generates, shared among the others by attraction and friction, and what each
+  block draws is not balanced to its attractions. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8317988e, and [the binding
+  crate](../../catalog/ce-binding.md), game_trip_distribution, which refuses any other value.
+  Its gap is open: travel-demand's gravity model gives the singly constrained form and holds open
+  whether NCHRP 365 uses it or the doubly constrained one, so the engine takes the form the pack
+  writes and labels it its own. [verified] Source: the entry's gap.
+  So growth anywhere moves every end's arrivals, as [the distribution
+  default](macro-trip-distribution.yml) finds over rounds of development, and a block nearer the
+  rest draws more than it sends; a doubly constrained model would hold both. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-trip-distribution-form
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

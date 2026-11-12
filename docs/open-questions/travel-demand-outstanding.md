@@ -2,10 +2,10 @@
 
 **For:** a session working in travel-demand. Its maintainer carries this over; city-engine
 never writes to a corpus.
-**Read against:** travel-demand's pack at `0bebf6c4`, the engine's pin, and the corpus's main
-at `2699f7a`.
+**Read against:** travel-demand's pack at `3f879794`, the engine's pin, and the corpus's main
+at `37b56ab`.
 **Status:** this prompt gathers what is still open against travel-demand, refreshed at
-city-engine `5d50eabf`. Items answered are dropped; the earlier prompts and this file's history
+city-engine `d585e146`. Items answered are dropped; the earlier prompts and this file's history
 hold what was answered and when.
 
 ---
@@ -17,18 +17,22 @@ claim about travel. Engine figures are evidence about the engine.
 ## Model 26W, the parts still out
 
 1. The pack omits Model 26W's five employment density terms while their nodes hold the unit
-   open: the variable's median is 24 and its maximum 1,068, so not employees a square mile,
-   and per acre or per 1,000 a square mile is not stated. The game keeps the nodes' values in
+   open: the variable's median is 24 and its maximum 1,068, so not employees a square mile.
+   The nodes now hold per acre the best fit, as MTC's square kilometres are ruled out by the
+   file's scale and per acre puts the core CBD zones at MTC's CBD density, but no source states
+   it. The game keeps the nodes' values in
    the unit the pack once gave them
    (`koppelman-bhat-2006-model-26w-employment-density`), and hands them the estimation data's
    median as a work zone's density (`macro-work-zone-employment-density`,
    [travel-demand-employment-density-scale.md](travel-demand-employment-density-scale.md)).
-   Does any source the corpus could read state the variable's unit?
-2. McFadden's 1974 price year is held open; the paper names none. The pack carries only his
+   Does any source the corpus could read state the variable's unit? Should the corpus come to
+   hold per acre at inference, the terms could export at that tier.
+2. McFadden's 1974 price year is held open; the paper names none, and it waits on Johnson
+   (1976), Volume II of the same series, or McFadden (1973b), neither found open. The pack carries only his
    constant, and the engine keeps his six coefficients out because of it
    (`design-decision/money-carries-its-price-year.yml`), so Model 26W is the only model the
-   game can split by (`macro-work-mode-choice`). Does a source the corpus could read give the
-   year his money is in?
+   game can split by (`macro-work-mode-choice`). Does either, or another source the corpus
+   could read, give the year his money is in?
 3. The pack exports both models and names neither (`macro-work-mode-choice`). Its nodes hold
    both as teaching estimates on old data. Would the corpus say which a generic city's work
    trips may take, or that neither transfers?
@@ -45,41 +49,50 @@ more (`macro-shared-ride-3plus-occupancy`). The rest of the worker is still the 
    alone's cost, 9.19 cents a mile plus 6.2 a trip outside the CBDs (`macro-car-cost-per-km`).
    These wait on the engine, which would add 1000 USD1990, veh/worker and a money-per-distance
    unit; nothing more is asked of the corpus for them.
-   The pack exports the sample's 28.9% of workers in a CBD zone, which is a share and not a
-   zone's status (`macro-work-zone-cbd`). Would the corpus say what makes a work zone a CBD, in
-   terms a generic city's blocks could be read by?
-5. Which car time should a mode choice read: a trip's time on empty streets, or under the
-   traffic its own choices make (`macro-mode-split-car-time`)?
+   The corpus now holds MTC's rule for a CBD, (population + 2.5 jobs) per acre of 100 or more,
+   and that the 1990 file's core CBD dummy fits it while its non-core dummy does not
+   (`finding/mtc-1990-bay-area-work-cbd-zones-against-area-type-rule.yml`). The pack exports
+   neither (`macro-work-zone-cbd`). Could the pack carry the rule's threshold and weight, so a
+   block's population and jobs could set Model 26W's core CBD term? The fit rests on the
+   density unit of item 1, which stays open.
 
 ## Routes and destinations
 
-6. Stochastic user equilibrium is held as the assignment that loads route choice, but as an
+5. Stochastic user equilibrium is held as the assignment that loads route choice, but as an
    inference, and the pack exports no assignment and no dispersion for a logit split
-   (`macro-assignment`). The engine runs deterministic user equilibrium.
-7. The corpus holds destination choice and how it shifts when a road is taken out, and exports
-   no distribution model or deterrence function (`macro-trip-distribution`).
+   (`macro-assignment`). The corpus now holds that no dispersion is known for any city and that
+   deterministic user equilibrium, which the engine runs, is SUE's limit; which to run stays
+   open. Nothing more is asked unless a source gives a dispersion.
+6. The pack's gravity model is singly constrained, and the corpus holds open whether NCHRP 365
+   uses that form or the doubly constrained one (`macro-trip-distribution-form`). Does it?
 
 ## Road supply and pricing, magnitudes
 
-8. The Stockholm and London cordon effects now carry magnitudes, each with a basis in weekday
-   crossings, vehicle-km or entries. No node holds on how many days a year a charge is levied,
-   which the game needs to turn a weekday's takings into a year's
-   (`cordon-charge-days-a-year`).
+7. The corpus now holds, at inference, that London's charge ran on about 250 days a year and
+   Stockholm's on about 225, with Stockholm's rule for the day before a holiday in 2007–2013
+   open. The pack does not carry them (`cordon-charge-days-a-year`). Could each charge's days a
+   year export beside its effects?
 
 ## Smaller points
 
-9. WHO HEAT's walking benefit is per minutes a week, and the bound corpora's rates are per
-   weekday trip. No corpus holds the commutes a worker makes in a week (`heat-commutes-a-week`,
-   kept against urban-environment-health). Does travel-demand hold a figure?
+8. The corpus now holds England's 5.7 one-way commuting journeys per worker a week in 2013/14
+   (`finding/dft-2017-england-commuting-trips-per-worker-week.yml`), which the pack does not
+   carry (`heat-commutes-a-week`, kept against urban-environment-health). Could it export, with
+   a unit of journeys per worker a week?
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-city-engine re-pinned travel-demand at `0bebf6c4` (city-engine `5d50eabf`). The pin reads the
-engine-pack-estimation-sample-set phase, whose second set for Model 26W answers item 4 of the
-last prompt in large part: six defaults retired, the occupancy became a selection, and what stays
-out is held for the engine's units. Since the pin main has moved only by that phase's operational
-commits and its merge: `0e7d0ff` computes the pack at `0bebf6c`, `b02fcd9` refreshes REGEN
-blocks, and `2699f7a` merges the phase.
+city-engine re-pinned travel-demand at `3f879794` (city-engine `459d0f05`). The pin reads the
+read-gravity-feedback-cbd-commutes phase, whose gravity model with NCHRP 365's gamma friction
+factors answers the last prompt's item 7: the game now spreads its trips between blocks by
+home-based work's curve, a selection, singly constrained, with the drive fed back from
+assignment until the trips settle. The same reading answers the last prompt's item 5, that mode
+choice reads congested car times fed back from assignment, outside the pack; the engine has the
+settled times and has not yet taken the answer up, so nothing is asked of the corpus for it. The
+pin also reads the read-cordon-charging-days phase. Since the pin main has moved only by the
+gravity phase's operational commits and its merge: `a5d5c1a` computes the pack at `3f87979`,
+`ecf9a01` refreshes REGEN blocks, `a8984f4` merges the phase and `37b56ab` refreshes REGEN
+blocks after it.

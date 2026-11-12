@@ -480,3 +480,11 @@ a year at a time over the round. game_own_block_time reads own_block_travel_time
 refusing a unit other than minutes, in place of the default arsw-own-block-time. game_levy_value
 is replaced by game_levy_cost, which reads the cost line levy-dwelling-cost names and refuses one
 not priced a dwelling or without a single value.
+
+At 8317988e game_trip_distribution reads travel-demand's pack beside the defaults and returns a
+TripDistribution, the set and purpose picked, b, c and the feedback's share. It refuses
+macro-trip-distribution-form other than singly-constrained, macro-trip-distribution other than a
+selection of home-based-work, home-based-other or non-home-based, a pack without
+NCHRP_365_GRAVITY_NODE, model/nchrp-365-1998-gamma-gravity-model.yml, or a set without that
+purpose's b and c, and trip-distribution-feedback outside 0 to 1. c is carried in SI, per second.
+It replaces the check that macro-trip-distribution named gravity-without-deterrence.

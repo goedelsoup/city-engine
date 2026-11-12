@@ -41,23 +41,43 @@ pub struct StarterCity {
     #[serde(default, rename = "control", with = "chosen", skip_serializing_if = "Vec::is_empty")]
     pub controls: Vec<([usize; 2], Control)>,
     /// How a block's trips to the other blocks fall off with the time between them, which the
-    /// game sets and the level does not: none unless set, every destination then drawing by its
-    /// attraction alone.
+    /// game sets ([`settled`](crate::settled)) and the level does not: none unless set, every
+    /// destination then drawing by its attraction alone.
     #[serde(skip)]
-    pub near: Option<Near>,
+    pub deterrence: Option<Deterrence>,
 }
 
-/// How a block's trips to the other blocks fall off with the time between them: by
-/// e^(−`nu` time), `nu` per second, `times[i][j]` from the i-th of `cells` to the j-th, s, each
-/// cell a block by its column and row.
+/// How a block's trips to the other blocks fall off with the time between them: by `falloff`,
+/// `times[i][j]` from the i-th of `cells` to the j-th, s, each cell a block by its column and
+/// row.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Near {
-    pub nu: f64,
+pub struct Deterrence {
+    pub falloff: Falloff,
     pub cells: Vec<(usize, usize)>,
     pub times: Vec<Vec<f64>>,
 }
 
-impl Near {
+/// What a trip's time, s, weighs a destination by.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Falloff {
+    /// e^(−`nu` time), `nu` per second: ARSW's commuting decay.
+    Exponential { nu: f64 },
+    /// NCHRP 365's gamma friction factor time^`b` × e^(`c` time), `c` per second
+    /// ([`gamma_friction`](sim_core::trips::gamma_friction)).
+    Gamma { b: f64, c: f64 },
+}
+
+impl Falloff {
+    /// The weight of a destination `t` away, s.
+    pub fn weight(&self, t: f64) -> f64 {
+        match *self {
+            Falloff::Exponential { nu } => (-nu * t).exp(),
+            Falloff::Gamma { b, c } => sim_core::trips::gamma_friction(t, b, c),
+        }
+    }
+}
+
+impl Deterrence {
     /// The time from block `a` to block `b`, by column and row, if both are among its cells.
     pub fn time(&self, a: (usize, usize), b: (usize, usize)) -> Option<f64> {
         let at = |c| self.cells.iter().position(|&x| x == c);

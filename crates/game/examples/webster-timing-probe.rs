@@ -7,7 +7,8 @@
 //! plan and prints the mean trip time, the mean of a trip's waits at red, the busiest signalled
 //! movement's flow over its capacity and the lost time the plan's own greens give, and whether
 //! the level's crossings fit; then the plan Webster's rule would give from each hour's flows. Nothing
-//! in the loop runs the plan. Beside the engine's lost time and a lane's capacity on the meso
+//! in the loop runs the plan. The trips are spread by the game's gravity model settled once under
+//! the level's plan (`game::settled`), and keep that spread under each plan. Beside the engine's lost time and a lane's capacity on the meso
 //! curve it prints traffic-design's site inputs for them, the FHWA manual's lost time a phase
 //! and start-up lost time and HCM 2000's base saturation flow, labelled as the corpus's; the
 //! plan does not take them, and nothing is fitted to them.
@@ -46,9 +47,9 @@ fn print_plan(name: &str, s: &game::city::Signals) {
 fn main() -> Result<(), String> {
     let root = pack::repo_root()?;
     let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
-    let city = StarterCity::parse(&text)?;
     let (meso_d, macro_d, sig, ped) =
         (MesoDefaults::load(&root)?, MacroDefaults::load(&root)?, SignalDefaults::load(&root)?, PedestrianDefaults::load(&root)?);
+    let city = game::settled(&StarterCity::parse(&text)?, &meso_d, &macro_d);
     let w = sig.webster;
     let plan = webster_design_plan(&city, &meso_d, &macro_d, &w)?;
     let hour = plan.hour;

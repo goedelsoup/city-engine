@@ -20,6 +20,10 @@ description: |
   crossings, vehicle-km or entries, and still no node holds on how many days a year a charge is
   levied. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
   5d50eabf. The value is unchanged.
+  At the re-pin at d585e146 the gap says travel-demand's nodes hold, at inference, about 250 days a
+  year for London's charge and about 225 for Stockholm's, outside its pack, which the engine has
+  not yet taken up. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at d585e146. The value is unchanged.
 properties:
   choice_kind: gameplay-default
   key: cordon-charge-days-a-year

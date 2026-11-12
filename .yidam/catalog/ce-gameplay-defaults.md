@@ -798,3 +798,20 @@ regional-growth becomes a selection, 0.97 %/yr, the band's middle, in place of a
 arsw-own-block-time is retired, as the pack carries Berlin's time. levy-dwelling-value is retired
 for levy-dwelling-cost, a selection of the permit valuation per new dwelling in buildings of five
 or more units, as the starter city's dwellings are flats.
+
+At 8317988e macro-trip-distribution becomes home-based-work, a selection of travel-demand's
+NCHRP 365 Table 14 purposes, every trip taking home-based work's b and c, in place of an absent
+gravity-without-deterrence. macro-trip-distribution-form, singly-constrained, is new, a gap of
+kind open whose open_node is the gravity model, as the corpus holds open which form NCHRP 365
+uses. trip-distribution-feedback, 0.001 in 1, is new and absent, the share of the busiest hour's
+block-to-block trips a pass of feedback must move less than for the trips to be settled.
+
+At d585e146 three gaps say what travel-demand holds at 3f87979 outside its pack, with the values
+unchanged. macro-mode-split-car-time's says the corpus holds that mode choice reads the congested
+times assignment gives, fed back until the trip tables settle, in choice/mode-choice.yml.
+cordon-charge-days-a-year's says its nodes hold, at inference, about 250 days a year for London's
+charge and about 225 for Stockholm's. heat-commutes-a-week's says it holds 5.7 one-way commuting
+journeys a week for England's workers in 2013/14. Each says the engine has not yet taken it up.
+
+At dbf70a4a trip-distribution-feedback says that each settle starts from the drive its city last
+settled on and that a saved map holds that drive, with the value unchanged.

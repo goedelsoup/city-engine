@@ -370,12 +370,15 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         }
     }
     if pack.corpus == "travel-demand" {
-        let id = binding::game_trip_distribution(defaults)?;
+        let d = binding::game_trip_distribution(pack, defaults)?;
         let _ = writeln!(
             report,
-            "Game trips go from each edge gate of the city to every other gate's exit in proportion to what that gate sends \
-             in, a gravity model with no deterrence, `{id}` (gameplay default `macro-trip-distribution`, not a corpus claim; \
-             this corpus exports no trip distribution).\n"
+            "Game trips spread from each end of the city over the others by NCHRP 365's gamma gravity model, \
+             singly constrained, its friction factor `{}` (b {}, c {:.6} per s) read on the drive between the blocks \
+             fed back from assignment until it settles (gameplay defaults `macro-trip-distribution`, \
+             `macro-trip-distribution-form` and `trip-distribution-feedback`, not corpus claims; the corpus gives \
+             each purpose its own curve and holds the form open). Trips to the edge gates keep their shares.\n",
+            d.picked, d.b, d.c
         );
     }
     if pack.models.iter().any(|m| m.node == binding::KOPPELMAN_BHAT_NODE) {

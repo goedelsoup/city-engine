@@ -2,14 +2,15 @@
 //! `map`, the starter city's file unless another is given (`Game::load_map`): the city as
 //! founded, its trips near, and after `rounds` rounds of development
 //! (`DevelopmentDefaults::develop`, founded on `map` by `DevelopmentDefaults::founded_on`, its
-//! trips worked out again by `Game::set_demand`) with its trips not near and near, with how many
+//! trips worked out again by `Game::set_demand`) with its trips spread by the game's gravity
+//! model (`game::settled`) and near, with how many
 //! blocks grew. For each it prints the person trips a day
 //! and those walked, with walking's share, the minutes a week a worker making the gameplay
 //! default's commutes at the day's mean trip walks and cycles, WHO HEAT's reduction in all-cause
 //! mortality risk for each, given apart, and the vehicle-kilometres driven a day. A weekday
 //! stands for every day. First it prints the times between the blocks the near trips are worked
 //! out with, and in the busiest hour the share of the city's trips that run from a block to a
-//! block and their mean time, not near and near.
+//! block and their mean time, by the gravity model and near.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example near-trips-probe -- [rounds] [map]
@@ -45,7 +46,7 @@ fn main() -> Result<(), String> {
     let mut cases: Vec<(String, Game)> = vec![("as founded".to_string(), load()?)];
     let mut near_game = load()?;
     near_game.set_near(Some(&near), &macro_, Some(&fleet))?;
-    let n = near_game.city().near.clone().ok_or("the trips are not near")?;
+    let n = near_game.city().deterrence.clone().ok_or("the trips are not near")?;
     let apart: Vec<f64> = n.times.iter().flatten().copied().collect();
     println!(
         "{} blocks, {:.0} s to {:.0} s apart, {:.1} s on average",
@@ -55,9 +56,8 @@ fn main() -> Result<(), String> {
         apart.iter().sum::<f64>() / apart.len() as f64
     );
     let hour = game::busiest_hour(near_game.city(), &macro_);
-    let mut free = near_game.city().clone();
-    free.near = None;
-    for (name, city) in [("not near", &free), ("near", near_game.city())] {
+    let gravity = load()?.city().clone();
+    for (name, city) in [("gravity", &gravity), ("near", near_game.city())] {
         let ends = city.ends();
         let block = |link, on: bool| {
             ends.iter().find(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).and_then(|e| match e.place {

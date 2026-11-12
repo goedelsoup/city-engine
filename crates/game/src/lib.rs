@@ -51,7 +51,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Control, Crossing, Demand, End, Land, Near, Part, Permit, Place, Segment, StarterCity};
+pub use city::{Control, Crossing, Demand, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment, StarterCity};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -324,19 +324,21 @@ pub struct MacroDefaults {
     pub walkers: CrossingWalkers,
     /// When the trips of each land use start, by its ITE code, with the sets they came from.
     pub demand: (String, Vec<(String, StartTimeProfile)>),
-    /// Where the city's trips go: the distribution [`city_trips`] runs.
-    pub distribution: String,
+    /// Where the city's trips go: the friction factor [`settled`] sets on the city for
+    /// [`city_trips`] to spread its trips by, and when the times it reads have settled.
+    pub distribution: binding::TripDistribution,
     /// How many trips a site makes, by its ITE land-use code, with the picks they came from.
     pub generation: (String, Vec<(String, TripRate)>),
 }
 
 impl MacroDefaults {
     /// Reads the game's macro picks from gameplay-defaults.toml, BPR's a and b from
-    /// traffic-design's pack, and the start-time shares and trip rates from land-use-activity's,
-    /// under `root`.
+    /// traffic-design's pack, the start-time shares and trip rates from land-use-activity's, and
+    /// the gravity model's friction factor from travel-demand's, under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (td, defaults) = traffic_design(root)?;
         let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
+        let travel = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
         let generation = binding::game_trip_generation(&lua, &defaults)?;
         let codes: Vec<&str> = generation.1.iter().map(|(code, _)| code.as_str()).collect();
         Ok(MacroDefaults {
@@ -345,7 +347,7 @@ impl MacroDefaults {
             pedestrian_turns: binding::game_pedestrian_turns(&td, &defaults)?,
             walkers: CrossingWalkers::load(&td, &defaults)?,
             demand: binding::game_demand_profiles(&lua, &defaults, &codes)?,
-            distribution: binding::game_trip_distribution(&defaults)?,
+            distribution: binding::game_trip_distribution(&travel, &defaults)?,
             generation,
         })
     }
@@ -1715,27 +1717,132 @@ fn block_cells(city: &StarterCity) -> Vec<(usize, usize)> {
 }
 
 /// The cheapest drive from each of `cells` to each other, s, from any of its kerbs to any of the
-/// other's, at the arc costs of `city`'s busiest hour routed to user equilibrium.
+/// other's, at the arc costs of `city`'s busiest hour routed to user equilibrium, its trips
+/// spread by the game's gravity model ([`settled`]) if it carries no deterrence.
 fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefaults, macro_: &MacroDefaults) -> Vec<Vec<f64>> {
+    let city = &*spread(city, meso_, macro_);
     let hour = busiest_hour(city, macro_);
     let meso = meso_city(city, meso_, macro_, hour);
     let bpr = macro_.bpr.1;
     let (a, _) = route(&meso, &city_trips(city, macro_, hour), bpr);
     let arcs = assign::arcs_at(&meso, &a.flows);
     let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
+    cheapest_drives(city, cells, &meso, &arcs, &cost)
+}
+
+/// The cheapest drive from each of `cells` to each other on `meso`, s, from any of its kerbs to
+/// any of the other's, at `cost` on `arcs`, and from each to itself from any of its kerbs to
+/// any other of them, as between the parts of a split block; infinite where none reaches.
+fn cheapest_drives(city: &StarterCity, cells: &[(usize, usize)], meso: &MesoSim, arcs: &[assign::Arc], cost: &[f64]) -> Vec<Vec<f64>> {
     let kerbs: Vec<Vec<LinkId>> = cells.iter().map(|&(c, r)| city.kerbs(c, r)).collect();
     let kerbs = &kerbs;
     let pairs: Vec<(usize, usize, LinkId, LinkId)> = (0..cells.len())
-        .flat_map(|i| (0..cells.len()).filter(move |&j| j != i).map(move |j| (i, j)))
-        .flat_map(|(i, j)| kerbs[i].iter().flat_map(move |&o| kerbs[j].iter().map(move |&d| (i, j, o, d))))
+        .flat_map(|i| (0..cells.len()).map(move |j| (i, j)))
+        .flat_map(|(i, j)| kerbs[i].iter().flat_map(move |&o| kerbs[j].iter().filter(move |&&d| d != o).map(move |&d| (i, j, o, d))))
         .collect();
     let trips: Vec<Trips> = pairs.iter().map(|&(_, _, origin, destination)| Trips { origin, destination, rate: 1.0 }).collect();
-    let routes = assign::cheapest_routes(meso.graph().link_count(), &arcs, &trips, &cost);
+    let routes = assign::cheapest_routes(meso.graph().link_count(), arcs, &trips, cost);
     let mut times = vec![vec![f64::INFINITY; cells.len()]; cells.len()];
     for (&(i, j, _, _), r) in pairs.iter().zip(&routes) {
         times[i][j] = times[i][j].min(r.iter().map(|&k| cost[k]).sum());
     }
     times
+}
+
+/// The blocks `city`'s ends stand on, each by its column and row, row by row: those the gravity
+/// model settles the drive between ([`settled`]).
+fn settled_cells(city: &StarterCity) -> Vec<(usize, usize)> {
+    let mut cells: Vec<(usize, usize)> = city
+        .ends()
+        .iter()
+        .filter_map(|e| match e.place {
+            Place::Block(c, r, _) => Some((c, r)),
+            Place::Gate(_) => None,
+        })
+        .collect();
+    cells.sort_unstable_by_key(|&(c, r)| (r, c));
+    cells.dedup();
+    cells
+}
+
+/// The most passes [`settled`] makes of the feedback between its trips and their times.
+pub const SETTLING_PASSES: usize = 50;
+
+/// `city` with its trips spread by the gravity model `macro_` gives
+/// ([`binding::game_trip_distribution`]), its friction factor read on the drive between its
+/// blocks fed back from assignment: the busiest hour's trips are spread on the drive the city
+/// was last settled on, or on empty streets on `meso_` between blocks it was not, assigned to
+/// user equilibrium, and spread again on the times averaged over the passes so far, the method
+/// of successive averages, until a pass would move less than `trip-distribution-feedback`'s
+/// share of the hour's trips between the blocks, the times it would move them from kept, or for
+/// [`SETTLING_PASSES`]. A city settled again with nothing changed so keeps its times. The times
+/// then spread every hour's trips ([`city_trips`]). The drive is read on the city's streets as
+/// built and open, at the city's limit, so closing a street does not move it. Returns the city
+/// and the passes made. Any deterrence `city` carries is replaced, one on another friction
+/// factor read as no settling.
+pub fn settled_in(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaults) -> (StarterCity, usize) {
+    let d = &macro_.distribution;
+    let closed = city.closed.clone();
+    let mut open = city.clone();
+    open.closed.clear();
+    let cells = settled_cells(&open);
+    let hour = busiest_hour(&open, macro_);
+    let meso = meso_unrouted(&open, meso_, macro_, hour);
+    let bpr = macro_.bpr.1;
+    let arcs = assign::arcs(&meso);
+    let free: Vec<f64> = arcs.iter().map(|arc| arc.time(bpr, 0.0)).collect();
+    let falloff = Falloff::Gamma { b: d.b, c: d.c };
+    let mut times = cheapest_drives(&open, &cells, &meso, &arcs, &free);
+    if let Some(was) = city.deterrence.as_ref().filter(|w| w.falloff == falloff) {
+        for (i, &a) in cells.iter().enumerate() {
+            for (j, &b) in cells.iter().enumerate() {
+                if let Some(t) = was.time(a, b).filter(|t| t.is_finite()) {
+                    times[i][j] = t;
+                }
+            }
+        }
+    }
+    let mut city = open;
+    city.deterrence = Some(Deterrence { falloff, cells: cells.clone(), times: times.clone() });
+    let between = |trips: &[Trips], city: &StarterCity| -> Vec<f64> {
+        let blocks: Vec<bool> = city.ends().iter().map(|e| matches!(e.place, Place::Block(..))).collect();
+        let ends = city.ends();
+        let on_block =
+            |l: LinkId, on: bool| ends.iter().zip(&blocks).any(|(e, &b)| b && if on { e.on.contains(&l) } else { e.off.contains(&l) });
+        trips.iter().map(|t| if on_block(t.origin, true) && on_block(t.destination, false) { t.rate } else { 0.0 }).collect()
+    };
+    let mut trips = city_trips(&city, macro_, hour);
+    for pass in 1..=SETTLING_PASSES {
+        let (a, _) = route(&meso, &trips, bpr);
+        let arcs = assign::arcs_at(&meso, &a.flows);
+        let cost: Vec<f64> = arcs.iter().zip(&a.flows).map(|(arc, &v)| arc.time(bpr, v)).collect();
+        let congested = cheapest_drives(&city, &cells, &meso, &arcs, &cost);
+        let step = 1.0 / (pass + 1) as f64;
+        let mut next = times.clone();
+        for (row, new) in next.iter_mut().zip(&congested) {
+            for (t, &n) in row.iter_mut().zip(new) {
+                if t.is_finite() && n.is_finite() {
+                    *t += step * (n - *t);
+                }
+            }
+        }
+        let mut stepped = city.clone();
+        stepped.deterrence.as_mut().expect("set above").times = next.clone();
+        let after = city_trips(&stepped, macro_, hour);
+        let (was, now) = (between(&trips, &city), between(&after, &city));
+        let moved: f64 = was.iter().zip(&now).map(|(w, n)| (w - n).abs()).sum();
+        let total: f64 = was.iter().sum();
+        if total <= 0.0 || moved < d.settled * total {
+            return (StarterCity { closed, ..city }, pass);
+        }
+        (city, times, trips) = (stepped, next, after);
+    }
+    (StarterCity { closed, ..city }, SETTLING_PASSES)
+}
+
+/// `city` with its trips spread by the game's gravity model, as [`settled_in`] gives it.
+pub fn settled(city: &StarterCity, meso_: &MesoDefaults, macro_: &MacroDefaults) -> StarterCity {
+    settled_in(city, meso_, macro_).0
 }
 
 /// What a round of development reads: the quantitative city that prices the blocks, how far
@@ -2247,13 +2354,14 @@ pub fn busiest_hour(city: &StarterCity, macro_: &MacroDefaults) -> usize {
     (0..24).fold(0, |best, h| if sent(h) > sent(best) { h } else { best })
 }
 
-/// The city's trips in `hour`: each end's vehicles spread over the other ends, each drawing as
-/// many as it sends, by the gameplay default `macro-trip-distribution`, and each end's trips
-/// starting and ending an equal share on each of its links. No trip ends where it started. If the
-/// city's trips are near ([`Game::set_near`]), what an end sends to the blocks keeps its share of
-/// the whole but spreads over them by ARSW's commuting decay, so a near block draws more than a
-/// far one ([`distribute_near`](sim_core::trips::distribute_near)); what it sends to the gates
-/// does not change, as a gate stands for many sites beyond it.
+/// The city's trips in `hour`: each end's vehicles spread over the other ends, each drawing by
+/// what it sends, and each end's trips starting and ending an equal share on each of its links.
+/// No trip ends where it started. If the city carries a deterrence, NCHRP 365's gamma friction
+/// factor as [`settled`] sets it or ARSW's commuting decay as [`Game::set_near`] does, what an
+/// end sends to the blocks keeps its share of the whole but spreads over them by it, so a near
+/// block draws more than a far one ([`distribute_near`](sim_core::trips::distribute_near)); what
+/// it sends to the gates does not change, as a gate stands for many sites beyond it. A city that
+/// carries none, as one is parsed, spreads its trips by what each end sends alone.
 pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<Trips> {
     let ends = city.ends();
     let rates = end_rates(city, macro_, hour);
@@ -2262,7 +2370,7 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
     };
     let (origins, destinations) = (spread(|e| &e.on), spread(|e| &e.off));
     let allowed = |o, d| !ends.iter().any(|e: &End| e.on.contains(&o) && e.off.contains(&d));
-    let Some(near) = &city.near else { return distribute(&origins, &destinations, allowed) };
+    let Some(near) = &city.deterrence else { return distribute(&origins, &destinations, allowed) };
     let block = |link: LinkId, on: bool| {
         ends.iter().find(|e| if on { e.on.contains(&link) } else { e.off.contains(&link) }).and_then(|e| match e.place {
             Place::Block(c, r, _) => Some((c, r)),
@@ -2270,7 +2378,7 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
         })
     };
     let apart = |o, d| near.time(block(o, true)?, block(d, false)?);
-    sim_core::trips::distribute_near(&origins, &destinations, allowed, apart, near.nu)
+    sim_core::trips::distribute_near(&origins, &destinations, allowed, apart, |t| near.falloff.weight(t))
 }
 
 /// `trips`, between the links of the ends `from`, spread again over the links of `to`, the same
@@ -2524,8 +2632,26 @@ pub fn route_with(meso: &MesoSim, trips: &[Trips], heavy: &[Trips], bpr: Bpr, fr
 /// charging each start the time micro's IDM set loses reaching speed, each queue at a red line
 /// what its slower head costs and each vehicle giving way the wait for its gap, if the defaults
 /// say so, its ends sending and
-/// its trips routed as in `hour`.
+/// its trips routed as in `hour`, spread by the game's gravity model ([`settled`]) if `city`
+/// carries no deterrence.
 pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> MesoSim {
+    let city = &*spread(city, meso, macro_);
+    let mut sim = meso_unrouted(city, meso, macro_, hour);
+    let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
+    turns.set_on(&mut sim);
+    sim
+}
+
+/// `city` as [`settled`] spreads its trips if it carries no deterrence, or as it is.
+fn spread<'a>(city: &'a StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults) -> std::borrow::Cow<'a, StarterCity> {
+    match city.deterrence {
+        Some(_) => std::borrow::Cow::Borrowed(city),
+        None => std::borrow::Cow::Owned(settled(city, meso, macro_)),
+    }
+}
+
+/// [`meso_city`] with its turns not yet routed.
+fn meso_unrouted(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, hour: usize) -> MesoSim {
     let rates = end_rates(city, macro_, hour);
     let mut sim = city.build_meso(
         |g| {
@@ -2552,8 +2678,6 @@ pub fn meso_city(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults
             sim.set_crosswalk(link, Some(crosswalk));
         }
     }
-    let (_, turns) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
-    turns.set_on(&mut sim);
     sim
 }
 
@@ -2628,6 +2752,7 @@ fn critical_approaches(
     macro_: &MacroDefaults,
     hour: usize,
 ) -> Result<([JunctionId; 4], [f64; 4], f64), String> {
+    let city = &*spread(city, meso, macro_);
     let sim = meso_city(city, meso, macro_, hour);
     let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     let (g, fd) = (sim.graph(), sim.flow_density());
@@ -2661,6 +2786,7 @@ fn critical_approaches(
 /// highest, as the gameplay default `webster-design-flows` has it: the hour a plan
 /// too short would saturate first. Refused as [`webster_plan`] is for that hour.
 pub fn webster_design_plan(city: &StarterCity, meso: &MesoDefaults, macro_: &MacroDefaults, w: &Webster) -> Result<WebsterPlan, String> {
+    let city = &*spread(city, meso, macro_);
     let mut ys = Vec::new();
     for h in 0..24 {
         ys.push(critical_approaches(city, meso, macro_, h)?.1.iter().sum::<f64>());
@@ -2718,6 +2844,7 @@ pub fn midblock_waits(
     p: &PedestrianGapDefaults,
     hour: usize,
 ) -> Vec<MidblockWait> {
+    let city = &*spread(city, meso, macro_);
     let sim = meso_city(city, meso, macro_, hour);
     let (a, _) = route(&sim, &city_trips(city, macro_, hour), macro_.bpr.1);
     let mut on = vec![0.0; sim.graph().link_count()];
@@ -2927,6 +3054,20 @@ struct Saved {
     /// stands for none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     permit: Option<Permit>,
+    /// The drive between the blocks the gravity model was last settled on ([`settled`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    settled: Option<Settled>,
+}
+
+/// The drive the gravity model was settled on: its friction factor's `b` and `c`, per second,
+/// and `times[i][j]` from the i-th of `blocks` to the j-th, s, each block by its column and row.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Settled {
+    b: f64,
+    c: f64,
+    blocks: Vec<[usize; 2]>,
+    times: Vec<Vec<f64>>,
 }
 
 /// The trials switched on and off away from how the game loads them, by name.
@@ -3109,6 +3250,9 @@ pub struct Game {
     permit: Option<Permit>,
     /// The trials set, each with whether it is on, kept when the city is laid again.
     trials: Vec<(Trial, bool)>,
+    /// The gravity model's settled times, kept while ARSW's near trips spread the city's; see
+    /// [`set_near`](Self::set_near).
+    gravity: Option<Deterrence>,
 }
 
 impl Game {
@@ -3215,7 +3359,50 @@ impl Game {
                 game.set_trial(t, on);
             }
         }
+        if let Some(s) = saved.settled {
+            game.resettle(s, &macro_).map_err(|e| format!("game: {e}"))?;
+        }
         Ok(game)
+    }
+
+    /// Spreads the city's trips on the drive `s` it was saved with, as the game saved had them,
+    /// unless the gravity model's friction factor or the city's blocks are not those it was
+    /// settled on, its trips then as settled afresh, or the city is already spread on it. Its
+    /// trips are worked out as [`Self::set_demand`] does, or as on its streets open and spread
+    /// over its closures if any are closed.
+    fn resettle(&mut self, s: Settled, macro_: &MacroDefaults) -> Result<(), String> {
+        let falloff = Falloff::Gamma { b: s.b, c: s.c };
+        let cells: Vec<(usize, usize)> = s.blocks.iter().map(|b| (b[0], b[1])).collect();
+        let mut open = self.city.clone();
+        open.closed.clear();
+        let ends = settled_cells(&open);
+        let n = cells.len();
+        if falloff != (Falloff::Gamma { b: macro_.distribution.b, c: macro_.distribution.c })
+            || cells != ends
+            || s.times.len() != n
+            || s.times.iter().any(|row| row.len() != n)
+            || !matches!(self.city.deterrence, Some(Deterrence { falloff: Falloff::Gamma { .. }, .. }))
+        {
+            return Ok(());
+        }
+        let d = Deterrence { falloff, cells, times: s.times };
+        if self.city.deterrence.as_ref() == Some(&d) {
+            return Ok(());
+        }
+        self.city.deterrence = Some(d);
+        if !self.city.closed.is_empty() {
+            self.retrip_open(macro_);
+            return self.resplit(false);
+        }
+        self.ite = (0..24).map(|h| (end_rates(&self.city, macro_, h), city_trips(&self.city, macro_, h).into())).collect();
+        self.hours = self.ite.clone();
+        if let Some(split) = &mut self.split {
+            split.beyond = beyond(&self.city, macro_);
+        }
+        if let Some((_, trips)) = &mut self.fleet {
+            *trips = (0..24).map(|h| heavy_trips(&self.city, macro_, self.heavy_ends, h, &self.ite[h].1)).collect();
+        }
+        self.resplit(false)
     }
 
     /// The map of the game as it stands, as [`load_text`](Self::load_text) reads it: its city's
@@ -3229,7 +3416,9 @@ impl Game {
     /// being built, each with the game time until it opens, and the trials switched away from
     /// the game's defaults, by name, and the city's founding, if it holds one, so that the city
     /// grown since is not taken for one founded so, the levy set, if any, and the permit chosen,
-    /// if it is not the map's own. The traffic on the streets is not saved: the city loaded
+    /// if it is not the map's own, and the drive between the blocks the gravity model was last
+    /// settled on, so the city loaded spreads its trips as this one does. The traffic on the
+    /// streets is not saved: the city loaded
     /// sends its trips afresh from the hour it reached, its streets empty. Refused while a
     /// change is laid off
     /// the frame, the city not yet as it will stand.
@@ -3269,6 +3458,13 @@ impl Game {
             founding: self.founding,
             levy: (self.levy > 0.0).then_some(self.levy),
             permit: (self.permit != self.city.demand.permit).then(|| self.permit.unwrap_or(Permit { dwellings: None, floor_area: None })),
+            settled: match (&self.city.deterrence, &self.gravity) {
+                (Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. }), _)
+                | (_, Some(d @ Deterrence { falloff: Falloff::Gamma { b, c }, .. })) => {
+                    Some(Settled { b: *b, c: *c, blocks: d.cells.iter().map(|&(c, r)| [c, r]).collect(), times: d.times.clone() })
+                }
+                _ => None,
+            },
         };
         if !game.closed.is_empty()
             || game.km_h.is_some()
@@ -3280,6 +3476,7 @@ impl Game {
             || game.founding.is_some()
             || game.levy.is_some()
             || game.permit.is_some()
+            || game.settled.is_some()
         {
             #[derive(Serialize)]
             struct Table<'a> {
@@ -3298,6 +3495,7 @@ impl Game {
 
     /// As [`new`](Self::new), with `seed` drawing the routes of vehicles entering the lens.
     pub fn with_seed(city: &StarterCity, defaults: MicroDefaults, meso: &MesoDefaults, macro_: &MacroDefaults, seed: u64) -> Self {
+        let city = &*spread(city, meso, macro_);
         let free_car = defaults.idm.1;
         let mut micro = city.build_streets(
             |g| {
@@ -3366,6 +3564,7 @@ impl Game {
             levy: 0.0,
             permit: city.demand.permit,
             trials: Vec::new(),
+            gravity: None,
         };
         game.founding_ends = game.trip_ends();
         game.set_sources();
@@ -3379,7 +3578,8 @@ impl Game {
 
     /// Sets the city's demand to `demand`, on the same streets, as a round of development leaves
     /// it: each hour's rates and trips, and the heavy trips if `fleet` is given, are worked out
-    /// again, the ends send at the new rates at once, and assignments of the old trips are dropped
+    /// again, spread by the game's gravity model settled again ([`settled`]) unless they are
+    /// near, the ends send at the new rates at once, and assignments of the old trips are dropped
     /// for one of the new at once, split by mode if the city's trips are. Refused if a site or
     /// block has no rated land use.
     pub fn set_demand(&mut self, demand: Demand, macro_: &MacroDefaults, fleet: Option<&FleetDefaults>) -> Result<(), String> {
@@ -3389,6 +3589,9 @@ impl Game {
         let mut city = self.city.clone();
         city.demand = demand;
         macro_.check(&city)?;
+        if !matches!(city.deterrence, Some(Deterrence { falloff: Falloff::Exponential { .. }, .. })) {
+            city = settled(&city, &self.meso_defaults, macro_);
+        }
         self.ite = (0..24).map(|h| (end_rates(&city, macro_, h), city_trips(&city, macro_, h).into())).collect();
         self.hours = self.ite.clone();
         if let Some(split) = &mut self.split {
@@ -3402,17 +3605,58 @@ impl Game {
         self.resplit(false)
     }
 
-    /// Makes the city's trips near by `near`, or not with none: the times between its blocks are
-    /// worked out once, as [`BlockTimes::times`] gives them for the city as it stands with its
-    /// trips not near, kept with ARSW's ν on the city, and its trips worked out again as
-    /// [`Self::set_demand`] does on the same demand. The times stay as worked out here when the
-    /// streets or demand change after, until this is called again.
+    /// Works out each hour's rates and trips, and the heavy trips among them if any are kept, for
+    /// the city with its streets open, and spreads them over the kerbs its closures leave open
+    /// ([`Self::set_closed`]), as a game loaded with the closures has them.
+    fn retrip_open(&mut self, macro_: &MacroDefaults) {
+        let mut open = self.city.clone();
+        open.closed.clear();
+        let (was, ends) = (open.ends(), self.city.ends());
+        let ite: Vec<(Vec<f64>, Vec<Trips>)> = (0..24).map(|h| (end_rates(&open, macro_, h), city_trips(&open, macro_, h))).collect();
+        if let Some((_, trips)) = &mut self.fleet {
+            *trips =
+                (0..24).map(|h| respread(&was, &ends, &ite[h].0, &heavy_trips(&open, macro_, self.heavy_ends, h, &ite[h].1))).collect();
+        }
+        self.ite = ite
+            .into_iter()
+            .map(|(r, t)| {
+                let t = respread(&was, &ends, &r, &t);
+                (r, t.into())
+            })
+            .collect();
+        self.hours = self.ite.clone();
+        if let Some(split) = &mut self.split {
+            split.beyond = beyond(&self.city, macro_);
+        }
+    }
+
+    /// Spreads the city's trips by ARSW's commuting decay `near`, or with none by the game's
+    /// gravity model again ([`settled`]): the times between its blocks are worked out once, as
+    /// [`BlockTimes::times`] gives them for the city with its trips spread by the gravity model,
+    /// kept with ARSW's ν on the city, and its trips worked out again as [`Self::set_demand`]
+    /// does on the same demand. Near times stay as worked out here when the streets or demand
+    /// change after, until this is called again. The gravity model's settled times are kept
+    /// aside meanwhile, and settled again from when near trips are dropped.
     pub fn set_near(&mut self, near: Option<&NearDefaults>, macro_: &MacroDefaults, fleet: Option<&FleetDefaults>) -> Result<(), String> {
-        let mut free = self.city.clone();
-        free.near = None;
-        self.city.near = match near {
-            Some(n) => Some(Near { nu: n.nu, cells: block_cells(&free), times: n.times.times(&free)? }),
-            None => None,
+        self.city = match near {
+            Some(n) => {
+                let mut city = self.city.clone();
+                if !matches!(city.deterrence, Some(Deterrence { falloff: Falloff::Gamma { .. }, .. })) {
+                    city.deterrence = self.gravity.take();
+                    city = settled(&city, &self.meso_defaults, macro_);
+                }
+                let times = n.times.times(&city)?;
+                self.gravity = city.deterrence.take();
+                city.deterrence = Some(Deterrence { falloff: Falloff::Exponential { nu: n.nu }, cells: block_cells(&city), times });
+                city
+            }
+            None => {
+                let mut city = self.city.clone();
+                if let Some(g) = self.gravity.take() {
+                    city.deterrence = Some(g);
+                }
+                settled(&city, &self.meso_defaults, macro_)
+            }
         };
         self.set_demand(self.city.demand.clone(), macro_, fleet)
     }
@@ -4379,7 +4623,8 @@ impl Game {
     /// Signs the streets with `signed`'s limit, or none, as the game runs: the cars on micro and
     /// those entering drive by its micro set, the heavy vehicles by the fleet's set less the
     /// limit's share of its excess, meso loads its cells already built by its curve and charges
-    /// by its slowing, and the trips are split and assigned again on the new speeds. Refused,
+    /// by its slowing, the trips are spread by the game's gravity model settled again on the new
+    /// speeds ([`settled`]) unless they are near, and split and assigned again on them. Refused,
     /// with nothing changed, if a wave on the new curve would outrun a meso cell, as one on a
     /// faster curve than the cells were built for can.
     pub fn set_speed_limit(&mut self, signed: &SpeedLimitDefaults) -> Result<(), String> {
@@ -4398,6 +4643,11 @@ impl Game {
         self.meso_defaults = signed.meso.clone();
         self.sign_streets()?;
         self.network = Arc::new(self.lens.meso().clone());
+        if !matches!(self.city.deterrence, Some(Deterrence { falloff: Falloff::Exponential { .. }, .. })) {
+            let macro_ = self.macro_.clone();
+            self.city = settled(&self.city, &self.meso_defaults, &macro_);
+            self.retrip_open(&macro_);
+        }
         self.resplit(false)
     }
 
@@ -4809,6 +5059,12 @@ impl Game {
             heavy_ends,
             recount,
         } = basis;
+        // New streets move the drive between the blocks, and so where the gravity model sends
+        // their trips; ARSW's near trips keep the times worked out when they were set.
+        let (city, recount) = match city.deterrence {
+            Some(Deterrence { falloff: Falloff::Exponential { .. }, .. }) => (city, recount),
+            _ => (settled(&city, &meso_defaults, &macro_), true),
+        };
         // A street that cuts a block or a kerb moves where the block's trips start and end.
         let (ite, split, fleet) = if recount {
             let ite: Vec<(Vec<f64>, Arc<[Trips]>)> =
@@ -4985,6 +5241,23 @@ mod tests {
     }
 
     #[test]
+    fn a_settled_city_settled_again_keeps_its_drive_in_a_pass_and_one_settled_cold_reaches_it() {
+        let root = pack::repo_root().unwrap();
+        let (macro_, meso) = (MacroDefaults::load(&root).unwrap(), MesoDefaults::load(&root).unwrap());
+        let g = game();
+        let (again, passes) = settled_in(g.city(), &meso, &macro_);
+        assert_eq!((again.deterrence.as_ref(), passes), (g.city().deterrence.as_ref(), 1));
+        let mut cold = g.city().clone();
+        cold.deterrence = None;
+        let (cold, passes) = settled_in(&cold, &meso, &macro_);
+        assert!(passes > 1, "{passes}");
+        let hour = busiest_hour(&cold, &macro_);
+        let (a, b) = (city_trips(&cold, &macro_, hour), city_trips(g.city(), &macro_, hour));
+        let moved: f64 = a.iter().zip(&b).map(|(x, y)| (x.rate - y.rate).abs()).sum();
+        assert!(moved < 2.0 * macro_.distribution.settled * b.iter().map(|t| t.rate).sum::<f64>(), "{moved}");
+    }
+
+    #[test]
     fn the_larger_city_keeps_most_of_its_trips_on_its_blocks_and_its_gates_with_no_site_send_none() {
         let root = pack::repo_root().unwrap();
         let city = StarterCity::parse(&std::fs::read_to_string(root.join("larger-city.toml")).unwrap()).unwrap();
@@ -5015,7 +5288,7 @@ mod tests {
     }
 
     #[test]
-    fn near_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_blocks_closer() {
+    fn near_and_gravity_trips_keep_what_each_end_sends_and_its_gates_and_draw_its_blocks_closer() {
         let root = pack::repo_root().unwrap();
         let (macro_, near) = (MacroDefaults::load(&root).unwrap(), NearDefaults::load(&root).unwrap());
         let fleet = FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap();
@@ -5023,10 +5296,14 @@ mod tests {
         // The blocks' trips drive some of the city's vehicle-metres, and the gates' between them the rest.
         let (all, blocks) = (0..24).map(|h| game.travel(h)).fold((0.0, 0.0), |a, t| (a.0 + t.driving, a.1 + t.block_driving));
         assert!(blocks > 0.0 && blocks < all, "{blocks} of {all}");
-        let free = game.city().clone();
+        let gravity = game.city().clone();
+        let g = gravity.deterrence.clone().expect("the game's city is settled");
+        assert_eq!((g.falloff, g.cells.len()), (Falloff::Gamma { b: macro_.distribution.b, c: macro_.distribution.c }, 9));
+        let mut free = gravity.clone();
+        free.deterrence = None;
         game.set_near(Some(&near), &macro_, Some(&fleet)).unwrap();
-        let n = game.city().near.clone().expect("near");
-        assert_eq!((n.nu, n.cells.len()), (near.nu, 9));
+        let n = game.city().deterrence.clone().expect("near");
+        assert_eq!((n.falloff, n.cells.len()), (Falloff::Exponential { nu: near.nu }, 9));
         let ends = free.ends();
         let block = |l: LinkId, on: bool| {
             ends.iter().find(|e| if on { e.on.contains(&l) } else { e.off.contains(&l) }).and_then(|e| match e.place {
@@ -5035,27 +5312,30 @@ mod tests {
             })
         };
         let hour = busiest_hour(&free, &macro_);
-        let (was, now) = (city_trips(&free, &macro_, hour), city_trips(game.city(), &macro_, hour));
-        assert_eq!(was.len(), now.len());
-        let mut sent = std::collections::HashMap::new();
-        let (mut apart_was, mut apart_now, mut between) = (0.0, 0.0, 0.0);
-        for (w, t) in was.iter().zip(&now) {
-            assert_eq!((w.origin, w.destination), (t.origin, t.destination));
-            *sent.entry(w.origin).or_insert(0.0) += w.rate - t.rate;
-            match (block(w.origin, true), block(w.destination, false)) {
-                (Some(a), Some(b)) => {
-                    let s = n.time(a, b).unwrap();
-                    (apart_was, apart_now, between) = (apart_was + w.rate * s, apart_now + t.rate * s, between + w.rate);
+        let was = city_trips(&free, &macro_, hour);
+        for (spread, d) in [(&gravity, &g), (game.city(), &n)] {
+            let now = city_trips(spread, &macro_, hour);
+            assert_eq!(was.len(), now.len());
+            let mut sent = std::collections::HashMap::new();
+            let (mut apart_was, mut apart_now, mut between) = (0.0, 0.0, 0.0);
+            for (w, t) in was.iter().zip(&now) {
+                assert_eq!((w.origin, w.destination), (t.origin, t.destination));
+                *sent.entry(w.origin).or_insert(0.0) += w.rate - t.rate;
+                match (block(w.origin, true), block(w.destination, false)) {
+                    (Some(a), Some(b)) => {
+                        let s = d.time(a, b).unwrap();
+                        (apart_was, apart_now, between) = (apart_was + w.rate * s, apart_now + t.rate * s, between + w.rate);
+                    }
+                    _ if block(w.destination, false).is_none() => assert!((w.rate - t.rate).abs() < 1e-12, "a gate's trips moved"),
+                    _ => {}
                 }
-                _ if block(w.destination, false).is_none() => assert!((w.rate - t.rate).abs() < 1e-12, "a gate's trips moved"),
-                _ => {}
             }
+            assert!(sent.values().all(|d: &f64| d.abs() < 1e-9), "an end sends what it did");
+            assert!(between > 0.0 && apart_now < apart_was, "{apart_was} to {apart_now}");
         }
-        assert!(sent.values().all(|d: &f64| d.abs() < 1e-9), "an end sends what it did");
-        assert!(between > 0.0 && apart_now < apart_was, "{apart_was} to {apart_now}");
         game.set_near(None, &macro_, Some(&fleet)).unwrap();
-        assert!(game.city().near.is_none());
-        assert_eq!(city_trips(game.city(), &macro_, hour), was);
+        assert_eq!(game.city().deterrence, Some(g));
+        assert_eq!(city_trips(game.city(), &macro_, hour), city_trips(&gravity, &macro_, hour));
     }
 
     fn conserved(g: &Game) {
@@ -5169,7 +5449,7 @@ mod tests {
             g.develop(&d, &l, None, &macro_, Some(&fleet)).unwrap();
         }
         assert!(g.city().demand.blocks.iter().any(|b| (b.column, b.row, b.part) == (1, 1, Part::West)));
-        let map = g.city().map().unwrap();
+        let map = g.map().unwrap();
         assert!(map.starts_with("# A city saved") && map.contains("[[built]]") && map.contains("part = \"west\""));
         let again = Game::load_text(&root, &map, None).unwrap();
         assert_eq!((&again.city().built, &again.city().controls), (&g.city().built, &g.city().controls));
@@ -5189,8 +5469,9 @@ mod tests {
         for h in 0..24 {
             assert_eq!(trips(&again, h), trips(&g, h), "hour {h}");
         }
-        let half = map.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
-        assert_ne!(half, map);
+        let city = g.city().map().unwrap();
+        let half = city.replacen("[[built]]\na = [2, 2]\nb = [2, 3]\n", "", 1);
+        assert_ne!(half, city);
         assert!(StarterCity::parse(&half).unwrap_err().starts_with("built: the street would end at [2, 2]"));
     }
 
@@ -5311,7 +5592,8 @@ mod tests {
     fn a_game_saved_with_streets_closed_and_signed_loads_again_closed_and_signed_alike() {
         let root = pack::repo_root().unwrap();
         let mut g = game();
-        assert!(!g.map().unwrap().contains("[game]"), "nothing of the game's to save");
+        let map = g.map().unwrap();
+        assert!(map.contains("[game.settled]") && !map.contains("[game]"), "nothing of the game's to save but its settled drive");
         let shut = (0..80).map(LinkId).find(|&l| g.set_closed(&[l], true).is_ok()).unwrap();
         assert!(g.city().map().unwrap_err().contains("closed"), "the city alone holds no closures");
         g.set_speed_limit(&SpeedLimitDefaults::load(&root, Some(40.0)).unwrap()).unwrap();
@@ -5698,15 +5980,17 @@ mod tests {
         assert_eq!(g.lens.meso().flow_density(), loaded.lens.meso().flow_density());
         assert!(g.lens.micro().vehicles().iter().all(|v| v.heavy() || *v.driver() == g.defaults.idm.1));
         run(&mut g, 120.0);
+        // Each settles its drive from where it stood, to within the feedback's share of the trips
+        // and not to one figure, so here and once lifted the levels agree to a hundredth of a dB.
         let (signed, at_load) = (g.block_lden(&n), loaded.block_lden(&n));
-        assert!(signed.iter().zip(&at_load).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 1e-6));
+        assert!(signed.iter().zip(&at_load).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 0.01));
         let (macro_, fleet) =
             (MacroDefaults::load(&root).unwrap(), FleetDefaults::load(&root, &MicroDefaults::load(&root).unwrap()).unwrap());
         g.set_demand(g.city.demand.clone(), &macro_, Some(&fleet)).unwrap();
         assert_eq!(g.heavy(), loaded.heavy());
         g.set_speed_limit(&SpeedLimitDefaults::load(&root, None).unwrap()).unwrap();
         assert_eq!((g.defaults.idm.1, g.heavy().unwrap(), g.speed_limit()), (free.0, free.1, None));
-        assert!(g.block_lden(&n).iter().zip(&free.2).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 1e-6));
+        assert!(g.block_lden(&n).iter().zip(&free.2).all(|(a, b)| (a.db.unwrap() - b.db.unwrap()).abs() < 0.01));
     }
 
     #[test]

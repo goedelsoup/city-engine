@@ -24,3 +24,6 @@ line for line as with the 67 mirrored class files at e13ca9d, and "0 of 164" wit
 
 At 78046060 urban-land-markets' rev moves with its pack_commit to adfc721cc76a, the first re-pin
 since the pins replaced the mirror; `yidam tonpa verify` reports all 6 packages verified.
+
+At c295e2db travel-demand's rev moves with its pack_commit to 3f879794af9d; `yidam tonpa verify`
+reports all 6 packages verified.

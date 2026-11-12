@@ -141,7 +141,9 @@ mod tests {
         assert!(control.text(&game).is_some_and(|t| t.contains("signed 30 km/h")));
         control.step(&mut game);
         assert_eq!((control.at, game.speed_limit()), (0, None));
-        assert!((control.lden.unwrap().average - unsigned).abs() < 1e-6);
+        // Each limit settles the drive from where the last left it, to within the feedback's share
+        // of the trips and not to one figure, so the unsigned level comes back to a hundredth of a dB.
+        assert!((control.lden.unwrap().average - unsigned).abs() < 0.01);
     }
 
     #[test]

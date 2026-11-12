@@ -59,6 +59,7 @@ pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const QRFM_NODE: &str = "model/qrfm-1996-commercial-vehicle-trip-generation.yml";
 pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
 pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-nested-logit.yml";
+pub const NCHRP_365_GRAVITY_NODE: &str = "model/nchrp-365-1998-gamma-gravity-model.yml";
 /// Model 26W's second set: the values of its variables in the sample it was estimated on.
 pub const MTC_1990_SAMPLE_SET: &str = "mtc-1990-estimation-sample";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
@@ -2127,16 +2128,50 @@ pub fn game_pedestrian_turns(pack: &Pack, defaults: &ChoicesFile) -> Result<Opti
     }
 }
 
-/// Where the game's trips go: from each of the city's edge gates to every other gate's exit, in
-/// proportion to what that gate sends in, as the gameplay default `macro-trip-distribution`
-/// names. It is the engine's; no corpus exports a trip distribution.
-pub fn game_trip_distribution(defaults: &ChoicesFile) -> Result<String, String> {
-    let (id, runs) = ("macro-trip-distribution", "gravity-without-deterrence");
-    let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if choice != runs {
-        return Err(format!("{id} is {choice}; sim-core runs only {runs}"));
+/// Where the game's trips go, as [`game_trip_distribution`] reads it: the `<set>/<purpose>` of
+/// NCHRP 365's gamma friction factor it picks, its b and its c per second, and the share of the
+/// busiest hour's block-to-block trips a pass of the feedback with assignment must move less than
+/// for the times to have settled.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TripDistribution {
+    pub picked: String,
+    pub b: f64,
+    pub c: f64,
+    pub settled: f64,
+}
+
+/// Where the game's trips go: NCHRP 365's gravity model, singly constrained, its gamma friction
+/// factor that of the trip purpose the gameplay default `macro-trip-distribution` picks from the
+/// set travel-demand's pack exports, and the times it reads fed back from assignment until a pass
+/// moves less than the share gameplay default `trip-distribution-feedback` gives. Refuses a form
+/// other than the singly constrained one sim-core runs (`macro-trip-distribution-form`).
+pub fn game_trip_distribution(td: &Pack, defaults: &ChoicesFile) -> Result<TripDistribution, String> {
+    let get = |id: &str| defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
+    let (id, runs) = ("macro-trip-distribution-form", "singly-constrained");
+    let form = get(id)?.as_str().unwrap_or_default();
+    if form != runs {
+        return Err(format!("{id} is {form}; sim-core runs only {runs}"));
     }
-    Ok(choice.to_owned())
+    let id = "macro-trip-distribution";
+    let c = get(id)?;
+    if c.gap_kind != pack::defaults::GapKind::Selection {
+        return Err(format!("{id} must be a gap of kind Selection"));
+    }
+    let purpose = match c.as_str() {
+        Some("home-based-work") => "hbw",
+        Some("home-based-other") => "hbo",
+        Some("non-home-based") => "nhb",
+        other => return Err(format!("{id} is {other:?}; NCHRP 365 gives home-based-work, home-based-other and non-home-based")),
+    };
+    let model = td.models.iter().find(|m| m.node == NCHRP_365_GRAVITY_NODE).ok_or("pack has no NCHRP 365 gravity model")?;
+    let (b, cc) = (format!("{purpose}_b"), format!("{purpose}_c"));
+    let set = carrying(model, &[&b, &cc])?;
+    let id = "trip-distribution-feedback";
+    let settled = match get(id)?.as_f64() {
+        Some(v) if v > 0.0 && v < 1.0 => v,
+        _ => return Err(format!("{id} must be a share between 0 and 1")),
+    };
+    Ok(TripDistribution { picked: format!("{}/{purpose}", set.id), b: si(set, &b)?, c: si(set, &cc)?, settled })
 }
 
 /// When the trips of each of `land_uses`, by ITE code, start: the hourly shares in the set of
