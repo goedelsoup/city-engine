@@ -132,17 +132,18 @@ cargo fmt --all
 """
 
 # The engine's checks that read the sibling corpora: every cited span still verbatim in its
-# corpus, the mirrored class names still matching the corpora at their pins, and every
-# conformance outcome against conformance/baseline.toml. They are not in `ci`, because a CI
-# checkout has no siblings and the gate must read the same in every clone. Run this after a
-# re-pin, a mirror, or a change to a model.
+# corpus, each corpus's classes installed from its tonpa pin, and every conformance outcome
+# against conformance/baseline.toml. They are not in `ci`, because a CI checkout has no
+# siblings and the gate must read the same in every clone. Run this after a re-pin or a change
+# to a model.
 
 [tasks.engine-checks]
-description = "Checks that read the sibling corpora: spans, the ontology mirror, conformance. Not part of ci."
+description = "Checks that read the sibling corpora: spans, the tonpa pins, conformance. Not part of ci."
 run = """
 set -eu
 cargo run -q --release -p pack --bin check-spans
-cargo run -q -p pack --bin mirror-ontologies -- --check
+yidam tonpa install
+yidam tonpa verify
 cargo run -q --release -p conformance
 """
 
