@@ -8,6 +8,7 @@ properties:
     type: string
     required: true
     description: JSON pointer into schema/engine-pack.schema.json where the family is defined.
+edge_policy: exhaustive
 edges:
   - relationship: defined-in
     target: component

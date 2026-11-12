@@ -13,6 +13,7 @@ properties:
     type: string
     required: true
     description: The corpus commit the pinned pack was generated at, as corpora.toml records it.
+edge_policy: exhaustive
 edges:
   - relationship: read-by
     target: component

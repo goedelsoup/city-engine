@@ -12,6 +12,7 @@ properties:
   - name: decided_at
     type: string
     description: The engine commit, or docs/decisions.md entry, where the choice was made.
+edge_policy: characteristic
 edges:
   - relationship: constrains
     target: component

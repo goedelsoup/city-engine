@@ -12,6 +12,7 @@ properties:
   - name: source_path
     type: string
     description: The draft open question for the corpus, under docs/open-questions/.
+edge_policy: exhaustive
 edges:
   - relationship: observed-in
     target: scenario-kind

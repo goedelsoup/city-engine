@@ -14,6 +14,7 @@ properties:
     type: string
     required: true
     description: Its key in gameplay-defaults.toml or conformance/harness.toml.
+edge_policy: characteristic
 edges:
   - relationship: constrains
     target: component

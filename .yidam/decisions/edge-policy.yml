@@ -1,0 +1,19 @@
+id: edge-policy
+summary: Five classes close their relationships; design decisions and engine choices keep `edges:` as what defines them and may cross-link
+context: |
+  yidam 0.25.0's doctor warned that no class declared `edge_policy:`, so `unlicensed-edge`
+  could warn and never gate. At 8c588be it reported 77 undeclared relationships, all on two
+  classes: `related-to` on 32 design-decision and 34 engine-choice edges, and `depends-on` on 11
+  engine-choice edges. Their targets span four classes, design decisions and engine choices
+  most of all (22 and 26 to their own class). The other five classes had none.
+decision: |
+  `edge_policy: exhaustive` on component, contract-term, corpus-binding, divergence and
+  scenario-kind. `edge_policy: characteristic` on design-decision and engine-choice.
+rationale: |
+  On the five, every edge already uses a declared relationship, so closing them costs nothing
+  today and turns a misspelled relationship into a gate failure rather than a warning.
+  Decisions and engine choices are where the engine's reasons meet, and `related-to` between
+  them is a deliberate link to a neighbouring reason, not a typo: declaring it once per target
+  class would add four declarations that say only that a decision may relate to anything, and
+  `characteristic` says that directly. `edge-target-class` still checks where their declared
+  relationships land.

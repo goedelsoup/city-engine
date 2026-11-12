@@ -13,6 +13,7 @@ properties:
     type: string
     required: true
     description: Repository-relative path of the crate or module, e.g. crates/pack or crates/pack/src/units.rs.
+edge_policy: exhaustive
 edges:
   - relationship: depends-on
     target: component
