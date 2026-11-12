@@ -259,8 +259,8 @@ unit = "1"
 corpus = "travel-demand"
 gap_kind = "absent"
 gap = "travel-demand holds that the times a gravity model's friction factors read are iterated with assignment until the trip tables stop changing, and gives no measure of when they have."
-rationale = "The busiest hour's trips are spread on the drive between the blocks on empty streets, assigned to user equilibrium, and spread again on the times averaged over the passes so far, the method of successive averages, until a pass moves less than this share of the hour's trips between the blocks, or for at most 50 passes. The busiest hour's times then spread every hour's trips. The measure, the averaging and reading one hour's times for the day are the engine's, not corpus findings."
-used_by = "binding::game_trip_distribution, through game::MacroDefaults::load, read by game::settled."
+rationale = "The busiest hour's trips are spread on the drive between the blocks the city was last settled on, or on empty streets between blocks it was not, assigned to user equilibrium, and spread again on the times averaged over the passes so far, the method of successive averages, until a pass would move less than this share of the hour's trips between the blocks, the times it would move them from kept, or for at most 50 passes. The busiest hour's times then spread every hour's trips, and a saved map holds them. The measure, the averaging, starting from the last settled drive and reading one hour's times for the day are the engine's, not corpus findings."
+used_by = "binding::game_trip_distribution, through game::MacroDefaults::load, read by game::settled; game::Game::map saves the settled times and game::Game::load_text spreads the trips on them."
 
 [[entry]]
 id = "macro-demand-profile"
