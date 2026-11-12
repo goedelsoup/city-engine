@@ -1,0 +1,33 @@
+class: design-decision
+label: A round of development is a year, which sets its rates and leaves the clock and the ledger where they are
+description: |
+  urban-land-markets' pack gives a block's floor its pace as a decade's response, the floor supply
+  elasticity, and the regional growth as a rate a year, so a round of development needs a length
+  before either can be read into it. [verified] Source: [the
+  pack](../../catalog/pack-urban-land-markets.md) at c7decf31. The engine takes a year, in [the
+  development pace](../engine-choice/development-pace.yml), in place of a round as a player's
+  action with no length, which [the regional growth](../engine-choice/regional-growth.yml) took
+  before, and in place of a decade, the elasticity's own span. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at c7decf31.
+  A year is the regional growth's own period, so a round adds one year of it uncompounded; a
+  decade would grow a paying block by the whole elasticity at once and the workers by ten years'
+  growth, so a few rounds would carry the city past anything a player could steer. [inference]
+  The round's length sets those two rates and nothing else: the game's clock and its ledger do
+  not move with a round. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at c7decf31. So rounds of development can
+  outrun the budget years the ledger keeps, and advancing the clock with them is left for a later
+  decision. [inference]
+properties:
+  status: decided
+  decided_at: "c7decf31"
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

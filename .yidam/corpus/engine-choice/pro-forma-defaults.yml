@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Pro forma parameters: picks in two exported bands, the pack's value over cost, and two unexported entries"
+label: "Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost"
 description: |
   A gameplay default, not a corpus claim: the engine runs the residual land value pro forma with
   the developer's profit at 20% of gross development value, new floor at the city's mean worth
@@ -62,6 +62,19 @@ description: |
   engine's costs do not rise, so it overstates carrying cost; the period is the longest type's,
   and both lean toward a dearer pro forma, which the higher value over cost more than offsets.
   [inference]
+  At the re-pin at c7decf31, against urban-land-markets at adfc721, the profit and the fees are
+  one selection, pro-forma-profit-and-fees, of the GLA's 2015 toolkit, 20% and 12%, a pair one tool
+  sets together, in place of a pick in each of two bands. The finance rate, 8.09 %/yr, and the build
+  period, 21.7 mo, become selections at the same values within bands the pack now exports, and a
+  new selection, pro-forma-cost-timing, 0.40, puts the building's cost and fees at that share of the
+  build period rather than half of it. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), [sim-core](../../catalog/ce-sim-core.md) and
+  [the pack](../../catalog/pack-urban-land-markets.md) at c7decf31. So no term of the pro forma is
+  an unexported entry any longer; each is a point the engine picks among the pack's. [inference]
+  Fees two points higher, carried from earlier in the build, raise break-even. [inference] The
+  pack's existing-use value, 0.88 to 0.96, and the landowner's premium, now 10 to 25 %, go unread,
+  as a round adds floor to a standing block and demolishes nothing. [verified] Source:
+  crates/binding/src/lib.rs, game_pro_forma's documentation, at c7decf31.
 properties:
   choice_kind: gameplay-default
   key: pro-forma-finance-rate

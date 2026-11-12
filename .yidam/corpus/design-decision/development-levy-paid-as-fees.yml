@@ -30,6 +30,15 @@ description: |
   [inference] A rate on development that the city's takings never push back on makes the lever
   free to pull upward until homes stop, and only the dwellings the player wants built weigh
   against it. [inference]
+  From c7decf31 the levy is charged on [the levy's dwelling
+  cost](../engine-choice/levy-dwelling-cost.yml), Fort Worth's 2025 permit valuation per dwelling in
+  buildings of five or more units, 166349 2025 dollars, and is paid with the fees at the pro forma's
+  cost timing, 0.40 of the build period, not at its middle. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at c7decf31. The property tax's net taxable value is in 2024 dollars, so levy and tax no longer
+  share a price year, and setting one against the other carries one into the other's year.
+  [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) at 22ff2f8. The figures
+  above are the engine's before the change. [inference]
 properties:
   status: decided
   decided_at: c24a7290
