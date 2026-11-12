@@ -17,6 +17,15 @@ description: |
   defaults](../../catalog/ce-gameplay-defaults.md) at c7decf31. So rounds of development can
   outrun the budget years the ledger keeps, and advancing the clock with them is left for a later
   decision. [inference]
+  With a year's regional growth in every round, development no longer comes to rest: the
+  pavement load probe's city stops growing only after 777 rounds, where it stopped after 9.
+  [verified] Source: [the pavement load probe](../../catalog/ce-pavement-load-probe.md) at
+  c7decf31. The open city probe's city holding its workers is still growing at its 100 rounds,
+  and the regulation price probe runs every permit to its 100. [verified] Source: [the open city
+  probe](../../catalog/ce-open-city-probe.md) and [the regulation price
+  probe](../../catalog/ce-regulation-price-probe.md) at c7decf31. So a probe that reads a city
+  where development stops now reads one at the end of its own count of rounds, and the length of
+  a round is what decides how far that count carries the city. [inference]
 properties:
   status: decided
   decided_at: "c7decf31"

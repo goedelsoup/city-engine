@@ -40,6 +40,11 @@ description: |
   period of time, no longer holds, as a round is now a year (see [the decision that a round is a
   year](../design-decision/development-round-is-a-year.yml)); reading a metro's payroll growth as
   the starter city's is the engine's doing, not the corpus's. [inference]
+  The regional growth probe at c7decf31 tries no growth, 0.5, 1.0 and 1.9% a round: with none the
+  city grows for 33 rounds and stops, and every positive rate grows through all 40 of its rounds.
+  [verified] Source: [the regional growth probe](../../catalog/ce-regional-growth-probe.md) at
+  c7decf31. So the growth, not the elasticity, is what keeps a year's round of development
+  going. [inference]
 properties:
   choice_kind: gameplay-default
   key: regional-growth
