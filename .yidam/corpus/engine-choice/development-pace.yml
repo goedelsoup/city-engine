@@ -1,0 +1,64 @@
+class: engine-choice
+label: "Development pace: a year's round, at a tenth of the floor supply elasticity's decade"
+description: |
+  A gameplay default, not a corpus claim: a round of development is one year, in
+  development-round-years, and where new floor of a kind pays on a block under the pro forma, each
+  use of that kind grows by its price over break-even raised to the elasticity a round, less one,
+  rounded up to whole dwellings and square metres. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), [binding](../../catalog/ce-binding.md) and
+  [sim-core](../../catalog/ce-sim-core.md) at c7decf31.
+  The elasticity a round is the mean of urban-land-markets' floor supply elasticity, 0.42,
+  verified in the pack, spread evenly over the decade it is measured across, so 0.042 a round.
+  [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) and [the game
+  crate](../../catalog/ce-game.md) at c7decf31. That decade, 2000 to 2010, is read by
+  floor-supply-years from the node and is unexported, as the pack carries no field for the span
+  an elasticity is measured over, and the entry quotes the node at inference. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at c7decf31.
+  The round's length is absent from every corpus, and it sets the elasticity a round and [the
+  regional growth](regional-growth.yml) a round and nothing else (see [the decision that a round
+  is a year](../design-decision/development-round-is-a-year.yml)). [verified] Source: the same.
+  Spreading a decade's log response evenly over its years, and taking a tract's response for a
+  block's, are the engine's readings, not the corpus's. [inference]
+  It replaces [the development step](development-step.yml), a tenth more floor a round wherever
+  new floor paid however little, so a block now adds nothing at break-even. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at c7decf31. Round one grows only the mixed block's
+  homes, from 120 dwellings to 121, and floor for work, which pays nowhere as the city is
+  founded, comes to pay as the workers grow. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at c7decf31. So the engine's question to the corpus, how much
+  floor a paying block gains (see [the draft question](../../catalog/oq-ulm-pro-forma-export.md)),
+  is answered with the corpus's own measure, read at a block's scale by the engine. [inference]
+  At that pace the regional growth probe's city grows its mixed block's homes by one dwelling a
+  round, the commercial block (3, 2) and the mixed block's work floor first at round 5, a living
+  block beyond the mixed one at round 18, and every living block by round 27, when it holds 1629
+  dwellings and 44115 m² of commercial floor. [verified] Source: [the regional growth
+  probe](../../catalog/ce-regional-growth-probe.md) at c7decf31. A round that grows the mixed
+  block moves the price of the blocks around it by 0.79%, where a tenth more floor moved them by
+  about 2.1%. [verified] Source: [the new building probe](../../catalog/ce-new-building-probe.md)
+  at c7decf31. So the pace makes development a slow drift answering the workers, not a burst
+  answering the founding's prices. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: development-round-years
+links:
+  - target: ../component/sim-core-proforma.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: development-step.yml
+    relationship: related-to
+  - target: regional-growth.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -2,9 +2,9 @@
 
 **For:** a session working in urban-land-markets. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** urban-land-markets' pack at `ea7287e`, the engine's pin, which matches the
-corpus's computed pack today. Its main is at `43a3b97`.
-**Status:** gathers what is still open, refreshed at city-engine `bcdfe582`. Answered items are
+**Read against:** urban-land-markets' pack at `adfc721`, the engine's pin, which matches the
+corpus's computed pack today. Its main is at `1abe43a`.
+**Status:** gathers what is still open, refreshed at city-engine `ac837d94`. Answered items are
 dropped, and the earlier prompts hold their history.
 
 ---
@@ -16,63 +16,74 @@ claim about land markets.
 ## The pro forma
 
 The game develops a block when the residual land value pro forma turns positive. From
-`bcdfe582` it reads the value over cost, 1.34, from the pack's NAHB 2024 set.
+`c7decf31` it reads the GLA toolkit's profit and fees, 20% and 12%, and takes points in the
+pack's bands for the finance rate, 8.09 %/yr, the build period, 21.7 mo, and the cost timing,
+0.40 (`pro-forma-profit-and-fees`, `pro-forma-finance-rate`, `pro-forma-build-period`,
+`pro-forma-cost-timing`).
 
-1. The finance rate and the build period are withheld from the pack for units its schema
-   lacked; the engine's schema now has `%/yr` and `mo`. Until they are exported the engine
-   reads the parameter nodes as unexported entries, the rate at 8.09 %/yr, the top of NAHB's
-   contract rates for builders' debt, and the period at 21.7 mo, a large apartment building's
-   permit to completion (`pro-forma-finance-rate`, `pro-forma-build-period`). Would the pack
-   export both in those units? And would the corpus hold a rate that prices the equity behind
-   the debt, and a period that takes in approvals and lease-up as well as construction?
-2. The premium a landowner requires to sell is held open, and the existing-use value the pack
-   now names for a built-on site is not one the game's blocks carry. So the round weighs the
-   residual against no existing-use value and no premium (`development-step`). Would the
-   corpus say what a city block's existing use is worth, and what premium sits above it?
-3. How fast a block adds floor when its residual turns positive is held open
-   (`development-step`). The pro forma says whether development goes ahead, not how much.
-4. The developer's profit, 15 to 20% of GDV, and professional fees, 8 to 20% of cost, are bands
-   (`pro-forma-developer-profit`, `pro-forma-professional-fees`). The GLA's points, 20% and
-   12%, the pro forma node reads as benchmarks practice uses, not centres of either band. Does
-   any guidance name a central value, or say whether values inside a band are equally likely?
-5. Any cost profile other than an even spread by month is held open.
+1. Each band comes without a central value, and the engine picks the end nearest a large
+   apartment building. Would the corpus say where in each band an apartment building's
+   finance and build period fall? The build period runs from permit to completion, and the
+   time to win permission and to let holds apart; would the corpus give either?
+2. The cost timing is the US house-building pattern, measured from start to completion, and
+   the corpus holds the timing for apartment buildings open. The engine applies the house's
+   share to the whole period from permit. Would the corpus hold an apartment building's
+   timing, and say how it reads against a period from permit?
+3. From `adfc721` the pack names an existing-use value, 0.88 to 0.96, and widens the
+   landowner's premium to 10 to 25%. The engine has not taken them yet: the game's blocks carry
+   no existing-use value, and the round still weighs the residual against none and no premium.
+   That deferral is the engine's own; nothing is asked here until the engine reads them.
+
+## How fast a block grows
+
+4. From `c7decf31` a round of development is a year, and a paying block grows at its price
+   over break-even raised to a tenth of Baum-Snow and Han's floor supply elasticity, 0.42 over
+   2000 to 2010 (`development-round-years`, `floor-supply-years`). The decade is read from the
+   parameter node, as the pack carries no field for the span an elasticity is measured over.
+   Would the pack export that span? The node holds the transfer from a tract to a block an
+   inference; would the corpus say anything of a block's response?
 
 ## The quantitative city
 
-6. Whether the counterfactuals put a block's own density back in its spillover sums is held
+5. Whether the counterfactuals put a block's own density back in its spillover sums is held
    open. The engine leaves it out, as estimated (`arsw-own-block-spillover`), and offers `in`
-   for a trial; a commute within a block takes no time (`arsw-own-block-time`). Whether the
-   Berlin estimates hold in other cities is held open too.
-7. Its travel time is Berlin's fastest public transport and walking connection weighted with
+   for a trial. Whether the Berlin estimates hold in other cities is held open too.
+6. Its travel time is Berlin's fastest public transport and walking connection weighted with
    car times by mode share; the model node says what a city without transit may use in its
    place is not something the paper addresses. The engine uses the drive weighted by mode
    share (`arsw-travel-time`). Would the corpus say what an engine without transit may stand
    in?
-8. The model lets population move freely at a reservation utility, and how many workers the
-   wider economy sends a city from one period to the next is held by no node. So the engine's
-   development does not take it (`regional-growth`).
+7. From `adfc721` the pack gives regional growth as Dallas–Fort Worth's payroll jobs, 0.84 to
+   1.1 %/yr; the engine takes 0.97 a year (`regional-growth`). The model lets population move
+   freely at a reservation utility, which the engine's development does not take, as the open
+   city's development never stops. Would the corpus say how a city's draw on the wider economy
+   is bounded?
 
 ## Values for the tax roll
 
-9. Commercial floor value is in scope and held open, so the game's offices and shops carry no
-   assessed value of their own.
-10. The pack now gives the Dallas–Fort Worth apartment price, 183000 USD2026/dwelling, a sale
-    price; the tax roll wants a taxable value, and the engine keeps Fort Worth's average
-    single-family net taxable value (`property-tax-base`). Would the corpus hold a flat's
-    assessed or net taxable value?
-11. The pack now gives NAHB's construction cost, 428215 USD2024/dwelling, a national new home's.
-    The levy's dwelling stands at Fort Worth's single-family market value over the value over
-    cost, 227,888 2024 dollars (`levy-dwelling-value`). Would the corpus scope a cost of
-    building for a city whose values are Fort Worth's?
+8. From `adfc721` the pack gives Tarrant's 2025 appraised values a square foot of gross floor
+   for Fort Worth's offices, shops and apartments, and Dallas–Fort Worth's office and retail
+   sale prices. The engine has not yet taken the office and retail lines, so the game's offices
+   and shops still carry no assessed value; that deferral is the engine's own.
+9. The apartment line is a value a square foot, and the tax roll wants one a dwelling; the
+   engine keeps Fort Worth's average single-family net taxable value (`property-tax-base`).
+   Would the corpus give the floor area of a Fort Worth flat, or a flat's value a unit?
+10. From `c7decf31` the levy is charged on Fort Worth's 2025 permit valuation for a dwelling in
+    buildings of five or more units, 166349 USD2025 (`levy-dwelling-cost`). The corpus holds
+    open how far a permit valuation falls short of full cost. Would it say?
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-Nothing on urban-land-markets' main since `ea7287e` speaks to an item. The two commits after it
-are operational: `189591c` recomputes the engine pack at `ea7287e`, and `43a3b97` refreshes
-`PRACTICE.md`. Main's computed pack is byte for byte the engine's copy. At the pin the pack
-answered three items of the last refresh: the value over cost, now NAHB's 1.34; the
-quantitative city's set, named by its context; and Ciccone and Hall's γ, named for a zone-by-zone
-sum. `arsw-set`, `ciccone-hall-elasticity` and `pro-forma-value-over-cost` are retired.
+Nothing on urban-land-markets' main since `adfc721` speaks to an item. The commits after it are
+operational: `a563c31` recomputes the engine pack at `adfc721`, and `e142e66`, `f2a5b10` and
+`1abe43a` refresh REGEN blocks, merge the phase that built it and refresh `PRACTICE.md`. Main's
+computed pack is byte for byte the engine's copy. At the pin the pack answered seven items of the
+last refresh: the finance rate and build period, as bands; how fast a block adds floor, as the
+floor supply elasticity; the GLA's points for the profit and fees; a cost profile, as the cost
+timing; the quantitative city's own-block time, Berlin's 0.916 min; regional growth; and a cost
+of building for Fort Worth, its permit valuations. The defaults `development-step`,
+`levy-dwelling-value`, `arsw-own-block-time`, `pro-forma-developer-profit` and
+`pro-forma-professional-fees` are retired, the last two into `pro-forma-profit-and-fees`.

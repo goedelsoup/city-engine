@@ -82,9 +82,25 @@ description: |
   retire, and the finance rate and build period become unexported entries in the engine's new mo
   and %/yr units. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
   at bcdfe582.
+  Re-pinned at c7decf31, at adfc721, the pack's quantitative city carries Berlin's own-block
+  travel time and Dallas–Fort Worth's regional growth; its pro forma, the GLA toolkit's profit and
+  fees, bands for the finance rate, the build period and the cost timing, an existing-use value
+  and a floor supply elasticity; and its values and costs, Tarrant's 2025 appraised values per
+  square foot for offices, retail and apartments and Fort Worth's 2025 permit valuations per
+  dwelling. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md), re-read at
+  c7decf31. Five gameplay defaults retire, development-step, arsw-own-block-time,
+  levy-dwelling-value, pro-forma-developer-profit and pro-forma-professional-fees, and five come in,
+  pro-forma-profit-and-fees, pro-forma-cost-timing, development-round-years, floor-supply-years
+  and levy-dwelling-cost, of which floor-supply-years alone is unexported. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at c7decf31. The pin moves the
+  corpus's tonpa dependency with it. [verified] Source: [the tonpa
+  pins](../../catalog/ce-tonpa-pins.md) at 78046060. The engine does not read the existing-use
+  value, the landowner's premium, the floor values for offices, retail and apartments, or the
+  single-family permit valuation; the commercial values would need the tax roll to carry floor
+  for work, and the apartment value an area a dwelling. [inference]
 properties:
   corpus: urban-land-markets
-  pack_commit: ea7287ecb494821a28293561e79e0dc97ad1aa03
+  pack_commit: adfc721cc76a2eb4b85566d856f6a56468095822
 links:
   - target: ../component/pack.yml
     relationship: read-by

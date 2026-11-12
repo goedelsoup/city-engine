@@ -20,7 +20,8 @@ estimates hold in other cities. From city-engine `469de33c` the engine reads the
 the pack through the selection `arsw-set`. From `7f376cec`, by that answer to 4, it weights the
 walk and the drive between two blocks by its mode shares, which give every trip to the car, so
 the blocks are apart by the busiest hour's drive (gameplay default `arsw-travel-time`), and a
-block is no time from itself (`arsw-own-block-time`), as the corpus holds that open. From
+block is no time from itself (`arsw-own-block-time`), as the corpus held that open; from
+`c7decf31` it is the pack's own-block time, Berlin's median 0.916 min. From
 `9ab9807`, as the model node at urban-land-markets `6fd9d82` holds the estimates to leave it out,
 a block's own density sits out of its spillover sums (`arsw-own-block-spillover`), and that time
 serves the commute within a block alone. Nothing has been written to urban-land-markets.

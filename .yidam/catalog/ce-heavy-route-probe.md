@@ -48,3 +48,27 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    as founded, cheapest-route heavy vehicles a day stray from followed ones by up to 8.2% and -9.1% on a link
+    round  followed vehicle-links  most up  most down  cheapest vehicle-links  most up  most down
+        0                 24543.6     0.0%       0.0%                 24543.6     0.0%       0.0%
+        1                 24544.0     0.3%      -0.4%                 24544.0    10.1%     -12.8%
+        2                 24544.4     0.2%      -0.3%                 24544.4     9.3%      -8.4%
+        3                 24544.9     0.3%      -0.3%                 24544.9    10.5%      -9.7%
+        4                 24545.3     0.5%      -0.4%                 24545.3    10.3%     -10.6%
+        5                 24545.8     0.3%      -0.3%                 24545.8    11.2%     -10.5%
+        6                 24546.3     0.4%      -0.6%                 24546.3    11.6%     -11.5%
+        7                 24546.9     0.4%      -0.5%                 24546.9    16.9%     -11.4%
+        8                 24547.5     0.4%      -0.5%                 24547.5    12.0%     -10.6%
+        9                 24548.2     0.3%      -0.4%                 24548.2    10.7%     -10.0%
+       10                 24548.9     0.5%      -0.3%                 24548.9    11.6%     -10.7%
+       11                 24549.7     0.5%      -0.3%                 24549.7    10.7%      -6.8%
+       12                 24550.6     0.4%      -0.3%                 24550.6    13.2%     -12.5%
+
+Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
+about one dwelling each.

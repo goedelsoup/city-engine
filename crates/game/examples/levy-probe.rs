@@ -3,8 +3,8 @@
 //! the price against the mean at which new floor for living breaks even, then `rounds` rounds of
 //! development of the starter city (`Game::develop`) on a ledger opened as the game loads, each
 //! with the dwellings added, the blocks whose homes grew, what the levy took on them and the
-//! property tax a year the city then levies (`Game::property_tax`), both in dollars of the levy's
-//! value's year (gameplay default `levy-dwelling-value`), the property tax's too. No trips are
+//! property tax a year the city then levies (`Game::property_tax`), the levy in dollars of its
+//! cost's year (gameplay default `levy-dwelling-cost`) and the tax in its value's. No trips are
 //! split by mode and no heavy trips are worked out.
 //! A probe; output is evidence about the engine, never about cities.
 //!
@@ -24,12 +24,8 @@ fn main() -> Result<(), String> {
     let macro_ = MacroDefaults::load(&root)?;
     let free = DevelopmentDefaults::load(&root)?;
     println!(
-        "a dwelling worth {:.0} {} dollars at the mean ({}) costs {:.0} to build; thousands of {} dollars",
-        levy.value,
-        levy.year,
-        levy.node,
-        free.pro_forma.cost(levy.value),
-        levy.year
+        "a dwelling costs {:.0} {} dollars to build ({}); the levy in thousands of {} dollars, the tax in thousands of {}",
+        levy.cost, levy.year, levy.node, levy.year, budget.tax.year
     );
     for share in LEVIES {
         let d = DevelopmentDefaults { levy: share, ..free.clone() };

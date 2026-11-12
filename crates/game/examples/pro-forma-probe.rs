@@ -22,12 +22,13 @@ fn main() -> Result<(), String> {
     let city = StarterCity::parse(&text)?;
     let values = block_values(&city, &m, &BlockTimes::load(&root)?.times(&city)?)?;
     println!(
-        "k {}, profit {}, fees {}, finance {:.3}/yr, build {} yr; break-even at {:.4} times the mean",
+        "k {}, profit {}, fees {}, finance {:.3}/yr, build {} yr, costs at {} of it; break-even at {:.4} times the mean",
         p.value_over_cost,
         p.profit,
         p.fees,
         p.finance_rate * YEAR,
         p.build_period / YEAR,
+        p.cost_timing,
         p.break_even()
     );
     println!("  block   floor price  residual  commercial price  residual");

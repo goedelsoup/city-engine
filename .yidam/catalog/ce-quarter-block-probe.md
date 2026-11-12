@@ -67,3 +67,35 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    one street across a block leaves 0.8235 of it, a cross 0.6782
+    home block (1, 1) cut both ways: links 80 -> 96, trip ends 25 -> 28, cut Some([SouthWest, SouthEast, NorthWest, NorthEast])
+      SouthWest 221: 40.7 dwellings
+      SouthEast 221: 40.7 dwellings
+      NorthWest 221: 40.7 dwellings
+      NorthEast 221: 40.7 dwellings
+      vehicles a day on the new streets 1038; vehicle-km a day beside homes 14913 -> 14692
+      Lden at the block's most exposed facade 66.76 -> 65.91 dB, over 4 -> 16 sides
+      price of a dwelling's floor 0.9489 -> 1.1700, of a m² of commercial floor none -> none, land rent 0.6707 -> 0.5609
+      a round of development grows (2, 3 L) -> (1, 1 L) (2, 3 L); the block's dwellings after it 240.0 -> 164.0
+    mixed block (2, 3) cut both ways: links 80 -> 96, trip ends 25 -> 28, cut Some([SouthWest, SouthEast, NorthWest, NorthEast])
+      SouthWest 710: 1695.5 m² floor
+      SouthEast 710: 1695.5 m² floor
+      NorthWest 710: 1695.5 m² floor
+      NorthEast 710: 1695.5 m² floor
+      SouthWest 221: 20.3 dwellings
+      SouthEast 221: 20.3 dwellings
+      NorthWest 221: 20.3 dwellings
+      NorthEast 221: 20.3 dwellings
+      vehicles a day on the new streets 1391; vehicle-km a day beside homes 14913 -> 14663
+      Lden at the block's most exposed facade 66.79 -> 65.25 dB, over 4 -> 16 sides
+      price of a dwelling's floor 1.2673 -> 1.5316, of a m² of commercial floor 1.0966 -> 1.3335, land rent 1.6794 -> 1.3828
+      a round of development grows (2, 3 L) -> (3, 2 W) (2, 3 LW); the block's dwellings after it 121.0 -> 84.0
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.

@@ -748,17 +748,16 @@ impl PropertyTaxDefaults {
     }
 }
 
-/// What the game's development levy is charged on: the value of a dwelling selling at the
-/// founded city's mean, read from the line of urban-land-markets' pack that gameplay default
-/// `levy-dwelling-value` names, in dollars of its year. Building a dwelling costs it over the
-/// pro forma's value over cost, and the levy is a share of that.
+/// What the game's development levy is charged on: what building a dwelling costs, read from
+/// the cost line of urban-land-markets' pack that gameplay default `levy-dwelling-cost` names,
+/// in dollars of its year. The levy is a share of it.
 #[derive(Debug, Clone)]
 pub struct LevyDefaults {
-    /// A dwelling's value at the mean, in dollars of [`year`](Self::year).
-    pub value: f64,
-    /// The value's price year.
+    /// What building a dwelling costs, in dollars of [`year`](Self::year).
+    pub cost: f64,
+    /// The cost's price year.
     pub year: u16,
-    /// The value's node.
+    /// The cost's node.
     pub node: String,
 }
 
@@ -767,8 +766,8 @@ impl LevyDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
-        let (value, year, node) = binding::game_levy_value(&ulm, &defaults)?;
-        Ok(LevyDefaults { value, year, node })
+        let (cost, year, node) = binding::game_levy_cost(&ulm, &defaults)?;
+        Ok(LevyDefaults { cost, year, node })
     }
 }
 
@@ -1608,9 +1607,9 @@ impl ArswDefaults {
 pub struct ProFormaDefaults(pub sim_core::proforma::ProForma);
 
 impl ProFormaDefaults {
-    /// Reads the developer's profit and the professional fees, picked within the pack's bands,
-    /// and the mean floor's value over cost from urban-land-markets' pack, and the finance rate
-    /// and the build period from gameplay-defaults.toml, under `root`, around the pack.
+    /// Reads the developer's profit and the professional fees, the mean floor's value over cost,
+    /// and the finance rate, the build period and the cost timing picked within the pack's bands,
+    /// from urban-land-markets' pack and gameplay-defaults.toml under `root`.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
@@ -1621,9 +1620,8 @@ impl ProFormaDefaults {
 /// How far apart the quantitative city takes the city's blocks to be: the walk and the drive
 /// between two blocks weighted by NCHRP 758's baseline mode shares (gameplay default
 /// `arsw-travel-time`, `mode-share`), or the walk alone (`walking`), and a block from itself
-/// the time the gameplay default `arsw-own-block-time` gives, as urban-land-markets holds it
-/// open; that time is the commute within a block, and discounts its own density only if
-/// `arsw-own-block-spillover` counts it.
+/// the median time urban-land-markets' pack gives Berlin's blocks; that time is the commute
+/// within a block, and discounts its own density only if `arsw-own-block-spillover` counts it.
 #[derive(Debug, Clone)]
 pub struct BlockTimes {
     /// The mean of the walkers' desired speeds, m/s.
@@ -1638,11 +1636,12 @@ pub struct BlockTimes {
 }
 
 impl BlockTimes {
-    /// Reads the gameplay defaults, the walkers' speeds and, for mode shares, the person trip
-    /// baseline under `root`; refuses a baseline that gives transit a share, as the city has
-    /// none.
+    /// Reads the gameplay defaults, the walkers' speeds, the time a block is from itself and, for
+    /// mode shares, the person trip baseline under `root`; refuses a baseline that gives transit
+    /// a share, as the city has none.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
         let driving = match binding::game_block_by_mode_share(&defaults)? {
             true => {
                 let b = PersonTripDefaults::load(root)?.baseline;
@@ -1656,7 +1655,7 @@ impl BlockTimes {
         Ok(BlockTimes {
             walk: PedestrianDefaults::load(root)?.desired_speed.mean,
             driving,
-            own: binding::game_own_block_time(&defaults)?,
+            own: binding::game_own_block_time(&ulm)?,
             meso: MesoDefaults::load(root)?,
             macro_: MacroDefaults::load(root)?,
         })
@@ -1740,8 +1739,9 @@ fn driving_times(city: &StarterCity, cells: &[(usize, usize)], meso_: &MesoDefau
 }
 
 /// What a round of development reads: the quantitative city that prices the blocks, how far
-/// apart it takes them, the pro forma that says where new floor pays, the share a round adds to a
-/// block's floor and to the city's workers, the city as founded, whose mean prices the pro
+/// apart it takes them, the pro forma that says where new floor pays, how long a round is, the
+/// elasticity by which a block's floor answers its price in one and the share a round adds to
+/// the city's workers, the city as founded, whose mean prices the pro
 /// forma's value over cost is read at, whether the city is open, its workers moving freely
 /// to and from the wider economy at the founded city's expected utility, and the levy the city
 /// charges on building homes.
@@ -1750,10 +1750,13 @@ pub struct DevelopmentDefaults {
     pub arsw: sim_core::arsw::Arsw,
     pub times: BlockTimes,
     pub pro_forma: sim_core::proforma::ProForma,
-    /// The share a round adds to each use whose new floor pays.
-    pub step: f64,
-    /// The share a round adds to the city's workers against those it was founded with, where the
-    /// city is not open.
+    /// How long a round is, s.
+    pub round: f64,
+    /// The elasticity by which a block's floor of a kind answers its price over break-even in a
+    /// round ([`sim_core::proforma::ProForma::growth`]).
+    pub elasticity: f64,
+    /// The share a round adds to the city's workers against those it held before, where the city
+    /// is not open.
     pub growth: f64,
     /// The city as founded, the starter city unless [`Self::founded_on`] or [`Self::open`]
     /// founds it on another.
@@ -1776,38 +1779,51 @@ pub struct Growth {
 }
 
 impl DevelopmentDefaults {
-    /// Reads the quantitative city, how far apart its blocks are, the pro forma and the gameplay
-    /// defaults `development-step` and `regional-growth` under `root`, and founds the city on
-    /// the starter city there, not open.
+    /// Reads the quantitative city, how far apart its blocks are, the pro forma, the pace and the
+    /// regional growth under `root`, and founds the city on the starter city there, not open.
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let text = std::fs::read_to_string(root.join("starter-city.toml")).map_err(|e| e.to_string())?;
+        let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
         let (arsw, times) = (ArswDefaults::load(root)?.0, BlockTimes::load(root)?);
+        let (round, elasticity, _) = binding::game_development_pace(&ulm, &defaults)?;
         let city = StarterCity::parse(&text)?;
         let founded = founding(&city, &arsw, &times.times(&city)?)?;
         Ok(DevelopmentDefaults {
             arsw,
             times,
             pro_forma: ProFormaDefaults::load(root)?.0,
-            step: binding::game_development_step(&defaults)?,
-            growth: binding::game_regional_growth(&defaults)?,
+            round,
+            elasticity,
+            growth: binding::game_regional_growth(&ulm, &defaults)?,
             founded,
             open: false,
             levy: 0.0,
         })
     }
 
+    /// The pro forma the floor for living is built under, paying the levy as it pays the fees.
+    fn levied(&self) -> sim_core::proforma::ProForma {
+        sim_core::proforma::ProForma { levy: self.levy, ..self.pro_forma }
+    }
+
     /// What a unit of new floor for living and for work would leave for `b`'s land, as
     /// [`BlockValue::residuals`] gives it under the pro forma, the floor for living paying the
     /// levy as it pays the fees.
     pub fn residuals(&self, b: &BlockValue) -> (Option<f64>, Option<f64>) {
-        let levied = sim_core::proforma::ProForma { levy: self.levy, ..self.pro_forma };
-        (b.residuals(&levied).0, b.residuals(&self.pro_forma).1)
+        (b.residuals(&self.levied()).0, b.residuals(&self.pro_forma).1)
+    }
+
+    /// The shares a round grows `b`'s floor for living and for work by at its prices, none where
+    /// new floor of the kind does not pay, the floor for living paying the levy.
+    pub fn growths(&self, b: &BlockValue) -> (f64, f64) {
+        let grows = |p: &sim_core::proforma::ProForma, price: Option<f64>| price.map_or(0.0, |x| p.growth(x, self.elasticity));
+        (grows(&self.levied(), b.floor_price), grows(&self.pro_forma, b.commercial_price))
     }
 
     /// What the levy takes on building a dwelling, in dollars of `l`'s year.
     pub fn levy_a_dwelling(&self, l: &LevyDefaults) -> f64 {
-        self.levy * self.pro_forma.cost(l.value)
+        self.levy * l.cost
     }
 
     /// These defaults founded as `city`, not the starter city, open as they were: prices are read
@@ -1853,11 +1869,12 @@ impl DevelopmentDefaults {
 
     /// One round of development: where the city is not open, its workers first grow by the
     /// regional growth; then on each block where new floor for living leaves something for its
-    /// land, levied, at the prices `city` has with them, each use with dwellings grows by the step, rounded
-    /// up to whole dwellings, and where new floor for work does, each use with floor or leasable
-    /// area grows by it, rounded up to whole square metres. Where the level sets a
-    /// [`Permit`], a block's floor of each kind grows only as far as the permit
-    /// lets it, by a smaller share rounded down where the step would take it past. Returns the
+    /// land, levied, at the prices `city` has with them, each use with dwellings grows by the
+    /// share [`Self::growths`] gives at the block's floor price, rounded up to whole dwellings,
+    /// and where new floor for work does, each use with floor or leasable area grows by the share
+    /// at its commercial price, rounded up to whole square metres. Where the level sets a
+    /// [`Permit`], a block's floor of each kind grows only as far as the permit lets it, by a
+    /// smaller share rounded down where its share would take it past. Returns the
     /// city's grown demand, its workers among it, and the blocks that grew, none in a round where
     /// new floor pays nowhere though the workers grew; the prices are those before the round's
     /// new floor, and the next round solves them again.
@@ -1871,9 +1888,9 @@ impl DevelopmentDefaults {
         let permit = city.demand.permit;
         // The share a block's floor of one kind grows by, and whether that is short of the step,
         // from what the block holds and what the permit lets it hold.
-        let share = |held: f64, most: Option<f64>| match most {
-            Some(most) if held * (1.0 + self.step) > most => ((most / held - 1.0).max(0.0), true),
-            _ => (self.step, false),
+        let share = |held: f64, most: Option<f64>, step: f64| match most {
+            Some(most) if held * (1.0 + step) > most => ((most / held - 1.0).max(0.0), true),
+            _ => (step, false),
         };
         let grow = |x: &mut Option<f64>, (s, short): (f64, bool)| {
             if let Some(x) = x {
@@ -1882,8 +1899,8 @@ impl DevelopmentDefaults {
             }
         };
         for b in self.values(city)? {
-            let (homes, work) = self.residuals(&b);
-            let (mut living, mut work) = (homes.is_some_and(|r| r > 0.0), work.is_some_and(|r| r > 0.0));
+            let (homes, offices) = self.growths(&b);
+            let (mut living, mut work) = (homes > 0.0, offices > 0.0);
             if !(living || work) {
                 continue;
             }
@@ -1895,8 +1912,8 @@ impl DevelopmentDefaults {
                 (dwellings, floor)
             };
             let (dwellings, floor) = held(&demand.blocks);
-            let homes = share(dwellings, permit.and_then(|p| p.dwellings));
-            let offices = share(floor, permit.and_then(|p| p.floor_area));
+            let homes = share(dwellings, permit.and_then(|p| p.dwellings), homes);
+            let offices = share(floor, permit.and_then(|p| p.floor_area), offices);
             for u in demand.blocks.iter_mut().filter(|u| on_block(u)) {
                 if living {
                     grow(&mut u.dwellings, homes);
@@ -5373,7 +5390,7 @@ mod tests {
     fn a_levy_on_building_homes_slows_them_and_the_ledger_takes_it_on_the_dwellings_added() {
         let root = pack::repo_root().unwrap();
         let l = LevyDefaults::load(&root).unwrap();
-        assert_eq!((l.value, l.year), (305370.0, 2024));
+        assert_eq!((l.cost, l.year), (166349.0, 2025));
         let (b, budget) = (StreetBuildingDefaults::load(&root).unwrap(), BudgetDefaults::load(&root).unwrap());
         let macro_ = MacroDefaults::load(&root).unwrap();
         let free = DevelopmentDefaults::load(&root).unwrap();
@@ -5391,7 +5408,7 @@ mod tests {
         assert!(g.ledger().unwrap().entries().is_empty(), "no levy, nothing taken");
         let levied = DevelopmentDefaults { levy: 0.05, ..free.clone() };
         let a_dwelling = levied.levy_a_dwelling(&l);
-        assert!((a_dwelling - 0.05 * 305370.0 / 1.34).abs() < 1e-6);
+        assert!((a_dwelling - 0.05 * 166349.0).abs() < 1e-6);
         let values = free.values(game().city()).unwrap();
         for v in &values {
             let (homes, work) = (free.residuals(v), levied.residuals(v));
@@ -5402,7 +5419,7 @@ mod tests {
         }
         let (added, _, g) = round(&levied);
         let e = &g.ledger().unwrap().entries()[0];
-        assert_eq!((e.label, e.year), ("development levy", 2024));
+        assert_eq!((e.label, e.year), ("development levy", 2025));
         assert!((e.amount - added * a_dwelling).abs() < 1e-6 && added > 0.0);
         let (added, grown, g) = round(&DevelopmentDefaults { levy: 1.0, ..free });
         assert!(added == 0.0 && !grown.iter().any(|g| g.living), "a levy as large as the cost stops homes");
@@ -6588,12 +6605,13 @@ mod tests {
     fn the_blocks_are_apart_by_the_busiest_hour_s_drive_as_every_trip_drives() {
         let root = pack::repo_root().unwrap();
         let t = BlockTimes::load(&root).unwrap();
-        assert_eq!((t.driving, t.own), (Some(1.0), 0.0));
+        // Berlin's median 0.916 minutes from a block to itself.
+        assert!(t.driving == Some(1.0) && (t.own - 0.916 * 60.0).abs() < 1e-12, "{}", t.own);
         let city = game().city().clone();
         let (times, walking) = (t.times(&city).unwrap(), BlockTimes { driving: None, ..t.clone() }.times(&city).unwrap());
         let cells = block_cells(&city);
         for (i, a) in cells.iter().enumerate() {
-            assert_eq!((times[i][i], walking[i][i]), (0.0, 0.0));
+            assert_eq!((times[i][i], walking[i][i]), (t.own, t.own));
             for (j, b) in cells.iter().enumerate().filter(|&(j, _)| j != i) {
                 let blocks = a.0.abs_diff(b.0) + a.1.abs_diff(b.1);
                 assert!((walking[i][j] - blocks as f64 * city.grid.block / t.walk).abs() < 1e-9);
@@ -6627,14 +6645,14 @@ mod tests {
         let root = pack::repo_root().unwrap();
         let p = ProFormaDefaults::load(&root).expect("pro forma defaults").0;
         let year = 365.25 * 86400.0;
-        assert_eq!((p.value_over_cost, p.profit, p.fees), (1.34, 0.2, 0.1));
+        assert_eq!((p.value_over_cost, p.profit, p.fees, p.cost_timing), (1.34, 0.2, 0.12, 0.4));
         assert!((p.finance_rate * year - 0.0809).abs() < 1e-15 && (p.build_period / year - 21.7 / 12.0).abs() < 1e-12);
-        // The profit and the fees are picks within the bands the pack exports, and a pick outside
-        // one is refused.
+        // The finance rate, the build period and the cost timing are picks within the bands the
+        // pack exports, and a pick outside one is refused.
         let (_, mut defaults) = traffic_design(&root).unwrap();
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).unwrap();
-        let fees = defaults.entries.iter_mut().find(|c| c.id == "pro-forma-professional-fees").unwrap();
-        fees.value = toml::Value::Integer(25);
+        let rate = defaults.entries.iter_mut().find(|c| c.id == "pro-forma-finance-rate").unwrap();
+        rate.value = toml::Value::Float(9.0);
         let refused = binding::game_pro_forma(&ulm, &defaults).unwrap_err();
         assert!(refused.contains("outside"), "{refused}");
         let m = ArswDefaults::load(&root).unwrap().0;
@@ -6674,23 +6692,33 @@ mod tests {
         assert_eq!(before.len(), 4);
         let (demand, grown) = d.develop(&city).unwrap();
         assert!(grown.iter().any(|g| (g.column, g.row, g.living) == (2, 3, true)), "{grown:?}");
+        let workers = StarterCity { demand: Demand { workers: demand.workers, ..city.demand.clone() }, ..city.clone() };
+        let share = d.growths(d.values(&workers).unwrap().iter().find(|b| (b.column, b.row) == (2, 3)).unwrap()).0;
+        assert!(share > 0.0);
         let after = homes(&demand);
-        assert!(after.iter().zip(&before).all(|(a, b)| a.0 == b.0 && a.1 == (b.1 * (1.0 + d.step)).ceil()), "{before:?} {after:?}");
+        assert!(after.iter().zip(&before).all(|(a, b)| a.0 == b.0 && a.1 == (b.1 * (1.0 + share)).ceil()), "{before:?} {after:?}");
     }
 
     #[test]
     fn development_grows_the_mixed_blocks_homes_until_new_floor_no_longer_pays() {
         let root = pack::repo_root().unwrap();
         let d = DevelopmentDefaults::load(&root).expect("development defaults");
-        assert!((d.step - 0.1).abs() < 1e-15);
+        let year = 365.25 * 86400.0;
+        assert!(d.round == year && (d.elasticity - 0.042).abs() < 1e-15, "{}", d.elasticity);
         let mut city = game().city().clone();
         let (demand, grown) = d.develop(&city).unwrap();
-        assert_eq!(
-            grown,
-            vec![Growth { column: 3, row: 2, living: false, work: true }, Growth { column: 2, row: 3, living: true, work: true }]
-        );
+        assert_eq!(grown, vec![Growth { column: 2, row: 3, living: true, work: false }]);
         let homes = |demand: &Demand| demand.blocks.iter().filter(|b| (b.column, b.row) == (2, 3)).find_map(|b| b.dwellings);
-        assert_eq!((homes(&city.demand), homes(&demand)), (Some(120.0), Some(132.0)));
+        assert_eq!((homes(&city.demand), homes(&demand)), (Some(120.0), Some(121.0)));
+        // With no workers from outside, a block's share falls round by round as its price comes
+        // down to break-even; at a decade's elasticity a round, the rounds stop.
+        let held = DevelopmentDefaults { elasticity: 0.42, growth: 0.0, ..d.clone() };
+        let mixed = |d: &DevelopmentDefaults, c: &StarterCity| {
+            d.growths(d.values(c).unwrap().iter().find(|b| (b.column, b.row) == (2, 3)).unwrap()).0
+        };
+        let first = mixed(&held, &city);
+        assert!(first > 0.0 && mixed(&held, &StarterCity { demand: held.develop(&city).unwrap().0, ..city.clone() }) < first);
+        let d = held;
         let mut rounds = 0;
         loop {
             let (demand, grown) = d.develop(&city).unwrap();
@@ -6711,7 +6739,7 @@ mod tests {
     fn workers_grown_from_outside_raise_every_price_and_bring_back_the_rounds_new_floor_paid_nowhere() {
         let root = pack::repo_root().unwrap();
         let d = DevelopmentDefaults::load(&root).unwrap();
-        assert!((d.growth - 0.02).abs() < 1e-15 && !d.open);
+        assert!((d.growth - 0.0097).abs() < 1e-15 && !d.open, "{}", d.growth);
         let mut city = game().city().clone();
         assert_eq!(city.demand.workers, 1.0);
         // As founded, the city is priced against its own means, as block_values prices it.
@@ -6725,17 +6753,18 @@ mod tests {
             assert!((a.land_rent * level - b.land_rent).abs() < 1e-9);
             assert!((a.floor_price.unwrap_or(0.0) * level - b.floor_price.unwrap_or(0.0)).abs() < 1e-9);
         }
-        // Each round grows the workers, and a round where new floor paid nowhere is followed by
-        // one where it pays again, on a block other than the mixed one.
-        let (mut quiet, mut spread) = (false, false);
-        for round in 1..=12 {
+        // Each round grows the workers, and floor for work, which pays nowhere as founded, comes
+        // to pay as they grow, and new homes spread past the mixed block.
+        let (mut quiet, mut work, mut spread) = (false, false, false);
+        for round in 1..=20 {
             let (demand, grown) = d.develop(&city).unwrap();
-            assert!((demand.workers - 1.02f64.powi(round)).abs() < 1e-9);
-            quiet |= grown.is_empty();
-            spread |= quiet && grown.iter().any(|g| (g.column, g.row) != (2, 3));
+            assert!((demand.workers - 1.0097f64.powi(round)).abs() < 1e-9);
+            quiet |= round == 1 && !grown.iter().any(|g| g.work);
+            work |= quiet && grown.iter().any(|g| g.work);
+            spread |= grown.iter().any(|g| g.living && (g.column, g.row) != (2, 3));
             city.demand = demand;
         }
-        assert!(quiet && spread);
+        assert!(quiet && work && spread);
         let text = std::fs::read_to_string(root.join("starter-city.toml")).unwrap();
         assert!(StarterCity::parse(&text.replacen("[demand]", "[demand]\nworkers = 0.0", 1)).is_err());
     }
@@ -6756,12 +6785,24 @@ mod tests {
                 assert!((x.unwrap_or(0.0) - y.unwrap_or(0.0)).abs() < 1e-9, "({}, {})", a.column, a.row);
             }
         }
-        // The new floor draws workers from the wider economy, and they raise the mixed block's
-        // price of a dwelling's floor above the closed city's on the same floor.
-        city.demand = closed.develop(&city).unwrap().0;
+        // The new floor draws workers from the wider economy, and once floor for work is built
+        // they raise the mixed block's price of a dwelling's floor above the closed city's on
+        // the same floor holding the workers it was founded with; the rounds' regional growth,
+        // which the open city does not take, is set aside.
+        let mut rounds = 0;
+        loop {
+            let (demand, grown) = closed.develop(&city).unwrap();
+            city.demand = demand;
+            rounds += 1;
+            assert!(rounds < 20, "floor for work never paid");
+            if grown.iter().any(|g| g.work) {
+                break;
+            }
+        }
         let price = |v: &[BlockValue]| v.iter().find(|b| (b.column, b.row) == (2, 3)).and_then(|b| b.floor_price).unwrap();
         let (opened, drawn) = open.priced(&city).unwrap();
-        let (kept, _) = closed.priced(&city).unwrap();
+        let founded = StarterCity { demand: Demand { workers: 1.0, ..city.demand.clone() }, ..city.clone() };
+        let (kept, _) = closed.priced(&founded).unwrap();
         assert!(drawn > 1.0, "{drawn}");
         assert!(price(&opened) > price(&kept), "{} {}", price(&opened), price(&kept));
     }
@@ -6828,9 +6869,10 @@ mod tests {
         let with = |permit: &str| StarterCity::parse(&format!("{text}\n[demand.permit]\n{permit}\n"));
         assert!(with("dwellings = -1.0").is_err());
         assert!(with("floor_area = 1.0\nheight = 1.0").is_err());
-        // The mixed block's 120 flats grow to 132 and 146, then by less than the step to the
-        // permit's 150, and no further, though new floor there still pays; the rounds go on while
-        // offices still pay.
+        // At a decade's elasticity a round, the mixed block's 120 flats grow round by round,
+        // then by less than their share to the permit's 150, and no further, though new floor
+        // there still pays; the rounds go on while offices still pay.
+        let d = DevelopmentDefaults { elasticity: 0.42, growth: 0.0, ..d };
         let mut city = with("dwellings = 150.0").unwrap();
         let homes = |demand: &Demand| demand.blocks.iter().filter(|b| (b.column, b.row) == (2, 3)).find_map(|b| b.dwellings);
         let mut held = vec![homes(&city.demand).unwrap()];
@@ -6844,7 +6886,8 @@ mod tests {
             assert!(held.len() < 20, "development did not stop");
         }
         held.dedup();
-        assert_eq!(held, vec![120.0, 132.0, 146.0, 150.0]);
+        assert!(held.len() > 2 && held[0] == 120.0 && *held.last().unwrap() == 150.0, "{held:?}");
+        assert!(held.windows(2).all(|w| w[1] > w[0]), "{held:?}");
         let mixed = d.values(&city).unwrap().into_iter().find(|b| (b.column, b.row) == (2, 3)).unwrap();
         assert!(mixed.residuals(&d.pro_forma).0.unwrap() > 0.0);
         // The flats blocks already hold more than the permit, and keep it.

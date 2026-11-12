@@ -1223,12 +1223,21 @@ fn dwelling_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64,
     Ok((value.unit.to_si(v), value.unit.year, value.node.clone()))
 }
 
-/// What the game's development levy is charged on: the value a dwelling of the line of
-/// urban-land-markets' pack that gameplay default `levy-dwelling-value` names, which must be per
-/// dwelling, in dollars of its year, with that year and its node. The pro forma's value over
-/// cost turns it into what building a dwelling costs.
-pub fn game_levy_value(land: &Pack, defaults: &ChoicesFile) -> Result<(f64, u16, String), String> {
-    dwelling_value(land, defaults, "levy-dwelling-value")
+/// What the game's development levy is charged on: what building a dwelling costs, the single
+/// value of the cost line of urban-land-markets' pack that gameplay default `levy-dwelling-cost`
+/// names, which must be per dwelling, in dollars of its year, with that year and its node.
+pub fn game_levy_cost(land: &Pack, defaults: &ChoicesFile) -> Result<(f64, u16, String), String> {
+    let id = "levy-dwelling-cost";
+    let label = choice_str(defaults, id)?;
+    let cost = land.costs.iter().find(|c| c.label == label).ok_or_else(|| {
+        let labels: Vec<&str> = land.costs.iter().map(|c| c.label.as_str()).collect();
+        format!("{id} {label:?} is none of the pack's costs: {labels:?}")
+    })?;
+    if cost.unit.per != Per::Dwelling {
+        return Err(format!("{id} names {}, in {}; the game reads a cost per dwelling", cost.node, cost.unit));
+    }
+    let v = cost.value.ok_or_else(|| format!("{} has no single value", cost.node))?;
+    Ok((cost.unit.to_si(v), cost.unit.year, cost.node.clone()))
 }
 
 /// The price index series of civic-infrastructure's pack that gameplay default
@@ -1437,90 +1446,129 @@ pub fn game_quantitative_city(pack: &Pack, defaults: &ChoicesFile) -> Result<(St
     Ok((set.id.clone(), arsw))
 }
 
-/// The residual land value pro forma as the engine reads it around urban-land-markets' pack:
-/// the developer's profit and the professional fees picked within the bands the pack exports
-/// (`pro-forma-developer-profit`, `pro-forma-professional-fees`), the mean floor's value over
-/// cost from the set that carries it, NAHB's 2024 sale price less its lot over construction
-/// cost, and the finance rate and the build period, which the corpus holds and the pack omits
-/// for their units, from the defaults that read them around it. As the ratio is net of the lot,
-/// the residual is what new floor leaves beyond a lot priced as NAHB's sample priced it. The
-/// landowner's premium the pack also exports goes unused, as the engine weighs no existing-use
-/// value, which the corpus holds open. No levy is charged: one is the player's to set.
+/// The one set of `model` that carries every parameter in `names`.
+fn carrying<'a>(model: &'a pack::Model, names: &[&str]) -> Result<&'a ParameterSet, String> {
+    let found: Vec<_> = model.parameter_sets.iter().filter(|s| names.iter().all(|n| s.get(n).is_some())).collect();
+    match found.as_slice() {
+        [set] => Ok(*set),
+        _ => Err(format!("{} of {}'s sets carry {}; the game reads one", found.len(), model.node, names.join(" and "))),
+    }
+}
+
+/// The value of gameplay default `id`, a selection, SI, checked to lie within the band
+/// `set`'s `parameter` exports.
+fn within(defaults: &ChoicesFile, id: &str, set: &ParameterSet, parameter: &str) -> Result<f64, String> {
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Selection {
+        return Err(format!("{id} must be a gap of kind Selection"));
+    }
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    let v = unit.to_si(v);
+    let p = set.get(parameter).ok_or_else(|| format!("parameter set {} has no {parameter}", set.id))?;
+    let (lo, hi) = match &p.distribution {
+        Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max).map(|(a, b)| (p.unit.to_si(a), p.unit.to_si(b))),
+        _ => None,
+    }
+    .ok_or_else(|| format!("{}/{parameter} is not a band; {id} picks within one", set.id))?;
+    if !(lo..=hi).contains(&v) {
+        return Err(format!("{id} is {v}, outside {}/{parameter}'s band of {lo} to {hi}", set.id));
+    }
+    Ok(v)
+}
+
+/// The residual land value pro forma as the engine reads it from urban-land-markets' pack: the
+/// developer's profit and the professional fees from the set gameplay default
+/// `pro-forma-profit-and-fees` names, which must give each a single value; the mean floor's
+/// value over cost from the set that carries it, NAHB's 2024 sale price less its lot over
+/// construction cost; and the finance rate, the build period and the cost timing picked within
+/// the bands the sets carrying them export (`pro-forma-finance-rate`, `pro-forma-build-period`,
+/// `pro-forma-cost-timing`). As the ratio is net of the lot, the residual is what new floor
+/// leaves beyond a lot priced as NAHB's sample priced it. The landowner's premium and the
+/// existing-use value the pack also exports go unused, as a round adds floor to a standing block
+/// and demolishes nothing. No levy is charged: one is the player's to set.
 pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, String> {
-    use pack::defaults::GapKind;
     let model = pack.models.iter().find(|m| m.node == PRO_FORMA_NODE).ok_or("pack has no residual land value pro forma")?;
-    let carrying = |names: &[&str]| -> Result<&ParameterSet, String> {
-        let found: Vec<_> = model.parameter_sets.iter().filter(|s| names.iter().all(|n| s.get(n).is_some())).collect();
-        match found.as_slice() {
-            [set] => Ok(*set),
-            _ => Err(format!("{} of the pro forma's sets carry {}; the game reads one", found.len(), names.join(" and "))),
-        }
+    let id = "pro-forma-profit-and-fees";
+    let chosen = choice_str(defaults, id)?;
+    let set = model.parameter_set(chosen).ok_or_else(|| format!("{id} is {chosen}; the pro forma has no such set"))?;
+    let single = |name: &str| -> Result<f64, String> {
+        let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+        p.si()
+            .filter(|_| p.distribution.is_none())
+            .ok_or_else(|| format!("{}/{name} is not a single value; {id} names a set giving one", set.id))
     };
-    let set = carrying(&["developer_profit", "professional_fees"])?;
-    let ratio = carrying(&["value_over_cost"])?;
-    let entry = |name: &str, kind: GapKind| -> Result<(String, f64), String> {
-        let id = format!("pro-forma-{name}");
-        let c = defaults.get(&id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-        if c.gap_kind != kind {
-            return Err(format!("{id} must be a gap of kind {kind:?}"));
-        }
-        let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
-        Ok((id, unit.to_si(v)))
-    };
-    let value = |name: &str| entry(name, GapKind::Unexported).map(|(_, v)| v);
-    let within = |name: &str, parameter: &str| -> Result<f64, String> {
-        let (id, v) = entry(name, GapKind::Selection)?;
-        let p = set.get(parameter).ok_or_else(|| format!("parameter set {} has no {parameter}", set.id))?;
-        let (lo, hi) = match &p.distribution {
-            Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max).map(|(a, b)| (p.unit.to_si(a), p.unit.to_si(b))),
-            _ => None,
-        }
-        .ok_or_else(|| format!("{}/{parameter} is not a band; {id} picks within one", set.id))?;
-        if !(lo..=hi).contains(&v) {
-            return Err(format!("{id} is {v}, outside {}/{parameter}'s band of {lo} to {hi}", set.id));
-        }
-        Ok(v)
+    let ratio = carrying(model, &["value_over_cost"])?;
+    let p = ratio.get("value_over_cost").expect("checked above");
+    if p.unit != Unit::Dimensionless {
+        return Err(format!("{}/value_over_cost must be in 1, not {}", ratio.id, p.unit.symbol()));
+    }
+    let pick = |name: &str| -> Result<f64, String> {
+        let parameter = name.replace('-', "_");
+        within(defaults, &format!("pro-forma-{name}"), carrying(model, &[&parameter])?, &parameter)
     };
     Ok(ProForma {
-        value_over_cost: {
-            let p = ratio.get("value_over_cost").expect("checked above");
-            if p.unit != Unit::Dimensionless {
-                return Err(format!("{}/value_over_cost must be in 1, not {}", ratio.id, p.unit.symbol()));
-            }
-            si(ratio, "value_over_cost")?
-        },
-        profit: within("developer-profit", "developer_profit")?,
-        fees: within("professional-fees", "professional_fees")?,
+        value_over_cost: si(ratio, "value_over_cost")?,
+        profit: single("developer_profit")?,
+        fees: single("professional_fees")?,
         levy: 0.0,
-        finance_rate: value("finance-rate")?,
-        build_period: value("build-period")?,
+        finance_rate: pick("finance-rate")?,
+        build_period: pick("build-period")?,
+        cost_timing: pick("cost-timing")?,
     })
 }
 
-/// The share a round of development adds to the size of each use whose new floor pays, from
-/// the gameplay default `development-step`, as urban-land-markets holds open how fast a block
-/// adds floor when its residual turns positive.
-pub fn game_development_step(defaults: &ChoicesFile) -> Result<f64, String> {
-    let id = "development-step";
-    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if c.gap_kind != pack::defaults::GapKind::Open {
-        return Err(format!("{id} must be a gap of kind Open"));
+/// The pace of development as the engine reads it: the length of a round, s, from gameplay
+/// default `development-round-years`, as no corpus says how long a player's round is, and the
+/// elasticity by which a block's floor answers its price over break-even in a round, the mean of
+/// the floor supply elasticity urban-land-markets' pack exports, a decade's response, spread
+/// evenly over the years gameplay default `floor-supply-years` reads around the pack, the first
+/// and last of the floorspace growth it is measured on. Returns the round, the elasticity a round
+/// and the set the elasticity came from.
+pub fn game_development_pace(pack: &Pack, defaults: &ChoicesFile) -> Result<(f64, f64, String), String> {
+    let model = pack.models.iter().find(|m| m.node == PRO_FORMA_NODE).ok_or("pack has no residual land value pro forma")?;
+    let set = carrying(model, &["floor_supply_elasticity"])?;
+    let p = set.get("floor_supply_elasticity").expect("checked above");
+    let elasticity = match &p.distribution {
+        Some(d) if d.kind == DistributionKind::Normal && p.unit == Unit::Dimensionless => {
+            d.mean.ok_or_else(|| format!("{}/floor_supply_elasticity's normal distribution has no mean", set.id))?
+        }
+        _ => return Err(format!("{}/floor_supply_elasticity is not a normal distribution in 1; the game reads its mean", set.id)),
+    };
+    let id = "floor-supply-years";
+    if set.get("horizon").is_some() {
+        return Err(format!("the pack's set {} now carries horizon; delete gameplay default {id} and read the pack's", set.id));
     }
-    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
-    Ok(unit.to_si(v))
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let years: Vec<i64> = c.value.as_array().into_iter().flatten().filter_map(|v| v.as_integer()).collect();
+    let horizon = match years[..] {
+        [from, to] if to > from => Unit::Year.to_si((to - from) as f64),
+        _ => return Err(format!("{id} must give the first year and a later last year")),
+    };
+    let round = game_round(defaults)?;
+    Ok((round, elasticity * round / horizon, set.id.clone()))
 }
 
-/// The share a round of development adds to the city's workers against those it was founded
-/// with, the gameplay default `regional-growth`, as no corpus says how many workers the wider
-/// economy sends a city.
-pub fn game_regional_growth(defaults: &ChoicesFile) -> Result<f64, String> {
-    let id = "regional-growth";
+/// The length of a round of development, s, from gameplay default `development-round-years`.
+fn game_round(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "development-round-years";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     if c.gap_kind != pack::defaults::GapKind::Absent {
         return Err(format!("{id} must be a gap of kind Absent"));
     }
-    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
-    Ok(unit.to_si(v))
+    match (c.as_f64(), c.unit) {
+        (Some(v), Some(Unit::Year)) if v > 0.0 => Ok(Unit::Year.to_si(v)),
+        _ => Err(format!("{id} must be positive in yr")),
+    }
+}
+
+/// The share a round of development adds to the city's workers against those it held the
+/// round before: the regional growth picked within the band the quantitative city's set that
+/// carries it exports (`regional-growth`), compounded a year at a time over the round
+/// [`game_development_pace`] reads. The quantitative city itself takes regional growth as given.
+pub fn game_regional_growth(pack: &Pack, defaults: &ChoicesFile) -> Result<f64, String> {
+    let model = pack.models.iter().find(|m| m.node == ARSW_NODE).ok_or("pack has no quantitative city")?;
+    let a_year = within(defaults, "regional-growth", carrying(model, &["regional_growth"])?, "regional_growth")? * Unit::Year.to_si(1.0);
+    Ok((1.0 + a_year).powf(game_round(defaults)? / Unit::Year.to_si(1.0)) - 1.0)
 }
 
 /// Whether the quantitative city weights the times between two of the game's blocks by mode
@@ -1537,7 +1585,7 @@ pub fn game_block_by_mode_share(defaults: &ChoicesFile) -> Result<bool, String> 
 
 /// Whether a block's own workers and residents count in the densities around it in the
 /// quantitative city, by the gameplay default `arsw-own-block-spillover`: `out`, the game's, or
-/// `in`, at the time `arsw-own-block-time` gives, offered for a trial.
+/// `in`, at the time [`game_own_block_time`] reads from the pack, offered for a trial.
 pub fn game_own_block_in_spillovers(defaults: &ChoicesFile) -> Result<bool, String> {
     let id = "arsw-own-block-spillover";
     match defaults.get(id).and_then(|c| c.as_str()) {
@@ -1548,16 +1596,16 @@ pub fn game_own_block_in_spillovers(defaults: &ChoicesFile) -> Result<bool, Stri
 }
 
 /// The time a commute within a block takes in the quantitative city, s, and by which its own
-/// density discounts itself if that counts, from the gameplay default `arsw-own-block-time`, as
-/// urban-land-markets holds it open.
-pub fn game_own_block_time(defaults: &ChoicesFile) -> Result<f64, String> {
-    let id = "arsw-own-block-time";
-    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if c.gap_kind != pack::defaults::GapKind::Open {
-        return Err(format!("{id} must be a gap of kind Open"));
+/// density discounts itself if that counts: the single value of `own_block_travel_time` in the
+/// quantitative city's one set that carries it, Berlin's median time from a block to itself.
+pub fn game_own_block_time(pack: &Pack) -> Result<f64, String> {
+    let model = pack.models.iter().find(|m| m.node == ARSW_NODE).ok_or("pack has no quantitative city")?;
+    let set = carrying(model, &["own_block_travel_time"])?;
+    let p = set.get("own_block_travel_time").expect("checked above");
+    if p.unit != Unit::Minute {
+        return Err(format!("{}/own_block_travel_time must be in min, not {}", set.id, p.unit.symbol()));
     }
-    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
-    Ok(unit.to_si(v))
+    si(set, "own_block_travel_time")
 }
 
 /// One use's ITE peak-hour rate, as [`game_internal_capture`] reads it.

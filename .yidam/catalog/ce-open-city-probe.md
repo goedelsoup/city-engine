@@ -129,3 +129,59 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 The open city grows its offices from round 3, and to its end with a permit takes 10 rounds to
 1680 dwellings and 51788 m², the mixed price 1.2354, against 11 rounds and 49124 m² at
 1.1663.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    utility moves -0.2063 and every price 0.8657 in the log of the city's workers on fixed floor; break-even at 1.1406 times the founded mean
+    round  workers drawn  dwellings  commercial m²  mixed floor price  mixed commercial price  grew
+        0      1.0000         1560          42500         1.2673            1.0966 
+        1      1.0011         1561          42500         1.2639            1.0976  (2, 3 L)
+        2      1.0021         1562          42500         1.2605            1.0986  (2, 3 L)
+        3      1.0032         1563          42500         1.2572            1.0996  (2, 3 L)
+        4      1.0042         1564          42500         1.2538            1.1005  (2, 3 L)
+        5      1.0053         1565          42500         1.2506            1.1016  (2, 3 L)
+        6      1.0063         1566          42500         1.2474            1.1025  (2, 3 L)
+        7      1.0073         1567          42500         1.2442            1.1035  (2, 3 L)
+        8      1.0083         1568          42500         1.2410            1.1045  (2, 3 L)
+        9      1.0094         1569          42500         1.2379            1.1055  (2, 3 L)
+       10      1.0104         1570          42500         1.2348            1.1064  (2, 3 L)
+       11      1.0114         1571          42500         1.2317            1.1074  (2, 3 L)
+       12      1.0124         1572          42500         1.2287            1.1083  (2, 3 L)
+       13      1.0134         1573          42500         1.2257            1.1093  (2, 3 L)
+       14      1.0145         1574          42500         1.2227            1.1103  (2, 3 L)
+       15      1.0155         1575          42500         1.2198            1.1112  (2, 3 L)
+       16      1.0165         1576          42500         1.2169            1.1122  (2, 3 L)
+       17      1.0174         1577          42500         1.2140            1.1131  (2, 3 L)
+       18      1.0184         1578          42500         1.2112            1.1140  (2, 3 L)
+       19      1.0195         1579          42500         1.2083            1.1150  (2, 3 L)
+       20      1.0205         1580          42500         1.2055            1.1159  (2, 3 L)
+       21      1.0214         1581          42500         1.2027            1.1169  (2, 3 L)
+       22      1.0224         1582          42500         1.2000            1.1178  (2, 3 L)
+       23      1.0235         1583          42500         1.1973            1.1188  (2, 3 L)
+       24      1.0244         1584          42500         1.1946            1.1197  (2, 3 L)
+       25      1.0254         1585          42500         1.1919            1.1206  (2, 3 L)
+       26      1.0264         1586          42500         1.1893            1.1215  (2, 3 L)
+       27      1.0274         1587          42500         1.1867            1.1225  (2, 3 L)
+       28      1.0284         1588          42500         1.1841            1.1234  (2, 3 L)
+       29      1.0293         1589          42500         1.1815            1.1243  (2, 3 L)
+       30      1.0303         1590          42500         1.1790            1.1252  (2, 3 L)
+       31      1.0313         1591          42500         1.1764            1.1261  (2, 3 L)
+       32      1.0323         1592          42500         1.1740            1.1271  (2, 3 L)
+       33      1.0332         1593          42500         1.1715            1.1280  (2, 3 L)
+       34      1.0342         1594          42500         1.1689            1.1289  (2, 3 L)
+       35      1.0351         1595          42500         1.1666            1.1298  (2, 3 L)
+       36      1.0361         1596          42500         1.1641            1.1307  (2, 3 L)
+       37      1.0371         1597          42500         1.1617            1.1316  (2, 3 L)
+       38      1.0381         1598          42500         1.1594            1.1325  (2, 3 L)
+       39      1.0390         1599          42500         1.1571            1.1334  (2, 3 L)
+       40      1.0399         1600          42500         1.1547            1.1343  (2, 3 L)
+    over rounds 30 to 40 the mixed block's floor price rose as its dwellings to the -0.322; floor's cost on fixed land rises to the (1 − µ)/µ = 0.333
+    to its end                                       rounds  dwellings  commercial m²   mixed homes  mixed price
+    holding its workers                  100, still growing       2860          72641           382       1.4403
+    open, a permit of the most a block holds                 89       1607          42550           167       1.1403
+
+The city holding its workers is still growing at the probe's 100 rounds, where it stopped at 9,
+and the open city stops at 89 rounds, where it stopped at 8.

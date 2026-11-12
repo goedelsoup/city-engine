@@ -133,3 +133,45 @@ printed:
 
 Each build is booked to a 2021 account; a cross costs 1278.1 and the ring 11928.8 there, and the
 2002 account keeps only street improvements.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    1 budget years a game day; spending averaged over 100 years; thousands of dollars
+    as founded: 80 links; nothing charged
+      street improvements  2002 dollars a year: open    262.9, after a round of development    259.9
+      water main renewal   2023 dollars a year: open    146.5, after a round of development    146.5
+      water charges        2025 dollars a year: open    757.7, after a round of development    758.2
+      property tax         2024 dollars a year: open   2450.0, after a round of development   2470.6
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -259.9, 2021 +0.0, 2023 -146.5, 2024 +2470.6, 2025 +758.2
+      balance after 10 budget years: 1990 +0.0, 2002 -2598.6, 2021 +0.0, 2023 -1465.2, 2024 +24706.1, 2025 +7582.2
+    cross on home block (1, 1): 96 links; building streets -1278.1 in 2021 dollars
+      street improvements  2002 dollars a year: open    269.8, after a round of development    269.8
+      water main renewal   2023 dollars a year: open    152.0, after a round of development    152.0
+      water charges        2025 dollars a year: open    720.2, after a round of development    721.3
+      property tax         2024 dollars a year: open   2450.1, after a round of development   2470.6
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -269.8, 2021 -1278.1, 2023 -152.0, 2024 +2470.6, 2025 +721.3
+      balance after 10 budget years: 1990 +0.0, 2002 -2697.7, 2021 -1278.1, 2023 -1520.3, 2024 +24706.4, 2025 +7213.0
+    cross on mixed block (2, 3): 96 links; building streets -1278.1 in 2021 dollars
+      street improvements  2002 dollars a year: open    266.6, after a round of development    267.0
+      water main renewal   2023 dollars a year: open    156.9, after a round of development    156.9
+      water charges        2025 dollars a year: open    739.0, after a round of development    740.2
+      property tax         2024 dollars a year: open   2410.7, after a round of development   2431.7
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -267.0, 2021 -1278.1, 2023 -156.9, 2024 +2431.7, 2025 +740.2
+      balance after 10 budget years: 1990 +0.0, 2002 -2670.4, 2021 -1278.1, 2023 -1568.6, 2024 +24317.4, 2025 +7402.5
+    ring: 152 links; building streets -11928.8 in 2021 dollars
+      street improvements  2002 dollars a year: open    182.8, after a round of development    181.2
+      water main renewal   2023 dollars a year: open    201.6, after a round of development    201.6
+      water charges        2025 dollars a year: open    757.7, after a round of development    758.2
+      property tax         2024 dollars a year: open   2450.6, after a round of development   2471.2
+      cordon charge        1990 dollars a year: open      0.0, after a round of development      0.0
+      balance after 1 budget year: 1990 +0.0, 2002 -181.2, 2021 -11928.8, 2023 -201.6, 2024 +2471.2, 2025 +758.2
+      balance after 10 budget years: 1990 +0.0, 2002 -1811.9, 2021 -11928.8, 2023 -2016.4, 2024 +24711.7, 2025 +7582.2
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.

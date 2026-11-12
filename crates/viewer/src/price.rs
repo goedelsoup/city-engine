@@ -334,7 +334,7 @@ mod tests {
         let mut prices = Prices::load(&root, &mut game).expect("defaults");
         let free: Vec<_> = prices.values.iter().map(|b| prices.residuals(b)).collect();
         prices.step_levy(&mut game);
-        assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 11.4 thousand 2024 dollars a dwelling");
+        assert_eq!(prices.levy_text(), "levy on building homes: 5% of the cost, 8.3 thousand 2025 dollars a dwelling");
         let mut again = Game::load_text(&root, &game.map().expect("saved"), None).expect("loads again");
         let reloaded = Prices::load(&root, &mut again).expect("defaults again");
         assert_eq!((reloaded.levy_at, reloaded.levy_text()), (prices.levy_at, prices.levy_text()));
@@ -357,20 +357,17 @@ mod tests {
         let homes = |g: &Game| g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum::<f64>();
         let before = homes(&game);
         prices.develop(&mut game);
-        assert!(prices.last.contains("; grew") && homes(&game) > before, "{}", prices.last);
-        assert!(prices.last.contains("1.02 times"), "{}", prices.last);
-        // A round where new floor pays nowhere still grows the workers, and a later one builds.
-        let mut quiet = None;
-        for round in 2..40 {
+        assert!(prices.last.ends_with("; grew (2, 3) homes") && homes(&game) > before, "{}", prices.last);
+        assert!(prices.last.contains("1.01 times"), "{}", prices.last);
+        // Floor for work, which pays nowhere as founded, comes to pay as the workers grow.
+        for _ in 2..12 {
             prices.develop(&mut game);
-            if quiet.is_none() && prices.last.contains("nothing grew") {
-                quiet = Some(round);
-            } else if quiet.is_some() && prices.last.contains("; grew") {
+            if prices.last.contains("work") {
                 break;
             }
         }
-        assert!(quiet.is_some() && prices.last.contains("; grew"), "{}", prices.last);
-        assert!(game.city().demand.workers > 1.02, "{}", game.city().demand.workers);
+        assert!(prices.last.contains("work"), "{}", prices.last);
+        assert!(game.city().demand.workers > 1.01, "{}", game.city().demand.workers);
     }
 
     #[test]

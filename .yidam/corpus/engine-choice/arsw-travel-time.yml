@@ -42,6 +42,14 @@ description: |
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 9ab98070. So
   the two uses the one time served are parted, as the earlier entry said leaving the own block out
   would need. [inference]
+  From c7decf31 the own block's time is urban-land-markets' own, own_block_travel_time in the
+  pack's berlin-2006-replication-matrix set, Berlin's median 0.916 minutes from a block to itself,
+  verified, in place of the gameplay default arsw-own-block-time's zero, so a commute within a
+  block takes 54.96 s. [verified] Source: [the pack](../../catalog/pack-urban-land-markets.md) and
+  [the game crate](../../catalog/ce-game.md) at c7decf31. The own block stays out of the spillover
+  sums, so the time serves the commute within a block alone. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 9ab98070. A Berlin block's time is taken for
+  a block of the starter grid, which is the engine's reading. [inference]
 properties:
   choice_kind: gameplay-default
   key: arsw-travel-time

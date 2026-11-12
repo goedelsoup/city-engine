@@ -53,3 +53,28 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 Seven rounds grow the city, the most loaded transformer reaching 1.2330 of rating against 1.0770 at
 round 5 before.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    civic-infrastructure's peak load aging effect on SAIDI: Increase, tier Inference
+    40 transformers, 24 serving trip ends, each rated for 0.85 of rating as founded
+    round  dwellings  work floor m²  above  below  least loaded  most loaded  hottest °C  units a year
+        0       1560          42500      0      0      0.850000       0.8500        95.5        0.2389
+        1       1561          42500      4     20      0.849999       0.8522        95.6        0.2395
+        2       1562          42500      4     20      0.849997       0.8545        95.7        0.2401
+        3       1563          42500      4     20      0.849996       0.8567        95.9        0.2407
+        4       1564          42500      4     20      0.849994       0.8590        96.0        0.2414
+        5       1565          42504      8     16      0.849993       0.8613        96.1        0.2421
+        6       1566          42514      8     16      0.849991       0.8638        96.2        0.2429
+        7       1567          42531      8     16      0.849989       0.8665        96.5        0.2439
+        8       1568          42555      8     16      0.849987       0.8695        96.8        0.2450
+        9       1569          42585      8     16      0.849985       0.8726        97.1        0.2463
+       10       1570          42622      8     16      0.849982       0.8758        97.4        0.2477
+       11       1571          42665      8     16      0.849980       0.8793        97.7        0.2493
+       12       1572          42714      8     16      0.849977       0.8829        98.1        0.2511
+
+Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
+about one dwelling each.

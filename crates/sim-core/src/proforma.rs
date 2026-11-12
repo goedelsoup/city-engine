@@ -6,11 +6,16 @@
 //!
 //! The engine's closure: the quantitative city prices floor only against the city's mean, so a
 //! unit of new floor sells for k·p times its construction cost, p its price against the mean and
-//! k the mean's value over cost. Building costs and fees are paid at the build period's middle
-//! and the floor sold, less profit, at its end, discounted continuously at the finance rate. The
-//! residual is reported per unit of floor as a share of its construction cost, and nothing here
-//! weighs it against the land's present use. A levy the city charges on building is a share of
-//! construction cost paid with it, as the fees are.
+//! k the mean's value over cost. Building costs and fees are paid at once at the share of the
+//! build period at which its mean construction dollar falls, the cost timing, and the floor sold,
+//! less profit, at its end, discounted continuously at the finance rate. The residual is reported
+//! per unit of floor as a share of its construction cost, and nothing here weighs it against the
+//! land's present use. A levy the city charges on building is a share of construction cost paid
+//! with it, as the fees are.
+//!
+//! How much floor is built where it pays is the pace: a block's floor grows by a log share of the
+//! log of its price over break-even, the elasticity, so it adds nothing at break-even and less the
+//! nearer its price comes to it.
 
 /// The pro forma's parameters, the finance rate per second and the build period in seconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -27,6 +32,9 @@ pub struct ProForma {
     pub finance_rate: f64,
     /// From buying the land to selling the floor, s.
     pub build_period: f64,
+    /// The share of the build period elapsed at the mean construction dollar; an even spread is
+    /// one half.
+    pub cost_timing: f64,
 }
 
 impl ProForma {
@@ -43,6 +51,17 @@ impl ProForma {
         self.outlay() * build / (self.value_over_cost * (1.0 - self.profit) * sale)
     }
 
+    /// The share floor grows by at `price` times the mean, its log the `elasticity` times the log
+    /// of the price over break-even; none where new floor does not pay.
+    pub fn growth(&self, price: f64, elasticity: f64) -> f64 {
+        let over = price / self.break_even();
+        if over > 1.0 {
+            over.powf(elasticity) - 1.0
+        } else {
+            0.0
+        }
+    }
+
     /// What building a unit of floor costs whose mean sells for `value`, in `value`'s units.
     pub fn cost(&self, value: f64) -> f64 {
         value / self.value_over_cost
@@ -53,10 +72,11 @@ impl ProForma {
         1.0 + self.fees + self.levy
     }
 
-    /// The discount on the sale, at the build period's end, and on the building, at its middle.
+    /// The discount on the sale, at the build period's end, and on the building, at its cost
+    /// timing.
     fn discounts(&self) -> (f64, f64) {
         let rt = self.finance_rate * self.build_period;
-        ((-rt).exp(), (-rt / 2.0).exp())
+        ((-rt).exp(), (-rt * self.cost_timing).exp())
     }
 }
 
@@ -67,7 +87,15 @@ mod tests {
     const YEAR: f64 = 365.25 * 86400.0;
 
     fn pro_forma() -> ProForma {
-        ProForma { value_over_cost: 1.3, profit: 0.2, fees: 0.1, levy: 0.0, finance_rate: 0.06 / YEAR, build_period: 2.0 * YEAR }
+        ProForma {
+            value_over_cost: 1.3,
+            profit: 0.2,
+            fees: 0.1,
+            levy: 0.0,
+            finance_rate: 0.06 / YEAR,
+            build_period: 2.0 * YEAR,
+            cost_timing: 0.5,
+        }
     }
 
     #[test]
@@ -87,6 +115,17 @@ mod tests {
         assert!(p.break_even() > ProForma { finance_rate: 0.0, ..p }.break_even());
         let longer = ProForma { build_period: 4.0 * YEAR, ..p };
         assert!(longer.break_even() > p.break_even());
+        // Building paid earlier bears finance longer.
+        assert!(ProForma { cost_timing: 0.4, ..p }.break_even() > p.break_even());
+    }
+
+    #[test]
+    fn floor_grows_by_its_price_over_break_even_to_the_elasticity() {
+        let p = pro_forma();
+        let be = p.break_even();
+        assert_eq!((p.growth(be, 0.042), p.growth(0.9 * be, 0.042)), (0.0, 0.0));
+        assert!((p.growth(1.25 * be, 0.042) - (1.25f64.powf(0.042) - 1.0)).abs() < 1e-15);
+        assert!(p.growth(1.5 * be, 0.042) > p.growth(1.25 * be, 0.042));
     }
 
     #[test]

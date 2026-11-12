@@ -467,3 +467,16 @@ from the set and parameter the gameplay default pavement-terminal-serviceability
 model's only set. game_street_build_cost is new: it finds the cost the default street-build-cost
 names, refuses one not priced a mile or without a single value, and returns its price year and
 its cost a metre with the node and value it read.
+
+At c7decf31 game_pro_forma reads the developer's profit and the professional fees as single
+values from the set the gameplay default pro-forma-profit-and-fees names, refusing a
+distribution, the value over cost from the one set carrying it, and the finance rate, the build
+period and the cost timing as selections, each refused outside the band the set carrying it
+exports. game_development_step is retired. game_development_pace is new and returns a round of
+development-round-years in seconds and the elasticity a round, the mean of the floor supply
+elasticity times the round over the years floor-supply-years spans, with the set it came from.
+game_regional_growth now reads its rate from the pack, refused outside the band, and compounds it
+a year at a time over the round. game_own_block_time reads own_block_travel_time from the pack,
+refusing a unit other than minutes, in place of the default arsw-own-block-time. game_levy_value
+is replaced by game_levy_cost, which reads the cost line levy-dwelling-cost names and refuses one
+not priced a dwelling or without a single value.

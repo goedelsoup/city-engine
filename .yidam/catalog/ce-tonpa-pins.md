@@ -21,3 +21,6 @@ directories are ignored by `.gitignore` as a build product.
 With yidam 0.25.0, `yidam check-diff HEAD~400..HEAD` at c315b96 reported "5 of 164 type(s)
 introduced in `crates/` by HEAD~400..HEAD match a concept the ontology declares", the same text
 line for line as with the 67 mirrored class files at e13ca9d, and "0 of 164" with neither.
+
+At 78046060 urban-land-markets' rev moves with its pack_commit to adfc721cc76a, the first re-pin
+since the pins replaced the mirror; `yidam tonpa verify` reports all 6 packages verified.

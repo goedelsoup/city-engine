@@ -100,3 +100,41 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The mixed block's homes pay +0.1408 to build against +0.1029, and at a finance rate of 0.03 a year or a build of 1 year 2 of the 3 blocks with
 work floor now pay where none did.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    k 1.34, profit 0.2, fees 0.12, finance 0.081/yr, build 1.8083333333333333 yr, costs at 0.4 of it; break-even at 1.1406 times the mean
+      block   floor price  residual  commercial price  residual
+      (1, 1)       0.9489   -0.1776                 -         -
+      (2, 1)       0.9801   -0.1487                 -         -
+      (3, 1)       0.9349   -0.1905                 -         -
+      (1, 2)       0.9908   -0.1387                 -         -
+      (2, 2)            -         -            0.8057   -0.3102
+      (3, 2)            -         -            1.0977   -0.0397
+      (1, 3)       0.9462   -0.1801                 -         -
+      (2, 3)       1.2673   +0.1173            1.0966   -0.0408
+      (3, 3)       0.9318   -0.1934                 -         -
+    k: break-even, and the blocks where new floor for living and for work pays
+               1   1.5284  0 of 7  0 of 3
+             1.1   1.3895  0 of 7  0 of 3
+             1.2   1.2737  0 of 7  0 of 3
+             1.3   1.1757  1 of 7  0 of 3
+             1.5   1.0190  1 of 7  2 of 3
+               2   0.7642  7 of 7  3 of 3
+    finance: break-even, and the blocks where new floor for living and for work pays
+            0/yr   1.0448  1 of 7  2 of 3
+         0.03/yr   1.0793  1 of 7  2 of 3
+         0.06/yr   1.1151  1 of 7  0 of 3
+          0.1/yr   1.1645  1 of 7  0 of 3
+    build: break-even, and the blocks where new floor for living and for work pays
+            1 yr   1.0967  1 of 7  1 of 3
+            2 yr   1.1513  1 of 7  0 of 3
+            4 yr   1.2687  0 of 7  0 of 3
+
+The professional fees are now the GLA toolkit's 12% and costs fall at 0.4 of the build period
+(gameplay defaults pro-forma-profit-and-fees and pro-forma-cost-timing), so homes break even at
+1.1406 times the mean, against 1.1040, and the mixed block's residual falls from +0.1590 to
++0.1173.

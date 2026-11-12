@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Levy dwelling cost: Fort Worth's 2025 permit valuation per dwelling in buildings of five or more units"
+description: |
+  A gameplay default, not a corpus claim: the levy on building homes is charged on
+  urban-land-markets' cost line "Fort Worth permit valuation per new dwelling in buildings of five
+  or more units, 2025", 166349 2025 dollars a dwelling, in levy-dwelling-cost. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), [binding](../../catalog/ce-binding.md)
+  and [the game crate](../../catalog/ce-game.md) at c7decf31. A levy of 5% takes 8.3 thousand 2025
+  dollars a dwelling. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at fdbf2d89.
+  The gap is a selection among three costs per dwelling the pack gives from adfc721, NAHB's
+  428215 2024 dollars for a typical single-family house and Fort Worth's 2025 permit valuations,
+  294051 a single-family dwelling and 166349 one in buildings of five or more. [verified] Source:
+  [the pack](../../catalog/pack-urban-land-markets.md) at c7decf31. The line for buildings of five
+  or more is taken because the starter city's dwellings are flats, and it replaces [the levy's
+  dwelling value](levy-dwelling-value.yml), a single-family market value over the value over
+  cost, now that the pack carries a local cost for the kind of dwelling the city builds.
+  [inference] A permit valuation is what a builder declares, and the gap records that
+  urban-land-markets holds open how far it falls short of full cost. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at c7decf31. So the levy may take less than
+  its share of what building costs. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: levy-dwelling-cost
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: levy-dwelling-value.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

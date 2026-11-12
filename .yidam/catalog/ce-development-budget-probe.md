@@ -118,3 +118,32 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 Seven rounds grow the city before new floor pays nowhere, against six, the seventh to 1678
 dwellings.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    budget lines, thousands of dollars a year, spending averaged over 100 years:
+      street improvements  2002 dollars
+      water main renewal   2023 dollars
+      water charges        2025 dollars
+      property tax         2024 dollars
+      cordon charge        1990 dollars
+    round  dwellings  weekday ESALs  over design  most up  most down  sooner  later street improvements  water main renewal       water charges        property tax       cordon charge
+        0       1560        26901.7            0     0.0%       0.0%       0      0               262.9               146.5               757.7              2450.0                 0.0
+        1       1561        26902.2           24     0.3%      -0.4%       0      0               259.9               146.5               758.2              2470.6                 0.0
+        2       1562        26902.7           20     0.4%      -0.4%       0      0               259.4               146.5               758.7              2491.3                 0.0
+        3       1563        26903.1           23     0.4%      -0.4%       1      0               259.4               146.5               759.2              2512.3                 0.0
+        4       1564        26903.6           25     0.4%      -0.3%       0      0               259.4               146.5               759.7              2533.3                 0.0
+        5       1565        26904.1           27     0.4%      -0.5%       0      0               259.9               146.5               760.2              2554.6                 0.0
+        6       1566        26904.7           28     0.7%      -0.7%       0      0               260.3               146.5               760.6              2576.2                 0.0
+        7       1567        26905.3           28     0.6%      -0.6%       0      0               259.4               146.5               761.1              2598.1                 0.0
+        8       1568        26906.0           25     0.5%      -0.5%       1      0               258.5               146.5               761.6              2620.2                 0.0
+        9       1569        26906.8           27     0.5%      -0.4%       1      0               258.9               146.5               762.1              2642.6                 0.0
+       10       1570        26907.6           28     0.5%      -0.6%       1      0               260.3               146.5               762.6              2665.3                 0.0
+       11       1571        26908.5           26     0.4%      -0.6%       1      0               259.9               146.5               763.1              2688.3                 0.0
+       12       1572        26909.4           29     0.5%      -0.3%       0      0               260.8               146.5               763.6              2711.6                 0.0
+
+Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
+about one dwelling each.

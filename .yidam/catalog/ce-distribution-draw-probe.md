@@ -75,3 +75,41 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    25 ends; each end's weekday arrivals stray from the closed form by at most 7.3e-15 of them
+    as founded, the city's ends draw 1.000000 of what they send, 4865.97 heavy trips a day, 3886.72 of them gate to gate
+    round  ends held  drawing more  drawing less  most fall  most rise  arrivals / departures  heavy a day  gate to gate
+        1         24             0            24   -0.0003%    0.0000%               1.000000      4866.09       3886.54
+        2         24             0            24   -0.0006%    0.0000%               1.000000      4866.21       3886.35
+        3         24             0            24   -0.0010%    0.0000%               1.000000      4866.33       3886.17
+        4         24             0            24   -0.0013%    0.0000%               1.000000      4866.45       3885.99
+        5         23             0            23   -0.0016%    0.0000%               1.000000      4866.58       3885.78
+        6         23             0            23   -0.0020%    0.0000%               1.000000      4866.73       3885.55
+        7         23             0            23   -0.0025%    0.0000%               1.000000      4866.89       3885.28
+        8         23             0            23   -0.0030%    0.0000%               1.000000      4867.07       3884.98
+        9         23             0            23   -0.0035%    0.0000%               1.000000      4867.27       3884.65
+       10         23             0            23   -0.0041%    0.0000%               1.000000      4867.48       3884.28
+       11         23             0            23   -0.0047%    0.0000%               1.000000      4867.70       3883.89
+       12         23             0            23   -0.0054%    0.0000%               1.000000      4867.94       3883.46
+    round  vehicle trips a day  car vehicle-links  heavy vehicle-links  links per heavy trip  weekday ESALs
+        0              42129.0           186532.1              24543.6                5.0439        26901.7
+        1              42130.4           186538.0              24544.0                5.0439        26902.2
+        2              42131.8           186544.0              24544.4                5.0438        26902.7
+        3              42133.2           186550.0              24544.9                5.0438        26903.1
+        4              42134.6           186555.9              24545.3                5.0438        26903.6
+        5              42136.2           186562.5              24545.8                5.0437        26904.1
+        6              42137.9           186570.0              24546.3                5.0437        26904.7
+        7              42139.9           186578.5              24546.9                5.0436        26905.3
+        8              42142.2           186588.2              24547.5                5.0436        26906.0
+        9              42144.7           186598.8              24548.2                5.0435        26906.8
+       10              42147.4           186610.4              24548.9                5.0435        26907.6
+       11              42150.4           186623.0              24549.7                5.0434        26908.5
+       12              42153.6           186636.5              24550.6                5.0433        26909.4
+
+Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
+about one dwelling each.

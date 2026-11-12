@@ -66,3 +66,35 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The figures that move are those the quantitative city's prices or the development they drive
 reach.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    the road takes 0.1765 of a block it cuts
+    home block (1, 1) cut north-south: links 80 -> 86, trip ends 25 -> 26, cut Some([West, East])
+      West 221: 98.8 dwellings
+      East 221: 98.8 dwellings
+      vehicles a day on the new street 1005; vehicle-km a day beside homes 14913 -> 14972
+      Lden at the block's most exposed facade 66.76 -> 66.43 dB, over 4 -> 8 sides
+      price of a dwelling's floor 0.9489 -> 1.0583, of a m² of commercial floor none -> none, land rent 0.6707 -> 0.6160
+    office block (2, 2) cut north-south: links 80 -> 86, trip ends 25 -> 26, cut Some([West, East])
+      West 710: 8235.3 m² floor
+      East 710: 8235.3 m² floor
+      West 820: 1029.4 m² leasable
+      East 820: 1029.4 m² leasable
+      vehicles a day on the new street 1004; vehicle-km a day beside homes 14913 -> 14594
+      Lden at the block's most exposed facade 66.54 -> 65.32 dB, over 4 -> 8 sides
+      price of a dwelling's floor none -> none, of a m² of commercial floor 0.8057 -> 0.9047, land rent 2.0357 -> 1.8825
+    mixed block (2, 3) cut east-west: links 80 -> 86, trip ends 25 -> 26, cut Some([South, North])
+      South 710: 4117.6 m² floor
+      North 710: 4117.6 m² floor
+      South 221: 49.4 dwellings
+      North 221: 49.4 dwellings
+      vehicles a day on the new street 807; vehicle-km a day beside homes 14913 -> 14769
+      Lden at the block's most exposed facade 66.79 -> 66.37 dB, over 4 -> 8 sides
+      price of a dwelling's floor 1.2673 -> 1.3835, of a m² of commercial floor 1.0966 -> 1.2101, land rent 1.6794 -> 1.5218
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.

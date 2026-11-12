@@ -110,3 +110,49 @@ spillover sums (gameplay default arsw-own-block-spillover, out). Its output:
 
 The blocks' shares of workers move in the third place, the mixed block's to 0.100 against 0.097;
 walking and cycling to work are unchanged at the game's mode shares.
+
+Read again at c7decf31, which re-pins urban-land-markets at adfc721: a round of development is a
+year, a paying block grows by its price over break-even raised to 0.042, the workers grow 0.97% a
+round, and a commute within a block takes 54.96 s (gameplay defaults development-round-years,
+floor-supply-years and regional-growth). Its output:
+
+    WHO HEAT set kahlmeier-2017, 10 commutes a week; Model 26W set table-9-3-model-26w; the blocks' times driven by a share of Some(1.0), walking at 1.34 m/s
+    the engine's mode shares:
+      (1, 1) 0.149 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      (2, 1) 0.154 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      (3, 1) 0.147 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      (1, 2) 0.156 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      (1, 3) 0.149 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      (2, 3) 0.100 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      (3, 3) 0.146 of workers live here:   0.0 min a week walking to work, HEAT risk 0.0000 lower;   0.0 cycling, 0.0000 lower
+      every worker 0.0 min a week walking, HEAT risk 0.0000 lower; 0.0 cycling, 0.0000 lower
+    Model 26W at employment density 0 in the variable's own unit:
+      (1, 1) 0.149 of workers live here:  19.9 min a week walking to work, HEAT risk 0.0130 lower;   1.2 cycling, 0.0012 lower
+      (2, 1) 0.154 of workers live here:  15.1 min a week walking to work, HEAT risk 0.0099 lower;   0.9 cycling, 0.0009 lower
+      (3, 1) 0.147 of workers live here:  17.1 min a week walking to work, HEAT risk 0.0112 lower;   1.0 cycling, 0.0010 lower
+      (1, 2) 0.156 of workers live here:  15.1 min a week walking to work, HEAT risk 0.0099 lower;   0.9 cycling, 0.0009 lower
+      (1, 3) 0.149 of workers live here:  17.1 min a week walking to work, HEAT risk 0.0112 lower;   1.0 cycling, 0.0010 lower
+      (2, 3) 0.100 of workers live here:  10.2 min a week walking to work, HEAT risk 0.0067 lower;   0.6 cycling, 0.0006 lower
+      (3, 3) 0.146 of workers live here:  14.4 min a week walking to work, HEAT risk 0.0094 lower;   0.8 cycling, 0.0008 lower
+      every worker 15.8 min a week walking, HEAT risk 0.0104 lower; 0.9 cycling, 0.0009 lower
+    Model 26W at employment density 24 in the variable's own unit:
+      (1, 1) 0.149 of workers live here:  20.3 min a week walking to work, HEAT risk 0.0133 lower;   1.2 cycling, 0.0012 lower
+      (2, 1) 0.154 of workers live here:  15.4 min a week walking to work, HEAT risk 0.0101 lower;   0.9 cycling, 0.0009 lower
+      (3, 1) 0.147 of workers live here:  17.4 min a week walking to work, HEAT risk 0.0114 lower;   1.0 cycling, 0.0010 lower
+      (1, 2) 0.156 of workers live here:  15.4 min a week walking to work, HEAT risk 0.0101 lower;   0.9 cycling, 0.0009 lower
+      (1, 3) 0.149 of workers live here:  17.4 min a week walking to work, HEAT risk 0.0114 lower;   1.0 cycling, 0.0010 lower
+      (2, 3) 0.100 of workers live here:  10.4 min a week walking to work, HEAT risk 0.0068 lower;   0.6 cycling, 0.0006 lower
+      (3, 3) 0.146 of workers live here:  14.5 min a week walking to work, HEAT risk 0.0095 lower;   0.8 cycling, 0.0008 lower
+      every worker 16.1 min a week walking, HEAT risk 0.0105 lower; 0.9 cycling, 0.0009 lower
+    Model 26W at employment density 1068 in the variable's own unit:
+      (1, 1) 0.149 of workers live here:  33.1 min a week walking to work, HEAT risk 0.0217 lower;   0.8 cycling, 0.0008 lower
+      (2, 1) 0.154 of workers live here:  21.0 min a week walking to work, HEAT risk 0.0138 lower;   0.5 cycling, 0.0005 lower
+      (3, 1) 0.147 of workers live here:  26.2 min a week walking to work, HEAT risk 0.0171 lower;   0.7 cycling, 0.0007 lower
+      (1, 2) 0.156 of workers live here:  21.0 min a week walking to work, HEAT risk 0.0138 lower;   0.5 cycling, 0.0005 lower
+      (1, 3) 0.149 of workers live here:  26.2 min a week walking to work, HEAT risk 0.0171 lower;   0.7 cycling, 0.0007 lower
+      (2, 3) 0.100 of workers live here:  13.7 min a week walking to work, HEAT risk 0.0090 lower;   0.3 cycling, 0.0003 lower
+      (3, 3) 0.146 of workers live here:  19.4 min a week walking to work, HEAT risk 0.0127 lower;   0.5 cycling, 0.0005 lower
+      every worker 23.4 min a week walking, HEAT risk 0.0153 lower; 0.6 cycling, 0.0006 lower
+
+The figures that move are those the development round's pace, the regional growth or the
+own-block time reach.
