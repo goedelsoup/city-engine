@@ -798,3 +798,10 @@ regional-growth becomes a selection, 0.97 %/yr, the band's middle, in place of a
 arsw-own-block-time is retired, as the pack carries Berlin's time. levy-dwelling-value is retired
 for levy-dwelling-cost, a selection of the permit valuation per new dwelling in buildings of five
 or more units, as the starter city's dwellings are flats.
+
+At 8317988e macro-trip-distribution becomes home-based-work, a selection of travel-demand's
+NCHRP 365 Table 14 purposes, every trip taking home-based work's b and c, in place of an absent
+gravity-without-deterrence. macro-trip-distribution-form, singly-constrained, is new, a gap of
+kind open whose open_node is the gravity model, as the corpus holds open which form NCHRP 365
+uses. trip-distribution-feedback, 0.001 in 1, is new and absent, the share of the busiest hour's
+block-to-block trips a pass of feedback must move less than for the trips to be settled.

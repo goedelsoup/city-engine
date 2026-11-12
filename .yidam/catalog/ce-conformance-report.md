@@ -213,3 +213,8 @@ Conformance stays 20 of 39, every outcome matching the baseline.
 
 At fdbf2d89, with urban-land-markets re-pinned at adfc721, only the corpus header moves, to
 adfc721cc76a. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At f5d6edaa, with travel-demand re-pinned at 3f87979, the corpus header moves to 3f879794af9d
+and the trip distribution paragraph says game trips spread from each end over the others by
+NCHRP 365's gamma gravity model, singly constrained, its friction factor table-14/hbw, b -0.02
+and c -0.002050 per s. Conformance stays 20 of 39, every outcome matching the baseline.

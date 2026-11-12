@@ -64,3 +64,12 @@ for a unit the schema lacks: household income, median 55.0 thousand 1990 dollars
 1000 USD1990; vehicles a worker, median 1.00, for want of veh/worker; and drive alone's cost, 9.19
 cents a mile plus 6.2 a trip outside the CBDs, for want of money over a distance. Table 9-3's set,
 the effects and McFadden 1974 are unchanged.
+
+Re-read at 459d0f05, pinned at travel-demand 3f879794af9d. The pack gains one model,
+model/nchrp-365-1998-gamma-gravity-model.yml, NCHRP 365's gravity model with a gamma deterrence
+function, at macro and meso fidelity. Its formulation span reads "T_ij = P_i × A_j × F_ij / Σ_k
+(A_k × F_ik), F_ij = a × t_ij^b × e^(c × t_ij), t_ij the", tier span "Table 14. [verified]". Its
+one set, table-14, gives b and c for three purposes, each verified: home-based work, hbw_b -0.020
+in 1 and hbw_c -0.123 per min; home-based other, hbo_b -1.285 and hbo_c -0.094 per min; and
+non-home-based, nhb_b -1.332 and nhb_c -0.1 per min. The two mode choice models, the effects and
+the scenarios are unchanged.
