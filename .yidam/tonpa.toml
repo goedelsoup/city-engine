@@ -20,4 +20,4 @@ rev = "f3704525b2684c6695c83866812aab35d016a16f"
 
 [dependencies.urban-land-markets]
 path = "../urban-land-markets"
-rev = "ea7287ecb494821a28293561e79e0dc97ad1aa03"
+rev = "adfc721cc76a2eb4b85566d856f6a56468095822"
