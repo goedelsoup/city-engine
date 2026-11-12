@@ -146,6 +146,13 @@ cargo run -q -p pack --bin mirror-ontologies -- --check
 cargo run -q --release -p conformance
 """
 
+# Every probe in crates/game/probes/run-list.txt at two commits, and which outputs differ:
+# `mise run probe-compare main HEAD`. Not part of ci: it takes the better part of an hour.
+
+[tasks.probe-compare]
+description = "Run every probe at two commits and list the outputs that differ. Not part of ci."
+run = "crates/game/probes/compare.sh"
+
 # ── ci ────────────────────────────────────────────────────────────────────
 # The local equivalent of what .github/workflows/ci.yml runs, and "equivalent"
 # is checked rather than intended: `the_local_gate_runs_what_ci_gates_on` reads

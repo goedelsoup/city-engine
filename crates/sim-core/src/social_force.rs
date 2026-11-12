@@ -69,6 +69,13 @@ const HELD_OFF: f64 = 1e-3;
 /// At this many walkers a step sums forces on every core.
 const PARALLEL_WALKERS: usize = 512;
 
+/// The side of a cell of the wall grid, m.
+const WALL_CELL: f64 = 4.0;
+
+/// How far past a border's reach a cell of the wall grid takes walls in, m. A step that moves a
+/// walker no further than this along either axis is held against its cell's walls alone.
+const WALL_SLACK: f64 = 1.0;
+
 type V2 = [f64; 2];
 
 fn sub(a: V2, b: V2) -> V2 {
@@ -117,6 +124,10 @@ pub struct Crowd {
     goal: Vec<V2>,
     threads: usize,
     held: u64,
+    /// The walls by cell, built at the first step after a wall is added; `None` scans them all.
+    wall_grid: Option<Box<WallGrid>>,
+    /// Whether a step may use the wall grid; off only to test it against scanning every wall.
+    culled: bool,
     // Per-step scratch: desired directions, forces, and the cell grid (walkers sorted by cell,
     // `cells[k]` the cell of walker `in_cell[k]`, so the walkers in a run of cells are a run).
     e: Vec<V2>,
@@ -144,6 +155,94 @@ impl Grid {
     }
 }
 
+/// The walls each cell of a fixed grid could be pushed or crossed by: every wall whose bounding
+/// box comes within a border's reach and `WALL_SLACK` of the cell, in the walls' own order. It
+/// only skips walls a full scan would skip, and keeps the rest in order, so a force summed or a
+/// step held over a cell's walls is the full scan's to the bit.
+struct WallGrid {
+    origin: V2,
+    nx: usize,
+    ny: usize,
+    /// Cell k's walls are `walls[starts[k]..starts[k + 1]]`, by index into the crowd's walls.
+    starts: Vec<usize>,
+    walls: Vec<usize>,
+}
+
+impl WallGrid {
+    fn new(walls: &[Wall], reach: f64) -> Self {
+        let margin = reach + WALL_SLACK;
+        let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+        for w in walls {
+            for k in 0..2 {
+                lo[k] = lo[k].min(w.a[k].min(w.b[k]));
+                hi[k] = hi[k].max(w.a[k].max(w.b[k]));
+            }
+        }
+        let origin = [lo[0] - margin, lo[1] - margin];
+        let nx = ((hi[0] + margin - origin[0]) / WALL_CELL) as usize + 1;
+        let ny = ((hi[1] + margin - origin[1]) / WALL_CELL) as usize + 1;
+        // The cells a wall's box, widened by the margin, overlaps, as x and y ranges.
+        let span = |w: &Wall| {
+            let cell = |x: f64, k: usize, n: usize| (((x - origin[k]) / WALL_CELL).max(0.0) as usize).min(n - 1);
+            let (x0, x1) = (w.a[0].min(w.b[0]) - margin, w.a[0].max(w.b[0]) + margin);
+            let (y0, y1) = (w.a[1].min(w.b[1]) - margin, w.a[1].max(w.b[1]) + margin);
+            (cell(x0, 0, nx)..=cell(x1, 0, nx), cell(y0, 1, ny)..=cell(y1, 1, ny))
+        };
+        let mut count = vec![0usize; nx * ny + 1];
+        for w in walls {
+            let (xs, ys) = span(w);
+            for y in ys {
+                for x in xs.clone() {
+                    count[y * nx + x + 1] += 1;
+                }
+            }
+        }
+        for k in 1..count.len() {
+            count[k] += count[k - 1];
+        }
+        let starts = count.clone();
+        let mut out = vec![0usize; *starts.last().unwrap_or(&0)];
+        for (i, w) in walls.iter().enumerate() {
+            let (xs, ys) = span(w);
+            for y in ys {
+                for x in xs.clone() {
+                    out[count[y * nx + x]] = i;
+                    count[y * nx + x] += 1;
+                }
+            }
+        }
+        WallGrid { origin, nx, ny, starts, walls: out }
+    }
+
+    /// The walls of the cell `x` is in, or `None` when `x` is off the grid.
+    fn near(&self, x: V2) -> Option<&[usize]> {
+        let cx = (x[0] - self.origin[0]) / WALL_CELL;
+        let cy = (x[1] - self.origin[1]) / WALL_CELL;
+        if !(cx >= 0.0 && cy >= 0.0) {
+            return None;
+        }
+        let (cx, cy) = (cx as usize, cy as usize);
+        if cx >= self.nx || cy >= self.ny {
+            return None;
+        }
+        let k = cy * self.nx + cx;
+        Some(&self.walls[self.starts[k]..self.starts[k + 1]])
+    }
+}
+
+/// Whether a step from `from` to `to` crosses `wall`, as `Crowd::hold` decides it.
+fn crosses(wall: &Wall, from: V2, to: V2) -> bool {
+    let ab = sub(wall.b, wall.a);
+    let (s0, s1) = (cross(ab, sub(from, wall.a)), cross(ab, sub(to, wall.a)));
+    if s0 == 0.0 || s0 * s1 > 0.0 {
+        return false;
+    }
+    let t = s0 / (s0 - s1);
+    let at = [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])];
+    let u = dot(sub(at, wall.a), ab) / dot(ab, ab);
+    (0.0..=1.0).contains(&u)
+}
+
 impl Crowd {
     pub fn new(p: SocialForce, dt: f64) -> Self {
         Crowd {
@@ -157,6 +256,8 @@ impl Crowd {
             goal: Vec::new(),
             threads: std::thread::available_parallelism().map_or(1, |n| n.get()),
             held: 0,
+            wall_grid: None,
+            culled: true,
             e: Vec::new(),
             force: Vec::new(),
             cells: Vec::new(),
@@ -171,6 +272,7 @@ impl Crowd {
 
     pub fn add_wall(&mut self, a: V2, b: V2) {
         self.walls.push(Wall { a, b });
+        self.wall_grid = None;
     }
 
     /// A walker at rest at `pos` with a desired speed, m/s, heading for `goal`. Returns its index.
@@ -248,6 +350,9 @@ impl Crowd {
             }
         }));
         let grid = self.grid();
+        if self.culled && self.wall_grid.is_none() && !self.walls.is_empty() {
+            self.wall_grid = Some(Box::new(WallGrid::new(&self.walls, self.p.r * (1.0 / NEGLECTED).ln())));
+        }
         self.force.clear();
         self.force.resize(n, [0.0; 2]);
         let threads = if n < PARALLEL_WALKERS { 1 } else { self.threads };
@@ -262,6 +367,7 @@ impl Crowd {
             cells: &self.cells,
             in_cell: &self.in_cell,
             grid,
+            wall_grid: self.wall_grid.as_deref().filter(|_| self.culled),
         };
         if threads == 1 {
             for (i, f) in self.force.iter_mut().enumerate() {
@@ -289,8 +395,18 @@ impl Crowd {
             self.v[i] = if s > vmax { [w[0] * vmax / s, w[1] * vmax / s] } else { *w };
             let from = self.pos[i];
             let to = [from[0] + self.v[i][0] * dt, from[1] + self.v[i][1] * dt];
-            self.pos[i] = self.hold(i, from, to);
+            self.pos[i] = if self.clear(from, to) { to } else { self.hold(i, from, to) };
         }
+    }
+
+    /// Whether a step from `from` to `to` crosses no wall, known from the wall grid alone: false
+    /// when it may cross one, or when the grid cannot say, and `hold` then scans every wall.
+    fn clear(&self, from: V2, to: V2) -> bool {
+        let Some(g) = self.wall_grid.as_deref().filter(|_| self.culled) else { return false };
+        if (to[0] - from[0]).abs() > WALL_SLACK || (to[1] - from[1]).abs() > WALL_SLACK {
+            return false;
+        }
+        g.near(from).is_some_and(|near| near.iter().all(|&k| !crosses(&self.walls[k], from, to)))
     }
 
     /// Where a walker moving from `from` toward `to` ends up with the walls held: a step that
@@ -373,6 +489,7 @@ struct View<'a> {
     cells: &'a [usize],
     in_cell: &'a [usize],
     grid: Grid,
+    wall_grid: Option<&'a WallGrid>,
 }
 
 impl View<'_> {
@@ -425,7 +542,10 @@ impl View<'_> {
             }
         }
         let wall_reach = p.r * (1.0 / NEGLECTED).ln();
-        for wall in self.walls {
+        let near = self.wall_grid.and_then(|g| g.near(x));
+        let count = near.map_or(self.walls.len(), <[usize]>::len);
+        for n in 0..count {
+            let wall = &self.walls[near.map_or(n, |near| near[n])];
             let d = sub(x, wall.nearest(x));
             let dl = norm(d);
             if dl >= wall_reach || dl < 1e-9 {
@@ -563,6 +683,39 @@ mod tests {
             (0..c.len()).map(|i| c.position(i)).collect::<Vec<_>>()
         };
         assert_eq!(run(1), run(5));
+    }
+
+    #[test]
+    fn the_wall_grid_steps_a_crowd_as_scanning_every_wall_does() {
+        let run = |culled| {
+            let mut c = Crowd::new(P, 0.05);
+            c.culled = culled;
+            let mut rng = SplitMix64::new(17);
+            // Walls of every slant and length, and short ones in a cluster to make corners.
+            for _ in 0..60 {
+                let a = [rng.uniform(-5.0, 45.0), rng.uniform(-5.0, 45.0)];
+                c.add_wall(a, [a[0] + rng.uniform(-12.0, 12.0), a[1] + rng.uniform(-12.0, 12.0)]);
+            }
+            for _ in 0..30 {
+                let a = [rng.uniform(18.0, 22.0), rng.uniform(18.0, 22.0)];
+                c.add_wall(a, [a[0] + rng.uniform(-1.0, 1.0), a[1] + rng.uniform(-1.0, 1.0)]);
+            }
+            c.add_wall([0.0, 20.0], [40.0, 20.0]);
+            let speeds = DesiredSpeed { mean: 1.34, sd: 0.26 };
+            for _ in 0..400 {
+                let x = [rng.uniform(0.0, 40.0), rng.uniform(0.0, 40.0)];
+                let g = [rng.uniform(-20.0, 60.0), rng.uniform(-20.0, 60.0)];
+                c.add_walker(x, speeds.draw(&mut rng), g);
+            }
+            for _ in 0..300 {
+                c.step();
+            }
+            let bits = |v: V2| [v[0].to_bits(), v[1].to_bits()];
+            ((0..c.len()).map(|i| (bits(c.position(i)), bits(c.velocity(i)), bits(c.w[i]))).collect::<Vec<_>>(), c.held())
+        };
+        let (culled, scanned) = (run(true), run(false));
+        assert!(scanned.1 > 0, "no step was held");
+        assert_eq!(culled, scanned);
     }
 
     #[test]
