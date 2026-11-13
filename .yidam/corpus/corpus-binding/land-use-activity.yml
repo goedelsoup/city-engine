@@ -154,6 +154,22 @@ description: |
   and [binding](../../catalog/ce-binding.md). Conformance stays 20 of 39, every outcome matching
   the baseline. [verified] Source: [the
   conformance report](../../catalog/ce-conformance-report.md) at 42dbc87c.
+  **Design against driving and walking.** The pack at f966ab04 exports no effect from the
+  design dimension and one parameter of Clifton's Model I, the standardized coefficient the
+  corpus says is not applied on its own, so the engine measures the dimension and applies nothing
+  to it: intersections of three or more legs within Clifton's half mile of each block, clipped to
+  the city, with the buffer and Ewing and Cervero's −0.12 and 0.39 read around the pack as
+  gameplay defaults from the model and design nodes, each refused by the binding the day the
+  pack exports a design effect. [verified] Source: [the pack](../../catalog/pack-land-use-activity.md)
+  re-read at f966ab04, [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 7e1e4bbd,
+  and [the decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
+  The probe prints the two beside the engine's arc elasticities over nine cuts of the starter
+  city, +0.035 of the kilometres a person trip and −0.060 of the walk share, and fits nothing to
+  them; the signs run the other way because no term of the engine's reads the streets' fineness.
+  [verified] Source: [the design measures probe](../../catalog/ce-design-measures-probe.md) at
+  07e5023d. The draft question asks the corpus to export the two effects, to say what Model I is
+  for in an engine, and what counts as an intersection. [verified] Source:
+  [the draft question](../../catalog/oq-lua-design-measures.md) at 2c6aeb47.
 properties:
   corpus: land-use-activity
   pack_commit: f966ab0498eff15cb38c72b31b4a984f8440c5e5

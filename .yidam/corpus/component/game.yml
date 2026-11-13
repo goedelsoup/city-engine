@@ -266,6 +266,14 @@ description: |
   did, to the digest. [verified] Source: [the game](../../catalog/ce-game.md) at bedb80ff, [the
   free city](../../catalog/ce-free-city.md) at a806e4e5, and [the grid
   decision](../design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml).
+  From 7783d100 the game measures land-use-activity's design dimension and applies it to
+  nothing: StarterCity::design_measures counts the plan's junctions of three or more legs over
+  the city and within a buffer of each block's centre, the disc clipped to the city's extent, and
+  DesignMeasureDefaults::load reads the buffer, the legs and the corpus's two elasticities
+  through the binding. No trip, mode, rate or distance reads the measure; the design measures
+  probe sets the engine's figures beside the corpus's. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 7783d100 and 07e5023d, and [the
+  decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
 properties:
   crate: game
   source_path: crates/game
