@@ -838,3 +838,18 @@ link between two junctions must hold the left-turn pocket and leave the faces ro
 kerbs, that 40 m is the shortest spacing a driver at 48 km/h could see the next junction from, and
 that the lattice's 60 and 100 m are never refused. Read by game::StreetBuildingDefaults::load and
 Game::build_street through StarterCity::street_refusal.
+
+At dca6c918 and 9eebe6e4 least-meeting-angle is added for the streets the player builds by points:
+45, deg, traffic-design, absent, its gap that traffic-design's pack "binds how a junction is
+controlled, its conflict points and the delay on its approaches, and holds no node on the angle
+at which two streets may meet: neither a least skew nor a crossing-angle a signal grouping or a
+sight line would follow from", that the corpus "notes that skew lengthens a crossing, 61 ft
+becoming 76 ft at 60°, in its pedestrian change interval, and that a skewed approach asks more of
+an older driver's peripheral vision, neither exported and neither a bound", and that AASHTO's
+60° or more between streets "is not in a corpus the engine binds"; its rationale that the plan
+sorts a junction's legs into through, left and right "counting a leg less than 45° from straight
+on as going on, so two streets meeting at less than 45° would be a fork its through lanes could
+not tell from the street going on, and their crossing on foot would run long and shallow", and
+that "45° is the plan's own class bound, not a design rule, and is looser than AASHTO's 60°; it
+is a gameplay value, to be read against the corpus once it binds a meeting angle". Read by
+game::StreetBuildingDefaults::load and Game::build_street through StarterCity::street_refusal.

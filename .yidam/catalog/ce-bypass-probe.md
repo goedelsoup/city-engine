@@ -76,3 +76,8 @@ Run at ffeec9a4 its last line read:
     the ring lays 8960 lane-metres of through lane, costing 11928789 dollars of 2021 at the price of new construction
 
 and every other line was as before.
+
+Run at 4ca6ced0 against main 52620e39, three of the closure rows moved by one vehicle a day in some
+1800 and one by a hundredth of a decibel; every other line was as before. The ring gives way at
+every junction and gains no crossing, only kerbs, so this is the walkers spreading over a larger
+walkway and the founded crossings' flows shifting with them [inference].

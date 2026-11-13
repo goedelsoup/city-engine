@@ -4,7 +4,8 @@
 //! it into parts the lattice cannot name; an east–west street from the founded street to that one,
 //! making a T off the lattice; and the refusals a street meets — one 20 m from a founded street,
 //! inside the least junction spacing (a gameplay default), one that stops short of the next street
-//! and so ends loose, and one with a bend, which this phase does not build. It prints the city's links and trip ends, the block's parts with their dwellings
+//! and so ends loose, and one with a bend that crosses the T's street 22 m from its end. It prints
+//! the city's links and trip ends, the block's parts with their dwellings
 //! and floor, the vehicles a day on the new streets, the vehicle-km a day beside homes, and the
 //! level at the block's most exposed façade (`Game::block_lden`), each beside the city's as
 //! founded. The links' vehicles are the equilibrium's. A weekday stands for every day, and the
@@ -131,8 +132,10 @@ fn main() -> Result<(), String> {
     let bent = Street {
         points: vec![point([3, 1]), [point([3, 1])[0] + 50.0, point([3, 1])[1] + 50.0], [point([3, 1])[0] + 50.0, point([3, 3])[1]]],
     };
-    for (name, s) in [("20 m from a founded street", near), ("stopping short of the next street", short), ("with a bend", bent)] {
-        println!("a street {name}: {}", city.street_refusal(&s, b.least_spacing).unwrap_or_else(|| "not refused".into()));
+    for (name, s) in
+        [("20 m from a founded street", near), ("stopping short of the next street", short), ("with a bend across the T's street", bent)]
+    {
+        println!("a street {name}: {}", city.street_refusal(&s, b.limits()).unwrap_or_else(|| "not refused".into()));
     }
     // Demolished, the block is whole again.
     off.demolish_street(&tee)?;

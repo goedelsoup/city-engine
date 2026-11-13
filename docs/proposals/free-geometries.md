@@ -23,7 +23,25 @@ least meeting angle was needed; the lattice stays as the default build mode rath
 snapping guide, points mode behind `X`, so every lattice test and probe stands; the walk between
 blocks still reads the grid, since it covers the founded streets only; and "crossing a block
 part way" stopped being a rule as written, a street from street to street cutting every face it
-passes through. Nothing here is a claim; the corpus records what gets built, phase by phase.
+passes through. Phase 4, `free-junctions`, was built the same day: a junction's legs are sorted
+by bearing and each turn classed by the angle between legs, through less than 45° from straight
+on, else left or right; signals group the legs on two axes, the founded street's first, and
+refuse a junction whose legs do not pair up or with more than four; a give-way junction ranks
+its lanes by class and each yields to every higher-ranked lane it conflicts with; conflict
+points and yields come from the classes, so the plan half of the grid's digests stands; and the walkway lays
+kerbs, corners, feet and crossings by leg from the plan, square to each leg, so a skewed
+crossing shows in the walk round the kerb and the setback along the leg rather than in a longer
+crossing. It differed from this text in three ways: the least meeting angle deferred from
+phase 3 is here, 45°, the turn classes' own bound, a labelled gameplay default with a draft
+question to traffic-design; a street with a bend is legal geometry already, each bend a two-leg
+junction, with speed on bends still phase 6's; and crossings are laid at signalled junctions
+only, a give-way junction's sidewalk running on over the leg's mouth, since the pack's gap
+models say a walker waits for a gap and the engine has no such model yet, a second draft
+question. One thing moved that the plan did not: laying the walkway for built streets gives a
+built street's signalled T's their crossings, whose walker flows reach the macro tier's
+pedestrian turn adjustment, so the probes that build a street carry a few per cent fewer
+vehicles a day on it than at main, with the lanes, signals, conflicts and yields byte for byte
+the same. Nothing here is a claim; the corpus records what gets built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)
 (decisions §3). It changes how the city is *laid out*, not how anything drives on it.

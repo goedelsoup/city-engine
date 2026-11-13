@@ -12,8 +12,9 @@
 //! ([`Game::set_laying_off_frame`]).
 //!
 //! In build mode `X` switches between the lattice and points: by points a click places a point
-//! where the cursor is, snapped across or up from the last and onto a street within reach, a
-//! click on a point placed lets it go, and Enter builds the street through them by
+//! where the cursor is, snapped across or up from the last where within reach of that line,
+//! free at any other angle, and onto a street or junction within reach; a click on a point
+//! placed lets it go, and Enter builds the street through them by
 //! [`Game::build_street`], with the same cost and forecast ([`Game::laying_street`]) before. A
 //! click on a street built by points asks to demolish it, and one on a junction it makes
 //! switches its control ([`Game::set_control_at`]). Like the rest of the viewer it models
@@ -149,7 +150,7 @@ impl Streets {
     fn refusal(&self, game: &Game) -> Option<String> {
         match self.pick() {
             Pick::Lattice(segments) => game.city().build_refusal(&segments),
-            Pick::Points(street) => game.city().street_refusal(&street, self.building.least_spacing),
+            Pick::Points(street) => game.city().street_refusal(&street, self.building.limits()),
         }
     }
 
@@ -397,57 +398,82 @@ pub fn reached(game: &Game, p: Vec2, reach: f32, by_points: Option<&[[f64; 2]]>)
         .or_else(|| by_points.map(|placed| Target::Point(snapped(game, p, reach, placed))))
 }
 
-/// Where a point placed at `p`, m on the plan, goes: across or up from the last of `placed`,
-/// whichever is nearer, and onto a street within `reach` along the way left free, or where no
-/// point is placed yet onto the streets within reach either way; to the nearest millimetre.
+/// Where a point placed at `p`, m on the plan, goes, to the nearest millimetre. From the last of
+/// `placed`, across or up where `p` is within `reach` of that line, and then along it onto the
+/// first street it crosses within reach; any other way it is free, and snaps onto the nearest
+/// stretch of street within reach square to it, and from there to a junction within reach along
+/// that street. With no point placed yet it snaps the same way, free.
 pub fn snapped(game: &Game, p: Vec2, reach: f32, placed: &[[f64; 2]]) -> [f64; 2] {
     let city = game.city();
+    let reach = reach as f64;
     let mut q = [p.x as f64, p.y as f64];
-    // The lines streets run along, those across by their y and those up by their x.
+    // The stretches of street there are: the founded streets across the city, and the streets
+    // built or being built, by segments or by points.
     let (xs, ys) = city.lattice();
+    let (width, height) = (
+        city.grid.edge * 2.0 + (city.grid.columns - 1) as f64 * city.grid.block,
+        city.grid.edge * 2.0 + (city.grid.rows - 1) as f64 * city.grid.block,
+    );
     let founded = |line: &[f64]| line.iter().copied().enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, v)| v).collect::<Vec<f64>>();
-    let mut across = founded(&ys);
-    let mut up = founded(&xs);
-    for s in city.built.iter().chain(&city.works) {
-        let (a, b) = (city.point(s.a), city.point(s.b));
-        if a[1] == b[1] {
-            across.push(a[1]);
-        } else {
-            up.push(a[0]);
-        }
-    }
-    for s in city.streets.iter().chain(&city.street_works) {
-        for w in s.points.windows(2) {
-            if (w[0][1] - w[1][1]).abs() < (w[0][0] - w[1][0]).abs() {
-                across.push(w[0][1]);
-            } else {
-                up.push(w[0][0]);
-            }
-        }
-    }
-    let nearest = |lines: &[f64], v: f64| {
-        lines.iter().copied().filter(|l| (l - v).abs() <= reach as f64).min_by(|a, b| (a - v).abs().total_cmp(&(b - v).abs()))
+    let mut stretches: Vec<([f64; 2], [f64; 2])> = founded(&ys).into_iter().map(|y| ([0.0, y], [width, y])).collect();
+    stretches.extend(founded(&xs).into_iter().map(|x| ([x, 0.0], [x, height])));
+    stretches.extend(city.built.iter().chain(&city.works).map(|s| (city.point(s.a), city.point(s.b))));
+    stretches
+        .extend(city.streets.iter().chain(&city.street_works).flat_map(|s| s.points.windows(2).map(|w| (w[0], w[1])).collect::<Vec<_>>()));
+    let sub = |a: [f64; 2], b: [f64; 2]| [a[0] - b[0], a[1] - b[1]];
+    let dist = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]);
+    // Where the line through `at` along `u` crosses a stretch, nearest to `at` within reach.
+    let crossing = |at: [f64; 2], u: [f64; 2]| {
+        stretches
+            .iter()
+            .filter_map(|&(a, b)| {
+                let v = sub(b, a);
+                let det = u[0] * v[1] - u[1] * v[0];
+                if det.abs() < 1e-9 {
+                    return None;
+                }
+                let d = sub(a, at);
+                let (s, r) = ((d[0] * v[1] - d[1] * v[0]) / det, (d[0] * u[1] - d[1] * u[0]) / det);
+                (-1e-9..=1.0 + 1e-9).contains(&r).then(|| ([at[0] + s * u[0], at[1] + s * u[1]], s.abs()))
+            })
+            .filter(|&(_, d)| d <= reach)
+            .min_by(|x, y| x.1.total_cmp(&y.1))
+            .map(|(p, _)| p)
     };
-    let free = match placed.last() {
-        Some(&last) => {
-            if (q[0] - last[0]).abs() < (q[1] - last[1]).abs() {
-                q[0] = last[0];
-                1
-            } else {
-                q[1] = last[1];
-                0
+    // The axes from the last point, the nearer first.
+    let axis = placed.last().and_then(|&last| {
+        let mut axes = [([1.0, 0.0], (q[1] - last[1]).abs()), ([0.0, 1.0], (q[0] - last[0]).abs())];
+        axes.sort_by(|x, y| x.1.total_cmp(&y.1));
+        axes.into_iter().find(|&(_, d)| d <= reach).map(|(u, _)| (last, u))
+    });
+    if let Some((last, u)) = axis {
+        // Onto the axis, then along it onto the first street crossed within reach.
+        let s = (q[0] - last[0]) * u[0] + (q[1] - last[1]) * u[1];
+        q = [last[0] + s * u[0], last[1] + s * u[1]];
+        if let Some(c) = crossing(q, u) {
+            q = c;
+        }
+    } else {
+        // Onto the nearest stretch square to it, then along it to a junction within reach.
+        let onto = stretches
+            .iter()
+            .map(|&(a, b)| {
+                let v = sub(b, a);
+                let len2 = v[0] * v[0] + v[1] * v[1];
+                let t = if len2 > 0.0 { (((q[0] - a[0]) * v[0] + (q[1] - a[1]) * v[1]) / len2).clamp(0.0, 1.0) } else { 0.0 };
+                let foot = [a[0] + t * v[0], a[1] + t * v[1]];
+                (foot, v, dist(q, foot))
+            })
+            .filter(|&(_, _, d)| d <= reach)
+            .min_by(|x, y| x.2.total_cmp(&y.2));
+        if let Some((foot, v, _)) = onto {
+            let len = dist(v, [0.0, 0.0]);
+            q = foot;
+            if len > 0.0 {
+                if let Some(c) = crossing(foot, [v[0] / len, v[1] / len]) {
+                    q = c;
+                }
             }
-        }
-        None => 2,
-    };
-    if free != 0 {
-        if let Some(y) = nearest(&across, q[1]) {
-            q[1] = y;
-        }
-    }
-    if free != 1 {
-        if let Some(x) = nearest(&up, q[0]) {
-            q[0] = x;
         }
     }
     q.map(|v| (v * 1e3).round() / 1e3)
@@ -753,9 +779,14 @@ mod tests {
         streets.click(&mut game, Target::JunctionAt([262.0, 200.0]));
         assert_eq!((streets.refused.clone(), game.city().control_at([262.0, 200.0])), (None, Control::GiveWay));
         assert_eq!(reached(&game, Vec2::new(263.0, 260.0), 5.0, Some(&[])), Some(Target::Street(street)));
-        // A third point, and the next snaps across from it onto the street just built.
+        // A third point, and the next snaps across from it, within reach of that line, onto the
+        // street just built; off that line it is free, and only a street within reach draws it.
         let placed = [[380.0, 230.0]];
-        assert_eq!(snapped(&game, Vec2::new(264.0, 236.0), 5.0, &placed), [262.0, 230.0]);
+        assert_eq!(snapped(&game, Vec2::new(264.0, 233.0), 5.0, &placed), [262.0, 230.0]);
+        assert_eq!(snapped(&game, Vec2::new(264.0, 240.0), 5.0, &placed), [262.0, 240.0]);
+        assert_eq!(snapped(&game, Vec2::new(300.0, 290.0), 5.0, &placed), [300.0, 290.0]);
+        // Near a founded junction, with nothing placed, it snaps to the junction.
+        assert_eq!(snapped(&game, Vec2::new(323.0, 317.0), 5.0, &[]), [320.0, 320.0]);
     }
 
     #[test]

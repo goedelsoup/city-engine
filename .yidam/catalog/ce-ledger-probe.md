@@ -175,3 +175,8 @@ floor-supply-years and regional-growth). Its output:
 
 The figures that move are those the development round's pace, the regional growth or the
 own-block time reach.
+
+Run at 4ca6ced0 against main 52620e39, street improvements read 267.5 dollars a year where 267.0
+and 183.5 then 180.1 where 183.6 then 181.2, the balances following; nothing else moved. The
+vehicle-km they follow shifted with the walkway on built streets, as the cut-block probe's note
+records.

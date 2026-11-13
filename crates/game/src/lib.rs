@@ -51,7 +51,9 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Control, Crossing, Demand, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment, StarterCity, Street};
+pub use city::{
+    Control, Crossing, Demand, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment, StarterCity, Street, StreetLimits,
+};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -824,8 +826,9 @@ pub fn carried(lines: &[BudgetLine], c: &PriceCarry) -> Option<(f64, f64)> {
 /// default `street-construction-days`), here in seconds, what a lane-metre of through lane
 /// costs, with its price year: the new construction a mile that `street-build-cost` names in
 /// civic-infrastructure's pack, a cross-section of [`BUILT_STREET_LANES`] lanes, spread over
-/// them; and the least distance between the junctions a street built by points may make, m
-/// (gameplay default `least-junction-spacing`).
+/// them; the least distance between the junctions a street built by points may make, m (gameplay
+/// default `least-junction-spacing`); and the least angle at which it may meet another, degrees
+/// (gameplay default `least-meeting-angle`).
 #[derive(Debug, Clone, Copy)]
 pub struct StreetBuildingDefaults {
     pub construction: f64,
@@ -836,6 +839,8 @@ pub struct StreetBuildingDefaults {
     /// The least distance, m, between a junction a street built by points makes and the next
     /// along any street it meets.
     pub least_spacing: f64,
+    /// The least angle, degrees, between a street built by points and any street it meets.
+    pub least_angle: f64,
 }
 
 /// The lanes of the cross-section `street-build-cost` names, FDOT's two-lane undivided arterial,
@@ -858,7 +863,23 @@ impl StreetBuildingDefaults {
         if !(least_spacing >= 0.0 && least_spacing.is_finite()) {
             return Err(format!("{id} is {least_spacing}; it must be 0 or more"));
         }
-        Ok(StreetBuildingDefaults { construction: days * 86400.0, year, per_lane_metre: per_metre / BUILT_STREET_LANES, least_spacing })
+        let id = "least-meeting-angle";
+        let least_angle = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if !(0.0..=90.0).contains(&least_angle) {
+            return Err(format!("{id} is {least_angle}°; it must be between 0 and 90"));
+        }
+        Ok(StreetBuildingDefaults {
+            construction: days * 86400.0,
+            year,
+            per_lane_metre: per_metre / BUILT_STREET_LANES,
+            least_spacing,
+            least_angle,
+        })
+    }
+
+    /// The limits a street built by points is held to: the least spacing and the least angle.
+    pub fn limits(&self) -> StreetLimits {
+        StreetLimits { least_spacing: self.least_spacing, least_angle: self.least_angle }
     }
 }
 
@@ -3030,9 +3051,9 @@ enum Change {
     Build(Vec<Segment>, f64),
     Demolish(Vec<Segment>),
     Control([usize; 2], Control),
-    /// A street built by points, its works lasting so many game seconds, held to a least
-    /// distance, m, between the junctions it makes and the next.
-    BuildStreet(Street, f64, f64),
+    /// A street built by points, its works lasting so many game seconds, held to the limits on
+    /// the junctions it makes.
+    BuildStreet(Street, f64, StreetLimits),
     DemolishStreet(Street),
     ControlAt([f64; 2], Control),
 }
@@ -3451,7 +3472,7 @@ impl Game {
         }
         // A map's works by points are held to no least spacing, as its streets are.
         for (opens_in, street) in street_works {
-            game.change(Change::BuildStreet(street, opens_in, 0.0)).map_err(|e| format!("game: works: {e}"))?;
+            game.change(Change::BuildStreet(street, opens_in, StreetLimits::NONE)).map_err(|e| format!("game: works: {e}"))?;
         }
         let n = game.lens.meso().graph().link_count();
         let links = |ids: &[usize]| match ids.iter().find(|&&l| l >= n) {
@@ -4951,7 +4972,7 @@ impl Game {
     /// the city refuses it ([`StarterCity::street_refusal`]), held to `b`'s least spacing
     /// between junctions.
     pub fn build_street(&mut self, street: &Street, b: &StreetBuildingDefaults) -> Result<(), String> {
-        self.change(Change::BuildStreet(street.clone(), b.construction, b.least_spacing))
+        self.change(Change::BuildStreet(street.clone(), b.construction, b.limits()))
     }
 
     /// Demolishes `street`, built by points, or stops the works on it, laying the city again.
@@ -5019,12 +5040,22 @@ impl Game {
                 if self.city.founded_junction(p) {
                     return Err(format!("{p:?} is a junction of the founded streets, which keeps its signals"));
                 }
+                if control == Control::Signals {
+                    if let Some(e) = self.city.signals_refusal_at([xs[p[0]], ys[p[1]]]) {
+                        return Err(e);
+                    }
+                }
                 city.controls.retain(|c| c.0 != p);
                 city.controls.push((p, control));
-                return Ok((city.clone(), city.built.iter().any(|s| s.a == p || s.b == p)));
+                // Laid again only if a street built ends or passes there, on the lattice or by
+                // points; the lattice's own junctions are chosen by the same point.
+                let at = [xs[p[0]], ys[p[1]]];
+                let same = |a: [f64; 2]| (a[0] - at[0]).abs() < plan::RESOLUTION && (a[1] - at[1]).abs() < plan::RESOLUTION;
+                let laid = city.built.iter().any(|s| s.a == p || s.b == p) || self.city.built_junctions().into_iter().any(same);
+                return Ok((city.clone(), laid));
             }
-            Change::BuildStreet(street, _, least_spacing) => {
-                if let Some(e) = self.city.street_refusal(street, *least_spacing) {
+            Change::BuildStreet(street, _, limits) => {
+                if let Some(e) = self.city.street_refusal(street, *limits) {
                     return Err(e);
                 }
                 if let Some(e) = self.ledger.as_ref().and_then(|l| l.build_refusal(self.city.street_lane_metres(street))) {
@@ -5044,6 +5075,11 @@ impl Game {
                 }
                 if let Some(p) = self.city.lattice_point(at) {
                     return Err(format!("{at:?} is the lattice's point {p:?}, whose control is chosen there"));
+                }
+                if control == Control::Signals {
+                    if let Some(e) = self.city.signals_refusal_at(at) {
+                        return Err(e);
+                    }
                 }
                 let same = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).abs() < plan::RESOLUTION && (a[1] - b[1]).abs() < plan::RESOLUTION;
                 city.junctions.retain(|j| !same(j.0, at));
@@ -5406,6 +5442,7 @@ impl Game {
         let n = next.network.graph().link_count();
         next.carried = (carry(&self.link_metres(), n), carry(&self.heavy_link_metres(), n));
         next.works = std::mem::take(&mut self.works);
+        next.street_works = std::mem::take(&mut self.street_works);
         next.edits = self.edits + 1;
         (next.off_frame, next.later, next.refusal) = (self.off_frame, self.later.take(), self.refusal.take());
         next.ledger = self.ledger.take();
@@ -5441,9 +5478,9 @@ impl Game {
     /// The city with `street`, built by points, open as well, laid on a thread of its own as
     /// [`build_street`](Self::build_street) would lay it, for a forecast as
     /// [`laying`](Self::laying) gives one. Refused at once where the city refuses building it
-    /// ([`StarterCity::street_refusal`]), held to `b`'s least spacing between junctions.
+    /// ([`StarterCity::street_refusal`]), held to `b`'s limits on the junctions it makes.
     pub fn laying_street(&self, street: &Street, b: &StreetBuildingDefaults) -> Result<Laying, String> {
-        if let Some(e) = self.city.street_refusal(street, b.least_spacing) {
+        if let Some(e) = self.city.street_refusal(street, b.limits()) {
             return Err(e);
         }
         let mut city = self.city.clone();
@@ -6102,6 +6139,41 @@ mod tests {
     }
 
     #[test]
+    fn streets_by_points_queued_behind_one_another_all_open_and_a_lattice_point_s_control_lays_the_junction_one_makes() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
+        let mut g = game();
+        let (xs, ys) = g.city().lattice();
+        let point = |p: [usize; 2]| [xs[p[0]], ys[p[1]]];
+        let hub = point([4, 1]);
+        let spoke = |p: [usize; 2]| Street { points: vec![hub, point(p)] };
+        g.build_street(&spoke([4, 3]), &b).unwrap();
+        // The T it makes on the lattice's point runs signals, as the grid's junctions do, and a
+        // second street there would leave the legs unpaired; given way, both the next two are
+        // built in a row, and both open.
+        assert_eq!(g.city().control_at(hub), Control::Signals);
+        assert!(g.build_street(&spoke([5, 2]), &b).unwrap_err().contains("do not pair up across it"));
+        g.set_control([4, 1], Control::GiveWay).unwrap();
+        g.set_speed(1.0);
+        while !g.street_works().is_empty() {
+            g.frame(0.01);
+        }
+        assert_eq!(g.city().control_at(hub), Control::GiveWay);
+        assert!(g.lens().meso().graph().junction_count() > 0);
+        g.build_street(&spoke([5, 2]), &b).unwrap();
+        g.build_street(&spoke([3, 2]), &b).unwrap();
+        assert_eq!((g.street_works().len(), g.city().street_works.len()), (2, 2));
+        while !g.street_works().is_empty() {
+            g.frame(0.01);
+        }
+        assert_eq!((g.city().streets.len(), g.city().street_works.len()), (3, 0));
+        let legs: Vec<f64> = g.city().legs_at(hub).unwrap().iter().map(|b| b.to_degrees().round()).collect();
+        assert_eq!(legs, vec![0.0, 45.0, 90.0, 135.0, 180.0]);
+        assert!(g.set_control([4, 1], Control::Signals).unwrap_err().contains("with 5 legs"));
+        assert!(!g.city().yields_at(hub).is_empty());
+    }
+
+    #[test]
     fn a_street_built_by_points_across_a_block_s_middle_cuts_it_as_the_lattice_s_does_and_is_saved() {
         let root = pack::repo_root().unwrap();
         let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
@@ -6151,7 +6223,7 @@ mod tests {
         );
         assert_eq!(
             refused(&mut free, &street(&[[320.0, 200.0], [380.0, 320.0]])),
-            "the street from [320.0, 200.0] to [380.0, 320.0] runs neither across nor up"
+            "the street would meet another at [320.0, 200.0] at 27°, shallower than the least 45° between streets"
         );
         assert_eq!(
             refused(&mut free, &street(&[point([4, 1]), point([4, 2])])),
