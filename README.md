@@ -736,7 +736,8 @@ Run one signalized approach with
   default, the drive it would move them from kept; on the starter city that takes two passes
   (`--example settling-probe`). Each settle after starts from the drive the city last settled
   on, so one with nothing changed keeps it in a pass, and a saved map holds it and the
-  flows it settled to; a map saved without them settles again, split. The
+  flows it settled to, and a loaded map's first settle starts from them, so one saved late in a
+  development run loads in about 5 s, not 25; a map saved without them settles again, split. The
   blocks are about half a minute to a minute and a half apart, so the curve draws a block's
   trips only a little nearer: in the busiest hour their mean drive falls from 36.9 s to 36.7 s.
   Which way vehicles turn is the assignment's, not the level's. The city's

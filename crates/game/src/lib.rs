@@ -3143,6 +3143,27 @@ struct SettledFlow {
     flow: f64,
 }
 
+impl Settled {
+    /// The drive as `city`'s deterrence, unless the gravity model's friction factor `macro_`
+    /// gives or the city's blocks are not those it was settled on.
+    fn deterrence(&self, city: &StarterCity, macro_: &MacroDefaults) -> Option<Deterrence> {
+        let falloff = Falloff::Gamma { b: self.b, c: self.c };
+        let cells: Vec<(usize, usize)> = self.blocks.iter().map(|b| (b[0], b[1])).collect();
+        let mut open = city.clone();
+        open.closed.clear();
+        let n = cells.len();
+        if falloff != (Falloff::Gamma { b: macro_.distribution.b, c: macro_.distribution.c })
+            || cells != settled_cells(&open)
+            || self.times.len() != n
+            || self.times.iter().any(|row| row.len() != n)
+        {
+            return None;
+        }
+        let flows = self.flows.iter().map(|f| (LinkId(f.link), f.to.map(LinkId), f.flow)).collect();
+        Some(Deterrence { falloff, cells, times: self.times.clone(), flows })
+    }
+}
+
 /// The trials switched on and off away from how the game loads them, by name.
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -3369,6 +3390,9 @@ impl Game {
         let macro_ = MacroDefaults::load(root)?;
         macro_.check(&city)?;
         let signed = SpeedLimitDefaults::load(root, km_h)?;
+        // The city is laid on the drive it was saved with, if it still fits, so its settles start there.
+        let mut city = city;
+        city.deterrence = saved.settled.as_ref().and_then(|s| s.deterrence(&city, &macro_));
         let mut game = Game::new(&city, signed.micro, &signed.meso, &macro_);
         let free = MicroDefaults::load(root)?;
         (game.limit, game.free_car) = (signed.limit, free.idm.1);
@@ -3446,22 +3470,10 @@ impl Game {
     /// trips are worked out as [`Self::set_demand`] does, or as on its streets open and spread
     /// over its closures if any are closed.
     fn resettle(&mut self, s: Settled, macro_: &MacroDefaults) -> Result<(), String> {
-        let falloff = Falloff::Gamma { b: s.b, c: s.c };
-        let cells: Vec<(usize, usize)> = s.blocks.iter().map(|b| (b[0], b[1])).collect();
-        let mut open = self.city.clone();
-        open.closed.clear();
-        let ends = settled_cells(&open);
-        let n = cells.len();
-        if falloff != (Falloff::Gamma { b: macro_.distribution.b, c: macro_.distribution.c })
-            || cells != ends
-            || s.times.len() != n
-            || s.times.iter().any(|row| row.len() != n)
-            || !matches!(self.city.deterrence, Some(Deterrence { falloff: Falloff::Gamma { .. }, .. }))
-        {
+        if !matches!(self.city.deterrence, Some(Deterrence { falloff: Falloff::Gamma { .. }, .. })) {
             return Ok(());
         }
-        let flows = s.flows.iter().map(|f| (LinkId(f.link), f.to.map(LinkId), f.flow)).collect();
-        let d = Deterrence { falloff, cells, times: s.times, flows };
+        let Some(d) = s.deterrence(&self.city, macro_) else { return Ok(()) };
         if self.city.deterrence.as_ref() == Some(&d) {
             return Ok(());
         }
@@ -3698,18 +3710,24 @@ impl Game {
         let mut open = self.city.clone();
         open.closed.clear();
         let (was, ends) = (open.ends(), self.city.ends());
+        // With nothing closed the trips stand as given, not summed and shared out again to the
+        // last bit, so they are those [`Self::set_demand`] works out on the same drive.
+        let spread = |r: &[f64], t: Vec<Trips>| if self.city.closed.is_empty() { t } else { respread(&was, &ends, r, &t) };
         let ite: Vec<(Vec<f64>, Vec<Trips>)> = (0..24).map(|h| (end_rates(&open, macro_, h), city_trips(&open, macro_, h))).collect();
-        if let Some((_, trips)) = &mut self.fleet {
-            *trips =
-                (0..24).map(|h| respread(&was, &ends, &ite[h].0, &heavy_trips(&open, macro_, self.heavy_ends, h, &ite[h].1))).collect();
-        }
+        let heavy = self
+            .fleet
+            .as_ref()
+            .map(|_| (0..24).map(|h| spread(&ite[h].0, heavy_trips(&open, macro_, self.heavy_ends, h, &ite[h].1))).collect::<Vec<_>>());
         self.ite = ite
             .into_iter()
             .map(|(r, t)| {
-                let t = respread(&was, &ends, &r, &t);
+                let t = spread(&r, t);
                 (r, t.into())
             })
             .collect();
+        if let (Some((_, trips)), Some(heavy)) = (&mut self.fleet, heavy) {
+            *trips = heavy;
+        }
         self.hours = self.ite.clone();
         if let Some(split) = &mut self.split {
             split.beyond = beyond(&self.city, macro_);
