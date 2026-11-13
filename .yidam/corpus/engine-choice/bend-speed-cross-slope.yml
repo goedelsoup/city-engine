@@ -1,0 +1,37 @@
+class: engine-choice
+label: "Bend speed cross slope: the e = −0.02 set of the fastest-path relation, for every bend"
+description: |
+  A gameplay default, not a corpus claim: from c868c17c every bend's pieces are capped by the
+  fastest-path speed–radius relation in its cross slope e = −0.02 set, cross-slope-e-minus-0-02,
+  whose exponent B, 0.3673, binding reads from the pack. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at dd5b24a7 and dc75586c. Its gap is a
+  selection: traffic-design's pack at 0bd97e7b exports the relation in two sets, for a cross
+  slope of +0.02 and of −0.02, and names neither as a city street's; the relation was developed
+  for roundabouts, and a city street bends with whatever camber it has. [verified] Source:
+  [the pack](../../catalog/pack-traffic-design.md), models[5], and
+  [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md).
+  The −0.02 set gives the lower speed of the two at every radius, about a tenth lower at the
+  radii the game's bends take, and the lower reading is the cautious one for a relation the
+  corpus itself says overpredicts on a curve drivers are slowing into; choosing between the
+  sets is a gameplay decision, not a corpus finding. [inference] Source: gameplay defaults at
+  dd5b24a7. In SI the set reads V = 2.3940 R^0.3673 m/s, 18.8 mph at 100 ft as Eq. 6-2 gives.
+  [verified] Source: [the bend probe](../../catalog/ce-bend-probe.md) at 324f27a4.
+properties:
+  choice_kind: gameplay-default
+  key: bend-speed-cross-slope
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: fastest-path-speed-radius-coefficient.yml
+    relationship: related-to
+  - target: ../design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

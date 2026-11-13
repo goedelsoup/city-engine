@@ -1,0 +1,50 @@
+class: engine-choice
+label: "Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack"
+description: |
+  A gameplay default, not a corpus claim: from c868c17c the coefficient A of the fastest-path
+  relation's e = −0.02 set is 3.4614 mph with R in ft, and binding's game_bend_speed composes
+  it with the exported exponent into V = 2.3940 R^0.3673 m/s, R in m. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at dd5b24a7 and dc75586c. Its gap is
+  unexported: traffic-design's pack at 0bd97e7b exports the relation with the exponent B of
+  each cross-slope set and neither coefficient A, which the corpus holds in their own
+  parameter nodes, the omitted node parameter/fastest-path-speed-radius-coefficient-minus.yml
+  with the span "in the cross slope e = −0.02 set: 3.4614 mph, with R in ft. [verified]", at
+  verified. [verified] Source: gameplay defaults at dd5b24a7, and
+  [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md), read at
+  0bd97e7b. check-spans holds the span against the sibling corpus as it holds a pack's.
+  [verified] Source: [the pack crate](../../catalog/ce-engine-pack-schema.md).
+  The relation is no use without A, so the −0.02 set's is read from its node and converted,
+  the speed in m/s at R m being 0.44704 × 3.4614 × (R / 0.3048)^B; reading it around the pack
+  is the engine's doing, and the entry stands until the pack carries the coefficient, when
+  game_bend_speed refuses it and reads the pack's. [inference] Source: gameplay defaults at
+  dd5b24a7. The unit mph joins the loader and the schema for it, from 9e509ad9 and 6b1e52df;
+  a coefficient whose unit carries R's unit still cannot be stated as one unit, which is what
+  the draft question asks. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md)
+  at 6b1e52df. This takes up what [zero-length connectors](../design-decision/zero-length-connectors.yml)
+  left: the coefficient reaches the engine, for a bend's pieces and not yet for a turn at a
+  junction. [verified] The draft question for traffic-design is
+  [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md), and item 15 of
+  [the outstanding list](../../../docs/open-questions/traffic-design-outstanding.md).
+properties:
+  choice_kind: gameplay-default
+  key: fastest-path-speed-radius-coefficient
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: bend-speed-cross-slope.yml
+    relationship: related-to
+  - target: ../design-decision/zero-length-connectors.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

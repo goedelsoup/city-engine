@@ -142,3 +142,7 @@ applied. crates/pack/src/model.rs adds Exposure, Period and Threshold; check-spa
 period's and threshold's span, and inference_uses surfaces those at inference. Two tests in
 crates/pack/tests/load.rs load both shapes and refuse a period without a clock time and a
 threshold without a source. No committed pack has either yet.
+
+At 9e509ad9 the unit enum adds mph, a speed in miles an hour converted to m/s, 1609.344/3600,
+tested to 0.44704; at 6b1e52df the schema's closed list names it too. It is the unit the
+gameplay default fastest-path-speed-radius-coefficient is quoted in.

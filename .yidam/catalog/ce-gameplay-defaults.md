@@ -853,3 +853,23 @@ not tell from the street going on, and their crossing on foot would run long and
 that "45° is the plan's own class bound, not a design rule, and is looser than AASHTO's 60°; it
 is a gameplay value, to be read against the corpus once it binds a meeting angle". Read by
 game::StreetBuildingDefaults::load and Game::build_street through StarterCity::street_refusal.
+
+At dd5b24a7 three entries are added for the bends in streets by points. bend-radius: 30, m,
+traffic-design, absent, its gap that the horizontal curve radius node "binds no range to a bend
+in a city street's plan", holding Hu et al.'s fits "over seven radii from 200 to 650 m on
+two-lane secondary highways" and a critical radius of 600 m, and the corner radius node "a kerb
+return of 1.5 to 15 m, a corner's and not a bend's"; its rationale "twice the corner radius
+node's largest kerb return, and small enough that the pack's fastest-path relation caps the
+pieces either side at about 30 km/h against the cars' 72 km/h, so a bend the player places is
+felt". bend-speed-cross-slope: "cross-slope-e-minus-0-02", traffic-design, selection, its gap
+that the pack exports the relation in two sets "and names neither as a city street's", its
+rationale that the −0.02 set "gives the lower speed of the two at every radius" and "the lower
+reading is the cautious one for a relation the corpus itself says overpredicts on a curve
+drivers are slowing into". fastest-path-speed-radius-coefficient: 3.4614, mph, traffic-design,
+unexported, omitted_node parameter/fastest-path-speed-radius-coefficient-minus.yml, span "in
+the cross slope e = −0.02 set: 3.4614 mph, with R in ft. [verified]", tier verified, its gap
+that the pack "exports the fastest-path speed–radius relation with the exponent B of each
+cross-slope set and neither coefficient A", its rationale that "the speed in m/s at a radius of
+R m is 0.44704 × 3.4614 × (R / 0.3048)^B" and that "the entry stands until the pack carries the
+coefficient, when binding::game_bend_speed refuses it and reads the pack's". Read by
+binding::game_bend_radius and binding::game_bend_speed through game::MicroDefaults::load.

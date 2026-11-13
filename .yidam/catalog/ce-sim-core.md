@@ -1109,3 +1109,14 @@ direction", after Mitradjieva and Lindberg, with the mix's weight on the last po
 0.99; marked trips "take every step the trips take, toward the same mix of the cheapest routes
 the trips are put on and as long a step". The relative gap it stops at, and its iteration cap,
 are as before. The crate's 244 tests pass.
+
+At 8026a398 idm.rs adds CurveSpeed, "a power relation of speed to radius", with `at(radius)` and
+`cap(radius, params)`, which lowers a set's v0 to the relation's speed. micro.rs carries `caps`,
+"the speed each link's bend caps a desired speed at, m/s, by link id", set by `set_link_cap` and
+read by `link_cap`; `signed` gives a vehicle its set "as the limit on lane's link has it, its v0
+then no more than the link's cap", and the step signs every vehicle when either limits or caps
+are set. The test a_cap_holds_a_vehicle_under_the_limit_it_drives_by_and_lifts_with_it finds a
+cap of 8 under a limit of 10 at share 0.5 giving v0 8, a cap above the limit leaving the
+limit's v0, the cap alone giving 8, the vehicle under 8.5 m/s along the link, and the set's v0
+back after the next step on the link beyond. lens.rs's `set_link_limit` takes the cap beside
+the limit and the curve. The crate's 245 tests pass.

@@ -1,0 +1,45 @@
+class: engine-choice
+label: "Bend radius: 30 m where a street by points gives none"
+description: |
+  A gameplay default, not a corpus claim: from c868c17c a bend in a street by points that the
+  street gives no radius for is taken at 30 m, and the pieces either side are capped at the
+  pack's fastest-path relation at that radius, 30.1 km/h. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at dd5b24a7 and dc75586c. Its gap is absent:
+  traffic-design's horizontal curve radius node holds Hu et al.'s 85th-percentile speed fits
+  over seven radii from 200 to 650 m on two-lane secondary highways, "stated to apply only to
+  secondary roads in plain areas", and a critical radius of 600 m; its corner radius node
+  gives a kerb return of 1.5 to 15 m, a corner's and not a bend's; and no node gives the radius
+  a city street bends with where its map says nothing. [verified] Source: gameplay defaults,
+  and traffic-design's design-parameter/horizontal-curve-radius.yml and
+  design-parameter/corner-radius.yml at 0bd97e7b, read and not written.
+  The engine takes 30 m as twice the corner radius node's largest kerb return, below the 200 m
+  the only curve-speed fits the corpus holds start at, and small enough that the cap, 30.1 km/h
+  against the cars' 72, is felt when a player places a bend; a map that means a radius writes
+  it on the street. [inference] Source: gameplay defaults at dd5b24a7. A car reaches a bend at
+  the default radius at 30.0 km/h, and the bent street carries 637 vehicles a day where the
+  same street straight carries 3910. [verified] Source: [the bend probe](../../catalog/ce-bend-probe.md)
+  at 324f27a4. The draft question for traffic-design is
+  [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md).
+properties:
+  choice_kind: gameplay-default
+  key: bend-radius
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml
+    relationship: related-to
+  - target: bend-speed-cross-slope.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

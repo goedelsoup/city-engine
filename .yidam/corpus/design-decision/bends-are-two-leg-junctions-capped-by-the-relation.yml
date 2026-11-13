@@ -1,0 +1,102 @@
+class: design-decision
+label: A bend in a street by points is a two-leg junction, and the pieces either side are capped at the fastest-path relation's speed
+description: |
+  From c868c17c a street by points, built or founded, may bend: a point between its ends where
+  the plan makes a junction of exactly two legs that turn is a bend, with a radius from the
+  street's `bends`, one for each such point, or [the default's](../engine-choice/bend-radius.yml),
+  30 m, where it gives none. Every link that ends at a bend has its desired speed capped at
+  traffic-design's fastest-path speed–radius relation at that radius, the lesser where both its
+  ends are bends: on micro as a cap per link that MicroSim signs each vehicle's set by after the
+  link's limit and lifts as the vehicle leaves, on meso as a flow–density curve from the capped
+  set. A radius of 0 or less, a count of radii other than the points between the ends, and arcs
+  that do not fit along the stretch between two bends, r·tan(θ/2) along each straight, are
+  refused with the reason; the fit is checked only where radii are given, since the default is
+  a gameplay value and not geometry the street claims. Bends are saved with the street and its
+  works. [verified] Source: [the game crate](../../catalog/ce-game.md) at c868c17c and
+  [sim-core](../../catalog/ce-sim-core.md) at 8026a398.
+  **What a bend is read from.** A bend is read from the plan, not declared: the plan already
+  resolves a street's interior point into a junction of two legs, as [streets built by
+  points](streets-are-built-by-points.yml) records, and the game asks only whether the legs
+  turn and whether the point is one of a street's. A lattice corner and two streets' ends
+  meeting at a point are junctions of two legs too, and are not bends, so the eight grid
+  digests of the_grid_maps_lay_out_as_they_did hold, and the speed a car takes a turn at a
+  junction stays [open] as [zero-length connectors](zero-length-connectors.yml) has it.
+  [verified] Source: the game crate at c868c17c. The alternative, curved lanes with inner and
+  outer lengths through the bend, is not built: the bend has no length, the connectors, stop
+  lines, drawing and noise line sources serve as they are, and the cap is the whole of what a
+  bend does to traffic. [verified] Source: the same, and
+  [the proposal](../../../docs/proposals/free-geometries.md).
+  **The relation.** V = A R^B, in [the e = −0.02 set](../engine-choice/bend-speed-cross-slope.yml)
+  of the two the pack exports, whose B, 0.3673, is exported and whose A, 3.4614 mph with R in
+  ft, is not, and is [quoted from its node](../engine-choice/fastest-path-speed-radius-coefficient.yml)
+  as a gameplay default. In SI, V = 2.3940 R^0.3673 m/s, which gives 18.8 mph at 100 ft as
+  Eq. 6-2 does, and 15.6, 23.3, 30.1, 46.8 and 60.3 km/h at 5, 15, 30, 100 and 200 m against
+  the cars' 72 km/h with no limit. [verified] Source: [the bend probe](../../catalog/ce-bend-probe.md)
+  at 324f27a4.
+  **What the probe finds.** A street from the founded street north of home block (2, 1) to
+  the one south of it, through a point 30 m east of the block's middle, turns 53.1° there; its
+  four pieces of 67 m are capped at 30.1 km/h and meso loads them at 30.1 km/h free, no other
+  link capped. Over 1800 s a car reaches the bend at 30.0 km/h in the last 5 m into it, and
+  every vehicle's set on the pieces carries the cap's v0; the fastest seen on a piece is
+  50.1 km/h, where a car enters it off the founded street and slows along it. With a radius of
+  15 m given the cap is 23.3 km/h, the speed into the bend 23.3 and the fastest 37.2, and the
+  save carries `bends = [15.0]`. The same street straight through the block's middle has no
+  bend and no cap, 52.1 km/h into the middle point and 63.9 at the fastest. The bent street
+  carries 637 vehicles a day, 613 at 15 m, where the straight one carries 3910. On every one of
+  the three, 97 or 98% of the vehicle-seconds on the pieces are spent standing, in the queue at
+  the signalled T where the street meets the founded one. [verified] Source: the bend probe at
+  324f27a4. The fall from 3910 to 637 is the assignment pricing four slow pieces and 14 m of
+  extra length, and the standing is the T's, not the bend's; both are evidence about the
+  engine's assignment and signals, not about bends in cities. [inference]
+  **The corpus's own warning, and the engine's choice.** traffic-design's node says the
+  relation is a design relation and not a fit to measured speeds, that by Report 572 it
+  "predicts the speed on a curve that drivers actually hold, and overpredicts on a curve they
+  are slowing into", an inference there, and that "The TTI right-turn study advises against
+  using horizontal-curve equations for right turns", verified there. [verified] Source:
+  [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md), read at
+  0bd97e7b. The engine applies the cap as a desired speed over the whole piece, so a car slows
+  into the bend along the approach under IDM, the case the corpus says the relation
+  overpredicts for, and holds the cap at the bend itself; where a bend is tight enough to be a
+  corner, 15 m and under by the corpus's corner radius node, the relation is used against
+  TTI's advice. Both are the engine's choice, labelled as such in the gameplay defaults and
+  printed by the probe beside its numbers; the speed on a bend's pieces is not a claim about
+  what drivers do. [inference] The pack labels the relation macro, and the engine uses it on
+  micro and meso; that too is the engine's. [verified] Source: the pack at traffic-design
+  0bd97e7b, models[5]. The draft question for traffic-design is
+  [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md).
+properties:
+  status: decided
+  decided_at: "c868c17c"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-idm.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: streets-are-built-by-points.yml
+    relationship: related-to
+  - target: zero-length-connectors.yml
+    relationship: related-to
+  - target: ../engine-choice/bend-radius.yml
+    relationship: related-to
+  - target: ../engine-choice/bend-speed-cross-slope.yml
+    relationship: related-to
+  - target: ../engine-choice/fastest-path-speed-radius-coefficient.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
