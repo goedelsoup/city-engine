@@ -7,8 +7,8 @@ location:
     value: crates/plan/src/lib.rs
 ---
 
-Read at commit 8b55e6e2, where it was added, and again at fb89db7b, 659817c5 and 0fd94202 with
-crates/game/src/city.rs. Its header says "A Layout is streets laid between points on a plane, m,
+Read at commit 8b55e6e2, where it was added, and again at fb89db7b, 659817c5, 0fd94202, 67d2fb09
+and 4a93a12a with crates/game/src/city.rs. Its header says "A Layout is streets laid between points on a plane, m,
 y up. Resolving it finds where they meet and gives a Network: the junctions, the links between
 them, each street as the links it was cut into, and the faces the streets enclose, which a
 city's blocks stand on. Nothing here knows a lane, a signal or a block; the city lays those on
@@ -43,3 +43,15 @@ stand. At 0fd94202 the test the_layout_s_faces_are_the_blocks_and_their_parts ho
 faces to the starter city's blocks: one face a block, each of the block's area, with the same
 kerbs as kerbs_of gives it, whole, in quarters and in halves. kerbs_of and walkway still read
 grid coordinates.
+At 67d2fb09 Face::contains casts a ray over the polygon's edges, Face::centre is the shoelace
+centroid, and Network::face_at is "the face `p` lies in, if any"; a test finds the two faces of
+a 3×3 grid by points inside them and none beyond the last street or at a negative x. At
+4a93a12a Plan keeps the Network it was laid from; cut() takes "the plan's faces whose centres
+lie within the block, each named by the side of the block's middle its centre is on", one face
+None, two West and East "if centres differ in x else South and North", four the quarters, and
+panics on any other count; face() finds the face the middle of a part lies in, by its span;
+footprint() is "the corners of the plan's face round it, clockwise, on the middle lines of the
+streets round it"; kerbs_of() takes the face's kerbs, "cut them into sides at each bend,
+starting after one, then take the sides anticlockwise from the lowest", a side being a run of
+links with one direction. All 118 of the crate's tests pass unchanged, the digest test among
+them. walkway() still reads the grid.
