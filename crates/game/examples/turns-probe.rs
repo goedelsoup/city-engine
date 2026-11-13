@@ -13,7 +13,7 @@
 //! seed than the game's. GRID, if set, makes the grid GRID junctions across and up and gives
 //! every street's gate the sites the first street on its side has, as the scale example does.
 //! WALKERS, if set, puts walkers on the lens's crossings, as the game does.
-use game::city::{Side, Site};
+use game::city::{Side, Site, StreetName};
 use game::{busiest_hour, meso_city, Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, StarterCity};
 use sim_core::network::LinkId;
 use std::collections::HashMap;
@@ -27,8 +27,8 @@ fn scaled(mut city: StarterCity, n: usize) -> StarterCity {
     city.demand.sites = [Side::West, Side::East, Side::South, Side::North]
         .into_iter()
         .flat_map(|side| {
-            let first: Vec<_> = template.iter().filter(|s| s.side == side && s.street == 1).cloned().collect();
-            (1..=n).flat_map(move |street| first.clone().into_iter().map(move |s| Site { street, ..s }))
+            let first: Vec<_> = template.iter().filter(|s| s.side == Some(side) && s.street == StreetName::Number(1)).cloned().collect();
+            (1..=n).flat_map(move |street| first.clone().into_iter().map(move |s| Site { street: StreetName::Number(street), ..s }))
         })
         .collect();
     city
