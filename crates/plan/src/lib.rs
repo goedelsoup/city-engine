@@ -102,6 +102,35 @@ pub struct Face {
     pub area: f64,
 }
 
+impl Face {
+    /// Whether `p` lies inside the face: a ray from it eastward crosses the face's edges an odd
+    /// number of times. A point on an edge is on neither side for certain.
+    pub fn contains(&self, p: Point) -> bool {
+        let mut inside = false;
+        for (a, b) in self.polygon.iter().zip(self.polygon.iter().cycle().skip(1)) {
+            if (a[1] > p[1]) != (b[1] > p[1]) {
+                let x = a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]);
+                if p[0] < x {
+                    inside = !inside;
+                }
+            }
+        }
+        inside
+    }
+
+    /// The face's centroid.
+    pub fn centre(&self) -> Point {
+        let mut c = [0.0, 0.0];
+        for (a, b) in self.polygon.iter().zip(self.polygon.iter().cycle().skip(1)) {
+            let cross = a[0] * b[1] - b[0] * a[1];
+            c[0] += (a[0] + b[0]) * cross;
+            c[1] += (a[1] + b[1]) * cross;
+        }
+        // The polygon runs clockwise, so its signed area is the negative of `area`.
+        c.map(|x| x / (-6.0 * self.area))
+    }
+}
+
 /// A layout resolved.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Network {
@@ -358,6 +387,11 @@ fn meet(a: Point, b: Point, c: Point, d: Point) -> Result<Option<(f64, f64)>, ()
 }
 
 impl Network {
+    /// The face `p` lies inside, if one; see [`Face::contains`].
+    pub fn face_at(&self, p: Point) -> Option<usize> {
+        self.faces.iter().position(|f| f.contains(p))
+    }
+
     /// The junction at `p`, if one is.
     pub fn junction_at(&self, p: Point) -> Option<usize> {
         self.by_key.get(&key(p)).copied()
@@ -505,6 +539,17 @@ mod tests {
         assert_eq!(net.faces.len(), 1);
         assert!((net.faces[0].area - 2_500.0).abs() < 1e-9);
         assert_eq!(net.faces[0].kerbs.len(), 3);
+    }
+
+    #[test]
+    fn a_point_is_in_one_face_or_none() {
+        let net = grid(3, 100.0, 50.0).resolve().unwrap();
+        let at = net.face_at([80.0, 120.0]).unwrap();
+        assert_eq!(net.faces[at].centre(), [100.0, 100.0]);
+        assert_eq!(net.face_at([210.0, 190.0]).map(|f| net.faces[f].centre()), Some([200.0, 200.0]));
+        assert_eq!(net.face_at([300.0, 100.0]), None, "beyond the last street");
+        assert_eq!(net.face_at([-1.0, 100.0]), None);
+        assert_eq!(net.faces.iter().filter(|f| f.contains([120.0, 180.0])).count(), 1);
     }
 
     #[test]

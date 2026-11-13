@@ -232,8 +232,10 @@ description: |
   From fb89db7b the city compiles its grid and the lattice's built streets into a layout and
   lays its lane graph on the network [the plan crate](plan.yml) resolves it to, with every grid
   map laying out as it did; from 659817c5 the plan is laid once for each state of the streets
-  and shared until one changes. [verified] Source: [the game](../../catalog/ce-game.md) at
-  fb89db7b and 659817c5, and [the plan crate](../../catalog/ce-plan.md).
+  and shared until one changes; from 4a93a12a a block's parts, kerbs and footprint are read from
+  the plan's faces, column, row and part kept as the block's label. [verified] Source: [the
+  game](../../catalog/ce-game.md) at fb89db7b, 659817c5 and 4a93a12a, and [the plan
+  crate](../../catalog/ce-plan.md).
 properties:
   crate: game
   source_path: crates/game

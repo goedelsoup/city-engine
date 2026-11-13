@@ -518,6 +518,8 @@ impl Grid {
 /// The city laid out, before any tier runs on it.
 #[derive(Debug)]
 struct Plan {
+    /// The streets as geometry, whose faces the blocks stand on.
+    net: plan::Network,
     graph: LaneGraph,
     lines: Vec<StopLine>,
     gates: Vec<Gate>,
@@ -748,15 +750,50 @@ impl StarterCity {
 
     /// How the block at `column` and `row` is cut by the streets built across it: none, the
     /// halves one street cuts it into, the first west or south of the street, or the quarters
-    /// two cut it into, from the south-west a row at a time.
+    /// two cut it into, from the south-west a row at a time. The parts are the plan's faces
+    /// whose centres lie within the block, each named by the side of the block's middle its
+    /// centre is on.
     pub fn cut(&self, column: usize, row: usize) -> Option<Vec<Part>> {
-        let across = |up: bool| self.built.iter().any(|&s| self.block_of(s) == Some((column, row)) && (s.a[0] == s.b[0]) == up);
-        match (across(true), across(false)) {
-            (false, false) => None,
-            (true, false) => Some(vec![Part::West, Part::East]),
-            (false, true) => Some(vec![Part::South, Part::North]),
-            (true, true) => Some(vec![Part::SouthWest, Part::SouthEast, Part::NorthWest, Part::NorthEast]),
-        }
+        let Grid { block, edge, .. } = self.grid;
+        let (x, y) = (edge + (column - 1) as f64 * block, edge + (row - 1) as f64 * block);
+        let plan = self.plan();
+        let centres: Vec<[f64; 2]> =
+            plan.net.faces.iter().map(|f| f.centre()).filter(|c| x < c[0] && c[0] < x + block && y < c[1] && c[1] < y + block).collect();
+        let mid = block / 2.0;
+        let (west, south) = (|c: &[f64; 2]| c[0] < x + mid, |c: &[f64; 2]| c[1] < y + mid);
+        let mut parts: Vec<Part> = match centres.len() {
+            1 => return None,
+            2 if centres.iter().any(west) && !centres.iter().all(west) => vec![Part::West, Part::East],
+            2 => vec![Part::South, Part::North],
+            4 => centres
+                .iter()
+                .map(|c| match (west(c), south(c)) {
+                    (true, true) => Part::SouthWest,
+                    (false, true) => Part::SouthEast,
+                    (true, false) => Part::NorthWest,
+                    (false, false) => Part::NorthEast,
+                })
+                .collect(),
+            n => panic!("the block at column {column}, row {row} stands on {n} faces"),
+        };
+        parts.sort_unstable();
+        Some(parts)
+    }
+
+    /// The ground `part` of the block at `column` and `row` stands on: the corners of the plan's
+    /// face round it, clockwise, on the middle lines of the streets round it.
+    pub fn footprint(&self, column: usize, row: usize, part: Part) -> Vec<[f64; 2]> {
+        let plan = self.plan();
+        plan.net.faces[self.face(&plan.net, column, row, part)].polygon.clone()
+    }
+
+    /// The face of `net` that the middle of `part` of the block at `column` and `row` lies in.
+    fn face(&self, net: &plan::Network, column: usize, row: usize, part: Part) -> usize {
+        let Grid { columns, rows, block, edge, .. } = self.grid;
+        assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
+        let [w, s, e, n] = part.span();
+        let at = [edge + ((column - 1) as f64 + (w + e) / 2.0) * block, edge + ((row - 1) as f64 + (s + n) / 2.0) * block];
+        net.face_at(at).unwrap_or_else(|| panic!("no face round {at:?}, the middle of {part:?} of the block at column {column}, row {row}"))
     }
 
     /// A block among `segments` that a street of them would cross only part way, from one of
@@ -1198,7 +1235,7 @@ impl StarterCity {
         for lanes in giving.iter().filter(|l| !l.is_empty()) {
             give_way(&g, lanes, &mut conflicts, &mut yields);
         }
-        Plan { graph: g, lines, gates, conflicts, yields }
+        Plan { net, graph: g, lines, gates, conflicts, yields }
     }
 
     /// The city's streets in `build`'s micro simulation, with its lines and conflict points
@@ -1349,37 +1386,41 @@ impl StarterCity {
         }
     }
 
-    /// The kerbs of `part` of the block at `column` and `row`: the links along its sides with
-    /// it on their right, from those along its south side anticlockwise, each side's in the
-    /// order they are driven.
+    /// The kerbs of `part` of the block at `column` and `row`: the links round its face with it
+    /// on their right, from those along its south side anticlockwise, each side's in the order
+    /// they are driven. A side is a straight run of the face's kerbs.
     pub fn kerbs_of(&self, column: usize, row: usize, part: Part) -> Vec<LinkId> {
-        let Grid { columns, rows, block, edge, .. } = self.grid;
-        assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
         let plan = self.plan();
-        let g = &plan.graph;
-        let (x, y) = (edge + (column - 1) as f64 * block, edge + (row - 1) as f64 * block);
-        let [w, s, e, n] = part.span();
-        let [x0, y0, x1, y1] = [x + w * block, y + s * block, x + e * block, y + n * block];
-        // Each side, by the heading of the links along it with the part on their right, and
-        // where along the plan it lies.
-        let sides = [([-1, 0], 1, y0), ([0, -1], 0, x1), ([1, 0], 1, y1), ([0, 1], 0, x0)];
-        let mut kerbs = Vec::new();
-        for (h, k, at) in sides {
-            let (lo, hi) = if k == 1 { (x0, x1) } else { (y0, y1) };
-            let mut on: Vec<(f64, LinkId)> = (0..g.link_count())
-                .map(LinkId)
-                .filter(|&l| heading(g, l) == h)
-                .filter_map(|l| {
-                    let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
-                    let along = 1 - k;
-                    let within = |p: [f64; 2]| p[k] == at && p[along] >= lo - 1e-9 && p[along] <= hi + 1e-9;
-                    (within(a) && within(b)).then(|| (a[along] * if h[along] < 0 { -1.0 } else { 1.0 }, l))
-                })
-                .collect();
-            on.sort_by(|p, q| p.0.total_cmp(&q.0));
-            kerbs.extend(on.into_iter().map(|(_, l)| l));
+        let net = &plan.net;
+        let face = &net.faces[self.face(net, column, row, part)];
+        let ends = |l: usize| (net.junctions[net.links[l].from].at, net.junctions[net.links[l].to].at);
+        let direction = |l: usize| {
+            let (a, b) = ends(l);
+            let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+            let n = dx.hypot(dy);
+            [dx / n, dy / n]
+        };
+        let straight = |l: usize, m: usize| {
+            let (u, v) = (direction(l), direction(m));
+            (u[0] - v[0]).abs() < 1e-9 && (u[1] - v[1]).abs() < 1e-9
+        };
+        // The kerbs run round the face clockwise. Cut them into sides at each bend, starting
+        // after one, then take the sides anticlockwise from the lowest.
+        let (k, n) = (&face.kerbs, face.kerbs.len());
+        let first = (0..n).find(|&i| !straight(k[(i + n - 1) % n], k[i])).unwrap_or(0);
+        let mut sides: Vec<Vec<usize>> = Vec::new();
+        for i in 0..n {
+            let l = k[(first + i) % n];
+            match sides.last_mut() {
+                Some(side) if straight(*side.last().unwrap(), l) => side.push(l),
+                _ => sides.push(vec![l]),
+            }
         }
-        kerbs
+        sides.reverse();
+        let height = |side: &[usize]| side.iter().map(|&l| ends(l).0[1] + ends(l).1[1]).sum::<f64>() / side.len() as f64;
+        let lowest = (0..sides.len()).min_by(|&i, &j| height(&sides[i]).total_cmp(&height(&sides[j]))).expect("a face has a side");
+        sides.rotate_left(lowest);
+        sides.into_iter().flatten().map(LinkId).collect()
     }
 
     /// Opens `segments`, being built or not: each is built on, and a block a street now runs

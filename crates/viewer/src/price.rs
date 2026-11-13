@@ -276,21 +276,22 @@ fn shade(city: Res<City>, prices: Res<Prices>, mut gizmos: Gizmos) {
     if !prices.on {
         return;
     }
-    let grid = &city.game.city().grid;
-    let inset = (grid.street_width() / 2.0 + grid.sidewalk) as f32;
-    let (block, edge) = (grid.block as f32, grid.edge as f32);
+    let c = city.game.city();
+    let inset = (c.grid.street_width() / 2.0 + c.grid.sidewalk) as f32;
     for b in &prices.values {
-        let corner = Vec2::new(edge + (b.column - 1) as f32 * block, edge + (b.row - 1) as f32 * block);
         let colour = crate::pm25::colour(dearness(b.land_rent));
-        let parts: Vec<(Vec2, Vec2)> = city
-            .game
-            .city()
+        // Each part's footprint is the plan's face round it, the box round which is drawn.
+        let parts: Vec<(Vec2, Vec2)> = c
             .cut(b.column, b.row)
             .unwrap_or(vec![Part::Whole])
             .into_iter()
             .map(|p| {
-                let [w, s, e, n] = p.span().map(|x| x as f32 * block);
-                (corner + Vec2::new(w + e, s + n) / 2.0, Vec2::new(e - w, n - s))
+                let face = c.footprint(b.column, b.row, p);
+                let (lo, hi) = face.iter().fold((Vec2::INFINITY, Vec2::NEG_INFINITY), |(lo, hi), &[x, y]| {
+                    let q = Vec2::new(x as f32, y as f32);
+                    (lo.min(q), hi.max(q))
+                });
+                ((lo + hi) / 2.0, hi - lo)
             })
             .collect();
         for (centre, size) in parts {

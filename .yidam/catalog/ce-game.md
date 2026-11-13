@@ -1279,3 +1279,10 @@ metres driven against micro's is widened to 0.975. Over its twelve seeds micro d
 in a mean of 113.65 s and meso 456,310 m in 107.93 s, against 459,924 m in 111.72 s and
 456,354 m in 107.88 s at 4ee17453, so meso now drives 2.0% fewer against 0.8% before. The crate's 116 tests
 pass, in 24 s against 548 s at 4ee17453.
+
+At fb89db7b, 659817c5 and 4a93a12a, read with crates/plan/src/lib.rs: city.rs compiles the grid
+and the lattice's built streets into a plan::Layout, lays the lane graph on the Network it
+resolves to, keeps the plan last laid with the state it was laid from, and from 4a93a12a reads a
+block's cut, kerbs and footprint from the network's faces, with "Column, row and part stay as the
+block's label: the eight grid maps' digests and every test are unchanged." The reading is in
+[the plan crate's entry](ce-plan.md). The crate's 118 tests pass, in 19 s in release.

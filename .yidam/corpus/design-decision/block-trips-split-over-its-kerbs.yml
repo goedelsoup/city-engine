@@ -20,11 +20,28 @@ description: |
   vehicle leaving where a driveway would be would neither cross the stop line nor queue at it,
   vehicles that leave at the lane's end log no crossing and no conflict-point arrival; they
   still queue at the line, which a driveway would spare them. [inference]
+  From 4a93a12a the kerbs a block's trips split over are read from the face of [the plan](
+  ../component/plan.yml) the block stands on: the links round it with it on their right, cut
+  into straight sides from the south side anticlockwise, which on a grid are the four links the
+  grid's arithmetic gave in the same order, so every digest and probe stands. Each kerb's length
+  is now known from the face, so a split by frontage, each kerb's share its length over the
+  face's perimeter, is computable; the engine does not take it, and the share stays a quarter
+  each. [verified] Source: [the game crate](../../catalog/ce-game.md) at 4a93a12a. Frontage is
+  the alternative not yet taken. On a grid every kerb of a whole block is a block long and the
+  two splits coincide, and a block cut in halves has two kerbs of a block and two of half one,
+  where frontage would send a third of the trips to each long kerb and a sixth to each short
+  one against the quarter each takes now; the choice shows only where a face is not square, and
+  is held for the phase where streets stop being grid lines, so that it can be measured.
+  [inference]
 properties:
   status: decided
   decided_at: "95a501bc"
 links:
   - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/plan.yml
     relationship: constrains
     claim_tag: verified
     source: ce-game

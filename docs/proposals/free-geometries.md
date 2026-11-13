@@ -5,7 +5,14 @@
 by the state it was laid from. The run differed from this text in two ways: `walkway()` and
 `kerbs_of()` still read grid coordinates, since both are about blocks and move with them in
 phase 2, where a test already holds the layout's faces to the blocks and their parts; and
-`gates()` needed no change, since the gates are the plan's. Nothing here is a claim; the corpus
+`gates()` needed no change, since the gates are the plan's. Phase 2, `block-faces`, was built
+the same day: `cut()`, `kerbs_of()` and a new `footprint()` read the plan's faces, and the viewer
+shades a block from its footprint. It differed from this text more than phase 1 did:
+`(column, row, Part)` stays as the block's label everywhere, in `game`, the cordon, saves and
+probes, and the face is found from the point at the part's middle, since replacing the label
+would have touched some 160 probe files for no change in any number; the block id and polygon
+in saves move to phase 5, where maps are written as streets and blocks; and `walkway()` still
+reads the grid, since it covers the founded streets only. Nothing here is a claim; the corpus
 records what gets built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)

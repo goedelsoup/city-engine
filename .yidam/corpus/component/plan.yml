@@ -27,10 +27,22 @@ description: |
   built, being built and controlled, and shares it until one changes; the game's tests run in
   20 s against 24 s. [verified] Source: the same at 659817c5. Those seconds are one machine's.
   [inference]
-  The faces are traced and not yet read: the game still finds a block's kerbs and its walkway
-  from grid coordinates, and a test holds the layout's faces to the starter city's blocks by
-  their kerbs, whole, in halves and in quarters, one face a block and each of the block's area.
-  [verified] Source: the same at 0fd94202. That is what reading the blocks from the faces has to
+  At 0fd94202 the faces were traced and not yet read: the game still found a block's kerbs and
+  its walkway from grid coordinates, and a test holds the layout's faces to the starter city's
+  blocks by their kerbs, whole, in halves and in quarters, one face a block and each of the
+  block's area. [verified] Source: the same at 0fd94202.
+  From 67d2fb09 a face says whether it holds a point and where its centre is, and the network
+  finds the face a point lies in; from 4a93a12a the game reads the blocks from the faces. A
+  block's parts are the faces whose centres lie within its rectangle, each named by the side of
+  the block's middle its centre is on, so a block cut once is West and East or South and North
+  and one cut twice is the four quarters; its kerbs are the face's kerbs cut into straight
+  sides, from the south side anticlockwise, each side in the order driven; and its footprint is
+  the face's polygon, the box round which the viewer shades from 1e9f5a80. Column, row and part
+  stay the block's label, in saves, probes and the cordon, and the walkway still reads the grid,
+  since it covers the founded streets only. Every digest and every test is unchanged. [verified]
+  Source: the same at 67d2fb09, 4a93a12a and 1e9f5a80. Finding a face by the point at a part's
+  middle is what ties the label to the geometry: it holds while a part's middle lies on the face
+  the part names, which a street built across a block part way, or off the lattice, will not
   keep. [inference]
   check-diff finds no corpus naming a street, layout, junction, leg, link, face or network by
   those names; they are the engine's geometry, not anything a corpus claims. [verified] Source:
