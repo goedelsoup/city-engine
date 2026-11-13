@@ -125,7 +125,7 @@ slice of traffic:
   stop take to reach it, by the micro stop decision, judging a queue still leaving at each
   vehicle's speed on its curve's wave, a gameplay default, since no corpus exports how much
   of the amber drivers use, and charges a vehicle leaving a queue the time
-  micro's IDM set loses reaching speed, another, since no corpus exports lost time. `assign` routes trips to user equilibrium by Frank–Wolfe, each meso
+  micro's IDM set loses reaching speed, another, since no corpus exports lost time. `assign` routes trips to user equilibrium by conjugate Frank–Wolfe, each meso
   movement costing the pack's BPR function at its lanes' capacity on the meso curve for the
   share of the cycle its line is open; the assignment and the capacity are gameplay defaults,
   since travel-demand holds route choice only as an inference and no corpus exports a
@@ -1288,7 +1288,10 @@ Run one signalized approach with
   each origin's cheapest routes; on networks of 4,096 links or more they are now found on the
   machine's cores, a few origins a core at a time, and their trips' flows added in the order
   of the origins, so the flows are the same; one from nothing takes about 3.3 s, and one from
-  the routes in effect about 0.27 s. Off the frame, the hour's turn had waited 241 s when the next hour's
+  the routes in effect about 0.27 s. With 99,432 origin–destination pairs at that size now, one
+  from nothing stops at the 200-iteration cap in about 35 s; each step heading for a mix
+  conjugate to the last one's, as it now does, it ends nearer the gap, 1.3e-4 against 1.8e-4,
+  in the same time, and one from its own routes takes about 8 s against 16 s. Off the frame, the hour's turn had waited 241 s when the next hour's
   assignment started 5 game-minutes before it and about 20 s when it started an hour before.
   Meso alone at speed 100 took about 60 ms a frame while an empty micro still noted every
   yield in the city each step and meso allocated its working figures each step; without
