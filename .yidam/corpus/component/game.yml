@@ -253,6 +253,19 @@ description: |
   game](../../catalog/ce-game.md) at dca6c918, [the free junction
   probe](../../catalog/ce-free-junction-probe.md) at 262d0c36, and [the conflict-point
   decision](../design-decision/conflict-points-named-by-the-builder.yml).
+  From bedb80ff a city is founded on a `[map]` as well as a `[grid]`: its size and its streets'
+  lanes, lane width and sidewalk, with a `[[map.street]]` for each founded street by name and
+  points; its blocks are the faces the plan closes off, each named by a point `at` inside it; a
+  founded street's gate is where it ends on the edge, and a site names its street by name and,
+  where it meets the edge at both ends, the side. A map is refused where its streets found no
+  city — an end at a corner or on nothing, a stretch along the edge, streets meeting on the edge,
+  fewer than two gates, a street not joined to the rest, no block closed off, a block or band with
+  no room for buildings, or a founded junction whose legs signals cannot pair up and no
+  `[[junction]]` gives way. Such a city has no lattice, and the junctions whose control may be
+  switched (StarterCity::chosen_junctions) include the founded ones. The grid maps lay out as they
+  did, to the digest. [verified] Source: [the game](../../catalog/ce-game.md) at bedb80ff, [the
+  free city](../../catalog/ce-free-city.md) at a806e4e5, and [the grid
+  decision](../design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml).
 properties:
   crate: game
   source_path: crates/game

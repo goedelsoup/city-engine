@@ -1350,3 +1350,24 @@ builds three spokes onto a founded street at one point, finds the second refused
 and built when the junction gives way, both works open, the five legs at 0°, 45°, 90°, 135° and
 180°, signals refused for the five legs and the yields non-empty. The crate's 120 tests pass, in
 27 s in release.
+
+At bedb80ff city.rs takes a `[map]` beside `[grid]`: "its size and its streets' lanes, lane
+width and sidewalk, with a `[[map.street]]` for each founded street by name and points". The plan
+crate lays and resolves them, and the city's blocks are "the faces it closes off, each named in
+`[[demand.block]]` by a point `at` inside it, numbered in the plan's order of faces"; a founded
+street's gate "is where it ends on the map's edge, and a site names its street by name and, where
+the street meets the edge at both ends, the side its gate is on"; the ground between the
+outermost streets and the edge "is walked and built on as a grid's band is". A map is refused
+when a street's end is at a corner, a stretch lies along the edge, streets meet on the edge, a
+street's end lies "on no other street and not at the edge", fewer than two gates are left, a
+street is "not joined to the rest", the streets "close off no block", a block or band "leaves no
+room for buildings between its streets' sidewalks", or a founded junction's legs do not pair up
+on two axes and no `[[junction]]` chooses give-way for it, "since a founded junction runs signals
+unless one does". Such a city "has no lattice, so no street is built on one and controls are
+chosen by point"; `chosen_junctions` gives the junctions whose control may be switched, which on
+a map include the founded ones. The eight digests of the_grid_maps_lay_out_as_they_did hold, and
+the_free_map_lays_out_as_it_did records the free map's at 0x2abdea206f019d53. Five tests join,
+among them the_free_map_founds_a_city_of_four_blocks_between_seven_streets, which loads
+free-city.toml to 21 junctions, 48 links, 11 gates and 4 blocks, and
+a_free_map_refuses_streets_that_found_no_city, which reads each refusal above. The crate's
+125 tests pass in release.

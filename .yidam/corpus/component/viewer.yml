@@ -107,6 +107,11 @@ description: |
     line from the last point placed where that line is within reach, so a street can be placed at
     any angle and still end on the street it joins. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at 5548ea40.
+    From e49c33a7 the viewer shows [the free city](../../catalog/ce-free-city.md) as it does
+    the grids: the cordon outlines each block from the ground the game reports rather than from
+    grid coordinates, a point snaps onto a founded stretch at any angle, and the junctions a click
+    may switch include a map's founded ones. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at e49c33a7.
 properties:
   crate: viewer
   source_path: crates/viewer

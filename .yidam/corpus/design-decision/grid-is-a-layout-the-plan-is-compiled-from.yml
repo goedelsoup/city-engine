@@ -20,7 +20,17 @@ description: |
   What the grid still is: a block is named by column and row, its kerbs and the walkway are
   read from grid coordinates and held to the layout's faces by a test, and [the
   lattice](built-streets-lie-on-a-lattice.yml) still bounds where a street may be built.
-  [verified] Source: the game crate at 0fd94202. Each is a later phase's work. This decision
+  [verified] Source: the game crate at 0fd94202. Each is a later phase's work. From bedb80ff
+  the grid is one of two ways of founding a city: a `[map]` founds one on streets by name and
+  points, its blocks the faces the plan closes off, named by a point inside each, and [the free
+  city](../../catalog/ce-free-city.md) is the first such map. On a grid a block is still named
+  by column and row and the lattice still bounds building; on a map there is no lattice, a
+  street is built by points only, and a founded junction runs signals unless the map's
+  `[[junction]]` gives way, the map refused where its legs pair up on no two axes. The grid
+  maps lay out as they did, to the eight digests. [verified] Source: the game crate at
+  bedb80ff. What is left of the grid is its two names, column and row, and the lattice: the
+  grid's arithmetic founds streets and names blocks, and the plan does the rest. [inference]
+  This decision
   changes no number a player sees: every one of the 182 probe invocations run at 151c3c1c and
   at 659817c5 prints the same output, the two timing probes aside. [verified] Source:
   probe-compare on 2026-11-13, one machine's run, which is evidence about the engine and never
