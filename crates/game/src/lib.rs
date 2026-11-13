@@ -7717,8 +7717,10 @@ mod tests {
         // and micro at the kerb's end, so meso's vehicles leave sooner. The bound below holds
         // meso to within 6% faster and no slower. What the tiers drive, summed over links, is what
         // the city's emissions are charged on: over the same seeds micro's mean was within 1% of
-        // meso's, though it takes longer, and with the blocks meso drives 1.4% less, a kerb's
-        // length less for each vehicle bound for a block.
+        // meso's, though it takes longer, and with the blocks meso drives less, a kerb's length
+        // less for each vehicle bound for a block: 0.8% less on routes plain Frank–Wolfe settles,
+        // 2.0% on the conjugate descent's, which meets the same gap at another split of the
+        // trips across routes and sends micro, at 113.7 s and meso at 107.9, 1.3% further.
         let micro: Vec<(f64, f64)> = std::thread::scope(|s| {
             let runs: Vec<_> = (1..=12)
                 .map(|seed| {
@@ -7746,7 +7748,7 @@ mod tests {
         let meso = m.log().vehicle_seconds / m.log().entered;
         let seeds: Vec<String> = micro.iter().map(|x| format!("{:.1}", x.0)).collect();
         assert!((0.94..1.0).contains(&(meso / mean)), "micro {mean:.1} s over seeds ({}), meso {meso:.1} s", seeds.join(", "));
-        assert!((0.98..1.01).contains(&(meso_driven / driven)), "micro {driven:.0} m over seeds, meso {meso_driven:.0} m");
+        assert!((0.975..1.01).contains(&(meso_driven / driven)), "micro {driven:.0} m over seeds, meso {meso_driven:.0} m");
     }
 
     #[test]

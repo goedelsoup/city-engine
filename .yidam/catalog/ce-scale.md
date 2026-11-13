@@ -441,3 +441,16 @@ square metre took 1.14 and 1.51 ms a step on average, worst 1.54 and 2.08 ms; a 
 were 70 and 1,502 in the plaza, and 38,587, 376,203 and 1,200,271 in the corridor; no walker
 ended outside. Walkers' mean speeds were 1.04 and 1.30 m/s in the plaza and 1.53, 1.61 and
 1.61 m/s in the corridor, where at 0.25 s they were 1.06 and 0.76, and 1.16, 0.86 and 0.52.
+
+At 1d062a6d sim-core routes by conjugate Frank–Wolfe. The scale example with 1 warm-up and 1
+speed-1 minute, run at 4ee17453 and then at 1d062a6d one after the other: at 70 by 70 junctions,
+19,880 links, 178,500 dwellings beyond the gates and 99,432 origin–destination pairs in the
+busiest hour, built and assigned in 329.4 s against 316.1 s; one assignment from nothing 35.36 s,
+gap 1.8e-4 at the 200-iteration cap, against 35.94 s, 1.3e-4 at the cap; from its own routes
+16.24 s, 1.1e-4 at the cap, against 8.32 s, 9.9e-5 after 91 iterations. At 30 by 30, 3,720
+links and 24,072 pairs, built and assigned in 29.5 s against 23.4 s; from nothing 8.79 s, 1.1e-4
+at the cap, against 6.87 s, 9.9e-5 after 108; from its own routes 0.71 s, 9.9e-5 after 21,
+against 0.29 s, 9.6e-5 after 1. At 30 by 30 and demand ×3, built and assigned in 49.3 s against
+49.4 s; from nothing 13.44 s, 3.9e-4 at the cap, against 13.40 s, 2.5e-4; from its own routes
+4.48 s, 2.8e-4, against 4.48 s, 1.7e-4, both at the cap. Frames at speed 100 and speed 1 took
+what they did at 4ee17453 to within 0.1 ms on average.

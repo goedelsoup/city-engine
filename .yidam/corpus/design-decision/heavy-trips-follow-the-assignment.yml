@@ -10,6 +10,9 @@ description: |
   takes from them, are bitwise those found unmarked. [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md) at 0e42e235, and its test
   marked_trips_follow_the_trips_routes_and_leave_their_flows_as_they_were.
+  From 1d062a6d the steps are conjugate Frank–Wolfe's, and the marked trips take every step the
+  trips take, toward the same mix of the cheapest routes and as long a step. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md).
   It supersedes putting each heavy trip whole on its cheapest route at the costs the
   equilibrium left. As founded the two loadings put the same heavy vehicle-links on the streets
   but differ by up to 23.5% and 16.2% on a link, and as development runs the old loading moved

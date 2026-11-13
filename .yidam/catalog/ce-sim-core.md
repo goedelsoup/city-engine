@@ -1102,3 +1102,10 @@ At 8317988e trips::distribute_near takes its friction factor as a closure of the
 of ARSW's nu, so the near trips pass e^(-nu t) and the gravity model the gamma curve. The new
 trips::gamma_friction gives t^b e^(c t), and a test holds that it shares trips alike whether
 the times are in seconds or minutes with c scaled to match. The crate's 244 tests pass.
+
+At 1d062a6d assign.rs routes by conjugate Frank–Wolfe: "a step toward a mix of the cheapest
+routes at the new costs and the point the last step headed for, conjugate to the last
+direction", after Mitradjieva and Lindberg, with the mix's weight on the last point at most
+0.99; marked trips "take every step the trips take, toward the same mix of the cheapest routes
+the trips are put on and as long a step". The relative gap it stops at, and its iteration cap,
+are as before. The crate's 244 tests pass.
