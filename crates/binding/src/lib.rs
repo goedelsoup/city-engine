@@ -312,7 +312,8 @@ pub struct DesignMeasures {
 /// entries are then to be deleted and the pack's read. What counts as an intersection is the
 /// engine's.
 pub fn game_design_measures(pack: &Pack, defaults: &ChoicesFile) -> Result<DesignMeasures, String> {
-    let model = pack.models.iter().find(|m| m.node == CLIFTON_URBAN_CONTEXT_NODE).ok_or("pack has no Clifton 2015 urban context adjustment")?;
+    let model =
+        pack.models.iter().find(|m| m.node == CLIFTON_URBAN_CONTEXT_NODE).ok_or("pack has no Clifton 2015 urban context adjustment")?;
     let set = model.parameter_set("model-i").ok_or("the Clifton 2015 adjustment has no parameter set model-i")?;
     let beta = si(set, "beta_std_intersection_density")?;
     let id = "design-buffer-radius";
