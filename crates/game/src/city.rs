@@ -1860,4 +1860,59 @@ mod tests {
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
+
+    #[test]
+    fn the_layout_s_faces_are_the_blocks_and_their_parts() {
+        let mut c = city();
+        let Grid { columns, rows, block, edge, .. } = c.grid;
+        // The face round the middle of a block's part, by its kerbs, sorted; and the kerbs the
+        // city gives the part, sorted the same.
+        let face = |c: &StarterCity, column: usize, row: usize, part: Part| -> Vec<usize> {
+            let [w, s, e, n] = part.span();
+            let at = [edge + ((column - 1) as f64 + (w + e) / 2.0) * block, edge + ((row - 1) as f64 + (s + n) / 2.0) * block];
+            let net = c.layout();
+            let inside = |f: &&plan::Face| {
+                (0..2).all(|k| {
+                    let (lo, hi) = f.polygon.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| (lo.min(p[k]), hi.max(p[k])));
+                    lo < at[k] && at[k] < hi
+                })
+            };
+            let found: Vec<&plan::Face> = net.faces.iter().filter(inside).collect();
+            assert_eq!(found.len(), 1, "faces round {at:?}: {found:?}");
+            let mut kerbs = found[0].kerbs.clone();
+            kerbs.sort_unstable();
+            kerbs
+        };
+        let kerbs = |c: &StarterCity, column: usize, row: usize, part: Part| -> Vec<usize> {
+            let mut kerbs: Vec<usize> = c.kerbs_of(column, row, part).into_iter().map(|l| l.0).collect();
+            kerbs.sort_unstable();
+            kerbs
+        };
+        let net = c.layout();
+        assert_eq!(net.faces.len(), (columns - 1) * (rows - 1));
+        assert!(
+            net.faces.iter().all(|f| (f.area - block * block).abs() < 1e-6),
+            "{:?}",
+            net.faces.iter().map(|f| f.area).collect::<Vec<_>>()
+        );
+        for column in 1..columns {
+            for row in 1..rows {
+                assert_eq!(face(&c, column, row, Part::Whole), kerbs(&c, column, row, Part::Whole), "block {column}, {row}");
+            }
+        }
+        // Cut into quarters, each quarter is a face with the kerbs the city gives it; and into
+        // halves.
+        let up = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        let across = [Segment::new([1, 2], [2, 2]).unwrap(), Segment::new([2, 2], [3, 2]).unwrap()];
+        c.open(&[up, across].concat());
+        assert_eq!(c.layout().faces.len(), (columns - 1) * (rows - 1) + 3);
+        for part in [Part::SouthWest, Part::SouthEast, Part::NorthWest, Part::NorthEast] {
+            assert_eq!(face(&c, 1, 1, part), kerbs(&c, 1, 1, part), "{part:?}");
+        }
+        c.take_down(&across);
+        assert_eq!(c.layout().faces.len(), (columns - 1) * (rows - 1) + 1);
+        for part in [Part::West, Part::East] {
+            assert_eq!(face(&c, 1, 1, part), kerbs(&c, 1, 1, part), "{part:?}");
+        }
+    }
 }
