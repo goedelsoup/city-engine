@@ -55,6 +55,21 @@ description: |
   round limit does not stop the game's assignment short of its target at any hour of the
   starter city's day, and that 0.0038 belonged to the trial's wait, not to the setting.
   [inference]
+  **Conjugate steps.** From 1d062a6d each step heads for a mix of the cheapest routes at the new
+  costs and the point the last step headed for, conjugate to the last direction, under the same
+  gap and cap. [verified] Source: [sim-core](../../catalog/ce-sim-core.md). At 70 by 70
+  junctions, with 99,432 origin–destination pairs in the busiest hour, one assignment from
+  nothing still stopped at the 200-iteration cap, at a gap of 1.3e-4 against 1.8e-4 by plain
+  steps, and one from its own routes reached 9.9e-5 after 91 iterations in 8.32 s where plain
+  steps stopped at the cap in 16.24 s; at 30 by 30 one from nothing reached 9.9e-5 after 108
+  iterations in 6.87 s against 8.79 s at the cap. [verified] Source:
+  [the scale runs](../../catalog/ce-scale.md), on one machine. So conjugate steps narrow how
+  slowly the gap closes near equilibrium but do not close it at city scale, where the cap still
+  stops a run from nothing. [inference] They meet the gap at another split of the trips across
+  near-equal routes: over twelve seeds of the starter city micro drove 465,820 m against
+  459,924 m, and meso 456,310 m against 456,354 m. [verified] Source:
+  [the game crate](../../catalog/ce-game.md). That is the room a gap of 1e-4 leaves, as above,
+  not a change in what the routes are held to. [inference]
 properties:
   status: decided
   decided_at: "12ce4c9"
