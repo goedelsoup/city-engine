@@ -9,15 +9,22 @@
 //! confirming; a click on the ring at a built street's end switches its junction between signals
 //! and giving way ([`Game::set_control`]). Streets being built are drawn hatched, with the time
 //! left before they open. The city is laid again off the frame
-//! ([`Game::set_laying_off_frame`]). Like the rest of the viewer it models nothing; every colour
-//! and size is a drawing choice.
+//! ([`Game::set_laying_off_frame`]).
+//!
+//! In build mode `X` switches between the lattice and points: by points a click places a point
+//! where the cursor is, snapped across or up from the last and onto a street within reach, a
+//! click on a point placed lets it go, and Enter builds the street through them by
+//! [`Game::build_street`], with the same cost and forecast ([`Game::laying_street`]) before. A
+//! click on a street built by points asks to demolish it, and one on a junction it makes
+//! switches its control ([`Game::set_control_at`]). Like the rest of the viewer it models
+//! nothing; every colour and size is a drawing choice.
 
 use std::thread::{self, JoinHandle};
 
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
-use game::{Control, Game, NoiseExposureDefaults, Segment, StreetBuildingDefaults};
+use game::{Control, Game, NoiseExposureDefaults, Segment, Street, StreetBuildingDefaults};
 use sim_core::network::LinkId;
 
 use crate::City;
@@ -37,7 +44,7 @@ const ALONG: f64 = 0.4;
 type Forecasting = JoinHandle<Result<Outlook, String>>;
 
 /// What the cursor reaches in build mode.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Target {
     /// A segment a street may be built along.
     Open(Segment),
@@ -45,6 +52,20 @@ pub enum Target {
     Built(Segment),
     /// A lattice point a built street's junction is laid at, or will be.
     Junction([usize; 2]),
+    /// A point on the plan, m, a street by points may be placed through: where the cursor is,
+    /// snapped.
+    Point([f64; 2]),
+    /// A street built by points, or being built.
+    Street(Street),
+    /// A point on the plan, off the lattice, a street built by points makes a junction at.
+    JunctionAt([f64; 2]),
+}
+
+/// What is picked to build: segments of the lattice, or a street by its points.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Pick {
+    Lattice(Vec<Segment>),
+    Points(Street),
 }
 
 /// The forecast for building some segments: the vehicles a day on the new streets, the
@@ -62,17 +83,23 @@ pub struct Outlook {
 #[derive(Resource)]
 pub struct Streets {
     pub on: bool,
+    /// Whether streets are built by points rather than along the lattice.
+    pub by_points: bool,
     building: StreetBuildingDefaults,
     noise: NoiseExposureDefaults,
     /// The segments picked to build, in order.
     pub picked: Vec<Segment>,
+    /// The points placed for a street by points, in order.
+    pub points: Vec<[f64; 2]>,
     /// A segment built or being built, asked to be demolished.
     pub demolishing: Option<Segment>,
+    /// A street built by points, or being built, asked to be demolished.
+    pub demolishing_street: Option<Street>,
     /// What the cursor reaches.
     pub hover: Option<Target>,
-    /// The forecast running, for the segments it was started on, and the last made.
-    running: Option<(Vec<Segment>, Forecasting)>,
-    pub forecast: Option<(Vec<Segment>, Result<Outlook, String>)>,
+    /// The forecast running, for what it was started on, and the last made.
+    running: Option<(Pick, Forecasting)>,
+    pub forecast: Option<(Pick, Result<Outlook, String>)>,
     /// Why the last change was refused, if it was.
     pub refused: Option<String>,
     /// How far the mouse has moved since the left button went down, px.
@@ -84,10 +111,13 @@ impl Streets {
     pub fn load(root: &std::path::Path) -> Result<Self, String> {
         Ok(Streets {
             on: false,
+            by_points: false,
             building: StreetBuildingDefaults::load(root)?,
             noise: NoiseExposureDefaults::load(root)?,
             picked: Vec::new(),
+            points: Vec::new(),
             demolishing: None,
+            demolishing_street: None,
             hover: None,
             running: None,
             forecast: None,
@@ -96,22 +126,65 @@ impl Streets {
         })
     }
 
-    /// Acts on a click on `target`: picks an open segment or lets it go, asks to demolish a built
-    /// one, or switches a junction's control.
+    /// What is picked to build: the segments, or the street through the points placed.
+    pub fn pick(&self) -> Pick {
+        if self.by_points {
+            Pick::Points(Street { points: self.points.clone() })
+        } else {
+            Pick::Lattice(self.picked.clone())
+        }
+    }
+
+    /// Whether something is picked to build.
+    fn picked_any(&self) -> bool {
+        if self.by_points {
+            !self.points.is_empty()
+        } else {
+            !self.picked.is_empty()
+        }
+    }
+
+    /// Why the city would not build what is picked, if it would not; a street by points needs
+    /// two points first.
+    fn refusal(&self, game: &Game) -> Option<String> {
+        match self.pick() {
+            Pick::Lattice(segments) => game.city().build_refusal(&segments),
+            Pick::Points(street) => game.city().street_refusal(&street, self.building.least_spacing),
+        }
+    }
+
+    /// Acts on a click on `target`: picks an open segment or lets it go, places a point or lets
+    /// one go, asks to demolish a street built, or switches a junction's control.
     pub fn click(&mut self, game: &mut Game, target: Target) {
         self.refused = None;
         match target {
             Target::Open(s) => {
                 self.demolishing = None;
+                self.demolishing_street = None;
                 if let Some(i) = self.picked.iter().position(|&p| p == s) {
                     self.picked.remove(i);
                 } else {
                     self.picked.push(s);
                 }
             }
+            Target::Point(p) => {
+                self.demolishing = None;
+                self.demolishing_street = None;
+                if let Some(i) = self.points.iter().position(|&q| q == p) {
+                    self.points.remove(i);
+                } else {
+                    self.points.push(p);
+                }
+            }
             Target::Built(s) => {
                 self.picked.clear();
+                self.points.clear();
                 self.demolishing = Some(s);
+            }
+            Target::Street(s) => {
+                self.picked.clear();
+                self.points.clear();
+                self.demolishing_street = Some(s);
             }
             Target::Junction(p) => {
                 let next = match game.city().control(p) {
@@ -120,60 +193,82 @@ impl Streets {
                 };
                 self.refused = game.set_control(p, next).err();
             }
-        }
-    }
-
-    /// Builds the picked segments, or demolishes the one asked; refused, with the picked kept,
-    /// where the game refuses it.
-    pub fn enter(&mut self, game: &mut Game) {
-        if let Some(s) = self.demolishing.take() {
-            self.refused = game.demolish(&[s]).err();
-        } else if !self.picked.is_empty() {
-            self.refused = game.build(&self.picked, &self.building).err();
-            if self.refused.is_none() {
-                self.picked.clear();
+            Target::JunctionAt(at) => {
+                let next = match game.city().control_at(at) {
+                    Control::Signals => Control::GiveWay,
+                    Control::GiveWay => Control::Signals,
+                };
+                self.refused = game.set_control_at(at, next).err();
             }
         }
     }
 
-    /// Lets the picked segments and the demolishing go.
+    /// Builds what is picked, or demolishes the street asked; refused, with the picked kept,
+    /// where the game refuses it.
+    pub fn enter(&mut self, game: &mut Game) {
+        if let Some(s) = self.demolishing.take() {
+            self.refused = game.demolish(&[s]).err();
+        } else if let Some(s) = self.demolishing_street.take() {
+            self.refused = game.demolish_street(&s).err();
+        } else if self.picked_any() {
+            self.refused = match self.pick() {
+                Pick::Lattice(segments) => game.build(&segments, &self.building).err(),
+                Pick::Points(street) => game.build_street(&street, &self.building).err(),
+            };
+            if self.refused.is_none() {
+                self.picked.clear();
+                self.points.clear();
+            }
+        }
+    }
+
+    /// Lets the picked segments, the points placed and the demolishing go.
     pub fn cancel(&mut self) {
         self.picked.clear();
+        self.points.clear();
         self.demolishing = None;
+        self.demolishing_street = None;
         self.refused = None;
     }
 
-    /// Takes the forecast once made, and starts one for the picked segments if the last was
-    /// for others and the city would build them.
+    /// Takes the forecast once made, and starts one for what is picked if the last was for
+    /// something else and the city would build it.
     pub fn forecast_on(&mut self, game: &Game) {
         if self.running.as_ref().is_some_and(|(_, job)| job.is_finished()) {
             let (picked, job) = self.running.take().expect("checked above");
             self.forecast = Some((picked, job.join().unwrap_or_else(|_| Err("the forecast's thread panicked".into()))));
         }
-        let made = self.forecast.as_ref().is_some_and(|(p, _)| *p == self.picked);
-        if self.running.is_some() || made || self.picked.is_empty() || game.city().build_refusal(&self.picked).is_some() {
+        let pick = self.pick();
+        let made = self.forecast.as_ref().is_some_and(|(p, _)| *p == pick);
+        if self.running.is_some() || made || !self.picked_any() || self.refusal(game).is_some() {
             return;
         }
-        let (now, then) = match (game.laying(&[]), game.laying(&self.picked)) {
+        let then = match &pick {
+            Pick::Lattice(segments) => game.laying(segments),
+            Pick::Points(street) => game.laying_street(street, &self.building),
+        };
+        let (now, then) = match (game.laying(&[]), then) {
             (Ok(now), Ok(then)) => (now, then),
             (Err(e), _) | (_, Err(e)) => {
-                self.forecast = Some((self.picked.clone(), Err(e)));
+                self.forecast = Some((pick, Err(e)));
                 return;
             }
         };
         let noise = self.noise.clone();
         let job = thread::spawn(move || Ok(outlook(&now.join()?, &then.join()?, &noise)));
-        self.running = Some((self.picked.clone(), job));
+        self.running = Some((pick, job));
     }
 
     /// The readout's lines while build mode is on, or streets are being built.
     pub fn text(&self, game: &Game) -> Option<String> {
         let mut s = String::new();
         let works = game.works();
-        if let Some(opens) = works.iter().map(|w| w.1).min_by(f64::total_cmp) {
+        let street_works = game.street_works();
+        if let Some(opens) = works.iter().map(|w| w.1).chain(street_works.iter().map(|w| w.1)).min_by(f64::total_cmp) {
             let left = (opens - game.lens().time()).max(0.0);
+            let by_points = if street_works.is_empty() { String::new() } else { format!(" and {} by points", street_works.len()) };
             s.push_str(&format!(
-                "\nstreets being built: {} segments, the first open in {}h {:02}m",
+                "\nstreets being built: {} segments{by_points}, the first open in {}h {:02}m",
                 works.len(),
                 (left / 3600.0) as u32,
                 (left / 60.0 % 60.0) as u32
@@ -183,28 +278,46 @@ impl Streets {
             s.push_str("\nlaying the city again...");
         }
         if self.on {
-            s.push_str("\nbuild mode: click a dashed segment to pick it, Enter builds, Esc lets go; click a street built to demolish it, a ringed junction to switch its control");
+            if self.by_points {
+                s.push_str("\nbuild mode, by points: click to place a point, across or up from the last and onto a street within reach, click a point to let it go, Enter builds, Esc lets go, X back to the lattice; click a street built to demolish it, a ringed junction to switch its control");
+            } else {
+                s.push_str("\nbuild mode: click a dashed segment to pick it, Enter builds, Esc lets go, X builds by points; click a street built to demolish it, a ringed junction to switch its control");
+            }
             if let Some(d) = self.demolishing {
                 s.push_str(&format!("\ndemolish the street from {:?} to {:?}? Enter demolishes, Esc keeps it", d.a, d.b));
             }
-            if !self.picked.is_empty() {
+            if let Some(d) = &self.demolishing_street {
+                s.push_str(&format!("\ndemolish the street through {:?}? Enter demolishes, Esc keeps it", d.points));
+            }
+            if self.picked_any() {
                 let city = game.city();
-                s.push_str(&format!(
-                    "\n{} segments picked: {:.0} lane-metres, {:.0} dollars of {} at the price of new construction",
-                    self.picked.len(),
-                    city.lane_metres(&self.picked),
-                    game.build_cost(&self.picked, &self.building),
-                    self.building.year
-                ));
-                if let Some(e) = city.build_refusal(&self.picked) {
+                match self.pick() {
+                    Pick::Lattice(segments) => s.push_str(&format!(
+                        "\n{} segments picked: {:.0} lane-metres, {:.0} dollars of {} at the price of new construction",
+                        segments.len(),
+                        city.lane_metres(&segments),
+                        game.build_cost(&segments, &self.building),
+                        self.building.year
+                    )),
+                    Pick::Points(street) => s.push_str(&format!(
+                        "\n{} points placed, {:.0} m: {:.0} lane-metres, {:.0} dollars of {} at the price of new construction",
+                        street.points.len(),
+                        street.length(),
+                        city.street_lane_metres(&street),
+                        game.street_cost(&street, &self.building),
+                        self.building.year
+                    )),
+                }
+                if let Some(e) = self.refusal(game) {
                     s.push_str(&format!("; not yet buildable: {e}"));
                 } else {
+                    let pick = self.pick();
                     s.push_str(&match &self.forecast {
-                        Some((p, Ok(o))) if *p == self.picked => format!(
+                        Some((p, Ok(o))) if *p == pick => format!(
                             "\nforecast: {:.0} vehicles a day on the new streets; beside homes {:.0} to {:.0} vehicle-km a day; the average dwelling hears {:.2} to {:.2} dB Lden",
                             o.on_new, o.beside_homes.0, o.beside_homes.1, o.lden.0, o.lden.1
                         ),
-                        Some((p, Err(e))) if *p == self.picked => format!("\nforecast refused: {e}"),
+                        Some((p, Err(e))) if *p == pick => format!("\nforecast refused: {e}"),
                         _ => "\nforecast: laying...".to_string(),
                     });
                 }
@@ -252,28 +365,92 @@ pub fn outlook(now: &Game, then: &Game, noise: &NoiseExposureDefaults) -> Outloo
 }
 
 /// What the cursor at `p` reaches, within `reach` metres: a junction of a built street first,
-/// then the nearest segment open, built or being built.
-pub fn reached(game: &Game, p: Vec2, reach: f32) -> Option<Target> {
+/// on the lattice or off it, then the nearest street built or being built, by segments or by
+/// points, or the nearest segment open; and by points, with `placed` so far, where nothing is
+/// reached, the point `p` snaps to ([`snapped`]).
+pub fn reached(game: &Game, p: Vec2, reach: f32, by_points: Option<&[[f64; 2]]>) -> Option<Target> {
     let city = game.city();
     let at = |q: [usize; 2]| plan(city.point(q));
     let junction = joints(game)
         .into_iter()
-        .map(|q| (q, at(q).distance(p)))
+        .map(|q| (Target::Junction(q), at(q).distance(p)))
+        .chain(
+            city.built_junctions()
+                .into_iter()
+                .filter(|&j| city.lattice_point(j).is_none())
+                .map(|j| (Target::JunctionAt(j), plan(j).distance(p))),
+        )
         .filter(|&(_, d)| d <= reach)
         .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(q, _)| Target::Junction(q));
-    junction.or_else(|| {
-        let open = city.buildable().into_iter().map(Target::Open);
-        let built = city.built.iter().chain(&city.works).map(|&s| Target::Built(s));
-        open.chain(built)
-            .map(|t| {
-                let (Target::Open(s) | Target::Built(s)) = t else { unreachable!() };
-                (t, segment_distance(p, at(s.a), at(s.b)))
-            })
-            .filter(|&(_, d)| d <= reach)
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(t, _)| t)
-    })
+        .map(|(t, _)| t);
+    junction
+        .or_else(|| {
+            let open = if by_points.is_some() { Vec::new() } else { city.buildable() };
+            let open = open.into_iter().map(|s| (Target::Open(s), segment_distance(p, at(s.a), at(s.b))));
+            let built = city.built.iter().chain(&city.works).map(|&s| (Target::Built(s), segment_distance(p, at(s.a), at(s.b))));
+            let streets = city.streets.iter().chain(&city.street_works).map(|s| {
+                let d = s.points.windows(2).map(|w| segment_distance(p, plan(w[0]), plan(w[1]))).fold(f32::INFINITY, f32::min);
+                (Target::Street(s.clone()), d)
+            });
+            open.chain(built).chain(streets).filter(|&(_, d)| d <= reach).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(t, _)| t)
+        })
+        .or_else(|| by_points.map(|placed| Target::Point(snapped(game, p, reach, placed))))
+}
+
+/// Where a point placed at `p`, m on the plan, goes: across or up from the last of `placed`,
+/// whichever is nearer, and onto a street within `reach` along the way left free, or where no
+/// point is placed yet onto the streets within reach either way; to the nearest millimetre.
+pub fn snapped(game: &Game, p: Vec2, reach: f32, placed: &[[f64; 2]]) -> [f64; 2] {
+    let city = game.city();
+    let mut q = [p.x as f64, p.y as f64];
+    // The lines streets run along, those across by their y and those up by their x.
+    let (xs, ys) = city.lattice();
+    let founded = |line: &[f64]| line.iter().copied().enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, v)| v).collect::<Vec<f64>>();
+    let mut across = founded(&ys);
+    let mut up = founded(&xs);
+    for s in city.built.iter().chain(&city.works) {
+        let (a, b) = (city.point(s.a), city.point(s.b));
+        if a[1] == b[1] {
+            across.push(a[1]);
+        } else {
+            up.push(a[0]);
+        }
+    }
+    for s in city.streets.iter().chain(&city.street_works) {
+        for w in s.points.windows(2) {
+            if (w[0][1] - w[1][1]).abs() < (w[0][0] - w[1][0]).abs() {
+                across.push(w[0][1]);
+            } else {
+                up.push(w[0][0]);
+            }
+        }
+    }
+    let nearest = |lines: &[f64], v: f64| {
+        lines.iter().copied().filter(|l| (l - v).abs() <= reach as f64).min_by(|a, b| (a - v).abs().total_cmp(&(b - v).abs()))
+    };
+    let free = match placed.last() {
+        Some(&last) => {
+            if (q[0] - last[0]).abs() < (q[1] - last[1]).abs() {
+                q[0] = last[0];
+                1
+            } else {
+                q[1] = last[1];
+                0
+            }
+        }
+        None => 2,
+    };
+    if free != 0 {
+        if let Some(y) = nearest(&across, q[1]) {
+            q[1] = y;
+        }
+    }
+    if free != 1 {
+        if let Some(x) = nearest(&up, q[0]) {
+            q[0] = x;
+        }
+    }
+    q.map(|v| (v * 1e3).round() / 1e3)
 }
 
 /// The lattice points of a street built or being built that are, or will be, junctions, but
@@ -316,8 +493,9 @@ impl Plugin for StreetsPlugin {
     }
 }
 
-/// `R` turns build mode on or off; in it the cursor reaches, a click acts, Enter builds or
-/// demolishes and Escape lets go. The forecast is taken or started every frame.
+/// `R` turns build mode on or off and `X` switches it between the lattice and points; in it the
+/// cursor reaches, a click acts, Enter builds or demolishes and Escape lets go. The forecast is
+/// taken or started every frame.
 #[allow(clippy::too_many_arguments)]
 fn act(
     input: Res<ButtonInput<KeyCode>>,
@@ -333,6 +511,10 @@ fn act(
         if !streets.on {
             streets.cancel();
         }
+    }
+    if streets.on && input.just_pressed(KeyCode::KeyX) {
+        streets.by_points = !streets.by_points;
+        streets.cancel();
     }
     streets.forecast_on(&city.game);
     if !streets.on {
@@ -351,14 +533,15 @@ fn act(
         _ => 1.0,
     };
     let cursor = w.cursor_position().and_then(|c| camera.viewport_to_world_2d(at, c).ok());
-    streets.hover = cursor.and_then(|p| reached(&city.game, p, REACH_PIXELS * scale));
+    let placed = streets.by_points.then(|| streets.points.clone());
+    streets.hover = cursor.and_then(|p| reached(&city.game, p, REACH_PIXELS * scale, placed.as_deref()));
     if mouse.just_pressed(MouseButton::Left) {
         streets.drag = 0.0;
     } else if mouse.pressed(MouseButton::Left) {
         streets.drag += motion.delta.length();
     }
     if mouse.just_released(MouseButton::Left) && streets.drag <= CLICK_SLOP {
-        if let Some(t) = streets.hover {
+        if let Some(t) = streets.hover.clone() {
             streets.click(&mut city.game, t);
         }
     }
@@ -371,8 +554,7 @@ fn draw(city: Res<City>, streets: Res<Streets>, mut gizmos: Gizmos) {
     let half = (c.grid.street_width() / 2.0) as f32;
     // Streets being built, hatched across their width.
     let works = Color::srgb(0.95, 0.65, 0.15);
-    for s in &c.works {
-        let (a, b) = (at(s.a), at(s.b));
+    let mut hatched = |a: Vec2, b: Vec2| {
         let (u, len) = ((b - a).normalize_or_zero(), a.distance(b));
         let across = u.perp() * half;
         gizmos.line_2d(a + across, b + across, works);
@@ -383,33 +565,61 @@ fn draw(city: Res<City>, streets: Res<Streets>, mut gizmos: Gizmos) {
             gizmos.line_2d(m - across - u * half / 2.0, m + across + u * half / 2.0, works);
             x += HATCH;
         }
+    };
+    for s in &c.works {
+        hatched(at(s.a), at(s.b));
+    }
+    for s in &c.street_works {
+        for w in s.points.windows(2) {
+            hatched(plan(w[0]), plan(w[1]));
+        }
     }
     if !streets.on {
         return;
     }
     // A built street's junctions: yellow for signals, white for giving way.
+    let ring = |control: Control| match control {
+        Control::Signals => Color::srgb(0.95, 0.85, 0.2),
+        Control::GiveWay => Color::srgb(0.95, 0.95, 0.95),
+    };
     for q in joints(game) {
-        let colour = match c.control(q) {
-            Control::Signals => Color::srgb(0.95, 0.85, 0.2),
-            Control::GiveWay => Color::srgb(0.95, 0.95, 0.95),
-        };
         let r = if streets.hover == Some(Target::Junction(q)) { half * 1.6 } else { half * 1.2 };
-        gizmos.circle_2d(at(q), r, colour);
+        gizmos.circle_2d(at(q), r, ring(c.control(q)));
+    }
+    for j in c.built_junctions().into_iter().filter(|&j| c.lattice_point(j).is_none()) {
+        let r = if streets.hover == Some(Target::JunctionAt(j)) { half * 1.6 } else { half * 1.2 };
+        gizmos.circle_2d(plan(j), r, ring(c.control_at(j)));
     }
     let picked = Color::srgb(0.3, 0.85, 0.95);
+    let mut kerbs = |a: Vec2, b: Vec2, colour: Color| {
+        let across = (b - a).normalize_or_zero().perp() * half;
+        gizmos.line_2d(a + across, b + across, colour);
+        gizmos.line_2d(a - across, b - across, colour);
+    };
     for s in &streets.picked {
-        let (a, b) = (at(s.a), at(s.b));
-        let across = (b - a).normalize_or_zero().perp() * half;
-        gizmos.line_2d(a + across, b + across, picked);
-        gizmos.line_2d(a - across, b - across, picked);
+        kerbs(at(s.a), at(s.b), picked);
     }
+    for w in streets.points.windows(2) {
+        kerbs(plan(w[0]), plan(w[1]), picked);
+    }
+    for &p in &streets.points {
+        gizmos.circle_2d(plan(p), half / 2.0, picked);
+    }
+    let red = Color::srgb(0.95, 0.2, 0.2);
+    let mut crossed = |a: Vec2, b: Vec2| {
+        let across = (b - a).normalize_or_zero().perp() * half;
+        gizmos.line_2d(a + across, b - across, red);
+        gizmos.line_2d(a - across, b + across, red);
+    };
     if let Some(s) = streets.demolishing {
-        let (a, b) = (at(s.a), at(s.b));
-        let across = (b - a).normalize_or_zero().perp() * half;
-        gizmos.line_2d(a + across, b - across, Color::srgb(0.95, 0.2, 0.2));
-        gizmos.line_2d(a - across, b + across, Color::srgb(0.95, 0.2, 0.2));
+        crossed(at(s.a), at(s.b));
     }
-    match streets.hover {
+    if let Some(s) = &streets.demolishing_street {
+        for w in s.points.windows(2) {
+            crossed(plan(w[0]), plan(w[1]));
+        }
+    }
+    match &streets.hover {
         Some(Target::Open(s)) => {
             let (a, b) = (at(s.a), at(s.b));
             let (u, len) = ((b - a).normalize_or_zero(), a.distance(b));
@@ -420,12 +630,23 @@ fn draw(city: Res<City>, streets: Res<Streets>, mut gizmos: Gizmos) {
             }
         }
         Some(Target::Built(s)) => gizmos.line_2d(at(s.a), at(s.b), Color::srgb(0.95, 0.4, 0.35)),
+        Some(Target::Street(s)) => {
+            for w in s.points.windows(2) {
+                gizmos.line_2d(plan(w[0]), plan(w[1]), Color::srgb(0.95, 0.4, 0.35));
+            }
+        }
+        Some(Target::Point(p)) => {
+            gizmos.circle_2d(plan(*p), half / 2.0, Color::srgb(0.85, 0.9, 0.95));
+            if let Some(&last) = streets.points.last() {
+                gizmos.line_2d(plan(last), plan(*p), Color::srgb(0.85, 0.9, 0.95));
+            }
+        }
         _ => {}
     }
     // The forecast's links, each just right of its middle, red where it gains and blue where it
     // loses, the brighter the more.
     if let Some((p, Ok(o))) = &streets.forecast {
-        if *p != streets.picked {
+        if *p != streets.pick() {
             return;
         }
         let top = o.links.iter().map(|l| l.2.abs()).fold(0.0, f64::max);
@@ -454,7 +675,7 @@ mod tests {
         let ring = game.city().ring();
         let c = game.city().clone();
         let mid = |s: Segment| (plan(c.point(s.a)) + plan(c.point(s.b))) / 2.0;
-        assert_eq!(reached(&game, mid(ring[0]), 5.0), Some(Target::Open(ring[0])));
+        assert_eq!(reached(&game, mid(ring[0]), 5.0, None), Some(Target::Open(ring[0])));
         for &s in &ring[..2] {
             streets.click(&mut game, Target::Open(s));
         }
@@ -472,10 +693,10 @@ mod tests {
         streets.enter(&mut game);
         assert_eq!((streets.refused.clone(), streets.picked.len(), game.works().len()), (None, 0, 32));
         assert!(streets.text(&game).is_some_and(|t| t.contains("streets being built: 32 segments, the first open in 24h 00m")));
-        assert_eq!(reached(&game, mid(ring[0]), 5.0), Some(Target::Built(ring[0])));
+        assert_eq!(reached(&game, mid(ring[0]), 5.0, None), Some(Target::Built(ring[0])));
         // A built street's corner switches its control; demolishing asks first.
         let corner = joints(&game)[0];
-        assert_eq!(reached(&game, plan(game.city().point(corner)), 5.0), Some(Target::Junction(corner)));
+        assert_eq!(reached(&game, plan(game.city().point(corner)), 5.0, None), Some(Target::Junction(corner)));
         let was = game.city().control(corner);
         streets.click(&mut game, Target::Junction(corner));
         assert!(streets.refused.is_none() && game.city().control(corner) != was);
@@ -483,6 +704,58 @@ mod tests {
         assert_eq!(streets.demolishing, Some(ring[0]));
         streets.cancel();
         assert_eq!((streets.demolishing, game.works().len()), (None, 32));
+    }
+
+    #[test]
+    fn by_points_a_click_places_a_point_snapped_onto_a_street_and_enter_builds_through_them() {
+        let root = pack::repo_root().expect("repo root");
+        let mut game = Game::load(&root).expect("starter city");
+        let mut streets = Streets::load(&root).expect("defaults");
+        streets.on = true;
+        streets.by_points = true;
+        // Built at once, so the test need not wait out the construction.
+        streets.building.construction = 0.0;
+        // Near the founded street at y = 200 the point snaps onto it; the next, up from the
+        // first, snaps onto the street at y = 320.
+        let first = reached(&game, Vec2::new(262.0, 203.0), 5.0, Some(&[]));
+        assert_eq!(first, Some(Target::Point([262.0, 200.0])));
+        streets.click(&mut game, first.unwrap());
+        let second = reached(&game, Vec2::new(264.0, 318.0), 5.0, Some(&streets.points));
+        assert_eq!(second, Some(Target::Point([262.0, 320.0])));
+        streets.click(&mut game, second.unwrap());
+        assert_eq!(streets.points, vec![[262.0, 200.0], [262.0, 320.0]]);
+        assert!(
+            streets.text(&game).is_some_and(|t| t.contains("2 points placed, 120 m") && !t.contains("not yet buildable")),
+            "{:?}",
+            streets.text(&game)
+        );
+        // A click on a point placed lets it go; placed again, Enter builds the street.
+        streets.click(&mut game, Target::Point([262.0, 320.0]));
+        assert_eq!(streets.points.len(), 1);
+        assert!(streets.text(&game).is_some_and(|t| t.contains("not yet buildable")));
+        streets.click(&mut game, Target::Point([262.0, 320.0]));
+        streets.enter(&mut game);
+        assert_eq!((streets.refused.clone(), streets.points.len(), game.street_works().len()), (None, 0, 1));
+        assert!(streets.text(&game).is_some_and(|t| t.contains("0 segments and 1 by points")));
+        // The street being built is reached, and asked to be demolished; let go, it stays.
+        let street = Street { points: vec![[262.0, 200.0], [262.0, 320.0]] };
+        assert_eq!(reached(&game, Vec2::new(263.0, 260.0), 5.0, Some(&[])), Some(Target::Street(street.clone())));
+        streets.click(&mut game, Target::Street(street.clone()));
+        assert_eq!(streets.demolishing_street, Some(street.clone()));
+        streets.cancel();
+        assert_eq!((streets.demolishing_street.clone(), game.street_works().len()), (None, 1));
+        // Open, its junctions are on the founded streets, off the lattice, and ringed.
+        game.set_speed(1.0);
+        while !game.street_works().is_empty() {
+            game.frame(0.01);
+        }
+        assert_eq!(reached(&game, Vec2::new(262.0, 201.0), 5.0, Some(&[])), Some(Target::JunctionAt([262.0, 200.0])));
+        streets.click(&mut game, Target::JunctionAt([262.0, 200.0]));
+        assert_eq!((streets.refused.clone(), game.city().control_at([262.0, 200.0])), (None, Control::GiveWay));
+        assert_eq!(reached(&game, Vec2::new(263.0, 260.0), 5.0, Some(&[])), Some(Target::Street(street)));
+        // A third point, and the next snaps across from it onto the street just built.
+        let placed = [[380.0, 230.0]];
+        assert_eq!(snapped(&game, Vec2::new(264.0, 236.0), 5.0, &placed), [262.0, 230.0]);
     }
 
     #[test]
