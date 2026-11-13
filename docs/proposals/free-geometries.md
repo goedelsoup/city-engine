@@ -41,7 +41,22 @@ question. One thing moved that the plan did not: laying the walkway for built st
 built street's signalled T's their crossings, whose walker flows reach the macro tier's
 pedestrian turn adjustment, so the probes that build a street carry a few per cent fewer
 vehicles a day on it than at main, with the lanes, signals, conflicts and yields byte for byte
-the same. Nothing here is a claim; the corpus records what gets built, phase by phase.
+the same. Phase 5, `free-founding`, was built the same day: a map may be founded on `[map]`,
+its size and its streets' lanes, lane width and sidewalk, with a `[[map.street]]` each by name
+and points, rather than on `[grid]`; a block on it is named by a point `at` inside it; a
+founded street's gate is where it ends on the map's edge, and a site names its street by name
+and, where the street meets the edge at both ends, the side; `free-city.toml` is the third map,
+seven streets at odd angles closing off four blocks, and the viewer, the headless example and
+the probes that take a map take it. It differed from this text in three ways: the streets are a
+`[[map.street]]` under the map's table rather than a `[[street]]`, which a built street already
+is; a block is named by a point only, its polygon being the plan's to find, since a polygon in
+the map would be a second statement of what the streets say; and a city founded on a map has no
+lattice, so nothing is built on one there, built streets being by points only and the controls
+chosen by point. One thing moved that the plan did not: a founded junction on a map runs signals
+unless the map's `[[junction]]` chooses give-way for it, and a map whose founded junction's legs
+do not pair up on two axes is refused until it does, since the grid's rule that every founded
+junction runs signals has no give-way to fall back on. The grid maps load unchanged, to the
+digest. Nothing here is a claim; the corpus records what gets built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)
 (decisions §3). It changes how the city is *laid out*, not how anything drives on it.

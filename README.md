@@ -179,7 +179,8 @@ slice of traffic:
   (`--example near-trips-probe -- 5 larger-city.toml`). The viewer and the headless example
   take a map too, `cargo run --release -p viewer -- larger-city.toml` and
   `--example headless -- 10 10 larger-city.toml`, and the viewer founds its prices and rounds of
-  development on the map it shows. The walkers' neighbours are found among them sorted by cell,
+  development on the map it shows; `free-city.toml` is a third, founded on streets at odd angles
+  rather than a grid. The walkers' neighbours are found among them sorted by cell,
   not in a grid over the whole city, so the starter city's headless run goes at about 410 game
   seconds a real second and the larger city's at about 100, from 116 and 37 before, on the
   same machine and with the same output. The routes the game splits trips on grow one tree an
@@ -248,6 +249,20 @@ slice of traffic:
   the T's street 22 m from its end are refused (`--example free-street-probe`). `Game::demolish_street` takes one down and
   `Game::set_control_at` switches a junction it makes; saves record it as `[[street]]` with its
   points, and a lattice save loads as before.
+  A city may be founded on a map that is not a grid: `[map]` gives its size and its streets'
+  lanes, lane width and sidewalk, and a `[[map.street]]` each founded street by name and its
+  points, from the edge or another street to the edge or another street. The blocks are the
+  faces the streets close off, each named in `[[demand.block]]` by a point `at` inside it; a
+  founded street's gate is where it ends on the edge, and a site names its street by name and,
+  where the street meets the edge at both ends, the side its gate is on. The ground between the
+  outermost streets and the edge is built on as a grid's band is, and a founded junction runs
+  signals unless a `[[junction]]` chooses give-way, so a map whose junction's legs do not pair
+  up on two axes is refused until one does. Such a city has no lattice: streets are built by
+  points only. [`free-city.toml`](free-city.toml) is the third map, seven streets at odd angles
+  closing off four blocks between them, with a street that ends on another, one between two
+  others with no gate, and a T; it loads in the viewer, the headless example and the probes
+  that take a map, and the grid maps load unchanged, to the digest
+  (`the_grid_maps_lay_out_as_they_did`).
   A junction a street makes at an angle sorts its legs by bearing and classes each turn by the
   angle between the leg in and the leg out, through within 45° of straight on, else left or
   right; signals group the legs on two axes, the founded street's first, and a junction whose
@@ -1642,6 +1657,7 @@ not part of `mise run ci`, because it reads the sibling corpora and a CI checkou
 | `gameplay-defaults.toml` | values no corpus supplies, labelled as such |
 | `conformance/harness.toml` | harness rules where a fixture states no tolerance or definition |
 | `conformance/baseline.toml`, `conformance/report.md` | recorded outcomes; the latest report |
+| `starter-city.toml`, `larger-city.toml`, `free-city.toml` | the maps: two grids, and one founded on streets at odd angles; level content, not claims |
 | `docs/open-questions/` | draft `[open]` questions for corpora |
 | `docs/proposals/` | proposals not yet acted on |
 | `.yidam/` | the engine corpus: its nodes, sources, decisions and capabilities (below) |
@@ -1677,7 +1693,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**287 nodes** · 16 open · 297 sources · claims 2277v / 1014i / 35o · edges 645v / 21i / 0o · genesis 2026-10-18
+**287 nodes** · 16 open · 298 sources · claims 2281v / 1016i / 35o · edges 645v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -19,7 +19,15 @@ use sim_core::yielding::GapAcceptance;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct StarterCity {
+    /// The grid the city was founded on; or, where it was founded on a free [`map`](Self::map),
+    /// that map's lanes, lane width and sidewalk alone, with no columns, rows, block or edge,
+    /// which [`parse`](Self::parse) fills in and [`map`](Self::map) leaves out.
+    #[serde(default, skip_serializing_if = "Grid::is_unfounded")]
     pub grid: Grid,
+    /// The free map the city was founded on, where it was not founded on a grid: its streets by
+    /// name and points, and the blocks between them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub map: Option<Map>,
     pub signals: Signals,
     pub demand: Demand,
     /// The links closed to vehicles, which the game closes and the level does not: no trip
@@ -66,10 +74,20 @@ pub struct StarterCity {
     pub laid: Laid,
 }
 
-/// What the plan is laid from: the grid, the signals, and the streets built, being built and
-/// controlled, on the lattice and by points. Anything else on the city may change without the
-/// plan changing.
-type LaidFrom = (Grid, Signals, Vec<Segment>, Vec<Segment>, Vec<([usize; 2], Control)>, Vec<Street>, Vec<Street>, Vec<([f64; 2], Control)>);
+/// What the plan is laid from: the grid or the map, the signals, and the streets built, being
+/// built and controlled, on the lattice and by points. Anything else on the city may change
+/// without the plan changing.
+type LaidFrom = (
+    Grid,
+    Option<Map>,
+    Signals,
+    Vec<Segment>,
+    Vec<Segment>,
+    Vec<([usize; 2], Control)>,
+    Vec<Street>,
+    Vec<Street>,
+    Vec<([f64; 2], Control)>,
+);
 
 /// A plan shared by whoever asked for it.
 type Shared = std::sync::Arc<Plan>;
@@ -217,6 +235,108 @@ fn turn(o: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
 /// along a straight side, where a street meets it, moves in with the side. Where a corner is too
 /// sharp for its moved sides to meet, None.
 fn inset_polygon(polygon: &[[f64; 2]], d: f64) -> Option<Vec<[f64; 2]>> {
+    inset_polygon_by(polygon, &vec![d; polygon.len()])
+}
+
+/// The proper corners of `polygon`: its vertices less those a straight side runs through,
+/// where a street meets the side.
+fn corners_of(polygon: &[[f64; 2]]) -> Vec<[f64; 2]> {
+    let n = polygon.len();
+    (0..n)
+        .filter(|&i| {
+            let (a, b, c) = (polygon[(i + n - 1) % n], polygon[i], polygon[(i + 1) % n]);
+            let scale = (b[0] - a[0]).hypot(b[1] - a[1]) * (c[0] - b[0]).hypot(c[1] - b[1]);
+            scale > 0.0 && turn(a, b, c).abs() > 1e-9 * scale
+        })
+        .map(|i| polygon[i])
+        .collect()
+}
+
+/// A point inside `face`: its centroid where that lies inside it, or else a point a metre in
+/// from the middle of one of its sides.
+fn inside(face: &plan::Face) -> [f64; 2] {
+    let c = face.centre();
+    if face.contains(c) {
+        return c;
+    }
+    let n = face.polygon.len();
+    for i in 0..n {
+        let (a, b) = (face.polygon[i], face.polygon[(i + 1) % n]);
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let len = dx.hypot(dy);
+        // The polygon runs clockwise, so its right normal points in.
+        let p = [(a[0] + b[0]) / 2.0 + dy / len, (a[1] + b[1]) / 2.0 - dx / len];
+        if face.contains(p) {
+            return p;
+        }
+    }
+    c
+}
+
+/// The bands between a free map's streets and its edge, which `size` gives: the regions the
+/// plan's faces leave out, each a polygon traced clockwise, from a gate along the streets with
+/// the band on the right to the gate it comes to, then back along the edge through the map's
+/// corners between; with, for each side from a vertex to the next, whether it runs along the
+/// edge. Each gate starts the band on the right of its street, so each band is traced once.
+fn bands(net: &plan::Network, size: [f64; 2]) -> Vec<(Vec<[f64; 2]>, Vec<bool>)> {
+    let [width, height] = size;
+    let tol = plan::RESOLUTION;
+    let round = 2.0 * (width + height);
+    // How far round the edge a point on it lies, clockwise from the south-west corner.
+    let along = |p: [f64; 2]| -> f64 {
+        if p[0] < tol {
+            p[1]
+        } else if p[1] > height - tol {
+            height + p[0]
+        } else if p[0] > width - tol {
+            height + width + (height - p[1])
+        } else {
+            2.0 * height + width + (width - p[0])
+        }
+    };
+    let corners = [([0.0, height], height), ([width, height], height + width), ([width, 0.0], 2.0 * height + width), ([0.0, 0.0], 0.0)];
+    let mut bands = Vec::new();
+    for gate in net.junctions.iter().filter(|j| j.legs.len() == 1) {
+        let mut polygon = vec![gate.at];
+        let mut edge = vec![false];
+        let mut link = gate.legs[0].out;
+        let end = loop {
+            let j = net.links[link].to;
+            let junction = &net.junctions[j];
+            if junction.legs.len() < 2 {
+                break junction;
+            }
+            polygon.push(junction.at);
+            edge.push(false);
+            // Arrived by leg `a`, leave by the next anticlockwise: the rightmost turn.
+            let a = junction.legs.iter().position(|leg| leg.into == link).expect("a link arrives at a junction by one of its legs");
+            link = junction.legs[(a + 1) % junction.legs.len()].out;
+        };
+        polygon.push(end.at);
+        edge.push(true);
+        let (from, to) = (along(end.at), along(gate.at));
+        let gap = (to - from).rem_euclid(round);
+        let mut between: Vec<(f64, [f64; 2])> = corners
+            .iter()
+            .filter_map(|&(c, at)| {
+                let offset = (at - from).rem_euclid(round);
+                (offset > 0.0 && offset < gap).then_some((offset, c))
+            })
+            .collect();
+        between.sort_by(|x, y| x.0.total_cmp(&y.0));
+        for (_, c) in between {
+            polygon.push(c);
+            edge.push(true);
+        }
+        bands.push((polygon, edge));
+    }
+    bands
+}
+
+/// [`inset_polygon`] with each side drawn in by its own distance, `by[i]` the side from corner
+/// `i` to the next: on a free map the ground at the city's edge is drawn in from its streets
+/// and not from the edge.
+fn inset_polygon_by(polygon: &[[f64; 2]], by: &[f64]) -> Option<Vec<[f64; 2]>> {
     let n = polygon.len();
     // Each side's unit direction and its right normal, the way in.
     let side = |i: usize| {
@@ -228,15 +348,20 @@ fn inset_polygon(polygon: &[[f64; 2]], d: f64) -> Option<Vec<[f64; 2]>> {
     let mut inset = Vec::with_capacity(n);
     for (i, &at) in polygon.iter().enumerate() {
         let ((u, p), (v, q)) = (side((i + n - 1) % n), side(i));
+        let (dp, d) = (by[(i + n - 1) % n], by[i]);
         let det = p[0] * q[1] - p[1] * q[0];
         if det.abs() < 1e-9 {
-            if u[0] * v[0] + u[1] * v[1] > 0.0 {
+            if u[0] * v[0] + u[1] * v[1] > 0.0 && dp == d {
                 inset.push([at[0] + d * p[0], at[1] + d * p[1]]);
                 continue;
             }
             return None;
         }
-        inset.push([at[0] + d * (q[1] - p[1]) / det, at[1] + d * (p[0] - q[0]) / det]);
+        if dp == d {
+            inset.push([at[0] + d * (q[1] - p[1]) / det, at[1] + d * (p[0] - q[0]) / det]);
+        } else {
+            inset.push([at[0] + (dp * q[1] - d * p[1]) / det, at[1] + (d * p[0] - dp * q[0]) / det]);
+        }
     }
     Some(inset)
 }
@@ -245,21 +370,27 @@ fn inset_polygon(polygon: &[[f64; 2]], d: f64) -> Option<Vec<[f64; 2]>> {
 /// the ground between the kerbs of the streets round it, where `d` is half a street's width.
 /// 0 where nothing is left, the face too narrow somewhere for its sides to be drawn in.
 fn inset_area(polygon: &[[f64; 2]], d: f64) -> f64 {
+    inset_area_by(polygon, &vec![d; polygon.len()])
+}
+
+/// [`inset_area`] with each side drawn in by its own distance, as [`inset_polygon_by`] draws it.
+fn inset_area_by(polygon: &[[f64; 2]], by: &[f64]) -> f64 {
     let n = polygon.len();
     // The corners alone: a point along a straight side, where a street meets it, is not one.
-    let corners: Vec<[f64; 2]> = (0..n)
+    let proper: Vec<usize> = (0..n)
         .filter(|&i| {
             let (a, b, c) = (polygon[(i + n - 1) % n], polygon[i], polygon[(i + 1) % n]);
             let scale = (b[0] - a[0]).hypot(b[1] - a[1]) * (c[0] - b[0]).hypot(c[1] - b[1]);
             scale > 0.0 && turn(a, b, c).abs() > 1e-9 * scale
         })
-        .map(|i| polygon[i])
         .collect();
+    let corners: Vec<[f64; 2]> = proper.iter().map(|&i| polygon[i]).collect();
+    let by: Vec<f64> = proper.iter().map(|&i| by[i]).collect();
     let n = corners.len();
     if n < 3 {
         return 0.0;
     }
-    let Some(inset) = inset_polygon(&corners, d) else { return 0.0 };
+    let Some(inset) = inset_polygon_by(&corners, &by) else { return 0.0 };
     // A side drawn in that runs the other way has crossed the one facing it: nothing is left.
     for i in 0..n {
         let (a, b) = (inset[i], inset[(i + 1) % n]);
@@ -304,7 +435,7 @@ mod chosen {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Grid {
     pub columns: usize,
@@ -326,6 +457,12 @@ pub struct Grid {
 }
 
 impl Grid {
+    /// Whether the city was founded on no grid, the grid holding only what a free map shares
+    /// with it: no columns, and so no rows, block or edge.
+    pub fn is_unfounded(&self) -> bool {
+        self.columns == 0
+    }
+
     /// Metres from the buildings beside a street to the middle of its through lanes each way,
     /// the nearer way's and then the farther's: across the sidewalk, then half or all but half
     /// of the street's through lanes each way and the one lane between them.
@@ -333,6 +470,162 @@ impl Grid {
         let (half, street) = (self.lanes as f64 * self.lane_width / 2.0, (2 * self.lanes + 1) as f64 * self.lane_width);
         (self.sidewalk + half, self.sidewalk + street - half)
     }
+}
+
+/// A map that is not a grid: the city's extent, m, with its south-west corner at the origin,
+/// its streets' lanes, lane width and sidewalk, as a [`Grid`] has them, and the streets it was
+/// founded with, each by name and by its points on the plan. A street runs from the edge, or
+/// from another street, to the edge or another street, and the blocks are the faces between
+/// them, named by a point inside each. A map holds it as `[map]` with a `[[map.street]]` each.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Map {
+    /// The city's width and height, m.
+    pub size: [f64; 2],
+    /// Through lanes in each direction; an approach to a junction has a left-turn lane besides.
+    pub lanes: usize,
+    /// Metres a lane takes across the plan.
+    pub lane_width: f64,
+    /// Metres from a street's kerb to the buildings, on either side of every street.
+    pub sidewalk: f64,
+    /// The any-lane-turns trial, as [`Grid::any_lane_turns`] holds it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub any_lane_turns: bool,
+    /// The streets the city was founded with, in the order laid: the first street at a junction
+    /// is its first axis, and keeps its way where the junction gives way.
+    #[serde(rename = "street")]
+    pub streets: Vec<Founded>,
+}
+
+impl Map {
+    /// The map's founded streets laid out alone, before anything is built: the junctions they
+    /// make, and the faces between them, which are the city's blocks.
+    fn layout(&self) -> Result<plan::Network, String> {
+        let mut lay = plan::Layout::new();
+        for street in &self.streets {
+            lay.street(street.points.clone(), true);
+        }
+        lay.resolve()
+    }
+
+    /// Why the map founds no city, if it does not: its streets must lie within it, each from the
+    /// edge or another street to the edge or another street, never along the edge or through a
+    /// corner, joined to one another and reaching the edge at two gates or more, and must close
+    /// off at least one block, every block and every band beside the edge having room for
+    /// buildings between the sidewalks.
+    fn refusal(&self) -> Result<(), String> {
+        let [width, height] = self.size;
+        if !(width > 0.0 && height > 0.0 && width.is_finite() && height.is_finite()) {
+            return Err("map: the size must be positive".into());
+        }
+        if self.lanes == 0 || !(self.lane_width.is_finite() && self.lane_width > 0.0 && self.sidewalk.is_finite() && self.sidewalk > 0.0) {
+            return Err("map: every count and length must be positive".into());
+        }
+        if self.streets.is_empty() {
+            return Err("map: a city is founded with at least one street".into());
+        }
+        let tol = plan::RESOLUTION;
+        let on_edge = |p: [f64; 2]| p[0] < tol || p[0] > width - tol || p[1] < tol || p[1] > height - tol;
+        let at_corner = |p: [f64; 2]| (p[0] < tol || p[0] > width - tol) && (p[1] < tol || p[1] > height - tol);
+        for (i, street) in self.streets.iter().enumerate() {
+            let name = &street.name;
+            if name.trim().is_empty() {
+                return Err("map: every street has a name".into());
+            }
+            if self.streets[..i].iter().any(|s| s.name == *name) {
+                return Err(format!("map: two streets are named {name:?}"));
+            }
+            if street.points.len() < 2 {
+                return Err(format!("map: the street {name:?} runs between two points or more"));
+            }
+            for &p in &street.points {
+                if !p.iter().all(|v| v.is_finite()) || p[0] < -tol || p[0] > width + tol || p[1] < -tol || p[1] > height + tol {
+                    return Err(format!("map: the street {name:?} leaves the map at {p:?}"));
+                }
+            }
+            for &p in &street.points[1..street.points.len() - 1] {
+                if on_edge(p) {
+                    return Err(format!("map: the street {name:?} touches the edge at {p:?} between its ends"));
+                }
+            }
+            for &p in [street.points[0], street.points[street.points.len() - 1]].iter() {
+                if at_corner(p) {
+                    return Err(format!("map: the street {name:?} ends at the map's corner {p:?}"));
+                }
+            }
+            for w in street.points.windows(2) {
+                let same = |f: &dyn Fn([f64; 2]) -> bool| f(w[0]) && f(w[1]);
+                if same(&|p| p[0] < tol) || same(&|p| p[0] > width - tol) || same(&|p| p[1] < tol) || same(&|p| p[1] > height - tol) {
+                    return Err(format!("map: the street {name:?} runs along the edge from {:?} to {:?}", w[0], w[1]));
+                }
+            }
+        }
+        let net = self.layout().map_err(|e| format!("map: {e}"))?;
+        for j in &net.junctions {
+            if on_edge(j.at) && j.legs.len() != 1 {
+                return Err(format!("map: streets meet on the edge at {:?}", j.at));
+            }
+            if !on_edge(j.at) && j.legs.len() < 2 {
+                return Err(format!("map: a street ends at {:?} on no other street and not at the edge", j.at));
+            }
+        }
+        let gates: Vec<usize> = (0..net.junctions.len()).filter(|&j| net.junctions[j].legs.len() == 1).collect();
+        if gates.len() < 2 {
+            return Err("map: the streets reach the edge at fewer than two gates".into());
+        }
+        let mut reached = vec![false; net.junctions.len()];
+        let mut stack = vec![gates[0]];
+        reached[gates[0]] = true;
+        while let Some(j) = stack.pop() {
+            for leg in &net.junctions[j].legs {
+                let k = net.links[leg.out].to;
+                if !reached[k] {
+                    reached[k] = true;
+                    stack.push(k);
+                }
+            }
+        }
+        if let Some(j) = reached.iter().position(|&r| !r) {
+            return Err(format!("map: the streets at {:?} are not joined to the rest", net.junctions[j].at));
+        }
+        if net.faces.is_empty() {
+            return Err("map: the streets close off no block".into());
+        }
+        let grid = Grid { lanes: self.lanes, lane_width: self.lane_width, sidewalk: self.sidewalk, ..Grid::default() };
+        let d = grid.street_width() / 2.0 + self.sidewalk;
+        for face in &net.faces {
+            if inset_area(&face.polygon, d) <= 0.0 {
+                return Err(format!("map: the block at {:?} leaves no room for buildings between its streets' sidewalks", face.centre()));
+            }
+        }
+        for (polygon, edge) in bands(&net, self.size) {
+            if polygon[1..].iter().any(|&p| near(p, polygon[0])) {
+                return Err(format!("map: the street from the gate at {:?} leads back to it", polygon[0]));
+            }
+            let by: Vec<f64> = edge.iter().map(|&e| if e { 0.0 } else { d }).collect();
+            if inset_area_by(&polygon, &by) <= 0.0 {
+                return Err(format!("map: the ground between the edge and the street at {:?} leaves no room for buildings", polygon[0]));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A street a free map was founded with: its name, which a site names its gate by, and its
+/// points on the plan, m from the city's south-west corner, y up, as a [`Street`] has them.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Founded {
+    pub name: String,
+    pub points: Vec<[f64; 2]>,
+}
+
+/// A street a site names: by number on a grid, and by name on a free map.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum StreetName {
+    Number(usize),
+    Name(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -416,10 +709,13 @@ pub enum Side {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Site {
-    pub side: Side,
-    /// The street, from 1: counted from the south on the west and east sides, and from the west
-    /// on the north and south.
-    pub street: usize,
+    /// The side of the city the gate is on. Every site on a grid names one; on a free map a
+    /// site names one only where its street meets the edge at both ends.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<Side>,
+    /// The street: on a grid by number from 1, counted from the south on the west and east sides
+    /// and from the west on the north and south; on a free map by name.
+    pub street: StreetName,
     /// The land use, by its ITE code.
     pub land_use: String,
     #[serde(default)]
@@ -478,9 +774,16 @@ impl Land for Site {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Block {
-    /// The block, from 1: counted from the west, and from the south.
+    /// The block, from 1: counted from the west, and from the south. On a free map the level
+    /// leaves them out and names the block by `at`, and [`StarterCity::parse`] numbers it, a
+    /// block of the map's being its column, from 1 in the plan's order, at row 0.
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub column: usize,
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub row: usize,
+    /// A point inside the block, m on the plan, which names it on a free map; none on a grid.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<[f64; 2]>,
     /// The land use, by its ITE code.
     pub land_use: String,
     #[serde(default)]
@@ -495,6 +798,10 @@ pub struct Block {
     /// the level does not, though a map the game saved holds it for a block cut.
     #[serde(default, skip_serializing_if = "Part::is_whole")]
     pub part: Part,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 /// Which of a block's parts a [`Block`]'s use stands on: the whole block, the half of one cut
@@ -667,6 +974,9 @@ impl Grid {
 struct Plan {
     /// The streets as geometry, whose faces the blocks stand on.
     net: plan::Network,
+    /// On a free map, the faces of the founded streets alone, which are its blocks, in the
+    /// plan's order; none on a grid, whose blocks are its cells.
+    blocks: Vec<plan::Face>,
     graph: LaneGraph,
     lines: Vec<StopLine>,
     gates: Vec<Gate>,
@@ -847,7 +1157,26 @@ fn give_way(
 
 impl StarterCity {
     pub fn parse(text: &str) -> Result<Self, String> {
-        let city: StarterCity = toml::from_str(text).map_err(|e| e.to_string())?;
+        let mut city: StarterCity = toml::from_str(text).map_err(|e| e.to_string())?;
+        if let Some(map) = &city.map {
+            if !city.grid.is_unfounded() {
+                return Err("a city is founded on a grid or on a map, not both".into());
+            }
+            map.refusal()?;
+            city.grid = Grid {
+                columns: 0,
+                rows: 0,
+                block: 0.0,
+                edge: 0.0,
+                lanes: map.lanes,
+                lane_width: map.lane_width,
+                sidewalk: map.sidewalk,
+                any_lane_turns: map.any_lane_turns,
+            };
+            if !city.built.is_empty() || !city.controls.is_empty() {
+                return Err("built: a city founded on a map has no lattice to build on".into());
+            }
+        }
         let s = &city.signals;
         if s.amber < 0.0 || s.all_red < 0.0 {
             return Err("signals: amber and all-red are at least 0".into());
@@ -859,19 +1188,40 @@ impl StarterCity {
             return Err(format!("signals: a {} s cycle leaves no north–south green", s.cycle));
         }
         let g = &city.grid;
-        if g.columns == 0 || g.rows == 0 || g.lanes == 0 || g.block <= 0.0 || g.edge <= 0.0 || g.lane_width <= 0.0 || g.sidewalk <= 0.0 {
-            return Err("grid: every count and length must be positive".into());
-        }
-        if g.street_width() + 2.0 * g.sidewalk >= g.block.min(g.edge) {
-            return Err("grid: streets and their sidewalks leave no room for a block between them".into());
+        if city.map.is_none() {
+            if g.columns == 0 || g.rows == 0 || g.lanes == 0 || g.block <= 0.0 || g.edge <= 0.0 || g.lane_width <= 0.0 || g.sidewalk <= 0.0
+            {
+                return Err("grid: every count and length must be positive".into());
+            }
+            if g.street_width() + 2.0 * g.sidewalk >= g.block.min(g.edge) {
+                return Err("grid: streets and their sidewalks leave no room for a block between them".into());
+            }
         }
         for site in &city.demand.sites {
-            let streets = match site.side {
-                Side::West | Side::East => g.rows,
-                Side::North | Side::South => g.columns,
-            };
-            if !(1..=streets).contains(&site.street) {
-                return Err(format!("demand: the {:?} side has streets 1 to {streets}, not {}", site.side, site.street));
+            match (&city.map, &site.street, site.side) {
+                (None, StreetName::Number(street), Some(side)) => {
+                    let streets = match side {
+                        Side::West | Side::East => g.rows,
+                        Side::North | Side::South => g.columns,
+                    };
+                    if !(1..=streets).contains(street) {
+                        return Err(format!("demand: the {side:?} side has streets 1 to {streets}, not {street}"));
+                    }
+                }
+                (None, StreetName::Number(_), None) => {
+                    return Err(format!("demand: a site of land use {} on a grid names the side its gate is on", site.land_use));
+                }
+                (None, StreetName::Name(name), _) => {
+                    return Err(format!("demand: a site on a grid names its street by number, not {name:?}"));
+                }
+                (Some(map), StreetName::Name(name), _) => {
+                    if !map.streets.iter().any(|s| s.name == *name) {
+                        return Err(format!("demand: the map has no street named {name:?}"));
+                    }
+                }
+                (Some(_), StreetName::Number(n), _) => {
+                    return Err(format!("demand: a site on a map names its street by name, not {n}"));
+                }
             }
             if let Some(e) = size_refusal([site.dwellings, site.floor_area, site.leasable_area], "site", &site.land_use) {
                 return Err(e);
@@ -881,7 +1231,13 @@ impl StarterCity {
             }
         }
         for b in &city.demand.blocks {
-            if !(1..g.columns).contains(&b.column) || !(1..g.rows).contains(&b.row) {
+            if city.map.is_some() {
+                if b.column != 0 || b.row != 0 || b.at.is_none() {
+                    return Err("demand: a block on a map is named by a point `at` inside it, not a column and row".into());
+                }
+            } else if b.at.is_some() {
+                return Err("demand: a block on a grid is named by its column and row, not a point".into());
+            } else if !(1..g.columns).contains(&b.column) || !(1..g.rows).contains(&b.row) {
                 return Err(format!(
                     "demand: the blocks run from column 1 to {} and row 1 to {}, not column {} and row {}",
                     g.columns - 1,
@@ -923,6 +1279,46 @@ impl StarterCity {
                 return Err(format!("junction: no control can be chosen at {at:?}"));
             }
         }
+        if city.map.is_some() {
+            // A founded junction runs signals unless the level chooses give-way for it, and
+            // signals must group its legs on two axes.
+            let plan = city.plan();
+            for (j, junction) in plan.net.junctions.iter().enumerate().take(plan.net.declared) {
+                if junction.legs.len() >= 3 && plan.signalled[j] {
+                    if let Some(e) = two_axes_refusal(junction, plan.axis[j]) {
+                        return Err(format!("map: the junction at {:?} {e}; a [[junction]] there may choose give-way", junction.at));
+                    }
+                }
+            }
+            for gate in &plan.gates {
+                for site in city.demand.sites.iter().filter(|s| city.street_number(&s.street) == Some(gate.street)) {
+                    let name = &city.map.as_ref().expect("a free map").streets[gate.street - 1].name;
+                    let gates = plan.gates.iter().filter(|g| g.street == gate.street).count();
+                    match site.side {
+                        None if gates > 1 => {
+                            return Err(format!("demand: the street {name:?} meets the edge at both ends, so a site on it names the side"));
+                        }
+                        Some(side) if !plan.gates.iter().any(|g| g.street == gate.street && g.side == side) => {
+                            return Err(format!("demand: the street {name:?} does not meet the {side:?} side"));
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            for site in &city.demand.sites {
+                let street = city.street_number(&site.street).expect("the site's street is checked");
+                if !plan.gates.iter().any(|g| g.street == street) {
+                    return Err(format!("demand: the street {:?} does not meet the edge, so no site lies beyond it", site.street));
+                }
+            }
+            for b in &mut city.demand.blocks {
+                let at = b.at.expect("a block on a map has a point");
+                let Some(n) = plan.blocks.iter().position(|f| f.contains(at)) else {
+                    return Err(format!("demand: no block lies at {at:?}"));
+                };
+                b.column = n + 1;
+            }
+        }
         for b in &city.demand.blocks {
             if !city.cut(b.column, b.row).unwrap_or(vec![Part::Whole]).contains(&b.part) {
                 return Err(format!(
@@ -951,8 +1347,102 @@ impl StarterCity {
         if !self.closed.is_empty() {
             return Err("the map holds no closed streets, so a city with one is not saved".into());
         }
-        let text = toml::to_string(self).map_err(|e| e.to_string())?;
+        let mut saved = self.clone();
+        if let Some(map) = &mut saved.map {
+            map.any_lane_turns = saved.grid.any_lane_turns;
+            let plan = self.plan();
+            for b in &mut saved.demand.blocks {
+                b.at = Some(inside(&plan.blocks[b.column - 1]));
+                (b.column, b.row) = (0, 0);
+            }
+        }
+        let text = toml::to_string(&saved).map_err(|e| e.to_string())?;
         Ok(format!("# A city saved from the game, as it stood: its grid, signals and demand.\n\n{text}"))
+    }
+
+    /// Whether the city was founded on a free map rather than a grid.
+    pub fn free(&self) -> bool {
+        self.map.is_some()
+    }
+
+    /// The city's extent, m: its width and height, with its south-west corner at the origin.
+    pub fn size(&self) -> [f64; 2] {
+        match &self.map {
+            Some(map) => map.size,
+            None => {
+                let Grid { columns, rows, block, edge, .. } = self.grid;
+                [2.0 * edge + (columns - 1) as f64 * block, 2.0 * edge + (rows - 1) as f64 * block]
+            }
+        }
+    }
+
+    /// The city's blocks, each by its column and row: on a grid from the south-west a row at a
+    /// time; on a free map each block between the founded streets, in the plan's order, from
+    /// column 1 of row 0.
+    pub fn cells(&self) -> Vec<(usize, usize)> {
+        match &self.map {
+            Some(_) => (1..=self.plan().blocks.len()).map(|n| (n, 0)).collect(),
+            None => (1..self.grid.rows).flat_map(|r| (1..self.grid.columns).map(move |c| (c, r))).collect(),
+        }
+    }
+
+    /// The distance between the centres of the blocks `a` and `b`, m: on a grid along the
+    /// streets, a junction's spacing a block; on a free map as the crow flies between the
+    /// centres of the founded faces.
+    pub fn block_distance(&self, a: (usize, usize), b: (usize, usize)) -> f64 {
+        match &self.map {
+            Some(_) => {
+                let plan = self.plan();
+                let (p, q) = (plan.blocks[a.0 - 1].centre(), plan.blocks[b.0 - 1].centre());
+                (p[0] - q[0]).hypot(p[1] - q[1])
+            }
+            None => (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * self.grid.block,
+        }
+    }
+
+    /// The number of the founded street a site names, as a [`Gate`] carries it: the number
+    /// itself on a grid, and on a free map the street's place among the map's, from 1; none
+    /// where the map has no street of that name.
+    pub fn street_number(&self, street: &StreetName) -> Option<usize> {
+        match (street, &self.map) {
+            (StreetName::Number(n), _) => Some(*n),
+            (StreetName::Name(name), Some(map)) => map.streets.iter().position(|s| s.name == *name).map(|i| i + 1),
+            (StreetName::Name(_), None) => None,
+        }
+    }
+
+    /// The stretches of the founded streets, m on the plan, each from one of its points to the
+    /// next: a grid's rows and columns from edge to edge, and a map's streets by their points.
+    pub fn founded_stretches(&self) -> Vec<([f64; 2], [f64; 2])> {
+        match &self.map {
+            Some(map) => map.streets.iter().flat_map(|s| s.points.windows(2).map(|w| (w[0], w[1]))).collect(),
+            None => {
+                let (xs, ys) = self.lattice();
+                let [width, height] = self.size();
+                let founded =
+                    |line: &[f64]| line.iter().copied().enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, v)| v).collect::<Vec<f64>>();
+                let mut stretches: Vec<([f64; 2], [f64; 2])> = founded(&ys).into_iter().map(|y| ([0.0, y], [width, y])).collect();
+                stretches.extend(founded(&xs).into_iter().map(|x| ([x, 0.0], [x, height])));
+                stretches
+            }
+        }
+    }
+
+    /// The ground each part of the block at `column` and `row` has for buildings: the corners
+    /// of its face drawn in by half a street and a sidewalk, clockwise, in the order of
+    /// [`cut`](Self::cut); a part too narrow for any is left out.
+    pub fn block_ground(&self, column: usize, row: usize) -> Vec<Vec<[f64; 2]>> {
+        let plan = self.plan();
+        let d = self.grid.street_width() / 2.0 + self.grid.sidewalk;
+        let mut named = self.named(&plan, column, row);
+        named.sort_by_key(|n| n.1);
+        named
+            .into_iter()
+            .filter_map(|(f, _)| {
+                let polygon = &plan.net.faces[f].polygon;
+                (inset_area(polygon, d) > 0.0).then(|| inset_polygon(&corners_of(polygon), d)).flatten()
+            })
+            .collect()
     }
 
     /// The lines of the lattice streets may be built on, m from the city's south-west corner:
@@ -962,6 +1452,9 @@ impl StarterCity {
     /// street's, and one at an even place, but for the first and last, runs through blocks.
     pub fn lattice(&self) -> (Vec<f64>, Vec<f64>) {
         let Grid { columns, rows, block, edge, .. } = self.grid;
+        if self.grid.is_unfounded() {
+            return (Vec::new(), Vec::new());
+        }
         let line = |n: usize| {
             let far = 2.0 * edge + (n - 1) as f64 * block;
             std::iter::once(edge / 2.0).chain((0..2 * n - 1).map(|c| edge + c as f64 * block / 2.0)).chain([far - edge / 2.0]).collect()
@@ -1003,7 +1496,7 @@ impl StarterCity {
     /// the block it fills, or else by its centre.
     pub fn cut(&self, column: usize, row: usize) -> Option<Vec<Part>> {
         let plan = self.plan();
-        let named = self.named(&plan.net, column, row);
+        let named = self.named(&plan, column, row);
         match named.len() {
             0 => panic!("the block at column {column}, row {row} stands on no face"),
             1 => None,
@@ -1019,13 +1512,25 @@ impl StarterCity {
     /// face round it, clockwise, on the middle lines of the streets round it.
     pub fn footprint(&self, column: usize, row: usize, part: Part) -> Vec<[f64; 2]> {
         let plan = self.plan();
-        plan.net.faces[self.face(&plan.net, column, row, part)].polygon.clone()
+        plan.net.faces[self.face(&plan, column, row, part)].polygon.clone()
     }
 
-    /// The faces of `net` whose centres lie within the block at `column` and `row`, each with
+    /// The faces of `plan` whose centres lie within the block at `column` and `row`, each with
     /// its name: the named part whose rectangle it fills, within the plan's resolution, or else
-    /// its centre.
-    fn named(&self, net: &plan::Network, column: usize, row: usize) -> Vec<(usize, Part)> {
+    /// its centre; on a free map, the whole where the block is one face, or else each by its
+    /// centre.
+    fn named(&self, plan: &Plan, column: usize, row: usize) -> Vec<(usize, Part)> {
+        let net = &plan.net;
+        let by_centre = |f: &plan::Face| Part::At(f.centre().map(|v| (v / plan::RESOLUTION).round() as i64));
+        if self.map.is_some() {
+            assert!(row == 0 && (1..=plan.blocks.len()).contains(&column), "no block at column {column}, row {row}");
+            let block = &plan.blocks[column - 1];
+            let within: Vec<(usize, &plan::Face)> = net.faces.iter().enumerate().filter(|(_, f)| block.contains(f.centre())).collect();
+            return match within.len() {
+                1 => vec![(within[0].0, Part::Whole)],
+                _ => within.into_iter().map(|(i, f)| (i, by_centre(f))).collect(),
+            };
+        }
         let Grid { columns, rows, block, edge, .. } = self.grid;
         assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
         let (x, y) = (edge + (column - 1) as f64 * block, edge + (row - 1) as f64 * block);
@@ -1047,7 +1552,7 @@ impl StarterCity {
                     }
                 }
             }
-            Part::At(f.centre().map(|v| (v / plan::RESOLUTION).round() as i64))
+            by_centre(f)
         };
         let within = |f: &plan::Face| {
             let c = f.centre();
@@ -1056,9 +1561,9 @@ impl StarterCity {
         net.faces.iter().enumerate().filter(|(_, f)| within(f)).map(|(i, f)| (i, name(f))).collect()
     }
 
-    /// The face of `net` that is `part` of the block at `column` and `row`.
-    fn face(&self, net: &plan::Network, column: usize, row: usize, part: Part) -> usize {
-        self.named(net, column, row)
+    /// The face of `plan` that is `part` of the block at `column` and `row`.
+    fn face(&self, plan: &Plan, column: usize, row: usize, part: Part) -> usize {
+        self.named(plan, column, row)
             .into_iter()
             .find(|n| n.1 == part)
             .map(|n| n.0)
@@ -1097,8 +1602,12 @@ impl StarterCity {
 
     /// Whether `at` on the plan lies within the grid, on or inside the founded streets round it.
     fn within_grid(&self, at: [f64; 2]) -> bool {
-        let Grid { columns, rows, block, edge, .. } = self.grid;
         let tol = plan::RESOLUTION;
+        if self.map.is_some() {
+            let [width, height] = self.size();
+            return -tol <= at[0] && at[0] <= width + tol && -tol <= at[1] && at[1] <= height + tol;
+        }
+        let Grid { columns, rows, block, edge, .. } = self.grid;
         let (east, north) = (edge + (columns - 1) as f64 * block, edge + (rows - 1) as f64 * block);
         edge - tol <= at[0] && at[0] <= east + tol && edge - tol <= at[1] && at[1] <= north + tol
     }
@@ -1150,6 +1659,9 @@ impl StarterCity {
     /// together make a ring round it.
     pub fn ring(&self) -> Vec<Segment> {
         let (xs, ys) = self.lattice();
+        if xs.is_empty() {
+            return Vec::new();
+        }
         let (x, y) = (xs.len() - 1, ys.len() - 1);
         let band = |s: &Segment| if s.a[1] == s.b[1] { [0, y].contains(&s.a[1]) } else { [0, x].contains(&s.a[0]) };
         self.buildable().into_iter().filter(band).collect()
@@ -1216,8 +1728,7 @@ impl StarterCity {
         if points.len() < 2 {
             return Some("a street runs between at least two points".into());
         }
-        let Grid { columns, rows, block, edge, .. } = self.grid;
-        let (width, height) = (2.0 * edge + (columns - 1) as f64 * block, 2.0 * edge + (rows - 1) as f64 * block);
+        let [width, height] = self.size();
         let tol = plan::RESOLUTION;
         for &p in points {
             if !(p[0] > tol && p[0] < width - tol && p[1] > tol && p[1] < height - tol) {
@@ -1272,12 +1783,30 @@ impl StarterCity {
         None
     }
 
-    /// Whether junction `j` of `net`, the city laid out, runs signals: every founded junction
-    /// inside the grid does, a built street's as [`control_at`](Self::control_at) says, and a gate
-    /// has none.
+    /// Whether junction `j` of `net`, the city laid out, runs signals.
     fn signalled(&self, net: &plan::Network, j: usize) -> bool {
-        let Grid { columns, rows, .. } = self.grid;
-        j < rows * columns || (j >= net.declared && self.control_at(net.junctions[j].at) == Control::Signals)
+        self.control_of(net, j) == Some(Control::Signals)
+    }
+
+    /// Who controls junction `j` of `net`, the city laid out: signals at every founded junction
+    /// inside the grid, and nothing at the lattice's points on the edge; on a free map, at a
+    /// founded junction, the level's choice or signals; at a built street's junction the
+    /// player's choice or the default ([`control_at`](Self::control_at)); and nothing at a gate.
+    fn control_of(&self, net: &plan::Network, j: usize) -> Option<Control> {
+        let junction = &net.junctions[j];
+        if junction.legs.len() < 2 {
+            return None;
+        }
+        if self.map.is_none() {
+            let Grid { columns, rows, .. } = self.grid;
+            if j < rows * columns {
+                return Some(Control::Signals);
+            }
+            if j < net.declared {
+                return None;
+            }
+        }
+        Some(self.control_at(junction.at))
     }
 
     /// Why signals at the junction at `at` on the plan, m, are refused, if one is there and they
@@ -1400,11 +1929,25 @@ impl StarterCity {
     /// [`layout`](Self::layout) lays it; or which street would lie along another, which no plan
     /// may hold.
     fn layout_of(&self, built: &[Segment], streets: &[Street]) -> Result<plan::Network, String> {
+        let mut lay = plan::Layout::new();
+        if let Some(map) = &self.map {
+            // The founded junctions are declared in the order the founded streets alone make
+            // them, so their numbers hold whatever is built.
+            for j in &map.layout()?.junctions {
+                lay.declare(j.at);
+            }
+            for street in &map.streets {
+                lay.street(street.points.clone(), true);
+            }
+            for street in streets {
+                lay.street(street.points.clone(), false);
+            }
+            return lay.resolve();
+        }
         let Grid { columns, rows, block, edge, .. } = self.grid;
         let width = 2.0 * edge + (columns - 1) as f64 * block;
         let height = 2.0 * edge + (rows - 1) as f64 * block;
         let inner = |c: usize, r: usize| [edge + c as f64 * block, edge + r as f64 * block];
-        let mut lay = plan::Layout::new();
         for r in 0..rows {
             for c in 0..columns {
                 lay.declare(inner(c, r));
@@ -1466,6 +2009,7 @@ impl StarterCity {
     fn plan(&self) -> Shared {
         let from = (
             self.grid.clone(),
+            self.map.clone(),
             self.signals.clone(),
             self.built.clone(),
             self.works.clone(),
@@ -1486,21 +2030,15 @@ impl StarterCity {
 
     fn lay(&self) -> Plan {
         use std::f64::consts::PI;
-        let Grid { columns, rows, lanes, .. } = self.grid;
+        let lanes = self.grid.lanes;
         let net = self.layout();
+        let blocks = self.map.as_ref().map_or_else(Vec::new, |m| m.layout().expect("the map's streets lay none along another").faces);
         let mut g = LaneGraph::new();
         for j in &net.junctions {
             g.add_junction(j.at);
         }
-        // Who controls each junction: signals at every founded one inside the grid, the player's
-        // choice or the default at a built street's, and nothing at a gate.
-        let mut control = vec![None; g.junction_count()];
-        for c in control.iter_mut().take(rows * columns) {
-            *c = Some(Control::Signals);
-        }
-        for (j, c) in control.iter_mut().enumerate().skip(net.declared) {
-            *c = Some(self.control_at(net.junctions[j].at));
-        }
+        // Who controls each junction ([`control_of`](Self::control_of)).
+        let control: Vec<Option<Control>> = (0..g.junction_count()).map(|j| self.control_of(&net, j)).collect();
         // Each junction's first axis, the street laid earliest among those that meet there.
         let axis: Vec<f64> = (0..net.junctions.len()).map(|j| axis_of(&net, j)).collect();
         // The points works meet a street at, where no junction is laid yet: the lattice works'
@@ -1520,7 +2058,6 @@ impl StarterCity {
         let ends: Vec<(JunctionId, JunctionId)> = net.links.iter().map(|l| (JunctionId(l.from), JunctionId(l.to))).collect();
         let streets: Vec<Vec<usize>> = net.streets.iter().flat_map(|s| [s.forward.clone(), s.back.clone()]).collect();
         let founded = net.founded;
-        let founded_streets = 2 * (rows + columns);
 
         // How many legs a junction has, and the ways out of the junction each link goes into: the
         // legs it may go through to, turn left on to and turn right on to, by the angle between
@@ -1681,21 +2218,7 @@ impl StarterCity {
             }
         }
 
-        // Streets come in pairs, one each way along a chain of junctions, so a street's
-        // first link starts where its pair's last link ends. Rows run from the south, west to
-        // east and back, then columns from the west, south to north and back.
-        let gates = (0..founded_streets)
-            .map(|s| {
-                let (n, back) = (s / 2, s % 2 == 1);
-                let (side, street) = match (n < rows, back) {
-                    (true, false) => (Side::West, n + 1),
-                    (true, true) => (Side::East, n + 1),
-                    (false, false) => (Side::South, n - rows + 1),
-                    (false, true) => (Side::North, n - rows + 1),
-                };
-                Gate { entry: LinkId(streets[s][0]), exit: LinkId(*streets[s ^ 1].last().unwrap()), side, street }
-            })
-            .collect();
+        let gates = self.gates_of(&net, &streets);
         let mut yields = Vec::new();
         if self.signals.permissive_left {
             for lanes in &into {
@@ -1722,7 +2245,50 @@ impl StarterCity {
             give_way(&g, lanes, axis[j], &mut conflicts, &mut yields);
         }
         let signalled = control.iter().map(|c| *c == Some(Control::Signals)).collect();
-        Plan { net, graph: g, lines, gates, conflicts, yields, axis, signalled }
+        Plan { net, blocks, graph: g, lines, gates, conflicts, yields, axis, signalled }
+    }
+
+    /// The gates of `net`, the city laid out, where its founded streets end on the city's edge,
+    /// `streets` being each street's links forward then back. Streets come in pairs, one each
+    /// way along a chain of junctions, so a street's first link starts where its pair's last
+    /// link ends. Each founded street's gate at its start, then at its end, if it has them: a
+    /// grid's rows from the south, west to east and back, then its columns from the west, south
+    /// to north and back; a map's streets in its order, each numbered by its place from 1.
+    fn gates_of(&self, net: &plan::Network, streets: &[Vec<usize>]) -> Vec<Gate> {
+        let (count, number): (usize, Box<dyn Fn(usize) -> usize>) = match &self.map {
+            Some(map) => (map.streets.len(), Box::new(|n| n + 1)),
+            None => {
+                let rows = self.grid.rows;
+                (rows + self.grid.columns, Box::new(move |n| if n < rows { n + 1 } else { n - rows + 1 }))
+            }
+        };
+        let [width, height] = self.size();
+        let side_at = |p: [f64; 2]| {
+            let tol = plan::RESOLUTION;
+            if p[0] < tol {
+                Some(Side::West)
+            } else if p[0] > width - tol {
+                Some(Side::East)
+            } else if p[1] < tol {
+                Some(Side::South)
+            } else if p[1] > height - tol {
+                Some(Side::North)
+            } else {
+                None
+            }
+        };
+        let mut gates = Vec::new();
+        for n in 0..count {
+            let (forward, back) = (&streets[2 * n], &streets[2 * n + 1]);
+            let (first, last) = (net.junctions[net.links[forward[0]].from].at, net.junctions[net.links[*forward.last().unwrap()].to].at);
+            if let Some(side) = side_at(first) {
+                gates.push(Gate { entry: LinkId(forward[0]), exit: LinkId(*back.last().unwrap()), side, street: number(n) });
+            }
+            if let Some(side) = side_at(last) {
+                gates.push(Gate { entry: LinkId(back[0]), exit: LinkId(*forward.last().unwrap()), side, street: number(n) });
+            }
+        }
+        gates
     }
 
     /// The city's streets in `build`'s micro simulation, with its lines and conflict points
@@ -1763,7 +2329,7 @@ impl StarterCity {
     /// them.
     pub fn walkway(&self) -> (Walkway, Vec<Crossing>) {
         let Grid { columns, rows, block, edge, sidewalk: s, .. } = self.grid;
-        let (width, height) = (2.0 * edge + (columns - 1) as f64 * block, 2.0 * edge + (rows - 1) as f64 * block);
+        let [width, height] = self.size();
         let xs: Vec<f64> = (0..columns).map(|c| edge + c as f64 * block).collect();
         let ys: Vec<f64> = (0..rows).map(|r| edge + r as f64 * block).collect();
         let h = self.grid.street_width() / 2.0;
@@ -1967,6 +2533,19 @@ impl StarterCity {
                 cross(&mut w, &mut crossings, j, i);
             }
         }
+        let least = |polygon: &[[f64; 2]]| key(polygon.iter().fold([f64::MAX; 2], |m, p| [m[0].min(p[0]), m[1].min(p[1])]));
+        if let Some(map) = &self.map {
+            // The blocks between the streets, then the bands between them and the edge, from
+            // the west and the south.
+            let mut regions: Vec<(Vec<[f64; 2]>, Vec<bool>)> =
+                net.faces.iter().map(|f| (f.polygon.clone(), vec![false; f.polygon.len()])).collect();
+            regions.extend(bands(net, map.size));
+            regions.sort_by_key(|(polygon, _)| least(polygon));
+            for (polygon, edge) in &regions {
+                self.face_walls(&mut w, net, polygon, edge, &reach, h, s);
+            }
+            return (w, crossings);
+        }
         // Blocks between the streets, and the city's edge: each bound, and whether a street,
         // rather than the edge, lies beyond it.
         let spans = |at: &[f64], to: f64| -> Vec<(f64, f64, bool, bool)> {
@@ -1982,13 +2561,9 @@ impl StarterCity {
                     // The faces within the block, west to east and south to north.
                     let within = |p: [f64; 2]| x0 <= p[0] && p[0] <= x1 && y0 <= p[1] && p[1] <= y1;
                     let mut faces: Vec<&plan::Face> = net.faces.iter().filter(|f| within(f.centre())).collect();
-                    let least = |f: &plan::Face| {
-                        let (x, y) = key(f.polygon.iter().fold([f64::MAX; 2], |m, p| [m[0].min(p[0]), m[1].min(p[1])]));
-                        (x, y)
-                    };
-                    faces.sort_by_key(|f| least(f));
+                    faces.sort_by_key(|f| least(&f.polygon));
                     for face in faces {
-                        self.face_walls(&mut w, net, face, &reach, h, s);
+                        self.face_walls(&mut w, net, &face.polygon, &vec![false; face.polygon.len()], &reach, h, s);
                     }
                     continue;
                 }
@@ -2015,24 +2590,29 @@ impl StarterCity {
         (w, crossings)
     }
 
-    /// The walls of `face`, a block or a part of one: along its building line, the face drawn in
-    /// by half a street and a sidewalk, anticlockwise from its south-western corner, where the
-    /// face has room for one; then along its kerbs, the face drawn in by half a street, flattest
-    /// first and from the south, each from its western end, and open for a sidewalk's width
-    /// where a crossing meets it, `reach` out along the leg from the junction, as
-    /// [`walkway`](Self::walkway) lays them: from a corner out to the crossing, and either side of
-    /// where one lands on a kerb that runs straight on.
-    fn face_walls(&self, w: &mut Walkway, net: &plan::Network, face: &plan::Face, reach: &[Vec<f64>], h: f64, s: f64) {
-        let polygon = &face.polygon;
+    /// The walls of the region `polygon`, a block or a part of one, or a band beside the city's
+    /// edge, `edge[i]` whether its side from vertex `i` lies along the edge, where there is no
+    /// street to draw in from: along its building line, the region drawn in by half a street and
+    /// a sidewalk, anticlockwise from its south-western corner, where it has room for one; then
+    /// along its kerbs, the region drawn in by half a street, flattest first and from the south,
+    /// each from its western end, and open for a sidewalk's width where a crossing meets it,
+    /// `reach` out along the leg from the junction, as [`walkway`](Self::walkway) lays them: from
+    /// a corner out to the crossing, and either side of where one lands on a kerb that runs
+    /// straight on.
+    #[allow(clippy::too_many_arguments)]
+    fn face_walls(&self, w: &mut Walkway, net: &plan::Network, polygon: &[[f64; 2]], edge: &[bool], reach: &[Vec<f64>], h: f64, s: f64) {
         let n = polygon.len();
         let straight = |i: usize| {
             let (a, b, c) = (polygon[(i + n - 1) % n], polygon[i], polygon[(i + 1) % n]);
             let scale = (b[0] - a[0]).hypot(b[1] - a[1]) * (c[0] - b[0]).hypot(c[1] - b[1]);
             turn(a, b, c).abs() <= 1e-9 * scale
         };
-        let corners: Vec<[f64; 2]> = (0..n).filter(|&i| !straight(i)).map(|i| polygon[i]).collect();
-        if inset_area(polygon, h + s) > 0.0 {
-            if let Some(line) = inset_polygon(&corners, h + s) {
+        let proper: Vec<usize> = (0..n).filter(|&i| !straight(i)).collect();
+        let corners: Vec<[f64; 2]> = proper.iter().map(|&i| polygon[i]).collect();
+        let by = |d: f64| -> Vec<f64> { edge.iter().map(|&e| if e { 0.0 } else { d }).collect() };
+        if inset_area_by(polygon, &by(h + s)) > 0.0 {
+            let corner_by: Vec<f64> = proper.iter().map(|&i| if edge[i] { 0.0 } else { h + s }).collect();
+            if let Some(line) = inset_polygon_by(&corners, &corner_by) {
                 let m = line.len();
                 let from = (0..m).min_by(|&a, &b| line[a][0].total_cmp(&line[b][0]).then(line[a][1].total_cmp(&line[b][1]))).unwrap();
                 // Anticlockwise: the clockwise line read backwards.
@@ -2042,12 +2622,12 @@ impl StarterCity {
                 }
             }
         }
-        let Some(kerb) = inset_polygon(polygon, h) else { return };
+        let Some(kerb) = inset_polygon_by(polygon, &by(h)) else { return };
         // Where the kerb from vertex `i` is open, m along the side leaving it the way `d` points:
         // from the kerb's end out to the crossing's far edge at a corner, and about the crossing
         // where the kerb runs straight through.
         let open = |i: usize, d: [f64; 2], from: [f64; 2]| -> Option<(f64, f64)> {
-            let j = net.junction_at(polygon[i]).expect("a face's corner is a junction");
+            let j = net.junction_at(polygon[i])?;
             let junction = &net.junctions[j];
             if junction.legs.len() < 3 {
                 return None;
@@ -2063,10 +2643,12 @@ impl StarterCity {
             Some(if straight(i) { (r - s / 2.0, r + s / 2.0) } else { (0.0, r + s / 2.0) })
         };
         // Each kerb from one corner to the next, through any vertex where it runs straight on,
-        // less its openings.
+        // less its openings; along the edge there is none.
         let mut walls: Vec<([f64; 2], [f64; 2])> = Vec::new();
-        let proper: Vec<usize> = (0..n).filter(|&i| !straight(i)).collect();
         for (k, &i) in proper.iter().enumerate() {
+            if edge[i] {
+                continue;
+            }
             let end = proper[(k + 1) % proper.len()];
             let (a, b) = (kerb[i], kerb[end]);
             let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
@@ -2106,6 +2688,15 @@ impl StarterCity {
         }
     }
 
+    /// The junctions whose control is chosen by their point, with
+    /// [`control_at`](Self::control_at): a built street's where three or more legs meet off the
+    /// lattice, and on a free map the founded junctions where three or more meet.
+    pub fn chosen_junctions(&self) -> Vec<[f64; 2]> {
+        let plan = self.plan();
+        let founded = if self.free() { 0 } else { plan.net.declared };
+        plan.net.junctions[founded..].iter().filter(|j| j.legs.len() >= 3 && self.lattice_point(j.at).is_none()).map(|j| j.at).collect()
+    }
+
     /// The city's gates.
     pub fn gates(&self) -> Vec<Gate> {
         self.plan().gates.clone()
@@ -2114,7 +2705,7 @@ impl StarterCity {
     /// The sites behind `gate`.
     pub fn sites_at(&self, gate: &Gate) -> impl Iterator<Item = &Site> {
         let (side, street) = (gate.side, gate.street);
-        self.demand.sites.iter().filter(move |s| s.side == side && s.street == street)
+        self.demand.sites.iter().filter(move |s| self.street_number(&s.street) == Some(street) && s.side.is_none_or(|x| x == side))
     }
 
     /// The kerbs of the block at `column` and `row`, from 1: the links that run past it with
@@ -2135,7 +2726,7 @@ impl StarterCity {
     pub fn kerbs_of(&self, column: usize, row: usize, part: Part) -> Vec<LinkId> {
         let plan = self.plan();
         let net = &plan.net;
-        let face = &net.faces[self.face(net, column, row, part)];
+        let face = &net.faces[self.face(&plan, column, row, part)];
         let ends = |l: usize| (net.junctions[net.links[l].from].at, net.junctions[net.links[l].to].at);
         let direction = |l: usize| {
             let (a, b) = ends(l);
@@ -2214,11 +2805,11 @@ impl StarterCity {
     fn parts(&self) -> Vec<BlockParts> {
         let plan = self.plan();
         let half = self.grid.street_width() / 2.0;
-        let cells = (1..self.grid.rows).flat_map(|r| (1..self.grid.columns).map(move |c| (c, r)));
-        cells
+        self.cells()
+            .into_iter()
             .map(|(c, r)| {
                 let mut parts: Vec<(Part, f64)> =
-                    self.named(&plan.net, c, r).into_iter().map(|(f, part)| (part, inset_area(&plan.net.faces[f].polygon, half))).collect();
+                    self.named(&plan, c, r).into_iter().map(|(f, part)| (part, inset_area(&plan.net.faces[f].polygon, half))).collect();
                 parts.sort_by(|a, b| a.0.cmp(&b.0));
                 ((c, r), parts)
             })
@@ -2272,10 +2863,18 @@ impl StarterCity {
     }
 
     /// The share of a block's floor a street built across it takes: its width over the block's
-    /// width between the kerbs of the streets round it.
+    /// width between the kerbs of the streets round it; on a free map, over the side of a square
+    /// of a block's mean area.
     pub fn strip(&self) -> f64 {
         let w = self.grid.street_width();
-        w / (self.grid.block - w)
+        let block = match &self.map {
+            Some(_) => {
+                let blocks = &self.plan().blocks;
+                (blocks.iter().map(|f| f.area).sum::<f64>() / blocks.len() as f64).sqrt()
+            }
+            None => self.grid.block,
+        };
+        w / (block - w)
     }
 
     /// Where the city's trips start and end: each gate, in the order of [`gates`](Self::gates),
@@ -2638,12 +3237,149 @@ mod tests {
         for x in &crossings {
             writeln!(s, "crossing {x:?}").unwrap();
         }
-        for r in 1..c.grid.rows {
-            for col in 1..c.grid.columns {
-                writeln!(s, "kerbs {col} {r} {:?} {:?}", c.cut(col, r), c.kerbs(col, r)).unwrap();
-            }
+        for (col, r) in c.cells() {
+            writeln!(s, "kerbs {col} {r} {:?} {:?}", c.cut(col, r), c.kerbs(col, r)).unwrap();
         }
         s
+    }
+
+    /// The text of `free-city.toml`.
+    fn free_text() -> String {
+        std::fs::read_to_string(pack::repo_root().unwrap().join("free-city.toml")).unwrap()
+    }
+
+    /// The free city, as founded.
+    fn free() -> StarterCity {
+        StarterCity::parse(&free_text()).unwrap()
+    }
+
+    /// The free city with `from` in its map replaced by `to`, as parse reads it.
+    fn free_with(from: &str, to: &str) -> Result<StarterCity, String> {
+        let text = free_text();
+        assert!(text.contains(from), "{from:?} is in the map");
+        StarterCity::parse(&text.replacen(from, to, 1))
+    }
+
+    #[test]
+    fn the_free_map_founds_a_city_of_four_blocks_between_seven_streets() {
+        let c = free();
+        assert!(c.free() && c.grid.is_unfounded() && c.lattice().0.is_empty() && c.ring().is_empty());
+        assert_eq!(c.size(), [900.0, 700.0]);
+        assert_eq!(c.cells(), vec![(1, 0), (2, 0), (3, 0), (4, 0)]);
+        let plan = c.plan();
+        assert_eq!(plan.blocks.len(), 4);
+        // Every founded junction is declared, before any a built street makes, and runs
+        // signals; every street's end on the edge is a gate, one each for a street from the
+        // edge to a street, two for one from edge to edge, none for one between streets.
+        assert_eq!(plan.net.declared, plan.net.junctions.len());
+        for (j, junction) in plan.net.junctions.iter().enumerate() {
+            assert_eq!(plan.signalled[j], junction.legs.len() >= 2, "junction {j} at {:?}", junction.at);
+        }
+        let gates = c.gates();
+        assert_eq!(gates.len(), 11);
+        let map = c.map.as_ref().unwrap();
+        let sides = |name: &str| -> Vec<Side> {
+            let n = map.streets.iter().position(|s| s.name == name).unwrap() + 1;
+            gates.iter().filter(|g| g.street == n).map(|g| g.side).collect()
+        };
+        assert_eq!(sides("Harbour Road"), vec![Side::West, Side::East]);
+        assert_eq!(sides("Ferry Lane"), vec![Side::South, Side::North]);
+        assert_eq!(sides("Market Street"), vec![Side::West]);
+        assert_eq!(sides("Cross Lane"), Vec::<Side>::new());
+        // Every site lies behind one gate, the one its street and side name.
+        let behind: usize = gates.iter().map(|g| c.sites_at(g).count()).sum();
+        assert_eq!(behind, c.demand.sites.len());
+        let market = gates.iter().find(|g| g.side == Side::West && g.street == 6).unwrap();
+        assert_eq!(c.sites_at(market).map(|s| s.land_use.as_str()).collect::<Vec<_>>(), vec!["210"]);
+        // Each block is one face, whole, with its kerbs round it, and the block named by a
+        // point holds the uses placed there; two uses at one point share a block.
+        for &(col, r) in &c.cells() {
+            assert_eq!(c.cut(col, r), None);
+            assert!(!c.kerbs(col, r).is_empty());
+            assert!(plan.blocks[col - 1].contains(c.footprint(col, r, Part::Whole)[0]) || !c.footprint(col, r, Part::Whole).is_empty());
+        }
+        let offices: Vec<usize> = c.demand.blocks.iter().filter(|b| b.at == Some([520.0, 330.0])).map(|b| b.column).collect();
+        assert_eq!(offices.len(), 2);
+        assert_eq!(offices[0], offices[1]);
+        assert!(plan.blocks[offices[0] - 1].contains([520.0, 330.0]));
+        assert!(c.block_distance((1, 0), (1, 0)) == 0.0 && c.block_distance((1, 0), (4, 0)) > 100.0);
+        // The walkway reaches the edge beside every gate, on either side of the street.
+        let (w, crossings) = c.walkway();
+        assert_eq!(w.ends().len(), 2 * gates.len());
+        assert!(!crossings.is_empty());
+        assert_eq!(c.founded_stretches().len(), 7);
+    }
+
+    /// The free map lays out as it did when it was founded: its digest was recorded at the
+    /// commit that introduced the map, as [`the_grid_maps_lay_out_as_they_did`] records the
+    /// grids'. A failure writes what it laid out to `target/laid-out-free.txt`.
+    #[test]
+    fn the_free_map_lays_out_as_it_did() {
+        let text = laid_out(&free());
+        let (got, want) = (digest(&text), 0x2abdea206f019d53u64);
+        if got != want {
+            let _ = std::fs::write(pack::repo_root().unwrap().join("target/laid-out-free.txt"), &text);
+        }
+        assert_eq!(got, want, "free: {got:#x}, recorded {want:#x}");
+    }
+
+    #[test]
+    fn a_free_city_saves_and_loads_as_it_stands() {
+        let c = free();
+        let saved = c.map().unwrap();
+        let again = StarterCity::parse(&saved).unwrap();
+        assert_eq!(again.map, c.map);
+        assert_eq!(
+            again.demand.blocks.iter().map(|b| b.column).collect::<Vec<_>>(),
+            c.demand.blocks.iter().map(|b| b.column).collect::<Vec<_>>()
+        );
+        assert_eq!(laid_out(&again), laid_out(&c));
+        assert!(!saved.contains("[grid]"), "a free city saves no grid");
+    }
+
+    #[test]
+    fn a_free_map_s_sites_name_a_street_that_meets_the_edge_and_the_side_where_it_does_twice() {
+        let site = "street = \"Harbour Road\"\nside = \"west\"";
+        let err = |from: &str, to: &str| free_with(from, to).unwrap_err();
+        assert!(err(site, "street = \"Harbour Road\"").contains("names the side"));
+        assert!(err(site, "street = \"Harbour Road\"\nside = \"north\"").contains("does not meet the North side"));
+        assert!(err(site, "street = \"Cross Lane\"").contains("does not meet the edge"));
+        assert!(err(site, "street = \"Harbor Road\"").contains("no street named"));
+        assert!(err(site, "street = 1\nside = \"west\"").contains("by name, not 1"));
+        // A street from the edge to another takes a site with its one side, or none.
+        assert!(free_with("street = \"Market Street\"", "street = \"Market Street\"\nside = \"west\"").is_ok());
+        assert!(err("street = \"Market Street\"", "street = \"Market Street\"\nside = \"east\"").contains("does not meet the East side"));
+        // A block is named by a point inside one.
+        assert!(err("at = [260.0, 240.0]", "column = 1\nrow = 1").contains("named by a point"));
+        assert!(err("at = [260.0, 240.0]", "at = [50.0, 50.0]").contains("no block lies at"));
+        // And a grid's sites and blocks keep their numbers.
+        let grid = std::fs::read_to_string(pack::repo_root().unwrap().join("starter-city.toml")).unwrap();
+        let grid_err = |from: &str, to: &str| StarterCity::parse(&grid.replacen(from, to, 1)).unwrap_err();
+        assert!(grid_err("side = \"west\"\nstreet = 1", "side = \"west\"\nstreet = \"Harbour Road\"").contains("by number"));
+        assert!(grid_err("side = \"west\"\nstreet = 1", "street = 1").contains("names the side"));
+        assert!(grid_err("column = 1\nrow = 1", "at = [260.0, 240.0]").contains("named by its column and row"));
+    }
+
+    #[test]
+    fn a_free_map_refuses_streets_that_found_no_city() {
+        let err = |from: &str, to: &str| free_with(from, to).unwrap_err();
+        // A street ends on the edge or on another street, never on nothing, along the edge or
+        // through a corner, and the streets close off a block and join up.
+        assert!(err("[640.0, 514.0]]", "[640.0, 400.0]]").contains("on no other street"));
+        assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [0.0, 195.0]]").contains("along the edge"));
+        assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 0.0], [900.0, 195.0]]").contains("corner"));
+        assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [950.0, 195.0]]").contains("leaves the map"));
+        assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [450.0, 0.0], [900.0, 195.0]]").contains("between its ends"));
+        assert!(err("name = \"Hill Street\"", "name = \"Harbour Road\"").contains("two streets are named"));
+        assert!(err("size = [900.0, 700.0]", "size = [900.0, 0.0]").contains("size must be positive"));
+        assert!(err("sidewalk = 3.0", "sidewalk = 60.0").contains("leaves no room for buildings"));
+        // A city on a map has no lattice, so nothing is built or controlled by lattice points.
+        assert!(err("[signals]", "[[built]]\na = [0, 0]\nb = [0, 1]\n\n[signals]").contains("no lattice"));
+        assert!(err(
+            "[map]",
+            "[grid]\ncolumns = 4\nrows = 4\nblock = 120.0\nedge = 200.0\nlanes = 2\nlane_width = 3.6\nsidewalk = 3.0\n\n[map]"
+        )
+        .contains("not both"));
     }
 
     /// FNV-1a over `text`.

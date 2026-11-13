@@ -1,0 +1,186 @@
+# A third map, and the first that is not a grid: level content, read by crates/game.
+#
+# These values lay out a map. They are not model values and not corpus claims, and nothing
+# here stands in for a gap in a corpus: a corpus describes how traffic behaves, not where the
+# player's streets go. How vehicles drive on these streets comes from the packs and
+# gameplay-defaults.toml.
+#
+# A city founded on a map has no grid. Its streets are laid by their points, m from the city's
+# south-west corner, y up, and each runs from the city's edge or another street to the edge or
+# another street. The blocks are the faces the streets close off, and the ground between the
+# outermost streets and the edge is the city's band, built on as a grid's is.
+
+[map]
+# The city's width and height, m.
+size = [900.0, 700.0]
+# Through lanes in each direction on every street, the metres a lane takes across the plan,
+# and the metres from each kerb to the buildings, as the starter city has them.
+lanes = 2
+lane_width = 3.6
+sidewalk = 3.0
+
+# The streets the city was founded with, in the order laid. The first street at a junction is
+# its first axis. A street a site names must reach the edge; one that ends on a street at both
+# ends has no gate and no site.
+#
+# Two roads run west to east across the city, climbing a little as they go; two streets run
+# south to north, one straight, one aslant; a third climbs from the west edge to end on the
+# slanting street, and a lane runs between the two roads east of it.
+[[map.street]]
+name = "Harbour Road"
+points = [[0.0, 150.0], [900.0, 195.0]]
+
+[[map.street]]
+name = "Hill Street"
+points = [[0.0, 450.0], [900.0, 540.0]]
+
+[[map.street]]
+name = "Bridge Street"
+points = [[150.0, 0.0], [150.0, 700.0]]
+
+[[map.street]]
+name = "Ferry Lane"
+points = [[300.0, 0.0], [600.0, 700.0]]
+
+[[map.street]]
+name = "Quay"
+points = [[700.0, 0.0], [700.0, 700.0]]
+
+[[map.street]]
+name = "Market Street"
+points = [[0.0, 300.0], [450.0, 350.0]]
+
+[[map.street]]
+name = "Cross Lane"
+points = [[600.0, 180.0], [640.0, 514.0]]
+
+[signals]
+# The same fixed-time plan as the starter city's, at every founded junction: the first
+# street's left arrows, its through, the other's left arrows, its through, each followed by
+# amber and all red. A junction whose legs do not pair up on two axes takes give-way instead,
+# chosen by a [[junction]] at its point.
+cycle = 90.0
+left_arrow = 8.0
+permissive_left = true
+east_west_green = 25.0
+amber = 5.0
+all_red = 1.0
+
+[demand]
+# The hour of the day the game starts at, from midnight.
+starts_at = 7.0
+
+# A street meets the city's edge at a gate where it ends there, and beyond each gate lie the
+# sites its trips come from and go to. A site names its street, and where the street meets the
+# edge at both ends, the side its gate is on. A site is a land use, by its ITE code, a size, in
+# dwellings or floor_area or leasable_area in m², and a distance, metres along the road from
+# its gate to where its trips start and end, as the starter city's are.
+#
+# Houses lie to the west, flats to the east and south, and an industrial park to the north.
+[[demand.site]]
+street = "Harbour Road"
+side = "west"
+land_use = "210"
+dwellings = 600.0
+distance = 1500.0
+
+[[demand.site]]
+street = "Hill Street"
+side = "west"
+land_use = "210"
+dwellings = 600.0
+distance = 1500.0
+
+[[demand.site]]
+street = "Market Street"
+land_use = "210"
+dwellings = 600.0
+distance = 1500.0
+
+[[demand.site]]
+street = "Harbour Road"
+side = "east"
+land_use = "220"
+dwellings = 825.0
+distance = 1000.0
+
+[[demand.site]]
+street = "Hill Street"
+side = "east"
+land_use = "220"
+dwellings = 825.0
+distance = 1000.0
+
+[[demand.site]]
+street = "Bridge Street"
+side = "south"
+land_use = "221"
+dwellings = 1125.0
+distance = 1000.0
+
+[[demand.site]]
+street = "Ferry Lane"
+side = "south"
+land_use = "221"
+dwellings = 1125.0
+distance = 1000.0
+
+[[demand.site]]
+street = "Quay"
+side = "south"
+land_use = "221"
+dwellings = 1125.0
+distance = 1000.0
+
+[[demand.site]]
+street = "Bridge Street"
+side = "north"
+land_use = "130"
+floor_area = 150000.0
+distance = 3000.0
+
+[[demand.site]]
+street = "Ferry Lane"
+side = "north"
+land_use = "130"
+floor_area = 150000.0
+distance = 3000.0
+
+[[demand.site]]
+street = "Quay"
+side = "north"
+land_use = "130"
+floor_area = 150000.0
+distance = 3000.0
+
+# Between the streets lie the city's blocks, each named by a point inside it, and on them stand
+# uses whose trips start and end inside the city, at the kerbs of the streets around them. A
+# block use is a land use, by its ITE code, and a size, as a site's; a block may hold several.
+#
+# Four blocks: two between Bridge Street and Ferry Lane, either side of Market Street, and two
+# between Ferry Lane and the Quay, either side of Cross Lane. Offices and a shopping centre
+# stand on the block west of Cross Lane, flats on the rest.
+[[demand.block]]
+at = [260.0, 240.0]
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+at = [280.0, 410.0]
+land_use = "221"
+dwellings = 240.0
+
+[[demand.block]]
+at = [520.0, 330.0]
+land_use = "710"
+floor_area = 20000.0
+
+[[demand.block]]
+at = [520.0, 330.0]
+land_use = "820"
+leasable_area = 2500.0
+
+[[demand.block]]
+at = [670.0, 350.0]
+land_use = "221"
+dwellings = 240.0

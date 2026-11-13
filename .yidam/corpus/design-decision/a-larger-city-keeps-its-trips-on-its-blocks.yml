@@ -12,6 +12,17 @@ description: |
   records are read on it; the larger map is a second level, not a replacement. [inference] A map is
   level content and not a claim about any city, and this one is laid out only so that the blocks,
   not the gates, carry the trips. [inference]
+  A third map, [the free city](../../catalog/ce-free-city.md), is founded on seven streets at
+  odd angles rather than on a grid, from a806e4e5: four blocks of four shapes between them, a
+  street ending on another, one running between two others with no gate, and eleven sites named
+  by street and side. It is checked in beside the two grids for the examples and probes that take
+  a map, and is a level too, not a replacement of either: the starter city still carries the
+  tests and the figures, and the larger city the trips. [verified] Source: the free city at
+  a806e4e5, and [the game crate](../../catalog/ce-game.md) at bedb80ff. It is laid out so that
+  no rule of the grid holds on it — no two streets parallel, no block a rectangle, a junction
+  with three legs and one with four at odd angles — so that what the engine does on it is
+  evidence that the layout, not the grid, is what it reads; a map that varied the grid a little
+  would show less. [inference]
   **What it does.** On the larger city 52.0% of hour 17's vehicle trips run block to block, and
   walking's share is 0.2478 as founded against the starter city's 0.0935. [Making the trips
   near](near-trips-fall-off-by-arsw-commuting-decay.yml) brings their mean time from 89.23 s to

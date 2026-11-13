@@ -38,7 +38,7 @@
 
 use std::time::Instant;
 
-use game::city::{Side, StarterCity};
+use game::city::{Side, StarterCity, StreetName};
 use game::{Game, MacroDefaults, MesoDefaults, MicroDefaults, PedestrianDefaults, View};
 
 #[path = "shared/plaza.rs"]
@@ -55,8 +55,10 @@ fn scaled(text: &str, n: usize) -> Result<StarterCity, String> {
     city.demand.sites = [Side::West, Side::East, Side::South, Side::North]
         .into_iter()
         .flat_map(|side| {
-            let first: Vec<_> = template.iter().filter(|s| s.side == side && s.street == 1).cloned().collect();
-            (1..=n).flat_map(move |street| first.clone().into_iter().map(move |s| game::city::Site { street, ..s }))
+            let first: Vec<_> = template.iter().filter(|s| s.side == Some(side) && s.street == StreetName::Number(1)).cloned().collect();
+            (1..=n).flat_map(move |street| {
+                first.clone().into_iter().map(move |s| game::city::Site { street: StreetName::Number(street), ..s })
+            })
         })
         .collect();
     Ok(city)

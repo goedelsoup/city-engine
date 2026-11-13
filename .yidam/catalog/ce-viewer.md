@@ -383,3 +383,8 @@ within reach after either, rounding to the millimetre; a street's refusal is rea
 StreetLimits. The test holds a point beside the founded street at x = 262 to [262, 230] and
 [262, 240] from a last point at [380, 230], a free point at [300, 290] in place, and a point 5 m
 from the founded junction at [320, 320] onto it. The crate's 26 tests pass.
+
+At e49c33a7 the cordon outlines each block "from the ground the city reports rather than from
+grid coordinates, so a map's blocks at odd angles are drawn as they lie"; a point snaps onto the
+city's founded stretches whatever their angle; and the junctions a click may switch are the
+city's chosen junctions, "which on a map include the founded ones". The crate's 26 tests pass.

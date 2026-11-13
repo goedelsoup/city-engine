@@ -1699,9 +1699,8 @@ impl BlockTimes {
     /// other's, at the arc costs of the busiest hour's user equilibrium for the city as it
     /// stands, routed when any trips drive.
     pub fn times(&self, city: &StarterCity) -> Result<Vec<Vec<f64>>, String> {
-        let cells = block_cells(city);
-        let step = city.grid.block / self.walk;
-        let walk = |a: (usize, usize), b: (usize, usize)| (a.0.abs_diff(b.0) + a.1.abs_diff(b.1)) as f64 * step;
+        let cells = city.cells();
+        let walk = |a: (usize, usize), b: (usize, usize)| city.block_distance(a, b) / self.walk;
         let drive = match self.driving {
             Some(share) if share > 0.0 => Some((share, driving_times(city, &cells, &self.meso, &self.macro_))),
             _ => None,
@@ -1743,7 +1742,7 @@ impl NearDefaults {
 
 /// The city's blocks by column and row, from the south-west, a row at a time.
 fn block_cells(city: &StarterCity) -> Vec<(usize, usize)> {
-    (1..city.grid.rows).flat_map(|r| (1..city.grid.columns).map(move |c| (c, r))).collect()
+    city.cells()
 }
 
 /// The cheapest drive from each of `cells` to each other, s, from any of its kerbs to any of the
@@ -5084,7 +5083,7 @@ impl Game {
                 let same = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).abs() < plan::RESOLUTION && (a[1] - b[1]).abs() < plan::RESOLUTION;
                 city.junctions.retain(|j| !same(j.0, at));
                 city.junctions.push((at, control));
-                let laid = self.city.built_junctions().into_iter().any(|j| same(j, at));
+                let laid = self.city.chosen_junctions().into_iter().any(|j| same(j, at));
                 return Ok((city, laid));
             }
         }
