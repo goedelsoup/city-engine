@@ -56,7 +56,18 @@ chosen by point. One thing moved that the plan did not: a founded junction on a 
 unless the map's `[[junction]]` chooses give-way for it, and a map whose founded junction's legs
 do not pair up on two axes is refused until it does, since the grid's rule that every founded
 junction runs signals has no give-way to fall back on. The grid maps load unchanged, to the
-digest. Nothing here is a claim; the corpus records what gets built, phase by phase.
+digest. Phase 6, `bends`, was built the same day: a street by points, built or founded, bends
+at a point between its ends where the plan makes a junction of two legs that turn, with a radius
+from the street's `bends` or 30 m, a gameplay default; every piece ending at a bend has its
+desired speed capped at the pack's fastest-path speed–radius relation at that radius, the
+exponent exported and the coefficient quoted as a labelled gameplay default, on micro as a cap
+under the limit and on meso as a curve from the capped set; the corpus's warning and TTI's
+advice are quoted beside the probe's numbers. It differed from this text in two ways: a bend is
+read from the plan rather than declared, so a lattice corner and two streets' ends meeting are
+junctions and not bends, which keeps the grid digests and leaves the speed a car takes a turn
+at open as before; and the arcs are checked to fit along the stretch between two bends only
+where radii are given, since the default radius is a gameplay default and not geometry the
+street claims. Nothing here is a claim; the corpus records what gets built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)
 (decisions §3). It changes how the city is *laid out*, not how anything drives on it.
