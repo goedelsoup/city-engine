@@ -81,6 +81,25 @@ description: |
   there is counted or delayed. Whether to lay a crossing there, delayed by the critical gap on
   the macro tier or by a waiting walker on the micro, is [open] for the engine. Source: the
   pack at traffic-design 0bd97e7b, models[12], and the game crate at dca6c918.
+
+  **The walkway on built streets moves the traffic a little.** Laying the walkway for built
+  streets changes no lane, signal line, conflict or yield of the grid maps — the plan half of
+  the eight laid-out dumps is byte for byte main's — and yet the probes that build a street
+  came back changed against main 52620e39 at 4ca6ced0: the street cut through the home block
+  carries 979 vehicles a day where it carried 1013, the office block's 820 where 827, the
+  quarter-block's two streets 1031 where 1037, three rows of the bypass probe's closures ±1
+  vehicle in some 1800, and the ledger's street improvements follow the vehicle-km by a few
+  tenths of a dollar. [verified] Source: the probe compare at 4ca6ced0 against 52620e39,
+  recorded in [the cut-block probe](../../catalog/ce-cut-block-probe.md) and [the bypass
+  probe](../../catalog/ce-bypass-probe.md). The cause is the walkway: a built street between
+  two founded junctions now has three crossings at each of its signalled T's, whose walker
+  flows Game::crosswalks hands to the macro tier's pedestrian turn adjustment, where before
+  the walk between blocks read the grid and saw no built street. [verified] Source: the
+  laid-out dump of the halves map at 4ca6ced0 against main's, six crossings added and the
+  plan identical. The ring gives way and gains no crossing, only kerbs, so the bypass probe's
+  ±1 is the walkers spreading over a larger walkway and the founded crossings' flows shifting
+  with them. [inference] This is evidence about the engine's pedestrian coupling, not about
+  any city, and the conformance ratchet is unmoved by it: 20 of 39 outcomes, as the baseline.
 properties:
   status: decided
   decided_at: "7a5bf239"

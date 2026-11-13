@@ -1315,8 +1315,14 @@ keeps its way, with every leg on its axis", "Two lanes conflict where the paths 
 or merge, unless they come from the same approach; each lane gives way to every lane it conflicts
 with whose movements outrank its own, by rank: the major street's through and right turns, then
 its left turns and the minor street's right turns, then the minor street's through, then its
-left turns". Conflict points and yields come from the classes, so the eight grid maps' digests in
-the_grid_maps_lay_out_as_they_did are unchanged. StreetLimits carries "the least distance, m,
+left turns". Conflict points and yields come from the classes, and the plan half of what
+the_grid_maps_lay_out_as_they_did writes — junctions, links, lanes, signal lines, gates, conflicts
+and yields — is byte for byte what main 52620e39 wrote for all eight grid maps, read from the
+dumps the test leaves in `target/` on failure; the commit's own message, "the eight recorded
+digests stand", is wrong by half, as five of the eight digests were re-recorded there for their
+walkway half: the built street between two founded junctions gains six crossings, three at each
+of its two signalled T's at (260, 200) and (260, 320), and the ring gains the kerbs of a street
+that gives way, 96 walkway nodes becoming 168 with no crossing added. StreetLimits carries "the least distance, m,
 between a junction it makes and the next along any street it meets, and the least angle,
 degrees, at which it may meet another street or bend. Both are gameplay defaults; 0 holds it to
 neither", and street_refusal adds "the street would meet another at {:?} at {:.0}°, shallower

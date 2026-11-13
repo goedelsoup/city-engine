@@ -63,8 +63,11 @@ description: |
   gives way to every lane it conflicts with whose movement outranks its own, the major street's
   through and right turns first, then its left turns and the minor street's right turns, then
   the minor street's through, then its left turns. On the grid every class is what the grid's
-  rule gave it, so the eight recorded digests, and so the conflict matrix and the PETs above,
-  stand. [verified] Source: [the game crate](../../catalog/ce-game.md) at dca6c918. At a
+  rule gave it, so the plan half of the eight recorded digests — lanes, signal lines, conflicts
+  and yields, byte for byte main's — and so the conflict matrix and the PETs above, stand; five
+  digests were re-recorded for their walkway half alone, as [the streets-by-points
+  decision](streets-are-built-by-points.yml) records. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at dca6c918. At a
   five-leg junction where three streets by points meet a founded street at one point, each
   spoke gives way to the founded street's legs and a spoke further round to each spoke before
   it, so the leg at 135° yields to all four others, and signals are refused for the five legs.

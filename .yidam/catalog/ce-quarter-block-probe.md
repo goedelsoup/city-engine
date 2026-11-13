@@ -99,3 +99,8 @@ floor-supply-years and regional-growth). Its output:
 
 The figures that move are those the development round's pace, the regional growth or the
 own-block time reach.
+
+Run at 4ca6ced0 against main 52620e39, the two new streets carried 1031 vehicles a day where they
+had carried 1037, and 1390 where 1395 through the office block, for the reason the cut-block
+probe's note gives: the walkway now covers built streets, and their crossings' walker flows
+reach the macro tier.

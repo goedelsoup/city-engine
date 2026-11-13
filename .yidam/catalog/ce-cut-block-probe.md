@@ -98,3 +98,9 @@ floor-supply-years and regional-growth). Its output:
 
 The figures that move are those the development round's pace, the regional growth or the
 own-block time reach.
+
+Run at 4ca6ced0 against main 52620e39, the new street carried 979 vehicles a day where it had
+carried 1013 through the home block, 997 where 1014 with the development round, and 820 where 827
+through the office block; vehicle-km beside homes, Lden and prices moved in their last place. The
+plan is unchanged; the walkway now covers the built street, whose two signalled T's gain three
+crossings each, and their walker flows enter the macro tier's pedestrian turn adjustment.
