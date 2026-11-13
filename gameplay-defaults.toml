@@ -691,6 +691,17 @@ rationale = "A street the player builds opens a game day after its works start, 
 used_by = "game::StreetBuildingDefaults::load; game::Game::build holds a street's works this long before it opens."
 
 [[entry]]
+id = "least-junction-spacing"
+not_a_corpus_claim = true
+value = 40
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's pack binds how a junction is controlled and delays its approaches, and holds no node on how far apart junctions along a street may be: neither a least spacing nor a sight or stopping distance a spacing would follow from. The German MfS reads a junction's visibility distance from the stopping sight distance, 40 m at 48 km/h, and American access-management practice spaces signals and driveways by gap acceptance, 88 to 102 m; neither is in a corpus the engine binds."
+rationale = "A street built by points makes a junction wherever it meets another, and two junctions nearer than this are refused. The engine needs the link between two junctions long enough to hold the left-turn pocket it lays on every approach and for the plan's faces to keep room between their kerbs; 40 m is the stopping sight distance at the city's 48 km/h limit, the shortest spacing a driver could see the next junction from, and shorter than any spacing the lattice can make, so the half-block of 60 m and the band of 100 m are never refused. The value is a gameplay one, to be read against the corpus once it binds a spacing."
+used_by = "game::StreetBuildingDefaults::load; game::Game::build_street refuses a street by points that would make junctions nearer than this, through StarterCity::street_refusal."
+
+[[entry]]
 id = "ledger-years-per-game-day"
 not_a_corpus_claim = true
 value = 1

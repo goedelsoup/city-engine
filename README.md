@@ -235,12 +235,28 @@ slice of traffic:
   part way is refused. Prices stay with the block, and development grows each part alike: a
   cross through a home block raises its price to 1.1700, enough that a round of development
   grows it (`--example quarter-block-probe`).
+  `Game::build_street` builds a street by its points, off the lattice: a run across or up the
+  plan whose ends land on streets, founded or built, and which makes no two junctions nearer
+  than 40 m, the least junction spacing, a gameplay default, since traffic-design's pack exports
+  no spacing. It is costed, opened and laid as the lattice's are, and a block it cuts splits by
+  the area each part keeps; a part the lattice cannot name is labelled by its centre
+  (`Part::At`). Through a home block's middle it cuts the block exactly as the lattice's two
+  segments do, to the link, and the links' vehicles a day match within 1e-6; 48 m from the
+  block's east side it leaves parts of 127.06 and 70.59 dwellings, and an east–west street from
+  the founded street to it makes a T off the lattice, 620 vehicles a day on the new streets;
+  one 20 m from a founded street, one stopping short of the next and one with a bend are
+  refused (`--example free-street-probe`). `Game::demolish_street` takes one down and
+  `Game::set_control_at` switches a junction it makes; saves record it as `[[street]]` with its
+  points, and a lattice save loads as before.
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
   the change beside homes, every link shaded by what it gains or loses. A click on a built
   street asks to demolish it, one on its junction switches its control, and works are drawn
-  hatched with the time before they open. The viewer lays a player's changes on a thread of
+  hatched with the time before they open. `X` switches build mode to points: a click places a
+  point snapped across or up from the last and onto a street within reach, Enter builds the
+  street through them with the same cost line and forecast (`Game::laying_street`), and a street
+  built by points is demolished and its junctions switched like the lattice's. The viewer lays a player's changes on a thread of
   their own (`Game::set_laying_off_frame`), and works are laid 600 game seconds before they
   open, so neither holds up the frame: building the ring holds the call 859 ms on the frame and
   no frame over 7 ms off it, and the ring opened so differs from one laid open at once by at
@@ -700,8 +716,8 @@ Run one signalized approach with
 - `crates/plan` is the city's plan as geometry: streets laid between points on a plane,
   resolved to the junctions where they meet, the links between them, each street as the links
   it was cut into, and the faces the streets enclose. It knows no lane, signal or block. The
-  game compiles its grid, and the streets built on the lattice, into a layout and lays the lane
-  graph on what the plan reports; a founded street keeps its link ids when a later street cuts
+  game compiles its grid, and the streets built on the lattice or by points, into a layout and
+  lays the lane graph on what the plan reports; a founded street keeps its link ids when a later street cuts
   it. A test records how each grid map lays out, so the layer can be held to it.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
@@ -1643,7 +1659,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**284 nodes** · 15 open · 295 sources · claims 2246v / 1004i / 34o · edges 637v / 21i / 0o · genesis 2026-10-18
+**286 nodes** · 15 open · 296 sources · claims 2262v / 1008i / 34o · edges 643v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

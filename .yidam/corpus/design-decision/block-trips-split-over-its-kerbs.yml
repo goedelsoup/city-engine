@@ -33,6 +33,12 @@ description: |
   one against the quarter each takes now; the choice shows only where a face is not square, and
   is held for the phase where streets stop being grid lines, so that it can be measured.
   [inference]
+  From 7a5bf239 a street is [built by its points](streets-are-built-by-points.yml) and a face
+  need not be square: a street 48 m from block (2, 1)'s east side leaves it parts 72 and 48 m
+  wide, whose kerbs are read from the faces as before, and the share stays a quarter each.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at 7a5bf239. Frontage is now
+  measurable on such a block and still not taken; it waits on a measure of what the split
+  moves, which no probe yet takes. [inference]
 properties:
   status: decided
   decided_at: "95a501bc"

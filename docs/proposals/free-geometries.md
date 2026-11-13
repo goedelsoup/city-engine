@@ -12,8 +12,18 @@ shades a block from its footprint. It differed from this text more than phase 1 
 probes, and the face is found from the point at the part's middle, since replacing the label
 would have touched some 160 probe files for no change in any number; the block id and polygon
 in saves move to phase 5, where maps are written as streets and blocks; and `walkway()` still
-reads the grid, since it covers the founded streets only. Nothing here is a claim; the corpus
-records what gets built, phase by phase.
+reads the grid, since it covers the founded streets only. Phase 3, `free-build`, was built the
+same day: `Game::build_street` builds a street by its points, ending on streets, refused where it
+ends on nothing or would make junctions nearer than the least spacing, 40 m, a labelled gameplay
+default with a draft question to traffic-design; a cut block's uses are shared by each part's
+area, a part the lattice cannot name labelled by its centre; saves gain `[[street]]`; and the
+viewer's `X` switches build mode to points. It differed from this text in four ways: streets
+are axis-aligned only, snapped across or up, since turn classes by angle are phase 4's, so no
+least meeting angle was needed; the lattice stays as the default build mode rather than a
+snapping guide, points mode behind `X`, so every lattice test and probe stands; the walk between
+blocks still reads the grid, since it covers the founded streets only; and "crossing a block
+part way" stopped being a rule as written, a street from street to street cutting every face it
+passes through. Nothing here is a claim; the corpus records what gets built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)
 (decisions §3). It changes how the city is *laid out*, not how anything drives on it.

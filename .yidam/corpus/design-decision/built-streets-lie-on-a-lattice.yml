@@ -84,8 +84,14 @@ description: |
   on its junction switches its control, and works are drawn hatched with the time before they
   open. [verified] A forecast laid from the city as it is, not as it will be when the works
   open, is the engine's simplification. [inference]
+  **Superseded.** From 7a5bf239 a street is also built by its points, off the lattice, and the
+  rule that a street lies only on the lattice's segments no longer holds; [streets are built by
+  points](streets-are-built-by-points.yml) replaces this decision, and keeps the lattice as a
+  second way to pick the same streets, with the costing, works, laying, control and demolition
+  recorded here unchanged. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  7a5bf239.
 properties:
-  status: decided
+  status: superseded
   decided_at: "b4ededbb"
 links:
   - target: ../component/game.yml
