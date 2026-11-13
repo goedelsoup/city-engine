@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 326e740a43a92f7d770c50e8b869e2a8d64c54bf12918de92a84352d082836b7
+input_state: 1674b22ae364ce0a529e975e8f35ec73141e1bbf364cb757bc8864557a246b32
 input:
-  commit: b16fe8c356d4b46b62687a58c17e2cc91f72786e
+  commit: fce24b6a610d25d2b28acb6d16c30356f0ea8739
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   reads:
@@ -184,6 +184,8 @@ input:
     sha256: c37c77c00c5e41c27026b430ba3130520110c047dc9e2189eeb8146f8c6decb7
   - path: crates/game/examples/free-probe.rs
     sha256: f18cf40aafd52e91d29293b1843835b341c7fd5075d05a1c14d71e6dea19da7d
+  - path: crates/game/examples/free-street-probe.rs
+    sha256: bbcbe4537d2537862de9b1f408ca5500a4fb72d1019b6feae565871891776b63
   - path: crates/game/examples/gap-probe.rs
     sha256: 61e43be68457258ffcd86a1fdeb30b0bd85f66e71f2b746f3394a8a773fb87f3
   - path: crates/game/examples/gaps-let-go-probe.rs
@@ -495,13 +497,13 @@ input:
   - path: crates/game/probes/compare.sh
     sha256: d101cfc1f88ebe453fdea3b6e2c32918aba398f27b3bf2814236cb377cc14648
   - path: crates/game/probes/run-list.txt
-    sha256: a573ed4033e2d0d7c1ae7df1c491f8a9e65563f05ffda958d86dabc1efd1f936
+    sha256: dd562aadf9487bef9a6827023cff7719a0a1989bf17ed84706987daf9ea6d5a7
   - path: crates/game/src/city.rs
-    sha256: a1f9d2b11d1a2e206cbf4288a36a01584739fb7d965bee696ec59b01b0c364d7
+    sha256: 6fb58f12e3cbb69d0488973a9112195f913455a69d55cee5519eba04d13aa657
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 52c86cf31e7abf016bb59b2e4fc99eb2eca1a63765b53b0da312bdcd5eed709f
+    sha256: 951aaaf14ae40b82d58a7249a3b1d15172479531bb3f7498af23a7f776369432
   - path: crates/pack/Cargo.toml
     sha256: a7186ca4a4181b94f394f56001cfed528d3eb2c9f2bc6a3c0d34df0a00dfbc5e
   - path: crates/pack/src/bin/check-spans.rs
@@ -609,13 +611,13 @@ input:
   - path: crates/viewer/src/speed.rs
     sha256: 108b27f936e66e22fa1ce294fa84d5e1c5883e90db03477a43dc14cd2681a531
   - path: crates/viewer/src/streets.rs
-    sha256: 68094c094237be32a949dce9c7be645f73291e2fd87fc457b21509a0a030f34d
+    sha256: b9c1eea33b7b19f6fc2f8af25af3bd9413202a17fe69048ccf0ab7b07623bebf
   - path: crates/viewer/src/trials.rs
     sha256: 0a2d6ac1a2c5d00fd948b7ca92a4330557596c8a5d055fdfcec8395e9b48fb55
   - path: crates/viewer/src/wear.rs
     sha256: 3127ebbcbea42ec081dae72c0267a94781e8b48d51e8271fde415bca4a4f83f6
   - path: gameplay-defaults.toml
-    sha256: a3f21f6fb57698a0c3387e1f9178220d20e34b5c1e3598301d4a4a6c23ca394b
+    sha256: f54147d122fd3dd6c40cb8fe1380243d814382a80b8beca3c71edb3440cbf36c
   - path: packs/civic-infrastructure.json
     sha256: 7cf8cfad21bbcca9ccca5759d0406f2bb78d31a1f1a0c3d85c34d72039923769
   - path: packs/land-use-activity.json
@@ -634,4 +636,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: bfefddd7baf25a3c47e75406b874000f84f1583aa4c38b72a3631989a5e8a4a6
+  sha256: 9a8179aa9776273f27ffb3906ab2efa5a451c11d6fa8e4b932e2cb9ee6e51c4c
