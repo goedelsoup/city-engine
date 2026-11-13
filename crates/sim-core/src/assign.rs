@@ -3,8 +3,9 @@
 //!
 //! The network is a set of arcs, each a way through one link and out by one movement, or out of
 //! the network. An arc costs its free-flow time slowed by the BPR volume-delay function at its
-//! flow over its capacity. Routes are found by Frank–Wolfe: all trips on their cheapest routes,
-//! then a step toward the cheapest routes at the new costs, as long a step as lowers Beckmann's
+//! flow over its capacity. Routes are found by conjugate Frank–Wolfe: all trips on their cheapest
+//! routes, then a step toward a mix of the cheapest routes at the new costs and the point the
+//! last step headed for, conjugate to the last direction, as long a step as lowers Beckmann's
 //! objective most, until the relative gap closes. Which assignment to run is the caller's; this
 //! module knows nothing of where trips or the BPR values come from.
 //!
@@ -24,8 +25,8 @@
 //! its flow nears and passes its capacity, in place of BPR's slowing; see [`ControlDelay`].
 //!
 //! Some trips may be marked, as a class among the trips, to follow on the routes found: they
-//! take every step the trips take, all on the cheapest routes the trips are put on and as long a
-//! step toward them, so their flows are the share of the equilibrium's that Frank–Wolfe's own
+//! take every step the trips take, toward the same mix of the cheapest routes the trips are put
+//! on and as long a step, so their flows are the share of the equilibrium's that Frank–Wolfe's own
 //! routes give them, and the trips' flows are what they would be unmarked. The marked trips do
 //! not price the arcs; the trips do.
 //!
@@ -586,7 +587,11 @@ fn descend_from(
     descend(links, arcs, trips, marked, bpr, until, flows.to_vec(), xm)
 }
 
-/// Frank–Wolfe from `x`, `marked` following from `xm`.
+/// Conjugate Frank–Wolfe (Mitradjieva and Lindberg) from `x`, `marked` following from `xm`: each
+/// step heads for a mix of the point the last one headed for and the trips all on their cheapest
+/// routes, conjugate to the last direction at the slopes of the arcs' times, so the descent does
+/// not zigzag as plain Frank–Wolfe's does near equilibrium. The point stays a mix of cheapest
+/// routes, so the trips are always routed, and the gap is measured against those routes alone.
 #[allow(clippy::too_many_arguments)]
 fn descend(
     links: usize,
@@ -604,6 +609,8 @@ fn descend(
     let cost = |x: &[f64]| -> Vec<f64> { arcs.iter().zip(x).map(|(a, &v)| a.time(bpr, v)).collect() };
     let mut relative_gap = f64::INFINITY;
     let mut iterations = 0;
+    // The point each step heads for, and the marked trips' flows there.
+    let (mut s, mut sm): (Vec<f64>, Vec<f64>) = (Vec::new(), Vec::new());
     while iterations < until.max_iterations {
         let c = cost(&x);
         let (y, ym) = all_or_nothing(links, arcs, trips, marked, &c);
@@ -613,16 +620,42 @@ fn descend(
         if relative_gap < until.relative_gap {
             break;
         }
-        let lambda = line_search(arcs, bpr, &x, &y);
-        for (v, w) in x.iter_mut().zip(&y) {
+        if s.is_empty() {
+            (s, sm) = (y, ym);
+        } else {
+            let alpha = conjugate(arcs, bpr, &x, &s, &y);
+            s.iter_mut().zip(&y).for_each(|(v, &w)| *v = alpha * *v + (1.0 - alpha) * w);
+            sm.iter_mut().zip(&ym).for_each(|(v, &w)| *v = alpha * *v + (1.0 - alpha) * w);
+        }
+        let lambda = line_search(arcs, bpr, &x, &s);
+        for (v, w) in x.iter_mut().zip(&s) {
             *v += lambda * (w - *v);
         }
-        for (v, w) in xm.iter_mut().zip(&ym) {
+        for (v, w) in xm.iter_mut().zip(&sm) {
             *v += lambda * (w - *v);
         }
         iterations += 1;
     }
     Assignment { flows: x, marked: xm, relative_gap, iterations }
+}
+
+/// How much of `s`, the point the last step headed for from where `x` now is, the next keeps
+/// against `y`, the cheapest routes at `x`'s costs: the share that makes the new direction
+/// conjugate to the last at the slopes of the arcs' times at `x`, taken numerically so that any
+/// arc's time serves, kept within 0 and 0.99 so that each step takes some of the cheapest routes.
+fn conjugate(arcs: &[Arc], bpr: Bpr, x: &[f64], s: &[f64], y: &[f64]) -> f64 {
+    let (mut n, mut d) = (0.0, 0.0);
+    for (i, a) in arcs.iter().enumerate() {
+        let (lo, hi) = ((x[i] - 1e-4 * a.capacity).max(0.0), x[i] + 1e-4 * a.capacity);
+        let slope = (a.time(bpr, hi) - a.time(bpr, lo)) / (hi - lo);
+        n += (s[i] - x[i]) * slope * (y[i] - x[i]);
+        d += (s[i] - x[i]) * slope * (y[i] - s[i]);
+    }
+    if d == 0.0 {
+        0.0
+    } else {
+        (n / d).clamp(0.0, 0.99)
+    }
 }
 
 /// Beckmann's objective: the sum over arcs of each arc's time integrated over its flow.
