@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 9v / 0i / 0o | 2v / 0i / 0o | 57 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 62v / 7i / 0o | 9v / 0i / 0o | 297 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 63v / 7i / 0o | 9v / 0i / 0o | 310 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 7v / 2i / 0o | — | 55 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -49,7 +49,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 27v / 2i / 0o | 4v / 0i / 0o | 131 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 28v / 2i / 0o | 4v / 0i / 0o | 136 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -60,7 +60,7 @@ Sorted by: kind, then alphabetically.
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 22v / 3i / 0o | 1v / 0i / 0o | 110 |
-| [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 34 |
+| [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 12v / 9i / 0o | 1v / 0i / 0o | 84 |
@@ -83,7 +83,7 @@ Sorted by: kind, then alphabetically.
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [exposures-and-thresholds-in-the-pack.yml](design-decision/exposures-and-thresholds-in-the-pack.yml) | design-decision | An exposure's definition and an effect's threshold get places of their own in the pack | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 32 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
-| [grid-is-a-layout-the-plan-is-compiled-from.yml](design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml) | design-decision | The grid is a layout the plan is compiled from, not the model | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 41 |
+| [grid-is-a-layout-the-plan-is-compiled-from.yml](design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml) | design-decision | The grid is a layout the plan is compiled from, not the model | 3 | 5v / 2i / 0o | 2v / 0i / 0o | 51 |
 | [heat-shown-at-the-mean-trip.yml](design-decision/heat-shown-at-the-mean-trip.yml) | design-decision | The game shows WHO HEAT's benefit of its trips' walking and cycling at the day's mean trip, walking and cycling apart | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 51 |
 | [heavy-trips-follow-the-assignment.yml](design-decision/heavy-trips-follow-the-assignment.yml) | design-decision | Heavy trips follow the assignment's own routes, as its marked trips | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 41 |
 | [homes-send-the-qrfm-trucks.yml](design-decision/homes-send-the-qrfm-trucks.yml) | design-decision | Homes send the QRFM's single-unit and combination trucks, twice their destinations a dwelling | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 35 |
