@@ -7,7 +7,7 @@ properties:
   - name: crate
     type: string
     required: true
-    values: [pack, sim-core, binding, conformance, game, viewer]
+    values: [pack, sim-core, plan, binding, conformance, game, viewer]
     description: The workspace crate the component belongs to.
   - name: source_path
     type: string
