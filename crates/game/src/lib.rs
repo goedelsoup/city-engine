@@ -52,7 +52,8 @@ use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
 pub use city::{
-    Control, Crossing, Demand, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment, StarterCity, Street, StreetLimits,
+    BlockDesignDensity, Control, Crossing, Demand, DesignDensity, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment,
+    StarterCity, Street, StreetLimits,
 };
 pub use clock::{Clock, Tick};
 
@@ -459,6 +460,46 @@ impl NoiseExposureDefaults {
             lden: binding::game_lden(&ueh, &defaults)?,
             ihd: binding::game_road_noise_ihd(&ueh, &defaults)?,
         })
+    }
+}
+
+/// The design measures: how intersection density is read around a block, and what
+/// land-use-activity holds against it. Nothing here adjusts a trip; see
+/// [`binding::game_design_measures`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct DesignMeasureDefaults {
+    /// The buffer intersections are counted within of a block's centre, m: Clifton's half mile,
+    /// read around the pack.
+    pub buffer: f64,
+    /// The fewest legs a junction counts as an intersection with, the engine's.
+    pub legs: usize,
+    /// Ewing and Cervero's elasticity of VMT to intersection density, the corpus's comparator.
+    pub vmt_elasticity: f64,
+    /// Their elasticity of walking to intersection density, likewise.
+    pub walking_elasticity: f64,
+    /// Clifton's Model I standardized coefficient on intersection density, by its set: the one
+    /// parameter of the model the pack exports, which the corpus says is not applied on its own.
+    pub clifton_beta_std: (String, f64),
+}
+
+impl DesignMeasureDefaults {
+    /// Reads them from land-use-activity's pack and gameplay-defaults.toml, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
+        let d = binding::game_design_measures(&lua, &defaults)?;
+        Ok(DesignMeasureDefaults {
+            buffer: d.buffer,
+            legs: d.legs,
+            vmt_elasticity: d.vmt_elasticity,
+            walking_elasticity: d.walking_elasticity,
+            clifton_beta_std: d.clifton_beta_std,
+        })
+    }
+
+    /// `city`'s intersection density over the city and around each block, by these.
+    pub fn measure(&self, city: &StarterCity) -> DesignDensity {
+        city.design_measures(self.buffer, self.legs)
     }
 }
 
@@ -5607,6 +5648,19 @@ mod tests {
 
     fn game() -> Game {
         Game::load(&pack::repo_root().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn the_design_measures_read_the_half_mile_buffer_and_the_corpus_s_two_elasticities_and_apply_them_to_nothing() {
+        let root = pack::repo_root().unwrap();
+        let d = DesignMeasureDefaults::load(&root).unwrap();
+        assert!((d.buffer - 804.672).abs() < 1e-6, "{}", d.buffer);
+        assert_eq!((d.legs, d.vmt_elasticity, d.walking_elasticity), (3, -0.12, 0.39));
+        assert_eq!(d.clifton_beta_std, ("model-i".to_string(), -0.117));
+        let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
+        let m = d.measure(&city);
+        assert_eq!((m.intersections, m.blocks.len()), (16, 9));
+        assert!((m.density * 1e6 - 16.0 / 0.5776).abs() < 1e-9, "{} a km²", m.density * 1e6);
     }
 
     #[test]

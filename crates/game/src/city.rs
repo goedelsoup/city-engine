@@ -196,6 +196,39 @@ pub struct Bend {
     pub deflection: f64,
 }
 
+/// Intersections per area: over the city, and around each of its blocks within a buffer of the
+/// block's centre clipped to the city's extent, so a block at the edge is read over the ground
+/// the city has. A junction counts where `legs` or more legs meet, so a bend, a gate and a dead
+/// end do not. The measure is land-use-activity's design dimension as the engine reads it; it is
+/// reported and adjusts nothing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DesignDensity {
+    /// The intersections across the city.
+    pub intersections: usize,
+    /// The city's area, m².
+    pub area: f64,
+    /// Intersections per m² over the city.
+    pub density: f64,
+    /// Each block's, in the order of [`StarterCity::cells`].
+    pub blocks: Vec<BlockDesignDensity>,
+}
+
+/// One block's intersection density: the intersections within the buffer of its centre, over
+/// the buffer's area within the city.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BlockDesignDensity {
+    pub column: usize,
+    pub row: usize,
+    /// The block's centre, m on the plan.
+    pub centre: [f64; 2],
+    /// The intersections within the buffer of the centre.
+    pub intersections: usize,
+    /// The buffer's area within the city, m².
+    pub area: f64,
+    /// Intersections per m².
+    pub density: f64,
+}
+
 /// Why `bends` are no radii for a street through `points`, if they are not: one for each point
 /// between the first and the last, each more than 0 m, and the arcs at both ends of a stretch
 /// fitting along it, an arc of radius r turning θ running r·tan(θ/2) from its corner along each
@@ -290,6 +323,24 @@ fn inset_polygon(polygon: &[[f64; 2]], d: f64) -> Option<Vec<[f64; 2]>> {
 
 /// The proper corners of `polygon`: its vertices less those a straight side runs through,
 /// where a street meets the side.
+/// The area, m², of the disc of radius `r` about `c` that lies within the rectangle from the
+/// origin to `size`: the chord within the rectangle, integrated across the disc in 4096 slices.
+fn disc_in_rectangle(c: [f64; 2], r: f64, size: [f64; 2]) -> f64 {
+    let (lo, hi) = ((c[0] - r).max(0.0), (c[0] + r).min(size[0]));
+    if hi <= lo {
+        return 0.0;
+    }
+    let n = 4096;
+    let dx = (hi - lo) / n as f64;
+    (0..n)
+        .map(|i| {
+            let x = lo + (i as f64 + 0.5) * dx;
+            let half = (r * r - (x - c[0]).powi(2)).max(0.0).sqrt();
+            ((c[1] + half).min(size[1]) - (c[1] - half).max(0.0)).max(0.0) * dx
+        })
+        .sum()
+}
+
 fn corners_of(polygon: &[[f64; 2]]) -> Vec<[f64; 2]> {
     let n = polygon.len();
     (0..n)
@@ -2770,6 +2821,34 @@ impl StarterCity {
         self.plan().bends.clone()
     }
 
+    /// Intersections per area over the city and around each block, counting a junction where
+    /// `legs` or more legs meet, within `buffer` m of each block's centre: a [`DesignDensity`].
+    /// On a grid a block's centre is its cell's; on a free map its founded face's.
+    pub fn design_measures(&self, buffer: f64, legs: usize) -> DesignDensity {
+        assert!(buffer > 0.0 && legs >= 3, "a buffer of {buffer} m and {legs} legs");
+        let plan = self.plan();
+        let at: Vec<[f64; 2]> = plan.net.junctions.iter().filter(|j| j.legs.len() >= legs).map(|j| j.at).collect();
+        let size = self.size();
+        let blocks = self
+            .cells()
+            .into_iter()
+            .map(|(column, row)| {
+                let centre = match &self.map {
+                    Some(_) => plan.blocks[column - 1].centre(),
+                    None => {
+                        let Grid { block, edge, .. } = self.grid;
+                        [edge + (column as f64 - 0.5) * block, edge + (row as f64 - 0.5) * block]
+                    }
+                };
+                let intersections = at.iter().filter(|p| (p[0] - centre[0]).hypot(p[1] - centre[1]) <= buffer).count();
+                let area = disc_in_rectangle(centre, buffer, size);
+                BlockDesignDensity { column, row, centre, intersections, area, density: intersections as f64 / area }
+            })
+            .collect();
+        let area = size[0] * size[1];
+        DesignDensity { intersections: at.len(), area, density: at.len() as f64 / area, blocks }
+    }
+
     /// The bend at `net`'s junction `j`, if it is one: a junction of two legs that turn, at a point
     /// between the first and the last of a street by points, founded or built, with the radius the
     /// street gives it. Two streets' ends meeting there, or the lattice's corner, make a junction
@@ -3197,6 +3276,54 @@ mod tests {
         let into: Vec<LaneId> = (0..p.graph.lane_count()).map(LaneId).filter(|&l| p.graph.link(p.graph.lane(l).link).to == at).collect();
         assert_eq!(p.lines.len(), given.lines.len() + into.len());
         assert!(p.yields.len() < given.yields.len());
+    }
+
+    #[test]
+    fn intersections_are_junctions_of_three_legs_or_more_within_a_buffer_clipped_to_the_city() {
+        let mut c = city();
+        let half_mile = 804.672;
+        let d = c.design_measures(half_mile, 3);
+        assert_eq!((d.intersections, d.area, d.blocks.len()), (16, 760.0 * 760.0, 9));
+        // Clifton's half mile reaches every corner of the starter city from every block, so each
+        // block reads the city's figure.
+        for b in &d.blocks {
+            assert_eq!(b.intersections, 16, "{b:?}");
+            assert!((b.area - d.area).abs() < 1.0 && (b.density - d.density).abs() < 1e-12, "{b:?}");
+        }
+        // A buffer within the city is a whole disc, and sees the block's own four corners.
+        let short = c.design_measures(150.0, 3);
+        let sw = &short.blocks[0];
+        assert_eq!((sw.column, sw.row, sw.centre, sw.intersections), (1, 1, [260.0, 260.0], 4));
+        assert!((sw.area - std::f64::consts::PI * 150.0 * 150.0).abs() < 1.0, "{}", sw.area);
+        assert!((short.blocks[4].centre, short.blocks[8].centre) == ([380.0, 380.0], [500.0, 500.0]));
+        // A street across a block makes two junctions of three legs; a crossing has four.
+        let cut = vec![Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        c.open(&cut);
+        assert_eq!((c.design_measures(half_mile, 3).intersections, c.design_measures(half_mile, 4).intersections), (18, 16));
+    }
+
+    #[test]
+    fn a_bend_is_not_an_intersection_and_a_free_block_is_read_over_the_ground_the_city_has() {
+        let half_mile = 804.672;
+        let d = free().design_measures(half_mile, 3);
+        let lane = "points = [[600.0, 180.0], [640.0, 514.0]]";
+        let bent = "points = [[600.0, 180.0], [650.0, 350.0], [640.0, 514.0]]";
+        let bent = free_with(lane, bent).unwrap().design_measures(half_mile, 3);
+        assert_eq!(bent.intersections, d.intersections);
+        assert_eq!((d.area, d.blocks.len()), (900.0 * 700.0, free().cells().len()));
+        // No disc of a half mile fits in the free city, so every block's buffer is clipped to the
+        // city, and from every block it reaches the city's far corner, so each reads the city's.
+        let disc = std::f64::consts::PI * half_mile * half_mile;
+        assert!(d.blocks.iter().all(|b| b.area < disc && (b.area - d.area).abs() < 1.0 && b.intersections == d.intersections));
+        // Within 300 m a block in the middle sees more of them than one by the edge, over a
+        // disc clipped by the edge.
+        let near = free().design_measures(300.0, 3);
+        let seen: Vec<usize> = near.blocks.iter().map(|b| b.intersections).collect();
+        assert!(seen.iter().any(|&n| n < d.intersections) && seen.iter().max() > seen.iter().min(), "{seen:?}");
+        let disc = std::f64::consts::PI * 300.0 * 300.0;
+        assert!(near.blocks.iter().any(|b| b.area < disc - 1.0) && near.blocks.iter().all(|b| b.area <= disc + 1.0), "{near:?}");
+        let (lo, hi) = near.blocks.iter().fold((f64::INFINITY, 0.0), |(lo, hi), b| (b.density.min(lo), b.density.max(hi)));
+        assert!(hi > lo && lo > 0.0, "{lo} {hi}");
     }
 
     #[test]
