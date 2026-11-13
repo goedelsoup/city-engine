@@ -593,6 +593,8 @@ pub struct MicroSim {
     log: Log,
     /// The limit signed on each link, by link id; empty, and none.
     limits: Vec<Option<SpeedLimit>>,
+    /// The speed each link's bend caps a desired speed at, m/s, by link id; empty, and none.
+    caps: Vec<Option<f64>>,
 }
 
 /// How a step advances a vehicle's speed and position from its acceleration.
@@ -642,6 +644,7 @@ impl MicroSim {
             steps: 0,
             lookahead: 10.0 * p.desired_gap(p.v0, p.v0),
             limits: Vec::new(),
+            caps: Vec::new(),
             vehicles: Vec::new(),
             lane_lists: Vec::new(),
             on_lanes: Vec::new(),
@@ -813,14 +816,32 @@ impl MicroSim {
         self.limits.get(link.0).copied().flatten()
     }
 
+    /// Caps the desired speed on `link` at `cap` m/s, the speed its bend is taken at, or lifts
+    /// the cap: a vehicle on it drives by its own set with the lesser of the v0 the link's limit
+    /// leaves it and the cap, from the step it is first on the link at the start of.
+    pub fn set_link_cap(&mut self, link: LinkId, cap: Option<f64>) {
+        if self.caps.len() <= link.0 {
+            self.caps.resize(self.graph.link_count(), None);
+        }
+        self.caps[link.0] = cap;
+        self.sign();
+    }
+
+    /// The cap on the desired speed on `link`, m/s, if any.
+    pub fn link_cap(&self, link: LinkId) -> Option<f64> {
+        self.caps.get(link.0).copied().flatten()
+    }
+
     /// The run's set as the limit on `link` has it.
     pub fn link_idm(&self, link: LinkId) -> IdmParams {
         self.link_limit(link).map_or(self.p, |l| l.on(&self.p))
     }
 
-    /// `p` as the limit on `lane`'s link has it.
+    /// `p` as the limit on `lane`'s link has it, its v0 then no more than the link's cap.
     fn signed(&self, lane: LaneId, p: &IdmParams) -> IdmParams {
-        self.link_limit(self.graph.lane(lane).link).map_or(*p, |l| l.on(p))
+        let link = self.graph.lane(lane).link;
+        let p = self.link_limit(link).map_or(*p, |l| l.on(p));
+        self.link_cap(link).map_or(p, |c| IdmParams { v0: p.v0.min(c), ..p })
     }
 
     /// Gives every vehicle its own set as the limit on its link has it.
@@ -1747,7 +1768,7 @@ impl MicroSim {
             self.feed(self.time());
             return;
         }
-        if !self.limits.is_empty() {
+        if !self.limits.is_empty() || !self.caps.is_empty() {
             self.sign();
         }
         let t = self.time();
@@ -2420,6 +2441,35 @@ mod tests {
         assert_eq!((driver(&sim, car), driver(&sim, heavy), *sim.idm()), (slow, truck, slow));
         sim.set_drivers(p, Some(slow_truck));
         assert_eq!((driver(&sim, car), driver(&sim, heavy)), (p, slow_truck));
+    }
+
+    #[test]
+    fn a_cap_holds_a_vehicle_under_the_limit_it_drives_by_and_lifts_with_it() {
+        let p = lankershim();
+        let mut g = LaneGraph::new();
+        let js: Vec<_> = (0..3).map(|i| g.add_junction([i as f64 * 400.0, 0.0])).collect();
+        let links: Vec<LinkId> = js.windows(2).map(|w| g.add_link(w[0], w[1], 400.0, 1)).collect();
+        let lanes: Vec<LaneId> = links.iter().map(|&l| g.link(l).lanes[0]).collect();
+        g.connect(lanes[0], lanes[1]);
+        let mut sim = MicroSim::new(g, p, 0.1, StopDecision { reaction: 0.0, deceleration: p.b });
+        let id = sim.place(lanes[0], 10.0, p.v0, Route::Path(lanes.clone()));
+        let at = |sim: &MicroSim| sim.vehicles().iter().find(|v| v.id == id).unwrap().clone();
+        // A cap below the limit's v0 is the v0; one above it leaves the limit's; lifted, the set's.
+        sim.set_link_limit(links[0], Some(SpeedLimit { limit: 10.0, share: 0.5 }));
+        sim.set_link_cap(links[0], Some(8.0));
+        assert_eq!((at(&sim).driver().v0, sim.link_cap(links[0])), (8.0, Some(8.0)));
+        sim.set_link_cap(links[0], Some(p.v0));
+        assert_eq!(at(&sim).driver().v0, p.v0 - 0.5 * (p.v0 - 10.0));
+        sim.set_link_limit(links[0], None);
+        sim.set_link_cap(links[0], Some(8.0));
+        assert_eq!(at(&sim).driver().v0, 8.0);
+        while at(&sim).lane == lanes[0] {
+            sim.step();
+            assert!(at(&sim).v < 8.5);
+        }
+        // Signed again as the next step begins, like a limit left behind.
+        sim.step();
+        assert_eq!((at(&sim).driver().v0, sim.link_cap(links[1])), (p.v0, None));
     }
 
     #[test]

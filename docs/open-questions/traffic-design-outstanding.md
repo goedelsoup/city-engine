@@ -104,9 +104,15 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     (`micro-lane-change-for-route`, `micro-let-in`, `micro-fall-in`). How hard a turning driver
     brakes to give way is held only in prose, as the authors' simulator's junction rule, and is
     not exported (`micro-give-way-at-b-safe`).
-15. Turning speed: the fastest-path speed-radius model is held in mph with R in ft, and kept
-    out for its unit, so nothing sets the speed a micro vehicle takes a turn at
-    (`design-decision/zero-length-connectors.yml`). Like item 10, it waits on the schema.
+15. Turning speed: the fastest-path speed-radius model exports its exponent and holds its
+    coefficient in mph with R in ft, in prose, so the engine quotes the coefficient as a
+    labelled gameplay default and caps the pieces either side of a bend in a street by points
+    at the relation's speed (`engine-choice/fastest-path-speed-radius-coefficient.yml`). The
+    corpus itself warns that the relation overpredicts on a curve drivers are slowing into,
+    and that TTI advises against horizontal-curve equations for a right turn, so nothing yet
+    sets the speed a micro vehicle takes a turn at a junction at
+    (`design-decision/zero-length-connectors.yml`). Like item 10, the coefficient waits on
+    the schema.
 
 ## 6. Heavy vehicles on city streets
 

@@ -492,3 +492,11 @@ It replaces the check that macro-trip-distribution named gravity-without-deterre
 At 0340dddb game_mode_split_car_time takes settled-congested and refuses any other value, in place
 of free-flow. game_heat_commutes requires heat-commutes-a-week to be a gap of kind unexported, in
 place of absent.
+
+At dc75586c game_bend_speed reads bend-speed-cross-slope as a selection of one of the
+fastest-path relation's sets, finds the set's parameter with symbol B, requires
+fastest-path-speed-radius-coefficient to be a gap of kind unexported in mph, reads A through
+`unexported` under the exponent's name with "exponent" replaced by "coefficient", requires A
+above 0 and B in (0, 1), and returns the set's id and a CurveSpeed with coefficient A over
+0.3048^B in SI. game_bend_radius reads bend-radius as absent, in m, above 0. FASTEST_PATH_NODE
+is model/fastest-path-speed-radius.yml.

@@ -178,6 +178,56 @@ impl Segment {
 #[serde(deny_unknown_fields)]
 pub struct Street {
     pub points: Vec<[f64; 2]>,
+    /// The radius, m, of the bend at each point between the first and the last, in order. A point
+    /// where the street turns is a [`Bend`], taken at its radius or, where none is given, at the
+    /// gameplay default. Empty, and every bend takes the default.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bends: Vec<f64>,
+}
+
+/// A bend: a point between a street's first and last where the plan makes a junction of two legs
+/// that turn, with no control. Each piece either side of it is capped at the speed the pack's
+/// fastest-path relation gives for its radius; no arc is laid.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Bend {
+    /// The radius the street gives it, m, if it does; else it is taken at the gameplay default.
+    pub radius: Option<f64>,
+    /// How far the street turns at it, radians; straight on would be 0.
+    pub deflection: f64,
+}
+
+/// Why `bends` are no radii for a street through `points`, if they are not: one for each point
+/// between the first and the last, each more than 0 m, and the arcs at both ends of a stretch
+/// fitting along it, an arc of radius r turning θ running r·tan(θ/2) from its corner along each
+/// straight.
+fn bends_refusal(points: &[[f64; 2]], bends: &[f64]) -> Option<String> {
+    if bends.is_empty() {
+        return None;
+    }
+    if bends.len() + 2 != points.len() {
+        return Some(format!("a street through {} points has {} bends, not {}", points.len(), points.len().saturating_sub(2), bends.len()));
+    }
+    if let Some(r) = bends.iter().find(|r| !(**r > 0.0 && r.is_finite())) {
+        return Some(format!("a bend's radius is more than 0 m, not {r}"));
+    }
+    let tangent: Vec<f64> = (1..points.len() - 1)
+        .map(|i| {
+            let (p, q, r) = (points[i - 1], points[i], points[i + 1]);
+            let turn = wrap((r[1] - q[1]).atan2(r[0] - q[0]) - (q[1] - p[1]).atan2(q[0] - p[0])).abs();
+            bends[i - 1] * (turn / 2.0).tan()
+        })
+        .collect();
+    for (k, w) in points.windows(2).enumerate() {
+        let length = (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]);
+        let needed = k.checked_sub(1).map_or(0.0, |i| tangent[i]) + tangent.get(k).copied().unwrap_or(0.0);
+        if needed > length + plan::RESOLUTION {
+            return Some(format!(
+                "the bends either side of the stretch from {:?} to {:?} need {needed:.0} m of it, and it runs {length:.0} m",
+                w[0], w[1]
+            ));
+        }
+    }
+    None
 }
 
 impl Street {
@@ -538,6 +588,9 @@ impl Map {
             if street.points.len() < 2 {
                 return Err(format!("map: the street {name:?} runs between two points or more"));
             }
+            if let Some(e) = bends_refusal(&street.points, &street.bends) {
+                return Err(format!("map: the street {name:?}: {e}"));
+            }
             for &p in &street.points {
                 if !p.iter().all(|v| v.is_finite()) || p[0] < -tol || p[0] > width + tol || p[1] < -tol || p[1] > height + tol {
                     return Err(format!("map: the street {name:?} leaves the map at {p:?}"));
@@ -618,6 +671,10 @@ impl Map {
 pub struct Founded {
     pub name: String,
     pub points: Vec<[f64; 2]>,
+    /// The radius, m, of the bend at each point between the first and the last, as a
+    /// [`Street`] has them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bends: Vec<f64>,
 }
 
 /// A street a site names: by number on a grid, and by name on a free map.
@@ -990,6 +1047,8 @@ struct Plan {
     axis: Vec<f64>,
     /// Whether each junction runs signals.
     signalled: Vec<bool>,
+    /// Each junction that is a bend, as one.
+    bends: Vec<Option<Bend>>,
 }
 
 /// A turn out of a junction, by the angle between the way in and the leg out: within 45° of
@@ -1728,6 +1787,9 @@ impl StarterCity {
         if points.len() < 2 {
             return Some("a street runs between at least two points".into());
         }
+        if let Some(e) = bends_refusal(points, &street.bends) {
+            return Some(e);
+        }
         let [width, height] = self.size();
         let tol = plan::RESOLUTION;
         for &p in points {
@@ -2041,6 +2103,7 @@ impl StarterCity {
         let control: Vec<Option<Control>> = (0..g.junction_count()).map(|j| self.control_of(&net, j)).collect();
         // Each junction's first axis, the street laid earliest among those that meet there.
         let axis: Vec<f64> = (0..net.junctions.len()).map(|j| axis_of(&net, j)).collect();
+        let bends: Vec<Option<Bend>> = (0..net.junctions.len()).map(|j| self.bend_at(&net, j)).collect();
         // The points works meet a street at, where no junction is laid yet: the lattice works'
         // ends, and every junction the works by points would make.
         let mut worked: Vec<[f64; 2]> =
@@ -2245,7 +2308,7 @@ impl StarterCity {
             give_way(&g, lanes, axis[j], &mut conflicts, &mut yields);
         }
         let signalled = control.iter().map(|c| *c == Some(Control::Signals)).collect();
-        Plan { net, blocks, graph: g, lines, gates, conflicts, yields, axis, signalled }
+        Plan { net, blocks, graph: g, lines, gates, conflicts, yields, axis, signalled, bends }
     }
 
     /// The gates of `net`, the city laid out, where its founded streets end on the city's edge,
@@ -2700,6 +2763,30 @@ impl StarterCity {
     /// The city's gates.
     pub fn gates(&self) -> Vec<Gate> {
         self.plan().gates.clone()
+    }
+
+    /// Each of the plan's junctions that is a [`Bend`], as one, by the lane graph's junction id.
+    pub fn bends(&self) -> Vec<Option<Bend>> {
+        self.plan().bends.clone()
+    }
+
+    /// The bend at `net`'s junction `j`, if it is one: a junction of two legs that turn, at a point
+    /// between the first and the last of a street by points, founded or built, with the radius the
+    /// street gives it. Two streets' ends meeting there, or the lattice's corner, make a junction
+    /// and not a bend, and their turning speed stays the connectors' question.
+    fn bend_at(&self, net: &plan::Network, j: usize) -> Option<Bend> {
+        let junction = &net.junctions[j];
+        let [a, b] = junction.legs.as_slice() else { return None };
+        let deflection = std::f64::consts::PI - wrap(b.bearing - a.bearing).abs();
+        if deflection < ANGLE_TOL {
+            return None;
+        }
+        let founded = self.map.iter().flat_map(|m| m.streets.iter().map(|s| (&s.points, &s.bends)));
+        let built = self.streets.iter().map(|s| (&s.points, &s.bends));
+        founded.chain(built).find_map(|(points, bends)| {
+            let i = points[1..points.len() - 1].iter().position(|&p| near(p, junction.at))?;
+            Some(Bend { radius: bends.get(i).copied(), deflection })
+        })
     }
 
     /// The sites behind `gate`.
@@ -3371,6 +3458,16 @@ mod tests {
         assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [950.0, 195.0]]").contains("leaves the map"));
         assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [450.0, 0.0], [900.0, 195.0]]").contains("between its ends"));
         assert!(err("name = \"Hill Street\"", "name = \"Harbour Road\"").contains("two streets are named"));
+        // A founded street bends at a point between its ends, with a radius for each such point.
+        let lane = "points = [[600.0, 180.0], [640.0, 514.0]]";
+        let bent = "points = [[600.0, 180.0], [650.0, 350.0], [640.0, 514.0]]";
+        assert!(err(lane, &format!("{bent}\nbends = [40.0, 40.0]")).contains("has 1 bends, not 2"));
+        assert!(err(lane, &format!("{bent}\nbends = [-40.0]")).contains("more than 0 m"));
+        let bends = free_with(lane, &format!("{bent}\nbends = [40.0]")).unwrap().bends();
+        let bend = bends.iter().flatten().collect::<Vec<_>>();
+        assert_eq!(bend.len(), 1);
+        assert!((bend[0].radius, bend[0].deflection.to_degrees().round()) == (Some(40.0), 20.0), "{bend:?}");
+        assert_eq!(free_with(lane, bent).unwrap().bends().iter().flatten().map(|b| b.radius).collect::<Vec<_>>(), vec![None]);
         assert!(err("size = [900.0, 700.0]", "size = [900.0, 0.0]").contains("size must be positive"));
         assert!(err("sidewalk = 3.0", "sidewalk = 60.0").contains("leaves no room for buildings"));
         // A city on a map has no lattice, so nothing is built or controlled by lattice points.

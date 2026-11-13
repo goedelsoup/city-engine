@@ -279,6 +279,20 @@ slice of traffic:
   refused for its angle (`--example free-junction-probe`). Crossings are laid at signalled
   junctions only, since the engine has no model of a walker waiting for a gap where streets
   give way.
+  A street by points, built or founded, may bend: a point between its ends where the plan makes
+  a junction of two legs that turn is a bend, with a radius from the street's `bends`, one for
+  each such point, or 30 m, a gameplay default, where it gives none; a radius of 0 or less, or
+  arcs that do not fit along the stretch between two bends, are refused. Every piece ending at a
+  bend has its desired speed capped at traffic-design's fastest-path speed–radius relation at
+  that radius, V = 3.4614 R^0.3673 in mph with R in ft, the exponent exported and the
+  coefficient quoted from the pack's node as a labelled gameplay default; a car reaches a bend
+  of 30 m at 30.0 km/h against a cap of 30.1, one of 15 m at 23.3, and the same point on a
+  street run straight at 52.1, and meso loads the pieces at the capped speed, so a bent street
+  through a home block carries 637 vehicles a day where the straight one carries 3910
+  (`--example bend-probe`). A lattice corner and two streets' ends meeting are junctions, not
+  bends, and the speed a car takes a turn at stays open. The corpus's own warning, that the
+  relation overpredicts on a curve drivers are slowing into, and TTI's advice against using it
+  for a corner turn, are quoted beside the choice, which is the engine's.
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
@@ -1693,7 +1707,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**287 nodes** · 16 open · 298 sources · claims 2281v / 1016i / 35o · edges 645v / 21i / 0o · genesis 2026-10-18
+**291 nodes** · 17 open · 299 sources · claims 2308v / 1022i / 37o · edges 658v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -713,6 +713,41 @@ rationale = "A street built by points meets another at whatever angle its points
 used_by = "game::StreetBuildingDefaults::load; game::Game::build_street refuses a street by points that would meet another more shallowly than this, through StarterCity::street_refusal."
 
 [[entry]]
+id = "bend-radius"
+not_a_corpus_claim = true
+value = 30
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "traffic-design's design-parameter node on the horizontal curve radius binds no range to a bend in a city street's plan: at 0bd97e7b it holds Hu et al.'s 85th-percentile speed fits over seven radii from 200 to 650 m on two-lane secondary highways, stated to apply only to secondary roads in plain areas, and a critical radius of 600 m beyond which drivers treat a curve as straight. Its corner radius node gives a kerb return of 1.5 to 15 m, a corner's and not a bend's. No node gives the radius a city street bends with where its map says nothing."
+rationale = "A bend a street by points gives no radius for is taken at 30 m: twice the corner radius node's largest kerb return, and small enough that the pack's fastest-path relation caps the pieces either side at about 30 km/h against the cars' 72 km/h, so a bend the player places is felt. It is below the 200 m the only curve-speed fits the corpus holds start at, and nothing in the corpus places a city street's bend; the figure is a gameplay value, labelled as one, and a map that means a radius writes it on the street."
+used_by = "binding::game_bend_radius, through game::MicroDefaults::load; game::Game::sign_streets caps each link that ends at a bend its street gives no radius for at the pack's relation at this radius."
+
+[[entry]]
+id = "bend-speed-cross-slope"
+not_a_corpus_claim = true
+value = "cross-slope-e-minus-0-02"
+corpus = "traffic-design"
+gap_kind = "selection"
+gap = "traffic-design's pack exports the fastest-path speed–radius relation in two sets, for a cross slope of +0.02 and of −0.02, and names neither as a city street's: the relation was developed for roundabouts, and a city street bends with whatever camber it has."
+rationale = "The −0.02 set gives the lower speed of the two at every radius, about a tenth lower at the radii the game's bends take, and is taken for every bend: the lower reading is the cautious one for a relation the corpus itself says overpredicts on a curve drivers are slowing into. Choosing between the sets is a gameplay decision, not a corpus finding."
+used_by = "binding::game_bend_speed, through game::MicroDefaults::load, which reads the set's exponent B from the pack."
+
+[[entry]]
+id = "fastest-path-speed-radius-coefficient"
+not_a_corpus_claim = true
+value = 3.4614
+unit = "mph"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "parameter/fastest-path-speed-radius-coefficient-minus.yml"
+span = "in the cross slope e = −0.02 set: 3.4614 mph, with R in ft. [verified]"
+tier = "verified"
+gap = "traffic-design's pack at 0bd97e7b exports the fastest-path speed–radius relation with the exponent B of each cross-slope set and neither coefficient A; the coefficients are held in their own parameter nodes, in mph with R in ft."
+rationale = "The relation is no use without A, so the −0.02 set's is read from its node, 3.4614 mph with R in ft, and the engine converts: the speed in m/s at a radius of R m is 0.44704 × 3.4614 × (R / 0.3048)^B. Reading it around the pack is the engine's doing, and the entry stands until the pack carries the coefficient, when binding::game_bend_speed refuses it and reads the pack's."
+used_by = "binding::game_bend_speed, through game::MicroDefaults::load."
+
+[[entry]]
 id = "ledger-years-per-game-day"
 not_a_corpus_claim = true
 value = 1

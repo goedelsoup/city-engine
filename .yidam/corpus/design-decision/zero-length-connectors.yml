@@ -19,6 +19,16 @@ description: |
   advice against using horizontal-curve equations for right turns. [verified] Source:
   [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md). So nothing the
   engine can use sets a turning speed, and what speed micro turns should take is [open].
+  From c868c17c the coefficient reaches the engine around the pack, quoted from its node as
+  [a gameplay default](../engine-choice/fastest-path-speed-radius-coefficient.yml), and caps
+  the pieces either side of a bend in a street by points, as [bends as two-leg
+  junctions](bends-are-two-leg-junctions-capped-by-the-relation.yml) records; a bend is a
+  junction of two legs the plan reads from a street's interior point, and a lattice corner or
+  two streets' ends meeting is not one. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at c868c17c. So a car still turns across a connector at whatever speed it reaches the line,
+  and what speed micro turns at a junction should take stays [open]; the advice against curve
+  equations for right turns, which the engine now sets aside for a bend and labels its own, is
+  the more reason not to cap a turn at a junction by the same relation unread. [inference]
 properties:
   status: decided
   decided_at: "38533e2"

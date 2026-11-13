@@ -34,7 +34,7 @@ use sim_core::assign::{self, Assignment, Bpr, ControlDelay, Convergence, Crosswa
 use sim_core::capture::{Use, UseTrips};
 use sim_core::emission::{energy_sum, line_level, AsphaltAlbedo, Lden, NonExhaustPm25, RollingNoise};
 use sim_core::health::NoiseRisk;
-use sim_core::idm::{IdmParams, SpeedLimit};
+use sim_core::idm::{CurveSpeed, IdmParams, SpeedLimit};
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
@@ -139,6 +139,8 @@ pub struct MicroDefaults {
     pub let_in: bool,
     /// Whether a vehicle off course refused a lane nearer its turn slows to fall in behind it.
     pub fall_in: bool,
+    /// How a bend in a street by points is driven.
+    pub bend: BendDefaults,
     /// Whether a vehicle too near a giving-way line to stop comfortably still gives way while it
     /// can stop at b_safe.
     pub give_way_at_b_safe: bool,
@@ -173,8 +175,25 @@ impl MicroDefaults {
             fall_in: binding::game_fall_in(&defaults)?,
             give_way_at_b_safe: binding::game_give_way_at_b_safe(&defaults)?,
             left_turn: starter_city_left_turn(&td)?,
+            bend: {
+                let (set, speed) = binding::game_bend_speed(&td, &defaults)?;
+                BendDefaults { set, speed, radius: binding::game_bend_radius(&defaults)? }
+            },
         })
     }
+}
+
+/// How a bend in a street by points is driven: the pieces either side of it are capped, on both
+/// tiers, at the speed the pack's fastest-path speed–radius relation gives for its radius, in the
+/// cross-slope set named by the gameplay default `bend-speed-cross-slope`, with its id; a bend
+/// the street gives no radius for is taken at `radius` m (gameplay default `bend-radius`). The
+/// relation is a roundabout design relation whose corpus says it overpredicts on a curve drivers
+/// are slowing into; taking it for a street's bend is the engine's choice.
+#[derive(Debug, Clone)]
+pub struct BendDefaults {
+    pub set: String,
+    pub speed: CurveSpeed,
+    pub radius: f64,
 }
 
 /// The meso flow–density curve the game loads links with, with the id of the IDM set it is
@@ -3226,6 +3245,8 @@ struct Work {
     b: Option<[usize; 2]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     points: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    bends: Vec<f64>,
     opens_in: f64,
 }
 
@@ -3462,7 +3483,7 @@ impl Game {
                         None => works.push((w.opens_in, vec![s])),
                     }
                 }
-                (None, None, false) => street_works.push((w.opens_in, Street { points: w.points.clone() })),
+                (None, None, false) => street_works.push((w.opens_in, Street { points: w.points.clone(), bends: w.bends.clone() })),
                 _ => return Err("game: works run either from `a` to `b` on the lattice or along `points`".into()),
             }
         }
@@ -3601,11 +3622,18 @@ impl Game {
             works: self
                 .works
                 .iter()
-                .map(|(s, opens)| Work { a: Some(s.a), b: Some(s.b), points: Vec::new(), opens_in: (opens - self.lens.time()).max(0.0) })
+                .map(|(s, opens)| Work {
+                    a: Some(s.a),
+                    b: Some(s.b),
+                    points: Vec::new(),
+                    bends: Vec::new(),
+                    opens_in: (opens - self.lens.time()).max(0.0),
+                })
                 .chain(self.street_works.iter().map(|(s, opens)| Work {
                     a: None,
                     b: None,
                     points: s.points.clone(),
+                    bends: s.bends.clone(),
                     opens_in: (opens - self.lens.time()).max(0.0),
                 }))
                 .collect(),
@@ -5519,21 +5547,46 @@ impl Game {
     fn sign_streets(&mut self) -> Result<(), String> {
         self.edits += 1;
         self.lens.set_drivers(self.free_car, self.fleet.as_ref().map(|&(h, _)| h));
-        let mut curves: Vec<(SpeedLimit, FlowDensity)> = Vec::new();
+        let caps = self.bend_caps();
+        // One curve per (limit, cap) pair, so a city of one limit builds one.
+        let mut curves: Vec<(Option<SpeedLimit>, Option<f64>, FlowDensity)> = Vec::new();
         for (l, street) in self.streets.iter().enumerate() {
-            let fd = match street {
-                Some(s) => match curves.iter().find(|(k, _)| k == s) {
-                    Some((_, fd)) => fd.clone(),
+            let fd = match (*street, caps[l]) {
+                (None, None) => self.lens.meso().flow_density().clone(),
+                (limit, cap) => match curves.iter().find(|(s, c, _)| (*s, *c) == (limit, cap)) {
+                    Some((_, _, fd)) => fd.clone(),
                     None => {
-                        curves.push((*s, FlowDensity::from_idm(&s.on(&self.free_car))));
-                        curves[curves.len() - 1].1.clone()
+                        let p = limit.or(self.limit).map_or(self.free_car, |s| s.on(&self.free_car));
+                        let p = cap.map_or(p, |c| IdmParams { v0: p.v0.min(c), ..p });
+                        curves.push((limit, cap, FlowDensity::from_idm(&p)));
+                        curves[curves.len() - 1].2.clone()
                     }
                 },
-                None => self.lens.meso().flow_density().clone(),
             };
-            self.lens.set_link_limit(LinkId(l), street.or(self.limit), fd)?;
+            self.lens.set_link_limit(LinkId(l), street.or(self.limit), caps[l], fd)?;
         }
         Ok(())
+    }
+
+    /// The speed each link's desired speed is capped at, m/s, if it ends at a bend: the pack's
+    /// relation at the bend's radius, or at the gameplay default's where the street gives none,
+    /// and the lesser where both its ends are bends ([`BendDefaults`]).
+    fn bend_caps(&self) -> Vec<Option<f64>> {
+        let bends = self.city.bends();
+        let BendDefaults { speed, radius, .. } = &self.defaults.bend;
+        let g = self.lens.meso().graph();
+        (0..g.link_count())
+            .map(|l| {
+                let link = g.link(LinkId(l));
+                [link.from, link.to].iter().filter_map(|j| bends[j.0]).map(|b| speed.at(b.radius.unwrap_or(*radius))).reduce(f64::min)
+            })
+            .collect()
+    }
+
+    /// The speed each link's desired speed is capped at, m/s, if it ends at a bend; see
+    /// [`BendDefaults`].
+    pub fn link_cap(&self, link: LinkId) -> Option<f64> {
+        self.lens.micro().link_cap(link)
     }
 
     /// `p` less the share of its excess the streets' limit takes, if they are signed with one.
@@ -6145,7 +6198,7 @@ mod tests {
         let (xs, ys) = g.city().lattice();
         let point = |p: [usize; 2]| [xs[p[0]], ys[p[1]]];
         let hub = point([4, 1]);
-        let spoke = |p: [usize; 2]| Street { points: vec![hub, point(p)] };
+        let spoke = |p: [usize; 2]| Street { points: vec![hub, point(p)], bends: Vec::new() };
         g.build_street(&spoke([4, 3]), &b).unwrap();
         // The T it makes on the lattice's point runs signals, as the grid's junctions do, and a
         // second street there would leave the legs unpaired; given way, both the next two are
@@ -6190,7 +6243,7 @@ mod tests {
         let mut free = game();
         let lattice_points = free.city().lattice();
         let point = |p: [usize; 2]| [lattice_points.0[p[0]], lattice_points.1[p[1]]];
-        let middle = Street { points: vec![point([2, 1]), point([2, 3])] };
+        let middle = Street { points: vec![point([2, 1]), point([2, 3])], bends: Vec::new() };
         assert_eq!(middle.length(), 120.0);
         assert_eq!(free.street_cost(&middle, &b), lattice.build_cost(&cut, &b));
         free.build_street(&middle, &b).unwrap();
@@ -6213,7 +6266,7 @@ mod tests {
 
         // What is refused: too few points, a point outside, a slant, a loose end, a street along
         // another, junctions too near, and a control at a lattice point or nowhere.
-        let street = |points: &[[f64; 2]]| Street { points: points.to_vec() };
+        let street = |points: &[[f64; 2]]| Street { points: points.to_vec(), bends: Vec::new() };
         let refused = |g: &mut Game, s: &Street| g.build_street(s, &b).unwrap_err();
         assert_eq!(refused(&mut free, &street(&[point([2, 1])])), "a street runs between at least two points");
         assert_eq!(
@@ -6266,6 +6319,103 @@ mod tests {
         free.demolish_street(&middle).unwrap();
         assert!(free.city().streets.is_empty() && free.city().cut(1, 1).is_none() && free.city().cut(2, 1).is_none());
         assert_eq!(free.lens().meso().graph().link_count(), 80);
+    }
+
+    #[test]
+    fn a_bend_in_a_street_by_points_caps_the_pieces_either_side_at_the_pack_s_relation() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
+        let finish = |g: &mut Game| {
+            g.set_speed(1.0);
+            while !g.street_works().is_empty() {
+                g.frame(0.01);
+            }
+        };
+        let mut g = game();
+        let BendDefaults { set, speed, radius } = g.defaults().bend.clone();
+        assert_eq!((set.as_str(), radius), ("cross-slope-e-minus-0-02", 30.0));
+        // The relation in SI: 3.4614 mph at 1 ft, to the 0.3673, so 18.8 mph at 100 ft.
+        assert!((speed.at(100.0 * 0.3048) - 3.4614 * 100f64.powf(0.3673) * 0.44704).abs() < 1e-9);
+        let (xs, ys) = g.city().lattice();
+        let bent = Street { points: vec![[xs[2], ys[1]], [xs[2] + 30.0, ys[2]], [xs[2], ys[3]]], bends: Vec::new() };
+        g.build_street(&bent, &b).unwrap();
+        finish(&mut g);
+        let junction_at = |g: &Game, p: [f64; 2]| {
+            let graph = g.lens().meso().graph();
+            (0..graph.junction_count()).map(JunctionId).find(|&j| graph.junction(j).position == p).unwrap()
+        };
+        let bend = junction_at(&g, [xs[2] + 30.0, ys[2]]);
+        let bends = g.city().bends();
+        let turned = bends[bend.0].unwrap();
+        assert!((turned.deflection.to_degrees() - 53.13).abs() < 0.01 && turned.radius.is_none(), "{turned:?}");
+        assert_eq!(bends.iter().flatten().count(), 1);
+        // The pieces either side, both ways, are capped at the relation's speed at the default
+        // radius, about 30 km/h, on both tiers; no other link is.
+        let cap = speed.at(radius);
+        assert!((cap * 3.6 - 30.1).abs() < 0.1, "{}", cap * 3.6);
+        let capped = |g: &Game| -> Vec<LinkId> {
+            let graph = g.lens().meso().graph();
+            (0..graph.link_count()).map(LinkId).filter(|&l| g.link_cap(l).is_some()).collect()
+        };
+        let n = g.lens().meso().graph().link_count();
+        for l in (0..n).map(LinkId) {
+            let link = g.lens().meso().graph().link(l);
+            let at_bend = link.from == bend || link.to == bend;
+            assert_eq!(g.link_cap(l), at_bend.then_some(cap), "link {}", l.0);
+            let free = g.lens().meso().link_flow_density(l).free_speed();
+            assert_eq!(free == cap, at_bend, "link {} runs {free} m/s free", l.0);
+        }
+        assert_eq!(capped(&g).len(), 4);
+        g.set_speed(LENS_MAX_SPEED);
+        run(&mut g, 300.0);
+        let on_bend: Vec<f64> = g
+            .lens()
+            .micro()
+            .vehicles()
+            .iter()
+            .filter(|v| capped(&g).contains(&g.lens().micro().graph().lane(v.lane).link))
+            .map(|v| v.driver().v0)
+            .collect();
+        assert!(!on_bend.is_empty() && on_bend.iter().all(|&v0| v0 == cap), "{on_bend:?}");
+
+        // A radius given is taken instead, and saved with the street.
+        g.demolish_street(&bent).unwrap();
+        finish(&mut g);
+        let tight = Street { bends: vec![15.0], ..bent.clone() };
+        g.build_street(&tight, &b).unwrap();
+        finish(&mut g);
+        let bend = junction_at(&g, [xs[2] + 30.0, ys[2]]);
+        assert_eq!(g.city().bends()[bend.0].unwrap().radius, Some(15.0));
+        let tighter = capped(&g);
+        assert!(tighter.len() == 4 && tighter.iter().all(|&l| g.link_cap(l) == Some(speed.at(15.0))));
+        let map = g.map().unwrap();
+        assert!(map.contains("bends = [15.0]"), "{map}");
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!(again.city().streets, vec![tight.clone()]);
+        assert_eq!(capped(&again), tighter);
+        g.build_street(&tight, &StreetBuildingDefaults { construction: 600.0, ..b }).unwrap_err();
+        g.demolish_street(&tight).unwrap();
+        finish(&mut g);
+        g.build_street(&tight, &StreetBuildingDefaults { construction: 600.0, ..b }).unwrap();
+        let again = Game::load_text(&root, &g.map().unwrap(), None).unwrap();
+        assert_eq!(again.city().street_works, vec![tight.clone()]);
+
+        // A point between the ends the street goes straight through is no bend.
+        let mut g = game();
+        let straight = Street { points: vec![[xs[2], ys[1]], [xs[2], ys[2]], [xs[2], ys[3]]], bends: Vec::new() };
+        g.build_street(&straight, &b).unwrap();
+        finish(&mut g);
+        assert!(g.city().bends().iter().all(Option::is_none) && capped(&g).is_empty());
+
+        // What is refused: a radius for each point between the ends, each above 0, and the arcs
+        // fitting along the stretches.
+        let refused = |g: &mut Game, s: Street| g.build_street(&s, &b).unwrap_err();
+        assert_eq!(refused(&mut g, Street { bends: vec![30.0, 30.0], ..bent.clone() }), "a street through 3 points has 1 bends, not 2");
+        assert_eq!(refused(&mut g, Street { bends: vec![0.0], ..bent.clone() }), "a bend's radius is more than 0 m, not 0");
+        assert_eq!(
+            refused(&mut g, Street { bends: vec![200.0], ..bent.clone() }),
+            "the bends either side of the stretch from [260.0, 200.0] to [290.0, 260.0] need 100 m of it, and it runs 67 m"
+        );
     }
 
     #[test]

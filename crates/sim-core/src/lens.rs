@@ -169,12 +169,14 @@ impl Lens {
         }
     }
 
-    /// Signs `link` with `limit` on both tiers, or lifts it: meso loads the link by `fd`
+    /// Signs `link` with `limit` on both tiers, or lifts it, and caps the desired speed on it at
+    /// `cap` m/s, its bend's speed, or lifts the cap: meso loads the link by `fd`
     /// ([`MesoSim::set_link_flow_density`]), refused as there, and micro's vehicles on it drive
-    /// by the limit ([`MicroSim::set_link_limit`]).
-    pub fn set_link_limit(&mut self, link: LinkId, limit: Option<SpeedLimit>, fd: FlowDensity) -> Result<(), String> {
+    /// by the limit under the cap ([`MicroSim::set_link_limit`], [`MicroSim::set_link_cap`]).
+    pub fn set_link_limit(&mut self, link: LinkId, limit: Option<SpeedLimit>, cap: Option<f64>, fd: FlowDensity) -> Result<(), String> {
         self.meso.set_link_flow_density(link, fd)?;
         self.micro.set_link_limit(link, limit);
+        self.micro.set_link_cap(link, cap);
         Ok(())
     }
 

@@ -20,7 +20,7 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 9v / 0i / 0o | 2v / 0i / 0o | 57 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 10v / 0i / 0o | 2v / 0i / 0o | 62 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 63v / 7i / 0o | 9v / 0i / 0o | 310 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
@@ -31,10 +31,10 @@ Sorted by: kind, then alphabetically.
 | [sim-core-density.yml](component/sim-core-density.yml) | component | sim-core::density — output per worker over zones by density | 1 | 4v / 1i / 0o | — | 27 |
 | [sim-core-discharge.yml](component/sim-core-discharge.yml) | component | sim-core::discharge — queue discharge measured at a stop line | 3 | 6v / 0i / 0o | 2v / 0i / 0o | 40 |
 | [sim-core-handover.yml](component/sim-core-handover.yml) | component | sim-core::handover — the meso-to-micro cordon | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 22 |
-| [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
-| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 38v / 16i / 0o | 4v / 0i / 0o | 240 |
+| [sim-core-idm.yml](component/sim-core-idm.yml) | component | sim-core::idm — Intelligent Driver Model and ring | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 27 |
+| [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 39v / 16i / 0o | 4v / 0i / 0o | 243 |
 | [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 23v / 2i / 0o | 3v / 0i / 0o | 112 |
-| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 30v / 11i / 0o | 2v / 0i / 0o | 178 |
+| [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 31v / 11i / 0o | 2v / 0i / 0o | 182 |
 | [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 13v / 5i / 0o | — | 77 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
@@ -53,10 +53,10 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 9v / 1i / 0o | 1v / 0i / 0o | 49 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 10v / 1i / 0o | 1v / 0i / 0o | 53 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 42v / 7i / 0o | 3v / 0i / 0o | 174 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 30v / 2i / 0o | 2v / 0i / 0o | 144 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 32v / 2i / 0o | 2v / 0i / 0o | 157 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 22v / 3i / 0o | 1v / 0i / 0o | 110 |
@@ -65,6 +65,7 @@ Sorted by: kind, then alphabetically.
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 12v / 9i / 0o | 1v / 0i / 0o | 84 |
 | [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 12v / 12i / 0o | 1v / 0i / 0o | 98 |
+| [bends-are-two-leg-junctions-capped-by-the-relation.yml](design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml) | design-decision | A bend in a street by points is a two-leg junction, and the pieces either side are capped at the fastest-path relation's speed | 11 | 7v / 2i / 1o | 5v / 0i / 0o | 102 |
 | [block-trips-split-over-its-kerbs.yml](design-decision/block-trips-split-over-its-kerbs.yml) | design-decision | A block's trips start and end at its four kerbs, an equal share on each | 5 | 5v / 4i / 0o | 4v / 0i / 0o | 63 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [budget-totalled-only-within-a-price-year.yml](design-decision/budget-totalled-only-within-a-price-year.yml) | design-decision | The city's budget is shown line by line and totalled only within a price year | 5 | 7v / 2i / 0o | 2v / 2i / 0o | 53 |
@@ -130,7 +131,7 @@ Sorted by: kind, then alphabetically.
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
 | [street-albedo-aged-by-resurfacing.yml](design-decision/street-albedo-aged-by-resurfacing.yml) | design-decision | The streets' asphalt albedo is aged from each street's last resurfacing | 4 | 3v / 4i / 0o | 1v / 2i / 0o | 40 |
 | [street-improvements-priced-in-their-cost-year.yml](design-decision/street-improvements-priced-in-their-cost-year.yml) | design-decision | A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's | 5 | 4v / 3i / 0o | 3v / 1i / 0o | 44 |
-| [streets-are-built-by-points.yml](design-decision/streets-are-built-by-points.yml) | design-decision | The player builds a street by its points, off the lattice, and it joins the streets it ends on | 7 | 13v / 3i / 1o | 4v / 0i / 0o | 128 |
+| [streets-are-built-by-points.yml](design-decision/streets-are-built-by-points.yml) | design-decision | The player builds a street by its points, off the lattice, and it joins the streets it ends on | 8 | 13v / 3i / 1o | 4v / 0i / 0o | 132 |
 | [taxable-value-follows-price.yml](design-decision/taxable-value-follows-price.yml) | design-decision | A dwelling's taxable value moves with its block's price of a dwelling's floor | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 41 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 9 | 28v / 12i / 0o | 7v / 0i / 0o | 198 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
@@ -140,7 +141,7 @@ Sorted by: kind, then alphabetically.
 | [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
 | [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 2v / 2i / 0o | 1v / 1i / 0o | 31 |
 | [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 5 | 4v / 2i / 0o | 2v / 2i / 0o | 42 |
-| [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 3v / 2i / 1o | 2v / 0i / 0o | 35 |
+| [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 4v / 3i / 2o | 2v / 0i / 0o | 45 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-ring-table-i-set.yml](divergence/idm-ring-table-i-set.yml) | divergence | Table I fails Sugiyama's ring, as traffic-design's own run of it does | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 37 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
@@ -153,11 +154,14 @@ Sorted by: kind, then alphabetically.
 | [asphalt-albedo-aged-years.yml](engine-choice/asphalt-albedo-aged-years.yml) | engine-choice | Asphalt albedo aged years: 7, the node's (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing (retired) | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [asphalt-albedo-set.yml](engine-choice/asphalt-albedo-set.yml) | engine-choice | Asphalt albedo set: Roesler and Sen 2016's aging course, new at each resurfacing | 4 | 2v / 3i / 0o | 3v / 0i / 0o | 39 |
+| [bend-radius.yml](engine-choice/bend-radius.yml) | engine-choice | Bend radius: 30 m where a street by points gives none | 6 | 3v / 1i / 0o | 3v / 0i / 0o | 45 |
+| [bend-speed-cross-slope.yml](engine-choice/bend-speed-cross-slope.yml) | engine-choice | Bend speed cross slope: the e = −0.02 set of the fastest-path relation, for every bend | 5 | 3v / 1i / 0o | 2v / 0i / 0o | 37 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 7v / 3i / 0o | 3v / 0i / 0o | 54 |
 | [development-pace.yml](engine-choice/development-pace.yml) | engine-choice | Development pace: a year's round, at a tenth of the floor supply elasticity's decade | 7 | 8v / 3i / 0o | 4v / 0i / 0o | 64 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays (retired) | 6 | 17v / 10i / 0o | 3v / 0i / 0o | 108 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
+| [fastest-path-speed-radius-coefficient.yml](engine-choice/fastest-path-speed-radius-coefficient.yml) | engine-choice | Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 50 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |

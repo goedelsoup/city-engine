@@ -32,6 +32,8 @@ pub enum Unit {
     Foot,
     #[serde(rename = "mi")]
     Mile,
+    #[serde(rename = "mph")]
+    MilePerHour,
     #[serde(rename = "d")]
     Day,
     /// The Julian year, 365.25 d.
@@ -338,6 +340,7 @@ impl Unit {
             Unit::Percent => 0.01,
             Unit::Foot => 0.3048,
             Unit::Mile => 1609.344,
+            Unit::MilePerHour => 1609.344 / 3600.0,
             Unit::Day => 86_400.0,
             Unit::Year => 365.25 * 86_400.0,
             Unit::MicrogramPerCubicMetre => 1e-9,
@@ -393,6 +396,7 @@ impl Unit {
             Unit::Percent => "%",
             Unit::Foot => "ft",
             Unit::Mile => "mi",
+            Unit::MilePerHour => "mph",
             Unit::Day => "d",
             Unit::Year => "yr",
             Unit::DegreeCelsius => "°C",
@@ -449,6 +453,7 @@ mod tests {
         assert!(close(Unit::Percent.to_si(30.0), 0.3));
         assert!(close(Unit::Foot.to_si(1.0), 0.3048));
         assert!(close(Unit::Mile.to_si(1.0), 1609.344));
+        assert!(close(Unit::MilePerHour.to_si(1.0), 0.447_04));
         assert!(close(Unit::Year.to_si(1.0), 31_557_600.0));
         assert!(close(Unit::MicrogramPerCubicMetre.to_si(10.0), 1e-8));
         assert!(close(Unit::DegreeCelsius.to_si(25.0), 25.0));
@@ -489,6 +494,7 @@ mod tests {
             Unit::KilometrePerHour,
             Unit::Percent,
             Unit::Mile,
+            Unit::MilePerHour,
             Unit::Day,
             Unit::MicrogramPerCubicMetre,
             Unit::PerInch,

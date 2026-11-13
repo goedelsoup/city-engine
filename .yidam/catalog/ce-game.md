@@ -1371,3 +1371,25 @@ among them the_free_map_founds_a_city_of_four_blocks_between_seven_streets, whic
 free-city.toml to 21 junctions, 48 links, 11 gates and 4 blocks, and
 a_free_map_refuses_streets_that_found_no_city, which reads each refusal above. The crate's
 125 tests pass in release.
+
+At c868c17c a Street and a Founded street carry `bends`, "the radius, m, of the bend at each
+point between the ends", and the plan's junction of exactly two legs that turn at such a point is
+a Bend, with its deflection and the radius or none; `StarterCity::bends` lists one per junction.
+`bends_refusal` refuses "a street through {n} points has {n-2} bends, not {k}", "a bend's radius
+is more than 0 m, not {r}" and "the bends either side of the stretch from {a} to {b} need {n} m
+of it, and it runs {l} m", in street_refusal and in the map's parse. MicroDefaults gains
+BendDefaults, the set, the CurveSpeed and the default radius, from binding; `Game::sign_streets`
+computes `bend_caps`, "the speed each link's desired speed is capped at, m/s, if it ends at a
+bend: the pack's relation at the bend's radius, or at the gameplay default's where the street
+gives none, and the lesser where both its ends are bends", builds one flow–density curve per
+(limit, cap) pair from the capped set, and hands the cap to the lens with the limit;
+`Game::link_cap` reads it back. Works carry their street's bends and saves write them. The
+test a_bend_in_a_street_by_points_caps_the_pieces_either_side_at_the_pack_s_relation builds a
+street from [260, 200] through [290, 260] to [260, 320], finds one bend turning 53.13° with no
+radius, exactly four links capped at the relation's speed at 30 m and meso's free speed equal to
+the cap on them, every micro vehicle on them with v0 the cap after 300 s, a radius of 15 m taken
+and saved and loaded again to the same caps, a straight street through [260, 260] with no bend,
+and the three refusals; a_free_map_refuses_streets_that_found_no_city reads a map street's
+"has 1 bends, not 2" and "more than 0 m" and finds a bend of 20° at 40 m. The eight grid digests
+hold. The crate's 126 tests pass in release. At 324f27a4 the bend-probe example joins the probe
+run list.

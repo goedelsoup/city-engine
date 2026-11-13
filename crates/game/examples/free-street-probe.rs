@@ -93,7 +93,7 @@ fn main() -> Result<(), String> {
     finish(&mut lattice);
     report("lattice cut through the block's middle", &lattice)?;
     let mut free = Game::load(&root)?;
-    let middle = Street { points: vec![point([4, 1]), point([4, 3])] };
+    let middle = Street { points: vec![point([4, 1]), point([4, 3])], bends: Vec::new() };
     println!(
         "by points through the middle: {:.0} m, {:.0} lane-metres, costs {:.2} as the lattice's {:.2}",
         middle.length(),
@@ -115,22 +115,26 @@ fn main() -> Result<(), String> {
     // A street 48 m from the block's east side, which the lattice cannot name.
     let mut off = Game::load(&root)?;
     let x = point([5, 1])[0] - 48.0;
-    let east = Street { points: vec![[x, point([4, 1])[1]], [x, point([4, 3])[1]]] };
+    let east = Street { points: vec![[x, point([4, 1])[1]], [x, point([4, 3])[1]]], bends: Vec::new() };
     off.build_street(&east, &b)?;
     finish(&mut off);
     report(&format!("by points at x = {x}, 48 m from the block's east side"), &off)?;
     // An east–west street from the founded street on the west to that one: a T off the lattice.
     let y = point([4, 1])[1] + 60.0;
-    let tee = Street { points: vec![[point([3, 1])[0], y], [x, y]] };
+    let tee = Street { points: vec![[point([3, 1])[0], y], [x, y]], bends: Vec::new() };
     off.build_street(&tee, &b)?;
     finish(&mut off);
     report(&format!("and an east-west street at y = {y} from the founded street to it"), &off)?;
     // The refusals.
     let city = off.city();
-    let near = Street { points: vec![[point([5, 1])[0] - 20.0, point([4, 1])[1]], [point([5, 1])[0] - 20.0, point([4, 3])[1]]] };
-    let short = Street { points: vec![[x - 30.0, point([4, 1])[1]], [x - 30.0, point([4, 1])[1] + 40.0]] };
+    let near = Street {
+        points: vec![[point([5, 1])[0] - 20.0, point([4, 1])[1]], [point([5, 1])[0] - 20.0, point([4, 3])[1]]],
+        bends: Vec::new(),
+    };
+    let short = Street { points: vec![[x - 30.0, point([4, 1])[1]], [x - 30.0, point([4, 1])[1] + 40.0]], bends: Vec::new() };
     let bent = Street {
         points: vec![point([3, 1]), [point([3, 1])[0] + 50.0, point([3, 1])[1] + 50.0], [point([3, 1])[0] + 50.0, point([3, 3])[1]]],
+        bends: Vec::new(),
     };
     for (name, s) in
         [("20 m from a founded street", near), ("stopping short of the next street", short), ("with a bend across the T's street", bent)]

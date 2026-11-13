@@ -38,6 +38,10 @@ description: |
   At b3f596a7, pinned at 58e49c3, traffic-design's pack maps all three: the pooled Zgonnikov
   distance term and the tanh slope in 1/m, and the on-ramp scenarios and fixtures in veh/h and
   1/(h*km). [verified] Source: [the pack](../../catalog/pack-traffic-design.md) at 58e49c3.
+  From 9e509ad9 and 6b1e52df it holds mph, a speed in miles an hour converted to m/s, the unit
+  traffic-design holds the fastest-path relation's coefficients in and the engine quotes one as
+  a gameplay default (see [the coefficient](../engine-choice/fastest-path-speed-radius-coefficient.yml)).
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 6b1e52df.
 properties:
   schema_pointer: /$defs/unit
 links:

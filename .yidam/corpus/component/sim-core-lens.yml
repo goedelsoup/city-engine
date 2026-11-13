@@ -216,6 +216,9 @@ description: |
   [sim-core](../../catalog/ce-sim-core.md) at 95a501bc.
   From abd55f06 the lens keeps the last minute of micro's missed turns, a memory bound, for a
   front end to show. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at abd55f06.
+  From 8026a398 set_link_limit takes a bend's cap beside the link's limit and curve, and hands
+  it to micro with the limit. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at
+  8026a398.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/lens.rs
