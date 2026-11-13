@@ -373,3 +373,13 @@ readout counts works by points. The test
 by_points_a_click_places_a_point_snapped_onto_a_street_and_enter_builds_through_them places two
 points snapped onto the founded streets, builds, asks to demolish, and switches the junction off
 the lattice. The crate's 26 tests pass.
+
+At 5548ea40 streets.rs snaps a point at any angle: "by points a click places a point where the
+cursor is, snapped across or up from the last where within reach of that line, free at any other
+angle, and onto a street or junction within reach". `snapped` crosses the nearest founded line,
+built segment or stretch of a street by points from the last point where that line lies within
+reach of the cursor, projects the cursor onto the nearest otherwise, and lands on a junction
+within reach after either, rounding to the millimetre; a street's refusal is read with the game's
+StreetLimits. The test holds a point beside the founded street at x = 262 to [262, 230] and
+[262, 240] from a last point at [380, 230], a free point at [300, 290] in place, and a point 5 m
+from the founded junction at [320, 320] onto it. The crate's 26 tests pass.

@@ -1301,3 +1301,46 @@ junctions off the lattice as `[[junction]]` and works by points under `[[game.wo
 holds the middle cut equal to the lattice's in parts, dwellings, links and vehicles a day, and
 the map round-tripping. The crate's 119 tests pass, in 20 s in release, and the eight grid maps'
 digests are unchanged.
+
+At dca6c918 city.rs lays junctions at any angle. A junction's legs come sorted by bearing from the
+plan, and a turn is classed by the angle between the leg in and the leg out — Turn::Through where
+it is "less than 45° from straight through", else Left or Right — and on_axis says of a leg that
+"A leg at 45° exactly is off it, as a turn of 45° is a turn, so a street that meets another at
+the least angle between streets is never on its axis". Signals group a junction's legs on two
+axes, the first street's and the one across it, "with two legs to an axis at most and those two
+opposite each other", and two_axes_refusal gives the clause after "a junction at …" otherwise:
+"with 5 legs cannot be signalled on two axes", or "whose legs at 45°, 90° do not pair up across
+it cannot be signalled on two axes". Where streets give way "The street that was there first
+keeps its way, with every leg on its axis", "Two lanes conflict where the paths out of them cross
+or merge, unless they come from the same approach; each lane gives way to every lane it conflicts
+with whose movements outrank its own, by rank: the major street's through and right turns, then
+its left turns and the minor street's right turns, then the minor street's through, then its
+left turns". Conflict points and yields come from the classes, so the eight grid maps' digests in
+the_grid_maps_lay_out_as_they_did are unchanged. StreetLimits carries "the least distance, m,
+between a junction it makes and the next along any street it meets, and the least angle,
+degrees, at which it may meet another street or bend. Both are gameplay defaults; 0 holds it to
+neither", and street_refusal adds "the street would meet another at {:?} at {:.0}°, shallower
+than the least {:.0}° between streets" and "the street would make a junction at {:?} {e}" with
+the signals clause where signals would control it; "runs neither across nor up" is gone.
+
+The walkway is laid from the plan: "at each corner of a junction, the point half a sidewalk out
+from both kerbs that meet there, shared by the two sidewalks that meet there; where a street
+passes a junction with no turn, its corner is beside it. Every leg of a junction where three or
+more meet is crossed square to it, kerb to kerb, from the further of its two corners along it,
+so a street meeting another askew is crossed where its kerbs have drawn apart from the other's;
+the corner nearer in reaches the crossing by a walk along the kerb. A sidewalk crosses every leg
+it passes between the leg it arrives by and the one it leaves by, and a T's through legs are
+crossed too. At a signalled junction a crossing opens with the signals; where streets give way
+the sidewalk runs on over the mouth of the leg, as the engine has no model yet of a walker
+waiting for a gap." A straight corner at a T is no longer a node of its own, and a block's kerb
+walls run from proper corner to proper corner, open where a crossing meets them. lib.rs loads
+`least-meeting-angle` into StreetBuildingDefaults::least_angle, "between 0 and 90", gives
+StreetLimits from both, adds Game::legs_at, Game::yields_at and Game::signals_refusal_at, and
+fixes two defects of 7a5bf239: adopt now carries the works by points when the plan is laid again,
+so a street queued behind another is not lost, and a lattice point's control sees a junction a
+street by points made there. The test
+streets_by_points_queued_behind_one_another_all_open_and_a_lattice_point_s_control_lays_the_junction_one_makes
+builds three spokes onto a founded street at one point, finds the second refused under signals
+and built when the junction gives way, both works open, the five legs at 0°, 45°, 90°, 135° and
+180°, signals refused for the five legs and the yields non-empty. The crate's 120 tests pass, in
+27 s in release.
