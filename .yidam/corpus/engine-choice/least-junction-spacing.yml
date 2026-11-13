@@ -1,0 +1,39 @@
+class: engine-choice
+label: "Least junction spacing: a street by points that would make junctions nearer than 40 m is refused"
+description: |
+  A gameplay default, not a corpus claim: a street the player builds by points makes a junction
+  wherever it meets another street, and one that would make two junctions nearer than 40 m
+  along a street is refused, by `Game::build_street` through `StarterCity::street_refusal`.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game
+  crate](../../catalog/ce-game.md) at 7a5bf239. Its gap is absent: traffic-design's pack binds
+  how a junction is controlled and delays its approaches, and holds no node on how far apart
+  junctions along a street may be, neither a least spacing nor a sight or stopping distance a
+  spacing would follow from. [verified] Source: gameplay defaults, and the pack at
+  traffic-design 0bd97e7b, read for "spacing" and "sight". The corpus itself holds two sight
+  distances a spacing could be read from, neither exported: Manual for Streets sizes a
+  junction's visibility splay to the stopping sight distance, 40 m at 48 km/h, and the US
+  method restated by Michigan DOT sizes it to a time gap, 335 ft for a left turn and 290 ft for
+  a right turn or crossing at 30 mph, about 102 and 88 m. [verified] Source: traffic-design's
+  design-parameter/intersection-sight-distance.yml at 0bd97e7b, read and not written. The
+  engine takes 40 m because the link between two junctions must hold the left-turn pocket it
+  lays on every approach and leave the plan's faces room between their kerbs, because 40 m is
+  the shortest spacing a driver at the city's 48 km/h limit could see the next junction from by
+  the first of those sizings, and because it is shorter than any spacing the lattice can make,
+  so the half-block of 60 m and the band of 100 m are never refused. [inference] A street 20 m
+  from a founded street is refused with the spacing named. [verified] Source: [the free street
+  probe](../../catalog/ce-free-street-probe.md) at 62a0ee37. The draft question for
+  traffic-design is [junction spacing](../../../docs/open-questions/traffic-design-junction-spacing.md).
+properties:
+  choice_kind: gameplay-default
+  key: least-junction-spacing
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

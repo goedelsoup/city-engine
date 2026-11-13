@@ -828,3 +828,13 @@ unexported, its omitted_node policy-instrument/london-congestion-charge.yml, at 
 count taken over Stockholm's as Stockholm's rests on a question its node holds open.
 trip-distribution-feedback's used_by says the game's settle splits the trips inside it and that a
 saved map holds the settled flows.
+
+At 7a5bf239 least-junction-spacing is added for the streets the player builds by points: 40 m,
+absent, its gap that traffic-design's pack "holds no node on how far apart junctions along a
+street may be: neither a least spacing nor a sight or stopping distance a spacing would follow
+from", with Manual for Streets' 40 m stopping sight distance at 48 km/h and American access
+management's 88 to 102 m named as sizings in no corpus the engine binds; its rationale that the
+link between two junctions must hold the left-turn pocket and leave the faces room between their
+kerbs, that 40 m is the shortest spacing a driver at 48 km/h could see the next junction from, and
+that the lattice's 60 and 100 m are never refused. Read by game::StreetBuildingDefaults::load and
+Game::build_street through StarterCity::street_refusal.
