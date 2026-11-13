@@ -1,0 +1,10 @@
+[package]
+name = "plan"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The city's plan as geometry: streets laid between points, the junctions where they meet, the links between them and the faces they enclose."
+
+[dependencies]

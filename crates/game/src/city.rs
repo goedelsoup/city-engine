@@ -45,6 +45,27 @@ pub struct StarterCity {
     /// destination then drawing by its attraction alone.
     #[serde(skip)]
     pub deterrence: Option<Deterrence>,
+    /// The plan last laid, and what it was laid from, which `plan` reads. A copy of the
+    /// city shares it, and either lays the plan again when its own state asks.
+    #[serde(skip)]
+    pub laid: Laid,
+}
+
+/// What the plan is laid from: the grid, the signals, and the streets built, being built and
+/// controlled. Anything else on the city may change without the plan changing.
+type LaidFrom = (Grid, Signals, Vec<Segment>, Vec<Segment>, Vec<([usize; 2], Control)>);
+
+/// A plan shared by whoever asked for it.
+type Shared = std::sync::Arc<Plan>;
+
+/// The plan last laid, with what it was laid from, so that laying it again is a comparison.
+#[derive(Clone, Default)]
+pub struct Laid(std::sync::Arc<std::sync::Mutex<Option<(LaidFrom, Shared)>>>);
+
+impl std::fmt::Debug for Laid {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Laid(..)")
+    }
 }
 
 /// How a block's trips to the other blocks fall off with the time between them: by `falloff`,
@@ -146,7 +167,7 @@ mod chosen {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Grid {
     pub columns: usize,
@@ -177,7 +198,7 @@ impl Grid {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Signals {
     pub cycle: f64,
@@ -495,6 +516,7 @@ impl Grid {
 }
 
 /// The city laid out, before any tier runs on it.
+#[derive(Debug)]
 struct Plan {
     graph: LaneGraph,
     lines: Vec<StopLine>,
@@ -895,6 +917,43 @@ impl StarterCity {
         }
     }
 
+    /// The city laid out as geometry: its founded streets, a row or column each from edge to
+    /// edge, then the built ones run by run, resolved to junctions, links and faces. The
+    /// junctions inside the grid are declared row by row, then each row's two at the edge, then
+    /// each column's, so their numbers are the ones the plan has always had.
+    fn layout(&self) -> plan::Network {
+        let Grid { columns, rows, block, edge, .. } = self.grid;
+        let width = 2.0 * edge + (columns - 1) as f64 * block;
+        let height = 2.0 * edge + (rows - 1) as f64 * block;
+        let inner = |c: usize, r: usize| [edge + c as f64 * block, edge + r as f64 * block];
+        let mut lay = plan::Layout::new();
+        for r in 0..rows {
+            for c in 0..columns {
+                lay.declare(inner(c, r));
+            }
+        }
+        let mut streets: Vec<Vec<[f64; 2]>> = Vec::new();
+        for r in 0..rows {
+            let y = edge + r as f64 * block;
+            lay.declare([0.0, y]);
+            lay.declare([width, y]);
+            streets.push(std::iter::once([0.0, y]).chain((0..columns).map(|c| inner(c, r))).chain([[width, y]]).collect());
+        }
+        for c in 0..columns {
+            let x = edge + c as f64 * block;
+            lay.declare([x, 0.0]);
+            lay.declare([x, height]);
+            streets.push(std::iter::once([x, 0.0]).chain((0..rows).map(|r| inner(c, r))).chain([[x, height]]).collect());
+        }
+        for points in streets {
+            lay.street(points, true);
+        }
+        for run in self.runs() {
+            lay.street(run.iter().map(|&p| self.point(p)).collect(), false);
+        }
+        lay.resolve().expect("the lattice lays no street along another")
+    }
+
     /// Lays the city out on a lane graph.
     ///
     /// Through lanes run straight on through every junction. On each link into a junction, a
@@ -920,115 +979,51 @@ impl StarterCity {
     /// where the part at the edge keeps it and with it the gate. A built street's junction runs
     /// signals or gives way as [`control`](Self::control) says. Where works meet a street at no
     /// junction yet, each link of it they meet keeps one through lane fewer.
-    fn plan(&self) -> Plan {
-        let Grid { columns, rows, block, edge, lanes, .. } = self.grid;
+    ///
+    /// The plan is laid once for each state of the grid, signals and streets built, being built
+    /// and controlled, and shared until one of them changes.
+    fn plan(&self) -> Shared {
+        let from = (self.grid.clone(), self.signals.clone(), self.built.clone(), self.works.clone(), self.controls.clone());
+        let mut laid = self.laid.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((was, plan)) = laid.as_ref().filter(|(was, _)| *was == from) {
+            debug_assert!(*was == from);
+            return plan.clone();
+        }
+        let plan = std::sync::Arc::new(self.lay());
+        *laid = Some((from, plan.clone()));
+        plan
+    }
+
+    fn lay(&self) -> Plan {
+        let Grid { columns, rows, lanes, .. } = self.grid;
+        let net = self.layout();
         let mut g = LaneGraph::new();
-        let width = 2.0 * edge + (columns - 1) as f64 * block;
-        let height = 2.0 * edge + (rows - 1) as f64 * block;
-        let inner: Vec<Vec<JunctionId>> =
-            (0..rows).map(|r| (0..columns).map(|c| g.add_junction([edge + c as f64 * block, edge + r as f64 * block])).collect()).collect();
-        let mut chains: Vec<Vec<JunctionId>> = Vec::new();
-        for (r, row) in inner.iter().enumerate() {
-            let y = edge + r as f64 * block;
-            let mut chain = vec![g.add_junction([0.0, y])];
-            chain.extend(row);
-            chain.push(g.add_junction([width, y]));
-            chains.push(chain);
+        for j in &net.junctions {
+            g.add_junction(j.at);
         }
-        for c in 0..columns {
-            let x = edge + c as f64 * block;
-            let mut chain = vec![g.add_junction([x, 0.0])];
-            chain.extend(inner.iter().map(|row| row[c]));
-            chain.push(g.add_junction([x, height]));
-            chains.push(chain);
+        // Who controls each junction: signals at every founded one inside the grid, the player's
+        // choice or the default at a built street's, and nothing at a gate.
+        let mut control = vec![None; g.junction_count()];
+        for c in control.iter_mut().take(rows * columns) {
+            *c = Some(Control::Signals);
         }
-        let founded = g.junction_count();
-
-        // The built streets' points, each a junction: one already laid where it is one, else a new
-        // one, which the player's control holds.
-        let runs = self.runs();
-        let mut control = vec![None; founded];
-        for j in inner.iter().flatten() {
-            control[j.0] = Some(Control::Signals);
+        for p in self.runs().into_iter().flatten() {
+            let j = net.junction_at(self.point(p)).expect("every run's point is a junction");
+            if j >= net.declared {
+                control[j] = Some(self.control(p));
+            }
         }
-        let mut points: Vec<[usize; 2]> = runs.iter().flatten().copied().collect();
-        points.sort();
-        points.dedup();
-        let mut junction_at = Vec::new();
-        for p in points {
-            let at = self.point(p);
-            let j = (0..g.junction_count()).map(JunctionId).find(|&j| g.junction(j).position == at).unwrap_or_else(|| {
-                control.push(Some(self.control(p)));
-                g.add_junction(at)
-            });
-            junction_at.push((p, j));
-        }
-        let junction = |p: [usize; 2]| junction_at.iter().find(|(q, _)| *q == p).expect("every run's point has a junction").1;
         // The points works meet a street at, where no junction is laid yet.
-        let worked: Vec<[f64; 2]> = self
-            .works
-            .iter()
-            .flat_map(|s| [s.a, s.b])
-            .filter(|&p| self.on_street(p) && !junction_at.iter().any(|(q, _)| *q == p))
-            .map(|p| self.point(p))
-            .collect();
+        let worked: Vec<[f64; 2]> =
+            self.works.iter().flat_map(|s| [s.a, s.b]).map(|p| self.point(p)).filter(|&at| net.junction_at(at).is_none()).collect();
 
-        // Every directed link, in the order it is added: each window of a chain one link, as the
-        // city was founded, then the rest of each window a built street splits, then the built
-        // streets' own, so a link laid at the founding keeps its id. The part of a split window
-        // that keeps the id is the one at the city's edge, where its gate is, or else the first.
-        let between = |a: [f64; 2], b: [f64; 2], p: [f64; 2]| {
-            let on = (a[0] == b[0] && p[0] == a[0] && (p[1] - a[1]) * (p[1] - b[1]) < 0.0)
-                || (a[1] == b[1] && p[1] == a[1] && (p[0] - a[0]) * (p[0] - b[0]) < 0.0);
-            on.then(|| (p[0] - a[0]).abs() + (p[1] - a[1]).abs())
-        };
-        let at_edge = |j: JunctionId| j.0 >= rows * columns && j.0 < founded;
-        let mut kept = Vec::new();
-        let mut split = Vec::new();
-        let mut streets: Vec<Vec<(usize, bool)>> = Vec::new();
-        for chain in chains {
-            for nodes in [chain.clone(), chain.into_iter().rev().collect::<Vec<_>>()] {
-                let mut street = Vec::new();
-                for w in nodes.windows(2) {
-                    let (a, b) = (g.junction(w[0]).position, g.junction(w[1]).position);
-                    let mut on: Vec<(f64, JunctionId)> =
-                        junction_at.iter().filter_map(|&(_, j)| between(a, b, g.junction(j).position).map(|d| (d, j))).collect();
-                    on.sort_by(|x, y| x.0.total_cmp(&y.0));
-                    let path: Vec<JunctionId> = std::iter::once(w[0]).chain(on.into_iter().map(|(_, j)| j)).chain([w[1]]).collect();
-                    let keep = if at_edge(w[1]) { path.len() - 2 } else { 0 };
-                    for (k, p) in path.windows(2).enumerate() {
-                        if k == keep {
-                            street.push((kept.len(), true));
-                            kept.push((p[0], p[1]));
-                        } else {
-                            street.push((split.len(), false));
-                            split.push((p[0], p[1]));
-                        }
-                    }
-                }
-                streets.push(street);
-            }
-        }
-        let (k, s) = (kept.len(), split.len());
-        let mut ends: Vec<(JunctionId, JunctionId)> = kept.into_iter().chain(split).collect();
-        let mut streets: Vec<Vec<usize>> =
-            streets.into_iter().map(|st| st.into_iter().map(|(i, first)| if first { i } else { k + i }).collect()).collect();
-        let founded_streets = streets.len();
-        for run in &runs {
-            let nodes: Vec<JunctionId> = run.iter().map(|&p| junction(p)).collect();
-            for nodes in [nodes.clone(), nodes.into_iter().rev().collect::<Vec<_>>()] {
-                streets.push(
-                    nodes
-                        .windows(2)
-                        .map(|w| {
-                            ends.push((w[0], w[1]));
-                            ends.len() - 1
-                        })
-                        .collect(),
-                );
-            }
-        }
-        debug_assert!(ends.len() >= k + s);
+        // Every directed link, numbered as the layout numbers them, so a link laid at the founding
+        // keeps its id, and each street's links forward then back: rows from the south, columns
+        // from the west, then the built runs.
+        let ends: Vec<(JunctionId, JunctionId)> = net.links.iter().map(|l| (JunctionId(l.from), JunctionId(l.to))).collect();
+        let streets: Vec<Vec<usize>> = net.streets.iter().flat_map(|s| [s.forward.clone(), s.back.clone()]).collect();
+        let founded = net.founded;
+        let founded_streets = 2 * (rows + columns);
 
         // Where each link leaves its junction, by heading, and how many legs a junction has.
         let at: Vec<[f64; 2]> = (0..g.junction_count()).map(|j| g.junction(JunctionId(j)).position).collect();
@@ -1052,12 +1047,9 @@ impl StarterCity {
                 legs(b) >= 3 && out(b, [x, y]).is_some() && out(b, [-y, x]).is_some()
             })
             .collect();
-        let through: Vec<usize> = ends
-            .iter()
-            .enumerate()
-            .map(|(l, &(a, b))| {
-                let (p, q) = (g.junction(a).position, g.junction(b).position);
-                let lost = l < k + s && worked.iter().any(|&w| between(p, q, w).is_some());
+        let through: Vec<usize> = (0..ends.len())
+            .map(|l| {
+                let lost = l < founded && worked.iter().any(|&w| net.along(l, w).is_some());
                 if lost {
                     (lanes - 1).max(1)
                 } else {
@@ -1066,8 +1058,7 @@ impl StarterCity {
             })
             .collect();
         for (l, &(a, b)) in ends.iter().enumerate() {
-            let (p, q) = (g.junction(a).position, g.junction(b).position);
-            g.add_link(a, b, (q[0] - p[0]).abs() + (q[1] - p[1]).abs(), through[l] + usize::from(pocket[l]));
+            g.add_link(a, b, net.links[l].length, through[l] + usize::from(pocket[l]));
         }
         let lanes_of = |g: &LaneGraph, l: usize| g.link(LinkId(l)).lanes.clone();
 
@@ -1215,15 +1206,15 @@ impl StarterCity {
     /// gives way by `left_turn`.
     pub fn build_streets(&self, build: impl FnOnce(LaneGraph) -> MicroSim, left_turn: GapAcceptance) -> MicroSim {
         let plan = self.plan();
-        let mut sim = build(plan.graph);
-        for line in plan.lines {
+        let mut sim = build(plan.graph.clone());
+        for &line in &plan.lines {
             sim.add_stop_line(line);
         }
-        for (a, b) in plan.conflicts {
+        for &(a, b) in &plan.conflicts {
             sim.add_conflict(a, b);
         }
-        for (lane, to) in plan.yields {
-            sim.set_yield(lane, &to, left_turn);
+        for (lane, to) in &plan.yields {
+            sim.set_yield(*lane, to, left_turn);
         }
         sim
     }
@@ -1244,7 +1235,8 @@ impl StarterCity {
         let ys: Vec<f64> = (0..rows).map(|r| edge + r as f64 * block).collect();
         let h = self.grid.street_width() / 2.0;
         let o = h + s / 2.0;
-        let g = self.plan().graph;
+        let plan = self.plan();
+        let g = &plan.graph;
         let median = self.grid.lane_width / 2.0;
         // The crossing beside `phase` over the leg out of the junction at column `c` and row `r`
         // the way `d` points.
@@ -1253,8 +1245,8 @@ impl StarterCity {
             let find = |f: &dyn Fn(LinkId) -> bool| {
                 (0..g.link_count()).map(LinkId).find(|&l| f(l)).expect("every junction inside the grid has four legs")
             };
-            let into = find(&|l| at(g.link(l).to) && heading(&g, l) == [-d[0], -d[1]]);
-            let out = find(&|l| at(g.link(l).from) && heading(&g, l) == d);
+            let into = find(&|l| at(g.link(l).to) && heading(g, l) == [-d[0], -d[1]]);
+            let out = find(&|l| at(g.link(l).from) && heading(g, l) == d);
             Crossing { phase, length: 2.0 * h, into, out, junction: [xs[c], ys[r]], leg: [d[0] as f64, d[1] as f64], median }
         };
         let mut w = Walkway::new();
@@ -1336,7 +1328,7 @@ impl StarterCity {
 
     /// The city's gates.
     pub fn gates(&self) -> Vec<Gate> {
-        self.plan().gates
+        self.plan().gates.clone()
     }
 
     /// The sites behind `gate`.
@@ -1363,7 +1355,8 @@ impl StarterCity {
     pub fn kerbs_of(&self, column: usize, row: usize, part: Part) -> Vec<LinkId> {
         let Grid { columns, rows, block, edge, .. } = self.grid;
         assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
-        let g = self.plan().graph;
+        let plan = self.plan();
+        let g = &plan.graph;
         let (x, y) = (edge + (column - 1) as f64 * block, edge + (row - 1) as f64 * block);
         let [w, s, e, n] = part.span();
         let [x0, y0, x1, y1] = [x + w * block, y + s * block, x + e * block, y + n * block];
@@ -1375,7 +1368,7 @@ impl StarterCity {
             let (lo, hi) = if k == 1 { (x0, x1) } else { (y0, y1) };
             let mut on: Vec<(f64, LinkId)> = (0..g.link_count())
                 .map(LinkId)
-                .filter(|&l| heading(&g, l) == h)
+                .filter(|&l| heading(g, l) == h)
                 .filter_map(|l| {
                     let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
                     let along = 1 - k;
@@ -1526,8 +1519,8 @@ impl StarterCity {
                 }
             }
         }
-        let mut sim = build(plan.graph);
-        for line in plan.lines {
+        let mut sim = build(plan.graph.clone());
+        for &line in &plan.lines {
             sim.add_stop_line(line);
         }
         for ((link, to), opposing) in yields {
@@ -1664,7 +1657,7 @@ mod tests {
         );
         assert_eq!(c.build_refusal(&[cut.clone(), across.to_vec()].concat()), None);
         assert_eq!(c.default_control([2, 1]), Control::Signals);
-        let (before, ends) = (c.plan().graph, c.ends().len());
+        let (before, ends) = (c.plan().graph.clone(), c.ends().len());
         let homes = |c: &StarterCity| {
             c.demand.blocks.iter().filter(|b| (b.column, b.row) == (1, 1)).map(|b| (b.part, b.dwellings.unwrap())).collect::<Vec<_>>()
         };
@@ -1676,7 +1669,7 @@ mod tests {
         let half = 240.0 * (1.0 - strip) / 2.0;
         assert_eq!(homes(&c), [(Part::West, half), (Part::East, half)]);
         // The two streets it meets are cut, each way, and it runs between them, one link each way.
-        let g = c.plan().graph;
+        let g = c.plan().graph.clone();
         assert_eq!((g.link_count(), g.junction_count()), (before.link_count() + 6, before.junction_count() + 2));
         assert_eq!(c.ends().len(), ends + 1);
         let (west, east) = (c.kerbs_of(1, 1, Part::West), c.kerbs_of(1, 1, Part::East));
@@ -1728,9 +1721,9 @@ mod tests {
     #[test]
     fn works_take_a_through_lane_each_way_from_the_street_they_meet() {
         let mut c = city();
-        let f = c.plan().graph;
+        let f = c.plan().graph.clone();
         c.works = between();
-        let g = c.plan().graph;
+        let g = c.plan().graph.clone();
         let met: Vec<LinkId> = (0..80).map(LinkId).filter(|&l| g.link(l).lanes.len() != f.link(l).lanes.len()).collect();
         assert_eq!(met.len(), 4, "{met:?}");
         for l in met {
@@ -1738,5 +1731,188 @@ mod tests {
             assert_eq!(g.junction(g.link(l).from).position[0].min(g.junction(g.link(l).to).position[0]), 0.0);
         }
         assert_eq!(g.link_count(), 80);
+    }
+
+    /// Everything the city lays out, as text: the lane graph, lines, gates, conflicts and yields
+    /// of its plan, its walkway and crossings, and every block's kerbs.
+    fn laid_out(c: &StarterCity) -> String {
+        use std::fmt::Write;
+        let p = c.plan();
+        let g = &p.graph;
+        let mut s = String::new();
+        for j in 0..g.junction_count() {
+            writeln!(s, "junction {:?}", g.junction(JunctionId(j)).position).unwrap();
+        }
+        for l in 0..g.link_count() {
+            let k = g.link(LinkId(l));
+            writeln!(s, "link {} {} {} {}", k.from.0, k.to.0, k.length, k.lanes.len()).unwrap();
+        }
+        for n in 0..g.lane_count() {
+            writeln!(s, "lane {:?}", g.successors(LaneId(n)).iter().map(|x| x.0).collect::<Vec<_>>()).unwrap();
+        }
+        for l in &p.lines {
+            writeln!(s, "line {} {} {} {} {} {} {:?}", l.lane.0, l.cycle, l.offset, l.green_start, l.green_end, l.amber, l.hold).unwrap();
+        }
+        for gate in &p.gates {
+            writeln!(s, "gate {gate:?}").unwrap();
+        }
+        writeln!(s, "conflicts {:?}", p.conflicts).unwrap();
+        writeln!(s, "yields {:?}", p.yields).unwrap();
+        let (w, crossings) = c.walkway();
+        for n in 0..w.node_count() {
+            writeln!(s, "node {:?} {:?}", w.node(n), w.ways(n)).unwrap();
+        }
+        writeln!(s, "walls {:?}", w.walls()).unwrap();
+        writeln!(s, "ends {:?}", w.ends()).unwrap();
+        for x in &crossings {
+            writeln!(s, "crossing {x:?}").unwrap();
+        }
+        for r in 1..c.grid.rows {
+            for col in 1..c.grid.columns {
+                writeln!(s, "kerbs {col} {r} {:?} {:?}", c.cut(col, r), c.kerbs(col, r)).unwrap();
+            }
+        }
+        s
+    }
+
+    /// FNV-1a over `text`.
+    fn digest(text: &str) -> u64 {
+        text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+    }
+
+    /// The grid maps lay out as they did before the geometry layer: each case's digest was
+    /// recorded at the commit that introduced this test, from the plan as `plan()` then laid it.
+    /// A case that fails writes what it laid out to `target/laid-out-<case>.txt`, for the diff.
+    #[test]
+    fn the_grid_maps_lay_out_as_they_did() {
+        let root = pack::repo_root().unwrap();
+        let larger = || StarterCity::parse(&std::fs::read_to_string(root.join("larger-city.toml")).unwrap()).unwrap();
+        let up = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        let across = [Segment::new([1, 2], [2, 2]).unwrap(), Segment::new([2, 2], [3, 2]).unwrap()];
+        let cases: Vec<(&str, StarterCity, u64)> = vec![
+            ("starter", city(), 0x8f1b7e4b18aba1cd),
+            (
+                "starter-ring",
+                {
+                    let mut c = city();
+                    c.open(&ring(&c));
+                    c
+                },
+                0xfdce548a74c84709,
+            ),
+            (
+                "starter-halves",
+                {
+                    let mut c = city();
+                    c.open(&up);
+                    c
+                },
+                0xdb3be399b30a5f23,
+            ),
+            (
+                "starter-quarters",
+                {
+                    let mut c = city();
+                    c.open(&up);
+                    c.open(&across);
+                    c
+                },
+                0x4297fe74fb0ef921,
+            ),
+            (
+                "starter-works",
+                {
+                    let mut c = city();
+                    c.works = between();
+                    c
+                },
+                0x2bf709c73848383e,
+            ),
+            (
+                "starter-signalled-band",
+                {
+                    let mut c = city();
+                    c.open(&between());
+                    c.controls.push(([0, 2], Control::Signals));
+                    c
+                },
+                0xdcca878dae435900,
+            ),
+            ("larger", larger(), 0xef245dda6c7ef7d4),
+            (
+                "larger-ring",
+                {
+                    let mut c = larger();
+                    c.open(&ring(&c));
+                    c
+                },
+                0xd5c8f9b129a82c39,
+            ),
+        ];
+        let mut wrong = Vec::new();
+        for (name, c, want) in cases {
+            let text = laid_out(&c);
+            let got = digest(&text);
+            if got != want {
+                let _ = std::fs::write(root.join(format!("target/laid-out-{name}.txt")), &text);
+                wrong.push(format!("{name}: {got:#x}, recorded {want:#x}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn the_layout_s_faces_are_the_blocks_and_their_parts() {
+        let mut c = city();
+        let Grid { columns, rows, block, edge, .. } = c.grid;
+        // The face round the middle of a block's part, by its kerbs, sorted; and the kerbs the
+        // city gives the part, sorted the same.
+        let face = |c: &StarterCity, column: usize, row: usize, part: Part| -> Vec<usize> {
+            let [w, s, e, n] = part.span();
+            let at = [edge + ((column - 1) as f64 + (w + e) / 2.0) * block, edge + ((row - 1) as f64 + (s + n) / 2.0) * block];
+            let net = c.layout();
+            let inside = |f: &&plan::Face| {
+                (0..2).all(|k| {
+                    let (lo, hi) = f.polygon.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| (lo.min(p[k]), hi.max(p[k])));
+                    lo < at[k] && at[k] < hi
+                })
+            };
+            let found: Vec<&plan::Face> = net.faces.iter().filter(inside).collect();
+            assert_eq!(found.len(), 1, "faces round {at:?}: {found:?}");
+            let mut kerbs = found[0].kerbs.clone();
+            kerbs.sort_unstable();
+            kerbs
+        };
+        let kerbs = |c: &StarterCity, column: usize, row: usize, part: Part| -> Vec<usize> {
+            let mut kerbs: Vec<usize> = c.kerbs_of(column, row, part).into_iter().map(|l| l.0).collect();
+            kerbs.sort_unstable();
+            kerbs
+        };
+        let net = c.layout();
+        assert_eq!(net.faces.len(), (columns - 1) * (rows - 1));
+        assert!(
+            net.faces.iter().all(|f| (f.area - block * block).abs() < 1e-6),
+            "{:?}",
+            net.faces.iter().map(|f| f.area).collect::<Vec<_>>()
+        );
+        for column in 1..columns {
+            for row in 1..rows {
+                assert_eq!(face(&c, column, row, Part::Whole), kerbs(&c, column, row, Part::Whole), "block {column}, {row}");
+            }
+        }
+        // Cut into quarters, each quarter is a face with the kerbs the city gives it; and into
+        // halves.
+        let up = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        let across = [Segment::new([1, 2], [2, 2]).unwrap(), Segment::new([2, 2], [3, 2]).unwrap()];
+        c.open(&[up, across].concat());
+        assert_eq!(c.layout().faces.len(), (columns - 1) * (rows - 1) + 3);
+        for part in [Part::SouthWest, Part::SouthEast, Part::NorthWest, Part::NorthEast] {
+            assert_eq!(face(&c, 1, 1, part), kerbs(&c, 1, 1, part), "{part:?}");
+        }
+        c.take_down(&across);
+        assert_eq!(c.layout().faces.len(), (columns - 1) * (rows - 1) + 1);
+        for part in [Part::West, Part::East] {
+            assert_eq!(face(&c, 1, 1, part), kerbs(&c, 1, 1, part), "{part:?}");
+        }
     }
 }

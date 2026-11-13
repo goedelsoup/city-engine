@@ -1,0 +1,43 @@
+class: component
+label: plan — the city's plan as geometry
+description: |
+  The crate that holds the city's plan as geometry. A Layout is streets laid between points on a
+  plane, in metres, each a polyline and two-way; resolving it gives a Network: the junctions
+  where streets meet or end on one another, the links between them, one each way, each street as
+  the links it was cut into, each junction's legs by bearing, and the faces the streets enclose,
+  traced with the face on the right of its kerbs, as a kerb is driven where traffic keeps right.
+  It knows no lane, signal or block, and depends on no other crate. [verified] Source: [the plan
+  crate](../../catalog/ce-plan.md) at 8b55e6e2.
+  Links are numbered so that a street laid at the founding keeps its numbers when later streets
+  cut it: each window of a founded street between its points is one link each way, and the
+  piece that keeps the number is the first in the direction driven, or at the street's end,
+  where its gate is, the piece at the end; the other pieces come after every founded street's
+  kept ones, and later streets after those. Two points within a millimetre are one, and a
+  street lying along another is refused, never guessed. [verified] Source: the same.
+  From fb89db7b the game compiles its grid, and the streets built, being built and controlled
+  on the lattice, into a layout, and lays its lane graph on the network it resolves to: the
+  junctions and their controls, the links and their lengths, which links are founded and which
+  the works meet. A test keeps a digest of how each of eight grid maps lays out, the starter and
+  larger cities as founded and with the ring, and the starter city with a block in halves and
+  in quarters, with works and with a signalled band, and every digest is the one recorded before
+  the crate existed, so nothing a player sees changed (see [the decision that the grid is a
+  layout](../design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml)). [verified]
+  Source: [the game crate](../../catalog/ce-game.md) at ad7220ac and fb89db7b.
+  From 659817c5 the game lays the plan once for each state of the grid, signals and streets
+  built, being built and controlled, and shares it until one changes; the game's tests run in
+  20 s against 24 s. [verified] Source: the same at 659817c5. Those seconds are one machine's.
+  [inference]
+  The faces are traced and not yet read: the game still finds a block's kerbs and its walkway
+  from grid coordinates, and a test holds the layout's faces to the starter city's blocks by
+  their kerbs, whole, in halves and in quarters, one face a block and each of the block's area.
+  [verified] Source: the same at 0fd94202. That is what reading the blocks from the faces has to
+  keep. [inference]
+  check-diff finds no corpus naming a street, layout, junction, leg, link, face or network by
+  those names; they are the engine's geometry, not anything a corpus claims. [verified] Source:
+  yidam check-diff main..HEAD at 0fd94202, which matches by name alone.
+properties:
+  crate: plan
+  source_path: crates/plan
+links:
+  - target: ../component.ont.yml
+    relationship: instance-of

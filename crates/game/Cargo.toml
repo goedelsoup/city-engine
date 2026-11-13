@@ -9,6 +9,7 @@ description = "The headless game loop: a clock over sim-core's fixed steps and t
 
 [dependencies]
 pack = { path = "../pack" }
+plan = { path = "../plan" }
 sim-core = { path = "../sim-core" }
 binding = { path = "../binding" }
 serde.workspace = true
