@@ -22,8 +22,9 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 9v / 0i / 0o | 2v / 0i / 0o | 57 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 9 | 59v / 7i / 0o | 8v / 0i / 0o | 269 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 60v / 7i / 0o | 9v / 0i / 0o | 278 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
+| [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 6v / 2i / 0o | — | 43 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
 | [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
@@ -82,12 +83,13 @@ Sorted by: kind, then alphabetically.
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [exposures-and-thresholds-in-the-pack.yml](design-decision/exposures-and-thresholds-in-the-pack.yml) | design-decision | An exposure's definition and an effect's threshold get places of their own in the pack | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 32 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
+| [grid-is-a-layout-the-plan-is-compiled-from.yml](design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml) | design-decision | The grid is a layout the plan is compiled from, not the model | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 41 |
 | [heat-shown-at-the-mean-trip.yml](design-decision/heat-shown-at-the-mean-trip.yml) | design-decision | The game shows WHO HEAT's benefit of its trips' walking and cycling at the day's mean trip, walking and cycling apart | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 51 |
 | [heavy-trips-follow-the-assignment.yml](design-decision/heavy-trips-follow-the-assignment.yml) | design-decision | Heavy trips follow the assignment's own routes, as its marked trips | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 41 |
 | [homes-send-the-qrfm-trucks.yml](design-decision/homes-send-the-qrfm-trucks.yml) | design-decision | Homes send the QRFM's single-unit and combination trucks, twice their destinations a dwelling | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 35 |
 | [idm-desired-gap-floored.yml](design-decision/idm-desired-gap-floored.yml) | design-decision | The engine's IDM floors the dynamic part of the desired gap at zero | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
-| [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 4 | 5v / 0i / 0o | 2v / 1i / 0o | 36 |
+| [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 5 | 7v / 0i / 0o | 3v / 1i / 0o | 50 |
 | [ledger-borrows-its-carried-shortfall.yml](design-decision/ledger-borrows-its-carried-shortfall.yml) | design-decision | The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 57 |
 | [lens-max-speed-is-an-engine-setting.yml](design-decision/lens-max-speed-is-an-engine-setting.yml) | design-decision | The lens empties above game speed 20, an engine setting | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [lens-spawns-what-meso-sends.yml](design-decision/lens-spawns-what-meso-sends.yml) | design-decision | The lens spawns the vehicles meso sends, not headways from its flow | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 29 |
