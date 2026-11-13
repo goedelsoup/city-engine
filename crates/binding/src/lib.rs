@@ -10,7 +10,7 @@ use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
 use sim_core::emission::{AsphaltAlbedo, Band, Lden, NonExhaustPm25, RollingNoise, SpeedCorrected};
 use sim_core::health::{ActiveTravelBenefit, NoiseRisk};
-use sim_core::idm::{IdmParams, SpeedLimit};
+use sim_core::idm::{CurveSpeed, IdmParams, SpeedLimit};
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
 use sim_core::mode_choice::{Traveller, WorkModeChoice};
@@ -30,6 +30,7 @@ pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const HCM_CONTROL_DELAY_NODE: &str = "model/hcm-2000-signalized-control-delay.yml";
 pub const HCM_PEDESTRIAN_TURN_NODE: &str = "model/hcm-2000-pedestrian-bicycle-turn-adjustment.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
+pub const FASTEST_PATH_NODE: &str = "model/fastest-path-speed-radius.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
 pub const CTM_NODE: &str = "model/cell-transmission-model.yml";
@@ -235,6 +236,51 @@ pub fn game_speed_limit(defaults: &ChoicesFile, km_h: f64) -> Result<SpeedLimit,
         return Err(format!("{id} must be a share from 0 to 1, and a limit above 0 km/h, not {share} and {km_h}"));
     }
     Ok(SpeedLimit { limit: km_h / 3.6, share })
+}
+
+/// The speed a bend in a street is taken at, by its radius: the pack's fastest-path speed–radius
+/// relation in the cross-slope set named by the gameplay default `bend-speed-cross-slope`, its
+/// exponent B from the pack and its coefficient A from `fastest-path-speed-radius-coefficient`,
+/// which the pack does not export, in mph with R in ft as its node holds it; the relation comes
+/// back in SI. The pick, reading A around the pack, and taking a roundabout design relation for
+/// a street's bend at all are the engine's; the corpus itself says the relation overpredicts on a
+/// curve drivers are slowing into.
+pub fn game_bend_speed(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, CurveSpeed), String> {
+    let id = "bend-speed-cross-slope";
+    let choice = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let set_id = choice.as_str().ok_or_else(|| format!("{id} must name a parameter set"))?;
+    let model = pack.models.iter().find(|m| m.node == FASTEST_PATH_NODE).ok_or("pack has no fastest-path speed–radius relation")?;
+    let set = model.parameter_set(set_id).ok_or_else(|| format!("the fastest-path relation has no parameter set {set_id}"))?;
+    let exponent =
+        set.parameters.iter().find(|p| p.symbol.as_deref() == Some("B")).ok_or_else(|| format!("{set_id} carries no exponent B"))?;
+    let b = exponent.si().ok_or_else(|| format!("{set_id}/{} has no point value", exponent.name))?;
+    let id = "fastest-path-speed-radius-coefficient";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Unexported || c.unit != Some(Unit::MilePerHour) {
+        return Err(format!("{id} must be a gap of kind Unexported, in mph with R in ft as its node holds it"));
+    }
+    let a = unexported(defaults, id, set, &exponent.name.replace("exponent", "coefficient"))?;
+    if !(a > 0.0 && a.is_finite() && b > 0.0 && b < 1.0) {
+        return Err(format!("the fastest-path relation needs a coefficient above 0 and an exponent between 0 and 1, not {a} m/s and {b}"));
+    }
+    // V = A (R / ft)^B with R in m, so V = (A / ft^B) R^B.
+    Ok((set_id.to_owned(), CurveSpeed { coefficient: a / Unit::Foot.to_si(1.0).powf(b), exponent: b }))
+}
+
+/// The radius a bend in a street by points is taken at where the street gives none, m: the
+/// gameplay default `bend-radius`, not a corpus claim.
+pub fn game_bend_radius(defaults: &ChoicesFile) -> Result<f64, String> {
+    let id = "bend-radius";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent"));
+    }
+    let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+    let radius = unit.to_si(v);
+    if !(radius > 0.0 && radius.is_finite()) {
+        return Err(format!("{id} is {radius} m; it must be more than 0"));
+    }
+    Ok(radius)
 }
 
 /// The free-start a of the IDM set the game's micro tier drives with, if the set carries one
