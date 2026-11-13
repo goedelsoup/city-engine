@@ -51,7 +51,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use city::{Control, Crossing, Demand, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment, StarterCity};
+pub use city::{Control, Crossing, Demand, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment, StarterCity, Street};
 pub use clock::{Clock, Tick};
 
 /// The micro tier's step, s: traffic-design's idm-ring step (decision §4).
@@ -821,10 +821,11 @@ pub fn carried(lines: &[BudgetLine], c: &PriceCarry) -> Option<(f64, f64)> {
 }
 
 /// What building a street takes: the game days its works last before it opens (gameplay
-/// default `street-construction-days`), here in seconds, and what a lane-metre of through lane
+/// default `street-construction-days`), here in seconds, what a lane-metre of through lane
 /// costs, with its price year: the new construction a mile that `street-build-cost` names in
 /// civic-infrastructure's pack, a cross-section of [`BUILT_STREET_LANES`] lanes, spread over
-/// them.
+/// them; and the least distance between the junctions a street built by points may make, m
+/// (gameplay default `least-junction-spacing`).
 #[derive(Debug, Clone, Copy)]
 pub struct StreetBuildingDefaults {
     pub construction: f64,
@@ -832,6 +833,9 @@ pub struct StreetBuildingDefaults {
     pub year: u16,
     /// Dollars of the price year a lane-metre of through lane.
     pub per_lane_metre: f64,
+    /// The least distance, m, between a junction a street built by points makes and the next
+    /// along any street it meets.
+    pub least_spacing: f64,
 }
 
 /// The lanes of the cross-section `street-build-cost` names, FDOT's two-lane undivided arterial,
@@ -849,7 +853,12 @@ impl StreetBuildingDefaults {
             return Err(format!("{id} is {days}; it must be more than 0"));
         }
         let (year, (_, per_metre)) = binding::game_street_build_cost(&ci, &defaults)?;
-        Ok(StreetBuildingDefaults { construction: days * 86400.0, year, per_lane_metre: per_metre / BUILT_STREET_LANES })
+        let id = "least-junction-spacing";
+        let least_spacing = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if !(least_spacing >= 0.0 && least_spacing.is_finite()) {
+            return Err(format!("{id} is {least_spacing}; it must be 0 or more"));
+        }
+        Ok(StreetBuildingDefaults { construction: days * 86400.0, year, per_lane_metre: per_metre / BUILT_STREET_LANES, least_spacing })
     }
 }
 
@@ -3009,6 +3018,7 @@ struct Laid {
 struct Opening {
     due: f64,
     done: Vec<Segment>,
+    done_streets: Vec<Street>,
     city: StarterCity,
     edits: u64,
     job: JoinHandle<Result<Laid, String>>,
@@ -3020,6 +3030,11 @@ enum Change {
     Build(Vec<Segment>, f64),
     Demolish(Vec<Segment>),
     Control([usize; 2], Control),
+    /// A street built by points, its works lasting so many game seconds, held to a least
+    /// distance, m, between the junctions it makes and the next.
+    BuildStreet(Street, f64, f64),
+    DemolishStreet(Street),
+    ControlAt([f64; 2], Control),
 }
 
 /// A change being laid off the frame, with the game's edits when the laying started.
@@ -3180,12 +3195,17 @@ impl Switched {
     }
 }
 
-/// A segment being built and the game seconds until it opens.
+/// A street being built, a segment of the lattice from `a` to `b` or one by `points` on the
+/// plan, and the game seconds until it opens.
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Work {
-    a: [usize; 2],
-    b: [usize; 2],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    a: Option<[usize; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    b: Option<[usize; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    points: Vec<[f64; 2]>,
     opens_in: f64,
 }
 
@@ -3319,6 +3339,8 @@ pub struct Game {
     carried: (Vec<f64>, Vec<f64>),
     /// The streets being built, each segment with the game time it opens at, s.
     works: Vec<(Segment, f64)>,
+    /// The streets being built by points, each with the game time it opens at, s.
+    street_works: Vec<(Street, f64)>,
     /// The streets whose works are done being laid open, if any.
     opening: Option<Opening>,
     /// Whether a player's changes are laid off the frame, the change being laid if one is, and
@@ -3407,18 +3429,29 @@ impl Game {
         // The works start again as they were, each group opening when it did; no ledger is open
         // yet, so nothing is charged for them twice.
         let mut works: Vec<(f64, Vec<Segment>)> = Vec::new();
+        let mut street_works: Vec<(f64, Street)> = Vec::new();
         for w in &saved.works {
             if !(w.opens_in >= 0.0 && w.opens_in.is_finite()) {
                 return Err(format!("game: works open in {} s, not a time from now", w.opens_in));
             }
-            let s = Segment::new(w.a, w.b).ok_or(format!("game: works from {:?} to {:?} are no segment of the lattice", w.a, w.b))?;
-            match works.iter_mut().find(|g| g.0 == w.opens_in) {
-                Some(g) => g.1.push(s),
-                None => works.push((w.opens_in, vec![s])),
+            match (w.a, w.b, w.points.is_empty()) {
+                (Some(a), Some(b), true) => {
+                    let s = Segment::new(a, b).ok_or(format!("game: works from {a:?} to {b:?} are no segment of the lattice"))?;
+                    match works.iter_mut().find(|g| g.0 == w.opens_in) {
+                        Some(g) => g.1.push(s),
+                        None => works.push((w.opens_in, vec![s])),
+                    }
+                }
+                (None, None, false) => street_works.push((w.opens_in, Street { points: w.points.clone() })),
+                _ => return Err("game: works run either from `a` to `b` on the lattice or along `points`".into()),
             }
         }
         for (opens_in, segments) in works {
             game.change(Change::Build(segments, opens_in)).map_err(|e| format!("game: works: {e}"))?;
+        }
+        // A map's works by points are held to no least spacing, as its streets are.
+        for (opens_in, street) in street_works {
+            game.change(Change::BuildStreet(street, opens_in, 0.0)).map_err(|e| format!("game: works: {e}"))?;
         }
         let n = game.lens.meso().graph().link_count();
         let links = |ids: &[usize]| match ids.iter().find(|&&l| l >= n) {
@@ -3522,6 +3555,7 @@ impl Game {
         }
         let mut city = self.city.clone();
         city.works.clear();
+        city.street_works.clear();
         city.demand.starts_at = self.time_of_day().rem_euclid(86_400.0) / 3600.0;
         let closed = std::mem::take(&mut city.closed);
         let mut text = city.map()?;
@@ -3544,7 +3578,17 @@ impl Game {
             streets,
             cordon,
             ledger: self.ledger.as_ref().map(Ledger::booked),
-            works: self.works.iter().map(|(s, opens)| Work { a: s.a, b: s.b, opens_in: (opens - self.lens.time()).max(0.0) }).collect(),
+            works: self
+                .works
+                .iter()
+                .map(|(s, opens)| Work { a: Some(s.a), b: Some(s.b), points: Vec::new(), opens_in: (opens - self.lens.time()).max(0.0) })
+                .chain(self.street_works.iter().map(|(s, opens)| Work {
+                    a: None,
+                    b: None,
+                    points: s.points.clone(),
+                    opens_in: (opens - self.lens.time()).max(0.0),
+                }))
+                .collect(),
             trials: Switched {
                 on: Trial::ALL.into_iter().filter(|&t| self.trial(t) && !t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
                 off: Trial::ALL.into_iter().filter(|&t| !self.trial(t) && t.default_on(&self.defaults)).map(|t| t.name().into()).collect(),
@@ -3651,6 +3695,7 @@ impl Game {
             pedestrians: None,
             carried: (vec![0.0; links], vec![0.0; links]),
             works: Vec::new(),
+            street_works: Vec::new(),
             opening: None,
             off_frame: false,
             later: None,
@@ -3955,7 +4000,7 @@ impl Game {
         self.take_later();
         let began = self.lens.time();
         for _ in 0..tick.steps {
-            if !self.works.is_empty() {
+            if !self.works.is_empty() || !self.street_works.is_empty() {
                 self.open_works();
             }
             let t = self.lens.time();
@@ -4898,6 +4943,31 @@ impl Game {
         self.change(Change::Control(p, control))
     }
 
+    /// Builds `street` by its points on the plan, m, off the lattice, as [`build`](Self::build)
+    /// builds the lattice's segments: its works last `b`'s construction time, each street it
+    /// will meet keeps one through lane fewer each way where no junction is laid yet, and then
+    /// it opens with a junction wherever it meets another street, controlled as
+    /// [`set_control_at`](Self::set_control_at) chooses. Refused, with nothing changed, where
+    /// the city refuses it ([`StarterCity::street_refusal`]), held to `b`'s least spacing
+    /// between junctions.
+    pub fn build_street(&mut self, street: &Street, b: &StreetBuildingDefaults) -> Result<(), String> {
+        self.change(Change::BuildStreet(street.clone(), b.construction, b.least_spacing))
+    }
+
+    /// Demolishes `street`, built by points, or stops the works on it, laying the city again.
+    /// Refused, with nothing changed, where the city refuses it
+    /// ([`StarterCity::demolish_street_refusal`]), or if a trip could no longer reach its end.
+    pub fn demolish_street(&mut self, street: &Street) -> Result<(), String> {
+        self.change(Change::DemolishStreet(street.clone()))
+    }
+
+    /// Controls the junction a street built by points makes at `at` on the plan, m, by
+    /// `control`, laying the city again if one is laid there. At one of the lattice's points
+    /// [`set_control`](Self::set_control) chooses instead.
+    pub fn set_control_at(&mut self, at: [f64; 2], control: Control) -> Result<(), String> {
+        self.change(Change::ControlAt(at, control))
+    }
+
     /// Has [`build`](Self::build), [`demolish`](Self::demolish) and
     /// [`set_control`](Self::set_control) lay the city on a thread of their own, as a player's
     /// changes are laid, so that none holds up the frame: each returns once the city refuses it
@@ -4953,6 +5023,34 @@ impl Game {
                 city.controls.push((p, control));
                 return Ok((city.clone(), city.built.iter().any(|s| s.a == p || s.b == p)));
             }
+            Change::BuildStreet(street, _, least_spacing) => {
+                if let Some(e) = self.city.street_refusal(street, *least_spacing) {
+                    return Err(e);
+                }
+                if let Some(e) = self.ledger.as_ref().and_then(|l| l.build_refusal(self.city.street_lane_metres(street))) {
+                    return Err(e);
+                }
+                city.street_works.push(street.clone());
+            }
+            Change::DemolishStreet(street) => {
+                if let Some(e) = self.city.demolish_street_refusal(street) {
+                    return Err(e);
+                }
+                city.take_down_streets(std::slice::from_ref(street));
+            }
+            &Change::ControlAt(at, control) => {
+                if !at.iter().all(|v| v.is_finite()) {
+                    return Err(format!("no junction can be at {at:?}"));
+                }
+                if let Some(p) = self.city.lattice_point(at) {
+                    return Err(format!("{at:?} is the lattice's point {p:?}, whose control is chosen there"));
+                }
+                let same = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).abs() < plan::RESOLUTION && (a[1] - b[1]).abs() < plan::RESOLUTION;
+                city.junctions.retain(|j| !same(j.0, at));
+                city.junctions.push((at, control));
+                let laid = self.city.built_junctions().into_iter().any(|j| same(j, at));
+                return Ok((city, laid));
+            }
         }
         Ok((city, true))
     }
@@ -4991,6 +5089,14 @@ impl Game {
             }
             Change::Demolish(segments) => self.works.retain(|w| !segments.contains(&w.0)),
             Change::Control(..) => {}
+            Change::BuildStreet(street, construction, _) => {
+                if let Some(l) = &mut self.ledger {
+                    l.charge_building(self.city.street_lane_metres(street), self.lens.time());
+                }
+                self.street_works.push((street.clone(), self.lens.time() + construction));
+            }
+            Change::DemolishStreet(street) => self.street_works.retain(|w| &w.0 != street),
+            Change::ControlAt(..) => {}
         }
     }
 
@@ -5095,10 +5201,21 @@ impl Game {
         &self.works
     }
 
+    /// The streets being built by points, each with the game time it opens at, s.
+    pub fn street_works(&self) -> &[(Street, f64)] {
+        &self.street_works
+    }
+
     /// What building `segments` costs, in dollars of `b`'s price year: the lane-metres of
     /// through lane they lay ([`StarterCity::lane_metres`]) at `b`'s price a lane-metre.
     pub fn build_cost(&self, segments: &[Segment], b: &StreetBuildingDefaults) -> f64 {
         self.city.lane_metres(segments) * b.per_lane_metre
+    }
+
+    /// What building `street` by points costs, in dollars of `b`'s price year: the lane-metres
+    /// of through lane it lays ([`StarterCity::street_lane_metres`]) at `b`'s price a lane-metre.
+    pub fn street_cost(&self, street: &Street, b: &StreetBuildingDefaults) -> f64 {
+        self.city.street_lane_metres(street) * b.per_lane_metre
     }
 
     /// Opens the streets whose works are done: [`LAY_LEAD`] before the first are due, the city
@@ -5110,17 +5227,21 @@ impl Game {
             self.opening = None;
         }
         if self.opening.is_none() {
-            let Some(due) = self.works.iter().map(|w| w.1).min_by(f64::total_cmp) else { return };
+            let Some(due) = self.works.iter().map(|w| w.1).chain(self.street_works.iter().map(|w| w.1)).min_by(f64::total_cmp) else {
+                return;
+            };
             if now < due - LAY_LEAD {
                 return;
             }
             let done: Vec<Segment> = self.works.iter().filter(|w| w.1 <= due).map(|w| w.0).collect();
+            let done_streets: Vec<Street> = self.street_works.iter().filter(|w| w.1 <= due).map(|w| w.0.clone()).collect();
             let mut city = self.city.clone();
             city.open(&done);
+            city.open_streets(&done_streets);
             let hour = hour_of_day(self.city.demand.starts_at * 3600.0 + due.max(self.lens.time()));
             let basis = self.basis(city.clone(), hour);
             let job = thread::spawn(move || Game::laid(basis));
-            self.opening = Some(Opening { due, done, city, edits: self.edits, job });
+            self.opening = Some(Opening { due, done, done_streets, city, edits: self.edits, job });
         }
         if self.opening.as_ref().is_some_and(|o| now >= o.due) {
             let o = self.opening.take().expect("checked above");
@@ -5130,6 +5251,7 @@ impl Game {
                 _ => self.lay(o.city).expect("a street opened takes no route away"),
             }
             self.works.retain(|w| !o.done.contains(&w.0));
+            self.street_works.retain(|w| !o.done_streets.contains(&w.0));
         }
     }
 
@@ -5312,6 +5434,20 @@ impl Game {
         }
         let mut city = self.city.clone();
         city.open(built);
+        let basis = self.basis(city, self.hour);
+        Ok(Laying(thread::spawn(move || Game::laid(basis).map(|l| l.game))))
+    }
+
+    /// The city with `street`, built by points, open as well, laid on a thread of its own as
+    /// [`build_street`](Self::build_street) would lay it, for a forecast as
+    /// [`laying`](Self::laying) gives one. Refused at once where the city refuses building it
+    /// ([`StarterCity::street_refusal`]), held to `b`'s least spacing between junctions.
+    pub fn laying_street(&self, street: &Street, b: &StreetBuildingDefaults) -> Result<Laying, String> {
+        if let Some(e) = self.city.street_refusal(street, b.least_spacing) {
+            return Err(e);
+        }
+        let mut city = self.city.clone();
+        city.open_streets(std::slice::from_ref(street));
         let basis = self.basis(city, self.hour);
         Ok(Laying(thread::spawn(move || Game::laid(basis).map(|l| l.game))))
     }
@@ -5963,6 +6099,102 @@ mod tests {
         assert_eq!(g.lens().meso().graph().link_count(), 80);
         assert!(g.city().demand.blocks.iter().all(|b| b.part == Part::Whole));
         assert!((homes(&g) - 240.0 * (1.0 - g.city().strip())).abs() < 1e-9, "the strip is not rebuilt");
+    }
+
+    #[test]
+    fn a_street_built_by_points_across_a_block_s_middle_cuts_it_as_the_lattice_s_does_and_is_saved() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
+        assert_eq!(b.least_spacing, 40.0);
+        let finish = |g: &mut Game| {
+            g.set_speed(1.0);
+            while !g.works().is_empty() || !g.street_works().is_empty() {
+                g.frame(0.01);
+            }
+        };
+        let mut lattice = game();
+        let cut = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        lattice.build(&cut, &b).unwrap();
+        finish(&mut lattice);
+        let mut free = game();
+        let lattice_points = free.city().lattice();
+        let point = |p: [usize; 2]| [lattice_points.0[p[0]], lattice_points.1[p[1]]];
+        let middle = Street { points: vec![point([2, 1]), point([2, 3])] };
+        assert_eq!(middle.length(), 120.0);
+        assert_eq!(free.street_cost(&middle, &b), lattice.build_cost(&cut, &b));
+        free.build_street(&middle, &b).unwrap();
+        assert_eq!(free.street_works().len(), 1);
+        finish(&mut free);
+        assert_eq!((free.city().streets.clone(), free.city().cut(1, 1)), (vec![middle.clone()], Some(vec![Part::West, Part::East])));
+        let blocks = |g: &Game| {
+            let mut b: Vec<(usize, usize, Part, f64)> =
+                g.city().demand.blocks.iter().map(|b| (b.column, b.row, b.part, b.dwellings.unwrap_or(0.0))).collect();
+            b.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            b
+        };
+        for (a, b) in blocks(&free).iter().zip(blocks(&lattice)) {
+            assert!((a.0, a.1, a.2) == (b.0, b.1, b.2) && (a.3 - b.3).abs() < 1e-9, "{a:?} against {b:?}");
+        }
+        assert_eq!(free.lens().meso().graph().link_count(), lattice.lens().meso().graph().link_count());
+        let day = |g: &Game| g.vehicles_a_day().iter().map(|(c, h)| c + h).sum::<f64>();
+        assert!((day(&free) - day(&lattice)).abs() < 1e-6 * day(&lattice), "{} against {}", day(&free), day(&lattice));
+        assert_eq!(free.city().control_at(point([2, 1])), Control::Signals);
+
+        // What is refused: too few points, a point outside, a slant, a loose end, a street along
+        // another, junctions too near, and a control at a lattice point or nowhere.
+        let street = |points: &[[f64; 2]]| Street { points: points.to_vec() };
+        let refused = |g: &mut Game, s: &Street| g.build_street(s, &b).unwrap_err();
+        assert_eq!(refused(&mut free, &street(&[point([2, 1])])), "a street runs between at least two points");
+        assert_eq!(
+            refused(&mut free, &street(&[[-1.0, 200.0], [260.0, 200.0]])),
+            "the street would reach [-1.0, 200.0], which is not within the city"
+        );
+        assert_eq!(
+            refused(&mut free, &street(&[[320.0, 200.0], [380.0, 320.0]])),
+            "the street from [320.0, 200.0] to [380.0, 320.0] runs neither across nor up"
+        );
+        assert_eq!(
+            refused(&mut free, &street(&[point([4, 1]), point([4, 2])])),
+            "the street would end at [380.0, 260.0] with nothing to meet"
+        );
+        assert_eq!(refused(&mut free, &street(&[point([2, 1]), point([2, 2])])), "the street would lie along another");
+        assert_eq!(
+            refused(&mut free, &street(&[[330.0, 200.0], [330.0, 320.0]])),
+            "the street would make junctions 10 m apart, nearer than the least 40 m between them"
+        );
+        assert!(free.set_control_at(point([2, 1]), Control::GiveWay).unwrap_err().contains("the lattice's point [2, 1]"));
+        assert_eq!(free.demolish_street(&street(&[[368.0, 200.0], [368.0, 320.0]])), Err("no street is built along those points".into()));
+
+        // A second street across the next block, off the lattice: its parts are named by their
+        // centres, its junctions take the control chosen, and the map saved holds them both.
+        let off = street(&[[368.0, 200.0], [368.0, 320.0]]);
+        free.build_street(&off, &b).unwrap();
+        finish(&mut free);
+        let parts = free.city().cut(2, 1).unwrap();
+        assert!(parts.len() == 2 && parts.iter().all(|p| matches!(p, Part::At(_))), "{parts:?}");
+        assert_eq!(free.city().control_at([368.0, 200.0]), Control::Signals);
+        free.set_control_at([368.0, 200.0], Control::GiveWay).unwrap();
+        assert_eq!(free.city().control_at([368.0, 200.0]), Control::GiveWay);
+        let map = free.map().unwrap();
+        assert!(map.contains("[[street]]") && map.contains("[[junction]]"), "{map}");
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!((&again.city().streets, &again.city().junctions), (&free.city().streets, &free.city().junctions));
+        assert_eq!(again.lens().meso().graph().link_count(), free.lens().meso().graph().link_count());
+        assert_eq!(blocks(&again), blocks(&free));
+
+        // Works by points are saved as works and start again on loading; demolished, a block is
+        // whole again.
+        let mut g = game();
+        g.build_street(&middle, &StreetBuildingDefaults { construction: 600.0, ..b }).unwrap();
+        let map = g.map().unwrap();
+        assert!(map.contains("[[game.work]]") && map.contains("points = [[260.0, 200.0], [260.0, 320.0]]"), "{map}");
+        let again = Game::load_text(&root, &map, None).unwrap();
+        assert_eq!(again.street_works().len(), 1);
+        assert_eq!(again.city().street_works, vec![middle.clone()]);
+        free.demolish_street(&off).unwrap();
+        free.demolish_street(&middle).unwrap();
+        assert!(free.city().streets.is_empty() && free.city().cut(1, 1).is_none() && free.city().cut(2, 1).is_none());
+        assert_eq!(free.lens().meso().graph().link_count(), 80);
     }
 
     #[test]
