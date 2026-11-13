@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 9v / 0i / 0o | 2v / 0i / 0o | 57 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 61v / 7i / 0o | 9v / 0i / 0o | 288 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 62v / 7i / 0o | 9v / 0i / 0o | 297 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 7v / 2i / 0o | — | 55 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -49,7 +49,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 26v / 2i / 0o | 4v / 0i / 0o | 127 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 27v / 2i / 0o | 4v / 0i / 0o | 131 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -74,7 +74,7 @@ Sorted by: kind, then alphabetically.
 | [city-ledger-kept-by-price-year.yml](design-decision/city-ledger-kept-by-price-year.yml) | design-decision | The city's ledger keeps an account for each price year and charges a street as its works start | 3 | 14v / 7i / 0o | 2v / 0i / 0o | 81 |
 | [closed-street-takes-no-route.yml](design-decision/closed-street-takes-no-route.yml) | design-decision | A street closed to vehicles takes no route, and its blocks' trips leave by their other kerbs | 4 | 10v / 8i / 0o | 3v / 0i / 0o | 69 |
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 3 | 10v / 4i / 0o | 2v / 0i / 0o | 54 |
-| [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 4 | 10v / 5i / 1o | 2v / 0i / 0o | 69 |
+| [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 6 | 12v / 7i / 1o | 2v / 0i / 0o | 100 |
 | [cordon-charge-in-model-money.yml](design-decision/cordon-charge-in-model-money.yml) | design-decision | A cordon charge is a cost per vehicle in Model 26W's money, shared among its riders | 7 | 9v / 8i / 0o | 4v / 2i / 0o | 84 |
 | [costs-carry-their-year-and-scope.yml](design-decision/costs-carry-their-year-and-scope.yml) | design-decision | A cost travels in its own price year's dollars with its scope quoted, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 46 |
 | [development-holds-the-citys-workers.yml](design-decision/development-holds-the-citys-workers.yml) | design-decision | Development holds the city's workers, with the open city an option it does not take | 3 | 9v / 5i / 0o | 2v / 0i / 0o | 61 |
@@ -130,7 +130,7 @@ Sorted by: kind, then alphabetically.
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
 | [street-albedo-aged-by-resurfacing.yml](design-decision/street-albedo-aged-by-resurfacing.yml) | design-decision | The streets' asphalt albedo is aged from each street's last resurfacing | 4 | 3v / 4i / 0o | 1v / 2i / 0o | 40 |
 | [street-improvements-priced-in-their-cost-year.yml](design-decision/street-improvements-priced-in-their-cost-year.yml) | design-decision | A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's | 5 | 4v / 3i / 0o | 3v / 1i / 0o | 44 |
-| [streets-are-built-by-points.yml](design-decision/streets-are-built-by-points.yml) | design-decision | The player builds a street by its points, off the lattice, and it joins the streets it ends on | 5 | 8v / 2i / 0o | 4v / 0i / 0o | 75 |
+| [streets-are-built-by-points.yml](design-decision/streets-are-built-by-points.yml) | design-decision | The player builds a street by its points, off the lattice, and it joins the streets it ends on | 7 | 11v / 2i / 1o | 4v / 0i / 0o | 109 |
 | [taxable-value-follows-price.yml](design-decision/taxable-value-follows-price.yml) | design-decision | A dwelling's taxable value moves with its block's price of a dwelling's floor | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 41 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 9 | 28v / 12i / 0o | 7v / 0i / 0o | 198 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
@@ -171,6 +171,7 @@ Sorted by: kind, then alphabetically.
 | [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [least-junction-spacing.yml](engine-choice/least-junction-spacing.yml) | engine-choice | Least junction spacing: a street by points that would make junctions nearer than 40 m is refused | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 39 |
+| [least-meeting-angle.yml](engine-choice/least-meeting-angle.yml) | engine-choice | Least meeting angle: a street by points that would meet another at less than 45° is refused | 4 | 6v / 3i / 0o | 2v / 0i / 0o | 56 |
 | [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 33 |
 | [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings | 3 | 5v / 2i / 0o | 2v / 0i / 0o | 40 |
 | [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 4 | 10v / 5i / 0o | 3v / 0i / 0o | 74 |
