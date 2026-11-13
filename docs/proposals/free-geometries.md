@@ -1,7 +1,12 @@
 # Proposal: free geometries
 
-**Status:** proposed 2026-11-12, nothing built. Nothing here is a claim; the corpus records what
-gets built, phase by phase.
+**Status:** proposed 2026-11-12. Phase 1, `plan-geometry`, was built on 2026-11-13: the
+`plan` crate, the grid compiled into it, `plan()` laid on what it reports, and the plan cached
+by the state it was laid from. The run differed from this text in two ways: `walkway()` and
+`kerbs_of()` still read grid coordinates, since both are about blocks and move with them in
+phase 2, where a test already holds the layout's faces to the blocks and their parts; and
+`gates()` needed no change, since the gates are the plan's. Nothing here is a claim; the corpus
+records what gets built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)
 (decisions §3). It changes how the city is *laid out*, not how anything drives on it.

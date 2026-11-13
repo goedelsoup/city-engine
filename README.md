@@ -697,6 +697,12 @@ Run one signalized approach with
   offices 0.87; at the estimation data's median density 0.84 and 0.86, and at its maximum 0.42
   and 0.47. Gate to gate, on routes of 240 to 1120 m, it drives 0.60, 0.58 and 0.13, 0.33 of its
   persons walking at no density.
+- `crates/plan` is the city's plan as geometry: streets laid between points on a plane,
+  resolved to the junctions where they meet, the links between them, each street as the links
+  it was cut into, and the faces the streets enclose. It knows no lane, signal or block. The
+  game compiles its grid, and the streets built on the lattice, into a layout and lays the lane
+  graph on what the plan reports; a founded street keeps its link ids when a later street cuts
+  it. A test records how each grid map lays out, so the layer can be held to it.
 - `crates/binding` turns pack values and gameplay defaults into the SI parameters sim-core
   runs on. It is the only crate that knows both sides.
 - `crates/game` is the headless game loop. A clock turns real frame time into whole 0.05 s
