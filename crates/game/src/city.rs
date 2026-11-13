@@ -45,6 +45,27 @@ pub struct StarterCity {
     /// destination then drawing by its attraction alone.
     #[serde(skip)]
     pub deterrence: Option<Deterrence>,
+    /// The plan last laid, and what it was laid from; see [`plan`](Self::plan). A copy of the
+    /// city shares it, and either lays the plan again when its own state asks.
+    #[serde(skip)]
+    pub laid: Laid,
+}
+
+/// What the plan is laid from: the grid, the signals, and the streets built, being built and
+/// controlled. Anything else on the city may change without the plan changing.
+type LaidFrom = (Grid, Signals, Vec<Segment>, Vec<Segment>, Vec<([usize; 2], Control)>);
+
+/// A plan shared by whoever asked for it.
+type Shared = std::sync::Arc<Plan>;
+
+/// The plan last laid, with what it was laid from, so that laying it again is a comparison.
+#[derive(Clone, Default)]
+pub struct Laid(std::sync::Arc<std::sync::Mutex<Option<(LaidFrom, Shared)>>>);
+
+impl std::fmt::Debug for Laid {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Laid(..)")
+    }
 }
 
 /// How a block's trips to the other blocks fall off with the time between them: by `falloff`,
@@ -146,7 +167,7 @@ mod chosen {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Grid {
     pub columns: usize,
@@ -177,7 +198,7 @@ impl Grid {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Signals {
     pub cycle: f64,
@@ -495,6 +516,7 @@ impl Grid {
 }
 
 /// The city laid out, before any tier runs on it.
+#[derive(Debug)]
 struct Plan {
     graph: LaneGraph,
     lines: Vec<StopLine>,
@@ -957,7 +979,22 @@ impl StarterCity {
     /// where the part at the edge keeps it and with it the gate. A built street's junction runs
     /// signals or gives way as [`control`](Self::control) says. Where works meet a street at no
     /// junction yet, each link of it they meet keeps one through lane fewer.
-    fn plan(&self) -> Plan {
+    ///
+    /// The plan is laid once for each state of the grid, signals and streets built, being built
+    /// and controlled, and shared until one of them changes.
+    fn plan(&self) -> Shared {
+        let from = (self.grid.clone(), self.signals.clone(), self.built.clone(), self.works.clone(), self.controls.clone());
+        let mut laid = self.laid.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((was, plan)) = laid.as_ref().filter(|(was, _)| *was == from) {
+            debug_assert!(*was == from);
+            return plan.clone();
+        }
+        let plan = std::sync::Arc::new(self.lay());
+        *laid = Some((from, plan.clone()));
+        plan
+    }
+
+    fn lay(&self) -> Plan {
         let Grid { columns, rows, lanes, .. } = self.grid;
         let net = self.layout();
         let mut g = LaneGraph::new();
@@ -1169,15 +1206,15 @@ impl StarterCity {
     /// gives way by `left_turn`.
     pub fn build_streets(&self, build: impl FnOnce(LaneGraph) -> MicroSim, left_turn: GapAcceptance) -> MicroSim {
         let plan = self.plan();
-        let mut sim = build(plan.graph);
-        for line in plan.lines {
+        let mut sim = build(plan.graph.clone());
+        for &line in &plan.lines {
             sim.add_stop_line(line);
         }
-        for (a, b) in plan.conflicts {
+        for &(a, b) in &plan.conflicts {
             sim.add_conflict(a, b);
         }
-        for (lane, to) in plan.yields {
-            sim.set_yield(lane, &to, left_turn);
+        for (lane, to) in &plan.yields {
+            sim.set_yield(*lane, to, left_turn);
         }
         sim
     }
@@ -1198,7 +1235,8 @@ impl StarterCity {
         let ys: Vec<f64> = (0..rows).map(|r| edge + r as f64 * block).collect();
         let h = self.grid.street_width() / 2.0;
         let o = h + s / 2.0;
-        let g = self.plan().graph;
+        let plan = self.plan();
+        let g = &plan.graph;
         let median = self.grid.lane_width / 2.0;
         // The crossing beside `phase` over the leg out of the junction at column `c` and row `r`
         // the way `d` points.
@@ -1207,8 +1245,8 @@ impl StarterCity {
             let find = |f: &dyn Fn(LinkId) -> bool| {
                 (0..g.link_count()).map(LinkId).find(|&l| f(l)).expect("every junction inside the grid has four legs")
             };
-            let into = find(&|l| at(g.link(l).to) && heading(&g, l) == [-d[0], -d[1]]);
-            let out = find(&|l| at(g.link(l).from) && heading(&g, l) == d);
+            let into = find(&|l| at(g.link(l).to) && heading(g, l) == [-d[0], -d[1]]);
+            let out = find(&|l| at(g.link(l).from) && heading(g, l) == d);
             Crossing { phase, length: 2.0 * h, into, out, junction: [xs[c], ys[r]], leg: [d[0] as f64, d[1] as f64], median }
         };
         let mut w = Walkway::new();
@@ -1290,7 +1328,7 @@ impl StarterCity {
 
     /// The city's gates.
     pub fn gates(&self) -> Vec<Gate> {
-        self.plan().gates
+        self.plan().gates.clone()
     }
 
     /// The sites behind `gate`.
@@ -1317,7 +1355,8 @@ impl StarterCity {
     pub fn kerbs_of(&self, column: usize, row: usize, part: Part) -> Vec<LinkId> {
         let Grid { columns, rows, block, edge, .. } = self.grid;
         assert!((1..columns).contains(&column) && (1..rows).contains(&row), "no block at column {column}, row {row}");
-        let g = self.plan().graph;
+        let plan = self.plan();
+        let g = &plan.graph;
         let (x, y) = (edge + (column - 1) as f64 * block, edge + (row - 1) as f64 * block);
         let [w, s, e, n] = part.span();
         let [x0, y0, x1, y1] = [x + w * block, y + s * block, x + e * block, y + n * block];
@@ -1329,7 +1368,7 @@ impl StarterCity {
             let (lo, hi) = if k == 1 { (x0, x1) } else { (y0, y1) };
             let mut on: Vec<(f64, LinkId)> = (0..g.link_count())
                 .map(LinkId)
-                .filter(|&l| heading(&g, l) == h)
+                .filter(|&l| heading(g, l) == h)
                 .filter_map(|l| {
                     let (a, b) = (g.junction(g.link(l).from).position, g.junction(g.link(l).to).position);
                     let along = 1 - k;
@@ -1480,8 +1519,8 @@ impl StarterCity {
                 }
             }
         }
-        let mut sim = build(plan.graph);
-        for line in plan.lines {
+        let mut sim = build(plan.graph.clone());
+        for &line in &plan.lines {
             sim.add_stop_line(line);
         }
         for ((link, to), opposing) in yields {
@@ -1618,7 +1657,7 @@ mod tests {
         );
         assert_eq!(c.build_refusal(&[cut.clone(), across.to_vec()].concat()), None);
         assert_eq!(c.default_control([2, 1]), Control::Signals);
-        let (before, ends) = (c.plan().graph, c.ends().len());
+        let (before, ends) = (c.plan().graph.clone(), c.ends().len());
         let homes = |c: &StarterCity| {
             c.demand.blocks.iter().filter(|b| (b.column, b.row) == (1, 1)).map(|b| (b.part, b.dwellings.unwrap())).collect::<Vec<_>>()
         };
@@ -1630,7 +1669,7 @@ mod tests {
         let half = 240.0 * (1.0 - strip) / 2.0;
         assert_eq!(homes(&c), [(Part::West, half), (Part::East, half)]);
         // The two streets it meets are cut, each way, and it runs between them, one link each way.
-        let g = c.plan().graph;
+        let g = c.plan().graph.clone();
         assert_eq!((g.link_count(), g.junction_count()), (before.link_count() + 6, before.junction_count() + 2));
         assert_eq!(c.ends().len(), ends + 1);
         let (west, east) = (c.kerbs_of(1, 1, Part::West), c.kerbs_of(1, 1, Part::East));
@@ -1682,9 +1721,9 @@ mod tests {
     #[test]
     fn works_take_a_through_lane_each_way_from_the_street_they_meet() {
         let mut c = city();
-        let f = c.plan().graph;
+        let f = c.plan().graph.clone();
         c.works = between();
-        let g = c.plan().graph;
+        let g = c.plan().graph.clone();
         let met: Vec<LinkId> = (0..80).map(LinkId).filter(|&l| g.link(l).lanes.len() != f.link(l).lanes.len()).collect();
         assert_eq!(met.len(), 4, "{met:?}");
         for l in met {
