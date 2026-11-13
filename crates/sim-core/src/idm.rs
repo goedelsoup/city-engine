@@ -92,6 +92,29 @@ impl SpeedLimit {
     }
 }
 
+/// The speed a vehicle can hold on a curve of a given radius, as a power of the radius:
+/// V = coefficient · R^exponent, V in m/s and R in m. Drivers hold the speed, so it caps a
+/// desired speed rather than moving it part of the way, as a [`SpeedLimit`] does.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CurveSpeed {
+    /// The speed at a radius of 1 m, m/s.
+    pub coefficient: f64,
+    /// The power the speed grows with the radius by.
+    pub exponent: f64,
+}
+
+impl CurveSpeed {
+    /// The speed on a curve of `radius` m, m/s.
+    pub fn at(&self, radius: f64) -> f64 {
+        self.coefficient * radius.powf(self.exponent)
+    }
+
+    /// `p`, its v0 no more than the speed on a curve of `radius` m.
+    pub fn cap(&self, radius: f64, p: &IdmParams) -> IdmParams {
+        IdmParams { v0: p.v0.min(self.at(radius)), ..*p }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct RingConfig {
     pub ring_length: f64,
