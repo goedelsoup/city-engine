@@ -16,6 +16,16 @@ description: |
   the set the pack now exports, and changes lanes on the same continuous gaps. [verified]
   Source: [sim-core](../../catalog/ce-sim-core.md). Pedestrian polygons and the
   floor-field grid are not built either. [verified] Source: the same crate.
+  From fb89db7b the plan the lane graph is laid on is a planar graph of streets: [the plan
+  crate](../component/plan.yml) resolves streets laid between points on a plane into the
+  junctions where they meet, the links between them and the faces they enclose, and the game
+  lays sim-core's lane graph on what it reports. The lane graph itself is unchanged: links
+  still hold lanes, positions along them are still continuous metres, and every grid map lays
+  out as it did (see [the grid as a
+  layout](grid-is-a-layout-the-plan-is-compiled-from.yml)). [verified] Source: [the plan
+  crate](../../catalog/ce-plan.md) at 8b55e6e2 and [the game crate](../../catalog/ce-game.md)
+  at fb89db7b. The faces are the polygons the pedestrian spaces and the blocks would stand on,
+  and nothing yet stands on them. [verified] Source: the same.
 properties:
   status: decided
   decided_at: f189d15
@@ -32,5 +42,9 @@ links:
     relationship: constrains
     claim_tag: inference
     source: ce-decisions
+  - target: ../component/plan.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-plan
   - target: ../design-decision.ont.yml
     relationship: instance-of
