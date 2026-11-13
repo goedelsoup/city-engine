@@ -124,6 +124,7 @@ turn-account-probe
 residual-queue-probe
 development-budget-probe
 ledger-probe
+free-street-probe
 cut-block-probe
 levy-probe
 link-snapshot-probe
