@@ -56,6 +56,8 @@ pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.y
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
+pub const CLIFTON_URBAN_CONTEXT_NODE: &str = "model/clifton-2015-urban-context-adjustment.yml";
+pub const DESIGN_DIMENSION_NODE: &str = "built-environment-dimension/design.yml";
 pub const ITE_NODE: &str = "model/ite-average-rate-method.yml";
 pub const QRFM_NODE: &str = "model/qrfm-1996-commercial-vehicle-trip-generation.yml";
 pub const FAMBRO_NODE: &str = "model/fambro-1977-permitted-left-turn-capacity.yml";
@@ -281,6 +283,76 @@ pub fn game_bend_radius(defaults: &ChoicesFile) -> Result<f64, String> {
         return Err(format!("{id} is {radius} m; it must be more than 0"));
     }
     Ok(radius)
+}
+
+/// The design measures: how the engine reads intersection density around a block and what the
+/// corpus holds against it, none of which adjusts a trip.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DesignMeasures {
+    /// The radius intersections are counted within of a block's centre, m: Clifton's half-mile
+    /// buffer, read around the pack by the gameplay default `design-buffer-radius`.
+    pub buffer: f64,
+    /// The fewest legs a junction counts as an intersection with: the gameplay default
+    /// `intersection-legs`, the engine's.
+    pub legs: usize,
+    /// Ewing and Cervero's weighted elasticity of VMT to intersection density, the corpus's
+    /// reading by the gameplay default `design-vmt-elasticity`; a comparator, applied to nothing.
+    pub vmt_elasticity: f64,
+    /// Their elasticity of walking to intersection density, likewise, `design-walking-elasticity`.
+    pub walking_elasticity: f64,
+    /// Clifton's Model I standardized coefficient on intersection density, the one parameter the
+    /// pack exports of the model, with its set's id; the corpus says it is not applied on its own,
+    /// and the engine applies it to nothing.
+    pub clifton_beta_std: (String, f64),
+}
+
+/// The design measures from land-use-activity's pack and gameplay-defaults.toml. The buffer and
+/// the two elasticities are read around the pack as unexported defaults; the elasticities are
+/// refused the day the pack exports an effect whose cause is the design dimension, since the
+/// entries are then to be deleted and the pack's read. What counts as an intersection is the
+/// engine's.
+pub fn game_design_measures(pack: &Pack, defaults: &ChoicesFile) -> Result<DesignMeasures, String> {
+    let model = pack.models.iter().find(|m| m.node == CLIFTON_URBAN_CONTEXT_NODE).ok_or("pack has no Clifton 2015 urban context adjustment")?;
+    let set = model.parameter_set("model-i").ok_or("the Clifton 2015 adjustment has no parameter set model-i")?;
+    let beta = si(set, "beta_std_intersection_density")?;
+    let id = "design-buffer-radius";
+    let buffer = unexported(defaults, id, set, "buffer_radius")?;
+    if !(buffer > 0.0 && buffer.is_finite()) {
+        return Err(format!("{id} is {buffer} m; it must be more than 0"));
+    }
+    let id = "intersection-legs";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent || c.unit != Some(Unit::Count) {
+        return Err(format!("{id} must be a gap of kind Absent, a count"));
+    }
+    let legs = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+    if !(legs >= 3.0 && legs.fract() == 0.0) {
+        return Err(format!("{id} is {legs}; an intersection has three or more legs, a whole number"));
+    }
+    if let Some(e) = pack.effects.iter().find(|e| e.cause == DESIGN_DIMENSION_NODE) {
+        return Err(format!(
+            "the pack now exports a design effect, {}; delete gameplay defaults design-vmt-elasticity and design-walking-elasticity and read the pack's",
+            e.id
+        ));
+    }
+    let elasticity = |id: &str| -> Result<f64, String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != pack::defaults::GapKind::Unexported || c.unit != Some(Unit::Dimensionless) {
+            return Err(format!("{id} must be a gap of kind Unexported, dimensionless"));
+        }
+        let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+        if !v.is_finite() {
+            return Err(format!("{id} is {v}"));
+        }
+        Ok(v)
+    };
+    Ok(DesignMeasures {
+        buffer,
+        legs: legs as usize,
+        vmt_elasticity: elasticity("design-vmt-elasticity")?,
+        walking_elasticity: elasticity("design-walking-elasticity")?,
+        clifton_beta_std: (set.id.clone(), beta),
+    })
 }
 
 /// The free-start a of the IDM set the game's micro tier drives with, if the set carries one
