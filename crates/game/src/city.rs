@@ -895,6 +895,43 @@ impl StarterCity {
         }
     }
 
+    /// The city laid out as geometry: its founded streets, a row or column each from edge to
+    /// edge, then the built ones run by run, resolved to junctions, links and faces. The
+    /// junctions inside the grid are declared row by row, then each row's two at the edge, then
+    /// each column's, so their numbers are the ones the plan has always had.
+    fn layout(&self) -> plan::Network {
+        let Grid { columns, rows, block, edge, .. } = self.grid;
+        let width = 2.0 * edge + (columns - 1) as f64 * block;
+        let height = 2.0 * edge + (rows - 1) as f64 * block;
+        let inner = |c: usize, r: usize| [edge + c as f64 * block, edge + r as f64 * block];
+        let mut lay = plan::Layout::new();
+        for r in 0..rows {
+            for c in 0..columns {
+                lay.declare(inner(c, r));
+            }
+        }
+        let mut streets: Vec<Vec<[f64; 2]>> = Vec::new();
+        for r in 0..rows {
+            let y = edge + r as f64 * block;
+            lay.declare([0.0, y]);
+            lay.declare([width, y]);
+            streets.push(std::iter::once([0.0, y]).chain((0..columns).map(|c| inner(c, r))).chain([[width, y]]).collect());
+        }
+        for c in 0..columns {
+            let x = edge + c as f64 * block;
+            lay.declare([x, 0.0]);
+            lay.declare([x, height]);
+            streets.push(std::iter::once([x, 0.0]).chain((0..rows).map(|r| inner(c, r))).chain([[x, height]]).collect());
+        }
+        for points in streets {
+            lay.street(points, true);
+        }
+        for run in self.runs() {
+            lay.street(run.iter().map(|&p| self.point(p)).collect(), false);
+        }
+        lay.resolve().expect("the lattice lays no street along another")
+    }
+
     /// Lays the city out on a lane graph.
     ///
     /// Through lanes run straight on through every junction. On each link into a junction, a
@@ -921,114 +958,35 @@ impl StarterCity {
     /// signals or gives way as [`control`](Self::control) says. Where works meet a street at no
     /// junction yet, each link of it they meet keeps one through lane fewer.
     fn plan(&self) -> Plan {
-        let Grid { columns, rows, block, edge, lanes, .. } = self.grid;
+        let Grid { columns, rows, lanes, .. } = self.grid;
+        let net = self.layout();
         let mut g = LaneGraph::new();
-        let width = 2.0 * edge + (columns - 1) as f64 * block;
-        let height = 2.0 * edge + (rows - 1) as f64 * block;
-        let inner: Vec<Vec<JunctionId>> =
-            (0..rows).map(|r| (0..columns).map(|c| g.add_junction([edge + c as f64 * block, edge + r as f64 * block])).collect()).collect();
-        let mut chains: Vec<Vec<JunctionId>> = Vec::new();
-        for (r, row) in inner.iter().enumerate() {
-            let y = edge + r as f64 * block;
-            let mut chain = vec![g.add_junction([0.0, y])];
-            chain.extend(row);
-            chain.push(g.add_junction([width, y]));
-            chains.push(chain);
+        for j in &net.junctions {
+            g.add_junction(j.at);
         }
-        for c in 0..columns {
-            let x = edge + c as f64 * block;
-            let mut chain = vec![g.add_junction([x, 0.0])];
-            chain.extend(inner.iter().map(|row| row[c]));
-            chain.push(g.add_junction([x, height]));
-            chains.push(chain);
+        // Who controls each junction: signals at every founded one inside the grid, the player's
+        // choice or the default at a built street's, and nothing at a gate.
+        let mut control = vec![None; g.junction_count()];
+        for c in control.iter_mut().take(rows * columns) {
+            *c = Some(Control::Signals);
         }
-        let founded = g.junction_count();
-
-        // The built streets' points, each a junction: one already laid where it is one, else a new
-        // one, which the player's control holds.
-        let runs = self.runs();
-        let mut control = vec![None; founded];
-        for j in inner.iter().flatten() {
-            control[j.0] = Some(Control::Signals);
+        for p in self.runs().into_iter().flatten() {
+            let j = net.junction_at(self.point(p)).expect("every run's point is a junction");
+            if j >= net.declared {
+                control[j] = Some(self.control(p));
+            }
         }
-        let mut points: Vec<[usize; 2]> = runs.iter().flatten().copied().collect();
-        points.sort();
-        points.dedup();
-        let mut junction_at = Vec::new();
-        for p in points {
-            let at = self.point(p);
-            let j = (0..g.junction_count()).map(JunctionId).find(|&j| g.junction(j).position == at).unwrap_or_else(|| {
-                control.push(Some(self.control(p)));
-                g.add_junction(at)
-            });
-            junction_at.push((p, j));
-        }
-        let junction = |p: [usize; 2]| junction_at.iter().find(|(q, _)| *q == p).expect("every run's point has a junction").1;
         // The points works meet a street at, where no junction is laid yet.
-        let worked: Vec<[f64; 2]> = self
-            .works
-            .iter()
-            .flat_map(|s| [s.a, s.b])
-            .filter(|&p| self.on_street(p) && !junction_at.iter().any(|(q, _)| *q == p))
-            .map(|p| self.point(p))
-            .collect();
+        let worked: Vec<[f64; 2]> =
+            self.works.iter().flat_map(|s| [s.a, s.b]).map(|p| self.point(p)).filter(|&at| net.junction_at(at).is_none()).collect();
 
-        // Every directed link, in the order it is added: each window of a chain one link, as the
-        // city was founded, then the rest of each window a built street splits, then the built
-        // streets' own, so a link laid at the founding keeps its id. The part of a split window
-        // that keeps the id is the one at the city's edge, where its gate is, or else the first.
-        let between = |a: [f64; 2], b: [f64; 2], p: [f64; 2]| {
-            let on = (a[0] == b[0] && p[0] == a[0] && (p[1] - a[1]) * (p[1] - b[1]) < 0.0)
-                || (a[1] == b[1] && p[1] == a[1] && (p[0] - a[0]) * (p[0] - b[0]) < 0.0);
-            on.then(|| (p[0] - a[0]).abs() + (p[1] - a[1]).abs())
-        };
-        let at_edge = |j: JunctionId| j.0 >= rows * columns && j.0 < founded;
-        let mut kept = Vec::new();
-        let mut split = Vec::new();
-        let mut streets: Vec<Vec<(usize, bool)>> = Vec::new();
-        for chain in chains {
-            for nodes in [chain.clone(), chain.into_iter().rev().collect::<Vec<_>>()] {
-                let mut street = Vec::new();
-                for w in nodes.windows(2) {
-                    let (a, b) = (g.junction(w[0]).position, g.junction(w[1]).position);
-                    let mut on: Vec<(f64, JunctionId)> =
-                        junction_at.iter().filter_map(|&(_, j)| between(a, b, g.junction(j).position).map(|d| (d, j))).collect();
-                    on.sort_by(|x, y| x.0.total_cmp(&y.0));
-                    let path: Vec<JunctionId> = std::iter::once(w[0]).chain(on.into_iter().map(|(_, j)| j)).chain([w[1]]).collect();
-                    let keep = if at_edge(w[1]) { path.len() - 2 } else { 0 };
-                    for (k, p) in path.windows(2).enumerate() {
-                        if k == keep {
-                            street.push((kept.len(), true));
-                            kept.push((p[0], p[1]));
-                        } else {
-                            street.push((split.len(), false));
-                            split.push((p[0], p[1]));
-                        }
-                    }
-                }
-                streets.push(street);
-            }
-        }
-        let (k, s) = (kept.len(), split.len());
-        let mut ends: Vec<(JunctionId, JunctionId)> = kept.into_iter().chain(split).collect();
-        let mut streets: Vec<Vec<usize>> =
-            streets.into_iter().map(|st| st.into_iter().map(|(i, first)| if first { i } else { k + i }).collect()).collect();
-        let founded_streets = streets.len();
-        for run in &runs {
-            let nodes: Vec<JunctionId> = run.iter().map(|&p| junction(p)).collect();
-            for nodes in [nodes.clone(), nodes.into_iter().rev().collect::<Vec<_>>()] {
-                streets.push(
-                    nodes
-                        .windows(2)
-                        .map(|w| {
-                            ends.push((w[0], w[1]));
-                            ends.len() - 1
-                        })
-                        .collect(),
-                );
-            }
-        }
-        debug_assert!(ends.len() >= k + s);
+        // Every directed link, numbered as the layout numbers them, so a link laid at the founding
+        // keeps its id, and each street's links forward then back: rows from the south, columns
+        // from the west, then the built runs.
+        let ends: Vec<(JunctionId, JunctionId)> = net.links.iter().map(|l| (JunctionId(l.from), JunctionId(l.to))).collect();
+        let streets: Vec<Vec<usize>> = net.streets.iter().flat_map(|s| [s.forward.clone(), s.back.clone()]).collect();
+        let founded = net.founded;
+        let founded_streets = 2 * (rows + columns);
 
         // Where each link leaves its junction, by heading, and how many legs a junction has.
         let at: Vec<[f64; 2]> = (0..g.junction_count()).map(|j| g.junction(JunctionId(j)).position).collect();
@@ -1052,12 +1010,9 @@ impl StarterCity {
                 legs(b) >= 3 && out(b, [x, y]).is_some() && out(b, [-y, x]).is_some()
             })
             .collect();
-        let through: Vec<usize> = ends
-            .iter()
-            .enumerate()
-            .map(|(l, &(a, b))| {
-                let (p, q) = (g.junction(a).position, g.junction(b).position);
-                let lost = l < k + s && worked.iter().any(|&w| between(p, q, w).is_some());
+        let through: Vec<usize> = (0..ends.len())
+            .map(|l| {
+                let lost = l < founded && worked.iter().any(|&w| net.along(l, w).is_some());
                 if lost {
                     (lanes - 1).max(1)
                 } else {
@@ -1066,8 +1021,7 @@ impl StarterCity {
             })
             .collect();
         for (l, &(a, b)) in ends.iter().enumerate() {
-            let (p, q) = (g.junction(a).position, g.junction(b).position);
-            g.add_link(a, b, (q[0] - p[0]).abs() + (q[1] - p[1]).abs(), through[l] + usize::from(pocket[l]));
+            g.add_link(a, b, net.links[l].length, through[l] + usize::from(pocket[l]));
         }
         let lanes_of = |g: &LaneGraph, l: usize| g.link(LinkId(l)).lanes.clone();
 
