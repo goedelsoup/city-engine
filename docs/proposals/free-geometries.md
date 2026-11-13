@@ -67,7 +67,17 @@ read from the plan rather than declared, so a lattice corner and two streets' en
 junctions and not bends, which keeps the grid digests and leaves the speed a car takes a turn
 at open as before; and the arcs are checked to fit along the stretch between two bends only
 where radii are given, since the default radius is a gameplay default and not geometry the
-street claims. Nothing here is a claim; the corpus records what gets built, phase by phase.
+street claims. Phase 7, `design-measures`, was built the same day and departs from this text
+in one way: no trial adjusts a trip. The pack exports one parameter of Clifton's Model I, the
+standardized coefficient the table below calls exported and unused, and the corpus's own node
+says it is not applied on its own; the four coefficients that are stay unexported, and the
+model adjusts a p.m. peak rate at Portland convenience stores, restaurants and bars, none of
+the game's uses at none of its hours, so an honest trial could not be built. The measure was,
+intersections of three or more legs within Clifton's half mile of each block clipped to the
+city, and the probe sets the engine's driving and walking against it beside Ewing and
+Cervero's −0.12 and 0.39, read around the pack as labelled gameplay defaults, fitting nothing;
+the question goes to land-use-activity. Nothing here is a claim; the corpus records what gets
+built, phase by phase.
 **Builds on:** [built-streets-lie-on-a-lattice](../../.yidam/corpus/design-decision/built-streets-lie-on-a-lattice.yml)
 and [lane-graph-continuous-space](../../.yidam/corpus/design-decision/lane-graph-continuous-space.yml)
 (decisions §3). It changes how the city is *laid out*, not how anything drives on it.

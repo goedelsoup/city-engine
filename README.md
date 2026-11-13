@@ -442,6 +442,23 @@ are too few to weigh, −0.03. The pack gives −0.20 against job accessibility 
 the 2010 weighted average and the 2017 meta-regression agree, and the probe prints it beside the
 slope. The slope is against time to work, which falls as access rises, and compares blocks of
 one city, not households holding other things equal, so nothing is fitted to it.
+Design, the third of land-use-activity's Ds the engine can state, is measured and adjusts
+nothing: intersections per area over the city and around each block, a junction of three or
+more legs within Clifton's half-mile buffer of the block's centre, clipped to the city's extent
+(`StarterCity::design_measures`, `--example design-measures-probe`). The pack exports one
+parameter of Clifton's Model I, the standardized coefficient on intersection density, which the
+corpus says is not applied on its own; the model's own coefficients are not exported, and it
+adjusts a p.m. peak rate at Portland convenience stores, restaurants and bars, none of the
+game's uses, so the trial the free-geometries plan named was not built. The pack exports no
+effect from design, so Ewing and Cervero's elasticities to intersection density, −0.12 of
+vehicle-miles and 0.39 of walking, are read around it as labelled gameplay defaults the probe
+prints beside its own. On the starter city the half mile reaches every corner from every
+block, so each reads the city's 27.7 intersections a km²; cutting the nine blocks one after
+another north–south takes it to 48.5, over which the kilometres a person trip rise, an arc
+elasticity of +0.035, and the walk share falls, −0.060: the mode choice has no design term, and
+a cut moves a block's trip ends and takes its strip. The corpus's figures are of a household's
+travel against its own surroundings, so nothing is fitted
+([docs/open-questions](docs/open-questions/land-use-activity-design-measures.md)).
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
 it as they were, 20,801 vehicles a day against 20,795, and the city drives 0.7% more, where the
