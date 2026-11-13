@@ -125,6 +125,7 @@ residual-queue-probe
 development-budget-probe
 ledger-probe
 free-street-probe
+free-junction-probe
 cut-block-probe
 levy-probe
 link-snapshot-probe
