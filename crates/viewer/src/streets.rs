@@ -375,12 +375,7 @@ pub fn reached(game: &Game, p: Vec2, reach: f32, by_points: Option<&[[f64; 2]]>)
     let junction = joints(game)
         .into_iter()
         .map(|q| (Target::Junction(q), at(q).distance(p)))
-        .chain(
-            city.built_junctions()
-                .into_iter()
-                .filter(|&j| city.lattice_point(j).is_none())
-                .map(|j| (Target::JunctionAt(j), plan(j).distance(p))),
-        )
+        .chain(city.chosen_junctions().into_iter().map(|j| (Target::JunctionAt(j), plan(j).distance(p))))
         .filter(|&(_, d)| d <= reach)
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(t, _)| t);
@@ -409,14 +404,7 @@ pub fn snapped(game: &Game, p: Vec2, reach: f32, placed: &[[f64; 2]]) -> [f64; 2
     let mut q = [p.x as f64, p.y as f64];
     // The stretches of street there are: the founded streets across the city, and the streets
     // built or being built, by segments or by points.
-    let (xs, ys) = city.lattice();
-    let (width, height) = (
-        city.grid.edge * 2.0 + (city.grid.columns - 1) as f64 * city.grid.block,
-        city.grid.edge * 2.0 + (city.grid.rows - 1) as f64 * city.grid.block,
-    );
-    let founded = |line: &[f64]| line.iter().copied().enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, v)| v).collect::<Vec<f64>>();
-    let mut stretches: Vec<([f64; 2], [f64; 2])> = founded(&ys).into_iter().map(|y| ([0.0, y], [width, y])).collect();
-    stretches.extend(founded(&xs).into_iter().map(|x| ([x, 0.0], [x, height])));
+    let mut stretches = city.founded_stretches();
     stretches.extend(city.built.iter().chain(&city.works).map(|s| (city.point(s.a), city.point(s.b))));
     stretches
         .extend(city.streets.iter().chain(&city.street_works).flat_map(|s| s.points.windows(2).map(|w| (w[0], w[1])).collect::<Vec<_>>()));
@@ -612,7 +600,7 @@ fn draw(city: Res<City>, streets: Res<Streets>, mut gizmos: Gizmos) {
         let r = if streets.hover == Some(Target::Junction(q)) { half * 1.6 } else { half * 1.2 };
         gizmos.circle_2d(at(q), r, ring(c.control(q)));
     }
-    for j in c.built_junctions().into_iter().filter(|&j| c.lattice_point(j).is_none()) {
+    for j in c.chosen_junctions() {
         let r = if streets.hover == Some(Target::JunctionAt(j)) { half * 1.6 } else { half * 1.2 };
         gizmos.circle_2d(plan(j), r, ring(c.control_at(j)));
     }

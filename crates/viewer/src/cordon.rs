@@ -78,12 +78,23 @@ fn outline(city: Res<City>, control: Res<CordonControl>, mut gizmos: Gizmos) {
     if control.at == 0 {
         return;
     }
-    let grid = &city.game.city().grid;
+    let starter = city.game.city();
+    let grid = &starter.grid;
+    let amber = Color::srgb(1.0, 0.7, 0.1);
+    if starter.free() {
+        for &(c, r) in &control.blocks {
+            for ground in starter.block_ground(c, r) {
+                let points: Vec<Vec2> = ground.iter().map(|p| Vec2::new(p[0] as f32, p[1] as f32)).collect();
+                gizmos.linestrip_2d(points.iter().copied().chain(points.first().copied()), amber);
+            }
+        }
+        return;
+    }
     let inset = (grid.street_width() / 2.0 + grid.sidewalk) as f32;
     let (block, edge) = (grid.block as f32, grid.edge as f32);
     for &(c, r) in &control.blocks {
         let centre = Vec2::new(edge + (c as f32 - 0.5) * block, edge + (r as f32 - 0.5) * block);
-        gizmos.rect_2d(Isometry2d::from_translation(centre), Vec2::splat(block - inset), Color::srgb(1.0, 0.7, 0.1));
+        gizmos.rect_2d(Isometry2d::from_translation(centre), Vec2::splat(block - inset), amber);
     }
 }
 
