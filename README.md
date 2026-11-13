@@ -235,26 +235,43 @@ slice of traffic:
   part way is refused. Prices stay with the block, and development grows each part alike: a
   cross through a home block raises its price to 1.1700, enough that a round of development
   grows it (`--example quarter-block-probe`).
-  `Game::build_street` builds a street by its points, off the lattice: a run across or up the
-  plan whose ends land on streets, founded or built, and which makes no two junctions nearer
-  than 40 m, the least junction spacing, a gameplay default, since traffic-design's pack exports
-  no spacing. It is costed, opened and laid as the lattice's are, and a block it cuts splits by
+  `Game::build_street` builds a street by its points, off the lattice: a run between points on
+  the plan, at any angle, whose ends land on streets, founded or built, which makes no two
+  junctions nearer than 40 m, the least junction spacing, and meets no street at less than 45°,
+  the least meeting angle, both gameplay defaults, since traffic-design's pack exports neither. It is costed, opened and laid as the lattice's are, and a block it cuts splits by
   the area each part keeps; a part the lattice cannot name is labelled by its centre
   (`Part::At`). Through a home block's middle it cuts the block exactly as the lattice's two
   segments do, to the link, and the links' vehicles a day match within 1e-6; 48 m from the
   block's east side it leaves parts of 127.06 and 70.59 dwellings, and an east–west street from
   the founded street to it makes a T off the lattice, 620 vehicles a day on the new streets;
-  one 20 m from a founded street, one stopping short of the next and one with a bend are
-  refused (`--example free-street-probe`). `Game::demolish_street` takes one down and
+  one 20 m from a founded street, one stopping short of the next and one whose bend would cross
+  the T's street 22 m from its end are refused (`--example free-street-probe`). `Game::demolish_street` takes one down and
   `Game::set_control_at` switches a junction it makes; saves record it as `[[street]]` with its
   points, and a lattice save loads as before.
+  A junction a street makes at an angle sorts its legs by bearing and classes each turn by the
+  angle between the leg in and the leg out, through within 45° of straight on, else left or
+  right; signals group the legs on two axes, the founded street's first, and a junction whose
+  legs do not pair up across it, or with more than four, cannot be signalled, so a street that
+  would make one where signals control is refused; where streets give way, each lane yields to
+  every lane of a higher rank it conflicts with, major through and right before major left and
+  minor right, before minor through, before minor left. A diagonal across the starter city at
+  45° crosses two founded streets and makes two T's, every junction signallable; at a crossing
+  each leg's crossing is 18 m, square to the leg and 25.3 m out from the junction's point, and
+  walkers go round a 135° corner 42 m along the kerb between crossings and round a 45° corner
+  not at all, as the two crossings' feet meet; three streets meeting a founded street at one
+  point make five legs, which signals refuse and where the leg at 45° gives way to those at 0°
+  and 180° and the leg at 135° to all four others; a street off a founded street at 30° is
+  refused for its angle (`--example free-junction-probe`). Crossings are laid at signalled
+  junctions only, since the engine has no model of a walker waiting for a gap where streets
+  give way.
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
   the change beside homes, every link shaded by what it gains or loses. A click on a built
   street asks to demolish it, one on its junction switches its control, and works are drawn
   hatched with the time before they open. `X` switches build mode to points: a click places a
-  point snapped across or up from the last and onto a street within reach, Enter builds the
+  point snapped onto a street within reach, at any angle, crossing it from the last point placed
+  where it can, Enter builds the
   street through them with the same cost line and forecast (`Game::laying_street`), and a street
   built by points is demolished and its junctions switched like the lattice's. The viewer lays a player's changes on a thread of
   their own (`Game::set_laying_off_frame`), and works are laid 600 game seconds before they
@@ -789,9 +806,10 @@ Run one signalized approach with
   meso charges one. Each round is priced at the running mean of the rounds' flows, which stops
   routes nearly tied flipping one way and back each round. Right turns go only on green.
   Turns are taken at speed, since junctions have no length and nothing sets a turning
-  speed. Walkers walk a sidewalk along each side of every street and cross at the junctions,
-  four crossings at each, 18 m kerb to kerb over a street's five lanes; the lane and sidewalk
-  widths are level content. A crossing lets walkers step off only in the first 7 s of the
+  speed. Walkers walk a sidewalk along each side of every street and cross at the signalled
+  junctions, one crossing square to each leg, 18 m kerb to kerb over a street's five lanes, set
+  back along the leg to where its kerbs have drawn clear of the next leg's; the lane and
+  sidewalk widths are level content. A crossing lets walkers step off only in the first 7 s of the
   through green it runs beside, and its clearance is timed at 1.07 m/s, so the game refuses a
   level whose green, amber and all-red leave a crossing less than its walk and clearance. The walk
   is the MUTCD floor traffic-design's pack exports, picked over its low-volume 4 s by a gameplay
