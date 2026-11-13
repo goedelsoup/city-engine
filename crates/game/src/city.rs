@@ -45,7 +45,7 @@ pub struct StarterCity {
     /// destination then drawing by its attraction alone.
     #[serde(skip)]
     pub deterrence: Option<Deterrence>,
-    /// The plan last laid, and what it was laid from; see [`plan`](Self::plan). A copy of the
+    /// The plan last laid, and what it was laid from, which `plan` reads. A copy of the
     /// city shares it, and either lays the plan again when its own state asks.
     #[serde(skip)]
     pub laid: Laid,
