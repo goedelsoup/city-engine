@@ -1,0 +1,41 @@
+class: design-decision
+label: The grid is a layout the plan is compiled from, not the model
+description: |
+  The city's streets are a plan: a planar graph of streets laid between points, which [the plan
+  crate](../component/plan.yml) resolves to junctions, links and faces, and the lane graph is
+  laid on what it reports. The starter and larger cities' grid, and the lattice a player builds
+  on, are one way of writing such a plan: the game compiles the grid's rows and columns into
+  founded streets from edge to edge and the lattice's built streets into later ones, and past
+  that point reads nothing of the grid in laying the lane graph. [verified] Source: [the plan
+  crate](../../catalog/ce-plan.md) at 8b55e6e2 and [the game crate](../../catalog/ce-game.md)
+  at fb89db7b.
+  The alternative, free geometry grown in city.rs beside the grid's arithmetic, was declined
+  because every rule of the grid turned out to be a rule of a general layout: the junctions
+  numbered in the order declared and the rest by position, the piece at the city's edge keeping
+  a cut link's id and with it the gate, lengths exact along an axis; and a digest of each grid
+  map is a cheaper gate to hold one layer to than two codes held to each other. [inference]
+  Reason: [the proposal](../../../docs/proposals/free-geometries.md), and the test
+  the_grid_maps_lay_out_as_they_did at ad7220ac, whose eight digests the rewiring left as they
+  were. [verified] Source: the game crate at fb89db7b.
+  What the grid still is: a block is named by column and row, its kerbs and the walkway are
+  read from grid coordinates and held to the layout's faces by a test, and [the
+  lattice](built-streets-lie-on-a-lattice.yml) still bounds where a street may be built.
+  [verified] Source: the game crate at 0fd94202. Each is a later phase's work. This decision
+  changes no number a player sees: every one of the 182 probe invocations run at 151c3c1c and
+  at 659817c5 prints the same output, the two timing probes aside. [verified] Source:
+  probe-compare on 2026-11-13, one machine's run, which is evidence about the engine and never
+  about cities.
+properties:
+  status: decided
+  decided_at: fb89db7b
+links:
+  - target: ../component/plan.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-plan
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
