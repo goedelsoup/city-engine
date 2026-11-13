@@ -500,3 +500,13 @@ fastest-path-speed-radius-coefficient to be a gap of kind unexported in mph, rea
 above 0 and B in (0, 1), and returns the set's id and a CurveSpeed with coefficient A over
 0.3048^B in SI. game_bend_radius reads bend-radius as absent, in m, above 0. FASTEST_PATH_NODE
 is model/fastest-path-speed-radius.yml.
+
+At 5b159c07 game_design_measures reads the Clifton 2015 urban-context adjustment's set model-i
+and its beta_std_intersection_density from the pack, design-buffer-radius through `unexported`
+against that set's buffer_radius, above 0, intersection-legs as absent, a count, a whole number
+of three or more, and the two elasticities design-vmt-elasticity and design-walking-elasticity
+as unexported and dimensionless, finite; it refuses the two the day any effect in the pack has
+the design dimension as its cause, naming the deletion owed. DesignMeasures carries the buffer,
+the legs, the two elasticities and the set's id with its β_std. CLIFTON_URBAN_CONTEXT_NODE is
+model/clifton-2015-urban-context-adjustment.yml and DESIGN_DIMENSION_NODE
+built-environment-dimension/design.yml.

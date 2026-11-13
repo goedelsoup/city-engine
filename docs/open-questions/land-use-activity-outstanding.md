@@ -23,6 +23,9 @@ Nothing here is a claim about land use.
 
 2. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
    revised to gross floor area ([land-use-activity-area-units.md](land-use-activity-area-units.md)).
+3. Design has no exported effect, and Model I exports a standardized coefficient the corpus says
+   is not applied on its own; the engine measures intersection density and adjusts nothing by it
+   ([land-use-activity-design-measures.md](land-use-activity-design-measures.md)).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs. The VMT elasticities

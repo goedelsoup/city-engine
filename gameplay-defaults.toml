@@ -1239,3 +1239,56 @@ gap_kind = "absent"
 gap = "traffic-design's behavior node on driver speed choice holds that a cut in the signed limit on unchanged streets lowered mean speed by 1.34 mph in Edinburgh, from 23.63 mph, and from 28.5 to 25.1 mph on 38 Welsh main roads, and infers that a 10 mph cut brought a seventh to a third of the cut. No node says how the speed a driver chooses on a free road follows a limit set below it, and the game's streets had no limit to cut from. From 0bd97e7 a finding holds DfT's 2024 free-flow compliance, 76% of cars over the limit at England's 20 mph through-route sites and 43% on 30 mph roads: a share of drivers over a limit, not how far a driver's chosen speed falls under one."
 rationale = "A signed limit takes 40% of a desired speed's excess over it off the micro IDM set's v0, and nothing from a v0 at or below it, so every curve built from the set follows. In Wales the mean fell 3.4 mph of its 8.5 mph over the new 20 mph limit, and in Edinburgh 1.34 mph of 3.63 mph, 37%; streets at 24 mph or more fell 2.03 mph and those below 0.72 mph, as a share of the excess would. Reading a mean speed's fall as one in v0 is the engine's, and the game's v0 of 72 km/h is further over any limit it is set than the measured streets were."
 used_by = "binding::game_speed_limit and binding::game_micro_idm_under, through game::Game::load_under, which the speed limit probe runs."
+
+[[entry]]
+id = "design-buffer-radius"
+not_a_corpus_claim = true
+value = 0.5
+unit = "mi"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "model/clifton-2015-urban-context-adjustment.yml"
+span = "BE is one measure over a 0.8 kilometer (0.5 mile) buffer: transit corridors (A), activity density (B), high-frequency bus routes (C), employment density (D), lot coverage (E), length of bike facilities (F), retail and service employment index (G), rail access (H) or intersection density (I). Estimated by ordinary least squares on the pooled sample of 78 establishments. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at f966ab04 exports Clifton et al.'s Model I with one parameter, the standardized coefficient on intersection density, and not the buffer the measure is taken over: the model node holds that each built-environment measure is one over a 0.8 kilometer (0.5 mile) buffer around the site. No corpus node measures intersection density around a city block otherwise."
+rationale = "The engine counts the intersections within this radius, half a mile or 804.7 m, of each block's centre, clipped to the city's extent, and divides by the clipped area, so a block on the city's edge is read over the ground the city has and not over ground it lacks. Reading the buffer around the pack is the engine's doing, and the entry stands until the pack carries it. The measure is reported and adjusts nothing; see the design decision on design measures."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; game::StarterCity::design_measures, which the design measures probe prints."
+
+[[entry]]
+id = "intersection-legs"
+not_a_corpus_claim = true
+value = 3
+unit = "count"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "land-use-activity's design dimension node operationalizes design as intersections per unit area, or the share of intersections that are four-way, and Clifton et al. count intersections per acre; neither says what a counted intersection is where streets meet at two legs, as at a bend or a gate, or at a dead end. The engine's plan has junctions of one, two, three and four legs."
+rationale = "A junction counts as an intersection where three or more legs meet: a bend is a two-leg junction and no choice of way, and a gate, where one street leaves the city, is a one- or two-leg junction. Three is the fewest legs at which a street crosses or joins another, and the figure the game's chosen-control junctions already use. What is counted is the engine's assumption, not a corpus finding."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; game::StarterCity::design_measures."
+
+[[entry]]
+id = "design-vmt-elasticity"
+not_a_corpus_claim = true
+value = -0.12
+unit = "1"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "built-environment-dimension/design.yml"
+span = "It is second only to destination accessibility for VMT, at −0.12. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at f966ab04 exports eight effects, on vehicle miles traveled and site trip ends from density, destination accessibility, diversity and distance to transit, and none from design: Ewing and Cervero's weighted elasticity of VMT to intersection density, −0.12 over six studies, is held in the design dimension node and its finding and not exported."
+rationale = "The design measures probe prints this figure beside the engine's own arc elasticity of driving to intersection density, as the corpus's reading and nothing the engine fits or applies; no trip, mode or distance in the game is adjusted by it. Reading it around the pack is the engine's doing, and the entry stands until the pack exports a design effect, when binding::game_design_measures refuses it and reads the pack's."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; the design measures probe prints it as the corpus's comparator."
+
+[[entry]]
+id = "design-walking-elasticity"
+not_a_corpus_claim = true
+value = 0.39
+unit = "1"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "built-environment-dimension/design.yml"
+span = "an elasticity of 0.39 for intersection density, across 7 studies. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at f966ab04 exports no effect of design on walking: Ewing and Cervero's weighted elasticity of walking to intersection density, 0.39 over seven studies and the strongest of any D's, is held in the design dimension node and not exported."
+rationale = "The design measures probe prints this figure beside the engine's own arc elasticity of walking to intersection density, as the corpus's reading and nothing the engine fits or applies; the game's walkers choose their mode by the work mode choice model and walk the plan's footways, and no share is adjusted by it. Reading it around the pack is the engine's doing, and the entry stands until the pack exports a design effect, when binding::game_design_measures refuses it and reads the pack's."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; the design measures probe prints it as the corpus's comparator."

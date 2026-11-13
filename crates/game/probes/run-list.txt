@@ -149,6 +149,7 @@ borrowing-probe
 loudest-block-probe
 through-traffic-probe
 density-vkt-probe
+design-measures-probe
 miss-probe
 pet-probe
 speed-limit-probe

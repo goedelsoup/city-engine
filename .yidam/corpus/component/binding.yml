@@ -46,6 +46,11 @@ description: |
   gameplay default fastest-path-speed-radius-coefficient, quoted in mph with R in ft, into a
   CurveSpeed in SI, and game_bend_radius reads the default radius. [verified] Source:
   [the binding crate](../../catalog/ce-binding.md) at dc75586c.
+  From 5b159c07 game_design_measures reads Clifton's Model I set and its standardized
+  coefficient from the land-use-activity pack, the half-mile buffer, the legs an intersection
+  has and Ewing and Cervero's two elasticities from the gameplay defaults, and refuses the
+  elasticities the day the pack exports an effect whose cause is the design dimension.
+  [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 5b159c07.
 properties:
   crate: binding
   source_path: crates/binding
