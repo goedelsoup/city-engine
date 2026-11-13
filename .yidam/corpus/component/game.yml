@@ -236,6 +236,14 @@ description: |
   the plan's faces, column, row and part kept as the block's label. [verified] Source: [the
   game](../../catalog/ce-game.md) at fb89db7b, 659817c5 and 4a93a12a, and [the plan
   crate](../../catalog/ce-plan.md).
+  From 7a5bf239 a street is also built by its points, off the lattice (Game::build_street),
+  compiled into the same layout as the lattice's segments and refused where it would end on
+  nothing, run neither across nor up, or make junctions nearer than [the least junction
+  spacing](../engine-choice/least-junction-spacing.yml); a block it cuts shares its uses out by
+  each part's area, a part the lattice cannot name labelled by its centre; a junction off the
+  lattice is controlled by its point (Game::set_control_at); and a saved map records streets by
+  points, their junctions and their works, a lattice save loading as before. [verified] Source:
+  [the game](../../catalog/ce-game.md) at 7a5bf239, and [the decision](../design-decision/streets-are-built-by-points.yml).
 properties:
   crate: game
   source_path: crates/game

@@ -362,3 +362,14 @@ years of takings. The crate's 25 tests pass.
 At fdbf2d89 the levy test reads 8.3 thousand 2025 dollars a dwelling at 5%, and the development
 test reads workers 1.01 times the founding after round 1, which grows only (2, 3) homes, and floor
 for work growing within eleven rounds. The crate's 25 tests pass.
+
+At 6f3951ae streets.rs builds by points: "In build mode `X` switches between the lattice and
+points: by points a click places a point where the cursor is, snapped across or up from the last
+and onto a street within reach, a click on a point placed lets it go, and Enter builds the street
+through them by [`Game::build_street`]". Target gains Point, Street and JunctionAt, the forecast
+is keyed by a Pick of lattice segments or a street, `snapped` lands a point on a founded line, a
+lattice segment built or being built or a stretch of a street by points within reach, and the
+readout counts works by points. The test
+by_points_a_click_places_a_point_snapped_onto_a_street_and_enter_builds_through_them places two
+points snapped onto the founded streets, builds, asks to demolish, and switches the junction off
+the lattice. The crate's 26 tests pass.

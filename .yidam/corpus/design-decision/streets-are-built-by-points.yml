@@ -1,0 +1,75 @@
+class: design-decision
+label: The player builds a street by its points, off the lattice, and it joins the streets it ends on
+description: |
+  From 7a5bf239 a street is built by its points: a run across or up the plan, m from the city's
+  south-west corner, whose two ends each land on a street, founded or built, and which the plan
+  resolves into junctions wherever it meets one. A street that would end where it meets nothing
+  is refused, as is one that runs neither across nor up, one whose ends are nearer than the
+  plan's resolution, and one that would make two junctions nearer than [the least junction
+  spacing](../engine-choice/least-junction-spacing.yml), 40 m; a demolition that would leave a
+  built street with a loose end is refused as before. [verified] The lattice stays as a second
+  way to pick the same streets: a lattice segment is compiled into the same layout as a street
+  by points, and a street by points through the middle of home block (2, 1) lays the same
+  links, trip ends and parts as the lattice's two segments, with every link's vehicles a day
+  within 1e-6 relative. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  7a5bf239 and [the free street probe](../../catalog/ce-free-street-probe.md) at 62a0ee37.
+  This replaces [built streets lie on a lattice](built-streets-lie-on-a-lattice.yml), whose
+  rule that a street is built only along the lattice's segments no longer holds; the way a
+  built street is costed, opened behind works, laid again as it opens, controlled and demolished
+  is unchanged, and that node's figures stand as the lattice's. [verified]
+  **A block cut where the lattice cannot name it.** A street by points cuts every face it
+  passes through, and the block's uses are shared out by the area each part keeps inside its
+  kerbs, out of the larger of the sum before and after, so the strip the road takes comes off
+  as the lattice's does and the rest follows the area. A part the lattice's nine names fit is
+  still named; one they do not is labelled by its centre on the plan, mm, as Part::At.
+  [verified] A street 48 m from block (2, 1)'s east side leaves parts of 127.06 and 70.59
+  dwellings, 197.65 together as the lattice's halves make, and an east–west street from the
+  founded street on the west to it makes a T off the lattice, four junctions built and 92
+  links, with parts of 52.32, 52.32 and 70.59 dwellings; both demolished, the block is whole at
+  175.22 dwellings, the two strips not rebuilt. [verified] Source: the free street probe at
+  62a0ee37. Sharing by area rather than by the lattice's halves and quarters is what lets a
+  part lie anywhere; it is the engine's simplification, and a part's dwellings follow its area
+  with no account of where on the block they stood. [inference]
+  **Junctions off the lattice.** A junction a street by points makes where it meets another
+  gives way in the band and runs signals in the grid, as the lattice's do, unless the player
+  chooses by its point on the plan (Game::set_control_at); a junction on a lattice point is
+  still chosen by that point, and the choice is saved beside the point. [verified] Source: the
+  game crate at 7a5bf239.
+  **The save.** A saved map records each street by points as a `[[street]]` with its points and
+  each junction off the lattice as a `[[junction]]` with its control, works by points under
+  `[[game.work]]` with their points, and a lattice save loads by compiling as before. [verified]
+  Source: the game crate at 7a5bf239.
+  **Build mode by points.** In [the viewer](../../catalog/ce-viewer.md) at 6f3951ae the X key
+  switches build mode between the lattice and points: a click places a point where the cursor
+  is, snapped across or up from the last point placed and onto a street within reach, a
+  founded line, a lattice segment built or being built or a stretch of a street by points, so
+  that a street's end lands on the street it joins; a click on a point placed lets it go, and
+  Enter builds the street through them, with the same cost line and forecast as the lattice's
+  (Game::laying_street). A street built by points is reached and asked to be demolished like a
+  lattice segment, a junction it makes off the lattice is ringed and switches its control, and
+  its works are hatched. [verified] Source: the viewer at 6f3951ae. Snapping only across or up
+  keeps every street the engine lays in this phase axis-aligned; a street at another angle, and
+  one with a bend, wait on the junction and bend phases, and the walk between blocks still
+  reads the grid. [inference]
+properties:
+  status: decided
+  decided_at: "7a5bf239"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/plan.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: built-streets-lie-on-a-lattice.yml
+    relationship: supersedes
+    claim_tag: verified
+    source: ce-game
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

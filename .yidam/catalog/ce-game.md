@@ -1286,3 +1286,18 @@ resolves to, keeps the plan last laid with the state it was laid from, and from 
 block's cut, kerbs and footprint from the network's faces, with "Column, row and part stay as the
 block's label: the eight grid maps' digests and every test are unchanged." The reading is in
 [the plan crate's entry](ce-plan.md). The crate's 118 tests pass, in 19 s in release.
+
+At d14227bf and 7a5bf239 a street is built by its points: city.rs holds `streets`, `street_works`
+and `junctions` beside the lattice's `built`, `works` and `controls`, with "A street built by
+points: a run across or up the plan whose ends land on streets", compiles both into one
+plan::Layout, refuses a street through street_refusal — "the street would end at {:?} with
+nothing to meet", "runs neither across nor up", "would make junctions {} m apart, nearer than
+the least {} m between them" — and shares a cut block's uses by each part's inset area, a part the
+nine names do not fit as Part::At(its centre in mm). lib.rs adds Game::build_street,
+demolish_street, set_control_at, street_works, street_cost and laying_street, loads
+`least-junction-spacing` into StreetBuildingDefaults, and saves streets as `[[street]]`,
+junctions off the lattice as `[[junction]]` and works by points under `[[game.work]]` with
+`points`. The test a_street_built_by_points_across_a_block_s_middle_cuts_it_as_the_lattice_s_does_and_is_saved
+holds the middle cut equal to the lattice's in parts, dwellings, links and vehicles a day, and
+the map round-tripping. The crate's 119 tests pass, in 20 s in release, and the eight grid maps'
+digests are unchanged.
