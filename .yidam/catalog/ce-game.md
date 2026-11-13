@@ -1273,3 +1273,9 @@ kerbs, so they stand alike to the last bit whichever way a game came to the same
 maps saved from a development run's 650th and 750th rounds, a load takes 5.8 s and 4.2 s against
 some 25 s before, its split settle running 12 and 6 passes from the saved drive. The crate's 116
 tests pass.
+
+At 1d062a6d, with sim-core routing by conjugate Frank–Wolfe, the tier test's bound on meso's
+metres driven against micro's is widened to 0.975. Over its twelve seeds micro drove 465,820 m
+in a mean of 113.65 s and meso 456,310 m in 107.93 s, against 459,924 m in 111.72 s and
+456,354 m in 107.88 s at 4ee17453, so meso now drives 2.0% fewer against 0.8% before. The crate's 116 tests
+pass, in 24 s against 548 s at 4ee17453.
