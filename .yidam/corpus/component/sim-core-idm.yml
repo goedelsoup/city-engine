@@ -11,6 +11,10 @@ description: |
   desired_gap and acceleration floor the dynamic part of the desired gap at zero; from d80ba9e
   desired_gap_with and acceleration_with take the floor as an argument, so a run may drop it
   as a probe. [verified] Source: the same.
+  From 8026a398 CurveSpeed is a power relation of speed to radius, V = A R^B in SI, whose cap
+  lowers a set's v0 to its speed at a radius; the game reads traffic-design's fastest-path
+  relation into it for the bends in streets by points. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 8026a398.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/idm.rs

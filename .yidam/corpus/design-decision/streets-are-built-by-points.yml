@@ -60,7 +60,9 @@ description: |
   another, or bend, at less than [the least meeting angle](../engine-choice/least-meeting-angle.yml),
   45°, is refused with the angle named, and one that would make a junction signals cannot
   group where signals control it is refused with the reason; each bend is a two-leg junction,
-  which nothing refuses. The walkway is laid from the plan for every street, founded or built:
+  which nothing refused until c868c17c, when a bend gained a radius and a cap on the pieces
+  either side, and its radii are refused where they do not fit (see [bends as two-leg
+  junctions](bends-are-two-leg-junctions-capped-by-the-relation.yml)). The walkway is laid from the plan for every street, founded or built:
   a corner half a sidewalk out from the two kerbs that meet there, a crossing square to each
   leg of a junction of three or more from the further of its two corners, so a skew shows as a
   setback and a walk along the kerb rather than a longer crossing, and a crossing only where
@@ -123,6 +125,8 @@ links:
   - target: conflict-points-named-by-the-builder.yml
     relationship: related-to
   - target: ../engine-choice/least-meeting-angle.yml
+    relationship: related-to
+  - target: bends-are-two-leg-junctions-capped-by-the-relation.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

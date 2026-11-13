@@ -162,6 +162,10 @@ description: |
   post-encroachment time of 0.00 s in the game's fill-and-drain test once routes could end at
   a block's kerb. [verified] Source: the same. No route ended at a lane's end before blocks, so
   no earlier run counted one. [inference]
+  From 8026a398 a link may carry a cap beside its limit, set by set_link_cap: a vehicle's set is
+  signed by the limit first and its v0 then held to the cap, each step, and lifted with the cap
+  as the vehicle leaves the link. The game caps the pieces either side of a bend with it.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 8026a398.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs

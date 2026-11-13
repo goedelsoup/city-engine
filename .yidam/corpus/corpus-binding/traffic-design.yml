@@ -128,6 +128,19 @@ description: |
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at f9b44eba.
   Conformance holds 20 of 39. [verified] Source: [the conformance
   report](../../catalog/ce-conformance-report.md) at f9b44eba.
+  **The turning speed, taken up in part at c868c17c.** The fastest-path relation's coefficient
+  now reaches the engine around the pack, quoted from its node as
+  [a gameplay default](../engine-choice/fastest-path-speed-radius-coefficient.yml) in mph with
+  R in ft, and caps the pieces either side of a bend in a street by points at the relation's
+  speed in [the e = −0.02 set](../engine-choice/bend-speed-cross-slope.yml), at the street's
+  radius or [30 m](../engine-choice/bend-radius.yml); a turn at a junction is still uncapped
+  ([bends as two-leg junctions](../design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml)).
+  The node's advice against curve equations for right turns and its warning that the relation
+  overpredicts on a curve drivers are slowing into are unchanged at 0bd97e7b and quoted beside
+  the engine's choice. [verified] Source: [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md)
+  at 0bd97e7b. A draft now asks for the coefficients, the relation's fidelity beyond macro, and
+  a radius for a city street's bend. [verified] Source:
+  [the bend radius draft](../../../docs/open-questions/traffic-design-bend-radius.md).
 properties:
   corpus: traffic-design
   pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
