@@ -50,7 +50,7 @@ fn main() -> Result<(), String> {
     let point = |p: [usize; 2]| [xs[p[0]], ys[p[1]]];
     // A diagonal from the founded street at y = 200, mid-block, to the one at x = 440.
     let mut game = Game::load(&root)?;
-    let diagonal = Street { points: vec![point([2, 1]), point([5, 4])] };
+    let diagonal = Street { points: vec![point([2, 1]), point([5, 4])], bends: Vec::new() };
     game.build_street(&diagonal, &b)?;
     finish(&mut game);
     println!(
@@ -123,17 +123,17 @@ fn main() -> Result<(), String> {
     let mut game = Game::load(&root)?;
     let hub = point([4, 1]);
     let spokes = [point([4, 3]), point([5, 2]), point([3, 2])];
-    game.build_street(&Street { points: vec![hub, spokes[0]] }, &b)?;
+    game.build_street(&Street { points: vec![hub, spokes[0]], bends: Vec::new() }, &b)?;
     finish(&mut game);
     println!(
         "a street from {hub:?} to {:?}, signalled as the grid's junctions are; then one to {:?}: {}",
         spokes[0],
         spokes[1],
-        game.build_street(&Street { points: vec![hub, spokes[1]] }, &b).err().unwrap_or_else(|| "built".into())
+        game.build_street(&Street { points: vec![hub, spokes[1]], bends: Vec::new() }, &b).err().unwrap_or_else(|| "built".into())
     );
     game.set_control([4, 1], Control::GiveWay)?;
     for to in &spokes[1..] {
-        game.build_street(&Street { points: vec![hub, *to] }, &b)?;
+        game.build_street(&Street { points: vec![hub, *to], bends: Vec::new() }, &b)?;
     }
     finish(&mut game);
     println!(
@@ -175,8 +175,8 @@ fn main() -> Result<(), String> {
     }
     // The refusals.
     let city = game.city();
-    let shallow = Street { points: vec![[xs[1] + 50.0, ys[3]], [xs[3], ys[3] + 41.0]] };
-    let corner = Street { points: vec![point([1, 1]), point([3, 3])] };
+    let shallow = Street { points: vec![[xs[1] + 50.0, ys[3]], [xs[3], ys[3] + 41.0]], bends: Vec::new() };
+    let corner = Street { points: vec![point([1, 1]), point([3, 3])], bends: Vec::new() };
     for (name, s) in [("off a founded street at 30°", shallow), ("from one founded junction to the next", corner)] {
         println!("a street {name}: {}", city.street_refusal(&s, b.limits()).unwrap_or_else(|| "not refused".into()));
     }

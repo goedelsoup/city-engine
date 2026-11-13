@@ -130,7 +130,7 @@ impl Streets {
     /// What is picked to build: the segments, or the street through the points placed.
     pub fn pick(&self) -> Pick {
         if self.by_points {
-            Pick::Points(Street { points: self.points.clone() })
+            Pick::Points(Street { points: self.points.clone(), bends: Vec::new() })
         } else {
             Pick::Lattice(self.picked.clone())
         }
@@ -752,7 +752,7 @@ mod tests {
         assert_eq!((streets.refused.clone(), streets.points.len(), game.street_works().len()), (None, 0, 1));
         assert!(streets.text(&game).is_some_and(|t| t.contains("0 segments and 1 by points")));
         // The street being built is reached, and asked to be demolished; let go, it stays.
-        let street = Street { points: vec![[262.0, 200.0], [262.0, 320.0]] };
+        let street = Street { points: vec![[262.0, 200.0], [262.0, 320.0]], bends: Vec::new() };
         assert_eq!(reached(&game, Vec2::new(263.0, 260.0), 5.0, Some(&[])), Some(Target::Street(street.clone())));
         streets.click(&mut game, Target::Street(street.clone()));
         assert_eq!(streets.demolishing_street, Some(street.clone()));
