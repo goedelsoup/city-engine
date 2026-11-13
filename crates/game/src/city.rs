@@ -1739,4 +1739,132 @@ mod tests {
         }
         assert_eq!(g.link_count(), 80);
     }
+
+    /// Everything the city lays out, as text: the lane graph, lines, gates, conflicts and yields
+    /// of its plan, its walkway and crossings, and every block's kerbs.
+    fn laid_out(c: &StarterCity) -> String {
+        use std::fmt::Write;
+        let p = c.plan();
+        let g = &p.graph;
+        let mut s = String::new();
+        for j in 0..g.junction_count() {
+            writeln!(s, "junction {:?}", g.junction(JunctionId(j)).position).unwrap();
+        }
+        for l in 0..g.link_count() {
+            let k = g.link(LinkId(l));
+            writeln!(s, "link {} {} {} {}", k.from.0, k.to.0, k.length, k.lanes.len()).unwrap();
+        }
+        for n in 0..g.lane_count() {
+            writeln!(s, "lane {:?}", g.successors(LaneId(n)).iter().map(|x| x.0).collect::<Vec<_>>()).unwrap();
+        }
+        for l in &p.lines {
+            writeln!(s, "line {} {} {} {} {} {} {:?}", l.lane.0, l.cycle, l.offset, l.green_start, l.green_end, l.amber, l.hold).unwrap();
+        }
+        for gate in &p.gates {
+            writeln!(s, "gate {gate:?}").unwrap();
+        }
+        writeln!(s, "conflicts {:?}", p.conflicts).unwrap();
+        writeln!(s, "yields {:?}", p.yields).unwrap();
+        let (w, crossings) = c.walkway();
+        for n in 0..w.node_count() {
+            writeln!(s, "node {:?} {:?}", w.node(n), w.ways(n)).unwrap();
+        }
+        writeln!(s, "walls {:?}", w.walls()).unwrap();
+        writeln!(s, "ends {:?}", w.ends()).unwrap();
+        for x in &crossings {
+            writeln!(s, "crossing {x:?}").unwrap();
+        }
+        for r in 1..c.grid.rows {
+            for col in 1..c.grid.columns {
+                writeln!(s, "kerbs {col} {r} {:?} {:?}", c.cut(col, r), c.kerbs(col, r)).unwrap();
+            }
+        }
+        s
+    }
+
+    /// FNV-1a over `text`.
+    fn digest(text: &str) -> u64 {
+        text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+    }
+
+    /// The grid maps lay out as they did before the geometry layer: each case's digest was
+    /// recorded at the commit that introduced this test, from the plan as `plan()` then laid it.
+    /// A case that fails writes what it laid out to `target/laid-out-<case>.txt`, for the diff.
+    #[test]
+    fn the_grid_maps_lay_out_as_they_did() {
+        let root = pack::repo_root().unwrap();
+        let larger = || StarterCity::parse(&std::fs::read_to_string(root.join("larger-city.toml")).unwrap()).unwrap();
+        let up = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        let across = [Segment::new([1, 2], [2, 2]).unwrap(), Segment::new([2, 2], [3, 2]).unwrap()];
+        let cases: Vec<(&str, StarterCity, u64)> = vec![
+            ("starter", city(), 0x8f1b7e4b18aba1cd),
+            (
+                "starter-ring",
+                {
+                    let mut c = city();
+                    c.open(&ring(&c));
+                    c
+                },
+                0xfdce548a74c84709,
+            ),
+            (
+                "starter-halves",
+                {
+                    let mut c = city();
+                    c.open(&up);
+                    c
+                },
+                0xdb3be399b30a5f23,
+            ),
+            (
+                "starter-quarters",
+                {
+                    let mut c = city();
+                    c.open(&up);
+                    c.open(&across);
+                    c
+                },
+                0x4297fe74fb0ef921,
+            ),
+            (
+                "starter-works",
+                {
+                    let mut c = city();
+                    c.works = between();
+                    c
+                },
+                0x2bf709c73848383e,
+            ),
+            (
+                "starter-signalled-band",
+                {
+                    let mut c = city();
+                    c.open(&between());
+                    c.controls.push(([0, 2], Control::Signals));
+                    c
+                },
+                0xdcca878dae435900,
+            ),
+            ("larger", larger(), 0xef245dda6c7ef7d4),
+            (
+                "larger-ring",
+                {
+                    let mut c = larger();
+                    c.open(&ring(&c));
+                    c
+                },
+                0xd5c8f9b129a82c39,
+            ),
+        ];
+        let mut wrong = Vec::new();
+        for (name, c, want) in cases {
+            let text = laid_out(&c);
+            let got = digest(&text);
+            if got != want {
+                let _ = std::fs::write(root.join(format!("target/laid-out-{name}.txt")), &text);
+                wrong.push(format!("{name}: {got:#x}, recorded {want:#x}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
 }
