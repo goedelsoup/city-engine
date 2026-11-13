@@ -107,3 +107,16 @@ several rows and columns exceed their totals, the report sets no order", verifie
 NCHRP 8-51 tool caps the row or column with the largest excess first, at total − 1, re-ranks, and
 stops after five passes", verified, a rule it holds as "the authors' practice, not the report's
 text", at inference.
+
+Re-read at f966ab04 for the design dimension. The pack's eight effects have as their causes
+density, destination accessibility, distance to transit and diversity, none the design
+dimension, and the design node's −0.12 of VMT and 0.39 of walking, both verified, stay in it.
+Of the Clifton 2015 urban-context adjustment the pack exports set model-i with one parameter,
+beta_std_intersection_density at −0.117, which the corpus's parameter node holds "compares
+the measure's weight in the adjustment with the other eight models' and is not applied on its
+own; Model I's β0 to β3 are the coefficients that are", verified; the model's β0, −2.20 and
+not significant, and β3, −14.35 per intersection an acre, the half-mile buffer, the PM peak
+hour and the three land uses stay in nodes the pack omits, and the β3 node holds the measure
+ranges "from 0.01 to 0.56" an acre over the 78 sites, the model perhaps not valid outside it,
+verified. The engine reads the buffer and the two elasticities around the pack as gameplay
+defaults and applies the model to nothing.

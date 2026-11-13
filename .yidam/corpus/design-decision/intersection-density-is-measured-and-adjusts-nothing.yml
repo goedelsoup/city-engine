@@ -1,0 +1,89 @@
+class: design-decision
+label: Intersection density is measured over the city and around each block, and adjusts nothing
+description: |
+  From 7783d100 the game measures land-use-activity's design dimension as intersections per
+  area: a junction of the plan counts where three or more legs meet, so a bend, a gate and a
+  dead end do not, over the whole city and within Clifton's half-mile buffer of each block's
+  centre, clipped to the city's extent so a block at the edge is read over the ground the
+  city has (StarterCity::design_measures). The buffer, what counts as an intersection and the
+  corpus's two comparators are [gameplay defaults](../../catalog/ce-gameplay-defaults.md), the
+  first and the last two read around the pack from nodes it omits, the legs the engine's own;
+  binding::game_design_measures reads them and refuses the comparators the day the pack exports
+  a design effect. Nothing in the game reads the measure back: no trip, mode, rate or distance
+  is adjusted by it. [verified] Source: [the game crate](../../catalog/ce-game.md) at 7783d100,
+  [the binding crate](../../catalog/ce-binding.md) at 5b159c07 and the gameplay defaults at
+  7e1e4bbd.
+  **Why no trial.** [The free-geometries plan](../../../docs/proposals/free-geometries.md)
+  named a seventh phase in which intersections per area would adjust ITE's rates by Clifton's
+  Model I, a trial first as [near trips](near-trips-fall-off-by-arsw-commuting-decay.yml)
+  were. The pack exports one parameter of the model, the standardized coefficient on
+  intersection density, −0.117, and the corpus's own parameter node says it "compares the
+  measure's weight in the adjustment with the other eight models' and is not applied on its
+  own; Model I's β0 to β3 are the coefficients that are"; those four stay in their own nodes,
+  unexported, β0 at −2.20 vehicles per 1000 sq. ft. and not significant. The model adjusts a
+  weekday p.m. peak-hour rate, 5 to 6 p.m., at convenience markets, restaurants and drinking
+  places in Portland over 78 sites, and the β3 node says it may not be valid outside the
+  measure's range there, 0.01 to 0.56 intersections an acre. [verified] Source:
+  [the pack](../../catalog/pack-land-use-activity.md) and the corpus's model and parameter
+  nodes at f966ab04, read and not written. The game's land uses are housing, offices, industry
+  and a shopping centre at weekday daily rates, none of Clifton's at none of its hours, and the
+  pack holds no coefficient the engine could apply, so a trial would have been the engine's
+  invention in the corpus's name; the measure was built and the adjustment was not. [inference]
+  The draft question is [design measures](../../catalog/oq-lua-design-measures.md).
+  **What the measure finds.** The starter city has 16 intersections over 0.5776 km², 27.70 a
+  km², 71.7 a square mile and 0.1121 an acre; the half mile reaches the city's every corner
+  from every block, so each of the nine reads the city's figure, and the free city's four blocks
+  likewise read its 10 over 0.63 km². Cutting the nine blocks one after another north–south
+  takes the count to 28 and the density to 48.48 a km², the cuts in a column joining at the
+  junctions the earlier cut made, and both figures lie within the 0.01 to 0.56 an acre Clifton's
+  sites span. [verified] Source: [the design measures probe](../../catalog/ce-design-measures-probe.md)
+  at 07e5023d, and the β3 node at f966ab04 for the range.
+  **The engine's driving and walking against it.** Over the nine cuts the day's person trips
+  fall from 46671 to 45578 as each cut takes its block's strip, the kilometres a person trip
+  rise from 3.330 to 3.396, an arc elasticity of +0.035 against the city's intersection
+  density, and the walk share falls from 0.0984 to 0.0952, −0.060; the corpus's figures,
+  printed beside them, are −0.12 of vehicle-miles and 0.39 of walking. [verified] Source: the
+  design measures probe at 07e5023d. The signs run the other way because the engine has no
+  design term anywhere: [the mode choice](mode-choice-splits-play-trips.yml) weighs times and
+  costs and not the streets' fineness, a cut moves a block's trip ends to new kerbs and prices
+  new routes, and the dwellings and floor lost to the strip take walked trips with them. The
+  corpus's elasticities are of a household's travel against its own surroundings, other things
+  equal, and the engine's are of a whole city's trips against streets cut through its blocks,
+  so they are set beside each other and nothing is fitted; the result is evidence about the
+  engine's assignment and mode choice, not about intersection density in cities. [inference]
+  **What is not an intersection.** A [bend](bends-are-two-leg-junctions-capped-by-the-relation.yml)
+  is a two-leg junction and no choice of way, a gate is where one street leaves the city, and
+  a [street by points](streets-are-built-by-points.yml) ending on another makes a junction of
+  three legs; the design node and Clifton say nothing on which of these counts, so three legs is
+  the engine's choice and the draft question asks. [verified] Source: the gameplay defaults at
+  7e1e4bbd and the design dimension node at f966ab04.
+properties:
+  status: decided
+  decided_at: "7783d100"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: near-trips-fall-off-by-arsw-commuting-decay.yml
+    relationship: related-to
+  - target: mode-choice-splits-play-trips.yml
+    relationship: related-to
+  - target: bends-are-two-leg-junctions-capped-by-the-relation.yml
+    relationship: related-to
+  - target: streets-are-built-by-points.yml
+    relationship: related-to
+  - target: ../engine-choice/design-buffer-radius.yml
+    relationship: related-to
+  - target: ../engine-choice/intersection-legs.yml
+    relationship: related-to
+  - target: ../engine-choice/design-vmt-elasticity.yml
+    relationship: related-to
+  - target: ../engine-choice/design-walking-elasticity.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

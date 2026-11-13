@@ -1,0 +1,39 @@
+class: engine-choice
+label: "Design buffer radius: Clifton's half mile, read around the pack"
+description: |
+  A gameplay default, not a corpus claim: from 7e1e4bbd the intersections a block's design
+  measure counts are those within 0.5 mi, 804.7 m, of its centre, clipped to the city's extent.
+  Its gap is unexported: land-use-activity's pack at f966ab04 exports Clifton's Model I with
+  one parameter and not the buffer, and the model node holds that "BE is one measure over a
+  0.8 kilometer (0.5 mile) buffer", verified, from which the figure is quoted; check-spans holds
+  the span to the node. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 7e1e4bbd, and the model node at f966ab04, read and not written.
+  Clipping to the city is the engine's: a block on the edge is read over the ground the city
+  has and not over ground it lacks, so its density is not understated against a block in the
+  middle. On the starter and free cities the half mile reaches every corner from every block,
+  so each block reads the city's figure; within 300 m the free city's blocks differ. [verified]
+  Source: [the game crate](../../catalog/ce-game.md) at 7783d100 and
+  [the design measures probe](../../catalog/ce-design-measures-probe.md) at 07e5023d. The
+  measure adjusts nothing; see [the decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
+properties:
+  choice_kind: gameplay-default
+  key: design-buffer-radius
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml
+    relationship: related-to
+  - target: intersection-legs.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

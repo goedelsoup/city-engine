@@ -1,0 +1,43 @@
+class: engine-choice
+label: "Design VMT elasticity: Ewing and Cervero's −0.12, read around the pack as a comparator"
+description: |
+  A gameplay default, not a corpus claim: from 7e1e4bbd the design measures probe prints −0.12,
+  Ewing and Cervero's weighted elasticity of vehicle-miles travelled to intersection density
+  over six studies, beside the engine's own arc elasticity of the kilometres a person trip, as
+  the corpus's reading and nothing the engine fits or applies. Its gap is unexported:
+  land-use-activity's pack at f966ab04 exports eight effects, on vehicle-miles and site trip
+  ends from density, destination accessibility, diversity and distance to transit, and none
+  from design; the figure is held in the design dimension node, "It is second only to
+  destination accessibility for VMT, at −0.12", verified, and in the finding, and check-spans
+  holds the span to the node. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 7e1e4bbd, [the pack](../../catalog/pack-land-use-activity.md) re-read at f966ab04, and the
+  design node at f966ab04, read and not written.
+  binding::game_design_measures refuses the entry the day the pack exports an effect whose
+  cause is the design dimension, when it is deleted and the pack's figure read. Against it the
+  engine's figure over nine cuts of the starter city is +0.035. [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) at 5b159c07 and
+  [the design measures probe](../../catalog/ce-design-measures-probe.md) at 07e5023d. The draft
+  question asks the corpus to export the effect; see
+  [design measures](../../catalog/oq-lua-design-measures.md).
+properties:
+  choice_kind: gameplay-default
+  key: design-vmt-elasticity
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml
+    relationship: related-to
+  - target: design-walking-elasticity.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

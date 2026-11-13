@@ -873,3 +873,22 @@ cross-slope set and neither coefficient A", its rationale that "the speed in m/s
 R m is 0.44704 × 3.4614 × (R / 0.3048)^B" and that "the entry stands until the pack carries the
 coefficient, when binding::game_bend_speed refuses it and reads the pack's". Read by
 binding::game_bend_radius and binding::game_bend_speed through game::MicroDefaults::load.
+
+At 7e1e4bbd four entries for the design measures, all labelled not a corpus claim and each
+with its gap, rationale and used-by. design-buffer-radius is 0.5 mi against land-use-activity,
+an unexported gap from model/clifton-2015-urban-context-adjustment.yml with the span "BE is
+one measure over a 0.8 kilometer (0.5 mile) buffer: transit corridors (A), … intersection
+density (I). Estimated by ordinary least squares on the pooled sample of 78 establishments.
+[verified]", its rationale that the half mile, 804.7 m, is Clifton's and that the pack exports
+the model without it. intersection-legs is 3, a count, an absent gap, its rationale that a
+bend, a gate and a dead end are not intersections and three or more legs are, the corpus
+saying nothing on which counts. design-vmt-elasticity is −0.12 and design-walking-elasticity
+0.39, unit 1, unexported gaps from built-environment-dimension/design.yml with the spans "It
+is second only to destination accessibility for VMT, at −0.12. [verified]" and "an elasticity
+of 0.39 for intersection density, across 7 studies. [verified]", each stating that the pack
+exports no effect from the design dimension, that the figure is printed beside the engine's
+and fitted to nothing, and that the entry stands until the pack exports one, when
+binding::game_design_measures refuses it. Read by binding::game_design_measures through
+game::DesignMeasureDefaults::load, and by game::StarterCity::design_measures, which the design
+measures probe prints. check-spans holds the three unexported spans to their nodes at
+f966ab04.

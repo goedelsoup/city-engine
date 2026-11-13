@@ -1393,3 +1393,18 @@ and the three refusals; a_free_map_refuses_streets_that_found_no_city reads a ma
 "has 1 bends, not 2" and "more than 0 m" and finds a bend of 20° at 40 m. The eight grid digests
 hold. The crate's 126 tests pass in release. At 324f27a4 the bend-probe example joins the probe
 run list.
+
+At 7783d100 StarterCity::design_measures measures land-use-activity's design dimension and
+applies it to nothing: DesignDensity holds the city's intersections, area and density and a
+BlockDesignDensity for each block, its centre, the intersections within the buffer of it and
+the disc's area clipped to the city by disc_in_rectangle, a midpoint sum over 4096 slices of the
+chord. A junction counts where its legs are three or more, so a bend, a gate and a dead end do
+not. DesignMeasureDefaults::load reads the buffer, the legs and the corpus's two elasticities
+through binding::game_design_measures from the land-use-activity pack and the gameplay
+defaults, and measure applies the first two to a city. Three tests: the starter city has 16
+intersections over 760 m square and its nine blocks all read the city's figure, a 150 m buffer
+about [260, 260] sees 4 over a whole disc, and a street across block (2, 1) makes 18 at three
+legs and 16 at four; a bend in the free city's Cross Lane adds no intersection and every free
+block is read over the ground the city has, differing within 300 m; and the loaded defaults are
+804.672 m, 3, −0.12, 0.39 and model-i's −0.117. The crate's 129 tests pass in release. At
+07e5023d the design-measures-probe example joins the probe run list after density-vkt-probe.

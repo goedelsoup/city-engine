@@ -1,0 +1,41 @@
+class: engine-choice
+label: "Design walking elasticity: Ewing and Cervero's 0.39, read around the pack as a comparator"
+description: |
+  A gameplay default, not a corpus claim: from 7e1e4bbd the design measures probe prints 0.39,
+  Ewing and Cervero's weighted elasticity of walking to intersection density over seven studies
+  and the strongest of any D's, beside the engine's own arc elasticity of the walk share, as the
+  corpus's reading and nothing the engine fits or applies. Its gap is unexported:
+  land-use-activity's pack at f966ab04 exports no effect of design on walking, and the figure is
+  held in the design dimension node, "an elasticity of 0.39 for intersection density, across 7
+  studies", verified; check-spans holds the span to the node. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 7e1e4bbd, and the design node
+  at f966ab04, read and not written.
+  The game's walkers choose their mode by the work mode choice model and walk the plan's
+  footways, and no share is adjusted by this figure; the binding refuses the entry the day the
+  pack exports a design effect. Against it the engine's walk share over nine cuts of the
+  starter city gives −0.060. [verified] Source: [the binding crate](../../catalog/ce-binding.md)
+  at 5b159c07 and [the design measures probe](../../catalog/ce-design-measures-probe.md) at
+  07e5023d. The draft question asks the corpus to export the effect; see
+  [design measures](../../catalog/oq-lua-design-measures.md).
+properties:
+  choice_kind: gameplay-default
+  key: design-walking-elasticity
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml
+    relationship: related-to
+  - target: design-vmt-elasticity.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
