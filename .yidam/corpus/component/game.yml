@@ -244,6 +244,15 @@ description: |
   lattice is controlled by its point (Game::set_control_at); and a saved map records streets by
   points, their junctions and their works, a lattice save loading as before. [verified] Source:
   [the game](../../catalog/ce-game.md) at 7a5bf239, and [the decision](../design-decision/streets-are-built-by-points.yml).
+  From dca6c918 a street by points runs at any angle: a junction's turns are classed by the angle
+  between its legs, signals group the legs on two axes and refuse a junction they cannot, a
+  give-way junction ranks its lanes by class, a street meeting another at less than [the least
+  meeting angle](../engine-choice/least-meeting-angle.yml) is refused, and the walkway is laid
+  from the plan with a crossing square to each leg of a signalled junction (Game::legs_at,
+  Game::yields_at, Game::signals_refusal_at). [verified] Source: [the
+  game](../../catalog/ce-game.md) at dca6c918, [the free junction
+  probe](../../catalog/ce-free-junction-probe.md) at 262d0c36, and [the conflict-point
+  decision](../design-decision/conflict-points-named-by-the-builder.yml).
 properties:
   crate: game
   source_path: crates/game

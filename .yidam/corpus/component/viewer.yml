@@ -103,6 +103,10 @@ description: |
     line and forecast as the lattice's, a street built by points is asked to be demolished like
     a lattice segment, and a junction it makes off the lattice is ringed and switches its
     control. [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 6f3951ae.
+    From 5548ea40 a point snaps onto a street or junction within reach at any angle, crossing the
+    line from the last point placed where that line is within reach, so a street can be placed at
+    any angle and still end on the street it joins. [verified] Source: [the
+    viewer](../../catalog/ce-viewer.md) at 5548ea40.
 properties:
   crate: viewer
   source_path: crates/viewer

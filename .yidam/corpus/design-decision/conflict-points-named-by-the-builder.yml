@@ -51,6 +51,33 @@ description: |
   on the point. [verified] Source: the same, and the tests
   crossing_streets_with_no_signal_run_into_each_other_at_their_conflict_point and
   signals_with_an_all_red_hold_the_post_encroachment_time_above_it.
+  **From dca6c918 the rule is general, and read from the angles.** The builder still names the
+  points, but by class: the plan sorts a junction's legs by bearing and classes each lane's
+  movement by the angle between the leg in and the leg out, through where it is less than 45°
+  from straight on, else left or right, and two lanes conflict where the paths out of them
+  cross or merge unless they come from the same approach or, at a signal, go on the same phase.
+  Signals group the legs on two axes, the founded street's first, two legs to an axis at most
+  and those two opposite each other, and a junction whose legs do not pair up, or with more
+  than four, cannot be signalled, so a street that would make one where signals control is
+  refused. Where streets give way the street that was there first keeps its way and each lane
+  gives way to every lane it conflicts with whose movement outranks its own, the major street's
+  through and right turns first, then its left turns and the minor street's right turns, then
+  the minor street's through, then its left turns. On the grid every class is what the grid's
+  rule gave it, so the eight recorded digests, and so the conflict matrix and the PETs above,
+  stand. [verified] Source: [the game crate](../../catalog/ce-game.md) at dca6c918. At a
+  five-leg junction where three streets by points meet a founded street at one point, each
+  spoke gives way to the founded street's legs and a spoke further round to each spoke before
+  it, so the leg at 135° yields to all four others, and signals are refused for the five legs.
+  [verified] Source: [the free junction probe](../../catalog/ce-free-junction-probe.md) at
+  262d0c36. The classes come from the angles, but the points still have no place: two lanes
+  that cross at a five-leg junction are named by their classes, not by where on the junction
+  they cross, so a measured PET there is between points as before, and the inference above
+  about junctions without width holds unchanged for a junction at any angle. [inference] A
+  rank by class is a conflict matrix a signal engineer would write for a two-street junction;
+  at a junction of three streets the engine's rank still names one street major and every other
+  minor, which is the engine's simplification and the corpus binds no such ranking. [inference]
+  See [the least meeting angle](../engine-choice/least-meeting-angle.yml), which keeps every
+  turn a turn, and [streets built by points](streets-are-built-by-points.yml).
 properties:
   status: decided
   decided_at: "2657591"
@@ -64,6 +91,10 @@ links:
     claim_tag: verified
     source: ce-game
   - target: starter-city-left-turns-permissive.yml
+    relationship: related-to
+  - target: streets-are-built-by-points.yml
+    relationship: related-to
+  - target: ../engine-choice/least-meeting-angle.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
