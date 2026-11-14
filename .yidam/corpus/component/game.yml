@@ -278,6 +278,13 @@ description: |
   and one on walking, each with its elasticity, tier and basis, in place of the two retired
   comparators, and still applies them to nothing; the test reads −0.12, −0.14 and 0.39 from the
   pack at f4f05c1. [verified] Source: [the game](../../catalog/ce-game.md) at e9ee8a9b.
+  From d688dc08 each end carries its kerbs' shares, equal or by frontage as the gameplay default
+  [kerb-split](../engine-choice/kerb-split.yml) says, and the trips' spread, the meso sources
+  and the lens's source rates read them in place of a quarter; Game::set_kerb_split lays the
+  city again under the other split for a trial, and at 80176a1d the kerb-split probe measures
+  what the trial moves and applies nothing. [verified] Source: [the
+  game](../../catalog/ce-game.md) at d688dc08 and 80176a1d, and [the
+  decision](../design-decision/block-trips-split-over-its-kerbs.yml).
 properties:
   crate: game
   source_path: crates/game

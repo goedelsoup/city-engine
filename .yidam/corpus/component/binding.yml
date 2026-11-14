@@ -57,6 +57,9 @@ description: |
   elasticity, tier and basis; it refuses to run while the gameplay defaults still hold either
   elasticity, and requires intersection-legs to carry an open gap on the design node. [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) at e9ee8a9b.
+  From 50ddd8c2 it reads the gameplay default [kerb-split](../engine-choice/kerb-split.yml) as
+  KerbSplit, equal or frontage, requiring an absent gap and refusing any other value.
+  [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 50ddd8c2.
 properties:
   crate: binding
   source_path: crates/binding
