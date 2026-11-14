@@ -1,5 +1,5 @@
 class: design-decision
-label: A block's trips start and end at its four kerbs, an equal share on each
+label: A block's trips start and end at its kerbs, each its frontage's share
 description: |
   A block in the starter city sends and takes its trips by the four streets around it, a
   quarter at each kerb, the link heading round the block whose right side faces it. The city's
@@ -57,6 +57,17 @@ description: |
   split and the share stays a quarter on a whole block; frontage is measured and awaits a
   person's confirmation at the end of the run. [verified] Source: [the kerb-split
   probe](../../catalog/ce-kerb-split-probe.md) at 80176a1d.
+  From 9257b845 the share is each kerb's frontage, its length over the sum of the block's kerbs:
+  a person confirmed the trial at the end of the free-geometries run, on the probe's measure and
+  on the cul-de-sac, whose block has kerbs of 60 m beside kerbs of 120 and under the equal split
+  gave each a seventh. A whole grid block's kerbs still take a quarter each, so every figure the
+  founded city gave stands; a cut half sends a third to each long kerb and a sixth to each short
+  one, and the cul-de-sac block's 60 m kerbs take a tenth and its sides a fifth. The equal split,
+  decided at 95a501bc, stays the other value, laid for comparison, and is no longer the game's.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game
+  crate](../../catalog/ce-game.md) at 9257b845. That a longer kerb stands for more of the
+  driveways the level does not draw is the engine's assumption, not a corpus finding: no corpus
+  the engine reads has gained a word on where a use's vehicles meet the street. [inference]
 properties:
   status: decided
   decided_at: "95a501bc"
