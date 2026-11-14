@@ -2400,15 +2400,16 @@ fn intensity(set: &ParameterSet, name: &str) -> Result<Intensity, String> {
 /// How a block's trips divide among its kerbs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum KerbSplit {
-    /// An equal share on each kerb, a quarter on a whole grid block: the game's.
+    /// An equal share on each kerb, a quarter on a whole grid block: a city's until the game
+    /// sets the split, and the game's until the kerb-split probe measured frontage.
     #[default]
     Equal,
-    /// Each kerb its length's share of the sum of the block's kerbs, offered for a trial.
+    /// Each kerb its length's share of the sum of the block's kerbs: the game's.
     Frontage,
 }
 
 /// How the game divides a block's trips among its kerbs, by the gameplay default `kerb-split`:
-/// `equal`, the game's, or `frontage`, offered for a trial. No corpus says where a use's
+/// `frontage`, the game's, or `equal`, kept for comparison. No corpus says where a use's
 /// vehicles meet the street, so the entry must be a gap of kind Absent.
 pub fn game_kerb_split(defaults: &ChoicesFile) -> Result<KerbSplit, String> {
     let id = "kerb-split";

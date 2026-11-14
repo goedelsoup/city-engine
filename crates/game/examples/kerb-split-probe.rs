@@ -1,15 +1,15 @@
-//! What splitting a block's trips among its kerbs by frontage does (`Game::set_kerb_split`),
-//! against the equal split the game runs on, the gameplay default kerb-split: on the starter
-//! city as founded, where every kerb is a block long and the two splits coincide, so that any
-//! difference is the laying again; with home block (1, 1) cut north–south, whose halves have two
-//! kerbs of a block and two of half one and whose southern neighbour five; and on the free city,
-//! whose faces are no squares. For each it prints every block's kerbs with their lengths, their
-//! shares under each split and the trip ends and vehicles a day on them, the day under each —
-//! person trips, walk share, vehicle trips, vehicle-km and the busiest hour's mean drive from
-//! block to block — the vehicles a day moved between links and the links that move most. The
-//! trips are ITE's, the links' vehicles the equilibrium's, and a weekday stands for every day.
-//! Frontage is offered for a trial and applied to nothing; the game runs on the equal split.
-//! A probe; output is evidence about the engine, never about cities.
+//! What splitting a block's trips among its kerbs by frontage, the gameplay default kerb-split
+//! the game runs on, does against the equal split it ran on before, each city laid under both
+//! (`Game::set_kerb_split`): on the starter city as founded, where every kerb is a block long
+//! and the two splits coincide, so that any difference is the laying again; with home block
+//! (1, 1) cut north–south, whose halves have two kerbs of a block and two of half one and whose
+//! southern neighbour five; and on the free city, whose faces are no squares. For each it prints
+//! every block's kerbs with their lengths, their shares under each split and the trip ends and
+//! vehicles a day on them, the day under each — person trips, walk share, vehicle trips,
+//! vehicle-km and the busiest hour's mean drive from block to block — the vehicles a day moved
+//! between links and the links that move most. The trips are ITE's, the links' vehicles the
+//! equilibrium's, and a weekday stands for every day. The probe applies neither split to the
+//! game. A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example kerb-split-probe
 
@@ -88,7 +88,7 @@ fn main() -> Result<(), String> {
         Ok(game)
     };
     println!(
-        "the gameplay default kerb-split is {:?}; frontage is offered for a trial and applied to nothing",
+        "the gameplay default kerb-split is {:?}; each city is laid under both splits and the probe applies neither",
         Game::load(&root)?.city().kerb_split
     );
     let cases: [(&str, Make); 3] = [

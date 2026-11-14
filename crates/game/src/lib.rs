@@ -360,8 +360,8 @@ pub struct MacroDefaults {
     pub distribution: binding::TripDistribution,
     /// How many trips a site makes, by its ITE land-use code, with the picks they came from.
     pub generation: (String, Vec<(String, TripRate)>),
-    /// How a block's trips divide among its kerbs: the gameplay default kerb-split, equal, or
-    /// frontage for a trial.
+    /// How a block's trips divide among its kerbs: the gameplay default kerb-split, frontage,
+    /// or equal for comparison.
     pub kerb_split: KerbSplit,
 }
 
@@ -5061,8 +5061,8 @@ impl Game {
     }
 
     /// Divides each block's trips among its kerbs by `split`, laying the city again unless it
-    /// already does: equal shares, the game's, or each kerb its length's share of the block's
-    /// kerbs, offered for a trial by the gameplay default kerb-split. Refused, with nothing
+    /// already does: each kerb its length's share of the block's kerbs, the game's by the
+    /// gameplay default kerb-split, or equal shares, kept for comparison. Refused, with nothing
     /// changed, while a change is being laid off the frame or if a trip could no longer reach
     /// its end.
     pub fn set_kerb_split(&mut self, split: KerbSplit) -> Result<(), String> {

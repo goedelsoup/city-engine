@@ -70,7 +70,7 @@ pub struct StarterCity {
     #[serde(skip)]
     pub deterrence: Option<Deterrence>,
     /// How a block's trips divide among its kerbs ([`End::share`]), which the game sets from
-    /// the gameplay default kerb-split and the level does not: equal unless set.
+    /// the gameplay default kerb-split, frontage, and the level does not: equal unless set.
     #[serde(skip)]
     pub kerb_split: KerbSplit,
     /// The plan last laid, and what it was laid from, which `plan` reads. A copy of the
