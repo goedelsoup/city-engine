@@ -1171,9 +1171,29 @@ not_a_corpus_claim = true
 value = "Fort Worth single-family average net taxable value for the city, 2025 roll"
 corpus = "urban-land-markets"
 gap_kind = "selection"
-gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and from ea7287e a Dallas–Fort Worth apartment's average sale price, 183,000 USD2026 a unit (finding/matthews-2026q1-dfw-apartment-price-and-cap-rate.yml), a metro price over all classes whose scope says it is not Fort Worth's. No line is a flat's taxable value on a roll; the starter city's dwellings are flats, land use 221."
+gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and from ea7287e a Dallas–Fort Worth apartment's average sale price, 183,000 USD2026 a unit (finding/matthews-2026q1-dfw-apartment-price-and-cap-rate.yml), a metro price over all classes whose scope says it is not Fort Worth's. From adfc721 it gives an apartment's appraised value a square foot of gross floor, 144.32 USD2025 (finding/tad-2025-fort-worth-apartment-floor-value.yml), which the roll carries per square foot and not per flat, and the gross area a flat it would take is [open] in the corpus. No line is a flat's taxable value on a roll; the starter city's dwellings are flats, land use 221."
 rationale = "Every dwelling is taxed on the single-family average's net taxable value, which is what the city's rate is levied on once its exemptions are taken off; it is the engine's reading, not a claim that a flat is worth a house. It levies 1,570.54 2024 dollars a dwelling a year at civic-infrastructure's rate of 0.6725 per 100."
 used_by = "binding::game_property_tax, through game::PropertyTaxDefaults::load."
+
+[[entry]]
+id = "office-floor-value"
+not_a_corpus_claim = true
+value = "Fort Worth low-rise office appraised value per square foot of gross floor, 2025 roll"
+corpus = "urban-land-markets"
+gap_kind = "selection"
+gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's appraised value a square foot of gross floor for two office classes, low-rise at 115.88 and mid- to high-rise at 69.70 USD2025 (finding/tad-2025-fort-worth-commercial-floor-value.yml), and a Dallas–Fort Worth office transaction price, 320 USD2026 a square foot (finding/partners-2026q1-dfw-office-retail-sale-price.yml), a metro price of what traded, not of the stock, whose scope says not to set it beside the roll's. A level's office is land use 710, ITE's general office building, and names no height."
+rationale = "Every square metre of floor for work in a land use of the 700s is taxed on the low-rise office line, appraised value over gross area, land and building together, as the roll carries it: the starter city's offices hold 10,000 to 20,000 m² on a block, a low-rise's. The mid- to high-rise line stays unread, and reading one class for every office is the engine's doing, not a claim about what an office is worth. With retail-floor-value it levies 356.7 thousand 2025 dollars a year on the starter city's 42,500 m² at civic-infrastructure's rate of 0.6725 per 100."
+used_by = "binding::game_work_floor_values, through game::PropertyTaxDefaults::load."
+
+[[entry]]
+id = "retail-floor-value"
+not_a_corpus_claim = true
+value = "Fort Worth retail appraised value per square foot of gross floor, 2025 roll"
+corpus = "urban-land-markets"
+gap_kind = "selection"
+gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's appraised value a square foot of gross floor over every retail class, 117.20 USD2025 (finding/tad-2025-fort-worth-commercial-floor-value.yml), and a Dallas–Fort Worth retail transaction price, 372 USD2026 a square foot (finding/partners-2026q1-dfw-office-retail-sale-price.yml), a metro price of what traded, not of the stock, whose scope says not to set it beside the roll's. A level's shops are land use 820, ITE's shopping center, sized by leasable area; the roll's line is over gross area and names no class of ITE's."
+rationale = "Every square metre of floor for work in a land use of the 800s is taxed on the retail line, appraised value over gross area, land and building together, as the roll carries it, with a shopping centre's leasable area standing for its gross: the roll gives one retail value and the level one retail use. Taking the roll over the trade price, and leasable for gross, are the engine's doing."
+used_by = "binding::game_work_floor_values, through game::PropertyTaxDefaults::load."
 
 [[entry]]
 id = "levy-dwelling-cost"
