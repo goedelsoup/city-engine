@@ -530,8 +530,16 @@ Texas appraises at market value; so the founded city pays the same, and as the c
 grow from outside the levy rises faster than its dwellings, to 3,488.1 thousand after 40 rounds
 against 2,732.7 with one value for every dwelling (`--example priced-tax-probe`). A rate is dollars over dollars, so the levy is in the value's
 2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
-not taxed, as no pack gives its value.
-The game gathers these into a budget of five lines (`--example budget-probe`): over 100 years
+taxed apart, at the same rate on the roll's appraised value a square foot of gross floor from
+urban-land-markets' pack, land and building together: Tarrant's 2025 roll's low-rise office
+line, 115.88 dollars, for a land use of the 700s, and its retail line, 117.20, for one of the
+800s, 1,247.32 and 1,261.53 a square metre at 2025 prices, any other floor for work untaxed.
+Which office class, and the roll over the metro's trade prices, are gameplay defaults
+(`office-floor-value`, `retail-floor-value`). Each block's floor moves from the founded city's
+average square metre with its block's price of floor for work, as a dwelling's does, so the
+starter city's 40,000 m² of offices and 2,500 of shops pay 356.7 thousand 2025 dollars a year,
+a line of its own in the values' year's dollars (`--example property-tax-probe`).
+The game gathers these into a budget of six lines (`--example budget-probe`): over 100 years
 it spends 261.5 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
 mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
 dollars in property tax. It totals spending and takings only within a price year, so no year
@@ -541,7 +549,8 @@ is what a cordon charge takes, in Model 26W's 1990 dollars, 0 until a charge is 
 the office blocks charges the 2,099 vehicles crossing in a day, on 250 days a year, London's charging days read
 from a travel-demand node its pack leaves out, at `[inference]`, over Stockholm's some 225,
 which rest on a question its node holds open, and takes 2,099.3 thousand 1990 dollars, alone in its price year
-(`--example budget-probe -- 100 4`).
+(`--example budget-probe -- 100 4`). The sixth is the tax on floor for work, 356.7 thousand 2025
+dollars, which shares its year with the water charges and no other line.
 The game keeps a ledger of this money as it plays: an account for each price year, opened at
 nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
 which a street built is charged at its build cost in 2021 dollars as its works start.
