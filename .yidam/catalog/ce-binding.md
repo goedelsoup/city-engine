@@ -524,6 +524,10 @@ At 50ddd8c2 KerbSplit is Equal or Frontage, Equal by default, and game_kerb_spli
 gameplay default kerb-split, requiring its gap to be absent and its value to be "equal" or
 "frontage", refusing any other.
 
+At 9257b845 KerbSplit's docs name Frontage the game's, and Equal a city's until the game sets
+the split and the game's until the kerb-split probe measured frontage; Equal stays the enum's
+default and game_kerb_split is unchanged.
+
 At db3d9c6b game_cul_de_sac_radius reads the gameplay default cul-de-sac-radius as
 game_bend_radius reads bend-radius, through one game_radius: an absent gap, a value with a
 unit converted to SI and above zero.

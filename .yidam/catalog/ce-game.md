@@ -1457,3 +1457,11 @@ blocks, its head in one, and the same 22 walkway ends. The crate's 133 tests pas
 At 3570e579 the cul-de-sac-probe example joins the probe run list after kerb-split-probe, and
 at 1b6f49f3 free-street-probe's short street stops 20 m short of the next, refused for its
 head where the junction spacing refused the old one first.
+
+At 9257b845 the gameplay default kerb-split is frontage, so Game::load and load_text divide a
+block's trips by its kerbs' lengths and set_kerb_split lays the city under equal for the
+comparison; the doc comments on MacroDefaults.kerb_split, StarterCity::kerb_split and
+set_kerb_split say which is the game's. No test moves: the founded city's kerbs are a block
+long each, and the shares test sets the split itself. The crate's 133 tests pass in release.
+The kerb-split-probe's header says the default and that it lays each city under both splits
+and applies neither.

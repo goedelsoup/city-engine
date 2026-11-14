@@ -34,7 +34,9 @@ fn links_at(game: &Game, p: [f64; 2]) -> Vec<(LinkId, f64)> {
 /// Runs `game` to game time `t` at the lens's fastest live speed, and returns, of micro's
 /// vehicles on `links` over the run: the vehicle-seconds, the share standing under 0.5 m/s, the
 /// fastest speed seen anywhere on them, the fastest within 5 m of the end of a link leading
-/// into the junction at `at`, and whether every one's set had the cap's v0.
+/// into the junction at `at`, and whether every one's set had the cap's v0, a vehicle still in
+/// its first step on a piece excepted: the cap is signed at the start of a step, and a frame may
+/// end with a car just across the line, carrying the set of the street it came off.
 fn drive(game: &mut Game, t: f64, links: &[LinkId], at: [f64; 2]) -> (f64, f64, f64, f64, bool) {
     game.set_speed(LENS_MAX_SPEED);
     let (mut n, mut standing, mut fastest, mut fastest_in, mut by_cap) = (0.0, 0.0, 0.0f64, 0.0f64, true);
@@ -51,7 +53,7 @@ fn drive(game: &mut Game, t: f64, links: &[LinkId], at: [f64; 2]) -> (f64, f64, 
                 if g.junction(g.link(link).to).position == at && v.s > g.link(link).length - 5.0 {
                     fastest_in = fastest_in.max(v.v);
                 }
-                by_cap &= game.link_cap(link).is_none_or(|c| v.driver().v0 == c);
+                by_cap &= v.s <= v.v * micro.dt() || game.link_cap(link).is_none_or(|c| v.driver().v0 == c);
             }
         }
     }

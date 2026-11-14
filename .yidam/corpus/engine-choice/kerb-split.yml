@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Kerb split: a block's trips split equally over its kerbs, frontage offered for a trial"
+label: "Kerb split: a block's trips split over its kerbs by frontage, equal kept for comparison"
 description: |
   A gameplay default, not a corpus claim: from 50ddd8c2 a block's trip ends split over its kerbs
   by kerb-split, whose value is equal, a share each; frontage, each kerb its length over the sum
@@ -25,6 +25,19 @@ description: |
   vehicles a day and a 60 m kerb losing 146. The value stays equal, awaiting a person's
   confirmation at the end of the run. [verified] Source: [the kerb-split
   probe](../../catalog/ce-kerb-split-probe.md) at 80176a1d.
+  From 9257b845 the value is frontage, confirmed by a person at the end of the free-geometries
+  run on the probe's measure: each kerb takes its length over the sum of the block's kerbs, so a
+  cut block's halves send a third of their trips to each long kerb and a sixth to each short one,
+  and the cul-de-sac probe's spur kerbs, 60 m, take a tenth each against a fifth for the block's
+  120 m sides, 137 vehicles a day out to the head and 139 back where equal gave 195 and 198.
+  Equal, the engine's from its founding, stays the other value the binding takes and
+  Game::set_kerb_split lays for comparison; the kerb-split probe lays each city under both and
+  applies neither, and its figures stand but for two rows of the free city's table that move
+  0.3 vehicles a day with the order the splits are laid. On a whole grid block the two coincide,
+  so the founded city's figures do not move. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), [the kerb-split
+  probe](../../catalog/ce-kerb-split-probe.md) and [the cul-de-sac
+  probe](../../catalog/ce-cul-de-sac-probe.md) at 9257b845.
 properties:
   choice_kind: gameplay-default
   key: kerb-split

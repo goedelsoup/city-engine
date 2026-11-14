@@ -905,6 +905,12 @@ At 50ddd8c2 kerb-split is added, equal, on land-use-activity with an absent gap:
 engine reads says where a use's vehicles meet the street. Frontage is offered for a trial, and
 the entry says what the kerb-split probe measures it moves.
 
+At 9257b845 kerb-split becomes frontage, a person having confirmed it at the end of the
+free-geometries run on the probe's measure; the rationale gives the measure — 305 vehicles a
+day moved on the cut starter city, 648 on the free city, the walk share 0.0827 to 0.0822 and
+the mean drive unchanged — says a longer kerb stands for more of the driveways the level does
+not draw, and keeps equal as the other value, for comparison.
+
 At db3d9c6b cul-de-sac-radius is added, 6 m, on traffic-design with an absent gap: the U-turn
 node at 0bd97e7b describes the manoeuvre and counts its collisions and gives no time, speed,
 radius or width, and no node sizes a turning head. The entry gives the sweep's 12 m across

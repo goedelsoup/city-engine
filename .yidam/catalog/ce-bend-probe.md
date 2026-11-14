@@ -67,3 +67,25 @@ probe reports the fastest instead. The bent street carries 637 vehicles a day, 6
 where the straight one carries 3910: the assignment prices four slow pieces and 14 m of extra
 length. The founded grid has no bends, its corners being junctions; two radii for one bend, a
 radius of 0 and a radius of 200 m, whose arc would need 100 m of a 67 m stretch, are refused.
+
+At dd6ea99c the gameplay default kerb-split is frontage, from 9257b845, and the probe's micro
+lines and counts read:
+
+    a street bent 30 m east of the block's middle: 1 bend(s) in the city
+      micro over 1800 s: 351 vehicle-seconds on them, 97% standing; the fastest 60.3 km/h on a piece, where a car enters it, and 30.1 km/h in the last 5 m into the point; every set's v0 the cap's: true
+      573 vehicles a day on them
+    the same with a radius of 15 m given: 1 bend(s) in the city
+      micro over 1800 s: 211 vehicle-seconds on them, 95% standing; the fastest 35.2 km/h on a piece, where a car enters it, and 23.3 km/h in the last 5 m into the point; every set's v0 the cap's: true
+      548 vehicles a day on them
+    the same street straight through the block's middle: 0 bend(s) in the city
+      micro over 1800 s: 901 vehicle-seconds on them, 97% standing; the fastest 63.9 km/h on a piece, where a car enters it, and 52.1 km/h in the last 5 m into the point; every set's v0 the cap's: true
+      3823 vehicles a day on them
+
+The street cuts home block (2, 1) in two, so under frontage its halves' long kerbs take a third
+of each half's trips and the new street's kerbs a sixth, where each took a quarter, and the
+counts fall from 637, 613 and 3910 to 573, 548 and 3823. The caps, the speeds into the point
+and the relation do not move. The v0 check at 9257b845 read false on the bent street at the
+default radius: a cap is signed at the start of a micro step, so a frame can end with a car
+just across the line onto a piece, carrying the set of the street it came off, and the probe
+sampled one. From dd6ea99c the check excepts a vehicle whose distance along the piece is no
+more than one step's travel, and reads true on all three streets.

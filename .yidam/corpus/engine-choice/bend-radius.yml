@@ -19,7 +19,8 @@ description: |
   it on the street. [inference] Source: gameplay defaults at dd5b24a7. A car reaches a bend at
   the default radius at 30.0 km/h, and the bent street carries 637 vehicles a day where the
   same street straight carries 3910. [verified] Source: [the bend probe](../../catalog/ce-bend-probe.md)
-  at 324f27a4. The draft question for traffic-design is
+  at 324f27a4. Under frontage, from 9257b845, the counts are 573 and 3823, and the speeds do not
+  move. [verified] Source: the bend probe at dd6ea99c. The draft question for traffic-design is
   [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md).
 properties:
   choice_kind: gameplay-default

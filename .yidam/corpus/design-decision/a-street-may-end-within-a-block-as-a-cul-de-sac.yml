@@ -3,7 +3,7 @@ label: A street by points may end within a block, as a cul-de-sac whose head tur
 description: |
   From 1751068f a street built or founded by points may end within a block: its end is a
   junction of one leg, the head, and the street's two kerbs join the kerbs of the block it
-  lies in, which stays one block, each kerb an equal share of its trips under [the kerb
+  lies in, which stays one block, each kerb its share of its trips under [the kerb
   split](../engine-choice/kerb-split.yml), its ground the face's outline with the slit the
   street makes closed. A street that would end in the band round the grid, on nothing, is
   refused as before, with the reason that it ends outside the blocks, and one whose head would
@@ -58,6 +58,14 @@ description: |
   [the U-turn at a street's end](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md),
   whose only node on the manoeuvre, `maneuver/u-turn.yml` at 0bd97e7b, holds STATS19 collision
   counts and no geometry. [verified] Source: the draft at 277bd45a.
+  **Under frontage.** From 9257b845 the kerb split is frontage, so the spur's 60 m kerbs take a
+  tenth of the block's trips each and its 120 m sides a fifth where each took a seventh: the
+  piece out to the head carries 137 vehicles a day and the piece back 139, the day's vehicle-km
+  with the spur 155,388 against 155,385 under equal, and the free city's head, on two kerbs of
+  224 m among kerbs of 100 to 335, carries 897 out and 901 back, the day without Cross Lane's end
+  30,805 person trips at a walk share of 0.0822 and 28,573 vehicle trips, and with it 30,818,
+  0.0817 and 28,588. The intersections, the walkway and the caps do not move. [verified] Source:
+  [the cul-de-sac probe](../../catalog/ce-cul-de-sac-probe.md) at 9257b845.
 properties:
   status: decided
   decided_at: "1751068f"

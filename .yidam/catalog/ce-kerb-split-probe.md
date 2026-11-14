@@ -1,6 +1,6 @@
 ---
 name: city-engine kerb-split probe
-description: An example that loads the starter city as founded, the starter city with home block (1, 1) cut north–south and the free city, each under the equal kerb split and under frontage, and sets the two side by side, each block's kerbs with their length, share, trip ends and vehicles a day, the day's person trips, walk share, vehicle trips, vehicle-km and busiest hour's mean drive between blocks, and the vehicles a day that move between links; the game runs on equal and the probe applies nothing.
+description: An example that loads the starter city as founded, the starter city with home block (1, 1) cut north–south and the free city, each under the equal kerb split and under frontage, and sets the two side by side, each block's kerbs with their length, share, trip ends and vehicles a day, the day's person trips, walk share, vehicle trips, vehicle-km and busiest hour's mean drive between blocks, and the vehicles a day that move between links; the game runs on frontage and the probe applies neither.
 type: report
 location:
   - kind: file
@@ -143,3 +143,10 @@ another counts once. Its output:
         link  24  125.7 m, a kerb: 4582.7 -> 4454.9 (-127.8)
         link  38  164.8 m, a kerb: 2359.7 -> 2247.6 (-112.1)
         link  19  100.1 m, a kerb: 3244.9 -> 3146.1 (-98.8)
+
+At 9257b845 the gameplay default is frontage, so each city is loaded under frontage and set to
+equal for the comparison, the reverse of before; the header line reads "the gameplay default
+kerb-split is Frontage; each city is laid under both splits and the probe applies neither",
+and of the figures only two rows of the free city's kerb table move, kerbs 25 and 12 reading
+0.2 to 0.3 vehicles a day fewer under both splits, the equilibrium's start differing with the
+order the splits are laid. The vehicles moved, the days and the links that move most stand.

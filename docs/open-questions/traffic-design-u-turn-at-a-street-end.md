@@ -35,6 +35,11 @@ across lies between the 7 m from the inner lane to the inner lane and the 14 m f
 outer across an 18 m street, and the relation it is read through is a roundabout design
 relation whose corpus says it overpredicts on a curve drivers are slowing into.
 
+Since city-engine `9257b845` the engine splits a block's trips over its kerbs by frontage, so the
+spur's 60 m kerbs take a tenth of the block's trips each and its piece out carries 137 vehicles
+a day and its piece back 139, and Cross Lane's head 897 and 901. The question does not turn on
+these.
+
 **What the corpus already holds, at the pin.**
 
 - `maneuver/u-turn.yml`: "A vehicle reversing its direction of travel in one forward sweep,

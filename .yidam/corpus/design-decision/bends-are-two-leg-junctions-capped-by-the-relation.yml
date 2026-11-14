@@ -48,6 +48,14 @@ description: |
   324f27a4. The fall from 3910 to 637 is the assignment pricing four slow pieces and 14 m of
   extra length, and the standing is the T's, not the bend's; both are evidence about the
   engine's assignment and signals, not about bends in cities. [inference]
+  **Under frontage.** From 9257b845 [the kerb split](../engine-choice/kerb-split.yml) is
+  frontage, so the halves the street cuts the block into send a third of their trips to each long
+  kerb and a sixth to each of the street's, and the bent street carries 573 vehicles a day, 548
+  at 15 m, where the straight one carries 3823; the caps and the speeds into the point do not
+  move. The probe's check that every set on the pieces carries the cap's v0 read false there
+  once, on a car sampled in its first step across the line onto a piece, before the cap is
+  signed at the next step's start; from dd6ea99c the probe excepts such a car and the check
+  reads true. [verified] Source: the bend probe at dd6ea99c.
   **The corpus's own warning, and the engine's choice.** traffic-design's node says the
   relation is a design relation and not a fit to measured speeds, that by Report 572 it
   "predicts the speed on a curve that drivers actually hold, and overpredicts on a curve they
@@ -111,6 +119,8 @@ links:
   - target: ../engine-choice/bend-speed-cross-slope.yml
     relationship: related-to
   - target: ../engine-choice/fastest-path-speed-radius-coefficient.yml
+    relationship: related-to
+  - target: ../engine-choice/kerb-split.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

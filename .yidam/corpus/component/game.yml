@@ -293,6 +293,10 @@ description: |
   what the trial moves and applies nothing. [verified] Source: [the
   game](../../catalog/ce-game.md) at d688dc08 and 80176a1d, and [the
   decision](../design-decision/block-trips-split-over-its-kerbs.yml).
+  From 9257b845 the gameplay default is frontage, so a city the game loads divides each block's
+  trips by its kerbs' lengths, and Game::set_kerb_split lays it under equal for comparison; the
+  city's own default stays equal until the game sets it. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 9257b845.
 properties:
   crate: game
   source_path: crates/game

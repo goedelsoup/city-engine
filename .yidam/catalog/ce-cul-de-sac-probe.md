@@ -60,3 +60,41 @@ mouth. On the free city stopping Cross Lane short takes a through street out, so
 go from four to three, the intersections from ten to nine, and the busiest hour's mean drive
 between blocks from 43.4 to 41.8 s. All of it is evidence about the engine's plan, walkway and
 assignment, not about cul-de-sacs in any city.
+
+At 9257b845 the gameplay default kerb-split is frontage and the probe's tables read:
+
+    starter city, with a spur from [260.0, 200.0] up to [260.0, 260.0] in the south-west block:
+      the head at [260.0, 260.0] lies in block (1, 1) Whole, which had 4 kerbs and has 7:
+        kerb  length m   share  trip ends a day  vehicles a day
+          81      60.0  0.1000            111.3          1345.6
+          83      60.0  0.1000            111.3           136.9  out to the head
+          82      60.0  0.1000            111.3           138.7  back from the head
+           8      60.0  0.1000            111.3          1376.8
+          58     120.0  0.2000            222.6          2099.0
+          11     120.0  0.2000            222.6          3448.2
+          41     120.0  0.2000            222.6          3476.4
+      without: 46671 person trips, walk share 0.0984, 42122 vehicle trips, 155411.4 vehicle-km, busiest hour's mean drive block to block 36.92 s; 16 intersections; walkway 96 nodes, 32 ends, 180 walls, 64 crossings
+      with   : 46671 person trips, walk share 0.0985, 42118 vehicle trips, 155388.4 vehicle-km, busiest hour's mean drive block to block 36.92 s; 17 intersections; walkway 104 nodes, 32 ends, 188 walls, 67 crossings
+      the head turns 3.1416 rad; the last piece out, link 83, and back, link 82, are capped at 16.64 km/h and no other link is capped: true
+    free city, with Cross Lane stopped at [640, 400] short of Hill Street: 3 blocks instead of 4
+      the head at [640.0, 400.0] lies in block (2, 0) Whole, which had 4 kerbs and has 8:
+        kerb  length m   share  trip ends a day  vehicles a day
+          20     228.0  0.1375            611.5          3185.1
+          13     223.6  0.1348            599.6           897.1  out to the head
+          12     223.6  0.1348            599.6           900.6  back from the head
+          19     100.1  0.0604            268.5          3061.1
+          43     335.0  0.2020            898.4          3669.1
+          24     186.0  0.1121            498.8          5355.8
+          35     197.3  0.1190            529.2          2062.8
+          36     164.8  0.0994            442.0          3174.0
+      without: 30805 person trips, walk share 0.0822, 28573 vehicle trips, 113299.5 vehicle-km, busiest hour's mean drive block to block 43.40 s; 10 intersections; walkway 93 nodes, 22 ends, 111 walls, 37 crossings
+      with   : 30818 person trips, walk share 0.0817, 28588 vehicle trips, 113406.9 vehicle-km, busiest hour's mean drive block to block 41.79 s; 9 intersections; walkway 92 nodes, 22 ends, 109 walls, 34 crossings
+      the head turns 3.1416 rad; the last piece out, link 13, and back, link 12, are capped at 16.64 km/h and no other link is capped: true
+
+The spur's 60 m kerbs take a tenth of the block's trips each and its 120 m sides a fifth where
+each took a seventh, so the pieces out and back carry 137 and 139 vehicles a day instead of 195
+and 198, and the day's vehicle-km with the spur are 155,388.4 against 155,385.0 under equal; on
+the free city the head's two 224 m kerbs take 0.1348 each, 897 out and 901 back, the day without
+the end has the walk share 0.0822 and the 28,573 vehicle trips the kerb-split probe gave
+frontage, and with it 0.0817 and 28,588. The intersections, the walkway and the caps do not
+move, and the refusals read as before.

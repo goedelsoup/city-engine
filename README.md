@@ -289,7 +289,7 @@ slice of traffic:
   coefficient quoted from the pack's node as a labelled gameplay default; a car reaches a bend
   of 30 m at 30.0 km/h against a cap of 30.1, one of 15 m at 23.3, and the same point on a
   street run straight at 52.1, and meso loads the pieces at the capped speed, so a bent street
-  through a home block carries 637 vehicles a day where the straight one carries 3910
+  through a home block carries 573 vehicles a day where the straight one carries 3823
   (`--example bend-probe`). A lattice corner and two streets' ends meeting are junctions, not
   bends, and the speed a car takes a turn at stays open. The corpus's own warning, that the
   relation overpredicts on a curve drivers are slowing into, and TTI's advice against using it
@@ -305,9 +305,10 @@ slice of traffic:
   slit the street makes. The head needs a street's width and two sidewalks between it and the
   streets round the block, 24 m on the starter city, and a street that would end in the band,
   on nothing, is refused as before. A spur 60 m into the starter city's south-west block makes
-  the block seven kerbs, a seventh of its trips each, carries 195 vehicles a day out and 198
-  back, and adds one intersection, the T at its mouth; Cross Lane stopped short of Hill Street
-  leaves the free city three blocks instead of four (`--example cul-de-sac-probe`).
+  the block seven kerbs, its 60 m ones a tenth of its trips each and its 120 m sides a fifth,
+  carries 137 vehicles a day out and 139 back, and adds one intersection, the T at its mouth;
+  Cross Lane stopped short of Hill Street leaves the free city three blocks instead of four
+  (`--example cul-de-sac-probe`).
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
@@ -818,14 +819,15 @@ Run one signalized approach with
   length, and the loop does not read the distance. The nine blocks between the four junctions a
   side hold uses too, also level content: offices and a shopping centre on the middle block,
   more offices on the blocks east and north of it with flats beside the northern ones, and flats
-  on the six others. A block's trips start and end at its four kerbs, an equal share on each,
-  the gameplay default `kerb-split`, since no corpus says where a use's vehicles meet the
-  street; a split by frontage, each kerb its length's share of the block's kerbs, is offered
-  for a trial and measured by `--example kerb-split-probe`: on the founded city every kerb is a
-  block long and the two coincide; with home block (1, 1) cut north–south its halves send a
-  third of their trips to each long kerb and a sixth to each short one, 305 vehicles a day move
-  between links and the day's vehicle-km rise 12 of 155,336; on the free city 648 move,
-  vehicle-km rise 110 of 113,203 and the walk share falls from 0.0827 to 0.0822. Vehicles bound
+  on the six others. A block's trips start and end at its kerbs, each its length's share of the
+  block's kerbs, the gameplay default `kerb-split`, frontage, since no corpus says where a use's
+  vehicles meet the street: on the founded city every kerb is a block long and takes a quarter;
+  with home block (1, 1) cut north–south its halves send a third of their trips to each long
+  kerb and a sixth to each short one. The engine ran on an equal share a kerb from its founding
+  until `--example kerb-split-probe` measured what frontage moves — on the cut city 305 vehicles
+  a day between links and the day's vehicle-km up 12 of 155,336; on the free city 648, vehicle-km
+  up 110 of 113,203 and the walk share from 0.0827 to 0.0822 — and frontage was confirmed; equal
+  stays the other value, laid for comparison. Vehicles bound
   for a block leave the network at the end of a kerb's lane; meso takes them off as they enter
   it, by the assignment's share. The gates and the blocks are the city's ends. A
   gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily rates, and a
@@ -1749,7 +1751,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**299 nodes** · 19 open · 303 sources · claims 2359v / 1028i / 39o · edges 681v / 21i / 0o · genesis 2026-10-18
+**299 nodes** · 19 open · 303 sources · claims 2366v / 1029i / 39o · edges 681v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
