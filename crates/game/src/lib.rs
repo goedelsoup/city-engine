@@ -791,8 +791,10 @@ impl WaterChargeDefaults {
 
 /// What the game's property tax levies: civic-infrastructure's ad-valorem rate on the value of
 /// each dwelling, read from the line of urban-land-markets' pack that gameplay default
-/// `property-tax-base` names. In dollars of the value's year, never another's: not the rate's
-/// fiscal year, which has no price level, nor the year of the water charge or of any cost.
+/// `property-tax-base` names, and on each square metre of floor for work, read from the lines
+/// `office-floor-value` and `retail-floor-value` name. Each in dollars of its value's year, never
+/// another's: not the rate's fiscal year, which has no price level, nor the year of the water
+/// charge or of any cost.
 #[derive(Debug, Clone)]
 pub struct PropertyTaxDefaults {
     /// Tax a dollar of value.
@@ -803,6 +805,37 @@ pub struct PropertyTaxDefaults {
     pub year: u16,
     /// The rate's node and the value's.
     pub nodes: [String; 2],
+    /// What floor for work is valued at.
+    pub work: WorkFloorValues,
+}
+
+/// What floor for work is taxed on: the roll's appraised value a square metre of gross floor,
+/// land and building together, for an office and for a shop, in dollars of one year. A land use
+/// of the 700s, ITE's offices, is valued at the office line, one of the 800s, its retail, at the
+/// retail line, and any other floor for work at nothing, as all of it was before the pack
+/// carried a value.
+#[derive(Debug, Clone)]
+pub struct WorkFloorValues {
+    /// An office's value a m² of floor, in dollars of [`year`](Self::year).
+    pub office: f64,
+    /// A shop's value a m² of floor, in dollars of [`year`](Self::year).
+    pub retail: f64,
+    /// The values' price year.
+    pub year: u16,
+    /// The office value's node and the retail value's.
+    pub nodes: [String; 2],
+}
+
+impl WorkFloorValues {
+    /// What a m² of floor in `land_use` is valued at, in dollars of [`year`](Self::year): the
+    /// office line for a use of the 700s, the retail line for one of the 800s, nothing otherwise.
+    pub fn a_square_metre(&self, land_use: &str) -> f64 {
+        match land_use.as_bytes().first() {
+            Some(b'7') => self.office,
+            Some(b'8') => self.retail,
+            _ => 0.0,
+        }
+    }
 }
 
 impl PropertyTaxDefaults {
@@ -813,7 +846,9 @@ impl PropertyTaxDefaults {
         let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
         let ulm = pack::load(&root.join("packs/urban-land-markets.json")).map_err(|e| e.to_string())?;
         let (rate, rate_node, value, year, value_node) = binding::game_property_tax(&ci, &ulm, &defaults)?;
-        Ok(PropertyTaxDefaults { rate, value, year, nodes: [rate_node, value_node] })
+        let (office, office_node, retail, retail_node, work_year) = binding::game_work_floor_values(&ulm, &defaults)?;
+        let work = WorkFloorValues { office, retail, year: work_year, nodes: [office_node, retail_node] };
+        Ok(PropertyTaxDefaults { rate, value, year, nodes: [rate_node, value_node], work })
     }
 
     /// One dwelling's tax a year, in dollars of [`year`](Self::year).
@@ -2297,6 +2332,9 @@ pub struct Founding {
     /// Its price of a dwelling's floor averaged over its dwellings rather than its blocks,
     /// against the mean over its blocks: what its average dwelling is priced at.
     pub dwelling_price: f64,
+    /// Its price of a m² of floor for work averaged over that floor rather than its blocks,
+    /// against the mean over its blocks: what its average m² of floor for work is priced at.
+    pub work_price: f64,
 }
 
 /// `city` as founded under `m` at `times`, as [`block_values`] takes them.
@@ -2306,7 +2344,9 @@ pub fn founding(city: &StarterCity, m: &sim_core::arsw::Arsw, times: &[Vec<f64>]
     let means = [mean_price(&e.floor_price), mean_price(&e.commercial_price), mean_price(&rent)];
     let floor: f64 = blocks.iter().map(|b| b.residential_floor).sum();
     let priced: f64 = blocks.iter().zip(&e.floor_price).map(|(b, p)| b.residential_floor * p).sum();
-    Ok(Founding { utility: e.utility, means, dwelling_price: priced / floor / means[0] })
+    let work: f64 = blocks.iter().map(|b| b.commercial_floor).sum();
+    let work_priced: f64 = blocks.iter().zip(&e.commercial_price).map(|(b, p)| b.commercial_floor * p).sum();
+    Ok(Founding { utility: e.utility, means, dwelling_price: priced / floor / means[0], work_price: work_priced / work / means[1] })
 }
 
 /// `city`'s blocks as [`block_values`] gives them, but in the open city: workers move freely
@@ -4687,7 +4727,7 @@ impl Game {
     /// year: each dwelling at one dwelling's tax times its block's price of a dwelling's floor in
     /// `values` over the price of the average dwelling in the city `founded`, so the city as
     /// founded levies one dwelling's tax on each and a dwelling's taxable value moves with its
-    /// price. Floor for work is not taxed, as no bound pack gives its value.
+    /// price. Floor for work is taxed apart, by [`work_floor_tax`](Self::work_floor_tax).
     pub fn property_tax(&self, t: &PropertyTaxDefaults, values: &[BlockValue], founded: &Founding) -> f64 {
         let price =
             |b: &city::Block| values.iter().find(|v| (v.column, v.row) == (b.column, b.row)).and_then(|v| v.floor_price).unwrap_or(0.0);
@@ -4695,10 +4735,31 @@ impl Game {
         blocks.iter().map(|b| b.dwellings.unwrap_or(0.0) * price(b) / founded.dwelling_price).sum::<f64>() * t.dwelling_year()
     }
 
+    /// What the city's property tax levies a year on its floor for work as `t` sets it, in
+    /// dollars of `t`'s work values' year: each m² of floor area or leasable area at the rate
+    /// times the value a m² its land use takes, times its block's price of a m² of floor for work
+    /// in `values` over the price of the average m² in the city `founded`, so the city as founded
+    /// levies the roll's value over its floor for work as a whole and a floor's taxable value
+    /// moves with its price, as a dwelling's does. A use the values give nothing for pays nothing.
+    pub fn work_floor_tax(&self, t: &PropertyTaxDefaults, values: &[BlockValue], founded: &Founding) -> f64 {
+        let price = |b: &city::Block| {
+            values.iter().find(|v| (v.column, v.row) == (b.column, b.row)).and_then(|v| v.commercial_price).unwrap_or(0.0)
+        };
+        let blocks = &self.city().demand.blocks;
+        blocks
+            .iter()
+            .map(|b| {
+                let floor = b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0);
+                floor * t.work.a_square_metre(&b.land_use) * price(b) / founded.work_price
+            })
+            .sum::<f64>()
+            * t.rate
+    }
+
     /// The city's budget as `b` sets it: what improving its streets and renewing its mains cost a
-    /// year on average over `years`, and what its water charges, property tax and cordon charge
-    /// take in a year, each line in its own price year's dollars, the tax at the prices
-    /// development reads.
+    /// year on average over `years`, and what its water charges, property tax on dwellings and on
+    /// floor for work and cordon charge take in a year, each line in its own price year's
+    /// dollars, the taxes at the prices development reads.
     pub fn budget(&self, b: &BudgetDefaults, years: f64) -> Result<Vec<BudgetLine>, String> {
         let values = b.development.values(self.city())?;
         let streets: f64 = self.improvement_costs(&b.pavement, &b.streets, years).iter().flatten().map(|&(_, _, d)| d).sum();
@@ -4741,6 +4802,17 @@ impl Game {
                 year: b.cordon.year,
                 a_year: self.cordon_takings(&b.cordon),
                 nodes: vec![binding::KOPPELMAN_BHAT_NODE.to_owned()],
+            },
+            BudgetLine {
+                label: "tax on floor for work",
+                side: Side::Takes,
+                year: b.tax.work.year,
+                a_year: self.work_floor_tax(&b.tax, &values, &b.development.founded),
+                nodes: {
+                    let mut nodes = vec![b.tax.nodes[0].clone(), b.tax.work.nodes[0].clone(), b.tax.work.nodes[1].clone()];
+                    nodes.dedup();
+                    nodes
+                },
             },
         ])
     }
@@ -7127,6 +7199,38 @@ mod tests {
     }
 
     #[test]
+    fn floor_for_work_is_taxed_on_the_roll_s_value_a_square_metre_in_its_year() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let t = PropertyTaxDefaults::load(&root).expect("property tax");
+        let ft2 = 0.3048 * 0.3048;
+        assert_eq!(t.work.year, 2025);
+        assert!((t.work.office - 115.88 / ft2).abs() < 1e-9 && (t.work.retail - 117.2 / ft2).abs() < 1e-9);
+        assert_eq!(
+            (t.work.a_square_metre("710"), t.work.a_square_metre("820"), t.work.a_square_metre("130")),
+            (t.work.office, t.work.retail, 0.0)
+        );
+        // As founded, the city's floor for work is taxed on the roll's value over the whole of it,
+        // each m² at its block's price against the average's: 40,000 m² of offices and 2,500 of
+        // shops, 356.7 thousand 2025 dollars a year, within the hundredth the shops' dearer block
+        // moves it.
+        let d = DevelopmentDefaults::load(&root).unwrap();
+        let values = d.values(g.city()).unwrap();
+        let price = |c: usize, r: usize| values.iter().find(|b| (b.column, b.row) == (c, r)).and_then(|b| b.commercial_price).unwrap();
+        let weighted =
+            (20_000.0 * price(2, 2) + 2_500.0 * price(2, 2) + 10_000.0 * price(3, 2) + 10_000.0 * price(2, 3)) / d.founded.work_price;
+        assert!((weighted / 42_500.0 - 1.0).abs() < 1e-9, "{weighted}");
+        let tax = g.work_floor_tax(&t, &values, &d.founded);
+        let roll = 0.006725 * (40_000.0 * 115.88 + 2_500.0 * 117.2) / ft2;
+        assert!((tax / roll - 1.0).abs() < 1e-3 && tax != roll, "{tax} against {roll}");
+        assert!((tax / 1e3 - 356.7).abs() < 0.05, "{tax}");
+        // 1.21 times the workers raise it as they raise the dwellings' tax.
+        let grown = StarterCity { demand: Demand { workers: 1.21, ..g.city().demand.clone() }, ..g.city().clone() };
+        let up = g.work_floor_tax(&t, &d.values(&grown).unwrap(), &d.founded);
+        assert!((up / tax - 1.21f64.powf(d.arsw.price_in_workers())).abs() < 1e-9, "{}", up / tax);
+    }
+
+    #[test]
     fn a_dwelling_s_taxable_value_moves_with_its_price() {
         let root = pack::repo_root().unwrap();
         let (t, d) = (PropertyTaxDefaults::load(&root).unwrap(), DevelopmentDefaults::load(&root).unwrap());
@@ -7238,16 +7342,21 @@ mod tests {
         let b = BudgetDefaults::load(&root).expect("budget");
         let lines = g.budget(&b, 100.0).unwrap();
         let years: Vec<u16> = lines.iter().map(|l| l.year).collect();
-        assert_eq!(years, [2002, 2023, 2025, 2024, 1990]);
+        assert_eq!(years, [2002, 2023, 2025, 2024, 1990, 2025]);
         assert_eq!(lines[4].a_year, 0.0, "no cordon is charged as the game loads");
         assert!((lines[2].a_year - g.water_charges(&b.charges)).abs() < 1e-9);
         let values = b.development.values(g.city()).unwrap();
         assert!((lines[3].a_year - g.property_tax(&b.tax, &values, &b.development.founded)).abs() < 1e-9);
+        assert!((lines[5].a_year - g.work_floor_tax(&b.tax, &values, &b.development.founded)).abs() < 1e-9);
         let mains: f64 = g.main_replacement_costs(&b.water, &b.renewal, 100.0).iter().flatten().map(|&(_, d)| d).sum();
         assert!((lines[1].a_year - mains / 100.0).abs() < 1e-9);
         let totals = by_price_year(&lines);
         assert_eq!(totals.iter().map(|t| t.0).collect::<Vec<_>>(), [1990, 2002, 2023, 2024, 2025]);
         assert_eq!((totals[3].1, totals[3].2), (0.0, lines[3].a_year));
+        assert!(
+            (totals[4].2 - lines[2].a_year - lines[5].a_year).abs() < 1e-9,
+            "2025 takes the water charges and the tax on floor for work"
+        );
         let mut same = lines.clone();
         same[1].year = 2002;
         assert_eq!(by_price_year(&same)[1], (2002, lines[0].a_year + lines[1].a_year, 0.0));
