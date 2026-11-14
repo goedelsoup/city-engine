@@ -1,0 +1,72 @@
+class: design-decision
+label: Floor for work is taxed on the roll's appraised value a square metre, in its own line and year
+description: |
+  From a13a163d the game levies civic-infrastructure's ad-valorem rate on each square metre of
+  floor for work as well as on each dwelling: a block's floor area and leasable area together,
+  at the roll's appraised value a square foot of gross floor from urban-land-markets' pack, land
+  and building together, the low-rise office line for a land use of the 700s and the retail
+  line for one of the 800s, 1247.32 and 1261.53 USD2025 a square metre, and nothing for any
+  other use, as every use paid before the pack carried a value. The budget books it as a sixth
+  line, "tax on floor for work", in the values' year's dollars, 2025, carrying the rate's node
+  and the values', apart from the dwellings' line in 2024 dollars; the two taxes are never
+  summed, as [the dwellings' tax is levied in its value's
+  year](property-tax-levied-in-its-values-year.yml). On the starter city 40,000 m² of offices and
+  2,500 of shops pay 356.7 thousand 2025 dollars a year, so the 2025 account takes 1114.4
+  thousand with the water charges where it took 757.7. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at a13a163d, [the property tax
+  probe](../../catalog/ce-property-tax-probe.md) at fff620d2 and [the budget
+  probe](../../catalog/ce-budget-probe.md) at 791a1fe9.
+  **Each block's floor at its price.** A block's floor is taxed at its use's value times its
+  price of a square metre of floor for work over the founded city's floor-weighted average, so
+  the city as founded is valued at the roll's value over its floor for work as a whole, the
+  shops' dearer block moving the levy by a hundredth of a percent from 356.74 thousand, and a
+  floor's taxable value rises with the workers as a dwelling's does, 1.21 times the workers
+  raising it by 1.21 to the lambda plus alpha, and a round of development taking it from 356.7
+  to 359.7 thousand. [verified] Source: the game crate at a13a163d and [the ledger
+  probe](../../catalog/ce-ledger-probe.md) at 791a1fe9. This is [a dwelling's taxable value
+  following its price](taxable-value-follows-price.yml) carried over to floor for work, on the
+  one price the engine holds for it; the roll's value is an appraisal over the stock, which is
+  why it and not the metro's trade price is read. [inference]
+  **What is still untaxed.** Floor in a use of neither the 700s nor the 800s, the sites' 130
+  among them, pays nothing, the roll's lines being an office's and a shop's, and a flat is still
+  taxed on the single-family average's value, the pack's apartment value a square foot wanting
+  a gross area a flat that the corpus holds open. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at f834bcab. Which office class, the roll over
+  the trade price, and leasable area standing for a shopping centre's gross are the engine's
+  choices, [office-floor-value](../engine-choice/office-floor-value.yml) and
+  [retail-floor-value](../engine-choice/retail-floor-value.yml), labelled as gameplay defaults.
+  [verified] Source: gameplay defaults at f834bcab.
+properties:
+  status: decided
+  decided_at: a13a163d
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: property-tax-levied-in-its-values-year.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
+  - target: taxable-value-follows-price.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: ../engine-choice/office-floor-value.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice/retail-floor-value.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice/property-tax-base.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

@@ -1,0 +1,39 @@
+class: engine-choice
+label: "Retail floor value: the Fort Worth retail appraised value a square foot of gross floor"
+description: |
+  A gameplay default, not a corpus claim: every square metre of floor for work in a land use
+  of the 800s is taxed on urban-land-markets' line "Fort Worth retail appraised value per
+  square foot of gross floor, 2025 roll", 117.20 USD2025/ft², 1261.53 a square metre, read by
+  the binding's game_work_floor_values. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at f834bcab and [urban-land-markets'
+  pack](../../catalog/pack-urban-land-markets.md) at adfc721. Its gap is a selection: the pack
+  gives the roll's one value over every retail class and a Dallas–Fort Worth retail transaction
+  price, 372 USD2026 a square foot, a metro price of what traded and not of the stock; a level's
+  shops are land use 820, ITE's shopping center, sized by leasable area, where the roll's line
+  is over gross area and names no class of ITE's. [verified] Source: the entry's gap. The roll
+  is taken over the trade price as [office-floor-value](office-floor-value.yml) takes it, and a
+  shopping centre's leasable area stands for its gross, so the 2,500 m² of shops on the starter
+  city's mixed block are taxed as 2,500 m² of gross floor; both are the engine's doing.
+  [inference] The binding refuses an office line and a retail line in different years, since
+  the game books floor for work in one year's dollars. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at f834bcab.
+properties:
+  choice_kind: gameplay-default
+  key: retail-floor-value
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: office-floor-value.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
