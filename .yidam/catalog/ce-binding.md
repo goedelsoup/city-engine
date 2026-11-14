@@ -537,3 +537,9 @@ retail-floor-value, each through floor_value: the named line of urban-land-marke
 to be priced a square foot, converted by its unit to dollars a square metre, with its year and
 node; it refuses two lines in different years, as the game books floor for work in one year's
 dollars. It returns the office value and node, the retail value and node, and the year.
+
+At ab90a5b2 floor_value is a lookup of the gameplay default's label through floor_value_line,
+public, which takes the label and the name to report in an error: the named line of the pack,
+required to be priced a square foot, as dollars a square metre with its year and node. It reads
+no gameplay default, so the apartment tax probe can measure the pack's apartment line, which
+the game applies to nothing.

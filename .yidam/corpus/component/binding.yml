@@ -68,7 +68,11 @@ description: |
   [retail-floor-value](../engine-choice/retail-floor-value.yml) name from urban-land-markets'
   pack, each required to be priced a square foot, converted to dollars a square metre, and
   refused if the two are in different years. [verified] Source: [the binding
-  crate](../../catalog/ce-binding.md) at f834bcab.
+  crate](../../catalog/ce-binding.md) at f834bcab. From ab90a5b2 that reader is
+  floor_value_line, public and taking a label rather than a gameplay default's id, so [the
+  apartment tax probe](../../catalog/ce-apartment-tax-probe.md) can read the pack's apartment
+  line, which the game applies to nothing; the game's two readings are unchanged. [verified]
+  Source: [the binding crate](../../catalog/ce-binding.md) at ab90a5b2.
 properties:
   crate: binding
   source_path: crates/binding

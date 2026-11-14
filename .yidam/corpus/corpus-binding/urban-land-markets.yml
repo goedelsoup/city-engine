@@ -105,7 +105,12 @@ description: |
   on them a square metre in 2025 dollars. The mid- to high-rise office value, the apartment
   value, the existing-use value, the landowner's premium and the single-family permit valuation
   stay unread. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
-  f834bcab and [the game crate](../../catalog/ce-game.md) at a13a163d.
+  f834bcab and [the game crate](../../catalog/ce-game.md) at a13a163d. From ab90a5b2 [the
+  apartment tax probe](../../catalog/ce-apartment-tax-probe.md) reads the apartment value and
+  applies it to nothing, pricing a flat at candidate gross areas beside [the single-family
+  base](../engine-choice/property-tax-base.yml); the roll's gross area a flat stays open in the
+  corpus and is asked for in the refreshed outstanding draft. [verified] Source: the apartment
+  tax probe at ab90a5b2 and the draft at 773f4008.
 properties:
   corpus: urban-land-markets
   pack_commit: adfc721cc76a2eb4b85566d856f6a56468095822
