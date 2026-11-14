@@ -1,0 +1,47 @@
+class: engine-choice
+label: "Kerb split: a block's trips split equally over its kerbs, frontage offered for a trial"
+description: |
+  A gameplay default, not a corpus claim: from 50ddd8c2 a block's trip ends split over its kerbs
+  by kerb-split, whose value is equal, a share each; frontage, each kerb its length over the sum
+  of the block's kerbs, is the one other value the binding takes, and any other is refused. Its
+  gap is absent: no corpus the engine reads says where on a block a use's vehicles meet the
+  street, and land-use-activity's uses do not say it either, so the split stands for driveways
+  the level does not draw. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 50ddd8c2.
+  From d688dc08 the game reads it through MacroDefaults onto the city, whose ends carry each
+  kerb's share, read by the trips' spread, the meso sources and the lens's source rates; a
+  closed kerb's share goes to the kerbs left open, and Game::set_kerb_split switches the split
+  for a trial by laying the city again, which recounts the trips and settles them. On a grid
+  every kerb of a whole block is a block long and the two values coincide; a block cut in halves
+  has two kerbs of a block and two of half one, where frontage sends a third of the trips to each
+  long kerb and a sixth to each short one. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at d688dc08.
+  At 80176a1d [the kerb-split probe](../../catalog/ce-kerb-split-probe.md) measures what the
+  trial moves on three cities: nothing on the founded city; with block (1, 1) cut north–south
+  305 vehicles a day move between links, the day's vehicle-km rise 12 of 155,336 and the busiest
+  hour's mean drive between blocks holds at 36.75 s; on the free city 648 move, vehicle-km rise
+  110 of 113,203 and the walk share falls from 0.0827 to 0.0822, a 336 m kerb gaining 189
+  vehicles a day and a 60 m kerb losing 146. The value stays equal, awaiting a person's
+  confirmation at the end of the run. [verified] Source: [the kerb-split
+  probe](../../catalog/ce-kerb-split-probe.md) at 80176a1d.
+properties:
+  choice_kind: gameplay-default
+  key: kerb-split
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/block-trips-split-over-its-kerbs.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

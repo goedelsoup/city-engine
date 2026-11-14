@@ -8,6 +8,7 @@
 //! oncoming traffic, by a gap acceptance the caller gives. Right turns go from the kerb lane on
 //! the through green, and never on red. Plan positions are drawn with y up.
 
+use binding::KerbSplit;
 use serde::{Deserialize, Serialize};
 use sim_core::meso::{self, MesoSim};
 use sim_core::micro::{MicroSim, StopLine};
@@ -68,6 +69,10 @@ pub struct StarterCity {
     /// destination then drawing by its attraction alone.
     #[serde(skip)]
     pub deterrence: Option<Deterrence>,
+    /// How a block's trips divide among its kerbs ([`End::share`]), which the game sets from
+    /// the gameplay default kerb-split and the level does not: equal unless set.
+    #[serde(skip)]
+    pub kerb_split: KerbSplit,
     /// The plan last laid, and what it was laid from, which `plan` reads. A copy of the
     /// city shares it, and either lays the plan again when its own state asks.
     #[serde(skip)]
@@ -1014,11 +1019,16 @@ impl Signals {
 }
 
 /// Where the city's trips start and end: a gate, or a block with anything on it. Trips start on
-/// the links `on` and end on the links `off`, an equal share on each.
+/// the links `on` and end on the links `off`, the share of them on each in `share`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct End {
     pub on: Vec<LinkId>,
     pub off: Vec<LinkId>,
+    /// The share of the end's trips that start on each link of `on` and end on each of `off`,
+    /// in their order, summing to one: a gate's one link takes them all, and a block's kerbs
+    /// divide them by [`StarterCity::kerb_split`], an equal share each or each its length's
+    /// share of their sum.
+    pub share: Vec<f64>,
     pub place: Place,
 }
 
@@ -3047,20 +3057,46 @@ impl StarterCity {
     /// then each block with anything on it, by row and then column, each on its links that are
     /// not closed.
     pub fn ends(&self) -> Vec<End> {
-        let mut ends: Vec<End> =
-            self.gates().into_iter().map(|g| End { on: vec![g.entry], off: vec![g.exit], place: Place::Gate(g) }).collect();
+        let mut ends: Vec<End> = self
+            .gates()
+            .into_iter()
+            .map(|g| End { on: vec![g.entry], off: vec![g.exit], share: vec![1.0], place: Place::Gate(g) })
+            .collect();
         let mut blocks: Vec<(usize, usize, Part)> = self.demand.blocks.iter().map(|b| (b.row, b.column, b.part)).collect();
         blocks.sort();
         blocks.dedup();
         for (row, column, part) in blocks {
             let kerbs = self.kerbs_of(column, row, part);
-            ends.push(End { on: kerbs.clone(), off: kerbs, place: Place::Block(column, row, part) });
+            let share = self.kerb_shares(&kerbs);
+            ends.push(End { on: kerbs.clone(), off: kerbs, share, place: Place::Block(column, row, part) });
         }
+        // A closed link takes no trips; the links left open share them out again by their shares.
         for end in &mut ends {
+            let open: Vec<bool> = end.on.iter().map(|l| !self.closed.contains(l)).collect();
             end.on.retain(|l| !self.closed.contains(l));
             end.off.retain(|l| !self.closed.contains(l));
+            end.share = end.share.iter().zip(&open).filter(|(_, &o)| o).map(|(&s, _)| s).collect();
+            let sum: f64 = end.share.iter().sum();
+            if sum > 0.0 {
+                end.share.iter_mut().for_each(|s| *s /= sum);
+            }
         }
         ends
+    }
+
+    /// The share of a block's trips each of its kerbs `kerbs` takes, by
+    /// [`kerb_split`](Self::kerb_split): an equal share each, or each its length's share of
+    /// their sum.
+    pub fn kerb_shares(&self, kerbs: &[LinkId]) -> Vec<f64> {
+        match self.kerb_split {
+            KerbSplit::Equal => vec![1.0 / kerbs.len() as f64; kerbs.len()],
+            KerbSplit::Frontage => {
+                let plan = self.plan();
+                let lengths: Vec<f64> = kerbs.iter().map(|l| plan.net.links[l.0].length).collect();
+                let sum: f64 = lengths.iter().sum();
+                lengths.iter().map(|l| l / sum).collect()
+            }
+        }
     }
 
     /// The land uses whose trips start and end at `end`: the sites behind a gate, or the uses on
@@ -3075,7 +3111,7 @@ impl StarterCity {
     }
 
     /// The city in `build`'s meso simulation, on the same graph and lines, each of its ends
-    /// feeding each link it starts trips on as a steady flow at an equal share of its rate in
+    /// feeding each link it starts trips on as a steady flow at that link's share of its rate in
     /// `rates`, vehicles a second, in the order of [`ends`](Self::ends), and each link a block's
     /// trips end on a sink. An end at rate 0 feeds nothing until its sources' rates are set.
     /// Turning shares are left to whoever routes the city's trips. Conflict points belong to
@@ -3110,8 +3146,8 @@ impl StarterCity {
         }
         for (end, &rate) in self.ends().iter().zip(rates) {
             // An end that sends nothing, a gate with no site beyond it, sends one vehicle never.
-            let headway = if rate > 0.0 { end.on.len() as f64 / rate } else { f64::INFINITY };
-            for &link in &end.on {
+            for (&link, &share) in end.on.iter().zip(&end.share) {
+                let headway = if rate * share > 0.0 { 1.0 / (rate * share) } else { f64::INFINITY };
                 sim.add_source(meso::Source { link, headway, start: 0.0 });
             }
             if let Place::Block(..) = end.place {
@@ -3324,6 +3360,48 @@ mod tests {
         assert!(near.blocks.iter().any(|b| b.area < disc - 1.0) && near.blocks.iter().all(|b| b.area <= disc + 1.0), "{near:?}");
         let (lo, hi) = near.blocks.iter().fold((f64::INFINITY, 0.0), |(lo, hi), b| (b.density.min(lo), b.density.max(hi)));
         assert!(hi > lo && lo > 0.0, "{lo} {hi}");
+    }
+
+    #[test]
+    fn a_block_s_kerbs_share_its_trips_equally_or_by_their_length_as_the_city_splits_them() {
+        let mut c = city();
+        let shares = |c: &StarterCity, place: Place| {
+            let e = c.ends().into_iter().find(|e| e.place == place).expect("an end at the place");
+            assert_eq!((e.on.len(), e.off.len()), (e.share.len(), e.share.len()));
+            assert!((e.share.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+            e.share
+        };
+        let near = |a: &[f64], b: &[f64]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-12);
+        // A gate's one link takes all its trips, and a whole grid block's four kerbs a quarter each.
+        assert!(c.ends().iter().filter(|e| matches!(e.place, Place::Gate(_))).all(|e| e.share == [1.0]));
+        assert_eq!(shares(&c, Place::Block(1, 1, Part::Whole)), [0.25; 4]);
+        // Every kerb of a whole grid block is a block long, so the two splits coincide there.
+        c.kerb_split = KerbSplit::Frontage;
+        assert!(near(&shares(&c, Place::Block(1, 1, Part::Whole)), &[0.25; 4]));
+        // Cut north–south, each half has two kerbs of a block and two of half one, and its
+        // neighbour south of it five, one side cut in two: by frontage a third and a sixth, and
+        // a quarter and an eighth; by the equal split a quarter and a fifth.
+        let cut = vec![Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
+        c.open(&cut);
+        let sorted = |mut v: Vec<f64>| {
+            v.sort_by(f64::total_cmp);
+            v
+        };
+        for part in [Part::West, Part::East] {
+            assert!(near(&sorted(shares(&c, Place::Block(1, 1, part))), &[1.0 / 6.0, 1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0]));
+        }
+        assert!(near(&sorted(shares(&c, Place::Block(1, 2, Part::Whole))), &[0.125, 0.125, 0.25, 0.25, 0.25]));
+        c.kerb_split = KerbSplit::Equal;
+        assert_eq!(shares(&c, Place::Block(1, 1, Part::West)), [0.25; 4]);
+        assert_eq!(shares(&c, Place::Block(1, 2, Part::Whole)), [0.2; 5]);
+        // A kerb closed takes none, and the others share them out again.
+        c.kerb_split = KerbSplit::Frontage;
+        let kerbs = c.kerbs_of(1, 1, Part::West);
+        let longest = *kerbs.iter().max_by(|a, b| c.plan().net.links[a.0].length.total_cmp(&c.plan().net.links[b.0].length)).unwrap();
+        c.closed.push(longest);
+        let e = c.ends().into_iter().find(|e| e.place == Place::Block(1, 1, Part::West)).unwrap();
+        assert!(!e.on.contains(&longest) && e.on.len() == 3);
+        assert!(near(&sorted(e.share), &[0.25, 0.25, 0.5]));
     }
 
     #[test]

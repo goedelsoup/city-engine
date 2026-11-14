@@ -39,6 +39,24 @@ description: |
   [verified] Source: [the game crate](../../catalog/ce-game.md) at 7a5bf239. Frontage is now
   measurable on such a block and still not taken; it waits on a measure of what the split
   moves, which no probe yet takes. [inference]
+  From d688dc08 each end of the city carries its kerbs' shares beside the kerbs, and the split
+  is the gameplay default [kerb-split](../engine-choice/kerb-split.yml), equal, since no corpus
+  the engine reads says where a use's vehicles meet the street; frontage, each kerb its length
+  over the sum of the block's kerbs, is offered for a trial that Game::set_kerb_split runs by
+  laying the city again, and the trips' spread, the meso sources and the lens's source rates
+  read the share in place of a quarter. A closed kerb's share goes to the kerbs left open.
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at d688dc08. At 80176a1d
+  [the kerb-split probe](../../catalog/ce-kerb-split-probe.md) takes the measure this decision
+  waited on: on the founded city every kerb is a block long, the two splits coincide and laying
+  the city again moves nothing; with home block (1, 1) cut north–south its halves send a third
+  of their trips to each long kerb and a sixth to each short one, 305 vehicles a day move between
+  links, 250 of them between kerbs, the day's vehicle-km rise 12 of 155,336 and the busiest
+  hour's mean drive between blocks does not change; on the free city 648 move, 562 between kerbs,
+  vehicle-km rise 110 of 113,203, the walk share falls from 0.0827 to 0.0822 and the 336 m kerb
+  of one block gains 189 vehicles a day while a 60 m kerb loses 146. The game runs on the equal
+  split and the share stays a quarter on a whole block; frontage is measured and awaits a
+  person's confirmation at the end of the run. [verified] Source: [the kerb-split
+  probe](../../catalog/ce-kerb-split-probe.md) at 80176a1d.
 properties:
   status: decided
   decided_at: "95a501bc"
@@ -59,5 +77,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-sim-core
+  - target: ../engine-choice/kerb-split.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

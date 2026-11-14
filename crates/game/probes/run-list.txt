@@ -128,6 +128,7 @@ bend-probe
 free-street-probe
 free-junction-probe
 cut-block-probe
+kerb-split-probe
 levy-probe
 link-snapshot-probe
 noise-exposure-probe

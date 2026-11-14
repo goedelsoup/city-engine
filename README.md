@@ -804,8 +804,15 @@ Run one signalized approach with
   side hold uses too, also level content: offices and a shopping centre on the middle block,
   more offices on the blocks east and north of it with flats beside the northern ones, and flats
   on the six others. A block's trips start and end at its four kerbs, an equal share on each,
-  and vehicles bound for it leave the network at the end of a kerb's lane; meso takes them off
-  as they enter it, by the assignment's share. The gates and the blocks are the city's ends. A
+  the gameplay default `kerb-split`, since no corpus says where a use's vehicles meet the
+  street; a split by frontage, each kerb its length's share of the block's kerbs, is offered
+  for a trial and measured by `--example kerb-split-probe`: on the founded city every kerb is a
+  block long and the two coincide; with home block (1, 1) cut north–south its halves send a
+  third of their trips to each long kerb and a sixth to each short one, 305 vehicles a day move
+  between links and the day's vehicle-km rise 12 of 155,336; on the free city 648 move,
+  vehicle-km rise 110 of 113,203 and the walk share falls from 0.0827 to 0.0822. Vehicles bound
+  for a block leave the network at the end of a kerb's lane; meso takes them off as they enter
+  it, by the assignment's share. The gates and the blocks are the city's ends. A
   gate sends in half its sites' weekday trip ends at land-use-activity's ITE daily rates, and a
   block half its uses': LU 210, 215, 220 and 221 per dwelling, LU 130 and 710 per floor area
   and LU 820 per leasable area, the picks a gameplay default, since the pack exports nine
@@ -831,7 +838,7 @@ Run one signalized approach with
   Which way vehicles turn is the assignment's, not the level's. The city's
   demand follows the time of day: each game hour every site and block use sends that hour's
   share of its day's trips by its own land use, each gate's stream runs at what its sites send
-  and each kerb's at a quarter of what its block's uses send, and macro
+  and each kerb's at its share of what its block's uses send, a quarter on a whole block, and macro
   assigns that hour's trips from the start of the hour before, to take effect as it turns. The
   housing uses take land-use-activity's
   ITE weekday vehicle shares by clock hour, as do the offices and shopping centre, and the
@@ -1727,7 +1734,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**296 nodes** · 19 open · 301 sources · claims 2337v / 1024i / 39o · edges 672v / 21i / 0o · genesis 2026-10-18
+**297 nodes** · 19 open · 302 sources · claims 2344v / 1024i / 39o · edges 675v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

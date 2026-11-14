@@ -2386,6 +2386,32 @@ fn intensity(set: &ParameterSet, name: &str) -> Result<Intensity, String> {
     }
 }
 
+/// How a block's trips divide among its kerbs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum KerbSplit {
+    /// An equal share on each kerb, a quarter on a whole grid block: the game's.
+    #[default]
+    Equal,
+    /// Each kerb its length's share of the sum of the block's kerbs, offered for a trial.
+    Frontage,
+}
+
+/// How the game divides a block's trips among its kerbs, by the gameplay default `kerb-split`:
+/// `equal`, the game's, or `frontage`, offered for a trial. No corpus says where a use's
+/// vehicles meet the street, so the entry must be a gap of kind Absent.
+pub fn game_kerb_split(defaults: &ChoicesFile) -> Result<KerbSplit, String> {
+    let id = "kerb-split";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent"));
+    }
+    match c.as_str() {
+        Some("equal") => Ok(KerbSplit::Equal),
+        Some("frontage") => Ok(KerbSplit::Frontage),
+        other => Err(format!("{id} is {other:?}; a block's trips divide among its kerbs by equal or frontage only")),
+    }
+}
+
 /// How many trips the game's sites make: the ITE weekday-daily rates the gameplay default
 /// `macro-trip-generation-rates` names, each as `<set>/<parameter>`, by land use. The picks
 /// are the engine's; the rates come from land-use-activity's pack. Two picks for one land use

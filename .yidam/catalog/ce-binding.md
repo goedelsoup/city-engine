@@ -519,3 +519,7 @@ elasticity, tier and basis. It refuses to run while the gameplay defaults still 
 design-vmt-elasticity or design-walking-elasticity, naming the deletion owed, and requires
 intersection-legs to be a count whose gap is open on the design node. DesignMeasures carries
 the buffer, the legs, the VMT effects, the walking effect and model-i's β_std.
+
+At 50ddd8c2 KerbSplit is Equal or Frontage, Equal by default, and game_kerb_split reads the
+gameplay default kerb-split, requiring its gap to be absent and its value to be "equal" or
+"frontage", refusing any other.

@@ -259,6 +259,11 @@ open claim, which is allowed and must be labelled.
 - **Kerb shares by frontage.** Phase 3 can weight a block's trip ends by frontage length
   rather than a quarter a kerb. It is a revision of a decided simplification and changes the
   starter city's numbers. Recommended, measured first, confirmed at the end of the run.
+  *Measured* by `kerb-split-probe`, and offered as the off-by-default trial `kerb-split =
+  "frontage"` in `gameplay-defaults.toml`, switched by `Game::set_kerb_split`: on the founded
+  city the two splits coincide; with block (1, 1) cut north–south 305 vehicles a day move
+  between links; on the free city 648 move, the day's vehicle-km rise 0.1% and the walk share
+  falls from 0.0827 to 0.0822. The game runs on the equal split, awaiting confirmation.
 - **Cul-de-sacs.** A street ending at nothing is refused today. Keep refusing through phase 4;
   allow it, with turning at its end, only if play asks for it.
 - **Walk between blocks.** Switching from the Manhattan walk moves the land market. Recommended

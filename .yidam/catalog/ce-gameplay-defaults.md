@@ -900,3 +900,7 @@ and Cervero and Clifton et al. count and do not define and its [open] on whether
 junctions of three or more legs matches what the studies counted; design-buffer-radius stands,
 its gap naming the pack at f4f05c1. check-spans holds the twelve unexported spans to their
 nodes at f4f05c1.
+
+At 50ddd8c2 kerb-split is added, equal, on land-use-activity with an absent gap: no corpus the
+engine reads says where a use's vehicles meet the street. Frontage is offered for a trial, and
+the entry says what the kerb-split probe measures it moves.

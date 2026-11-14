@@ -51,6 +51,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
+pub use binding::KerbSplit;
 pub use city::{
     BlockDesignDensity, Control, Crossing, Demand, DesignDensity, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment,
     StarterCity, Street, StreetLimits,
@@ -351,6 +352,9 @@ pub struct MacroDefaults {
     pub distribution: binding::TripDistribution,
     /// How many trips a site makes, by its ITE land-use code, with the picks they came from.
     pub generation: (String, Vec<(String, TripRate)>),
+    /// How a block's trips divide among its kerbs: the gameplay default kerb-split, equal, or
+    /// frontage for a trial.
+    pub kerb_split: KerbSplit,
 }
 
 impl MacroDefaults {
@@ -371,6 +375,7 @@ impl MacroDefaults {
             demand: binding::game_demand_profiles(&lua, &defaults, &codes)?,
             distribution: binding::game_trip_distribution(&travel, &defaults)?,
             generation,
+            kerb_split: binding::game_kerb_split(&defaults)?,
         })
     }
 
@@ -2501,8 +2506,8 @@ pub fn busiest_hour(city: &StarterCity, macro_: &MacroDefaults) -> usize {
 }
 
 /// The city's trips in `hour`: each end's vehicles spread over the other ends, each drawing by
-/// what it sends, and each end's trips starting and ending an equal share on each of its links.
-/// No trip ends where it started. If the city carries a deterrence, NCHRP 365's gamma friction
+/// what it sends, and each end's trips starting and ending on its links by their shares
+/// ([`End::share`]). No trip ends where it started. If the city carries a deterrence, NCHRP 365's gamma friction
 /// factor as [`settled`] sets it or ARSW's commuting decay as [`Game::set_near`] does, what an
 /// end sends to the blocks keeps its share of the whole but spreads over them by it, so a near
 /// block draws more than a far one ([`distribute_near`](sim_core::trips::distribute_near)); what
@@ -2512,7 +2517,7 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
     let ends = city.ends();
     let rates = end_rates(city, macro_, hour);
     let spread = |links: fn(&End) -> &Vec<LinkId>| -> Vec<(LinkId, f64)> {
-        ends.iter().zip(&rates).flat_map(|(e, &r)| links(e).iter().map(move |&l| (l, r / links(e).len() as f64))).collect()
+        ends.iter().zip(&rates).flat_map(|(e, &r)| links(e).iter().zip(&e.share).map(move |(&l, &s)| (l, r * s))).collect()
     };
     let (origins, destinations) = (spread(|e| &e.on), spread(|e| &e.off));
     let allowed = |o, d| !ends.iter().any(|e: &End| e.on.contains(&o) && e.off.contains(&d));
@@ -2529,8 +2534,9 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
 
 /// `trips`, between the links of the ends `from`, spread again over the links of `to`, the same
 /// ends in the same order, which send `sent`: what passed between two ends passes between them
-/// still, an equal share between each link one starts trips on and each the other ends them on,
-/// from every end to every other that sends anything, in the order [`city_trips`] gives. As the
+/// still, between each link one starts trips on and each the other ends them on by the links'
+/// shares ([`End::share`]), from every end to every other that sends anything, in the order
+/// [`city_trips`] gives. As the
 /// city's trips are spread by each end's rate alone, they are the trips `city_trips` gives on
 /// `to`'s links, and the heavy trips among them keep step with them.
 fn respread(from: &[End], to: &[End], sent: &[f64], trips: &[Trips]) -> Vec<Trips> {
@@ -2543,11 +2549,10 @@ fn respread(from: &[End], to: &[End], sent: &[f64], trips: &[Trips]) -> Vec<Trip
     }
     let mut out = Vec::new();
     for (i, (a, row)) in to.iter().zip(&between).enumerate() {
-        for &origin in &a.on {
+        for (&origin, &from) in a.on.iter().zip(&a.share) {
             for (j, (b, &rate)) in to.iter().zip(row).enumerate() {
                 if i != j && sent[j] > 0.0 {
-                    let each = rate / (a.on.len() * b.off.len()) as f64;
-                    out.extend(b.off.iter().map(|&destination| Trips { origin, destination, rate: each }));
+                    out.extend(b.off.iter().zip(&b.share).map(|(&destination, &to)| Trips { origin, destination, rate: rate * from * to }));
                 }
             }
         }
@@ -3493,6 +3498,7 @@ impl Game {
         let signed = SpeedLimitDefaults::load(root, km_h)?;
         // The city is laid on the drive it was saved with, if it still fits, so its settles start there.
         let mut city = city;
+        city.kerb_split = macro_.kerb_split;
         city.deterrence = saved.settled.as_ref().and_then(|s| s.deterrence(&city, &macro_));
         let mut game = Game::new(&city, signed.micro, &signed.meso, &macro_);
         let free = MicroDefaults::load(root)?;
@@ -4145,12 +4151,11 @@ impl Game {
         Frame { tick, time: self.lens.time() }
     }
 
-    /// Runs each end at what it sends in this hour, an equal share on each link it starts
-    /// trips on.
+    /// Runs each end at what it sends in this hour, each link it starts trips on at its share.
     fn set_sources(&mut self) {
         for (end, &rate) in self.city.ends().iter().zip(&self.hours[self.hour].0) {
-            for &link in &end.on {
-                self.lens.set_source_rate(link, rate / end.on.len() as f64);
+            for (&link, &share) in end.on.iter().zip(&end.share) {
+                self.lens.set_source_rate(link, rate * share);
             }
         }
         for &link in &self.city.closed {
@@ -5045,6 +5050,23 @@ impl Game {
     /// ([`StarterCity::demolish_street_refusal`]), or if a trip could no longer reach its end.
     pub fn demolish_street(&mut self, street: &Street) -> Result<(), String> {
         self.change(Change::DemolishStreet(street.clone()))
+    }
+
+    /// Divides each block's trips among its kerbs by `split`, laying the city again unless it
+    /// already does: equal shares, the game's, or each kerb its length's share of the block's
+    /// kerbs, offered for a trial by the gameplay default kerb-split. Refused, with nothing
+    /// changed, while a change is being laid off the frame or if a trip could no longer reach
+    /// its end.
+    pub fn set_kerb_split(&mut self, split: KerbSplit) -> Result<(), String> {
+        if self.later.is_some() {
+            return Err("the city is still being laid".into());
+        }
+        if self.city.kerb_split == split {
+            return Ok(());
+        }
+        let mut city = self.city.clone();
+        city.kerb_split = split;
+        self.lay(city)
     }
 
     /// Controls the junction a street built by points makes at `at` on the plan, m, by
@@ -7525,7 +7547,7 @@ mod tests {
         assert_eq!(blocks.iter().map(|e| e.place).collect::<Vec<_>>(), cells);
         // Each block's kerbs are four links of its own, none a gate's.
         let mut kerbs: Vec<LinkId> = blocks.iter().flat_map(|e| e.on.clone()).collect();
-        assert!(blocks.iter().all(|e| e.on.len() == 4 && e.on == e.off));
+        assert!(blocks.iter().all(|e| e.on.len() == 4 && e.on == e.off && e.share == [0.25; 4]));
         kerbs.sort_by_key(|l| l.0);
         kerbs.dedup();
         assert_eq!(kerbs.len(), 36);
