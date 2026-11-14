@@ -31,7 +31,7 @@ fn main() -> Result<(), String> {
             Side::Spends => "spends",
             Side::Takes => "takes ",
         };
-        println!("  {side} {:>8.1} in {} dollars  {:<20} ({})", l.a_year / 1e3, l.year, l.label, l.nodes.join(", "));
+        println!("  {side} {:>8.1} in {} dollars  {:<21} ({})", l.a_year / 1e3, l.year, l.label, l.nodes.join(", "));
     }
     println!("by price year, summed only within one:");
     for (y, spends, takes) in by_price_year(&lines) {
