@@ -6355,8 +6355,8 @@ mod tests {
             "the street would meet another at [320.0, 200.0] at 27°, shallower than the least 45° between streets"
         );
         assert_eq!(
-            refused(&mut free, &street(&[point([4, 1]), point([4, 2])])),
-            "the street would end at [380.0, 260.0] with nothing to meet"
+            refused(&mut free, &street(&[[200.0, 260.0], [100.0, 260.0]])),
+            "the street would end at [100.0, 260.0] outside the blocks"
         );
         assert_eq!(refused(&mut free, &street(&[point([2, 1]), point([2, 2])])), "the street would lie along another");
         assert_eq!(

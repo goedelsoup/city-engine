@@ -326,8 +326,6 @@ fn inset_polygon(polygon: &[[f64; 2]], d: f64) -> Option<Vec<[f64; 2]>> {
     inset_polygon_by(polygon, &vec![d; polygon.len()])
 }
 
-/// The proper corners of `polygon`: its vertices less those a straight side runs through,
-/// where a street meets the side.
 /// The area, m², of the disc of radius `r` about `c` that lies within the rectangle from the
 /// origin to `size`: the chord within the rectangle, integrated across the disc in 4096 slices.
 fn disc_in_rectangle(c: [f64; 2], r: f64, size: [f64; 2]) -> f64 {
@@ -346,6 +344,8 @@ fn disc_in_rectangle(c: [f64; 2], r: f64, size: [f64; 2]) -> f64 {
         .sum()
 }
 
+/// The proper corners of `polygon`: its vertices less those a straight side runs through,
+/// where a street meets the side.
 fn corners_of(polygon: &[[f64; 2]]) -> Vec<[f64; 2]> {
     let n = polygon.len();
     (0..n)
@@ -356,6 +356,49 @@ fn corners_of(polygon: &[[f64; 2]]) -> Vec<[f64; 2]> {
         })
         .map(|i| polygon[i])
         .collect()
+}
+
+/// Whether `p` lies on the edge of a city of `size`, within the plan's resolution.
+fn at_edge(p: [f64; 2], size: [f64; 2]) -> bool {
+    let tol = plan::RESOLUTION;
+    p[0] < tol || p[0] > size[0] - tol || p[1] < tol || p[1] > size[1] - tol
+}
+
+/// Whether `p` lies within `polygon`.
+fn within(polygon: &[[f64; 2]], p: [f64; 2]) -> bool {
+    let mut inside = false;
+    for (a, b) in polygon.iter().zip(polygon.iter().cycle().skip(1)) {
+        if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]) {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+/// Whether junction `j` of `net`, the streets of a city of `size`, is a street's end stranded
+/// outside the blocks: one leg, not on the city's edge, where it would be a gate, and its link a
+/// kerb of no face, so the street ends in a band beside the edge. A street's end within a block
+/// is its cul-de-sac's head.
+fn stranded_at(net: &plan::Network, j: usize, size: [f64; 2]) -> bool {
+    let junction = &net.junctions[j];
+    let [leg] = junction.legs.as_slice() else { return false };
+    !at_edge(junction.at, size) && !net.faces.iter().any(|f| f.kerbs.contains(&leg.out))
+}
+
+/// The point where a street of `net` ends stranded outside the blocks, if one does
+/// ([`stranded_at`]).
+fn stranded(net: &plan::Network, size: [f64; 2]) -> Option<[f64; 2]> {
+    (0..net.junctions.len()).find(|&j| stranded_at(net, j, size)).map(|j| net.junctions[j].at)
+}
+
+/// Whether a cul-de-sac's head at junction `j` of `net` has room to turn in: it lies within its
+/// block's outline drawn in by `d`, a street's width and two sidewalks, so the kerb round the
+/// head and the building line round that are clear of the block's other streets and theirs.
+fn head_room(net: &plan::Network, j: usize, d: f64) -> bool {
+    let junction = &net.junctions[j];
+    let Some(face) = net.faces.iter().find(|f| f.kerbs.contains(&junction.legs[0].out)) else { return false };
+    let outline = face.outline();
+    inset_area(&outline, d) > 0.0 && inset_polygon(&corners_of(&outline), d).is_some_and(|room| within(&room, junction.at))
 }
 
 /// A point inside `face`: its centroid where that lies inside it, or else a point a metre in
@@ -402,14 +445,14 @@ fn bands(net: &plan::Network, size: [f64; 2]) -> Vec<(Vec<[f64; 2]>, Vec<bool>)>
     };
     let corners = [([0.0, height], height), ([width, height], height + width), ([width, 0.0], 2.0 * height + width), ([0.0, 0.0], 0.0)];
     let mut bands = Vec::new();
-    for gate in net.junctions.iter().filter(|j| j.legs.len() == 1) {
+    for gate in net.junctions.iter().filter(|j| j.legs.len() == 1 && at_edge(j.at, size)) {
         let mut polygon = vec![gate.at];
         let mut edge = vec![false];
         let mut link = gate.legs[0].out;
         let end = loop {
             let j = net.links[link].to;
             let junction = &net.junctions[j];
-            if junction.legs.len() < 2 {
+            if junction.legs.len() == 1 && at_edge(junction.at, size) {
                 break junction;
             }
             polygon.push(junction.at);
@@ -631,7 +674,7 @@ impl Map {
             return Err("map: a city is founded with at least one street".into());
         }
         let tol = plan::RESOLUTION;
-        let on_edge = |p: [f64; 2]| p[0] < tol || p[0] > width - tol || p[1] < tol || p[1] > height - tol;
+        let on_edge = |p: [f64; 2]| at_edge(p, self.size);
         let at_corner = |p: [f64; 2]| (p[0] < tol || p[0] > width - tol) && (p[1] < tol || p[1] > height - tol);
         for (i, street) in self.streets.iter().enumerate() {
             let name = &street.name;
@@ -674,11 +717,12 @@ impl Map {
             if on_edge(j.at) && j.legs.len() != 1 {
                 return Err(format!("map: streets meet on the edge at {:?}", j.at));
             }
-            if !on_edge(j.at) && j.legs.len() < 2 {
-                return Err(format!("map: a street ends at {:?} on no other street and not at the edge", j.at));
-            }
         }
-        let gates: Vec<usize> = (0..net.junctions.len()).filter(|&j| net.junctions[j].legs.len() == 1).collect();
+        if let Some(at) = stranded(&net, self.size) {
+            return Err(format!("map: a street ends at {at:?} on no other street and not within a block"));
+        }
+        let gates: Vec<usize> =
+            (0..net.junctions.len()).filter(|&j| net.junctions[j].legs.len() == 1 && on_edge(net.junctions[j].at)).collect();
         if gates.len() < 2 {
             return Err("map: the streets reach the edge at fewer than two gates".into());
         }
@@ -703,8 +747,16 @@ impl Map {
         let grid = Grid { lanes: self.lanes, lane_width: self.lane_width, sidewalk: self.sidewalk, ..Grid::default() };
         let d = grid.street_width() / 2.0 + self.sidewalk;
         for face in &net.faces {
-            if inset_area(&face.polygon, d) <= 0.0 {
+            if inset_area(&face.outline(), d) <= 0.0 {
                 return Err(format!("map: the block at {:?} leaves no room for buildings between its streets' sidewalks", face.centre()));
+            }
+        }
+        for (j, junction) in net.junctions.iter().enumerate() {
+            if junction.legs.len() == 1 && !on_edge(junction.at) && !head_room(&net, j, 2.0 * d) {
+                return Err(format!(
+                    "map: the street's end at {:?} is too near the streets round its block for its turning head",
+                    junction.at
+                ));
             }
         }
         for (polygon, edge) in bands(&net, self.size) {
@@ -1559,8 +1611,8 @@ impl StarterCity {
         named
             .into_iter()
             .filter_map(|(f, _)| {
-                let polygon = &plan.net.faces[f].polygon;
-                (inset_area(polygon, d) > 0.0).then(|| inset_polygon(&corners_of(polygon), d)).flatten()
+                let outline = plan.net.faces[f].outline();
+                (inset_area(&outline, d) > 0.0).then(|| inset_polygon(&corners_of(&outline), d)).flatten()
             })
             .collect()
     }
@@ -1813,8 +1865,9 @@ impl StarterCity {
     }
 
     /// Why demolishing `segments`, built or being built, is refused, if it is: one neither, a
-    /// street left that would end at a point where it meets nothing, or one left crossing a
-    /// block only part way.
+    /// street left that would end at a point where it meets nothing, one left crossing a block
+    /// only part way, or a street by points left joined to no founded street or stranded outside
+    /// the blocks.
     pub fn demolish_refusal(&self, segments: &[Segment]) -> Option<String> {
         if segments.is_empty() {
             return Some("nothing to demolish".into());
@@ -1834,15 +1887,16 @@ impl StarterCity {
             return None;
         }
         let net = self.layout_of(&left, &by_points).expect("the streets left lay none along another");
-        dangling(&net).map(|at| format!("a street would be left ending at {at:?} with nothing to meet"))
+        self.left_refusal(&net)
     }
 
     /// Why building `street` by points is refused, if it is: fewer than two points, one not
-    /// within the city, a street that would lie along another, end where it meets nothing, meet
-    /// no other street, make a junction nearer another than the least spacing, meet another
+    /// within the city, a street that would lie along another, end stranded outside the blocks,
+    /// meet no other street, make a junction nearer another than the least spacing, meet another
     /// street or bend at less than the least angle, make a junction that signals cannot group on
-    /// two axes where signals would control it, or leave a block's part no room between the
-    /// streets round it.
+    /// two axes where signals would control it, leave a block's part no room between the
+    /// streets round it, or end within a block too near the streets round it to turn at its
+    /// head. A street may end within a block: its end is a cul-de-sac's head.
     pub fn street_refusal(&self, street: &Street, limits: StreetLimits) -> Option<String> {
         let points = &street.points;
         if points.len() < 2 {
@@ -1864,8 +1918,8 @@ impl StarterCity {
             return Some("the street would lie along another".into());
         };
         let on: Vec<usize> = (0..net.junctions.len()).filter(|&j| street.passes(net.junctions[j].at)).collect();
-        if let Some(&j) = on.iter().find(|&&j| j >= net.declared && net.junctions[j].legs.len() < 2) {
-            return Some(format!("the street would end at {:?} with nothing to meet", net.junctions[j].at));
+        if let Some(&j) = on.iter().find(|&&j| stranded_at(&net, j, [width, height])) {
+            return Some(format!("the street would end at {:?} outside the blocks", net.junctions[j].at));
         }
         if !reaches_founded(&net, on[0]) {
             return Some("the street would meet no other street".into());
@@ -1900,8 +1954,16 @@ impl StarterCity {
         }
         let half = self.grid.street_width() / 2.0;
         let touched = |f: &plan::Face| f.kerbs.iter().any(|&k| on.contains(&net.links[k].from) || on.contains(&net.links[k].to));
-        if net.faces.iter().any(|f| touched(f) && inset_area(&f.polygon, half) <= 0.0) {
+        if net.faces.iter().any(|f| touched(f) && inset_area(&f.outline(), half) <= 0.0) {
             return Some("the street would leave a block's part no room between the streets round it".into());
+        }
+        // A street's end within a block is a cul-de-sac, whose head needs a street's width and two
+        // sidewalks between it and the block's other streets to turn in.
+        if let Some(&j) = on.iter().find(|&&j| net.junctions[j].legs.len() == 1 && !head_room(&net, j, 2.0 * (half + self.grid.sidewalk))) {
+            return Some(format!(
+                "the street would end at {:?}, too near the streets round its block for its turning head",
+                net.junctions[j].at
+            ));
         }
         None
     }
@@ -1957,7 +2019,8 @@ impl StarterCity {
     }
 
     /// Why demolishing `street`, built by points or being built, is refused, if it is: it is
-    /// neither, or a street would be left ending where it meets nothing.
+    /// neither, or a street would be left joined to no founded street or stranded outside the
+    /// blocks.
     pub fn demolish_street_refusal(&self, street: &Street) -> Option<String> {
         if !self.streets.contains(street) && !self.street_works.contains(street) {
             return Some("no street is built along those points".into());
@@ -1965,7 +2028,16 @@ impl StarterCity {
         let left: Vec<Street> = self.streets.iter().chain(&self.street_works).filter(|s| *s != street).cloned().collect();
         let built: Vec<Segment> = self.built.iter().chain(&self.works).copied().collect();
         let net = self.layout_of(&built, &left).expect("the streets left lay none along another");
-        dangling(&net).map(|at| format!("a street would be left ending at {at:?} with nothing to meet"))
+        self.left_refusal(&net)
+    }
+
+    /// Why the streets `net` would leave standing after a demolition are refused, if they are: one
+    /// would be joined to no founded street, or end stranded outside the blocks.
+    fn left_refusal(&self, net: &plan::Network) -> Option<String> {
+        if let Some(j) = (0..net.junctions.len()).find(|&j| !reaches_founded(net, j)) {
+            return Some(format!("a street would be left at {:?} joined to no founded street", net.junctions[j].at));
+        }
+        stranded(net, self.size()).map(|at| format!("a street would be left ending at {at:?} outside the blocks"))
     }
 
     /// A point of `segments` where a street of them would end meeting nothing: one no founded
@@ -2985,7 +3057,7 @@ impl StarterCity {
             .into_iter()
             .map(|(c, r)| {
                 let mut parts: Vec<(Part, f64)> =
-                    self.named(&plan, c, r).into_iter().map(|(f, part)| (part, inset_area(&plan.net.faces[f].polygon, half))).collect();
+                    self.named(&plan, c, r).into_iter().map(|(f, part)| (part, inset_area(&plan.net.faces[f].outline(), half))).collect();
                 parts.sort_by(|a, b| a.0.cmp(&b.0));
                 ((c, r), parts)
             })
@@ -3189,11 +3261,6 @@ fn mouths(net: &plan::Network, j: usize, corner: &dyn Fn(usize) -> [f64; 2]) -> 
             along(corner(i)).max(along(corner((i + n - 1) % n)))
         })
         .collect()
-}
-
-/// A junction the streets of `net` make where a street ends meeting nothing, if one.
-fn dangling(net: &plan::Network) -> Option<[f64; 2]> {
-    net.junctions[net.declared..].iter().find(|j| j.legs.len() < 2).map(|j| j.at)
 }
 
 /// Whether a founded street can be reached from `net`'s junction `from` along its links.
@@ -3448,6 +3515,55 @@ mod tests {
     }
 
     #[test]
+    fn a_street_may_end_within_a_block_as_a_cul_de_sac_but_not_in_a_band_or_too_near_the_streets_round_it() {
+        let mut c = city();
+        let street = |points: &[[f64; 2]]| Street { points: points.to_vec(), bends: Vec::new() };
+        let refusal = |c: &StarterCity, s: &Street| c.street_refusal(s, StreetLimits::NONE);
+        // Up from the first row's street into the south-west block, x 200 to 320 and y 200 to 320.
+        let spur = street(&[[260.0, 200.0], [260.0, 260.0]]);
+        assert_eq!(refusal(&c, &spur), None);
+        // Into the band at the west edge, where it would end on nothing.
+        assert_eq!(
+            refusal(&c, &street(&[[200.0, 260.0], [100.0, 260.0]])).unwrap(),
+            "the street would end at [100.0, 260.0] outside the blocks"
+        );
+        // The head needs a street's width and two sidewalks, 24 m, between it and the streets round
+        // the block, so the kerb round the head and the building line round that have room.
+        assert_eq!(
+            refusal(&c, &street(&[[260.0, 200.0], [260.0, 300.0]])).unwrap(),
+            "the street would end at [260.0, 300.0], too near the streets round its block for its turning head"
+        );
+        assert_eq!(refusal(&c, &street(&[[260.0, 200.0], [260.0, 295.0]])), None);
+        let (before, ends) = (c.plan().graph.clone(), c.ends().len());
+        c.open_streets(std::slice::from_ref(&spur));
+        // The block stays whole: the spur's two kerbs join its four, the south one cut at the mouth,
+        // and each takes an equal share of its trips. Its ground is its outline drawn in, the
+        // slit the spur makes closed again.
+        assert_eq!(c.cut(1, 1), None);
+        let kerbs = c.kerbs(1, 1);
+        assert_eq!(kerbs.len(), 7);
+        assert_eq!(c.kerb_shares(&kerbs), vec![1.0 / 7.0; 7]);
+        assert!(c.ends().iter().any(|e| e.place == Place::Block(1, 1, Part::Whole) && e.on == kerbs));
+        assert_eq!(c.ends().len(), ends);
+        let ground = c.block_ground(1, 1);
+        assert_eq!(ground.len(), 1);
+        assert_eq!(ground[0], vec![[308.0, 212.0], [212.0, 212.0], [212.0, 308.0], [308.0, 308.0]]);
+        // The mouth cuts the row's street in two each way, and the spur runs out and back.
+        let g = c.plan().graph.clone();
+        assert_eq!((g.link_count(), g.junction_count()), (before.link_count() + 4, before.junction_count() + 2));
+        // A street may end on the spur, which it cuts both ways; taking the spur down would leave it
+        // joined to nothing.
+        let branch = street(&[[260.0, 230.0], [290.0, 230.0]]);
+        assert_eq!(refusal(&c, &branch), None);
+        c.open_streets(std::slice::from_ref(&branch));
+        assert_eq!(c.kerbs(1, 1).len(), 11);
+        assert_eq!(c.demolish_street_refusal(&spur).unwrap(), "a street would be left at [260.0, 230.0] joined to no founded street");
+        assert_eq!(c.demolish_street_refusal(&branch), None);
+        c.take_down_streets(&[branch, spur]);
+        assert_eq!((c.kerbs(1, 1).len(), c.plan().graph.link_count()), (4, before.link_count()));
+    }
+
+    #[test]
     fn a_second_street_across_a_block_cuts_it_in_quarters_and_taken_down_leaves_halves() {
         let mut c = city();
         let up = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
@@ -3657,7 +3773,8 @@ mod tests {
         let err = |from: &str, to: &str| free_with(from, to).unwrap_err();
         // A street ends on the edge or on another street, never on nothing, along the edge or
         // through a corner, and the streets close off a block and join up.
-        assert!(err("[640.0, 514.0]]", "[640.0, 400.0]]").contains("on no other street"));
+        assert!(err("[640.0, 514.0]]", "[640.0, 100.0]]").contains("on no other street and not within a block"));
+        assert!(err("[640.0, 514.0]]", "[640.0, 505.0]]").contains("too near the streets round its block for its turning head"));
         assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [0.0, 195.0]]").contains("along the edge"));
         assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 0.0], [900.0, 195.0]]").contains("corner"));
         assert!(err("[[0.0, 150.0], [900.0, 195.0]]", "[[0.0, 150.0], [950.0, 195.0]]").contains("leaves the map"));
