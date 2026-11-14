@@ -54,3 +54,10 @@ At 62a0ee37 the third refusal read "a street with a bend: the street from [320.0
 street, from the founded junction at [320, 200] through [370, 250] and up to the founded street
 at y = 320, is refused instead for crossing the T's street at y = 260 22 m from its end on the
 street at x = 392, inside the least spacing. Every other line is unchanged.
+
+At 1b6f49f3 the second refusal is a street from the founded junction at [500, 200] up to
+[500, 300], 20 m short of the street at y = 320: "the street would end at [500.0, 300.0], too
+near the streets round its block for its turning head". The street it replaced, 40 m up from
+[362, 200], ended loose at 62a0ee37 and from 1751068f may end within a block; its mouth lay
+30 m from the junction at [392, 200], so the junction spacing refused it instead and the case
+showed nothing of a street's end. Every other line is unchanged.

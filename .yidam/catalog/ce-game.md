@@ -1426,3 +1426,34 @@ sixths, block (1, 2)'s eighths and quarters under frontage against a fifth each 
 and the three shares left when the longest kerb of (1, 1) West is closed. The crate's 130
 tests pass in release. At 80176a1d the kerb-split-probe example joins the probe run list
 after cut-block-probe.
+
+At 1751068f a street by points may end within a block: street_refusal refuses a street that
+"would end at {:?} outside the blocks", a one-leg junction not on the edge whose leg out is on
+no face's kerbs (stranded_at), and one that "would end at {:?}, too near the streets round its
+block for its turning head", whose head does not lie within the face's outline drawn in by the
+street's width and two sidewalks (head_room); Map::refusal refuses the same on a founded map;
+bands() starts and breaks only at one-leg junctions on the edge; block_ground, parts and the
+touched-face check read the face's outline; and left_refusal, which demolish_refusal and
+demolish_street_refusal share, refuses leaving a street "joined to no founded street" before
+one "ending outside the blocks", since a street left with heads at both ends closes no face.
+A test builds a spur up from the first row's street 60 m into block (1, 1): the block keeps
+one part with seven kerbs at a seventh each and its ground the outline with the slit closed,
+the graph gains four links and two junctions, a branch off the spur cuts it both ways to
+eleven kerbs, and the spur cannot be taken down while the branch stands. At db3d9c6b Bend
+carries `head`, bend_at reads a one-leg junction off the edge as a bend of π with no radius,
+lay() runs each lane into the head on into its lane out, BendDefaults carries head_radius
+from game_cul_de_sac_radius, and bend_caps caps the head's two links at the relation's speed
+at it; a test finds the head the one bend, the cap of 16.6 km/h on exactly the two links, the
+lanes in running into the lanes out, and the intersections one more, the mouth's T. At
+69a55cc2 walkway() tells an open end from a gate, lays the head's sidewalks beside the leg as
+a gate's and runs them on to two corner nodes beyond the head, joined, with no end;
+inset_with_caps draws a polygon in with two points at a vertex where its sides run back along
+one another, and face_walls reads such a vertex as a corner, measures the room on the outline,
+and lays the building line and the kerb walls from the capped inset. A test finds the spur
+adds ten walls within the block, the kerb and building line caps at 269 and 272 m among them,
+the two sidewalks meeting at [249.5, 270.5] and [270.5, 270.5], no new sidewalk crossing a
+wall and no end added; Cross Lane stopped at [640, 400] founds the free city with three
+blocks, its head in one, and the same 22 walkway ends. The crate's 133 tests pass in release.
+At 3570e579 the cul-de-sac-probe example joins the probe run list after kerb-split-probe, and
+at 1b6f49f3 free-street-probe's short street stops 20 m short of the next, refused for its
+head where the junction spacing refused the old one first.

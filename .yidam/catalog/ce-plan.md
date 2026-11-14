@@ -55,3 +55,8 @@ streets round it"; kerbs_of() takes the face's kerbs, "cut them into sides at ea
 starting after one, then take the sides anticlockwise from the lowest", a side being a run of
 links with one direction. All 118 of the crate's tests pass unchanged, the digest test among
 them. walkway() still reads the grid.
+
+At dd30af66 outline() is "the polygon with every slit removed: a vertex whose two neighbours
+are one point, the head of a street that ends within the face, goes with one of them, until
+none is left", and Face::outline gives a face's; a test removes a spur's slit from a square and
+leaves a polygon without one as it was.
