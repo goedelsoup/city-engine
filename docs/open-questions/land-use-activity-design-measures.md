@@ -7,10 +7,20 @@ city-engine never writes to a corpus.
 parameter nodes `parameter/clifton-2015-urban-context-adjustment-model-i-beta-0.yml` to
 `-beta-3-intersection-density.yml`, the dimension `built-environment-dimension/design.yml`
 and the finding `finding/ewing-cervero-2010-vmt-elasticities.yml`.
-**Status:** open. The engine measures intersection density and adjusts nothing by it; until
-the pack exports a design effect it reads Ewing and Cervero's two elasticities around the pack
-as unexported gameplay defaults, `design-vmt-elasticity` and `design-walking-elasticity`, with
-Clifton's half-mile buffer as `design-buffer-radius`.
+**Status:** answered at `e9ee8a9b`, the engine's re-pin at land-use-activity's `f4f05c1`
+(its phase `design-effects`, settled at `42eb3f5`). The pack exports design's effects: on vehicle-miles
+traveled by sign and at −0.12 (Ewing and Cervero 2010) and −0.14 (Stevens 2017), two estimates
+neither held as governing, as density's are; on walking at 0.39, with a basis saying the
+measure pools walk trip counts with the probability or share of walking. The model node now
+says Clifton's models apply only to ITE's 5 to 6 p.m. rate at LU 851, 925 and 932 within each
+measure's range, that β0 to β3 are what is applied, and that the standardized coefficient ranks
+the measures and adjusts nothing; its coefficients stay unexported on the area unit, as before.
+Neither source says what counts as an intersection: the design node holds whether a count of
+junctions of three or more legs matches what the studies counted as `[open]`, so nothing typed
+goes out and `intersection-legs` stays a gameplay default, now on that open claim. The engine
+retired `design-vmt-elasticity` and `design-walking-elasticity`, reads the pack's effects, and
+the probe prints them beside its own, fitted to nothing; `design-buffer-radius` stays, the
+buffer still unexported.
 
 ---
 
