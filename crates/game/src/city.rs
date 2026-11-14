@@ -191,14 +191,19 @@ pub struct Street {
 }
 
 /// A bend: a point between a street's first and last where the plan makes a junction of two legs
-/// that turn, with no control. Each piece either side of it is capped at the speed the pack's
+/// that turn, with no control, or a cul-de-sac's head, where a street ends within a block and
+/// turns back on itself. Each piece either side of it is capped at the speed the pack's
 /// fastest-path relation gives for its radius; no arc is laid.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bend {
-    /// The radius the street gives it, m, if it does; else it is taken at the gameplay default.
+    /// The radius the street gives it, m, if it does; else it is taken at the gameplay default,
+    /// a bend's or a cul-de-sac's head's.
     pub radius: Option<f64>,
-    /// How far the street turns at it, radians; straight on would be 0.
+    /// How far the street turns at it, radians; straight on would be 0, and a head turns π.
     pub deflection: f64,
+    /// Whether it is a cul-de-sac's head: a junction of one leg, not on the city's edge, where
+    /// the street's lanes in run on into its lanes out.
+    pub head: bool,
 }
 
 /// Intersections per area: over the city, and around each of its blocks within a buffer of the
@@ -2323,6 +2328,14 @@ impl StarterCity {
                 }
             }
         }
+        // At a cul-de-sac's head a street turns back on itself: its lanes in run on into its lanes
+        // out, as through a bend, and a vehicle sweeps round the head in one.
+        let size = self.size();
+        for junction in net.junctions.iter().filter(|j| !at_edge(j.at, size)) {
+            if let [leg] = junction.legs.as_slice() {
+                straight(&mut g, leg.into, leg.out);
+            }
+        }
         // Where two streets meet end to end, each runs on into the other.
         for (j, junction) in net.junctions.iter().enumerate() {
             if junction.legs.len() != 2 {
@@ -2933,10 +2946,15 @@ impl StarterCity {
 
     /// The bend at `net`'s junction `j`, if it is one: a junction of two legs that turn, at a point
     /// between the first and the last of a street by points, founded or built, with the radius the
-    /// street gives it. Two streets' ends meeting there, or the lattice's corner, make a junction
-    /// and not a bend, and their turning speed stays the connectors' question.
+    /// street gives it; or a cul-de-sac's head, a junction of one leg within a block, with none.
+    /// Two streets' ends meeting there, or the lattice's corner, make a junction and not a bend,
+    /// and their turning speed stays the connectors' question; a gate is neither.
     fn bend_at(&self, net: &plan::Network, j: usize) -> Option<Bend> {
         let junction = &net.junctions[j];
+        if let [_] = junction.legs.as_slice() {
+            let head = !at_edge(junction.at, self.size());
+            return head.then_some(Bend { radius: None, deflection: std::f64::consts::PI, head: true });
+        }
         let [a, b] = junction.legs.as_slice() else { return None };
         let deflection = std::f64::consts::PI - wrap(b.bearing - a.bearing).abs();
         if deflection < ANGLE_TOL {
@@ -2946,7 +2964,7 @@ impl StarterCity {
         let built = self.streets.iter().map(|s| (&s.points, &s.bends));
         founded.chain(built).find_map(|(points, bends)| {
             let i = points[1..points.len() - 1].iter().position(|&p| near(p, junction.at))?;
-            Some(Bend { radius: bends.get(i).copied(), deflection })
+            Some(Bend { radius: bends.get(i).copied(), deflection, head: false })
         })
     }
 

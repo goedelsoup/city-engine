@@ -272,7 +272,18 @@ pub fn game_bend_speed(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, C
 /// The radius a bend in a street by points is taken at where the street gives none, m: the
 /// gameplay default `bend-radius`, not a corpus claim.
 pub fn game_bend_radius(defaults: &ChoicesFile) -> Result<f64, String> {
-    let id = "bend-radius";
+    game_radius(defaults, "bend-radius")
+}
+
+/// The radius a vehicle turns back with at a cul-de-sac's head, where a street ends within a
+/// block, m: the gameplay default `cul-de-sac-radius`, not a corpus claim. The pack's
+/// fastest-path relation at it caps the street's last piece, out and back, as at a bend.
+pub fn game_cul_de_sac_radius(defaults: &ChoicesFile) -> Result<f64, String> {
+    game_radius(defaults, "cul-de-sac-radius")
+}
+
+/// The gameplay default `id`, a radius in m: a gap of kind Absent, a number with its unit, above 0.
+fn game_radius(defaults: &ChoicesFile, id: &str) -> Result<f64, String> {
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     if c.gap_kind != pack::defaults::GapKind::Absent {
         return Err(format!("{id} must be a gap of kind Absent"));

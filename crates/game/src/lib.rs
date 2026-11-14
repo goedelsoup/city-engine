@@ -179,7 +179,12 @@ impl MicroDefaults {
             left_turn: starter_city_left_turn(&td)?,
             bend: {
                 let (set, speed) = binding::game_bend_speed(&td, &defaults)?;
-                BendDefaults { set, speed, radius: binding::game_bend_radius(&defaults)? }
+                BendDefaults {
+                    set,
+                    speed,
+                    radius: binding::game_bend_radius(&defaults)?,
+                    head_radius: binding::game_cul_de_sac_radius(&defaults)?,
+                }
             },
         })
     }
@@ -188,14 +193,17 @@ impl MicroDefaults {
 /// How a bend in a street by points is driven: the pieces either side of it are capped, on both
 /// tiers, at the speed the pack's fastest-path speed–radius relation gives for its radius, in the
 /// cross-slope set named by the gameplay default `bend-speed-cross-slope`, with its id; a bend
-/// the street gives no radius for is taken at `radius` m (gameplay default `bend-radius`). The
-/// relation is a roundabout design relation whose corpus says it overpredicts on a curve drivers
-/// are slowing into; taking it for a street's bend is the engine's choice.
+/// the street gives no radius for is taken at `radius` m (gameplay default `bend-radius`), and a
+/// cul-de-sac's head, where a street ends within a block and turns back on itself, at
+/// `head_radius` m (gameplay default `cul-de-sac-radius`). The relation is a roundabout design
+/// relation whose corpus says it overpredicts on a curve drivers are slowing into; taking it for
+/// a street's bend, or its turning head, is the engine's choice.
 #[derive(Debug, Clone)]
 pub struct BendDefaults {
     pub set: String,
     pub speed: CurveSpeed,
     pub radius: f64,
+    pub head_radius: f64,
 }
 
 /// The meso flow–density curve the game loads links with, with the id of the IDM set it is
@@ -5630,15 +5638,17 @@ impl Game {
 
     /// The speed each link's desired speed is capped at, m/s, if it ends at a bend: the pack's
     /// relation at the bend's radius, or at the gameplay default's where the street gives none,
-    /// and the lesser where both its ends are bends ([`BendDefaults`]).
+    /// a cul-de-sac's head at its own default's, and the lesser where both its ends are bends
+    /// ([`BendDefaults`]).
     fn bend_caps(&self) -> Vec<Option<f64>> {
         let bends = self.city.bends();
-        let BendDefaults { speed, radius, .. } = &self.defaults.bend;
+        let BendDefaults { speed, radius, head_radius, .. } = &self.defaults.bend;
         let g = self.lens.meso().graph();
+        let cap = |b: city::Bend| speed.at(if b.head { *head_radius } else { b.radius.unwrap_or(*radius) });
         (0..g.link_count())
             .map(|l| {
                 let link = g.link(LinkId(l));
-                [link.from, link.to].iter().filter_map(|j| bends[j.0]).map(|b| speed.at(b.radius.unwrap_or(*radius))).reduce(f64::min)
+                [link.from, link.to].iter().filter_map(|j| bends[j.0]).map(cap).reduce(f64::min)
             })
             .collect()
     }
@@ -6399,6 +6409,48 @@ mod tests {
     }
 
     #[test]
+    fn a_cul_de_sac_s_head_is_a_bend_where_a_street_turns_back_on_itself_at_the_head_radius() {
+        let root = pack::repo_root().unwrap();
+        let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
+        let mut g = game();
+        let BendDefaults { speed, head_radius, .. } = g.defaults().bend.clone();
+        assert_eq!(head_radius, 6.0);
+        let (xs, ys) = g.city().lattice();
+        // Up from the first row's street into the middle of the south-west block.
+        let spur = Street { points: vec![[xs[2], ys[1]], [xs[2], ys[2]]], bends: Vec::new() };
+        let (links, junctions) = (g.lens().meso().graph().link_count(), g.lens().meso().graph().junction_count());
+        g.build_street(&spur, &b).unwrap();
+        g.set_speed(1.0);
+        while !g.street_works().is_empty() {
+            g.frame(0.01);
+        }
+        let graph = g.lens().meso().graph();
+        assert_eq!((graph.link_count(), graph.junction_count()), (links + 4, junctions + 2));
+        let head = (0..graph.junction_count()).map(JunctionId).find(|&j| graph.junction(j).position == [xs[2], ys[2]]).unwrap();
+        let bends = g.city().bends();
+        assert_eq!(bends[head.0], Some(city::Bend { radius: None, deflection: std::f64::consts::PI, head: true }));
+        assert_eq!(bends.iter().flatten().count(), 1);
+        // The street's last piece, out and back, is capped at the relation at the head's radius,
+        // about 17 km/h, and no other link is; its lanes in run on into its lanes out.
+        let cap = speed.at(head_radius);
+        assert!((cap * 3.6 - 16.6).abs() < 0.1, "{}", cap * 3.6);
+        let spur_links: Vec<LinkId> =
+            (0..graph.link_count()).map(LinkId).filter(|&l| graph.link(l).from == head || graph.link(l).to == head).collect();
+        assert_eq!(spur_links.len(), 2);
+        for l in (0..graph.link_count()).map(LinkId) {
+            assert_eq!(g.link_cap(l), spur_links.contains(&l).then_some(cap), "link {}", l.0);
+        }
+        let into = spur_links.iter().find(|&&l| graph.link(l).to == head).unwrap();
+        let out = spur_links.iter().find(|&&l| graph.link(l).from == head).unwrap();
+        for &lane in &graph.link(*into).lanes {
+            let next = graph.successors(lane);
+            assert!(!next.is_empty() && next.iter().all(|n| graph.link(*out).lanes.contains(n)), "lane {} goes to {next:?}", lane.0);
+        }
+        // The mouth, a T, is one intersection more; the head is none.
+        assert_eq!(g.city().design_measures(400.0, 3).intersections, game().city().design_measures(400.0, 3).intersections + 1);
+    }
+
+    #[test]
     fn a_bend_in_a_street_by_points_caps_the_pieces_either_side_at_the_pack_s_relation() {
         let root = pack::repo_root().unwrap();
         let b = StreetBuildingDefaults { construction: 0.0, ..StreetBuildingDefaults::load(&root).unwrap() };
@@ -6409,8 +6461,8 @@ mod tests {
             }
         };
         let mut g = game();
-        let BendDefaults { set, speed, radius } = g.defaults().bend.clone();
-        assert_eq!((set.as_str(), radius), ("cross-slope-e-minus-0-02", 30.0));
+        let BendDefaults { set, speed, radius, head_radius } = g.defaults().bend.clone();
+        assert_eq!((set.as_str(), radius, head_radius), ("cross-slope-e-minus-0-02", 30.0, 6.0));
         // The relation in SI: 3.4614 mph at 1 ft, to the 0.3673, so 18.8 mph at 100 ft.
         assert!((speed.at(100.0 * 0.3048) - 3.4614 * 100f64.powf(0.3673) * 0.44704).abs() < 1e-9);
         let (xs, ys) = g.city().lattice();
