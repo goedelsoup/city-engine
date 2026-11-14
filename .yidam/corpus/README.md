@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 13v / 0i / 0o | 2v / 0i / 0o | 76 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 14v / 0i / 0o | 2v / 0i / 0o | 79 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 67v / 7i / 0o | 9v / 0i / 0o | 337 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 68v / 7i / 0o | 9v / 0i / 0o | 341 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -62,12 +62,12 @@ Sorted by: kind, then alphabetically.
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 22v / 3i / 0o | 1v / 0i / 0o | 110 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
-| [a-street-may-end-within-a-block-as-a-cul-de-sac.yml](design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml) | design-decision | A street by points may end within a block, as a cul-de-sac whose head turns vehicles back and walkers round | 9 | 7v / 2i / 0o | 3v / 0i / 0o | 88 |
+| [a-street-may-end-within-a-block-as-a-cul-de-sac.yml](design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml) | design-decision | A street by points may end within a block, as a cul-de-sac whose head turns vehicles back and walkers round | 9 | 8v / 2i / 0o | 3v / 0i / 0o | 96 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 12v / 9i / 0o | 1v / 0i / 0o | 84 |
 | [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 12v / 12i / 0o | 1v / 0i / 0o | 98 |
 | [bends-are-two-leg-junctions-capped-by-the-relation.yml](design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml) | design-decision | A bend in a street by points is a two-leg junction, and the pieces either side are capped at the fastest-path relation's speed | 13 | 8v / 3i / 1o | 5v / 0i / 0o | 116 |
-| [block-trips-split-over-its-kerbs.yml](design-decision/block-trips-split-over-its-kerbs.yml) | design-decision | A block's trips start and end at its four kerbs, an equal share on each | 6 | 7v / 4i / 0o | 4v / 0i / 0o | 83 |
+| [block-trips-split-over-its-kerbs.yml](design-decision/block-trips-split-over-its-kerbs.yml) | design-decision | A block's trips start and end at its kerbs, each its frontage's share | 6 | 8v / 5i / 0o | 4v / 0i / 0o | 94 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [budget-totalled-only-within-a-price-year.yml](design-decision/budget-totalled-only-within-a-price-year.yml) | design-decision | The city's budget is shown line by line and totalled only within a price year | 5 | 7v / 2i / 0o | 2v / 2i / 0o | 53 |
 | [built-streets-lie-on-a-lattice.yml](design-decision/built-streets-lie-on-a-lattice.yml) | design-decision | The player builds streets on a lattice round the grid, behind works, and the city is laid again as they open | 4 | 22v / 9i / 0o | 3v / 0i / 0o | 110 |
@@ -176,7 +176,7 @@ Sorted by: kind, then alphabetically.
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 35 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
-| [kerb-split.yml](engine-choice/kerb-split.yml) | engine-choice | Kerb split: a block's trips split equally over its kerbs, frontage offered for a trial | 5 | 3v / 0i / 0o | 3v / 0i / 0o | 47 |
+| [kerb-split.yml](engine-choice/kerb-split.yml) | engine-choice | Kerb split: a block's trips split over its kerbs by frontage, equal kept for comparison | 5 | 4v / 0i / 0o | 3v / 0i / 0o | 60 |
 | [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
