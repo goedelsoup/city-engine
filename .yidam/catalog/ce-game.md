@@ -1413,3 +1413,16 @@ At e9ee8a9b DesignMeasureDefaults carries the pack's two VMT effects and one wal
 place of the two retired comparators; the test reads 804.672 m, 3, −0.12 and −0.14 on
 vehicle-miles, 0.39 on walking and model-i's −0.117, and the game still adjusts nothing by
 them. The crate's 129 tests pass in release.
+
+At d688dc08 End carries share, each kerb's share of the end's trips aligned with on and off,
+and StarterCity::kerb_shares gives a gate one and a block's kerbs equal shares or their
+lengths over their sum as StarterCity::kerb_split, copied from MacroDefaults.kerb_split in
+load_text, says; a closed kerb is dropped and the shares left renormalised. The trips' spread,
+respread, set_sources and build_meso's headways read the share in place of a quarter, and
+Game::set_kerb_split lays the city again under the other split, a no-op when it is the same
+and refused while the city is still being laid. The founded test asserts a quarter each, and
+a new test reads the gates' one, the whole block's quarters, the cut halves' thirds and
+sixths, block (1, 2)'s eighths and quarters under frontage against a fifth each under equal,
+and the three shares left when the longest kerb of (1, 1) West is closed. The crate's 130
+tests pass in release. At 80176a1d the kerb-split-probe example joins the probe run list
+after cut-block-probe.
