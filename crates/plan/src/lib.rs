@@ -95,6 +95,11 @@ pub struct Laid {
 
 /// A face the streets enclose: its corners, the junctions round it, clockwise, so the face is on
 /// the right of each of its kerbs, which are the links round it in that order, and its area, m².
+///
+/// A street that ends inside the face, a cul-de-sac, is traced out and back, so the polygon
+/// carries its points twice as a slit from the face's boundary to the street's head, and both
+/// of its links are the face's kerbs; the area is unchanged, the slit enclosing none, and
+/// [`outline`](Self::outline) is the boundary alone.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Face {
     pub polygon: Vec<Point>,
@@ -102,7 +107,27 @@ pub struct Face {
     pub area: f64,
 }
 
+/// `polygon` with its slits removed: a vertex whose neighbours are one point is a slit's head,
+/// and goes with one of them, until none is left. A polygon with no slit is returned as it is.
+pub fn outline(polygon: &[Point]) -> Vec<Point> {
+    let mut p = polygon.to_vec();
+    loop {
+        let n = p.len();
+        let Some(i) = (n >= 3).then(|| (0..n).find(|&i| key(p[(i + n - 1) % n]) == key(p[(i + 1) % n]))).flatten() else {
+            return p;
+        };
+        let j = (i + 1) % n;
+        p.remove(i.max(j));
+        p.remove(i.min(j));
+    }
+}
+
 impl Face {
+    /// The face's boundary: its polygon with every cul-de-sac's slit removed ([`outline`]).
+    pub fn outline(&self) -> Vec<Point> {
+        outline(&self.polygon)
+    }
+
     /// Whether `p` lies inside the face: a ray from it eastward crosses the face's edges an odd
     /// number of times. A point on an edge is on neither side for certain.
     pub fn contains(&self, p: Point) -> bool {
@@ -550,6 +575,31 @@ mod tests {
         assert_eq!(net.face_at([300.0, 100.0]), None, "beyond the last street");
         assert_eq!(net.face_at([-1.0, 100.0]), None);
         assert_eq!(net.faces.iter().filter(|f| f.contains([120.0, 180.0])).count(), 1);
+    }
+
+    #[test]
+    fn a_street_ending_inside_a_block_slits_its_face_and_the_outline_closes_it_again() {
+        let mut lay = grid(3, 100.0, 50.0);
+        // From the south street of the middle block up to a bend, then on to a head inside it.
+        lay.street(vec![[190.0, 150.0], [190.0, 200.0], [210.0, 220.0]], false);
+        let net = lay.resolve().unwrap();
+        let head = net.junction_at([210.0, 220.0]).unwrap();
+        assert_eq!(net.junctions[head].legs.len(), 1);
+        assert_eq!(net.junctions[net.junction_at([190.0, 150.0]).unwrap()].legs.len(), 3);
+        // The block is one face still, of the same area, with the spur's four links among its
+        // kerbs and its points out and back in its polygon.
+        let f = net.face_at([160.0, 160.0]).unwrap();
+        let face = &net.faces[f];
+        assert!((face.area - 10_000.0).abs() < 1e-9);
+        assert_eq!(face.kerbs.len(), 9);
+        assert_eq!(face.polygon.len(), 9);
+        assert_eq!(face.polygon.iter().filter(|&&p| p == [190.0, 200.0]).count(), 2);
+        assert_eq!(face.outline(), vec![[250.0, 150.0], [190.0, 150.0], [150.0, 150.0], [150.0, 250.0], [250.0, 250.0]]);
+        assert_eq!(net.faces.iter().filter(|f| f.polygon.len() != f.outline().len()).count(), 1);
+        // The head lies in the face, which is the one at its centre still.
+        assert_eq!(net.face_at([210.0, 220.0]), Some(f));
+        assert_eq!(face.centre(), [200.0, 200.0]);
+        assert_eq!(outline(&[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0]]), vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0]]);
     }
 
     #[test]
