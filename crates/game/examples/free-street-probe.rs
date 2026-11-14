@@ -3,8 +3,9 @@
 //! block exactly as the lattice's two segments do; one 48 m from the block's east side, which cuts
 //! it into parts the lattice cannot name; an east–west street from the founded street to that one,
 //! making a T off the lattice; and the refusals a street meets — one 20 m from a founded street,
-//! inside the least junction spacing (a gameplay default), one that stops short of the next street
-//! and so ends loose, and one with a bend that crosses the T's street 22 m from its end. It prints
+//! inside the least junction spacing (a gameplay default), one that stops 20 m short of the next
+//! street, too near it for the turning head a cul-de-sac needs, and one with a bend that crosses
+//! the T's street 22 m from its end. It prints
 //! the city's links and trip ends, the block's parts with their dwellings
 //! and floor, the vehicles a day on the new streets, the vehicle-km a day beside homes, and the
 //! level at the block's most exposed façade (`Game::block_lden`), each beside the city's as
@@ -131,14 +132,16 @@ fn main() -> Result<(), String> {
         points: vec![[point([5, 1])[0] - 20.0, point([4, 1])[1]], [point([5, 1])[0] - 20.0, point([4, 3])[1]]],
         bends: Vec::new(),
     };
-    let short = Street { points: vec![[x - 30.0, point([4, 1])[1]], [x - 30.0, point([4, 1])[1] + 40.0]], bends: Vec::new() };
+    let short = Street { points: vec![point([6, 1]), [point([6, 1])[0], point([6, 3])[1] - 20.0]], bends: Vec::new() };
     let bent = Street {
         points: vec![point([3, 1]), [point([3, 1])[0] + 50.0, point([3, 1])[1] + 50.0], [point([3, 1])[0] + 50.0, point([3, 3])[1]]],
         bends: Vec::new(),
     };
-    for (name, s) in
-        [("20 m from a founded street", near), ("stopping short of the next street", short), ("with a bend across the T's street", bent)]
-    {
+    for (name, s) in [
+        ("20 m from a founded street", near),
+        ("stopping 20 m short of the next street", short),
+        ("with a bend across the T's street", bent),
+    ] {
         println!("a street {name}: {}", city.street_refusal(&s, b.limits()).unwrap_or_else(|| "not refused".into()));
     }
     // Demolished, the block is whole again.
