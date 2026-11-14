@@ -263,7 +263,9 @@ open claim, which is allowed and must be labelled.
   "frontage"` in `gameplay-defaults.toml`, switched by `Game::set_kerb_split`: on the founded
   city the two splits coincide; with block (1, 1) cut north–south 305 vehicles a day move
   between links; on the free city 648 move, the day's vehicle-km rise 0.1% and the walk share
-  falls from 0.0827 to 0.0822. The game runs on the equal split, awaiting confirmation.
+  falls from 0.0827 to 0.0822. *Confirmed* after the run, as the follow-up phase
+  `kerb-frontage-default`: the game runs on frontage, and equal stays the value the binding
+  takes for comparison.
 - **Cul-de-sacs.** A street ending at nothing was refused through phase 4; allow it, with
   turning at its end, only if play asks for it. *Allowed* after the run, as the follow-up phase
   `cul-de-sacs`: a street may end within a block, its head a one-leg junction where vehicles
