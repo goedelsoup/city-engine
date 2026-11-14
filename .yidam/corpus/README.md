@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 11v / 0i / 0o | 2v / 0i / 0o | 67 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 12v / 0i / 0o | 2v / 0i / 0o | 73 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 64v / 7i / 0o | 9v / 0i / 0o | 318 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 65v / 7i / 0o | 9v / 0i / 0o | 322 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 7v / 2i / 0o | — | 55 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -55,7 +55,7 @@ Sorted by: kind, then alphabetically.
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 10v / 1i / 0o | 1v / 0i / 0o | 53 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 45v / 7i / 0o | 3v / 0i / 0o | 190 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 47v / 7i / 0o | 3v / 0i / 0o | 201 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 32v / 2i / 0o | 2v / 0i / 0o | 157 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
@@ -89,7 +89,7 @@ Sorted by: kind, then alphabetically.
 | [heavy-trips-follow-the-assignment.yml](design-decision/heavy-trips-follow-the-assignment.yml) | design-decision | Heavy trips follow the assignment's own routes, as its marked trips | 3 | 4v / 2i / 0o | 2v / 0i / 0o | 41 |
 | [homes-send-the-qrfm-trucks.yml](design-decision/homes-send-the-qrfm-trucks.yml) | design-decision | Homes send the QRFM's single-unit and combination trucks, twice their destinations a dwelling | 3 | 3v / 2i / 0o | 2v / 0i / 0o | 35 |
 | [idm-desired-gap-floored.yml](design-decision/idm-desired-gap-floored.yml) | design-decision | The engine's IDM floors the dynamic part of the desired gap at zero | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 28 |
-| [intersection-density-is-measured-and-adjusts-nothing.yml](design-decision/intersection-density-is-measured-and-adjusts-nothing.yml) | design-decision | Intersection density is measured over the city and around each block, and adjusts nothing | 11 | 5v / 2i / 0o | 2v / 0i / 0o | 89 |
+| [intersection-density-is-measured-and-adjusts-nothing.yml](design-decision/intersection-density-is-measured-and-adjusts-nothing.yml) | design-decision | Intersection density is measured over the city and around each block, and adjusts nothing | 11 | 6v / 2i / 1o | 2v / 0i / 0o | 106 |
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 5 | 7v / 0i / 0o | 3v / 1i / 0o | 50 |
 | [ledger-borrows-its-carried-shortfall.yml](design-decision/ledger-borrows-its-carried-shortfall.yml) | design-decision | The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 57 |
@@ -159,9 +159,9 @@ Sorted by: kind, then alphabetically.
 | [bend-speed-cross-slope.yml](engine-choice/bend-speed-cross-slope.yml) | engine-choice | Bend speed cross slope: the e = −0.02 set of the fastest-path relation, for every bend | 5 | 3v / 1i / 0o | 2v / 0i / 0o | 37 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 7v / 3i / 0o | 3v / 0i / 0o | 54 |
-| [design-buffer-radius.yml](engine-choice/design-buffer-radius.yml) | engine-choice | Design buffer radius: Clifton's half mile, read around the pack | 6 | 2v / 0i / 0o | 3v / 0i / 0o | 39 |
-| [design-vmt-elasticity.yml](engine-choice/design-vmt-elasticity.yml) | engine-choice | Design VMT elasticity: Ewing and Cervero's −0.12, read around the pack as a comparator | 6 | 2v / 0i / 0o | 3v / 0i / 0o | 43 |
-| [design-walking-elasticity.yml](engine-choice/design-walking-elasticity.yml) | engine-choice | Design walking elasticity: Ewing and Cervero's 0.39, read around the pack as a comparator | 6 | 2v / 0i / 0o | 3v / 0i / 0o | 41 |
+| [design-buffer-radius.yml](engine-choice/design-buffer-radius.yml) | engine-choice | Design buffer radius: Clifton's half mile, read around the pack | 6 | 3v / 0i / 0o | 3v / 0i / 0o | 44 |
+| [design-vmt-elasticity.yml](engine-choice/design-vmt-elasticity.yml) | engine-choice | Design VMT elasticity: Ewing and Cervero's −0.12, read around the pack as a comparator (retired) | 6 | 4v / 0i / 0o | 3v / 0i / 0o | 54 |
+| [design-walking-elasticity.yml](engine-choice/design-walking-elasticity.yml) | engine-choice | Design walking elasticity: Ewing and Cervero's 0.39, read around the pack as a comparator (retired) | 6 | 4v / 0i / 0o | 3v / 0i / 0o | 52 |
 | [development-pace.yml](engine-choice/development-pace.yml) | engine-choice | Development pace: a year's round, at a tenth of the floor supply elasticity's decade | 7 | 8v / 3i / 0o | 4v / 0i / 0o | 64 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays (retired) | 6 | 17v / 10i / 0o | 3v / 0i / 0o | 108 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
@@ -170,7 +170,7 @@ Sorted by: kind, then alphabetically.
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: 5.7 one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 12v / 8i / 0o | 3v / 0i / 0o | 90 |
-| [intersection-legs.yml](engine-choice/intersection-legs.yml) | engine-choice | Intersection legs: a junction of three or more legs counts | 6 | 2v / 0i / 0o | 3v / 0i / 0o | 40 |
+| [intersection-legs.yml](engine-choice/intersection-legs.yml) | engine-choice | Intersection legs: a junction of three or more legs counts | 6 | 3v / 0i / 1o | 3v / 0i / 0o | 51 |
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 35 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
