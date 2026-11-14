@@ -266,6 +266,14 @@ description: |
   did, to the digest. [verified] Source: [the game](../../catalog/ce-game.md) at bedb80ff, [the
   free city](../../catalog/ce-free-city.md) at a806e4e5, and [the grid
   decision](../design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml).
+  From 1751068f a street by points may end within a block, as [a cul-de-sac](../design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml):
+  the head is a one-leg junction whose kerbs join the block's, read from db3d9c6b as a bend of
+  π capped at the relation's speed at [the head radius](../engine-choice/cul-de-sac-radius.yml),
+  and from 69a55cc2 the walkway's sidewalks meet round it and the walls follow the slit
+  (StarterCity::street_refusal, StarterCity::bends, StarterCity::walkway); an end in the band
+  and a head too near the streets round its block are refused. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 1751068f, db3d9c6b and 69a55cc2, and [the cul-de-sac
+  probe](../../catalog/ce-cul-de-sac-probe.md) at 3570e579.
   From 7783d100 the game measures land-use-activity's design dimension and applies it to
   nothing: StarterCity::design_measures counts the plan's junctions of three or more legs over
   the city and within a buffer of each block's centre, the disc clipped to the city's extent, and

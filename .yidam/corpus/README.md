@@ -22,9 +22,9 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 13v / 0i / 0o | 2v / 0i / 0o | 76 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 66v / 7i / 0o | 9v / 0i / 0o | 329 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 67v / 7i / 0o | 9v / 0i / 0o | 337 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
-| [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 7v / 2i / 0o | — | 55 |
+| [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
 | [sim-core-capture.yml](component/sim-core-capture.yml) | component | sim-core::capture — trips a mixed-use development keeps on site | 1 | 4v / 0i / 0o | — | 32 |
@@ -56,16 +56,17 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 10v / 1i / 0o | 1v / 0i / 0o | 53 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 47v / 7i / 0o | 3v / 0i / 0o | 201 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 32v / 2i / 0o | 2v / 0i / 0o | 157 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 22v / 3i / 0o | 1v / 0i / 0o | 110 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
+| [a-street-may-end-within-a-block-as-a-cul-de-sac.yml](design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml) | design-decision | A street by points may end within a block, as a cul-de-sac whose head turns vehicles back and walkers round | 9 | 7v / 2i / 0o | 3v / 0i / 0o | 88 |
 | [area-rates-keep-their-basis.yml](design-decision/area-rates-keep-their-basis.yml) | design-decision | A rate per floor area names its area in its unit, gross floor or gross leasable | 2 | 7v / 3i / 0o | 1v / 0i / 0o | 36 |
 | [assignment-convergence-is-an-engine-setting.yml](design-decision/assignment-convergence-is-an-engine-setting.yml) | design-decision | The assignment stops at a relative gap of 1e-4, an engine setting | 3 | 12v / 9i / 0o | 1v / 0i / 0o | 84 |
 | [assignment-runs-off-the-frame.yml](design-decision/assignment-runs-off-the-frame.yml) | design-decision | The assignment runs off the frame and takes effect a set game time later | 2 | 12v / 12i / 0o | 1v / 0i / 0o | 98 |
-| [bends-are-two-leg-junctions-capped-by-the-relation.yml](design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml) | design-decision | A bend in a street by points is a two-leg junction, and the pieces either side are capped at the fastest-path relation's speed | 11 | 7v / 2i / 1o | 5v / 0i / 0o | 102 |
+| [bends-are-two-leg-junctions-capped-by-the-relation.yml](design-decision/bends-are-two-leg-junctions-capped-by-the-relation.yml) | design-decision | A bend in a street by points is a two-leg junction, and the pieces either side are capped at the fastest-path relation's speed | 13 | 8v / 3i / 1o | 5v / 0i / 0o | 116 |
 | [block-trips-split-over-its-kerbs.yml](design-decision/block-trips-split-over-its-kerbs.yml) | design-decision | A block's trips start and end at its four kerbs, an equal share on each | 6 | 7v / 4i / 0o | 4v / 0i / 0o | 83 |
 | [bottleneck-capacity-from-exported-model.yml](design-decision/bottleneck-capacity-from-exported-model.yml) | design-decision | A bottleneck's macro capacity comes from the one exported speed–density model | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 24 |
 | [budget-totalled-only-within-a-price-year.yml](design-decision/budget-totalled-only-within-a-price-year.yml) | design-decision | The city's budget is shown line by line and totalled only within a price year | 5 | 7v / 2i / 0o | 2v / 2i / 0o | 53 |
@@ -132,7 +133,7 @@ Sorted by: kind, then alphabetically.
 | [stop-or-go-at-line-change.yml](design-decision/stop-or-go-at-line-change.yml) | design-decision | Each vehicle decides once to stop or go when a line stops being green | 2 | 26v / 16i / 0o | 1v / 0i / 0o | 177 |
 | [street-albedo-aged-by-resurfacing.yml](design-decision/street-albedo-aged-by-resurfacing.yml) | design-decision | The streets' asphalt albedo is aged from each street's last resurfacing | 4 | 3v / 4i / 0o | 1v / 2i / 0o | 40 |
 | [street-improvements-priced-in-their-cost-year.yml](design-decision/street-improvements-priced-in-their-cost-year.yml) | design-decision | A street's improvement costs its HERS-ST class's price a lane-mile, in 2002 dollars and no other year's | 5 | 4v / 3i / 0o | 3v / 1i / 0o | 44 |
-| [streets-are-built-by-points.yml](design-decision/streets-are-built-by-points.yml) | design-decision | The player builds a street by its points, off the lattice, and it joins the streets it ends on | 8 | 13v / 3i / 1o | 4v / 0i / 0o | 132 |
+| [streets-are-built-by-points.yml](design-decision/streets-are-built-by-points.yml) | design-decision | The player builds a street by its points, off the lattice, and it joins the streets it ends on | 9 | 13v / 3i / 1o | 4v / 0i / 0o | 137 |
 | [taxable-value-follows-price.yml](design-decision/taxable-value-follows-price.yml) | design-decision | A dwelling's taxable value moves with its block's price of a dwelling's floor | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 41 |
 | [three-fidelity-tiers.yml](design-decision/three-fidelity-tiers.yml) | design-decision | Three fidelity tiers, with micro simulation inside a lens | 9 | 28v / 12i / 0o | 7v / 0i / 0o | 198 |
 | [tolerances-at-stated-precision.yml](design-decision/tolerances-at-stated-precision.yml) | design-decision | A stated figure is never held tighter than its last digit | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 27 |
@@ -159,6 +160,7 @@ Sorted by: kind, then alphabetically.
 | [bend-speed-cross-slope.yml](engine-choice/bend-speed-cross-slope.yml) | engine-choice | Bend speed cross slope: the e = −0.02 set of the fastest-path relation, for every bend | 5 | 3v / 1i / 0o | 2v / 0i / 0o | 37 |
 | [ciccone-hall-elasticity.yml](engine-choice/ciccone-hall-elasticity.yml) | engine-choice | Ciccone–Hall elasticity: summed by γ (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [cordon-charge-days-a-year.yml](engine-choice/cordon-charge-days-a-year.yml) | engine-choice | Cordon charge days a year: 250, about a year's weekdays | 5 | 7v / 3i / 0o | 3v / 0i / 0o | 54 |
+| [cul-de-sac-radius.yml](engine-choice/cul-de-sac-radius.yml) | engine-choice | Cul-de-sac radius: 6 m, the turn a vehicle makes back at a street's end | 7 | 3v / 1i / 0o | 3v / 0i / 0o | 47 |
 | [design-buffer-radius.yml](engine-choice/design-buffer-radius.yml) | engine-choice | Design buffer radius: Clifton's half mile, read around the pack | 6 | 3v / 0i / 0o | 3v / 0i / 0o | 44 |
 | [design-vmt-elasticity.yml](engine-choice/design-vmt-elasticity.yml) | engine-choice | Design VMT elasticity: Ewing and Cervero's −0.12, read around the pack as a comparator (retired) | 6 | 4v / 0i / 0o | 3v / 0i / 0o | 54 |
 | [design-walking-elasticity.yml](engine-choice/design-walking-elasticity.yml) | engine-choice | Design walking elasticity: Ewing and Cervero's 0.39, read around the pack as a comparator (retired) | 6 | 4v / 0i / 0o | 3v / 0i / 0o | 52 |

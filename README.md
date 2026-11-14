@@ -245,7 +245,8 @@ slice of traffic:
   segments do, to the link, and the links' vehicles a day match within 1e-6; 48 m from the
   block's east side it leaves parts of 127.06 and 70.59 dwellings, and an east–west street from
   the founded street to it makes a T off the lattice, 620 vehicles a day on the new streets;
-  one 20 m from a founded street, one stopping short of the next and one whose bend would cross
+  one 20 m from a founded street, one stopping 20 m short of the next, too near it for a
+  turning head, and one whose bend would cross
   the T's street 22 m from its end are refused (`--example free-street-probe`). `Game::demolish_street` takes one down and
   `Game::set_control_at` switches a junction it makes; saves record it as `[[street]]` with its
   points, and a lattice save loads as before.
@@ -293,6 +294,20 @@ slice of traffic:
   bends, and the speed a car takes a turn at stays open. The corpus's own warning, that the
   relation overpredicts on a curve drivers are slowing into, and TTI's advice against using it
   for a corner turn, are quoted beside the choice, which is the engine's.
+  A street by points may end within a block, as a cul-de-sac: its end is a junction of one leg
+  where every lane in runs on into the lane out, a bend of π, and the street's last piece out
+  and back is capped at the relation's speed at the gameplay default `cul-de-sac-radius`, 6 m,
+  4.62 m/s, since no corpus the engine reads sizes a turning head; traffic-design's U-turn node
+  holds STATS19 collision counts and no geometry. Both kerbs face the block the head lies in,
+  which stays one block with the street's kerbs among its own, and the head counts no
+  intersection; the sidewalks run on round the head between its kerb and the building line and
+  meet, so a walker turns round and the walkway gains no end, and the block's walls follow the
+  slit the street makes. The head needs a street's width and two sidewalks between it and the
+  streets round the block, 24 m on the starter city, and a street that would end in the band,
+  on nothing, is refused as before. A spur 60 m into the starter city's south-west block makes
+  the block seven kerbs, a seventh of its trips each, carries 195 vehicles a day out and 198
+  back, and adds one intersection, the T at its mouth; Cross Lane stopped short of Hill Street
+  leaves the free city three blocks instead of four (`--example cul-de-sac-probe`).
   The viewer's `R` key enters build mode: the nearest buildable segment is drawn dashed, a click
   picks it, Enter builds and Escape lets go, and before building the readout gives the cost and
   a forecast laid off the frame (`Game::laying`) of the vehicles a day on the new streets and
@@ -1734,7 +1749,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**297 nodes** · 19 open · 302 sources · claims 2344v / 1024i / 39o · edges 675v / 21i / 0o · genesis 2026-10-18
+**299 nodes** · 19 open · 303 sources · claims 2359v / 1028i / 39o · edges 681v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

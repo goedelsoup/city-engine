@@ -1,0 +1,88 @@
+class: design-decision
+label: A street by points may end within a block, as a cul-de-sac whose head turns vehicles back and walkers round
+description: |
+  From 1751068f a street built or founded by points may end within a block: its end is a
+  junction of one leg, the head, and the street's two kerbs join the kerbs of the block it
+  lies in, which stays one block, each kerb an equal share of its trips under [the kerb
+  split](../engine-choice/kerb-split.yml), its ground the face's outline with the slit the
+  street makes closed. A street that would end in the band round the grid, on nothing, is
+  refused as before, with the reason that it ends outside the blocks, and one whose head would
+  lie nearer than a street's width and two sidewalks, 24 m on the starter city, to the streets
+  round its block is refused, since the kerb round the head and the building line round that
+  would have no room; a demolition that would leave a street joined to no founded street, or
+  ending outside the blocks, is refused. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at 1751068f, and [the plan crate](../../catalog/ce-plan.md) at dd30af66, whose outline()
+  removes a polygon's slits. The lattice's streets still end only on a street or the edge:
+  a lattice segment into a block part way is no segment of the lattice. [verified] Source: the
+  game crate at 1751068f.
+  **The head is a bend of π.** From db3d9c6b the head is read as a bend, as [bends as two-leg
+  junctions](bends-are-two-leg-junctions-capped-by-the-relation.yml) reads a street's interior
+  points: every lane in runs on into the lane out, the deflection is π, and the street's last
+  piece out and back is capped at the fastest-path relation's speed at [the head
+  radius](../engine-choice/cul-de-sac-radius.yml), 6 m, 4.62 m/s, where a bend without a radius
+  of its own takes 30 m; a head on the edge is a gate, not a bend. The head counts no
+  intersection in the design measures, having one leg; the T at the street's mouth counts one.
+  [verified] Source: the game crate at db3d9c6b, and [the cul-de-sac probe](../../catalog/ce-cul-de-sac-probe.md)
+  at 3570e579. A vehicle's turn is the sweep of its lane's connector from the piece in to the
+  piece out, with no length, as a bend's is; the time the sweep takes is what the cap costs
+  along the last piece, 4.1 s for the half circle at 6 m if a vehicle held the cap's speed round
+  it, and nothing more. [inference]
+  **Walkers turn round, and the walls follow the slit.** From 69a55cc2 the two sidewalks of a
+  street that ends within a block run on past the head, half a sidewalk and the half street
+  beyond it and the same out from the axis, and meet, so a walker turns round there and the
+  walkway gains no end; the kerb and the building line are drawn in round the slit as a square
+  cap each, 9 m and 12 m beyond the head on the starter city, by an inset that treats a vertex
+  where the polygon turns back on itself as a corner, and the block's walls follow them, so no
+  sidewalk the street adds crosses a wall. [verified] Source: the game crate at 69a55cc2.
+  **What the probe finds.** A spur 60 m up from the first row's street into the starter city's
+  south-west block makes the block seven kerbs of four, each a seventh of its trips, 159 trip
+  ends a day; the piece out to the head carries 195 vehicles a day and the piece back 198, the
+  three a day's difference the trips that start on the piece out and leave by the piece back;
+  the day's vehicle trips go from 42,122 to 42,118 and its vehicle-km from 155,411 to 155,385,
+  the walk share from 0.0984 to 0.0985, the intersections from 16 to 17, and the walkway from
+  96 nodes, 32 ends and 180 walls to 104, 32 and 188. Cross Lane ended at [640, 400], short of
+  Hill Street, leaves the free city three blocks instead of four, the head's block eight kerbs
+  of 100 to 335 m at an eighth each, 851 vehicles a day out and 855 back, nine intersections
+  instead of ten, and the busiest hour's mean drive between blocks 41.8 s instead of 43.4.
+  [verified] Source: the cul-de-sac probe at 3570e579. The free city's figures move more than
+  the starter's because stopping Cross Lane short takes a through street out of the network,
+  and the drive falls because the trips of a block that was two now start and end on kerbs
+  nearer the rest; both are evidence about the engine's assignment on a changed plan, not
+  about cul-de-sacs in cities. [inference]
+  **Why allow it.** [The proposal](../../../docs/proposals/free-geometries.md) kept a street
+  ending at nothing refused through its phases and left allowing it to a person; the person
+  chose, at the end of the free-geometries run, to allow it with a U-turn at the end rather
+  than refuse it or turn vehicles in three. The choice is play's: a player laying a street into
+  a block should not have to reach the far side. [verified] Source: the proposal's decision
+  line at 277bd45a. The turn's room and time are a draft question for traffic-design,
+  [the U-turn at a street's end](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md),
+  whose only node on the manoeuvre, `maneuver/u-turn.yml` at 0bd97e7b, holds STATS19 collision
+  counts and no geometry. [verified] Source: the draft at 277bd45a.
+properties:
+  status: decided
+  decided_at: "1751068f"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/plan.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-plan
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: streets-are-built-by-points.yml
+    relationship: related-to
+  - target: bends-are-two-leg-junctions-capped-by-the-relation.yml
+    relationship: related-to
+  - target: block-trips-split-over-its-kerbs.yml
+    relationship: related-to
+  - target: ../engine-choice/cul-de-sac-radius.yml
+    relationship: related-to
+  - target: ../engine-choice/kerb-split.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

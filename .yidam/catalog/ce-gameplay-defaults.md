@@ -904,3 +904,10 @@ nodes at f4f05c1.
 At 50ddd8c2 kerb-split is added, equal, on land-use-activity with an absent gap: no corpus the
 engine reads says where a use's vehicles meet the street. Frontage is offered for a trial, and
 the entry says what the kerb-split probe measures it moves.
+
+At db3d9c6b cul-de-sac-radius is added, 6 m, on traffic-design with an absent gap: the U-turn
+node at 0bd97e7b describes the manoeuvre and counts its collisions and gives no time, speed,
+radius or width, and no node sizes a turning head. The entry gives the sweep's 12 m across
+between the 7 m from inner lane to inner lane and the 14 m from outer to outer across an 18 m
+street, the relation's 4.6 m/s there and the half circle's 4 s, and names the probe and the
+head bend the city reports.

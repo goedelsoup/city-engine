@@ -734,6 +734,17 @@ rationale = "The −0.02 set gives the lower speed of the two at every radius, a
 used_by = "binding::game_bend_speed, through game::MicroDefaults::load, which reads the set's exponent B from the pack."
 
 [[entry]]
+id = "cul-de-sac-radius"
+not_a_corpus_claim = true
+value = 6
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "absent"
+gap = "A street may end within a block, and a vehicle that reaches its end turns back in one sweep. traffic-design's U-turn node, at 0bd97e7b, describes the manoeuvre as a vehicle reversing its direction of travel in one forward sweep, crossing the opposing lanes to join them, and holds STATS19's counts of the collisions it is recorded in; no node gives the radius a vehicle turns back with, the time the sweep takes or the width it needs, and the corner radius node's kerb returns of 1.5 to 15 m are a junction's corner, not a turning head."
+rationale = "A cul-de-sac's head is taken as a bend of 6 m radius, with no turning circle laid: a sweep 12 m across, between the 7 m from the centre of the inner lane in to the centre of the inner lane out and the 14 m from outer lane to outer lane across an 18 m street, so it stays within the street's own width. The pack's fastest-path relation at 6 m caps the street's last piece, out and back, at about 4.6 m/s, 17 km/h, so the half circle takes about 4 s. The figure is a gameplay value, labelled as one; the draft question to traffic-design asks what the corpus can say of the manoeuvre's geometry."
+used_by = "binding::game_cul_de_sac_radius, through game::MicroDefaults::load; game::Game::sign_streets caps each link that ends at a cul-de-sac's head at the pack's relation at this radius, and game::StarterCity::bends reports the head as a bend turning π."
+
+[[entry]]
 id = "fastest-path-speed-radius-coefficient"
 not_a_corpus_claim = true
 value = 3.4614

@@ -141,6 +141,16 @@ description: |
   at 0bd97e7b. A draft now asks for the coefficients, the relation's fidelity beyond macro, and
   a radius for a city street's bend. [verified] Source:
   [the bend radius draft](../../../docs/open-questions/traffic-design-bend-radius.md).
+  **The turn at a street's end, at db3d9c6b.** A street that ends within a block turns a
+  vehicle back on [6 m](../engine-choice/cul-de-sac-radius.yml), a gameplay default with an
+  absent gap, capped at the same relation's speed there, 4.62 m/s. The corpus's U-turn node at
+  0bd97e7b describes the manoeuvre as one forward sweep across the opposing lanes and holds
+  STATS19 counts of the collisions it is in, and no time, speed, radius or width; no node sizes
+  a turning head or a dead end. [verified] Source: traffic-design's maneuver/u-turn.yml at
+  0bd97e7b, read and not written, and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at db3d9c6b. A draft asks for the room and time of the turn, whether a dead end's turn is the
+  node's one sweep, and a U-turn kind of its own. [verified] Source:
+  [the U-turn at a street's end draft](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md).
 properties:
   corpus: traffic-design
   pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
