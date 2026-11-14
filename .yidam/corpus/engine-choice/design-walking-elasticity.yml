@@ -1,6 +1,17 @@
 class: engine-choice
-label: "Design walking elasticity: Ewing and Cervero's 0.39, read around the pack as a comparator"
+label: "Design walking elasticity: Ewing and Cervero's 0.39, read around the pack as a comparator (retired)"
 description: |
+  Retired at e9ee8a9b. land-use-activity's pack, re-pinned at f4f05c1, exports design's effect on
+  walking from pathway/design-increases-walking.yml at 0.39, verified, Ewing and Cervero 2010's
+  weighted average over seven studies, two controlling for self-selection, with a basis saying
+  the outcome is walk trip counts in some studies and the probability or share of walking in
+  others, pooled; the binding reads it as the one walking DesignEffect and the probe prints it
+  beside the engine's walk share and walked trips. [verified] Source:
+  [the pack](../../catalog/pack-land-use-activity.md) and
+  [the binding crate](../../catalog/ce-binding.md), both read at e9ee8a9b. The gameplay
+  defaults no longer hold the entry, and the binding refuses to run while they do. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at e9ee8a9b. The rest
+  gives the entry while it stood.
   A gameplay default, not a corpus claim: from 7e1e4bbd the design measures probe prints 0.39,
   Ewing and Cervero's weighted elasticity of walking to intersection density over seven studies
   and the strongest of any D's, beside the engine's own arc elasticity of the walk share, as the

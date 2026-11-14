@@ -1,6 +1,17 @@
 class: engine-choice
-label: "Design VMT elasticity: Ewing and Cervero's −0.12, read around the pack as a comparator"
+label: "Design VMT elasticity: Ewing and Cervero's −0.12, read around the pack as a comparator (retired)"
 description: |
+  Retired at e9ee8a9b. land-use-activity's pack, re-pinned at f4f05c1, exports design's effect on
+  vehicle-miles traveled three times from pathway/design-reduces-vmt.yml: by sign, and at −0.12,
+  Ewing and Cervero 2010's weighted average over six studies none controlling for self-selection,
+  and at −0.14, Stevens 2017's meta-regression controlling for self-selection and publication
+  bias, each verified with its basis and neither held as governing, as density's two are; the
+  binding reads them as DesignEffect, elasticity, tier and basis, and the probe prints them.
+  [verified] Source: [the pack](../../catalog/pack-land-use-activity.md) and
+  [the binding crate](../../catalog/ce-binding.md), both read at e9ee8a9b. The gameplay
+  defaults no longer hold the entry, and the binding refuses to run while they do. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at e9ee8a9b. The rest
+  gives the entry while it stood.
   A gameplay default, not a corpus claim: from 7e1e4bbd the design measures probe prints −0.12,
   Ewing and Cervero's weighted elasticity of vehicle-miles travelled to intersection density
   over six studies, beside the engine's own arc elasticity of the kilometres a person trip, as

@@ -1,6 +1,6 @@
 ---
 name: city-engine design measures probe
-description: An example that measures land-use-activity's design dimension over the starter city and around each block, intersections of three or more legs within Clifton's half mile, cuts the nine blocks north–south one after another, and sets the engine's kilometres a person trip and walk share against the density beside Ewing and Cervero's −0.12 and 0.39, fitting nothing; on the free city it measures only.
+description: An example that measures land-use-activity's design dimension over the starter city and around each block, intersections of three or more legs within Clifton's half mile, cuts the nine blocks north–south one after another, and sets the engine's kilometres a person trip and walk share against the density beside the pack's design effects, −0.12 and −0.14 on vehicle-miles and 0.39 on walking, fitting nothing; on the free city it measures only.
 type: report
 location:
   - kind: file
@@ -66,3 +66,25 @@ And with `-- maps/free-city.toml`, the measures only, a free map's blocks not be
       (4, 0)  ( 316.1,  410.7)             10    0.6300   15.87
       the day: 30805 person trips, walk share 0.0827, 28560 vehicle trips, 113203.4 vehicle-km, 3.675 km a person trip, 3.964 km a vehicle trip
     a free map's blocks are not cut; the measures and the day are the probe's output here
+
+Re-read at e9ee8a9b. The probe reads the pack's design effects and prints them with their
+bases, and adds the walked trips' arc elasticity; its measures and the day are unchanged, the
+nine cuts ending at 48.48 a km² with +0.035 of the kilometres a person trip, −0.060 of the walk
+share and −0.102 of the walked trips, against the pack's −0.12 and −0.14 on vehicle-miles and
+0.39 on walking. The free city's output is as before. The header's lines on the pack:
+
+      the pack exports 12 effects, 4 from the design dimension; on vehicle-miles traveled: Decrease
+      the engine counts a junction of 3 or more legs within 804.7 m of a block's centre, clipped to the city; whether that is what the studies counted the corpus holds open
+
+The cuts:
+
+      cut    a km²  person trips  walk share  vehicle-km  km a person trip  km a vehicle trip  | arc elasticity from founded: km a person trip  walk share  walked trips  | corpus VMT -0.12 and -0.14, walking 0.39
+      (1, 1)   31.16         46579      0.0982    155336.4             3.335              3.694  | +0.013  -0.019  -0.036
+      (2, 1)   34.63         46486      0.0981    155263.1             3.340              3.699  | +0.014  -0.015  -0.033
+      (3, 1)   38.09         46394      0.0978    155410.6             3.350              3.709  | +0.019  -0.018  -0.037
+      (1, 2)   39.82         46301      0.0976    155129.6             3.350              3.708  | +0.017  -0.023  -0.045
+      (2, 2)   41.55         46013      0.0967    154972.4             3.368              3.723  | +0.028  -0.042  -0.077
+      (3, 2)   43.28         45911      0.0964    155131.0             3.379              3.733  | +0.033  -0.045  -0.082
+      (1, 3)   45.01         45819      0.0961    154867.4             3.380              3.733  | +0.031  -0.049  -0.087
+      (2, 3)   46.75         45670      0.0955    154802.8             3.390              3.740  | +0.034  -0.056  -0.098
+      (3, 3)   48.48         45578      0.0952    154769.9             3.396              3.745  | +0.035  -0.060  -0.102

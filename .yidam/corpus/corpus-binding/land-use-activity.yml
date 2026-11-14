@@ -170,9 +170,20 @@ description: |
   07e5023d. The draft question asks the corpus to export the two effects, to say what Model I is
   for in an engine, and what counts as an intersection. [verified] Source:
   [the draft question](../../catalog/oq-lua-design-measures.md) at 2c6aeb47.
+  Re-pinned at e9ee8a9b, at f4f05c1, the pack adds four effects from the design dimension, on
+  vehicle-miles traveled by sign and at −0.12 and −0.14, two estimates neither held as
+  governing, and on walking at 0.39 with a basis that pools walk trip counts with the share of
+  walking, and nothing else changes: 12 effects, 9 models, 29 parameter sets, 648 parameter
+  values, 5 scenarios and 6 fixtures. The engine retires the two comparators, reads the pack's
+  effects and applies them to nothing; intersection-legs stands on the design node's [open]
+  claim about what the studies counted, and design-buffer-radius stands unchanged. [verified]
+  Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md), re-read at
+  e9ee8a9b, [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at e9ee8a9b. The question is answered. [verified]
+  Source: [the question](../../catalog/oq-lua-design-measures.md) at df5972c2.
 properties:
   corpus: land-use-activity
-  pack_commit: f966ab0498eff15cb38c72b31b4a984f8440c5e5
+  pack_commit: f4f05c166a0634ce2c498c65bf36d394911637d1
 links:
   - target: ../component/pack.yml
     relationship: read-by

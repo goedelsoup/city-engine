@@ -510,3 +510,12 @@ the design dimension as its cause, naming the deletion owed. DesignMeasures carr
 the legs, the two elasticities and the set's id with its β_std. CLIFTON_URBAN_CONTEXT_NODE is
 model/clifton-2015-urban-context-adjustment.yml and DESIGN_DIMENSION_NODE
 built-environment-dimension/design.yml.
+
+At e9ee8a9b game_design_measures reads design's effects from the pack: every effect whose cause
+is DESIGN_DIMENSION_NODE and whose measure is VMT_MEASURE_NODE, each required to be a decrease
+with a relative, dimensionless, negative magnitude, and exactly one whose measure is
+WALKING_MEASURE_NODE, an increase and positive, each carried as DesignEffect with id,
+elasticity, tier and basis. It refuses to run while the gameplay defaults still hold
+design-vmt-elasticity or design-walking-elasticity, naming the deletion owed, and requires
+intersection-legs to be a count whose gap is open on the design node. DesignMeasures carries
+the buffer, the legs, the VMT effects, the walking effect and model-i's β_std.

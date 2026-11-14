@@ -892,3 +892,11 @@ binding::game_design_measures refuses it. Read by binding::game_design_measures 
 game::DesignMeasureDefaults::load, and by game::StarterCity::design_measures, which the design
 measures probe prints. check-spans holds the three unexported spans to their nodes at
 f966ab04.
+
+At e9ee8a9b design-vmt-elasticity and design-walking-elasticity are deleted, the pack at f4f05c1
+exporting the effects they stood in for. intersection-legs keeps its 3 and its gap becomes an
+open claim on built-environment-dimension/design.yml, quoting the node's account of what Ewing
+and Cervero and Clifton et al. count and do not define and its [open] on whether a count of
+junctions of three or more legs matches what the studies counted; design-buffer-radius stands,
+its gap naming the pack at f4f05c1. check-spans holds the twelve unexported spans to their
+nodes at f4f05c1.

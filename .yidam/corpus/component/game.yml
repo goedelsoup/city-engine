@@ -274,6 +274,10 @@ description: |
   probe sets the engine's figures beside the corpus's. [verified] Source: [the
   game](../../catalog/ce-game.md) at 7783d100 and 07e5023d, and [the
   decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
+  From e9ee8a9b DesignMeasureDefaults carries the pack's design effects, two on vehicle-miles
+  and one on walking, each with its elasticity, tier and basis, in place of the two retired
+  comparators, and still applies them to nothing; the test reads −0.12, −0.14 and 0.39 from the
+  pack at f4f05c1. [verified] Source: [the game](../../catalog/ce-game.md) at e9ee8a9b.
 properties:
   crate: game
   source_path: crates/game
