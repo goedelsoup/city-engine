@@ -147,3 +147,15 @@ floor-supply-years and regional-growth). Its output:
 
 Where the probe ran to the round in which nothing grew, at 10, its twelve rounds now all grow,
 about one dwelling each.
+
+Read again at 791a1fe9, with the tax on floor for work a sixth column, each column two
+characters wider. Its first rows:
+
+    round  dwellings  weekday ESALs  over design  most up  most down  sooner  later   street improvements    water main renewal         water charges          property tax         cordon charge tax on floor for work
+        0       1560        26901.3            0     0.0%       0.0%       0      0                 260.2                 146.5                 757.7                2450.0                   0.0                 356.7
+        1       1561        26901.8           26     0.5%      -0.4%       0      0                 260.3                 146.5                 758.2                2470.6                   0.0                 359.7
+        2       1562        26902.2           22     0.4%      -0.3%       0      0                 258.9                 146.5                 758.7                2491.3                   0.0                 362.7
+
+Over twelve rounds the new column rises from 356.7 to 394.8 thousand 2025 dollars a year on the
+same floor, as the regional growth raises every block's price; the dwellings' tax rises from
+2450.0 to 2711.6 as before.

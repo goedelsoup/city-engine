@@ -1,0 +1,42 @@
+class: engine-choice
+label: "Office floor value: the Fort Worth low-rise office appraised value a square foot of gross floor"
+description: |
+  A gameplay default, not a corpus claim: every square metre of floor for work in a land use
+  of the 700s is taxed on urban-land-markets' line "Fort Worth low-rise office appraised value
+  per square foot of gross floor, 2025 roll", 115.88 USD2025/ft², 1247.32 a square metre, read
+  by the binding's game_work_floor_values. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at f834bcab and [urban-land-markets'
+  pack](../../catalog/pack-urban-land-markets.md) at adfc721. Its gap is a selection: the pack
+  gives the roll's value for two office classes, low-rise at 115.88 and mid- to high-rise at
+  69.70, and a Dallas–Fort Worth office transaction price, 320 USD2026 a square foot, a metro
+  price of what traded and not of the stock, whose scope says not to set it beside the roll's;
+  a level's office is land use 710, ITE's general office building, and names no height.
+  [verified] Source: the entry's gap. The low-rise line is picked because the starter city's
+  offices hold 10,000 to 20,000 m² on a block, a low-rise's, and the appraised value is land and
+  building together as the roll carries it; reading one class for every office is the engine's
+  doing, not a claim about what an office is worth. [inference] With
+  [retail-floor-value](retail-floor-value.yml) it levies 356.7 thousand 2025 dollars a year on
+  the starter city's 42,500 m² at civic-infrastructure's rate of 0.6725 per 100 (see [the
+  decision to tax floor for
+  work](../design-decision/floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml)).
+  [verified] Source: [the property tax probe](../../catalog/ce-property-tax-probe.md) at fff620d2.
+properties:
+  choice_kind: gameplay-default
+  key: office-floor-value
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: retail-floor-value.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

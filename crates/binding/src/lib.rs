@@ -1388,6 +1388,38 @@ fn dwelling_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64,
     Ok((value.unit.to_si(v), value.unit.year, value.node.clone()))
 }
 
+/// The values the game taxes floor for work on: the lines of urban-land-markets' pack whose
+/// labels gameplay defaults `office-floor-value` and `retail-floor-value` name, each per square
+/// foot of floor, in dollars of one year a square metre. Returns the office value and its node,
+/// the retail value and its node, and their year, which must be the same, the game booking
+/// floor for work on one line.
+pub fn game_work_floor_values(land: &Pack, defaults: &ChoicesFile) -> Result<(f64, String, f64, String, u16), String> {
+    let (office, office_year, office_node) = floor_value(land, defaults, "office-floor-value")?;
+    let (retail, retail_year, retail_node) = floor_value(land, defaults, "retail-floor-value")?;
+    if office_year != retail_year {
+        return Err(format!(
+            "office-floor-value is in {office_year} dollars and retail-floor-value in {retail_year}; the game books floor for work in one year's"
+        ));
+    }
+    Ok((office, office_node, retail, retail_node, office_year))
+}
+
+/// The value a square metre of floor, in dollars of its year, of the line of urban-land-markets'
+/// pack whose label gameplay default `id` names, which must be per square foot, with that year
+/// and its node.
+fn floor_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64, u16, String), String> {
+    let label = choice_str(defaults, id)?;
+    let value = land.values.iter().find(|v| v.label == label).ok_or_else(|| {
+        let labels: Vec<&str> = land.values.iter().map(|v| v.label.as_str()).collect();
+        format!("{id} {label:?} is none of the pack's values: {labels:?}")
+    })?;
+    if value.unit.per != Per::SquareFoot {
+        return Err(format!("{id} names {}, in {}; the game reads a value per square foot of floor", value.node, value.unit));
+    }
+    let v = value.value.ok_or_else(|| format!("{} has no single value", value.node))?;
+    Ok((value.unit.to_si(v), value.unit.year, value.node.clone()))
+}
+
 /// What the game's development levy is charged on: what building a dwelling costs, the single
 /// value of the cost line of urban-land-markets' pack that gameplay default `levy-dwelling-cost`
 /// names, which must be per dwelling, in dollars of its year, with that year and its node.

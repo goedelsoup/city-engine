@@ -31,9 +31,9 @@ fn main() -> Result<(), String> {
     let lines = game.budget(&b, years)?;
     println!("budget lines, thousands of dollars a year, spending averaged over {years} years:");
     for l in &lines {
-        println!("  {:<20} {} dollars", l.label, l.year);
+        println!("  {:<21} {} dollars", l.label, l.year);
     }
-    let heads: Vec<String> = lines.iter().map(|l| format!("{:>20}", l.label)).collect();
+    let heads: Vec<String> = lines.iter().map(|l| format!("{:>22}", l.label)).collect();
     println!("round  dwellings  weekday ESALs  over design  most up  most down  sooner  later{}", heads.join(""));
     for round in 0..=rounds {
         if round > 0 {
@@ -52,7 +52,7 @@ fn main() -> Result<(), String> {
         let now_first = first(&game);
         let sooner = now_first.iter().zip(&founded).filter(|(n, f)| n < f).count();
         let later = now_first.iter().zip(&founded).filter(|(n, f)| n > f).count();
-        let cells: Vec<String> = game.budget(&b, years)?.iter().map(|l| format!("{:>20.1}", l.a_year / 1e3 + 0.0)).collect();
+        let cells: Vec<String> = game.budget(&b, years)?.iter().map(|l| format!("{:>22.1}", l.a_year / 1e3 + 0.0)).collect();
         println!(
             "{round:>5}  {homes:>9.0}  {:>13.1}  {over:>11}  {up:>6.1}%  {down:>8.1}%  {sooner:>6}  {later:>5}{}",
             now.iter().sum::<f64>(),

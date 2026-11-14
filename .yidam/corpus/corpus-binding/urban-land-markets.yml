@@ -98,6 +98,14 @@ description: |
   value, the landowner's premium, the floor values for offices, retail and apartments, or the
   single-family permit valuation; the commercial values would need the tax roll to carry floor
   for work, and the apartment value an area a dwelling. [inference]
+  From f834bcab the engine reads the low-rise office and retail floor values, through the
+  gameplay defaults [office-floor-value](../engine-choice/office-floor-value.yml) and
+  [retail-floor-value](../engine-choice/retail-floor-value.yml), each a selection over the
+  pack's other office class and its metro trade prices, and from a13a163d taxes floor for work
+  on them a square metre in 2025 dollars. The mid- to high-rise office value, the apartment
+  value, the existing-use value, the landowner's premium and the single-family permit valuation
+  stay unread. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  f834bcab and [the game crate](../../catalog/ce-game.md) at a13a163d.
 properties:
   corpus: urban-land-markets
   pack_commit: adfc721cc76a2eb4b85566d856f6a56468095822
