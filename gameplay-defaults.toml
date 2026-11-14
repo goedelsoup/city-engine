@@ -1265,3 +1265,13 @@ open_node = "built-environment-dimension/design.yml"
 gap = "land-use-activity's design dimension node, at the pack's f4f05c1, says Ewing and Cervero name design's measures as block size, the four-way share and intersections per square mile and say no more, that Clifton et al. count intersections per acre from the TIGER 2009 Lines file within a half-mile buffer, and that neither says how many legs make an intersection or whether a dead end, a bend between two segments or a street's end at the edge of the data is one; it holds whether a count of junctions of three or more legs matches what the studies behind the averages counted as [open], so the pack exports nothing for it. The engine's plan has junctions of one, two, three and four legs."
 rationale = "A junction counts as an intersection where three or more legs meet: a bend is a two-leg junction and no choice of way, and a gate, where one street leaves the city, is a one- or two-leg junction. Three is the fewest legs at which a street crosses or joins another, and the figure the game's chosen-control junctions already use. What is counted is the engine's assumption, not a corpus finding, and the corpus says it has no definition to give."
 used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; game::StarterCity::design_measures."
+
+[[entry]]
+id = "kerb-split"
+not_a_corpus_claim = true
+value = "equal"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "A block's trips start and end at its kerbs, the links round the face it stands on with it on their right, and the engine must say how they divide among them. land-use-activity's trip generation gives a use's trip ends and nothing on where a use's vehicles meet the street; a block's uses do not say it either, and no corpus the engine reads holds a driveway or a frontage."
+rationale = "An equal share on each kerb, a quarter on a whole grid block, as the engine has had since it was founded: the split stands for driveways the level does not draw. frontage, each kerb's share its length over the sum of the block's kerbs, so a block cut in halves sends a third of its trips to each long kerb and a sixth to each short one, is offered for a trial and is not the game's; on a whole grid block the two coincide. What each moves is measured by the kerb-split probe. A gameplay value, not a claim about where vehicles meet the street."
+used_by = "binding::game_kerb_split, which takes equal or frontage and refuses any other value, through game::MacroDefaults::load; game::Game::load_text sets it on the city, whose ends carry each kerb's share, which the trips' spread, the meso sources and the lens's source rates read, and game::Game::set_kerb_split switches it for a trial."
