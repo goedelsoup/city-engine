@@ -1408,3 +1408,8 @@ legs and 16 at four; a bend in the free city's Cross Lane adds no intersection a
 block is read over the ground the city has, differing within 300 m; and the loaded defaults are
 804.672 m, 3, −0.12, 0.39 and model-i's −0.117. The crate's 129 tests pass in release. At
 07e5023d the design-measures-probe example joins the probe run list after density-vkt-probe.
+
+At e9ee8a9b DesignMeasureDefaults carries the pack's two VMT effects and one walking effect in
+place of the two retired comparators; the test reads 804.672 m, 3, −0.12 and −0.14 on
+vehicle-miles, 0.39 on walking and model-i's −0.117, and the game still adjusts nothing by
+them. The crate's 129 tests pass in release.

@@ -57,6 +57,23 @@ description: |
   three legs; the design node and Clifton say nothing on which of these counts, so three legs is
   the engine's choice and the draft question asks. [verified] Source: the gameplay defaults at
   7e1e4bbd and the design dimension node at f966ab04.
+  **After the corpus answered.** land-use-activity settled its phase design-effects at 42eb3f5
+  on the engine's question, and the engine re-pinned its pack at f4f05c1 in e9ee8a9b. The pack
+  exports four effects from the design dimension, on vehicle-miles traveled by sign and at −0.12
+  and −0.14, and on walking at 0.39, so the two comparators are
+  [retired](../engine-choice/design-vmt-elasticity.yml) and the binding reads the pack's effects
+  with their bases; the probe prints them beside the engine's figures, now with the walked trips'
+  arc elasticity, −0.102 over the nine cuts, and fits nothing. The decision stands: no trip,
+  mode, rate or distance reads the measure. The model node now says the models apply only to
+  the 5 to 6 p.m. rate at LU 851, 925 and 932 within each measure's range, that β0 to β3 are
+  what is applied and the standardized coefficient ranks the measures and adjusts nothing, and
+  the coefficients stay unexported on the area unit, so the ground for no trial is the corpus's
+  word and no longer the engine's inference. What counts as an intersection the design node
+  holds [open], so [three legs](../engine-choice/intersection-legs.yml) stays the engine's
+  default on an open claim. [verified] Source: [the pack](../../catalog/pack-land-use-activity.md),
+  [the binding crate](../../catalog/ce-binding.md), [the game crate](../../catalog/ce-game.md)
+  and [the design measures probe](../../catalog/ce-design-measures-probe.md) at e9ee8a9b, and
+  [the question](../../catalog/oq-lua-design-measures.md) at df5972c2.
 properties:
   status: decided
   decided_at: "7783d100"

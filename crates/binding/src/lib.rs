@@ -285,32 +285,53 @@ pub fn game_bend_radius(defaults: &ChoicesFile) -> Result<f64, String> {
     Ok(radius)
 }
 
-/// The design measures: how the engine reads intersection density around a block and what the
-/// corpus holds against it, none of which adjusts a trip.
+/// land-use-activity's measure of vehicle-miles traveled, the one its design effects on driving
+/// are on.
+pub const VMT_MEASURE_NODE: &str = "activity-measure/vehicle-miles-traveled.yml";
+/// Its measure of walking: walk trip counts in some studies, the probability or share of walking
+/// in others, pooled.
+pub const WALKING_MEASURE_NODE: &str = "activity-measure/walking.yml";
+
+/// One of the pack's effects of the design dimension with a magnitude: an elasticity to
+/// intersection density, the corpus's, with its tier and the basis the pack states.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DesignEffect {
+    pub id: String,
+    pub elasticity: f64,
+    pub tier: Tier,
+    pub basis: String,
+}
+
+/// What the game measures land-use-activity's design dimension with, and what the corpus holds
+/// against it. Nothing here adjusts a trip; the elasticities are comparators the probe prints
+/// beside the engine's own.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DesignMeasures {
-    /// The radius intersections are counted within of a block's centre, m: Clifton's half-mile
-    /// buffer, read around the pack by the gameplay default `design-buffer-radius`.
+    /// The buffer intersections are counted within of a block's centre, m: Clifton's half mile,
+    /// read around the pack by the gameplay default `design-buffer-radius`.
     pub buffer: f64,
-    /// The fewest legs a junction counts as an intersection with: the gameplay default
-    /// `intersection-legs`, the engine's.
+    /// The fewest legs a junction counts as an intersection with, the gameplay default
+    /// `intersection-legs`, the engine's; the corpus holds whether it matches what the studies
+    /// counted as open.
     pub legs: usize,
-    /// Ewing and Cervero's weighted elasticity of VMT to intersection density, the corpus's
-    /// reading by the gameplay default `design-vmt-elasticity`; a comparator, applied to nothing.
-    pub vmt_elasticity: f64,
-    /// Their elasticity of walking to intersection density, likewise, `design-walking-elasticity`.
-    pub walking_elasticity: f64,
+    /// The pack's effects of design on vehicle-miles traveled that carry a magnitude: Ewing and
+    /// Cervero's −0.12 and Stevens's −0.14, two estimates the corpus holds neither of as
+    /// governing.
+    pub vmt: Vec<DesignEffect>,
+    /// The pack's effect of design on walking, 0.39, on a measure that pools walk trip counts
+    /// with the probability or share of walking.
+    pub walking: DesignEffect,
     /// Clifton's Model I standardized coefficient on intersection density, the one parameter the
-    /// pack exports of the model, with its set's id; the corpus says it is not applied on its own,
-    /// and the engine applies it to nothing.
+    /// pack exports of the model, with its set's id; the corpus says it ranks the measures and
+    /// adjusts nothing, and that the model applies only at three land uses in one hour, none the
+    /// game's, so the engine applies it to nothing.
     pub clifton_beta_std: (String, f64),
 }
 
-/// The design measures from land-use-activity's pack and gameplay-defaults.toml. The buffer and
-/// the two elasticities are read around the pack as unexported defaults; the elasticities are
-/// refused the day the pack exports an effect whose cause is the design dimension, since the
-/// entries are then to be deleted and the pack's read. What counts as an intersection is the
-/// engine's.
+/// The design measures from land-use-activity's pack and gameplay-defaults.toml. The buffer is
+/// read around the pack as an unexported default and the legs as the engine's choice on an open
+/// claim; the elasticities are the pack's, and the two defaults that stood in for them until the
+/// pack exported design's effects are refused if they are still there.
 pub fn game_design_measures(pack: &Pack, defaults: &ChoicesFile) -> Result<DesignMeasures, String> {
     let model =
         pack.models.iter().find(|m| m.node == CLIFTON_URBAN_CONTEXT_NODE).ok_or("pack has no Clifton 2015 urban context adjustment")?;
@@ -323,37 +344,48 @@ pub fn game_design_measures(pack: &Pack, defaults: &ChoicesFile) -> Result<Desig
     }
     let id = "intersection-legs";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if c.gap_kind != pack::defaults::GapKind::Absent || c.unit != Some(Unit::Count) {
-        return Err(format!("{id} must be a gap of kind Absent, a count"));
+    if c.gap_kind != pack::defaults::GapKind::Open || c.open_node.as_deref() != Some(DESIGN_DIMENSION_NODE) || c.unit != Some(Unit::Count) {
+        return Err(format!("{id} must be a gap of kind Open on {DESIGN_DIMENSION_NODE}, a count"));
     }
     let legs = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
     if !(legs >= 3.0 && legs.fract() == 0.0) {
         return Err(format!("{id} is {legs}; an intersection has three or more legs, a whole number"));
     }
-    if let Some(e) = pack.effects.iter().find(|e| e.cause == DESIGN_DIMENSION_NODE) {
-        return Err(format!(
-            "the pack now exports a design effect, {}; delete gameplay defaults design-vmt-elasticity and design-walking-elasticity and read the pack's",
-            e.id
-        ));
+    for id in ["design-vmt-elasticity", "design-walking-elasticity"] {
+        if defaults.get(id).is_some() {
+            return Err(format!("the pack exports design's effects; delete gameplay default {id} and read the pack's"));
+        }
     }
-    let elasticity = |id: &str| -> Result<f64, String> {
-        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-        if c.gap_kind != pack::defaults::GapKind::Unexported || c.unit != Some(Unit::Dimensionless) {
-            return Err(format!("{id} must be a gap of kind Unexported, dimensionless"));
+    let read = |e: &pack::Effect, sign: pack::EffectSign| -> Result<DesignEffect, String> {
+        let m = e.magnitude.as_ref().ok_or_else(|| format!("effect {} has no magnitude", e.id))?;
+        if m.unit != Unit::Dimensionless || !m.relative {
+            return Err(format!("effect {} must be a relative elasticity, unit 1", e.id));
         }
-        let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
-        if !v.is_finite() {
-            return Err(format!("{id} is {v}"));
+        let agrees = match sign {
+            pack::EffectSign::Decrease => m.value < 0.0,
+            pack::EffectSign::Increase => m.value > 0.0,
+            _ => false,
+        };
+        if e.sign != sign || !agrees || !m.value.is_finite() {
+            return Err(format!("effect {} is {} with sign {:?}; it must be {:?} and agree", e.id, m.value, e.sign, sign));
         }
-        Ok(v)
+        Ok(DesignEffect { id: e.id.clone(), elasticity: m.value, tier: e.tier, basis: m.basis.clone() })
     };
-    Ok(DesignMeasures {
-        buffer,
-        legs: legs as usize,
-        vmt_elasticity: elasticity("design-vmt-elasticity")?,
-        walking_elasticity: elasticity("design-walking-elasticity")?,
-        clifton_beta_std: (set.id.clone(), beta),
-    })
+    let design = || pack.effects.iter().filter(|e| e.cause == DESIGN_DIMENSION_NODE);
+    let vmt = design()
+        .filter(|e| e.measure == VMT_MEASURE_NODE && e.magnitude.is_some())
+        .map(|e| read(e, pack::EffectSign::Decrease))
+        .collect::<Result<Vec<_>, _>>()?;
+    if vmt.is_empty() {
+        return Err("the pack has no design effect on vehicle-miles traveled with a magnitude".to_string());
+    }
+    let mut on_walking = design().filter(|e| e.measure == WALKING_MEASURE_NODE);
+    let walking = match (on_walking.next(), on_walking.next()) {
+        (Some(e), None) => read(e, pack::EffectSign::Increase)?,
+        (None, _) => return Err("the pack has no design effect on walking".to_string()),
+        (Some(a), Some(b)) => return Err(format!("the pack has more than one design effect on walking, {} and {}", a.id, b.id)),
+    };
+    Ok(DesignMeasures { buffer, legs: legs as usize, vmt, walking, clifton_beta_std: (set.id.clone(), beta) })
 }
 
 /// The free-start a of the IDM set the game's micro tier drives with, if the set carries one

@@ -120,3 +120,22 @@ hour and the three land uses stay in nodes the pack omits, and the β3 node hold
 ranges "from 0.01 to 0.56" an acre over the 78 sites, the model perhaps not valid outside it,
 verified. The engine reads the buffer and the two elasticities around the pack as gameplay
 defaults and applies the model to nothing.
+
+Re-read at e9ee8a9b, pinned at land-use-activity f4f05c166a06. The pack gains four effects
+from the design dimension and nothing else: 12 effects, 9 models, 29 parameter sets, 648
+parameter values, 5 scenarios and 6 fixtures. design-decreases-vmt is by sign from
+pathway/design-reduces-vmt.yml, "The sign is agreed for intersection density", verified;
+design-decreases-vmt-ewing-cervero-2010 is −0.12 with the basis "elasticity of household or
+individual VMT with respect to intersection/street density; weighted average of 6 studies, none
+controlling for self-selection (Ewing and Cervero 2010, Table 3)", and
+design-decreases-vmt-stevens-2017 is −0.14 with the basis naming Stevens 2017's meta-regression
+controlling for self-selection and publication bias, both verified and dimensionless, relative;
+design-increases-walking is 0.39 from pathway/design-increases-walking.yml, verified, with the
+basis "elasticity of walking with respect to intersection/street density, walking being walk
+trip counts in some studies and the probability or share of walking in others, pooled; weighted
+average of 7 studies, 2 controlling for self-selection (Ewing and Cervero 2010, Table 4)".
+Model I still exports its one parameter and not the buffer or the coefficients. The corpus's
+engine-pack decision at f4f05c1 says the two VMT estimates split as density's do, neither held
+as governing, that Model I's coefficients stay out on the area unit, and that what counts as an
+intersection is [open] in the design node, so nothing typed goes out for it. The engine reads
+the four effects, retires the two comparators and applies the effects to nothing.

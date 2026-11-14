@@ -16,6 +16,17 @@ description: |
   [the game crate](../../catalog/ce-game.md) at 7783d100 and
   [the binding crate](../../catalog/ce-binding.md) at 5b159c07. The draft question asks the
   corpus what counts; see [design measures](../../catalog/oq-lua-design-measures.md).
+  From e9ee8a9b the gap is an open claim and not an absence: the design dimension node at
+  f4f05c1 says Ewing and Cervero name design's measures as block size, the four-way share and
+  intersections per square mile and say no more, that Clifton et al. count intersections per
+  acre from the TIGER 2009 Lines file within a half-mile buffer, and that neither says how many
+  legs make an intersection or whether a dead end, a bend or a street's end at the edge of the
+  data is one; it holds whether a count of junctions of three or more legs matches what the
+  studies counted as [open], so the pack exports nothing for it and the binding requires the
+  entry's gap to be open on that node. The value is unchanged. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at e9ee8a9b, and the design node at
+  f4f05c1, read and not written.
 properties:
   choice_kind: gameplay-default
   key: intersection-legs

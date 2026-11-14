@@ -4,7 +4,7 @@ rev = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
 
 [dependencies.land-use-activity]
 path = "../land-use-activity"
-rev = "f966ab0498eff15cb38c72b31b4a984f8440c5e5"
+rev = "f4f05c166a0634ce2c498c65bf36d394911637d1"
 
 [dependencies.traffic-design]
 path = "../traffic-design"

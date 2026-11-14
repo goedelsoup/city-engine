@@ -447,17 +447,20 @@ nothing: intersections per area over the city and around each block, a junction 
 more legs within Clifton's half-mile buffer of the block's centre, clipped to the city's extent
 (`StarterCity::design_measures`, `--example design-measures-probe`). The pack exports one
 parameter of Clifton's Model I, the standardized coefficient on intersection density, which the
-corpus says is not applied on its own; the model's own coefficients are not exported, and it
-adjusts a p.m. peak rate at Portland convenience stores, restaurants and bars, none of the
-game's uses, so the trial the free-geometries plan named was not built. The pack exports no
-effect from design, so Ewing and Cervero's elasticities to intersection density, −0.12 of
-vehicle-miles and 0.39 of walking, are read around it as labelled gameplay defaults the probe
-prints beside its own. On the starter city the half mile reaches every corner from every
-block, so each reads the city's 27.7 intersections a km²; cutting the nine blocks one after
-another north–south takes it to 48.5, over which the kilometres a person trip rise, an arc
-elasticity of +0.035, and the walk share falls, −0.060: the mode choice has no design term, and
-a cut moves a block's trip ends and takes its strip. The corpus's figures are of a household's
-travel against its own surroundings, so nothing is fitted
+corpus says ranks the measures and adjusts nothing; the model's own coefficients are not
+exported, and the corpus holds the model to apply only to the 5 to 6 p.m. rate at Portland
+convenience stores, restaurants and bars, none of the game's uses, so the trial the
+free-geometries plan named was not built. Since the re-pin at f4f05c1 the pack exports design's
+effects, and the probe prints them beside its own: vehicle-miles fall by sign, at −0.12 and
+−0.14 as two estimates neither held as governing, and walking rises at 0.39 on a measure that
+pools walk trip counts with the share of walking. What counts as an intersection the corpus holds
+`[open]`, so three legs stays a labelled gameplay default. On the starter city the half mile
+reaches every corner from every block, so each reads the city's 27.7 intersections a km²;
+cutting the nine blocks one after another north–south takes it to 48.5, over which the
+kilometres a person trip rise, an arc elasticity of +0.035, the walk share falls, −0.060, and
+the walked trips fall, −0.102: the mode choice has no design term, and a cut moves a block's
+trip ends and takes its strip. The corpus's figures are of a household's travel against its own
+surroundings, so nothing is fitted
 ([docs/open-questions](docs/open-questions/land-use-activity-design-measures.md)).
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
@@ -1724,7 +1727,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**296 nodes** · 17 open · 301 sources · claims 2326v / 1024i / 37o · edges 672v / 21i / 0o · genesis 2026-10-18
+**296 nodes** · 19 open · 301 sources · claims 2337v / 1024i / 39o · edges 672v / 21i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

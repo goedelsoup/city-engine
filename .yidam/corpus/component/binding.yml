@@ -51,6 +51,12 @@ description: |
   has and Ewing and Cervero's two elasticities from the gameplay defaults, and refuses the
   elasticities the day the pack exports an effect whose cause is the design dimension.
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 5b159c07.
+  From e9ee8a9b it reads design's effects from the pack instead: every effect whose cause is the
+  design dimension and whose measure is vehicle-miles traveled, each a decrease with a relative
+  dimensionless magnitude, and exactly one on walking, an increase, as DesignEffect with
+  elasticity, tier and basis; it refuses to run while the gameplay defaults still hold either
+  elasticity, and requires intersection-legs to carry an open gap on the design node. [verified]
+  Source: [the binding crate](../../catalog/ce-binding.md) at e9ee8a9b.
 properties:
   crate: binding
   source_path: crates/binding
