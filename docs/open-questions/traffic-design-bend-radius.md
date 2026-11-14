@@ -27,7 +27,9 @@ radius of 15 m given, and at 52.1 km/h where the same street runs straight; the 
 carries 637 vehicles a day where the straight one carries 3910, since the assignment prices the
 slow pieces. The cap is a desired speed over the whole piece, so a car entering a piece at
 50 km/h off the founded street slows along it under IDM; that is the case the corpus itself
-says the relation overpredicts for, and the engine labels the cap its own.
+says the relation overpredicts for, and the engine labels the cap its own. Since city-engine
+`9257b845` a block's trips split over its kerbs by frontage, and the bent street carries 573
+vehicles a day where the straight one carries 3823; the question does not turn on these.
 
 **What the corpus already holds, at the pin.**
 

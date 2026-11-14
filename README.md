@@ -289,7 +289,7 @@ slice of traffic:
   coefficient quoted from the pack's node as a labelled gameplay default; a car reaches a bend
   of 30 m at 30.0 km/h against a cap of 30.1, one of 15 m at 23.3, and the same point on a
   street run straight at 52.1, and meso loads the pieces at the capped speed, so a bent street
-  through a home block carries 637 vehicles a day where the straight one carries 3910
+  through a home block carries 573 vehicles a day where the straight one carries 3823
   (`--example bend-probe`). A lattice corner and two streets' ends meeting are junctions, not
   bends, and the speed a car takes a turn at stays open. The corpus's own warning, that the
   relation overpredicts on a curve drivers are slowing into, and TTI's advice against using it
