@@ -471,14 +471,17 @@ pub struct DesignMeasureDefaults {
     /// The buffer intersections are counted within of a block's centre, m: Clifton's half mile,
     /// read around the pack.
     pub buffer: f64,
-    /// The fewest legs a junction counts as an intersection with, the engine's.
+    /// The fewest legs a junction counts as an intersection with, the engine's; whether it
+    /// matches what the studies counted the corpus holds open.
     pub legs: usize,
-    /// Ewing and Cervero's elasticity of VMT to intersection density, the corpus's comparator.
-    pub vmt_elasticity: f64,
-    /// Their elasticity of walking to intersection density, likewise.
-    pub walking_elasticity: f64,
+    /// The pack's effects of design on vehicle-miles traveled with a magnitude, Ewing and
+    /// Cervero's −0.12 and Stevens's −0.14, the corpus's comparators, neither governing.
+    pub vmt: Vec<binding::DesignEffect>,
+    /// The pack's effect of design on walking, 0.39, likewise, on a pooled measure.
+    pub walking: binding::DesignEffect,
     /// Clifton's Model I standardized coefficient on intersection density, by its set: the one
-    /// parameter of the model the pack exports, which the corpus says is not applied on its own.
+    /// parameter of the model the pack exports, which the corpus says ranks the measures and
+    /// adjusts nothing.
     pub clifton_beta_std: (String, f64),
 }
 
@@ -488,13 +491,7 @@ impl DesignMeasureDefaults {
         let (_, defaults) = traffic_design(root)?;
         let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
         let d = binding::game_design_measures(&lua, &defaults)?;
-        Ok(DesignMeasureDefaults {
-            buffer: d.buffer,
-            legs: d.legs,
-            vmt_elasticity: d.vmt_elasticity,
-            walking_elasticity: d.walking_elasticity,
-            clifton_beta_std: d.clifton_beta_std,
-        })
+        Ok(DesignMeasureDefaults { buffer: d.buffer, legs: d.legs, vmt: d.vmt, walking: d.walking, clifton_beta_std: d.clifton_beta_std })
     }
 
     /// `city`'s intersection density over the city and around each block, by these.
@@ -5651,11 +5648,15 @@ mod tests {
     }
 
     #[test]
-    fn the_design_measures_read_the_half_mile_buffer_and_the_corpus_s_two_elasticities_and_apply_them_to_nothing() {
+    fn the_design_measures_read_the_half_mile_buffer_and_the_pack_s_design_effects_and_apply_them_to_nothing() {
         let root = pack::repo_root().unwrap();
         let d = DesignMeasureDefaults::load(&root).unwrap();
         assert!((d.buffer - 804.672).abs() < 1e-6, "{}", d.buffer);
-        assert_eq!((d.legs, d.vmt_elasticity, d.walking_elasticity), (3, -0.12, 0.39));
+        assert_eq!(d.legs, 3);
+        let vmt: Vec<(&str, f64)> = d.vmt.iter().map(|e| (e.id.as_str(), e.elasticity)).collect();
+        assert_eq!(vmt, [("design-decreases-vmt-ewing-cervero-2010", -0.12), ("design-decreases-vmt-stevens-2017", -0.14)]);
+        assert_eq!((d.walking.id.as_str(), d.walking.elasticity, d.walking.tier), ("design-increases-walking", 0.39, pack::Tier::Verified));
+        assert!(d.walking.basis.contains("pooled"), "{}", d.walking.basis);
         assert_eq!(d.clifton_beta_std, ("model-i".to_string(), -0.117));
         let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
         let m = d.measure(&city);
