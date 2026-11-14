@@ -4,7 +4,7 @@
 city-engine never writes to a corpus.
 **Read against:** urban-land-markets' pack at `adfc721`, the engine's pin, which matches the
 corpus's computed pack today. Its main is at `1abe43a`.
-**Status:** gathers what is still open, refreshed at city-engine `ac837d94`. Answered items are
+**Status:** gathers what is still open, refreshed at city-engine `ab90a5b2`. Answered items are
 dropped, and the earlier prompts hold their history.
 
 ---
@@ -63,11 +63,23 @@ pack's bands for the finance rate, 8.09 %/yr, the build period, 21.7 mo, and the
 
 8. From `adfc721` the pack gives Tarrant's 2025 appraised values a square foot of gross floor
    for Fort Worth's offices, shops and apartments, and Dallas–Fort Worth's office and retail
-   sale prices. The engine has not yet taken the office and retail lines, so the game's offices
-   and shops still carry no assessed value; that deferral is the engine's own.
+   sale prices. From city-engine `a13a163d` the game taxes floor for work on the low-rise
+   office and retail lines (`office-floor-value`, `retail-floor-value`); which office class,
+   and the roll over the metro's trade prices, are the engine's selections, and nothing is
+   asked of the corpus for them.
 9. The apartment line is a value a square foot, and the tax roll wants one a dwelling; the
-   engine keeps Fort Worth's average single-family net taxable value (`property-tax-base`).
-   Would the corpus give the floor area of a Fort Worth flat, or a flat's value a unit?
+   engine keeps Fort Worth's average single-family net taxable value (`property-tax-base`),
+   233,538 USD2024 a dwelling. What a gross area a flat would mean, measured at city-engine
+   `ab90a5b2` (`cargo run --release -p game --example apartment-tax-probe`, evidence about the
+   engine): at 144.32 USD2025 a square foot, 1,553.45 a square metre, a flat is worth today's
+   base carried to 2025 dollars by the engine's CPI-U, 239,683, only at 154.3 m² (1,661 ft²)
+   of gross floor; at the node's 1,000 ft² it is worth 144,320 and pays 970.55 a year against
+   1,611.87 carried, and at its 1,270 ft² 183,287 and 1,232.60, so the founded city's 1,560
+   flats would pay 1,514.1 or 1,922.9 thousand 2025 dollars a year against 2,514.5 carried.
+   The engine applies none of this until a gross area a flat is settled or chosen. The node
+   holds "Fort Worth's gross area per unit is [open]." Would the corpus give the gross floor
+   area of a Fort Worth flat, from the roll's gross building area over its units or another
+   source, or a flat's taxable value a unit?
 10. From `c7decf31` the levy is charged on Fort Worth's 2025 permit valuation for a dwelling in
     buildings of five or more units, 166349 USD2025 (`levy-dwelling-cost`). The corpus holds
     open how far a permit valuation falls short of full cost. Would it say?
