@@ -21,6 +21,14 @@ description: |
   pack](../../catalog/pack-urban-land-markets.md) at bcdfe582. The price is an apartment's sale
   price, not a taxable value, so it gives no better base than the line it would replace.
   [inference]
+  At f834bcab the gap also names the pack's apartment appraised value a square foot of gross
+  floor, 144.32 USD2025 from adfc721, which the roll carries a square foot and not a flat, and
+  the gross area a flat it would take is open in the corpus; the value stays the single-family
+  average's. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  f834bcab. Floor for work, which this choice never covered, is taxed from a13a163d on the
+  pack's office and retail values by
+  [office-floor-value](office-floor-value.yml) and [retail-floor-value](retail-floor-value.yml).
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at a13a163d.
 properties:
   choice_kind: gameplay-default
   key: property-tax-base
@@ -37,5 +45,9 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: office-floor-value.yml
+    relationship: related-to
+  - target: retail-floor-value.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

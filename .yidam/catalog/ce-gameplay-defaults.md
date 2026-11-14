@@ -917,3 +917,16 @@ radius or width, and no node sizes a turning head. The entry gives the sweep's 1
 between the 7 m from inner lane to inner lane and the 14 m from outer to outer across an 18 m
 street, the relation's 4.6 m/s there and the half circle's 4 s, and names the probe and the
 head bend the city reports.
+
+At f834bcab office-floor-value and retail-floor-value are added, on urban-land-markets with
+selection gaps: the pack at adfc721 gives the 2025 roll's appraised value a square foot of gross
+floor for low-rise offices, 115.88, mid- to high-rise offices, 69.70, and retail, 117.20
+USD2025, and Dallas–Fort Worth office and retail transaction prices, 320 and 372 USD2026, whose
+scope says not to set them beside the roll's. The office entry picks the low-rise line for every
+use of the 700s, the starter city's offices being 10,000 to 20,000 m² a block, and the retail
+entry the one retail line for the 800s with a shopping centre's leasable area standing for its
+gross; each says the pick is the engine's and not a claim about what the floor is worth, and the
+office entry gives the levy, 356.7 thousand 2025 dollars a year on 42,500 m² at 0.6725 per 100.
+property-tax-base's gap now also names the pack's apartment value a square foot, 144.32 USD2025,
+which the roll carries a square foot and not a flat, the gross area a flat being open in the
+corpus.

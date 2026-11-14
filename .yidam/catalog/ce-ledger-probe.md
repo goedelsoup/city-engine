@@ -180,3 +180,21 @@ Run at 4ca6ced0 against main 52620e39, street improvements read 267.5 dollars a 
 and 183.5 then 180.1 where 183.6 then 181.2, the balances following; nothing else moved. The
 vehicle-km they follow shifted with the walkway on built streets, as the cut-block probe's note
 records.
+
+Read again at 791a1fe9, with the tax on floor for work a sixth line. As founded:
+
+    1 budget years a game day; spending averaged over 100 years; thousands of dollars
+    as founded: 80 links; nothing charged
+      street improvements   2002 dollars a year: open    260.2, after a round of development    260.3
+      water main renewal    2023 dollars a year: open    146.5, after a round of development    146.5
+      water charges         2025 dollars a year: open    757.7, after a round of development    758.2
+      property tax          2024 dollars a year: open   2450.0, after a round of development   2470.6
+      cordon charge         1990 dollars a year: open      0.0, after a round of development      0.0
+      tax on floor for work 2025 dollars a year: open    356.7, after a round of development    359.7
+      balance after 1 budget year: 1990 +0.0, 2002 -260.3, 2021 +0.0, 2023 -146.5, 2024 +2470.6, 2025 +1117.9
+      balance after 10 budget years: 1990 +0.0, 2002 -2603.2, 2021 +0.0, 2023 -1465.2, 2024 +24706.1, 2025 +11179.2
+
+The new line opens at 356.7 on every map but the cross through the mixed block, where the strip
+the cross takes lowers it to 351.0 as it lowers the dwellings' tax, and the ring's at 356.8; a
+round of development raises it to 359.7, the workers from outside raising every block's price.
+The 2025 balances carry it with the water charges.

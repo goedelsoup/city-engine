@@ -297,6 +297,14 @@ description: |
   trips by its kerbs' lengths, and Game::set_kerb_split lays it under equal for comparison; the
   city's own default stays equal until the game sets it. [verified] Source: [the
   game](../../catalog/ce-game.md) at 9257b845.
+  From a13a163d it taxes floor for work: PropertyTaxDefaults carries WorkFloorValues, an
+  office's and a shop's value a square metre and their year, Founding the floor-weighted price
+  of a square metre of floor for work, and Game::work_floor_tax levies the rate on each block's
+  floor area and leasable area at its use's value, the 700s at the office line and the 800s at
+  the retail, scaled by its price against the founded average; the budget books it as a sixth
+  line in 2025 dollars (see [the decision to tax floor for
+  work](../design-decision/floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml)).
+  [verified] Source: [the game crate](../../catalog/ce-game.md) at a13a163d.
 properties:
   crate: game
   source_path: crates/game

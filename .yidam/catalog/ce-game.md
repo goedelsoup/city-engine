@@ -1465,3 +1465,17 @@ set_kerb_split say which is the game's. No test moves: the founded city's kerbs 
 long each, and the shares test sets the split itself. The crate's 133 tests pass in release.
 The kerb-split-probe's header says the default and that it lays each city under both splits
 and applies neither.
+
+At a13a163d PropertyTaxDefaults carries `work`, a WorkFloorValues with an office's and a shop's
+value a square metre, their year and their nodes, read by load through
+binding::game_work_floor_values; WorkFloorValues::a_square_metre maps a land use to the office
+line for the 700s, the retail line for the 800s and nothing otherwise. Founding carries
+work_price, the floor-weighted price of a square metre of floor for work over the mean, as
+dwelling_price does for a dwelling's. Game::work_floor_tax levies the rate on each block's
+floor area and leasable area at its use's value times its commercial price over work_price, and
+budget appends a sixth BudgetLine, "tax on floor for work", Takes, in the work values' year with
+the rate's node and the values' deduplicated. Tests find the values 115.88 and 117.20 a square
+foot in 2025, the mapping, the founded levy within a thousandth of the roll's over 42,500 m² and
+not equal to it, 356.7 thousand, its rise with 1.21 times the workers by 1.21 to the lambda plus
+alpha, and the budget's years [2002, 2023, 2025, 2024, 1990, 2025] with 2025 summing the water
+charges and the new line. The crate's 134 tests pass in release.

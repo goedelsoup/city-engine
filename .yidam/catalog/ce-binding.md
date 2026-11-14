@@ -531,3 +531,9 @@ default and game_kerb_split is unchanged.
 At db3d9c6b game_cul_de_sac_radius reads the gameplay default cul-de-sac-radius as
 game_bend_radius reads bend-radius, through one game_radius: an absent gap, a value with a
 unit converted to SI and above zero.
+
+At f834bcab game_work_floor_values reads the gameplay defaults office-floor-value and
+retail-floor-value, each through floor_value: the named line of urban-land-markets' pack, required
+to be priced a square foot, converted by its unit to dollars a square metre, with its year and
+node; it refuses two lines in different years, as the game books floor for work in one year's
+dollars. It returns the office value and node, the retail value and node, and the year.

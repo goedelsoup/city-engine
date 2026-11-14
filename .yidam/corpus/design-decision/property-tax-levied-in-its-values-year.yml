@@ -13,6 +13,12 @@ description: |
   Floor for work is not taxed, as no bound pack gives its value. [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 2d12652a and [urban-land-markets'
   pack](../../catalog/pack-urban-land-markets.md).
+  From a13a163d floor for work is taxed, on the roll's appraised value a square metre that the
+  pack carries from adfc721, and the same rule holds it apart: its values are in 2025 dollars,
+  so its line is booked in 2025 and never summed with the dwellings' 2024 line, though the
+  rate is one (see [the decision to tax floor for
+  work](floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml)). [verified] Source: the
+  game crate at a13a163d.
 properties:
   status: decided
   decided_at: 2d12652a
@@ -29,5 +35,9 @@ links:
     relationship: related-to
     claim_tag: inference
     source: ce-property-tax-probe
+  - target: floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of

@@ -63,6 +63,12 @@ description: |
   9257b845 frontage is the value the game's defaults carry and equal the one kept for
   comparison; the reading is unchanged. [verified] Source: [the binding
   crate](../../catalog/ce-binding.md) at 9257b845.
+  From f834bcab game_work_floor_values reads the lines the gameplay defaults
+  [office-floor-value](../engine-choice/office-floor-value.yml) and
+  [retail-floor-value](../engine-choice/retail-floor-value.yml) name from urban-land-markets'
+  pack, each required to be priced a square foot, converted to dollars a square metre, and
+  refused if the two are in different years. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at f834bcab.
 properties:
   crate: binding
   source_path: crates/binding
