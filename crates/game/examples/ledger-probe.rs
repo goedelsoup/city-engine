@@ -64,7 +64,7 @@ fn main() -> Result<(), String> {
         );
         for (o, g) in open.iter().zip(&grown) {
             println!(
-                "  {:<20} {} dollars a year: open {:>8.1}, after a round of development {:>8.1}",
+                "  {:<21} {} dollars a year: open {:>8.1}, after a round of development {:>8.1}",
                 o.label,
                 o.year,
                 o.a_year / 1e3 + 0.0,
