@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 14v / 0i / 0o | 2v / 0i / 0o | 79 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 15v / 0i / 0o | 2v / 0i / 0o | 85 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 68v / 7i / 0o | 9v / 0i / 0o | 341 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 69v / 7i / 0o | 9v / 0i / 0o | 349 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -59,7 +59,7 @@ Sorted by: kind, then alphabetically.
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
-| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 22v / 3i / 0o | 1v / 0i / 0o | 110 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 23v / 3i / 0o | 1v / 0i / 0o | 118 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
 | [a-street-may-end-within-a-block-as-a-cul-de-sac.yml](design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml) | design-decision | A street by points may end within a block, as a cul-de-sac whose head turns vehicles back and walkers round | 9 | 8v / 2i / 0o | 3v / 0i / 0o | 96 |
@@ -84,6 +84,7 @@ Sorted by: kind, then alphabetically.
 | [development-round-is-a-year.yml](design-decision/development-round-is-a-year.yml) | design-decision | A round of development is a year, which sets its rates and leaves the clock and the ledger where they are | 3 | 5v / 3i / 0o | 2v / 0i / 0o | 42 |
 | [discharge-counted-as-the-finding-counts.yml](design-decision/discharge-counted-as-the-finding-counts.yml) | design-decision | Queue discharge is counted from trajectories by the finding's own rules | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [exposures-and-thresholds-in-the-pack.yml](design-decision/exposures-and-thresholds-in-the-pack.yml) | design-decision | An exposure's definition and an effect's threshold get places of their own in the pack | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 32 |
+| [floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml](design-decision/floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml) | design-decision | Floor for work is taxed on the roll's appraised value a square metre, in its own line and year | 8 | 4v / 1i / 0o | 6v / 1i / 0o | 72 |
 | [game-clock-drops-time-past-the-frame-budget.yml](design-decision/game-clock-drops-time-past-the-frame-budget.yml) | design-decision | The game clock drops time past the frame budget | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 25 |
 | [grid-is-a-layout-the-plan-is-compiled-from.yml](design-decision/grid-is-a-layout-the-plan-is-compiled-from.yml) | design-decision | The grid is a layout the plan is compiled from, not the model | 3 | 5v / 2i / 0o | 2v / 0i / 0o | 51 |
 | [heat-shown-at-the-mean-trip.yml](design-decision/heat-shown-at-the-mean-trip.yml) | design-decision | The game shows WHO HEAT's benefit of its trips' walking and cycling at the day's mean trip, walking and cycling apart | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 51 |
@@ -115,7 +116,7 @@ Sorted by: kind, then alphabetically.
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [price-index-held-as-printed.yml](design-decision/price-index-held-as-printed.yml) | design-decision | The pack carries a corpus's price index series as printed, and any conversion by one is the engine's | 3 | 7v / 3i / 0o | 2v / 0i / 0o | 49 |
-| [property-tax-levied-in-its-values-year.yml](design-decision/property-tax-levied-in-its-values-year.yml) | design-decision | The city's property tax is levied in its value's year and never summed with the water charges | 4 | 2v / 2i / 0o | 1v / 2i / 0o | 33 |
+| [property-tax-levied-in-its-values-year.yml](design-decision/property-tax-levied-in-its-values-year.yml) | design-decision | The city's property tax is levied in its value's year and never summed with the water charges | 5 | 3v / 2i / 0o | 2v / 2i / 0o | 43 |
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
 | [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 48 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
@@ -240,6 +241,7 @@ Sorted by: kind, then alphabetically.
 | [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-use-cap.yml](engine-choice/nchrp-684-use-cap.yml) | engine-choice | NCHRP 684 use cap: a use's shares past one scaled down together | 4 | 5v / 3i / 0o | 3v / 0i / 0o | 43 |
+| [office-floor-value.yml](engine-choice/office-floor-value.yml) | engine-choice | Office floor value: the Fort Worth low-rise office appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [onramp-arrivals.yml](engine-choice/onramp-arrivals.yml) | engine-choice | Onramp arrivals: regular | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-density-interval.yml](engine-choice/onramp-density-interval.yml) | engine-choice | Onramp density interval: 2 vehicles per km and lane | 2 | 3v / 2i / 0o | 1v / 0i / 0o | 17 |
 | [onramp-duration.yml](engine-choice/onramp-duration.yml) | engine-choice | Onramp duration: 3600 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
@@ -269,8 +271,9 @@ Sorted by: kind, then alphabetically.
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 13v / 6i / 0o | 3v / 0i / 0o | 95 |
-| [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 41 |
+| [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 6 | 6v / 2i / 0o | 3v / 0i / 0o | 53 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
+| [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
