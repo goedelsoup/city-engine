@@ -264,8 +264,15 @@ open claim, which is allowed and must be labelled.
   city the two splits coincide; with block (1, 1) cut north–south 305 vehicles a day move
   between links; on the free city 648 move, the day's vehicle-km rise 0.1% and the walk share
   falls from 0.0827 to 0.0822. The game runs on the equal split, awaiting confirmation.
-- **Cul-de-sacs.** A street ending at nothing is refused today. Keep refusing through phase 4;
-  allow it, with turning at its end, only if play asks for it.
+- **Cul-de-sacs.** A street ending at nothing was refused through phase 4; allow it, with
+  turning at its end, only if play asks for it. *Allowed* after the run, as the follow-up phase
+  `cul-de-sacs`: a street may end within a block, its head a one-leg junction where vehicles
+  turn back on the gameplay default `cul-de-sac-radius`, 6 m, capped at the relation's
+  4.62 m/s, and walkers turn round on the sidewalk; both kerbs face the block, which stays
+  whole, and the head counts no intersection. A street ending in the band, on nothing, or
+  nearer than a street's width and two sidewalks to the streets round its block, is still
+  refused. Measured by `cul-de-sac-probe`; the turn's room and time are a draft question for
+  traffic-design.
 - **Walk between blocks.** Switching from the Manhattan walk moves the land market. Recommended
   after measurement on both maps, not silently in phase 2.
 - **A crate or a module.** Recommended a crate; a module in `city.rs` keeps the grid and the
