@@ -44,6 +44,11 @@ description: |
   middle is what ties the label to the geometry: it holds while a part's middle lies on the face
   the part names, which a street built across a block part way, or off the lattice, will not
   keep. [inference]
+  From dd30af66 a polygon's outline is the polygon with every slit removed, the head of a
+  street that ends within the face going with one of its neighbours until none is left
+  (outline, Face::outline), which the game reads for a block's ground, its parts and the room
+  for its buildings once [a street may end within a block](../design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml).
+  [verified] Source: [the plan crate](../../catalog/ce-plan.md) at dd30af66.
   check-diff finds no corpus naming a street, layout, junction, leg, link, face or network by
   those names; they are the engine's geometry, not anything a corpus claims. [verified] Source:
   yidam check-diff main..HEAD at 0fd94202, which matches by name alone.

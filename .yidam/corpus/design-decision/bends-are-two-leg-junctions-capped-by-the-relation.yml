@@ -64,6 +64,16 @@ description: |
   micro and meso; that too is the engine's. [verified] Source: the pack at traffic-design
   0bd97e7b, models[5]. The draft question for traffic-design is
   [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md).
+  **A head is a bend of π.** From db3d9c6b a junction of one leg off the edge, the head of
+  [a street that ends within a block](a-street-may-end-within-a-block-as-a-cul-de-sac.yml), is
+  read as a bend too: its deflection is π, it has no radius of its own and takes
+  [the head radius](../engine-choice/cul-de-sac-radius.yml), 6 m, not the 30 m a bend without
+  one takes, and the street's last piece out and back is capped at the relation's speed there,
+  4.62 m/s; every lane in runs on into the lane out. A one-leg junction on the edge is a gate
+  and no bend, so the grid digests hold. [verified] Source: [the game crate](../../catalog/ce-game.md)
+  at db3d9c6b. The relation is used there further from its range than at any bend, a half
+  circle at a radius the corpus's corner radius node would call a corner, against TTI's
+  advice; that is the engine's choice, labelled in the gameplay default. [inference]
 properties:
   status: decided
   decided_at: "c868c17c"
@@ -93,6 +103,10 @@ links:
   - target: zero-length-connectors.yml
     relationship: related-to
   - target: ../engine-choice/bend-radius.yml
+    relationship: related-to
+  - target: a-street-may-end-within-a-block-as-a-cul-de-sac.yml
+    relationship: related-to
+  - target: ../engine-choice/cul-de-sac-radius.yml
     relationship: related-to
   - target: ../engine-choice/bend-speed-cross-slope.yml
     relationship: related-to

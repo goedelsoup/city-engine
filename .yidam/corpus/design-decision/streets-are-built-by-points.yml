@@ -4,10 +4,13 @@ description: |
   From 7a5bf239 a street is built by its points: a run across or up the plan, m from the city's
   south-west corner, whose two ends each land on a street, founded or built, and which the plan
   resolves into junctions wherever it meets one. A street that would end where it meets nothing
-  is refused, as is one that runs neither across nor up, one whose ends are nearer than the
+  was refused until 1751068f, when an end within a block became [a cul-de-sac](a-street-may-end-within-a-block-as-a-cul-de-sac.yml)
+  and only an end in the band, on nothing, stays refused; one that runs neither across nor up
+  was refused until dca6c918, below; one whose ends are nearer than the
   plan's resolution, and one that would make two junctions nearer than [the least junction
-  spacing](../engine-choice/least-junction-spacing.yml), 40 m; a demolition that would leave a
-  built street with a loose end is refused as before. [verified] The lattice stays as a second
+  spacing](../engine-choice/least-junction-spacing.yml), 40 m, is refused; a demolition that
+  would leave a built street with a loose end was refused as before, and from 1751068f one that
+  would leave a street joined to no founded street or ending outside the blocks. [verified] The lattice stays as a second
   way to pick the same streets: a lattice segment is compiled into the same layout as a street
   by points, and a street by points through the middle of home block (2, 1) lays the same
   links, trip ends and parts as the lattice's two segments, with every link's vehicles a day
@@ -127,6 +130,8 @@ links:
   - target: ../engine-choice/least-meeting-angle.yml
     relationship: related-to
   - target: bends-are-two-leg-junctions-capped-by-the-relation.yml
+    relationship: related-to
+  - target: a-street-may-end-within-a-block-as-a-cul-de-sac.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
