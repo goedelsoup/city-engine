@@ -538,7 +538,11 @@ Which office class, and the roll over the metro's trade prices, are gameplay def
 (`office-floor-value`, `retail-floor-value`). Each block's floor moves from the founded city's
 average square metre with its block's price of floor for work, as a dwelling's does, so the
 starter city's 40,000 m² of offices and 2,500 of shops pay 356.7 thousand 2025 dollars a year,
-a line of its own in the values' year's dollars (`--example property-tax-probe`).
+a line of its own in the values' year's dollars (`--example property-tax-probe`). The pack's
+apartment line, 144.32 dollars a square foot of gross floor at 2025 prices, is read and applied
+to nothing: a flat would need 154.3 m² of gross floor to be worth today's base carried to 2025,
+and at 1,000 ft² the city's flats would pay 1,514.1 thousand 2025 dollars against 2,514.5
+(`--example apartment-tax-probe`); the gross area of a Fort Worth flat is open in the corpus.
 The game gathers these into a budget of six lines (`--example budget-probe`): over 100 years
 it spends 261.5 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
 mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
@@ -1760,7 +1764,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**302 nodes** · 19 open · 303 sources · claims 2382v / 1032i / 39o · edges 694v / 22i / 0o · genesis 2026-10-18
+**302 nodes** · 19 open · 304 sources · claims 2386v / 1033i / 39o · edges 694v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

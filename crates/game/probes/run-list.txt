@@ -136,6 +136,7 @@ noise-exposure-probe
 distribution-draw-probe
 cordon-and-limit-probe
 priced-tax-probe
+apartment-tax-probe
 headless 10 10 larger-city.toml
 quarter-block-probe
 active-health-probe

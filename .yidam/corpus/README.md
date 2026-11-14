@@ -20,7 +20,7 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 15v / 0i / 0o | 2v / 0i / 0o | 85 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 16v / 0i / 0o | 2v / 0i / 0o | 89 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 69v / 7i / 0o | 9v / 0i / 0o | 349 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
@@ -59,7 +59,7 @@ Sorted by: kind, then alphabetically.
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
-| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 23v / 3i / 0o | 1v / 0i / 0o | 118 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 24v / 3i / 0o | 1v / 0i / 0o | 123 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
 | [a-street-may-end-within-a-block-as-a-cul-de-sac.yml](design-decision/a-street-may-end-within-a-block-as-a-cul-de-sac.yml) | design-decision | A street by points may end within a block, as a cul-de-sac whose head turns vehicles back and walkers round | 9 | 8v / 2i / 0o | 3v / 0i / 0o | 96 |
@@ -271,7 +271,7 @@ Sorted by: kind, then alphabetically.
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 13v / 6i / 0o | 3v / 0i / 0o | 95 |
-| [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 6 | 6v / 2i / 0o | 3v / 0i / 0o | 53 |
+| [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 6 | 8v / 3i / 0o | 3v / 0i / 0o | 69 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |

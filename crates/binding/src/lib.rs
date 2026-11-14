@@ -1408,13 +1408,19 @@ pub fn game_work_floor_values(land: &Pack, defaults: &ChoicesFile) -> Result<(f6
 /// pack whose label gameplay default `id` names, which must be per square foot, with that year
 /// and its node.
 fn floor_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64, u16, String), String> {
-    let label = choice_str(defaults, id)?;
+    floor_value_line(land, choice_str(defaults, id)?, id)
+}
+
+/// The pack's value labelled `label`, required to be priced a square foot of floor, as dollars a
+/// square metre with its price year and node; `named_by` says who asked for it in the error.
+/// Reads no gameplay default, so a probe may measure a line the game does not apply.
+pub fn floor_value_line(land: &Pack, label: &str, named_by: &str) -> Result<(f64, u16, String), String> {
     let value = land.values.iter().find(|v| v.label == label).ok_or_else(|| {
         let labels: Vec<&str> = land.values.iter().map(|v| v.label.as_str()).collect();
-        format!("{id} {label:?} is none of the pack's values: {labels:?}")
+        format!("{named_by} {label:?} is none of the pack's values: {labels:?}")
     })?;
     if value.unit.per != Per::SquareFoot {
-        return Err(format!("{id} names {}, in {}; the game reads a value per square foot of floor", value.node, value.unit));
+        return Err(format!("{named_by} names {}, in {}; the game reads a value per square foot of floor", value.node, value.unit));
     }
     let v = value.value.ok_or_else(|| format!("{} has no single value", value.node))?;
     Ok((value.unit.to_si(v), value.unit.year, value.node.clone()))

@@ -29,6 +29,22 @@ description: |
   pack's office and retail values by
   [office-floor-value](office-floor-value.yml) and [retail-floor-value](retail-floor-value.yml).
   [verified] Source: [the game crate](../../catalog/ce-game.md) at a13a163d.
+  **What the apartment line would mean, measured and not applied.** At ab90a5b2 [the apartment
+  tax probe](../../catalog/ce-apartment-tax-probe.md) reads the pack's apartment line, 144.32
+  USD2025 a square foot, 1,553.45 a square metre, and prices a flat at candidate gross areas
+  beside this choice's value carried to 2025 dollars by the ledger's CPI-U, 239,683: a flat is
+  worth the carried base only at 154.3 m² of gross floor, 1,661 ft²; at the sibling node's
+  1,000 ft² it is worth 144,320 and the founded city's 1,560 flats would pay 1,514.1 thousand
+  2025 dollars a year against 2,514.5 carried, at its 1,270 ft² 183,287 and 1,922.9, and at 60
+  to 150 m² between 0.3889 and 0.9722 of today's tax a flat. [verified] Source: the apartment
+  tax probe at ab90a5b2. Every plausible flat is worth less than the house the choice taxes it
+  as, so the choice overstates a flat's tax by a quarter to three fifths against the roll's own
+  apartment value at the node's two areas; switching would need a gross area a flat, which the
+  corpus holds open, as a gameplay default, and is a person's choice, not a defect in the roll's
+  reading. [inference] The refreshed draft question
+  [urban-land-markets-outstanding](../../../docs/open-questions/urban-land-markets-outstanding.md)
+  at 773f4008 asks the corpus for the area or a value a unit, with these figures. [verified]
+  Source: the draft at 773f4008.
 properties:
   choice_kind: gameplay-default
   key: property-tax-base
