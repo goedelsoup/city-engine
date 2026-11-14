@@ -520,6 +520,43 @@ fn inset_polygon_by(polygon: &[[f64; 2]], by: &[f64]) -> Option<Vec<[f64; 2]>> {
     Some(inset)
 }
 
+/// [`inset_polygon_by`] for a polygon that may fold back on itself at a cul-de-sac's head: each
+/// point drawn in, with the vertex it is drawn in from, and at a head, where the sides either side
+/// of a vertex run back along one another, two points instead, each side's drawn in and carried
+/// `by` past the head, so the inset runs round the head as a square cap. None where a corner is
+/// too sharp, or two sides run on or back along one another drawn in by different distances.
+fn inset_with_caps(polygon: &[[f64; 2]], by: &[f64]) -> Option<Vec<(usize, [f64; 2])>> {
+    let n = polygon.len();
+    let side = |i: usize| {
+        let (a, b) = (polygon[i], polygon[(i + 1) % n]);
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let len = dx.hypot(dy);
+        ([dx / len, dy / len], [dy / len, -dx / len])
+    };
+    let mut inset = Vec::with_capacity(n + 2);
+    for (i, &at) in polygon.iter().enumerate() {
+        let ((u, p), (v, q)) = (side((i + n - 1) % n), side(i));
+        let (dp, d) = (by[(i + n - 1) % n], by[i]);
+        let det = p[0] * q[1] - p[1] * q[0];
+        if det.abs() < 1e-9 {
+            if dp != d {
+                return None;
+            }
+            if u[0] * v[0] + u[1] * v[1] > 0.0 {
+                inset.push((i, [at[0] + d * p[0], at[1] + d * p[1]]));
+            } else {
+                inset.push((i, [at[0] + d * (p[0] + u[0]), at[1] + d * (p[1] + u[1])]));
+                inset.push((i, [at[0] + d * (q[0] + u[0]), at[1] + d * (q[1] + u[1])]));
+            }
+        } else if dp == d {
+            inset.push((i, [at[0] + d * (q[1] - p[1]) / det, at[1] + d * (p[0] - q[0]) / det]));
+        } else {
+            inset.push((i, [at[0] + (dp * q[1] - d * p[1]) / det, at[1] + (d * p[0] - dp * q[0]) / det]));
+        }
+    }
+    Some(inset)
+}
+
 /// The area, m², left of `polygon`, a face's corners clockwise, drawn in by `d` on every side:
 /// the ground between the kerbs of the streets round it, where `d` is half a street's width.
 /// 0 where nothing is left, the face too narrow somewhere for its sides to be drawn in.
@@ -2669,12 +2706,15 @@ impl StarterCity {
                 let side = if right { [u[1], -u[0]] } else { [-u[1], u[0]] };
                 [at[0] + o * side[0], at[1] + o * side[1]]
             };
-            let gate_start = net.junctions[first].legs.len() < 2;
-            let gate_end = net.junctions[last].legs.len() < 2;
+            // A street's end at a gate or a cul-de-sac's head is open: its sidewalks start or end
+            // beside it, and at a gate they are the walkway's ends.
+            let (open_start, open_end) = (net.junctions[first].legs.len() < 2, net.junctions[last].legs.len() < 2);
+            let gate_start = open_start && at_edge(net.junctions[first].at, [width, height]);
+            let gate_end = open_end && at_edge(net.junctions[last].at, [width, height]);
             // Walking out along the first link, the right side starts at its leg's right foot;
             // walking in along the last, it ends at that leg's left foot.
             let start = |right: bool| {
-                if gate_start {
+                if open_start {
                     beside(first, links[0], right)
                 } else {
                     w.node(feet[first][out_at(first, links[0])][usize::from(!right)])
@@ -2685,17 +2725,19 @@ impl StarterCity {
                 let (x, y) = key(start(right));
                 (y, x)
             });
+            let mut laid = Vec::new();
             for right in sides {
-                let a = if gate_start {
+                let a = if open_start {
                     w.add_node(beside(first, links[0], right))
                 } else {
                     feet[first][out_at(first, links[0])][usize::from(!right)]
                 };
-                let b = if gate_end {
+                let b = if open_end {
                     w.add_node(beside(last, *links.last().unwrap(), right))
                 } else {
                     feet[last][in_at(last, *links.last().unwrap())][usize::from(right)]
                 };
+                laid.push((right, a, b));
                 if gate_start {
                     w.add_end(a);
                 }
@@ -2730,6 +2772,28 @@ impl StarterCity {
                     }
                 }
                 w.add_sidewalk(at, b);
+            }
+            // At a cul-de-sac's head the two sidewalks run on round it, `o` beyond the head
+            // between its kerb and the building line, and meet: a walker turns back there.
+            for (head, j, l, forward) in
+                [(open_start && !gate_start, first, links[0], false), (open_end && !gate_end, last, *links.last().unwrap(), true)]
+            {
+                if !head {
+                    continue;
+                }
+                let (at, u) = (net.junctions[j].at, unit(l));
+                let out = if forward { [u[0], u[1]] } else { [-u[0], -u[1]] };
+                let beyond = [at[0] + o * out[0], at[1] + o * out[1]];
+                let round: Vec<(bool, usize)> = laid
+                    .iter()
+                    .map(|&(right, a, b)| {
+                        let side = if right == forward { [u[1], -u[0]] } else { [-u[1], u[0]] };
+                        let corner = w.add_node([beyond[0] + o * side[0], beyond[1] + o * side[1]]);
+                        w.add_sidewalk(if forward { b } else { a }, corner);
+                        (right, corner)
+                    })
+                    .collect();
+                w.add_sidewalk(round[0].1, round[1].1);
             }
         }
         // A way over every leg of a junction where three or more meet that no sidewalk crossed:
@@ -2811,17 +2875,24 @@ impl StarterCity {
     #[allow(clippy::too_many_arguments)]
     fn face_walls(&self, w: &mut Walkway, net: &plan::Network, polygon: &[[f64; 2]], edge: &[bool], reach: &[Vec<f64>], h: f64, s: f64) {
         let n = polygon.len();
+        // A vertex a side runs straight through; a cul-de-sac's head, where the polygon turns
+        // back on itself, is a corner.
         let straight = |i: usize| {
             let (a, b, c) = (polygon[(i + n - 1) % n], polygon[i], polygon[(i + 1) % n]);
             let scale = (b[0] - a[0]).hypot(b[1] - a[1]) * (c[0] - b[0]).hypot(c[1] - b[1]);
-            turn(a, b, c).abs() <= 1e-9 * scale
+            let on = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]);
+            turn(a, b, c).abs() <= 1e-9 * scale && on > 0.0
         };
         let proper: Vec<usize> = (0..n).filter(|&i| !straight(i)).collect();
         let corners: Vec<[f64; 2]> = proper.iter().map(|&i| polygon[i]).collect();
         let by = |d: f64| -> Vec<f64> { edge.iter().map(|&e| if e { 0.0 } else { d }).collect() };
-        if inset_area_by(polygon, &by(h + s)) > 0.0 {
+        // The room for a building line is the region's outline's, any cul-de-sac's slit closed.
+        let outline = plan::outline(polygon);
+        let room = if outline.len() == n { inset_area_by(polygon, &by(h + s)) } else { inset_area(&outline, h + s) };
+        if room > 0.0 {
             let corner_by: Vec<f64> = proper.iter().map(|&i| if edge[i] { 0.0 } else { h + s }).collect();
-            if let Some(line) = inset_polygon_by(&corners, &corner_by) {
+            if let Some(line) = inset_with_caps(&corners, &corner_by) {
+                let line: Vec<[f64; 2]> = line.into_iter().map(|(_, p)| p).collect();
                 let m = line.len();
                 let from = (0..m).min_by(|&a, &b| line[a][0].total_cmp(&line[b][0]).then(line[a][1].total_cmp(&line[b][1]))).unwrap();
                 // Anticlockwise: the clockwise line read backwards.
@@ -2831,7 +2902,7 @@ impl StarterCity {
                 }
             }
         }
-        let Some(kerb) = inset_polygon_by(polygon, &by(h)) else { return };
+        let Some(kerb) = inset_with_caps(polygon, &by(h)) else { return };
         // Where the kerb from vertex `i` is open, m along the side leaving it the way `d` points:
         // from the kerb's end out to the crossing's far edge at a corner, and about the crossing
         // where the kerb runs straight through.
@@ -2852,25 +2923,29 @@ impl StarterCity {
             Some(if straight(i) { (r - s / 2.0, r + s / 2.0) } else { (0.0, r + s / 2.0) })
         };
         // Each kerb from one corner to the next, through any vertex where it runs straight on,
-        // less its openings; along the edge there is none.
+        // less its openings; along the edge there is none. A cul-de-sac's head is two corners,
+        // either end of the cap round it.
+        let stops: Vec<usize> = (0..kerb.len()).filter(|&k| !straight(kerb[k].0)).collect();
         let mut walls: Vec<([f64; 2], [f64; 2])> = Vec::new();
-        for (k, &i) in proper.iter().enumerate() {
+        for (c, &k) in stops.iter().enumerate() {
+            let (i, a) = kerb[k];
             if edge[i] {
                 continue;
             }
-            let end = proper[(k + 1) % proper.len()];
-            let (a, b) = (kerb[i], kerb[end]);
+            let next = stops[(c + 1) % stops.len()];
+            let (end, b) = kerb[next];
             let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
             let len = dx.hypot(dy);
             let u = [dx / len, dy / len];
             let back = |(p, q): (f64, f64)| (len - q, len - p);
             let mut gaps: Vec<(f64, f64)> = open(i, u, a).into_iter().collect();
             gaps.extend(open(end, [-u[0], -u[1]], b).map(back));
-            let mut v = (i + 1) % n;
-            while v != end {
+            let mut m = (k + 1) % kerb.len();
+            while m != next {
+                let v = kerb[m].0;
                 gaps.extend(open(v, u, a));
                 gaps.extend(open(v, [-u[0], -u[1]], b).map(back));
-                v = (v + 1) % n;
+                m = (m + 1) % kerb.len();
             }
             gaps.sort_by(|x, y| x.0.total_cmp(&y.0));
             let mut from = 0.0;
@@ -3582,6 +3657,44 @@ mod tests {
     }
 
     #[test]
+    fn a_cul_de_sac_s_sidewalks_turn_round_its_head_between_its_kerb_and_the_building_line() {
+        let mut c = city();
+        let (before, _) = c.walkway();
+        let spur = Street { points: vec![[260.0, 200.0], [260.0, 260.0]], bends: Vec::new() };
+        c.open_streets(std::slice::from_ref(&spur));
+        let (w, _) = c.walkway();
+        // The head is no end of the walkway: the two sidewalks meet round it, `o` beyond the
+        // head and `o` out from the street's axis, between the kerb cap 9 m beyond the head and
+        // the building line's 12 m beyond it; the block's walls run round the slit it makes.
+        assert_eq!(w.ends().len(), before.ends().len());
+        let close = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).abs() < 1e-6 && (p[1] - q[1]).abs() < 1e-6;
+        let node = |at: [f64; 2]| (0..w.node_count()).find(|&n| close(w.node(n), at));
+        let (left, right) = (node([249.5, 270.5]).unwrap(), node([270.5, 270.5]).unwrap());
+        assert!(w.ways(left).iter().any(|way| way.to == right));
+        let wall = |a: [f64; 2], b: [f64; 2]| w.walls().iter().any(|&(p, q)| (close(p, a) && close(q, b)) || (close(p, b) && close(q, a)));
+        assert!(wall([251.0, 269.0], [269.0, 269.0]), "kerb cap in {:?}", w.walls());
+        assert!(wall([248.0, 272.0], [272.0, 272.0]), "building cap in {:?}", w.walls());
+        assert!(wall([248.0, 272.0], [248.0, 212.0]) && wall([272.0, 212.0], [272.0, 272.0]), "building line in {:?}", w.walls());
+        // The block's south kerb and building line each part at the mouth, and gain the slit's
+        // two sides and its cap.
+        let added: Vec<([f64; 2], [f64; 2])> = w.walls().iter().copied().filter(|wall| !before.walls().contains(wall)).collect();
+        assert_eq!(added.len(), 10, "{added:?}");
+        assert!(added.iter().all(|&(p, q)| (p[0] >= 200.0 && q[0] <= 320.0) || (p[1] >= 200.0 && q[1] <= 320.0)), "{added:?}");
+        assert_eq!(w.walls().len(), before.walls().len() + 8);
+        // The walls stand clear of every sidewalk the spur adds.
+        let crosses = |a: [f64; 2], b: [f64; 2], p: [f64; 2], q: [f64; 2]| {
+            let side = |a: [f64; 2], b: [f64; 2], c: [f64; 2]| (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+            side(a, b, p) * side(a, b, q) < 0.0 && side(p, q, a) * side(p, q, b) < 0.0
+        };
+        for n in before.node_count()..w.node_count() {
+            for way in w.ways(n) {
+                let (a, b) = (w.node(n), w.node(way.to));
+                assert!(!w.walls().iter().any(|&(p, q)| crosses(a, b, p, q)), "sidewalk {a:?} to {b:?} crosses a wall");
+            }
+        }
+    }
+
+    #[test]
     fn a_second_street_across_a_block_cuts_it_in_quarters_and_taken_down_leaves_halves() {
         let mut c = city();
         let up = [Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
@@ -3771,6 +3884,17 @@ mod tests {
         assert!(err(site, "street = \"Harbour Road\"\nside = \"north\"").contains("does not meet the North side"));
         assert!(err(site, "street = \"Cross Lane\"").contains("does not meet the edge"));
         assert!(err(site, "street = \"Harbor Road\"").contains("no street named"));
+        // A street may end within a block, as a cul-de-sac: Cross Lane stopped short of Hill
+        // Street leaves one block between Ferry Lane and the Quay, with its head within it.
+        let short = free_with("[640.0, 514.0]]", "[640.0, 400.0]]").unwrap();
+        assert_eq!(short.cells(), vec![(1, 0), (2, 0), (3, 0)]);
+        assert_eq!(short.gates().len(), 11);
+        let net = &short.plan().net;
+        let head = net.junctions.iter().find(|j| j.at == [640.0, 400.0]).unwrap();
+        assert_eq!(head.legs.len(), 1);
+        assert_eq!(net.faces.iter().filter(|f| f.kerbs.contains(&head.legs[0].out)).count(), 1);
+        let (w, _) = short.walkway();
+        assert_eq!(w.ends().len(), 22);
         assert!(err(site, "street = 1\nside = \"west\"").contains("by name, not 1"));
         // A street from the edge to another takes a site with its one side, or none.
         assert!(free_with("street = \"Market Street\"", "street = \"Market Street\"\nside = \"west\"").is_ok());
