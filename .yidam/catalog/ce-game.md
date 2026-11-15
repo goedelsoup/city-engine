@@ -1490,3 +1490,15 @@ foot in 2025, the mapping, the founded levy within a thousandth of the roll's ov
 not equal to it, 356.7 thousand, its rise with 1.21 times the workers by 1.21 to the lambda plus
 alpha, and the budget's years [2002, 2023, 2025, 2024, 1990, 2025] with 2025 summing the water
 charges and the new line. The crate's 134 tests pass in release.
+
+At 6594e2ce DesignDensity and BlockDesignDensity carry block_size, an Option<BlockSize> of
+faces, mean_area (m²) and mean_perimeter (m): over every face of the plan for the city, and over
+the faces whose centres lie within the buffer for a block, None where none does. A face's area
+is the plan's, between the streets' middle lines, and its perimeter runs round its outline with a
+cul-de-sac's slit left out. The tests read the starter city's faces as 9 of 14,400 m² and 480 m,
+the same from every block's half mile and from a 10 m buffer about [500, 500] as its own face
+alone; after the cut up the south-west block, 10 faces of 12,960 m² and 456 m, 4 of 10,800 m²
+and 420 m within 140 m of that block's centre and 5 of 14,400 m² within 140 m of the middle
+block's; and the loaded defaults' measure of the starter city as 9, 14,400 and 480, beside which
+the defaults carry nothing, the corpus holding no elasticity to block size. The crate's 134
+tests pass in release.
