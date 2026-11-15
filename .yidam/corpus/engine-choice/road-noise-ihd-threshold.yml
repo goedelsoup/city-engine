@@ -20,6 +20,11 @@ description: |
   threshold once it carries one and refuses this default while it stands beside it, so the entry
   is deleted when the pack fills its gap. [verified] Source: [the binding
   crate](../../catalog/ce-binding.md) at 52587c9b.
+  From 8a40ba37 the same node's neighbour, Guski 2017's annoyance, is read around the pack the same
+  way, as [a curve](road-noise-annoyance-curve.yml) with a range and an odds ratio; the two
+  readouts share each block's level at its most exposed façade. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 8a40ba37.
+
 properties:
   choice_kind: gameplay-default
   key: road-noise-ihd-threshold

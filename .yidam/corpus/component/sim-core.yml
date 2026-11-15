@@ -85,6 +85,12 @@ description: |
   in the loop runs, with a node of its own (see [sim-core::arsw](sim-core-arsw.yml)); lib.rs lists
   twenty-six modules. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and
   crates/sim-core/src/lib.rs, at 20cc0ca7.
+  From 8a40ba37 health holds Annoyance, a quadratic share in a level held within the range it was
+  fitted between, an odds ratio per 10 dB between two levels, and the share weighted over a
+  population with none where nothing is heard; the game reads Guski 2017's figures into it (see
+  [the curve](../engine-choice/road-noise-annoyance-curve.yml)). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 8a40ba37.
+
 properties:
   crate: sim-core
   source_path: crates/sim-core
