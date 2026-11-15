@@ -2,9 +2,9 @@
 
 **For:** a session working in land-use-activity. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** land-use-activity's pack at `f966ab04`, the engine's pin, and the corpus's
-main at `84838be`.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `4f50476f`.
+**Read against:** land-use-activity's pack at `f4f05c1`, the engine's pin, which the corpus's
+main at `42eb3f5` settled.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `8837c9d4`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -19,33 +19,44 @@ Nothing here is a claim about land use.
    NTS start times, and names neither (`macro-demand-profile`). Does the corpus hold either as
    the one for a generic city's weekday?
 
+## Design's other two measures
+
+2. The design dimension node names Ewing and Cervero's three measures of design, "average block
+   size, proportion of four-way intersections, and number of intersections per square mile",
+   and the pack at `f4f05c1` exports effects for the third alone. The corpus holds the four-way
+   share's elasticities `[verified]`: of VMT, −0.12 over 3 studies in the design node and
+   `pathway/design-reduces-vmt.yml`, and Stevens's −0.06 in the pathway; of walking, −0.06 over
+   5 studies in `pathway/design-increases-walking.yml` and the walking finding. The engine reads
+   the three around the pack as unexported gameplay defaults
+   (`four-way-vmt-elasticity-ewing-cervero-2010`, `four-way-vmt-elasticity-stevens-2017`,
+   `four-way-walking-elasticity`), each quoting its span, and prints them beside its own measure,
+   the share of its junctions of three or more legs where four or more meet. Can the pack export
+   them as effects whose cause is the design dimension, with a basis naming the four-way share as
+   the three on intersection density name theirs? The binding retires the defaults the day it
+   does.
+3. Does the corpus hold, or can it hold, an elasticity to average block size, the first of the
+   three? At the pin the measure is named in the quotation and nowhere else; the walking
+   pathway's mechanism says short blocks shorten network distance on foot, and gives no figure.
+   The engine does not yet measure block size; it would print the measure beside whatever the
+   corpus holds, and apply nothing.
+
 ## Smaller points
 
-2. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
+4. Clifton's parameter nodes still write "vehicles per 1000 sq. ft. area" after the rates were
    revised to gross floor area ([land-use-activity-area-units.md](land-use-activity-area-units.md)).
-3. Answered at the re-pin `e9ee8a9b` to `f4f05c1`: design's effects are exported, Model I is held to apply
-   only at three land uses in one hour, and what counts as an intersection is `[open]`; the
-   engine measures intersection density and adjusts nothing by it
-   ([land-use-activity-design-measures.md](land-use-activity-design-measures.md)).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs. The VMT elasticities
-it now prints beside its probes are not part of this prompt; see
+it prints beside its probes are not part of this prompt; see
 [land-use-activity-vmt-elasticities.md](land-use-activity-vmt-elasticities.md).
 
 ## Since the pin
 
-The engine re-pinned at `42dbc87c` to `f966ab04`, whose pack adds the QRFM 1996 household
-commercial vehicle model. Three of the last prompt's five items are answered:
-
-- QRFM's household truck rates now export under their own model, per occupied dwelling
-  (earlier item 4). The game's homes send twice the single-unit and combination destinations a
-  dwelling as heavy trip ends, over each housing land use's ITE rate, which is the engine's
-  reading; the four-tire vans and pickups drive as cars.
-- NCHRP 684 sets no order when a row cap and a column cap both bind, and the authors' NCHRP 8-51
-  tool caps the largest excess first, at total less one trip, for five passes (earlier item 3).
-  The engine caps exiting and entering shares as two matrices before balancing, so no row cap
-  meets a column cap; `nchrp-684-use-cap` keeps its value and its gap says why.
-- A warehousing mix can give an industrial park's day but not its peak hours, so the corpus
-  holds no shape for LU 130 (earlier item 1). The game keeps spreading 130's trips by the NTS
-  fallback (`macro-demand-profile-without-ite-shares`), whose gap now says so.
+The engine re-pinned at `e9ee8a9b` to `f4f05c1`, the corpus's phase `design-effects` settled on
+the engine's earlier question: design's effects on VMT and walking are exported, Model I is
+held to apply only at three land uses in one hour, and what counts as an intersection is
+`[open]`, so `intersection-legs` stands as the engine's default on an open claim
+([land-use-activity-design-measures.md](land-use-activity-design-measures.md)). The earlier
+prompt's items on QRFM's household truck rates, NCHRP 684's cap order and LU 130's shape were
+answered at the re-pin to `f966ab04` before it, and are dropped here; the earlier prompts hold
+them.

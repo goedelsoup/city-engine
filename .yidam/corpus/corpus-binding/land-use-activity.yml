@@ -181,6 +181,25 @@ description: |
   e9ee8a9b, [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
   [binding](../../catalog/ce-binding.md) at e9ee8a9b. The question is answered. [verified]
   Source: [the question](../../catalog/oq-lua-design-measures.md) at df5972c2.
+  **The four-way share.** The pack at f4f05c1 exports design's effects to intersection density
+  alone, and the corpus holds the share of intersections that are four-way as a second measure
+  with its own elasticities, verified: −0.12 of VMT over three studies in the design node and
+  the VMT pathway, Stevens's −0.06 in the pathway, and −0.06 of walking over five studies in the
+  walking pathway and finding. From 8837c9d4 the engine measures the share beside the density
+  and reads the three around the pack as gameplay defaults with their spans,
+  [Ewing and Cervero's](../engine-choice/four-way-vmt-elasticity-ewing-cervero-2010.yml),
+  [Stevens's](../engine-choice/four-way-vmt-elasticity-stevens-2017.yml) and
+  [walking's](../engine-choice/four-way-walking-elasticity.yml), which check-spans holds to
+  their nodes and the binding refuses the day the pack exports an effect naming the share; it
+  applies them to nothing. Against them the probe's figures over nine cuts of the starter city
+  are −0.083 of the kilometres a person trip, +0.148 of the walk share and +0.247 of the walked
+  trips, the cuts lowering the share as they raise the density. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md), [binding](../../catalog/ce-binding.md) and
+  [the design measures probe](../../catalog/ce-design-measures-probe.md) at 8837c9d4, and the
+  design node and pathways at f4f05c1, read and not written. Block size, the third measure the
+  design node quotes, has no elasticity in the corpus; the outstanding draft asks for the
+  share's effects and block size's. [verified] Source: the corpus at f4f05c1, read and not
+  written, and the outstanding draft at fa31a5b2.
 properties:
   corpus: land-use-activity
   pack_commit: f4f05c166a0634ce2c498c65bf36d394911637d1

@@ -1298,6 +1298,48 @@ rationale = "A junction counts as an intersection where three or more legs meet:
 used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; game::StarterCity::design_measures."
 
 [[entry]]
+id = "four-way-vmt-elasticity-ewing-cervero-2010"
+not_a_corpus_claim = true
+value = -0.12
+unit = "1"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "built-environment-dimension/design.yml"
+span = "The four-way share is a different measure with a different result: it lowers VMT like intersection density, −0.12 over 3 studies, but its elasticity of walking is −0.06, against 0.39. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at f4f05c1 exports design's effects on vehicle-miles traveled and walking as elasticities to intersection density alone, and the design dimension node names the share of intersections that are four-way as a second measure of design with a different result: Ewing and Cervero's weighted elasticity of VMT to the four-way share, −0.12 over 3 studies, 1 controlling for self-selection, is held in the node and in pathway/design-reduces-vmt.yml, verified, and not exported."
+rationale = "The design measures probe prints this figure beside the engine's own arc elasticity of the kilometres a person trip against the share of its intersections that are four-way, as the corpus's reading and nothing the engine fits or applies; no trip, mode or distance in the game is adjusted by it. Reading it around the pack is the engine's doing, and the entry stands until the pack exports a design effect on vehicle-miles whose basis names the four-way share, when binding::game_design_measures refuses it and reads the pack's."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; the design measures probe prints it as the corpus's comparator."
+
+[[entry]]
+id = "four-way-vmt-elasticity-stevens-2017"
+not_a_corpus_claim = true
+value = -0.06
+unit = "1"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "pathway/design-reduces-vmt.yml"
+span = "For the share of intersections that are four-way the two give −0.12 (3 studies, 1 controlling for self-selection) and −0.06. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at f4f05c1 exports Stevens 2017's meta-regression elasticity of VMT to intersection density, −0.14, and not its elasticity to the four-way share, −0.06, which the pathway node holds beside Ewing and Cervero's −0.12 as the corrected figure that halves for that measure where for intersection density it grows slightly; the corpus holds neither as governing."
+rationale = "Printed beside the engine's arc elasticity of the kilometres a person trip against the four-way share with Ewing and Cervero's figure, as the corpus holds two estimates of the effect on intersection density and the binding reads both of those from the pack; applied to nothing. The entry stands until the pack exports a design effect on vehicle-miles whose basis names the four-way share."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; the design measures probe prints it as the corpus's comparator."
+
+[[entry]]
+id = "four-way-walking-elasticity"
+not_a_corpus_claim = true
+value = -0.06
+unit = "1"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "pathway/design-increases-walking.yml"
+span = "The share of four-way intersections has the opposite sign, −0.06 over 5 studies. [verified]"
+tier = "verified"
+gap = "land-use-activity's pack at f4f05c1 exports design's effect on walking as the elasticity to intersection density, 0.39, and not Ewing and Cervero's elasticity of walking to the share of intersections that are four-way, −0.06 over 5 studies, the opposite sign, which the pathway node holds verified and reads as the pathway being carried by intersection density and not by grid-like connectivity."
+rationale = "The design measures probe prints this figure beside the engine's own arc elasticities of the walk share and the walked trips against the share of its intersections that are four-way, as the corpus's reading and nothing the engine fits or applies; the mode choice has no design term. The entry stands until the pack exports a design effect on walking whose basis names the four-way share, when binding::game_design_measures refuses it and reads the pack's."
+used_by = "binding::game_design_measures, through game::DesignMeasureDefaults::load; the design measures probe prints it as the corpus's comparator."
+
+[[entry]]
 id = "kerb-split"
 not_a_corpus_claim = true
 value = "frontage"

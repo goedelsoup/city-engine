@@ -1414,6 +1414,17 @@ place of the two retired comparators; the test reads 804.672 m, 3, −0.12 and �
 vehicle-miles, 0.39 on walking and model-i's −0.117, and the game still adjusts nothing by
 them. The crate's 129 tests pass in release.
 
+At 8837c9d4 DesignDensity and BlockDesignDensity carry four_way, the intersections where four
+or more legs meet, and four_way_share, their share of the intersections, None where there are
+none; design_measures counts them with the same buffer. DesignMeasureDefaults carries
+four_way_vmt and four_way_walking, the corpus's elasticities to the share read around the pack
+through the binding as UnexportedDesignEffect, and applies them to nothing. The tests read the
+starter city's 16 crossings as a share of 1, the cut block's 18 at three legs as 16 four-way,
+16/18, a 150 m buffer about [260, 260] after the cut as 6 with 4 four-way and about [380, 380]
+as 5 with 4, 0.8, a 10 m buffer as none; and the loaded defaults as −0.12 from the design node,
+−0.06 from the VMT pathway and −0.06 from the walking pathway, each verified. The crate's 134
+tests pass in release.
+
 At d688dc08 End carries share, each kerb's share of the end's trips aligned with on and off,
 and StarterCity::kerb_shares gives a gate one and a block's kerbs equal shares or their
 lengths over their sum as StarterCity::kerb_split, copied from MacroDefaults.kerb_split in

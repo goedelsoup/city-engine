@@ -206,11 +206,12 @@ pub struct Bend {
     pub head: bool,
 }
 
-/// Intersections per area: over the city, and around each of its blocks within a buffer of the
-/// block's centre clipped to the city's extent, so a block at the edge is read over the ground
-/// the city has. A junction counts where `legs` or more legs meet, so a bend, a gate and a dead
-/// end do not. The measure is land-use-activity's design dimension as the engine reads it; it is
-/// reported and adjusts nothing.
+/// Intersections per area, and the share of them that are four-way: over the city, and around
+/// each of its blocks within a buffer of the block's centre clipped to the city's extent, so a
+/// block at the edge is read over the ground the city has. A junction counts where `legs` or more
+/// legs meet, so a bend, a gate and a dead end do not; it is four-way where four or more meet. The
+/// measures are two of land-use-activity's design dimension's three as the engine reads them;
+/// they are reported and adjust nothing.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DesignDensity {
     /// The intersections across the city.
@@ -219,12 +220,16 @@ pub struct DesignDensity {
     pub area: f64,
     /// Intersections per m² over the city.
     pub density: f64,
+    /// The intersections across the city where four or more legs meet.
+    pub four_way: usize,
+    /// The share of the city's intersections that are four-way, or none where it has none.
+    pub four_way_share: Option<f64>,
     /// Each block's, in the order of [`StarterCity::cells`].
     pub blocks: Vec<BlockDesignDensity>,
 }
 
-/// One block's intersection density: the intersections within the buffer of its centre, over
-/// the buffer's area within the city.
+/// One block's design measures: the intersections within the buffer of its centre, over the
+/// buffer's area within the city, and the share of them that are four-way.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BlockDesignDensity {
     pub column: usize,
@@ -237,6 +242,11 @@ pub struct BlockDesignDensity {
     pub area: f64,
     /// Intersections per m².
     pub density: f64,
+    /// The intersections within the buffer where four or more legs meet.
+    pub four_way: usize,
+    /// The share of the intersections within the buffer that are four-way, or none where there
+    /// are none.
+    pub four_way_share: Option<f64>,
 }
 
 /// Why `bends` are no radii for a street through `points`, if they are not: one for each point
@@ -2992,12 +3002,15 @@ impl StarterCity {
     }
 
     /// Intersections per area over the city and around each block, counting a junction where
-    /// `legs` or more legs meet, within `buffer` m of each block's centre: a [`DesignDensity`].
-    /// On a grid a block's centre is its cell's; on a free map its founded face's.
+    /// `legs` or more legs meet, within `buffer` m of each block's centre, and the share of them
+    /// where four or more meet: a [`DesignDensity`]. On a grid a block's centre is its cell's; on
+    /// a free map its founded face's.
     pub fn design_measures(&self, buffer: f64, legs: usize) -> DesignDensity {
         assert!(buffer > 0.0 && legs >= 3, "a buffer of {buffer} m and {legs} legs");
         let plan = self.plan();
-        let at: Vec<[f64; 2]> = plan.net.junctions.iter().filter(|j| j.legs.len() >= legs).map(|j| j.at).collect();
+        let at: Vec<([f64; 2], bool)> =
+            plan.net.junctions.iter().filter(|j| j.legs.len() >= legs).map(|j| (j.at, j.legs.len() >= 4)).collect();
+        let share = |four_way: usize, of: usize| (of > 0).then(|| four_way as f64 / of as f64);
         let size = self.size();
         let blocks = self
             .cells()
@@ -3010,13 +3023,33 @@ impl StarterCity {
                         [edge + (column as f64 - 0.5) * block, edge + (row as f64 - 0.5) * block]
                     }
                 };
-                let intersections = at.iter().filter(|p| (p[0] - centre[0]).hypot(p[1] - centre[1]) <= buffer).count();
+                let within: Vec<bool> =
+                    at.iter().filter(|(p, _)| (p[0] - centre[0]).hypot(p[1] - centre[1]) <= buffer).map(|&(_, four)| four).collect();
+                let (intersections, four_way) = (within.len(), within.iter().filter(|&&four| four).count());
                 let area = disc_in_rectangle(centre, buffer, size);
-                BlockDesignDensity { column, row, centre, intersections, area, density: intersections as f64 / area }
+                let density = intersections as f64 / area;
+                BlockDesignDensity {
+                    column,
+                    row,
+                    centre,
+                    intersections,
+                    area,
+                    density,
+                    four_way,
+                    four_way_share: share(four_way, intersections),
+                }
             })
             .collect();
         let area = size[0] * size[1];
-        DesignDensity { intersections: at.len(), area, density: at.len() as f64 / area, blocks }
+        let four_way = at.iter().filter(|&&(_, four)| four).count();
+        DesignDensity {
+            intersections: at.len(),
+            area,
+            density: at.len() as f64 / area,
+            four_way,
+            four_way_share: share(four_way, at.len()),
+            blocks,
+        }
     }
 
     /// The bend at `net`'s junction `j`, if it is one: a junction of two legs that turn, at a point
@@ -3480,10 +3513,12 @@ mod tests {
         let half_mile = 804.672;
         let d = c.design_measures(half_mile, 3);
         assert_eq!((d.intersections, d.area, d.blocks.len()), (16, 760.0 * 760.0, 9));
+        // The lattice's sixteen crossings are all four-way.
+        assert_eq!((d.four_way, d.four_way_share), (16, Some(1.0)));
         // Clifton's half mile reaches every corner of the starter city from every block, so each
         // block reads the city's figure.
         for b in &d.blocks {
-            assert_eq!(b.intersections, 16, "{b:?}");
+            assert_eq!((b.intersections, b.four_way, b.four_way_share), (16, 16, Some(1.0)), "{b:?}");
             assert!((b.area - d.area).abs() < 1.0 && (b.density - d.density).abs() < 1e-12, "{b:?}");
         }
         // A buffer within the city is a whole disc, and sees the block's own four corners.
@@ -3492,10 +3527,31 @@ mod tests {
         assert_eq!((sw.column, sw.row, sw.centre, sw.intersections), (1, 1, [260.0, 260.0], 4));
         assert!((sw.area - std::f64::consts::PI * 150.0 * 150.0).abs() < 1.0, "{}", sw.area);
         assert!((short.blocks[4].centre, short.blocks[8].centre) == ([380.0, 380.0], [500.0, 500.0]));
-        // A street across a block makes two junctions of three legs; a crossing has four.
+        // A street across a block makes two junctions of three legs; a crossing has four. The two
+        // Ts lower the four-way share from one to 16 of 18, and a buffer of three legs that sees
+        // only four-way junctions reads a share of one.
         let cut = vec![Segment::new([2, 1], [2, 2]).unwrap(), Segment::new([2, 2], [2, 3]).unwrap()];
         c.open(&cut);
-        assert_eq!((c.design_measures(half_mile, 3).intersections, c.design_measures(half_mile, 4).intersections), (18, 16));
+        let (three, four) = (c.design_measures(half_mile, 3), c.design_measures(half_mile, 4));
+        assert_eq!((three.intersections, four.intersections), (18, 16));
+        assert_eq!((three.four_way, three.four_way_share), (16, Some(16.0 / 18.0)));
+        assert_eq!((four.four_way, four.four_way_share), (16, Some(1.0)));
+        // The cut runs up the middle of the south-west block from the first row's street to the
+        // second's, so within 150 m that block sees its four corners and both Ts, four of six, and
+        // the middle block sees its four corners and the nearer T, 134 m off, four of five.
+        let short = c.design_measures(150.0, 3);
+        let sw = &short.blocks[0];
+        assert_eq!((sw.centre, sw.intersections, sw.four_way), ([260.0, 260.0], 6, 4), "{sw:?}");
+        assert!((sw.four_way_share.unwrap() - 4.0 / 6.0).abs() < 1e-12);
+        let middle = &short.blocks[4];
+        assert_eq!(
+            (middle.centre, middle.intersections, middle.four_way, middle.four_way_share),
+            ([380.0, 380.0], 5, 4, Some(0.8)),
+            "{middle:?}"
+        );
+        // A buffer that sees no intersection has no share.
+        let none = c.design_measures(10.0, 3);
+        assert_eq!((none.blocks[8].intersections, none.blocks[8].four_way_share), (0, None));
     }
 
     #[test]

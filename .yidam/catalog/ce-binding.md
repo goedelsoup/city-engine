@@ -543,3 +543,15 @@ public, which takes the label and the name to report in an error: the named line
 required to be priced a square foot, as dollars a square metre with its year and node. It reads
 no gameplay default, so the apartment tax probe can measure the pack's apartment line, which
 the game applies to nothing.
+
+At 8837c9d4 game_design_measures also reads the corpus's elasticities to the share of
+intersections that are four-way around the pack, through four_way_effect: the gameplay defaults
+four-way-vmt-elasticity-ewing-cervero-2010 and four-way-vmt-elasticity-stevens-2017 on the
+vehicle-miles measure and four-way-walking-elasticity on walking, each required to be a gap of
+kind unexported on the design node or on a pathway the pack's design effects on that measure
+name as their mechanism, to carry its span and tier, to be dimensionless and to agree with the
+sign the corpus holds, a decrease for all three. Each is read as UnexportedDesignEffect, id,
+elasticity, tier, node and span, and refused the day the pack exports a design effect on its
+measure whose id or basis names the four-way share ("four-way", "four way" or "4-way"), when the
+entry is to be deleted and the pack's read. DesignMeasures carries them as four_way_vmt and
+four_way_walking; nothing applies them.

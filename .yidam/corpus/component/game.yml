@@ -286,6 +286,13 @@ description: |
   and one on walking, each with its elasticity, tier and basis, in place of the two retired
   comparators, and still applies them to nothing; the test reads −0.12, −0.14 and 0.39 from the
   pack at f4f05c1. [verified] Source: [the game](../../catalog/ce-game.md) at e9ee8a9b.
+  From 8837c9d4 design_measures also counts, among the intersections, those where four or more
+  legs meet and their share, for the city and within each block's buffer, none where a buffer
+  sees none, and DesignMeasureDefaults carries the corpus's three elasticities to the four-way
+  share read around the pack, −0.12 and −0.06 of vehicle-miles and −0.06 of walking, with their
+  nodes and spans; nothing reads the share back. [verified] Source: [the
+  game](../../catalog/ce-game.md) at 8837c9d4, and [the
+  decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
   From d688dc08 each end carries its kerbs' shares, equal or by frontage as the gameplay default
   [kerb-split](../engine-choice/kerb-split.yml) says, and the trips' spread, the meso sources
   and the lens's source rates read them in place of a quarter; Game::set_kerb_split lays the
