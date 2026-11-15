@@ -930,3 +930,20 @@ office entry gives the levy, 356.7 thousand 2025 dollars a year on 42,500 m² at
 property-tax-base's gap now also names the pack's apartment value a square foot, 144.32 USD2025,
 which the roll carries a square foot and not a flat, the gross area a flat being open in the
 corpus.
+
+At 8837c9d4 three entries for the four-way share, after intersection-legs, all labelled not a
+corpus claim, unit 1, unexported gaps on land-use-activity with their spans and tier verified.
+four-way-vmt-elasticity-ewing-cervero-2010 is −0.12 from built-environment-dimension/design.yml,
+"The four-way share is a different measure with a different result: it lowers VMT like
+intersection density, −0.12 over 3 studies, but its elasticity of walking is −0.06, against
+0.39. [verified]"; four-way-vmt-elasticity-stevens-2017 is −0.06 from
+pathway/design-reduces-vmt.yml, "For the share of intersections that are four-way the two give
+−0.12 (3 studies, 1 controlling for self-selection) and −0.06. [verified]";
+four-way-walking-elasticity is −0.06 from pathway/design-increases-walking.yml, "The share of
+four-way intersections has the opposite sign, −0.06 over 5 studies. [verified]". Each gap says
+the pack at f4f05c1 exports design's effects to intersection density alone, each rationale that
+the probe prints the figure beside the engine's arc elasticities against its own four-way share
+and applies nothing, and that the entry stands until the pack exports a design effect on the
+measure whose basis names the share, when binding::game_design_measures refuses it. Read by
+binding::game_design_measures through game::DesignMeasureDefaults::load. check-spans holds the
+fifteen unexported spans to their nodes.

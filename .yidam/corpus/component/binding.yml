@@ -57,6 +57,15 @@ description: |
   elasticity, tier and basis; it refuses to run while the gameplay defaults still hold either
   elasticity, and requires intersection-legs to carry an open gap on the design node. [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) at e9ee8a9b.
+  From 8837c9d4 it also reads the corpus's elasticities to the four-way share around the pack,
+  the gameplay defaults [four-way-vmt-elasticity-ewing-cervero-2010](../engine-choice/four-way-vmt-elasticity-ewing-cervero-2010.yml),
+  [four-way-vmt-elasticity-stevens-2017](../engine-choice/four-way-vmt-elasticity-stevens-2017.yml)
+  and [four-way-walking-elasticity](../engine-choice/four-way-walking-elasticity.yml), as
+  UnexportedDesignEffect with elasticity, tier, node and span: each must be a gap of kind
+  unexported on the design node or on the pathway the pack's design effects on its measure name
+  as their mechanism, dimensionless and below zero, and each is refused the day the pack exports
+  a design effect on that measure whose id or basis names the four-way share. [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) at 8837c9d4.
   From 50ddd8c2 it reads the gameplay default [kerb-split](../engine-choice/kerb-split.yml) as
   KerbSplit, equal or frontage, requiring an absent gap and refusing any other value.
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 50ddd8c2. From

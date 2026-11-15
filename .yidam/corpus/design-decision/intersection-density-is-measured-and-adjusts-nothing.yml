@@ -74,6 +74,37 @@ description: |
   [the binding crate](../../catalog/ce-binding.md), [the game crate](../../catalog/ce-game.md)
   and [the design measures probe](../../catalog/ce-design-measures-probe.md) at e9ee8a9b, and
   [the question](../../catalog/oq-lua-design-measures.md) at df5972c2.
+  **The four-way share, measured beside it.** From 8837c9d4 the game measures the second of
+  the three measures the design node quotes from Ewing and Cervero, the share of intersections
+  that are four-way: among the junctions of three or more legs within the buffer, those where
+  four or more meet, over the city and around each block, none where a buffer sees none. The
+  corpus holds the share's elasticities verified and the pack at f4f05c1 exports none of them,
+  so three gameplay defaults read them around the pack with their spans,
+  [Ewing and Cervero's −0.12 of VMT](../engine-choice/four-way-vmt-elasticity-ewing-cervero-2010.yml),
+  [Stevens's −0.06](../engine-choice/four-way-vmt-elasticity-stevens-2017.yml) and
+  [−0.06 of walking](../engine-choice/four-way-walking-elasticity.yml), the opposite sign to
+  density's 0.39, and the binding refuses each the day the pack exports a design effect on its
+  measure whose id or basis names the share. The decision stands: nothing reads the share back.
+  [verified] Source: [the game crate](../../catalog/ce-game.md), [the binding
+  crate](../../catalog/ce-binding.md) and [the gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 8837c9d4. The starter city's sixteen crossings are a share of 1 from every block, and the
+  free city's ten intersections, seven of them crossings, 0.7. A cut's two Ts lower the share,
+  to 0.8889, 0.8 and 0.7273 over the first row, and a cut in the second row joins the first
+  row's T on the street between them, making it four-way and raising the share back, so the nine
+  cuts end at 22 crossings in 28, 0.7857, while the density rises from 27.70 to 48.48 a km².
+  Against the share the engine's arc elasticities from the founded city are −0.083 of the
+  kilometres a person trip, +0.148 of the walk share and +0.247 of the walked trips, beside the
+  corpus's −0.12 and −0.06 of VMT and −0.06 of walking. [verified] Source: [the design measures
+  probe](../../catalog/ce-design-measures-probe.md) at 8837c9d4. The engine's VMT sign agrees
+  with the corpus's here and its walking sign does not, and both for the one reason: the cuts
+  raise the density and lower the share together, so every figure against the share is the
+  figure against density with its sign turned, the engine still having no design term anywhere.
+  The agreement is a coincidence of the cuts' geometry, not evidence that the engine's trips
+  answer the share, and nothing is fitted. [inference] The block size the quotation names first
+  has no elasticity in the corpus at f4f05c1, so the engine measures it against nothing yet; the
+  outstanding draft asks the corpus to export the share's effects and whether it holds block
+  size's. [verified] Source: the design node and the walking pathway at f4f05c1, read and not
+  written, and the outstanding draft at fa31a5b2.
 properties:
   status: decided
   decided_at: "7783d100"
@@ -101,6 +132,12 @@ links:
   - target: ../engine-choice/design-vmt-elasticity.yml
     relationship: related-to
   - target: ../engine-choice/design-walking-elasticity.yml
+    relationship: related-to
+  - target: ../engine-choice/four-way-vmt-elasticity-ewing-cervero-2010.yml
+    relationship: related-to
+  - target: ../engine-choice/four-way-vmt-elasticity-stevens-2017.yml
+    relationship: related-to
+  - target: ../engine-choice/four-way-walking-elasticity.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
