@@ -146,3 +146,17 @@ threshold without a source. No committed pack has either yet.
 At 9e509ad9 the unit enum adds mph, a speed in miles an hour converted to m/s, 1609.344/3600,
 tested to 0.44704; at 6b1e52df the schema's closed list names it too. It is the unit the
 gameplay default fastest-path-speed-radius-coefficient is quoted in.
+
+At cb44e0e6 the unit enum adds four units for money alone and the measures Model 26W's
+coefficients multiply: 1000 USD1990, thousands of US dollars of 1990, as a household's income,
+converted ×1000 to 1990 dollars and never to another year's, as 1/(1000 USD1990) is;
+veh/worker, vehicles a worker, held as stated, the measure 1/(veh/worker) multiplies;
+cents1990/mi, money over a distance in 1990 cents a mile, as a car's running cost, converted to
+1990 dollars a metre (0.01/1609.344); and cents1990/trip, money a trip in 1990 cents, converted
+×0.01. Each is spelled as travel-demand's estimation-sample nodes state the value, 55.0, 1.00,
+9.19 and 6.2, since the pack's generator puts no converted number in the pack. Tests hold 55.0
+thousand to 55,000, a coefficient per thousand times an income in thousands to their product,
+9.19 cents a mile over 7.67 miles to 0.0919 × 7.67 dollars and 6.2 cents to 0.062; every
+enum string still deserializes and round-trips. The pinned pack at 3f879794 predates them, so
+none of the four values reaches the engine until travel-demand's generator emits them and the
+engine re-pins.
