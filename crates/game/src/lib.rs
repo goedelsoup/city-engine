@@ -492,6 +492,12 @@ pub struct DesignMeasureDefaults {
     pub vmt: Vec<binding::DesignEffect>,
     /// The pack's effect of design on walking, 0.39, likewise, on a pooled measure.
     pub walking: binding::DesignEffect,
+    /// The corpus's elasticities of vehicle-miles traveled to the share of intersections that are
+    /// four-way, −0.12 and −0.06, which the pack omits, read around it as gameplay defaults;
+    /// comparators likewise.
+    pub four_way_vmt: Vec<binding::UnexportedDesignEffect>,
+    /// Its elasticity of walking to the four-way share, −0.06, likewise.
+    pub four_way_walking: binding::UnexportedDesignEffect,
     /// Clifton's Model I standardized coefficient on intersection density, by its set: the one
     /// parameter of the model the pack exports, which the corpus says ranks the measures and
     /// adjusts nothing.
@@ -504,10 +510,19 @@ impl DesignMeasureDefaults {
         let (_, defaults) = traffic_design(root)?;
         let lua = pack::load(&root.join("packs/land-use-activity.json")).map_err(|e| e.to_string())?;
         let d = binding::game_design_measures(&lua, &defaults)?;
-        Ok(DesignMeasureDefaults { buffer: d.buffer, legs: d.legs, vmt: d.vmt, walking: d.walking, clifton_beta_std: d.clifton_beta_std })
+        Ok(DesignMeasureDefaults {
+            buffer: d.buffer,
+            legs: d.legs,
+            vmt: d.vmt,
+            walking: d.walking,
+            four_way_vmt: d.four_way_vmt,
+            four_way_walking: d.four_way_walking,
+            clifton_beta_std: d.clifton_beta_std,
+        })
     }
 
-    /// `city`'s intersection density over the city and around each block, by these.
+    /// `city`'s intersection density and four-way share over the city and around each block, by
+    /// these.
     pub fn measure(&self, city: &StarterCity) -> DesignDensity {
         city.design_measures(self.buffer, self.legs)
     }
@@ -5761,10 +5776,25 @@ mod tests {
         assert_eq!(vmt, [("design-decreases-vmt-ewing-cervero-2010", -0.12), ("design-decreases-vmt-stevens-2017", -0.14)]);
         assert_eq!((d.walking.id.as_str(), d.walking.elasticity, d.walking.tier), ("design-increases-walking", 0.39, pack::Tier::Verified));
         assert!(d.walking.basis.contains("pooled"), "{}", d.walking.basis);
+        // The four-way share's effects the corpus holds and the pack omits, read around it.
+        let four_way: Vec<(&str, f64, &str)> = d.four_way_vmt.iter().map(|e| (e.id.as_str(), e.elasticity, e.node.as_str())).collect();
+        assert_eq!(
+            four_way,
+            [
+                ("four-way-vmt-elasticity-ewing-cervero-2010", -0.12, "built-environment-dimension/design.yml"),
+                ("four-way-vmt-elasticity-stevens-2017", -0.06, "pathway/design-reduces-vmt.yml")
+            ]
+        );
+        let w = &d.four_way_walking;
+        assert_eq!(
+            (w.id.as_str(), w.elasticity, w.tier, w.node.as_str()),
+            ("four-way-walking-elasticity", -0.06, pack::Tier::Verified, "pathway/design-increases-walking.yml")
+        );
+        assert!(w.span.contains("−0.06 over 5 studies") && w.span.ends_with("[verified]"), "{}", w.span);
         assert_eq!(d.clifton_beta_std, ("model-i".to_string(), -0.117));
         let city = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
         let m = d.measure(&city);
-        assert_eq!((m.intersections, m.blocks.len()), (16, 9));
+        assert_eq!((m.intersections, m.blocks.len(), m.four_way, m.four_way_share), (16, 9, 16, Some(1.0)));
         assert!((m.density * 1e6 - 16.0 / 0.5776).abs() < 1e-9, "{} a km²", m.density * 1e6);
     }
 

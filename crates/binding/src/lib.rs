@@ -313,6 +313,19 @@ pub struct DesignEffect {
     pub basis: String,
 }
 
+/// A design effect the corpus holds at a tier and its pack omits, read around the pack as a
+/// gameplay default with `gap_kind = "unexported"`: the corpus's elasticity, the node it is held
+/// in, the verbatim span the entry cites, with its tier. A comparator the probe prints beside the
+/// engine's own; it adjusts nothing, and is refused the day the pack exports the effect.
+#[derive(Debug, Clone, PartialEq)]
+pub struct UnexportedDesignEffect {
+    pub id: String,
+    pub elasticity: f64,
+    pub tier: Tier,
+    pub node: String,
+    pub span: String,
+}
+
 /// What the game measures land-use-activity's design dimension with, and what the corpus holds
 /// against it. Nothing here adjusts a trip; the elasticities are comparators the probe prints
 /// beside the engine's own.
@@ -332,6 +345,16 @@ pub struct DesignMeasures {
     /// The pack's effect of design on walking, 0.39, on a measure that pools walk trip counts
     /// with the probability or share of walking.
     pub walking: DesignEffect,
+    /// The corpus's elasticities of vehicle-miles traveled to the share of intersections that are
+    /// four-way, Ewing and Cervero's −0.12 over 3 studies and Stevens's −0.06, held verified and
+    /// omitted by the pack, which exports design's effects on intersection density alone: the
+    /// gameplay defaults `four-way-vmt-elasticity-ewing-cervero-2010` and `-stevens-2017`, read
+    /// around the pack.
+    pub four_way_vmt: Vec<UnexportedDesignEffect>,
+    /// Its elasticity of walking to the four-way share, −0.06 over 5 studies, the opposite sign to
+    /// intersection density's 0.39, likewise omitted: the gameplay default
+    /// `four-way-walking-elasticity`.
+    pub four_way_walking: UnexportedDesignEffect,
     /// Clifton's Model I standardized coefficient on intersection density, the one parameter the
     /// pack exports of the model, with its set's id; the corpus says it ranks the measures and
     /// adjusts nothing, and that the model applies only at three land uses in one hour, none the
@@ -341,8 +364,10 @@ pub struct DesignMeasures {
 
 /// The design measures from land-use-activity's pack and gameplay-defaults.toml. The buffer is
 /// read around the pack as an unexported default and the legs as the engine's choice on an open
-/// claim; the elasticities are the pack's, and the two defaults that stood in for them until the
-/// pack exported design's effects are refused if they are still there.
+/// claim; the elasticities to intersection density are the pack's, and the two defaults that
+/// stood in for them until the pack exported design's effects are refused if they are still
+/// there; the elasticities to the four-way share are read around the pack as unexported defaults
+/// until it exports them.
 pub fn game_design_measures(pack: &Pack, defaults: &ChoicesFile) -> Result<DesignMeasures, String> {
     let model =
         pack.models.iter().find(|m| m.node == CLIFTON_URBAN_CONTEXT_NODE).ok_or("pack has no Clifton 2015 urban context adjustment")?;
@@ -396,7 +421,70 @@ pub fn game_design_measures(pack: &Pack, defaults: &ChoicesFile) -> Result<Desig
         (None, _) => return Err("the pack has no design effect on walking".to_string()),
         (Some(a), Some(b)) => return Err(format!("the pack has more than one design effect on walking, {} and {}", a.id, b.id)),
     };
-    Ok(DesignMeasures { buffer, legs: legs as usize, vmt, walking, clifton_beta_std: (set.id.clone(), beta) })
+    let four_way_vmt = ["four-way-vmt-elasticity-ewing-cervero-2010", "four-way-vmt-elasticity-stevens-2017"]
+        .iter()
+        .map(|id| four_way_effect(pack, defaults, id, VMT_MEASURE_NODE, pack::EffectSign::Decrease))
+        .collect::<Result<Vec<_>, _>>()?;
+    let four_way_walking =
+        four_way_effect(pack, defaults, "four-way-walking-elasticity", WALKING_MEASURE_NODE, pack::EffectSign::Decrease)?;
+    Ok(DesignMeasures {
+        buffer,
+        legs: legs as usize,
+        vmt,
+        walking,
+        four_way_vmt,
+        four_way_walking,
+        clifton_beta_std: (set.id.clone(), beta),
+    })
+}
+
+/// Whether a pack effect's id or basis names the share of intersections that are four-way.
+fn names_four_way(text: &str) -> bool {
+    let t = text.to_lowercase();
+    ["four-way", "four way", "4-way"].iter().any(|w| t.contains(w))
+}
+
+/// The corpus's elasticity of `measure` to the four-way share, read around the pack as the
+/// gameplay default `id`: a gap of kind unexported on the design dimension node or on the pathway
+/// the pack's design effects on that measure name as their mechanism, a dimensionless value of
+/// `sign`, with the verbatim span and its tier for check-spans to hold. Refused once the pack
+/// exports a design effect on the measure whose id or basis names the four-way share, when the
+/// entry is to be deleted and the pack's read.
+fn four_way_effect(
+    pack: &Pack,
+    defaults: &ChoicesFile,
+    id: &str,
+    measure: &str,
+    sign: pack::EffectSign,
+) -> Result<UnexportedDesignEffect, String> {
+    let on_measure = || pack.effects.iter().filter(|e| e.cause == DESIGN_DIMENSION_NODE && e.measure == measure);
+    if let Some(e) = on_measure().find(|e| names_four_way(&e.id) || e.magnitude.as_ref().is_some_and(|m| names_four_way(&m.basis))) {
+        return Err(format!("the pack exports the four-way share's effect {}; delete gameplay default {id} and read the pack's", e.id));
+    }
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    let node = c.omitted_node.as_deref().unwrap_or_default();
+    let held_in = node == DESIGN_DIMENSION_NODE || on_measure().any(|e| e.mechanism == node);
+    if c.gap_kind != pack::defaults::GapKind::Unexported || !held_in {
+        return Err(format!(
+            "{id} must be a gap of kind Unexported on {DESIGN_DIMENSION_NODE} or on a pathway the pack's design effects on {measure} run through"
+        ));
+    }
+    let (Some(span), Some(tier)) = (c.span.clone(), c.tier) else {
+        return Err(format!("{id} must quote the span it is read from, with its tier"));
+    };
+    if c.unit != Some(Unit::Dimensionless) {
+        return Err(format!("{id} must be a relative elasticity, unit 1"));
+    }
+    let elasticity = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+    let agrees = match sign {
+        pack::EffectSign::Decrease => elasticity < 0.0,
+        pack::EffectSign::Increase => elasticity > 0.0,
+        _ => false,
+    };
+    if !agrees || !elasticity.is_finite() {
+        return Err(format!("{id} is {elasticity}; the corpus holds the four-way share's effect as a {sign:?}"));
+    }
+    Ok(UnexportedDesignEffect { id: id.to_string(), elasticity, tier, node: node.to_string(), span })
 }
 
 /// The free-start a of the IDM set the game's micro tier drives with, if the set carries one
