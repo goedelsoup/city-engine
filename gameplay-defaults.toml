@@ -1327,6 +1327,47 @@ rationale = "The relative risk of ischaemic heart disease rises by the effect's 
 used_by = "binding::game_road_noise_ihd, which refuses it once the effect carries its threshold, through game::NoiseExposureDefaults::load, and the noise exposure probe."
 
 [[entry]]
+id = "road-noise-annoyance-curve"
+not_a_corpus_claim = true
+value = [78.9270, -3.1162, 0.0342]
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "dose-response/guski-2017-road-noise-annoyance.yml"
+span = "The review also fits a tentative absolute curve over 25 studies, a quadratic regression on modelled %HA in 5 dB steps from 40 to 80 dB: %HA = 78.9270 − 3.1162 × Lden + 0.0342 × Lden², graded low quality for the spread between studies (0.78% to 56.41% at 65 dB). Without the five Alpine and ten Asian studies it is %HA = 116.4304 − 4.7342 × Lden + 0.0497 × Lden². [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at f370452 exports one effect of road traffic noise, road-noise-raises-ihd-incidence, and none on high annoyance, though dose-response/guski-2017-road-noise-annoyance.yml holds Guski 2017's curve and odds ratio at verified and predicts-risk-of health-outcome/high-noise-annoyance.yml; the pack's effect shape is a relative magnitude, and the curve is an absolute share, which no place in the schema yet takes."
+rationale = "The share of a dwelling's residents highly annoyed by the road noise at its most exposed façade is the full-dataset curve's at its Lden, %HA = 78.9270 − 3.1162 × Lden + 0.0342 × Lden², the curve WHO's 2018 guideline level was read from, and not the curve without the Alpine and Asian studies; the game reads it as a share of dwellings, a household to each. The review grades the curve low quality for the spread between its studies, and it has its minimum near 45.6 dB at about 7.9%, so it attributes nothing below about 50 dB and the game counts no annoyance a quiet street would end. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries them."
+used_by = "binding::game_road_noise_annoyance, which refuses it once the pack exports an effect on high-noise-annoyance, through game::NoiseExposureDefaults::load, and game::Game::noise_annoyance; the viewer's N readout and the noise annoyance probe print it."
+
+[[entry]]
+id = "road-noise-annoyance-curve-range"
+not_a_corpus_claim = true
+value = [40, 80]
+unit = "dB"
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "dose-response/guski-2017-road-noise-annoyance.yml"
+span = "The review also fits a tentative absolute curve over 25 studies, a quadratic regression on modelled %HA in 5 dB steps from 40 to 80 dB: %HA = 78.9270 − 3.1162 × Lden + 0.0342 × Lden², graded low quality for the spread between studies (0.78% to 56.41% at 65 dB). Without the five Alpine and ten Asian studies it is %HA = 116.4304 − 4.7342 × Lden + 0.0497 × Lden². [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at f370452 exports one effect of road traffic noise, road-noise-raises-ihd-incidence, and none on high annoyance, though dose-response/guski-2017-road-noise-annoyance.yml holds Guski 2017's curve and odds ratio at verified and predicts-risk-of health-outcome/high-noise-annoyance.yml; the pack's effect shape is a relative magnitude, and the curve is an absolute share, which no place in the schema yet takes."
+rationale = "The curve was fitted to modelled %HA in 5 dB steps from 40 to 80 dB Lden, and a quadratic turns up again below its minimum, so the game holds a façade's level to the nearer end of that range before it reads the curve: a façade under 40 dB is read at 40, one over 80 at 80. A façade nothing passes in a day has no road noise Lden and is read as none highly annoyed by road noise, the engine's reading, not the curve's. The figures are the node's; the entry stands with the curve's and goes with it."
+used_by = "binding::game_road_noise_annoyance, which refuses it once the pack exports an effect on high-noise-annoyance, through game::NoiseExposureDefaults::load, and game::Game::noise_annoyance."
+
+[[entry]]
+id = "road-noise-annoyance-odds-ratio"
+not_a_corpus_claim = true
+value = 3.033
+unit = "1"
+corpus = "urban-environment-health"
+gap_kind = "unexported"
+omitted_node = "dose-response/guski-2017-road-noise-annoyance.yml"
+span = "The odds of being highly annoyed rise 3.033-fold per 10 dB (95% CI 2.592–3.549), pooling the logistic slopes of 19 studies; from observed %HA at 50 and 60 dB in 12 studies the OR is 2.738 (1.880–3.987). The relative-risk fields here hold that modelled odds ratio. [verified]"
+tier = "verified"
+gap = "urban-environment-health's pack at f370452 exports one effect of road traffic noise, road-noise-raises-ihd-incidence, and none on high annoyance, though dose-response/guski-2017-road-noise-annoyance.yml holds Guski 2017's curve and odds ratio at verified and predicts-risk-of health-outcome/high-noise-annoyance.yml; the pack's effect shape is a relative magnitude, and the curve is an absolute share, which no place in the schema yet takes."
+rationale = "The odds of being highly annoyed rise 3.033-fold per 10 dB Lden, the review's pooled logistic slope over 19 studies, the figure the node holds in its relative-risk fields and the relative shape the pack could export as an effect. The game applies it to nothing: the noise annoyance probe prints the odds ratio it gives between two states of the city at the average dwelling's change in Lden, beside what the curve's share does, as the node's own comparator. The figure is the node's; the entry stands until the pack carries it."
+used_by = "binding::game_road_noise_annoyance, which refuses it once the pack exports an effect on high-noise-annoyance, through game::NoiseExposureDefaults::load; the noise annoyance probe prints what it gives."
+
+[[entry]]
 id = "speed-limit-share"
 not_a_corpus_claim = true
 value = 40

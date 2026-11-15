@@ -84,9 +84,11 @@ fn quotes_value(span: &str, value: &toml::Value) -> bool {
 }
 
 /// Whether `span` writes `value` with its sign: a negative value's minus as `-` or as `−`, as
-/// corpus nodes write it, and a positive value with no minus before it. A whole number from one
-/// to twelve may be written out as a word instead, as prose writes "seven years", and a number
-/// may be written with leading or trailing zeros, as a clock writes 7 o'clock "07.00".
+/// corpus nodes write it, with or without a space between the minus and the digits, as a
+/// formula writes "78.9270 − 3.1162 × Lden", and a positive value with no minus before it. A
+/// whole number from one to twelve may be written out as a word instead, as prose writes "seven
+/// years", and a number may be written with leading or trailing zeros, as a clock writes 7
+/// o'clock "07.00".
 fn quotes(span: &str, value: &str) -> bool {
     const WORDS: [&str; 12] = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
     let spelled = value.parse::<usize>().ok().filter(|n| (1..=12).contains(n)).map(|n| WORDS[n - 1]);
@@ -100,16 +102,16 @@ fn quotes(span: &str, value: &str) -> bool {
         None => (false, value),
     };
     let number = |ch: char| ch.is_ascii_digit() || ch == '.';
+    let signed = |at: usize| matches!(span[..at].trim_end_matches(' ').chars().next_back(), Some('-' | '−'));
     let written = span.match_indices(digits).any(|(at, _)| {
         let before = span[..at].chars().next_back();
-        let signed = matches!(before, Some('-' | '−'));
-        signed == negative && !before.is_some_and(number) && !span[at + digits.len()..].starts_with(number)
+        signed(at) == negative && !before.is_some_and(number) && !span[at + digits.len()..].starts_with(number)
     });
     let Ok(wanted) = digits.parse::<f64>() else { return written };
     written
         || span.char_indices().any(|(at, ch)| {
             let before = span[..at].chars().next_back();
-            if !ch.is_ascii_digit() || before.is_some_and(number) || matches!(before, Some('-' | '−')) != negative {
+            if !ch.is_ascii_digit() || before.is_some_and(number) || signed(at) != negative {
                 return false;
             }
             let token: String = span[at..].chars().take_while(|&c| number(c)).collect();
@@ -186,6 +188,11 @@ impl Choice {
     pub fn as_str(&self) -> Option<&str> {
         self.value.as_str()
     }
+
+    /// The value as a list of numbers, when it is an array of them.
+    pub fn as_f64s(&self) -> Option<Vec<f64>> {
+        self.value.as_array()?.iter().map(|v| v.as_float().or_else(|| v.as_integer().map(|i| i as f64))).collect()
+    }
 }
 
 /// The corpus names corpora.toml lists.
@@ -243,5 +250,18 @@ mod tests {
         assert!(quotes_value(hours, &array(&[7, 19, 23])));
         assert!(!quotes_value(hours, &array(&[7, 19, 22])));
         assert!(!quotes_value(hours, &array(&[])));
+    }
+
+    #[test]
+    fn a_formula_s_minus_may_stand_a_space_before_its_digits() {
+        let curve = "%HA = 78.9270 − 3.1162 × Lden + 0.0342 × Lden², graded low quality";
+        assert!(quotes(curve, "78.927"));
+        assert!(quotes(curve, "-3.1162"));
+        assert!(!quotes(curve, "3.1162"));
+        assert!(quotes(curve, "0.0342"));
+        assert!(!quotes(curve, "-0.0342"));
+        let floats = |v: &[f64]| toml::Value::Array(v.iter().map(|&h| toml::Value::Float(h)).collect());
+        assert!(quotes_value(curve, &floats(&[78.9270, -3.1162, 0.0342])));
+        assert!(!quotes_value(curve, &floats(&[78.9270, 3.1162, 0.0342])));
     }
 }

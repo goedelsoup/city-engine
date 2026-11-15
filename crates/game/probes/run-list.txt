@@ -142,6 +142,7 @@ quarter-block-probe
 active-health-probe
 modal-filter-probe
 noise-health-probe
+noise-annoyance-probe
 heavy-route-probe
 road-supply-probe
 street-limit-probe

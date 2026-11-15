@@ -455,12 +455,14 @@ impl EnvironmentDefaults {
 
 /// What the game needs to take road noise to a dwelling's façade and to a health risk: light
 /// vehicles' rolling noise, with the ids of its sets, the day–evening–night level's periods and
-/// penalties, and how that level raises the risk of ischaemic heart disease, with the effect's id.
+/// penalties, how that level raises the risk of ischaemic heart disease, with the effect's id,
+/// and how it annoys the residents, Guski 2017's curve read around the pack.
 #[derive(Debug, Clone)]
 pub struct NoiseExposureDefaults {
     pub rolling: ([String; 2], RollingNoise),
     pub lden: Lden,
     pub ihd: (String, NoiseRisk),
+    pub annoyance: binding::RoadNoiseAnnoyance,
 }
 
 impl NoiseExposureDefaults {
@@ -472,6 +474,7 @@ impl NoiseExposureDefaults {
             rolling: binding::game_rolling_noise(&ueh)?,
             lden: binding::game_lden(&ueh, &defaults)?,
             ihd: binding::game_road_noise_ihd(&ueh, &defaults)?,
+            annoyance: binding::game_road_noise_annoyance(&ueh, &defaults)?,
         })
     }
 }
@@ -2498,6 +2501,20 @@ pub struct NoiseHealth {
     /// The relative risk of ischaemic heart disease over the dwellings, against none above the
     /// threshold.
     pub relative_risk: f64,
+}
+
+/// How the road noise annoys the residents of the city's dwellings, by [`Game::noise_annoyance`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NoiseAnnoyance {
+    pub dwellings: f64,
+    /// The dwellings whose residents are highly annoyed, each block's at the curve's share for
+    /// its level, and that as a share of all the dwellings, %.
+    pub highly_annoyed: f64,
+    pub share: f64,
+    /// The curve's share at the quietest and at the loudest block with dwellings that something
+    /// passes, %.
+    pub quietest_home: f64,
+    pub loudest_home: f64,
 }
 
 /// What the walking and cycling the city's trips make is worth to health by WHO HEAT, by
@@ -4653,11 +4670,7 @@ impl Game {
     /// [`NoiseRisk::over`]. None if the city has no dwellings.
     pub fn noise_health(&self, n: &NoiseExposureDefaults) -> Option<NoiseHealth> {
         let levels = self.block_lden(n);
-        let blocks = &self.city.demand.blocks;
-        let exposed: Vec<(f64, Option<f64>)> = levels
-            .iter()
-            .map(|l| (blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum(), l.db))
-            .collect();
+        let exposed = self.dwellings_exposed(&levels);
         let (_, ihd) = &n.ihd;
         let (relative_risk, above) = ihd.over(&exposed)?;
         let heard: Vec<(f64, f64)> = exposed.iter().filter_map(|&(on, db)| db.map(|db| (on, db))).collect();
@@ -4669,6 +4682,34 @@ impl Game {
             loudest_block: levels.iter().filter_map(|l| l.db).fold(f64::NEG_INFINITY, f64::max),
             above,
             relative_risk,
+        })
+    }
+
+    /// Each block's dwellings with the level at its most exposed façade, from `levels`.
+    fn dwellings_exposed(&self, levels: &[BlockLden]) -> Vec<(f64, Option<f64>)> {
+        let blocks = &self.city.demand.blocks;
+        levels
+            .iter()
+            .map(|l| (blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum(), l.db))
+            .collect()
+    }
+
+    /// How the road noise annoys the dwellings' residents: each block's level at its most exposed
+    /// façade, by [`block_lden`](Self::block_lden), taken for all its dwellings, and the share of
+    /// residents highly annoyed at it by `n`'s curve, weighted over the dwellings by
+    /// [`Annoyance::over`](sim_core::health::Annoyance::over); a dwelling nothing passes has
+    /// none. None if the city has no dwellings.
+    pub fn noise_annoyance(&self, n: &NoiseExposureDefaults) -> Option<NoiseAnnoyance> {
+        let exposed = self.dwellings_exposed(&self.block_lden(n));
+        let curve = &n.annoyance.annoyance;
+        let (share, highly_annoyed) = curve.over(&exposed)?;
+        let heard = exposed.iter().filter(|&&(on, db)| on > 0.0 && db.is_some()).map(|&(_, db)| curve.highly_annoyed(db.unwrap()));
+        Some(NoiseAnnoyance {
+            dwellings: exposed.iter().map(|&(on, _)| on).sum(),
+            highly_annoyed,
+            share,
+            quietest_home: heard.clone().fold(f64::INFINITY, f64::min),
+            loudest_home: heard.fold(f64::NEG_INFINITY, f64::max),
         })
     }
 
@@ -7071,6 +7112,30 @@ mod tests {
         assert_eq!(h.dwellings, homes);
         assert!((h.relative_risk - risk / homes).abs() < 1e-12 && (h.average - heard / homes).abs() < 1e-9);
         assert!(h.relative_risk > 1.0 && h.loudest_home <= h.loudest_block && h.above <= h.dwellings);
+    }
+
+    #[test]
+    fn the_dwellings_annoyance_reads_guski_s_curve_at_each_block_s_loudest_side_and_falls_with_the_speeds() {
+        let root = pack::repo_root().unwrap();
+        let n = NoiseExposureDefaults::load(&root).unwrap();
+        let a = &n.annoyance;
+        assert_eq!(a.annoyance.coefficients, [78.9270, -3.1162, 0.0342]);
+        assert_eq!((a.annoyance.range, a.annoyance.odds_per_10_db), ((40.0, 80.0), 3.033));
+        assert_eq!((a.node.as_str(), a.tier), (binding::ROAD_NOISE_ANNOYANCE_NODE, pack::Tier::Verified));
+        let g = game();
+        let levels = g.block_lden(&n);
+        let s = g.noise_annoyance(&n).expect("the starter city has dwellings");
+        let (mut homes, mut annoyed) = (0.0, 0.0);
+        for l in &levels {
+            let on: f64 = g.city.demand.blocks.iter().filter(|b| (b.column, b.row) == (l.column, l.row)).filter_map(|b| b.dwellings).sum();
+            homes += on;
+            annoyed += on * a.annoyance.highly_annoyed(l.db.unwrap()) / 100.0;
+        }
+        assert_eq!(s.dwellings, homes);
+        assert!((s.highly_annoyed - annoyed).abs() < 1e-9 && (s.share - 100.0 * annoyed / homes).abs() < 1e-9, "{s:?}");
+        assert!(s.quietest_home <= s.share && s.share <= s.loudest_home && s.share > 20.0 && s.share < 26.0, "{s:?}");
+        let slow = Game::load_under(&root, Some(30.0)).unwrap().noise_annoyance(&n).unwrap();
+        assert!(slow.share < s.share && slow.highly_annoyed < s.highly_annoyed && slow.dwellings == s.dwellings, "{s:?} to {slow:?}");
     }
 
     #[test]
