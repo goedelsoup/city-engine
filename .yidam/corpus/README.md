@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 19v / 0i / 0o | 2v / 0i / 0o | 108 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 20v / 0i / 0o | 2v / 0i / 0o | 117 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 72v / 7i / 0o | 9v / 0i / 0o | 366 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 73v / 7i / 0o | 9v / 0i / 0o | 370 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -57,7 +57,7 @@ Sorted by: kind, then alphabetically.
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 31v / 8i / 0o | 1v / 0i / 0o | 142 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 24v / 3i / 0o | 1v / 0i / 0o | 123 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
@@ -196,8 +196,8 @@ Sorted by: kind, then alphabetically.
 | [levy-dwelling-value.yml](engine-choice/levy-dwelling-value.yml) | engine-choice | Levy dwelling value: the Fort Worth single-family average market value (retired) | 4 | 4v / 4i / 0o | 3v / 0i / 0o | 47 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 36 |
-| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 43 |
-| [macro-car-cost-per-trip.yml](engine-choice/macro-car-cost-per-trip.yml) | engine-choice | Macro car cost a trip: 0 | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
+| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 5 | 6v / 2i / 0o | 3v / 0i / 0o | 49 |
+| [macro-car-cost-per-trip.yml](engine-choice/macro-car-cost-per-trip.yml) | engine-choice | Macro car cost a trip: 0 | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 58 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 19v / 9i / 0o | 2v / 0i / 0o | 97 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
@@ -211,8 +211,8 @@ Sorted by: kind, then alphabetically.
 | [macro-shared-ride-3plus-extra-time.yml](engine-choice/macro-shared-ride-3plus-extra-time.yml) | engine-choice | Macro shared ride of three or more, extra time: 10 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: 3.5, the estimation sample's cost occupancy | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
-| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
-| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
+| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 46 |
+| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 46 |
 | [macro-trip-distribution-form.yml](engine-choice/macro-trip-distribution-form.yml) | engine-choice | Macro trip distribution form: singly constrained, what each end sends kept and what it draws free | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: NCHRP 365's gamma gravity model, home-based work's curve for every trip | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 45 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
@@ -280,6 +280,10 @@ Sorted by: kind, then alphabetically.
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
 | [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
+| [sample-car-cost-per-mile.yml](engine-choice/sample-car-cost-per-mile.yml) | engine-choice | Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [sample-car-cost-per-trip.yml](engine-choice/sample-car-cost-per-trip.yml) | engine-choice | Sample car cost a trip: 6.2 1990 cents, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [sample-traveller-income.yml](engine-choice/sample-traveller-income.yml) | engine-choice | Sample traveller income: 55.0 thousand 1990 dollars, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [sample-traveller-vehicles-per-worker.yml](engine-choice/sample-traveller-vehicles-per-worker.yml) | engine-choice | Sample traveller vehicles a worker: 1.00, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [signal-discharge-approach-length.yml](engine-choice/signal-discharge-approach-length.yml) | engine-choice | Signal discharge approach length: 400 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-arrival-headway.yml](engine-choice/signal-discharge-arrival-headway.yml) | engine-choice | Signal discharge arrival headway: 2.5 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
