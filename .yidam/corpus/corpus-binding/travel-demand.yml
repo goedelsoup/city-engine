@@ -130,6 +130,16 @@ description: |
   pack at 3f879794 carries none of them, so the game's traveller is unchanged until travel-demand's
   generator emits the four and the engine re-pins; the outstanding draft asks for that.
   [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md) at cb44e0e6.
+  From c84b3330 the engine reads the four withheld values around the pack as labelled gameplay
+  defaults with their spans, [sample-traveller-income](../engine-choice/sample-traveller-income.yml),
+  [sample-traveller-vehicles-per-worker](../engine-choice/sample-traveller-vehicles-per-worker.yml),
+  [sample-car-cost-per-mile](../engine-choice/sample-car-cost-per-mile.yml) and
+  [sample-car-cost-per-trip](../engine-choice/sample-car-cost-per-trip.yml), each refused the day
+  the set carries its parameter, and the traveller probe splits the starter city's day at the
+  sample's traveller: 8.2% fewer walked trips and 1.54% more vehicles than at the game's, nearly
+  all of it the income. Nothing in play reads them. [verified] Source: [the traveller
+  probe](../../catalog/ce-traveller-probe.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at c84b3330.
 properties:
   corpus: travel-demand
   pack_commit: 0bebf6c404590d7290a73232a5cb8aefc288102d

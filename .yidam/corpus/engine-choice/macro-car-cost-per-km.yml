@@ -23,6 +23,10 @@ description: |
   default then; the pack at 3f879794 predates the units, so the value is unchanged. [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) and [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at cb44e0e6.
+  From c84b3330 the sample's value is read around the pack as the comparator
+  [sample-car-cost-per-mile](sample-car-cost-per-mile.yml), and the traveller probe splits the city at it: at the sample's 9.19 cents a mile the city drives 0.18% more vehicles, which the sample's cost a trip nearly cancels. Nothing in play
+  reads the comparator; this default stands. [verified] Source: [the traveller
+  probe](../../catalog/ce-traveller-probe.md) at c84b3330.
 properties:
   choice_kind: gameplay-default
   key: macro-car-cost-per-km
@@ -39,5 +43,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: sample-car-cost-per-mile.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
