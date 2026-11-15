@@ -1216,8 +1216,16 @@ pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<
 /// (`macro-traveller-vehicles-per-worker`), whether the work zone is a CBD
 /// (`macro-work-zone-cbd`), work-zone employment density (`macro-work-zone-employment-density`,
 /// handed on as if in the pack's printed employees a square mile, whose scale travel-demand
-/// holds open) and a car's cost (`macro-car-cost-per-km`, 1990 dollars); with shared rides of
-/// three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
+/// holds open) and a car's cost, over its distance (`macro-car-cost-per-km`, 1990 dollars) and
+/// each trip (`macro-car-cost-per-trip`, 1990 dollars); with shared rides of three or more at
+/// `occupancy_3plus` and walking at `walk_speed`, m/s.
+///
+/// Four of those defaults stand in for values of the sample the pack withholds until it has
+/// their units, which the schema holds: the sample's income, `sample_income` in 1000 USD1990;
+/// its vehicles a worker, `sample_vehicles_per_worker` in veh/worker; and drive alone's cost
+/// outside the CBDs, `sample_da_cost_per_mile` in cents1990/mi and `sample_da_cost_per_trip` in
+/// cents1990/trip. The day the set carries one, its default is to be deleted and the pack's
+/// read, in that unit alone, since Model 26W's coefficients are in 1990 money.
 pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
     const SQUARE_MILE: f64 = 1609.344 * 1609.344;
     let number = |id: &str| -> Result<f64, String> {
@@ -1234,12 +1242,31 @@ pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64,
     if bike <= 0.0 {
         return Err(format!("{MTC_1990_SAMPLE_SET}/sample_bike_speed is {bike}; a bike must move"));
     }
+    // The sample's `name` in `unit`, in SI, when the set carries it, else the gameplay default
+    // `id` carried to SI by `default_si`. Both at once is refused: the day the pack exports a
+    // value, the default is deleted and the pack's read.
+    let sample_or = |name: &str, unit: Unit, id: &str, default_si: fn(f64) -> f64| -> Result<f64, String> {
+        let Some(p) = sample.get(name) else { return Ok(default_si(number(id)?)) };
+        if defaults.get(id).is_some() {
+            return Err(format!("the pack's set {} now carries {name}; delete gameplay default {id} and read the pack's", sample.id));
+        }
+        if p.unit != unit {
+            return Err(format!(
+                "{}/{name} is in {}; Model 26W's money is 1990's, so the game reads it only in {}",
+                sample.id,
+                p.unit.symbol(),
+                unit.symbol()
+            ));
+        }
+        si(sample, name)
+    };
     Ok(Traveller {
-        income: number("macro-traveller-income")?,
-        vehicles_per_worker: number("macro-traveller-vehicles-per-worker")?,
+        income: sample_or("sample_income", Unit::ThousandUsd1990, "macro-traveller-income", |v| v)?,
+        vehicles_per_worker: sample_or("sample_vehicles_per_worker", Unit::VehiclePerWorker, "macro-traveller-vehicles-per-worker", |v| v)?,
         cbd,
         employment_density: number("macro-work-zone-employment-density")? / SQUARE_MILE,
-        car_cost: number("macro-car-cost-per-km")? / 1000.0,
+        car_cost: sample_or("sample_da_cost_per_mile", Unit::Cents1990PerMile, "macro-car-cost-per-km", |v| v / 1000.0)?,
+        car_cost_per_trip: sample_or("sample_da_cost_per_trip", Unit::Cents1990PerTrip, "macro-car-cost-per-trip", |v| v)?,
         out_of_vehicle: [si(sample, "sample_da_ovt")?, si(sample, "sample_sr_ovt")?, si(sample, "sample_sr_ovt")?],
         shared_ride_extra: [si(sample, "sample_sr2_extra_ivt")?, si(sample, "sample_sr3_extra_ivt")?],
         occupancy_3plus,
