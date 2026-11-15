@@ -478,6 +478,19 @@ the walked trips fall, −0.102: the mode choice has no design term, and a cut m
 trip ends and takes its strip. The corpus's figures are of a household's travel against its own
 surroundings, so nothing is fitted
 ([docs/open-questions](docs/open-questions/land-use-activity-design-measures.md)).
+The share of intersections that are four-way, the second of design's three measures, is read
+the same way: a junction of four or more legs over those of three or more, for the city and
+within each block's buffer, none where the buffer sees none. The corpus holds its elasticities
+`[verified]` and the pack exports none of them, so three labelled gameplay defaults read them
+around the pack with their spans, −0.12 and −0.06 of vehicle-miles and −0.06 of walking, the
+opposite sign to intersection density's, and the binding refuses each the day the pack exports
+a design effect naming the share. The starter city's sixteen crossings are a share of 1; the
+free city's ten intersections, seven of them crossings, 0.7. A cut's two Ts lower the share and
+a later cut joining at one raises it back, so the nine cuts take it to 0.7857 while density
+rises, and against the share the engine's kilometres a person trip run −0.083, the corpus's
+sign by that coincidence, and its walk share +0.148 against the corpus's −0.06; nothing is
+fitted. Block size, the third measure, has no elasticity in the corpus
+([docs/open-questions](docs/open-questions/land-use-activity-outstanding.md)).
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
 it as they were, 20,801 vehicles a day against 20,795, and the city drives 0.7% more, where the
