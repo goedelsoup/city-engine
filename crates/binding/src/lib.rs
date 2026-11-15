@@ -9,7 +9,7 @@ use sim_core::assign::{Bpr, ControlDelay, PedestrianTurns};
 use sim_core::capture::{CaptureRates, Line, Proximity, Screen, Use};
 use sim_core::density::DensityProduction;
 use sim_core::emission::{AsphaltAlbedo, Band, Lden, NonExhaustPm25, RollingNoise, SpeedCorrected};
-use sim_core::health::{ActiveTravelBenefit, NoiseRisk};
+use sim_core::health::{ActiveTravelBenefit, Annoyance, NoiseRisk};
 use sim_core::idm::{CurveSpeed, IdmParams, SpeedLimit};
 use sim_core::meso::{FlowDensity, HeadLag, StartUp};
 use sim_core::micro::{KeepRight, Mobil, StopDecision};
@@ -74,6 +74,10 @@ pub const ROLLING_NOISE_NODE: &str = "source-term/cnossos-rolling-noise.yml";
 pub const ASPHALT_ALBEDO_NODE: &str = "source-term/asphalt-pavement-albedo.yml";
 pub const ROAD_NOISE_IHD_EFFECT: &str = "road-noise-raises-ihd-incidence";
 pub const LDEN_NODE: &str = "exposure/road-traffic-noise-lden.yml";
+/// urban-environment-health's node holding Guski 2017's road noise annoyance curve and odds ratio,
+/// which its pack does not export, and the outcome an effect exporting them would measure.
+pub const ROAD_NOISE_ANNOYANCE_NODE: &str = "dose-response/guski-2017-road-noise-annoyance.yml";
+pub const HIGH_NOISE_ANNOYANCE_OUTCOME: &str = "health-outcome/high-noise-annoyance.yml";
 /// The octave bands CNOSSOS-EU's coefficients are given for, Hz.
 pub const OCTAVE_BANDS: [u32; 8] = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
 
@@ -1103,6 +1107,73 @@ pub fn game_road_noise_ihd(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
         },
     };
     Ok((effect.id.clone(), NoiseRisk { per_10_db: m.value, threshold }))
+}
+
+/// How road traffic noise at a dwelling's façade annoys its residents, read around the pack: the
+/// curve of the share highly annoyed and the odds ratio per 10 dB, the node they are held in
+/// and the weaker of their tiers.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RoadNoiseAnnoyance {
+    pub annoyance: Annoyance,
+    pub node: String,
+    pub tier: Tier,
+}
+
+/// How road traffic noise at a dwelling's façade annoys its residents: Guski 2017's curve of the
+/// share highly annoyed, %HA = a + b·Lden + c·Lden², the range it was fitted over and his pooled
+/// odds ratio per 10 dB, which urban-environment-health holds at verified in
+/// [`ROAD_NOISE_ANNOYANCE_NODE`] and its pack does not export, read around the pack as the
+/// gameplay defaults `road-noise-annoyance-curve`, `road-noise-annoyance-curve-range` and
+/// `road-noise-annoyance-odds-ratio`, each required to be a gap of kind unexported on that
+/// node, to carry its span and tier, and to be in its unit: none for the coefficients, dB for
+/// the range, dimensionless for the odds ratio. Refused the day the pack exports an effect
+/// measuring [`HIGH_NOISE_ANNOYANCE_OUTCOME`], when the entries are to be deleted and the
+/// effect read.
+pub fn game_road_noise_annoyance(pack: &Pack, defaults: &ChoicesFile) -> Result<RoadNoiseAnnoyance, String> {
+    if let Some(e) = pack.effects.iter().find(|e| e.measure == HIGH_NOISE_ANNOYANCE_OUTCOME) {
+        return Err(format!(
+            "the pack now exports {} on {HIGH_NOISE_ANNOYANCE_OUTCOME}; delete the road-noise-annoyance gameplay defaults and read it",
+            e.id
+        ));
+    }
+    let node = ROAD_NOISE_ANNOYANCE_NODE;
+    let read = |id: &str, unit: Option<Unit>| -> Result<(&pack::defaults::Choice, Tier), String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
+            return Err(format!("{id} must be a gap of kind Unexported on {node}"));
+        }
+        let (Some(_), Some(tier)) = (&c.span, c.tier) else {
+            return Err(format!("{id} must quote the span it is read from, with its tier"));
+        };
+        if c.unit != unit {
+            return Err(match unit {
+                Some(u) => format!("{id} must be in {}", u.symbol()),
+                None => format!("{id} carries no unit, its coefficients being in %, %/dB and %/dB²"),
+            });
+        }
+        Ok((c, tier))
+    };
+    let numbers = |c: &pack::defaults::Choice, n: usize| -> Result<Vec<f64>, String> {
+        c.as_f64s().filter(|v| v.len() == n && v.iter().all(|x| x.is_finite())).ok_or_else(|| format!("{} must give {n} numbers", c.id))
+    };
+    let (curve, curve_tier) = read("road-noise-annoyance-curve", None)?;
+    let k = numbers(curve, 3)?;
+    let (range, range_tier) = read("road-noise-annoyance-curve-range", Some(Unit::Decibel))?;
+    let r = numbers(range, 2)?;
+    if r[0] >= r[1] {
+        return Err(format!("{} must run from a lower level to a higher, not {} to {} dB", range.id, r[0], r[1]));
+    }
+    let (odds, odds_tier) = read("road-noise-annoyance-odds-ratio", Some(Unit::Dimensionless))?;
+    let odds_per_10_db =
+        odds.as_f64().filter(|o| o.is_finite() && *o > 1.0).ok_or_else(|| format!("{} must give a ratio above 1", odds.id))?;
+    let annoyance = Annoyance { coefficients: [k[0], k[1], k[2]], range: (r[0], r[1]), odds_per_10_db };
+    for end in [r[0], r[1]] {
+        let share = annoyance.highly_annoyed(end);
+        if !(0.0..=100.0).contains(&share) {
+            return Err(format!("{} gives {share}% highly annoyed at {end} dB; a share is between 0 and 100", curve.id));
+        }
+    }
+    Ok(RoadNoiseAnnoyance { annoyance, node: node.to_string(), tier: curve_tier.max(range_tier).max(odds_tier) })
 }
 
 /// The AASHTO 1993 flexible design equation's constants, from a set of its model's.

@@ -1,0 +1,57 @@
+class: engine-choice
+label: "Road noise annoyance curve: Guski 2017's %HA in Lden, the node's"
+description: |
+  A gameplay default, not a corpus claim: the game reads the share of a dwelling's residents
+  highly annoyed by the road noise at its most exposed façade as %HA = 78.9270 − 3.1162 × Lden +
+  0.0342 × Lden², the review's full-dataset curve, a household to a dwelling. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 8a40ba37.
+  Its gap is unexported: urban-environment-health's
+  dose-response/guski-2017-road-noise-annoyance.yml holds Guski 2017's curve and odds ratio at
+  verified, the curve "a tentative absolute curve over 25 studies, a quadratic regression on
+  modelled %HA in 5 dB steps from 40 to 80 dB", graded low quality for the spread between
+  studies, and its pack at f370452 exports one road noise effect, on ischaemic heart disease, and
+  none on annoyance. [verified] Source: [the node](../../catalog/ueh-guski-2017-road-noise-annoyance.md)
+  read at the pin, and [the pack](../../catalog/pack-urban-environment-health.md).
+  The pack's effect shape is a relative magnitude and the curve an absolute share, so the pack
+  has no place for it; [the draft question](../../catalog/oq-ueh-noise-annoyance.md) asks the
+  corpus whether to export the relation, in what shape, and which curve read how. [verified]
+  The figures are the node's; reading them around the pack is the engine's, and the entry
+  stands until the pack carries them. [inference] The binding reads the curve with [its
+  range](road-noise-annoyance-curve-range.yml) and [the odds
+  ratio](road-noise-annoyance-odds-ratio.yml), and refuses all three the day the pack exports an
+  effect measuring health-outcome/high-noise-annoyance.yml, so the entries are deleted when the
+  pack fills the gap. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 8a40ba37.
+  **What it does.** Every starter-city façade hears about 63 to 67 dB under the levers a player
+  has, so the curve gives 23.36% of the dwellings' residents highly annoyed as founded, 364.5 of
+  1560 dwellings, 19.63% with every street signed 30 km/h and 19.57% with the streets beside
+  homes alone, and five rounds of development move it by a hundredth of a point. [verified]
+  Source: [the noise annoyance probe](../../catalog/ce-noise-annoyance-probe.md) at 8a40ba37. The
+  curve has its minimum near 45.6 dB at about 7.9%, so no lever ends an annoyance it counts;
+  the share is the curve's weighted over dwellings, and counts no people. [inference] The
+  figures are evidence about the engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: road-noise-annoyance-curve
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: road-noise-annoyance-curve-range.yml
+    relationship: related-to
+  - target: road-noise-annoyance-odds-ratio.yml
+    relationship: related-to
+  - target: road-noise-ihd-threshold.yml
+    relationship: related-to
+  - target: ../design-decision/road-noise-heard-as-a-line-at-the-facade.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

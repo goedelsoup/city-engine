@@ -101,6 +101,13 @@ description: |
   a gap of kind unexported on its node with span and tier, in its 1990 unit, and refused the day
   the set carries its parameter, into the game's traveller for the traveller probe; nothing in
   play calls it. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at c84b3330.
+  From 8a40ba37 game_road_noise_annoyance reads Guski 2017's curve, its range and odds ratio from
+  three gameplay defaults, each required to be a gap of kind unexported on
+  dose-response/guski-2017-road-noise-annoyance.yml with span and tier, into RoadNoiseAnnoyance,
+  and refuses them the day the pack exports an effect measuring health-outcome/high-noise-annoyance.yml
+  (see [the curve](../engine-choice/road-noise-annoyance-curve.yml)). [verified] Source: [the
+  binding crate](../../catalog/ce-binding.md) at 8a40ba37.
+
 properties:
   crate: binding
   source_path: crates/binding

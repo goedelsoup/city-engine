@@ -578,3 +578,15 @@ traveller in place of the four defaults; each is refused the day the estimation-
 carries sample_income, sample_vehicles_per_worker, sample_da_cost_per_mile or
 sample_da_cost_per_trip ("delete gameplay default … and read the pack's"). Nothing in play
 calls it; the traveller probe does, through game::SampleTravellerDefaults.
+
+At 8a40ba37 the binding adds ROAD_NOISE_ANNOYANCE_NODE,
+dose-response/guski-2017-road-noise-annoyance.yml, and HIGH_NOISE_ANNOYANCE_OUTCOME,
+health-outcome/high-noise-annoyance.yml, and RoadNoiseAnnoyance (the sim-core Annoyance, the
+node and the weaker of the three tiers). game_road_noise_annoyance refuses the defaults the day
+the pack exports an effect whose measure is the outcome ("delete the road-noise-annoyance
+gameplay defaults and read it"), and otherwise reads road-noise-annoyance-curve,
+road-noise-annoyance-curve-range and road-noise-annoyance-odds-ratio, each required to be a gap
+of kind unexported on the node with span and tier, the curve with no unit, the range in dB and
+the ratio dimensionless; three finite coefficients, a range running from a lower level to a
+higher, a ratio above 1, and a curve whose share at both ends of the range lies between 0 and
+100. Read by game::NoiseExposureDefaults::load.

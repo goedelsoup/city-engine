@@ -326,6 +326,14 @@ description: |
   traveller probe](../../catalog/ce-traveller-probe.md), which splits the day at it beside the
   game's; nothing in play reads it. [verified] Source: [the game crate](../../catalog/ce-game.md)
   at c84b3330.
+  From 8a40ba37 Game::noise_annoyance gives the share of the dwellings' residents highly annoyed by
+  the road noise at each block's most exposed façade, the level Game::noise_health reads, by
+  Guski 2017's curve from the binding's RoadNoiseAnnoyance in NoiseExposureDefaults, with the
+  number of dwellings and the share at the quietest and the loudest home; the `N` readout prints
+  it and [the noise annoyance probe](../../catalog/ce-noise-annoyance-probe.md) gives 23.36% as
+  founded and 19.63% with every street at 30 km/h. Nothing in play reads it. [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 8a40ba37.
+
 properties:
   crate: game
   source_path: crates/game

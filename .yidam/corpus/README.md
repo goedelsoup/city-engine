@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 20v / 0i / 0o | 2v / 0i / 0o | 117 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 21v / 0i / 0o | 2v / 0i / 0o | 124 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 73v / 7i / 0o | 9v / 0i / 0o | 370 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 74v / 7i / 0o | 9v / 0i / 0o | 378 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -48,8 +48,8 @@ Sorted by: kind, then alphabetically.
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 21v / 0i / 0o | 3v / 0i / 0o | 105 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 28v / 2i / 0o | 4v / 0i / 0o | 136 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 22v / 0i / 0o | 3v / 0i / 0o | 111 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 29v / 2i / 0o | 4v / 0i / 0o | 141 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
@@ -58,7 +58,7 @@ Sorted by: kind, then alphabetically.
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
-| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 26v / 4i / 0o | 2v / 0i / 0o | 136 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 24v / 3i / 0o | 1v / 0i / 0o | 123 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
@@ -120,7 +120,7 @@ Sorted by: kind, then alphabetically.
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
 | [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 48 |
 | [ring-wave-from-dominant-mode.yml](design-decision/ring-wave-from-dominant-mode.yml) | design-decision | The ring's wave speed is read from its dominant Fourier mode, divided by the mode number | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 30 |
-| [road-noise-heard-as-a-line-at-the-facade.yml](design-decision/road-noise-heard-as-a-line-at-the-facade.yml) | design-decision | A street's road noise is heard at its buildings' façades as a line source on hard ground | 3 | 5v / 5i / 0o | 2v / 0i / 0o | 44 |
+| [road-noise-heard-as-a-line-at-the-facade.yml](design-decision/road-noise-heard-as-a-line-at-the-facade.yml) | design-decision | A street's road noise is heard at its buildings' façades as a line source on hard ground | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 50 |
 | [rolling-noise-at-v0.yml](design-decision/rolling-noise-at-v0.yml) | design-decision | Every vehicle's rolling noise is a light vehicle's passing at the micro set's v0 | 5 | 6v / 4i / 0o | 2v / 2i / 0o | 52 |
 | [rust-core-bevy-front-end.yml](design-decision/rust-core-bevy-front-end.yml) | design-decision | A Rust simulation core, with Bevy as a thin front end | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [seeded-runs-use-splitmix64.yml](design-decision/seeded-runs-use-splitmix64.yml) | design-decision | Seeded runs draw from SplitMix64, not from a corpus calculator's generator | 2 | 4v / 2i / 0o | 1v / 0i / 0o | 30 |
@@ -279,7 +279,10 @@ Sorted by: kind, then alphabetically.
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
-| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
+| [road-noise-annoyance-curve-range.yml](engine-choice/road-noise-annoyance-curve-range.yml) | engine-choice | Road noise annoyance curve range: 40 to 80 dB, the node's | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
+| [road-noise-annoyance-curve.yml](engine-choice/road-noise-annoyance-curve.yml) | engine-choice | Road noise annoyance curve: Guski 2017's %HA in Lden, the node's | 8 | 5v / 3i / 0o | 3v / 0i / 0o | 57 |
+| [road-noise-annoyance-odds-ratio.yml](engine-choice/road-noise-annoyance-odds-ratio.yml) | engine-choice | Road noise annoyance odds ratio: 3.033 per 10 dB, the node's | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 48 |
+| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 45 |
 | [sample-car-cost-per-mile.yml](engine-choice/sample-car-cost-per-mile.yml) | engine-choice | Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [sample-car-cost-per-trip.yml](engine-choice/sample-car-cost-per-trip.yml) | engine-choice | Sample car cost a trip: 6.2 1990 cents, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [sample-traveller-income.yml](engine-choice/sample-traveller-income.yml) | engine-choice | Sample traveller income: 55.0 thousand 1990 dollars, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |

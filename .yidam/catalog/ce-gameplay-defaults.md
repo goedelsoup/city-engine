@@ -974,3 +974,27 @@ the schema has from cb44e0e6 and names the game's default beside it; each ration
 traveller probe splits the city at the sample's traveller and prints what moves, and that the
 entry stands until the set carries its parameter, when binding::game_sample_traveller refuses
 it. check-spans holds 19 unexported spans in the file.
+
+At 8a40ba37 the file gains three entries from urban-environment-health's
+dose-response/guski-2017-road-noise-annoyance.yml, each not a corpus claim, gap kind unexported
+with the span and tier check-spans holds: road-noise-annoyance-curve, [78.9270, −3.1162, 0.0342]
+with no unit, its coefficients in %, %/dB and %/dB², from "The review also fits a tentative
+absolute curve over 25 studies, a quadratic regression on modelled %HA in 5 dB steps from 40 to
+80 dB: %HA = 78.9270 − 3.1162 × Lden + 0.0342 × Lden², graded low quality for the spread between
+studies (0.78% to 56.41% at 65 dB). Without the five Alpine and ten Asian studies it is %HA =
+116.4304 − 4.7342 × Lden + 0.0497 × Lden². [verified]"; road-noise-annoyance-curve-range,
+[40, 80] dB, from the same span; and road-noise-annoyance-odds-ratio, 3.033 dimensionless, from
+"The odds of being highly annoyed rise 3.033-fold per 10 dB (95% CI 2.592–3.549), pooling the
+logistic slopes of 19 studies; from observed %HA at 50 and 60 dB in 12 studies the OR is 2.738
+(1.880–3.987). The relative-risk fields here hold that modelled odds ratio. [verified]". Each
+gap says the pack at f370452 exports one road noise effect, on ischaemic heart disease, and none
+on high annoyance, the pack's effect shape being a relative magnitude and the curve an absolute
+share no place in the schema takes. The curve's rationale reads the full-dataset curve, the one
+WHO's guideline level was read from, as a share of dwellings, a household to each, and says it
+attributes nothing below about 50 dB; the range's that a level outside 40–80 dB is held to the
+nearer end and a façade nothing passes is read as none highly annoyed, the engine's reading; the
+odds ratio's that the game applies it to nothing and the probe prints it as a comparator. Each
+is read by binding::game_road_noise_annoyance, refused once the pack exports an effect on
+high-noise-annoyance, through game::NoiseExposureDefaults::load. check-spans holds 22 unexported
+spans in the file; the quote check now reads a minus with a space before its digits, as the node
+writes the curve's second coefficient.

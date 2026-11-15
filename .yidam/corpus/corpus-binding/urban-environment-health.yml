@@ -104,6 +104,22 @@ description: |
   pack does not yet emit them, so their defaults stand. Conformance stays 20 of 39. [verified]
   Source: [its omissions](../../catalog/ueh-engine-pack-omissions.md) and [the conformance
   report](../../catalog/ce-conformance-report.md) at 52587c9b.
+  At 8a40ba37 the engine reads a second relation of road noise around the pack: the corpus holds
+  Guski 2017's annoyance curve, its 40–80 dB range and the pooled odds ratio of 3.033 per 10 dB
+  at verified in dose-response/guski-2017-road-noise-annoyance.yml, and the pack at f370452
+  exports no effect on high annoyance, its effect shape being a relative magnitude and the curve
+  an absolute share. Three gameplay defaults, not corpus claims, stand in for it (see [the
+  curve](../engine-choice/road-noise-annoyance-curve.yml), [its
+  range](../engine-choice/road-noise-annoyance-curve-range.yml) and [the odds
+  ratio](../engine-choice/road-noise-annoyance-odds-ratio.yml)), refused the day the pack exports
+  an effect measuring health-outcome/high-noise-annoyance.yml; the game gives the share of the
+  dwellings' residents highly annoyed as a readout and changes no play on it. [verified] Source:
+  [the node read at the pin](../../catalog/ueh-guski-2017-road-noise-annoyance.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8a40ba37. Whether the corpus would export the
+  relation, in what shape and which curve read how is [a draft
+  question](../../catalog/oq-ueh-noise-annoyance.md) for it, item 2 of the outstanding prompt
+  refreshed at 8a40ba37. Conformance stays 20 of 39. [verified]
+
 properties:
   corpus: urban-environment-health
   pack_commit: f3704525b2684c6695c83866812aab35d016a16f

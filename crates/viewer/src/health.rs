@@ -1,12 +1,13 @@
 //! The health readout: `N` gives what road noise at the dwellings' façades does to their risk of
 //! ischaemic heart disease, by urban-environment-health's effect, from [`Game::noise_health`],
-//! and what the walking and cycling the day's trips make is worth by WHO HEAT, from
-//! [`Game::active_health`]. The figures are the game's; working the noise out again only when
+//! the share of their residents it leaves highly annoyed, by Guski 2017's curve read around the
+//! pack, from [`Game::noise_annoyance`], and what the walking and cycling the day's trips make
+//! is worth by WHO HEAT, from [`Game::active_health`]. The figures are the game's; working the noise out again only when
 //! the city's dwellings, workers, streets, speeds or cordon charge change is a drawing choice,
 //! since each takes a day of routing.
 
 use bevy::prelude::*;
-use game::{Game, HeatDefaults, NoiseExposureDefaults, NoiseHealth};
+use game::{Game, HeatDefaults, NoiseAnnoyance, NoiseExposureDefaults, NoiseHealth};
 
 use crate::City;
 
@@ -15,8 +16,9 @@ pub struct Health {
     noise: NoiseExposureDefaults,
     heat: HeatDefaults,
     pub on: bool,
-    /// What the last working out found, with what the city stood at then.
-    last: Option<(Stand, Option<NoiseHealth>)>,
+    /// What the last working out found, the heart disease risk and the annoyance, with what the
+    /// city stood at then.
+    last: Option<(Stand, Option<NoiseHealth>, Option<NoiseAnnoyance>)>,
 }
 
 /// What the city's noise depends on, compared to see whether it must be worked out again: its
@@ -46,8 +48,8 @@ impl Health {
     /// it was last worked out.
     fn update(&mut self, game: &Game) {
         let now = stand(game);
-        if self.last.as_ref().is_none_or(|(s, _)| *s != now) {
-            self.last = Some((now, game.noise_health(&self.noise)));
+        if self.last.as_ref().is_none_or(|(s, _, _)| *s != now) {
+            self.last = Some((now, game.noise_health(&self.noise), game.noise_annoyance(&self.noise)));
         }
     }
 
@@ -57,7 +59,7 @@ impl Health {
             return None;
         }
         let (effect, ihd) = &self.noise.ihd;
-        let noise = match self.last.as_ref().and_then(|(_, h)| *h) {
+        let noise = match self.last.as_ref().and_then(|(_, h, _)| *h) {
             Some(h) => format!(
                 "\nroad noise: the average dwelling hears {:.1} dB Lden at its most exposed façade, the loudest home {:.1}; \
                  {:.0} of {:.0} dwellings above {:.0} dB, where heart disease risk starts to rise; \
@@ -70,6 +72,15 @@ impl Health {
                 100.0 * (h.relative_risk - 1.0)
             ),
             None => "\nroad noise: the city has no dwellings".to_string(),
+        };
+        let annoyance = match self.last.as_ref().and_then(|(_, _, a)| *a) {
+            Some(a) => format!(
+                "\nroad noise annoyance: {:.1}% of the dwellings' residents highly annoyed, {:.0} of {:.0} dwellings, \
+                 from {:.1}% at the quietest home to {:.1}% at the loudest, by Guski 2017's curve ({}), \
+                 which attributes nothing below about 50 dB",
+                a.share, a.highly_annoyed, a.dwellings, a.quietest_home, a.loudest_home, self.noise.annoyance.node
+            ),
+            None => String::new(),
         };
         const WEEK_MIN: f64 = 7.0 * 24.0 * 60.0;
         let active = match game.active_health(&self.heat) {
@@ -88,7 +99,7 @@ impl Health {
             ),
             None => "\nwalking and cycling: the trips are not split by mode".to_string(),
         };
-        Some(noise + &active)
+        Some(noise + &annoyance + &active)
     }
 }
 
@@ -122,17 +133,23 @@ mod tests {
         assert!(health.text(&game).is_none());
         health.on = true;
         health.update(&game);
-        let free = health.last.clone().and_then(|(_, h)| h).expect("the city has dwellings");
+        let free = health.last.clone().and_then(|(_, h, _)| h).expect("the city has dwellings");
+        let annoyed = health.last.clone().and_then(|(_, _, a)| a).expect("the city has dwellings");
         assert_eq!(Some(free), game.noise_health(&health.noise));
+        assert_eq!(Some(annoyed), game.noise_annoyance(&health.noise));
         assert!(health.text(&game).is_some_and(|t| t.contains("ischaemic heart disease")
             && t.contains("road-noise-raises-ihd-incidence")
+            && t.contains("highly annoyed")
+            && t.contains("guski-2017-road-noise-annoyance")
             && t.contains("WHO HEAT takes")
             && t.contains("person trips walked")));
         let limit = game::SpeedLimitDefaults::load(&root, Some(30.0)).expect("a limit");
         game.set_speed_limit(&limit).expect("signed");
         health.update(&game);
-        let slow = health.last.clone().and_then(|(_, h)| h).unwrap();
+        let slow = health.last.clone().and_then(|(_, h, _)| h).unwrap();
+        let slow_annoyed = health.last.clone().and_then(|(_, _, a)| a).unwrap();
         assert!(slow.relative_risk < free.relative_risk && slow.average < free.average, "{free:?} to {slow:?}");
+        assert!(slow_annoyed.share < annoyed.share, "{annoyed:?} to {slow_annoyed:?}");
         // A cordon charge sends the trips by other routes, and the noise is worked out again.
         let offices: Vec<(usize, usize)> =
             game.city().demand.blocks.iter().filter(|b| b.land_use == "710").map(|b| (b.column, b.row)).collect();

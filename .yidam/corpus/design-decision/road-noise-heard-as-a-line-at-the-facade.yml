@@ -28,6 +28,12 @@ description: |
   carries most of a façade's level, and with every street alike the city is uniformly loud;
   where a dwelling stands matters less than how much the city drives. [inference] The figures are
   evidence about the engine, never about cities. [inference]
+  From 8a40ba37 the share of residents highly annoyed is read at the same façade level (see [the
+  annoyance curve](../engine-choice/road-noise-annoyance-curve.yml)), so the decision shapes
+  both readouts: 23.36% as founded and 19.63% at 30 km/h, from 19.08% at the quietest home to
+  20.19% at the loudest, the levers moving the city as a whole again. [verified] Source: [the noise
+  annoyance probe](../../catalog/ce-noise-annoyance-probe.md) at 8a40ba37.
+
 properties:
   status: decided
   decided_at: 64f8f25d

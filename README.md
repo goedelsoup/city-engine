@@ -159,6 +159,14 @@ slice of traffic:
   (`--example noise-health-probe`): every street signed 30 km/h lowers it from 1.06440 to
   1.05018, the streets beside homes alone to 1.04988, and no lever brings a dwelling under the
   threshold. It counts no cases, since the corpus holds no baseline incidence for any city.
+  `Game::noise_annoyance` reads Guski 2017's curve of the residents highly annoyed by road noise,
+  which urban-environment-health holds at `[verified]` and its pack does not export, around the
+  pack as gameplay defaults with their spans, and `N` shows it too
+  (`--example noise-annoyance-probe`): 23.4% of the dwellings' residents as founded, 364 of
+  1,560 dwellings, 19.6% with every street signed 30 km/h or the streets beside homes alone,
+  and the odds of being highly annoyed at 30 km/h 0.737 of the founded city's by the review's
+  pooled slope. The curve is graded low quality by its review, has its minimum near 45.6 dB at
+  about 7.9% and attributes nothing below about 50 dB, so no lever ends an annoyance it counts.
   `Game::active_health` gives WHO HEAT's benefit of the walking and cycling the day's trips make,
   for a worker making each commute at the mean trip, and `N` shows it too
   (`--example active-health-probe`): walking takes 0.01173 off the risk as founded, and no lever
@@ -1580,8 +1588,9 @@ gives the vehicles an hour crossing in; the game splits its trips again at each 
 the limit the streets are signed with through none, 50, 40 and 30 km/h and gives what the cars
 and heavy vehicles then want and the level the average dwelling hears; `H` signs only the
 streets beside homes 30 km/h, and both give the loudest home's and the loudest block's level too.
-`N` gives the level the average dwelling hears, the dwellings above the 54 dB threshold and the
-risk of ischaemic heart disease over them against a quiet street's, worked out again as the
+`N` gives the level the average dwelling hears, the dwellings above the 54 dB threshold, the
+risk of ischaemic heart disease over them against a quiet street's and the share of their
+residents highly annoyed by Guski 2017's curve, worked out again as the
 city's homes, streets, speeds or cordon charge change, and the minutes a week a worker at the
 day's mean trip walks and cycles, with WHO HEAT's reduction in mortality risk for each. Vehicles are shaded
 against the cars' desired speed on their own link. No overlay models
@@ -1798,7 +1807,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**310 nodes** · 19 open · 305 sources · claims 2442v / 1041i / 39o · edges 718v / 22i / 0o · genesis 2026-10-18
+**313 nodes** · 19 open · 308 sources · claims 2465v / 1046i / 39o · edges 727v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

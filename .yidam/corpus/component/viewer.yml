@@ -112,6 +112,11 @@ description: |
     grid coordinates, a point snaps onto a founded stretch at any angle, and the junctions a click
     may switch include a map's founded ones. [verified] Source: [the
     viewer](../../catalog/ce-viewer.md) at e49c33a7.
+  From 8a40ba37 the `N` readout adds a line after the heart disease one: the share of the dwellings'
+  residents highly annoyed by Guski 2017's curve, the dwellings it comes to, the shares at the
+  quietest and the loudest home and the node the curve is read from. [verified] Source: [the
+  viewer](../../catalog/ce-viewer.md) at 8a40ba37.
+
 properties:
   crate: viewer
   source_path: crates/viewer
