@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 55dd8e7a42cb712c16ce08576db3a87f9f1e10893e0af43536efaa6a28fd7efc
+input_state: e108ad3fdaede8a5a99196e5609d5ff6284058759e05dca3ede10d3a822cae39
 input:
-  commit: d5f7a8b0fe4783c186cf7b34d466411fff1207b2
+  commit: d40091bebad01234550fe881ec219744bbf780e7
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   reads:
@@ -171,7 +171,7 @@ input:
   - path: crates/game/examples/density-vkt-probe.rs
     sha256: 4ab44c8a1cdbb4df5b89f5f8bdc81953192fc67490c468dc489eb523da987533
   - path: crates/game/examples/design-measures-probe.rs
-    sha256: c9b03b1ddd7a271a5e931a8ffba73f6b4d1f890f765a19bfab178d862c6b838a
+    sha256: f1e25745fe9be5333ee03cdd334328bdef4a28cab99bed6a96596dab35fd686c
   - path: crates/game/examples/development-budget-probe.rs
     sha256: dd13032a40120950247cf8c4ed42958091e77e2a2c04c45dc299eb7f2222940b
   - path: crates/game/examples/development-probe.rs
@@ -511,11 +511,11 @@ input:
   - path: crates/game/probes/run-list.txt
     sha256: f551f834a8650692c8eb1b5db0641957f554bbc40fbd5da58fca0614d365a4b4
   - path: crates/game/src/city.rs
-    sha256: ab4869a5458c90781bdec252d3541792b006143fee6fc1f4273952db50e65829
+    sha256: d0bc45496bd3e9f44392f63a45c1776211ea7736cd7db96e857c9272d1bb51bd
   - path: crates/game/src/clock.rs
     sha256: 84b2cfa8e9a1858207539fe840cfb79ef4441008c2cb192f57482d55f52baf7c
   - path: crates/game/src/lib.rs
-    sha256: 53647c51b55356e8313889f01eef8e337aed0d1cf4d2892a2c62487841e0be1e
+    sha256: 1598554a58ab1d8ec412256751b64a4436098bf945a3697d939c4e093d6bb59a
   - path: crates/pack/Cargo.toml
     sha256: a7186ca4a4181b94f394f56001cfed528d3eb2c9f2bc6a3c0d34df0a00dfbc5e
   - path: crates/pack/src/bin/check-spans.rs
@@ -648,4 +648,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: f9faa86375c47afbbf6ace6e5d39d1f7f43c45aea3acc302b17f55e30d7afa3c
+  sha256: 9e0ee6032a1d2faa36411adcc02dbe625f839a10358a544e4ba691fe62be4e6c
