@@ -65,6 +65,10 @@ pub const KOPPELMAN_BHAT_NODE: &str = "model/koppelman-bhat-2006-bay-area-work-n
 pub const NCHRP_365_GRAVITY_NODE: &str = "model/nchrp-365-1998-gamma-gravity-model.yml";
 /// Model 26W's second set: the values of its variables in the sample it was estimated on.
 pub const MTC_1990_SAMPLE_SET: &str = "mtc-1990-estimation-sample";
+/// The sample's workers, whose income and vehicles a worker the pack withholds.
+pub const MTC_1990_SAMPLE_WORKERS_NODE: &str = "finding/mtc-1990-bay-area-work-sample-workers.yml";
+/// The sample's level of service, whose drive-alone cost the pack withholds.
+pub const MTC_1990_SAMPLE_LEVEL_OF_SERVICE_NODE: &str = "finding/mtc-1990-bay-area-work-sample-level-of-service.yml";
 pub const NON_EXHAUST_PM25_NODE: &str = "source-term/road-vehicle-non-exhaust-pm25.yml";
 pub const ROLLING_NOISE_NODE: &str = "source-term/cnossos-rolling-noise.yml";
 pub const ASPHALT_ALBEDO_NODE: &str = "source-term/asphalt-pavement-albedo.yml";
@@ -1273,6 +1277,80 @@ pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64,
         bike_speed: bike,
         walk_speed,
     })
+}
+
+/// A value of Model 26W's estimation sample read around travel-demand's pack as a gameplay
+/// default: the entry's id, the value in SI (1990 dollars, vehicles a worker, 1990 dollars a
+/// metre or a trip), the unit it is stated in, the node it is read from, the verbatim span the
+/// entry cites, with its tier. A comparator the traveller probe splits at; nothing in play reads
+/// it, and it is refused the day the pack's set carries the parameter.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SampleValue {
+    pub id: String,
+    pub value: f64,
+    pub unit: Unit,
+    pub tier: Tier,
+    pub node: String,
+    pub span: String,
+}
+
+/// Model 26W's estimation sample's traveller, read around the pack: `game`'s traveller with the
+/// sample's household income, vehicles a worker and drive-alone cost a mile and a trip in place
+/// of the gameplay defaults, each from the four `sample-*` entries, with what each was read from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SampleTraveller {
+    pub traveller: Traveller,
+    pub income: SampleValue,
+    pub vehicles_per_worker: SampleValue,
+    pub car_cost_per_mile: SampleValue,
+    pub car_cost_per_trip: SampleValue,
+}
+
+/// The estimation sample's values the pack withholds, read around it as gameplay defaults and set
+/// into `game`'s traveller: `sample-traveller-income` in 1000 USD1990,
+/// `sample-traveller-vehicles-per-worker` in veh/worker, `sample-car-cost-per-mile` in cents1990/mi
+/// and `sample-car-cost-per-trip` in cents1990/trip, each a gap of kind unexported on the sample's
+/// workers or level-of-service node with its span and tier for check-spans to hold, in its 1990
+/// unit alone. Each is refused the day the pack's set carries its parameter (`sample_income`,
+/// `sample_vehicles_per_worker`, `sample_da_cost_per_mile`, `sample_da_cost_per_trip`), when the
+/// entry is to be deleted and the pack's read by [`game_traveller`].
+pub fn game_sample_traveller(pack: &Pack, defaults: &ChoicesFile, game: &Traveller) -> Result<SampleTraveller, String> {
+    let sample = estimation_sample(pack)?;
+    let read = |id: &str, name: &str, unit: Unit, node: &str| -> Result<SampleValue, String> {
+        if sample.get(name).is_some() {
+            return Err(format!("the pack's set {} now carries {name}; delete gameplay default {id} and read the pack's", sample.id));
+        }
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
+            return Err(format!("{id} must be a gap of kind Unexported on {node}"));
+        }
+        let (Some(span), Some(tier)) = (c.span.clone(), c.tier) else {
+            return Err(format!("{id} must quote the span it is read from, with its tier"));
+        };
+        if c.unit != Some(unit) {
+            return Err(format!("{id} must be in {}, as the node states it and Model 26W's money is 1990's", unit.symbol()));
+        }
+        let stated = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+        if !stated.is_finite() || stated <= 0.0 {
+            return Err(format!("{id} is {stated}; the sample's value is positive"));
+        }
+        Ok(SampleValue { id: id.to_string(), value: unit.to_si(stated), unit, tier, node: node.to_string(), span })
+    };
+    let income = read("sample-traveller-income", "sample_income", Unit::ThousandUsd1990, MTC_1990_SAMPLE_WORKERS_NODE)?;
+    let vehicles_per_worker =
+        read("sample-traveller-vehicles-per-worker", "sample_vehicles_per_worker", Unit::VehiclePerWorker, MTC_1990_SAMPLE_WORKERS_NODE)?;
+    let car_cost_per_mile =
+        read("sample-car-cost-per-mile", "sample_da_cost_per_mile", Unit::Cents1990PerMile, MTC_1990_SAMPLE_LEVEL_OF_SERVICE_NODE)?;
+    let car_cost_per_trip =
+        read("sample-car-cost-per-trip", "sample_da_cost_per_trip", Unit::Cents1990PerTrip, MTC_1990_SAMPLE_LEVEL_OF_SERVICE_NODE)?;
+    let traveller = Traveller {
+        income: income.value,
+        vehicles_per_worker: vehicles_per_worker.value,
+        car_cost: car_cost_per_mile.value,
+        car_cost_per_trip: car_cost_per_trip.value,
+        ..*game
+    };
+    Ok(SampleTraveller { traveller, income, vehicles_per_worker, car_cost_per_mile, car_cost_per_trip })
 }
 
 /// The car time the game's mode choice reads, by the gameplay default
