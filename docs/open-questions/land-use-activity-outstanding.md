@@ -4,7 +4,7 @@
 city-engine never writes to a corpus.
 **Read against:** land-use-activity's pack at `f4f05c1`, the engine's pin, which the corpus's
 main at `42eb3f5` settled.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `8837c9d4`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `6594e2ce`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -37,8 +37,18 @@ Nothing here is a claim about land use.
 3. Does the corpus hold, or can it hold, an elasticity to average block size, the first of the
    three? At the pin the measure is named in the quotation and nowhere else; the walking
    pathway's mechanism says short blocks shorten network distance on foot, and gives no figure.
-   The engine does not yet measure block size; it would print the measure beside whatever the
-   corpus holds, and apply nothing.
+   From city-engine `6594e2ce` the engine measures it and sets it beside nothing: a block is a
+   face of its plan, the ground between the middle lines of the streets round it, and the
+   measure is the mean area and mean perimeter over the faces, city-wide and over those whose
+   centres lie within a block's half-mile buffer. The starter city's nine blocks are 14,400 m²
+   (1.44 ha, 3.56 acres) and 480 m round; cutting each north–south leaves eighteen of 7,200 m²,
+   and over the cuts the engine's kilometres a person trip run −0.029 against mean block area,
+   its walk share +0.052 and its walked trips +0.086, figures about the engine and nothing else.
+   The free city's four blocks average 44,172 m² and 937 m round. If the corpus comes to hold a
+   figure, two things matter to reading it: whether the studies measured a block's area or its
+   length, and whether to the street centrelines, as the engine does, or to the kerb or the lot
+   line: on the starter city's 18 m streets a block is 102 m by 102 m kerb to kerb, 10,404 m²,
+   and 96 m inside its 3 m sidewalks, 9,216 m², instead of 14,400.
 
 ## Smaller points
 
