@@ -555,3 +555,14 @@ elasticity, tier, node and span, and refused the day the pack exports a design e
 measure whose id or basis names the four-way share ("four-way", "four way" or "4-way"), when the
 entry is to be deleted and the pack's read. DesignMeasures carries them as four_way_vmt and
 four_way_walking; nothing applies them.
+
+At cb44e0e6 game_traveller reads the sample set's sample_income in 1000 USD1990,
+sample_vehicles_per_worker in veh/worker, sample_da_cost_per_mile in cents1990/mi and
+sample_da_cost_per_trip in cents1990/trip whenever the set carries them, through a closure
+sample_or that falls back to the gameplay default macro-traveller-income,
+macro-traveller-vehicles-per-worker, macro-car-cost-per-km or the new macro-car-cost-per-trip
+while it does not, refuses the default the day the set carries the parameter ("delete gameplay
+default … and read the pack's"), and refuses a value in any unit but the 1990 one, since Model
+26W's money is 1990's. Traveller gains car_cost_per_trip, 1990 dollars a trip, from the
+per-trip default (0) or the pack. The pack at 3f879794 carries none of the four, so every
+reading is the default's and the game's traveller is unchanged.
