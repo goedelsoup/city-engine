@@ -489,7 +489,12 @@ free city's ten intersections, seven of them crossings, 0.7. A cut's two Ts lowe
 a later cut joining at one raises it back, so the nine cuts take it to 0.7857 while density
 rises, and against the share the engine's kilometres a person trip run −0.083, the corpus's
 sign by that coincidence, and its walk share +0.148 against the corpus's −0.06; nothing is
-fitted. Block size, the third measure, has no elasticity in the corpus
+fitted. Block size, the third measure, has no elasticity in the corpus, so the engine measures
+it and sets it beside nothing: a block is a face of the plan between the middle lines of the
+streets round it, and its size the mean area and perimeter over the faces, for the city and for
+those whose centres lie in a block's buffer. The starter city's nine blocks are 1.44 ha and 480 m
+round, and the nine cuts halve them to eighteen of 0.72 ha, against which the kilometres a
+person trip run −0.029 and the walk share +0.052; the free city's four blocks average 4.42 ha
 ([docs/open-questions](docs/open-questions/land-use-activity-outstanding.md)).
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
@@ -1777,7 +1782,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**305 nodes** · 19 open · 304 sources · claims 2399v / 1034i / 39o · edges 703v / 22i / 0o · genesis 2026-10-18
+**305 nodes** · 19 open · 304 sources · claims 2402v / 1035i / 39o · edges 703v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -293,6 +293,13 @@ description: |
   nodes and spans; nothing reads the share back. [verified] Source: [the
   game](../../catalog/ce-game.md) at 8837c9d4, and [the
   decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
+  From 6594e2ce design_measures also reads the size of the blocks the streets enclose, as
+  BlockSize on DesignDensity and BlockDesignDensity: the faces of the plan between the streets'
+  middle lines, their mean area and mean perimeter round each outline, over the city and over
+  the faces whose centres lie in a block's buffer, none where none does. The corpus holds no
+  elasticity to block size, so the measure is set beside nothing and nothing reads it back.
+  [verified] Source: [the game](../../catalog/ce-game.md) at 6594e2ce, and [the
+  decision](../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml).
   From d688dc08 each end carries its kerbs' shares, equal or by frontage as the gameplay default
   [kerb-split](../engine-choice/kerb-split.yml) says, and the trips' spread, the meso sources
   and the lens's source rates read them in place of a quarter; Game::set_kerb_split lays the

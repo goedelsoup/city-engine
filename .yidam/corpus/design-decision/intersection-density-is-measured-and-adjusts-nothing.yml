@@ -105,6 +105,24 @@ description: |
   outstanding draft asks the corpus to export the share's effects and whether it holds block
   size's. [verified] Source: the design node and the walking pathway at f4f05c1, read and not
   written, and the outstanding draft at fa31a5b2.
+  **Block size, measured beside nothing.** From 6594e2ce the game measures the first of the
+  three as well: a block is a face of the plan, the ground between the middle lines of the
+  streets round it, so a street cut across a block makes two, and the measure is the mean area
+  and mean perimeter over the faces, for the city and, within a block's buffer, over the faces
+  whose centres lie in it, none where none does. The corpus holds no elasticity to block size at
+  f4f05c1, so there is nothing to read around the pack, no gameplay default and no binding, and
+  the probe's header says so. The starter city's nine blocks are 14,400 m² and 480 m round, and
+  the nine cuts leave eighteen of 7,200 m² and 360 m; the free city's four average 44,172 m² and
+  937 m. Against mean block area the engine's arc elasticities over the cuts are −0.029 of the
+  kilometres a person trip, +0.052 of the walk share and +0.086 of the walked trips, the figures
+  against density with their signs turned once more, every cut halving a block as it raises the
+  density. [verified] Source: [the game crate](../../catalog/ce-game.md) and [the design measures
+  probe](../../catalog/ce-design-measures-probe.md) at 6594e2ce. Measuring to the centrelines is
+  the engine's choice, not the corpus's: Ewing and Cervero name the measure and no datum, and to
+  the kerb the starter city's block is 102 m by 102 m, inside its sidewalks 96 m, so a corpus
+  figure, when one comes, would need its datum and whether it is of area or of length before the
+  engine's measure could stand beside it. [inference] The decision stands: all three measures are
+  reported and adjust nothing.
 properties:
   status: decided
   decided_at: "7783d100"
