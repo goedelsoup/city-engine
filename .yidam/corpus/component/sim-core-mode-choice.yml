@@ -69,6 +69,13 @@ description: |
   split drives 0.861, 0.855 and 0.437 of ITE's vehicles at the three densities. [verified]
   Source: [the commute probe](../../catalog/ce-commute-probe.md) at 95a501bc. The shorter trips
   to and from the blocks walk more, which is the drop at none. [inference]
+  From cb44e0e6 Traveller carries car_cost_per_trip, what each of a vehicle's trips costs beside
+  its distance in 1990 dollars a trip, and commute prices a vehicle at its cost a metre over the
+  distance plus it, shared among the riders as before; a test holds a traveller at 0.5 a trip
+  with its legs' times unchanged. [verified] Source: [the sim-core
+  crate](../../catalog/ce-sim-core.md) at cb44e0e6. The place is for the sample's 6.2 cents a
+  trip, which the game sets at 0 until the pack carries it (see [the cost a
+  trip](../engine-choice/macro-car-cost-per-trip.yml)). [verified] Source: the same.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/mode_choice.rs

@@ -319,6 +319,9 @@ description: |
   line in 2025 dollars (see [the decision to tax floor for
   work](../design-decision/floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml)).
   [verified] Source: [the game crate](../../catalog/ce-game.md) at a13a163d.
+  From cb44e0e6 the traveller ModeSplitDefaults holds carries a cost a trip beside its cost a km,
+  0 from [macro-car-cost-per-trip](../engine-choice/macro-car-cost-per-trip.yml), so no figure in
+  play moves. [verified] Source: [the game crate](../../catalog/ce-game.md) at cb44e0e6.
 properties:
   crate: game
   source_path: crates/game

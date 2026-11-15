@@ -42,6 +42,16 @@ description: |
   traffic-design holds the fastest-path relation's coefficients in and the engine quotes one as
   a gameplay default (see [the coefficient](../engine-choice/fastest-path-speed-radius-coefficient.yml)).
   [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 6b1e52df.
+  From cb44e0e6 it holds four units for money alone and the measures Model 26W's coefficients
+  multiply: 1000 USD1990, thousands of 1990 US dollars converted to 1990 dollars; veh/worker,
+  held as stated; cents1990/mi, 1990 cents a mile converted to 1990 dollars a metre; and
+  cents1990/trip, converted to 1990 dollars a trip (see [money carries its price
+  year](../design-decision/money-carries-its-price-year.yml)). They are spelled as
+  travel-demand's estimation-sample nodes state the values the pack withheld for want of them,
+  since its generator puts no converted number in the pack. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md), re-read at cb44e0e6. The pinned pack at
+  3f879794 predates them, so none of the four values reaches the engine until travel-demand
+  emits them and the engine re-pins. [inference]
 properties:
   schema_pointer: /$defs/unit
 links:

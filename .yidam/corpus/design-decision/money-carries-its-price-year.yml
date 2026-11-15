@@ -23,6 +23,16 @@ description: |
   walk, to `1/(1000 USD1990)`. The bike term stays out as a likely misprint, not for its unit.
   [verified] Source: [travel-demand's pack](../../catalog/pack-travel-demand.md), re-pinned at
   eb8d18b.
+  From cb44e0e6 money alone carries its price year too: the schema holds 1000 USD1990 for a
+  household's income, converted to 1990 dollars, and cents1990/mi and cents1990/trip for a car's
+  cost over its distance and a trip, converted to 1990 dollars a metre and a trip, each never to
+  another year's. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md),
+  re-read at cb44e0e6. They are listed because travel-demand holds the estimation sample's
+  income of 55.0 thousand 1990 dollars and drive-alone cost of 9.19 cents a mile plus 6.2 a
+  trip, and withholds them from its pack only for want of the units; the binding reads them
+  only in these units, since Model 26W's coefficients are in 1990 money and a value in another
+  year's would meet them with no error. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at cb44e0e6.
 properties:
   status: decided
   decided_at: 716bb20

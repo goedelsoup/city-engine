@@ -1120,3 +1120,9 @@ cap of 8 under a limit of 10 at share 0.5 giving v0 8, a cap above the limit lea
 limit's v0, the cap alone giving 8, the vehicle under 8.5 m/s along the link, and the set's v0
 back after the next step on the link beyond. lens.rs's `set_link_limit` takes the cap beside
 the limit and the curve. The crate's 245 tests pass.
+
+At cb44e0e6 Traveller gains car_cost_per_trip, what each of a vehicle's trips costs beside its
+distance in 1990 dollars a trip, and commute prices a vehicle at car_cost × metres plus it,
+shared among the riders [1, 2, occupancy_3plus] as before. The test adds a traveller at 0.5 a
+trip over 3,000 m at 0.10 a km, whose drive-alone leg costs 0.8, shared ride of two 0.4 and of
+three or more 0.8/3.5, with every leg's time unchanged. The crate's 245 tests pass.

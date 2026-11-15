@@ -947,3 +947,13 @@ and applies nothing, and that the entry stands until the pack exports a design e
 measure whose basis names the share, when binding::game_design_measures refuses it. Read by
 binding::game_design_measures through game::DesignMeasureDefaults::load. check-spans holds the
 fifteen unexported spans to their nodes.
+
+At cb44e0e6 the file gains macro-car-cost-per-trip, 0, not a corpus claim, gap absent: the part
+of a vehicle's cost each trip pays whatever its length, in Model 26W's 1990 dollars and shared
+among its riders as the distance's cost is, so that the sample's 6.2 cents a trip has a place
+the day the pack carries it; at 0 the game's cost stays the per-km figure. The gaps of
+macro-traveller-income, macro-traveller-vehicles-per-worker and macro-car-cost-per-km now say
+the schema holds 1000 USD1990, veh/worker, and cents1990/mi with cents1990/trip from the
+traveller-units phase and that the pack at 3f879794 predates them; each used_by ends with the
+set parameter whose arrival refuses the entry, sample_income, sample_vehicles_per_worker,
+sample_da_cost_per_mile and sample_da_cost_per_trip. The three values do not change.

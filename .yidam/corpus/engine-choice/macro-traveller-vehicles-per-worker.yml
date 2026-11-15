@@ -15,6 +15,11 @@ description: |
   1.00, which the pack withholds for want of a veh/worker unit. [verified] Source: [the
   pack](../../catalog/pack-travel-demand.md) and [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf. The value is unchanged.
+  From cb44e0e6 the schema holds veh/worker (see [units](../contract-term/units.yml)), and
+  binding::game_traveller reads the set's sample_vehicles_per_worker in it the day the pack
+  carries one, refusing this default then; the pack at 3f879794 predates the unit, so the value
+  is unchanged. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at cb44e0e6.
 properties:
   choice_kind: gameplay-default
   key: macro-traveller-vehicles-per-worker

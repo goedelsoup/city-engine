@@ -1,0 +1,38 @@
+class: engine-choice
+label: "Macro car cost a trip: 0"
+description: |
+  A gameplay default, not a corpus claim: a vehicle's trip costs nothing beside its distance, in
+  Model 26W's 1990 dollars, so that the game's cost stays the per-km figure of
+  [macro-car-cost-per-km](macro-car-cost-per-km.yml) until the pack's per-trip part is read.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at cb44e0e6. Its
+  gap is absent: travel-demand holds that outside the CBDs the estimation sample drives alone at
+  9.19 cents a mile plus 6.2 cents a trip, and its pack at 3f879794 withholds the cost for want
+  of a unit of money over a distance; the schema holds cents1990/mi and cents1990/trip from the
+  traveller-units phase (see [units](../contract-term/units.yml)), and the pack predates them.
+  No corpus holds what the city's trips cost. [verified] Source: the same, the entry's gap. The
+  place is the engine's, shared among a vehicle's riders as the distance's cost is, and no claim
+  about workers. [inference] It is read by binding::game_traveller as Traveller's
+  car_cost_per_trip, through ModeSplitDefaults, when the game splits its trips by mode in play
+  (see [the split in play](../design-decision/mode-choice-splits-play-trips.yml)), and refused
+  the day the set carries sample_da_cost_per_trip, when the pack's is read in cents1990/trip
+  alone. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and the entry's
+  used_by at cb44e0e6. At 0 no figure in play moves. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at cb44e0e6.
+properties:
+  choice_kind: gameplay-default
+  key: macro-car-cost-per-trip
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

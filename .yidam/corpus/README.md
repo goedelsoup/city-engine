@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 17v / 0i / 0o | 2v / 0i / 0o | 98 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 19v / 0i / 0o | 2v / 0i / 0o | 108 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 71v / 7i / 0o | 9v / 0i / 0o | 363 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 72v / 7i / 0o | 9v / 0i / 0o | 366 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -35,7 +35,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-lens.yml](component/sim-core-lens.yml) | component | sim-core::lens — micro inside a cordon, meso beyond it | 5 | 39v / 16i / 0o | 4v / 0i / 0o | 243 |
 | [sim-core-meso.yml](component/sim-core-meso.yml) | component | sim-core::meso — a cell transmission model on the lane graph | 4 | 23v / 2i / 0o | 3v / 0i / 0o | 112 |
 | [sim-core-micro.yml](component/sim-core-micro.yml) | component | sim-core::micro — IDM vehicles on the lane graph, with fixed-time stop lines | 3 | 31v / 11i / 0o | 2v / 0i / 0o | 182 |
-| [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 13v / 5i / 0o | — | 77 |
+| [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 15v / 5i / 0o | — | 84 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
 | [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 13v / 2i / 0o | — | 63 |
@@ -53,11 +53,11 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 10v / 1i / 0o | 1v / 0i / 0o | 53 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 11v / 2i / 0o | 1v / 0i / 0o | 63 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 29v / 8i / 0o | 1v / 0i / 0o | 133 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 31v / 8i / 0o | 1v / 0i / 0o | 142 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 24v / 4i / 0o | 2v / 0i / 0o | 120 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 24v / 3i / 0o | 1v / 0i / 0o | 123 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
@@ -105,7 +105,7 @@ Sorted by: kind, then alphabetically.
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 4 | 9v / 5i / 0o | 2v / 1i / 0o | 61 |
 | [mode-choice-splits-play-trips.yml](design-decision/mode-choice-splits-play-trips.yml) | design-decision | The game splits its trips by mode in play, from ITE's vehicles through NCHRP 758's baseline | 6 | 7v / 4i / 0o | 4v / 1i / 0o | 60 |
-| [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 5v / 2i / 1o | 3v / 0i / 0o | 43 |
+| [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 7v / 2i / 1o | 3v / 0i / 0o | 53 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
 | [near-trips-fall-off-by-arsw-commuting-decay.yml](design-decision/near-trips-fall-off-by-arsw-commuting-decay.yml) | design-decision | Near trips spread what an end sends to the blocks by ARSW's commuting decay, its gates untouched, as a trial | 3 | 6v / 4i / 0o | 2v / 0i / 0o | 51 |
 | [no-concentration-from-engine-emissions.yml](design-decision/no-concentration-from-engine-emissions.yml) | design-decision | The engine does not turn its emissions into a concentration or a health burden | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 51 |
@@ -196,7 +196,8 @@ Sorted by: kind, then alphabetically.
 | [levy-dwelling-value.yml](engine-choice/levy-dwelling-value.yml) | engine-choice | Levy dwelling value: the Fort Worth single-family average market value (retired) | 4 | 4v / 4i / 0o | 3v / 0i / 0o | 47 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 36 |
-| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 36 |
+| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 43 |
+| [macro-car-cost-per-trip.yml](engine-choice/macro-car-cost-per-trip.yml) | engine-choice | Macro car cost a trip: 0 | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 58 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 19v / 9i / 0o | 2v / 0i / 0o | 97 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
@@ -210,8 +211,8 @@ Sorted by: kind, then alphabetically.
 | [macro-shared-ride-3plus-extra-time.yml](engine-choice/macro-shared-ride-3plus-extra-time.yml) | engine-choice | Macro shared ride of three or more, extra time: 10 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: 3.5, the estimation sample's cost occupancy | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
-| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
-| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
+| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [macro-trip-distribution-form.yml](engine-choice/macro-trip-distribution-form.yml) | engine-choice | Macro trip distribution form: singly constrained, what each end sends kept and what it draws free | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: NCHRP 365's gamma gravity model, home-based work's curve for every trip | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 45 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |

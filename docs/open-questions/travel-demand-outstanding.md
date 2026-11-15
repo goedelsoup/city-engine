@@ -5,7 +5,7 @@ never writes to a corpus.
 **Read against:** travel-demand's pack at `3f879794`, the engine's pin, and the corpus's main
 at `37b56ab`.
 **Status:** this prompt gathers what is still open against travel-demand, refreshed at
-city-engine `d585e146`. Items answered are dropped; the earlier prompts and this file's history
+city-engine `cb44e0e6`, the schema now holding the units of item 4. Items answered are dropped; the earlier prompts and this file's history
 hold what was answered and when.
 
 ---
@@ -43,12 +43,24 @@ The game reads Model 26W's estimation sample for the times out of the vehicle, t
 extra times and the bike speed, and picks its cost occupancy, 3.5, for a shared ride of three or
 more (`macro-shared-ride-3plus-occupancy`). The rest of the worker is still the engine's own.
 
-4. The pack withholds three of the sample's values for a unit the engine's schema does not yet
+4. The pack withholds three of the sample's values for a unit the engine's schema did not
    carry: household income, a median of 55.0 thousand 1990 dollars (`macro-traveller-income`);
    vehicles a worker, a median of 1.00 (`macro-traveller-vehicles-per-worker`); and drive
-   alone's cost, 9.19 cents a mile plus 6.2 a trip outside the CBDs (`macro-car-cost-per-km`).
-   These wait on the engine, which would add 1000 USD1990, veh/worker and a money-per-distance
-   unit; nothing more is asked of the corpus for them.
+   alone's cost, 9.19 cents a mile plus 6.2 a trip outside the CBDs (`macro-car-cost-per-km`,
+   and `macro-car-cost-per-trip`, a place at 0 for the per-trip part). From city-engine
+   `cb44e0e6` the schema carries the four units, spelled as the nodes state the
+   values, so that no conversion puts a number in the pack that no node states: `1000 USD1990`
+   (the value 55.0), `veh/worker` (1.00), `cents1990/mi` (9.19) and `cents1990/trip` (6.2). The
+   engine reads them from the `mtc-1990-estimation-sample` parameter set under the names
+   `sample_income`, `sample_vehicles_per_worker`, `sample_da_cost_per_mile` and
+   `sample_da_cost_per_trip`, each at tier `verified` with its span; it refuses the gameplay
+   default the day the set carries one, and reads a value only in the 1990 unit, since Model
+   26W's coefficients are in 1990 money. The ask is for the pack's generator
+   (`.yidam/capabilities/engine-pack.py`) to take the three out of its curated withholdings and
+   emit the four parameters. Another name or spelling serves as well if the pack says which;
+   the engine would follow. Whether the game then plays at the sample's medians rather than its
+   own defaults is the engine's decision, not the corpus's, and is taken at the end of the
+   traveller-units run.
    The corpus now holds MTC's rule for a CBD, (population + 2.5 jobs) per acre of 100 or more,
    and that the 1990 file's core CBD dummy fits it while its non-core dummy does not
    (`finding/mtc-1990-bay-area-work-cbd-zones-against-area-type-rule.yml`). The pack exports

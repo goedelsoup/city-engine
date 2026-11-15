@@ -157,6 +157,23 @@ pub enum Unit {
     /// A rate in percent a year, as a loan's interest; SI per second.
     #[serde(rename = "%/yr")]
     PercentPerYear,
+    /// Money alone, in thousands of US dollars of 1990, as a household's income; converted to
+    /// 1990 dollars and never to another year's, the year part of the unit as in
+    /// [`PerThousandUsd1990`](Self::PerThousandUsd1990).
+    #[serde(rename = "1000 USD1990")]
+    ThousandUsd1990,
+    /// Vehicles a worker, as a household's; held as stated, the measure
+    /// [`PerVehiclePerWorker`](Self::PerVehiclePerWorker) multiplies.
+    #[serde(rename = "veh/worker")]
+    VehiclePerWorker,
+    /// Money over a distance, in 1990 cents a mile, as a car's running cost; converted to 1990
+    /// dollars a metre, never to another year's.
+    #[serde(rename = "cents1990/mi")]
+    Cents1990PerMile,
+    /// Money a trip, in 1990 cents, as the part of a car's cost each trip pays whatever its
+    /// length; converted to 1990 dollars a trip, never to another year's.
+    #[serde(rename = "cents1990/trip")]
+    Cents1990PerTrip,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -361,6 +378,9 @@ impl Unit {
             Unit::PerCentsPerThousandDollars => 1e5,
             Unit::PerKilometrePerHour => 3.6,
             Unit::PerThousandUsd1990 => 1e-3,
+            Unit::ThousandUsd1990 => 1000.0,
+            Unit::Cents1990PerMile => 0.01 / 1609.344,
+            Unit::Cents1990PerTrip => 0.01,
             Unit::VehiclesPerHour => 1.0 / 3600.0,
             Unit::PerHourKilometre => 1.0 / 3.6e6,
             Unit::PerKilometreYear => 1.0 / (1000.0 * 365.25 * 86_400.0),
@@ -439,6 +459,10 @@ impl Unit {
             Unit::Degree => "°",
             Unit::Month => "mo",
             Unit::PercentPerYear => "%/yr",
+            Unit::ThousandUsd1990 => "1000 1990 US$",
+            Unit::VehiclePerWorker => "veh/worker",
+            Unit::Cents1990PerMile => "1990 ¢/mi",
+            Unit::Cents1990PerTrip => "1990 ¢/trip",
         }
     }
 }
@@ -481,6 +505,13 @@ mod tests {
         assert!(close(Unit::PerKilometrePerHour.to_si(-0.027) * Unit::KilometrePerHour.to_si(72.0), -0.027 * 72.0));
         assert!(close(Unit::PerVehiclePerWorker.to_si(-0.7), -0.7));
         assert!(close(Unit::PerThousandUsd1990.to_si(-0.004) * 60_000.0, -0.004 * 60.0));
+        // Money alone and money over a distance or a trip keep 1990 and convert the rest.
+        assert!(close(Unit::ThousandUsd1990.to_si(55.0), 55_000.0));
+        assert!(close(Unit::PerThousandUsd1990.to_si(-0.004) * Unit::ThousandUsd1990.to_si(55.0), -0.004 * 55.0));
+        assert!(close(Unit::VehiclePerWorker.to_si(1.0), 1.0));
+        assert!(close(Unit::PerVehiclePerWorker.to_si(-0.7) * Unit::VehiclePerWorker.to_si(1.33), -0.7 * 1.33));
+        assert!(close(Unit::Cents1990PerMile.to_si(9.19) * Unit::Mile.to_si(7.67), 0.0919 * 7.67));
+        assert!(close(Unit::Cents1990PerTrip.to_si(6.2), 0.062));
         assert!(close(Unit::PerMetre.to_si(0.057) * Unit::Metre.to_si(30.0), 0.057 * 30.0));
         assert!(close(Unit::VehiclesPerHour.to_si(1800.0), 0.5));
         // 1,100 lane changes an hour over a kilometre is the same count over 1,000 m in 3,600 s.
@@ -514,6 +545,10 @@ mod tests {
             Unit::PerKilometreYear,
             Unit::Month,
             Unit::PercentPerYear,
+            Unit::ThousandUsd1990,
+            Unit::VehiclePerWorker,
+            Unit::Cents1990PerMile,
+            Unit::Cents1990PerTrip,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }

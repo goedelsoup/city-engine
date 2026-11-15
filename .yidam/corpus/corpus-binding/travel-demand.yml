@@ -121,6 +121,15 @@ description: |
   defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf. Household income, vehicles a
   worker and drive alone's cost stay defaults, the pack withholding the sample's values for units
   the schema lacks. [verified] Source: the pack at 5d50eabf.
+  From cb44e0e6 the schema carries the four units those values were withheld for, 1000 USD1990,
+  veh/worker, cents1990/mi and cents1990/trip (see [units](../contract-term/units.yml)), and
+  game_traveller reads sample_income, sample_vehicles_per_worker, sample_da_cost_per_mile and
+  sample_da_cost_per_trip from the estimation-sample set whenever it carries them, refusing the
+  three defaults and the new [cost a trip](../engine-choice/macro-car-cost-per-trip.yml) that
+  day. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at cb44e0e6. The
+  pack at 3f879794 carries none of them, so the game's traveller is unchanged until travel-demand's
+  generator emits the four and the engine re-pins; the outstanding draft asks for that.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md) at cb44e0e6.
 properties:
   corpus: travel-demand
   pack_commit: 0bebf6c404590d7290a73232a5cb8aefc288102d

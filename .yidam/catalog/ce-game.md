@@ -1502,3 +1502,7 @@ and 420 m within 140 m of that block's centre and 5 of 14,400 m² within 140 m o
 block's; and the loaded defaults' measure of the starter city as 9, 14,400 and 480, beside which
 the defaults carry nothing, the corpus holding no elasticity to block size. The crate's 134
 tests pass in release.
+
+At cb44e0e6 the traveller ModeSplitDefaults holds carries a cost a trip, 0 from the gameplay
+default macro-car-cost-per-trip, which the binding reads beside the per-km cost; the game's
+code is unchanged and its 134 tests pass in release, no figure moving.

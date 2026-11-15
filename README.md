@@ -1609,6 +1609,12 @@ another year's, since the engine converts no coefficient by a price index. With 
 coefficients have a unit, and travel-demand's pack mapped 15 of them, leaving out the bike
 income term, which it now exports as −0.0097, the printed −0.0970 a misprint. Running
 the model needs each worker's household income in 1990 dollars, which a scenario would bring.
+Money alone has a unit only with its price year too: from the traveller-units phase the schema
+carries thousands of 1990 US dollars for a household's income, vehicles a worker, and 1990 cents
+a mile and a trip for a car's cost, the four units travel-demand's pack withheld Model 26W's
+estimation sample's medians for want of, and the game's traveller reads them over its defaults
+the day a re-pin carries them, refusing a default the pack now covers. Until then the car's cost
+a trip is a gameplay default of 0, so play does not move.
 McFadden's six stay out, their price year held `[open]`. The schema carries a unit per metre,
 as Zgonnikov's distance term is, without which traffic-design's go probability is near zero.
 It also carries vehicles per hour, converted to per second, and a rate per hour and kilometre,
@@ -1782,7 +1788,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**305 nodes** · 19 open · 304 sources · claims 2402v / 1035i / 39o · edges 703v / 22i / 0o · genesis 2026-10-18
+**306 nodes** · 19 open · 304 sources · claims 2419v / 1037i / 39o · edges 706v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

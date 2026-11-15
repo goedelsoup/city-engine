@@ -456,9 +456,9 @@ not_a_corpus_claim = true
 value = 40000
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "travel-demand holds Model 26W's estimation sample's household income, a median of 55.0 thousand 1990 dollars, and its pack at 0bebf6c4 withholds it for a unit, as the schema has no 1000 USD1990. It holds the sample's values typical of Bay Area workers in 1990 and of nothing else, and no corpus holds the city's workers."
+gap = "travel-demand holds Model 26W's estimation sample's household income, a median of 55.0 thousand 1990 dollars, and its pack at 3f879794 withholds it for a unit; the schema holds 1000 USD1990 from the traveller-units phase, and the pack predates it. It holds the sample's values typical of Bay Area workers in 1990 and of nothing else, and no corpus holds the city's workers."
 rationale = "Every trip's maker has a household income of 40,000 1990 dollars a year, in the money of the model's estimate. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_income, when the pack's is read."
 
 [[entry]]
 id = "macro-traveller-vehicles-per-worker"
@@ -466,9 +466,9 @@ not_a_corpus_claim = true
 value = 1
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "travel-demand holds Model 26W's estimation sample's vehicles a worker, a median of 1.00, and its pack at 0bebf6c4 withholds it for a unit, as the schema has no veh/worker. It holds the sample's values typical of Bay Area workers in 1990 and of nothing else, and no corpus holds the city's workers."
+gap = "travel-demand holds Model 26W's estimation sample's vehicles a worker, a median of 1.00, and its pack at 3f879794 withholds it for a unit; the schema holds veh/worker from the traveller-units phase, and the pack predates it. It holds the sample's values typical of Bay Area workers in 1990 and of nothing else, and no corpus holds the city's workers."
 rationale = "One vehicle a worker, so that every trip's maker has a car to drive. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_vehicles_per_worker, when the pack's is read."
 
 [[entry]]
 id = "macro-work-zone-cbd"
@@ -497,9 +497,19 @@ not_a_corpus_claim = true
 value = 0.10
 corpus = "travel-demand"
 gap_kind = "absent"
-gap = "travel-demand holds that outside the CBDs Model 26W's estimation sample drives alone at 9.19 cents a mile plus 6.2 cents a trip, and its pack at 0bebf6c4 withholds it for a unit, as the schema has no money over a distance. That cost has a per-trip part the engine's per-km figure does not, and no corpus holds what the city's trips cost."
+gap = "travel-demand holds that outside the CBDs Model 26W's estimation sample drives alone at 9.19 cents a mile plus 6.2 cents a trip, and its pack at 3f879794 withholds it for a unit; the schema holds cents1990/mi and cents1990/trip from the traveller-units phase, and the pack predates them. That cost has a per-trip part, which macro-car-cost-per-trip holds the place for, and no corpus holds what the city's trips cost."
 rationale = "A vehicle costs 10 1990 cents a km to drive, shared among its riders. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_da_cost_per_mile, when the pack's is read."
+
+[[entry]]
+id = "macro-car-cost-per-trip"
+not_a_corpus_claim = true
+value = 0
+corpus = "travel-demand"
+gap_kind = "absent"
+gap = "travel-demand holds that outside the CBDs Model 26W's estimation sample drives alone at 9.19 cents a mile plus 6.2 cents a trip, and its pack at 3f879794 withholds the cost for a unit of money over a distance; the schema holds cents1990/mi and cents1990/trip from the traveller-units phase, and the pack predates them. No corpus holds what the city's trips cost."
+rationale = "A vehicle's trip costs nothing beside its distance, so that the game's cost stays the per-km figure it has always been until the pack's per-trip part is read. The place is the engine's, in Model 26W's 1990 dollars, shared among a vehicle's riders as the distance's cost is; it is a gameplay value, not a claim about workers."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_da_cost_per_trip, when the pack's is read."
 
 [[entry]]
 id = "macro-mode-split-car-time"

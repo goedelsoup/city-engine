@@ -82,6 +82,16 @@ description: |
   apartment tax probe](../../catalog/ce-apartment-tax-probe.md) can read the pack's apartment
   line, which the game applies to nothing; the game's two readings are unchanged. [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) at ab90a5b2.
+  From cb44e0e6 game_traveller reads the estimation sample's income, vehicles a worker and
+  drive-alone cost a mile and a trip from the pack whenever its set carries them, in 1000
+  USD1990, veh/worker, cents1990/mi and cents1990/trip alone, refusing the gameplay defaults
+  [macro-traveller-income](../engine-choice/macro-traveller-income.yml),
+  [macro-traveller-vehicles-per-worker](../engine-choice/macro-traveller-vehicles-per-worker.yml),
+  [macro-car-cost-per-km](../engine-choice/macro-car-cost-per-km.yml) and the new
+  [macro-car-cost-per-trip](../engine-choice/macro-car-cost-per-trip.yml) that day and reading
+  them until then. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  cb44e0e6. The pack at 3f879794 carries none, so every reading is the default's. [verified]
+  Source: the same.
 properties:
   crate: binding
   source_path: crates/binding

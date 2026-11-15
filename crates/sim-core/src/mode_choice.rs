@@ -219,6 +219,9 @@ pub struct Traveller {
     pub employment_density: f64,
     /// What driving a vehicle costs, 1990 dollars a metre.
     pub car_cost: f64,
+    /// What each of a vehicle's trips costs beside its distance, 1990 dollars a trip; shared
+    /// among its riders as the distance's cost is.
+    pub car_cost_per_trip: f64,
     /// Time out of the vehicle driving alone, in a shared ride of two, and in one of three or
     /// more, s.
     pub out_of_vehicle: [f64; 3],
@@ -241,7 +244,7 @@ impl Traveller {
     pub fn commute(&self, car_time: f64, metres: f64, on_foot: f64, charge: f64) -> Commute {
         let alone = car_time + self.out_of_vehicle[0];
         let times = [alone, alone + self.shared_ride_extra[0], alone + self.shared_ride_extra[1]];
-        let vehicle = self.car_cost * metres;
+        let vehicle = self.car_cost * metres + self.car_cost_per_trip;
         let riders = [1.0, 2.0, self.occupancy_3plus];
         let drive = |k: usize| Some(Leg { time: times[k], out_of_vehicle: self.out_of_vehicle[k], cost: vehicle / riders[k] });
         let free = |metres: f64, speed: f64| Some(Leg { time: metres / speed, out_of_vehicle: 0.0, cost: 0.0 });
@@ -489,6 +492,7 @@ mod tests {
             cbd: false,
             employment_density: 0.0,
             car_cost: 0.0001,
+            car_cost_per_trip: 0.0,
             out_of_vehicle: [120.0, 240.0, 360.0],
             shared_ride_extra: [300.0, 600.0],
             occupancy_3plus: 3.5,
@@ -502,6 +506,11 @@ mod tests {
         assert_eq!(legs[2], Some((1320.0, 360.0, 0.3 / 3.5)));
         assert_eq!((legs[3], legs[4], legs[5]), (None, Some((600.0, 0.0, 0.0)), Some((2000.0, 0.0, 0.0))));
         assert_eq!(t.commute(600.0, 3000.0, 2500.0, 2.0), c.charged(2.0, 3.5));
+        // A cost each trip pays whatever its length is shared among the riders as the distance's is.
+        let per_trip = Traveller { car_cost_per_trip: 0.5, ..t }.commute(600.0, 3000.0, 2500.0, 0.0);
+        let costs = per_trip.legs.map(|l| l.map(|l| l.cost));
+        assert_eq!(costs, [Some(0.8), Some(0.4), Some(0.8 / 3.5), None, Some(0.0), Some(0.0)]);
+        assert_eq!(per_trip.legs.map(|l| l.map(|l| l.time)), c.legs.map(|l| l.map(|l| l.time)));
         let baseline = ModeShares { occupancy: 1.25, transit: 0.0, walk_bike: 0.2 };
         let all_alone = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         assert!(close(vehicles_per_ite_vehicle(baseline, &all_alone, 3.5), 1.25 / 0.8));
