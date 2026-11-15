@@ -1,0 +1,53 @@
+class: engine-choice
+label: "Four-way walking elasticity: −0.06, read around the pack as a comparator"
+description: |
+  A gameplay default, not a corpus claim: from 8837c9d4 the design measures probe prints −0.06,
+  Ewing and Cervero's weighted elasticity of walking to the share of intersections that are
+  four-way over five studies, beside the engine's own arc elasticities of the walk share and the
+  walked trips against the share of its intersections where four or more legs meet, as the
+  corpus's reading and nothing the engine fits or applies. Its gap is unexported: the pack at
+  f4f05c1 exports design's effect on walking as 0.39 to intersection density and not this, which
+  pathway/design-increases-walking.yml holds as "The share of four-way intersections has the
+  opposite sign, −0.06 over 5 studies", verified, reading it as the pathway being carried by
+  intersection density and not by grid-like connectivity; the walking finding holds the same
+  figure, and check-spans holds the span to the pathway node. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8837c9d4, [the
+  pack](../../catalog/pack-land-use-activity.md) re-read at f4f05c1, and the pathway node at
+  f4f05c1, read and not written.
+  binding::game_design_measures reads it as UnexportedDesignEffect, a decrease on the walking
+  measure, and refuses it the day the pack exports a design effect on walking whose id or basis
+  names the four-way share. Against it the engine's figures over nine cuts of the starter city
+  are +0.148 of the walk share and +0.247 of the walked trips: the cuts lower the share as they
+  take each block's strip and its walked trips, so the engine's walking falls against the share
+  as it falls against density, the opposite sign to the corpus's here and to its 0.39 there,
+  because [the mode choice](../design-decision/mode-choice-splits-play-trips.yml) has no design
+  term. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and [the design
+  measures probe](../../catalog/ce-design-measures-probe.md) at 8837c9d4. The draft question
+  asks the corpus to export the effect, as it exported
+  [the retired comparator's](design-walking-elasticity.yml).
+properties:
+  choice_kind: gameplay-default
+  key: four-way-walking-elasticity
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml
+    relationship: related-to
+  - target: four-way-vmt-elasticity-ewing-cervero-2010.yml
+    relationship: related-to
+  - target: four-way-vmt-elasticity-stevens-2017.yml
+    relationship: related-to
+  - target: design-walking-elasticity.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -1,0 +1,47 @@
+class: engine-choice
+label: "Four-way VMT elasticity, Stevens: −0.06, read around the pack as a comparator"
+description: |
+  A gameplay default, not a corpus claim: from 8837c9d4 the design measures probe prints −0.06,
+  Stevens 2017's meta-regression elasticity of vehicle-miles travelled to the share of
+  intersections that are four-way, beside Ewing and Cervero's −0.12 and the engine's own arc
+  elasticity against the share, as the corpus's second estimate and nothing the engine fits or
+  applies; the corpus holds neither as governing, as it holds neither of density's. Its gap is
+  unexported: the pack at f4f05c1 exports Stevens's −0.14 to intersection density and not this,
+  which pathway/design-reduces-vmt.yml holds as "For the share of intersections that are
+  four-way the two give −0.12 (3 studies, 1 controlling for self-selection) and −0.06",
+  verified, adding that the corrected figure halves for that measure where for intersection
+  density it grows slightly; check-spans holds the span to the pathway node. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 8837c9d4, [the
+  pack](../../catalog/pack-land-use-activity.md) re-read at f4f05c1, and the pathway node at
+  f4f05c1, read and not written.
+  binding::game_design_measures reads it as [the first comparator](four-way-vmt-elasticity-ewing-cervero-2010.yml)
+  is read, the pathway being the mechanism the pack's design effects on vehicle-miles name, and
+  refuses it on the same day. The engine's −0.083 over nine cuts lies beyond both of the
+  corpus's figures, and is of a whole city's trips against streets cut through its blocks, not
+  of a household's travel against its surroundings. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) and [the design measures
+  probe](../../catalog/ce-design-measures-probe.md) at 8837c9d4.
+properties:
+  choice_kind: gameplay-default
+  key: four-way-vmt-elasticity-stevens-2017
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../design-decision/intersection-density-is-measured-and-adjusts-nothing.yml
+    relationship: related-to
+  - target: four-way-vmt-elasticity-ewing-cervero-2010.yml
+    relationship: related-to
+  - target: four-way-walking-elasticity.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
