@@ -1126,3 +1126,16 @@ distance in 1990 dollars a trip, and commute prices a vehicle at car_cost × met
 shared among the riders [1, 2, occupancy_3plus] as before. The test adds a traveller at 0.5 a
 trip over 3,000 m at 0.10 a km, whose drive-alone leg costs 0.8, shared ride of two 0.4 and of
 three or more 0.8/3.5, with every leg's time unchanged. The crate's 245 tests pass.
+
+At 8a40ba37 health gains Annoyance: coefficients of a quadratic in a level, %HA = a + b·L + c·L²,
+the range the curve was fitted between, and the odds ratio per 10 dB. highly_annoyed reads the
+curve at the level held within the range, "since a quadratic turns up again below its minimum";
+odds_ratio gives the ratio per 10 dB to the power of a tenth of the difference between two
+levels; over weights the share across a population with the level each number is exposed to,
+none where nothing is heard, and gives the share and the number, None for no population. The
+test guski_s_curve_gives_ten_percent_at_53_3_db_and_holds_outside_its_range holds the curve
+within 0.05 of 10% at 53.3 dB, within 0.01 of 20.87% at 65 dB, between 7.9 and 8.0% at 45.6 dB,
+equal at 30 and 40 dB and at 90 and 80, and the odds 3.033 from 60 to 70 dB, its inverse back
+and 1 at no change; annoyance_over_a_population_weights_each_level_and_counts_none_where_nothing_is_heard
+holds the weighting with an unheard hundred counting toward the population and not the annoyed,
+and None for no population. The crate's 247 tests pass.

@@ -388,3 +388,11 @@ At e49c33a7 the cordon outlines each block "from the ground the city reports rat
 grid coordinates, so a map's blocks at odd angles are drawn as they lie"; a point snaps onto the
 city's founded stretches whatever their angle; and the junctions a click may switch are the
 city's chosen junctions, "which on a map include the founded ones". The crate's 26 tests pass.
+
+At 8a40ba37 the `N` readout keeps the annoyance beside the heart disease risk, worked out together
+when the city's stand changes, and prints a line after the heart disease one: the share of the
+dwellings' residents highly annoyed, the number of dwellings it comes to, the share at the
+quietest and the loudest home, and the node the curve is read from, "which attributes nothing
+below about 50 dB". The test adds that the line names highly annoyed and the Guski node, that
+the annoyance kept equals Game::noise_annoyance, and that every street signed 30 km/h lowers
+the share. The crate's 26 tests pass.

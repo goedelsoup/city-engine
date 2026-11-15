@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Road noise annoyance curve range: 40 to 80 dB, the node's"
+description: |
+  A gameplay default, not a corpus claim: the game holds a façade's Lden to the nearer end of
+  40 to 80 dB before it reads [the annoyance curve](road-noise-annoyance-curve.yml), the levels
+  the curve was fitted between. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 8a40ba37.
+  Its gap is unexported: urban-environment-health's
+  dose-response/guski-2017-road-noise-annoyance.yml holds Guski 2017's curve and odds ratio at
+  verified, the curve "a tentative absolute curve over 25 studies, a quadratic regression on
+  modelled %HA in 5 dB steps from 40 to 80 dB", graded low quality for the spread between
+  studies, and its pack at f370452 exports one road noise effect, on ischaemic heart disease, and
+  none on annoyance. [verified] Source: [the node](../../catalog/ueh-guski-2017-road-noise-annoyance.md)
+  read at the pin, and [the pack](../../catalog/pack-urban-environment-health.md).
+  The pack's effect shape is a relative magnitude and the curve an absolute share, so the pack
+  has no place for it; [the draft question](../../catalog/oq-ueh-noise-annoyance.md) asks the
+  corpus whether to export the relation, in what shape, and which curve read how. [verified]
+  The figures are the node's; the clamp is the engine's reading, since a quadratic turns up
+  again below its minimum, and a façade nothing passes in a day, which has no road noise Lden,
+  is read as none highly annoyed by road noise, which the curve does not say. [inference] The
+  entry stands with the curve's and is refused and deleted with it. [verified] Source: [the
+  binding crate](../../catalog/ce-binding.md) at 8a40ba37. In the starter city no façade leaves the
+  range under any lever, so the clamp bounds nothing yet. [verified] Source: [the noise annoyance
+  probe](../../catalog/ce-noise-annoyance-probe.md) at 8a40ba37.
+properties:
+  choice_kind: gameplay-default
+  key: road-noise-annoyance-curve-range
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/urban-environment-health.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: road-noise-annoyance-curve.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

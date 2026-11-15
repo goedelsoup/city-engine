@@ -1513,3 +1513,16 @@ sample's four values through binding::game_sample_traveller, for the traveller p
 holds the sample's traveller at 55,000 1990 dollars, 1.00 vehicles a worker, 0.0919/1609.344
 dollars a metre and 0.062 a trip, equal to the game's in every other field, the game's at 40,000,
 1e-4 a metre and 0 a trip, and the spans' nodes and text. The crate's 135 tests pass in release.
+
+At 8a40ba37 NoiseExposureDefaults carries the binding's RoadNoiseAnnoyance, and Game::noise_annoyance
+gives NoiseAnnoyance: the dwellings, those whose residents the curve leaves highly annoyed at
+each block's level at its most exposed façade, the same level Game::noise_health reads, that as a
+share of all the dwellings, and the curve's share at the quietest and the loudest block with
+dwellings something passes; a dwelling nothing passes has none, and both readouts share
+dwellings_exposed. The test
+the_dwellings_annoyance_reads_guski_s_curve_at_each_block_s_loudest_side_and_falls_with_the_speeds
+holds the curve's coefficients, range, odds ratio, node and verified tier, the share equal to the
+weighting over the blocks, between 20 and 26%, the quietest home's share at or below it and the
+loudest at or above, and every street signed 30 km/h lowering the share and the number with the
+dwellings unchanged. The noise annoyance probe (crates/game/examples/noise-annoyance-probe.rs,
+in the probe list) runs the noise health probe's cases. The crate's 136 tests pass in release.
