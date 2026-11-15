@@ -512,6 +512,62 @@ rationale = "A vehicle's trip costs nothing beside its distance, so that the gam
 used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_da_cost_per_trip, when the pack's is read."
 
 [[entry]]
+id = "sample-traveller-income"
+not_a_corpus_claim = true
+value = 55.0
+unit = "1000 USD1990"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "finding/mtc-1990-bay-area-work-sample-workers.yml"
+span = "Household income has median 55.0 and mean 58.5 thousand 1990 dollars, 10th and 90th percentiles 22.5 and 112.5, coded at fifteen bracket midpoints. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at 3f879794 withholds the estimation sample's household income, which its workers node holds as a median of 55.0 thousand 1990 dollars, verified, because the schema had no 1000 USD1990 when the pack was computed; the schema holds it from cb44e0e6 and the pack predates it. The game's traveller has 40,000 (macro-traveller-income)."
+rationale = "The traveller probe splits the founded city's trips at the game's traveller and again at the sample's, this income in place of macro-traveller-income, and prints what moves; nothing in play reads it. Reading it around the pack is the engine's doing, and the entry stands until the pack's estimation-sample set carries sample_income, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about the city's workers."
+used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
+
+[[entry]]
+id = "sample-traveller-vehicles-per-worker"
+not_a_corpus_claim = true
+value = 1.00
+unit = "veh/worker"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "finding/mtc-1990-bay-area-work-sample-workers.yml"
+span = "Vehicles a worker has median 1.00 and mean 1.33, 10th and 90th percentiles 0.50 and 2.00; 3.2% of workers have none and 47.5% exactly one. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at 3f879794 withholds the estimation sample's vehicles a worker, which its workers node holds as a median of 1.00, verified, because the schema had no veh/worker when the pack was computed; the schema holds it from cb44e0e6 and the pack predates it. The game's traveller has 1 (macro-traveller-vehicles-per-worker), the same figure."
+rationale = "The traveller probe splits the founded city's trips at the sample's traveller with this in place of macro-traveller-vehicles-per-worker, which being equal moves nothing, and prints it beside the mean of 1.33 the span also holds; nothing in play reads it. The entry stands until the pack's estimation-sample set carries sample_vehicles_per_worker, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about the city's workers."
+used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
+
+[[entry]]
+id = "sample-car-cost-per-mile"
+not_a_corpus_claim = true
+value = 9.19
+unit = "cents1990/mi"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "finding/mtc-1990-bay-area-work-sample-level-of-service.yml"
+span = "Outside the CBDs drive alone costs 9.19 cents a mile plus 6.2 cents a trip by least squares, and its cost a mile has median 9.79 over all workers. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at 3f879794 withholds the estimation sample's drive-alone cost, which its level-of-service node holds as 9.19 cents a mile plus 6.2 cents a trip outside the CBDs, verified, because the schema had no unit of money over a distance when the pack was computed; the schema holds cents1990/mi from cb44e0e6 and the pack predates it. The game's car costs 0.10 1990 dollars a km (macro-car-cost-per-km), 16.09 cents a mile."
+rationale = "The traveller probe splits the founded city's trips at the sample's traveller with this, with sample-car-cost-per-trip, in place of the game's per-km cost, and prints what moves; nothing in play reads it. The entry stands until the pack's estimation-sample set carries sample_da_cost_per_mile, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about what the city's trips cost."
+used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
+
+[[entry]]
+id = "sample-car-cost-per-trip"
+not_a_corpus_claim = true
+value = 6.2
+unit = "cents1990/trip"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "finding/mtc-1990-bay-area-work-sample-level-of-service.yml"
+span = "Outside the CBDs drive alone costs 9.19 cents a mile plus 6.2 cents a trip by least squares, and its cost a mile has median 9.79 over all workers. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at 3f879794 withholds the estimation sample's drive-alone cost, whose per-trip part its level-of-service node holds as 6.2 cents a trip outside the CBDs, verified, because the schema had no unit of money a trip when the pack was computed; the schema holds cents1990/trip from cb44e0e6 and the pack predates it. The game's car costs nothing a trip (macro-car-cost-per-trip)."
+rationale = "The traveller probe splits the founded city's trips at the sample's traveller with this, with sample-car-cost-per-mile, in place of the game's cost, and prints what moves; nothing in play reads it. The entry stands until the pack's estimation-sample set carries sample_da_cost_per_trip, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about what the city's trips cost."
+used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
+
+[[entry]]
 id = "macro-mode-split-car-time"
 not_a_corpus_claim = true
 value = "settled-congested"

@@ -92,6 +92,15 @@ description: |
   them until then. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
   cb44e0e6. The pack at 3f879794 carries none, so every reading is the default's. [verified]
   Source: the same.
+  From c84b3330 game_sample_traveller reads the estimation sample's four withheld values around the
+  pack as the gameplay defaults
+  [sample-traveller-income](../engine-choice/sample-traveller-income.yml),
+  [sample-traveller-vehicles-per-worker](../engine-choice/sample-traveller-vehicles-per-worker.yml),
+  [sample-car-cost-per-mile](../engine-choice/sample-car-cost-per-mile.yml) and
+  [sample-car-cost-per-trip](../engine-choice/sample-car-cost-per-trip.yml), each required to be
+  a gap of kind unexported on its node with span and tier, in its 1990 unit, and refused the day
+  the set carries its parameter, into the game's traveller for the traveller probe; nothing in
+  play calls it. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at c84b3330.
 properties:
   crate: binding
   source_path: crates/binding

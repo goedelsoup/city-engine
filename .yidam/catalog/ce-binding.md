@@ -566,3 +566,15 @@ default … and read the pack's"), and refuses a value in any unit but the 1990 
 26W's money is 1990's. Traveller gains car_cost_per_trip, 1990 dollars a trip, from the
 per-trip default (0) or the pack. The pack at 3f879794 carries none of the four, so every
 reading is the default's and the game's traveller is unchanged.
+
+At c84b3330 the binding adds MTC_1990_SAMPLE_WORKERS_NODE and MTC_1990_SAMPLE_LEVEL_OF_SERVICE_NODE,
+SampleValue (id, value in SI, unit, tier, node, span) and SampleTraveller (the traveller and the
+four values). game_sample_traveller takes the pack, the defaults and the game's traveller and
+reads sample-traveller-income in 1000 USD1990, sample-traveller-vehicles-per-worker in
+veh/worker, sample-car-cost-per-mile in cents1990/mi and sample-car-cost-per-trip in
+cents1990/trip, each required to be a gap of kind unexported on its node, to carry its span and
+tier, to be in that unit alone and to be positive, converted to SI and set into the game's
+traveller in place of the four defaults; each is refused the day the estimation-sample set
+carries sample_income, sample_vehicles_per_worker, sample_da_cost_per_mile or
+sample_da_cost_per_trip ("delete gameplay default … and read the pack's"). Nothing in play
+calls it; the traveller probe does, through game::SampleTravellerDefaults.

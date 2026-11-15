@@ -20,6 +20,10 @@ description: |
   refusing this default then; the pack at 3f879794 predates the unit, so the value is unchanged.
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) and [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at cb44e0e6.
+  From c84b3330 the sample's value is read around the pack as the comparator
+  [sample-traveller-income](sample-traveller-income.yml), and the traveller probe splits the city at it: at the sample's 55.0 thousand the city walks 8.0% fewer trips and drives 1.48% more vehicles, nearly all of the difference between the two travellers. Nothing in play
+  reads the comparator; this default stands. [verified] Source: [the traveller
+  probe](../../catalog/ce-traveller-probe.md) at c84b3330.
 properties:
   choice_kind: gameplay-default
   key: macro-traveller-income
@@ -36,5 +40,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: sample-traveller-income.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

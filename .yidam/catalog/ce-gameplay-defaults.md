@@ -957,3 +957,20 @@ the schema holds 1000 USD1990, veh/worker, and cents1990/mi with cents1990/trip 
 traveller-units phase and that the pack at 3f879794 predates them; each used_by ends with the
 set parameter whose arrival refuses the entry, sample_income, sample_vehicles_per_worker,
 sample_da_cost_per_mile and sample_da_cost_per_trip. The three values do not change.
+
+At c84b3330 the file gains four comparator entries, each not a corpus claim and read by nothing in
+play, gap kind unexported on travel-demand's estimation-sample nodes with the span and tier
+check-spans holds: sample-traveller-income, 55.0 1000 USD1990, from
+finding/mtc-1990-bay-area-work-sample-workers.yml, "Household income has median 55.0 and mean
+58.5 thousand 1990 dollars, 10th and 90th percentiles 22.5 and 112.5, coded at fifteen bracket
+midpoints. [verified]"; sample-traveller-vehicles-per-worker, 1.00 veh/worker, from the same,
+"Vehicles a worker has median 1.00 and mean 1.33, 10th and 90th percentiles 0.50 and 2.00; 3.2%
+of workers have none and 47.5% exactly one. [verified]"; and sample-car-cost-per-mile, 9.19
+cents1990/mi, and sample-car-cost-per-trip, 6.2 cents1990/trip, both from
+finding/mtc-1990-bay-area-work-sample-level-of-service.yml, "Outside the CBDs drive alone costs
+9.19 cents a mile plus 6.2 cents a trip by least squares, and its cost a mile has median 9.79
+over all workers. [verified]". Each gap says the pack at 3f879794 withheld the value for a unit
+the schema has from cb44e0e6 and names the game's default beside it; each rationale that the
+traveller probe splits the city at the sample's traveller and prints what moves, and that the
+entry stands until the set carries its parameter, when binding::game_sample_traveller refuses
+it. check-spans holds 19 unexported spans in the file.

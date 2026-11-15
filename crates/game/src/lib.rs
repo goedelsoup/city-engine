@@ -1546,6 +1546,29 @@ impl ModeSplitDefaults {
     }
 }
 
+/// Model 26W's estimation sample's traveller, read around travel-demand's pack: the game's
+/// traveller with the sample's household income, vehicles a worker and drive-alone cost a mile
+/// and a trip from the gameplay defaults `sample-traveller-income`,
+/// `sample-traveller-vehicles-per-worker`, `sample-car-cost-per-mile` and
+/// `sample-car-cost-per-trip`, each with the span it is read from
+/// ([`binding::game_sample_traveller`]). The traveller probe splits the city at it; nothing in
+/// play reads it.
+#[derive(Debug, Clone)]
+pub struct SampleTravellerDefaults {
+    pub sample: binding::SampleTraveller,
+}
+
+impl SampleTravellerDefaults {
+    /// Reads the game's traveller as [`ModeSplitDefaults::load`] does and the sample's values
+    /// from gameplay-defaults.toml, under `root`, refusing each the day the pack carries it.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let game = ModeSplitDefaults::load(root)?.traveller;
+        let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
+        Ok(SampleTravellerDefaults { sample: binding::game_sample_traveller(&td, &defaults, &game)? })
+    }
+}
+
 /// Whether a crossing beside `phase`'s traffic shows WALK at `t`, s on the lens's clock: for
 /// `walk` s from the start of its phase's green.
 fn shows_walk(signals: &city::Signals, phase: city::Phase, walk: f64, t: f64) -> bool {
@@ -5764,6 +5787,29 @@ mod tests {
 
     fn game() -> Game {
         Game::load(&pack::repo_root().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn the_sample_s_traveller_is_read_around_the_pack_with_its_spans_and_differs_from_the_game_s_in_four_values() {
+        let root = pack::repo_root().unwrap();
+        let game = ModeSplitDefaults::load(&root).unwrap().traveller;
+        let s = SampleTravellerDefaults::load(&root).unwrap().sample;
+        assert_eq!(s.traveller.income, 55_000.0);
+        assert_eq!(s.traveller.vehicles_per_worker, 1.0);
+        assert!((s.traveller.car_cost - 0.0919 / 1609.344).abs() < 1e-12);
+        assert!((s.traveller.car_cost_per_trip - 0.062).abs() < 1e-12);
+        let rest = Traveller {
+            income: game.income,
+            vehicles_per_worker: game.vehicles_per_worker,
+            car_cost: game.car_cost,
+            car_cost_per_trip: game.car_cost_per_trip,
+            ..s.traveller
+        };
+        assert_eq!(rest, game);
+        assert_eq!(game.income, 40_000.0);
+        assert!((game.car_cost - 1e-4).abs() < 1e-12 && game.car_cost_per_trip == 0.0);
+        assert!(s.income.span.contains("median 55.0") && s.income.node.ends_with("sample-workers.yml"));
+        assert!(s.car_cost_per_trip.span.contains("6.2 cents a trip") && s.car_cost_per_mile.span == s.car_cost_per_trip.span);
     }
 
     #[test]

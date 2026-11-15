@@ -427,6 +427,16 @@ bike's speed are Model 26W's estimation sample's, from travel-demand's pack. Ove
 blocks at 17:00 it cuts vehicles crossing inward from 218 an hour to 199 at 4 dollars, 8.7%.
 That is less than in the commute probe, because a trip in play also drives its distance beyond
 the gates, so the charge is a smaller part of what it costs.
+The worker is not Model 26W's estimation sample's. The sample's household income, vehicles a
+worker and drive-alone cost, which travel-demand's pack withholds for units the schema has only
+since cb44e0e6, are read around the pack as four labelled gameplay defaults with their spans
+(`SampleTravellerDefaults`), and a probe splits the day at the game's traveller and at the
+sample's (`--example traveller-probe`, at c84b3330). At the sample's the city walks 8.2% fewer trips,
+a share of 0.0903 against 0.0984, and drives 1.54% more vehicles and 1.30% more vehicle-km;
+income from 40,000 to 55,000 1990 dollars carries nearly all of it, the cheaper mile (9.19
+cents against 16.09) and the 6.2 cents a trip nearly cancel, and the vehicles a worker are
+equal. Nothing in play reads the four; whether the game's traveller becomes the sample's is a
+decision the figures inform.
 The split also walks and cycles some trips, and the game counts that time
 (`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,445.7 to
 2,493.3 person-hours and its cycling from 485.9 to 492.2. WHO HEAT is stated per person, so the
@@ -1788,7 +1798,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**306 nodes** · 19 open · 304 sources · claims 2419v / 1037i / 39o · edges 706v / 22i / 0o · genesis 2026-10-18
+**310 nodes** · 19 open · 305 sources · claims 2442v / 1041i / 39o · edges 718v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

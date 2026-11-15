@@ -1506,3 +1506,10 @@ tests pass in release.
 At cb44e0e6 the traveller ModeSplitDefaults holds carries a cost a trip, 0 from the gameplay
 default macro-car-cost-per-trip, which the binding reads beside the per-km cost; the game's
 code is unchanged and its 134 tests pass in release, no figure moving.
+
+At c84b3330 SampleTravellerDefaults loads the game's traveller as ModeSplitDefaults does and the
+sample's four values through binding::game_sample_traveller, for the traveller probe
+(crates/game/examples/traveller-probe.rs, in the probe list); nothing in play reads it. A test
+holds the sample's traveller at 55,000 1990 dollars, 1.00 vehicles a worker, 0.0919/1609.344
+dollars a metre and 0.062 a trip, equal to the game's in every other field, the game's at 40,000,
+1e-4 a metre and 0 a trip, and the spans' nodes and text. The crate's 135 tests pass in release.

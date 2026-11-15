@@ -1,0 +1,42 @@
+class: engine-choice
+label: "Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: from c84b3330 the traveller probe
+  splits the starter city's day at Model 26W's estimation sample's traveller, with a car costing 9.19 1990 cents a mile, 0.057 dollars a km, against the game's 0.10
+  in place of the game's [macro-car-cost-per-km](macro-car-cost-per-km.yml), beside the game's own split.
+  Its gap is unexported: travel-demand's pack at 3f879794 withholds the value, which
+  finding/mtc-1990-bay-area-work-sample-level-of-service.yml holds as "Outside the CBDs drive alone costs 9.19 cents a mile plus 6.2 cents a trip by least squares, and its cost a mile has median 9.79 over all workers. [verified]", verified, because the schema had no cents1990/mi when
+  the pack was computed; the schema holds it from cb44e0e6 (see
+  [units](../contract-term/units.yml)), the pack predates it, and check-spans holds the span to
+  the node. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  c84b3330, [the pack](../../catalog/pack-travel-demand.md) at 3f879794, and the node, read and not
+  written.
+  binding::game_sample_traveller reads it in cents1990/mi alone, as a gap of kind unexported on that
+  node with its span and tier, into the game's traveller through game::SampleTravellerDefaults,
+  and refuses it the day the pack's estimation-sample set carries its parameter, when the entry
+  is to be deleted and game_traveller reads the pack's. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at c84b3330. Set alone into the game's traveller the cheaper mile walks 0.7% fewer trips and drives 0.18% more vehicles and vehicle-km; with the sample's cost a trip the two move 0.4% fewer walked and 0.10% more vehicles, nearly cancelling. [verified] Source: [the traveller
+  probe](../../catalog/ce-traveller-probe.md) at c84b3330. The span's 9.19 is the least-squares slope outside the CBDs, and its median over all workers 9.79; the engine reads the slope because the game's traveller is outside the CBD, as the sample's cost structure outside them is. [inference] Whether the game's
+  traveller becomes the sample's is a decision the figures inform and the probe does not take.
+properties:
+  choice_kind: gameplay-default
+  key: sample-car-cost-per-mile
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: macro-car-cost-per-km.yml
+    relationship: related-to
+  - target: ../design-decision/mode-choice-splits-play-trips.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

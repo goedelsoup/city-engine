@@ -5,7 +5,7 @@ never writes to a corpus.
 **Read against:** travel-demand's pack at `3f879794`, the engine's pin, and the corpus's main
 at `37b56ab`.
 **Status:** this prompt gathers what is still open against travel-demand, refreshed at
-city-engine `cb44e0e6`, the schema now holding the units of item 4. Items answered are dropped; the earlier prompts and this file's history
+city-engine `c84b3330`, the schema holding the units of item 4 and the engine reading the sample's values around the pack. Items answered are dropped; the earlier prompts and this file's history
 hold what was answered and when.
 
 ---
@@ -58,9 +58,15 @@ more (`macro-shared-ride-3plus-occupancy`). The rest of the worker is still the 
    26W's coefficients are in 1990 money. The ask is for the pack's generator
    (`.yidam/capabilities/engine-pack.py`) to take the three out of its curated withholdings and
    emit the four parameters. Another name or spelling serves as well if the pack says which;
-   the engine would follow. Whether the game then plays at the sample's medians rather than its
-   own defaults is the engine's decision, not the corpus's, and is taken at the end of the
-   traveller-units run.
+   the engine would follow. Meanwhile the engine reads the four values around the pack as
+   labelled gameplay defaults with their spans (`sample-traveller-income`,
+   `sample-traveller-vehicles-per-worker`, `sample-car-cost-per-mile`,
+   `sample-car-cost-per-trip`), each refused the day the set carries its parameter, and a probe
+   splits the starter city's day at the game's traveller and at the sample's (city-engine
+   `c84b3330`): the sample's walks 8.2% fewer trips and drives 1.54% more vehicles, almost all of it
+   the income. Those figures are evidence about the engine's split, not about workers. Whether
+   the game then plays at the sample's medians rather than its own defaults is the engine's
+   decision, not the corpus's, and is taken at the end of the traveller-units run.
    The corpus now holds MTC's rule for a CBD, (population + 2.5 jobs) per acre of 100 or more,
    and that the 1990 file's core CBD dummy fits it while its non-core dummy does not
    (`finding/mtc-1990-bay-area-work-cbd-zones-against-area-type-rule.yml`). The pack exports
