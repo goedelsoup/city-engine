@@ -53,7 +53,7 @@ use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
 pub use binding::KerbSplit;
 pub use city::{
-    BlockDesignDensity, Control, Crossing, Demand, DesignDensity, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment,
+    BlockDesignDensity, BlockSize, Control, Crossing, Demand, DesignDensity, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment,
     StarterCity, Street, StreetLimits,
 };
 pub use clock::{Clock, Tick};
@@ -476,9 +476,9 @@ impl NoiseExposureDefaults {
     }
 }
 
-/// The design measures: how intersection density is read around a block, and what
-/// land-use-activity holds against it. Nothing here adjusts a trip; see
-/// [`binding::game_design_measures`].
+/// The design measures: how intersection density, the four-way share and block size are read
+/// around a block, and what land-use-activity holds against the first two; against block size it
+/// holds nothing. Nothing here adjusts a trip; see [`binding::game_design_measures`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct DesignMeasureDefaults {
     /// The buffer intersections are counted within of a block's centre, m: Clifton's half mile,
@@ -5796,6 +5796,10 @@ mod tests {
         let m = d.measure(&city);
         assert_eq!((m.intersections, m.blocks.len(), m.four_way, m.four_way_share), (16, 9, 16, Some(1.0)));
         assert!((m.density * 1e6 - 16.0 / 0.5776).abs() < 1e-9, "{} a km²", m.density * 1e6);
+        // Block size, the third measure, is read from the plan's faces and set beside nothing: the
+        // corpus holds no elasticity to it, and the defaults carry none.
+        let s = m.block_size.unwrap();
+        assert_eq!((s.faces, s.mean_area.round(), s.mean_perimeter.round()), (9, 14_400.0, 480.0));
     }
 
     #[test]
