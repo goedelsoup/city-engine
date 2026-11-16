@@ -842,7 +842,7 @@ value = 0.04
 unit = "1/yr"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's pack holds no rate at which a city borrows, nor does any other corpus the engine binds. Its property tax line notes a debt service share of the Fort Worth rate, $0.1475 of $0.6725, and no interest rate; urban-land-markets' pro forma finance rate is a developer's, not a city's."
+gap = "civic-infrastructure's pack holds no rate at which a city borrows, nor does any other corpus the engine binds. Its property tax line notes a debt service share of the Fort Worth rate, $0.1475 of $0.6725, read around the pack as property-tax-rate-split, and no interest rate, no bond term and no debt stock behind it; urban-land-markets' pro forma finance rate is a developer's, not a city's."
 rationale = "The city borrows whatever its ledger's accounts, carried into 2025 dollars by CPI-U (ledger-price-index), fall short of nothing, and pays 4% a budget year on it, compounded yearly and booked to the 2025 account as time passes, so the takings pay the interest and then the debt down. The debt is held in 2025 dollars, a constant price level, so the rate stands for a real one, and 4% is a round figure chosen to make a build's payback visibly longer, not a reading of any bond market. The value is a gameplay one."
 used_by = "game::BorrowingDefaults::load; game::Ledger::accrue charges the interest through sim_core::debt::interest."
 
@@ -856,6 +856,34 @@ gap_kind = "absent"
 gap = "civic-infrastructure's pack holds no limit on what a city may owe, nor does any other corpus the engine binds."
 rationale = "A build is refused if it would leave the city owing more than five budget years of its takings, carried into 2025 dollars, so that the founded city, taking 3,272.2 thousand a year carried, can borrow up to about 16.4 million and so build the ring, carried at 14,172.7 thousand, from an empty ledger, but no second ring before paying the first down. Before the game priced a built street by FDOT's new construction, at civic-infrastructure 9db9476, the ring cost 8,797.7 thousand carried and the limit was three years. A limit scaled to the takings grows as the city does. Running costs are never refused, so a city whose lines spend more than they take can owe past the limit. It is no statutory limit. The value is a gameplay one."
 used_by = "game::BorrowingDefaults::load; game::Ledger::build_refusal, which game::Game::build reads."
+
+[[entry]]
+id = "property-tax-rate-split"
+not_a_corpus_claim = true
+value = [0.5250, 0.1475]
+unit = "%"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml"
+span = "Table 6 splits it for the fiscal year ended September 30, 2025 into $0.5250 for general operating and $0.1475 for debt service (p. 199) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack at 9db9476 exports Fort Worth's fiscal 2025 property tax rate as one ad-valorem line, $0.6725 per $100 of assessed value, and notes on its source that it is $0.5250 general operating and $0.1475 debt service; the rate node holds the split at verified from the ACFR's Table 6, and the pack's revenue section carries no component of a rate, so the split leaves only as a note. No corpus the engine binds holds a rate at which a city borrows, a bond's term or what a city owes."
+rationale = "The two parts of the levied rate, general operating and then debt service, in dollars per $100 of assessed value, which is a percent of it: comparators, read by nothing in play. The game levies the pack's whole 0.6725 and repays what it owes with its whole surplus, so the share of its levy that goes to debt service is the ledger's outcome, not a rate it sets; the budget readout and the debt service probe give that share, and the rate per $100 it amounts to, beside Fort Worth's 0.1475. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries the split as lines."
+used_by = "binding::game_debt_service_rates, which refuses it the day the pack carries more than one ad-valorem rate, through game::DebtServiceDefaults::load; game::DebtServiceDefaults::read gives the ledger's debt service beside it; the viewer's budget readout and the debt service probe print it."
+
+[[entry]]
+id = "property-tax-rate-cap"
+not_a_corpus_claim = true
+value = 1.90
+unit = "%"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-instrument/fort-worth-property-tax.yml"
+span = "The Texas Constitution caps the rate at $2.50 per $100 of assessed value, and the City Charter at $1.90, debt service included (p. 50) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack exports Fort Worth's levied rate and no cap on it; the instrument node holds, at verified, that the Texas Constitution caps the rate at $2.50 per $100 of assessed value and the City Charter at $1.90, debt service included, and the pack's revenue section has no field for a cap."
+rationale = "The City Charter's cap on the whole rate, debt service included, in dollars per $100 of assessed value, a percent of it, the tighter of the two the node holds: a comparator, read by nothing in play. The game's levy rate is the pack's and no player moves it, so a cap refuses nothing; the budget readout and the debt service probe give the rate the city's spending and debt service together would take of its taxable base beside it, so a player can see how far the city is from a rate a charter would refuse. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a cap."
+used_by = "binding::game_debt_service_rates, refused with property-tax-rate-split, through game::DebtServiceDefaults::load; the viewer's budget readout and the debt service probe print it."
 
 [[entry]]
 id = "ledger-price-index"

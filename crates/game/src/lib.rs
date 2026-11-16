@@ -1157,6 +1157,78 @@ impl BorrowingDefaults {
     }
 }
 
+/// Fort Worth's property tax rate split and cap, read around civic-infrastructure's pack as
+/// comparators for what the city's ledger pays on its debt (gameplay defaults
+/// `property-tax-rate-split` and `property-tax-rate-cap`, [`binding::DebtServiceRates`]), with
+/// the carrier its debt is reckoned in.
+#[derive(Debug, Clone)]
+pub struct DebtServiceDefaults {
+    pub rates: binding::DebtServiceRates,
+    pub carry: PriceCarry,
+}
+
+/// What the city's ledger paid on its debt over its latest closed budget year, in the carried
+/// year's dollars, beside its levy: the interest booked, the principal paid down, what the
+/// property tax lines ([`TAX_LABELS`]) take a year carried as the lines stand, and what every
+/// line spends a year carried.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DebtServiceYear {
+    /// The budget year closed, counted from 1.
+    pub year: usize,
+    pub interest: f64,
+    pub principal: f64,
+    pub levy: f64,
+    pub spends: f64,
+}
+
+impl DebtServiceYear {
+    /// The debt service: interest and principal together.
+    pub fn service(&self) -> f64 {
+        self.interest + self.principal
+    }
+
+    /// The debt service as a share of the levy, or NaN over no levy.
+    pub fn share_of_levy(&self) -> f64 {
+        self.service() / self.levy
+    }
+
+    /// The debt service as a rate on the taxable base, given the levy's rate on it, in the same
+    /// unit: the part of the rate that paid the debt, as Fort Worth's $0.1475 is of its $0.6725.
+    pub fn as_rate(&self, levy_rate: f64) -> f64 {
+        self.share_of_levy() * levy_rate
+    }
+
+    /// The rate on the taxable base that the lines' spending and the debt service together would
+    /// take, given the levy's rate, in the same unit: what a cap on the whole rate is read against.
+    pub fn covering_rate(&self, levy_rate: f64) -> f64 {
+        (self.spends + self.service()) / self.levy * levy_rate
+    }
+}
+
+impl DebtServiceDefaults {
+    /// Reads them from gameplay-defaults.toml and civic-infrastructure's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        Ok(DebtServiceDefaults { rates: binding::game_debt_service_rates(&ci, &defaults)?, carry: PriceCarry::load(root)? })
+    }
+
+    /// What `l` paid on its debt over its latest closed budget year, beside its levy and its
+    /// spending as its lines stand, in the carried year's dollars; `None` before a budget year
+    /// has closed, if `l` does not borrow or if a line's year is not carried.
+    pub fn read(&self, l: &Ledger) -> Option<DebtServiceYear> {
+        let (interest, principal) = l.debt_service()?;
+        let levy = l
+            .lines()
+            .iter()
+            .filter(|x| x.side == Side::Takes && TAX_LABELS.contains(&x.label))
+            .map(|x| self.carry.carry(x.a_year, x.year))
+            .sum::<Option<f64>>()?;
+        let spends = carried(l.lines(), &self.carry)?.0;
+        Some(DebtServiceYear { year: l.closes().len(), interest, principal, levy, spends })
+    }
+}
+
 /// A one-off entry in the [`Ledger`]: what it was for, its price year, its dollars, positive
 /// if taken and negative if spent, and the game time it was entered at, s.
 #[derive(Debug, Clone, PartialEq)]
@@ -1189,8 +1261,14 @@ pub struct Ledger {
     run: f64,
     /// How it borrows, if it does, and the interest it has paid, in the carried year's dollars.
     borrowing: Option<(BorrowingDefaults, f64)>,
+    /// The principal it has paid down, in the carried year's dollars: what it owed fell by over
+    /// each booking, counting a rise as nothing.
+    principal: f64,
     /// Each price year's balance as each whole budget year booked closed.
     closes: Vec<Vec<(u16, f64)>>,
+    /// The interest paid and the principal paid down by each close, in the carried year's
+    /// dollars.
+    paid: Vec<(f64, f64)>,
 }
 
 impl Ledger {
@@ -1205,7 +1283,9 @@ impl Ledger {
             entries: Vec::new(),
             run: 0.0,
             borrowing: None,
+            principal: 0.0,
             closes: Vec::new(),
+            paid: Vec::new(),
         };
         ledger.account(b.year);
         ledger.set_lines(lines);
@@ -1232,9 +1312,12 @@ impl Ledger {
         self.lines = lines;
     }
 
-    /// Books `seconds` of game time of every line.
+    /// Books `seconds` of game time of every line, and, if it borrows, the interest on what it
+    /// owes; what it owed falls by the lines' net takings less the interest, and that fall, if
+    /// there is one, is principal paid down.
     pub fn accrue(&mut self, seconds: f64) {
         let years = seconds * self.rate;
+        let owed_before = self.owed();
         for i in 0..self.lines.len() {
             let (year, a_year, side) = (self.lines[i].year, self.lines[i].a_year, self.lines[i].side);
             let sign = if side == Side::Takes { 1.0 } else { -1.0 };
@@ -1246,11 +1329,15 @@ impl Ledger {
             self.borrowing.as_mut().expect("checked above").1 = paid + interest;
             *self.account(to) -= interest;
         }
+        if let (Some(before), Some(after)) = (owed_before, self.owed()) {
+            self.principal += (before - after).max(0.0);
+        }
         self.run += seconds;
         // A frame's booking is not split at a year's end, so a close holds the balances as the
         // booking that reached it left them.
         while (self.closes.len() as f64) < (self.years() + 1e-9).floor() {
             self.closes.push(self.accounts.clone());
+            self.paid.push((self.interest_paid(), self.principal));
         }
     }
 
@@ -1281,6 +1368,22 @@ impl Ledger {
     /// The interest it has paid since it began to borrow, in the carried year's dollars.
     pub fn interest_paid(&self) -> f64 {
         self.borrowing.as_ref().map_or(0.0, |(_, paid)| *paid)
+    }
+
+    /// The principal it has paid down since it began to borrow, in the carried year's dollars:
+    /// the lines' net takings beyond the interest, over the bookings that lowered what it owed.
+    pub fn principal_paid(&self) -> f64 {
+        self.principal
+    }
+
+    /// Its debt service over the latest whole budget year closed, in the carried year's
+    /// dollars: the interest booked and the principal paid down; `None` if it does not borrow
+    /// or no budget year has closed.
+    pub fn debt_service(&self) -> Option<(f64, f64)> {
+        self.borrowing.as_ref()?;
+        let (interest, principal) = *self.paid.last()?;
+        let (i0, p0) = self.paid.len().checked_sub(2).map_or((0.0, 0.0), |i| self.paid[i]);
+        Some((interest - i0, principal - p0))
     }
 
     /// The most it may owe after a build, in the carried year's dollars: the limit's budget
@@ -1352,6 +1455,7 @@ impl Ledger {
         Booked {
             run: self.run,
             interest: self.interest_paid(),
+            principal: self.principal,
             accounts: self.accounts.iter().map(|&(year, balance)| Balance { year, balance }).collect(),
             entries: self
                 .entries
@@ -1361,14 +1465,20 @@ impl Ledger {
             closes: self
                 .closes
                 .iter()
-                .map(|c| Closed { accounts: c.iter().map(|&(year, balance)| Balance { year, balance }).collect() })
+                .zip(self.paid.iter())
+                .map(|(c, &(interest, principal))| Closed {
+                    interest,
+                    principal,
+                    accounts: c.iter().map(|&(year, balance)| Balance { year, balance }).collect(),
+                })
                 .collect(),
         }
     }
 
     /// Carries on from `b`, a ledger [`checked`](Booked::checked) as a map is read: its balances
-    /// and entries in place of these, its game time booked, and the interest it paid if this
-    /// one borrows.
+    /// and entries in place of these, its game time booked, its closes with what was paid by
+    /// each, and the interest it paid and principal it paid down if this one borrows; a map saved
+    /// before the ledger counted principal carries none.
     fn carry_on(&mut self, b: &Booked) {
         for a in &b.accounts {
             *self.account(a.year) = a.balance;
@@ -1385,8 +1495,10 @@ impl Ledger {
             .collect();
         self.run = b.run;
         self.closes = b.closes.iter().map(|c| c.accounts.iter().map(|a| (a.year, a.balance)).collect()).collect();
+        self.paid = b.closes.iter().map(|c| (c.interest, c.principal)).collect();
         if let Some((_, paid)) = &mut self.borrowing {
             *paid = b.interest;
+            self.principal = b.principal;
         }
     }
 }
@@ -1397,7 +1509,7 @@ impl Booked {
     /// game does not enter.
     fn checked(&self) -> Result<(), String> {
         let finite = |v: f64, what: &str| if v.is_finite() { Ok(()) } else { Err(format!("ledger: {what} {v} is not finite")) };
-        for (v, what) in [(self.run, "run"), (self.interest, "interest")] {
+        for (v, what) in [(self.run, "run"), (self.interest, "interest"), (self.principal, "principal")] {
             finite(v, what)?;
             if v < 0.0 {
                 return Err(format!("ledger: {what} {v} is below nothing"));
@@ -1409,8 +1521,16 @@ impl Booked {
                 return Err(format!("ledger: the account for {} is given twice", a.year));
             }
         }
-        for a in self.closes.iter().flat_map(|c| &c.accounts) {
-            finite(a.balance, "closing balance")?;
+        for c in &self.closes {
+            for (v, what) in [(c.interest, "interest by a close"), (c.principal, "principal by a close")] {
+                finite(v, what)?;
+                if v < 0.0 {
+                    return Err(format!("ledger: {what} {v} is below nothing"));
+                }
+            }
+            for a in &c.accounts {
+                finite(a.balance, "closing balance")?;
+            }
         }
         for e in &self.entries {
             finite(e.amount, "amount")?;
@@ -3488,6 +3608,8 @@ struct Booked {
     run: f64,
     #[serde(default)]
     interest: f64,
+    #[serde(default)]
+    principal: f64,
     #[serde(default, rename = "account", skip_serializing_if = "Vec::is_empty")]
     accounts: Vec<Balance>,
     #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
@@ -3496,10 +3618,15 @@ struct Booked {
     closes: Vec<Closed>,
 }
 
-/// Each price year's balance as a budget year closed.
+/// Each price year's balance as a budget year closed, with the interest paid and the principal
+/// paid down by then.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Closed {
+    #[serde(default)]
+    interest: f64,
+    #[serde(default)]
+    principal: f64,
     #[serde(default, rename = "account")]
     accounts: Vec<Balance>,
 }
@@ -3524,6 +3651,10 @@ struct Entered {
 
 /// The labels the game enters one-off entries under.
 const ENTRY_LABELS: [&str; 2] = ["building streets", "development levy"];
+
+/// The labels of the budget lines that are the property tax levy: on dwellings and on floor for
+/// work.
+pub const TAX_LABELS: [&str; 2] = ["property tax", "tax on floor for work"];
 
 /// A cordon charge, 1990 dollars a vehicle, and the blocks inside, by column and row.
 #[derive(Debug, Deserialize, Serialize)]
@@ -4953,7 +5084,7 @@ impl Game {
                 nodes: b.charges.nodes.to_vec(),
             },
             BudgetLine {
-                label: "property tax",
+                label: TAX_LABELS[0],
                 side: Side::Takes,
                 year: b.tax.year,
                 a_year: self.property_tax(&b.tax, &values, &b.development.founded),
@@ -4967,7 +5098,7 @@ impl Game {
                 nodes: vec![binding::KOPPELMAN_BHAT_NODE.to_owned()],
             },
             BudgetLine {
-                label: "tax on floor for work",
+                label: TAX_LABELS[1],
                 side: Side::Takes,
                 year: b.tax.work.year,
                 a_year: self.work_floor_tax(&b.tax, &values, &b.development.founded),
@@ -7601,6 +7732,28 @@ mod tests {
         let interest = sim_core::debt::interest(owed - 0.1 * net, 0.04, 0.1);
         assert!((after.interest_paid() - interest).abs() < 1e-6 && interest > 0.0, "{} {interest}", after.interest_paid());
         assert!((after.owed().unwrap() - (owed - 0.1 * net + interest)).abs() < 1e-6);
+        // What it owed fell by the net takings less the interest: that is principal paid down, and
+        // no budget year has closed, so no debt service reads yet.
+        assert!((after.principal_paid() - (0.1 * net - interest)).abs() < 1e-6, "{}", after.principal_paid());
+        assert_eq!(after.debt_service(), None);
+        // A whole budget year closes: the interest and principal of that year are read together.
+        let mut year = l.clone();
+        year.accrue(86400.0 / d.years_per_day);
+        let (i, p) = year.debt_service().expect("one budget year closed");
+        assert!((i - year.interest_paid()).abs() < 1e-9 && (p - year.principal_paid()).abs() < 1e-9 && i > 0.0 && p > 0.0);
+        assert!((owed - year.owed().unwrap() - p).abs() < 1e-6, "the principal is what the debt fell by");
+        year.accrue(86400.0 / d.years_per_day);
+        let (i2, p2) = year.debt_service().unwrap();
+        assert!(i2 < i && p2 > p, "the second year pays less interest and more principal: {i2} {i} {p2} {p}");
+        assert!((i + i2 - year.interest_paid()).abs() < 1e-9 && (p + p2 - year.principal_paid()).abs() < 1e-9);
+        // A saved ledger carries both.
+        let map = toml::to_string(&year.booked()).unwrap();
+        assert!(map.contains("principal = "), "{map}");
+        let mut back = Ledger::new(year.lines().to_vec(), &b, &d);
+        back.borrow(borrowing.clone());
+        back.carry_on(&toml::from_str(&map).unwrap());
+        assert_eq!(back.debt_service(), year.debt_service());
+        assert_eq!(back.principal_paid(), year.principal_paid());
         // With a limit of one budget year's takings the ring is refused and nothing is charged.
         let mut tight = open(1.0);
         let ring = tight.city().ring();
@@ -7609,6 +7762,51 @@ mod tests {
         // A ledger that does not borrow owes nothing and refuses nothing.
         let plain = Ledger::new(game().budget(&budget, 100.0).unwrap(), &b, &d);
         assert_eq!((plain.owed(), plain.build_refusal(1e9), plain.interest_paid()), (None, None, 0.0));
+    }
+
+    #[test]
+    fn fort_worth_s_rate_split_and_cap_are_read_around_the_pack_and_the_ledger_s_debt_service_is_read_beside_them() {
+        let root = pack::repo_root().expect("repo root");
+        let debt = DebtServiceDefaults::load(&root).expect("debt service");
+        let r = &debt.rates;
+        assert!((r.levy - 0.006725).abs() < 1e-12 && (r.operating - 0.00525).abs() < 1e-12 && (r.debt_service - 0.001475).abs() < 1e-12);
+        assert!((r.cap - 0.019).abs() < 1e-12 && r.tier == pack::Tier::Verified);
+        assert!((r.debt_service_share() - 0.1475 / 0.6725).abs() < 1e-12);
+        assert_eq!(r.rate_node, binding::PROPERTY_TAX_RATE_NODE);
+        assert_eq!(r.nodes, [binding::PROPERTY_TAX_RATE_NODE.to_owned(), binding::PROPERTY_TAX_INSTRUMENT_NODE.to_owned()]);
+        // A pack carrying two ad-valorem rates refuses the defaults.
+        let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        let extra = civic.revenues.iter().find(|r| r.component == pack::Component::AdValorem).cloned().expect("an ad-valorem rate");
+        civic.revenues.push(extra);
+        let (_, defaults) = traffic_design(&root).unwrap();
+        let e = binding::game_debt_service_rates(&civic, &defaults).unwrap_err();
+        assert!(e.contains("2 ad-valorem rates") && e.contains("delete property-tax-rate-split"), "{e}");
+        // The starter city's ledger reads nothing until a budget year closes, then its latest year.
+        let budget = BudgetDefaults::load(&root).unwrap();
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        let d = LedgerDefaults::load(&root).unwrap();
+        let mut g = game();
+        let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &b, &d);
+        l.borrow(BorrowingDefaults::load(&root).unwrap());
+        g.open_ledger(l);
+        let ring = g.city().ring();
+        g.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b }).unwrap();
+        let mut l = g.ledger().unwrap().clone();
+        assert!(debt.read(&l).is_none());
+        l.accrue(86400.0 / d.years_per_day);
+        let y = debt.read(&l).expect("one budget year closed");
+        let (i, p) = l.debt_service().unwrap();
+        assert_eq!((y.year, y.interest, y.principal), (1, i, p));
+        let levy: f64 =
+            l.lines().iter().filter(|x| TAX_LABELS.contains(&x.label)).map(|x| debt.carry.carry(x.a_year, x.year).unwrap()).sum();
+        assert!((y.levy - levy).abs() < 1e-9 && y.levy > 0.0);
+        assert!((y.spends - carried(l.lines(), &debt.carry).unwrap().0).abs() < 1e-9);
+        assert!((y.service() - (i + p)).abs() < 1e-9 && (y.share_of_levy() - (i + p) / levy).abs() < 1e-12);
+        assert!((y.as_rate(r.levy) - y.share_of_levy() * r.levy).abs() < 1e-15);
+        assert!((y.covering_rate(r.levy) - (y.spends + i + p) / levy * r.levy).abs() < 1e-15);
+        // A ledger that does not borrow reads nothing.
+        let plain = Ledger::new(game().budget(&budget, 100.0).unwrap(), &b, &d);
+        assert!(debt.read(&plain).is_none());
     }
 
     #[test]

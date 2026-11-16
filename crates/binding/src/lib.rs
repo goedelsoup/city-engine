@@ -1689,6 +1689,102 @@ pub fn game_property_tax(civic: &Pack, land: &Pack, defaults: &ChoicesFile) -> R
     Ok((rate.unit.to_si(r), rate.node.clone(), v, year, node))
 }
 
+/// civic-infrastructure's node holding Fort Worth's fiscal 2025 property tax rate, whose split
+/// into general operating and debt service the engine reads around the pack.
+pub const PROPERTY_TAX_RATE_NODE: &str = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml";
+/// civic-infrastructure's node for the instrument that rate is a rate of, whose cap on the rate
+/// the engine reads around the pack.
+pub const PROPERTY_TAX_INSTRUMENT_NODE: &str = "revenue-instrument/fort-worth-property-tax.yml";
+
+/// Fort Worth's property tax rate as the pack exports it and as the corpus splits and caps it,
+/// each as dollars per dollar of assessed value: the levied rate, its general operating and debt
+/// service parts (gameplay default `property-tax-rate-split`, read around the pack from
+/// [`PROPERTY_TAX_RATE_NODE`]) and the City Charter's cap on the whole, debt service included
+/// (`property-tax-rate-cap`, from [`PROPERTY_TAX_INSTRUMENT_NODE`]), with the rate's node, the
+/// nodes the split and the cap are read from and the lower of their tiers. Comparators, read by
+/// nothing in play.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DebtServiceRates {
+    pub levy: f64,
+    pub operating: f64,
+    pub debt_service: f64,
+    pub cap: f64,
+    pub rate_node: String,
+    pub nodes: [String; 2],
+    pub tier: Tier,
+}
+
+impl DebtServiceRates {
+    /// Debt service's share of the levied rate.
+    pub fn debt_service_share(&self) -> f64 {
+        self.debt_service / self.levy
+    }
+}
+
+/// Fort Worth's property tax rate split and cap, read around civic-infrastructure's pack: the
+/// pack's one ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, and the two gameplay
+/// defaults, each a gap of kind unexported on its node with its span and tier, in percent, a
+/// rate per $100 being a percent of the value; the split's parts must sum to the pack's rate
+/// and the cap be at or above it. Refused the day the pack carries more than one ad-valorem
+/// rate, the split then being the pack's to export as lines.
+pub fn game_debt_service_rates(civic: &Pack, defaults: &ChoicesFile) -> Result<DebtServiceRates, String> {
+    let rates: Vec<_> = civic.revenues.iter().filter(|r| r.component == pack::Component::AdValorem).collect();
+    let [rate] = rates[..] else {
+        return Err(format!(
+            "the pack has {} ad-valorem rates; delete property-tax-rate-split and property-tax-rate-cap from gameplay-defaults.toml and read the split from them",
+            rates.len()
+        ));
+    };
+    if rate.node != PROPERTY_TAX_RATE_NODE {
+        return Err(format!(
+            "the pack's ad-valorem rate is {}'s, not {PROPERTY_TAX_RATE_NODE}'s, which property-tax-rate-split is read around",
+            rate.node
+        ));
+    }
+    let levy = rate.unit.to_si(rate.value.ok_or_else(|| format!("{} has no single value", rate.node))?);
+    let read = |id: &str, node: &str| -> Result<(&pack::defaults::Choice, Tier), String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
+            return Err(format!("{id} must be a gap of kind Unexported on {node}"));
+        }
+        let (Some(_), Some(tier)) = (&c.span, c.tier) else {
+            return Err(format!("{id} must quote the span it is read from, with its tier"));
+        };
+        if c.unit != Some(Unit::Percent) {
+            return Err(format!("{id} must be in %, dollars per $100 of value"));
+        }
+        Ok((c, tier))
+    };
+    let (split, split_tier) = read("property-tax-rate-split", PROPERTY_TAX_RATE_NODE)?;
+    let [operating, debt_service] = match split.as_f64s().as_deref() {
+        Some(&[o, d]) if o > 0.0 && d >= 0.0 => [o, d].map(|v| Unit::Percent.to_si(v)),
+        _ => return Err(format!("{} must give the rate's general operating and debt service parts, in that order", split.id)),
+    };
+    if (operating + debt_service - levy).abs() > 1e-9 {
+        return Err(format!(
+            "{} sums to {:.4} per $100 and the pack's rate is {:.4}",
+            split.id,
+            100.0 * (operating + debt_service),
+            100.0 * levy
+        ));
+    }
+    let (cap, cap_tier) = read("property-tax-rate-cap", PROPERTY_TAX_INSTRUMENT_NODE)?;
+    let cap = cap
+        .as_f64()
+        .map(|v| Unit::Percent.to_si(v))
+        .filter(|v| *v >= levy)
+        .ok_or_else(|| format!("{} must be a rate at or above the pack's {:.4} per $100", cap.id, 100.0 * levy))?;
+    Ok(DebtServiceRates {
+        levy,
+        operating,
+        debt_service,
+        cap,
+        rate_node: rate.node.clone(),
+        nodes: [PROPERTY_TAX_RATE_NODE.to_owned(), PROPERTY_TAX_INSTRUMENT_NODE.to_owned()],
+        tier: split_tier.max(cap_tier),
+    })
+}
+
 /// The value a dwelling, in dollars of its year, of the line of urban-land-markets' pack whose
 /// label gameplay default `id` names, which must be per dwelling, with that year and its node.
 fn dwelling_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64, u16, String), String> {
