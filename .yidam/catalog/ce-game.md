@@ -1604,3 +1604,21 @@ None; the NHCCI's 2003 is the mean of 1, 1.009624, 1.02399 and 1.021636 over 4, 
 PriceCarry::carry. The price index probe (crates/game/examples/price-index-probe.rs, in the probe
 list) reads the three series beside each other. The crate's tests pass in release; clippy is
 clean on the crate's targets.
+
+Re-read at a0ef8b93. WaterChargeDefaults gains account_year_at(used) -> f64, twelve monthly bills
+at used; year_of(&[f64; 12]) -> f64, the sum of the twelve months' bills, which equals
+account_year_at the mean only while every month lies in one block; fixed_share_at(used) -> f64,
+tariff.fixed over the month's bill; and pooled_year(dwellings, used, fixed) -> f64, twelve bills
+of dwellings × used through the same blocks under a service charge of fixed.
+WaterUseShapeDefaults { shape: binding::WaterUseShape } loads through
+binding::game_water_use_shape from gameplay-defaults.toml and packs/civic-infrastructure.json.
+Game::water_charges is unchanged. The test
+the_water_bill_s_shape_is_read_around_the_pack_and_a_year_within_one_block_bills_as_its_mean
+holds the indoor volume is 6.00 CCF, the share 0.30, the tier Verified, ten meters from 5/8" x
+3/4" at 13.75 to 10" at 2142.8; the indoor bill is 12 × (13.75 + 6 × 2.28); a year of three months
+at the indoor volume and nine at the rest that keeps the 10.09 mean, the rest below 18 CCF, bills
+account_year to 1e-9; a year with one month at 20 CCF and the mean kept bills more than a dollar
+above it; and 240 dwellings pooled on a 10" meter bill 12 × (2142.8 + 6 × 2.28 + 12 × 3.19 + 12 ×
+4.29 + (2421.6 − 30) × 5.37). The water bill probe (crates/game/examples/water-bill-probe.rs, in
+the probe list) reads the shape beside the game's bill. The crate's tests pass in release;
+clippy is clean on the crate's targets.

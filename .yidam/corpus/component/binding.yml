@@ -137,6 +137,14 @@ description: |
   in thousands and above nothing, the tier the lower of the two, refused with the same rule; the
   rate's selection and the unexported-gap check are shared helpers the debt service reader uses
   too. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 387c9d91.
+  From a0ef8b93 game_water_use_shape returns a WaterUseShape the same way: [the indoor
+  volume](../engine-choice/water-indoor-use-per-account.yml) in CCF and above nothing, [the fixed
+  revenue share](../engine-choice/water-fixed-revenue-share.yml) in percent and between nothing
+  and all, each read around the node it names by the shared read_around check, the tier the
+  lower of the two, and every meter size's service charge from the pack's fixed rate by key; it
+  refuses a pack whose water rate lines are not those two nodes. The one-rate selection
+  game_water_charge used is now a helper both share. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at a0ef8b93.
 
 properties:
   crate: binding
