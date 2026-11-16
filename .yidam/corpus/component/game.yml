@@ -403,6 +403,17 @@ description: |
   by hand. [verified] Source: [the game crate](../../catalog/ce-game.md) and [the water bill
   probe](../../catalog/ce-water-bill-probe.md) at a0ef8b93.
 
+  From 8ba96f4c ThicknessDefaults loads HERS's thickening through binding::game_hers_thickness,
+  PavementDefaults::improvements_raising runs a link's schedule with the structural number
+  raised to a floor and improvements is that at 0, and Game::hers_floors and
+  Game::improvements_raising give each link's floor for the ESALs it is forecast to carry and the
+  raised schedule; nothing in play calls them, and the street redesign probe reads them beside
+  the game's improvements (see [the design load](../engine-choice/pavement-design-load.yml)). Its
+  test holds the bands' edges, that the floor exceeds every starter street's design, that the
+  raised schedule keeps the first improvement and ends there while the game's goes on, and that
+  the binding refuses the defaults once the set carries a thickness. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) and [the street redesign
+  probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c.
 properties:
   crate: game
   source_path: crates/game

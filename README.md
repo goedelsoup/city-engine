@@ -393,6 +393,22 @@ draws more of the industrial gates' heavy trips, fewer of them cross the city to
 and the links per heavy trip fall from 5.0439 to 5.0433 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
 on pavement condition, though the engine measures serviceability, not the condition index the
 pack names.
+An improvement leaves the structural number as it was. civic-infrastructure's HERS node holds
+otherwise, at `[verified]`: every resurfacing or reconstruction raises it to at least
+1.5 + 0.75 an inch of D_f, Table 4-9's thickness for the ESALs forecast over the design life,
+and the pack omits the six thicknesses for want of an inch unit. The engine reads them around
+the pack as gameplay defaults (`pavement-hers-thickness-*`), each its node's figure, for a probe
+and nothing in play (`--example street-redesign-probe`). On the starter city the floor is 4.5
+for the 49 streets forecast under 2 million ESALs and 5.25 for the 31 over, against structural
+numbers designed at 2.89 to 3.41; a street raised so at its first resurfacing lasts 146 to 423
+years at its day's ESALs and is next improved in year 193 to 547, where the game improves each
+3 to 4 times in 60 years. Loaded at 1.5 or 2 times its founding ESALs the game improves a street
+5 to 8 times in 60 years and HERS's rule once. The same probe designs the city to the growth
+factors the corpus could give it: at SUDAS's formula over the game's 0.97 %/yr regional growth,
+1.0708, the first resurfacings move to years 15 and 16 and the street line over 60 years falls
+from 235.0 to 212.0 thousand 2002 dollars a year; at the pack's 1.692 to years 23 and 26, and
+141.3; the city's own development grows its weekday ESALs 0.029 % in 12 rounds, a factor of
+1.0002 over 15 years at that rate. Nothing in the corpus says when a street is designed again.
 Each street is designed once, for the weekday ESALs it carries as the city is founded, and
 wears by those it carries now, a gameplay default (`pavement-design-load`), so development
 reaches the street budget (`--example development-budget-probe`), though in the starter city
@@ -1885,7 +1901,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**327 nodes** · 19 open · 322 sources · claims 2590v / 1092i / 39o · edges 771v / 22i / 0o · genesis 2026-10-18
+**333 nodes** · 19 open · 323 sources · claims 2623v / 1101i / 39o · edges 789v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -188,6 +188,15 @@ impl Improvement {
     /// structure as it was and restores only serviceability, from which the equation wears it
     /// again as from new.
     pub fn over(&self, pavement: &Pavement, esals: f64, periods: usize) -> Vec<(usize, Treatment)> {
+        self.over_raising(pavement, esals, periods, 0.0)
+    }
+
+    /// [`over`](Self::over), with the structural number raised at each improvement to at least
+    /// `sn_floor`, as HERS's Eq. 4.1 raises it to NEWSNC1 + NEWSNC2 · D_f for the thickness its
+    /// Table 4-9 gives the street's forecast design-life ESALs: SN := max(SN, floor), so an
+    /// improvement thickens a street built below the floor and leaves one built above it as it
+    /// was. A floor of 0 raises nothing.
+    pub fn over_raising(&self, pavement: &Pavement, esals: f64, periods: usize, sn_floor: f64) -> Vec<(usize, Treatment)> {
         let mut c = Condition::new(pavement);
         let mut done = Vec::new();
         for period in 0..periods {
@@ -196,6 +205,7 @@ impl Improvement {
             end.carry(esals);
             if let Some(t) = self.treatment(start, end.serviceability()) {
                 c.improve(self, t);
+                c.pavement.structure.sn = c.pavement.structure.sn.max(sn_floor);
                 done.push((period, t));
             }
             c.carry(esals);
@@ -322,5 +332,19 @@ mod tests {
         assert!(done.len() >= 2 && done.iter().all(|&(_, t)| t == Treatment::Resurface), "{done:?}");
         // A street carrying nothing is never touched.
         assert!(HERS.over(&p, 0.0, 60).is_empty());
+    }
+
+    #[test]
+    fn raised_to_a_floor_above_its_design_at_its_first_improvement_a_street_is_not_improved_again_for_decades() {
+        let d = Design { equation: EQ, mr_psi: 7500.0, reliability: 0.0, initial: 4.2, terminal: 2.5, years: 20.0, growth: 1.0 };
+        let p = d.pavement(500.0);
+        let plain = HERS.over(&p, 500.0 * 365.0, 60);
+        let raised = HERS.over_raising(&p, 500.0 * 365.0, 60, 4.5);
+        // The first improvement comes when it did, and thickens the street: none follows in 60 years.
+        assert_eq!(raised.first(), plain.first());
+        assert_eq!(raised.len(), 1, "{raised:?}");
+        assert!(plain.len() > 1, "{plain:?}");
+        // A floor below the structure leaves the schedule as it was.
+        assert_eq!(HERS.over_raising(&p, 500.0 * 365.0, 60, p.structure.sn - 1.0), plain);
     }
 }

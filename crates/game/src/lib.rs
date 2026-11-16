@@ -638,10 +638,41 @@ impl PavementDefaults {
     /// class's rule, an arterial's or another's, checked a period at a time, every day of the
     /// year carrying `a_day`.
     pub fn improvements(&self, design: f64, a_day: f64, arterial: bool, years: f64) -> Vec<(f64, Treatment)> {
+        self.improvements_raising(design, a_day, arterial, years, 0.0)
+    }
+
+    /// [`improvements`](Self::improvements), with the structural number raised at each
+    /// improvement to at least `sn_floor`, as HERS's Eq. 4.1 would raise it
+    /// ([`sim_core::pavement::Improvement::over_raising`]). The game raises nothing; the street
+    /// redesign probe reads what the rule the pack holds would do.
+    pub fn improvements_raising(&self, design: f64, a_day: f64, arterial: bool, years: f64, sn_floor: f64) -> Vec<(f64, Treatment)> {
         let ((_, rule), period) = (self.rule(arterial), self.improvement.2);
         let periods = (years / period).ceil() as usize;
-        let done = rule.over(&self.design.1.pavement(design), a_day * 365.0 * period, periods);
+        let done = rule.over_raising(&self.design.1.pavement(design), a_day * 365.0 * period, periods, sn_floor);
         done.into_iter().map(|(n, t)| (n as f64 * period, t)).collect()
+    }
+}
+
+/// HERS's thickening at an improvement, read around civic-infrastructure's pack for the street
+/// redesign probe and nothing in play: Eq. 4.1's coefficients from the pack's HERS set and
+/// Table 4-9's thicknesses from the gameplay defaults `pavement-hers-thickness-*`
+/// ([`binding::HersThickness`]), with the set's id. The game's improvements leave the structural
+/// number as it was ([`PavementDefaults::improvements`]); what the rule would do to the city's
+/// streets is [`Game::improvements_raising`].
+#[derive(Debug, Clone)]
+pub struct ThicknessDefaults {
+    pub set: String,
+    pub rule: binding::HersThickness,
+}
+
+impl ThicknessDefaults {
+    /// Reads the thicknesses from gameplay-defaults.toml and the coefficients from
+    /// civic-infrastructure's pack, under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        let (set, rule) = binding::game_hers_thickness(&ci, &defaults)?;
+        Ok(ThicknessDefaults { set, rule })
     }
 }
 
@@ -5121,6 +5152,26 @@ impl Game {
         design.iter().zip(&a_day).zip(p.arterials(&design)).map(|((&d, &a), arterial)| p.improvements(d, a, arterial, years)).collect()
     }
 
+    /// The structural number HERS's Eq. 4.1 would raise each link's pavement to at an
+    /// improvement, by link id: `t`'s floor for the ESALs the link is forecast to carry over the
+    /// design period, its weekday ESALs now (see [`esals_a_day`](Self::esals_a_day)) over `p`'s
+    /// period and growth. The game raises nothing; this is what the rule the pack holds would do.
+    pub fn hers_floors(&self, p: &PavementDefaults, t: &binding::HersThickness) -> Vec<f64> {
+        self.esals_a_day(p).into_iter().map(|a| t.sn_floor(p.design.1.esals(a))).collect()
+    }
+
+    /// [`improvements`](Self::improvements) as HERS's Eq. 4.1 would run them, each improvement
+    /// raising the link's structural number to its floor (see [`hers_floors`](Self::hers_floors)).
+    pub fn improvements_raising(&self, p: &PavementDefaults, t: &binding::HersThickness, years: f64) -> Vec<Vec<(f64, Treatment)>> {
+        let (design, a_day) = (self.design_esals(p), self.esals_a_day(p));
+        design
+            .iter()
+            .zip(&a_day)
+            .zip(p.arterials(&design))
+            .map(|((&d, &a), arterial)| p.improvements_raising(d, a, arterial, years, t.sn_floor(p.design.1.esals(a))))
+            .collect()
+    }
+
     /// What each link's improvements over `years` cost, by link id (see
     /// [`improvements`](Self::improvements)), each with the years from new at which it is done and
     /// its cost in dollars of `c`'s price year: its class's price a lane-metre times the link's
@@ -7681,6 +7732,35 @@ mod tests {
                 assert!(first(done) >= was, "link {l}");
             }
         }
+    }
+
+    #[test]
+    fn hers_s_floor_would_thicken_every_starter_street_at_its_first_improvement_and_end_its_resurfacing() {
+        let root = pack::repo_root().expect("repo root");
+        let g = Game::load(&root).expect("starter city");
+        let p = PavementDefaults::load(&root).expect("pavement defaults");
+        let t = ThicknessDefaults::load(&root).expect("thickness defaults");
+        // Table 4-9 as the defaults hold it: 1.5 in up to 50,000 ESALs, 5.5 over 7,000,000, and
+        // Eq. 4.1 at the pack's 1.5 + 0.75/in.
+        let floor = |esals: f64| t.rule.sn_floor(esals);
+        assert!((t.rule.thickness(50_000.0) / 0.0254 - 1.5).abs() < 1e-9 && (t.rule.thickness(1e8) / 0.0254 - 5.5).abs() < 1e-9);
+        assert!((floor(150_000.0) - (1.5 + 0.75 * 2.5)).abs() < 1e-9 && (floor(150_001.0) - (1.5 + 0.75 * 3.0)).abs() < 1e-9);
+        let sn: Vec<f64> = g.pavements(&p).iter().map(|pv| pv.structure.sn).collect();
+        let floors = g.hers_floors(&p, &t.rule);
+        assert!(sn.iter().zip(&floors).all(|(s, f)| f > s), "{sn:?} {floors:?}");
+        let (plain, raised) = (g.improvements(&p, 60.0), g.improvements_raising(&p, &t.rule, 60.0));
+        for (a, b) in plain.iter().zip(&raised) {
+            assert!(a.first() == b.first() && b.len() == 1 && a.len() > 1, "{a:?} {b:?}");
+        }
+        // The day the set carries a thickness, the defaults are refused.
+        let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
+        let (_, defaults) = traffic_design(&root).expect("defaults");
+        let set = &mut ci.models.iter_mut().find(|m| m.node == binding::HERS_IMPROVEMENT_NODE).expect("HERS").parameter_sets[0];
+        let mut df = set.parameters[0].clone();
+        df.name = "df_flexible_150000_esal".into();
+        set.parameters.push(df);
+        let e = binding::game_hers_thickness(&ci, &defaults).expect_err("carried");
+        assert!(e.contains("[\"df_flexible_150000_esal\"]") && e.contains("delete pavement-hers-thickness-*"), "{e}");
     }
 
     #[test]

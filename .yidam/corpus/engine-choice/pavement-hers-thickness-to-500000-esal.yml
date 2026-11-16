@@ -1,0 +1,49 @@
+class: engine-choice
+label: "HERS thickness after improvement, 150,001 to 500,000 ESALs: 3.0 in"
+description: |
+  A gameplay default, not a corpus claim, read around civic-infrastructure's pack: HERS-ST's
+  Table 4-9 flexible thickness after improvement for a section forecast to carry 150,001 to 500,000
+  ESALs over its design life, 3.0 inches, the figure of the corpus's node
+  parameter/hers-pavement-improvement-df-flexible-500000-esal.yml at verified, which the pack omits for want
+  of an inch unit; the value is in inches and carries no unit, as the engine schema has none.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [binding](../../catalog/ce-binding.md) at 8ba96f4c.
+  Its gap is unexported. The HERS node holds, at verified, that every resurfacing or
+  reconstruction raises the structural number to at least NEWSNC1 + NEWSNC2 · D_f, D_f this
+  thickness for the street's band, and holds open whether D_f is the overlay alone or the
+  pavement after improvement; Eq. 4.1 takes the one figure under either reading, so the engine's
+  reading does not wait on it. [verified] Source: [civic-infrastructure's
+  binding](../corpus-binding/civic-infrastructure.yml) at 8ba96f4c, which records the node as read
+  at the pin. The game's improvements restore serviceability and leave the structural number as
+  it was (see [the improvement period](pavement-improvement-period-years.yml)); the entry is read
+  by binding::game_hers_thickness, with Eq. 4.1's coefficients from the pack's HERS set, through
+  game::ThicknessDefaults, and by the street redesign probe, and nothing in play. The binding
+  refuses the six entries the day the HERS set carries a thickness. [verified] Source:
+  [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at 8ba96f4c.
+  On the starter city no starter street falls in it: the least design ESALs are 1.24 million. [verified] Source:
+  [the street redesign probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c. The six
+  entries stand together, each one band of the one table (see [up to 50,000](pavement-hers-thickness-to-50000-esal.yml),
+  [to 150,000](pavement-hers-thickness-to-150000-esal.yml), [to 500,000](pavement-hers-thickness-to-500000-esal.yml),
+  [to 2,000,000](pavement-hers-thickness-to-2000000-esal.yml), [to 7,000,000](pavement-hers-thickness-to-7000000-esal.yml)
+  and [over 7,000,000](pavement-hers-thickness-over-7000000-esal.yml)), and a floor built for a
+  national section's forecast ESALs stands 1.4 to 2.1 above a street designed by the AASHTO
+  equation for its own, so whether the step holds for a city street is the open question the
+  engine asks, not a defect in the table. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: pavement-hers-thickness-to-500000-esal
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -33,3 +33,18 @@ probe sets the game's bill beside them and sweeps the pack's meter sizes for a b
 master-metered account, since which dwellings are so billed, and on what class, the service
 charge node holds open, and that the revenue draft's question 8 asks for that. The other items
 are unchanged.
+
+Re-read at 3dd96de1. The status adds that items 1 and 3 are refreshed at 8ba96f4c. Item 1 says
+the engine reads the six thicknesses around the pack from that commit, each its node's figure
+in inches at verified, for a probe and nothing in play, the binding refusing them the day the
+HERS set carries a df_ parameter, and that the HERS node's open reading of D_f does not hold the
+engine's reading up. Item 3 no longer asks whether a street is rebuilt thicker: the HERS node
+answers it at verified, every improvement raising SN to at least NEWSNC1 + NEWSNC2 · D_f by the
+forecast ESALs, so under HERS a street is thickened at its first improvement and never designed
+again as such. It gives the engine's reading of the rule beside its own, the floor 4.5 or 5.25
+standing 1.4 to 2.1 above every designed structural number and a raised street's 146 to 423
+years against the engine's 14 to 16, and asks two things: whether HERS's step holds for a city
+street designed by the AASHTO equation for its own ESALs, Table 4-9's floor being built for a
+national section's forecast; and whether a reading of when a street is designed again, SUDAS's
+analysis period or another, could sit beside Y and G in the design-ESAL node, with a growth
+factor for the 15-year life at a stated rate, the engine's own regional growth giving 1.0708.

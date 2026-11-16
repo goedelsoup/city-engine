@@ -17,6 +17,18 @@ description: |
   analysis period, and none for the 15 years the game designs for or for traffic that does not
   grow; the entry keeps 1 and its gap names the pack's. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
   at ffeec9a4.
+  From 8ba96f4c the street redesign probe designs the starter city to the factors the corpus
+  could give it beside this one: at SUDAS's formula over the game's regional growth, 0.97 % a
+  year for 15 years, 1.0708, structural numbers rise from 2.89 to 3.41 to 2.92 to 3.44, the first
+  resurfacings move from years 14 and 15 to 15 and 16, and the street line over 60 years falls
+  from 235.0 to 212.0 thousand 2002 dollars a year; at the pack's 1.692, to 3.15 to 3.71, years 23
+  and 26 to 27, and 141.3. The city's own development grows its weekday ESALs 0.029 % in twelve
+  rounds, a factor of 1.0002 over 15 years at that rate, so 1 is within 0.0002 of what its own
+  growth would give. [verified] Source: [the street redesign
+  probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c. The entry keeps 1; a factor the
+  corpus held for the 15-year life at a stated rate would let the engine design to the corpus's
+  rate rather than its own regional growth, and the outstanding prompt's item 3 asks for one (see
+  [the design load](pavement-design-load.yml)). [inference]
 properties:
   choice_kind: gameplay-default
   key: pavement-design-growth-factor

@@ -55,6 +55,14 @@ description: |
   From 918831c9 the game designs each Pavement for a street's founding ESALs and wears it by
   its ESALs now (see [the design load](../engine-choice/pavement-design-load.yml)). [verified]
   Source: [the game crate](../../catalog/ce-game.md) at 918831c9.
+  From 8ba96f4c Improvement::over_raising runs the schedule with the structural number raised at
+  each improvement to at least a floor, SN := max(SN, floor), as HERS's Eq. 4.1 raises it to
+  NEWSNC1 + NEWSNC2 · D_f, and over is that at a floor of 0; its test holds that a street raised
+  above its design at its first improvement keeps that improvement's year and is not improved
+  again in 60 years, and that a floor below the structure leaves the schedule as it was. Only the
+  street redesign probe raises anything; the game's improvements stay at serviceability (see [the
+  improvement period](../engine-choice/pavement-improvement-period-years.yml)). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 8ba96f4c.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/pavement.rs

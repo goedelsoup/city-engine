@@ -1070,3 +1070,19 @@ pack's line carries a design point read from their node, and the rationales of t
 comparators and the billed average say the entry stands until the pack carries the figure as a
 design point of its rate line, when the binding refuses it; street-paygo-per-lane-mile's says the
 portion and the lane-miles together.
+
+Re-read at 8ba96f4c. Six entries follow pavement-improvement-period-years, all corpus
+civic-infrastructure, gap unexported, tier verified, no unit field: pavement-hers-thickness-to-50000-esal
+1.5, -to-150000-esal 2.5, -to-500000-esal 3.0, -to-2000000-esal 4.0, -to-7000000-esal 5.0 and
+-over-7000000-esal 5.5, each omitted_node parameter/hers-pavement-improvement-df-flexible-<band>-esal.yml
+and each span the node's sentence "uses for a section forecast to carry <band> ESALs over its
+design life: <value> in. [verified]". Each gap says the corpus holds HERS-ST's Table 4-9 thickness
+after improvement for the band at verified, and whether Eq. 4.1 takes it as the overlay alone or
+the pavement after improvement as open, and that the pack omits the six for want of an inch unit,
+which the engine schema lacks, so the value is in inches and carries no unit. Each rationale
+names it Table 4-9's thickness for the band, by which Eq. 4.1 raises a street's structural number
+at every resurfacing or reconstruction, read by the street redesign probe and nothing in play,
+Eq. 4.1 taking the one figure under either reading, standing until the pack carries the
+thicknesses, when the binding refuses it. used_by names binding::game_hers_thickness through
+game::ThicknessDefaults::load, game::Game::hers_floors and improvements_raising, and the probe.
+check-spans holds 37 unexported spans in the file.

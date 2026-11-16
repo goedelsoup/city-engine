@@ -5,7 +5,8 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure's pack at `9db9476`, the engine's pin, and the corpus's
 main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`, items 1
+and 3 at `8ba96f4c`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -18,7 +19,12 @@ claim about infrastructure.
 
 1. The HERS overlay thicknesses (Table 4-9) stay out for want of an inch unit
    ([civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md)).
-   FHWA's 2016 rows now sit beside the 2002 lines.
+   FHWA's 2016 rows now sit beside the 2002 lines. From city-engine `8ba96f4c` the engine reads
+   the six thicknesses around the pack, each its node's figure in inches at `[verified]`
+   (`pavement-hers-thickness-*`), for a probe and nothing in play; the binding refuses them the
+   day the HERS set carries a `df_*` parameter. The HERS node leaves open whether D_f is the
+   overlay or the pavement after improvement; Eq. 4.1 takes the one figure either way, so the
+   engine's reading does not wait on it.
 2. FDOT's five new-construction models price a street where there was none, and the engine
    builds at U01's, a two-lane undivided arterial with 4-ft bike lanes, shared over its two
    lanes (`street-build-cost`). Still unheld: how long building a street takes, which FDOT does
@@ -27,9 +33,22 @@ claim about infrastructure.
    streets lack.
 3. The only growth factor exported is SUDAS's 1.692, for a 50-year analysis period at 2% a year;
    none is held for the 15-year initial service life the engine designs for, or for traffic
-   that does not grow, and nothing says when a street is designed again, or whether it is
-   rebuilt thicker as the land beside it grows (`pavement-design-growth-factor`,
-   `pavement-design-load`). Nothing gives a city's subgrade: the two seasonally adjusted moduli
+   that does not grow, and nothing says when a street is designed again
+   (`pavement-design-growth-factor`, `pavement-design-load`). Whether a street is rebuilt
+   thicker the HERS node does answer, at `[verified]`: every resurfacing or reconstruction
+   raises SN to at least NEWSNC1 + NEWSNC2 · D_f, D_f by the ESALs forecast over the design
+   life (item 1), so under HERS a street is thickened at its first improvement to what its
+   forecast calls for, and never designed again as such. The engine read the rule beside its
+   own at city-engine `8ba96f4c`: on the starter city the floor, 4.5 or 5.25, stands 1.4 to
+   2.1 above every designed structural number, and a street raised so lasts 146 to 423 years
+   at its day's ESALs, where the engine's streets are improved every 14 to 16. The engine keeps
+   its improvements at serviceability only and asks: does HERS's step hold for a city street
+   designed by the AASHTO equation for its own ESALs, where Table 4-9's floor is built for a
+   national section's forecast and not the street's; and is there a reading of when a street
+   is designed again, SUDAS's analysis period or any other, that the design-ESAL node could
+   carry beside Y and G? The 15-year initial life assumes 0 % growth in its node; a G for that
+   life, at SUDAS's formula over a stated rate, would let the engine design to a rate the
+   corpus holds rather than its own regional growth, which gives 1.0708. Nothing gives a city's subgrade: the two seasonally adjusted moduli
    held are FHWA's baseline soils, and they leave the pack for want of a psi unit
    (`pavement-subgrade-resilient-modulus-psi`). SUDAS gives terminal serviceability by city
    street class, and the engine takes the major collector or arterial's 2.5 for every street

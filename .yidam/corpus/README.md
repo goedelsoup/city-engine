@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 27v / 0i / 0o | 2v / 0i / 0o | 170 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 28v / 0i / 0o | 2v / 0i / 0o | 177 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 80v / 7i / 0o | 9v / 0i / 0o | 447 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 81v / 7i / 0o | 9v / 0i / 0o | 458 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -38,7 +38,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-mode-choice.yml](component/sim-core-mode-choice.yml) | component | sim-core::mode_choice — a nested logit, and Model 26W's work-trip form on it | 1 | 15v / 5i / 0o | — | 84 |
 | [sim-core-network.yml](component/sim-core-network.yml) | component | sim-core::network — the lane graph | 1 | 3v / 0i / 0o | — | 21 |
 | [sim-core-onramp.yml](component/sim-core-onramp.yml) | component | sim-core::onramp — lane changes before an on-ramp, by cell and density | 3 | 6v / 1i / 0o | 2v / 0i / 0o | 42 |
-| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 13v / 2i / 0o | — | 63 |
+| [sim-core-pavement.yml](component/sim-core-pavement.yml) | component | sim-core::pavement — the AASHTO 1993 flexible equation, both ways | 1 | 14v / 2i / 0o | — | 71 |
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core-proforma.yml](component/sim-core-proforma.yml) | component | sim-core::proforma — whether new floor pays for its land, by block | 1 | 4v / 1i / 0o | — | 37 |
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 9v / 3i / 0o | — | 45 |
@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 12v / 3i / 0o | 1v / 0i / 0o | 71 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 62v / 9i / 0o | 2v / 0i / 0o | 298 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 63v / 9i / 0o | 2v / 0i / 0o | 315 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -258,16 +258,22 @@ Sorted by: kind, then alphabetically.
 | [onramp-warm-up.yml](engine-choice/onramp-warm-up.yml) | engine-choice | Onramp warm-up: 900 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 17 |
 | [pavement-arterial-class.yml](engine-choice/pavement-arterial-class.yml) | engine-choice | HERS arterial class: urban minor arterial | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-arterial-share.yml](engine-choice/pavement-arterial-share.yml) | engine-choice | Share of streets classed arterials: a third | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 30 |
-| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 37 |
-| [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 9v / 2i / 0o | 3v / 0i / 0o | 53 |
+| [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 65 |
+| [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 10v / 2i / 0o | 3v / 0i / 0o | 58 |
 | [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-hers-functional-class.yml](engine-choice/pavement-hers-functional-class.yml) | engine-choice | HERS functional class: urban collector | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 37 |
-| [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
+| [pavement-hers-thickness-over-7000000-esal.yml](engine-choice/pavement-hers-thickness-over-7000000-esal.yml) | engine-choice | HERS thickness after improvement, over 7,000,000 ESALs: 5.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-hers-thickness-to-150000-esal.yml](engine-choice/pavement-hers-thickness-to-150000-esal.yml) | engine-choice | HERS thickness after improvement, 50,001 to 150,000 ESALs: 2.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-hers-thickness-to-2000000-esal.yml](engine-choice/pavement-hers-thickness-to-2000000-esal.yml) | engine-choice | HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-hers-thickness-to-50000-esal.yml](engine-choice/pavement-hers-thickness-to-50000-esal.yml) | engine-choice | HERS thickness after improvement, up to 50,000 ESALs: 1.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-hers-thickness-to-500000-esal.yml](engine-choice/pavement-hers-thickness-to-500000-esal.yml) | engine-choice | HERS thickness after improvement, 150,001 to 500,000 ESALs: 3.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-hers-thickness-to-7000000-esal.yml](engine-choice/pavement-hers-thickness-to-7000000-esal.yml) | engine-choice | HERS thickness after improvement, 2,000,001 to 7,000,000 ESALs: 5.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
-| [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 48 |
 | [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |

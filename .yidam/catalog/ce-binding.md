@@ -653,3 +653,14 @@ service closure and the street revenue's two, pass civic. game_water_charge call
 refuse_carried_points for water-use-per-account against the volume rate's node before its
 positive() reads. Three game tests push a point onto the pack's lines and read the refusals, the
 cap's with its source moved to the instrument node.
+
+Re-read at 8ba96f4c. HersThickness { newsnc1, newsnc2_per_m, bands: Vec<(f64, f64)> }, Debug,
+Clone, PartialEq, each band its most forecast ESALs, the last f64::INFINITY, and its thickness in
+metres; thickness(esals) is the first band whose most is at least esals, else the last;
+sn_floor(esals) is newsnc1 + newsnc2_per_m × thickness. HERS_THICKNESS_BANDS is the six default
+ids with their most ESALs, 50,000 to 7,000,000 and unbounded. game_hers_thickness(pack, defaults)
+-> Result<(String, HersThickness), String> takes hers_set(pack), refuses when any parameter name
+starts with "df_" naming the names carried and the entries to delete, reads each default by
+get(id).and_then(as_f64), refuses a thickness not above zero, converts inches by 0.0254, refuses
+bands that thin, and takes newsnc1 and newsnc2 by si from the set, the per-inch value converting
+to 29.5276 per metre; it returns the set's id. Nothing in the game's load path calls it.
