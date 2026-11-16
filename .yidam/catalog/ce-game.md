@@ -1526,3 +1526,28 @@ weighting over the blocks, between 20 and 26%, the quietest home's share at or b
 loudest at or above, and every street signed 30 km/h lowering the share and the number with the
 dwellings unchanged. The noise annoyance probe (crates/game/examples/noise-annoyance-probe.rs,
 in the probe list) runs the noise health probe's cases. The crate's 136 tests pass in release.
+
+At 856023b9 the transformers run a day. Game::trip_ends_by_hour sums each block's weekday
+vehicle trip ends by hour from the units' hourly profiles, and Basis and Game keep
+founding_ends. PowerDefaults mirrors binding::Transformers: the sets, the thermal and aging
+constants, the R and tau_oil ranges, tau_winding, the load, the cycle (LoadCycle::Steady or
+TripEndsByHour), the peak draw (PeakDraw::Median or DoeTriangle), the triangle per unit, the
+per-unit load range, the measured peak mode, the node and the tier; LoadCycle and PeakDraw are
+re-exported from binding beside KerbSplit. Each Transformer carries its R, its tau_oil drawn
+uniformly over the range from POWER_OIL_SEED (2), tau_winding, its load and an optional 24-hour
+shape; Transformer::day runs sim-core at TRANSFORMER_STEP 60 s, hot_spot is the day's maximum or
+the closed form, aging_factor F_EQA or F_AA, and life_years the normal life over it.
+Game::transformers under Steady loads each unit by its peak times its trip ends now over those
+as founded, as before; under TripEndsByHour each hour is the peak times that hour's trip ends
+over the busiest founding hour, the load the maximum and the shape the hours over it. The peak
+is the load-per-unit default under Median, or triangle(u, [lo, apex, hi]) by the inverse
+distribution function on POWER_PEAK_SEED (3) under DoeTriangle, so the R draws from POWER_SEED
+(1) never move. The test
+a_transformer_s_day_follows_its_block_s_trip_ends_by_hour_and_its_peak_may_be_drawn_from_doe_s_triangle
+holds that a served unit's hours peak at its block's busiest hour and shape to it, that its
+F_EQA is below the same peak held steady, that an unserved unit has no shape, and that drawn
+peaks lie inside the triangle and differ across units; the existing transformer test adds the
+steady cycle's unchanged load. The transformer cycle probe
+(crates/game/examples/transformer-cycle-probe.rs, in the probe list) runs the starter city under
+both cycles, both peak draws, the measured mode, the time constant's ends and a sweep of peaks.
+The crate's 26 tests pass in release.

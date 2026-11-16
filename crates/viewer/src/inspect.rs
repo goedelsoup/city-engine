@@ -367,8 +367,12 @@ fn describe_link(city: &City, wear: &Wear, l: LinkId) -> String {
         ));
     }
     if let Some(t) = wear.transformer_serving(l) {
+        let (day, rate) = match t.shape {
+            Some(_) => ("at its peak hour", "F_EQA"),
+            None => ("steady", "F_AA"),
+        };
         s.push_str(&format!(
-            "\ntransformer: {} of rating, R {:.2}, hottest spot {:.1} °C, aging {:.3}x normal, one normal life in {:.0} yr; {:.0}% used over {HORIZON:.0} yr",
+            "\ntransformer: {} of rating {day}, R {:.2}, hottest spot {:.1} °C, aging {rate} {:.3}x normal, one normal life in {:.0} yr; {:.0}% used over {HORIZON:.0} yr",
             t.load,
             t.r,
             t.hot_spot(),

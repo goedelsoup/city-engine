@@ -84,9 +84,61 @@ pub const OCTAVE_BANDS: [u32; 8] = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
 /// A value from a pack, with the `<set>/<parameter>` it came from.
 pub type Picked = (String, f64);
 
-/// The game's transformers as [`game_transformers`] reads them: the aging and rated sets' ids,
-/// the thermal model, the aging, the loss ratio's range and the steady load per unit of rating.
-pub type Transformers = ([String; 2], Thermal, Aging, (f64, f64), f64);
+/// civic-infrastructure's node on what a distribution transformer carries, which the engine
+/// reads around the pack for the DOE and Dominion figures the pack does not export.
+pub const TRANSFORMER_PEAK_LOAD_NODE: &str = "load-condition/distribution-transformer-peak-load.yml";
+
+/// How a transformer's load runs over the day (gameplay default `transformer-load-cycle`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LoadCycle {
+    /// Its load all day, so each rise sits at its ultimate value and F_AA is the day's aging.
+    #[default]
+    Steady,
+    /// Its block's weekday vehicle trip ends hour by hour, the busiest founding hour carrying
+    /// the load per unit, stepped through a periodic day and aged by F_EQA.
+    TripEndsByHour,
+}
+
+/// How a transformer's founding peak is set (gameplay default `transformer-peak-load-draw`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PeakDraw {
+    /// Every unit at `transformer-load-per-unit`, DOE's median.
+    #[default]
+    Median,
+    /// Each unit's own, drawn from DOE's triangle (`transformer-initial-peak-load-triangle`).
+    DoeTriangle,
+}
+
+/// The game's transformers as [`game_transformers`] reads them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Transformers {
+    /// The aging set's id and the rated set's.
+    pub sets: [String; 2],
+    pub thermal: Thermal,
+    pub aging: Aging,
+    /// The range a transformer's loss ratio is drawn over.
+    pub r: (f64, f64),
+    /// The range a transformer's rated top-oil time constant is drawn over, s.
+    pub tau_oil: (f64, f64),
+    /// The winding time constant, s.
+    pub tau_winding: f64,
+    /// The peak load, per unit of rating, a transformer serving any trip ends carries as the
+    /// city was founded under [`PeakDraw::Median`]: steady all day under [`LoadCycle::Steady`].
+    pub load: f64,
+    pub cycle: LoadCycle,
+    pub peak_draw: PeakDraw,
+    /// DOE's first-year peak loading as a triangle's minimum, apex and maximum, per unit of
+    /// rating, read around the pack at `tier`.
+    pub triangle: [f64; 3],
+    /// DOE's annual per-unit loads' range, per unit of rating: a comparator, read by nothing in
+    /// play.
+    pub per_unit_load: (f64, f64),
+    /// Dominion's measured mode of peak load per unit of nameplate: a comparator.
+    pub measured_peak_mode: f64,
+    /// The node the three figures are read from, and the weakest tier among them.
+    pub node: String,
+    pub tier: Tier,
+}
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
     let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
@@ -2227,13 +2279,19 @@ pub fn game_internal_capture(pack: &Pack, defaults: &ChoicesFile) -> Result<Inte
 /// How the game's distribution transformers age, with the ids of the two C57.91 sets read: the
 /// aging set's B, normal life, exponents m and n, reference hottest-spot and reference ambient,
 /// and the rated set's top-oil and hottest-spot rises and its observed range for the loss ratio
-/// R, which each transformer draws over uniformly (`transformer-loss-ratio-draw`). Each runs at
-/// a steady load per unit of rating, at the reference ambient: rated for the founding city's
-/// weekday trip ends it serves at one load (`transformer-load-per-unit`), and loaded by those it
-/// serves now (`transformer-load-share`).
-/// That the reference ambient is the ambient a transformer runs in, and that a steady load
-/// stands for a day's, are the engine's readings; the values are the pack's but the load. The
-/// range is returned as R's ends.
+/// R, which each transformer draws over uniformly (`transformer-loss-ratio-draw`), and the oil
+/// and winding time constants, the oil's an observed range each transformer draws over
+/// uniformly (`transformer-oil-time-constant-draw`). Each runs at the reference ambient, rated
+/// for the founding city's weekday trip ends it serves at one peak load
+/// (`transformer-load-per-unit`, or its own draw from DOE's triangle under
+/// `transformer-peak-load-draw`), loaded by those it serves now (`transformer-load-share`), and
+/// over the day either steady at that load or shaped by its block's trip ends hour by hour
+/// (`transformer-load-cycle`).
+/// That the reference ambient is the ambient a transformer runs in, and that a steady load or a
+/// block's trip ends stand for a day's load, are the engine's readings; the values are the
+/// pack's but the load. DOE's triangle, its per-unit load range and Dominion's measured peak
+/// mode are read around the pack from [`TRANSFORMER_PEAK_LOAD_NODE`] as gaps of kind
+/// Unexported, and refused the day a C57.91 set carries any parameter read from that node.
 pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transformers, String> {
     let model = pack.models.iter().find(|m| m.node == C57_91_NODE).ok_or("pack has no IEEE C57.91 aging model")?;
     let find = |name: &str| {
@@ -2244,21 +2302,33 @@ pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transfor
         }
     };
     let (aging, rated) = (find("b")?, find("delta_theta_to_r")?);
-    let p = rated.get("r").ok_or_else(|| format!("parameter set {} has no r", rated.id))?;
-    let range = match &p.distribution {
-        Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max),
-        _ => None,
-    };
-    let (lo, hi) = range.ok_or_else(|| format!("{}/r must be an observed range with a min and a max", rated.id))?;
-    if p.unit != Unit::Dimensionless || !(0.0 < lo && lo <= hi) {
-        return Err(format!("{}/r must be a positive ratio range: {lo} to {hi} {}", rated.id, p.unit.symbol()));
+    if let Some(p) = model.parameter_sets.iter().flat_map(|s| s.parameters.iter()).find(|p| p.source.node == TRANSFORMER_PEAK_LOAD_NODE) {
+        return Err(format!(
+            "the pack now exports {} from {TRANSFORMER_PEAK_LOAD_NODE}; delete the transformer gameplay defaults read around it and read the pack",
+            p.name
+        ));
     }
+    let observed = |name: &str, unit: Unit| -> Result<(f64, f64), String> {
+        let p = rated.get(name).ok_or_else(|| format!("parameter set {} has no {name}", rated.id))?;
+        let range = match &p.distribution {
+            Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max),
+            _ => None,
+        };
+        let (lo, hi) = range.ok_or_else(|| format!("{}/{name} must be an observed range with a min and a max", rated.id))?;
+        if p.unit != unit || !(0.0 < lo && lo <= hi) {
+            return Err(format!("{}/{name} must be a positive range in {}: {lo} to {hi} {}", rated.id, unit.symbol(), p.unit.symbol()));
+        }
+        Ok((unit.to_si(lo), unit.to_si(hi)))
+    };
+    let (lo, hi) = observed("r", Unit::Dimensionless)?;
+    let tau_oil = observed("tau_to", Unit::Minute)?;
     for (set, name, unit) in [
         (aging, "b", Unit::Kelvin),
         (aging, "theta_h_ref", Unit::DegreeCelsius),
         (aging, "theta_a_ref", Unit::DegreeCelsius),
         (rated, "delta_theta_to_r", Unit::DegreeCelsius),
         (rated, "delta_theta_h_r", Unit::DegreeCelsius),
+        (rated, "tau_w", Unit::Minute),
     ] {
         let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
         if p.unit != unit {
@@ -2273,11 +2343,66 @@ pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transfor
         m: si(aging, "m")?,
     };
     let life = Aging { b: si(aging, "b")?, reference: si(aging, "theta_h_ref")?, life: si(aging, "l_normal")? };
+    let tau_winding = si(rated, "tau_w")?;
+    if tau_winding <= 0.0 {
+        return Err(format!("{}/tau_w must be positive", rated.id));
+    }
     let id = "transformer-loss-ratio-draw";
     match choice_str(defaults, id)? {
         "uniform" => {}
         other => return Err(format!("{id} is {other}; the game draws a transformer's R only uniformly")),
     }
+    let id = "transformer-oil-time-constant-draw";
+    match choice_str(defaults, id)? {
+        "uniform" => {}
+        other => return Err(format!("{id} is {other}; the game draws a transformer's oil time constant only uniformly")),
+    }
+    let id = "transformer-load-cycle";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Absent {
+        return Err(format!("{id} must be a gap of kind Absent: the pack holds no load shape over the day"));
+    }
+    let cycle = match c.as_str() {
+        Some("steady") => LoadCycle::Steady,
+        Some("trip-ends-by-hour") => LoadCycle::TripEndsByHour,
+        other => return Err(format!("{id} is {other:?}; a transformer's day runs steady or by trip-ends-by-hour only")),
+    };
+    let id = "transformer-peak-load-draw";
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Selection {
+        return Err(format!("{id} must be a gap of kind Selection: the node holds the distribution and no rule for one unit"));
+    }
+    let peak_draw = match c.as_str() {
+        Some("median") => PeakDraw::Median,
+        Some("doe-triangle") => PeakDraw::DoeTriangle,
+        other => return Err(format!("{id} is {other:?}; a transformer's founding peak is the median or a doe-triangle draw only")),
+    };
+    let node = TRANSFORMER_PEAK_LOAD_NODE;
+    let read = |id: &str, unit: Unit| -> Result<(&pack::defaults::Choice, Tier), String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
+            return Err(format!("{id} must be a gap of kind Unexported on {node}"));
+        }
+        let (Some(_), Some(tier)) = (&c.span, c.tier) else {
+            return Err(format!("{id} must quote the span it is read from, with its tier"));
+        };
+        if c.unit != Some(unit) {
+            return Err(format!("{id} must be in {}", unit.symbol()));
+        }
+        Ok((c, tier))
+    };
+    let (tri, tri_tier) = read("transformer-initial-peak-load-triangle", Unit::Percent)?;
+    let triangle: [f64; 3] = match tri.as_f64s().as_deref() {
+        Some(&[lo, apex, hi]) if 0.0 < lo && lo <= apex && apex <= hi && lo < hi => [lo, apex, hi].map(|v| Unit::Percent.to_si(v)),
+        _ => return Err(format!("{} must give a triangle's minimum, apex and maximum, in order and positive", tri.id)),
+    };
+    let (pul, pul_tier) = read("transformer-per-unit-load-range", Unit::Dimensionless)?;
+    let per_unit_load = match pul.as_f64s().as_deref() {
+        Some(&[lo, hi]) if 0.0 < lo && lo <= hi => (lo, hi),
+        _ => return Err(format!("{} must give a positive range's ends in order", pul.id)),
+    };
+    let (mode, mode_tier) = read("transformer-measured-peak-mode", Unit::Dimensionless)?;
+    let measured_peak_mode = mode.as_f64().filter(|v| *v > 0.0).ok_or_else(|| format!("{} must give a positive ratio", mode.id))?;
     let id = "transformer-load-share";
     match choice_str(defaults, id)? {
         "founding-trip-ends" => {}
@@ -2289,7 +2414,22 @@ pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transfor
         (Some(v), Some(Unit::Dimensionless)) if v > 0.0 => v,
         _ => return Err(format!("{id} must be a positive load per unit of rating, unit 1")),
     };
-    Ok(([aging.id.clone(), rated.id.clone()], thermal, life, (lo, hi), load))
+    Ok(Transformers {
+        sets: [aging.id.clone(), rated.id.clone()],
+        thermal,
+        aging: life,
+        r: (lo, hi),
+        tau_oil,
+        tau_winding,
+        load,
+        cycle,
+        peak_draw,
+        triangle,
+        per_unit_load,
+        measured_peak_mode,
+        node: node.to_string(),
+        tier: tri_tier.max(pul_tier).max(mode_tier),
+    })
 }
 
 /// The ESALs a car and a heavy vehicle each bring to a street they drive along, from the

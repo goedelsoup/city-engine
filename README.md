@@ -656,6 +656,23 @@ instead of 0.24 (`--example transformer-development-probe`). civic-infrastructur
 says peak-load aging raises SAIDI, with no magnitude, but holds no outage duration and no count
 of customers a unit serves, so the engine stops at units lost, and its draft open question asks
 for both.
+The game can also run each unit through a day instead of at a steady load: its load in each hour
+its block's weekday trip ends in that hour, the busiest founding hour carrying the 0.85, stepped
+a minute at a time with its own oil time constant drawn from the pack's 181 to 332 minutes and
+the pack's 5-minute winding constant until the day is periodic, and aged by F_EQA, the day's
+mean of F_AA. Steady stays the default (`transformer-load-cycle`): the city's trips by hour are
+the one daily shape the engine has, and that a block's electrical load follows its trip ends is
+the engine's stand-in, not a claim from any source. So run, the 24 units' hottest minute falls
+to 79 to 87 °C, the city loses 0.0099 units a year instead of 0.2389, and the day ages a unit as
+a steady 0.52 of rating would (`--example transformer-cycle-probe`). DOE's first-year peak
+triangle, 50 to 130 percent of rating with its apex at 75, its annual per-unit loads of 0.27 to
+0.32 and Dominion's measured peak mode of 0.46 are read around the pack from
+civic-infrastructure's peak-load node as labelled gameplay defaults with their verbatim spans,
+refused the day the pack carries them: each unit's founding peak may be drawn from the triangle
+instead of DOE's median (`transformer-peak-load-draw`, off by default), which spreads the peaks
+over 0.62 to 1.13 and the steady city's loss to 0.6369 units a year; the other two are
+comparators, and the city's day runs a mean of 0.44 of its peak, so at 0.85 its units' mean
+load is 0.34 to 0.38 of rating, above DOE's 0.27 to 0.32.
 The game can also time the city's signals by Webster's optimum cycle from traffic-design's
 pack, C = (1.5 L + 5 s)/(1 − Y), though nothing in play does: the level's 90 s plan still
 times every junction. Fed the hour whose critical flow ratios sum highest, 08:00 at Y 0.356,
@@ -1724,7 +1741,10 @@ builder's margin and the cost leaves it out. It is answered at the pin `20294f3`
 describe different houses, NAHB's sample selling dearer than the houses Census counts; the pack
 exports NAHB's own sale price with the lot, $251.34 a square foot, and each line's scope says what
 it may be set over. The engine kept its value over cost of 1.3 until the pin `ea7287e`, where the
-pack exports NAHB's 2024 value over cost, 1.34, and the engine reads it.
+pack exports NAHB's 2024 value over cost, 1.34, and the engine reads it. From `856023b9` the engine reads DOE's peak
+loading around the pack as a labelled default and runs a day shaped by its own trips by hour,
+and the draft asks, as its eighth question, for a held load shape and for C57.91's scaling of
+the oil time constant.
 
 ## Commands
 
@@ -1807,7 +1827,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**313 nodes** · 19 open · 311 sources · claims 2473v / 1058i / 39o · edges 727v / 22i / 0o · genesis 2026-10-18
+**319 nodes** · 19 open · 313 sources · claims 2510v / 1070i / 39o · edges 744v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

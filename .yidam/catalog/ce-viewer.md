@@ -396,3 +396,8 @@ quietest and the loudest home, and the node the curve is read from, "which attri
 below about 50 dB". The test adds that the line names highly annoyed and the Guski node, that
 the annoyance kept equals Game::noise_annoyance, and that every street signed 30 km/h lowers
 the share. The crate's 26 tests pass.
+
+At 856023b9 the link panel's transformer line reads "transformer: <n> of rating <day>, R …,
+hottest spot … °C, aging <rate> …x normal", where <day> is "steady" or "at its peak hour" by the
+cycle and <rate> F_AA or F_EQA. The test still holds the degree sign before the aging. The
+crate's 26 tests pass.

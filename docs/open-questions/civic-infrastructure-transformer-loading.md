@@ -33,6 +33,17 @@ transformer serving each block, at a steady load that is a gameplay default (0.8
 DOE's median peak held all day), so no time constant enters. The engine now asks, as question 6
 below, for what would let it replace that default.
 
+**Follow-up at city-engine `856023b9`:** the game can now run each transformer through a
+periodic day, its load in each hour its block's weekday vehicle trip ends in that hour, the
+busiest founding hour carrying the 0.85, stepped a minute at a time with the pack's oil and
+winding time constants and aged by F_EQA; the steady load stays the default, and the day is a
+gameplay default (`transformer-load-cycle`). DOE's triangle (50/75/130 percent, the apex the
+node's inference), its per-unit loads of 0.27 to 0.32 and Dominion's measured mode of 0.46 are
+read around the pack from `load-condition/distribution-transformer-peak-load.yml` as labelled
+gameplay defaults with their spans, and refused the day a C57.91 set carries a parameter from
+that node. The engine now asks, as question 8 below, about the shape and the time constant's
+scaling.
+
 **Follow-up at city-engine `bc49fce0`:** the game sums the units its transformers lose a year,
 each replaced new as it consumes one normal life, and holds it beside the pack's
 `peak-load-aging-raises-saidi`, a sign with no magnitude. The engine now asks, as question 7
@@ -102,6 +113,16 @@ node holds a by material as [open].
    And does the corpus hold what share of a lost unit's insulation life is spent at its failure,
    so a unit is not taken to fail at exactly one normal life (question 4)?
 
+8. The engine's one daily shape is its own trips by hour, and it stands in for a block's
+   electrical load through the day; a residential evening peak need not fall where a commute
+   peak does, and the engine's day gives a mean of 0.44 of its peak where DOE's per-unit loads
+   of 0.27 to 0.32 at a mean peak of 0.85 imply 0.32 to 0.38. Would the corpus hold an hourly
+   load shape per unit of peak for a residential or mixed-use unit, from DOE's Virginia hourly
+   loads or another source, and the pack export it? And the model node says C57.91 scales the
+   rated oil time constant by the initial and ultimate rises (its Eq. 8), a form the corpus does
+   not hold, so the engine steps the day with the rated constant unscaled; would the corpus hold
+   that form, so a stepped day can be run as the standard runs it?
+
 ## Engine evidence
 
 Laid new at 0.02 breaks a km a year (a gameplay default, below every held N0) and each drawing a
@@ -129,3 +150,17 @@ evenly by 0.1, 0.2 and 0.3 either side, it loses 0.4775, 0.7738 and 1.5267 units
 unit's aging rises faster than its load: how unevenly a city loads its units matters as well as
 their mean. The engine stops at units lost, for want of an outage duration and a count of
 customers. That is evidence about the engine, not about any transformer.
+
+Run through a day shaped by each block's trip ends by hour instead, peaking at the same 0.85 in
+the busiest founding hour, the 24 units' hottest spot falls from 94.8–95.5 °C to 79.0–87.1 °C at
+the day's hottest minute, F_EQA from 0.198–0.214 to 0.007–0.013, and the city loses 0.0099 units
+a year instead of 0.2389; the day ages a unit as a steady 0.50 to 0.57 of rating would, 0.52 on
+average (the `transformer-cycle-probe` example at `856023b9`). Drawing each unit's founding peak
+from DOE's triangle instead spreads the peaks over 0.62 to 1.13 and the steady city loses 0.6369
+units a year, the cycled one 0.0139; at the measured mode of 0.46 the steady city loses 0.0061
+and the cycled 0.0016. The oil time constant's range moves the cycled loss from 0.0113 at 181
+minutes to 0.0087 at 332. The city's day runs a mean of 0.44 and a root mean square of 0.53 of
+its peak, so at a 0.85 peak the units' mean load is 0.34 to 0.38 of rating, above DOE's 0.27 to
+0.32. Which cycle the game runs decides the aging by a factor of about 24 at the same peak; the
+peak decides it by orders of magnitude; the loss ratio and the time constant by tenths. That is
+evidence about the engine's stand-in shape and its defaults, not about any transformer.

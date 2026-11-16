@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Transformer oil time constant: drawn uniformly per transformer"
+description: |
+  A gameplay default, not a corpus claim: each distribution transformer draws its own rated
+  top-oil time constant uniformly over civic-infrastructure's observed range, 181 to 332
+  minutes, from a fixed seed of its own in the order the transformers are placed, so the loss
+  ratio's draws do not move. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the game crate](../../catalog/ce-game.md)
+  at 856023b9.
+  Its gap is a selection: the pack gives the range for 5 to 175 kVA units, computed from
+  catalogue weights, oil volumes and losses paired end for end, with no distribution over it
+  and no value by rating. [verified] Source: the entry's gap and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md). A uniform draw assumes nothing about where
+  in the range a unit falls, and the draw is independent of the unit's loss ratio, though the
+  node pairs both ranges by rating. [inference] Under [the steady
+  cycle](transformer-load-cycle.yml) the constant never enters. [verified] Source: the entry's
+  rationale.
+  **What it does.** Through the day it damps the hours: every unit at 181 minutes loses 0.0113
+  units a year and runs its hottest minute at 82.8 to 88.9 °C, every unit at 332 minutes 0.0087
+  and 78.5 to 84.8 °C, against 0.0099 drawn. [verified] Source: [the transformer cycle
+  probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9. The range moves the cycled
+  aging by about a quarter, where the cycle itself moves it by a factor of about 24. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-oil-time-constant-draw
+links:
+  - target: ../component/sim-core-transformer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-loss-ratio-draw.yml
+    relationship: related-to
+  - target: transformer-load-cycle.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

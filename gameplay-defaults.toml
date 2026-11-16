@@ -983,9 +983,81 @@ unit = "1"
 corpus = "civic-infrastructure"
 gap_kind = "open"
 open_node = "load-condition/distribution-transformer-peak-load.yml"
-gap = "civic-infrastructure's pack exports IEEE C57.91's aging and rated thermal inputs and no load. Its peak-load node holds DOE's assumed first-year peak loading (50 to 130 percent of nameplate, median 85) and measured peaks with a mode of 0.46, and holds a representative peak loading, and whether the two agree, as [open]; no hourly load shape is held."
-rationale = "Every transformer serving any trip ends is rated to carry a steady 0.85 of its rating, day and night, as the city is founded, at the pack's 30 °C reference ambient, so its rises sit at their ultimate values and the oil time constant, which the pack exports only as an observed range of 181 to 332 minutes, bounds only, never enters; transformer-load-share loads it as the city grows. 0.85 is DOE's assumed median peak, taken as a load held all day; a real day's load falls well below its peak, so this ages insulation faster than a daily cycle peaking at 0.85 would. It is not a figure from any source for a steady load."
+gap = "civic-infrastructure's pack exports IEEE C57.91's aging and rated thermal inputs and no load. Its peak-load node holds DOE's assumed first-year peak loading (50 to 130 percent of nameplate, median 85) and measured peaks with a mode of 0.46, and holds a representative peak loading, and whether the two agree, as [open]; no hourly load shape is held. DOE's triangle and the measured mode are read around the pack as transformer-initial-peak-load-triangle and transformer-measured-peak-mode."
+rationale = "Every transformer serving any trip ends is rated to carry 0.85 of its rating as the city is founded, at the pack's 30 °C reference ambient: under transformer-load-cycle steady, a steady 0.85 day and night, so its rises sit at their ultimate values and the oil time constant never enters; under trip-ends-by-hour, 0.85 in its block's busiest founding hour of trip ends and that hour's share of it in every other, so the oil time constant enters and the day ages it by F_EQA. transformer-load-share loads it as the city grows. 0.85 is DOE's assumed median peak; taken as a load held all day, as steady takes it, a real day's load falls well below its peak, so it ages insulation faster than a daily cycle peaking at 0.85 would. It is not a figure from any source for a steady load, and under transformer-peak-load-draw doe-triangle each unit draws its own in its place."
 used_by = "binding::game_transformers, through game::PowerDefaults::load; game::Game::transformers loads the transformers."
+
+[[entry]]
+id = "transformer-load-cycle"
+not_a_corpus_claim = true
+value = "steady"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's pack exports IEEE C57.91's thermal chain with the oil time constant, as an observed range of 181 to 332 minutes, and the 5-minute winding time constant, and no load on a transformer and no shape of one over the day: its model node holds that each rise approaches its ultimate value exponentially over the hour, that F_EQA is the mean of F_AA over 24 hours and that the cycle is iterated until periodic, and holds an hourly load shape for any class of customer as [open]."
+rationale = "steady holds every transformer at its load all day, so each rise sits at its ultimate value, no time constant enters and F_AA is the day's aging, as the game has run since f039593. trip-ends-by-hour loads each transformer by its block's weekday vehicle trip ends hour by hour, the busiest hour as the city was founded carrying transformer-load-per-unit and every other hour its share of that hour's, steps the day a minute at a time with each unit's oil time constant and the pack's winding time constant until it is periodic, and ages it by F_EQA, the mean of F_AA over the day. The game's trips by hour are the one daily shape the engine has, in the unit transformer-load-share already loads by; that a block's electrical load follows its trip ends through the day is the engine's stand-in, not a claim from any source, and a residential evening peak and a commute peak need not fall in the same hour. The rated oil time constant is used unscaled at every load, where the pack's node says C57.91 scales it by the initial and ultimate rises; the engine holds no form for that step."
+used_by = "binding::game_transformers checks it; game::Game::transformers shapes each transformer's day by it; the transformer cycle probe runs both."
+
+[[entry]]
+id = "transformer-peak-load-draw"
+not_a_corpus_claim = true
+value = "median"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure holds DOE's first-year peak loading as a distribution, 50 to 130 percent of nameplate with its 85 percent median or mean, and holds which peak a representative unit carries as [open]; the pack exports neither, and nothing says whether an engine should load every unit at the centre or draw each unit's own."
+rationale = "median rates every transformer serving trip ends for transformer-load-per-unit, DOE's median, so every unit as founded is loaded alike and only development spreads them. doe-triangle draws each unit's founding peak from transformer-initial-peak-load-triangle, from a fixed seed of its own in the order the transformers are placed, so the loss ratio's draws do not move; the city's mean peak is then DOE's 85 percent and its units are spread as DOE's are. Drawing is the engine's doing: DOE selected the distribution for a rulemaking's population of units, not for the units of one street."
+used_by = "binding::game_transformers checks it; game::Game::transformers rates each unit by it; the transformer cycle probe runs both."
+
+[[entry]]
+id = "transformer-oil-time-constant-draw"
+not_a_corpus_claim = true
+value = "uniform"
+corpus = "civic-infrastructure"
+gap_kind = "selection"
+gap = "civic-infrastructure exports C57.91's rated oil time constant for 5 to 175 kVA units as an observed range of 181 to 332 minutes, computed from catalogue weights, oil volumes and losses paired end for end, with no distribution over it and no value by rating."
+rationale = "Each transformer draws its own oil time constant uniformly over the pack's range, from a fixed seed of its own in the order the transformers are placed, so the loss ratio's draws do not move. A uniform draw assumes nothing about where in the range a unit falls, and the draw is independent of the unit's loss ratio, though the pack's node pairs both ranges by rating; it is not a distribution from any source. Under transformer-load-cycle steady the constant never enters."
+used_by = "binding::game_transformers, through game::PowerDefaults::load; game::Game::transformers draws a transformer's oil time constant."
+
+[[entry]]
+id = "transformer-initial-peak-load-triangle"
+not_a_corpus_claim = true
+value = [50, 75, 130]
+unit = "%"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "load-condition/distribution-transformer-peak-load.yml"
+span = "The April 2024 final rule kept the distribution. It describes it as \"a triangular distribution between 50 and 130 percent of a transformer's capacity, with a mean of 85 percent\". It was kept because \"the comments received did not provide data or evidence beyond anecdotal statements\" ([DOE final rule 2024](../../catalog/wayback-20250519120828-https-www-govinfo-gov-content-pkg-fr.md) 89 FR 29927) [verified]. The 2021 document calls the 85% a median and the rule calls it a mean. A triangle on 50–130 with a mean of 85 peaks at 75, which matches the 2021 figure's peak at 75–80%. Its median is then about 83, so the two descriptions cannot both be exact, though they differ by only a couple of points [inference]."
+tier = "inference"
+gap = "civic-infrastructure's pack at 9db9476 exports no load on a transformer, though load-condition/distribution-transformer-peak-load.yml holds DOE's first-year peak loading for liquid-immersed units at verified, a triangular distribution from 50 to 130 percent of nameplate with a mean of 85, and reads its apex as 75 percent at inference; the corpus kept it out of the pack for want of a triangular distribution kind and a printed apex, and holds a representative peak as [open]."
+rationale = "The triangle's minimum, apex and maximum, 50, 75 and 130 percent of rating, as the node reads DOE's distribution: the apex is the node's inference from the printed mean, so the whole is read at inference. Under transformer-peak-load-draw doe-triangle each transformer's founding peak is drawn from it; under median it is read and printed beside the city and drawn by nothing. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries them."
+used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; game::Game::transformers draws from it under doe-triangle; the transformer cycle probe prints it."
+
+[[entry]]
+id = "transformer-per-unit-load-range"
+not_a_corpus_claim = true
+value = [0.27, 0.32]
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "load-condition/distribution-transformer-peak-load.yml"
+span = "The annual average load is far lower than the peak. DOE's 2021 per-unit loads run 0.27–0.32 of nameplate across five representative units, down from 0.34–0.44 in 2013. They rest on hourly loads from more than 60,000 transformers in Virginia and parts of North Carolina (Table 2.8.1; p. 7-6) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack exports no load on a transformer and no shape of one over the day; load-condition/distribution-transformer-peak-load.yml holds DOE's 2021 per-unit loads, 0.27 to 0.32 of nameplate across five representative units, resting on hourly loads from more than 60,000 transformers, at verified, and infers elsewhere that DOE's per-unit load is its RMS load factor scaled by the peak."
+rationale = "A comparator, read by nothing in play: the range DOE's annual per-unit loads span, held beside the root-mean-square and mean of the engine's own day of load per unit of rating, so the shape the game's trip ends give a transformer's day can be read against the one figure the corpus holds for a load averaged over time. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries them."
+used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; the transformer cycle probe prints the engine's day beside it."
+
+[[entry]]
+id = "transformer-measured-peak-mode"
+not_a_corpus_claim = true
+value = 0.46
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "load-condition/distribution-transformer-peak-load.yml"
+span = "Dominion Energy's 2018 30-minute meter loads on 60,725 transformer banks give a peak kW to nameplate kVA ratio with a mode of 0.46, and a spread of 0.24–0.93 at half the mode's count. The modes are 0.51 for residential banks, 0.53 for mixed use, and 0.41 for commercial banks with zero loads set aside. Small samples give 0.9 at Toronto Hydro (residential) and 0.7 at Duke Energy, the latter from 36 transformers ([Mulkey 2020](../../catalog/wayback-20211205140745-https-grouper-ieee-org-groups.md) slides 24–26) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack exports no load on a transformer; load-condition/distribution-transformer-peak-load.yml holds one measured distribution of peak load against rating at verified, Dominion Energy's 2018 meter loads on 60,725 banks with a mode of 0.46, and holds whether it agrees with DOE's assumed median of 85 percent as [open], the two being a mode and a median, kW against rated load, and banks of every age against first-year loading."
+rationale = "A comparator, read by nothing in play: the measured mode of peak load per unit of nameplate, held beside the game's 0.85 so the transformer cycle probe can run the city's day peaking there and show what the choice of peak decides. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
+used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; the transformer cycle probe runs the city's units peaking at it."
 
 [[entry]]
 id = "transformer-load-share"

@@ -1,0 +1,45 @@
+class: engine-choice
+label: "Transformer measured peak: Dominion's mode of 0.46 of nameplate, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: the measured mode of peak
+  load per unit of nameplate, 0.46, read around civic-infrastructure's pack at verified and held
+  beside the game's 0.85 so the probe can run the city's units peaking there. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 856023b9.
+  Its gap is unexported: civic-infrastructure's
+  load-condition/distribution-transformer-peak-load.yml holds, at verified, that "Dominion
+  Energy's 2018 30-minute meter loads on 60,725 transformer banks give a peak kW to nameplate kVA
+  ratio with a mode of 0.46, and a spread of 0.24–0.93 at half the mode's count. The modes are
+  0.51 for residential banks, 0.53 for mixed use, and 0.41 for commercial banks with zero loads
+  set aside", and holds whether it agrees with DOE's assumed median of 85 percent as open, the two
+  being a mode and a median, kW against rated load, and banks of every age against first-year
+  loading; the pack exports no load on a transformer. [verified] Source: [the
+  node](../../catalog/ci-distribution-transformer-peak-load.md) read at the pin, and [the
+  pack](../../catalog/pack-civic-infrastructure.md). The figure is the node's; reading it around
+  the pack is the engine's, and the entry stands until the pack carries it. [inference] The
+  binding reads it with [the triangle](transformer-initial-peak-load-triangle.yml) and refuses
+  it the same day. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  856023b9.
+  **What it does.** Every served unit peaking at 0.46 instead of [0.85](transformer-load-per-unit.yml),
+  the steady city runs 63.7 to 66.0 °C and loses 0.0061 units a year, and [the cycled
+  one](transformer-load-cycle.yml) 58.8 to 62.6 °C and 0.0016, against 0.2389 and 0.0099.
+  [verified] Source: [the transformer cycle probe](../../catalog/ce-transformer-cycle-probe.md)
+  at 856023b9. At the measured mode the engine's insulation hardly ages under either cycle, so
+  which peak the game takes decides more than how it runs the day. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-measured-peak-mode
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-initial-peak-load-triangle.yml
+    relationship: related-to
+  - target: transformer-load-per-unit.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

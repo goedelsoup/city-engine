@@ -46,3 +46,13 @@ customers one serves, and what share of its insulation life a unit has spent whe
 new evidence is the `transformer-load-probe` example at bc49fce0, where the 40 transformers lose
 0.3989 units a year at a steady 0.85 of rating, and 0.4775 to 1.5267 when the loads are spread by
 0.1 to 0.3 about that mean.
+
+Re-read at 873df579. A follow-up records that from 856023b9 the game can run each transformer
+through a day shaped by its block's trip ends by hour, as a stand-in for a load shape the corpus
+does not hold, and that the rated oil time constant is used unscaled. An eighth question asks the
+corpus for an hourly load shape for a residential and a commercial unit, or for whether a block's
+trip ends may stand for its electrical load, and for whether C57.91's Eq. 8 scaling of the time
+constant should be held. Its new evidence is the `transformer-cycle-probe` example at 856023b9:
+at the same 0.85 peak the day ages the 24 served units about 24 times slower than the steady
+load, 0.0099 against 0.2389 units a year, as a steady 0.52 would; drawn from DOE's triangle the
+steady city loses 0.6369; at the measured mode of 0.46 it loses 0.0061 steady and 0.0016 cycled.

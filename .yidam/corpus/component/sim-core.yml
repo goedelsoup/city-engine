@@ -61,7 +61,9 @@ description: |
   From f039593 transformer runs IEEE C57.91's insulation aging at a steady load, with a node of
   its own (see [sim-core::transformer](sim-core-transformer.yml)); lib.rs lists twenty-one
   modules, transformer among those serving macro. [verified] Source:
-  [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at f039593.
+  [sim-core](../../catalog/ce-sim-core.md) and crates/sim-core/src/lib.rs, at f039593. From
+  856023b9 it also runs a periodic day of hourly loads with the oil and winding time constants
+  and gives F_EQA. [verified] Source: the same, at 856023b9.
   From 8640f3d webster gives Webster's optimum cycle and a proportional split, with a node of its own
   (see [sim-core::webster](sim-core-webster.yml)); lib.rs lists twenty-two modules, webster
   among those serving macro. [verified] Source: [sim-core](../../catalog/ce-sim-core.md) and

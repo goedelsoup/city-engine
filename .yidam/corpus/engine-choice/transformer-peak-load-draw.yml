@@ -1,0 +1,49 @@
+class: engine-choice
+label: "Transformer founding peak: DOE's median for every unit, or a draw from its triangle"
+description: |
+  A gameplay default, not a corpus claim: how each transformer's founding peak is set. median,
+  the game's, rates every unit serving trip ends for [the load per
+  unit](transformer-load-per-unit.yml), 0.85, DOE's median, so every unit as founded is loaded
+  alike and only development spreads them. doe-triangle draws each unit's own from [DOE's
+  triangle](transformer-initial-peak-load-triangle.yml), from a fixed seed of its own in the
+  order the transformers are placed, so the loss ratio's and the oil time constant's draws do not
+  move. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the
+  game crate](../../catalog/ce-game.md) at 856023b9.
+  Its gap is a selection: civic-infrastructure holds DOE's first-year peak loading as a
+  distribution, 50 to 130 percent of nameplate with its 85 percent median or mean, holds which
+  peak a representative unit carries as open, and the pack exports neither. [verified] Source:
+  the entry's gap and [the peak-load node](../../catalog/ci-distribution-transformer-peak-load.md)
+  at the pin. Drawing is the engine's doing: DOE selected the distribution for a rulemaking's
+  population of units, not for the units of one street. [inference]
+  **What it does.** Drawn, the 24 served units' peaks run 0.621 to 1.132 of rating with a mean of
+  0.828; held steady the city then loses 0.6369 units a year instead of 0.2389, its hottest unit
+  at 124.1 °C and F_AA 4.0, and through [the day](transformer-load-cycle.yml) 0.0139 instead of
+  0.0099, since a unit's aging rises faster than its load and the spread adds more at the top
+  than it takes at the bottom. [verified] Source: [the transformer cycle
+  probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9. Twenty-four draws do not
+  reproduce DOE's mean, and which units draw high is the seed's; the figures are evidence about
+  the engine, never about transformers. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-peak-load-draw
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-load-per-unit.yml
+    relationship: related-to
+  - target: transformer-initial-peak-load-triangle.yml
+    relationship: related-to
+  - target: transformer-loss-ratio-draw.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

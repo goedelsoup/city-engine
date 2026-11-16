@@ -20,6 +20,16 @@ description: |
   Source: [the transformer aging probe](../../catalog/ce-transformer-aging-probe.md) at
   f039593. Against it the loss ratio's spread moves a unit's life by less than a tenth.
   [inference]
+  From 856023b9 the 0.85 is each unit's founding peak, carried all day under [the steady
+  cycle](transformer-load-cycle.yml) and at the busiest hour of its block's trip ends under the
+  cycle by hour, where it is read as a peak and the day's aging falls to about a twenty-fourth;
+  it is the peak every unit takes under [the median draw](transformer-peak-load-draw.yml), and
+  [DOE's triangle](transformer-initial-peak-load-triangle.yml) and [Dominion's measured
+  mode](transformer-measured-peak-mode.yml) are read around the pack beside it. The gap is
+  described as open on the node's own question, which units carry which peak, and names the
+  three entries read around it. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the transformer cycle
+  probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9.
 properties:
   choice_kind: gameplay-default
   key: transformer-load-per-unit
@@ -36,5 +46,9 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: transformer-load-cycle.yml
+    relationship: related-to
+  - target: transformer-peak-load-draw.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

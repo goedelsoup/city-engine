@@ -590,3 +590,17 @@ of kind unexported on the node with span and tier, the curve with no unit, the r
 the ratio dimensionless; three finite coefficients, a range running from a lower level to a
 higher, a ratio above 1, and a curve whose share at both ends of the range lies between 0 and
 100. Read by game::NoiseExposureDefaults::load.
+
+At 856023b9 game_transformers returns a Transformers struct: sets, thermal, aging, r and tau_oil
+as observed ranges (tau_oil read in Minute and returned in seconds), tau_winding (Minute,
+positive), load, cycle (gameplay default transformer-load-cycle, gap absent, "steady" or
+"trip-ends-by-hour"), peak_draw (transformer-peak-load-draw, gap selection, "median" or
+"doe-triangle"), the oil time constant's draw (transformer-oil-time-constant-draw, gap
+selection, "uniform"), triangle (transformer-initial-peak-load-triangle, percent to per unit,
+0 < lo ≤ apex ≤ hi and lo < hi), per_unit_load (transformer-per-unit-load-range, dimensionless),
+measured_peak_mode (transformer-measured-peak-mode), node and tier. The last three are read by a
+closure requiring a gap of kind unexported on TRANSFORMER_PEAK_LOAD_NODE,
+load-condition/distribution-transformer-peak-load.yml, with span and tier, the tier the highest
+of the three; the function refuses them the day any parameter in either C57.91 set has that node
+as its source ("delete the transformer peak-load gameplay defaults and read it"). Read by
+game::PowerDefaults::load.

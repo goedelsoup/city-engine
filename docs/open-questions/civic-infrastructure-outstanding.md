@@ -83,6 +83,12 @@ claim about infrastructure.
     exported, a representative peak loading is held open, no daily load shape is held, and an
     hourly ambient series and aging to failure are held open (`transformer-load-per-unit`,
     [civic-infrastructure-transformer-loading.md](civic-infrastructure-transformer-loading.md)).
+    From `856023b9` the engine reads DOE's triangle, its per-unit load range and Dominion's
+    measured peak mode around the pack as labelled defaults (`transformer-initial-peak-load-triangle`,
+    `transformer-per-unit-load-range`, `transformer-measured-peak-mode`), refused the day the
+    pack carries them, and can shape a unit's day by its block's trip ends by hour
+    (`transformer-load-cycle`), the engine's stand-in for a load shape the corpus does not hold;
+    the draft's question 8 asks for the shape and for C57.91's scaling of the oil time constant.
 13. Nothing says how a block's homes or floor load a transformer: no demand per dwelling or per
     square metre, no count of what one unit serves, no sizing rule (`transformer-load-share`).
 14. The loss ratio R is an observed range, 2.67 to 3.57, with no distribution and no value by

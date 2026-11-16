@@ -537,22 +537,52 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         );
     }
     if pack.models.iter().any(|m| m.node == binding::C57_91_NODE) {
-        let ([aging, rated], t, a, (lo, hi), load) = binding::game_transformers(pack, defaults)?;
+        let x = binding::game_transformers(pack, defaults)?;
+        let ([aging, rated], t, a, (lo, hi), load) = (&x.sets, x.thermal, x.aging, x.r, x.load);
+        let cycle = match x.cycle {
+            binding::LoadCycle::Steady => format!(
+                "at a steady {load} of its rating, so its rises sit at their ultimate values, {} °C top oil and {} °C hottest \
+                 spot over it at rated load, and no time constant enters",
+                t.top_oil_rise, t.hot_spot_rise
+            ),
+            binding::LoadCycle::TripEndsByHour => format!(
+                "peaking at {load} of its rating in its block's busiest founding hour of trip ends and carrying that hour's \
+                 share in every other, stepped a minute at a time to a periodic day with its own oil time constant drawn \
+                 uniformly from {:.0} to {:.0} min and the {:.0} min winding constant, over rated rises of {} °C top oil \
+                 and {} °C hottest spot",
+                x.tau_oil.0 / 60.0,
+                x.tau_oil.1 / 60.0,
+                x.tau_winding / 60.0,
+                t.top_oil_rise,
+                t.hot_spot_rise
+            ),
+        };
+        let peak = match x.peak_draw {
+            binding::PeakDraw::Median => String::new(),
+            binding::PeakDraw::DoeTriangle => format!(
+                ", each unit's founding peak drawn instead from DOE's triangle on {} to {} of rating with its apex at {}",
+                x.triangle[0], x.triangle[2], x.triangle[1]
+            ),
+        };
         let _ = writeln!(
             report,
             "Game transformers age by IEEE C57.91 on sets `{aging}` and `{rated}`: a transformer serves every block of \
-             street at a steady {load} of its rating at the {} °C reference ambient, its loss ratio drawn uniformly from \
-             {lo} to {hi} from a fixed seed, so its rises sit at their ultimate values, {} °C top oil and {} °C hottest \
-             spot over it at rated load, and no time constant enters. Its insulation ages by F_AA against the {} °C \
-             reference, about {:.1} °C and {:.3} times normal at R {lo} (gameplay defaults `transformer-load-per-unit` \
-             and `transformer-loss-ratio-draw`, not corpus claims; the rises, exponents and aging constants are the \
-             pack's).\n",
+             street at the {} °C reference ambient, {cycle}, its loss ratio drawn uniformly from {lo} to {hi} from a fixed \
+             seed{peak}. Its insulation ages against the {} °C reference, a steady {load} at R {lo} running about {:.1} °C \
+             and {:.3} times normal (gameplay defaults `transformer-load-per-unit`, `transformer-load-cycle`, \
+             `transformer-peak-load-draw` and `transformer-loss-ratio-draw`, not corpus claims; the rises, exponents, \
+             time constants and aging constants are the pack's; DOE's triangle, its per-unit loads of {} to {} and the \
+             measured peak mode of {} are read around the pack from `{}` at {:?} and carried as gameplay defaults, not \
+             pack values).\n",
             t.ambient,
-            t.top_oil_rise,
-            t.hot_spot_rise,
             a.reference,
             t.hot_spot(load, lo),
-            a.factor(t.hot_spot(load, lo))
+            a.factor(t.hot_spot(load, lo)),
+            x.per_unit_load.0,
+            x.per_unit_load.1,
+            x.measured_peak_mode,
+            x.node,
+            x.tier
         );
     }
     let kinds = [

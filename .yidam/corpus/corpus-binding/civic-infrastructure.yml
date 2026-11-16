@@ -185,6 +185,25 @@ description: |
   crate](../../catalog/ce-binding.md) at ffeec9a4. The pack has no fixtures, and conformance
   stays 20 of 39. [verified] Source: [the conformance
   report](../../catalog/ce-conformance-report.md) at ffeec9a4.
+  **Read around the pack at 856023b9.** The pack at the same pin exports C57.91's thermal chain,
+  the oil time constant as an observed range and the winding constant, and nothing on the load a
+  transformer carries or its shape over the day; the corpus's peak-load node holds DOE's
+  first-year peak triangle, its annual per-unit loads and Dominion's measured mode, and its
+  magnitude as open. The engine reads [the triangle](../engine-choice/transformer-initial-peak-load-triangle.yml),
+  [the per-unit range](../engine-choice/transformer-per-unit-load-range.yml) and [the measured
+  mode](../engine-choice/transformer-measured-peak-mode.yml) around the pack as gameplay
+  defaults of gap unexported, drives [a day of load](../engine-choice/transformer-load-cycle.yml)
+  from the city's own trip ends by hour as a stand-in the corpus does not hold, and draws [the
+  oil time constant](../engine-choice/transformer-oil-time-constant-draw.yml) over the range. The
+  binding refuses the three the day the pack carries a parameter from that node. [verified]
+  Source: [the peak-load node](../../catalog/ci-distribution-transformer-peak-load.md) read at
+  the pin, [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 856023b9. [The draft
+  question](../../catalog/oq-ci-transformer-loading.md) asks, eighth, for an hourly load shape
+  and for C57.91's scaling of the time constant; nothing is written to the sibling. [verified]
+  Source: the draft, re-read at 873df579. The pack has no fixtures, and conformance stays 20 of
+  39. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  873df579.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
