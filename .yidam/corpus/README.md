@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 25v / 0i / 0o | 2v / 0i / 0o | 154 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 26v / 0i / 0o | 2v / 0i / 0o | 162 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 79v / 7i / 0o | 9v / 0i / 0o | 437 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 80v / 7i / 0o | 9v / 0i / 0o | 447 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 11v / 2i / 0o | 1v / 0i / 0o | 63 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 58v / 9i / 0o | 2v / 0i / 0o | 265 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 60v / 9i / 0o | 2v / 0i / 0o | 284 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -142,7 +142,7 @@ Sorted by: kind, then alphabetically.
 | [walk-takes-the-shortest-way-on-foot.yml](design-decision/walk-takes-the-shortest-way-on-foot.yml) | design-decision | A trip walked takes the shortest way on foot between its links, closed streets among them, not its drive | 3 | 2v / 5i / 0o | 2v / 0i / 0o | 38 |
 | [walkers-apart-from-vehicles.yml](design-decision/walkers-apart-from-vehicles.yml) | design-decision | The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings | 5 | 9v / 6i / 2o | 2v / 0i / 0o | 70 |
 | [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
-| [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 2v / 2i / 0o | 1v / 1i / 0o | 31 |
+| [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 3v / 2i / 0o | 1v / 1i / 0o | 35 |
 | [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 5 | 4v / 2i / 0o | 2v / 2i / 0o | 42 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 4v / 3i / 2o | 2v / 0i / 0o | 45 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
@@ -321,7 +321,9 @@ Sorted by: kind, then alphabetically.
 | [ttc-interaction-strength.yml](engine-choice/ttc-interaction-strength.yml) | engine-choice | TTC interaction strength: the node's k of 1.5, read as m² | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [ttc-push-cap.yml](engine-choice/ttc-push-cap.yml) | engine-choice | TTC push cap: a walker's drive from rest, and no push between overlapping discs | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 7 | 16v / 23i / 1o | 3v / 0i / 0o | 163 |
-| [water-accounts-per-dwelling.yml](engine-choice/water-accounts-per-dwelling.yml) | engine-choice | Water accounts per dwelling: one | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
+| [water-accounts-per-dwelling.yml](engine-choice/water-accounts-per-dwelling.yml) | engine-choice | Water accounts per dwelling: one | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
+| [water-fixed-revenue-share.yml](engine-choice/water-fixed-revenue-share.yml) | engine-choice | Water fixed revenue share: 30 percent, the utility's target for its fixed charges, a comparator read by nothing in play | 7 | 3v / 3i / 0o | 3v / 0i / 0o | 55 |
+| [water-indoor-use-per-account.yml](engine-choice/water-indoor-use-per-account.yml) | engine-choice | Water indoor use per account: 6.00 CCF a month, Fort Worth's billed winter volume, a comparator read by nothing in play | 6 | 3v / 2i / 0o | 3v / 0i / 0o | 53 |
 | [water-main-age-at-founding.yml](engine-choice/water-main-age-at-founding.yml) | engine-choice | Water main age at founding: new | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 26 |
 | [water-main-break-coefficient-draw.yml](engine-choice/water-main-break-coefficient-draw.yml) | engine-choice | Water main growth coefficient: drawn uniformly per main | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [water-main-break-set.yml](engine-choice/water-main-break-set.yml) | engine-choice | Water main break set: the restated range for a, not Kleiner and Rajani's network fit | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 35 |
@@ -329,8 +331,8 @@ Sorted by: kind, then alphabetically.
 | [water-main-replacement-break-rate.yml](engine-choice/water-main-replacement-break-rate.yml) | engine-choice | Water main replacement level: 1 break a km a year | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 30 |
 | [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
 | [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
-| [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
-| [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 31 |
+| [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 5 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [webster-green-split.yml](engine-choice/webster-green-split.yml) | engine-choice | Webster green split: proportional to flow ratio | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 39 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
