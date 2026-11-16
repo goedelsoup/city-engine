@@ -148,7 +148,7 @@ Sorted by: kind, then alphabetically.
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-ring-table-i-set.yml](divergence/idm-ring-table-i-set.yml) | divergence | Table I fails Sugiyama's ring, as traffic-design's own run of it does | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 37 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
-| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 36v / 26i / 0o | 2v / 0i / 0o | 169 |
+| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 41v / 33i / 0o | 2v / 0i / 0o | 205 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 7v / 3i / 1o | 4v / 0i / 0o | 59 |
 | [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 23v / 15i / 0o | 2v / 0i / 0o | 119 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
@@ -329,7 +329,7 @@ Sorted by: kind, then alphabetically.
 | [level-bottleneck-widths.yml](scenario-kind/level-bottleneck-widths.yml) | scenario-kind | level-bottleneck-widths | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [level-bottleneck.yml](scenario-kind/level-bottleneck.yml) | scenario-kind | level-bottleneck | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 21 |
 | [onramp.yml](scenario-kind/onramp.yml) | scenario-kind | onramp | 2 | 7v / 0i / 0o | 1v / 0i / 0o | 41 |
-| [signal-queue-discharge.yml](scenario-kind/signal-queue-discharge.yml) | scenario-kind | signal-queue-discharge | 2 | 4v / 0i / 0o | 1v / 0i / 0o | 29 |
+| [signal-queue-discharge.yml](scenario-kind/signal-queue-discharge.yml) | scenario-kind | signal-queue-discharge | 2 | 5v / 1i / 0o | 1v / 0i / 0o | 36 |
 | [smart-growth-site.yml](scenario-kind/smart-growth-site.yml) | scenario-kind | smart-growth-site | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [speed-density-curve.yml](scenario-kind/speed-density-curve.yml) | scenario-kind | speed-density-curve | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [speed-density-point.yml](scenario-kind/speed-density-point.yml) | scenario-kind | speed-density-point | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 17 |
