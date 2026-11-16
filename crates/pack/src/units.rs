@@ -185,6 +185,9 @@ pub enum Unit {
     /// AASHTO 1993 equation takes; SI Pa.
     #[serde(rename = "psi")]
     Psi,
+    /// A speed in feet a second, as the MUTCD states a pedestrian clearance walking speed; SI m/s.
+    #[serde(rename = "ft/s")]
+    FootPerSecond,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -404,6 +407,7 @@ impl Unit {
             Unit::HundredCubicFeet => CCF,
             Unit::Inch => 0.0254,
             Unit::Psi => PSI,
+            Unit::FootPerSecond => 0.3048,
             _ => 1.0,
         }
     }
@@ -482,6 +486,7 @@ impl Unit {
             Unit::LaneMile => "lane-mi",
             Unit::Inch => "in",
             Unit::Psi => "psi",
+            Unit::FootPerSecond => "ft/s",
         }
     }
 }
@@ -577,6 +582,9 @@ mod tests {
         assert!(close(Unit::Inch.to_si(1.5), 0.0381));
         assert!(close(Unit::Psi.to_si(1.0), 6_894.757_293_168_362));
         assert!(close(Unit::Psi.from_si(Unit::Psi.to_si(3800.0)), 3800.0));
+        // The MUTCD's 3.5 ft/s clearance speed, "about 1.07 m/s" in its node, is 1.0668 exactly.
+        assert!(close(Unit::FootPerSecond.to_si(3.5), 1.0668));
+        assert!(close(Unit::FootPerSecond.from_si(Unit::MilePerHour.to_si(15.0)), 22.0));
         assert!(close(Unit::PerInch.to_si(0.75) * Unit::Inch.to_si(4.0), 0.75 * 4.0));
         assert!(close(Unit::PerFoot.to_si(0.3048), 1.0));
         assert!(close(Unit::PerYear.to_si(31_557_600.0), 1.0));
@@ -623,6 +631,7 @@ mod tests {
             Unit::MicrogramPerCubicMetre,
             Unit::PerInch,
             Unit::Psi,
+            Unit::FootPerSecond,
             Unit::PerYear,
             Unit::PerThousandSquareFeetGfa,
             Unit::Acre,
