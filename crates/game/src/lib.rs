@@ -1229,6 +1229,73 @@ impl DebtServiceDefaults {
     }
 }
 
+/// Fort Worth's PAYGo portion of its property tax rate and the most it could put on a lane-mile
+/// of street a year, read around civic-infrastructure's pack as comparators for what the city's
+/// budget spends on its streets (gameplay defaults `street-paygo-rate` and
+/// `street-paygo-per-lane-mile`, [`binding::StreetRevenueRates`]), with the carrier the budget is
+/// reckoned in.
+#[derive(Debug, Clone)]
+pub struct StreetRevenueDefaults {
+    pub rates: binding::StreetRevenueRates,
+    pub carry: PriceCarry,
+}
+
+/// What the city's budget spends on its streets a year, in the carried year's dollars, beside its
+/// levy: the [`STREET_LINE`]'s spending carried, what the property tax lines ([`TAX_LABELS`])
+/// take a year carried as the lines stand, and the lane-metres of street the city has.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StreetRevenue {
+    pub streets: f64,
+    pub levy: f64,
+    pub lane_metres: f64,
+}
+
+impl StreetRevenue {
+    /// The streets' spending as a share of the levy, or NaN over no levy.
+    pub fn share_of_levy(&self) -> f64 {
+        self.streets / self.levy
+    }
+
+    /// The streets' spending as a rate on the taxable base, given the levy's rate on it, in the
+    /// same unit: the part of the rate that would pay for the streets, as Fort Worth's $0.0725 is
+    /// of its $0.6725.
+    pub fn as_rate(&self, levy_rate: f64) -> f64 {
+        self.share_of_levy() * levy_rate
+    }
+
+    /// What a portion of the levy taking `share` of it would raise a year on the city's base.
+    pub fn portion_raises(&self, share: f64) -> f64 {
+        share * self.levy
+    }
+
+    /// The streets' spending a lane-metre a year, or NaN over no street.
+    pub fn per_lane_metre(&self) -> f64 {
+        self.streets / self.lane_metres
+    }
+}
+
+impl StreetRevenueDefaults {
+    /// Reads them from gameplay-defaults.toml and civic-infrastructure's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        Ok(StreetRevenueDefaults { rates: binding::game_street_revenue(&ci, &defaults)?, carry: PriceCarry::load(root)? })
+    }
+
+    /// What `lines`, a budget's, spend on the streets a year beside the levy, in the carried
+    /// year's dollars, over `lane_metres` of street ([`Game::lane_metres`] summed); `None` if the
+    /// lines have no street line or a line's year is not carried.
+    pub fn read(&self, lines: &[BudgetLine], lane_metres: f64) -> Option<StreetRevenue> {
+        let carry = |side, label: &str| {
+            lines.iter().filter(|x| x.side == side && x.label == label).map(|x| self.carry.carry(x.a_year, x.year)).sum::<Option<f64>>()
+        };
+        lines.iter().find(|x| x.label == STREET_LINE)?;
+        let streets = carry(Side::Spends, STREET_LINE)?;
+        let levy = TAX_LABELS.iter().map(|l| carry(Side::Takes, l)).sum::<Option<f64>>()?;
+        Some(StreetRevenue { streets, levy, lane_metres })
+    }
+}
+
 /// A one-off entry in the [`Ledger`]: what it was for, its price year, its dollars, positive
 /// if taken and negative if spent, and the game time it was entered at, s.
 #[derive(Debug, Clone, PartialEq)]
@@ -3655,6 +3722,8 @@ const ENTRY_LABELS: [&str; 2] = ["building streets", "development levy"];
 /// The labels of the budget lines that are the property tax levy: on dwellings and on floor for
 /// work.
 pub const TAX_LABELS: [&str; 2] = ["property tax", "tax on floor for work"];
+/// The budget line that spends on the streets' resurfacing and reconstruction, [`Game::budget`]'s.
+pub const STREET_LINE: &str = "street improvements";
 
 /// A cordon charge, 1990 dollars a vehicle, and the blocks inside, by column and row.
 #[derive(Debug, Deserialize, Serialize)]
@@ -5062,13 +5131,7 @@ impl Game {
         street_nodes.sort();
         street_nodes.dedup();
         Ok(vec![
-            BudgetLine {
-                label: "street improvements",
-                side: Side::Spends,
-                year: b.streets.year,
-                a_year: streets / years,
-                nodes: street_nodes,
-            },
+            BudgetLine { label: STREET_LINE, side: Side::Spends, year: b.streets.year, a_year: streets / years, nodes: street_nodes },
             BudgetLine {
                 label: "water main renewal",
                 side: Side::Spends,
@@ -7807,6 +7870,64 @@ mod tests {
         // A ledger that does not borrow reads nothing.
         let plain = Ledger::new(game().budget(&budget, 100.0).unwrap(), &b, &d);
         assert!(debt.read(&plain).is_none());
+    }
+
+    #[test]
+    fn fort_worth_s_paygo_portion_and_its_ceiling_a_lane_mile_are_read_around_the_pack_and_the_street_line_is_read_beside_them() {
+        let root = pack::repo_root().unwrap();
+        let s = StreetRevenueDefaults::load(&root).unwrap();
+        let r = &s.rates;
+        assert!((r.levy - 0.006725).abs() < 1e-12 && (r.paygo - 0.000725).abs() < 1e-12, "{r:?}");
+        assert!((r.paygo_share() - 0.0725 / 0.6725).abs() < 1e-12);
+        assert_eq!(r.per_lane_mile, 10_000.0);
+        assert!((r.per_lane_metre() * 1609.344 - 10_000.0).abs() < 1e-9);
+        assert_eq!((r.tier, r.node.as_str()), (pack::Tier::Inference, binding::PROPERTY_TAX_RATE_NODE));
+        // A pack carrying two ad-valorem rates refuses the defaults.
+        let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        let rate = civic.revenues.iter().find(|r| r.component == pack::Component::AdValorem).unwrap().clone();
+        civic.revenues.push(rate);
+        let (_, defaults) = traffic_design(&root).unwrap();
+        let e = binding::game_street_revenue(&civic, &defaults).unwrap_err();
+        assert!(e.contains("2 ad-valorem rates") && e.contains("delete street-paygo-rate"), "{e}");
+        // The starter city's street line beside its levy.
+        let mut game = Game::load(&root).unwrap();
+        let budget = BudgetDefaults::load(&root).unwrap();
+        let lines = game.budget(&budget, 100.0).unwrap();
+        let lane_metres: f64 = game.lane_metres().iter().sum();
+        let y = s.read(&lines, lane_metres).unwrap();
+        let street = lines.iter().find(|l| l.label == STREET_LINE).unwrap();
+        assert_eq!(y.streets, s.carry.carry(street.a_year, street.year).unwrap());
+        let levy: f64 = lines.iter().filter(|l| TAX_LABELS.contains(&l.label)).map(|l| s.carry.carry(l.a_year, l.year).unwrap()).sum();
+        assert_eq!((y.levy, y.lane_metres), (levy, lane_metres));
+        assert!(y.streets > 0.0 && y.levy > y.streets, "{y:?}");
+        assert!((y.as_rate(r.levy) / r.levy - y.share_of_levy()).abs() < 1e-12);
+        assert!((y.portion_raises(r.paygo_share()) - 0.0725 / 0.6725 * levy).abs() < 1e-6);
+        assert!((y.per_lane_metre() * lane_metres - y.streets).abs() < 1e-6);
+        // Without a street line, or a tax line, it reads nothing.
+        let no_street: Vec<_> = lines.iter().filter(|l| l.label != STREET_LINE).cloned().collect();
+        assert_eq!(s.read(&no_street, lane_metres), None);
+        let no_tax: Vec<_> = lines.iter().filter(|l| !TAX_LABELS.contains(&l.label)).cloned().collect();
+        assert_eq!(s.read(&no_tax, lane_metres).map(|y| y.levy), Some(0.0));
+        // The ring adds lanes and spending, and leaves the levy where it was.
+        let b = StreetBuildingDefaults::load(&root).unwrap();
+        game.open_ledger(Ledger::new(lines, &b, &LedgerDefaults::load(&root).unwrap()));
+        let ring = game.city().ring();
+        game.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b }).unwrap();
+        // Before the works open each street they meet keeps a lane fewer each way and the ring is
+        // not laid, so there are fewer lane-metres, not more.
+        let lines = game.budget(&budget, 100.0).unwrap();
+        let w = s.read(&lines, game.lane_metres().iter().sum()).unwrap();
+        assert!(w.lane_metres < y.lane_metres && w.streets < y.streets, "{w:?}");
+        game.set_speed(1.0);
+        while !game.works().is_empty() {
+            game.frame(0.01);
+        }
+        // Open, the ring adds its lanes and draws load off the grid's arterials, so the streets
+        // spend less a lane-metre than they did; the levy follows the prices the ring moves.
+        let lines = game.budget(&budget, 100.0).unwrap();
+        let z = s.read(&lines, game.lane_metres().iter().sum()).unwrap();
+        assert!(z.lane_metres > y.lane_metres && z.streets > 0.0 && z.per_lane_metre() < y.per_lane_metre(), "{z:?} {y:?}");
+        assert!((z.levy / y.levy - 1.0).abs() < 1e-3, "{} {}", z.levy, y.levy);
     }
 
     #[test]

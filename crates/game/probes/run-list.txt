@@ -151,6 +151,7 @@ pavement-load-probe
 accessibility-vkt-probe
 borrowing-probe
 debt-service-probe
+street-revenue-probe
 loudest-block-probe
 through-traffic-probe
 density-vkt-probe
