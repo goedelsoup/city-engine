@@ -1338,7 +1338,7 @@ pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<
 /// resurfacing or reconstruction: SN := max(SN, NEWSNC1 + NEWSNC2 · D_f). The coefficients are
 /// the pack's HERS set's; the thicknesses are read around the pack, which omits them for want of
 /// an inch unit, from the gameplay defaults [`HERS_THICKNESS_BANDS`] names, each its node's own
-/// figure at [verified]. Whether Table 4-9's thickness is the overlay alone or the pavement after
+/// figure at verified. Whether Table 4-9's thickness is the overlay alone or the pavement after
 /// improvement the node holds open; Eq. 4.1 takes the one figure either way. Read by the street
 /// redesign probe and nothing in play: the game's improvements leave the structural number as it
 /// was ([`game_improvement`]).
