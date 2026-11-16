@@ -23,6 +23,11 @@ description: |
   bind only a city that set its own rate to cover what it spends and owes, which the engine's
   does not; it marks how far such a rate could rise before a charter's ceiling, and nothing
   more. [inference]
+  With the budget's six other comparators it is read as one decision, [the budget's comparators are
+  read around the pack and bind nothing](../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml), which
+  sets the seven beside each other and names the one question to the corpus that would close most
+  of them, [a design-point field on each rate line](../../catalog/oq-ci-rate-design-points.md).
+
 properties:
   choice_kind: gameplay-default
   key: property-tax-rate-cap
@@ -40,6 +45,8 @@ links:
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: property-tax-rate-split.yml
+    relationship: related-to
+  - target: ../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

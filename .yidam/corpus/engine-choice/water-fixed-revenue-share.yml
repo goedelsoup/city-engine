@@ -29,6 +29,11 @@ description: |
   not what the city would; which dwellings are so billed, and on what meter, the node holds
   open, so the sizes are swept and none is chosen. [inference] The figures are evidence about
   the engine, never about cities. [inference]
+  With the budget's six other comparators it is read as one decision, [the budget's comparators are
+  read around the pack and bind nothing](../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml), which
+  sets the seven beside each other and names the one question to the corpus that would close most
+  of them, [a design-point field on each rate line](../../catalog/oq-ci-rate-design-points.md).
+
 properties:
   choice_kind: gameplay-default
   key: water-fixed-revenue-share
@@ -50,6 +55,8 @@ links:
   - target: water-accounts-per-dwelling.yml
     relationship: related-to
   - target: water-indoor-use-per-account.yml
+    relationship: related-to
+  - target: ../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

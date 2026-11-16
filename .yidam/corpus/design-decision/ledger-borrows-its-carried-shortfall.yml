@@ -65,6 +65,11 @@ description: |
   surplus stays the decision: a schedule at a city's share would need a term the corpus does not
   hold, and the comparator shows the player the distance without the engine choosing it.
   [inference]
+  The two comparators this reads beside the ledger are two of the budget's seven, read as one decision
+  in [the budget's comparators are read around the pack and bind nothing](budget-comparators-are-read-around-the-pack-and-bind-nothing.yml): the
+  ring's whole-surplus repayment is the cause the debt service and street figures share, and the
+  gathered draft asks for the split as a field of the rate line. [inference]
+
 properties:
   status: decided
   decided_at: cb3d8769
@@ -81,5 +86,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-sim-core
+  - target: budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

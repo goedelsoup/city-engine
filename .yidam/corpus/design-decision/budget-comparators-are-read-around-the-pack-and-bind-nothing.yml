@@ -1,0 +1,126 @@
+class: design-decision
+label: The budget's comparators are read around civic-infrastructure's pack, shown beside the city's lines, and bind nothing in play
+description: |
+  Over four Extraction phases, at 60d4cc01, 387c9d91, 090aae9e and a0ef8b93, the engine took one
+  decision seven times and recorded it as one here, in the budget-comparators Synthesis. Seven
+  figures the city's budget is set beside come from civic-infrastructure and not from its pack:
+  Fort Worth's [rate split](../engine-choice/property-tax-rate-split.yml) into general operating
+  and debt service, [the Charter's cap](../engine-choice/property-tax-rate-cap.yml) on the whole
+  rate, [the PAYGo portion](../engine-choice/street-paygo-rate.yml) and [its ceiling a
+  lane-mile](../engine-choice/street-paygo-per-lane-mile.yml), [the billed winter
+  volume](../engine-choice/water-indoor-use-per-account.yml) the report reads as indoor use,
+  [the fixed revenue target](../engine-choice/water-fixed-revenue-share.yml), and [the mean of
+  the NHCCI's printed quarters](../engine-choice/quarterly-index-year.yml) as a year. Each is a
+  gameplay default labelled not a corpus claim, six of the unexported kind with the node, the
+  verbatim span and the tier it rests on, held by check-spans, and the seventh the engine's own
+  step on a series the pack carries as printed; the binding reads each around the pack through
+  one reader, binding::read_around, and refuses it the day the pack carries the line; the game
+  reads the city's own line beside it, as a share of the levy, a rate per $100 of the taxable
+  base, a figure a lane-mile, a share of the bill or a carried charge; the viewer's budget readout
+  prints the pair and a probe runs it. Nothing in play reads any of the seven: the city levies the
+  pack's whole rate, repays with its whole surplus, bills every account the year-round average on
+  the smallest meter and carries every line by CPI-U, and those choices stand. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md), [the binding
+  crate](../../catalog/ce-binding.md), [the game crate](../../catalog/ce-game.md) and [the
+  viewer](../../catalog/ce-viewer.md) at a0ef8b93.
+  **The alternatives, each declined.** Each phase offered a budget rule the comparator could
+  have become, and each was declined for the one reason: it would have been a default beside
+  nothing. Debt service capped at Fort Worth's share of the levy, or an annuity over a term,
+  needs a term and a debt stock no corpus holds, so [the ledger borrows its carried
+  shortfall](ledger-borrows-its-carried-shortfall.yml) and repays with the whole surplus. The
+  street line capped at the portion, or a dedicated street levy, needs the portion's own street
+  share, which the rate node holds open. A block master-metered, or a seasonal use shape, needs
+  the class a master-metered building is billed on and a use by month, which the service charge
+  node holds open and no corpus holds. The ring's charge carried by the NHCCI needs the node to
+  hold a highway index to be a city street's, which it leaves to the reader. [verified] Source:
+  the seven engine-choice nodes and [the revenue draft](../../catalog/oq-ci-revenue.md), [the
+  debt service draft](../../catalog/oq-ci-debt-service.md) and [the price index
+  draft](../../catalog/oq-ci-price-index.md). A figure a node holds beside its rate is the rate's
+  design point in the city whose rate it is, and the engine's city is not that city; set beside
+  the engine's line it shows the player the distance, and a rule fitted to it would be the
+  engine's invention in the corpus's name, as [intersection density is measured and adjusts
+  nothing](intersection-density-is-measured-and-adjusts-nothing.yml) for the same reason on the
+  design side. [inference]
+  **What the seven say together.** Read as one at bb72f4ab, the game's city lands on the same
+  side of every comparator. With the ring built and open its debt service is 107.5% of its levy
+  and 0.7232 per $100 where Fort Worth's rate gives debt service 0.1475 of 0.6725, 21.9%, and
+  spending and service together would take 0.85 per $100 against the Charter's 1.90; its street
+  improvements take 0.1090 per $100 as founded and 0.0769 with the ring open against the
+  portion's 0.0725, and 22.5 and 11.1 thousand 2025 dollars a lane-mile against the ceiling's
+  10; its service charge is 34.0% of the water bill against the 30 percent target; and the ring
+  carried by the NHCCI would cost 30.2% more than the 14,172.7 thousand the game books.
+  [verified] Source: [the debt service probe](../../catalog/ce-debt-service-probe.md), [the
+  street revenue probe](../../catalog/ce-street-revenue-probe.md), [the price index
+  probe](../../catalog/ce-price-index-probe.md) and [the water bill
+  probe](../../catalog/ce-water-bill-probe.md) at 9c308378, 387c9d91, 090aae9e and a0ef8b93. The
+  three levy comparators have one cause in common and the other two have their own. The debt
+  service and street figures are shares of a levy on a city of 1,560 dwellings carrying a capital
+  programme sized for the map: one ring of arterials at 14,172.7 thousand is 4.9 years of the
+  whole levy, repaid with the whole surplus and no term, where Fort Worth's 0.1475 services a
+  debt over a term the corpus does not hold; the two street figures move toward the portion as
+  the ring opens and draws load off the arterials, not because the levy moves. The fixed share
+  sits above the target because every account is billed the average and the average lies low in
+  the blocks, as [its node](../engine-choice/water-fixed-revenue-share.yml) says, and would sit
+  there whatever the city built. The index comparator measures the series and the reader's step,
+  not the city. So the seven agree in sign and not in cause, and none of them is evidence that a
+  budget rule is wrong: what they ask is that the corpus hold the figures as fields, so the engine
+  reads them from the pack and not around it. [inference] The figures are evidence about the
+  engine, never about cities. [inference]
+  **The one question that would close most.** Six of the seven gaps are of one kind: a design
+  point a rate node holds beside the rate the pack exports, with no field in the pack's revenue
+  line to carry it, and [the billed average](../engine-choice/water-use-per-account.yml) the game
+  plays by is an eighth of the kind. Four drafts asked for them piecemeal and none asked for the
+  target or the cap. [The gathered draft](../../catalog/oq-ci-rate-design-points.md) asks for one
+  field, design points on each revenue-rate line with their unit, year, tier and span, and says
+  what it would retire and what it would not: a borrowing rate and term, the portion's street
+  spend, a master-metered class and ENR's averages are claims the corpus does not hold, not
+  fields it lacks. The engine's half comes first, a field the pack schema does not carry, so the
+  draft waits on the schema, as traffic-design's unit items did. The seventh,
+  [quarterly-index-year](../engine-choice/quarterly-index-year.yml), has no gap and asks nothing.
+  [verified] Source: the draft at 06d269ab and the gameplay defaults at a0ef8b93.
+properties:
+  status: decided
+  decided_at: "60d4cc01"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ledger-borrows-its-carried-shortfall.yml
+    relationship: related-to
+  - target: intersection-density-is-measured-and-adjusts-nothing.yml
+    relationship: related-to
+  - target: price-index-held-as-printed.yml
+    relationship: related-to
+  - target: revenue-carried-as-printed-in-its-year.yml
+    relationship: related-to
+  - target: property-tax-levied-in-its-values-year.yml
+    relationship: related-to
+  - target: water-charged-in-its-rates-year.yml
+    relationship: related-to
+  - target: ../engine-choice/property-tax-rate-split.yml
+    relationship: related-to
+  - target: ../engine-choice/property-tax-rate-cap.yml
+    relationship: related-to
+  - target: ../engine-choice/street-paygo-rate.yml
+    relationship: related-to
+  - target: ../engine-choice/street-paygo-per-lane-mile.yml
+    relationship: related-to
+  - target: ../engine-choice/quarterly-index-year.yml
+    relationship: related-to
+  - target: ../engine-choice/water-indoor-use-per-account.yml
+    relationship: related-to
+  - target: ../engine-choice/water-fixed-revenue-share.yml
+    relationship: related-to
+  - target: ../engine-choice/water-use-per-account.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
