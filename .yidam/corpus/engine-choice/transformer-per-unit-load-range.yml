@@ -1,0 +1,47 @@
+class: engine-choice
+label: "Transformer per-unit load: DOE's 0.27 to 0.32 of nameplate, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: the range DOE's 2021 annual
+  per-unit loads span, 0.27 to 0.32 of nameplate, read around civic-infrastructure's pack at
+  verified and held beside the mean and root mean square of the engine's own day of load per
+  unit of rating. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 856023b9.
+  Its gap is unexported: civic-infrastructure's
+  load-condition/distribution-transformer-peak-load.yml holds, at verified, that "The annual
+  average load is far lower than the peak. DOE's 2021 per-unit loads run 0.27–0.32 of nameplate
+  across five representative units, down from 0.34–0.44 in 2013. They rest on hourly loads from
+  more than 60,000 transformers in Virginia and parts of North Carolina", and infers elsewhere
+  that DOE's per-unit load is its RMS load factor scaled by the peak; the pack exports no load on
+  a transformer and no shape of one over the day. [verified] Source: [the
+  node](../../catalog/ci-distribution-transformer-peak-load.md) read at the pin, and [the
+  pack](../../catalog/pack-civic-infrastructure.md). The figures are the node's; reading them
+  around the pack is the engine's, and the entry stands until the pack carries them. [inference]
+  The binding reads it with [the triangle](transformer-initial-peak-load-triangle.yml) and
+  refuses it the same day. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  856023b9.
+  **What it does.** The starter city's day, [its trip ends by hour](transformer-load-cycle.yml),
+  runs a mean of 0.44 of its busiest hour and the served units' days 0.40 to 0.44 of theirs, so
+  at a 0.85 peak their mean load is 0.344 to 0.378 of rating, above the range, where DOE's
+  figures at a mean peak of 0.85 imply 0.32 to 0.38 of the peak. [verified] Source: [the
+  transformer cycle probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9. The
+  engine's day is flatter than DOE's residential one, as a shape of trips with a commute peak
+  and no night would be beside a load with an evening peak and a base; the comparison is of the
+  engine's stand-in against one figure for a load averaged over time, not a fit. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-per-unit-load-range
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-initial-peak-load-triangle.yml
+    relationship: related-to
+  - target: transformer-load-cycle.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

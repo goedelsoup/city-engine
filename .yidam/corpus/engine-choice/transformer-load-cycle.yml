@@ -1,0 +1,74 @@
+class: engine-choice
+label: "Transformer load cycle: steady, or the block's trip ends by hour"
+description: |
+  A gameplay default, not a corpus claim: how a transformer's load runs over the day. steady, the
+  game's, holds each unit at its load all day, so each rise sits at its ultimate value, no time
+  constant enters and F_AA is the day's aging, as the game has run since f039593.
+  trip-ends-by-hour loads each unit by its block's weekday vehicle trip ends hour by hour, the
+  busiest hour as the city was founded carrying [the load per
+  unit](transformer-load-per-unit.yml) and every other hour its share of that hour's, steps the
+  day a minute at a time with each unit's oil time constant and the pack's 5-minute winding
+  constant until the top oil is periodic, and ages it by F_EQA, the mean of F_AA over the day.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md), [the game
+  crate](../../catalog/ce-game.md) and [sim-core](../../catalog/ce-sim-core.md) at 856023b9.
+  Its gap is absent: civic-infrastructure's pack exports C57.91's thermal chain with the oil
+  time constant as an observed range of 181 to 332 minutes and the winding constant, and no
+  load on a transformer and no shape of one over the day; its model node holds that each rise
+  approaches its ultimate value exponentially over the hour, that F_EQA is the mean of F_AA over
+  24 hours iterated until periodic, and holds an hourly load shape for any class of customer as
+  open. [verified] Source: the entry's gap, [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [its peak-load
+  node](../../catalog/ci-distribution-transformer-peak-load.md) at the pin.
+  The game's trips by hour are the one daily shape the engine has, in the unit [the load's
+  share](transformer-load-share.yml) already loads by; that a block's electrical load follows
+  its trip ends through the day is the engine's stand-in, and a residential evening peak and a
+  commute peak need not fall in the same hour. [inference] The rated oil time constant is used
+  unscaled at every load, where the node says C57.91 scales it by the initial and ultimate
+  rises; the engine holds no form for that step. [inference] Both are asked of the corpus as
+  [the draft question's](../../catalog/oq-ci-transformer-loading.md) eighth question.
+  [verified]
+  **What it does.** The starter city's day runs a mean of 0.44 and a root mean square of 0.53 of
+  its busiest hour, two peaks at 07:00–08:00 and 17:00 with a trough of 0.016 at 02:00; the 24
+  served units' days run a mean of 0.40 to 0.44 of their peak, so at a 0.85 peak their mean load
+  is 0.34 to 0.38 of rating, above DOE's annual per-unit loads of [0.27 to
+  0.32](transformer-per-unit-load-range.yml). Peaking at the same 0.85, the day drops the units'
+  hottest minute from 94.8–95.5 °C to 79.0–87.1 °C, F_EQA from 0.198–0.214 to 0.007–0.013 and the
+  units lost a year from 0.2389 to 0.0099, and ages a unit as a steady 0.497 to 0.567 of rating
+  would, 0.517 on average; the oil time constant's range moves the loss between 0.0113 at 181
+  minutes and 0.0087 at 332. [verified] Source: [the transformer cycle
+  probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9. The cycle decides the aging
+  by a factor of about 24 at one peak, where the peak decides it by orders of magnitude and the
+  loss ratio and the time constant by tenths; the figures are evidence about the engine's
+  stand-in shape and its defaults, never about transformers. [inference] Steady stays the game's
+  until the user chooses; the cycle changes no play while it does. [verified] Source: the
+  entry's value at 856023b9.
+properties:
+  choice_kind: gameplay-default
+  key: transformer-load-cycle
+links:
+  - target: ../component/sim-core-transformer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-load-per-unit.yml
+    relationship: related-to
+  - target: transformer-load-share.yml
+    relationship: related-to
+  - target: transformer-oil-time-constant-draw.yml
+    relationship: related-to
+  - target: transformer-per-unit-load-range.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
