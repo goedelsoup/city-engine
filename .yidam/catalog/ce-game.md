@@ -1638,3 +1638,12 @@ and that pushing a df_flexible_150000_esal parameter onto the pack's HERS set ma
 refuse with the name and the entries to delete. The street redesign probe
 (crates/game/examples/street-redesign-probe.rs, in the probe list after street-design-probe)
 reads them. The crate's tests pass in release; clippy is clean on the crate's targets.
+
+Re-read at c06c2a4a. The HERS floor test gains a local helper that finds the HERS model's first
+parameter set, and four scenarios: one df_flexible_150000_esal parameter beside the defaults
+refuses naming the entries to delete; with the pavement-hers-thickness-* entries retained out of
+the defaults, one band alone refuses naming the five not carried and "read whole"; the whole
+table pushed in pack::units::Unit::Inch at the defaults' inch values reads a HersThickness equal
+to the defaults' rule; and the last band set to Unit::PerInch refuses with
+"df_flexible_over_7000000_esal is in 1/in". ThicknessDefaults::load is unchanged. The crate's
+tests pass in release.

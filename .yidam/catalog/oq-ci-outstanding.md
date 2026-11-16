@@ -48,3 +48,10 @@ street designed by the AASHTO equation for its own ESALs, Table 4-9's floor bein
 national section's forecast; and whether a reading of when a street is designed again, SUDAS's
 analysis period or another, could sit beside Y and G in the design-ESAL node, with a growth
 factor for the 15-year life at a stated rate, the engine's own regional growth giving 1.0708.
+
+Re-read at 0b082d7d. The status adds "item 1 again at c06c2a4a, its engine half done". Item 1
+now says the inch is the one reason the pin's omissions file gives, that the schema holds in
+from 7f56928c and the binding reads the six from the HERS set as df_flexible_<band>_esal from
+c06c2a4a, the whole table in inches, refusing the defaults beside them, and that what remains is
+the corpus's, an "in" entry in its generator's UNITS table and a regenerated pack, pointing at
+the thickness draft; the rest of the item is unchanged.

@@ -161,6 +161,15 @@ description: |
   carries a df_ parameter, a thickness that is not positive and bands that thin, and converts the
   inches to metres, the inch unit the schema lacks being the reason the pack omits them.
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 8ba96f4c.
+  From c06c2a4a game_hers_thickness reads Table 4-9 from the HERS set where the set carries the
+  six parameters HERS_THICKNESS_BANDS now names beside each default's id, df_flexible_50000_esal
+  to df_flexible_over_7000000_esal, and from the defaults where it carries none: the pack's
+  thicknesses are read whole, a band missing refuses with the bands carried and the bands not,
+  each in the schema's in, the inch [the pack crate](pack.yml) holds from 7f56928c, any other
+  unit refusing by name, and a default read beside a carried thickness refuses naming the entries
+  to delete; a default too must now carry a unit, and in. Where the defaults are read the
+  reading is unchanged (see [the 4.0 inch band](../engine-choice/pavement-hers-thickness-to-2000000-esal.yml)).
+  [verified] Source: [the binding crate](../../catalog/ce-binding.md) at c06c2a4a.
 properties:
   crate: binding
   source_path: crates/binding

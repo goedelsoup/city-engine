@@ -664,3 +664,15 @@ starts with "df_" naming the names carried and the entries to delete, reads each
 get(id).and_then(as_f64), refuses a thickness not above zero, converts inches by 0.0254, refuses
 bands that thin, and takes newsnc1 and newsnc2 by si from the set, the per-inch value converting
 to 29.5276 per metre; it returns the set's id. Nothing in the game's load path calls it.
+
+Re-read at c06c2a4a. HERS_THICKNESS_BANDS is now six triples, default id, pack name and most
+ESALs, the pack names df_flexible_50000_esal, df_flexible_150000_esal, df_flexible_500000_esal,
+df_flexible_2000000_esal, df_flexible_7000000_esal and df_flexible_over_7000000_esal.
+game_hers_thickness takes the pack names the HERS set carries and the default ids the file holds;
+where the set carries none, each default must give a number and a unit, a unit other than Inch
+refuses "{id} is in {symbol}; Table 4-9 states its thicknesses in in", and the value converts by
+unit.to_si; where it carries any beside a standing default it refuses naming the names carried
+and the entries to delete; where it carries some and not all it refuses "the HERS set carries
+thicknesses {carried} and not {missing}; Table 4-9 is read whole"; where it carries all six, each
+must be in Inch, refusing by set id and name otherwise, and the value is read by si. The thin
+check and the newsnc1 and newsnc2 reads are unchanged. Clippy is clean.

@@ -414,6 +414,11 @@ description: |
   the binding refuses the defaults once the set carries a thickness. [verified] Source: [the game
   crate](../../catalog/ce-game.md) and [the street redesign
   probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c.
+  From c06c2a4a the HERS floor test also carries the whole table into the pack's HERS set in the
+  schema's in with the six defaults deleted, and holds that [the binding](binding.yml) reads the
+  same rule from it as from the defaults; one band alone refuses naming the five missing, the
+  table beside the defaults refuses naming the entries to delete, and a band in 1/in refuses by
+  name. [verified] Source: [the game crate](../../catalog/ce-game.md) at c06c2a4a.
 properties:
   crate: game
   source_path: crates/game

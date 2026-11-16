@@ -35,3 +35,7 @@ a cost section whose every line needs its scope and may give values by key."
 Re-read at 3dd96de1. The status adds, after the overlay thicknesses staying out for want of an
 inch unit, that from city-engine 8ba96f4c the engine reads the six around the pack as gameplay
 defaults, for a probe and nothing in play. The questions are unchanged.
+
+Re-read at 0b082d7d. The status's note on the overlay thicknesses adds that the schema holds the
+inch from city-engine 7f56928c and that the thickness draft asks the corpus to map it. The
+questions are unchanged.

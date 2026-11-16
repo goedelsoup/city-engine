@@ -176,3 +176,10 @@ inference uses. Tests round-trip USD/100 USD, %, CCF, lane-mi, USD2025/lane-mi, 
 USD2025/lane-mi and USD2025/CCF as point units, reject USD, lane-miles, USD2025 and percent, and
 hold a lane-mile to 1609.344 lane-metres. The pinned civic-infrastructure pack at 9db9476c carries
 no point.
+
+At 7f56928c the unit enum adds in, "a thickness in inches, as a pavement layer's or HERS Table
+4-9's thickness after improvement, the measure 1/in multiplies, converted to m (×0.0254)",
+after lane-mi. The loader mirrors it as Unit::Inch with factor 0.0254 and symbol "in"; the test
+that every schema unit deserializes covers it, and the conversion tests hold 1.5 in to 0.0381 m
+and 1/in × in to the dimensionless product. The pinned civic-infrastructure pack at 9db9476c
+states no value in it.

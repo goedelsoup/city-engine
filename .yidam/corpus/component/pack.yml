@@ -22,6 +22,11 @@ description: |
   set against, never a rate, and the field is the engine's half of [the gathered
   draft](../../catalog/oq-ci-rate-design-points.md) to civic-infrastructure. [verified] Source:
   [the schema](../../catalog/ce-engine-pack-schema.md) at ca8bf504, and crates/pack/tests/load.rs.
+  From 7f56928c the unit list holds in, a thickness in inches converted to metres by 0.0254,
+  mirrored as Unit::Inch; the test that every schema unit deserializes covers it, and the
+  round-trip and conversion tests hold 1.5 in to 0.0381 m and 1/in times in to the dimensionless
+  product (see [units](../contract-term/units.yml)). [verified] Source: [the
+  schema](../../catalog/ce-engine-pack-schema.md) at 7f56928c and crates/pack/src/units.rs.
 properties:
   crate: pack
   source_path: crates/pack
